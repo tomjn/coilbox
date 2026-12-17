@@ -12,7 +12,7 @@ import { battleLive } from "@/multiplayer/chat/unreadSummary";
 import type { Connections } from "@/multiplayer/connections";
 import { isIgnored, useIgnored } from "@/multiplayer/ignore";
 import { useMultiplayer } from "@/multiplayer/store";
-import { type RunKind, usePlay } from "./PlayProvider";
+import { usePlay } from "./PlayProvider";
 import type { RunAbout } from "./runAbout";
 
 export interface ShownGame {
@@ -29,7 +29,6 @@ export interface ShownGame {
 export interface ShownInput {
   running: boolean;
   starting: boolean;
-  kind: RunKind | null;
   about: RunAbout | null;
   connections: Connections;
   focusKey: string | null;
@@ -40,11 +39,12 @@ export interface ShownInput {
 const SPOKEN = new Set(["said", "saidEx", "saidBattle"]);
 
 /**
- * A run that is not a battle wins, then the battle the player is in, then
- * whatever else is running, such as a battle they have since left.
+ * A run launched from the battle the player is in shows as that battle. Any
+ * other run wins over the battle, including one from a battle they have since
+ * left.
  */
 export function shownGame(input: ShownInput): ShownGame | null {
-  const { running, starting, kind, about, connections, ignored } = input;
+  const { running, starting, about, connections, ignored } = input;
   const run: ShownGame | null =
     running || starting
       ? {
@@ -55,12 +55,15 @@ export function shownGame(input: ShownInput): ShownGame | null {
           text: starting ? "starting" : "playing",
         }
       : null;
-  if (run && kind !== null && kind !== "battle") return run;
-
   const serverKey = inBattleKey(connections, input.focusKey);
   const state = serverKey ? connections[serverKey]?.mirror.state : null;
   const battle = state?.battles[String(state.currentBattle)];
   if (!serverKey || !state || !battle) return run;
+
+  const ownRun =
+    about?.battle?.serverKey === serverKey &&
+    about.battle.id === state.currentBattle;
+  if (run && !ownRun) return run;
 
   const shown = {
     opens: "battle" as const,
@@ -68,8 +71,7 @@ export function shownGame(input: ShownInput): ShownGame | null {
     game: battle.modname,
     map: battle.map,
   };
-  const ownRun = kind === "battle" ? run : null;
-  if (ownRun) return { ...shown, text: ownRun.text };
+  if (run) return { ...shown, text: run.text };
   if (battleLive(state)) return { ...shown, text: "playing" };
 
   const messages = battle.channel
@@ -85,13 +87,12 @@ export function shownGame(input: ShownInput): ShownGame | null {
 }
 
 export function useShownGame(): ShownGame | null {
-  const { running, starting, kind, about } = usePlay();
+  const { running, starting, about } = usePlay();
   const { connections, activeKey } = useMultiplayer();
   const [ignored] = useIgnored();
   return shownGame({
     running,
     starting,
-    kind,
     about,
     connections,
     focusKey: activeKey,

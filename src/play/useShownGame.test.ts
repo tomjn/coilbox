@@ -61,7 +61,6 @@ function input(over: Partial<ShownInput> = {}): ShownInput {
   return {
     running: false,
     starting: false,
-    kind: null,
     about: null,
     connections: {},
     focusKey: null,
@@ -82,7 +81,7 @@ describe("which of the two it shows", () => {
   });
 
   it("shows a launch and then the game, with the screen it came from", () => {
-    const run = { kind: "skirmish" as const, about: skirmish };
+    const run = { about: skirmish };
     expect(shownGame(input({ ...run, starting: true }))).toEqual({
       opens: "screen",
       href: "/play/skirmish",
@@ -94,7 +93,7 @@ describe("which of the two it shows", () => {
   });
 
   it("shows the game launched from inside a battle, then the battle again", () => {
-    const run = { kind: "skirmish" as const, about: skirmish };
+    const run = { about: skirmish };
     const during = shownGame(input({ ...inBattle(), ...run, running: true }));
     expect(during?.href).toBe("/play/skirmish");
     expect(during?.text).toBe("playing");
@@ -104,8 +103,13 @@ describe("which of the two it shows", () => {
     expect(after?.text).toEqual({ words: "Friday night" });
   });
 
+  const launchedFrom = (serverKey: string, id: number) => ({
+    ...skirmish,
+    battle: { serverKey, id },
+  });
+
   it("shows the battle while its own game starts and runs", () => {
-    const run = { ...inBattle(), kind: "battle" as const, about: skirmish };
+    const run = { ...inBattle(), about: launchedFrom(BAR, 7) };
     expect(shownGame(input({ ...run, starting: true }))).toEqual({
       opens: "battle",
       href: "/battle?server=alice%40bar%3A8200",
@@ -116,6 +120,24 @@ describe("which of the two it shows", () => {
     expect(shownGame(input({ ...run, running: true }))?.text).toBe("playing");
   });
 
+  it.each([
+    ["another battle on this server", launchedFrom(BAR, 8)],
+    ["the same battle id on another server", launchedFrom(OTHER, 7)],
+    // A matchmaking match, or a record written before the battle was kept.
+    ["no battle kept", skirmish],
+    // A failed write, read after a reload.
+    ["nothing kept", null],
+  ])("shows the run, not the battle, for %s", (_, about) => {
+    const run = { ...inBattle(), running: true };
+    expect(shownGame(input({ ...run, about }))).toEqual({
+      opens: "screen",
+      href: about?.screen ?? null,
+      game: about?.game,
+      map: about?.map,
+      text: "playing",
+    });
+  });
+
   it("says the battle is in progress when its host is in game", () => {
     expect(shownGame(input(inBattle({ hostInGame: true })))?.text).toBe(
       "playing",
@@ -124,7 +146,7 @@ describe("which of the two it shows", () => {
 
   it("shows the run when the player has left the battle during it", () => {
     const about = { screen: "/battle?server=x", game: "g", map: "m" };
-    expect(shownGame(input({ kind: "battle", about, running: true }))).toEqual({
+    expect(shownGame(input({ about, running: true }))).toEqual({
       opens: "screen",
       href: "/battle?server=x",
       game: "g",

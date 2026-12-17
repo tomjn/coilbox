@@ -12,6 +12,8 @@ export interface RunAbout {
   /** The game to name, never a mutator coilbox wrote over it. */
   game?: string;
   map?: string;
+  /** The battle it was launched from. Absent for a matchmaking match. */
+  battle?: { serverKey: string; id: number };
 }
 
 export interface RunRecord {
