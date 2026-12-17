@@ -7,6 +7,7 @@ import type {
   UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
+import type { PackageFormat } from "./publishName";
 
 /**
  * Typed bindings to `plugin:coilbox-mapconv|*`. The first `defineCommand`
@@ -522,11 +523,11 @@ export const mcWriteSplats = defineCommand<
 >("coilbox-mapconv", "mc_write_splats");
 
 /**
- * Write `<outDir>/<outSuffix>.sdz` from the compile and the `mapinfo.lua` beside
- * it. `files` lists the archive's entries by their path inside it.
+ * Write `<outDir>/<outSuffix>.<format>` from the compile and the `mapinfo.lua`
+ * beside it. `files` lists the archive's entries by their path inside it.
  */
 export const mcPackMap = defineCommand<
-  { outDir: string; outSuffix: string },
+  { outDir: string; outSuffix: string; format: PackageFormat },
   { path: string; files: string[] }
 >("coilbox-mapconv", "mc_package_map");
 
@@ -609,11 +610,12 @@ export const mcWriteGadgetHandler = defineCommand<
 >("coilbox-mapconv", "mc_write_gadget_handler");
 
 /**
- * Copy a packed `.sdz` into `<rootPath>/maps/`. When an `.sdz` with that name
- * is already there and `replace` is false, nothing is copied and `installed` is
- * false. When `sdzPath` is already the archive in `maps/`, nothing is copied
- * and `installed` is true with `replaced` false. `replaced` is true when the copy took the place of one. A `.sd7` or
- * `.sdd` with the same name is an error whatever `replace` says.
+ * Copy a packed `.sdz` or `.sd7` into `<rootPath>/maps/`. When an archive with
+ * that file name is already there and `replace` is false, nothing is copied and
+ * `installed` is false. When `sdzPath` is already the archive in `maps/`,
+ * nothing is copied and `installed` is true with `replaced` false. `replaced` is
+ * true when the copy took the place of one. An archive of another kind (`.sdz`,
+ * `.sd7`, `.sdd`) with the same name is an error whatever `replace` says.
  */
 export const mcInstallMap = defineCommand<
   { sdzPath: string; rootPath: string; replace: boolean },

@@ -4,7 +4,7 @@
 //! needs side-by-side; we extract the whole tree and locate the inner `.smf`.
 
 //!
-//! [`pack_map`] goes the other way and writes a compiled map's `.sdz`.
+//! [`pack_map`] goes the other way and writes a compiled map's `.sdz` or `.sd7`.
 
 use std::path::{Path, PathBuf};
 
@@ -16,6 +16,26 @@ pub struct Packed {
     pub path: PathBuf,
     /// Every entry in the archive, by its path inside it.
     pub files: Vec<String>,
+}
+
+/// The kind of archive a map is packaged as.
+#[derive(Debug, Clone, Copy, Default, PartialEq, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Format {
+    /// A zip.
+    #[default]
+    Sdz,
+    /// A 7-Zip.
+    Sd7,
+}
+
+impl Format {
+    pub fn extension(self) -> &'static str {
+        match self {
+            Format::Sdz => "sdz",
+            Format::Sd7 => "sd7",
+        }
+    }
 }
 
 /// Extract `archive` into `dest`, dispatching on the file extension.
@@ -450,13 +470,13 @@ pub(crate) fn contents(dir: &Path, name: &str) -> Result<Contents, String> {
     })
 }
 
-/// Write `<dir>/<name>.sdz` from the files a compile left in `dir`, as
-/// [`contents`] chooses them. The `.smt` is stored. In the archive's copy of
+/// Write `<dir>/<name>.sdz` or `.sd7`, as `format` says, from the files a compile left in `dir`, as
+/// [`contents`] chooses them. In the archive's copy of
 /// `mapinfo.lua`, `mapfile` is `maps/<name>.smf`, because the engine reads that
 /// key as a path inside the archive. The loose file beside the compile is not
 /// touched. `smtFileName0` needs no change, because the engine looks for the
 /// tile file in the folder of the `.smf`.
-pub fn pack_map(dir: &Path, name: &str) -> Result<Packed, String> {
+pub fn pack_map(dir: &Path, name: &str, format: Format) -> Result<Packed, String> {
     let name = name.trim();
     if name.is_empty() || name.contains(['/', '\\']) || name == "." || name == ".." {
         return Err(format!("\"{name}\" is not a usable map name"));
@@ -481,18 +501,26 @@ pub fn pack_map(dir: &Path, name: &str) -> Result<Packed, String> {
     }
     let contents = contents(dir, name)?;
 
-    let sdz = dir.join(format!("{name}.sdz"));
-    let tmp = dir.join(format!("{name}.sdz.tmp"));
+    let ext = format.extension();
+    let archive = dir.join(format!("{name}.{ext}"));
+    let tmp = dir.join(format!("{name}.{ext}.tmp"));
     let mut files = Vec::new();
-    if let Err(e) = write_zip(&tmp, &mut files, &contents) {
+    let written = match format {
+        Format::Sdz => write_zip(&tmp, &mut files, &contents),
+        Format::Sd7 => write_7z(&tmp, &mut files, &contents),
+    };
+    if let Err(e) = written {
         let _ = std::fs::remove_file(&tmp);
         return Err(e);
     }
-    std::fs::rename(&tmp, &sdz).map_err(|e| {
+    std::fs::rename(&tmp, &archive).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
-        format!("could not replace {}: {e}", sdz.display())
+        format!("could not replace {}: {e}", archive.display())
     })?;
-    Ok(Packed { path: sdz, files })
+    Ok(Packed {
+        path: archive,
+        files,
+    })
 }
 
 fn write_zip(tmp: &Path, files: &mut Vec<String>, contents: &Contents) -> Result<(), String> {
@@ -533,6 +561,41 @@ fn write_zip(tmp: &Path, files: &mut Vec<String>, contents: &Contents) -> Result
         )?;
     }
     zip.finish()
+        .map_err(|e| format!("could not finish {}: {e}", tmp.display()))?;
+    Ok(())
+}
+
+/// Each file is compressed on its own (non-solid), so the engine and coilbox
+/// can read one without unpacking those before it. `push_archive_entry` does
+/// that, where `push_archive_entries` would make a solid block.
+fn write_7z(tmp: &Path, files: &mut Vec<String>, contents: &Contents) -> Result<(), String> {
+    use sevenz_rust2::{ArchiveEntry, ArchiveWriter};
+    let mut archive = ArchiveWriter::create(tmp)
+        .map_err(|e| format!("could not create {}: {e}", tmp.display()))?;
+    let mut add = |entry: &str, from: Option<&mut dyn std::io::Read>| -> Result<(), String> {
+        archive
+            .push_archive_entry(ArchiveEntry::new_file(entry), from)
+            .map_err(|e| format!("could not add {entry}: {e}"))?;
+        files.push(entry.to_string());
+        Ok(())
+    };
+
+    for r in &contents.entries {
+        if let (Some(info), "mapinfo.lua") = (&contents.mapinfo, r.archive_path.as_str()) {
+            add(&r.archive_path, Some(&mut info.as_bytes()))?;
+            continue;
+        }
+        let read = |e: std::io::Error| format!("could not read {}: {e}", r.source.display());
+        let mut from = std::fs::File::open(&r.source).map_err(read)?;
+        // 7-Zip records an empty file as one with no data stream.
+        let empty = from.metadata().map_err(read)?.len() == 0;
+        add(
+            &r.archive_path,
+            (!empty).then_some(&mut from as &mut dyn std::io::Read),
+        )?;
+    }
+    archive
+        .finish()
         .map_err(|e| format!("could not finish {}: {e}", tmp.display()))?;
     Ok(())
 }
@@ -626,7 +689,7 @@ mod tests {
     #[test]
     fn packs_a_compiled_map_the_engine_can_load() {
         let dir = compiled_dir("ok");
-        let packed = pack_map(&dir, "MyMap").unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
         assert_eq!(packed.path, dir.join("MyMap.sdz"));
         assert_eq!(
             packed.files,
@@ -674,7 +737,7 @@ mod tests {
         )
         .unwrap();
         std::fs::write(dir.join("maps/skybox.jpg"), b"sky").unwrap();
-        let packed = pack_map(&dir, "MyMap").unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
         assert_eq!(
             packed.files,
             [
@@ -693,7 +756,7 @@ mod tests {
     fn the_map_document_stays_out_of_the_archive() {
         let dir = compiled_dir("map-doc");
         std::fs::write(dir.join("coilbox-map.json"), "{\"version\":1}").unwrap();
-        let packed = pack_map(&dir, "MyMap").unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
         assert!(!packed.files.iter().any(|f| f.contains("coilbox-map")));
 
         let root =
@@ -711,7 +774,7 @@ mod tests {
             "return { mapfile = \"MyMap.smf\" }",
         )
         .unwrap();
-        let packed = pack_map(&maps, "MyMap").unwrap();
+        let packed = pack_map(&maps, "MyMap", Format::Sdz).unwrap();
         assert!(packed.files.contains(&"mapconfig/b.lua".to_string()));
         assert!(!packed.files.iter().any(|f| f.contains("coilbox-map")));
         let _ = std::fs::remove_dir_all(&dir);
@@ -752,7 +815,7 @@ mod tests {
         )
         .unwrap();
 
-        let packed = pack_map(&maps, "MyMap").unwrap();
+        let packed = pack_map(&maps, "MyMap", Format::Sdz).unwrap();
         assert_eq!(
             packed.files,
             [
@@ -826,7 +889,7 @@ mod tests {
         )
         .unwrap();
 
-        let packed = pack_map(&maps, "MyMap").unwrap();
+        let packed = pack_map(&maps, "MyMap", Format::Sdz).unwrap();
         assert_eq!(
             packed.files,
             [
@@ -878,7 +941,7 @@ mod tests {
             "local a = VFS.Include(\"mapconfig/a.lua\")\nreturn { mapfile = \"MyMap.smf\" }",
         )
         .unwrap();
-        let packed = pack_map(&maps, "MyMap").unwrap();
+        let packed = pack_map(&maps, "MyMap", Format::Sdz).unwrap();
         assert_eq!(
             packed.files,
             [
@@ -913,7 +976,7 @@ mod tests {
             "return { mapfile = \"MyMap.smf\" }",
         )
         .unwrap();
-        let packed = pack_map(&out, "MyMap").unwrap();
+        let packed = pack_map(&out, "MyMap", Format::Sdz).unwrap();
         for want in [
             "mapconfig/map_startboxes.lua",
             "LuaGaia/main.lua",
@@ -958,7 +1021,7 @@ mod tests {
         std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
         // A user who can read it anyway (root) cannot show the failure.
         let readable = std::fs::read_dir(&locked).is_ok();
-        let result = pack_map(&maps, "MyMap");
+        let result = pack_map(&maps, "MyMap", Format::Sdz);
         std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
         if !readable {
             let err = result.unwrap_err();
@@ -979,7 +1042,7 @@ mod tests {
         std::fs::create_dir_all(dir.join("LuaGaia")).unwrap();
         std::fs::write(dir.join("LuaGaia/main.lua"), "return {}").unwrap();
         std::fs::write(dir.join("mapoptions.lua"), "return {}").unwrap();
-        let packed = pack_map(&dir, "MyMap").unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
         assert_eq!(
             packed.files,
             [
@@ -1011,7 +1074,7 @@ mod tests {
         )
         .unwrap();
 
-        let packed = pack_map(&dir, "MyMap").unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
         assert_eq!(
             packed.files,
             [
@@ -1044,7 +1107,7 @@ mod tests {
             "return { mapfile = \"MyMap.smf\", atmosphere = { skyBox = \"sky.dds\" } }",
         )
         .unwrap();
-        let packed = pack_map(&maps, "MyMap").unwrap();
+        let packed = pack_map(&maps, "MyMap", Format::Sdz).unwrap();
         let mut zip = zip::ZipArchive::new(std::fs::File::open(&packed.path).unwrap()).unwrap();
         let mut sky = String::new();
         std::io::Read::read_to_string(&mut zip.by_name("maps/sky.dds").unwrap(), &mut sky).unwrap();
@@ -1072,7 +1135,7 @@ mod tests {
             "local a = VFS.DirList(\"cfg\")\nlocal b = VFS.DirList(\"flat/\", \"*.lua\", nil, false)\nlocal c = VFS.DirList(\"tree\", \"*.lua\", VFS.MAP, true)\nreturn { mapfile = \"MyMap.smf\" }",
         )
         .unwrap();
-        let packed = pack_map(&dir, "MyMap").unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
         assert_eq!(
             packed.files,
             [
@@ -1111,7 +1174,7 @@ mod tests {
             "local c = VFS.DirList(\"tree\", \"*.lua\", nil, true)\nreturn { mapfile = \"MyMap.smf\" }",
         )
         .unwrap();
-        let packed = pack_map(&dir, "MyMap").unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
         assert_eq!(
             packed.files,
             [
@@ -1148,7 +1211,7 @@ mod tests {
             "return { mapfile = \"MyMap.smf\", x = VFS.Include(\"mapconfig/bad.lua\") }",
         )
         .unwrap();
-        let err = pack_map(&dir, "MyMap").unwrap_err();
+        let err = pack_map(&dir, "MyMap", Format::Sdz).unwrap_err();
         assert!(err.contains("bad.lua"), "{err}");
         assert!(err.contains("could not scan"), "{err}");
         assert!(err.contains("unterminated string"), "{err}");
@@ -1171,7 +1234,7 @@ mod tests {
             "return {\n  mapfile = \"MyMap.smf\", a = \"maps/my--sky.dds\", b = [[maps/long.dds]],\n  -- c = \"maps/commented.dds\"\n}\n",
         )
         .unwrap();
-        let packed = pack_map(&dir, "MyMap").unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
         assert_eq!(
             packed.files,
             [
@@ -1193,7 +1256,7 @@ mod tests {
             "return {\r\n  mapfile = \"MyMap.smf\",\r\n  a = [[\r\nmaps/sky.dds]],\r\n}\r\n",
         )
         .unwrap();
-        let packed = pack_map(&dir, "MyMap").unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
         assert!(packed.files.contains(&"maps/sky.dds".to_string()));
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -1202,7 +1265,7 @@ mod tests {
     fn packing_without_a_mapinfo_names_what_to_do() {
         let dir = compiled_dir("nomi");
         std::fs::remove_file(dir.join("mapinfo.lua")).unwrap();
-        let err = pack_map(&dir, "MyMap").unwrap_err();
+        let err = pack_map(&dir, "MyMap", Format::Sdz).unwrap_err();
         assert!(err.contains("Write mapinfo.lua first"), "{err}");
         assert!(!dir.join("MyMap.sdz").exists());
         let _ = std::fs::remove_dir_all(&dir);
@@ -1212,9 +1275,11 @@ mod tests {
     fn packing_before_a_compile_or_with_a_path_for_a_name_is_refused() {
         let dir = compiled_dir("nocompile");
         std::fs::remove_file(dir.join("MyMap.smt")).unwrap();
-        assert!(pack_map(&dir, "MyMap").unwrap_err().contains("Compile"));
-        assert!(pack_map(&dir, "../MyMap").is_err());
-        assert!(pack_map(&dir, " ").is_err());
+        assert!(pack_map(&dir, "MyMap", Format::Sdz)
+            .unwrap_err()
+            .contains("Compile"));
+        assert!(pack_map(&dir, "../MyMap", Format::Sdz).is_err());
+        assert!(pack_map(&dir, " ", Format::Sdz).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1241,5 +1306,38 @@ mod tests {
                 .ends_with("maps/mymap.smf"),
             "found {smf:?}"
         );
+    }
+
+    #[test]
+    fn an_sd7_holds_what_the_sdz_holds_and_is_not_solid() {
+        let dir = compiled_dir("sd7");
+        std::fs::create_dir_all(dir.join("features")).unwrap();
+        std::fs::write(dir.join("features/empty.lua"), b"").unwrap();
+        std::fs::write(dir.join("features/rock.lua"), "return {}").unwrap();
+
+        let sdz = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
+        let sd7 = pack_map(&dir, "MyMap", Format::Sd7).unwrap();
+        assert_eq!(sd7.path, dir.join("MyMap.sd7"));
+        assert!(!dir.join("MyMap.sd7.tmp").exists());
+        assert_eq!(sd7.files, sdz.files);
+
+        let archive = sevenz_rust2::Archive::open(&sd7.path).unwrap();
+        assert!(!archive.is_solid);
+        let names: Vec<&str> = archive.files.iter().map(|f| f.name()).collect();
+        assert_eq!(names, sd7.files);
+
+        let (from_sdz, from_sd7) = (dir.join("from-sdz"), dir.join("from-sd7"));
+        extract_archive(&sdz.path, &from_sdz).unwrap();
+        extract_archive(&sd7.path, &from_sd7).unwrap();
+        for file in &sd7.files {
+            assert_eq!(
+                std::fs::read(from_sd7.join(file)).unwrap(),
+                std::fs::read(from_sdz.join(file)).unwrap(),
+                "{file}"
+            );
+        }
+        let info = std::fs::read_to_string(from_sd7.join("mapinfo.lua")).unwrap();
+        assert!(info.contains("mapfile = \"maps/MyMap.smf\""), "{info}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

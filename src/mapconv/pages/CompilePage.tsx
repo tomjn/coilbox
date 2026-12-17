@@ -144,6 +144,7 @@ import { makeMinimap } from "../minimapRender";
 import type { Heights } from "../playability";
 import { type ProblemPlace, unfitSpotText } from "../problems";
 import { useMapProjects } from "../projects";
+import type { PackageFormat } from "../publishName";
 import {
   clearedForRecompile,
   fillSources,
@@ -486,6 +487,10 @@ export default function CompilePage() {
   const [boxFile, setBoxFile] = useState<FeaturePlacerResult | null>(null);
   const [boxError, setBoxError] = useState<string | null>(null);
   const [packaging, setPackaging] = useState(false);
+  const [packageFormat, setPackageFormat] = useSetting<PackageFormat>(
+    "mapconv.packageFormat",
+    "sdz",
+  );
   const [packResult, setPackResult] = useState<{
     path: string;
     files: string[];
@@ -1112,6 +1117,7 @@ export default function CompilePage() {
     const packed = await mcPackMap({
       outDir: compiled.outDir,
       outSuffix: compiled.outSuffix,
+      format: packageFormat,
     });
     setPackResult(packed);
     return packed.path;
@@ -3091,6 +3097,22 @@ export default function CompilePage() {
                 </BarLabel>
               </Button>
             </BarTip>
+            <OptionSelect
+              size="sm"
+              className="w-20"
+              ariaLabel={t`Package format`}
+              value={packageFormat}
+              onValueChange={(next) => {
+                // The archive packaged before is the other kind.
+                clearPackage();
+                setPackageFormat(next as PackageFormat);
+              }}
+              disabled={testing || publishing || packaging || installing}
+              options={[
+                { value: "sdz", label: ".sdz" },
+                { value: "sd7", label: ".sd7" },
+              ]}
+            />
             <PublishButton
               stages={stages}
               state={publish}
@@ -3107,6 +3129,7 @@ export default function CompilePage() {
                 folder: docFolder,
                 seedFrom: mapinfoSeed,
                 packagePath: packResult?.path,
+                format: packageFormat,
               }}
             />
             <Popover

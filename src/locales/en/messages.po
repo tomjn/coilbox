@@ -33161,6 +33161,10 @@ msgstr "Package"
 msgid "package {rapidPackage} via {rapidTag}"
 msgstr "package {rapidPackage} via {rapidTag}"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Package format"
+msgstr "Package format"
+
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Package tweak project"
 msgstr "Package tweak project"
