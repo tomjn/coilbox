@@ -29,7 +29,9 @@ Most of the tools here are hidden until you turn them on under Tools in Settings
 
 ## Maps
 
-- [Compile and decompile maps](mapping-tools.md). Build a map for the engine from your images with Mapping tools, take an existing map apart, and check it in a 3D preview.
+- [Compile and decompile maps](mapping-tools.md). What each part of Mapping tools is for: the 3D view, its tools and layers, the settings panel, the action bar, and taking an existing map apart.
+- [Make a map from start to finish](make-a-map.md). Follow one small map from a new project through metal, start boxes and features to a test match and the hub.
+- [Coming from PyMapConv](from-pymapconv.md). Where each PyMapConv option and helper script is in coilbox, and which have no match.
 
 ## Units
 
