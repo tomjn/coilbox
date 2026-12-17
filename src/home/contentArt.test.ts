@@ -28,6 +28,7 @@ vi.mock("../multiplayer/chat/mentionCue", () => ({
   triggerMentionCue: () => {},
 }));
 
+import type { CampaignArt } from "../campaign/art";
 import type { Campaign, CampaignMission } from "../campaign/model";
 import { readProgressFile } from "../campaign/progress";
 import { unitsyncMinimap } from "../content/bindings";
@@ -49,6 +50,7 @@ import {
   encodeRemembered,
   forgetContentArt,
   gamePick,
+  lastPlayedCampaign,
   loadContentArt,
   PICK_PRIORITY,
   picksKey,
@@ -102,6 +104,19 @@ function campaign(over: Partial<Campaign> = {}): Campaign {
     ...over,
   } as Campaign;
 }
+
+/** A campaign's resolved pictures, as `useCampaignArtList` hands them over. */
+const mapArt = (mapName: string): CampaignArt => ({
+  from: "map",
+  url: `coilbox://localhost/unitsyncthumb/${mapName}.png`,
+  video: false,
+  mapName,
+});
+const imageArt = (url: string): CampaignArt => ({
+  from: "cover",
+  url,
+  video: false,
+});
 
 /** An install with nothing scanned, for the picks that do not read a collection. */
 const noCollections = { maps: [], games: [] };
@@ -173,178 +188,45 @@ describe("replayPick", () => {
   });
 });
 
-describe("campaignPicks", () => {
-  it("shows the map of the mission you last played", () => {
-    const progress = progressOf({
-      c1: {
-        completedMissionIds: ["m1"],
-        lastPlayedMissionId: "m1",
-        updatedAt: "2026-08-01T09:32:25.999Z",
-      },
-    });
-    expect(campaignPicks([{ campaign: campaign() }], progress)).toEqual([
-      { kind: "map", mapName: "Bismuth Valley v2.4.1" },
-    ]);
+describe("lastPlayedCampaign", () => {
+  const record = (updatedAt: string) => ({
+    completedMissionIds: ["m1"],
+    lastPlayedMissionId: "m1",
+    updatedAt,
   });
+  const older = { campaign: campaign({ id: "c0" }) };
+  const recent = { campaign: campaign() };
 
-  it("still answers once every mission is complete", () => {
-    // The install this was written against has exactly this shape, and it is why
-    // the pick reads `lastPlayedMissionId` rather than going through the resume
-    // collector, which has nothing to offer a finished campaign.
-    const finished = progressOf({
-      c1: {
-        completedMissionIds: ["m1"],
-        lastPlayedMissionId: "m1",
-        updatedAt: "2026-08-01T09:32:25.999Z",
-      },
-    });
-    expect(campaignPicks([{ campaign: campaign() }], finished)).toHaveLength(1);
-  });
-
-  it("prefers the campaign touched most recently, whichever order it is in", () => {
+  it("takes the campaign touched most recently, whichever order it is in", () => {
     // Asserted both ways round. With only one order, a pick that ignored the
     // timestamps entirely and took the last campaign in the list would still
     // give the right answer, and the test would pass with the rule gone.
-    const older = campaign({
-      id: "c0",
-      missions: [
-        mission({
-          id: "m0",
-          snapshot: { ...mission().snapshot, mapName: "Old Map" },
-        }),
-      ],
-    });
-    const recent = campaign();
     const progress = progressOf({
-      c0: {
-        completedMissionIds: [],
-        lastPlayedMissionId: "m0",
-        updatedAt: "2026-01-01T00:00:00Z",
-      },
-      c1: {
-        completedMissionIds: [],
-        lastPlayedMissionId: "m1",
-        updatedAt: "2026-08-01T00:00:00Z",
-      },
+      c0: record("2026-01-01T00:00:00Z"),
+      c1: record("2026-08-01T00:00:00Z"),
     });
-    const expected = [{ kind: "map", mapName: "Bismuth Valley v2.4.1" }];
-    expect(
-      campaignPicks([{ campaign: older }, { campaign: recent }], progress),
-    ).toEqual(expected);
-    expect(
-      campaignPicks([{ campaign: recent }, { campaign: older }], progress),
-    ).toEqual(expected);
+    expect(lastPlayedCampaign([older, recent], progress)).toBe(recent);
+    expect(lastPlayedCampaign([recent, older], progress)).toBe(recent);
   });
 
   it("drops a campaign with an unreadable timestamp", () => {
-    const progress = progressOf({
-      c1: { completedMissionIds: [], lastPlayedMissionId: "m1", updatedAt: "" },
-    });
-    expect(campaignPicks([{ campaign: campaign() }], progress)).toEqual([]);
+    const progress = progressOf({ c1: record("") });
+    expect(lastPlayedCampaign([recent], progress)).toBeUndefined();
   });
 
   it("answers nothing for a campaign you have never opened", () => {
-    expect(campaignPicks([{ campaign: campaign() }], progressOf())).toEqual([]);
+    expect(lastPlayedCampaign([recent], progressOf())).toBeUndefined();
   });
+});
 
-  it("answers nothing when the played mission names no map", () => {
-    const noMap = campaign({
-      missions: [mission({ snapshot: { ...mission().snapshot, mapName: "" } })],
-    });
-    const progress = progressOf({
-      c1: {
-        completedMissionIds: [],
-        lastPlayedMissionId: "m1",
-        updatedAt: "2026-08-01T00:00:00Z",
-      },
-    });
-    expect(campaignPicks([{ campaign: noMap }], progress)).toEqual([]);
-  });
-
-  const played = progressOf({
-    c1: {
-      completedMissionIds: [],
-      lastPlayedMissionId: "m1",
-      updatedAt: "2026-08-01T00:00:00Z",
-    },
-  });
-  const map = { kind: "map", mapName: "Bismuth Valley v2.4.1" };
-  const panorama = {
-    kind: "image",
-    url: "coilbox://localhost/campaignimage/c1/pano.jpg",
-  };
-  const background = {
-    kind: "image",
-    url: "coilbox://localhost/campaignimage/c1/back.jpg",
-  };
-
-  it("offers the panorama, then the background, then the map", () => {
-    const art = campaign({
-      background: { kind: "file", file: "back.jpg" },
-      missions: [mission({ panorama: { kind: "file", file: "pano.jpg" } })],
-    });
-    expect(campaignPicks([{ campaign: art }], played)).toEqual([
-      panorama,
-      background,
-      map,
+describe("campaignPicks", () => {
+  it("offers each picture in order, a map as a map pick", () => {
+    expect(
+      campaignPicks([imageArt("coilbox://c"), mapArt("Tabula-v6")]),
+    ).toEqual([
+      { kind: "image", url: "coilbox://c" },
+      { kind: "map", mapName: "Tabula-v6" },
     ]);
-  });
-
-  it("reads each kind of image ref", () => {
-    const art = campaign({
-      background: { kind: "data", dataUri: "data:image/png;base64,AAAA" },
-      missions: [
-        mission({ panorama: { kind: "local", path: "images/my pano.jpg" } }),
-      ],
-    });
-    expect(campaignPicks([{ campaign: art }], played)).toEqual([
-      {
-        kind: "image",
-        url: "coilbox://localhost/portable/images/my%20pano.jpg",
-      },
-      { kind: "image", url: "data:image/png;base64,AAAA" },
-      map,
-    ]);
-  });
-
-  it("leaves out a video, which a card's image cannot draw", () => {
-    const art = campaign({
-      background: { kind: "file", file: "loop.mp4" },
-      missions: [mission({ panorama: { kind: "local", path: "intro.webm" } })],
-    });
-    expect(campaignPicks([{ campaign: art }], played)).toEqual([map]);
-  });
-
-  it("ignores a panorama a live preview has replaced", () => {
-    const art = campaign({
-      missions: [
-        mission({
-          panorama: { kind: "file", file: "pano.jpg" },
-          panoramaMap: {} as CampaignMission["panoramaMap"],
-        }),
-      ],
-    });
-    expect(campaignPicks([{ campaign: art }], played)).toEqual([map]);
-  });
-
-  it("still shows the background once the played mission has gone", () => {
-    const art = campaign({
-      background: { kind: "file", file: "back.jpg" },
-      missions: [],
-    });
-    expect(campaignPicks([{ campaign: art }], played)).toEqual([background]);
-  });
-
-  it("shows art on a mission that names no map", () => {
-    const art = campaign({
-      missions: [
-        mission({
-          panorama: { kind: "file", file: "pano.jpg" },
-          snapshot: { ...mission().snapshot, mapName: "" },
-        }),
-      ],
-    });
-    expect(campaignPicks([{ campaign: art }], played)).toEqual([panorama]);
   });
 });
 
@@ -555,24 +437,11 @@ describe("contentPicks", () => {
     draft: { gameName: "Metal Factions v2.58", mapName: SHARED },
     replays: [{ mapName: SHARED }],
     campaigns: [{ campaign: campaign() }],
-    progress: progressOf({
-      c1: {
-        completedMissionIds: ["m1"],
-        lastPlayedMissionId: "m1",
-        updatedAt: "2026-08-01T09:32:25.999Z",
-      },
-    }),
+    campaignArt: [mapArt("Bismuth Valley v2.4.1")],
     scenarios: [{ scenario: { id: "s1", setup: { mapName: SHARED } } }],
     maps: [{ name: SHARED }, { name: "Isthmus v3" }],
     games: [{ name: "Metal Factions v2.58" }],
   };
-
-  /** The campaign fixture's own mission, moved onto the shared map. */
-  const sharedCampaign = campaign({
-    missions: [
-      mission({ snapshot: { ...mission().snapshot, mapName: SHARED } }),
-    ],
-  });
 
   it("hands the shared map to Singleplayer alone", () => {
     // The reported defect: these four all resolve the same map on this install.
@@ -580,7 +449,7 @@ describe("contentPicks", () => {
     // illustrations, which are four different pictures.
     const picks = contentPicks({
       ...populated,
-      campaigns: [{ campaign: sharedCampaign }],
+      campaignArt: [mapArt(SHARED)],
     });
     expect(picks.get("play.skirmish")).toEqual({
       kind: "map",
@@ -655,7 +524,7 @@ describe("contentPicks", () => {
         draft: emptyDraft,
         replays: [],
         campaigns: [],
-        progress: progressOf(),
+        campaignArt: [],
         scenarios: [],
         ...noCollections,
       }).size,
@@ -675,7 +544,7 @@ describe("contentPicks", () => {
     // never paint it.
     const picks = contentPicks({
       ...populated,
-      campaigns: [{ campaign: sharedCampaign }],
+      campaignArt: [mapArt(SHARED)],
       overridden: new Set(["play.skirmish"]),
     });
     expect(picks.has("play.skirmish")).toBe(false);
@@ -783,13 +652,10 @@ describe("a campaign's own art on the page", () => {
     draft: emptyDraft,
     replays: [],
     campaigns: [{ campaign: art }],
-    progress: progressOf({
-      c1: {
-        completedMissionIds: [],
-        lastPlayedMissionId: "m1",
-        updatedAt: "2026-08-01T00:00:00Z",
-      },
-    }),
+    campaignArt: [
+      imageArt("coilbox://localhost/campaignimage/c1/pano.jpg"),
+      mapArt("Bismuth Valley v2.4.1"),
+    ],
     scenarios: [{ scenario: { id: "s1", setup: { mapName: "Tabula-v6" } } }],
     ...noCollections,
   };
@@ -837,7 +703,7 @@ describe("picksKey", () => {
       draft: { gameName: "g", mapName: "Map A" },
       replays: [],
       campaigns: [],
-      progress: progressOf(),
+      campaignArt: [],
       scenarios: [],
       ...noCollections,
     });
@@ -845,7 +711,7 @@ describe("picksKey", () => {
       draft: { gameName: "g", mapName: "Map A" },
       replays: [],
       campaigns: [],
-      progress: progressOf(),
+      campaignArt: [],
       scenarios: [],
       ...noCollections,
     });
@@ -853,7 +719,7 @@ describe("picksKey", () => {
       draft: { gameName: "g", mapName: "Map B" },
       replays: [],
       campaigns: [],
-      progress: progressOf(),
+      campaignArt: [],
       scenarios: [],
       ...noCollections,
     });
@@ -1036,7 +902,7 @@ describe("pruneRemembered", () => {
       draft: { gameName: "MF", mapName: "Tabula-v6" },
       replays: [],
       campaigns: [],
-      progress: progressOf(),
+      campaignArt: [],
       scenarios: [],
       ...noCollections,
     });
@@ -1120,6 +986,19 @@ describe("remembering a campaign's art", () => {
       new Map(),
     );
     expect([...next.keys()]).toEqual(["scenario.list"]);
+  });
+
+  it("drops the old picture of a card whose new one is not written", () => {
+    // Carrying it would paint the last campaign's cover on every launch after
+    // one whose card was a generated picture.
+    const next = rememberedFrom(
+      new Map([["campaign.list", "data:image/svg+xml,x"]]),
+      new Map<string, ContentPick>([
+        ["campaign.list", { kind: "image", url: "data:image/svg+xml,x" }],
+      ]),
+      new Map([["campaign.list", { pick: { kind: "image", url }, url }]]),
+    );
+    expect(next.size).toBe(0);
   });
 });
 

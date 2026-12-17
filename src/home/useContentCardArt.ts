@@ -12,8 +12,10 @@
  * the property `art.ts` was built around.
  */
 
+import { useTheme } from "@picoframe/frame";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCampaignProgress, useCampaigns } from "../campaign/campaigns";
+import { useCampaignArtList } from "../campaign/useCampaignArt";
 import { useConquestState, useGalaxies } from "../conquest/conquests";
 import type { MinimapResult } from "../content/bindings";
 import {
@@ -36,6 +38,7 @@ import {
   contentArtVersion,
   contentPicks,
   GALAXY_ART_TOOLS,
+  lastPlayedCampaign,
   picksKey,
   publishContentArt,
   publishGalaxyArt,
@@ -170,11 +173,18 @@ export function useContentCardArt(claimed: readonly ContentPick[] = []): void {
     selected?.rootPath,
   );
 
+  const { resolved: scheme } = useTheme();
+  const campaignArt = useCampaignArtList(
+    lastPlayedCampaign(campaigns, progress),
+    "card",
+    scheme,
+  );
+
   const picks = contentPicks({
     draft,
     replays,
     campaigns,
-    progress,
+    campaignArt,
     scenarios,
     maps: scan?.maps ?? [],
     games: scan?.games ?? [],

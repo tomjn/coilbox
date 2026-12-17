@@ -198,6 +198,35 @@ describe("the campaigns this one requires", () => {
     expect(saved().requires).toEqual([{ id: "first", title: "Chapter one" }]);
   });
 
+  it("names one game for two versions of it, and counts different games", () => {
+    const on = (
+      id: string,
+      title: string,
+      games: string[],
+    ): LoadedCampaign => ({
+      campaign: campaign(id, title, {
+        missions: games.map(
+          (gameName, i) =>
+            ({
+              id: `m${i}`,
+              snapshot: { gameName },
+            }) as Campaign["missions"][number],
+        ),
+      }),
+      source: "local",
+    });
+    show({}, [
+      on("c2", "Versions", ["XTA 9.1", "XTA 9.2"]),
+      on("c3", "Mixed", ["XTA 9.1", "BAR 1.0"]),
+    ]);
+
+    expect(
+      openPicker()
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["VersionsXTA 9.1 · Yours", "Mixed2 games · Yours"]);
+  });
+
   it("removes one, and drops the field with the last", async () => {
     show({ requires: [{ id: "first", title: "Old name" }] }, [chapterOne]);
 

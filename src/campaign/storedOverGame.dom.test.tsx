@@ -50,7 +50,7 @@ vi.mock("./images", () => ({
 }));
 vi.mock("./units", () => ({ writeCarriedCopies: async () => {} }));
 
-import { campaignPicks, scenarioPicks } from "../home/contentArt";
+import { scenarioPicks } from "../home/contentArt";
 import { campaignImageUrl, campaignMediaUrl } from "../lib/assetUrl";
 import { refreshCampaigns } from "./campaigns";
 import { duplicateCampaign } from "./duplicate";
@@ -61,7 +61,6 @@ import {
 } from "./gameCampaigns";
 import type { Campaign } from "./model";
 import { resolvePanoramaDataUri, useCampaignImage } from "./panorama";
-import { readProgressFile } from "./progress";
 import { ensureCampaignScenarioMedia } from "./scenarioMedia";
 import { wrapCampaignForExport } from "./transfer";
 
@@ -130,27 +129,6 @@ async function store(...ids: string[]) {
   await refreshCampaigns();
 }
 
-/** What the home page would draw for a campaign last played at its mission. */
-function cardArt(id: string) {
-  const campaigns = [{ campaign: campaignDocument(id) }];
-  return {
-    campaign: campaignPicks(
-      campaigns,
-      readProgressFile(
-        JSON.stringify({
-          campaigns: {
-            [id]: {
-              lastPlayedMissionId: "m1",
-              updatedAt: "2026-11-02T00:00:00.000Z",
-            },
-          },
-        }),
-      ),
-    ),
-    scenario: scenarioPicks([{ scenario }], campaigns),
-  };
-}
-
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -208,13 +186,16 @@ describe("a stored campaign sharing a game campaign's id", () => {
     expect(mocks.scenarioGameCampaignFile).not.toHaveBeenCalled();
   });
 
-  it("has its stored art on the home cards", async () => {
+  it("has its stored art on the scenario's home card", async () => {
     await shipInGame("cards");
     await store("cards");
     const url = campaignImageUrl("cards", "landing.png");
 
-    expect(cardArt("cards").campaign[0]).toEqual({ kind: "image", url });
-    expect(cardArt("cards").scenario[0]).toEqual({ kind: "image", url });
+    const campaigns = [{ campaign: campaignDocument("cards") }];
+    expect(scenarioPicks([{ scenario }], campaigns)[0]).toEqual({
+      kind: "image",
+      url,
+    });
   });
 
   it("does not have the game's dialogue clips written over its own", async () => {
