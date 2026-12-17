@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { describeError } from "@/i18n/uiError";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useUnitsyncScan } from "../content/config";
 import { createDocumentStore } from "../lib/documentStore";
 import { usePreferredTarget } from "../play/config";
@@ -207,38 +200,42 @@ export function useHasCampaigns(): boolean {
   return !loading && campaigns.length > 0;
 }
 
+const progressStore = createDocumentStore<ProgressFile>(async () => {
+  const { json } = await campaignProgressLoad({});
+  return readProgressFile(json);
+}, emptyProgressFile());
+
 /**
- * Load / save wrappers around the progress commands. Progress is stored separately
- * from campaign documents so read-only campaigns, bundled or shipped in a game,
- * still track progress, in coilbox's own data folder.
- * The document is opaque to Rust, and {@link readProgressFile} parses it.
+ * Apply `change` to the progress file, show the result to every consumer, and
+ * write it. Building on the cache rather than on a caller's copy means a change
+ * made while a game ran is not undone by its result. A failed write reads the
+ * file again, so the pages show what is on disk, and is thrown to the caller.
+ */
+async function updateProgress(
+  change: (file: ProgressFile) => ProgressFile,
+): Promise<void> {
+  const next = progressStore.publish(change(progressStore.getForWrite()));
+  try {
+    await campaignProgressSave({ json: JSON.stringify(next) });
+  } catch (e) {
+    await progressStore.refresh().catch(() => {});
+    throw e;
+  }
+}
+
+/**
+ * The shared progress file. Progress is stored separately from campaign documents
+ * so read-only campaigns, bundled or shipped in a game, still track progress, in
+ * coilbox's own data folder. The document is opaque to Rust, and
+ * {@link readProgressFile} parses it.
  */
 export function useCampaignProgress() {
-  const [progress, setProgress] = useState<ProgressFile>(emptyProgressFile);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { json } = await campaignProgressLoad({});
-      setProgress(readProgressFile(json));
-    } catch (e) {
-      setError(describeError(e));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const save = useCallback(async (next: ProgressFile) => {
-    setProgress(next);
-    await campaignProgressSave({ json: JSON.stringify(next) });
-  }, []);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-
-  return { progress, loading, error, refresh, save };
+  const { data, loading, error, refresh } = progressStore.useStore();
+  return {
+    progress: data,
+    loading,
+    error,
+    refresh,
+    update: updateProgress,
+  };
 }

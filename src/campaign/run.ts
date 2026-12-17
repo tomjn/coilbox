@@ -159,7 +159,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
   } = usePreferredTarget();
   const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
   const { running, launch } = usePlay();
-  const { progress, save } = useCampaignProgress();
+  const { progress, update } = useCampaignProgress();
   const { setProvenance } = useReplayUserState();
   const [compatSettings] = useCompatSettings();
 
@@ -178,6 +178,9 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
   // so they wait here until the result is known, automatically or from the
   // player's own Victory.
   const returnedVars = useRef<Record<string, number> | null>(null);
+  // The playthrough the last launch was made from, which takes its result
+  // however long the game ran and whichever is active by then.
+  const launchedId = useRef<string | undefined>(undefined);
 
   const atlasPacks = useMissingAtlasPacks(campaign);
   const snapshot = mission.snapshot;
@@ -258,20 +261,30 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
       setSaving(true);
       setError(null);
       try {
-        const next =
+        const playthroughId = launchedId.current;
+        await update((file) =>
           outcome === "victory"
             ? recordFinished(
                 applyVictory(
-                  progress,
+                  file,
                   campaign.id,
                   mission.id,
                   undefined,
                   returnedVars.current ?? undefined,
+                  playthroughId,
                 ),
                 campaign,
+                undefined,
+                playthroughId,
               )
-            : applyDefeat(progress, campaign.id, mission.id);
-        await save(next);
+            : applyDefeat(
+                file,
+                campaign.id,
+                mission.id,
+                undefined,
+                playthroughId,
+              ),
+        );
         setAutoDetected(auto);
         setPhase(outcome);
       } catch (e) {
@@ -285,7 +298,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
         setSaving(false);
       }
     },
-    [save, progress, campaign, mission.id],
+    [update, campaign, mission.id],
   );
 
   const start = useCallback(async () => {
@@ -294,6 +307,11 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     const map = maps.find((m) => m.name === snapshot.mapName);
     if (!game || !map || dependencyBlock) return;
     setError(null);
+    // Chosen now so the replay can be tagged with it. An unplayed campaign has
+    // none yet, and its playthrough is only saved with the result, so that a
+    // cancelled launch writes no progress.
+    launchedId.current =
+      activePlaythrough(progress, campaign.id)?.id ?? crypto.randomUUID();
     // Snapshot the replay files that exist before the engine runs, so a diff
     // afterwards finds the one this launch just wrote. A failure here (content
     // root unreadable, say) just disables detection for this run — it never
@@ -505,12 +523,12 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     async (level: Difficulty) => {
       setError(null);
       try {
-        await save(chooseDifficulty(progress, campaign.id, level));
+        await update((file) => chooseDifficulty(file, campaign.id, level));
       } catch (e) {
         setError(describeError(e));
       }
     },
-    [save, progress, campaign.id],
+    [update, campaign.id],
   );
 
   const recordVictory = useCallback(

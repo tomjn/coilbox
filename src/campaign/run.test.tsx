@@ -85,16 +85,18 @@ vi.mock("../lego/pack", () => ({
   }),
 }));
 
-// The progress store, with the plugin taken out of it. Real React state, so a
-// save re-renders the hook under test exactly as the app's own store does.
+// The progress store, with the plugin taken out of it. `progressState.file` is
+// the stored file, and real React state re-renders the hook under test after an
+// update exactly as the app's own store does.
 vi.mock("./campaigns", () => ({
   useCampaignProgress: () => {
     const [progress, setProgress] = useState(progressState.file);
-    const save = useCallback(async (next: unknown) => {
-      saved.push(next);
-      setProgress(next);
+    const update = useCallback(async (change: (file: unknown) => unknown) => {
+      progressState.file = change(progressState.file);
+      saved.push(progressState.file);
+      setProgress(progressState.file);
     }, []);
-    return { progress, save, loading: false, error: null, refresh: vi.fn() };
+    return { progress, update, loading: false, error: null, refresh: vi.fn() };
   },
 }));
 
@@ -150,7 +152,11 @@ import { toBattleConfig } from "../play/config";
 import { newScenario } from "../scenario/create";
 import type { Difficulty, Scenario } from "../scenario/model";
 import type { Campaign, CampaignMission, ProgressFile } from "./model";
-import { activePlaythrough, readProgressFile } from "./progress";
+import {
+  activePlaythrough,
+  campaignPlaythroughs,
+  readProgressFile,
+} from "./progress";
 import { useMissionRun } from "./run";
 
 /** A progress file holding these records, one playthrough each. */
@@ -746,5 +752,65 @@ describe("a campaign mission's persistent vars", () => {
       vars: { rescued: 99 },
     }));
     expect(activePlaythrough(next, "c1")?.vars).toEqual({ rescued: 4 });
+  });
+});
+
+describe("the playthrough a mission was launched from", () => {
+  const win = () => {
+    launchScenario.mockResolvedValue({
+      ok: true,
+      config: { myPlayerName: "Player" },
+      exitCode: 0,
+    });
+    detectBattleResult.mockResolvedValue({
+      outcome: "victory",
+      replay: { path: "/w/demos/m1.sdfz", filename: "m1.sdfz" },
+    });
+  };
+
+  async function play() {
+    const { campaign, mission } = campaignWith(flat());
+    const { result } = renderHook(() => useMissionRun(campaign, mission));
+    await act(async () => {
+      await result.current.start();
+    });
+    await waitFor(() => expect(result.current.phase).toBe("victory"));
+    return saved.at(-1) as ProgressFile;
+  }
+
+  it("takes the result, on top of what changed during the game", async () => {
+    progressState.file = progressAt("easy");
+    win();
+    launchScenario.mockImplementation(async () => {
+      // Another playthrough is started and another campaign finished while the
+      // engine runs.
+      const file = progressState.file as ProgressFile;
+      progressState.file = {
+        ...file,
+        campaigns: {
+          c1: {
+            activeId: "new",
+            playthroughs: [
+              ...campaignPlaythroughs(file, "c1"),
+              {
+                id: "new",
+                startedAt: "",
+                updatedAt: "",
+                completedMissionIds: [],
+              },
+            ],
+          },
+        },
+        finished: { other: "then" },
+      };
+      return { ok: true, config: { myPlayerName: "Player" }, exitCode: 0 };
+    });
+
+    const next = await play();
+    const [first, second] = campaignPlaythroughs(next, "c1");
+    expect(first.completedMissionIds).toEqual(["m1"]);
+    expect(second.completedMissionIds).toEqual([]);
+    expect(activePlaythrough(next, "c1")?.id).toBe(second.id);
+    expect(next.finished).toEqual({ other: "then", c1: expect.any(String) });
   });
 });

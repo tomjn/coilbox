@@ -54,8 +54,11 @@ vi.mock("./scenarioMedia", () => ({
 vi.mock("./campaigns", () => ({
   useCampaignProgress: () => {
     const [progress, setProgress] = useState(progressOf({}) as unknown);
-    const save = useCallback(async (next: unknown) => setProgress(next), []);
-    return { progress, save, loading: false, error: null, refresh: vi.fn() };
+    const update = useCallback(
+      async (change: (file: unknown) => unknown) => setProgress(change),
+      [],
+    );
+    return { progress, update, loading: false, error: null, refresh: vi.fn() };
   },
 }));
 

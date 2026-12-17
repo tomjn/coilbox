@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Campaign, CampaignMission, ProgressFile } from "./model";
 import {
   activePlaythrough,
+  campaignPlaythroughs,
   emptyProgressFile,
   readProgressFile,
 } from "./progress";
@@ -240,6 +241,48 @@ describe("nextAvailableMission", () => {
     const after = active(applyVictory(empty, "c", "c", NOW));
     // Nothing after index 2 -> null.
     expect(nextAvailableMission(c, after, "c")).toBeNull();
+  });
+});
+
+describe("a result for a playthrough that is not the active one", () => {
+  const file: ProgressFile = {
+    ...emptyProgressFile(),
+    campaigns: {
+      c: {
+        activeId: "new",
+        playthroughs: ["old", "new"].map((id) => ({
+          id,
+          startedAt: "",
+          updatedAt: "",
+          completedMissionIds: [],
+        })),
+      },
+    },
+  };
+  const completed = (next: ProgressFile) =>
+    campaignPlaythroughs(next, "c").map((p) => p.completedMissionIds);
+
+  it("goes to the named one and leaves the active one active", () => {
+    const next = applyVictory(file, "c", "m1", NOW, undefined, "old");
+
+    expect(completed(next)).toEqual([["m1"], []]);
+    expect(activePlaythrough(next, "c")?.id).toBe("new");
+    expect(
+      activePlaythrough(applyDefeat(file, "c", "m1", NOW, "old"), "c")?.id,
+    ).toBe("new");
+  });
+
+  it("can finish the campaign", () => {
+    const story = {
+      id: "c",
+      missions: [{ id: "m1" }],
+    } as Campaign;
+    const next = applyVictory(file, "c", "m1", NOW, undefined, "old");
+
+    expect(recordFinished(next, story, NOW).finished).toEqual({});
+    expect(recordFinished(next, story, NOW, "old").finished).toEqual({
+      c: NOW,
+    });
   });
 });
 
