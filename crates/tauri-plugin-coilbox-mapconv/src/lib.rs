@@ -1842,6 +1842,37 @@ fn write_metal_png(directory: &Path, mapfile: &str) -> Result<(), String> {
         .map_err(|e| format!("could not write metalmap.png: {e}"))
 }
 
+/// Write `vegmap.png` in `directory` from the `.smf`'s grass map, which
+/// `mapdecompile` does not extract (#6160). A map with no grass writes nothing:
+/// no header and a grass map of zeros compile to the same map.
+///
+/// The image is grey except for 91, 182 and 203. `mapcompile` takes a pixel's
+/// brightness and reads a grey one of those as one less, so their blue is one
+/// higher, which it reads back exactly.
+fn write_grass_png(directory: &Path, mapfile: &str) -> Result<(), String> {
+    let Some((width, height, grass)) = smf::read_smf_grass(&directory.join(mapfile))? else {
+        return Ok(());
+    };
+    if grass.iter().all(|&v| v == 0) {
+        return Ok(());
+    }
+    let misread = |v: u8| matches!(v, 91 | 182 | 203);
+    let coloured = grass.iter().any(|&v| misread(v));
+    let image = image::GrayImage::from_raw(width, height, grass)
+        .ok_or("the grass map is the wrong size")?;
+    let path = directory.join("vegmap.png");
+    if coloured {
+        image::RgbImage::from_fn(width, height, |x, y| {
+            let v = image.get_pixel(x, y)[0];
+            image::Rgb([v, v, v + u8::from(misread(v))])
+        })
+        .save(path)
+    } else {
+        image.save(path)
+    }
+    .map_err(|e| format!("could not write vegmap.png: {e}"))
+}
+
 /// Resolve the decompile target into a `(directory, mapfile)` pair, extracting a
 /// `.sdz`/`.sd7` archive next to itself first. Runs on the blocking thread.
 fn prepare_decompile(input: &Path, on_log: &Channel<LogLine>) -> Result<(PathBuf, String), String> {
@@ -1979,6 +2010,11 @@ async fn mc_decompile<R: Runtime>(
             if let Err(e) = write_metal_png(&directory, &mapfile) {
                 return Ok(CliResult::err(format!(
                     "could not write the metal map the right way round: {e}"
+                )));
+            }
+            if let Err(e) = write_grass_png(&directory, &mapfile) {
+                return Ok(CliResult::err(format!(
+                    "could not write the grass map: {e}"
                 )));
             }
             CliResult::ok(decompile_output(&directory, &mapfile, code))
@@ -2680,6 +2716,60 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// A 4 by 4 square map, so a 1 by 1 grass map, with a vegetation extra
+    /// header when `grass` is given, after one header of another kind.
+    fn grass_smf(dir: &Path, mapx: i32, grass: Option<&[u8]>) -> String {
+        let mut b = vec![0u8; 80];
+        b[..15].copy_from_slice(b"spring map file");
+        b[24..28].copy_from_slice(&mapx.to_le_bytes());
+        b[28..32].copy_from_slice(&4i32.to_le_bytes());
+        if let Some(grass) = grass {
+            b[76..80].copy_from_slice(&2i32.to_le_bytes());
+            for word in [12i32, 9, 0, 4, 1, 104] {
+                b.extend_from_slice(&word.to_le_bytes());
+            }
+            b.extend_from_slice(grass);
+        }
+        std::fs::write(dir.join("grass.smf"), &b).unwrap();
+        "grass.smf".into()
+    }
+
+    #[test]
+    fn the_decompiled_grass_map_holds_the_smf_values_north_row_first() {
+        let dir = temp_dir("grass-png");
+        let mapfile = grass_smf(&dir, 8, Some(&[0, 255]));
+        write_grass_png(&dir, &mapfile).unwrap();
+        let png = image::open(dir.join("vegmap.png")).unwrap();
+        assert_eq!(png.color(), image::ColorType::L8);
+        let png = png.into_luma8();
+        assert_eq!(png.dimensions(), (2, 1));
+        assert_eq!(png.into_raw(), vec![0, 255]);
+        let files = vec!["vegmap.png".to_string()];
+        assert_eq!(match_sources(&files).vegmap, files.first().cloned());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_map_with_no_grass_writes_no_grass_map() {
+        for grass in [None, Some(&[0u8, 0][..])] {
+            let dir = temp_dir("grass-none");
+            let mapfile = grass_smf(&dir, 8, grass);
+            write_grass_png(&dir, &mapfile).unwrap();
+            assert!(!dir.join("vegmap.png").exists());
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    #[test]
+    fn a_grass_map_cut_short_is_an_error() {
+        let dir = temp_dir("grass-short");
+        let mapfile = grass_smf(&dir, 8, Some(&[1]));
+        assert!(write_grass_png(&dir, &mapfile)
+            .unwrap_err()
+            .contains("grass map"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// Byte layers of a compiled `.smf` read straight from its pointers: the
     /// heights, the type map, the metal map and the features as
     /// `(name, x, z, heading)`.
@@ -2885,6 +2975,55 @@ mod tests {
                 "{name} came back upside down: {in_place} against {flipped}"
             );
         }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// #6160 end to end: compile every grass value, write the grass map the way
+    /// Decompile does, compile that, and read the same values back.
+    #[test]
+    #[ignore = "needs the SpringMapConvNG release folder holding mapcompile in COILBOX_MAPCONV_DIR"]
+    fn a_decompiled_grass_map_compiles_back_with_its_values() {
+        let compile =
+            PathBuf::from(std::env::var("COILBOX_MAPCONV_DIR").unwrap()).join("mapcompile");
+        let root = temp_dir("grass-round-trip");
+        let (first, second) = (root.join("first"), root.join("second"));
+        for d in [&first, &second] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let texture = root.join("texture.png");
+        image::RgbImage::new(1024, 1024).save(&texture).unwrap();
+        let compile_with = |grass: &Path, out: &Path| {
+            run(
+                &compile,
+                out,
+                &[
+                    "-t",
+                    &texture.to_string_lossy(),
+                    "-v",
+                    &grass.to_string_lossy(),
+                    "-o",
+                    "rt",
+                ],
+            );
+        };
+
+        // The 32 by 32 grass map of a 128 square map, holding all 256 values.
+        // The first compile misreads three of them, so put those in by hand.
+        let values: Vec<u8> = (0..32 * 32u32).map(|i| i as u8).collect();
+        let source = root.join("vegmap.png");
+        image::GrayImage::new(32, 32).save(&source).unwrap();
+        compile_with(&source, &first);
+        let mut smf = std::fs::read(first.join("rt.smf")).unwrap();
+        let at = i32::from_le_bytes(smf[88..92].try_into().unwrap()) as usize;
+        smf[at..at + values.len()].copy_from_slice(&values);
+        std::fs::write(first.join("rt.smf"), &smf).unwrap();
+
+        write_grass_png(&first, "rt.smf").unwrap();
+        compile_with(&first.join("vegmap.png"), &second);
+        let (_, _, back) = smf::read_smf_grass(&second.join("rt.smf"))
+            .unwrap()
+            .unwrap();
+        assert_eq!(back, values);
         let _ = std::fs::remove_dir_all(&root);
     }
 
