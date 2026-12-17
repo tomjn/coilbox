@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { ReleaseBadge } from "@/campaign/pages/components/ReleaseBadge";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -41,6 +42,7 @@ import {
   deleteScenario,
   isEditable,
   type LoadedScenario,
+  offeredToBuild,
   saveScenario,
 } from "../storage";
 import { duplicateScenario } from "./components/duplicate";
@@ -113,14 +115,16 @@ export default function ScenarioBuilderPage() {
   // is a list that looks like it has lost documents.
   const [query, setQuery] = useState("");
   const [source, setSource] = useState<SourceFilter>("all");
+  // A shipped scenario that is not released is not named here (issue #6214).
+  const listed = useMemo(() => offeredToBuild(scenarios), [scenarios]);
   // Computed from the whole list rather than the filtered one, so the chips
   // stay put while the search box is typed into.
-  const sources = useMemo(() => offeredSources(scenarios), [scenarios]);
+  const sources = useMemo(() => offeredSources(listed), [listed]);
   const groups = useMemo(
-    () => groupScenariosByGame(filterScenarios(scenarios, query, source)),
-    [scenarios, query, source],
+    () => groupScenariosByGame(filterScenarios(listed, query, source)),
+    [listed, query, source],
   );
-  const scenarioCount = scenarios.length;
+  const scenarioCount = listed.length;
   const showAll = () => {
     setQuery("");
     setSource("all");
@@ -294,10 +298,16 @@ export default function ScenarioBuilderPage() {
               <span className="truncate text-sm font-medium">
                 {scenario.name}
               </span>
-              {draft && (
-                <Badge variant="outline" className="shrink-0 text-[10px]">
-                  <Trans>Draft</Trans>
-                </Badge>
+              {/* One badge: what the author chose, and only for a Ready one
+                  whether it is set up at all. */}
+              {scenario.release ? (
+                <ReleaseBadge release={scenario.release} />
+              ) : (
+                draft && (
+                  <Badge variant="outline" className="shrink-0 text-[10px]">
+                    <Trans>Draft</Trans>
+                  </Badge>
+                )
               )}
               {bundled && (
                 <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
@@ -441,7 +451,7 @@ export default function ScenarioBuilderPage() {
         {/* The filter row belongs to the header rather than the list, because it
             acts on the whole page and has to stay put when the list under it
             empties out. Hidden only when there is nothing at all to filter. */}
-        {scenarios.length > 0 && (
+        {listed.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Input
               value={query}
@@ -484,7 +494,7 @@ export default function ScenarioBuilderPage() {
 
       {loading ? (
         <SkeletonList />
-      ) : scenarios.length === 0 ? (
+      ) : listed.length === 0 ? (
         // The starter is offered here and nowhere else. Somebody with no
         // scenarios has nothing to copy and nothing to read, and a blank
         // document tells them nothing about what a scenario is for. Once there

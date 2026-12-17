@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { ReleaseField } from "@/components/ReleaseField";
 import { type SaveState, SaveStatus } from "@/components/SaveStatus";
 import {
   DropdownMenu,
@@ -758,6 +759,10 @@ export default function ScenarioEditPage() {
               setSave({ kind: "unsaved" });
             }}
             onBlur={() => apply(scenario)}
+          />
+          <ReleaseField
+            release={scenario.release}
+            onChange={(release) => apply((doc) => ({ ...doc, release }))}
           />
         </header>
 

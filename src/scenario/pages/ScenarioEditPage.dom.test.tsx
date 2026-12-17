@@ -45,9 +45,12 @@ vi.mock("../storage", async () => ({
   ...(await vi.importActual<Record<string, unknown>>("../storage")),
   deleteScenario,
 }));
-vi.mock("../saveIntoGame", () => ({
-  saveEditedScenario: async (_loaded: unknown, document: unknown) => document,
+const { saveEditedScenario } = vi.hoisted(() => ({
+  saveEditedScenario: vi.fn(
+    async (_loaded: unknown, document: unknown) => document,
+  ),
 }));
+vi.mock("../saveIntoGame", () => ({ saveEditedScenario }));
 // What a copy does with the dialogue clips is pinned where it happens, in
 // `components/duplicate.test.ts` and against the list page. Here it is stood in
 // for, so what is under test is the header: which document it copies, and where
@@ -609,5 +612,74 @@ describe("a read-only scenario's editor route", () => {
 
     expect(screen.queryByRole("button", { name: /Actions for/ })).toBeNull();
     expect(screen.getByText(/can't be edited/)).toBeTruthy();
+  });
+});
+
+describe("the release status (issue #6214)", () => {
+  function pick(field: RegExp, option: string) {
+    fireEvent.click(screen.getByRole("combobox", { name: field }));
+    fireEvent.click(screen.getByRole("option", { name: option }));
+  }
+  const shown = (field: RegExp) =>
+    screen.getByRole("combobox", { name: field }).textContent;
+
+  /** What the last write holds for `release`, once the writes have settled. */
+  async function savesAs(release: unknown) {
+    await vi.waitFor(() => {
+      const document = saveEditedScenario.mock.calls.at(-1)?.[1];
+      expect((document as { release?: unknown }).release).toEqual(release);
+    });
+  }
+
+  it("saves the status and what players see", async () => {
+    edit(local);
+
+    pick(/Status/, "Draft");
+    await savesAs({ status: "draft", players: "hidden" });
+
+    pick(/Status/, "Coming soon");
+    await savesAs({ status: "soon", players: "locked" });
+
+    pick(/What players see/, "Hidden");
+    await savesAs({ status: "soon", players: "hidden" });
+
+    pick(/Status/, "Ready");
+    await savesAs(undefined);
+  });
+
+  it("starts Draft on Hidden and Coming soon on Locked, and lets the author change it", () => {
+    edit(local);
+    expect(shown(/Status/)).toBe("Ready");
+    expect(
+      screen.queryByRole("combobox", { name: /What players see/ }),
+    ).toBeNull();
+
+    pick(/Status/, "Draft");
+    expect(shown(/What players see/)).toBe("Hidden");
+
+    pick(/Status/, "Coming soon");
+    expect(shown(/What players see/)).toBe("Locked");
+
+    pick(/What players see/, "Hidden");
+    expect(shown(/What players see/)).toBe("Hidden");
+    expect(shown(/Status/)).toBe("Coming soon");
+
+    pick(/Status/, "Ready");
+    expect(
+      screen.queryByRole("combobox", { name: /What players see/ }),
+    ).toBeNull();
+  });
+
+  it("still tests a scenario that is not Ready", () => {
+    edit({
+      ...local,
+      scenario: {
+        ...local.scenario,
+        release: { status: "draft", players: "hidden" },
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Test in game" }));
+
+    expect(opened.map((o) => o.title)).toEqual(["Test Beachhead in game"]);
   });
 });

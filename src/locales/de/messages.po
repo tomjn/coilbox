@@ -5537,6 +5537,10 @@ msgid "{name} wants to be friends"
 msgstr "{name} möchte befreundet sein"
 
 #: src/scenario/pages/ScenariosPage.tsx
+msgid "{name} was imported, but it is not released yet."
+msgstr ""
+
+#: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr "{name} wurde importiert, nennt aber kein Spiel und keine Karte, daher gibt es noch nichts zu spielen."
@@ -18666,6 +18670,7 @@ msgid "Coming closer"
 msgstr "Nähert sich"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
 
@@ -22588,6 +22593,7 @@ msgstr "DPS auf Metallkosten von 100 umgerechnet, damit sich Einheiten mit unter
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Draft"
@@ -27687,6 +27693,7 @@ msgid "hidden"
 msgstr "verborgen"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
 msgid "Hidden"
@@ -32046,6 +32053,7 @@ msgstr "Raum sperren"
 
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/components/ReleaseField.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -43691,6 +43699,7 @@ msgstr "Wird gelesen."
 msgid "Reading…"
 msgstr "Wird gelesen…"
 
+#: src/components/ReleaseField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battle/MemberRow.tsx
@@ -50952,6 +50961,10 @@ msgstr "Stationäre Baueinheit, weil {reason}."
 msgid "Stats"
 msgstr "Statistik"
 
+#: src/components/ReleaseField.tsx
+msgid "Status"
+msgstr ""
+
 #: src/play/pages/components/GameChoiceOffer.tsx
 #, fuzzy
 msgid "Stay on {currentName}"
@@ -52333,6 +52346,10 @@ msgstr "Diese Lauf-ID gehört zu einem Lauf, der nicht gelesen werden konnte, al
 #, fuzzy
 msgid "That scenario file is damaged or incomplete."
 msgstr "Die Szenario-Datei ist beschädigt oder unvollständig."
+
+#: src/scenario/pages/ScenariosPage.tsx
+msgid "That scenario is not released yet."
+msgstr ""
 
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
@@ -61775,6 +61792,10 @@ msgstr "Was kein Client kann"
 #, fuzzy
 msgid "What people will see first"
 msgstr "Was Leute zuerst sehen"
+
+#: src/components/ReleaseField.tsx
+msgid "What players see"
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy

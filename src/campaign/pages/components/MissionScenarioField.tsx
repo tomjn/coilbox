@@ -11,6 +11,7 @@ import { scenarioContents } from "@/scenario/listing";
 import type { Scenario } from "@/scenario/model";
 import { MissionLuaView } from "@/scenario/pages/components/MissionLuaView";
 import { useScenarios } from "@/scenario/scenarios";
+import { offeredToBuild } from "@/scenario/storage";
 import {
   attachScenario,
   detachScenario,
@@ -50,6 +51,9 @@ export function MissionScenarioField({
   const { t } = useLingui();
   const { scenarios: loaded, loading } = useScenarios();
   const scenarios = loaded.map((l) => l.scenario);
+  // What a new copy may be taken from. The comparison below reads them all, or
+  // a copy of one left out here would read as gone (issue #6214).
+  const offered = offeredToBuild(loaded).map((l) => l.scenario);
   const [open, setOpen] = useState(false);
   const [showLua, setShowLua] = useState(false);
   const attachment = scenarioAttachment(mission, scenarios);
@@ -136,18 +140,19 @@ export function MissionScenarioField({
                 <Trans>Reading your scenarios…</Trans>
               </p>
             ) : (
-              <ScenarioPickerList scenarios={scenarios} onPick={pick} />
+              <ScenarioPickerList scenarios={offered} onPick={pick} />
             )}
           </PopoverContent>
         </Popover>
 
-        {attachment.state === "stale" && (
-          <MissionScenarioUpdateButton
-            mission={mission}
-            attachment={attachment}
-            onUpdate={onChange}
-          />
-        )}
+        {attachment.state === "stale" &&
+          offered.some((s) => s.id === attachment.live.id) && (
+            <MissionScenarioUpdateButton
+              mission={mission}
+              attachment={attachment}
+              onUpdate={onChange}
+            />
+          )}
 
         {snapshot && (
           <Button

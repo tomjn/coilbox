@@ -6,13 +6,19 @@
  * would otherwise reach for is stubbed, since this is about what shows rather
  * than any install flow.
  */
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameItem } from "../../bindings";
+
+const mocks = vi.hoisted(() => ({
+  shipped: [] as { folder: string }[],
+  scenarios: [] as unknown[],
+}));
 
 vi.mock("@/scenario/bindings", () => ({
   scenarioListMissions: () => Promise.resolve({ missions: [] }),
-  scenarioGameMissions: () => Promise.resolve({ missions: [], stamp: null }),
+  scenarioGameMissions: () =>
+    Promise.resolve({ missions: mocks.shipped, stamp: null }),
   scenarioRuntimeStatus: () =>
     Promise.resolve({
       installed: null,
@@ -26,11 +32,19 @@ vi.mock("@/scenario/bindings", () => ({
 }));
 
 vi.mock("@/scenario/scenarios", () => ({
-  useScenarios: () => ({ scenarios: [], loading: false, error: null }),
+  useScenarios: () => ({
+    scenarios: mocks.scenarios,
+    loading: false,
+    error: null,
+  }),
 }));
 
 const { MissionRuntimeSection } = await import("./MissionRuntimeSection");
 
+beforeEach(() => {
+  mocks.shipped = [];
+  mocks.scenarios = [];
+});
 afterEach(cleanup);
 
 const GAME: GameItem = {
@@ -62,6 +76,25 @@ describe("MissionRuntimeSection", () => {
     expect(
       screen.queryByRole("button", { name: /Mission runtime/ }),
     ).toBeNull();
+  });
+
+  it("lists a Hidden shipped mission by folder, not by name (issue #6214)", async () => {
+    const shipped = (folder: string, name: string, players: string) => ({
+      scenario: { id: folder, name, release: { status: "draft", players } },
+      origin: { archivePath: GAME.primaryArchive.path, folder },
+    });
+    mocks.shipped = [{ folder: "one" }, { folder: "two" }];
+    mocks.scenarios = [
+      shipped("one", "The secret", "hidden"),
+      shipped("two", "The teaser", "locked"),
+    ];
+    render(<MissionRuntimeSection game={GAME} />);
+
+    fireEvent.click(await screen.findByText("This game ships 2 missions"));
+
+    expect(screen.getByText("The teaser")).toBeTruthy();
+    expect(screen.getByText("one")).toBeTruthy();
+    expect(screen.queryByText("The secret")).toBeNull();
   });
 
   it("shows a packaged game the install button, disabled, with why beside it", async () => {

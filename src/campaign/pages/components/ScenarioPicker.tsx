@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { playableScenarios, scenarioContents } from "@/scenario/listing";
 import type { Scenario } from "@/scenario/model";
+import { ReleaseBadge } from "./ReleaseBadge";
 
 /**
  * Choosing a scenario to attach to a campaign mission. The preset picker beside
@@ -93,7 +94,12 @@ export function ScenarioPickerList({
               onClick={() => onPick(s)}
               className="flex w-full flex-col gap-0.5 rounded-md border border-border/50 bg-card p-3 text-left hover:border-border hover:bg-muted/40"
             >
-              <span className="truncate text-sm font-medium">{s.name}</span>
+              {/* A mission takes its scenario's status, or keeps its own, so
+                  the author has to see this one's before picking it. */}
+              <span className="flex items-center gap-2">
+                <span className="truncate text-sm font-medium">{s.name}</span>
+                {s.release && <ReleaseBadge release={s.release} />}
+              </span>
               <span className="truncate text-xs text-muted-foreground">
                 {s.setup.gameName} · {s.setup.mapName}
               </span>

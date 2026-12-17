@@ -84,6 +84,32 @@ export function isSetUp(scenario: Scenario): boolean {
 }
 
 /**
+ * The ids of the scenarios a campaign's missions carry a copy of. The Scenarios
+ * page is for standalone ones, and a campaign's own are played through the
+ * campaign, where an unfinished mission stays shut (issue #6214).
+ */
+export function campaignScenarioIds(campaigns: Campaign[]): Set<string> {
+  return new Set(
+    campaigns.flatMap((c) =>
+      c.missions.flatMap((m) => (m.scenario ? [m.scenario.id] : [])),
+    ),
+  );
+}
+
+/**
+ * Whether the Scenarios page lists a standalone scenario (issue #6214). One that
+ * is not released is listed to its author alone: a Locked one with its label,
+ * even with no game or map, and a Hidden one not at all. The author is whoever
+ * can edit it with the mission builders on.
+ */
+export function scenarioIsListed(scenario: Scenario, author = false): boolean {
+  if (scenario.release) {
+    return author && scenario.release.players === "locked";
+  }
+  return isSetUp(scenario);
+}
+
+/**
  * The campaigns with a mission carrying a copy of this scenario, by title.
  *
  * More than one is possible. Two missions can attach the same scenario, in one
@@ -105,8 +131,10 @@ export function campaignsUsingScenario(
 }
 
 /**
- * The scenarios a player is offered, newest edit first, as
- * {@link listScenarios} already orders them.
+ * The scenarios with something to launch, newest edit first, as
+ * {@link listScenarios} already orders them. An author picks from these, so the
+ * release status does not narrow them ({@link scenarioIsListed} is the player's
+ * question).
  *
  * Only setup is judged here. Whether the game is *installed* is a separate
  * question, asked per row by `scenarioLaunchBlocker` so the answer can be a

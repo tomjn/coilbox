@@ -4,11 +4,8 @@ import { Flag, Target } from "lucide-react";
 import CoilMark from "../general/CoilMark";
 import { featureVisible, gateFeature } from "../general/features";
 import { lazyText } from "../i18n/pluginText";
-import {
-  getCachedScenario,
-  subscribeScenarios,
-  useHasScenarios,
-} from "./scenarios";
+import { getCachedScenario, subscribeScenarios } from "./scenarios";
+import { useHasScenarios } from "./useListedScenarios";
 
 /**
  * The Scenarios plugin's frontend half: a **Scenario builder**, behind the mission builders toggle,

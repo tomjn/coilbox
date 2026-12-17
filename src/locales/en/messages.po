@@ -4561,6 +4561,10 @@ msgid "{name} wants to be friends"
 msgstr "{name} wants to be friends"
 
 #: src/scenario/pages/ScenariosPage.tsx
+msgid "{name} was imported, but it is not released yet."
+msgstr "{name} was imported, but it is not released yet."
+
+#: src/scenario/pages/ScenariosPage.tsx
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr "{name} was imported, but it names no game and map, so there is nothing to play yet."
 
@@ -15419,6 +15423,7 @@ msgid "Coming closer"
 msgstr "Coming closer"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr "Coming soon"
 
@@ -18667,6 +18672,7 @@ msgstr "DPS scaled to a metal cost of 100, so units of different cost can be com
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Draft"
 msgstr "Draft"
@@ -22902,6 +22908,7 @@ msgid "hidden"
 msgstr "hidden"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 msgid "Hidden"
 msgstr "Hidden"
@@ -26495,6 +26502,7 @@ msgstr "lock the room"
 
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/components/ReleaseField.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -36127,6 +36135,7 @@ msgstr "Reading."
 msgid "Reading…"
 msgstr "Reading…"
 
+#: src/components/ReleaseField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battle/MemberRow.tsx
@@ -42156,6 +42165,10 @@ msgstr "Static builder, because {reason}."
 msgid "Stats"
 msgstr "Stats"
 
+#: src/components/ReleaseField.tsx
+msgid "Status"
+msgstr "Status"
+
 #: src/play/pages/components/GameChoiceOffer.tsx
 msgid "Stay on {currentName}"
 msgstr "Stay on {currentName}"
@@ -43299,6 +43312,10 @@ msgstr "That run id is taken by a run that could not be read, so nothing was sav
 #: src/scenario/transfer.ts
 msgid "That scenario file is damaged or incomplete."
 msgstr "That scenario file is damaged or incomplete."
+
+#: src/scenario/pages/ScenariosPage.tsx
+msgid "That scenario is not released yet."
+msgstr "That scenario is not released yet."
 
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
@@ -51129,6 +51146,10 @@ msgstr "What no client can do"
 #: src/hub/PublishSection.tsx
 msgid "What people will see first"
 msgstr "What people will see first"
+
+#: src/components/ReleaseField.tsx
+msgid "What players see"
+msgstr "What players see"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "What shape to write the export as"

@@ -165,6 +165,8 @@ import { activePlaythrough } from "../campaign/progress";
 import { shownMissions } from "../campaign/release";
 import { hashString } from "../conquest/rng";
 import { imageRefUrl } from "../lib/assetUrl";
+import { campaignScenarioIds } from "../scenario/listing";
+import { isReady, type Release } from "../scenario/release";
 import type { CardArtSource, CardScheme } from "./art";
 import { type GalaxyChart, galaxyCardArtSvg } from "./galaxyArt";
 
@@ -191,7 +193,11 @@ export type DraftSummary = { gameName: string; mapName: string };
 export type ReplaySummary = { mapName?: string };
 
 /** The fields of a scenario a pick reads. */
-export type ScenarioSummary = { id: string; setup: { mapName: string } };
+export type ScenarioSummary = {
+  id: string;
+  setup: { mapName: string };
+  release?: Release;
+};
 
 /** The one field of an installed map or game a collection pick reads. */
 export type NamedContent = { name: string };
@@ -356,7 +362,20 @@ export function scenarioPicks(
   scenarios: readonly { scenario: ScenarioSummary }[],
   campaigns: readonly { campaign: Campaign }[] = [],
 ): readonly ContentPick[] {
-  const named = scenarios.find((s) => s.scenario.setup.mapName);
+  // What is not released must not show on the Home card (issue #6214): neither
+  // an unreleased scenario, nor one an unreleased campaign mission uses.
+  const held = campaignScenarioIds(
+    campaigns.map(({ campaign }) => ({
+      ...campaign,
+      missions: campaign.missions.filter((m) => !isReady(m)),
+    })),
+  );
+  const named = scenarios.find(
+    (s) =>
+      s.scenario.setup.mapName &&
+      !s.scenario.release &&
+      !held.has(s.scenario.id),
+  );
   if (!named) return [];
   const { id, setup } = named.scenario;
   const panoramas = [...campaigns]

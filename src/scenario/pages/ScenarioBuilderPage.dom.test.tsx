@@ -383,6 +383,54 @@ describe("the map at the start of a scenario row", () => {
   });
 });
 
+describe("the release badge (issue #6214)", () => {
+  const released = (
+    loaded: LoadedScenario,
+    status: "draft" | "soon",
+    players: "locked" | "hidden",
+  ): LoadedScenario => ({
+    ...loaded,
+    scenario: { ...loaded.scenario, release: { status, players } },
+  });
+
+  it("shows the status and that players do not see it", () => {
+    show([released(setUp(), "draft", "hidden")]);
+
+    expect(screen.getByText("Draft")).toBeTruthy();
+    expect(screen.getByText("Hidden")).toBeTruthy();
+  });
+
+  it("leaves out a shipped one, but not one in a loose game folder", () => {
+    const fromGame = (name: string, loose: boolean): LoadedScenario => ({
+      scenario: { ...newScenario(name), id: name },
+      source: "game",
+      origin: {
+        gameName: "BA",
+        archivePath: "/games/ba",
+        folder: "missions",
+        loose,
+      },
+    });
+    show([
+      released(bundled, "soon", "locked"),
+      released(fromGame("Packaged", false), "draft", "hidden"),
+      released(fromGame("Loose", true), "draft", "hidden"),
+    ]);
+
+    expect(rowNames()).toEqual(["Loose"]);
+    // Nothing left that came from anywhere else, so no source chips.
+    expect(screen.queryByRole("button", { name: "Bundled" })).toBeNull();
+  });
+
+  it("replaces the not set up badge rather than joining it", () => {
+    show([released(local, "soon", "locked")]);
+
+    expect(screen.getByText("Coming soon")).toBeTruthy();
+    expect(screen.queryByText("Draft")).toBeNull();
+    expect(screen.queryByText("Hidden")).toBeNull();
+  });
+});
+
 // Issue #2178: a scenario missing a game or a map cannot be launched, and used
 // to look exactly like one that can.
 describe("the Draft badge", () => {

@@ -1737,6 +1737,30 @@ describe("adding another mission from the end of the list", () => {
       title: "Add mission from scenario",
     });
   });
+
+  // Issue #6214. `show` gives the stored scenarios no source, so they stand for
+  // shipped ones here, which the author cannot edit.
+  it("hands the picker no unreleased shipped scenario", () => {
+    show(
+      [mission()],
+      [
+        source,
+        {
+          ...newScenario("Secret"),
+          id: "secret",
+          release: { status: "draft", players: "hidden" },
+        },
+      ],
+    );
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "From scenario" })[0],
+    );
+
+    const { content } = drawerOpen.mock.calls[0][0];
+    expect(content.props.scenarios.map((s: Scenario) => s.id)).toEqual([
+      "beachhead",
+    ]);
+  });
 });
 
 /**
