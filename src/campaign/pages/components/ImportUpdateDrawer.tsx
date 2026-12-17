@@ -45,6 +45,7 @@ export function ImportUpdateDrawer({
   onUpdate,
   onAdd,
   onClose,
+  onCloseAutoFocus,
 }: {
   /** The campaign in the file. */
   file: Campaign;
@@ -57,6 +58,8 @@ export function ImportUpdateDrawer({
   /** Import the file as a campaign of its own. Rejects with the reason. */
   onAdd: () => Promise<void>;
   onClose: () => void;
+  /** Takes over where focus goes once the drawer has closed. */
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   const { t } = useLingui();
   const copiesId = useId();
@@ -124,6 +127,7 @@ export function ImportUpdateDrawer({
         if (!open && !working) onClose();
       }}
       title={t`Update this campaign?`}
+      onCloseAutoFocus={onCloseAutoFocus}
     >
       <div
         ref={body}

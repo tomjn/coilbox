@@ -3,7 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useDrawer } from "@picoframe/frame";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { Download, Loader2, Lock, Plus, RefreshCw, Upload } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -235,7 +235,13 @@ export default function CampaignBuilderPage() {
     setPendingCampaign(null);
   };
 
-  const importCampaign = async () => {
+  // Where focus goes when the drawer closes. The install check opens and closes
+  // between the button and the drawer, so the drawer finds nothing to hand it
+  // back to.
+  const importButton = useRef<HTMLElement | null>(null);
+
+  const importCampaign = async (event: MouseEvent<HTMLElement>) => {
+    importButton.current = event.currentTarget;
     setActionError(null);
     try {
       const src = await open({
@@ -542,6 +548,11 @@ export default function CampaignBuilderPage() {
           }
           onAdd={() => answerImport(asking.parsed)}
           onClose={() => setAsking(null)}
+          onCloseAutoFocus={(event) => {
+            if (!importButton.current?.isConnected) return;
+            event.preventDefault();
+            importButton.current.focus();
+          }}
         />
       )}
     </div>

@@ -1170,6 +1170,20 @@ describe("importing a newer copy of a campaign", () => {
     expect(screen.queryByText("Editing this campaign")).toBeNull();
   });
 
+  // The install check opens and closes between the button and the drawer, so
+  // the drawer has no opener of its own to hand focus back to.
+  it("puts focus back on the Import button when the drawer is closed", async () => {
+    await importFileOf("Beachhead 2", NEW_VERSION, [copy("c1", "Beachhead")]);
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Import" }),
+      ),
+    );
+  });
+
   it("shows a failure in the drawer, leaves the old copy alone and lets the player try again", async () => {
     campaignSave.mockRejectedValueOnce(new Error("disk full"));
     await importFileOf("Beachhead 2", NEW_VERSION, [copy("c1", "Beachhead")]);
