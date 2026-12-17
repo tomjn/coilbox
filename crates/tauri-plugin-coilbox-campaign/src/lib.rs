@@ -34,7 +34,7 @@ use tauri::{
 
 /// Empty progress document returned when `progress.json` doesn't exist yet. Mirrors
 /// the frontend `ProgressFile` schema so it parses unconditionally.
-const DEFAULT_PROGRESS: &str = r#"{"schemaVersion":1,"campaigns":{}}"#;
+const DEFAULT_PROGRESS: &str = r#"{"schemaVersion":2,"campaigns":{},"finished":{}}"#;
 
 /// A campaign document plus where it was read from. The frontend parses/validates
 /// the JSON; `source` lets the UI mark bundled campaigns as read-only.

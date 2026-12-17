@@ -2,6 +2,7 @@ import type { CampaignVarsLaunch } from "../scenario/launch";
 import type { Scenario } from "../scenario/model";
 import { campaignMissionVarsRead } from "./bindings";
 import type { ProgressFile } from "./model";
+import { activePlaythrough } from "./progress";
 
 /**
  * A campaign's persistent vars, carried from one mission to the next (issue
@@ -25,7 +26,7 @@ export function savedVars(
   file: ProgressFile,
   campaignId: string,
 ): Record<string, number> {
-  const saved = file.campaigns[campaignId]?.vars;
+  const saved = activePlaythrough(file, campaignId)?.vars;
   const out: Record<string, number> = {};
   if (!saved || typeof saved !== "object") return out;
   for (const [name, value] of Object.entries(saved)) {

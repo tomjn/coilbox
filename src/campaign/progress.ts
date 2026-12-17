@@ -1,4 +1,88 @@
-import type { Campaign, CampaignProgress } from "./model";
+import type {
+  Campaign,
+  CampaignProgress,
+  CampaignRuns,
+  Playthrough,
+  ProgressFile,
+} from "./model";
+
+/** The empty progress document, matching the plugin's default. */
+export function emptyProgressFile(): ProgressFile {
+  return { schemaVersion: 2, campaigns: {}, finished: {} };
+}
+
+/**
+ * The one parser of the progress file. The plugin stores it without reading it,
+ * and reading does not write it back.
+ *
+ * An entry with `playthroughs` is version 2 whatever the file's version says,
+ * because an older build writes `schemaVersion: 1` over an upgraded file. Any
+ * other entry is a version 1 record and becomes a single playthrough. Its id is
+ * the campaign id, so it is the same on every read until a result saves it.
+ */
+export function readProgressFile(json: string): ProgressFile {
+  const file = emptyProgressFile();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return file;
+  }
+  if (!isRecord(parsed)) return file;
+  if (isRecord(parsed.finished)) {
+    file.finished = parsed.finished as Record<string, string>;
+  }
+  if (!isRecord(parsed.campaigns)) return file;
+  for (const [campaignId, entry] of Object.entries(parsed.campaigns)) {
+    if (!isRecord(entry)) continue;
+    if (!Array.isArray(entry.playthroughs)) {
+      const record = entry as unknown as CampaignProgress;
+      file.campaigns[campaignId] = {
+        activeId: campaignId,
+        playthroughs: [
+          { ...record, id: campaignId, startedAt: record.updatedAt },
+        ],
+      };
+      continue;
+    }
+    const { activeId, playthroughs } = entry as unknown as CampaignRuns;
+    if (playthroughs.length === 0) continue;
+    file.campaigns[campaignId] = {
+      activeId: playthroughs.some((p) => p.id === activeId)
+        ? activeId
+        : mostRecentlyPlayed(playthroughs).id,
+      playthroughs,
+    };
+  }
+  return file;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** By `updatedAt`, reading one that is no date as the oldest. */
+function mostRecentlyPlayed(playthroughs: Playthrough[]): Playthrough {
+  const at = (p: Playthrough) => Date.parse(p.updatedAt) || 0;
+  return playthroughs.reduce((best, p) => (at(p) > at(best) ? p : best));
+}
+
+/** Every playthrough of a campaign, none when it has not been played. */
+export function campaignPlaythroughs(
+  file: ProgressFile,
+  campaignId: string,
+): Playthrough[] {
+  return file.campaigns[campaignId]?.playthroughs ?? [];
+}
+
+/** The playthrough being played, or undefined for an unplayed campaign. */
+export function activePlaythrough(
+  file: ProgressFile,
+  campaignId: string,
+): Playthrough | undefined {
+  const activeId = file.campaigns[campaignId]?.activeId;
+  return campaignPlaythroughs(file, campaignId).find((p) => p.id === activeId);
+}
 
 /**
  * The mission to resume for a campaign (issue #374's "continue playing"

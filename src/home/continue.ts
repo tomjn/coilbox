@@ -18,7 +18,7 @@ import type {
   CampaignMission,
   ProgressFile,
 } from "../campaign/model";
-import { resumeMissionId } from "../campaign/progress";
+import { activePlaythrough, resumeMissionId } from "../campaign/progress";
 import { stripVersion } from "../career/games";
 import { useConquestState, useGalaxies } from "../conquest/conquests";
 import { listedHandmadeMaps } from "../conquest/handmade/conquest";
@@ -264,7 +264,7 @@ export function campaignCandidate(
   progress: ProgressFile,
 ): ResumeCandidate | undefined {
   const entries = campaigns.flatMap(({ campaign }) => {
-    const saved = progress.campaigns[campaign.id];
+    const saved = activePlaythrough(progress, campaign.id);
     const missionId = resumeMissionId(campaign, saved);
     if (!missionId || !saved) return [];
     const mission = campaign.missions.find((m) => m.id === missionId);
@@ -532,7 +532,8 @@ export function startCandidate(
   }
   if (start.status !== "ok") return undefined;
   const { campaign, mission } = start;
-  const done = progress.campaigns[campaign.id]?.completedMissionIds ?? [];
+  const done =
+    activePlaythrough(progress, campaign.id)?.completedMissionIds ?? [];
   if (done.includes(mission.id)) return undefined;
   return {
     id: `start:${campaign.id}:${mission.id}`,

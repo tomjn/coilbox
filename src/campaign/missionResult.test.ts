@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { DemoInfo } from "../content/bindings";
 import { resultFromDemoInfo } from "../play/detect";
 import type { ProgressFile } from "./model";
+import { activePlaythrough, readProgressFile } from "./progress";
 import { applyDefeat, applyVictory } from "./results";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 /**
  * What a scenario mission's replay says, and what the campaign does with it.
@@ -76,7 +82,7 @@ const defeatDemo = missionDemo({
   durationSec: 5,
 });
 
-const empty: ProgressFile = { schemaVersion: 1, campaigns: {} };
+const empty: ProgressFile = progressOf({});
 
 describe("a scenario mission's replay", () => {
   it("reads a runtime victory as a victory", () => {
@@ -137,15 +143,15 @@ describe("the campaign progress a scenario mission's replay writes", () => {
     const outcome = resultFromDemoInfo(victoryDemo, "probe");
     expect(outcome).toBe("victory");
     const next = applyVictory(empty, "c1", "m1", "2026-08-01T00:00:00.000Z");
-    expect(next.campaigns.c1.completedMissionIds).toEqual(["m1"]);
-    expect(next.campaigns.c1.lastPlayedMissionId).toBe("m1");
+    expect(activePlaythrough(next, "c1")?.completedMissionIds).toEqual(["m1"]);
+    expect(activePlaythrough(next, "c1")?.lastPlayedMissionId).toBe("m1");
   });
 
   it("leaves the mission incomplete on a detected defeat", () => {
     const outcome = resultFromDemoInfo(defeatDemo, "probe");
     expect(outcome).toBe("defeat");
     const next = applyDefeat(empty, "c1", "m1", "2026-08-01T00:00:00.000Z");
-    expect(next.campaigns.c1.completedMissionIds).toEqual([]);
-    expect(next.campaigns.c1.lastPlayedMissionId).toBe("m1");
+    expect(activePlaythrough(next, "c1")?.completedMissionIds).toEqual([]);
+    expect(activePlaythrough(next, "c1")?.lastPlayedMissionId).toBe("m1");
   });
 });

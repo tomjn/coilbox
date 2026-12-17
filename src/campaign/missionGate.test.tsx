@@ -53,10 +53,7 @@ vi.mock("./scenarioMedia", () => ({
 
 vi.mock("./campaigns", () => ({
   useCampaignProgress: () => {
-    const [progress, setProgress] = useState({
-      schemaVersion: 1,
-      campaigns: {},
-    } as unknown);
+    const [progress, setProgress] = useState(progressOf({}) as unknown);
     const save = useCallback(async (next: unknown) => setProgress(next), []);
     return { progress, save, loading: false, error: null, refresh: vi.fn() };
   },
@@ -96,7 +93,13 @@ vi.mock("../play/PlayProvider", () => ({
 
 import { campaignUnplayableReason } from "./listing";
 import type { Campaign, CampaignMission } from "./model";
+import { readProgressFile } from "./progress";
 import { useMissionRun } from "./run";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 function missionOn(id: string, gameName: string, mapName: string) {
   return {

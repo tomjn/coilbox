@@ -24,6 +24,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
 import type { CampaignMapView } from "../map/CampaignMapView";
 import type { CampaignMapState } from "../map/useCampaignMap";
+import { readProgressFile } from "../progress";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 const h = vi.hoisted(() => ({
   map: { state: "none" } as unknown,
@@ -56,9 +62,9 @@ vi.mock("../campaigns", () => ({
     loading: false,
   }),
   useCampaignProgress: () => ({
-    progress: {
-      campaigns: { c1: { completedMissionIds: ["m0"], updatedAt: "" } },
-    },
+    progress: progressOf({
+      c1: { completedMissionIds: ["m0"], updatedAt: "" },
+    }),
   }),
 }));
 vi.mock("../listing", () => ({ campaignSourceBadge: () => null }));

@@ -5,6 +5,7 @@ import {
   campaignLineage,
   type ProgressFile,
 } from "./model";
+import { campaignPlaythroughs } from "./progress";
 import { campaignFinished } from "./results";
 
 /**
@@ -14,8 +15,8 @@ import { campaignFinished } from "./results";
  *
  * Returns the requirements that are not met, or null when the campaign is
  * open. `loaded` is every campaign coilbox has listed. A requirement is met
- * when the progress file's `finished` record has its lineage, or when a listed
- * campaign with that lineage is finished in its saved progress, which covers a
+ * when the progress file's `finished` record has its lineage, or when any
+ * playthrough of a listed campaign with that lineage finishes it, which covers a
  * campaign finished before `finished` existed. A requirement that leads back
  * to this campaign, directly or through others, counts as met, so two
  * campaigns that require each other are both open rather than both shut.
@@ -40,11 +41,13 @@ function requirementMet(
   loaded: readonly LoadedCampaign[],
   progress: ProgressFile,
 ): boolean {
-  if (progress.finished?.[lineage]) return true;
+  if (progress.finished[lineage]) return true;
   return loaded.some(
     (l) =>
       campaignLineage(l.campaign) === lineage &&
-      campaignFinished(l.campaign, progress.campaigns[l.campaign.id]),
+      campaignPlaythroughs(progress, l.campaign.id).some((p) =>
+        campaignFinished(l.campaign, p),
+      ),
   );
 }
 

@@ -32,8 +32,13 @@ import {
   refreshCampaigns,
 } from "./campaigns";
 import { parseCampaignJson } from "./model";
-import { missionStates } from "./progress";
+import { activePlaythrough, missionStates, readProgressFile } from "./progress";
 import { applyVictory } from "./results";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 /** A campaign document as the plugin hands it back, in read_dir order. */
 function stored(id: string, updatedAt: string, source: "local" | "bundled") {
@@ -166,12 +171,11 @@ describe("a game's campaigns in the list (issue #2161)", () => {
   it("track progress by id in coilbox's own progress file, in order", () => {
     const { campaign } = fromGame("shipped", 3);
 
-    const progress = applyVictory(
-      { schemaVersion: 1, campaigns: {} },
-      campaign.id,
-      "shipped-1",
+    const progress = applyVictory(progressOf({}), campaign.id, "shipped-1");
+    const states = missionStates(
+      campaign,
+      activePlaythrough(progress, "shipped"),
     );
-    const states = missionStates(campaign, progress.campaigns.shipped);
 
     expect([...states.values()]).toEqual(["complete", "available", "locked"]);
   });

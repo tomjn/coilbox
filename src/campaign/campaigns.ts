@@ -21,6 +21,7 @@ import {
 } from "./gameCampaigns";
 import { sortCampaigns } from "./listing";
 import { type Campaign, type ProgressFile, parseCampaignJson } from "./model";
+import { emptyProgressFile, readProgressFile } from "./progress";
 import { sweepOrphanedScenarioMedia } from "./scenarioMedia";
 
 /**
@@ -206,17 +207,14 @@ export function useHasCampaigns(): boolean {
   return !loading && campaigns.length > 0;
 }
 
-/** The empty progress document, matching the plugin's default. */
-const emptyProgress: ProgressFile = { schemaVersion: 1, campaigns: {} };
-
 /**
  * Load / save wrappers around the progress commands. Progress is stored separately
  * from campaign documents so read-only campaigns, bundled or shipped in a game,
  * still track progress, in coilbox's own data folder.
- * The document is opaque to Rust; parse failures fall back to the empty default.
+ * The document is opaque to Rust, and {@link readProgressFile} parses it.
  */
 export function useCampaignProgress() {
-  const [progress, setProgress] = useState<ProgressFile>(emptyProgress);
+  const [progress, setProgress] = useState<ProgressFile>(emptyProgressFile);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -225,11 +223,7 @@ export function useCampaignProgress() {
     setError(null);
     try {
       const { json } = await campaignProgressLoad({});
-      try {
-        setProgress(JSON.parse(json) as ProgressFile);
-      } catch {
-        setProgress(emptyProgress);
-      }
+      setProgress(readProgressFile(json));
     } catch (e) {
       setError(describeError(e));
     } finally {

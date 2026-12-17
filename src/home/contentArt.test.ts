@@ -28,11 +28,8 @@ vi.mock("../multiplayer/chat/mentionCue", () => ({
   triggerMentionCue: () => {},
 }));
 
-import type {
-  Campaign,
-  CampaignMission,
-  ProgressFile,
-} from "../campaign/model";
+import type { Campaign, CampaignMission } from "../campaign/model";
+import { readProgressFile } from "../campaign/progress";
 import { unitsyncMinimap } from "../content/bindings";
 import { currentScan } from "../content/config";
 import { forgetScanHints, rememberScanHints } from "../content/scanHints";
@@ -70,6 +67,11 @@ import {
 } from "./contentArt";
 import { resolvePicks } from "./useContentCardArt";
 
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object = {}) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
+
 /* -------------------------------------------------------------------------- *
  * Fixtures, shaped from the real files on a machine that has played each mode.
  * -------------------------------------------------------------------------- */
@@ -99,10 +101,6 @@ function campaign(over: Partial<Campaign> = {}): Campaign {
     missions: [mission()],
     ...over,
   } as Campaign;
-}
-
-function progressFile(campaigns: ProgressFile["campaigns"] = {}): ProgressFile {
-  return { schemaVersion: 1, campaigns };
 }
 
 /** An install with nothing scanned, for the picks that do not read a collection. */
@@ -177,7 +175,7 @@ describe("replayPick", () => {
 
 describe("campaignPicks", () => {
   it("shows the map of the mission you last played", () => {
-    const progress = progressFile({
+    const progress = progressOf({
       c1: {
         completedMissionIds: ["m1"],
         lastPlayedMissionId: "m1",
@@ -193,7 +191,7 @@ describe("campaignPicks", () => {
     // The install this was written against has exactly this shape, and it is why
     // the pick reads `lastPlayedMissionId` rather than going through the resume
     // collector, which has nothing to offer a finished campaign.
-    const finished = progressFile({
+    const finished = progressOf({
       c1: {
         completedMissionIds: ["m1"],
         lastPlayedMissionId: "m1",
@@ -217,7 +215,7 @@ describe("campaignPicks", () => {
       ],
     });
     const recent = campaign();
-    const progress = progressFile({
+    const progress = progressOf({
       c0: {
         completedMissionIds: [],
         lastPlayedMissionId: "m0",
@@ -239,23 +237,21 @@ describe("campaignPicks", () => {
   });
 
   it("drops a campaign with an unreadable timestamp", () => {
-    const progress = progressFile({
+    const progress = progressOf({
       c1: { completedMissionIds: [], lastPlayedMissionId: "m1", updatedAt: "" },
     });
     expect(campaignPicks([{ campaign: campaign() }], progress)).toEqual([]);
   });
 
   it("answers nothing for a campaign you have never opened", () => {
-    expect(campaignPicks([{ campaign: campaign() }], progressFile())).toEqual(
-      [],
-    );
+    expect(campaignPicks([{ campaign: campaign() }], progressOf())).toEqual([]);
   });
 
   it("answers nothing when the played mission names no map", () => {
     const noMap = campaign({
       missions: [mission({ snapshot: { ...mission().snapshot, mapName: "" } })],
     });
-    const progress = progressFile({
+    const progress = progressOf({
       c1: {
         completedMissionIds: [],
         lastPlayedMissionId: "m1",
@@ -265,7 +261,7 @@ describe("campaignPicks", () => {
     expect(campaignPicks([{ campaign: noMap }], progress)).toEqual([]);
   });
 
-  const played = progressFile({
+  const played = progressOf({
     c1: {
       completedMissionIds: [],
       lastPlayedMissionId: "m1",
@@ -559,7 +555,7 @@ describe("contentPicks", () => {
     draft: { gameName: "Metal Factions v2.58", mapName: SHARED },
     replays: [{ mapName: SHARED }],
     campaigns: [{ campaign: campaign() }],
-    progress: progressFile({
+    progress: progressOf({
       c1: {
         completedMissionIds: ["m1"],
         lastPlayedMissionId: "m1",
@@ -659,7 +655,7 @@ describe("contentPicks", () => {
         draft: emptyDraft,
         replays: [],
         campaigns: [],
-        progress: progressFile(),
+        progress: progressOf(),
         scenarios: [],
         ...noCollections,
       }).size,
@@ -787,7 +783,7 @@ describe("a campaign's own art on the page", () => {
     draft: emptyDraft,
     replays: [],
     campaigns: [{ campaign: art }],
-    progress: progressFile({
+    progress: progressOf({
       c1: {
         completedMissionIds: [],
         lastPlayedMissionId: "m1",
@@ -841,7 +837,7 @@ describe("picksKey", () => {
       draft: { gameName: "g", mapName: "Map A" },
       replays: [],
       campaigns: [],
-      progress: progressFile(),
+      progress: progressOf(),
       scenarios: [],
       ...noCollections,
     });
@@ -849,7 +845,7 @@ describe("picksKey", () => {
       draft: { gameName: "g", mapName: "Map A" },
       replays: [],
       campaigns: [],
-      progress: progressFile(),
+      progress: progressOf(),
       scenarios: [],
       ...noCollections,
     });
@@ -857,7 +853,7 @@ describe("picksKey", () => {
       draft: { gameName: "g", mapName: "Map B" },
       replays: [],
       campaigns: [],
-      progress: progressFile(),
+      progress: progressOf(),
       scenarios: [],
       ...noCollections,
     });
@@ -1040,7 +1036,7 @@ describe("pruneRemembered", () => {
       draft: { gameName: "MF", mapName: "Tabula-v6" },
       replays: [],
       campaigns: [],
-      progress: progressFile(),
+      progress: progressOf(),
       scenarios: [],
       ...noCollections,
     });
