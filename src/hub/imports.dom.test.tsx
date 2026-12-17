@@ -28,7 +28,7 @@ vi.mock("@/runlite/runs", () => ({
   useRuns: () => ({ runs: {}, loading: false }),
 }));
 vi.mock("@/scenario/scenarios", () => ({
-  scenarioRoute: (id: string) => `/scenarios/${id}`,
+  scenarioRoute: (id: string) => `/campaign?scenario=${id}`,
   useScenarios: () => ({ scenarios: [], loading: false }),
 }));
 vi.mock("@/blueprint/store", () => ({

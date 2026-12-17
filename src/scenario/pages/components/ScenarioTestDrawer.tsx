@@ -13,7 +13,7 @@
  * anything, and a reference that does not resolve stops there, because the
  * engine's answer to a bad id is silence.
  *
- * The Scenarios page opens this same drawer in `play` mode, because a player
+ * The Campaigns page opens this same drawer in `play` mode, because a player
  * pressing Play wants exactly the launch an author testing a change wants. The
  * launch is the same and the words are not: the mode picks the reader every
  * sentence is written for, and the parts that are only about coilbox's own

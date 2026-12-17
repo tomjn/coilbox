@@ -556,11 +556,11 @@ A scenario you bundle on its own, with no campaign around it, can be the startin
 What the card does for a scenario:
 
 - It shows the scenario's name, with its game and map under it.
-- It opens the Scenarios page with that scenario ready to play.
+- It opens the Campaigns page with that scenario selected.
 - It stays until the player wins the scenario. Coilbox reads the result from the replay when the game closes. If the replay does not say who won, coilbox asks the player and records a win when they press **I won**.
-- If the engine, the game or the map is not installed, the card says what has to be downloaded first. It then opens the Scenarios page, where the scenario's row has the download button.
+- If the engine, the game or the map is not installed, the card says what has to be downloaded first. The Campaigns page then has a download button in place of Play.
 
-A win only counts when the player plays the scenario from the Scenarios page. A `start` that names both a `campaign` and a `scenario` shows no card.
+A win only counts when the player plays the scenario from the Campaigns page. A `start` that names both a `campaign` and a `scenario` shows no card.
 
 The card is part of the `continue` zone, so it needs that zone on the page. A [`home.zones`](#home-object) list that leaves `continue` out, or a [`welcome`](#welcome-object) that replaces the page, shows no card. A welcome can link to the mission itself with `#/campaign/<campaign id>/<mission id>`.
 

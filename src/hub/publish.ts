@@ -108,7 +108,7 @@ export function whyNotPublishable(publication: Publication): string | null {
   }
 
   // A scenario naming no game and map is a draft, not a valid empty value
-  // (issue #2603). `isSetUp` is the same judgement the Scenarios page filters
+  // (issue #2603). `isSetUp` is the same judgement the Campaigns page filters
   // playable ones by, so publishing cannot hand the hub something nobody could
   // ever launch.
   if (found.kind === "scenario") {

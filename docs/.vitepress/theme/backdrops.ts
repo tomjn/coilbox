@@ -59,7 +59,7 @@ export const BACKDROPS: Record<string, Backdrop> = {
 
   "presets.md": { toolId: "play.skirmish", strength: PAGE_STRENGTH },
   "campaigns.md": { toolId: "campaign.list", strength: PAGE_STRENGTH },
-  "scenarios.md": { toolId: "scenario.list", strength: PAGE_STRENGTH },
+  "scenarios.md": { toolId: "scenario.builder", strength: PAGE_STRENGTH },
   "conquest.md": { toolId: "conquest.list", strength: PAGE_STRENGTH },
   "roguelite-run.md": { toolId: "runlite.list", strength: PAGE_STRENGTH },
   "mission-runtime.md": { toolId: "scenario.builder", strength: PAGE_STRENGTH },

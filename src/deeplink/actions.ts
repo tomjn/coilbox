@@ -70,7 +70,7 @@ function importRoute(base: string, code: string): string {
  * code-import screen (it imports from a file), so it routes to the import box
  * (issue #1333), which names it and says where a campaign goes.
  *
- * A scenario routes to the player-facing Scenarios list rather than the builder,
+ * A scenario routes to the player-facing Campaigns page and not the builder,
  * because the builder is advanced-gated and a player handed a link has no reason
  * to be an author (issue #1336, following #861).
  */
@@ -155,7 +155,7 @@ export function prepareImport(code: string): PrepareImportResult {
         ok: true,
         plan: {
           ...(base as ImportPlan),
-          route: importRoute("/scenarios", code),
+          route: importRoute("/campaign", code),
           label: containerKindName("scenario"),
           phrase: "scenario",
         },

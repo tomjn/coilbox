@@ -713,8 +713,8 @@ describe("startCandidate, for a scenario", () => {
     expect(c?.kind).toBe("start");
     expect(c?.title).toBe("First Steps");
     expect(c?.detail).toBe("Ironhold 1.2 · Red Comet");
-    // The Scenarios page, with this scenario's play drawer open.
-    expect(c?.to).toBe("/scenarios?scenario=s1");
+    // The Campaigns page, with this scenario selected.
+    expect(c?.to).toBe("/campaign?scenario=s1");
     expect(c?.startScenario).toBe(scenario);
     expect(c?.start).toBeUndefined();
   });

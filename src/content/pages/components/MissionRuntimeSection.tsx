@@ -267,7 +267,7 @@ function MissionRow({
  * a Remove button.
  *
  * Each is named from the `scenario.json` beside its compiled mission, which is
- * what {@link useScenarios} already read and parsed for the Scenarios list. A
+ * what {@link useScenarios} already read and parsed for the lists of scenarios. A
  * mission that ships only `mission.lua` has no name to show, so it is listed by
  * its folder, which is also what `coilbox_mission` carries. So is a Hidden one,
  * because its name is not for players yet (issue #6214).

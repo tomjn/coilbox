@@ -1,6 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useLocation, useSearchParams } from "react-router";
+import { useImportParam } from "@/deeplink/useImportParam";
+import { useRecordHubImport } from "@/hub/imports";
 import { describeError } from "@/i18n/uiError";
 import { notify } from "@/notify/notify";
 import {
@@ -8,7 +17,15 @@ import {
   ErrorBanner,
   SkeletonList,
 } from "../../content/pages/components/states";
+import { useFeature } from "../../general/features";
 import { useClientSize } from "../../lib/useClientSize";
+import { isSetUp, scenarioIsListed } from "../../scenario/listing";
+import type { Scenario } from "../../scenario/model";
+import {
+  ScenarioImportButton,
+  useScenarioImport,
+} from "../../scenario/pages/components/ScenarioImportButton";
+import { scenarioRoute } from "../../scenario/scenarios";
 import type { LoadedScenario } from "../../scenario/storage";
 import { useListedScenarios } from "../../scenario/useListedScenarios";
 import { useMapArt } from "../../scenario/useMapArt";
@@ -52,10 +69,14 @@ const NO_SCENARIOS: LoadedScenario[] = [];
  * A campaign nobody can play end to end is on the shelf too, badged Draft and
  * told why (issue #2219). `useHasMissions` shows the nav item as soon as any
  * campaign is stored, so hiding the only one would read as having lost it.
+ *
+ * A scenario is imported here as well as on the Scenario builder, because the
+ * builder is behind a toggle (issue #861). A scenario's import link opens here.
  */
 export default function CampaignsPage() {
   const { t } = useLingui();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const { key: arrival } = useLocation();
   const { campaigns, loading, error } = useCampaigns();
   const {
     progress,
@@ -110,18 +131,84 @@ export default function CampaignsPage() {
     ? undefined
     : openSelection(params, groups, progress, openingWins);
 
-  // Said here, because the page may have nothing to select. Once for each id,
-  // because the address can go on naming it.
+  // `useImportParam` is about to take the code out of the address. A second edit
+  // before then could put it back, so the page waits until it has gone.
+  const hasImportCode = !!params.get("import");
+
+  // Said here, because the page may have nothing to select. Once for each time
+  // the player arrives, because the address can go on naming it.
   const notice =
-    askedScenario && !waiting && !scenariosError
+    askedScenario && !waiting && !scenariosError && !hasImportCode
       ? selectionNotice(askedScenario, listed, scenarios, campaigns)
       : null;
   const noticed = useRef<string>(undefined);
   useEffect(() => {
-    if (!notice || !askedScenario || noticed.current === askedScenario) return;
-    noticed.current = askedScenario;
+    if (!notice || noticed.current === arrival) return;
+    noticed.current = arrival;
     void notify({ title: notice, level: "warning" });
-  }, [notice, askedScenario]);
+  }, [notice, arrival]);
+
+  // The drawer closes when the player leaves, but an import that is already
+  // storing finishes anyway. It says how it went and does not bring them back.
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
+
+  const builderOn = useFeature("missions");
+  const recordHubImport = useRecordHubImport();
+  const imported = (scenario: Scenario, hubItemId?: string) => {
+    const { id, name } = scenario;
+    recordHubImport(hubItemId, [id], scenarioRoute(id));
+    // One the page does not list is not selected, or `selectionNotice` would
+    // warn about it on top of the message below.
+    if (here.current && scenarioIsListed(scenario, builderOn)) {
+      setParams((prev) => writeSelection(prev, { kind: "scenario", id }), {
+        replace: true,
+      });
+    }
+    if (scenario.release) {
+      void notify({
+        title: t`${name} was imported, but it is not released yet.`,
+        level: "warning",
+      });
+    } else if (isSetUp(scenario)) {
+      void notify({
+        title: t`${name} is ready to play.`,
+        level: "success",
+      });
+    } else {
+      void notify({
+        title: t`${name} was imported, but it names no game and map, so there is nothing to play yet.`,
+        level: "warning",
+      });
+    }
+  };
+  // The drawer keeps the callback it was opened with, and an old one would write
+  // the address as it was then.
+  const latestImported = useRef(imported);
+  latestImported.current = imported;
+  const importButton = (
+    <ScenarioImportButton onImported={(s) => latestImported.current(s)} />
+  );
+
+  // The page opens the drawer and not the button, because a link can arrive
+  // while no button is drawn. `importParams` is a new object for each arrival,
+  // so following the same link twice opens the drawer twice.
+  const openImport = useScenarioImport();
+  const importParams = useImportParam();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: run once for each arrival, not when the drawer or the language changes
+  useEffect(() => {
+    const { code, hubItemId } = importParams;
+    if (!code) return;
+    void openImport({
+      code,
+      onImported: (s) => latestImported.current(s, hubItemId),
+    });
+  }, [importParams]);
 
   return (
     <div className="relative isolate flex min-h-full flex-col">
@@ -149,11 +236,12 @@ export default function CampaignsPage() {
           wins={wins}
           // With unreadable progress the address is left as it is, so that a
           // campaign it names is still opened once the file has been repaired.
-          keepAddress={!!progressError}
+          keepAddress={!!progressError || hasImportCode}
+          importButton={importButton}
         />
       ) : progressError ? null : (
         <div className="p-4">
-          <EmptyState label={t`No campaigns yet.`} />
+          <EmptyState label={t`No campaigns yet.`} action={importButton} />
         </div>
       )}
     </div>
@@ -167,6 +255,7 @@ function Campaigns({
   progress,
   wins,
   keepAddress,
+  importButton,
 }: {
   campaigns: LoadedCampaign[];
   groups: CampaignGroup[];
@@ -174,6 +263,7 @@ function Campaigns({
   progress: ProgressFile;
   wins: ScenarioWins;
   keepAddress: boolean;
+  importButton: ReactNode;
 }) {
   const [params, setParams] = useSearchParams();
   const { kind } = selected;
@@ -327,6 +417,7 @@ function Campaigns({
           placement={wallPlacement(width)}
           onSelect={selectScenario}
           onEnter={pressStage}
+          action={importButton}
         />
       )}
       {group && shelf.length > 0 && (

@@ -4508,7 +4508,7 @@ msgstr "{name} is online"
 msgid "{name} is part of {campaign}, so it is played there."
 msgstr "{name} is part of {campaign}, so it is played there."
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} is ready to play."
 msgstr "{name} is ready to play."
 
@@ -4568,11 +4568,11 @@ msgstr "{name} uses a self-signed certificate. Coilbox will connect without chec
 msgid "{name} wants to be friends"
 msgstr "{name} wants to be friends"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} was imported, but it is not released yet."
 msgstr "{name} was imported, but it is not released yet."
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr "{name} was imported, but it names no game and map, so there is nothing to play yet."
 
@@ -21645,7 +21645,6 @@ msgid "From {fileName}"
 msgstr "From {fileName}"
 
 #: src/campaign/pages/components/ScenarioStage.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 msgid "From {fromGame}"
 msgstr "From {fromGame}"
 
@@ -30706,10 +30705,6 @@ msgstr "no scenario here any more"
 msgid "No scenarios are ready to attach. Build one in the <0>Scenario builder</0> and give it a game and a map first."
 msgstr "No scenarios are ready to attach. Build one in the <0>Scenario builder</0> and give it a game and a map first."
 
-#: src/scenario/pages/ScenariosPage.tsx
-msgid "No scenarios are ready to play yet. Import one someone shared with you."
-msgstr "No scenarios are ready to play yet. Import one someone shared with you."
-
 #: src/campaign/pages/components/ScenarioPicker.tsx
 msgid "No scenarios for {gameFilter}. <0>Show all</0>"
 msgstr "No scenarios for {gameFilter}. <0>Show all</0>"
@@ -34446,9 +34441,7 @@ msgstr "Plates"
 #: src/placement/SurfaceBars.tsx
 #: src/play/index.ts
 #: src/runlite/index.ts
-#: src/scenario/index.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 msgid "Play"
 msgstr "Play"
@@ -38907,7 +38900,6 @@ msgstr "scenarios"
 
 #: src/hub/api.ts
 #: src/scenario/index.ts
-#: src/scenario/pages/ScenariosPage.tsx
 msgid "Scenarios"
 msgstr "Scenarios"
 
@@ -41841,10 +41833,6 @@ msgstr "Stand it beside the build"
 #: src/lego/pages/components/ViewportBar.tsx
 msgid "Stand-in unit"
 msgstr "Stand-in unit"
-
-#: src/scenario/pages/ScenariosPage.tsx
-msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
-msgstr "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/campaign/pages/components/StandaloneCard.tsx

@@ -2,8 +2,8 @@
 /**
  * What a campaign mission's launch says about difficulty (issue #2220).
  *
- * The mission goes through `launchScenario`, the same function the Scenarios
- * page and the editor's Test in game call, so the level reaches the engine as
+ * The mission goes through `launchScenario`, the same function the play
+ * drawer and the editor's Test in game call, so the level reaches the engine as
  * the `coilbox_difficulty` modoption by that one route and no other. What is
  * worth pinning here is the input that function is handed: the run's level for a
  * mission that varies by it, and nothing at all otherwise, because "nothing at

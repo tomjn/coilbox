@@ -62,7 +62,6 @@ import {
   rememberedFrom,
   replayPick,
   resetContentArt,
-  scenarioPicks,
   skirmishPick,
   subscribeContentArt,
   validateRememberedArt,
@@ -230,85 +229,6 @@ describe("campaignPicks", () => {
   });
 });
 
-describe("scenarioPicks", () => {
-  it("shows the map of the scenario you edited most recently", () => {
-    expect(
-      scenarioPicks([
-        { scenario: { id: "s1", setup: { mapName: "Bismuth Valley v2.4.1" } } },
-        { scenario: { id: "s2", setup: { mapName: "AcidicQuarry 5.17" } } },
-      ]),
-    ).toEqual([{ kind: "map", mapName: "Bismuth Valley v2.4.1" }]);
-  });
-
-  it("answers nothing on an install with no scenarios", () => {
-    expect(scenarioPicks([])).toEqual([]);
-  });
-
-  const scenarios = [
-    { scenario: { id: "s1", setup: { mapName: "Tabula-v6" } } },
-  ];
-  const attached = (campaignId: string, scenarioId: string) => ({
-    campaign: campaign({
-      id: campaignId,
-      missions: [
-        mission({
-          panorama: { kind: "file", file: "pano.jpg" },
-          scenario: { id: scenarioId } as CampaignMission["scenario"],
-        }),
-      ],
-    }),
-  });
-
-  it.each(["locked", "hidden"] as const)(
-    "offers no map from a %s unreleased scenario (issue #6214)",
-    (players) => {
-      const unreleased = {
-        scenario: {
-          id: "s0",
-          setup: { mapName: "Secret" },
-          release: { status: "draft" as const, players },
-        },
-      };
-
-      expect(scenarioPicks([unreleased])).toEqual([]);
-      expect(scenarioPicks([unreleased, ...scenarios])).toEqual([
-        { kind: "map", mapName: "Tabula-v6" },
-      ]);
-    },
-  );
-
-  it("offers the panorama of the mission it is attached to, then its map", () => {
-    expect(scenarioPicks(scenarios, [attached("c1", "s1")])).toEqual([
-      { kind: "image", url: "coilbox://localhost/campaignimage/c1/pano.jpg" },
-      { kind: "map", mapName: "Tabula-v6" },
-    ]);
-  });
-
-  it("offers nothing from a scenario an unreleased mission uses", () => {
-    const held = attached("c1", "s1");
-    held.campaign.missions[0].release = { status: "draft", players: "hidden" };
-    expect(scenarioPicks(scenarios, [held])).toEqual([]);
-  });
-
-  it("keeps its minimap when no mission holds it", () => {
-    expect(scenarioPicks(scenarios, [attached("c1", "other")])).toEqual([
-      { kind: "map", mapName: "Tabula-v6" },
-    ]);
-  });
-
-  it("answers the same whichever order the campaigns are read in", () => {
-    const expected = [
-      { kind: "image", url: "coilbox://localhost/campaignimage/a/pano.jpg" },
-      { kind: "image", url: "coilbox://localhost/campaignimage/b/pano.jpg" },
-      { kind: "map", mapName: "Tabula-v6" },
-    ];
-    const a = attached("a", "s1");
-    const b = attached("b", "s1");
-    expect(scenarioPicks(scenarios, [a, b])).toEqual(expected);
-    expect(scenarioPicks(scenarios, [b, a])).toEqual(expected);
-  });
-});
-
 describe("collectionPicks", () => {
   // Four rather than three, because with three every ordering of a set is a
   // rotation of every other, so dropping the sort left the rotation unchanged
@@ -394,7 +314,7 @@ describe("assignPicks", () => {
     const picks = assignPicks(
       new Map([
         ["campaign.list", [map("Shared")]],
-        ["scenario.list", [map("Shared")]],
+        ["play.replays", [map("Shared")]],
         ["play.skirmish", [map("Shared")]],
       ]),
     );
@@ -413,14 +333,14 @@ describe("assignPicks", () => {
     const forwards = new Map([
       ["play.skirmish", [map("A")]],
       ["play.replays", [map("A")]],
-      ["scenario.list", [map("B")]],
       ["campaign.list", [map("B")]],
+      ["library.maps", [map("B")]],
     ]);
     const backwards = new Map([...forwards].reverse());
     expect([...assignPicks(backwards)]).toEqual([...assignPicks(forwards)]);
     expect([...assignPicks(forwards).keys()]).toEqual([
       "play.skirmish",
-      "scenario.list",
+      "campaign.list",
     ]);
   });
 
@@ -455,22 +375,20 @@ describe("assignPicks", () => {
 });
 
 describe("contentPicks", () => {
-  /** The install this milestone was reported from: one map across four cards. */
+  /** The install this milestone was reported from: one map across its cards. */
   const SHARED = "Valles Marineris 2.6.1";
   const populated = {
     draft: { gameName: "Metal Factions v2.58", mapName: SHARED },
     replays: [{ mapName: SHARED }],
-    campaigns: [{ campaign: campaign() }],
     campaignArt: [mapArt("Bismuth Valley v2.4.1")],
-    scenarios: [{ scenario: { id: "s1", setup: { mapName: SHARED } } }],
     maps: [{ name: SHARED }, { name: "Isthmus v3" }],
     games: [{ name: "Metal Factions v2.58" }],
   };
 
   it("hands the shared map to Singleplayer alone", () => {
-    // The reported defect: these four all resolve the same map on this install.
-    // Only the strongest claim keeps it, and the rest fall through to their
-    // illustrations, which are four different pictures.
+    // The reported defect: these all resolve the same map on this install. Only
+    // the strongest claim keeps it, and the rest fall through to their
+    // illustrations, which are all different pictures.
     const picks = contentPicks({
       ...populated,
       campaignArt: [mapArt(SHARED)],
@@ -480,7 +398,6 @@ describe("contentPicks", () => {
       mapName: SHARED,
     });
     expect(picks.has("play.replays")).toBe(false);
-    expect(picks.has("scenario.list")).toBe(false);
     expect(picks.has("campaign.list")).toBe(false);
   });
 
@@ -488,15 +405,10 @@ describe("contentPicks", () => {
     const picks = contentPicks({
       ...populated,
       replays: [{ mapName: "Isthmus v3" }],
-      scenarios: [{ scenario: { id: "s1", setup: { mapName: "Tabula-v6" } } }],
     });
     expect(picks.get("play.replays")).toEqual({
       kind: "map",
       mapName: "Isthmus v3",
-    });
-    expect(picks.get("scenario.list")).toEqual({
-      kind: "map",
-      mapName: "Tabula-v6",
     });
     expect(picks.get("campaign.list")).toEqual({
       kind: "map",
@@ -547,9 +459,7 @@ describe("contentPicks", () => {
       contentPicks({
         draft: emptyDraft,
         replays: [],
-        campaigns: [],
         campaignArt: [],
-        scenarios: [],
         ...noCollections,
       }).size,
     ).toBe(0);
@@ -664,42 +574,22 @@ describe("contentPicks", () => {
 });
 
 describe("a campaign's own art on the page", () => {
-  const art = campaign({
-    missions: [
-      mission({
-        panorama: { kind: "file", file: "pano.jpg" },
-        scenario: { id: "s1" } as CampaignMission["scenario"],
-      }),
-    ],
-  });
   const sources = {
     draft: emptyDraft,
     replays: [],
-    campaigns: [{ campaign: art }],
     campaignArt: [
       imageArt("coilbox://localhost/campaignimage/c1/pano.jpg"),
       mapArt("Bismuth Valley v2.4.1"),
     ],
-    scenarios: [{ scenario: { id: "s1", setup: { mapName: "Tabula-v6" } } }],
     ...noCollections,
   };
   const url = "coilbox://localhost/campaignimage/c1/pano.jpg";
 
-  it("stays on the campaign's card when a scenario is attached to the mission", () => {
-    const picks = contentPicks(sources);
-    expect(picks.get("campaign.list")).toEqual({ kind: "image", url });
-    expect(picks.get("scenario.list")).toEqual({
-      kind: "map",
-      mapName: "Tabula-v6",
+  it("is what the campaign's card shows", () => {
+    expect(contentPicks(sources).get("campaign.list")).toEqual({
+      kind: "image",
+      url,
     });
-  });
-
-  it("goes to the scenario's card when the campaign's card has a distribution's art", () => {
-    const picks = contentPicks({
-      ...sources,
-      overridden: new Set(["campaign.list"]),
-    });
-    expect(picks.get("scenario.list")).toEqual({ kind: "image", url });
   });
 
   it("falls back to the map once the image has failed to load", () => {
@@ -726,25 +616,19 @@ describe("picksKey", () => {
     const a = contentPicks({
       draft: { gameName: "g", mapName: "Map A" },
       replays: [],
-      campaigns: [],
       campaignArt: [],
-      scenarios: [],
       ...noCollections,
     });
     const same = contentPicks({
       draft: { gameName: "g", mapName: "Map A" },
       replays: [],
-      campaigns: [],
       campaignArt: [],
-      scenarios: [],
       ...noCollections,
     });
     const b = contentPicks({
       draft: { gameName: "g", mapName: "Map B" },
       replays: [],
-      campaigns: [],
       campaignArt: [],
-      scenarios: [],
       ...noCollections,
     });
     expect(picksKey(a)).toBe(picksKey(same));
@@ -925,9 +809,7 @@ describe("pruneRemembered", () => {
     const fresh = contentPicks({
       draft: { gameName: "MF", mapName: "Tabula-v6" },
       replays: [],
-      campaigns: [],
       campaignArt: [],
-      scenarios: [],
       ...noCollections,
     });
     expect(fresh.has("library.maps")).toBe(false);
@@ -1001,15 +883,15 @@ describe("remembering a campaign's art", () => {
     const next = rememberedFrom(
       new Map([
         ["campaign.list", dataUrl],
-        ["scenario.list", url],
+        ["play.replays", url],
       ]),
       new Map<string, ContentPick>([
         ["campaign.list", { kind: "image", url: dataUrl }],
-        ["scenario.list", { kind: "image", url }],
+        ["play.replays", { kind: "image", url }],
       ]),
       new Map(),
     );
-    expect([...next.keys()]).toEqual(["scenario.list"]);
+    expect([...next.keys()]).toEqual(["play.replays"]);
   });
 
   it("drops the old picture of a card whose new one is not written", () => {

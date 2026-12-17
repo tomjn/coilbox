@@ -4507,7 +4507,7 @@ msgstr ""
 msgid "{name} is part of {campaign}, so it is played there."
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} is ready to play."
 msgstr ""
 
@@ -4567,11 +4567,11 @@ msgstr ""
 msgid "{name} wants to be friends"
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} was imported, but it is not released yet."
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr ""
 
@@ -21644,7 +21644,6 @@ msgid "From {fileName}"
 msgstr ""
 
 #: src/campaign/pages/components/ScenarioStage.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 msgid "From {fromGame}"
 msgstr ""
 
@@ -30705,10 +30704,6 @@ msgstr ""
 msgid "No scenarios are ready to attach. Build one in the <0>Scenario builder</0> and give it a game and a map first."
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
-msgid "No scenarios are ready to play yet. Import one someone shared with you."
-msgstr ""
-
 #: src/campaign/pages/components/ScenarioPicker.tsx
 msgid "No scenarios for {gameFilter}. <0>Show all</0>"
 msgstr ""
@@ -34445,9 +34440,7 @@ msgstr ""
 #: src/placement/SurfaceBars.tsx
 #: src/play/index.ts
 #: src/runlite/index.ts
-#: src/scenario/index.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 msgid "Play"
 msgstr ""
@@ -38906,7 +38899,6 @@ msgstr ""
 
 #: src/hub/api.ts
 #: src/scenario/index.ts
-#: src/scenario/pages/ScenariosPage.tsx
 msgid "Scenarios"
 msgstr ""
 
@@ -41839,10 +41831,6 @@ msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
 msgid "Stand-in unit"
-msgstr ""
-
-#: src/scenario/pages/ScenariosPage.tsx
-msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 msgstr ""
 
 #: src/campaign/pages/components/ScenarioWall.tsx
