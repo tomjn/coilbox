@@ -88,7 +88,13 @@ export const useStoredMapOpen = () => useStoredOpen("coilbox.campaign.mapOpen");
 export function presentationSummary(
   icon: boolean,
   background: boolean,
+  cover: boolean,
 ): string {
+  const coverPart = cover ? t`Cover set` : t`No cover`;
+  return `${emblemSummary(icon, background)} · ${coverPart}`;
+}
+
+function emblemSummary(icon: boolean, background: boolean): string {
   if (icon && background) return t`Icon and background set`;
   if (icon) return t`Icon set, no background`;
   if (background) return t`Background set, no icon`;

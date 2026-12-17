@@ -469,6 +469,7 @@ msgid "(none)"
 msgstr "(κανένα)"
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#: src/campaign/pages/components/CampaignRequires.tsx
 msgid "(not installed)"
 msgstr ""
 
@@ -11366,6 +11367,10 @@ msgstr ""
 msgid "Add box"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add campaign"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -11487,6 +11492,10 @@ msgstr "Προσθήκη ιδιωτικής σημείωσης"
 #, fuzzy
 msgid "Add repository"
 msgstr "Προσθήκη αποθετηρίου"
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add required campaign"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -15586,6 +15595,7 @@ msgid "Bundle or download the game archive (.sdz/.sd7). {scanned}"
 msgstr "Συμπεριλάβετε ή κατεβάστε την αρχειοθήκη του παιχνιδιού (.sdz/.sd7). {scanned}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/downloads/activityRows.ts
@@ -20373,6 +20383,14 @@ msgstr "Μετρά τις μονάδες μιας ομάδας οπουδήπο�
 
 #: src/campaign/media.ts
 msgid "cover"
+msgstr ""
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Cover"
+msgstr ""
+
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "Cover set"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -26110,6 +26128,7 @@ msgid "from {source}"
 msgstr "από {source}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/sound/MusicSource.tsx
 #, fuzzy
 msgid "From a game"
@@ -35648,6 +35667,10 @@ msgstr ""
 msgid "No counted game has a figure for {label}."
 msgstr "Κανένα μετρημένο παιχνίδι δεν έχει αριθμό για {label}."
 
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "No cover"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
@@ -35953,6 +35976,7 @@ msgstr "χωρίς σημαίες"
 msgid "no game"
 msgstr "χωρίς παιχνίδι"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/MissionFacts.tsx
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
@@ -36490,6 +36514,10 @@ msgstr "Δεν δόθηκαν εντολές σε αυτό το διάστημα
 #, fuzzy
 msgid "No orders were given."
 msgstr "Δεν δόθηκαν εντολές."
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "No other campaign can be added."
+msgstr ""
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -44442,6 +44470,10 @@ msgstr "Αφαίρεση χειριστή"
 msgid "Remove pool files no package uses"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Remove required campaign {title}"
+msgstr ""
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Remove server"
@@ -45021,6 +45053,10 @@ msgstr "Αιτήματα"
 #, fuzzy
 msgid "required · the map's diffuse colour image · sets the map size · siblings auto-fill below"
 msgstr "απαιτείται · η εικόνα διάχυτου χρώματος του χάρτη · ορίζει το μέγεθος του χάρτη · τα συγγενικά αρχεία συμπληρώνονται αυτόματα παρακάτω"
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Requires"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50756,6 +50792,10 @@ msgstr "ξεκινά από {value}"
 #, fuzzy
 msgid "Starts cloaked"
 msgstr "Ξεκινά αόρατο"
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Starts locked"
+msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -63769,6 +63809,7 @@ msgstr "Τα widgets σας"
 msgid "yours"
 msgstr "δικό σας"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #, fuzzy
 msgid "Yours"

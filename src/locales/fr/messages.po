@@ -469,6 +469,7 @@ msgid "(none)"
 msgstr "(aucun)"
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#: src/campaign/pages/components/CampaignRequires.tsx
 msgid "(not installed)"
 msgstr ""
 
@@ -11365,6 +11366,10 @@ msgstr ""
 msgid "Add box"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add campaign"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -11486,6 +11491,10 @@ msgstr "Ajouter une note privée"
 #, fuzzy
 msgid "Add repository"
 msgstr "Ajouter un dépôt"
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add required campaign"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -15585,6 +15594,7 @@ msgid "Bundle or download the game archive (.sdz/.sd7). {scanned}"
 msgstr "Intégrez ou téléchargez l’archive du jeu (.sdz/.sd7). {scanned}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/downloads/activityRows.ts
@@ -20369,6 +20379,14 @@ msgstr "Compte les unités d’une équipe n’importe où sur la carte, pas seu
 
 #: src/campaign/media.ts
 msgid "cover"
+msgstr ""
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Cover"
+msgstr ""
+
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "Cover set"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -26103,6 +26121,7 @@ msgid "from {source}"
 msgstr "de {source}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/sound/MusicSource.tsx
 #, fuzzy
 msgid "From a game"
@@ -35636,6 +35655,10 @@ msgstr ""
 msgid "No counted game has a figure for {label}."
 msgstr "Aucune partie comptée n’a de valeur pour {label}."
 
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "No cover"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
@@ -35941,6 +35964,7 @@ msgstr "aucun drapeau"
 msgid "no game"
 msgstr "aucun jeu"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/MissionFacts.tsx
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
@@ -36478,6 +36502,10 @@ msgstr "Aucun ordre n’a été donné pendant cette période."
 #, fuzzy
 msgid "No orders were given."
 msgstr "Aucun ordre n’a été donné."
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "No other campaign can be added."
+msgstr ""
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -44423,6 +44451,10 @@ msgstr "Retirer l’opérateur"
 msgid "Remove pool files no package uses"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Remove required campaign {title}"
+msgstr ""
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Remove server"
@@ -45002,6 +45034,10 @@ msgstr "Requêtes"
 #, fuzzy
 msgid "required · the map's diffuse colour image · sets the map size · siblings auto-fill below"
 msgstr "requis · l’image de couleur diffuse de la carte · définit la taille de la carte · les fichiers voisins se remplissent ci-dessous"
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Requires"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50726,6 +50762,10 @@ msgstr "commence à {value}"
 #, fuzzy
 msgid "Starts cloaked"
 msgstr "Commence camouflé"
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Starts locked"
+msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -63737,6 +63777,7 @@ msgstr "Vos widgets"
 msgid "yours"
 msgstr "les vôtres"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #, fuzzy
 msgid "Yours"
