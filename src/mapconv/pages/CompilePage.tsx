@@ -1158,7 +1158,7 @@ export default function CompilePage() {
    */
   async function installForTest(
     sdzPath: string,
-    replaceable: (path: string) => boolean,
+    own: string[],
   ): Promise<string | null> {
     const rootPath = mapsRoot.path;
     if (!rootPath) {
@@ -1166,10 +1166,10 @@ export default function CompilePage() {
         t`No maps folder is set, so there is nowhere to install to. Add a content folder in Settings.`,
       );
     }
-    const opts = { sdzPath, rootPath };
+    const opts = { sdzPath, rootPath, own };
     let done = await mcInstallMap({ ...opts, replace: false });
     if (!done.installed) {
-      if (!replaceable(done.path)) {
+      if (!own.includes(done.path)) {
         const replace = await new Promise<boolean>((resolve) => {
           replaceAnswer.current = resolve;
           setReplaceOpen(true);
