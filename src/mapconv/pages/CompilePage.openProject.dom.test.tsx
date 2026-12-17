@@ -4,14 +4,14 @@
  * ground detail, never the previous map's (#6193).
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
-  waitFor,
 } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultGroundDetail } from "../groundDetail";
 import { defaultMapinfoDraft } from "../mapinfoForm";
 import CompilePage from "./CompilePage";
@@ -208,21 +208,26 @@ const ONE = {
   ground: defaultGroundDetail,
 };
 
-/** The draft, once the debounced write has caught up with `outDir`. */
-const draftFor = (outDir: string) =>
-  waitFor(() => expect(m.draft.outDir).toBe(outDir));
-
-/** Lets the debounced writes happen. */
-const settle = () => new Promise((done) => setTimeout(done, 500));
+/**
+ * Runs the debounced writes. The timers are faked, so a busy machine cannot
+ * make the test read the draft before it is written.
+ */
+const settle = () => act(() => vi.advanceTimersByTimeAsync(500));
 
 async function open(name: string) {
   fireEvent.click(screen.getByRole("link", { name: "projects" }));
   fireEvent.click(screen.getByRole("link", { name }));
-  await draftFor(`/maps/${name}`);
+  await settle();
+  expect(m.draft.outDir).toBe(`/maps/${name}`);
 }
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   m.settings = {};
 });
 
