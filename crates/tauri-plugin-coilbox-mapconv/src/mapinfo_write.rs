@@ -726,7 +726,7 @@ pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
         ));
     }
 
-    let maps = dir.join("maps");
+    let maps = crate::archive::maps_dir(dir);
     std::fs::create_dir_all(&maps)
         .map_err(|e| format!("could not create {}: {e}", maps.display()))?;
     // Both files are written aside before either replaces anything, so a

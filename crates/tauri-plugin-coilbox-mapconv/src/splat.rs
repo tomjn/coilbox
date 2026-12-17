@@ -1,7 +1,7 @@
 //! Splat detail for a compiled map, generated from its heightmap (#5090),
 //! with the author's choice of texture, tile size and strength (#6089).
 //!
-//! Writes, under `<dir>/maps/`:
+//! Writes, into the map's `maps/` folder (`archive::maps_dir`):
 //! - `splat_distribution.png`, one pixel per heightmap square, whose four
 //!   channels weigh the four detail textures: rock, pebbles, ground and shore.
 //! - Four tileable DNTS textures (a tangent space normal in RGB, brightness in
@@ -1289,7 +1289,7 @@ pub fn write_splats(
     // Generated only for what the author has not given.
     let dist =
         (!has(OwnImage::Distribution) || !has(OwnImage::DetailNormals)).then(|| distribution(&map));
-    let maps = dir.join("maps");
+    let maps = crate::archive::maps_dir(dir);
     std::fs::create_dir_all(&maps)
         .map_err(|e| format!("could not create {}: {e}", maps.display()))?;
 
@@ -1844,6 +1844,40 @@ mod tests {
             .unwrap()
             .eval_expr_value(&format!("(function()\n{src}\nend)()"), "mapinfo.lua")
             .unwrap()
+    }
+
+    /// A project compiles into its own `maps/` (issue #6196). A new project has
+    /// nothing above it yet, a decompiled one has the old `mapinfo.lua` there.
+    #[test]
+    fn a_compile_into_maps_keeps_generated_files_where_package_takes_them() {
+        for (tag, seeded) in [("new-project", false), ("decompiled-edit.sdd", true)] {
+            let root = temp_dir(tag);
+            let maps = root.join("maps");
+            std::fs::create_dir_all(&maps).unwrap();
+            if seeded {
+                std::fs::write(root.join("mapinfo.lua"), "return {}").unwrap();
+            }
+            write_smf(&maps, "mymap", 32, |x, _| (x * 2000) as u16);
+            std::fs::write(maps.join("mymap.smt"), b"tiles").unwrap();
+            std::fs::write(maps.join("mapinfo.lua"), "return { name = \"x\" }").unwrap();
+            let cache = root.join("cache");
+            let w = write_splats(&maps, "mymap", None, &cache, &Choices::default(), &|_| {});
+            let w = w.unwrap();
+            let mut jpeg = std::io::Cursor::new(Vec::new());
+            image::RgbImage::new(64, 32)
+                .write_to(&mut jpeg, image::ImageFormat::Jpeg)
+                .unwrap();
+            let sky = crate::mapinfo_write::write_skybox(&maps, jpeg.get_ref()).unwrap();
+
+            let packed =
+                crate::archive::pack_map(&maps, "mymap", crate::archive::Format::Sdz).unwrap();
+            for file in w.files.iter().chain([&sky.path]) {
+                assert_eq!(file.parent(), Some(maps.as_path()), "{tag}");
+                let inside = format!("maps/{}", file.file_name().unwrap().to_string_lossy());
+                assert!(packed.files.contains(&inside), "{tag}: {inside}");
+            }
+            assert!(!maps.join("maps").exists(), "{tag}");
+        }
     }
 
     #[test]

@@ -490,8 +490,8 @@ export const mcReadMapinfoSettings = defineCommand<
 >("coilbox-mapconv", "mc_read_mapinfo_settings");
 
 /**
- * Write a generated sky into a compiled map as `<outDir>/maps/skybox.jpg` and
- * point `atmosphere.skyBox` at it. Refused when `mapinfo.lua` already names
+ * Write a generated sky into a compiled map as `skybox.jpg` in its `maps/`
+ * folder and point `atmosphere.skyBox` at it. Refused when `mapinfo.lua` already names
  * another skybox.
  */
 export const mcWriteSkybox = defineCommand<
@@ -535,7 +535,7 @@ export type GroundConverting = {
 /**
  * Generate splat detail for the map compiled as `<outDir>/<outSuffix>.smf` from
  * its heightmap: a distribution, four detail textures and a detail normal map
- * under `<outDir>/maps/`, named in `mapinfo.lua`. `texture` is the diffuse
+ * in the map's `maps/` folder, named in `mapinfo.lua`. `texture` is the diffuse
  * texture the ground type is picked from. Refused when `mapinfo.lua` already
  * names splat textures of its own.
  */
