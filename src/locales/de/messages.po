@@ -18664,6 +18664,10 @@ msgstr "Komet"
 msgid "Coming closer"
 msgstr "Nähert sich"
 
+#: src/campaign/pages/components/ReleaseBadge.tsx
+msgid "Coming soon"
+msgstr ""
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -22582,6 +22586,7 @@ msgstr "DPS auf Metallkosten von 100 umgerechnet, damit sich Einheiten mit unter
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Draft"
@@ -27680,6 +27685,7 @@ msgstr "Hier {reasonList}."
 msgid "hidden"
 msgstr "verborgen"
 
+#: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
 msgid "Hidden"
@@ -33881,6 +33887,10 @@ msgstr "Missionsbaukästen"
 #, fuzzy
 msgid "Mission complete. The next mission is ready."
 msgstr "Mission erfüllt. Die nächste Mission ist bereit."
+
+#: src/campaign/pages/MissionBriefingPage.tsx
+msgid "Mission complete. The win was not saved, because this mission is not released."
+msgstr ""
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
@@ -57176,6 +57186,10 @@ msgstr ""
 #, fuzzy
 msgid "This mission is not in a game coilbox can write to."
 msgstr "Diese Mission liegt nicht in einem Spiel, in das coilbox schreiben kann."
+
+#: src/campaign/pages/MissionBriefingPage.tsx
+msgid "This mission is not released yet."
+msgstr ""
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy

@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   builderOn: false,
   reduceMotion: false,
   art: undefined as unknown,
+  saves: 0,
 }));
 vi.mock("../campaigns", () => ({
   useCampaigns: () => ({ campaigns: h.campaigns, loading: false, error: null }),
@@ -45,6 +46,7 @@ vi.mock("../campaigns", () => ({
       loading: false,
       error: null,
       update: async (change: (file: ProgressFile) => ProgressFile) => {
+        h.saves += 1;
         h.progress = change(readProgressFile(JSON.stringify(h.progress)));
         for (const listener of h.listeners) listener();
       },
@@ -151,6 +153,7 @@ const card = (name: string | RegExp) =>
 
 beforeEach(() => {
   h.progress = {};
+  h.saves = 0;
   h.builderOn = false;
   h.reduceMotion = false;
   h.art = { from: "cover", url: "a.png", video: false, onError: () => {} };
@@ -555,4 +558,65 @@ describe("the backdrop", () => {
 it("says so when there are no campaigns", () => {
   show([]);
   expect(screen.getByText("No campaigns yet.")).toBeTruthy();
+});
+
+describe("missions that are not released", () => {
+  const soon = (id: string, title: string): CampaignMission => ({
+    ...mission(id, title, "", ""),
+    release: { status: "soon", players: "locked" },
+  });
+
+  it("shows a campaign with none ready as a draft", () => {
+    show([campaign("a", "Beachhead", { missions: [soon("m1", "One")] })]);
+    expect(stage().getByText("No missions are ready yet")).toBeTruthy();
+    expect(href("All missions")).toBe("/campaign/a");
+  });
+
+  it("leaves them out of the count", () => {
+    h.progress = { campaigns: { a: run(["m1"]) } };
+    show([
+      campaign("a", "Beachhead", {
+        missions: [
+          mission("m1", "One"),
+          mission("m2", "Two"),
+          soon("m3", "Three"),
+        ],
+      }),
+    ]);
+    expect(stage().getByText("1 of 2 missions")).toBeTruthy();
+    expect(card("Beachhead, 1 of 2 missions")).toBeTruthy();
+  });
+
+  const hidden: CampaignMission = {
+    ...mission("m1", "One", "", ""),
+    release: { status: "draft", players: "hidden" },
+  };
+
+  it("offers a player no list when every mission is hidden", () => {
+    show([campaign("a", "Beachhead", { missions: [hidden] })]);
+    expect(href("All missions")).toBeUndefined();
+  });
+
+  it("offers it to the author", () => {
+    h.builderOn = true;
+    show([campaign("a", "Beachhead", { missions: [hidden] })]);
+    expect(href("All missions")).toBe("/campaign/a");
+  });
+});
+
+describe("finishes from before they were recorded", () => {
+  const finished = () => readProgressFile(JSON.stringify(h.progress)).finished;
+
+  it("are recorded once as the page opens", () => {
+    h.progress = { campaigns: { a: run(["m1", "m2"]) } };
+    show([campaign("a", "Beachhead")]);
+    expect(Object.keys(finished())).toEqual(["a"]);
+    expect(h.saves).toBe(1);
+  });
+
+  it("save nothing when there is none to record", () => {
+    h.progress = { campaigns: { a: run(["m1"]) } };
+    show([campaign("a", "Beachhead")]);
+    expect(h.saves).toBe(0);
+  });
 });

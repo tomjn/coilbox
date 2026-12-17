@@ -18664,6 +18664,10 @@ msgstr "彗星"
 msgid "Coming closer"
 msgstr "接近中"
 
+#: src/campaign/pages/components/ReleaseBadge.tsx
+msgid "Coming soon"
+msgstr ""
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -22582,6 +22586,7 @@ msgstr "メタルコスト 100 に換算した DPS で、コストの異なる�
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Draft"
@@ -27680,6 +27685,7 @@ msgstr "ここでは {reasonList}。"
 msgid "hidden"
 msgstr "非表示"
 
+#: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
 msgid "Hidden"
@@ -33881,6 +33887,10 @@ msgstr "ミッションビルダー"
 #, fuzzy
 msgid "Mission complete. The next mission is ready."
 msgstr "ミッション完了。次のミッションの準備ができました。"
+
+#: src/campaign/pages/MissionBriefingPage.tsx
+msgid "Mission complete. The win was not saved, because this mission is not released."
+msgstr ""
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
@@ -57176,6 +57186,10 @@ msgstr ""
 #, fuzzy
 msgid "This mission is not in a game coilbox can write to."
 msgstr "このミッションは coilbox が書き込めるゲームにありません。"
+
+#: src/campaign/pages/MissionBriefingPage.tsx
+msgid "This mission is not released yet."
+msgstr ""
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy

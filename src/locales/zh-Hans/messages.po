@@ -18664,6 +18664,10 @@ msgstr "彗星"
 msgid "Coming closer"
 msgstr "正在靠近"
 
+#: src/campaign/pages/components/ReleaseBadge.tsx
+msgid "Coming soon"
+msgstr ""
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -22582,6 +22586,7 @@ msgstr "按 100 金属消耗折算的 DPS，便于直接比较不同消耗的单
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Draft"
@@ -27680,6 +27685,7 @@ msgstr "此处 {reasonList}。"
 msgid "hidden"
 msgstr "隐藏"
 
+#: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
 msgid "Hidden"
@@ -33881,6 +33887,10 @@ msgstr "任务构建器"
 #, fuzzy
 msgid "Mission complete. The next mission is ready."
 msgstr "任务完成。下一个任务已就绪。"
+
+#: src/campaign/pages/MissionBriefingPage.tsx
+msgid "Mission complete. The win was not saved, because this mission is not released."
+msgstr ""
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
@@ -57176,6 +57186,10 @@ msgstr ""
 #, fuzzy
 msgid "This mission is not in a game coilbox can write to."
 msgstr "此任务不在 coilbox 可以写入的游戏中。"
+
+#: src/campaign/pages/MissionBriefingPage.tsx
+msgid "This mission is not released yet."
+msgstr ""
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy

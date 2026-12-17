@@ -8,11 +8,14 @@ import type { Campaign } from "../../model";
 export function CampaignProgressBar({
   campaign,
   completed,
+  total,
 }: {
   campaign: Campaign;
   completed: number;
+  /** The missions that count. */
+  total: number;
 }) {
-  const share = completed / Math.max(campaign.missions.length, 1);
+  const share = completed / Math.max(total, 1);
   return (
     <div
       aria-hidden

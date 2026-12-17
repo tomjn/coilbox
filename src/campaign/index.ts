@@ -106,6 +106,8 @@ const campaignPlugin: FramePlugin = {
         const mission = loaded?.campaign.missions.find(
           (m) => m.id === c.params.missionId,
         );
+        // A hidden mission is not named, even while its address redirects.
+        if (mission?.release?.players === "hidden") return t`Mission`;
         return mission?.title || t`Mission`;
       },
     },

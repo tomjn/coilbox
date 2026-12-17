@@ -7,6 +7,7 @@ import { Link } from "react-router";
 import { GameIcon } from "@/components/GameIcon";
 import type { LoadedCampaign } from "../../campaigns";
 import { campaignGame, campaignSourceBadge } from "../../listing";
+import { shownMissions } from "../../release";
 import { type CampaignStatus, missionsWon } from "../../status";
 import { answersTo, canBypassLock } from "../../unlock";
 import { useBuilderOn } from "./CampaignLockNotice";
@@ -39,7 +40,11 @@ export function CampaignStage({
   const game = campaignGame(loaded);
   const badge = campaignSourceBadge(loaded);
   const builderOn = useBuilderOn();
-  const count = campaign.missions.length;
+  const count = status.total;
+  // Whether the campaign's page has anything to list, hidden missions included
+  // for an author.
+  const listed =
+    shownMissions(campaign, canBypassLock(loaded, builderOn)).length > 0;
   const completed = status.completed ?? 0;
   const page = `/campaign/${encodeURIComponent(campaign.id)}`;
   const missionTitle = "next" in state && state.next?.title;
@@ -88,7 +93,11 @@ export function CampaignStage({
                 <Trans>Next: {missionTitle}</Trans>
               </p>
             )}
-            <CampaignProgressBar campaign={campaign} completed={completed} />
+            <CampaignProgressBar
+              campaign={campaign}
+              completed={completed}
+              total={count}
+            />
             <p className="tabular-nums text-foreground/85">
               {missionsWon(completed, count)}
             </p>
@@ -160,7 +169,7 @@ export function CampaignStage({
               )}
             </Link>
           )}
-          {state.kind !== "locked" && count > 0 && (
+          {state.kind !== "locked" && listed && (
             <Link
               to={page}
               className={cn(
@@ -172,7 +181,7 @@ export function CampaignStage({
             </Link>
           )}
           {/* After the links, because Enter presses the first one here. */}
-          {state.kind !== "locked" && count > 0 && (
+          {state.kind !== "locked" && listed && (
             <PlaythroughsButton
               key={campaign.id}
               campaign={campaign}
