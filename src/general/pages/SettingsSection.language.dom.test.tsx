@@ -22,6 +22,10 @@ import { SYSTEM_LANGUAGE } from "../../i18n/locales";
 import UpdatesSettingsSection from "../../updater/pages/UpdatesSettingsSection";
 import { UpdaterProvider } from "../../updater/UpdaterProvider";
 import GeneralSettings from "./SettingsSection";
+// The French catalog is compiled when first imported, which on a busy runner
+// outlasts `findByText`. Importing it here does that before any test is timed,
+// and `loadLocale` then gets the module already loaded.
+import "../../locales/fr/messages.po";
 
 const store = new Map<string, unknown>();
 const listeners = new Set<() => void>();
