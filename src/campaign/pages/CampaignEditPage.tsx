@@ -410,6 +410,10 @@ export default function CampaignEditPage() {
 
   const missionCount = campaign.missions.length;
   const locations = campaignLocations(campaign, map);
+  // The game whose files the campaign's own pictures can be picked from. Not the
+  // first mission's, which may be a blank one naming none.
+  const artGame = campaign.missions.find((m) => m.snapshot.gameName)?.snapshot
+    .gameName;
 
   /** Change the document without writing it. The text boxes edit as they are
    *  typed in and only persist on blur, so until then what is on screen is
@@ -739,7 +743,7 @@ export default function CampaignEditPage() {
             onChange={(icon) => void persistMedia({ ...campaign, icon })}
             label={t`Icon`}
             help={t`Small emblem shown on this campaign in lists. Transparency is kept.`}
-            gameName={campaign.missions[0]?.snapshot.gameName}
+            gameName={artGame}
             preview={
               <div className="flex size-20 items-center justify-center overflow-hidden rounded-md border border-border/50 bg-muted">
                 <CampaignImage
@@ -760,7 +764,7 @@ export default function CampaignEditPage() {
             }
             label={t`Background`}
             help={t`Backdrop behind the campaign's mission list — an image or a looping video. A video imported here only plays back on this machine (it isn't bundled into a single-file export).`}
-            gameName={campaign.missions[0]?.snapshot.gameName}
+            gameName={artGame}
             allowVideo
             preview={
               <div className="overflow-hidden rounded-md border border-border/50 bg-muted">
@@ -793,7 +797,7 @@ export default function CampaignEditPage() {
             value={campaign.cover}
             onChange={(cover) => void persistMedia({ ...campaign, cover })}
             label={t`Cover`}
-            gameName={campaign.missions[0]?.snapshot.gameName}
+            gameName={artGame}
             preview={
               <div className="aspect-[3/4] w-32 overflow-hidden rounded-md border border-border/50 bg-muted">
                 <CampaignImage

@@ -705,6 +705,20 @@ describe("sharing missions that are not Ready (issue #6214)", () => {
     ]);
   });
 
+  it("exports once, however often the drawer's button is pressed", async () => {
+    show([{ campaign: half, source: "local" }]);
+    exportFromMenu("Half made");
+
+    cleanup();
+    render(opened[0].content);
+    const button = screen.getByRole("button", { name: "Export" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    await vi.waitFor(() => expect(campaignExport).toHaveBeenCalled());
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
   it("exports at once when every mission is Ready", async () => {
     show([local]);
     exportFromMenu("Beachhead");

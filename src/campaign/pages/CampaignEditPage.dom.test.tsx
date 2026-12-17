@@ -102,9 +102,13 @@ vi.mock("@/content/config", () => ({ useUnitsyncThumbnails }));
 // of issue #2194.
 vi.mock("./components/CampaignImage", () => ({
   CampaignImage: () => null,
-  CampaignImageField: ({ label }: { label: string }) => (
-    <div>{label} picker</div>
-  ),
+  CampaignImageField: ({
+    label,
+    gameName,
+  }: {
+    label: string;
+    gameName?: string;
+  }) => <div data-game={gameName}>{label} picker</div>,
 }));
 vi.mock("./components/PanoramaScroller", () => ({
   PanoramaScroller: () => null,
@@ -3133,5 +3137,29 @@ describe("a mission that is not Ready, in the editor (issue #6214)", () => {
 
     expect(savedMissions()[0].scenario?.updatedAt).toBe(STORED_AT);
     expect(savedMissions()[0].release).toEqual(soon);
+  });
+});
+
+describe("picking the campaign's art from game files", () => {
+  it("uses the first mission that names a game, past a blank one", () => {
+    const blank = plain("m1", "Ridge");
+    const named = plain("m2", "Dam");
+    show([
+      {
+        ...blank,
+        release: { status: "soon", players: "locked" },
+        snapshot: { ...blank.snapshot, gameName: "", mapName: "" },
+      },
+      { ...named, snapshot: { ...named.snapshot, gameName: "BAR 1.0" } },
+    ]);
+
+    // An empty campaign opens the group itself, and this one has missions.
+    fireEvent.click(screen.getByRole("button", { name: /^Presentation/ }));
+
+    for (const slot of ["Icon", "Background", "Cover"]) {
+      expect(screen.getByText(`${slot} picker`).getAttribute("data-game")).toBe(
+        "BAR 1.0",
+      );
+    }
   });
 });

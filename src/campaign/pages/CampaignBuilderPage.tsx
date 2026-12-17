@@ -466,6 +466,9 @@ function UnreleasedExportForm({
   count: number;
   onExport: () => void;
 }) {
+  // The button stays on screen while the drawer slides shut, and the save dialog
+  // only opens once the pictures are read, so a second press would export twice.
+  const [pressed, setPressed] = useState(false);
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm">
@@ -475,7 +478,14 @@ function UnreleasedExportForm({
             "# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.",
         })}
       </p>
-      <Button className="gap-1.5" onClick={onExport}>
+      <Button
+        className="gap-1.5"
+        disabled={pressed}
+        onClick={() => {
+          setPressed(true);
+          onExport();
+        }}
+      >
         <Upload className="size-4" aria-hidden="true" /> <Trans>Export</Trans>
       </Button>
     </div>
