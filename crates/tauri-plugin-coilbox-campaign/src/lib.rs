@@ -28,6 +28,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 use tauri::{
     plugin::{Builder, TauriPlugin},
     AppHandle, Runtime,
@@ -131,13 +132,15 @@ async fn campaign_save<R: Runtime>(app: AppHandle<R>, id: String, json: String) 
         Ok(d) => d,
         Err(e) => return CliResult::err(e),
     };
-    if let Err(e) = std::fs::create_dir_all(&dir) {
-        return CliResult::err(format!("could not create campaign dir: {e}"));
-    }
-    match std::fs::write(dir.join(format!("{id}.json")), json) {
+    match write_campaign(&dir, &id, &json) {
         Ok(()) => CliResult::ok(json!({})),
-        Err(e) => CliResult::err(format!("could not write campaign: {e}")),
+        Err(e) => CliResult::err(e),
     }
+}
+
+fn write_campaign(dir: &Path, id: &str, json: &str) -> Result<(), String> {
+    replace_file(&dir.join(format!("{id}.json")), json)
+        .map_err(|e| format!("could not write campaign: {e}"))
 }
 
 /// `campaign_delete` — remove a campaign document and its image folder. Best-effort
@@ -634,12 +637,15 @@ fn read_progress(path: &Path) -> Result<String, String> {
     }
 }
 
-/// Written beside the file and then renamed over it, so a save that fails part
-/// way leaves the old progress whole.
-fn write_progress(path: &Path, json: &str) -> Result<(), String> {
+/// Write `json` beside `path` and then rename it over, so a save that fails part
+/// way leaves the earlier version whole. One write runs at a time, because a
+/// reloaded page can send a save again while the first is running, and both use
+/// the same temporary file (issue #6228).
+fn replace_file(path: &Path, json: &str) -> std::io::Result<()> {
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _writing = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)
-            .map_err(|e| format!("could not create campaign dir: {e}"))?;
+        std::fs::create_dir_all(parent)?;
     }
     let partial = path.with_extension("json.tmp");
     std::fs::File::create(&partial)
@@ -648,10 +654,13 @@ fn write_progress(path: &Path, json: &str) -> Result<(), String> {
             file.sync_all()
         })
         .and_then(|()| std::fs::rename(&partial, path))
-        .map_err(|e| {
+        .inspect_err(|_| {
             let _ = std::fs::remove_file(&partial);
-            format!("could not write progress: {e}")
         })
+}
+
+fn write_progress(path: &Path, json: &str) -> Result<(), String> {
+    replace_file(path, json).map_err(|e| format!("could not write progress: {e}"))
 }
 
 /// `campaign_progress_load` — the opaque `progress.json`, or an empty default when
@@ -787,6 +796,49 @@ mod tests {
 
         assert!(write_progress(&path, "new").is_err());
         assert!(!tmp.path().join("progress.json.tmp").exists());
+    }
+
+    /// Two copies of one save share a temporary file, so without a lock one
+    /// renames it away from under the other (issue #6228).
+    #[test]
+    fn saves_of_one_file_at_once_all_succeed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("progress.json");
+        let text = "x".repeat(4096);
+        std::thread::scope(|scope| {
+            let saves: Vec<_> = (0..8)
+                .map(|_| scope.spawn(|| (0..50).try_for_each(|_| write_progress(&path, &text))))
+                .collect();
+            for save in saves {
+                assert_eq!(save.join().unwrap(), Ok(()));
+            }
+        });
+        assert_eq!(read_progress(&path), Ok(text));
+    }
+
+    #[test]
+    fn a_campaign_save_that_fails_keeps_the_earlier_campaign() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("camp-1.json");
+        std::fs::write(&path, "old").unwrap();
+        // A folder where the temporary file goes stops the save part way.
+        std::fs::create_dir(tmp.path().join("camp-1.json.tmp")).unwrap();
+
+        assert!(write_campaign(tmp.path(), "camp-1", "new").is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "old");
+    }
+
+    #[test]
+    fn a_saved_campaign_leaves_no_temporary_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("campaigns");
+        write_campaign(&dir, "camp-1", "first").unwrap();
+        write_campaign(&dir, "camp-1", "second").unwrap();
+        assert_eq!(
+            std::fs::read_to_string(dir.join("camp-1.json")).unwrap(),
+            "second"
+        );
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
     }
 
     #[test]
