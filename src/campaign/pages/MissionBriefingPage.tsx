@@ -25,6 +25,7 @@ import { CampaignMapView } from "../map/CampaignMapView";
 import { useCampaignMap } from "../map/useCampaignMap";
 import type { MissionNeed } from "../missionNeeds";
 import type { Campaign, CampaignMission } from "../model";
+import { missionAttempt } from "../playthroughs";
 import { activePlaythrough, missionStates } from "../progress";
 import { cameFromMission } from "../returnState";
 import { useMissionRun } from "../run";
@@ -302,6 +303,7 @@ function Briefing({
 }) {
   const { t } = useLingui();
   const { target } = usePreferredTarget();
+  const { progress } = useCampaignProgress();
   // As for the panorama: a unit the player's install cannot draw falls back to
   // the slot's still image, or to no side graphic at all.
   const unit = useMissionUnit(
@@ -372,11 +374,11 @@ function Briefing({
           </span>
           <ReplayHistoryList
             dataDir={target?.dataDir}
-            match={(p) =>
-              p.mode === "campaign" &&
-              p.campaignId === campaign.id &&
-              p.missionId === mission.id
-            }
+            match={missionAttempt(
+              campaign.id,
+              mission.id,
+              activePlaythrough(progress, campaign.id)?.id,
+            )}
             emptyLabel={t`No attempts recorded yet.`}
           />
         </div>

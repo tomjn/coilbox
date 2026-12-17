@@ -32,6 +32,7 @@ const {
   resolveCompatTarget,
   saved,
   scanState,
+  setProvenance,
 } = vi.hoisted(() => ({
   composeUnits: vi.fn(),
   detectBattleResult: vi.fn(),
@@ -45,6 +46,7 @@ const {
   resolveCompatTarget: vi.fn(),
   // Dependency archives the scanned game lacks, set per test.
   scanState: { missingDependencies: undefined as string[] | undefined },
+  setProvenance: vi.fn(),
   // The stored progress document each render starts from, set per test.
   progressState: {
     file: { schemaVersion: 2, campaigns: {}, finished: {} } as unknown,
@@ -128,7 +130,7 @@ vi.mock("../content/config", () => ({
 }));
 
 vi.mock("../content/replayUserState", () => ({
-  useReplayUserState: () => ({ setProvenance: vi.fn() }),
+  useReplayUserState: () => ({ setProvenance }),
 }));
 
 vi.mock("../play/config", () => ({
@@ -777,6 +779,20 @@ describe("the playthrough a mission was launched from", () => {
     await waitFor(() => expect(result.current.phase).toBe("victory"));
     return saved.at(-1) as ProgressFile;
   }
+
+  it("tags a first attempt with the id the result is then saved under", async () => {
+    win();
+
+    const next = await play();
+    const id = activePlaythrough(next, "c1")?.id;
+    expect(id).toBeTruthy();
+    expect(setProvenance).toHaveBeenCalledWith("m1.sdfz", {
+      mode: "campaign",
+      campaignId: "c1",
+      missionId: "m1",
+      playthroughId: id,
+    });
+  });
 
   it("takes the result, on top of what changed during the game", async () => {
     progressState.file = progressAt("easy");

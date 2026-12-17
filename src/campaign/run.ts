@@ -472,6 +472,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
           mode: "campaign",
           campaignId: campaign.id,
           missionId: mission.id,
+          playthroughId: launchedId.current,
         });
       }
       // A nonzero exit with no new replay is stronger than either signal

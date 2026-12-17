@@ -41,6 +41,9 @@ export interface ReplayProvenance {
   nodeId?: string;
   /** Campaign: the mission id played. */
   missionId?: string;
+  /** Campaign: the playthrough it was played in. Absent on replays recorded
+   * before campaigns had playthroughs. */
+  playthroughId?: string;
   /** Refight: the filename of the replay the setup was refought from, so the
    * new replay's detail page can link back to it. */
   sourceReplayFilename?: string;
