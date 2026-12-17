@@ -21020,6 +21020,10 @@ msgstr "逆コンパイル中…"
 msgid "deepest column {deepest}"
 msgstr "最深の列 {deepest}"
 
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Deepest sea"
+msgstr ""
+
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy
 msgid "default"
@@ -23264,8 +23268,13 @@ msgstr "楕円体"
 msgid "elmos"
 msgstr "elmo"
 
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "elmos above the sea"
+msgstr ""
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "elmos below the sea"
 msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
@@ -26775,6 +26784,10 @@ msgstr "ユニットを生成"
 msgid "Generated from seed {seed}, body plan {plan}, job {job}, size {size}."
 msgstr "シード {seed}、ボディプラン {plan}、ジョブ {job}、サイズ {size} から生成。"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Generated land"
+msgstr ""
+
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
 msgid "Generated Lua"
@@ -26798,6 +26811,10 @@ msgstr "生成されたテスト用ゲーム"
 #, fuzzy
 msgid "generating preview…"
 msgstr "プレビューを生成中…"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Generating the land"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
@@ -27794,6 +27811,10 @@ msgstr "値が大きいほど近い目標を強く優先します。負の値に
 #, fuzzy
 msgid "highest"
 msgstr "最高"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Highest ground"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -30737,6 +30758,10 @@ msgstr ""
 #, fuzzy
 msgid "Land built"
 msgstr "陸地を構築しました"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Land layout"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -35168,6 +35193,10 @@ msgstr "リプレイから新規プリセット"
 #, fuzzy
 msgid "New project"
 msgstr "新規プロジェクト"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "New random seed"
+msgstr ""
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -41326,6 +41355,7 @@ msgid "Plane colour"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Planet"
@@ -47183,6 +47213,7 @@ msgstr "すべてプレイヤー統計で見る"
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "Seed"
