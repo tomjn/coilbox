@@ -400,6 +400,28 @@ describe("the release badge (issue #6214)", () => {
     expect(screen.getByText("Hidden")).toBeTruthy();
   });
 
+  it("leaves out a shipped one, but not one in a loose game folder", () => {
+    const fromGame = (name: string, loose: boolean): LoadedScenario => ({
+      scenario: { ...newScenario(name), id: name },
+      source: "game",
+      origin: {
+        gameName: "BA",
+        archivePath: "/games/ba",
+        folder: "missions",
+        loose,
+      },
+    });
+    show([
+      released(bundled, "soon", "locked"),
+      released(fromGame("Packaged", false), "draft", "hidden"),
+      released(fromGame("Loose", true), "draft", "hidden"),
+    ]);
+
+    expect(rowNames()).toEqual(["Loose"]);
+    // Nothing left that came from anywhere else, so no source chips.
+    expect(screen.queryByRole("button", { name: "Bundled" })).toBeNull();
+  });
+
   it("replaces the not set up badge rather than joining it", () => {
     show([released(local, "soon", "locked")]);
 

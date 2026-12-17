@@ -45,9 +45,12 @@ vi.mock("../storage", async () => ({
   ...(await vi.importActual<Record<string, unknown>>("../storage")),
   deleteScenario,
 }));
-vi.mock("../saveIntoGame", () => ({
-  saveEditedScenario: async (_loaded: unknown, document: unknown) => document,
+const { saveEditedScenario } = vi.hoisted(() => ({
+  saveEditedScenario: vi.fn(
+    async (_loaded: unknown, document: unknown) => document,
+  ),
 }));
+vi.mock("../saveIntoGame", () => ({ saveEditedScenario }));
 // What a copy does with the dialogue clips is pinned where it happens, in
 // `components/duplicate.test.ts` and against the list page. Here it is stood in
 // for, so what is under test is the header: which document it copies, and where
@@ -619,6 +622,30 @@ describe("the release status (issue #6214)", () => {
   }
   const shown = (field: RegExp) =>
     screen.getByRole("combobox", { name: field }).textContent;
+
+  /** What the last write holds for `release`, once the writes have settled. */
+  async function savesAs(release: unknown) {
+    await vi.waitFor(() => {
+      const document = saveEditedScenario.mock.calls.at(-1)?.[1];
+      expect((document as { release?: unknown }).release).toEqual(release);
+    });
+  }
+
+  it("saves the status and what players see", async () => {
+    edit(local);
+
+    pick(/Status/, "Draft");
+    await savesAs({ status: "draft", players: "hidden" });
+
+    pick(/Status/, "Coming soon");
+    await savesAs({ status: "soon", players: "locked" });
+
+    pick(/What players see/, "Hidden");
+    await savesAs({ status: "soon", players: "hidden" });
+
+    pick(/Status/, "Ready");
+    await savesAs(undefined);
+  });
 
   it("starts Draft on Hidden and Coming soon on Locked, and lets the author change it", () => {
     edit(local);

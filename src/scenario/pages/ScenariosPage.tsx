@@ -24,25 +24,26 @@ import {
   SkeletonList,
 } from "../../content/pages/components/states";
 import { type ScenarioLaunchBlock, scenarioLaunchBlock } from "../launch";
-import { isSetUp, scenarioContents, scenarioIsListed } from "../listing";
+import { isSetUp, scenarioContents } from "../listing";
 import type { Scenario } from "../model";
-import { scenarioRoute, useScenarios } from "../scenarios";
+import { scenarioRoute } from "../scenarios";
 import type { LoadedScenario } from "../storage";
+import { useListedScenarios } from "../useListedScenarios";
 import { ScenarioImportButton } from "./components/ScenarioImportButton";
 import { ScenarioTestDrawer } from "./components/ScenarioTestDrawer";
 
 /**
- * The player-facing Scenarios list: every released scenario that is set up, each
- * played bare, with no campaign and no briefing around it.
+ * The player-facing list of standalone scenarios: every released one that is set
+ * up and that no campaign uses, each played bare, with no briefing around it.
  *
  * It sits in the Play group beside Campaigns, and it plays through the same
  * drawer the editor's Test in game uses, because a player pressing Play and an
  * author testing a change want the identical compile, write, read back, launch.
  * Only the wording differs.
  *
- * Drafts with no game or map are left to the builder, and so is a Hidden one. A
- * Locked one is listed with its label and no Play button
- * ({@link scenarioIsListed}).
+ * Drafts with no game or map are left to the builder. So is one that is not
+ * released, except that its author sees a Locked one with its label and no Play
+ * button ({@link useListedScenarios}).
  * A scenario that is set up but cannot be launched right now stays in the list
  * and says why, since "install that game" is something the player can act on.
  *
@@ -52,7 +53,11 @@ import { ScenarioTestDrawer } from "./components/ScenarioTestDrawer";
  */
 export default function ScenariosPage() {
   const { t } = useLingui();
-  const { scenarios, loading, error } = useScenarios();
+  // A bundled scenario is played exactly as a local one is, so where one came
+  // from does not decide whether it is listed. It is carried along rather than
+  // dropped, because a game's own mission is badged with the game and plays out
+  // of that game's archive (issue #2160).
+  const { scenarios, listed, loading, error } = useListedScenarios();
   const {
     target,
     loading: targetLoading,
@@ -99,15 +104,6 @@ export default function ScenariosPage() {
   // the hub item it came from when the hub browse screen started it (#1368).
   const { code: importCode, hubItemId } = useImportParam();
   const recordHubImport = useRecordHubImport();
-
-  // A bundled scenario is played exactly as a local one is, so the filter is
-  // the document's own ({@link scenarioIsListed}). Where it came from is carried
-  // along rather than dropped, because a game's own mission is badged with the
-  // game and plays out of that game's archive (issue #2160).
-  const listed = useMemo(
-    () => scenarios.filter((l) => scenarioIsListed(l.scenario)),
-    [scenarios],
-  );
 
   // An imported scenario lands in the list behind the toast. One that cannot be
   // played may not be listed here at all, so say why rather than leave the

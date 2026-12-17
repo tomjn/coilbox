@@ -165,7 +165,8 @@ import { activePlaythrough } from "../campaign/progress";
 import { shownMissions } from "../campaign/release";
 import { hashString } from "../conquest/rng";
 import { imageRefUrl } from "../lib/assetUrl";
-import type { Release } from "../scenario/release";
+import { campaignScenarioIds } from "../scenario/listing";
+import { isReady, type Release } from "../scenario/release";
 import type { CardArtSource, CardScheme } from "./art";
 import { type GalaxyChart, galaxyCardArtSvg } from "./galaxyArt";
 
@@ -361,9 +362,19 @@ export function scenarioPicks(
   scenarios: readonly { scenario: ScenarioSummary }[],
   campaigns: readonly { campaign: Campaign }[] = [],
 ): readonly ContentPick[] {
-  // A hidden scenario's map would give it away on the Home card (issue #6214).
+  // What is not released must not show on the Home card (issue #6214): neither
+  // an unreleased scenario, nor one an unreleased campaign mission uses.
+  const held = campaignScenarioIds(
+    campaigns.map(({ campaign }) => ({
+      ...campaign,
+      missions: campaign.missions.filter((m) => !isReady(m)),
+    })),
+  );
   const named = scenarios.find(
-    (s) => s.scenario.setup.mapName && s.scenario.release?.players !== "hidden",
+    (s) =>
+      s.scenario.setup.mapName &&
+      !s.scenario.release &&
+      !held.has(s.scenario.id),
   );
   if (!named) return [];
   const { id, setup } = named.scenario;

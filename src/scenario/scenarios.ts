@@ -3,7 +3,6 @@ import { describeError } from "@/i18n/uiError";
 import { useUnitsyncScan } from "../content/config";
 import { usePreferredTarget } from "../play/config";
 import { gameScenarios } from "./gameScenarios";
-import { scenarioIsListed } from "./listing";
 import { type GameOrigin, type LoadedScenario, listScenarios } from "./storage";
 
 /**
@@ -223,17 +222,6 @@ export function useScenarios() {
     scanError,
     refresh,
   };
-}
-
-/**
- * Whether there is anything on the Scenarios page, which is what decides
- * whether a player sees it in the nav at all. It asks what the page asks
- * ({@link scenarioIsListed}). Mirrors the Campaigns item, which appears once a
- * campaign exists.
- */
-export function useHasScenarios(): boolean {
-  const { scenarios, loading } = useScenarios();
-  return !loading && scenarios.some((l) => scenarioIsListed(l.scenario));
 }
 
 /**

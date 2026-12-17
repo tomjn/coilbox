@@ -10,6 +10,7 @@ import {
 } from "./bindings";
 import { requiredRuntimeVersion } from "./gating";
 import { parseScenarioJson, type Scenario } from "./model";
+import { isReady } from "./release";
 import {
   dropMissingDialogueMedia,
   readScenarioExport,
@@ -60,6 +61,16 @@ export function isEditable(loaded: LoadedScenario): boolean {
   if (loaded.source === "local") return true;
   if (loaded.source === "game") return loaded.origin?.loose === true;
   return false;
+}
+
+/**
+ * The scenarios the builders name and copy from (issue #6214): everything this
+ * author may edit, and of the rest only what is released. A game or a
+ * distribution can ship an unreleased scenario, and a copy of it in the
+ * player's own campaign would be theirs to play.
+ */
+export function offeredToBuild(loaded: LoadedScenario[]): LoadedScenario[] {
+  return loaded.filter((l) => isEditable(l) || isReady(l.scenario));
 }
 
 /**

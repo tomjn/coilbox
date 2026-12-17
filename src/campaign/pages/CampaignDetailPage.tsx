@@ -498,9 +498,14 @@ function MissionRow({
             {mission.subtitle}
           </span>
         )}
+        {/* Under the title, which beside it is cut short in the map's panel. */}
+        {mission.release && (
+          <div className="mt-1">
+            <ReleaseBadge release={mission.release} />
+          </div>
+        )}
       </div>
-      <span className="ml-auto flex shrink-0 items-center gap-2">
-        {mission.release && <ReleaseBadge release={mission.release} />}
+      <span className="ml-auto flex shrink-0 items-center">
         <MissionStateIcon state={open && state === "locked" ? null : state} />
       </span>
     </>

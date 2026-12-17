@@ -33,8 +33,14 @@ const mocks = vi.hoisted(() => ({
   notify: vi.fn(),
   openId: null as string | null,
   imported: null as unknown,
+  builderOn: false,
+  campaigns: [] as unknown[],
 }));
 
+vi.mock("@/general/features", () => ({ useFeature: () => mocks.builderOn }));
+vi.mock("@/campaign/campaigns", () => ({
+  useCampaigns: () => ({ campaigns: mocks.campaigns, loading: false }),
+}));
 vi.mock("@/play/config", () => ({
   usePreferredTarget: () => ({
     target: mocks.target,
@@ -129,8 +135,28 @@ beforeEach(() => {
   mocks.notify.mockClear();
   mocks.openId = null;
   mocks.imported = null;
+  mocks.builderOn = false;
+  mocks.campaigns = [];
 });
 afterEach(cleanup);
+
+// Issue #6214: a campaign's scenarios are played through the campaign, and one
+// behind an unfinished mission must not turn up here.
+describe("ScenariosPage and campaign scenarios", () => {
+  it.each([
+    ["a player", false],
+    ["its author", true],
+  ])("lists none that a campaign mission uses, to %s", (_, builderOn) => {
+    mocks.builderOn = builderOn;
+    mocks.campaigns = [
+      { campaign: { missions: [{ scenario: { id: "s1" } }] } },
+    ];
+    render(<ScenariosPage />);
+
+    expect(screen.queryByText("Hold the line")).toBeNull();
+    expect(screen.getByText(/No scenarios are ready to play/)).toBeTruthy();
+  });
+});
 
 describe("ScenariosPage download offer", () => {
   it("offers the missing game and asks for the game, never the generated archive", async () => {
@@ -253,12 +279,27 @@ describe("ScenariosPage unreleased scenarios (issue #6214)", () => {
     ...scenario,
     release: { status: "draft", players: "hidden" },
   };
-  const show = (document: unknown) => {
-    mocks.scenarios = [{ scenario: document, source: "local" }];
+  const show = (document: unknown, source = "local") => {
+    mocks.scenarios = [{ scenario: document, source }];
     render(<ScenariosPage />);
   };
+  // The author: it is theirs to edit, with the mission builders on.
+  beforeEach(() => {
+    mocks.builderOn = true;
+  });
 
-  it("lists a Locked one with its label and nothing to press", () => {
+  it.each([
+    ["with the builder off", false, "local"],
+    ["that shipped with coilbox", true, "bundled"],
+  ])("lists no unreleased one %s", (_, builderOn, source) => {
+    mocks.builderOn = builderOn;
+    show(locked, source);
+
+    expect(screen.queryByText("Hold the line")).toBeNull();
+    expect(screen.getByText(/No scenarios are ready to play/)).toBeTruthy();
+  });
+
+  it("lists a Locked one to its author, with nothing to press", () => {
     show(locked);
 
     expect(screen.getByText("Hold the line")).toBeTruthy();
