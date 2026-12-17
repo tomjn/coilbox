@@ -1541,7 +1541,7 @@ async fn blocking_json<T: serde::Serialize + Send + 'static>(
     }
 }
 
-/// `mc_read_custom_features` reads the map's own `features/*.lua` and the
+/// `mc_read_custom_features` reads the map's own feature definitions and the
 /// models they name (`custom_features::Project`).
 #[tauri::command]
 async fn mc_read_custom_features<R: Runtime>(app: AppHandle<R>, folder: String) -> CliResult {

@@ -24,6 +24,8 @@ coilbox-texture = { path = "../coilbox-texture" }
 # VFS.Include etc.), with the literal scanner kept as a fallback.
 coilbox-springlua = { path = "../coilbox-springlua" }
 coilbox-s3o = { path = "../coilbox-s3o" }
+# A map's `features/*.tdf` definitions.
+coilbox-tdf = { path = "../coilbox-tdf" }
 tauri-plugin-coilbox-unitsync = { path = "../tauri-plugin-coilbox-unitsync" }
 coilbox-startboxes = { path = "../coilbox-startboxes" }
 # Shared dependency-free on-disk byte cache for thumbnails (read-or-compute+write).

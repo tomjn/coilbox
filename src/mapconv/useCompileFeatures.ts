@@ -137,7 +137,7 @@ export interface CompileFeatures {
   /** The types the Features tool offers: the map's own, the chosen game's, and
    *  the vent. */
   types: PickerFeature[];
-  /** The map's own definitions, from its `features/*.lua`. */
+  /** The map's own definitions, from its `features/` folder. */
   custom: CustomFeature[];
   /** The files of those that would not read. */
   customErrors: string[];
