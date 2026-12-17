@@ -10,9 +10,8 @@ import {
   resolveStatus,
   sameStatus,
 } from "./awayStatus";
-import type { LoginPhase } from "./bindings";
+import { type LoginPhase, mpSetStatus } from "./bindings";
 import { publishesStatus } from "./protocol";
-import { onPageStayed, sendStatus } from "./sendStatus";
 import { useIdle } from "./useIdle";
 
 export interface AwayStatusHook {
@@ -65,17 +64,6 @@ export function useAwayStatus(
   // connection that may already be flagged in-game (a reload during a match). We'd
   // otherwise dedupe the clearing send away and stay in-game until the app quits.
   const sentStatusRef = useRef<ClientFlags | null>(null);
-  // A page that looked to be leaving and stayed may have had sends dropped, so
-  // what is on the wire is unknown again.
-  const [stays, setStays] = useState(0);
-  useEffect(
-    () =>
-      onPageStayed(() => {
-        sentStatusRef.current = null;
-        setStays((n) => n + 1);
-      }),
-    [],
-  );
   // biome-ignore lint/correctness/useExhaustiveDependencies: activeKey is the reset trigger (a session change), not read in the body
   useEffect(() => {
     sentStatusRef.current = null;
@@ -84,15 +72,16 @@ export function useAwayStatus(
 
   // Tachyon carries readiness per lobby rather than as a client-wide status, so a
   // Tachyon connection publishes nothing here (see `publishesStatus`).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: stays is the send-again trigger, not read in the body
   useEffect(() => {
     if (activeKey == null || phase !== "ready") return;
     if (!publishesStatus(protocol) || ingame === null) return;
     const sent = sentStatusRef.current;
     if (sent && sameStatus(sent, status)) return;
     sentStatusRef.current = status;
-    sendStatus({ serverKey: activeKey, ...status });
-  }, [activeKey, protocol, phase, ingame, status, stays]);
+    mpSetStatus({ serverKey: activeKey, ...status }).catch((e) =>
+      console.warn("multiplayer: MYSTATUS failed", e),
+    );
+  }, [activeKey, protocol, phase, ingame, status]);
 
   return { status, manualAway, setManualAway };
 }

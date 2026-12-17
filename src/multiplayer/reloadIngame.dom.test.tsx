@@ -12,8 +12,7 @@ import {
   installSettingsStorage,
   memorySettingsStorage,
 } from "@/lib/storedSetting";
-import type { BattleConfig } from "@/play/bindings";
-import { PlayProvider, usePlay } from "@/play/PlayProvider";
+import { PlayProvider } from "@/play/PlayProvider";
 import { keepRunRecord } from "@/play/runAbout";
 
 const wire = vi.hoisted(() => ({
@@ -21,8 +20,6 @@ const wire = vi.hoisted(() => ({
   statuses: [] as string[],
   activeKeys: [] as string[],
   playStatus: vi.fn(),
-  /** Ends the launch the way Rust does when it refuses a second copy. */
-  failLaunch: () => {},
 }));
 
 vi.mock("@tauri-apps/api/core", async () =>
@@ -70,23 +67,11 @@ vi.mock("../lobby-servers/bindings", async () =>
 vi.mock("@/play/bindings", () => ({
   playStatus: wire.playStatus,
   playCancel: vi.fn(),
-  playLaunch: ({
-    onEvent,
-  }: {
-    onEvent: { onmessage: (e: { kind: "started" }) => void };
-  }) =>
-    new Promise((_resolve, reject) => {
-      wire.failLaunch = () => reject(new Error("a game is already running"));
-      onEvent.onmessage({ kind: "started" });
-    }),
+  playLaunch: vi.fn(),
   playLaunchReplay: vi.fn(),
   playLaunchSave: vi.fn(),
 }));
-vi.mock("@/content/contentState", () => ({
-  refreshContentState: async () => {
-    throw new Error("not read in these tests");
-  },
-}));
+vi.mock("@/content/contentState", () => ({ refreshContentState: vi.fn() }));
 vi.mock("@/content/bindings", () => ({
   contentReplayPlaybackLaunch: vi.fn(),
 }));
@@ -105,7 +90,6 @@ vi.mock("@/play/useCrashTriage", () => ({
 import { ASK_EVERY_MS } from "@/play/relayCarrying";
 import type { FakeChannel } from "./lobbyStoreMocks.testhelper";
 import { RunAwareMultiplayerProvider } from "./RunAwareMultiplayerProvider";
-import { useMultiplayer } from "./store";
 
 const KEY_A = "AF@server4.beyondallreason.info:8201";
 const KEY_B = "Zeta@lobby.recoilengine.org:8200";
@@ -123,23 +107,12 @@ function launchedFromBattle(hosted: boolean) {
   });
 }
 
-let play: ReturnType<typeof usePlay>;
-let store: ReturnType<typeof useMultiplayer>;
-
-function Probe() {
-  play = usePlay();
-  store = useMultiplayer();
-  return null;
-}
-
 /** A fresh page, with two connections Rust kept open. */
 async function draw() {
   await act(async () => {
     render(
       <PlayProvider>
-        <RunAwareMultiplayerProvider>
-          <Probe />
-        </RunAwareMultiplayerProvider>
+        <RunAwareMultiplayerProvider>{null}</RunAwareMultiplayerProvider>
       </PlayProvider>,
     );
   });
@@ -157,8 +130,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  // The page is one object across these tests, so bring it back.
-  window.dispatchEvent(new Event("pageshow"));
   cleanup();
   vi.useRealTimers();
 });
@@ -204,59 +175,6 @@ it("clears the status when the engine closed while the page was away", async () 
 it("leaves a player who only joined the battle out of game", async () => {
   launchedFromBattle(false);
   await draw();
-
-  expect(wire.statuses.sort()).toEqual([`${KEY_A} false`, `${KEY_B} false`]);
-});
-
-/** Host and launch, as the battle room's Start button does. */
-async function host() {
-  wire.playStatus.mockResolvedValue({ runs: [] });
-  await draw();
-  let ended: Promise<unknown> = Promise.resolve();
-  await act(async () => {
-    ended = play
-      .launch("battle", {
-        config: { gameType: "Game 1", mapName: "Map 1" } as BattleConfig,
-        executable: "/engines/spring",
-        dataDir: "/data",
-        about: { battle: { serverKey: KEY_A, id: 1, hosted: true } },
-        onEngineStarted: () => store.setIngame(true),
-      })
-      .catch(() => {})
-      .finally(() => store.setIngame(false));
-  });
-  wire.statuses.length = 0;
-  return () =>
-    act(async () => {
-      wire.failLaunch();
-      await ended;
-    });
-}
-
-it.each(["beforeunload", "pagehide"])(
-  "sends nothing when the launch fails after %s",
-  async (event) => {
-    const fail = await host();
-
-    window.dispatchEvent(new Event(event));
-    await fail();
-
-    expect(wire.statuses).toEqual([]);
-  },
-);
-
-it.each([
-  ["a hidden page is shown again", "pagehide", "pageshow"],
-  ["a cancelled unload is followed by a click", "beforeunload", "pointerdown"],
-  ["a cancelled unload is followed by a key", "beforeunload", "keydown"],
-])("catches up when %s", async (_name, leave, back) => {
-  const fail = await host();
-
-  window.dispatchEvent(new Event(leave));
-  await fail();
-  await act(async () => {
-    window.dispatchEvent(new Event(back));
-  });
 
   expect(wire.statuses.sort()).toEqual([`${KEY_A} false`, `${KEY_B} false`]);
 });

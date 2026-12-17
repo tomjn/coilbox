@@ -37,6 +37,7 @@ import {
   mpSetBattleStatus,
   mpSetScriptTags,
   mpSetStartRect,
+  mpSetStatus,
   mpStartBattle,
   mpUnboss,
   mpUpdateBattleInfo,
@@ -53,7 +54,6 @@ import {
   unitRestrictionsUnavailable,
 } from "../protocol";
 import { triggerAttention } from "../ringEffect";
-import { sendStatus } from "../sendStatus";
 import {
   initialMirror,
   useConnection,
@@ -526,7 +526,9 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
   const myAway = (me && state?.users[me]?.status.away) || false;
   const clearStaleIngame = useCallback(() => {
     if (!activeKey) return;
-    sendStatus({ serverKey: activeKey, ingame: false, away: myAway });
+    mpSetStatus({ serverKey: activeKey, ingame: false, away: myAway }).catch(
+      (e) => console.warn("multiplayer: MYSTATUS failed", e),
+    );
   }, [activeKey, myAway]);
   const myStatus = me ? battle?.members[me] : undefined;
   const isFounder = !!battle && !!me && battle.host === me;
