@@ -127,6 +127,54 @@ describe("campaignLock", () => {
   });
 });
 
+describe("a game's campaign required by the id in its file", () => {
+  const shipped = (c: Campaign): LoadedCampaign => ({
+    campaign: c,
+    source: "game",
+  });
+  const first = campaign("act-one", undefined, { lineageId: "saga" });
+  const requirement = { id: "act-one", title: "Act one" };
+  const second = campaign("act-two", [requirement]);
+  const loaded = [shipped(first), shipped(second)];
+
+  it("is locked with no progress", () => {
+    expect(campaignLock(second, loaded, empty)).toEqual([requirement]);
+  });
+
+  it("opens on the finished record, which is kept by lineage", () => {
+    const file: ProgressFile = { ...empty, finished: { saga: "t" } };
+    expect(campaignLock(second, loaded, file)).toBeNull();
+  });
+
+  it("opens on a finished playthrough", () => {
+    const file: ProgressFile = {
+      ...empty,
+      campaigns: {
+        "act-one": {
+          activeId: "p",
+          playthroughs: [playthrough("p", ["act-one-m1"])],
+        },
+      },
+    };
+    expect(campaignLock(second, loaded, file)).toBeNull();
+  });
+
+  it("opens a loop named by ids", () => {
+    const a = campaign("a", [{ id: "b", title: "B" }], { lineageId: "la" });
+    const b = campaign("b", [{ id: "a", title: "A" }], { lineageId: "lb" });
+    const both = [shipped(a), shipped(b)];
+    expect(campaignLock(a, both, empty)).toBeNull();
+    expect(campaignLock(b, both, empty)).toBeNull();
+  });
+
+  it("does not answer to its id when it is not a game's", () => {
+    const file: ProgressFile = { ...empty, finished: { saga: "t" } };
+    expect(campaignLock(second, [local(first), local(second)], file)).toEqual([
+      requirement,
+    ]);
+  });
+});
+
 describe("canBypassLock", () => {
   const c = campaign("two", [one]);
 

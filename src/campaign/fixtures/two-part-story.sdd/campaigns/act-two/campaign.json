@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "act-two",
+  "type": "ta",
+  "title": "The crossing",
+  "description": "Push inland across the river.",
+  "requires": [
+    {
+      "id": "act-one",
+      "title": "The landing"
+    }
+  ],
+  "missions": [
+    {
+      "id": "act-two-1",
+      "title": "The ford",
+      "briefing": "",
+      "snapshot": {
+        "gameName": "Two Part Story 1",
+        "mapName": "Comet Catcher Redux"
+      }
+    }
+  ],
+  "updatedAt": "2026-12-02T00:00:00.000Z"
+}

@@ -1,15 +1,17 @@
 import { Trans } from "@lingui/react/macro";
 import { Lock } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useParams } from "react-router";
 import { useFeature } from "../../../general/features";
 import { isProfileHidden } from "../../../profile/hidden";
 import type { LoadedCampaign } from "../../campaigns";
-import {
-  type CampaignRequirement,
-  campaignLineage,
-  type ProgressFile,
-} from "../../model";
-import { campaignLock, canBypassLock } from "../../unlock";
+import type { CampaignRequirement, ProgressFile } from "../../model";
+import { campaignsPath } from "../../status";
+import { answersTo, campaignLock, canBypassLock } from "../../unlock";
+
+/** Whether the campaign builder is on, which lets an author past a lock. */
+export function useBuilderOn(): boolean {
+  return useFeature("missions") && !isProfileHidden("campaign.builder");
+}
 
 /**
  * The requirements still keeping this campaign shut for this player, or null
@@ -21,8 +23,7 @@ export function useCampaignLock(
   campaigns: readonly LoadedCampaign[],
   progress: ProgressFile,
 ): CampaignRequirement[] | null {
-  const builderOn =
-    useFeature("missions") && !isProfileHidden("campaign.builder");
+  const builderOn = useBuilderOn();
   if (!loaded || canBypassLock(loaded, builderOn)) return null;
   return campaignLock(loaded.campaign, campaigns, progress);
 }
@@ -39,6 +40,7 @@ export function CampaignLockNotice({
   unmet: readonly CampaignRequirement[];
   campaigns: readonly LoadedCampaign[];
 }) {
+  const { id } = useParams();
   return (
     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-10 text-center">
       <Lock className="size-6 text-muted-foreground" aria-hidden />
@@ -47,9 +49,7 @@ export function CampaignLockNotice({
       </p>
       <ul className="flex flex-col gap-1 text-sm font-medium">
         {unmet.map((req) => {
-          const installed = campaigns.find(
-            (l) => campaignLineage(l.campaign) === req.id,
-          );
+          const installed = campaigns.find((l) => answersTo(l, req.id));
           return (
             <li key={req.id}>
               {installed ? (
@@ -66,7 +66,10 @@ export function CampaignLockNotice({
           );
         })}
       </ul>
-      <Link to="/campaign" className="text-sm text-primary hover:underline">
+      <Link
+        to={campaignsPath(id)}
+        className="text-sm text-primary hover:underline"
+      >
         <Trans>Back to Campaigns</Trans>
       </Link>
     </div>

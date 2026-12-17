@@ -72,6 +72,9 @@ const campaignPlugin: FramePlugin = {
   routes: [
     {
       path: "campaign",
+      // The selected campaign's art fills the page with text over it, so it is
+      // dark on either theme, as the briefing below is.
+      appearance: "dark",
       lazy: () => import("./pages/CampaignsPage"),
       crumb: lazyText(msg`Campaigns`),
     },
