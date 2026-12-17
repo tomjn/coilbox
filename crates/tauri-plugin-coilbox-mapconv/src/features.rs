@@ -166,7 +166,15 @@ fn from_placer(folder: &Path) -> Features {
         return out;
     }
     for (index, row) in entries(list).into_iter().enumerate() {
-        let number = |key: &str| row.get(key)?.as_f64().filter(|n| n.is_finite());
+        // Lists write numbers as strings too (`rot = "9865"`), which the engine
+        // takes as numbers.
+        let number = |key: &str| {
+            match row.get(key)? {
+                Value::String(text) => text.trim().parse::<f64>().ok(),
+                other => other.as_f64(),
+            }
+            .filter(|n| n.is_finite())
+        };
         let kind = row
             .get("name")
             .and_then(Value::as_str)
@@ -392,7 +400,7 @@ mod tests {
             &dir,
             "return { objectlist = {\n\
              { name = 'Rock', x = 100, z = 200, rot = 16384 },\n\
-             { name = 'tree', x = 300, z = 400, rot = 16384 },\n\
+             { name = 'tree', x = 300, z = 400, rot = \"16384\" },\n\
              } }",
         );
         let read = read(&dir, "");
@@ -403,6 +411,10 @@ mod tests {
         assert_eq!((rock.x, rock.y, rock.z), (100.0, 0.0, 200.0));
         assert_eq!(rock.source, Source::FeaturePlacer);
         assert!(close(rock.rotation, std::f64::consts::FRAC_PI_2));
+        assert!(close(
+            read.features[1].rotation,
+            std::f64::consts::FRAC_PI_2
+        ));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
