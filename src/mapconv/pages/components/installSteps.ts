@@ -22,10 +22,8 @@ export interface TestPlayStages<Compiled> {
   write: (compiled: Compiled) => Promise<boolean>;
   pack: (compiled: Compiled) => Promise<string | null>;
   /** Null when the author declined to replace an installed archive. */
-  install: (
-    archive: string,
-    replaceable: (path: string) => boolean,
-  ) => Promise<string | null>;
+  /** `own` are the archives Test play installed, which need no asking. */
+  install: (archive: string, own: string[]) => Promise<string | null>;
   /** The engine has scanned the installed archive. */
   scanned: () => void;
 }
@@ -37,6 +35,8 @@ export interface ScannedMap {
   /** The name the engine knows the map by. */
   mapName: string;
 }
+
+const withoutExtension = (path: string) => path.replace(/\.[^.]*$/, "");
 
 export function useInstallSteps<Compiled>() {
   const { t } = useLingui();
@@ -84,12 +84,14 @@ export function useInstallSteps<Compiled>() {
       {
         id: "install",
         run: async () => {
-          const path = await stages.install(archive, (p) =>
-            installs.includes(p),
-          );
+          const path = await stages.install(archive, installs);
           if (path === null) throw new TestPlayStopped();
           scanned.path = path;
-          if (!installs.includes(path)) setInstalls([...installs, path]);
+          // The same map in the other format is gone, so is no longer ours.
+          const others = installs.filter(
+            (p) => withoutExtension(p) !== withoutExtension(path),
+          );
+          setInstalls([...others, path]);
         },
       },
       {
