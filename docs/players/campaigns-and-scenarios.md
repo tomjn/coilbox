@@ -187,6 +187,8 @@ The file is `campaign/progress.json` in coilbox's data folder. If you have a bac
 6. If the scenario plays differently at each difficulty, pick Easy, Normal or Hard under "How hard should it be?"
 7. Select Play in the panel.
 
+![The Campaigns page with a scenario selected. Its name, description, objectives, map and Play button are on the left. The Standalone scenarios wall of map pictures is on the right, with an Import button at the end of its heading.](/screenshots/campaigns-page-scenarios.jpg)
+
 A green tick on a picture means you have won that scenario. A faded picture with a download arrow means you need to download something to play it.
 
 A scenario that comes inside your game is marked From and the game's name.
