@@ -33,7 +33,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "@picoframe/frame";
 import { Ban, FileText, ListChecks, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import type { SkirmishDraft } from "@/play/drafts";
+import { isReady } from "@/scenario/release";
 import type { CampaignMission } from "../../model";
 
 /**
@@ -42,9 +42,11 @@ import type { CampaignMission } from "../../model";
  *
  * A missing half is tinted, in the same amber the stale-scenario warning below
  * it uses, because it is not an empty field. `campaignUnplayableReason` refuses
- * a campaign holding a mission with no game or no map, and play order is array
- * order, so one such mission blocks every mission after it. That was previously
- * the "No map" at the truncating end of a line of dots.
+ * a campaign holding a Ready mission with no game or no map, and play order is
+ * array order, so one such mission blocks every mission after it. That was
+ * previously the "No map" at the truncating end of a line of dots. A mission
+ * that is not Ready blocks nothing and is expected to be unfinished, so it is
+ * not tinted (issue #6214).
  *
  * The same condition, said in the place that can act on it. The play list reads
  * `campaignUnplayableReason` and says "Mission 2 has no map", because a player
@@ -52,14 +54,12 @@ import type { CampaignMission } from "../../model";
  * happens, so it marks the field on the row itself and leaves the sentence to
  * the list.
  */
-export function MissionSetup({ snapshot }: { snapshot: SkirmishDraft }) {
+export function MissionSetup({ mission }: { mission: CampaignMission }) {
   const { t } = useLingui();
+  const { snapshot } = mission;
+  const tint = isReady(mission) ? "text-amber-600 dark:text-amber-500" : "";
   const part = (value: string | undefined, missing: string) =>
-    value ? (
-      <span>{value}</span>
-    ) : (
-      <span className="text-amber-600 dark:text-amber-500">{missing}</span>
-    );
+    value ? <span>{value}</span> : <span className={tint}>{missing}</span>;
   return (
     <span className="truncate text-xs text-muted-foreground">
       {part(snapshot.gameName, t`No game`)} ·{" "}

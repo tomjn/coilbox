@@ -5,7 +5,7 @@ A campaign is a set of missions you play in order. Each mission has a briefing, 
 Campaigns and Scenarios are both in the Play group of the sidebar. Each one only appears once you have something to play there:
 
 - Campaigns appears once at least one campaign is installed. Some games come with one, or somebody can send you one.
-- Scenarios appears once at least one scenario is ready to play.
+- Scenarios appears once you have a scenario that is ready to play and is not part of a campaign.
 
 To make your own, see [Campaigns](../developers/campaigns.md) and [Scenarios](../developers/scenarios.md) in the game developer guides.
 
@@ -27,7 +27,7 @@ The cards along the bottom are all the campaigns for one game. Scroll the row si
 - A bar shows how many of its missions you have won.
 - A green tick means you have finished it.
 - A padlock means it is locked. See [Open a locked campaign](#open-a-locked-campaign).
-- Draft means its author has not finished making it. Select it to see why it cannot be played.
+- Draft means you cannot play the campaign yet. Either its author has not finished it, or none of its missions are released. Select it to see why.
 
 If you have campaigns for more than one game, the games are listed at the top. Select one to see its campaigns. A green dot beside a game means you are part way through a campaign there. Other holds the campaigns that do not belong to one game.
 
@@ -43,9 +43,28 @@ Each mission shows its state:
 
 - A tick means you have completed it.
 - A padlock means it is locked. Win the mission before it to open it.
+- A Draft or Coming soon label means its author has not released it. Nothing you win opens it.
 - An arrow means you can play it now.
 
 This is also how you replay a mission after you have finished the campaign.
+
+### Draft and Coming soon
+
+An author can release a campaign a few missions at a time, and list the ones still to come.
+
+- Draft means the author is still working on the mission.
+- Coming soon means the author has planned the mission and wants you to know about it.
+
+You cannot play a mission with either label. It does not hold you up. Win the mission before it and the one after it opens. It does not count towards finishing the campaign either, or in the number of missions you have completed.
+
+![A campaign's list of missions, under "0/2 missions complete". Mission 1 can be played. Mission 2 is greyed out, with a Coming soon label and a padlock. Mission 3 has only a padlock.](/screenshots/campaign-mission-coming-soon.jpg)
+
+You get the mission once its author releases it and you have the new version of the campaign. How that works depends on where the campaign came from:
+
+- If it came with your game or with your copy of coilbox, update that. You keep your progress, and the new mission is there to play. If you had finished the campaign, everything it unlocked stays open.
+- If somebody sent you a file, [import](#import-a-campaign-somebody-shared) the new one. It is added as a second campaign, with no missions completed. Your first copy and its progress stay as they were, and everything it unlocked stays open.
+
+If you imported a campaign and Mission builders is still on in Settings > General, coilbox treats the campaign as your own work. You can then open missions with these labels, and you also see missions marked Hidden, which the author is not showing to players. Wins in any of them are not saved. Turn Mission builders off to see the campaign as its author means players to.
 
 ### Open a locked campaign
 
@@ -74,7 +93,7 @@ Each mission sits on a place on the map. A line on the map follows the route fro
 
 To open a mission, select its place on the map or its row in the list. The camera moves in on the place, then the briefing opens. Back on the briefing returns you to the map. A locked place or row does nothing.
 
-Two missions can share a place. Selecting it opens the first one there you have not completed. A mission the author has not put on the map is only in the list.
+Two missions can share a place. Selecting it opens the first released one there you have not completed. A mission the author has not put on the map is only in the list.
 
 If the campaign uses a map you do not have, the page shows the list as usual, with a note naming the map. Import the map on the Conquest page and it appears. You can play the campaign without it.
 
@@ -127,7 +146,7 @@ Coilbox saves your progress for each campaign as you play. It is still there the
 - You can replay any mission you have completed.
 - Some campaigns let you skip a mission. The mission after it opens even before you win the one you skipped.
 
-You finish a campaign when you have won every mission in it, apart from any you are allowed to skip. Its card then keeps its green tick, even if you play it again or delete your progress.
+You finish a campaign when you have won every mission its author has released, apart from any you are allowed to skip. Its card then keeps its green tick, even if you play it again or delete your progress.
 
 ### Play a campaign more than once
 
@@ -166,6 +185,10 @@ The file is `campaign/progress.json` in coilbox's data folder. If you have a bac
 
 A scenario that comes inside your game is marked From and the game's name.
 
+The page only lists scenarios you play on their own. If one of your campaigns uses a scenario as a mission, play it from the campaign.
+
+A scenario its author has not released is not listed. If you made or imported it yourself and Mission builders is on in Settings > General, coilbox treats it as your own work. You may then see it with a Draft or Coming soon label and no Play button.
+
 When the game closes, the panel says "You won. Play it again from here." or "The game has closed. Play it again from here." If coilbox could not tell how the game ended, it says so and offers I won, so you can record the win yourself.
 
 If you are missing the game, the map or an engine, the row says what is missing and offers Download game, Download map, Download game and map or Download engine. The Play button works once the download is done.
@@ -200,6 +223,8 @@ To import a code or a file:
 If the scenario plays on a game or a map you do not have, coilbox offers to download them first. Nothing is imported until they are all installed, so cancelling leaves nothing behind.
 
 Importing always adds a new copy. Importing a scenario you already have gives you two.
+
+If coilbox says the scenario was imported but is not released yet, its author has marked it Draft or Coming soon. You cannot play it from the Scenarios page. Ask its author for the finished version.
 
 A coilbox link asks you to confirm, then opens the Scenarios page with the import ready to run.
 

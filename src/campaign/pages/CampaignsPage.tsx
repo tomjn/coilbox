@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { describeError } from "@/i18n/uiError";
 import {
@@ -15,7 +15,8 @@ import {
 import { groupCampaigns } from "../listing";
 import type { ProgressFile } from "../model";
 import { recordEarlierFinishes } from "../results";
-import { campaignStatus, openingCampaign, SELECTED_PARAM } from "../status";
+import { readSelection, writeSelection } from "../selection";
+import { campaignStatus, openingCampaign } from "../status";
 import { CampaignShelf } from "./components/CampaignShelf";
 import { CampaignStage } from "./components/CampaignStage";
 import { GameSwitcher } from "./components/GameSwitcher";
@@ -92,10 +93,12 @@ function Campaigns({
 }) {
   const [params, setParams] = useSearchParams();
   const groups = useMemo(
-    () => groupCampaigns(campaigns, progress),
+    // No scenarios until the page can show them (issue #6240).
+    () => groupCampaigns(campaigns, progress, []),
     [campaigns, progress],
   );
-  const asked = params.get(SELECTED_PARAM);
+  const selection = readSelection(params);
+  const asked = selection?.kind === "campaign" ? selection.id : null;
   const selected =
     campaigns.find((l) => l.campaign.id === asked) ??
     openingCampaign(groups, progress) ??
@@ -106,16 +109,19 @@ function Campaigns({
 
   // The address replaces itself, so Back leaves the page rather than stepping
   // through every campaign looked at.
-  const select = (campaignId: string) =>
-    setParams({ [SELECTED_PARAM]: campaignId }, { replace: true });
+  const select = useCallback(
+    (id: string) =>
+      setParams((prev) => writeSelection(prev, { kind: "campaign", id }), {
+        replace: true,
+      }),
+    [setParams],
+  );
 
   // The address names the opening campaign too, so coming back to it finds the
   // same one after a battle has changed which was played last.
   useEffect(() => {
-    if (asked !== selectedId) {
-      setParams({ [SELECTED_PARAM]: selectedId }, { replace: true });
-    }
-  }, [asked, selectedId, setParams]);
+    if (asked !== selectedId) select(selectedId);
+  }, [asked, selectedId, select]);
 
   const stageRef = useRef<HTMLElement>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
@@ -161,7 +167,11 @@ function Campaigns({
           groups={groups}
           selected={group}
           progress={progress}
-          onSelect={(g) => select(g.campaigns[0].campaign.id)}
+          onSelect={(g) => {
+            // A game with only scenarios has no campaign to select.
+            const [first] = g.campaigns;
+            if (first) select(first.campaign.id);
+          }}
         />
       </div>
       <CampaignStage

@@ -428,6 +428,14 @@ describe("the selection", () => {
     expect(card(/Bravo/).getAttribute("aria-current")).toBe("true");
   });
 
+  it("keeps the rest of the address when the campaign changes", () => {
+    show(three(), "/campaign?hub=x");
+    expect(address()).toBe("/campaign?hub=x&selected=a");
+
+    fireEvent.click(card(/Bravo/));
+    expect(address()).toBe("/campaign?hub=x&selected=b");
+  });
+
   it("falls back when the address names a campaign that is gone", () => {
     show(three(), "/campaign?selected=gone");
     expect(stageTitle()).toBe("Alpha");

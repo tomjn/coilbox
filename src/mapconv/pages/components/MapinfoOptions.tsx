@@ -22,8 +22,13 @@ export function ColourField({
   onChange,
   disabled,
   resettable = true,
+  canReset = value !== "",
+  hint,
 }: {
   resettable?: boolean;
+  /** For a stored value the swatch cannot show, which `value` leaves empty. */
+  canReset?: boolean;
+  hint?: string;
   label: string;
   value: string;
   fallback: string;
@@ -33,7 +38,7 @@ export function ColourField({
   const { t } = useLingui();
   return (
     <div className="flex items-end gap-1">
-      <Field label={label} className="min-w-0 flex-1">
+      <Field label={label} hint={hint} className="min-w-0 flex-1">
         <input
           type="color"
           className={`h-8 w-full rounded border border-input ${value === "" ? "opacity-50" : ""}`}
@@ -42,10 +47,13 @@ export function ColourField({
           disabled={disabled}
         />
       </Field>
-      {resettable && value !== "" && (
+      {resettable && canReset && (
         <Button
           variant="ghost"
           size="icon"
+          // A hint under the swatch makes the row taller, so the button is held
+          // level with the swatch rather than the row's bottom.
+          className={hint ? "mt-4 self-start" : undefined}
           aria-label={t`Reset ${label}`}
           onClick={() => onChange("")}
           disabled={disabled}

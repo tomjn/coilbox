@@ -2047,6 +2047,10 @@ msgstr "{count, plural, one {# map was skipped: {list}.} other {# maps were skip
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minute} other {# minutes}}"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
+msgstr "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
+
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
 msgid "{count, plural, one {# mission} other {# missions}}"
@@ -8992,6 +8996,10 @@ msgstr "Accent"
 msgid "Accent color"
 msgstr "Accent color"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Accent colour"
+msgstr "Accent colour"
+
 #: src/multiplayer/MatchFoundPanel.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
@@ -12047,6 +12055,10 @@ msgstr "Blank"
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Blank map"
 msgstr "Blank map"
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Blank mission"
+msgstr "Blank mission"
 
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "Blend in (s)"
@@ -15422,6 +15434,7 @@ msgstr "comet"
 msgid "Coming closer"
 msgstr "Coming closer"
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
@@ -18672,6 +18685,7 @@ msgstr "DPS scaled to a metal cost of 100, so units of different cost can be com
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
@@ -20111,6 +20125,7 @@ msgstr "Explosions"
 msgid "Exponent on the dot product between the scar's projection direction and the terrain normal, used to stop the decal appearing on surfaces it shouldn't. 0 disables the cutoff entirely."
 msgstr "Exponent on the dot product between the scar's projection direction and the terrain normal, used to stop the decal appearing on surfaces it shouldn't. 0 disables the cutoff entirely."
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
@@ -29190,6 +29205,10 @@ msgstr "New maps"
 msgid "new maps go here"
 msgstr "new maps go here"
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "New mission"
+msgstr "New mission"
+
 #: src/lego/pages/ProjectsPage.tsx
 msgid "New model"
 msgstr "New model"
@@ -31213,6 +31232,10 @@ msgstr "Nostalgia"
 msgid "not"
 msgstr "not"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Not a colour: {accent}"
+msgstr "Not a colour: {accent}"
+
 #: src/play/presetRecord.ts
 msgid "Not a new best on {name}. This win was {slower} slower than {best}."
 msgstr "Not a new best on {name}. This win was {slower} slower than {best}."
@@ -31491,6 +31514,7 @@ msgstr "Not sent to the server"
 msgid "not set"
 msgstr "not set"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
@@ -33197,6 +33221,10 @@ msgstr "Or host a room of your own. It needs no server and no account."
 #: src/scenario/pages/components/RestrictionPanel.tsx
 msgid "Or one of the common ones"
 msgstr "Or one of the common ones"
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Or start with a blank one."
+msgstr "Or start with a blank one."
 
 #: src/i18n/frameStrings.ts
 msgid "Orange"

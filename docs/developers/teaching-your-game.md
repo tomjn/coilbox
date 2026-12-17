@@ -200,7 +200,7 @@ Add a `start` field to `.coilbox/profile.json`. `campaign` is the `id` inside th
 }
 ```
 
-`mission` is optional. Leave it out and the card opens the campaign's first mission. To start somewhere else, give the `id` of one of its missions:
+`mission` is optional. Leave it out and the card opens the campaign's first mission that is [Ready](campaigns.md#release-missions-over-time). To start somewhere else, give the `id` of another Ready mission:
 
 ```json
 {

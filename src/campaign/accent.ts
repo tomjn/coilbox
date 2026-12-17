@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import {
   contrastRatio,
+  hexToHsl,
   hslToHex,
   readableTeamTextColor,
 } from "../lib/teamColor";
@@ -21,6 +22,14 @@ function parseAccent(accent: string | undefined) {
 /** The accent as `#rrggbb`, or null when it is missing or malformed. */
 export function accentHex(accent: string | undefined): string | null {
   return parseAccent(accent)?.hex ?? null;
+}
+
+/** `#rrggbb` as an `accent` triple. One decimal place is enough for
+ *  `accentHex` to give the same hex back. */
+export function accentFromHex(hex: string): string {
+  const [h, s, l] = hexToHsl(hex);
+  const round = (n: number) => Math.round(n * 10) / 10;
+  return `${round(h)} ${round(s * 100)}% ${round(l * 100)}%`;
 }
 
 const BLACK = { triple: "0 0% 0%", hex: "#000000" };

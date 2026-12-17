@@ -35,7 +35,9 @@ import { refIsVideo } from "@/lib/assetUrl";
 import { createDocumentSaver, type DocumentSaver } from "@/lib/documentSaver";
 import { usePreferredTarget } from "@/play/config";
 import type { SkirmishDraft } from "@/play/drafts";
+import { initialParticipants } from "@/play/participants";
 import { type SkirmishPreset, useSkirmishPresets } from "@/play/presets";
+import { defaultRelease } from "@/scenario/release";
 import { useScenarios } from "@/scenario/scenarios";
 import { offeredToBuild } from "@/scenario/storage";
 import {
@@ -52,6 +54,7 @@ import { useCampaignMap } from "../map/useCampaignMap";
 import { campaignMediaFiles, deleteUnnamedMedia } from "../media";
 import { missionFromScenario, scenarioAttachment } from "../missionScenario";
 import type { Campaign, CampaignMission } from "../model";
+import { CampaignAccentField } from "./components/CampaignAccentField";
 import { CampaignImage, CampaignImageField } from "./components/CampaignImage";
 import { CampaignMapSection } from "./components/CampaignMapSection";
 import { CampaignRequires } from "./components/CampaignRequires";
@@ -70,10 +73,15 @@ import {
   presentationSummary,
   useStoredPresentationOpen,
 } from "./components/presentationOpen";
+import { ReleaseBadge } from "./components/ReleaseBadge";
 import { ScenarioPickerDrawer } from "./components/ScenarioPicker";
 import { StaleScenarioBadge } from "./components/StaleScenarioBadge";
 
 const BACK = "/campaign-builder";
+
+/** How long a picked colour waits for the next one before it is written, the
+ *  pause the map editor saves after and the battle room sends a colour after. */
+const COLOUR_PAUSE_MS = 400;
 
 /** Build a fresh mission from a preset, deep-copying its setup into the snapshot. */
 function missionFromPreset(preset: SkirmishPreset): CampaignMission {
@@ -94,6 +102,29 @@ function missionFromPreset(preset: SkirmishPreset): CampaignMission {
     snapshot,
     disabledUnits: [],
     skippable: false,
+  };
+}
+
+/**
+ * A mission with no game or map yet, so an author can lay out a campaign before
+ * building it. Coming soon, because a Ready one would make the campaign a draft.
+ */
+function blankMission(title: string): CampaignMission {
+  return {
+    id: crypto.randomUUID(),
+    title,
+    briefing: "",
+    objectives: [],
+    snapshot: {
+      participants: initialParticipants(),
+      gameName: "",
+      mapName: "",
+      startPosType: 0,
+      modOptionValues: {},
+    },
+    disabledUnits: [],
+    skippable: false,
+    release: defaultRelease("soon"),
   };
 }
 
@@ -205,10 +236,27 @@ export default function CampaignEditPage() {
     target.focus();
   }, [campaign?.missions]);
 
+  // One queue for the whole editing session. See `saver` below.
+  const saver = useRef<DocumentSaver<Campaign>>(undefined);
+  // A document that is on screen but waiting for a pause before it is written.
+  const unwritten = useRef<Campaign | null>(null);
+  const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const writeNow = useCallback(() => {
+    clearTimeout(pause.current);
+    const document = unwritten.current;
+    if (!document) return;
+    unwritten.current = null;
+    setSave({ kind: "saving" });
+    saver.current?.save(document);
+  }, []);
+  // Leaving the page does not wait for the pause.
+  useEffect(() => writeNow, [writeNow]);
+
   // Seed the editable copy once the (local) campaign for this id is available,
   // and re-seed if the route id changes under the same component instance.
   useEffect(() => {
     if (loaded?.source === "local" && loadedId !== loaded.campaign.id) {
+      writeNow();
       setCampaign(loaded.campaign);
       setLoadedId(loaded.campaign.id);
       // `undeleted` only ever initialised when empty, so it never noticed
@@ -231,13 +279,12 @@ export default function CampaignEditPage() {
       setError(null);
       setSave({ kind: "idle" });
     }
-  }, [loaded, loadedId]);
+  }, [loaded, loadedId, writeNow]);
 
-  // One queue for the whole editing session, so writes land in the order they
-  // were asked for and only the newest one reports (issue #2221). Every write
+  // The queue is one for the session, so writes land in the order they were
+  // asked for and only the newest one reports (issue #2221). Every write
   // carries the whole document, so two of them in flight at once left whichever
   // the plugin happened to finish last in the file. See `documentSaver.ts`.
-  const saver = useRef<DocumentSaver<Campaign>>(undefined);
   // Whether the last write the saver reported on was refused. `save` is state,
   // so a handler that waits for a write reads it as it was before that write
   // and never after it. Preview is the one thing here that has to know.
@@ -272,7 +319,7 @@ export default function CampaignEditPage() {
       onWritten: async (written) => {
         writeFailed.current = false;
         setError(null);
-        setSave({ kind: "saved", at: new Date() });
+        if (!unwritten.current) setSave({ kind: "saved", at: new Date() });
         // The document on disk is now this one, so whatever it stopped naming
         // can go. Deleting before the write was the loss in issue #2232: a
         // refused write left the stored campaign pointing at a file that had
@@ -310,11 +357,25 @@ export default function CampaignEditPage() {
    *  before it closes. */
   const persist = useCallback(async (next: Campaign) => {
     const stamped: Campaign = { ...next, updatedAt: new Date().toISOString() };
+    // This write carries the whole document, so anything waiting goes with it.
+    clearTimeout(pause.current);
+    unwritten.current = null;
     setCampaign(stamped);
     setSave({ kind: "saving" });
     saver.current?.save(stamped);
     await saver.current?.settled();
   }, []);
+
+  /** Show a document now and write it after a pause, for a control that reports
+   *  every step of a drag, which the native colour picker does. */
+  const persistAfterPause = (next: Campaign) => {
+    const stamped: Campaign = { ...next, updatedAt: new Date().toISOString() };
+    setCampaign(stamped);
+    setSave({ kind: "unsaved" });
+    unwritten.current = stamped;
+    clearTimeout(pause.current);
+    pause.current = setTimeout(writeNow, COLOUR_PAUSE_MS);
+  };
 
   /** Take the mission at `from` out of the list and put it back at `to`.
    *
@@ -386,6 +447,10 @@ export default function CampaignEditPage() {
 
   const missionCount = campaign.missions.length;
   const locations = campaignLocations(campaign, map);
+  // The game whose files the campaign's own pictures can be picked from. Not the
+  // first mission's, which may be a blank one naming none.
+  const artGame = campaign.missions.find((m) => m.snapshot.gameName)?.snapshot
+    .gameName;
 
   /** Change the document without writing it. The text boxes edit as they are
    *  typed in and only persist on blur, so until then what is on screen is
@@ -501,6 +566,7 @@ export default function CampaignEditPage() {
    * built from the older document on disk.
    */
   const openPreview = async (missionId?: string) => {
+    writeNow();
     await saver.current?.settled();
     if (writeFailed.current) return;
     const to = `/campaign/${encodeURIComponent(campaign.id)}`;
@@ -588,6 +654,12 @@ export default function CampaignEditPage() {
           }
         />
       ),
+    });
+
+  const addBlankMission = () =>
+    void persist({
+      ...campaign,
+      missions: [...campaign.missions, blankMission(t`New mission`)],
     });
 
   return (
@@ -709,7 +781,7 @@ export default function CampaignEditPage() {
             onChange={(icon) => void persistMedia({ ...campaign, icon })}
             label={t`Icon`}
             help={t`Small emblem shown on this campaign in lists. Transparency is kept.`}
-            gameName={campaign.missions[0]?.snapshot.gameName}
+            gameName={artGame}
             preview={
               <div className="flex size-20 items-center justify-center overflow-hidden rounded-md border border-border/50 bg-muted">
                 <CampaignImage
@@ -730,7 +802,7 @@ export default function CampaignEditPage() {
             }
             label={t`Background`}
             help={t`Backdrop behind the campaign's mission list — an image or a looping video. A video imported here only plays back on this machine (it isn't bundled into a single-file export).`}
-            gameName={campaign.missions[0]?.snapshot.gameName}
+            gameName={artGame}
             allowVideo
             preview={
               <div className="overflow-hidden rounded-md border border-border/50 bg-muted">
@@ -763,7 +835,7 @@ export default function CampaignEditPage() {
             value={campaign.cover}
             onChange={(cover) => void persistMedia({ ...campaign, cover })}
             label={t`Cover`}
-            gameName={campaign.missions[0]?.snapshot.gameName}
+            gameName={artGame}
             preview={
               <div className="aspect-[3/4] w-32 overflow-hidden rounded-md border border-border/50 bg-muted">
                 <CampaignImage
@@ -773,6 +845,14 @@ export default function CampaignEditPage() {
                   className="size-full object-cover"
                 />
               </div>
+            }
+          />
+          <CampaignAccentField
+            accent={campaign.accent}
+            onChange={(accent) =>
+              accent === undefined
+                ? void persist({ ...campaign, accent })
+                : persistAfterPause({ ...campaign, accent })
             }
           />
           <CampaignRequires
@@ -809,7 +889,7 @@ export default function CampaignEditPage() {
       />
 
       <section className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">
             <Trans>Missions ({missionCount})</Trans>
           </h2>
@@ -829,6 +909,14 @@ export default function CampaignEditPage() {
               onClick={openScenarioPicker}
             >
               <Plus className="size-4" /> <Trans>From scenario</Trans>
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              onClick={addBlankMission}
+            >
+              <Plus className="size-4" /> <Trans>Blank mission</Trans>
             </Button>
           </div>
         </div>
@@ -861,7 +949,8 @@ export default function CampaignEditPage() {
             <Trans>
               No missions yet. Add one from a saved skirmish preset, or from a
               scenario.
-            </Trans>
+            </Trans>{" "}
+            <Trans>Or start with a blank one.</Trans>
           </div>
         ) : (
           <ul
@@ -1030,12 +1119,13 @@ export default function CampaignEditPage() {
                             the new line. */}
                         <span className="flex min-w-0 items-center gap-1.5">
                           {m.subtitle && <span aria-hidden="true">·</span>}
-                          <MissionSetup snapshot={m.snapshot} />
+                          <MissionSetup mission={m} />
                         </span>
                         <span className="flex min-w-0 items-center gap-1.5">
                           <span aria-hidden="true">·</span>
                           <MissionFacts mission={m} />
                         </span>
+                        {m.release && <ReleaseBadge release={m.release} />}
                         {campaign.map &&
                           locations &&
                           (placedAt !== undefined ? (
@@ -1137,6 +1227,14 @@ export default function CampaignEditPage() {
                 onClick={openScenarioPicker}
               >
                 <Plus className="size-4" /> <Trans>From scenario</Trans>
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                onClick={addBlankMission}
+              >
+                <Plus className="size-4" /> <Trans>Blank mission</Trans>
               </Button>
             </li>
           </ul>

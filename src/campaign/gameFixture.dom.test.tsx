@@ -127,7 +127,7 @@ describe("a game's two part story", () => {
 
   it("puts the first before the second in the game's group", () => {
     // The second was saved later, so it would lead without its requirement.
-    const groups = groupCampaigns(loaded, readProgressFile("{}"));
+    const groups = groupCampaigns(loaded, readProgressFile("{}"), []);
 
     expect(groups.map((g) => g.game)).toEqual([GAME]);
     expect(groups[0].campaigns.map((l) => l.campaign.id)).toEqual([

@@ -2047,6 +2047,10 @@ msgstr ""
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr ""
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
+msgstr ""
+
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
 msgid "{count, plural, one {# mission} other {# missions}}"
@@ -8991,6 +8995,10 @@ msgstr ""
 msgid "Accent color"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Accent colour"
+msgstr ""
+
 #: src/multiplayer/MatchFoundPanel.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
@@ -12045,6 +12053,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Blank map"
+msgstr ""
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Blank mission"
 msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
@@ -15421,6 +15433,7 @@ msgstr ""
 msgid "Coming closer"
 msgstr ""
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
@@ -18671,6 +18684,7 @@ msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
@@ -20110,6 +20124,7 @@ msgstr ""
 msgid "Exponent on the dot product between the scar's projection direction and the terrain normal, used to stop the decal appearing on surfaces it shouldn't. 0 disables the cutoff entirely."
 msgstr ""
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
@@ -29189,6 +29204,10 @@ msgstr ""
 msgid "new maps go here"
 msgstr ""
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "New mission"
+msgstr ""
+
 #: src/lego/pages/ProjectsPage.tsx
 msgid "New model"
 msgstr ""
@@ -31212,6 +31231,10 @@ msgstr ""
 msgid "not"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Not a colour: {accent}"
+msgstr ""
+
 #: src/play/presetRecord.ts
 msgid "Not a new best on {name}. This win was {slower} slower than {best}."
 msgstr ""
@@ -31490,6 +31513,7 @@ msgstr ""
 msgid "not set"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
@@ -33195,6 +33219,10 @@ msgstr ""
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 msgid "Or one of the common ones"
+msgstr ""
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Or start with a blank one."
 msgstr ""
 
 #: src/i18n/frameStrings.ts

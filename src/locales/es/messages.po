@@ -2448,6 +2448,10 @@ msgstr "{count, plural, one {Se omitió # mapa: {list}.} other {Se omitieron # m
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minuto} other {# minutos}}"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
+msgstr ""
+
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
 #, fuzzy
@@ -10924,6 +10928,10 @@ msgstr "Acento"
 msgid "Accent color"
 msgstr "Color de acento"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Accent colour"
+msgstr ""
+
 #: src/multiplayer/MatchFoundPanel.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
@@ -14608,6 +14616,10 @@ msgstr "En blanco"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Blank map"
+msgstr ""
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Blank mission"
 msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
@@ -18669,6 +18681,7 @@ msgstr "cometa"
 msgid "Coming closer"
 msgstr "Acercándose"
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
@@ -22593,6 +22606,7 @@ msgstr "DPS ajustado a un coste de 100 de metal, para poder comparar directament
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
@@ -24328,6 +24342,7 @@ msgstr "Explosiones"
 msgid "Exponent on the dot product between the scar's projection direction and the terrain normal, used to stop the decal appearing on surfaces it shouldn't. 0 disables the cutoff entirely."
 msgstr "Exponente del producto escalar entre la dirección de proyección de la marca y la normal del terreno, usado para que la calcomanía no aparezca en superficies donde no debe. 0 desactiva el corte por completo."
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
@@ -35260,6 +35275,10 @@ msgstr "Mapas nuevos"
 msgid "new maps go here"
 msgstr "los mapas nuevos van aquí"
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "New mission"
+msgstr ""
+
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "New model"
@@ -37728,6 +37747,10 @@ msgstr "Nostalgia"
 msgid "not"
 msgstr "no"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Not a colour: {accent}"
+msgstr ""
+
 #: src/play/presetRecord.ts
 #, fuzzy
 msgid "Not a new best on {name}. This win was {slower} slower than {best}."
@@ -38066,6 +38089,7 @@ msgstr "No se envió al servidor"
 msgid "not set"
 msgstr "sin definir"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
@@ -40141,6 +40165,10 @@ msgstr "O aloja una sala propia. No necesita servidor ni cuenta."
 #, fuzzy
 msgid "Or one of the common ones"
 msgstr "O una de las habituales"
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Or start with a blank one."
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy

@@ -530,7 +530,7 @@ Names a campaign or a scenario you bundle as where a new player starts. The home
 | Field      | Meaning                                                                                              |
 | ---------- | ---------------------------------------------------------------------------------------------------- |
 | `campaign` | The `id` of a campaign in `.coilbox/campaigns/`. Required.                                           |
-| `mission`  | The `id` of one mission in that campaign. Leave it out to start on the campaign's first mission.     |
+| `mission`  | The `id` of one Ready mission in that campaign. Leave it out to start on its first Ready mission.    |
 | `scenario` | The `id` of a scenario in `.coilbox/scenarios/`. Use it in place of `campaign`, never beside it.     |
 
 Give `campaign` or `scenario`, not both. `campaign` and `mission` are the `id` values inside the campaign's exported `.json`, not its title or file name. See [Bundling a campaign in a distribution](campaigns.md#bundle-a-campaign-in-a-distribution) for how the campaign gets into the package.
