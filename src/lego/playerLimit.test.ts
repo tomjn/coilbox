@@ -1,5 +1,5 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
+import { runLuajit } from "../lib/runLuajit";
 import type { BattleConfig } from "../play/bindings";
 import { buildPlayerLimitGadget, withPlayerUnits } from "./playerLimit";
 
@@ -39,11 +39,9 @@ function runGadget(options: string, script: string, synced = true): string[] {
     loaded = assert(loadstring(source))()
     ${script}
   `;
-  const run = spawnSync("luajit", ["-e", harness], {
-    input: buildPlayerLimitGadget(),
-  });
-  expect(run.stderr?.toString()).toBe("");
-  return (run.stdout?.toString() ?? "").trim().split("\n");
+  const run = runLuajit(["-e", harness], buildPlayerLimitGadget());
+  expect(run.stderr).toBe("");
+  return run.stdout.trim().split("\n");
 }
 
 const LIMITED = 'coilbox_player_team = "0", coilbox_player_units = "com lab"';

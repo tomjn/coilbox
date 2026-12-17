@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import {
   buildLuaRulesEntry,
   buildModInfo,
@@ -16,10 +16,10 @@ import {
 
 /** Run generated Lua under luajit and read back what it printed. */
 function runLua(source: string, harness: string) {
-  const run = spawnSync("luajit", ["-e", harness], { input: source });
+  const run = runLuajit(["-e", harness], source);
   return {
-    stderr: run.stderr?.toString() ?? "",
-    lines: (run.stdout?.toString() ?? "").trim().split("\n"),
+    stderr: run.stderr,
+    lines: run.stdout.trim().split("\n"),
   };
 }
 
@@ -143,12 +143,10 @@ Spring = {
 assert(loadstring(io.read("*a")))()
 for _, f in ipairs({ ${frames.join(", ")} }) do gadget:GameFrame(f) end
 `;
-  const run = spawnSync("luajit", ["-e", harness], {
-    input: buildStartUnitGadget("cakebot_test"),
-  });
+  const run = runLuajit(["-e", harness], buildStartUnitGadget("cakebot_test"));
   return {
-    stderr: run.stderr?.toString() ?? "",
-    lines: (run.stdout?.toString() ?? "").trim().split("\n"),
+    stderr: run.stderr,
+    lines: run.stdout.trim().split("\n"),
   };
 }
 
@@ -217,12 +215,10 @@ for _ = 1, ${updates} do
   gadget:Update(0.016)
 end
 `;
-  const run = spawnSync("luajit", ["-e", harness], {
-    input: buildStartUnitGadget(unit),
-  });
+  const run = runLuajit(["-e", harness], buildStartUnitGadget(unit));
   return {
-    stderr: run.stderr?.toString() ?? "",
-    lines: (run.stdout?.toString() ?? "").trim().split("\n"),
+    stderr: run.stderr,
+    lines: run.stdout.trim().split("\n"),
   };
 }
 
