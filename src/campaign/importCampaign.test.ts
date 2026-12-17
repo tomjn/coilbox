@@ -603,7 +603,7 @@ describe("a replacement that stops after the new copy is saved", () => {
 
     await bothKept(
       replacing({ launching: () => ++calls > 1 }),
-      /game was started on it/,
+      /a game started while the file was being imported/,
     );
 
     expect(moveReplays).not.toHaveBeenCalled();
@@ -631,7 +631,10 @@ describe("a replacement that stops after the new copy is saved", () => {
   it("keeps the old copy when its units folder cannot be removed", async () => {
     removeUnitsGame.mockRejectedValueOnce(new Error("in use"));
 
-    await bothKept(replacing(), /could not be removed: in use/);
+    await bothKept(
+      replacing(),
+      /could not be removed \(in use\)\. You can delete it from the list/,
+    );
 
     expect(campaignDelete).not.toHaveBeenCalledWith({ id: "old" });
   });
@@ -639,7 +642,7 @@ describe("a replacement that stops after the new copy is saved", () => {
   it("keeps the old copy when deleting it fails", async () => {
     world.fail.add("delete:old");
 
-    await bothKept(replacing(), /could not be removed: locked/);
+    await bothKept(replacing(), /could not be removed \(locked\)/);
   });
 
   it("keeps the old copy when the replays cannot be moved", async () => {
@@ -647,7 +650,10 @@ describe("a replacement that stops after the new copy is saved", () => {
       throw new Error("settings are read only");
     });
 
-    await bothKept(replacing(), /could not be removed: settings are read only/);
+    await bothKept(
+      replacing(),
+      /could not be removed \(settings are read only\)/,
+    );
   });
 
   // `refreshCampaigns` leaves out a file it cannot parse. Without the new copy

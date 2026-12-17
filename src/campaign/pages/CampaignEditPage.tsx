@@ -235,6 +235,11 @@ export default function CampaignEditPage() {
   // A document that is on screen but waiting for a pause before it is written.
   const unwritten = useRef<Campaign | null>(null);
   const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Text typed in a box that no write has been asked to carry yet. Not the save
+  // state, which any write finishing sets to saved, whatever was typed after it
+  // started. `writeNow` leaves it alone, because the document it writes may be
+  // older than the text.
+  const typed = useRef(false);
   const writeNow = useCallback(() => {
     clearTimeout(pause.current);
     const document = unwritten.current;
@@ -261,6 +266,7 @@ export default function CampaignEditPage() {
       // Losing that one delete is a smaller loss than handing another
       // campaign's filenames to it.
       undeleted.current = null;
+      typed.current = false;
       // None of `writeFailed`, `error` or `save` carry a campaign id either,
       // so a write refused for the old campaign was still on screen once
       // this page opened the new one: its own "Not saved" banner, the old
@@ -313,7 +319,13 @@ export default function CampaignEditPage() {
       onWritten: async (written) => {
         writeFailed.current = false;
         setError(null);
-        if (!unwritten.current) setSave({ kind: "saved", at: new Date() });
+        if (!unwritten.current) {
+          setSave(
+            typed.current
+              ? { kind: "unsaved" }
+              : { kind: "saved", at: new Date() },
+          );
+        }
         // The document on disk is now this one, so whatever it stopped naming
         // can go. Deleting before the write was the loss in issue #2232: a
         // refused write left the stored campaign pointing at a file that had
@@ -354,6 +366,7 @@ export default function CampaignEditPage() {
     // This write carries the whole document, so anything waiting goes with it.
     clearTimeout(pause.current);
     unwritten.current = null;
+    typed.current = false;
     setCampaign(stamped);
     setSave({ kind: "saving" });
     saver.current?.save(stamped);
@@ -451,7 +464,18 @@ export default function CampaignEditPage() {
    *  ahead of what is on disk and the indicator has to say so. */
   const edit = (change: (c: Campaign) => Campaign) => {
     setCampaign((c) => (c ? change(c) : c));
+    typed.current = true;
     setSave({ kind: "unsaved" });
+  };
+
+  /** Write when a text box loses focus, but only if something was typed or the
+   *  last write failed. A box clicked into and out of again would otherwise
+   *  stamp a new `updatedAt`, and an imported campaign would then read as
+   *  changed by its player (issue #6216). */
+  const persistOnBlur = () => {
+    if (typed.current || save.kind === "failed") {
+      void persist(campaign);
+    }
   };
 
   /** Move a mission one place via its arrow button (issue #2397).
@@ -720,7 +744,7 @@ export default function CampaignEditPage() {
             value={campaign.title}
             placeholder={t`Untitled campaign`}
             onChange={(e) => edit((c) => ({ ...c, title: e.target.value }))}
-            onBlur={() => void persist(campaign)}
+            onBlur={persistOnBlur}
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
             }}
@@ -739,7 +763,7 @@ export default function CampaignEditPage() {
             onChange={(e) =>
               edit((c) => ({ ...c, description: e.target.value }))
             }
-            onBlur={() => void persist(campaign)}
+            onBlur={persistOnBlur}
           />
         </div>
       </header>

@@ -208,7 +208,7 @@ async function removeOld(
     return t`The new copy of ${title} is saved with your progress. The old copy was kept because it changed while the file was being imported.`;
   }
   if (replace.launching()) {
-    return t`The new copy of ${title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported.`;
+    return t`The new copy of ${title} is saved with your progress. The old copy was kept because a game started while the file was being imported.`;
   }
 
   try {
@@ -220,7 +220,7 @@ async function removeOld(
     await campaignDelete({ id: old.id });
   } catch (e) {
     const reason = describeError(e);
-    return t`The new copy of ${title} is saved with your progress. The old copy could not be removed: ${reason}`;
+    return t`The new copy of ${title} is saved with your progress. The old copy could not be removed (${reason}). You can delete it from the list.`;
   }
   await refreshCampaigns().catch(() => {});
   return undefined;

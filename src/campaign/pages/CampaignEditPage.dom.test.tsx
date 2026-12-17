@@ -708,6 +708,12 @@ function titleBox(): HTMLElement {
   return screen.getByLabelText("Campaign title");
 }
 
+/** Type into the title box and leave it, which writes the change. */
+function typeTitleAndLeave() {
+  fireEvent.change(titleBox(), { target: { value: "Landfall II" } });
+  fireEvent.blur(titleBox());
+}
+
 describe("saying whether an edit reached disk", () => {
   it("says nothing until something has been written", () => {
     show([]);
@@ -747,11 +753,76 @@ describe("saying whether an edit reached disk", () => {
     expect(screen.queryByText("Saving…")).toBeNull();
   });
 
+  // Opening an imported campaign puts the cursor in this box, and an author
+  // who clicks in and out would otherwise stamp it as edited (issue #6216).
+  it("writes nothing when the title box is left with nothing typed", async () => {
+    show([]);
+
+    fireEvent.blur(titleBox());
+    fireEvent.blur(screen.getByLabelText("Description"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(campaignSave).not.toHaveBeenCalled();
+    expect(screen.queryByText(SAVED)).toBeNull();
+  });
+
+  it("writes once for a typed title, and not again when the box is left a second time", async () => {
+    show([]);
+
+    typeTitleAndLeave();
+    await screen.findByText(SAVED);
+    fireEvent.blur(titleBox());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+  });
+
+  // Any write that finishes used to say Saved, even when the text was typed
+  // after it started, and leaving the box then wrote nothing.
+  it("saves a title typed while another write was open, once that write is done", async () => {
+    let finish: (() => void) | undefined;
+    campaignSave.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({});
+        }),
+    );
+    show([mission()]);
+    fireEvent.click(screen.getByRole("button", { name: "Remove Beachhead" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await screen.findByText("Saving…");
+
+    fireEvent.change(titleBox(), { target: { value: "Landfall II" } });
+    finish?.();
+    await waitFor(() => expect(screen.queryByText("Saving…")).toBeNull());
+    expect(screen.queryByText(SAVED)).toBeNull();
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+
+    fireEvent.blur(titleBox());
+
+    expect(await screen.findByText(SAVED)).toBeTruthy();
+    expect(campaignSave).toHaveBeenCalledTimes(2);
+    const written = campaignSave.mock.calls.at(-1)?.[0];
+    expect(JSON.parse(written?.json ?? "{}").title).toBe("Landfall II");
+  });
+
+  it("still tries a failed write again when the box is left", async () => {
+    campaignSave.mockRejectedValueOnce(new Error(REFUSED));
+    show([]);
+    typeTitleAndLeave();
+    await screen.findByText(NOT_SAVED);
+
+    fireEvent.blur(titleBox());
+
+    expect(await screen.findByText(SAVED)).toBeTruthy();
+    expect(campaignSave).toHaveBeenCalledTimes(2);
+  });
+
   it("does not claim a refused write saved, and says what it costs", async () => {
     campaignSave.mockRejectedValueOnce(new Error(REFUSED));
     show([]);
 
-    fireEvent.blur(titleBox());
+    typeTitleAndLeave();
 
     expect(await screen.findByText(NOT_SAVED)).toBeTruthy();
     expect(screen.queryByText(SAVED)).toBeNull();
@@ -780,7 +851,7 @@ describe("saying whether an edit reached disk", () => {
     campaignSave.mockRejectedValueOnce(new Error(REFUSED));
     show([]);
 
-    fireEvent.blur(titleBox());
+    typeTitleAndLeave();
     await screen.findByText(NOT_SAVED);
 
     // Nothing else has been asked for, so nothing may quietly clear this.
@@ -795,7 +866,7 @@ describe("saying whether an edit reached disk", () => {
     refreshCampaigns.mockRejectedValueOnce(new Error("list read failed"));
     show([]);
 
-    fireEvent.blur(titleBox());
+    typeTitleAndLeave();
 
     expect(await screen.findByText(SAVED)).toBeTruthy();
     expect(screen.queryByText(NOT_SAVED)).toBeNull();
@@ -1283,7 +1354,7 @@ describe("save status after switching to another campaign (issue #2386)", () => 
     campaignSave.mockRejectedValueOnce(new Error(REFUSED));
     const router = showTwoCampaigns();
 
-    fireEvent.blur(titleBox());
+    typeTitleAndLeave();
     await screen.findByText(NOT_SAVED);
     expect(screen.getByText(REFUSED)).toBeTruthy();
 
@@ -1308,7 +1379,7 @@ describe("save status after switching to another campaign (issue #2386)", () => 
     await screen.findByText("1. Bravo");
 
     campaignSave.mockRejectedValueOnce(new Error(REFUSED));
-    fireEvent.blur(titleBox());
+    typeTitleAndLeave();
     await screen.findByText(NOT_SAVED);
     expect(screen.getByText(REFUSED)).toBeTruthy();
 

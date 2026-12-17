@@ -90,7 +90,7 @@ A campaign with no Ready missions cannot be played. Neither can one where a Read
 ### What players get when you release a mission
 
 - In a [campaign inside your game](#ship-a-campaign-inside-your-game) or [bundled in a distribution](#bundle-a-campaign-in-a-distribution), players get the new mission with the update and keep their progress. This needs the campaign's `id` to stay the same, so export it from the same campaign in Campaign builder each time. A copy you duplicated or imported has another `id`.
-- From a file you send them, importing the new version adds a second campaign with no missions completed. The first copy and its progress stay as they were.
+- From a file you send them, importing the new version asks whether to update the copy they already have. Updating keeps their progress. The new mission opens once the player has won the mission before it. Coilbox only offers this for a copy that was itself imported. A campaign you made and exported yourself is never replaced, so importing your own export adds a second campaign. If the player changed their copy after importing it, the drawer says so and adding the file as a separate campaign is the main button. It is also the main button when the file is older than the copy or the same version, because updating would give the player nothing new. Adding it separately gives a second campaign with no missions completed, and leaves the first copy and its progress as they were.
 
 In both cases, campaigns they had already unlocked by finishing this one stay unlocked, even though it now has a mission they have not won.
 
@@ -404,6 +404,8 @@ A campaign can be exported to a single `.json` file (Campaign builder > a campai
 ```
 
 Any campaign **images** are inlined as base64 `data:` URIs, so the file is self-contained — no separate images to send along. Each [unit copy](#units-from-the-unit-builder) is carried the same way: export puts its `unit.json` and textures into the file, and import writes them back. Import (Campaign builder > Import) reads the same file back and validates it before adding it as an editable local campaign; a malformed or unrecognised file is rejected with an inline error rather than crashing anything.
+
+An import records when it happened and which version the file held, in the campaign's `imported` field, and keeps the file's `lineageId`. A later import of the same campaign uses them to offer an update. Coilbox compares the copy's `updatedAt` with `imported.at` to tell whether the player edited it, and the file's `updatedAt` (or its `imported.version`, if it was itself imported and not edited) with the copy's version to tell whether the file is newer. Updating stores the file under a new `id`, gives it the old copy's progress and replay links, then removes the old copy. If anything fails before the new copy is saved, the old copy is untouched. A copy imported before coilbox recorded this reads as possibly edited.
 
 A [campaign inside a game](#ship-a-campaign-inside-your-game) can name files in its Markdown briefings. Export puts those pictures into the file under `briefingFiles`, keyed by the name the briefing uses. It names the files it left out, including the campaign's audio and video. Duplicate copies all of them, audio and video included.
 

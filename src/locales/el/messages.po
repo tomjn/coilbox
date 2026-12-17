@@ -9611,6 +9611,10 @@ msgstr "Εκτελείται ένα παιχνίδι. Η μηχανή διαβά
 msgid "A game is starting or running on {title}. Wait for it to finish, then update."
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "A game is starting or running. Update when it has finished."
+msgstr ""
+
 #: src/downloads/pages/SettingsSection.tsx
 msgid "A game or map archive dropped on the window, or opened with Coilbox, is copied to where new downloads go."
 msgstr ""
@@ -11544,6 +11548,10 @@ msgstr "Προσθήκη αποθετηρίου"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
 msgid "Add required campaign"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Add separately"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -16477,6 +16485,10 @@ msgstr ""
 msgid "changed"
 msgstr "άλλαξε"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Changed"
+msgstr ""
+
 #. placeholder {0}: when(project.updatedAt)
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -19918,6 +19930,10 @@ msgstr "Δεν ήταν δυνατή η φιλοξενία της μάχης: {r
 #, fuzzy
 msgid "Could not host the battle."
 msgstr "Δεν ήταν δυνατή η φιλοξενία της μάχης."
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Could not import {title}"
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -29166,6 +29182,10 @@ msgstr "Οι διευθύνσεις URL εισαγωγής πρέπει να ε�
 msgid "Imported"
 msgstr "Εισηγμένα"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Imported {title}"
+msgstr ""
+
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
 msgid "Imported as it is. Editable, and written by the export."
@@ -29321,6 +29341,10 @@ msgstr ""
 #, fuzzy
 msgid "In progress"
 msgstr "Σε εξέλιξη"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "In the file"
+msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "In the map file"
@@ -31064,6 +31088,7 @@ msgstr "Τελευταία σύνδεση"
 msgid "Last played"
 msgstr "Τελευταίο παιχνίδι"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Last played {when}"
 msgstr ""
@@ -33387,6 +33412,10 @@ msgstr "Μέγιστο βάθος νερού"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Maximum wind"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "May have been changed"
 msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
@@ -37870,6 +37899,10 @@ msgstr "Δεν ενημερώθηκαν:"
 msgid "Not built"
 msgstr "Δεν δημιουργήθηκε"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Not changed"
+msgstr ""
+
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Not checked"
 msgstr ""
@@ -38058,6 +38091,10 @@ msgstr "δεν τοποθετήθηκε"
 #, fuzzy
 msgid "Not placed"
 msgstr "Δεν τοποθετήθηκε"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Not played"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -39234,6 +39271,10 @@ msgstr "Στο μενού"
 #, fuzzy
 msgid "On the model"
 msgstr "Στο μοντέλο"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "On this computer"
+msgstr ""
 
 #: src/direct/share.ts
 #, fuzzy
@@ -54887,11 +54928,11 @@ msgid "The new account's password is copied, not set"
 msgstr "Ο κωδικός πρόσβασης του νέου λογαριασμού αντιγράφεται, δεν ορίζεται"
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed ({reason}). You can delete it from the list."
 msgstr ""
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game started while the file was being imported."
 msgstr ""
 
 #: src/campaign/importCampaign.ts
@@ -56884,6 +56925,10 @@ msgstr "Αυτό το αρχείο είναι κενό και τίποτα σε 
 #, fuzzy
 msgid "This file is not a coilbox style."
 msgstr "Αυτό το αρχείο δεν είναι στιλ του coilbox."
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "This file is older than the copy you have."
+msgstr ""
 
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
@@ -60419,6 +60464,7 @@ msgstr ""
 msgid "Up to date. Last checked {lastCheckedText}"
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
@@ -60524,6 +60570,10 @@ msgstr "Πηγή ενημερώσεων"
 #, fuzzy
 msgid "Update the mission runtime"
 msgstr "Ενημέρωση του περιβάλλοντος εκτέλεσης αποστολών"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Update this campaign?"
+msgstr ""
 
 #: src/play/pages/components/GameUpdateButton.tsx
 msgid "Update to {shownVersion}"
@@ -63494,6 +63544,10 @@ msgstr "Έχετε ήδη μια Κατάκτηση στον χειροποίη�
 msgid "You already have this login."
 msgstr "Έχετε ήδη αυτά τα στοιχεία σύνδεσης."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You already have this version."
+msgstr ""
+
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
 msgid "You and {other} have not played on opposing teams. {leftLabel} on the same team or with an unknown team are not counted."
@@ -63660,6 +63714,10 @@ msgstr ""
 msgid "You have already added a unit called {cloneKey}. Rename that one, or edit it instead of copying again."
 msgstr "Έχετε ήδη προσθέσει μονάδα με όνομα {cloneKey}. Μετονομάστε εκείνη ή επεξεργαστείτε την αντί να αντιγράψετε ξανά."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You have changed this campaign since you imported it. Updating replaces your changes."
+msgstr ""
+
 #. placeholder {0}: requested.name
 #: src/multiplayer/chat/conversation.ts
 #, fuzzy
@@ -63686,6 +63744,10 @@ msgstr "Δεν έχετε ακόμη κοινή επανάληψη με τον {
 msgid "You imported this before. Nothing of it is here now."
 msgstr "Το εισαγάγατε στο παρελθόν. Τίποτα από αυτό δεν υπάρχει πλέον εδώ."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You keep your progress."
+msgstr ""
+
 #: src/sound/events.ts
 #, fuzzy
 msgid "You launch a game"
@@ -63705,6 +63767,10 @@ msgstr "Αποχωρήσατε από τη μάχη τους."
 #, fuzzy
 msgid "You logged in to another server, so coilbox did not join battle {linkBattle} on {linkAddress}. Open the link again to join it."
 msgstr "Συνδεθήκατε σε άλλον διακομιστή, οπότε το coilbox δεν μπήκε στη μάχη {linkBattle} στο {linkAddress}. Ανοίξτε ξανά τον σύνδεσμο για να μπείτε."
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You may have changed this campaign since you imported it. Updating replaces any changes."
+msgstr ""
 
 #: src/hub/pages/components/AccountControl.tsx
 #, fuzzy

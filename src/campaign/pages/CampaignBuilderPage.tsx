@@ -3,12 +3,13 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useDrawer } from "@picoframe/frame";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { Download, Loader2, Lock, Plus, RefreshCw, Upload } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { describeError } from "@/i18n/uiError";
+import { notify } from "@/notify/notify";
 import { useUnitsyncScan, useUnitsyncThumbnails } from "../../content/config";
 import { ResolveContentGate } from "../../content/pages/components/ResolveContentDrawer";
 import {
@@ -16,6 +17,7 @@ import {
   ErrorBanner,
   SkeletonList,
 } from "../../content/pages/components/states";
+import { useReplayUserState } from "../../content/replayUserState";
 import {
   exactGameRequirement,
   exactMapRequirement,
@@ -28,7 +30,11 @@ import {
   campaignImport,
   campaignSave,
 } from "../bindings";
-import { refreshCampaigns, useCampaigns } from "../campaigns";
+import {
+  refreshCampaigns,
+  useCampaignProgress,
+  useCampaigns,
+} from "../campaigns";
 import { copyTitle, duplicateCampaign } from "../duplicate";
 import { inlineCampaignForExport } from "../images";
 import { importCampaign as importFile } from "../importCampaign";
@@ -39,6 +45,7 @@ import {
 } from "../listing";
 import type { Campaign } from "../model";
 import { readyMissions } from "../release";
+import { replaceableCopies } from "../replace";
 import { collectCampaignScenarioMedia } from "../scenarioMedia";
 import {
   type CampaignExportContents,
@@ -48,6 +55,7 @@ import {
 import { removeUnitsGame } from "../units";
 import { CampaignRowMenu } from "./components/CampaignRowMenu";
 import { CampaignRowThumb } from "./components/CampaignRowThumb";
+import { ImportUpdateDrawer } from "./components/ImportUpdateDrawer";
 
 /** Every game+map a campaign's Ready missions need installed, deduped by the
  * shared gate itself (#387) — a campaign with several missions on one game only
@@ -83,6 +91,16 @@ export default function CampaignBuilderPage() {
   const [busy, setBusy] = useState(false);
   const [rescanning, setRescanning] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // An import goes on after the player leaves the page, by the mouse's back
+  // button for one. What it ends with is then said in a notification, because
+  // this page is not there to show it, and it must not move the player.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const openNew = (initialTitle?: string) =>
     drawer.open({
@@ -131,16 +149,99 @@ export default function CampaignBuilderPage() {
     target?.dataDir,
   );
 
+  const { progress, update } = useCampaignProgress();
+  const { moveCampaign } = useReplayUserState();
+  // The file, and the copies of it the player could update, once the install
+  // gate has finished and there is a question to ask.
+  const [asking, setAsking] = useState<{
+    parsed: CampaignExportContents;
+    copies: Campaign[];
+  } | null>(null);
+
   // `importFile` mints a fresh id so importing never collides with an
   // existing campaign, writes the file's images, clips and units under it, then
   // saves. Only runs once every mission's game+map clears the resolve gate
-  // (#387), so nothing is written to disk before that.
-  const finishImport = async (parsed: CampaignExportContents) => {
-    const { id } = await importFile(parsed);
+  // (#387), so nothing is written to disk before that. With `replace` it also
+  // gives the new copy the old one's progress and removes the old one (#6216).
+  const finishImport = async (
+    parsed: CampaignExportContents,
+    replace?: { copy: Campaign; launching: () => boolean },
+  ) => {
+    const { id, keptOld } = await importFile(
+      parsed,
+      replace && {
+        ...replace,
+        update,
+        dataDir: target?.dataDir,
+        moveReplays: moveCampaign,
+      },
+    );
+    if (!mounted.current) {
+      const title = parsed.campaign.title;
+      void notify(
+        keptOld
+          ? { title: t`Imported ${title}`, body: keptOld, level: "warning" }
+          : {
+              title: t`Imported ${title}`,
+              level: "success",
+              to: `/campaign-builder/${id}`,
+            },
+      );
+      return;
+    }
+    if (keptOld) {
+      // Both copies are in the list now. Opening the editor would hide why.
+      await refreshCampaigns().catch(() => {});
+      setActionError(keptOld);
+      return;
+    }
     navigate(`/campaign-builder/${id}`);
   };
 
-  const importCampaign = async () => {
+  // What a button in the drawer does. A failure belongs in the drawer, which
+  // stays open for another try, unless the page has gone and the drawer with it.
+  const answerImport = async (
+    parsed: CampaignExportContents,
+    replace?: { copy: Campaign; launching: () => boolean },
+  ) => {
+    try {
+      await finishImport(parsed, replace);
+    } catch (e) {
+      if (mounted.current) throw e;
+      const title = parsed.campaign.title;
+      void notify({
+        title: t`Could not import ${title}`,
+        body: describeError(e),
+        level: "error",
+      });
+      return;
+    }
+    setAsking(null);
+  };
+
+  // Asked after the install gate, not before: its downloads can take minutes,
+  // and the answer would be about the list as it was when they started. The
+  // list is read again here rather than taken from the screen, because the
+  // Import button works while the page is still loading it.
+  const continueImport = async (parsed: CampaignExportContents) => {
+    const stored = await refreshCampaigns();
+    const copies = replaceableCopies(stored, parsed.campaign, progress);
+    if (copies.length === 0) {
+      await finishImport(parsed);
+      setPendingCampaign(null);
+      return;
+    }
+    setAsking({ parsed, copies });
+    setPendingCampaign(null);
+  };
+
+  // Where focus goes when the drawer closes. The install check opens and closes
+  // between the button and the drawer, so the drawer finds nothing to hand it
+  // back to.
+  const importButton = useRef<HTMLElement | null>(null);
+
+  const importCampaign = async (event: MouseEvent<HTMLElement>) => {
+    importButton.current = event.currentTarget;
     setActionError(null);
     try {
       const src = await open({
@@ -432,10 +533,26 @@ export default function CampaignBuilderPage() {
           requirements={requirementsForCampaign(pendingCampaign.campaign)}
           target={target ?? undefined}
           targetLoading={targetLoading}
-          onContinue={() =>
-            finishImport(pendingCampaign).then(() => setPendingCampaign(null))
-          }
+          onContinue={() => continueImport(pendingCampaign)}
           onCancel={() => setPendingCampaign(null)}
+        />
+      )}
+
+      {asking && (
+        <ImportUpdateDrawer
+          file={asking.parsed.campaign}
+          copies={asking.copies}
+          progress={progress}
+          onUpdate={(copy, launching) =>
+            answerImport(asking.parsed, { copy, launching })
+          }
+          onAdd={() => answerImport(asking.parsed)}
+          onClose={() => setAsking(null)}
+          onCloseAutoFocus={(event) => {
+            if (!importButton.current?.isConnected) return;
+            event.preventDefault();
+            importButton.current.focus();
+          }}
         />
       )}
     </div>
