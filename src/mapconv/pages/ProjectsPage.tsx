@@ -267,8 +267,12 @@ export default function ProjectsPage() {
  */
 function projectState(p: MapProject) {
   return p.kind === "compile" && p.compileOpts
-    ? { seedOpts: p.compileOpts, seedOutDir: p.outDir ?? p.folderPath }
-    : { recompileDir: p.folderPath };
+    ? {
+        openProject: true,
+        seedOpts: p.compileOpts,
+        seedOutDir: p.outDir ?? p.folderPath,
+      }
+    : { openProject: true, recompileDir: p.folderPath };
 }
 
 /** A card that starts a project, in its own row above the projects. */
