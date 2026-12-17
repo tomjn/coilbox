@@ -30227,6 +30227,10 @@ msgstr "η κατεύθυνσή του δεν είναι τρεις αριθμο
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr "το παιχνίδι του δεν έχει σύντομο όνομα που να γνωρίζει το coilbox, οπότε το αρχείο του widget δεν έχει πού να μπει"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -45007,6 +45011,10 @@ msgstr "Αντικατάσταση του υπάρχοντος φακέλου;"
 msgid "Replace media"
 msgstr "Αντικατάσταση πολυμέσων"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Replace textures already there"
@@ -45016,6 +45024,10 @@ msgstr "Αντικατάσταση υφών που υπάρχουν ήδη"
 #, fuzzy
 msgid "Replace the map"
 msgstr "Αντικατάσταση του χάρτη"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -45077,6 +45089,10 @@ msgstr "Αντικαθιστά τις εντολές μιας ομάδας μο�
 #, fuzzy
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
 msgstr "Αντικαθιστά την πραγματική εμβέλεια στον τύπο ζημιάς που εξαρτάται από την εμβέλεια, όταν οριστεί σε μη μηδενική τιμή."
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
+msgstr ""
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -60698,6 +60714,10 @@ msgstr "Χρήση"
 #, fuzzy
 msgid "Use its script"
 msgstr "Χρήση του script του"
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
+msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy

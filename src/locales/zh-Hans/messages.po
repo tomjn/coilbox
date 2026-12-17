@@ -30218,6 +30218,10 @@ msgstr "facing 不是三个数字组成的单位向量"
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr "其游戏没有 coilbox 认识的短名称，因此小部件的文件无处可放"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -44988,6 +44992,10 @@ msgstr "替换现有文件夹？"
 msgid "Replace media"
 msgstr "替换媒体"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Replace textures already there"
@@ -44997,6 +45005,10 @@ msgstr "替换已有的纹理"
 #, fuzzy
 msgid "Replace the map"
 msgstr "替换地图"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -45058,6 +45070,10 @@ msgstr "替换一组单位的命令，并让它按新命令行动。"
 #, fuzzy
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
 msgstr "设为非零值时，替换随射程变化的伤害公式中的实际射程。"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
+msgstr ""
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -60667,6 +60683,10 @@ msgstr "使用"
 #, fuzzy
 msgid "Use its script"
 msgstr "使用其脚本"
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
+msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
