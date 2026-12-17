@@ -18,6 +18,7 @@ vi.mock("../bindings", () => ({
   mcReadMapinfoForm: async () => ({ form: null }),
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcCancel: async () => {},
+  mcListMaps: async () => ({ maps: [] }),
   mcDecompile: async () => {},
   mcOpenPath: async () => {},
 }));

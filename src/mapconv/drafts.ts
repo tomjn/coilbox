@@ -1,5 +1,10 @@
 import { useSetting } from "@picoframe/frame";
-import type { MapAppearance, MapInfo, MapinfoRead } from "./bindings";
+import type {
+  DecompileTake,
+  MapAppearance,
+  MapInfo,
+  MapinfoRead,
+} from "./bindings";
 import type { GroundDetail } from "./groundDetail";
 import { defaultMapinfoDraft, type MapinfoDraft } from "./mapinfoForm";
 import {
@@ -43,6 +48,8 @@ export function useCompileDraft() {
 /** The decompile result panel's data — persisted so its preview survives nav. */
 export interface DecompileResult {
   directory: string;
+  /** What was taken. Absent means everything. */
+  take?: DecompileTake;
   /** The `.smf` that was read. Absent in drafts saved before it was returned. */
   smfPath?: string;
   mapInfo?: MapInfo | null;
@@ -63,6 +70,10 @@ export interface DecompileDraft {
   result: DecompileResult | null;
   /** The Extract mip levels box. Absent in drafts saved before it existed. */
   mips?: boolean;
+  /** The Take choice. Absent means everything. */
+  take?: DecompileTake;
+  /** Where a folder of maps is decompiled into. */
+  outputFolder?: string;
 }
 
 export const defaultDecompileDraft: DecompileDraft = {

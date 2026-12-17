@@ -336,7 +336,9 @@ pub fn read_smf_features(path: &std::path::Path) -> Result<Vec<SmfFeature>, Stri
     }
     let records = smf.bytes(at, count.max(0) as u64 * 24, what)?;
     Ok(records
-        .chunks_exact(24)
+        .as_chunks::<24>()
+        .0
+        .iter()
         .filter_map(|r| {
             let float = |o: usize| f32::from_le_bytes(std::array::from_fn(|i| r[o + i]));
             Some(SmfFeature {

@@ -2315,6 +2315,10 @@ msgstr ""
 msgid "{done} of {total} made"
 msgstr ""
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "{done} of {total} maps decompiled, {failed} failed"
+msgstr ""
+
 #: src/hub/assets/UploadRunBadge.tsx
 msgid "{done} of {total} sent"
 msgstr ""
@@ -17304,6 +17308,7 @@ msgstr ""
 msgid "decompiled"
 msgstr ""
 
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "decompiling…"
 msgstr ""
@@ -19885,6 +19890,14 @@ msgstr ""
 
 #: src/multiplayer/admin/StaffSection.tsx
 msgid "Everyone with moderator or admin access on this server."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything"
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything but the ground picture"
 msgstr ""
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
@@ -31247,6 +31260,10 @@ msgstr ""
 msgid "Not signed in. Connect to a lobby account to manage it here."
 msgstr ""
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "not started"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Not started"
 msgstr ""
@@ -33077,6 +33094,7 @@ msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 msgid "Output folder"
 msgstr ""
 
@@ -33651,6 +33669,10 @@ msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a feature, then click the map to place one. Escape stops placing."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Pick a folder of maps…"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
@@ -38899,6 +38921,10 @@ msgstr ""
 msgid "Select a file to preview it."
 msgstr ""
 
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Select a folder of maps"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -39999,6 +40025,7 @@ msgstr ""
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 msgid "Show"
 msgstr ""
@@ -42247,6 +42274,10 @@ msgstr ""
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 msgid "Tags"
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Take"
 msgstr ""
 
 #: src/scenario/pages/components/StartConditions.tsx
@@ -44789,6 +44820,10 @@ msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "The minimap only"
 msgstr ""
 
 #: src/downloads/failureReason.ts
@@ -50165,6 +50200,10 @@ msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 msgid "Wait for them"
+msgstr ""
+
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "waiting"
 msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx

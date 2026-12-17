@@ -92,8 +92,10 @@ fn write_minimap(directory: &Path, smf_path: &Path) -> Result<(), String> {
 fn write_heightmap(directory: &Path, smf_path: &Path) -> Result<(), String> {
     let at = smf::locate_smf_heights(smf_path)?;
     let words = smf::read_smf_heights(smf_path, &at)?
-        .chunks_exact(2)
-        .map(|w| u16::from_le_bytes([w[0], w[1]]))
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|w| u16::from_le_bytes(*w))
         .collect();
     image::ImageBuffer::<image::Luma<u16>, Vec<u16>>::from_raw(
         at.info.mapx as u32 + 1,

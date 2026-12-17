@@ -1960,16 +1960,18 @@ fn write_info_maps(directory: &Path, mapfile: &str) -> Result<(), String> {
     write_grass_png(directory, mapfile).map_err(|e| format!("could not write the grass map: {e}"))
 }
 
+/// Runs `mapdecompile` on a `.smf` in its folder.
+type Sidecar<'a> = &'a dyn Fn(&Path, &str) -> Result<(), String>;
+
 /// Decompile `input`. `sidecar` runs `mapdecompile` for the ground picture and
 /// is `None` for the choices that leave it out. Returns the folder written to
 /// and the `.smf` read. A folder made for this map is removed if it fails.
-#[allow(clippy::type_complexity)]
 fn decompile_map(
     input: &Path,
     output: Option<&Path>,
     take: Take,
     log: &dyn Fn(String),
-    sidecar: Option<&dyn Fn(&Path, &str) -> Result<(), String>>,
+    sidecar: Option<Sidecar>,
 ) -> Result<(PathBuf, String), String> {
     let into = output.map(|o| own_folder(o, input)).transpose()?;
     let done = prepare_decompile(input, into.as_deref(), take, log).and_then(|(dir, mapfile)| {
@@ -2072,7 +2074,7 @@ async fn mc_decompile<R: Runtime>(
                 })),
             }
         };
-        let sidecar: Option<&dyn Fn(&Path, &str) -> Result<(), String>> = match take {
+        let sidecar: Option<Sidecar> = match take {
             Take::Everything => Some(&run),
             _ => None,
         };
@@ -3311,6 +3313,30 @@ mod tests {
         )
     }
 
+    /// A whole 4 by 4 square map around the fixture map's features. The fixture
+    /// itself is a header and its features, with no layers to take out.
+    fn whole_smf() -> Vec<u8> {
+        let fixture = std::fs::read(fixture_map()).unwrap();
+        let features = u32::from_le_bytes(fixture[72..76].try_into().unwrap()) as usize;
+        let mut b = vec![0u8; 80];
+        b[..15].copy_from_slice(b"spring map file");
+        let mut put = |at: usize, value: u32| b[at..at + 4].copy_from_slice(&value.to_le_bytes());
+        put(24, 4);
+        put(28, 4);
+        put(32, 8);
+        let (heights, types, metal, minimap) = (80, 130, 134, 138);
+        put(52, heights);
+        put(56, types);
+        put(68, metal);
+        put(64, minimap);
+        put(72, minimap + 524_288);
+        b.extend((0..25u16).flat_map(|i| (i * 2000 + 1).to_le_bytes()));
+        b.extend([0, 1, 2, 3, 10, 20, 30, 40]);
+        b.extend(std::iter::repeat_n(0x1f, 524_288));
+        b.extend_from_slice(&fixture[features..]);
+        b
+    }
+
     fn file_names(dir: &Path) -> Vec<String> {
         let mut names: Vec<String> = std::fs::read_dir(dir)
             .unwrap()
@@ -3336,12 +3362,11 @@ mod tests {
             (Take::Minimap, &["minimap.png"][..]),
         ] {
             let out = temp_dir(&format!("take-{take:?}"));
-            let (dir, mapfile) =
-                decompile_map(&fixture_map(), Some(&out), take, &|_| {}, None).unwrap();
+            let input = out.join("placedfixture.smf");
+            std::fs::write(&input, whole_smf()).unwrap();
+            let (dir, mapfile) = decompile_map(&input, Some(&out), take, &|_| {}, None).unwrap();
             assert_eq!(dir, out.join("placedfixture").join("maps"));
-            let mut names = file_names(&dir);
-            // Written only when the map has grass.
-            names.retain(|n| n != "vegmap.png");
+            let names = file_names(&dir);
             let mut wanted: Vec<String> = written.iter().map(|n| n.to_string()).collect();
             wanted.push(mapfile.clone());
             wanted.sort();
@@ -3365,7 +3390,7 @@ mod tests {
                     listed.lines().count(),
                     smf::read_smf_features(&smf).unwrap().len()
                 );
-                assert!(!listed.is_empty());
+                assert_eq!(listed.lines().count(), 4);
             }
             let _ = std::fs::remove_dir_all(&out);
         }
@@ -3377,7 +3402,7 @@ mod tests {
         let (maps, out) = (root.join("maps"), root.join("out"));
         std::fs::create_dir_all(&maps).unwrap();
         std::fs::create_dir_all(&out).unwrap();
-        let whole = std::fs::read(fixture_map()).unwrap();
+        let whole = whole_smf();
         std::fs::write(maps.join("first.smf"), &whole).unwrap();
         std::fs::write(maps.join("second.smf"), &whole).unwrap();
         std::fs::write(maps.join("broken.smf"), &whole[..100]).unwrap();

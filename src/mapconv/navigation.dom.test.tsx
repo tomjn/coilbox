@@ -34,6 +34,7 @@ vi.mock("../general/features", () => ({
 vi.mock("./bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfoForm: async () => ({ form: null }),
+  mcListMaps: async () => ({ maps: [] }),
 }));
 vi.mock("./config", () => ({
   useMapconvConfig: () => [{ lastSmfDir: "" }, () => {}],

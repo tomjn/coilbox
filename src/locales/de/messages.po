@@ -2779,6 +2779,10 @@ msgstr "{done} von {total}"
 msgid "{done} of {total} made"
 msgstr "{done} von {total} erstellt"
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "{done} of {total} maps decompiled, {failed} failed"
+msgstr ""
+
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "{done} of {total} sent"
@@ -20981,6 +20985,7 @@ msgstr "Die Dekompilierausgabe erscheint hier."
 msgid "decompiled"
 msgstr "dekompiliert"
 
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "decompiling…"
@@ -24084,6 +24089,14 @@ msgstr "Jeder gegen jeden."
 #, fuzzy
 msgid "Everyone with moderator or admin access on this server."
 msgstr "Alle mit Moderator- oder Admin-Zugriff auf diesem Server."
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything"
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything but the ground picture"
+msgstr ""
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -37835,6 +37848,10 @@ msgstr "Nicht angemeldet. Verbinden Sie sich als {lastUsername}, um dieses Konto
 msgid "Not signed in. Connect to a lobby account to manage it here."
 msgstr "Nicht angemeldet. Verbinden Sie sich mit einem Lobby-Konto, um es hier zu verwalten."
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "not started"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Not started"
@@ -40067,6 +40084,7 @@ msgstr "Ausgabe"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "Output folder"
 msgstr "Ausgabeordner"
@@ -40765,6 +40783,10 @@ msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a feature, then click the map to place one. Escape stops placing."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Pick a folder of maps…"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
@@ -47119,6 +47141,10 @@ msgstr "Wählen Sie ein Gespräch."
 msgid "Select a file to preview it."
 msgstr "Wählen Sie eine Datei für die Vorschau."
 
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Select a folder of maps"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -48446,6 +48472,7 @@ msgstr "Schüsse pro Salve"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Show"
@@ -51156,6 +51183,10 @@ msgstr "Tag"
 #, fuzzy
 msgid "Tags"
 msgstr "Tags"
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Take"
+msgstr ""
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -54194,6 +54225,10 @@ msgstr "Die Minikarte konnte nicht gelesen werden: {failure}"
 
 #: src/mapconv/problems.ts
 msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "The minimap only"
 msgstr ""
 
 #: src/downloads/failureReason.ts
@@ -60706,6 +60741,10 @@ msgstr "auf den Spieler warten"
 #, fuzzy
 msgid "Wait for them"
 msgstr "Auf sie warten"
+
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "waiting"
+msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy

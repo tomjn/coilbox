@@ -99,6 +99,8 @@ export function useMapProjects() {
   /** Add or update a project (keyed by folderPath), moving it to the front. */
   function upsertProject(input: ProjectInput) {
     const now = new Date().toISOString();
+    // Not `projects`: a folder of maps adds one after another from one render.
+    const projects = latest.current;
     const existing = projects.find((p) => p.folderPath === input.folderPath);
     const merged: MapProject = existing
       ? {
@@ -122,10 +124,11 @@ export function useMapProjects() {
           createdAt: now,
           lastUsedAt: now,
         };
-    setProjects([
+    latest.current = [
       merged,
       ...projects.filter((p) => p.folderPath !== input.folderPath),
-    ]);
+    ];
+    setProjects(latest.current);
   }
 
   function removeProject(id: string) {

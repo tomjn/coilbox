@@ -2315,6 +2315,10 @@ msgstr "{done} of {total}"
 msgid "{done} of {total} made"
 msgstr "{done} of {total} made"
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "{done} of {total} maps decompiled, {failed} failed"
+msgstr "{done} of {total} maps decompiled, {failed} failed"
+
 #: src/hub/assets/UploadRunBadge.tsx
 msgid "{done} of {total} sent"
 msgstr "{done} of {total} sent"
@@ -17305,6 +17309,7 @@ msgstr "Decompile output streams here."
 msgid "decompiled"
 msgstr "decompiled"
 
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "decompiling…"
 msgstr "decompiling…"
@@ -19887,6 +19892,14 @@ msgstr "Everyone for themselves."
 #: src/multiplayer/admin/StaffSection.tsx
 msgid "Everyone with moderator or admin access on this server."
 msgstr "Everyone with moderator or admin access on this server."
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything"
+msgstr "Everything"
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything but the ground picture"
+msgstr "Everything but the ground picture"
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 msgid "Everything but these"
@@ -31248,6 +31261,10 @@ msgstr "Not signed in. Connect as {lastUsername} to manage that account."
 msgid "Not signed in. Connect to a lobby account to manage it here."
 msgstr "Not signed in. Connect to a lobby account to manage it here."
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "not started"
+msgstr "not started"
+
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Not started"
 msgstr "Not started"
@@ -33078,6 +33095,7 @@ msgstr "Output"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 msgid "Output folder"
 msgstr "Output folder"
 
@@ -33653,6 +33671,10 @@ msgstr "Pick a feature"
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a feature, then click the map to place one. Escape stops placing."
 msgstr "Pick a feature, then click the map to place one. Escape stops placing."
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Pick a folder of maps…"
+msgstr "Pick a folder of maps…"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/blueprint/pages/components/ArrivingPack.tsx
@@ -38900,6 +38922,10 @@ msgstr "Select a conversation."
 msgid "Select a file to preview it."
 msgstr "Select a file to preview it."
 
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Select a folder of maps"
+msgstr "Select a folder of maps"
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -40000,6 +40026,7 @@ msgstr "Shots per burst"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 msgid "Show"
 msgstr "Show"
@@ -42249,6 +42276,10 @@ msgstr "Tag"
 #: src/lego/pages/components/ModuleLabelsFields.tsx
 msgid "Tags"
 msgstr "Tags"
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Take"
+msgstr "Take"
 
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Take {def} off {participantName}'s start"
@@ -44791,6 +44822,10 @@ msgstr "The minimap could not be read: {failure}"
 #: src/mapconv/problems.ts
 msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
 msgstr "The minimap is {width} × {height}px. It must be 1024 × 1024."
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "The minimap only"
+msgstr "The minimap only"
 
 #: src/downloads/failureReason.ts
 msgid "the mirror"
@@ -50167,6 +50202,10 @@ msgstr "wait for the player"
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 msgid "Wait for them"
 msgstr "Wait for them"
+
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "waiting"
+msgstr "waiting"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Waiting"
