@@ -25,6 +25,7 @@ export function PresetPickerList({
   onNavigate,
   initialGameName,
   replacing,
+  inMission,
   listClassName,
 }: {
   presets: SkirmishPreset[];
@@ -39,6 +40,8 @@ export function PresetPickerList({
   initialGameName?: string;
   /** Picking replaces a setup the mission has, so each row asks first. */
   replacing?: boolean;
+  /** Shown inside a mission's editor, where the empty list says "use it here". */
+  inMission?: boolean;
   listClassName?: string;
 }) {
   const { t } = useLingui();
@@ -54,7 +57,7 @@ export function PresetPickerList({
     });
   }, [presets, query, gameFilter]);
 
-  if (presets.length === 0) {
+  if (presets.length === 0 && !inMission) {
     return (
       <p className="text-sm text-muted-foreground">
         <Trans>
@@ -67,6 +70,24 @@ export function PresetPickerList({
             Play → Singleplayer
           </Link>{" "}
           screen and save it as a preset, then attach it here as a mission.
+        </Trans>
+      </p>
+    );
+  }
+
+  if (presets.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        <Trans>
+          No skirmish presets yet. Set up a game on the{" "}
+          <Link
+            className="font-medium underline underline-offset-4"
+            to="/play/skirmish"
+            onClick={onNavigate}
+          >
+            Play → Singleplayer
+          </Link>{" "}
+          screen and save it as a preset, then use it here.
         </Trans>
       </p>
     );

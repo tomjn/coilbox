@@ -37221,6 +37221,10 @@ msgstr "Ancora nessuna preimpostazione di schermaglia salvata. Salvane una da Gi
 msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then attach it here as a mission."
 msgstr "Ancora nessuna preimpostazione di schermaglia. Configura una partita nella schermata <0>Gioca → Giocatore singolo</0> e salvala come preimpostazione, poi collegala qui come missione."
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then use it here."
+msgstr ""
+
 #: src/content/pages/components/AiRecordSection.tsx
 #, fuzzy
 msgid "No skirmishes against AI yet. Games from campaign, Conquest and Warpath are not counted here."

@@ -37209,6 +37209,10 @@ msgstr "Aucun préréglage d’escarmouche enregistré. Enregistrez-en un depuis
 msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then attach it here as a mission."
 msgstr "Pas encore de préréglages d’escarmouche. Configurez une partie sur l’écran <0>Jouer → Solo</0> et enregistrez-la comme préréglage, puis associez-la ici comme mission."
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then use it here."
+msgstr ""
+
 #: src/content/pages/components/AiRecordSection.tsx
 #, fuzzy
 msgid "No skirmishes against AI yet. Games from campaign, Conquest and Warpath are not counted here."
