@@ -1326,7 +1326,12 @@ export default function CompilePage() {
       setMaintexture(o.maintexture);
       setOutSuffix(o.outSuffix);
       if (st.seedOutDir) setOutDir(st.seedOutDir);
-      if (st.groundDetail) setGroundAfterCompile(st.seedOutDir);
+      if (st.groundDetail) {
+        // A new map, so nothing an earlier one set may be written into it.
+        setMapinfo(defaultMapinfoDraft);
+        setGroundDetail(undefined);
+        setGroundAfterCompile(st.seedOutDir);
+      }
       if (o.compressionType) setCt(String(o.compressionType));
       setAdvanced({
         heightmap: o.heightmap ?? "",

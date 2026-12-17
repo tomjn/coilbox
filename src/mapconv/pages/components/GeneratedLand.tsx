@@ -262,7 +262,7 @@ export function GeneratedLandPreview({
   }, [wanted]);
 
   return (
-    <div className="relative min-h-0 min-w-0 flex-1 border-l border-border/60">
+    <div className="relative flex min-h-0 min-w-0 flex-1 items-center border-l border-border/60">
       {shown && (
         <MapPreview3D
           heightWords={shown.words}
@@ -271,7 +271,8 @@ export function GeneratedLandPreview({
           maxHeight={shown.scale.highest}
           worldWidth={shown.units.width * 512}
           worldHeight={shown.units.height * 512}
-          className="h-full w-full"
+          // Wider than it is tall, or the view cuts off the map's sides.
+          className="aspect-[16/10] h-auto max-h-full w-full"
           framed={false}
         />
       )}
