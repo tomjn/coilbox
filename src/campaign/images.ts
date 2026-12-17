@@ -242,6 +242,11 @@ export async function inlineCampaignForExport(
   };
 }
 
+/** A file of an import that could not be stored. */
+export type UnstoredFile =
+  | { kind: "unit"; unitName: string; file: string }
+  | { kind: "media" };
+
 /**
  * Materialise every embedded `data` image to a file under `campaignId`, producing a
  * campaign whose images live on disk (for import). Each field imports with its own
@@ -251,10 +256,15 @@ export async function inlineCampaignForExport(
  * names, and the entry's `files` are removed: the folder is the copy from then
  * on. A unit whose `unit.json` did not arrive is dropped from the campaign,
  * since a mission naming it would refuse to launch.
+ *
+ * `onUnstored` is told of each file whose write failed. The folder cannot say:
+ * a write that fails part way can leave a cut short file behind, which looks
+ * like a stored one.
  */
 export async function materializeCampaignImages(
   campaign: Campaign,
   campaignId: string,
+  onUnstored?: (file: UnstoredFile) => void,
 ): Promise<Campaign> {
   const written = await mapCampaignImages(campaign, async (ref, slot) => {
     if (ref.kind !== "data") return ref;
@@ -283,6 +293,11 @@ export async function materializeCampaignImages(
       });
       return { kind: "file", file };
     } catch {
+      onUnstored?.(
+        typeof slot === "object" && "unitName" in slot
+          ? { kind: "unit", unitName: slot.unitName, file: slot.file }
+          : { kind: "media" },
+      );
       return undefined;
     }
   });

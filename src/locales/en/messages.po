@@ -44094,6 +44094,10 @@ msgstr "The file is in the document but could not be read back, so it will be mi
 msgid "The file is larger than the mirror takes."
 msgstr "The file is larger than the mirror takes."
 
+#: src/campaign/importCampaign.ts
+msgid "The file is missing the unit {names}, so the copy you have was not replaced. Nothing has changed."
+msgstr "The file is missing the unit {names}, so the copy you have was not replaced. Nothing has changed."
+
 #: src/content/pages/components/DeleteReplayButton.tsx
 msgid "The file is permanently removed from your demos folder — this can't be undone. If this replay has been analysed, its stored analysis is deleted with it."
 msgstr "The file is permanently removed from your demos folder — this can't be undone. If this replay has been analysed, its stored analysis is deleted with it."
@@ -45419,6 +45423,10 @@ msgstr "The new copy of {title} is saved with your progress. The old copy was ke
 #: src/campaign/importCampaign.ts
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the list of campaigns could not be read: {reason}"
 msgstr "The new copy of {title} is saved with your progress. The old copy was kept because the list of campaigns could not be read: {reason}"
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
+msgstr "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
 
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "The new version gives orders to units, which the installed one does not."

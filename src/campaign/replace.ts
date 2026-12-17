@@ -67,13 +67,18 @@ export function copyEdits(copy: Campaign): CopyEdits {
  * How the file's version stands to a copy's. A date that does not parse is not
  * known.
  *
+ * A copy that records its import is compared at the version it came from, also
+ * when the player has changed it since. Their edit says nothing about which
+ * release the file is, and an author's later release would otherwise read as
+ * older than a copy edited after it came out.
+ *
  * A copy with no record of its import has only `updatedAt`, which is the day it
  * was imported or a later edit. The file is newer than that or not known: an
  * older file might still be newer than the import it came from.
  */
 export function fileAge(copy: Campaign, file: Campaign): FileAge {
   const fileAt = Date.parse(campaignVersion(file));
-  const copyAt = Date.parse(campaignVersion(copy));
+  const copyAt = Date.parse(copy.imported?.version ?? copy.updatedAt);
   if (Number.isNaN(fileAt) || Number.isNaN(copyAt)) return "unknown";
   if (fileAt > copyAt) return "newer";
   if (!copy.imported) return "unknown";
