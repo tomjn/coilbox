@@ -189,9 +189,23 @@ afterEach(() => {
   cleanup();
   m.settings = {};
   m.splats = undefined;
+  m.writes = 0;
 });
 
 describe("the Ground detail section on the Compile page", () => {
+  it("writes itself after a new generated map's first compile only", async () => {
+    setup({ ...DRAFT, groundAfterCompile: "/m" });
+    const compile = () =>
+      screen.getByRole("button", { name: "Compile" }) as HTMLButtonElement;
+    await waitFor(() => expect(compile().disabled).toBe(false));
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.writes).toBe(1));
+    await waitFor(() => expect(compile().disabled).toBe(false));
+    fireEvent.click(compile());
+    await waitFor(() => expect(compile().disabled).toBe(false));
+    expect(m.writes).toBe(1);
+  });
+
   it("shows a tile size in the view as it changes, writing nothing", async () => {
     setup();
     expect(tileSize().value).toBe("100");

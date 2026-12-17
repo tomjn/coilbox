@@ -1,7 +1,7 @@
 //! Starts a new mapping project: a folder named after the map, holding a copy of
 //! the texture the map is painted with and an empty `maps/` folder to compile
-//! into, ready for the Compile page. A blank project's two pictures are
-//! written here rather than copied.
+//! into, ready for the Compile page. The pictures of a blank project and
+//! of generated land are written here rather than copied.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -68,6 +68,19 @@ fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
     Ok(folder)
 }
 
+fn check_sides(width: u32, height: u32) -> Result<(), String> {
+    for side in [width, height] {
+        // A ground picture's side is a multiple of 1024px, which is two units.
+        if !(2..=MAX_UNITS).contains(&side) || side % 2 != 0 {
+            return Err(format!(
+                "a map side of {side} is not an even number from 2 to {MAX_UNITS}"
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// A project whose pictures were written here.
 #[derive(Debug, PartialEq)]
 pub struct Blank {
     pub folder: PathBuf,
@@ -84,14 +97,7 @@ pub fn create_blank_project(
     height: u32,
     colour: [u8; 3],
 ) -> Result<Blank, String> {
-    for side in [width, height] {
-        // A ground picture's side is a multiple of 1024px, which is two units.
-        if !(2..=MAX_UNITS).contains(&side) || side % 2 != 0 {
-            return Err(format!(
-                "a map side of {side} is not an even number from 2 to {MAX_UNITS}"
-            ));
-        }
-    }
+    check_sides(width, height)?;
     let folder = new_project_folder(parent, name)?;
     let (w, h) = (width * UNIT_PIXELS, height * UNIT_PIXELS);
     let texture = folder.join("texture.png");
@@ -117,24 +123,132 @@ pub fn create_blank_project(
     })
 }
 
-/// Write a PNG whose every pixel is `pixel`, a row at a time: a 32 by 32 map's
-/// ground picture is 16384px square.
+/// The generator's picture: `side` pixels square, RGBA row by row.
+pub struct Picture<'a> {
+    pub rgba: &'a [u8],
+    pub side: u32,
+}
+
+/// Make a project for generated land (#6102): `heightmap.png`, 16-bit, from
+/// `heights`, which are little-endian words one per 8 elmos, and `texture.png`,
+/// the middle strip of `picture` scaled up to the map's size.
+pub fn create_generated_project(
+    parent: &Path,
+    name: &str,
+    width: u32,
+    height: u32,
+    heights: &[u8],
+    picture: Picture,
+) -> Result<Blank, String> {
+    check_sides(width, height)?;
+    let (w, h) = (width * UNIT_PIXELS, height * UNIT_PIXELS);
+    let (columns, rows) = (w / 8 + 1, h / 8 + 1);
+    if heights.len() != (columns * rows) as usize * 2 {
+        return Err(format!(
+            "the heightmap is not {columns} by {rows} 16-bit samples"
+        ));
+    }
+    let side = picture.side as usize;
+    if side < 2 || picture.rgba.len() != side * side * 4 {
+        return Err("the ground picture is not the size it says it is".to_string());
+    }
+    let folder = new_project_folder(parent, name)?;
+
+    let texture = folder.join("texture.png");
+    let longer = f64::from(width.max(height));
+    // Where pixel `i` of `of` falls in the picture, along a side that takes
+    // `units` of the longer side's share of it: the two source pixels and how
+    // far it is from the first to the second.
+    let sample = |i: u32, of: u32, units: u32| {
+        let share = f64::from(units) / longer;
+        let at = ((1.0 - share) / 2.0 + (f64::from(i) + 0.5) / f64::from(of) * share)
+            * (side - 1) as f64;
+        let first = (at as usize).min(side - 2);
+        (first, (at - first as f64) as f32)
+    };
+    let across: Vec<_> = (0..w).map(|x| sample(x, w, width)).collect();
+    write_png(
+        &texture,
+        (w, h),
+        png::ColorType::Rgb,
+        png::BitDepth::Eight,
+        |y, row| {
+            let (top, down) = sample(y, h, height);
+            for (pixel, &(left, over)) in row.chunks_exact_mut(3).zip(&across) {
+                let at = (top * side + left) * 4;
+                let below = at + side * 4;
+                for (c, out) in pixel.iter_mut().enumerate() {
+                    let mix =
+                        |a: u8, b: u8, t: f32| f32::from(a) + (f32::from(b) - f32::from(a)) * t;
+                    let upper = mix(picture.rgba[at + c], picture.rgba[at + 4 + c], over);
+                    let lower = mix(picture.rgba[below + c], picture.rgba[below + 4 + c], over);
+                    *out = (upper + (lower - upper) * down).round() as u8;
+                }
+            }
+        },
+    )?;
+
+    let heightmap = folder.join("heightmap.png");
+    write_png(
+        &heightmap,
+        (columns, rows),
+        png::ColorType::Grayscale,
+        png::BitDepth::Sixteen,
+        |y, row| {
+            let from = y as usize * row.len();
+            // PNG holds a 16-bit sample high byte first.
+            for (out, word) in row.chunks_exact_mut(2).zip(heights[from..].chunks_exact(2)) {
+                out.copy_from_slice(&[word[1], word[0]]);
+            }
+        },
+    )?;
+    Ok(Blank {
+        folder,
+        texture,
+        heightmap,
+    })
+}
+
+/// Write a PNG whose every pixel is `pixel`.
 fn write_flat_png(
+    path: &Path,
+    size: (u32, u32),
+    colour: png::ColorType,
+    depth: png::BitDepth,
+    pixel: &[u8],
+) -> Result<(), String> {
+    write_png(path, size, colour, depth, |_, row| {
+        for out in row.chunks_exact_mut(pixel.len()) {
+            out.copy_from_slice(pixel);
+        }
+    })
+}
+
+/// Write a PNG a row at a time, each filled by `fill`: a 32 by 32 map's ground
+/// picture is 16384px square.
+fn write_png(
     path: &Path,
     (width, height): (u32, u32),
     colour: png::ColorType,
     depth: png::BitDepth,
-    pixel: &[u8],
+    mut fill: impl FnMut(u32, &mut [u8]),
 ) -> Result<(), String> {
     let fail = |e: &dyn std::fmt::Display| format!("could not write {}: {e}", path.display());
     let file = std::fs::File::create(path).map_err(|e| fail(&e))?;
     let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), width, height);
     encoder.set_color(colour);
     encoder.set_depth(depth);
+    let bytes = colour.samples()
+        * if depth == png::BitDepth::Sixteen {
+            2
+        } else {
+            1
+        };
     let mut writer = encoder.write_header().map_err(|e| fail(&e))?;
     let mut stream = writer.stream_writer().map_err(|e| fail(&e))?;
-    let row = pixel.repeat(width as usize);
-    for _ in 0..height {
+    let mut row = vec![0; width as usize * bytes];
+    for y in 0..height {
+        fill(y, &mut row);
         stream.write_all(&row).map_err(|e| fail(&e))?;
     }
     stream.finish().map_err(|e| fail(&e))?;
@@ -214,6 +328,47 @@ mod tests {
             assert!(create_blank_project(&dir, "Odd", width, height, [0; 3]).is_err());
             assert!(!dir.join("Odd").exists(), "{width}x{height}");
         }
+    }
+
+    #[test]
+    fn generated_land_is_its_heights_and_the_middle_of_its_picture() {
+        let dir = temp_dir("generated");
+        // A square picture whose top and bottom quarters are red.
+        let side = 16;
+        let rgba: Vec<u8> = (0..side * side)
+            .flat_map(|i| match i / side {
+                4..=11 => [0, 200, 0, 255],
+                _ => [200, 0, 0, 255],
+            })
+            .collect();
+        let heights: Vec<u8> = (0..513u32 * 257)
+            .flat_map(|i| (i as u16).to_le_bytes())
+            .collect();
+        let picture = Picture { rgba: &rgba, side };
+        let made = create_generated_project(&dir, "Land", 8, 4, &heights, picture).unwrap();
+        assert!(made.folder.join("maps").is_dir());
+
+        let texture = image::open(&made.texture).unwrap().into_rgb8();
+        assert_eq!(texture.dimensions(), (4096, 2048));
+        assert_eq!(texture.get_pixel(2000, 1024).0, [0, 200, 0]);
+
+        let heightmap = image::open(&made.heightmap).unwrap();
+        assert_eq!(heightmap.color(), image::ColorType::L16);
+        let heightmap = heightmap.into_luma16();
+        assert_eq!(heightmap.dimensions(), (513, 257));
+        assert_eq!(heightmap.get_pixel(3, 2).0, [2 * 513 + 3]);
+    }
+
+    #[test]
+    fn generated_land_of_the_wrong_size_makes_nothing() {
+        let dir = temp_dir("generated-wrong");
+        let rgba = [0; 16];
+        let picture = Picture {
+            rgba: &rgba,
+            side: 2,
+        };
+        assert!(create_generated_project(&dir, "Short", 2, 2, &[0; 4], picture).is_err());
+        assert!(!dir.join("Short").exists());
     }
 
     #[test]

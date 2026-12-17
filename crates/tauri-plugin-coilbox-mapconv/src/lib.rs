@@ -30,6 +30,7 @@ mod splat;
 mod start_boxes;
 mod vent_mark;
 
+use base64::Engine as _;
 use image::{GenericImageView, ImageReader};
 use picoframe_core::CliResult;
 use serde_json::json;
@@ -1782,6 +1783,53 @@ async fn mc_create_project(parent: String, name: String, texture: String) -> Cli
     }
 }
 
+/// `mc_create_generated_project` starts a map from generated land: it makes
+/// `<parent>/<name>` and writes its ground picture and 16-bit heightmap into
+/// it. `heights` is base64 of little-endian words, one per 8 elmos, and
+/// `picture` base64 of the generator's `side` by `side` RGBA picture. Returns
+/// `{ folder, texture, heightmap }`.
+#[tauri::command]
+async fn mc_create_generated_project(
+    parent: String,
+    name: String,
+    width: u32,
+    height: u32,
+    heights: String,
+    picture: String,
+    side: u32,
+) -> CliResult {
+    if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&parent)) {
+        return CliResult::err(e);
+    }
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let decode = |text: &str| {
+            base64::engine::general_purpose::STANDARD
+                .decode(text)
+                .map_err(|e| format!("could not read the generated land: {e}"))
+        };
+        let (heights, rgba) = (decode(&heights)?, decode(&picture)?);
+        let picture = project::Picture { rgba: &rgba, side };
+        project::create_generated_project(
+            Path::new(&parent),
+            &name,
+            width,
+            height,
+            &heights,
+            picture,
+        )
+    })
+    .await;
+    match result {
+        Ok(Ok(made)) => CliResult::ok(json!({
+            "folder": made.folder.to_string_lossy(),
+            "texture": made.texture.to_string_lossy(),
+            "heightmap": made.heightmap.to_string_lossy(),
+        })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("project task failed: {e}")),
+    }
+}
+
 /// `mc_create_blank_project` starts a flat map: it makes `<parent>/<name>` and
 /// writes a ground picture in `colour` and a level heightmap into it. Returns
 /// `{ folder, texture, heightmap }`.
@@ -2148,6 +2196,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_install_map,
             mc_create_project,
             mc_create_blank_project,
+            mc_create_generated_project,
             mc_read_map_doc,
             mc_write_map_doc,
             mc_read_metal_layout,

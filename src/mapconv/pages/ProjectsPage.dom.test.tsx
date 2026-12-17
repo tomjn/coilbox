@@ -35,7 +35,8 @@ vi.mock("./components/NewProjectDrawer", () => ({
           folder: "/maps/Flat",
           texture: "/maps/Flat/texture.png",
           heightmap: "/maps/Flat/heightmap.png",
-          groundHeight: 100,
+          minHeight: 0,
+          maxHeight: 200,
         })
       }
     >

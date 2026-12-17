@@ -33,6 +33,7 @@ const COMMANDS: &[&str] = &[
     "mc_install_map",
     "mc_create_project",
     "mc_create_blank_project",
+    "mc_create_generated_project",
     "mc_read_map_doc",
     "mc_write_map_doc",
     "mc_read_metal_layout",

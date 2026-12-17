@@ -17317,6 +17317,10 @@ msgstr "decompiling…"
 msgid "deepest column {deepest}"
 msgstr "deepest column {deepest}"
 
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Deepest sea"
+msgstr "Deepest sea"
+
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 msgid "default"
 msgstr "default"
@@ -19184,9 +19188,14 @@ msgstr "Ellipsoid"
 msgid "elmos"
 msgstr "elmos"
 
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "elmos above the sea"
 msgstr "elmos above the sea"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "elmos below the sea"
+msgstr "elmos below the sea"
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
@@ -22076,6 +22085,10 @@ msgstr "Generate units"
 msgid "Generated from seed {seed}, body plan {plan}, job {job}, size {size}."
 msgstr "Generated from seed {seed}, body plan {plan}, job {job}, size {size}."
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Generated land"
+msgstr "Generated land"
+
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 msgid "Generated Lua"
 msgstr "Generated Lua"
@@ -22095,6 +22108,10 @@ msgstr "Generated test game"
 #: src/mapconv/pages/components/AssetPreview.tsx
 msgid "generating preview…"
 msgstr "generating preview…"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Generating the land"
+msgstr "Generating the land"
 
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
@@ -22929,6 +22946,10 @@ msgstr "Higher values prefer closer targets more strongly. Negative values make 
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 msgid "highest"
 msgstr "highest"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Highest ground"
+msgstr "Highest ground"
 
 #: src/career/pages/CareerPage.tsx
 msgid "highest threat level unlocked: {threatLevel} of {maxThreat}"
@@ -25339,6 +25360,10 @@ msgstr "Lanczos"
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "Land built"
 msgstr "Land built"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Land layout"
+msgstr "Land layout"
 
 #: src/lego/animPresets.ts
 msgid "Landing gear"
@@ -28995,6 +29020,10 @@ msgstr "New preset from replay"
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "New project"
 msgstr "New project"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "New random seed"
+msgstr "New random seed"
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "New scenario"
@@ -34018,6 +34047,7 @@ msgid "Plane colour"
 msgstr "Plane colour"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 msgid "Planet"
 msgstr "Planet"
@@ -38848,6 +38878,7 @@ msgstr "See them all on Player stats"
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "Seed"
 msgstr "Seed"

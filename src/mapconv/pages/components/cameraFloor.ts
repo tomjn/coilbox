@@ -1,4 +1,4 @@
-import { type Camera, Vector3 } from "three";
+import type { Camera, Vector3 } from "three";
 
 /** Rounding slack when asking whether the camera is still where it was put. */
 const SAME = 1e-6;

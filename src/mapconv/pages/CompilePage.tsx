@@ -406,6 +406,9 @@ export default function CompilePage() {
   const [groundDetail, setGroundDetail] = useState<GroundDetail | undefined>(
     () => readSavedGroundDetail(draft.ground),
   );
+  const [groundAfterCompile, setGroundAfterCompile] = useState(
+    () => draft.groundAfterCompile,
+  );
   const [openSections, setOpenSections] = useState<
     Partial<Record<SectionKey, boolean>>
   >({});
@@ -565,6 +568,7 @@ export default function CompilePage() {
         advanced,
         mapinfo,
         ground: groundDetail,
+        groundAfterCompile,
       });
     }, 400);
     return () => clearTimeout(id);
@@ -576,6 +580,7 @@ export default function CompilePage() {
     advanced,
     mapinfo,
     groundDetail,
+    groundAfterCompile,
     setDraft,
   ]);
 
@@ -797,6 +802,10 @@ export default function CompilePage() {
           lastTextureDir: dirname(maintexture),
           lastOutDir: outDir,
         });
+      if (groundAfterCompile === outDir) {
+        setGroundAfterCompile(undefined);
+        await writeSplats(compiled);
+      }
       return compiled;
     } catch (e) {
       setRunError(errorText(e));
@@ -1034,8 +1043,8 @@ export default function CompilePage() {
    * it in mapinfo.lua (#5090). mapinfo.lua is written from the form first, as
    * the sky does, so there is a file to name it in.
    */
-  async function writeSplats() {
-    if (!result) return;
+  async function writeSplats(compiled: Compiled | null = result) {
+    if (!compiled) return;
     const chosen = groundDetail ?? defaultGroundDetail;
     clearPackage();
     setSplatResult(null);
@@ -1057,14 +1066,14 @@ export default function CompilePage() {
     )
       setOutputOpen(true);
     try {
-      if (!(await writeMapinfo())) return;
+      if (!(await writeMapinfo(compiled))) return;
       const onProgress = new Channel<GroundConverting>();
       onProgress.onmessage = setConverting;
       setSplatResult(
         await mcWriteSplats({
-          outDir: result.outDir,
-          outSuffix: result.outSuffix,
-          texture: result.texture || undefined,
+          outDir: compiled.outDir,
+          outSuffix: compiled.outSuffix,
+          texture: compiled.texture || undefined,
           choices: groundChoices(chosen),
           onProgress,
         }),
@@ -1307,6 +1316,7 @@ export default function CompilePage() {
       recompileDir?: string;
       seedOpts?: CompileOpts;
       seedOutDir?: string;
+      groundDetail?: boolean;
     } | null;
     if (st?.seedOpts) {
       const o = st.seedOpts;
@@ -1316,6 +1326,7 @@ export default function CompilePage() {
       setMaintexture(o.maintexture);
       setOutSuffix(o.outSuffix);
       if (st.seedOutDir) setOutDir(st.seedOutDir);
+      if (st.groundDetail) setGroundAfterCompile(st.seedOutDir);
       if (o.compressionType) setCt(String(o.compressionType));
       setAdvanced({
         heightmap: o.heightmap ?? "",

@@ -683,6 +683,26 @@ export const mcCreateBlankProject = defineCommand<
 >("coilbox-mapconv", "mc_create_blank_project");
 
 /**
+ * Start a map from generated land: make `<parent>/<name>/maps`, write
+ * `heightmap.png` from `heights` and `texture.png` from the middle strip of
+ * `picture` into `<parent>/<name>`. `heights` is base64 of little-endian 16-bit
+ * words, one per 8 elmos, and `picture` base64 of a `side` by `side` RGBA
+ * picture. Fails when that folder already exists.
+ */
+export const mcCreateGeneratedProject = defineCommand<
+  {
+    parent: string;
+    name: string;
+    width: number;
+    height: number;
+    heights: string;
+    picture: string;
+    side: number;
+  },
+  { folder: string; texture: string; heightmap: string }
+>("coilbox-mapconv", "mc_create_generated_project");
+
+/**
  * Read `<folder>/coilbox-map.json`, what an author placed on the map. `text` is
  * null when the project has no file yet. See `mapDoc.ts` for the shape.
  */
