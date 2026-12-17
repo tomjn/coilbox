@@ -15,7 +15,10 @@ const world = vi.hoisted(() => ({
   files: new Map<string, Map<string, string>>(),
   /** Campaign id, then unit name, then file name, then the file. */
   units: new Map<string, Map<string, Map<string, string>>>(),
-  /** `<scenario id>/<file>`, then the clip. */
+  /**
+   * `<scenario id>/<file>`, then the clip. A refused write leaves the earlier
+   * clip, as the plugin does by writing beside the file and renaming.
+   */
   clips: new Map<string, string>(),
   /** Which fake calls fail, by name. */
   fail: new Set<string>(),
@@ -49,18 +52,26 @@ vi.mock("./bindings", async () => ({
     world.units.delete(a.id);
     return {};
   }),
+  // A write that is refused leaves a cut short file behind, as `std::fs::write`
+  // does when the disk fills part way. A folder listing then counts it as stored.
   campaignImageImportData: vi.fn(
     async (a: { campaignId: string; dataUri: string }) => {
-      if (a.dataUri.includes(REFUSED)) throw new Error("refused");
       const file = `stored-${++world.stored}.png`;
+      if (a.dataUri.includes(REFUSED)) {
+        put(world.files, a.campaignId, file, "CUT SHORT");
+        throw new Error("refused");
+      }
       put(world.files, a.campaignId, file, a.dataUri);
       return { file };
     },
   ),
   campaignMediaImportData: vi.fn(
     async (a: { campaignId: string; dataUri: string }) => {
-      if (a.dataUri.includes(REFUSED)) throw new Error("refused");
       const file = `stored-${++world.stored}.ogg`;
+      if (a.dataUri.includes(REFUSED)) {
+        put(world.files, a.campaignId, file, "CUT SHORT");
+        throw new Error("refused");
+      }
       put(world.files, a.campaignId, file, a.dataUri);
       return { file };
     },
@@ -72,12 +83,13 @@ vi.mock("./bindings", async () => ({
       file: string;
       dataUri: string;
     }) => {
-      if (a.dataUri.includes(REFUSED)) throw new Error("refused");
       const units = world.units.get(a.campaignId) ?? new Map();
       const folder = units.get(a.unitName) ?? new Map<string, string>();
-      folder.set(a.file, a.dataUri);
+      const refused = a.dataUri.includes(REFUSED);
+      folder.set(a.file, refused ? "CUT SHORT" : a.dataUri);
       units.set(a.unitName, folder);
       world.units.set(a.campaignId, units);
+      if (refused) throw new Error("refused");
       return { file: a.file };
     },
   ),
@@ -251,6 +263,10 @@ function storeOld(campaign: Campaign = OLD) {
   put(world.files, campaign.id, "old-icon.png", "OLD-ICON");
   put(world.units, campaign.id, "tank", new Map([["unit.json", "OLD-TANK"]]));
   world.units.get(campaign.id)?.get("tank")?.set("skin.png", "OLD-SKIN");
+  // Both versions name the same scenario, so the old copy's clips are the
+  // ones the file's land on.
+  world.clips.set("s1/a.png", PORTRAIT);
+  world.clips.set("s1/a.ogg", VOICE);
 }
 
 /** Everything the plugin holds for one campaign id. */
@@ -264,6 +280,9 @@ function folders(id: string) {
     ]),
   });
 }
+
+/** The clips of the scenario both versions name, as the plugin holds them. */
+const clipsNow = () => JSON.stringify([...world.clips].sort());
 
 /** What the player has: two playthroughs on the old copy, the second active. */
 const PLAYED: ProgressFile = {
@@ -351,6 +370,15 @@ describe("an import that replaces nothing", () => {
     expect(saved?.imported?.at).toBe(saved?.updatedAt);
   });
 
+  it("keeps a unit the file names and does not carry, as it always has", async () => {
+    const file = theFile();
+    file.campaign.units = [unit()];
+
+    const { id } = await importCampaign(file);
+
+    expect(parseCampaignJson(world.docs.get(id) ?? "")?.units).toHaveLength(1);
+  });
+
   it("saves a campaign with a picture the file could not store, as it always has", async () => {
     const { id } = await importCampaign(
       theFile({ icon: `${IMAGE}${REFUSED}` }),
@@ -434,8 +462,10 @@ describe("a replacement that fails before the new copy is saved", () => {
     options: ReplaceOptions = replacing(),
   ) {
     const before = folders("old");
+    const clips = clipsNow();
     await expect(importCampaign(file, options)).rejects.toThrow();
     expect(folders("old")).toBe(before);
+    expect(clipsNow()).toBe(clips);
     expect(newIds()).toEqual([]);
     for (const id of [...world.files.keys(), ...world.units.keys()]) {
       expect(id).toBe("old");
@@ -498,11 +528,47 @@ describe("a replacement that fails before the new copy is saved", () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  // The fake refuses a clip as the plugin does: the earlier clip of that name
+  // stays. `failsLeavingOldWhole` compares the old copy's clips as well.
+  it("leaves the old copy's clip when the file's clip of that name is refused", async () => {
+    await failsLeavingOldWhole(theFile({ clip: `${PORTRAIT}${REFUSED}` }));
+
+    expect(world.clips.get("s1/a.png")).toBe(PORTRAIT);
+  });
+
   it("says what could not be stored and that nothing changed", async () => {
     await expect(
       importCampaign(theFile({ icon: `${IMAGE}${REFUSED}` }), replacing()),
     ).rejects.toThrow(/picture or file.*Nothing has changed/);
   });
+
+  // The author's own copy of a unit was missing when they exported, so the file
+  // names it and carries nothing. Every mission would then refuse to start.
+  it.each([
+    ["has no files", () => unit()],
+    [
+      "has textures and no unit.json",
+      () => unit({ "skin.png": { kind: "data", dataUri: PORTRAIT } }),
+    ],
+    ["has no files at all", () => unit({})],
+  ])(
+    "stops, before anything is written, when the file's unit %s",
+    async (_name, make) => {
+      const file = theFile();
+      file.campaign.units = [make()];
+      const before = folders("old");
+
+      await expect(importCampaign(file, replacing())).rejects.toThrow(
+        /file is missing the unit Tank.*Nothing has changed/,
+      );
+
+      expect(world.stored).toBe(0);
+      expect(update).not.toHaveBeenCalled();
+      expect(campaignSave).not.toHaveBeenCalled();
+      expect(folders("old")).toBe(before);
+      expect(newIds()).toEqual([]);
+    },
+  );
 
   it("stops while a game is starting or running, before anything is written", async () => {
     await expect(
@@ -582,6 +648,20 @@ describe("a replacement that stops after the new copy is saved", () => {
     });
 
     await bothKept(replacing(), /could not be removed: settings are read only/);
+  });
+
+  // `refreshCampaigns` leaves out a file it cannot parse. Without the new copy
+  // in the list, deleting the old one would leave the player with neither.
+  it("keeps the old copy when the new one is not in the list of campaigns", async () => {
+    refreshCampaigns.mockImplementation(async () => [
+      { campaign: parseCampaignJson(JSON.stringify(OLD)), source: "local" },
+    ]);
+
+    await bothKept(replacing(), /new copy was not in the list of campaigns/);
+
+    expect(moveReplays).not.toHaveBeenCalled();
+    expect(removeUnitsGame).not.toHaveBeenCalled();
+    expect(campaignDelete).not.toHaveBeenCalledWith({ id: "old" });
   });
 
   it("keeps the old copy when the list of campaigns cannot be read", async () => {

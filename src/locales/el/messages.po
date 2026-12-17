@@ -53365,6 +53365,10 @@ msgstr "Το αρχείο υπάρχει στο έγγραφο αλλά δεν �
 msgid "The file is larger than the mirror takes."
 msgstr "Το αρχείο είναι μεγαλύτερο από όσο δέχεται ο καθρέφτης."
 
+#: src/campaign/importCampaign.ts
+msgid "The file is missing the unit {names}, so the copy you have was not replaced. Nothing has changed."
+msgstr ""
+
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
 msgid "The file is permanently removed from your demos folder — this can't be undone. If this replay has been analysed, its stored analysis is deleted with it."
@@ -54927,6 +54931,10 @@ msgstr ""
 
 #: src/campaign/importCampaign.ts
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the list of campaigns could not be read: {reason}"
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
 msgstr ""
 
 #: src/widgets/pages/WidgetUpdate.tsx

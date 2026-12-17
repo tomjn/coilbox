@@ -173,12 +173,15 @@ describe("how old the file is next to a copy", () => {
     expect(fileAge(copy, passedOn)).toBe("newer");
   });
 
-  it("compares with the edit when the copy was changed", () => {
+  // Imported on 1 December from a version of 1 November, changed on 5 December.
+  // A release of 4 December is newer than the version the copy came from.
+  it("compares with the version the copy came from when the copy was changed", () => {
     const edited = importedCopy({ updatedAt: "2026-12-05T00:00:00.000Z" });
+    const at = (updatedAt: string) => campaign({ updatedAt });
 
-    expect(
-      fileAge(edited, campaign({ updatedAt: "2026-12-04T00:00:00.000Z" })),
-    ).toBe("older");
+    expect(fileAge(edited, at("2026-12-04T00:00:00.000Z"))).toBe("newer");
+    expect(fileAge(edited, at("2026-11-01T00:00:00.000Z"))).toBe("same");
+    expect(fileAge(edited, at("2026-10-01T00:00:00.000Z"))).toBe("older");
   });
 
   it("is not known when a date does not parse", () => {

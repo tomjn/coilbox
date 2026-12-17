@@ -24,7 +24,9 @@
 //! Detection is lazy + memoized, so there's nothing to wire up in `main()`.
 
 use std::ffi::OsString;
+use std::io::Write;
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{OnceLock, RwLock};
 
 use tauri::{AppHandle, Manager, Runtime};
@@ -345,6 +347,47 @@ pub fn valid_id(id: &str) -> bool {
     !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
 
+/// Write `bytes` to `path` so that a write that fails part way leaves what was
+/// there before. The bytes go to a file beside `path` and are renamed over it, so
+/// `path` holds either the old file or the whole new one, never a cut short file.
+/// Any number of writes can run at once, each with its own temporary file.
+///
+/// The folder must exist. Nothing is left beside `path` when this fails.
+pub fn write_replacing(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    replace_with(path, |file| file.write_all(bytes))
+}
+
+/// [`write_replacing`] with the writing handed in, so a test can fail it part way.
+fn replace_with(
+    path: &Path,
+    write: impl FnOnce(&mut std::fs::File) -> std::io::Result<()>,
+) -> std::io::Result<()> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let name = path.file_name().ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "the path has no file name",
+        )
+    })?;
+    let mut partial_name = OsString::from(".");
+    partial_name.push(name);
+    partial_name.push(format!(
+        ".{}.{}.tmp",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let partial = path.with_file_name(partial_name);
+    std::fs::File::create(&partial)
+        .and_then(|mut file| {
+            write(&mut file)?;
+            file.sync_all()
+        })
+        .and_then(|()| std::fs::rename(&partial, path))
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&partial);
+        })
+}
+
 /// Guess a MIME type from a file extension, covering the media a distribution can
 /// ship: images, audio, video and web fonts. Anything unknown falls back to a
 /// generic binary type. Shared by `profile_asset` (data URIs) and the `coilbox://`
@@ -650,5 +693,65 @@ mod tests {
         assert!(refuse_in(&own.join("a"), None, &locked, Some(&own)).is_err());
         let inner = [own.join("games")];
         assert!(refuse_in(&own.join("games/a"), None, &inner, Some(&own)).is_err());
+    }
+
+    fn folder_names(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn write_replacing_puts_the_new_bytes_in_place_and_leaves_nothing_beside_them() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("clip.png");
+        write_replacing(&path, b"first").unwrap();
+        write_replacing(&path, b"second").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"second");
+        assert_eq!(folder_names(tmp.path()), ["clip.png"]);
+    }
+
+    #[test]
+    fn a_write_that_fails_part_way_leaves_the_earlier_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("clip.png");
+        std::fs::write(&path, b"earlier").unwrap();
+        let failed = replace_with(&path, |file| {
+            file.write_all(b"half of the new")?;
+            Err(std::io::Error::other("disk full"))
+        });
+        assert!(failed.is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), b"earlier");
+        assert_eq!(folder_names(tmp.path()), ["clip.png"]);
+    }
+
+    #[test]
+    fn a_rename_that_fails_leaves_nothing_beside_the_target() {
+        let tmp = tempfile::tempdir().unwrap();
+        // A folder with something in it cannot be renamed over by a file.
+        let path = tmp.path().join("clip.png");
+        std::fs::create_dir(&path).unwrap();
+        std::fs::write(path.join("inside"), b"x").unwrap();
+        assert!(write_replacing(&path, b"new").is_err());
+        assert_eq!(folder_names(tmp.path()), ["clip.png"]);
+    }
+
+    #[test]
+    fn writes_at_the_same_time_do_not_share_a_temporary_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("clip.png");
+        std::thread::scope(|scope| {
+            for n in 0..8u8 {
+                let path = &path;
+                scope.spawn(move || write_replacing(path, &[n; 4096]).unwrap());
+            }
+        });
+        let bytes = std::fs::read(&path).unwrap();
+        assert_eq!(bytes.len(), 4096);
+        assert!(bytes.iter().all(|b| *b == bytes[0]));
+        assert_eq!(folder_names(tmp.path()), ["clip.png"]);
     }
 }
