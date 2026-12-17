@@ -35,7 +35,9 @@ import { refIsVideo } from "@/lib/assetUrl";
 import { createDocumentSaver, type DocumentSaver } from "@/lib/documentSaver";
 import { usePreferredTarget } from "@/play/config";
 import type { SkirmishDraft } from "@/play/drafts";
+import { initialParticipants } from "@/play/participants";
 import { type SkirmishPreset, useSkirmishPresets } from "@/play/presets";
+import { defaultRelease } from "@/scenario/release";
 import { useScenarios } from "@/scenario/scenarios";
 import { offeredToBuild } from "@/scenario/storage";
 import {
@@ -70,6 +72,7 @@ import {
   presentationSummary,
   useStoredPresentationOpen,
 } from "./components/presentationOpen";
+import { ReleaseBadge } from "./components/ReleaseBadge";
 import { ScenarioPickerDrawer } from "./components/ScenarioPicker";
 import { StaleScenarioBadge } from "./components/StaleScenarioBadge";
 
@@ -94,6 +97,29 @@ function missionFromPreset(preset: SkirmishPreset): CampaignMission {
     snapshot,
     disabledUnits: [],
     skippable: false,
+  };
+}
+
+/**
+ * A mission with no game or map yet, so an author can lay out a campaign before
+ * building it. Coming soon, because a Ready one would make the campaign a draft.
+ */
+function blankMission(title: string): CampaignMission {
+  return {
+    id: crypto.randomUUID(),
+    title,
+    briefing: "",
+    objectives: [],
+    snapshot: {
+      participants: initialParticipants(),
+      gameName: "",
+      mapName: "",
+      startPosType: 0,
+      modOptionValues: {},
+    },
+    disabledUnits: [],
+    skippable: false,
+    release: defaultRelease("soon"),
   };
 }
 
@@ -386,6 +412,10 @@ export default function CampaignEditPage() {
 
   const missionCount = campaign.missions.length;
   const locations = campaignLocations(campaign, map);
+  // The game whose files the campaign's own pictures can be picked from. Not the
+  // first mission's, which may be a blank one naming none.
+  const artGame = campaign.missions.find((m) => m.snapshot.gameName)?.snapshot
+    .gameName;
 
   /** Change the document without writing it. The text boxes edit as they are
    *  typed in and only persist on blur, so until then what is on screen is
@@ -590,6 +620,12 @@ export default function CampaignEditPage() {
       ),
     });
 
+  const addBlankMission = () =>
+    void persist({
+      ...campaign,
+      missions: [...campaign.missions, blankMission(t`New mission`)],
+    });
+
   return (
     <div className="flex flex-col gap-5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -709,7 +745,7 @@ export default function CampaignEditPage() {
             onChange={(icon) => void persistMedia({ ...campaign, icon })}
             label={t`Icon`}
             help={t`Small emblem shown on this campaign in lists. Transparency is kept.`}
-            gameName={campaign.missions[0]?.snapshot.gameName}
+            gameName={artGame}
             preview={
               <div className="flex size-20 items-center justify-center overflow-hidden rounded-md border border-border/50 bg-muted">
                 <CampaignImage
@@ -730,7 +766,7 @@ export default function CampaignEditPage() {
             }
             label={t`Background`}
             help={t`Backdrop behind the campaign's mission list — an image or a looping video. A video imported here only plays back on this machine (it isn't bundled into a single-file export).`}
-            gameName={campaign.missions[0]?.snapshot.gameName}
+            gameName={artGame}
             allowVideo
             preview={
               <div className="overflow-hidden rounded-md border border-border/50 bg-muted">
@@ -763,7 +799,7 @@ export default function CampaignEditPage() {
             value={campaign.cover}
             onChange={(cover) => void persistMedia({ ...campaign, cover })}
             label={t`Cover`}
-            gameName={campaign.missions[0]?.snapshot.gameName}
+            gameName={artGame}
             preview={
               <div className="aspect-[3/4] w-32 overflow-hidden rounded-md border border-border/50 bg-muted">
                 <CampaignImage
@@ -809,7 +845,7 @@ export default function CampaignEditPage() {
       />
 
       <section className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">
             <Trans>Missions ({missionCount})</Trans>
           </h2>
@@ -829,6 +865,14 @@ export default function CampaignEditPage() {
               onClick={openScenarioPicker}
             >
               <Plus className="size-4" /> <Trans>From scenario</Trans>
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              onClick={addBlankMission}
+            >
+              <Plus className="size-4" /> <Trans>Blank mission</Trans>
             </Button>
           </div>
         </div>
@@ -861,7 +905,8 @@ export default function CampaignEditPage() {
             <Trans>
               No missions yet. Add one from a saved skirmish preset, or from a
               scenario.
-            </Trans>
+            </Trans>{" "}
+            <Trans>Or start with a blank one.</Trans>
           </div>
         ) : (
           <ul
@@ -1030,12 +1075,13 @@ export default function CampaignEditPage() {
                             the new line. */}
                         <span className="flex min-w-0 items-center gap-1.5">
                           {m.subtitle && <span aria-hidden="true">·</span>}
-                          <MissionSetup snapshot={m.snapshot} />
+                          <MissionSetup mission={m} />
                         </span>
                         <span className="flex min-w-0 items-center gap-1.5">
                           <span aria-hidden="true">·</span>
                           <MissionFacts mission={m} />
                         </span>
+                        {m.release && <ReleaseBadge release={m.release} />}
                         {campaign.map &&
                           locations &&
                           (placedAt !== undefined ? (
@@ -1137,6 +1183,14 @@ export default function CampaignEditPage() {
                 onClick={openScenarioPicker}
               >
                 <Plus className="size-4" /> <Trans>From scenario</Trans>
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                onClick={addBlankMission}
+              >
+                <Plus className="size-4" /> <Trans>Blank mission</Trans>
               </Button>
             </li>
           </ul>

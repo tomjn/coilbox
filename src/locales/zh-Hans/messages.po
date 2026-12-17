@@ -2448,6 +2448,10 @@ msgstr "{count, plural, other {已跳过 # 张地图：{list}。}}"
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, other {# 分钟}}"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
+msgstr ""
+
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
 #, fuzzy
@@ -14610,6 +14614,10 @@ msgstr "空白"
 msgid "Blank map"
 msgstr ""
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Blank mission"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Blend in (s)"
@@ -18669,6 +18677,7 @@ msgstr "彗星"
 msgid "Coming closer"
 msgstr "正在靠近"
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
@@ -22592,6 +22601,7 @@ msgstr "按 100 金属消耗折算的 DPS，便于直接比较不同消耗的单
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -24326,6 +24336,7 @@ msgstr "爆炸"
 msgid "Exponent on the dot product between the scar's projection direction and the terrain normal, used to stop the decal appearing on surfaces it shouldn't. 0 disables the cutoff entirely."
 msgstr "弹痕投射方向与地形法线点积的指数，用于防止贴花出现在不该出现的表面上。为 0 时完全禁用此截断。"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
@@ -35253,6 +35264,10 @@ msgstr "新地图"
 msgid "new maps go here"
 msgstr "新地图的存放位置"
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "New mission"
+msgstr ""
+
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "New model"
@@ -40134,6 +40149,10 @@ msgstr "或者创建你自己的房间。无需服务器，也无需账号。"
 #, fuzzy
 msgid "Or one of the common ones"
 msgstr "或从常用项中选择"
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Or start with a blank one."
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy

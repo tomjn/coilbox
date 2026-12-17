@@ -2448,6 +2448,10 @@ msgstr "{count, plural, one {# carte a été ignorée : {list}.} other {# carte
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minute} other {# minutes}}"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
+msgstr ""
+
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
 #, fuzzy
@@ -14610,6 +14614,10 @@ msgstr "Vide"
 msgid "Blank map"
 msgstr ""
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Blank mission"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Blend in (s)"
@@ -18669,6 +18677,7 @@ msgstr "comète"
 msgid "Coming closer"
 msgstr "Qui se rapproche"
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
@@ -22592,6 +22601,7 @@ msgstr "DPS ramené à un coût de 100 métal, pour comparer directement des uni
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -24326,6 +24336,7 @@ msgstr "Explosions"
 msgid "Exponent on the dot product between the scar's projection direction and the terrain normal, used to stop the decal appearing on surfaces it shouldn't. 0 disables the cutoff entirely."
 msgstr "Exposant appliqué au produit scalaire entre la direction de projection de la cicatrice et la normale du terrain, pour empêcher le décalque d’apparaître sur des surfaces où il ne devrait pas. 0 désactive entièrement la coupure."
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
@@ -35253,6 +35264,10 @@ msgstr "Nouvelles cartes"
 msgid "new maps go here"
 msgstr "les nouvelles cartes vont ici"
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "New mission"
+msgstr ""
+
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "New model"
@@ -40134,6 +40149,10 @@ msgstr "Ou hébergez votre propre salon. Il ne nécessite ni serveur ni compte."
 #, fuzzy
 msgid "Or one of the common ones"
 msgstr "Ou l’une des plus courantes"
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Or start with a blank one."
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
