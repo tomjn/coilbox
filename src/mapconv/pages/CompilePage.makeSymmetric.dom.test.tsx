@@ -1,0 +1,220 @@
+// @vitest-environment happy-dom
+/**
+ * Make symmetric on the Compile page (issue #6103): the 3D view shows the
+ * mirrored map before anything is written, Cancel writes nothing, and Keep
+ * points the form at the copies and mirrors what is placed, as one undo step.
+ */
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { useEffect } from "react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  view: {} as { texturePath?: string; textureSrc?: string },
+  writes: [] as { text: string }[],
+  images: vi.fn(),
+  preview: vi.fn(),
+}));
+
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    useSetting: (_key: string, fallback: unknown) => useState(fallback),
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcCancel: async () => {},
+  mcReadMapDoc: async () => ({
+    text: JSON.stringify({
+      symmetry: "eastWest",
+      metalSpots: [{ x: 100, z: 200, metal: 2 }],
+    }),
+  }),
+  mcReadMetalLayout: async () => ({ spots: [] }),
+  mcWriteMapDoc: async (write: { text: string }) => {
+    m.writes.push(write);
+  },
+  mcMirrorPreview: m.preview,
+  mcMirrorImages: m.images,
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../../lib/assetUrl", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("../../lib/assetUrl")),
+  mapconvThumbUrl: (file: string) => `thumb:${file}`,
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  };
+  return { useCompileFeatures: () => none };
+});
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [m.draft, () => {}],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
+}));
+vi.mock("../heightSource", () => {
+  const source = { path: "/m/heightmap.png", revision: "", error: null };
+  return { useHeightSource: () => source };
+});
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+  compiledHeightGrid: (grid: unknown) => grid,
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({
+  MapPreview3D: (props: { texturePath?: string; textureSrc?: string }) => {
+    m.view = props;
+    return null;
+  },
+}));
+vi.mock("./components/useMetalLayer", () => ({ useMetalLayer: () => {} }));
+vi.mock("./components/useSymmetryLayer", () => ({
+  useSymmetryLayer: () => {},
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({
+  PathField: ({
+    onInfo,
+  }: {
+    onInfo?: (info: { width: number; height: number }) => void;
+  }) => {
+    // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
+    useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
+    return null;
+  },
+}));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+async function preview() {
+  m.draft = {
+    maintexture: "/m/texture.png",
+    outDir: "/m",
+    outSuffix: "m",
+    advanced: {
+      ...defaultAdvanced,
+      heightmap: "/m/heightmap.png",
+      metalmap: "/m/metalmap.png",
+    },
+    mapinfo: { startRows: [] },
+  };
+  m.preview.mockResolvedValue({
+    picture: "mirror.png",
+    width: 1,
+    height: 1,
+    heights: "mirror-hf.bin",
+  });
+  vi.stubGlobal("fetch", async () => new Response(new Uint16Array([1])));
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Symmetry" }));
+  const start = await screen.findByRole("button", { name: "Make symmetric" });
+  await waitFor(() => expect(start).toHaveProperty("disabled", false));
+  fireEvent.click(start);
+  await screen.findByRole("button", { name: "Keep" });
+}
+
+const saved = () => JSON.parse(m.writes[m.writes.length - 1].text);
+
+afterEach(() => {
+  cleanup();
+  m.writes = [];
+  m.view = {};
+  m.images.mockReset();
+  m.preview.mockReset();
+  vi.unstubAllGlobals();
+});
+
+describe("Make symmetric", () => {
+  it("shows the preview before any write, and Cancel writes nothing", async () => {
+    await preview();
+    expect(m.view.textureSrc).toBe("thumb:mirror.png");
+    expect(m.images).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("button", { name: "Keep" })).toBeNull();
+    expect(m.view.textureSrc).toBeUndefined();
+    expect(m.images).not.toHaveBeenCalled();
+    expect(m.writes).toEqual([]);
+  });
+
+  it("points the form at the copies and mirrors what is placed, in one step", async () => {
+    m.images.mockResolvedValue({
+      files: ["/m/texture-sym.png", "/m/metalmap-sym.png", "/m/height-sym.png"],
+    });
+    await preview();
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+
+    await waitFor(() => expect(m.view.texturePath).toBe("/m/texture-sym.png"));
+    expect(m.images.mock.lastCall?.[0]).toMatchObject({
+      rule: { symmetry: "eastWest", keep: "west" },
+      sources: [
+        { path: "/m/texture.png", heights: false },
+        { path: "/m/metalmap.png", heights: false },
+        { path: "/m/heightmap.png", heights: true },
+      ],
+    });
+    await waitFor(() => expect(saved().metalSpots).toHaveLength(2));
+
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(saved().metalSpots).toHaveLength(1));
+    expect(m.view.texturePath).toBe("/m/texture.png");
+  });
+});

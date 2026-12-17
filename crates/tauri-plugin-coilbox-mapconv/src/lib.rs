@@ -6,6 +6,7 @@
 
 mod archive;
 mod custom_features;
+mod decompile;
 mod edit_copy;
 mod feature_import;
 mod features;
@@ -15,6 +16,7 @@ mod inspect;
 mod install;
 mod luapatch;
 mod map_doc;
+mod map_options;
 mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_settings;
@@ -22,6 +24,7 @@ mod mapinfo_write;
 mod metal_image;
 mod metal_layout;
 mod minimap;
+mod mirror;
 mod placer;
 mod project;
 mod sidecar;
@@ -31,6 +34,7 @@ mod start_boxes;
 mod vent_mark;
 
 use base64::Engine as _;
+use decompile::Take;
 use image::{GenericImageView, ImageReader};
 use picoframe_core::CliResult;
 use serde_json::json;
@@ -41,12 +45,16 @@ use sidecar::{
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::{
     ipc::Channel,
     plugin::{Builder, TauriPlugin},
     AppHandle, Manager, Runtime, State,
 };
+
+/// Cancel flags for runs done in this process, such as mirroring, by run id.
+type CancelFlags = Arc<Mutex<HashMap<String, Arc<AtomicBool>>>>;
 
 /// Running children keyed by frontend-supplied run id, so `mc_cancel` can kill a
 /// run in flight. A run removes its own entry when it finishes reaping.
@@ -1751,6 +1759,42 @@ async fn mc_remove_start_boxes(out_dir: String) -> CliResult {
     )
 }
 
+/// `mc_read_map_options` reads `mapoptions.lua` at the root of the map that
+/// compiles into `out_dir`. `file` is null when the map has no such file.
+#[tauri::command]
+async fn mc_read_map_options(out_dir: String) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        map_options::read(archive::archive_root(Path::new(&out_dir)))
+    })
+    .await
+    {
+        Ok(Ok(file)) => CliResult::ok(serde_json::json!({ "file": file })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("map options task failed: {e}")),
+    }
+}
+
+/// `mc_write_map_options` writes `options` as `mapoptions.lua` at the map's
+/// root. With no options it removes the file coilbox wrote. An author's own file
+/// is only overwritten with `take_over`.
+#[tauri::command]
+async fn mc_write_map_options(
+    out_dir: String,
+    options: Vec<map_options::MapOption>,
+    take_over: bool,
+) -> CliResult {
+    placer_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            map_options::write(
+                archive::archive_root(Path::new(&out_dir)),
+                &options,
+                take_over,
+            )
+        })
+        .await,
+    )
+}
+
 fn placer_result(done: Result<Result<placer::Placement, String>, tauri::Error>) -> CliResult {
     match done {
         Ok(Ok(placement)) => match serde_json::to_value(placement) {
@@ -1946,68 +1990,61 @@ fn write_grass_png(directory: &Path, mapfile: &str) -> Result<(), String> {
 }
 
 /// Resolve the decompile target into a `(directory, mapfile)` pair, extracting a
-/// `.sdz`/`.sd7` archive next to itself first. Runs on the blocking thread.
-fn prepare_decompile(input: &Path, on_log: &Channel<LogLine>) -> Result<(PathBuf, String), String> {
+/// `.sdz`/`.sd7` archive first. Runs on the blocking thread.
+///
+/// With no `into`, an archive is extracted beside itself and a `.smf` is read
+/// where it is. With `into`, a folder of its own for this map, the archive is
+/// extracted there, and a `.smf` is copied into its `maps/`.
+fn prepare_decompile(
+    input: &Path,
+    into: Option<&Path>,
+    take: Take,
+    log: &dyn Fn(String),
+) -> Result<(PathBuf, String), String> {
     // A directory input (e.g. a `.sdd` directory archive, or any extracted map
     // tree) is used in place — no extraction, just locate the inner `.smf`.
-    if input.is_dir() {
+    let smf = if input.is_dir() {
         let smf = archive::find_smf(input).ok_or("no .smf found inside the directory")?;
-        let _ = on_log.send(LogLine {
-            stream: "out".into(),
-            line: format!("Found map {}", smf.display()),
-        });
-        let dir = smf
-            .parent()
-            .map(|p| p.to_path_buf())
-            .ok_or("map file has no parent directory")?;
-        let name = smf
-            .file_name()
-            .and_then(|n| n.to_str())
-            .ok_or("invalid map filename")?
-            .to_string();
-        return Ok((dir, name));
-    }
-
-    let ext = input
-        .extension()
-        .and_then(|e| e.to_str())
-        .unwrap_or("")
-        .to_lowercase();
-    let smf = match ext.as_str() {
-        "smf" => input.to_path_buf(),
-        "sdz" | "sd7" => {
-            let stem = input.file_stem().and_then(|s| s.to_str()).unwrap_or("map");
-            // The copy is an edit of the map, named apart from the original so the
-            // two are not one map to the engine.
-            let dest = input
-                .parent()
-                .unwrap_or_else(|| Path::new("."))
-                .join(format!("{stem}-edit.sdd"));
-            let _ = on_log.send(LogLine {
-                stream: "out".into(),
-                line: format!("Extracting {}…", input.display()),
-            });
-            archive::extract_archive(input, &dest)?;
-            let marked = match edit_copy::mark_as_edit(&dest) {
-                Ok(Some(version)) => format!("Marked the copy as version {version}"),
-                Ok(None) => "The map has no mapinfo.lua, so its version is unchanged".into(),
-                Err(e) => format!("Could not mark the copy as an edit: {e}"),
-            };
-            let _ = on_log.send(LogLine {
-                stream: "out".into(),
-                line: marked,
-            });
-            let smf = archive::find_smf(&dest).ok_or("no .smf found inside the archive")?;
-            let _ = on_log.send(LogLine {
-                stream: "out".into(),
-                line: format!("Found map {}", smf.display()),
-            });
-            smf
-        }
-        other => {
-            return Err(format!(
-                "unsupported input: .{other} (expected .smf, .sdz, .sd7 or a .sdd directory)"
-            ))
+        log(format!("Found map {}", smf.display()));
+        smf
+    } else {
+        let ext = input
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_lowercase();
+        match ext.as_str() {
+            "smf" => match into {
+                Some(into) => decompile::copy_smf(input, &into.join("maps"), take)?,
+                None => input.to_path_buf(),
+            },
+            "sdz" | "sd7" => {
+                let stem = input.file_stem().and_then(|s| s.to_str()).unwrap_or("map");
+                // The copy is an edit of the map, named apart from the original
+                // so the two are not one map to the engine.
+                let dest = match into {
+                    Some(into) => into.to_path_buf(),
+                    None => input
+                        .parent()
+                        .unwrap_or_else(|| Path::new("."))
+                        .join(format!("{stem}-edit.sdd")),
+                };
+                log(format!("Extracting {}…", input.display()));
+                archive::extract_archive(input, &dest)?;
+                log(match edit_copy::mark_as_edit(&dest) {
+                    Ok(Some(version)) => format!("Marked the copy as version {version}"),
+                    Ok(None) => "The map has no mapinfo.lua, so its version is unchanged".into(),
+                    Err(e) => format!("Could not mark the copy as an edit: {e}"),
+                });
+                let smf = archive::find_smf(&dest).ok_or("no .smf found inside the archive")?;
+                log(format!("Found map {}", smf.display()));
+                smf
+            }
+            other => {
+                return Err(format!(
+                    "unsupported input: .{other} (expected .smf, .sdz, .sd7 or a .sdd directory)"
+                ))
+            }
         }
     };
     let dir = smf
@@ -2020,6 +2057,56 @@ fn prepare_decompile(input: &Path, on_log: &Channel<LogLine>) -> Result<(PathBuf
         .ok_or("invalid map filename")?
         .to_string();
     Ok((dir, name))
+}
+
+/// The folder a map of a folder run is decompiled into, named after its file.
+/// One that is already there may hold an edited map, so it is refused.
+fn own_folder(output: &Path, input: &Path) -> Result<PathBuf, String> {
+    coilbox_portable::refuse_read_only(output)?;
+    let name = input.file_stem().ok_or("invalid map filename")?;
+    let folder = output.join(name);
+    if folder.exists() {
+        return Err(format!("{} is already there", folder.display()));
+    }
+    Ok(folder)
+}
+
+/// The metal and grass maps, written from the `.smf` whichever way the other
+/// layers were.
+fn write_info_maps(directory: &Path, mapfile: &str) -> Result<(), String> {
+    write_metal_png(directory, mapfile)
+        .map_err(|e| format!("could not write the metal map the right way round: {e}"))?;
+    write_grass_png(directory, mapfile).map_err(|e| format!("could not write the grass map: {e}"))
+}
+
+/// Runs `mapdecompile` on a `.smf` in its folder.
+type Sidecar<'a> = &'a dyn Fn(&Path, &str) -> Result<(), String>;
+
+/// Decompile `input`. `sidecar` runs `mapdecompile` for the ground picture and
+/// is `None` for the choices that leave it out. Returns the folder written to
+/// and the `.smf` read. A folder made for this map is removed if it fails.
+fn decompile_map(
+    input: &Path,
+    output: Option<&Path>,
+    take: Take,
+    log: &dyn Fn(String),
+    sidecar: Option<Sidecar>,
+) -> Result<(PathBuf, String), String> {
+    let into = output.map(|o| own_folder(o, input)).transpose()?;
+    let done = prepare_decompile(input, into.as_deref(), take, log).and_then(|(dir, mapfile)| {
+        match sidecar {
+            Some(run) => run(&dir, &mapfile)?,
+            None => decompile::write_layers(&dir, &mapfile, take)?,
+        }
+        if take != Take::Minimap {
+            write_info_maps(&dir, &mapfile)?;
+        }
+        Ok((dir, mapfile))
+    });
+    if let (Err(_), Some(into)) = (&done, &into) {
+        let _ = std::fs::remove_dir_all(into);
+    }
+    done
 }
 
 /// What a finished decompile of `directory/mapfile` hands back.
@@ -2040,57 +2127,88 @@ fn decompile_output(directory: &Path, mapfile: &str, code: i32) -> serde_json::V
     })
 }
 
+/// `mc_list_maps` answers the maps a folder holds, `{ maps }`, for Decompile to
+/// take in turn. None for a single map's own folder, or a file.
+#[tauri::command]
+async fn mc_list_maps(folder: String) -> CliResult {
+    blocking_json(move || {
+        decompile::list_maps(Path::new(&folder)).map(|maps| json!({ "maps": maps }))
+    })
+    .await
+}
+
 /// `mc_decompile` — extract source images from a `.smf`, or from a `.sdz`/`.sd7`
 /// archive (extracted first). mapdecompile chdir's into the map's directory and
-/// writes the images there. Resolves with the output directory, the `.smf` it
-/// read, the parsed SMF header, and the extracted minimap as a data URL.
+/// writes the images there. `take` other than everything reads the `.smf` here
+/// instead. `output_folder` puts the map in a folder of its own there. Resolves
+/// with the output directory, the `.smf` it read, the parsed SMF header, and the
+/// extracted minimap as a data URL.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn mc_decompile<R: Runtime>(
     app: AppHandle<R>,
     reg: State<'_, SharedRegistry>,
     input_path: String,
     run_id: String,
     mips: bool,
+    take: Option<Take>,
+    output_folder: Option<String>,
     on_log: Channel<LogLine>,
 ) -> Result<CliResult, ()> {
-    let bin = match sidecar_path(&app, "mapdecompile") {
-        Some(b) => b,
-        None => return Ok(CliResult::err(missing("mapdecompile"))),
+    let take = take.unwrap_or_default();
+    let bin = match (take, sidecar_path(&app, "mapdecompile")) {
+        (Take::Everything, None) => return Ok(CliResult::err(missing("mapdecompile"))),
+        (Take::Everything, bin) => bin,
+        _ => None,
     };
     let reg = reg.inner().clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
-        let (directory, mapfile) = prepare_decompile(Path::new(&input_path), &on_log)?;
-        let opts = DecompileOpts {
-            directory: directory.to_string_lossy().to_string(),
-            mapfile: mapfile.clone(),
-            mips,
+        let log = |line: String| {
+            let _ = on_log.send(LogLine {
+                stream: "out".into(),
+                line,
+            });
         };
-        let (status, error) =
-            run_blocking(bin, build_decompile_args(&opts), None, run_id, reg, on_log)?;
-        Ok::<_, String>((directory, mapfile, status, error))
+        let run = |dir: &Path, mapfile: &str| {
+            let opts = DecompileOpts {
+                directory: dir.to_string_lossy().to_string(),
+                mapfile: mapfile.to_string(),
+                mips,
+            };
+            let (status, error) = run_blocking(
+                bin.clone().ok_or_else(|| missing("mapdecompile"))?,
+                build_decompile_args(&opts),
+                None,
+                run_id.clone(),
+                reg.clone(),
+                on_log.clone(),
+            )?;
+            match status.success() {
+                true => Ok(()),
+                false => Err(error.unwrap_or_else(|| {
+                    format!(
+                        "mapdecompile exited with code {}",
+                        status.code().unwrap_or(-1)
+                    )
+                })),
+            }
+        };
+        let sidecar: Option<Sidecar> = match take {
+            Take::Everything => Some(&run),
+            _ => None,
+        };
+        decompile_map(
+            Path::new(&input_path),
+            output_folder.as_deref().map(Path::new),
+            take,
+            &log,
+            sidecar,
+        )
     })
     .await;
 
     Ok(match result {
-        Ok(Ok((directory, mapfile, status, error))) => {
-            let code = status.code().unwrap_or(-1);
-            if !status.success() {
-                return Ok(CliResult::err(error.unwrap_or_else(|| {
-                    format!("mapdecompile exited with code {code}")
-                })));
-            }
-            if let Err(e) = write_metal_png(&directory, &mapfile) {
-                return Ok(CliResult::err(format!(
-                    "could not write the metal map the right way round: {e}"
-                )));
-            }
-            if let Err(e) = write_grass_png(&directory, &mapfile) {
-                return Ok(CliResult::err(format!(
-                    "could not write the grass map: {e}"
-                )));
-            }
-            CliResult::ok(decompile_output(&directory, &mapfile, code))
-        }
+        Ok(Ok((directory, mapfile))) => CliResult::ok(decompile_output(&directory, &mapfile, 0)),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("decompile task failed: {e}")),
     })
@@ -2098,7 +2216,15 @@ async fn mc_decompile<R: Runtime>(
 
 /// `mc_cancel` — kill an in-flight run by id.
 #[tauri::command]
-async fn mc_cancel(reg: State<'_, SharedRegistry>, run_id: String) -> Result<CliResult, ()> {
+async fn mc_cancel(
+    reg: State<'_, SharedRegistry>,
+    flags: State<'_, CancelFlags>,
+    run_id: String,
+) -> Result<CliResult, ()> {
+    if let Some(flag) = flags.lock().unwrap().get(&run_id) {
+        flag.store(true, Ordering::Relaxed);
+        return Ok(CliResult::ok(json!({ "cancelled": true })));
+    }
     let child = reg.lock().unwrap().remove(&run_id);
     Ok(match child {
         Some(mut c) => {
@@ -2110,7 +2236,88 @@ async fn mc_cancel(reg: State<'_, SharedRegistry>, run_id: String) -> Result<Cli
     })
 }
 
-/// `mc_open_path` — open a folder (or file's location) in the OS file manager,
+/// `mc_mirror_images` writes a mirrored `-sym` copy beside each source image
+/// (#6103). Returns `{ files }` in the order given.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn mc_mirror_images(
+    flags: State<'_, CancelFlags>,
+    sources: Vec<mirror::Source>,
+    rule: mirror::Rule,
+    blend: f64,
+    world_width: f64,
+    world_height: f64,
+    run_id: String,
+    on_progress: Channel<mirror::Progress>,
+) -> Result<CliResult, ()> {
+    let cancel = Arc::new(AtomicBool::new(false));
+    flags.lock().unwrap().insert(run_id.clone(), cancel.clone());
+    let blend = mirror::Blend {
+        width: blend,
+        world_width,
+        world_height,
+    };
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        mirror::write_copies(&sources, rule, blend, &cancel, &|p| {
+            let _ = on_progress.send(p);
+        })
+    })
+    .await;
+    flags.lock().unwrap().remove(&run_id);
+    Ok(match result {
+        Ok(Ok(files)) => CliResult::ok(json!({
+            "files": files.iter().map(|f| f.to_string_lossy()).collect::<Vec<_>>(),
+        })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("mirror task failed: {e}")),
+    })
+}
+
+/// `mc_mirror_preview` draws what `mc_mirror_images` would write, at preview
+/// size, without writing into the map (#6103). Returns `{ picture, width,
+/// height, heights }`, the two files named under the thumbnail cache.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn mc_mirror_preview<R: Runtime>(
+    app: AppHandle<R>,
+    texture: String,
+    heightmap: String,
+    rule: mirror::Rule,
+    blend: f64,
+    world_width: f64,
+    world_height: f64,
+    texture_max: u32,
+    height_max: u32,
+    run_id: String,
+) -> CliResult {
+    let Some(cache) = thumb_cache_dir(&app) else {
+        return CliResult::err("no cache directory to write the preview to".to_string());
+    };
+    let blend = mirror::Blend {
+        width: blend,
+        world_width,
+        world_height,
+    };
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        mirror::preview(
+            Path::new(&texture),
+            Path::new(&heightmap),
+            rule,
+            blend,
+            (texture_max.max(1), height_max.max(1)),
+            &cache,
+            &run_id,
+        )
+    })
+    .await;
+    match result {
+        Ok(Ok(p)) => CliResult::ok(json!(p)),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("mirror preview task failed: {e}")),
+    }
+}
+
+/// `mc_open_path`— open a folder (or file's location) in the OS file manager,
 /// so the user can get at the decompiled/compiled output.
 #[tauri::command]
 async fn mc_open_path(path: String) -> CliResult {
@@ -2163,6 +2370,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("coilbox-mapconv")
         .setup(|app, _api| {
             app.manage(SharedRegistry::default());
+            app.manage(CancelFlags::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -2213,11 +2421,16 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_feature_placer,
             mc_remove_feature_placer,
             mc_read_start_boxes,
+            mc_read_map_options,
+            mc_write_map_options,
             mc_file_stamps,
             mc_write_start_boxes,
             mc_remove_start_boxes,
+            mc_list_maps,
             mc_decompile,
             mc_cancel,
+            mc_mirror_images,
+            mc_mirror_preview,
             mc_open_path,
             mc_open_url
         ])
@@ -2616,8 +2829,8 @@ mod tests {
 
     /// The `.smf` path `mc_decompile` hands back for `input` (#6048).
     fn decompiled_smf_path(input: &Path) -> String {
-        let log = Channel::new(|_| Ok(()));
-        let (directory, mapfile) = prepare_decompile(input, &log).unwrap();
+        let (directory, mapfile) =
+            prepare_decompile(input, None, Take::Everything, &|_| {}).unwrap();
         decompile_output(&directory, &mapfile, 0)["smfPath"]
             .as_str()
             .unwrap()
@@ -3304,6 +3517,248 @@ mod tests {
                 "{} degrees was stored as {heading} and turns {} steps out",
                 want.rot,
                 d.min(turn - d) / step
+            );
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    fn fixture_map() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join(
+            "../coilbox-unitsync-worker/tests/fixtures/map_features/maps/map-features-fixture.sdd/maps/placedfixture.smf",
+        )
+    }
+
+    /// A whole 4 by 4 square map around the fixture map's features. The fixture
+    /// itself is a header and its features, with no layers to take out.
+    fn whole_smf() -> Vec<u8> {
+        let fixture = std::fs::read(fixture_map()).unwrap();
+        let features = u32::from_le_bytes(fixture[72..76].try_into().unwrap()) as usize;
+        let mut b = vec![0u8; 80];
+        b[..15].copy_from_slice(b"spring map file");
+        let mut put = |at: usize, value: u32| b[at..at + 4].copy_from_slice(&value.to_le_bytes());
+        put(24, 4);
+        put(28, 4);
+        put(32, 8);
+        let (heights, types, metal, minimap) = (80, 130, 134, 138);
+        put(52, heights);
+        put(56, types);
+        put(68, metal);
+        put(64, minimap);
+        put(72, minimap + 524_288);
+        b.extend((0..25u16).flat_map(|i| (i * 2000 + 1).to_le_bytes()));
+        b.extend([0, 1, 2, 3, 10, 20, 30, 40]);
+        b.extend(std::iter::repeat_n(0x1f, 524_288));
+        b.extend_from_slice(&fixture[features..]);
+        b
+    }
+
+    fn file_names(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn each_choice_without_the_ground_picture_writes_its_files() {
+        for (take, written) in [
+            (
+                Take::NoTexture,
+                &[
+                    "features.txt",
+                    "heightmap.png",
+                    "metalmap.png",
+                    "minimap.png",
+                    "typemap.png",
+                ][..],
+            ),
+            (Take::Minimap, &["minimap.png"][..]),
+        ] {
+            let out = temp_dir(&format!("take-{take:?}"));
+            let input = out.join("placedfixture.smf");
+            std::fs::write(&input, whole_smf()).unwrap();
+            let (dir, mapfile) = decompile_map(&input, Some(&out), take, &|_| {}, None).unwrap();
+            assert_eq!(dir, out.join("placedfixture").join("maps"));
+            let names = file_names(&dir);
+            let mut wanted: Vec<String> = written.iter().map(|n| n.to_string()).collect();
+            wanted.push(mapfile.clone());
+            wanted.sort();
+            assert_eq!(names, wanted);
+            let minimap = image::open(dir.join("minimap.png")).unwrap();
+            assert_eq!(minimap.dimensions(), (1024, 1024));
+            if take == Take::NoTexture {
+                let smf = dir.join(&mapfile);
+                let png = image::open(dir.join("heightmap.png")).unwrap();
+                assert_eq!(png.color(), image::ColorType::L16);
+                let at = smf::locate_smf_heights(&smf).unwrap();
+                let bytes: Vec<u8> = png
+                    .into_luma16()
+                    .into_raw()
+                    .iter()
+                    .flat_map(|w| w.to_le_bytes())
+                    .collect();
+                assert_eq!(bytes, smf::read_smf_heights(&smf, &at).unwrap());
+                let listed = std::fs::read_to_string(dir.join("features.txt")).unwrap();
+                assert_eq!(
+                    listed.lines().count(),
+                    smf::read_smf_features(&smf).unwrap().len()
+                );
+                assert_eq!(listed.lines().count(), 4);
+            }
+            let _ = std::fs::remove_dir_all(&out);
+        }
+    }
+
+    #[test]
+    fn a_folder_of_two_maps_and_a_truncated_one_gives_two_results_and_a_reason() {
+        let root = temp_dir("folder-run");
+        let (maps, out) = (root.join("maps"), root.join("out"));
+        std::fs::create_dir_all(&maps).unwrap();
+        std::fs::create_dir_all(&out).unwrap();
+        let whole = whole_smf();
+        std::fs::write(maps.join("first.smf"), &whole).unwrap();
+        std::fs::write(maps.join("second.smf"), &whole).unwrap();
+        std::fs::write(maps.join("broken.smf"), &whole[..100]).unwrap();
+        std::fs::write(maps.join("notes.md5.gz"), b"").unwrap();
+
+        let listed = decompile::list_maps(&maps).unwrap();
+        assert_eq!(listed.len(), 3);
+        let results: Vec<_> = listed
+            .iter()
+            .map(|m| decompile_map(m, Some(&out), Take::NoTexture, &|_| {}, None))
+            .collect();
+        assert!(results[0].as_ref().unwrap_err().contains("ends before"));
+        assert!(results[1].is_ok() && results[2].is_ok());
+        assert_eq!(file_names(&out), ["first", "second"]);
+
+        // Running it again leaves what is there alone.
+        let again = decompile_map(&listed[1], Some(&out), Take::NoTexture, &|_| {}, None);
+        assert!(again.unwrap_err().contains("already there"));
+        assert!(out.join("first/maps/heightmap.png").is_file());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_single_map_folder_is_not_a_folder_of_maps() {
+        let root = temp_dir("one-map");
+        let sdd = root.join("m.sdd").join("maps");
+        std::fs::create_dir_all(&sdd).unwrap();
+        std::fs::write(sdd.join("m.smf"), b"").unwrap();
+        assert!(decompile::list_maps(&sdd).unwrap().is_empty());
+        assert!(decompile::list_maps(sdd.parent().unwrap())
+            .unwrap()
+            .is_empty());
+        assert_eq!(decompile::list_maps(&root).unwrap().len(), 0);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// The layers written without the sidecar against the ones it writes.
+    #[test]
+    #[ignore = "needs the SpringMapConvNG release folder holding mapcompile and mapdecompile in COILBOX_MAPCONV_DIR"]
+    fn the_layers_match_the_sidecar() {
+        let tools = PathBuf::from(std::env::var("COILBOX_MAPCONV_DIR").unwrap());
+        let root = temp_dir("against-sidecar");
+        let (theirs, ours) = (root.join("theirs"), root.join("ours"));
+        std::fs::create_dir_all(&theirs).unwrap();
+        std::fs::create_dir_all(&ours).unwrap();
+        image::RgbImage::from_fn(1024, 1024, |x, y| {
+            image::Rgb([(x / 4) as u8, (y / 4) as u8, 9])
+        })
+        .save(root.join("texture.png"))
+        .unwrap();
+        image::ImageBuffer::<image::Luma<u16>, _>::from_fn(129, 129, |x, y| {
+            image::Luma([((y * 129 + x) * 3) as u16])
+        })
+        .save(root.join("heightmap.png"))
+        .unwrap();
+        image::GrayImage::from_fn(64, 64, |x, y| image::Luma([((x + 2 * y) % 8) as u8]))
+            .save(root.join("typemap.png"))
+            .unwrap();
+        std::fs::write(
+            root.join("features.txt"),
+            "rock1 100 50 900 90\nRock2 8 0 16 -45.5\nrock1 1.5 2.25 3 180\n",
+        )
+        .unwrap();
+        run(
+            &tools.join("mapcompile"),
+            &root,
+            &[
+                "-t",
+                "texture.png",
+                "-minimap",
+                "texture.png",
+                "-h",
+                "heightmap.png",
+                "-z",
+                "typemap.png",
+                "-features",
+                "features.txt",
+                "-minh",
+                "0",
+                "-maxh",
+                "100",
+                "-noclamp",
+                "-ct",
+                "1",
+                "-o",
+                "rt",
+            ],
+        );
+        for name in ["rt.smf", "rt.smt"] {
+            std::fs::copy(root.join(name), theirs.join(name)).unwrap();
+        }
+        std::fs::copy(root.join("rt.smf"), ours.join("rt.smf")).unwrap();
+        run(
+            &tools.join("mapdecompile"),
+            &theirs,
+            &[
+                "-directory",
+                &theirs.to_string_lossy(),
+                "-mapfile",
+                "rt.smf",
+            ],
+        );
+        decompile::write_layers(&ours, "rt.smf", Take::NoTexture).unwrap();
+        assert!(!ours.join("texture.png").exists());
+
+        let png = |dir: &Path, name: &str| image::open(dir.join(name)).unwrap();
+        for name in ["heightmap.png", "typemap.png"] {
+            assert!(
+                png(&ours, name).into_luma16() == png(&theirs, name).into_luma16(),
+                "{name} differs"
+            );
+        }
+        let (a, b) = (png(&ours, "minimap.png"), png(&theirs, "minimap.png"));
+        let apart = a
+            .into_rgba8()
+            .iter()
+            .zip(b.into_rgba8().iter())
+            .map(|(a, b)| a.abs_diff(*b))
+            .max()
+            .unwrap();
+        assert!(apart <= 1, "minimap differs by {apart}");
+
+        let listed = |dir: &Path| -> Vec<(String, Vec<f64>)> {
+            std::fs::read_to_string(dir.join("features.txt"))
+                .unwrap()
+                .lines()
+                .map(|line| {
+                    let mut fields = line.split(' ');
+                    let name = fields.next().unwrap().to_string();
+                    (name, fields.map(|n| n.parse().unwrap()).collect())
+                })
+                .collect()
+        };
+        let (a, b) = (listed(&ours), listed(&theirs));
+        assert_eq!(a.len(), 3);
+        for ((name, ours), (their_name, theirs)) in a.iter().zip(&b) {
+            assert_eq!(name, their_name);
+            // The sidecar loses a little of the angle to `float` rounding.
+            assert!(
+                ours.iter().zip(theirs).all(|(a, b)| (a - b).abs() < 0.01),
+                "{name}: {ours:?} against {theirs:?}"
             );
         }
         let _ = std::fs::remove_dir_all(&root);

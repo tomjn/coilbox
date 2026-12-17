@@ -2779,6 +2779,10 @@ msgstr "{done} з {total}"
 msgid "{done} of {total} made"
 msgstr "Створено {done} з {total}"
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "{done} of {total} maps decompiled, {failed} failed"
+msgstr ""
+
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "{done} of {total} sent"
@@ -6931,6 +6935,10 @@ msgstr "{skipped, plural, one {# файл у zip пропущено, бо мап
 #, fuzzy
 msgid "{skipped, plural, one {# part of the file draws points or lines, which a Spring model has no way to hold, so it has been left out.} other {# parts of the file draw points or lines, which a Spring model has no way to hold, so they have been left out.}}"
 msgstr "{skipped, plural, one {# частина файлу малює точки або лінії, які модель Spring не може містити, тому її пропущено.} few {# частини файлу малюють точки або лінії, які модель Spring не може містити, тому їх пропущено.} many {# частин файлу малюють точки або лінії, які модель Spring не може містити, тому їх пропущено.} other {# частини файлу малюють точки або лінії, які модель Spring не може містити, тому їх пропущено.}}"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "{skipped, plural, one {Taking it over drops # entry.} other {Taking it over drops # entries.}}"
+msgstr ""
 
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #, fuzzy
@@ -11422,6 +11430,10 @@ msgstr "Усе одно додати"
 msgid "Add it from its GitHub repo again to get it back."
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add item"
+msgstr ""
+
 #: src/skins/SkinsSettings.tsx
 msgid "Add its zip file again to get it back."
 msgstr ""
@@ -11456,6 +11468,10 @@ msgstr "Додати примітку для {name}"
 #, fuzzy
 msgid "Add objective"
 msgstr "Додати ціль"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add option"
+msgstr ""
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -12761,6 +12777,10 @@ msgstr "Інше запрошення ще відкрите. Дайте відп
 #, fuzzy
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "Інше посилання ще відкрите. Дайте відповідь або закрийте його, а потім відкрийте це посилання знову."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Another option has this key."
+msgstr ""
 
 #: src/play/botName.ts
 msgid "Another player already has this name."
@@ -14575,6 +14595,10 @@ msgstr "Згасання (с)"
 #, fuzzy
 msgid "Blend time (s)"
 msgstr "Час переходу (с)"
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Blend width (elmos)"
+msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -20985,6 +21009,7 @@ msgstr "Вивід декомпіляції з’являється тут."
 msgid "decompiled"
 msgstr "декомпільовано"
 
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "decompiling…"
@@ -21006,6 +21031,7 @@ msgstr "типовий"
 
 #: src/content/pages/components/DownloadFolders.tsx
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/profile/SettingsSection.tsx
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -21669,6 +21695,7 @@ msgstr "Натомість описати"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
@@ -22569,6 +22596,10 @@ msgstr ""
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "drag to pan · scroll to zoom · right-drag to tilt"
@@ -23018,6 +23049,10 @@ msgstr "Здобуто"
 #, fuzzy
 msgid "east"
 msgstr "схід"
+
+#: src/mapconv/symmetryText.ts
+msgid "East"
+msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -24101,6 +24136,14 @@ msgstr "Кожен сам за себе."
 #, fuzzy
 msgid "Everyone with moderator or admin access on this server."
 msgstr "Усі, хто має доступ модератора чи адміна на цьому сервері."
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything"
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything but the ground picture"
+msgstr ""
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -28458,6 +28501,10 @@ msgstr "Як сама гра виглядає, звучить і керуєть�
 msgid "how the larger heightmap is shrunk"
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "How the lobby shows it"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "How the sides were arranged"
@@ -29995,6 +30042,22 @@ msgstr "Курсив"
 msgid "Item"
 msgstr "Елемент"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n}"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} description"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} key"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} name"
+msgstr ""
+
 #: src/content/pages/components/HubGamePreview.tsx
 msgid "Items"
 msgstr ""
@@ -30313,6 +30376,7 @@ msgid "Kbot speed"
 msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #: src/skins/SkinTrialBar.tsx
 #, fuzzy
 msgid "Keep"
@@ -30500,6 +30564,7 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "Залишено, бо їх змінено після останнього експорту:"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Key"
 msgstr "Ключовий кадр"
@@ -31555,6 +31620,7 @@ msgid "Links"
 msgstr "Посилання"
 
 #: src/lego/pages/components/Inventory.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "List"
 msgstr "Список"
@@ -32056,6 +32122,10 @@ msgstr ""
 msgid "Longest"
 msgstr "Найдовші"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Longest length"
+msgstr ""
+
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Longest time without a kill"
 msgstr ""
@@ -32413,6 +32483,10 @@ msgstr "Зробити оператором"
 msgid "Make smaller"
 msgstr ""
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Make symmetric"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
@@ -32636,6 +32710,8 @@ msgid "Map of {mapName}"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/play/presetParts.ts
 #, fuzzy
@@ -33122,6 +33198,10 @@ msgstr "Макс. нахил"
 msgid "Max slope (degrees)"
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Maximum"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Maximum in play"
@@ -33517,6 +33597,10 @@ msgstr "Мінімапа {mapName}"
 msgid "Minimap of {mapTitle}"
 msgstr "Мінімапа {mapTitle}"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Minimum"
+msgstr ""
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Minimum colour"
 msgstr ""
@@ -33632,6 +33716,17 @@ msgstr ""
 #, fuzzy
 msgid "Mirrored twin"
 msgstr "Дзеркальний двійник"
+
+#. placeholder {0}: make.progress.index
+#. placeholder {1}: make.progress.total
+#. placeholder {2}: make.progress.file
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Mirroring image {0} of {1}, {2}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Mirroring the images"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -34426,6 +34521,7 @@ msgstr ""
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -35214,6 +35310,7 @@ msgstr "Кошмар"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
 msgid "No"
@@ -36824,6 +36921,10 @@ msgstr "Скрипт не знайдено, тож юніт відкриваєт
 msgid "No scripts here."
 msgstr "Тут немає скриптів."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "No section"
+msgstr ""
+
 #: src/lego/rerollPart.ts
 #, fuzzy
 msgid "No seed from {first} to {last} found another compound part that fits. Try again or change it by hand."
@@ -37468,6 +37569,14 @@ msgstr ""
 msgid "north"
 msgstr "північ"
 
+#: src/mapconv/symmetryText.ts
+msgid "North"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "North east"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "north edge"
@@ -37477,6 +37586,10 @@ msgstr "північний край"
 #, fuzzy
 msgid "north to south"
 msgstr "з півночі на південь"
+
+#: src/mapconv/symmetryText.ts
+msgid "North west"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -37892,6 +38005,10 @@ msgstr "Вхід не виконано. Підключіться як {lastUsern
 #, fuzzy
 msgid "Not signed in. Connect to a lobby account to manage it here."
 msgstr "Вхід не виконано. Підключіться до облікового запису лобі, щоб керувати ним тут."
+
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "not started"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -38584,6 +38701,7 @@ msgstr "ще ніде"
 msgid "number"
 msgstr "число"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Number"
 msgstr ""
@@ -40125,6 +40243,7 @@ msgstr "Вивід"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "Output folder"
 msgstr "Папка виводу"
@@ -40823,6 +40942,10 @@ msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a feature, then click the map to place one. Escape stops placing."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Pick a folder of maps…"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
@@ -44144,6 +44267,10 @@ msgstr "Прибрати {item}"
 msgid "Remove {itemLabel} from queue"
 msgstr "Прибрати {itemLabel} з черги"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove {label}"
+msgstr ""
+
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
 msgid "Remove {label} from this build menu"
@@ -44250,6 +44377,10 @@ msgstr "Прибрати з обраного"
 #, fuzzy
 msgid "Remove from queue"
 msgstr "Прибрати з черги"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove item {n}"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -44557,6 +44688,7 @@ msgstr "Рендери"
 msgid "Reopen the seed and rules this project was made from, to change one and replay it"
 msgstr "Знову відкрити сід і правила, з яких зроблено цей проєкт, щоб змінити щось і повторити"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
 msgid "Reorder {label}, {position} of {total}"
@@ -47022,6 +47154,10 @@ msgstr "Секунди на повернення в стан спокою піс
 msgid "section"
 msgstr "розділ"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Section"
+msgstr ""
+
 #: src/workshop/pages/components/CommandPalette.tsx
 #, fuzzy
 msgid "Sections"
@@ -47178,6 +47314,10 @@ msgstr "Виберіть розмову."
 #, fuzzy
 msgid "Select a file to preview it."
 msgstr "Виберіть файл для попереднього перегляду."
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Select a folder of maps"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/direct/HostRoomForm.tsx
@@ -48506,6 +48646,7 @@ msgstr "Пострілів у черзі"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Show"
@@ -48880,6 +49021,10 @@ msgstr "Показується поруч із карткою брифінгу: 
 msgid "Shown over the unit"
 msgstr "Показується над юнітом"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Shown under"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Shows how many frames a second each 3D view draws, in its bottom right corner."
@@ -48955,6 +49100,10 @@ msgstr "відео бічної графіки"
 #, fuzzy
 msgid "Side panel"
 msgstr "Бічна панель"
+
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Side to keep"
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -49742,10 +49891,22 @@ msgstr "Джерела"
 msgid "south"
 msgstr "південь"
 
+#: src/mapconv/symmetryText.ts
+msgid "South"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "South east"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "south edge"
 msgstr "південний край"
+
+#: src/mapconv/symmetryText.ts
+msgid "South west"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50646,6 +50807,7 @@ msgstr "Залишається вертикальним"
 msgid "steady load"
 msgstr "стале навантаження"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "Step"
@@ -51169,6 +51331,10 @@ msgstr "Режим симетрії"
 msgid "Symmetry options"
 msgstr "Параметри симетрії"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Symmetry preview"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "Symmetry: a new piece gets a twin or a ring of copies, which follow it (M)"
@@ -51221,6 +51387,10 @@ msgstr "Тег"
 msgid "Tags"
 msgstr "Теги"
 
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Take"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Take {def} off {participantName}'s start"
@@ -51265,6 +51435,10 @@ msgstr "Зліт і посадка"
 #, fuzzy
 msgid "Take only the parts you want. Everything you leave unticked stays as you have it."
 msgstr "Беріть лише потрібні частини. Усе, що ви не позначите, залишиться як є."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Take over mapoptions.lua"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -51700,6 +51874,7 @@ msgstr "Тестування сценарію тут залишає скомпі
 msgid "text"
 msgstr "текст"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Text"
 msgstr ""
@@ -54260,6 +54435,10 @@ msgstr "Не вдалося прочитати мінімапу: {failure}"
 msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
 msgstr ""
 
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "The minimap only"
+msgstr ""
+
 #: src/downloads/failureReason.ts
 #, fuzzy
 msgid "the mirror"
@@ -56736,6 +56915,14 @@ msgstr "Не вдалося відкрити цю мапу."
 msgid "This map could not be read."
 msgstr "Не вдалося прочитати цю мапу."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has its own mapoptions.lua, shown read only. Taking it over rewrites it, and the comments and code in it are lost."
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has no options."
+msgstr ""
+
 #: src/placement/LayoutControls.tsx
 #, fuzzy
 msgid "This map has no water on it: nothing on it is below the waterline, and its lowest ground is {lowest} elmos. Every building here that needs water is refused wherever it stands, marked in cyan. This blueprint wants a map with a coast rather than a different spot on this one."
@@ -58859,6 +59046,10 @@ msgstr "дві точки на відстані {distance} elmo, у {ax}, {az} �
 msgid "Two wheels on one side are the same distance front to back, so which axle each is on is unknown and no plan is proposed."
 msgstr "Два колеса з одного боку на однаковій відстані спереду назад, тому невідомо, на якій осі кожне, і жоден план не пропонується."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Type"
+msgstr ""
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Type {username} to confirm"
@@ -60771,6 +60962,10 @@ msgstr "чекати на гравця"
 msgid "Wait for them"
 msgstr "Чекати на них"
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "waiting"
+msgstr ""
+
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
 msgid "Waiting"
@@ -61236,6 +61431,10 @@ msgstr "Досвід мандрів"
 #, fuzzy
 msgid "west"
 msgstr "захід"
+
+#: src/mapconv/symmetryText.ts
+msgid "West"
+msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -62582,6 +62781,10 @@ msgid "Write loader"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Write map options"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Write mapinfo.lua"
 msgstr "Записати mapinfo.lua"
@@ -62787,6 +62990,10 @@ msgid "Wrote the features as Lua"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the map options"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the start boxes"
 msgstr ""
 
@@ -62879,11 +63086,13 @@ msgstr "жовта зоря"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
 msgid "Yes"
 msgstr "Так"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Yes or no"
 msgstr ""

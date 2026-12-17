@@ -56,6 +56,7 @@ export function GameOptionsPanel({
   disabled,
   engineField,
   engineSummary,
+  title,
 }: {
   selectedGame?: GameItem | null;
   options: ConfigOption[];
@@ -73,6 +74,9 @@ export function GameOptionsPanel({
   engineField?: ReactNode;
   /** The picked engine, for the collapsed summary, when it is not the default. */
   engineSummary?: string;
+  /** A heading for options that are not a game's, such as a map's. The game's
+   *  name and the "Mod options" line are then left out. */
+  title?: string;
 }) {
   const { t } = useLingui();
   const groups = groupOptions(options);
@@ -82,7 +86,7 @@ export function GameOptionsPanel({
         onOptionValuesChange(resetOptionValues(members, optionValues))
     : undefined;
   const summary = [
-    selectedGame?.name ?? t`No game`,
+    ...(title ? [] : [selectedGame?.name ?? t`No game`]),
     changed > 0
       ? plural(changed, { one: "# option changed", other: "# options changed" })
       : t`default options`,
@@ -97,7 +101,7 @@ export function GameOptionsPanel({
       <div className="flex items-center gap-1 pr-3">
         <CollapsibleTrigger className="flex min-w-0 flex-1 items-baseline gap-3 rounded-lg px-4 py-3 text-left hover:bg-muted/30">
           <span className="text-sm font-semibold">
-            <Trans>Game options</Trans>
+            {title ?? <Trans>Game options</Trans>}
           </span>
           <span className="truncate text-xs text-muted-foreground">
             {summary}
@@ -106,7 +110,7 @@ export function GameOptionsPanel({
         {resetGroup && !disabled && (
           <GroupReset
             count={changed}
-            label={t`Game options`}
+            label={title ?? t`Game options`}
             onConfirm={() => resetGroup(options)}
           />
         )}
@@ -133,9 +137,11 @@ export function GameOptionsPanel({
             </p>
           ) : (
             <>
-              <div className="mb-2 text-[11px] uppercase tracking-wide text-muted-foreground">
-                <Trans>Mod options</Trans>
-              </div>
+              {!title && (
+                <div className="mb-2 text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <Trans>Mod options</Trans>
+                </div>
+              )}
               <ModOptionGroups
                 options={options}
                 readValue={(o) => optionValues[o.key]}

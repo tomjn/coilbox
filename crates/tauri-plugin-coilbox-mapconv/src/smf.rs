@@ -205,6 +205,153 @@ pub fn read_smf_grass(path: &std::path::Path) -> Result<Option<(u32, u32, Vec<u8
     Ok(None)
 }
 
+const OFF_TYPEMAP_PTR: usize = 56;
+const OFF_TILES_PTR: usize = 60;
+const OFF_MINIMAP_PTR: usize = 64;
+const OFF_FEATURES_PTR: usize = 72;
+/// The 1024 by 1024 level of the DXT1 minimap, at half a byte a pixel.
+const MINIMAP_LEN: usize = 1024 * 1024 / 2;
+
+/// The header and the file behind it, for reading the blocks it points at.
+struct Smf {
+    file: std::fs::File,
+    head: [u8; HEADER_LEN as usize],
+    size: u64,
+}
+
+impl Smf {
+    fn open(path: &std::path::Path) -> Result<Smf, String> {
+        use std::io::Read;
+        let mut file = std::fs::File::open(path)
+            .map_err(|e| format!("could not open {}: {e}", path.display()))?;
+        let size = file
+            .metadata()
+            .map_err(|e| format!("could not read {}: {e}", path.display()))?
+            .len();
+        let mut head = [0u8; HEADER_LEN as usize];
+        file.read_exact(&mut head)
+            .map_err(|_| "file too small to be an SMF".to_string())?;
+        parse_smf_header(&head)?;
+        Ok(Smf { file, head, size })
+    }
+
+    fn pointer(&self, at: usize) -> u64 {
+        u64::from(u32::from_le_bytes(std::array::from_fn(|i| {
+            self.head[at + i]
+        })))
+    }
+
+    /// `len` bytes at `offset`, or an error naming `what` when the file ends
+    /// before they do.
+    fn bytes(&mut self, offset: u64, len: u64, what: &str) -> Result<Vec<u8>, String> {
+        use std::io::{Read, Seek, SeekFrom};
+        let short = || format!("the SMF ends before its {what} does");
+        if offset.saturating_add(len) > self.size {
+            return Err(short());
+        }
+        let mut bytes = vec![0u8; len as usize];
+        self.file
+            .seek(SeekFrom::Start(offset))
+            .and_then(|_| self.file.read_exact(&mut bytes))
+            .map_err(|_| short())?;
+        Ok(bytes)
+    }
+}
+
+/// A compiled map's type map: `mapx / 2` by `mapy / 2` bytes, north row first.
+pub fn read_smf_types(path: &std::path::Path) -> Result<(u32, u32, Vec<u8>), String> {
+    let mut smf = Smf::open(path)?;
+    let info = parse_smf_header(&smf.head)?;
+    let (width, height) = ((info.mapx / 2).max(0), (info.mapy / 2).max(0));
+    let offset = smf.pointer(OFF_TYPEMAP_PTR);
+    let types = smf.bytes(offset, width as u64 * height as u64, "type map")?;
+    Ok((width as u32, height as u32, types))
+}
+
+/// The DXT1 blocks of the minimap's largest level, 1024 by 1024 pixels.
+pub fn read_smf_minimap(path: &std::path::Path) -> Result<Vec<u8>, String> {
+    let mut smf = Smf::open(path)?;
+    let offset = smf.pointer(OFF_MINIMAP_PTR);
+    smf.bytes(offset, MINIMAP_LEN as u64, "minimap")
+}
+
+/// The NUL terminated name at `at`, and where the next thing starts.
+fn name_at(smf: &mut Smf, at: u64, what: &str) -> Result<(String, u64), String> {
+    let mut name = Vec::new();
+    let mut next = at;
+    loop {
+        let byte = smf.bytes(next, 1, what)?[0];
+        next += 1;
+        if byte == 0 {
+            return Ok((String::from_utf8_lossy(&name).into_owned(), next));
+        }
+        name.push(byte);
+    }
+}
+
+/// The `.smt` files the map's tiles are in, as the SMF names them.
+pub fn read_smf_tile_files(path: &std::path::Path) -> Result<Vec<String>, String> {
+    let what = "list of tile files";
+    let mut smf = Smf::open(path)?;
+    let mut at = smf.pointer(OFF_TILES_PTR);
+    let count = i32::from_le_bytes(std::array::from_fn({
+        let head = smf.bytes(at, 8, what)?;
+        move |i| head[i]
+    }));
+    at += 8;
+    let mut names = Vec::new();
+    for _ in 0..count {
+        // Each entry is its tile count, then its name.
+        let (name, next) = name_at(&mut smf, at + 4, what)?;
+        names.push(name);
+        at = next;
+    }
+    Ok(names)
+}
+
+/// One feature the SMF places. `rotation` is the number as stored.
+#[derive(Debug, PartialEq)]
+pub struct SmfFeature {
+    pub name: String,
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+    pub rotation: f32,
+}
+
+/// The features the SMF places, in the order it lists them.
+pub fn read_smf_features(path: &std::path::Path) -> Result<Vec<SmfFeature>, String> {
+    let what = "features";
+    let mut smf = Smf::open(path)?;
+    let mut at = smf.pointer(OFF_FEATURES_PTR);
+    let head = smf.bytes(at, 8, what)?;
+    let int = |b: &[u8], o: usize| i32::from_le_bytes(std::array::from_fn(|i| b[o + i]));
+    let (types, count) = (int(&head, 0), int(&head, 4));
+    at += 8;
+    let mut names = Vec::new();
+    for _ in 0..types {
+        let (name, next) = name_at(&mut smf, at, what)?;
+        names.push(name);
+        at = next;
+    }
+    let records = smf.bytes(at, count.max(0) as u64 * 24, what)?;
+    Ok(records
+        .as_chunks::<24>()
+        .0
+        .iter()
+        .filter_map(|r| {
+            let float = |o: usize| f32::from_le_bytes(std::array::from_fn(|i| r[o + i]));
+            Some(SmfFeature {
+                name: names.get(usize::try_from(int(r, 0)).ok()?)?.clone(),
+                x: float(4),
+                y: float(8),
+                z: float(12),
+                rotation: float(16),
+            })
+        })
+        .collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

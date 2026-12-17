@@ -35,6 +35,7 @@ const MAP_INFO = {
 
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcListMaps: async () => ({ maps: [] }),
   mcDecompile: async () => ({
     directory: "/maps/coast.sdd/maps",
     smfPath: "/maps/coast.sdd/maps/coast.smf",
@@ -173,7 +174,11 @@ describe("Decompile page settings", () => {
         name: "Add terrain type",
       }),
     ];
-    expect(controls.filter((c) => !c.disabled)).toEqual([]);
+    // Take belongs to the next run, not to the map that was read.
+    const read = controls.filter(
+      (c) => c.getAttribute("aria-label") !== "Take",
+    );
+    expect(read.filter((c) => !c.disabled)).toEqual([]);
   });
 
   it("puts the height range and size in the Terrain section", async () => {

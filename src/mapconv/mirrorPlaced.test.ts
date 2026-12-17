@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import { emptyMapDoc, type MapDoc } from "./mapDoc";
+import { type KeepRule, mirrorDoc, mirrorStartRows } from "./mirrorPlaced";
+
+const WEST: KeepRule = {
+  symmetry: "eastWest",
+  keep: "west",
+  worldWidth: 1024,
+  worldHeight: 1024,
+};
+const QUARTER: KeepRule = {
+  ...WEST,
+  symmetry: "quarterTurn",
+  keep: "northWest",
+};
+
+const square = (x: number, z: number) => [
+  { x, z },
+  { x: x + 100, z },
+  { x: x + 100, z: z + 100 },
+  { x, z: z + 100 },
+];
+
+const doc = (): MapDoc => ({
+  ...emptyMapDoc(),
+  metalSpots: [
+    { x: 100, z: 200, metal: 2 },
+    { x: 900, z: 900, metal: 5 },
+  ],
+  features: [
+    { name: "tree", x: 100, z: 300, rot: 90 },
+    { name: "rock", x: 800, z: 300, rot: 0 },
+  ],
+  startBoxes: [
+    {
+      nameLong: "West",
+      nameShort: "W",
+      startPoints: [{ x: 150, z: 150 }],
+      boxes: [square(100, 100)],
+    },
+    {
+      nameLong: "East",
+      nameShort: "E",
+      startPoints: [{ x: 700, z: 800 }],
+      boxes: [square(650, 750)],
+    },
+  ],
+});
+
+describe("mirrorDoc under a left to right mirror", () => {
+  const made = mirrorDoc(doc(), WEST);
+
+  it("keeps the west, drops the east and puts copies in its place", () => {
+    expect(made.metalSpots).toEqual([
+      { x: 100, z: 200, metal: 2 },
+      { x: 924, z: 200, metal: 2 },
+    ]);
+    expect(made.features).toEqual([
+      { name: "tree", x: 100, z: 300, rot: 90 },
+      { name: "tree", x: 924, z: 300, rot: 270 },
+    ]);
+  });
+
+  it("gives the copied box the name of the box it replaces", () => {
+    expect(made.startBoxes.map((b) => b.nameLong)).toEqual(["West", "East"]);
+    expect(made.startBoxes[1].startPoints).toEqual([{ x: 874, z: 150 }]);
+    expect(made.startBoxes[1].boxes[0]).toContainEqual({ x: 924, z: 100 });
+  });
+
+  it("answers the same document once it is symmetric", () => {
+    expect(mirrorDoc(made, WEST)).toBe(made);
+  });
+});
+
+describe("mirrorDoc under a quarter turn", () => {
+  const made = mirrorDoc(doc(), QUARTER);
+
+  it("keeps one quarter and turns it into the other three", () => {
+    expect(made.metalSpots).toEqual([
+      { x: 100, z: 200, metal: 2 },
+      { x: 824, z: 100, metal: 2 },
+      { x: 924, z: 824, metal: 2 },
+      { x: 200, z: 924, metal: 2 },
+    ]);
+    expect(made.features.map((f) => f.name)).toEqual([
+      "tree",
+      "tree",
+      "tree",
+      "tree",
+    ]);
+    expect(made.startBoxes).toHaveLength(4);
+    expect(made.startBoxes.slice(0, 2).map((b) => b.nameLong)).toEqual([
+      "West",
+      "East",
+    ]);
+  });
+});
+
+describe("mirrorStartRows", () => {
+  const rows = [
+    { x: "100", z: "200" },
+    { x: "900", z: "900" },
+    { x: "", z: "" },
+  ];
+
+  it("replaces the other side's row and leaves a blank one", () => {
+    expect(mirrorStartRows(rows, WEST)).toEqual([
+      { x: "100", z: "200" },
+      { x: "924", z: "200" },
+      { x: "", z: "" },
+    ]);
+  });
+
+  it("adds the rows a quarter turn needs", () => {
+    expect(mirrorStartRows(rows, QUARTER)).toHaveLength(5);
+  });
+});
