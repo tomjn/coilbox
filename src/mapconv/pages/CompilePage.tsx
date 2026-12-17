@@ -150,6 +150,7 @@ import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
 import type { Heights } from "../playability";
 import { type ProblemPlace, unfitSpotText } from "../problems";
+import { useProjectMapinfo } from "../projectMapinfo";
 import { useMapProjects } from "../projects";
 import type { PackageFormat } from "../publishName";
 import {
@@ -417,6 +418,7 @@ export default function CompilePage() {
   const [groundAfterCompile, setGroundAfterCompile] = useState(
     () => draft.groundAfterCompile,
   );
+  const keptMapinfo = useProjectMapinfo(outDir, mapinfo, groundDetail);
   const [openSections, setOpenSections] = useState<
     Partial<Record<SectionKey, boolean>>
   >({});
@@ -1017,6 +1019,21 @@ export default function CompilePage() {
     }
   }
 
+  /**
+   * A project opened from its card: the form gets that project's own map info
+   * and ground detail. The draft already holds them for the map last worked on.
+   */
+  function openMapinfo(dir: string) {
+    if (dir === draft.outDir) return;
+    const own = keptMapinfo(dir);
+    if (!own) {
+      void loadMapinfo(dir);
+      return;
+    }
+    setMapinfo(own.mapinfo);
+    setGroundDetail(own.ground);
+  }
+
   /** Writes mapinfo.lua. Resolves to whether it was written. */
   async function writeMapinfo(
     compiled: Compiled | null = result,
@@ -1362,6 +1379,7 @@ export default function CompilePage() {
       seedOutDir?: string;
       newProject?: boolean;
       groundDetail?: boolean;
+      openProject?: boolean;
     } | null;
     if (st?.seedOpts) {
       const o = st.seedOpts;
@@ -1371,6 +1389,7 @@ export default function CompilePage() {
       setMaintexture(o.maintexture);
       setOutSuffix(o.outSuffix);
       if (st.seedOutDir) setOutDir(st.seedOutDir);
+      if (st.openProject && st.seedOutDir) openMapinfo(st.seedOutDir);
       if (st.newProject) {
         // Nothing an earlier map set may be written into this one.
         setMapinfo(defaultMapinfoDraft);
@@ -1409,7 +1428,8 @@ export default function CompilePage() {
     setOutDir(dir);
     setOutSuffix(mapNameFromDir(dir));
     void pickTexture(`${dir}${sep}texture.png`, true);
-    void loadMapinfo(dir);
+    if (st?.openProject) openMapinfo(dir);
+    else void loadMapinfo(dir);
     // run once on mount for the incoming navigation state
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
