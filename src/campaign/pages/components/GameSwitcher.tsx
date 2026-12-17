@@ -1,8 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "@picoframe/frame";
 import { GameIcon } from "@/components/GameIcon";
-import { stripVersionSuffix } from "@/content/resolveContent";
-import type { CampaignGroup } from "../../listing";
+import { type CampaignGroup, gameLabel } from "../../listing";
 import type { ProgressFile } from "../../model";
 import { groupInProgress } from "../../status";
 
@@ -51,9 +50,4 @@ export function GameSwitcher({
       ))}
     </fieldset>
   );
-}
-
-/** A game's name without its version. A development copy says `$VERSION`. */
-function gameLabel(game: string): string {
-  return stripVersionSuffix(game.replace("$VERSION", ""));
 }
