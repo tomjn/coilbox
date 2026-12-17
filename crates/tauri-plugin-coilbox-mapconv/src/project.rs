@@ -174,7 +174,7 @@ pub fn create_generated_project(
         png::BitDepth::Eight,
         |y, row| {
             let (top, down) = sample(y, h, height);
-            for (pixel, &(left, over)) in row.chunks_exact_mut(3).zip(&across) {
+            for (pixel, &(left, over)) in row.as_chunks_mut::<3>().0.iter_mut().zip(&across) {
                 let at = (top * side + left) * 4;
                 let below = at + side * 4;
                 for (c, out) in pixel.iter_mut().enumerate() {
@@ -197,8 +197,9 @@ pub fn create_generated_project(
         |y, row| {
             let from = y as usize * row.len();
             // PNG holds a 16-bit sample high byte first.
-            for (out, word) in row.chunks_exact_mut(2).zip(heights[from..].chunks_exact(2)) {
-                out.copy_from_slice(&[word[1], word[0]]);
+            let words = heights[from..].as_chunks::<2>().0;
+            for (out, word) in row.as_chunks_mut::<2>().0.iter_mut().zip(words) {
+                *out = [word[1], word[0]];
             }
         },
     )?;
