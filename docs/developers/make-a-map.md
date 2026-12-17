@@ -1,0 +1,127 @@
+# Make a map from start to finish
+
+This guide follows one small map through every step, from an empty project to a map on the hub. It uses Mapping tools, so turn that on first: open Settings, then General, and under Tools turn on Mapping tools.
+
+The map in the pictures is Docs Valley, an island 4 by 4 in map size units. Each step names the part of the Compile page it uses. [Compile and decompile maps](mapping-tools.md) describes every part in more detail.
+
+## 1. Start a project
+
+1. Open Mapping tools > Projects.
+2. Select Start a new project.
+3. Under Start from, choose Generated land.
+4. Type a Map name. Coilbox makes a folder of that name inside Location.
+5. Choose the Width and Height, the Planet and the Land layout. The preview on the right changes as you go. Select the button beside Seed for different land of the same kind.
+6. Select Create project.
+
+![The Start a new project drawer with Generated land chosen, the fields on the left and a preview of an island on the right.](/screenshots/make-a-map/01-new-project.jpg)
+
+Image files starts from a ground picture you painted yourself, and Blank map starts from flat ground of one colour. The steps after this one are the same whichever you choose.
+
+The map opens on the Compile page. The 3D view in the middle is the stage, the tools run down its left side, and the panel on the right holds the map's settings.
+
+## 2. Shape the ground
+
+1. Open Terrain in the panel.
+2. Min height is how deep the lowest ground goes, and Max height how high the highest ground stands, in elmos. Below 0 is under water.
+3. Drag the Sea level slider to flood more or less of the map. It changes both heights at once, and says how much of the map is under water.
+
+![The Terrain section with the sea level raised so that 64.7% of the map is under water, and the island smaller on the stage.](/screenshots/make-a-map/02-sea-level.jpg)
+
+The stage draws the ground at the heights the compile will write. The line at the bottom left gives the position, height and slope under the pointer.
+
+## 3. Give the ground its close up look
+
+Ground detail is the small textures repeated over the ground, so it stays sharp when players zoom in.
+
+1. Open Ground detail.
+2. Each of the four channels has a Texture, a Tile size and a Strength. Coilbox puts rock on cliffs, pebbles on slopes, ground on the flats and shore by the water.
+3. Scroll in on the stage to see the result up close.
+
+![The stage zoomed in on a hillside, with the Ground detail section open showing Rock, Pebbles, Ground and Shore.](/screenshots/make-a-map/03-ground-detail.jpg)
+
+Write > Write ground detail in the action bar writes these textures into the map. A project started from generated land writes them by itself after its first compile.
+
+## 4. Set the sky, sun and water
+
+1. Select the Sun tool on the rail.
+2. Drag on the stage. Left and right turn the sun around the map, and up and down raise and lower it. The Direction and Height at the top of the panel follow.
+3. Open Sky and light and Water for the colours, fog and clouds, and the water's colour and depth.
+
+![The Sun tool on, with the sun low in the sky and the hills shaded from one side.](/screenshots/make-a-map/04-sun.jpg)
+
+## 5. Place metal, with symmetry
+
+Most maps give both sides the same ground and the same metal. Set the symmetry first, so the tools copy what you place.
+
+1. Open Symmetry and choose Left to right.
+2. To make the ground itself symmetric, choose the Side to keep and select Make symmetric. The stage shows a preview. Select Keep in the action bar to write it, or Cancel to throw it away.
+
+![The symmetry preview, with the western half of the island mirrored onto the east and Keep and Cancel in the action bar.](/screenshots/make-a-map/05a-symmetry-preview.jpg)
+
+3. Open Metal in the panel. Set Maximum metal and Extractor radius to suit your game.
+4. Select the Metal tool on the rail.
+5. Type an amount in Metal, then click the ground to place a spot. With Mirror what I place on, each spot gets a copy on the other side.
+
+![Six metal spots on the island, three on each side of the axis, each with a ring for the extractor's reach, and the list of spots in the panel.](/screenshots/make-a-map/05-metal.jpg)
+
+Drag a spot to move it, and press Delete to remove it. Even out sets spots that are close to the middle amount to that amount. Under Write the spots as, Metal map image puts the spots into the compiled map, and Zero-K layout file writes the file Zero-K reads.
+
+## 6. Draw start boxes and set start positions
+
+1. Select the Start boxes tool on the rail.
+2. Drag on the ground to draw a box. With the mirror on, the other side gets one too. Boxes are named after where they are, such as North west.
+3. Select Add start point, then click inside the box. The copy gets its own start point.
+4. Select Use the start points as start positions. The numbered markers stand on the map.
+
+![Two start boxes, North west and North east, each with a start point, and start markers 1 and 2 standing in them.](/screenshots/make-a-map/06-start-boxes.jpg)
+
+Write the Zero-K start box file writes the boxes for games that read them, and Copy as SPADS commands copies them for a battle room.
+
+## 7. Place and scatter features
+
+1. Turn on the Features layer above the stage, and pick the game whose features you want beside it.
+2. Select the Features tool on the rail, then Scatter.
+3. Open Pick a feature and choose a tree. Search narrows the list.
+4. Drag over the ground. Trees fill the ground under the brush, and stay out of the water while Keep out of water is on.
+
+![The island covered in fir trees on both sides, with the Scatter panel showing treetype10 and 149 placed.](/screenshots/make-a-map/07-features.jpg)
+
+Place puts one feature where you click. From image scatters features from a picture you painted. Write the features chooses whether they go in the map file or in Lua that places them when the match starts.
+
+## 8. Read the layers and the problems list
+
+The layer switches above the stage show what the map holds. Slope colours steep ground red, and Passable shows where a kind of unit cannot go.
+
+![The Slope layer on, with the steep middle of the island red and the flat shores clear.](/screenshots/make-a-map/08b-slope.jpg)
+
+The problems count in the action bar lists what is wrong with the map. Select it to see the list, and Show to go to each problem. A new project has no name or version yet, so it starts with those two.
+
+![The problems list open, saying the map has no name and no version, each with a Show button.](/screenshots/make-a-map/08-problems.jpg)
+
+1. Select Show beside each problem.
+2. For the name and version, type a Name and a Version in Map info.
+3. Select Compile. The run state at the left says when the map was compiled.
+
+A warning lets you carry on. An error turns off Package, Publish and Test play until you fix it. Playability in the panel measures the compiled map with a game's units.
+
+## 9. Test play
+
+1. Select the arrow beside Test play.
+2. Choose the Game, and the AI to play Against, or tick Look around alone.
+3. Select Test play.
+
+![The Test play options, with Beyond All Reason as the game and BARbarIAn as the opponent.](/screenshots/make-a-map/09-test-play.jpg)
+
+Coilbox compiles the map if it has changed, writes its files, packages and installs it, then starts a match on it. Quit the game to come back.
+
+## 10. Package and publish
+
+1. Choose `.sdz` or `.sd7` beside Package. An `.sd7` is smaller and takes longer to write.
+2. Select Package. The archive is written into the output folder.
+3. Select Install to copy it into your maps folder, so your games can load it.
+4. Sign in to the hub, then select Publish. The panel shows the file, its size and whether the hub already has a version of the map. Change Version if you need to.
+5. Select the Publish button at the bottom of the panel to send it.
+
+![The Publish panel for Docs Valley 1.0, showing that the hub has no version of the map yet, the file name, its size and the hub address.](/screenshots/make-a-map/10-publish.jpg)
+
+The hub keeps each version, so raise the Version in Map info before you publish a changed map.
