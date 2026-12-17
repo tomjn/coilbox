@@ -34,7 +34,6 @@ import { describeError } from "@/i18n/uiError";
 import { refIsVideo } from "@/lib/assetUrl";
 import { createDocumentSaver, type DocumentSaver } from "@/lib/documentSaver";
 import { usePreferredTarget } from "@/play/config";
-import type { SkirmishDraft } from "@/play/drafts";
 import { initialParticipants } from "@/play/participants";
 import { type SkirmishPreset, useSkirmishPresets } from "@/play/presets";
 import { defaultRelease } from "@/scenario/release";
@@ -52,7 +51,11 @@ import { campaignUnplayableReason } from "../listing";
 import { campaignLocations } from "../map/locations";
 import { useCampaignMap } from "../map/useCampaignMap";
 import { campaignMediaFiles, deleteUnnamedMedia } from "../media";
-import { missionFromScenario, scenarioAttachment } from "../missionScenario";
+import {
+  missionFromScenario,
+  scenarioAttachment,
+  snapshotPreset,
+} from "../missionScenario";
 import type { Campaign, CampaignMission } from "../model";
 import { CampaignAccentField } from "./components/CampaignAccentField";
 import { CampaignImage, CampaignImageField } from "./components/CampaignImage";
@@ -85,21 +88,12 @@ const COLOUR_PAUSE_MS = 400;
 
 /** Build a fresh mission from a preset, deep-copying its setup into the snapshot. */
 function missionFromPreset(preset: SkirmishPreset): CampaignMission {
-  // structuredClone so the snapshot is a true copy — later preset edits never
-  // reach through into an already-attached mission.
-  const snapshot: SkirmishDraft = structuredClone({
-    participants: preset.participants,
-    gameName: preset.gameName,
-    mapName: preset.mapName,
-    startPosType: preset.startPosType,
-    modOptionValues: preset.modOptionValues,
-  });
   return {
     id: crypto.randomUUID(),
     title: preset.name,
     briefing: "",
     objectives: [],
-    snapshot,
+    snapshot: snapshotPreset(preset),
     disabledUnits: [],
     skippable: false,
   };

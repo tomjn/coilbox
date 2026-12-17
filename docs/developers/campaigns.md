@@ -24,6 +24,10 @@ The **Campaign builder** is hidden until you turn on **Mission builders** in Set
 
 A mission's skirmish setup is a **snapshot**: when you attach a preset to a mission, its full configuration (map, game, participants, start positions, mod options) is copied in at that point. Editing the source preset later does not change missions that already used it — a campaign always plays the setup it was authored with.
 
+### Give a mission the setup from a preset
+
+Open the mission's editor, open **Scenario** and select **Use preset**. It is there for a mission with no scenario attached. The mission takes the preset's game, map, opponents, start positions and mod options. It keeps its title, briefing, objectives, pictures, unit restrictions and release status. If the mission already has a game or map, coilbox asks before replacing them.
+
 ### Mission media
 
 Missions carry more than a still panorama:
@@ -79,7 +83,7 @@ Releasing a campaign with unfinished missions does not put their scenarios on th
 4. Share the campaign. Players can play the first mission and see what is coming.
 5. When the next mission is finished, set it to Ready and share the campaign again.
 
-To fill in a blank mission, open its editor and use **Attach scenario**. That gives it the scenario's game and map and leaves its status alone. You cannot put a preset into a blank mission. Add a mission that uses a preset with **From preset**, and delete the blank one.
+To fill in a blank mission, open its editor and use **Attach scenario**. That gives it the scenario's game and map and leaves its status alone. To give it a preset's setup instead, [use a preset](#give-a-mission-the-setup-from-a-preset).
 
 A campaign with no Ready missions cannot be played. Neither can one where a Ready mission has no game or no map. Both are marked **Draft** in Campaign builder's list and on the Campaigns page. This is not the same as the Draft status, which belongs to one mission and does not stop players playing the rest.
 
