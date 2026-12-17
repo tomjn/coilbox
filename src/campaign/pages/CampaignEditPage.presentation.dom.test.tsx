@@ -48,6 +48,25 @@ vi.mock("../campaigns", () => ({
   refreshCampaigns: async () => [],
 }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openDialog }));
+// The window's close request, which Tauri hands to the page and waits on.
+const { closeHandlers, unlisten } = vi.hoisted(() => ({
+  closeHandlers: [] as Array<(event: object) => Promise<void>>,
+  unlisten: vi.fn(),
+}));
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({
+    onCloseRequested: async (handler: (event: object) => Promise<void>) => {
+      closeHandlers.push(handler);
+      return () => {
+        closeHandlers.splice(closeHandlers.indexOf(handler), 1);
+        unlisten();
+      };
+    },
+  }),
+}));
+const closeRequested = async () => {
+  for (const handler of closeHandlers) await handler({});
+};
 vi.mock("@/scenario/scenarios", () => ({
   useScenarios: () => ({ scenarios: [], loading: false }),
 }));
@@ -134,6 +153,7 @@ beforeEach(() => {
   campaignMediaDelete.mockClear();
   campaignImageImport.mockClear();
   drawerOpen.mockClear();
+  unlisten.mockClear();
   localStorage.clear();
 });
 
@@ -220,6 +240,39 @@ describe("the campaign's accent colour", () => {
 
     await waitFor(() => expect(campaignSave).toHaveBeenCalledTimes(1));
     expect(saved().accent).toBe("0 100% 50%");
+  });
+
+  // Quitting or reloading leaves the page mounted, so unmounting never runs.
+  it("writes the last colour when the page is hidden for a reload", async () => {
+    vi.useFakeTimers();
+    show();
+
+    drag("#110000", "#ff0000");
+    expect(campaignSave).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("pagehide"));
+
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+    expect(saved().accent).toBe("0 100% 50%");
+  });
+
+  it("writes the last colour when the window is asked to close, before it closes", async () => {
+    vi.useFakeTimers();
+    show();
+
+    drag("#ff0000");
+    expect(campaignSave).not.toHaveBeenCalled();
+    await act(() => closeRequested());
+
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+    expect(saved().accent).toBe("0 100% 50%");
+  });
+
+  it("stops listening for a close request once the page is left", async () => {
+    show().unmount();
+
+    await waitFor(() => expect(unlisten).toHaveBeenCalled());
+    expect(closeHandlers).toHaveLength(0);
   });
 
   it("writes the colour before opening the preview", async () => {

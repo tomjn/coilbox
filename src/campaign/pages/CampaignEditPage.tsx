@@ -32,6 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useUnitsyncThumbnails } from "@/content/config";
 import { describeError } from "@/i18n/uiError";
 import { refIsVideo } from "@/lib/assetUrl";
+import { onBeforeExit } from "@/lib/beforeExit";
 import { createDocumentSaver, type DocumentSaver } from "@/lib/documentSaver";
 import { usePreferredTarget } from "@/play/config";
 import { initialParticipants } from "@/play/participants";
@@ -250,6 +251,15 @@ export default function CampaignEditPage() {
   }, []);
   // Leaving the page does not wait for the pause.
   useEffect(() => writeNow, [writeNow]);
+  // Quitting or reloading leaves the page mounted, so it needs its own signal.
+  useEffect(
+    () =>
+      onBeforeExit(async () => {
+        writeNow();
+        await saver.current?.settled();
+      }),
+    [writeNow],
+  );
 
   // Seed the editable copy once the (local) campaign for this id is available,
   // and re-seed if the route id changes under the same component instance.
