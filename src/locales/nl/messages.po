@@ -5538,6 +5538,10 @@ msgid "{name} wants to be friends"
 msgstr "{name} wil vrienden worden"
 
 #: src/scenario/pages/ScenariosPage.tsx
+msgid "{name} was imported, but it is not released yet."
+msgstr ""
+
+#: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr "{name} is geïmporteerd, maar noemt geen spel en kaart, dus er valt nog niets te spelen."
@@ -18669,6 +18673,7 @@ msgid "Coming closer"
 msgstr "Komt dichterbij"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
 
@@ -22592,6 +22597,7 @@ msgstr "DPS geschaald naar metaalkosten van 100, zodat eenheden met verschillend
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Draft"
@@ -27694,6 +27700,7 @@ msgid "hidden"
 msgstr "verborgen"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
 msgid "Hidden"
@@ -32055,6 +32062,7 @@ msgstr "de ruimte vergrendelen"
 
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/components/ReleaseField.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -43696,6 +43704,7 @@ msgstr "Lezen."
 msgid "Reading…"
 msgstr "Lezen…"
 
+#: src/components/ReleaseField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battle/MemberRow.tsx
@@ -50969,6 +50978,10 @@ msgstr "Vaste bouwer, omdat {reason}."
 msgid "Stats"
 msgstr "Statistieken"
 
+#: src/components/ReleaseField.tsx
+msgid "Status"
+msgstr ""
+
 #: src/play/pages/components/GameChoiceOffer.tsx
 #, fuzzy
 msgid "Stay on {currentName}"
@@ -52350,6 +52363,10 @@ msgstr "Die tocht-id is bezet door een tocht die niet gelezen kon worden, dus er
 #, fuzzy
 msgid "That scenario file is damaged or incomplete."
 msgstr "Dat scenariobestand is beschadigd of onvolledig."
+
+#: src/scenario/pages/ScenariosPage.tsx
+msgid "That scenario is not released yet."
+msgstr ""
 
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
@@ -61793,6 +61810,10 @@ msgstr "Wat geen enkele client kan"
 #, fuzzy
 msgid "What people will see first"
 msgstr "Wat mensen het eerst zien"
+
+#: src/components/ReleaseField.tsx
+msgid "What players see"
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy

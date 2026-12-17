@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { ReleaseBadge } from "@/campaign/pages/components/ReleaseBadge";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -294,10 +295,16 @@ export default function ScenarioBuilderPage() {
               <span className="truncate text-sm font-medium">
                 {scenario.name}
               </span>
-              {draft && (
-                <Badge variant="outline" className="shrink-0 text-[10px]">
-                  <Trans>Draft</Trans>
-                </Badge>
+              {/* One badge: what the author chose, and only for a Ready one
+                  whether it is set up at all. */}
+              {scenario.release ? (
+                <ReleaseBadge release={scenario.release} />
+              ) : (
+                draft && (
+                  <Badge variant="outline" className="shrink-0 text-[10px]">
+                    <Trans>Draft</Trans>
+                  </Badge>
+                )
               )}
               {bundled && (
                 <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">

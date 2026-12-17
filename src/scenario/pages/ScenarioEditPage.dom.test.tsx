@@ -611,3 +611,48 @@ describe("a read-only scenario's editor route", () => {
     expect(screen.getByText(/can't be edited/)).toBeTruthy();
   });
 });
+
+describe("the release status (issue #6214)", () => {
+  function pick(field: RegExp, option: string) {
+    fireEvent.click(screen.getByRole("combobox", { name: field }));
+    fireEvent.click(screen.getByRole("option", { name: option }));
+  }
+  const shown = (field: RegExp) =>
+    screen.getByRole("combobox", { name: field }).textContent;
+
+  it("starts Draft on Hidden and Coming soon on Locked, and lets the author change it", () => {
+    edit(local);
+    expect(shown(/Status/)).toBe("Ready");
+    expect(
+      screen.queryByRole("combobox", { name: /What players see/ }),
+    ).toBeNull();
+
+    pick(/Status/, "Draft");
+    expect(shown(/What players see/)).toBe("Hidden");
+
+    pick(/Status/, "Coming soon");
+    expect(shown(/What players see/)).toBe("Locked");
+
+    pick(/What players see/, "Hidden");
+    expect(shown(/What players see/)).toBe("Hidden");
+    expect(shown(/Status/)).toBe("Coming soon");
+
+    pick(/Status/, "Ready");
+    expect(
+      screen.queryByRole("combobox", { name: /What players see/ }),
+    ).toBeNull();
+  });
+
+  it("still tests a scenario that is not Ready", () => {
+    edit({
+      ...local,
+      scenario: {
+        ...local.scenario,
+        release: { status: "draft", players: "hidden" },
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Test in game" }));
+
+    expect(opened.map((o) => o.title)).toEqual(["Test Beachhead in game"]);
+  });
+});

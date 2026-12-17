@@ -4560,6 +4560,10 @@ msgid "{name} wants to be friends"
 msgstr ""
 
 #: src/scenario/pages/ScenariosPage.tsx
+msgid "{name} was imported, but it is not released yet."
+msgstr ""
+
+#: src/scenario/pages/ScenariosPage.tsx
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr ""
 
@@ -15417,6 +15421,7 @@ msgid "Coming closer"
 msgstr ""
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
 
@@ -18665,6 +18670,7 @@ msgstr ""
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Draft"
 msgstr ""
@@ -22900,6 +22906,7 @@ msgid "hidden"
 msgstr ""
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 msgid "Hidden"
 msgstr ""
@@ -26493,6 +26500,7 @@ msgstr ""
 
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/components/ReleaseField.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -36113,6 +36121,7 @@ msgstr ""
 msgid "Reading…"
 msgstr ""
 
+#: src/components/ReleaseField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battle/MemberRow.tsx
@@ -42142,6 +42151,10 @@ msgstr ""
 msgid "Stats"
 msgstr ""
 
+#: src/components/ReleaseField.tsx
+msgid "Status"
+msgstr ""
+
 #: src/play/pages/components/GameChoiceOffer.tsx
 msgid "Stay on {currentName}"
 msgstr ""
@@ -43284,6 +43297,10 @@ msgstr ""
 
 #: src/scenario/transfer.ts
 msgid "That scenario file is damaged or incomplete."
+msgstr ""
+
+#: src/scenario/pages/ScenariosPage.tsx
+msgid "That scenario is not released yet."
 msgstr ""
 
 #: src/scenario/pages/ScenarioEditPage.tsx
@@ -51114,6 +51131,10 @@ msgstr ""
 
 #: src/hub/PublishSection.tsx
 msgid "What people will see first"
+msgstr ""
+
+#: src/components/ReleaseField.tsx
+msgid "What players see"
 msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx

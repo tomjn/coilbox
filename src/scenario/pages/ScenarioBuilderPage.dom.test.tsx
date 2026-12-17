@@ -383,6 +383,32 @@ describe("the map at the start of a scenario row", () => {
   });
 });
 
+describe("the release badge (issue #6214)", () => {
+  const released = (
+    loaded: LoadedScenario,
+    status: "draft" | "soon",
+    players: "locked" | "hidden",
+  ): LoadedScenario => ({
+    ...loaded,
+    scenario: { ...loaded.scenario, release: { status, players } },
+  });
+
+  it("shows the status and that players do not see it", () => {
+    show([released(setUp(), "draft", "hidden")]);
+
+    expect(screen.getByText("Draft")).toBeTruthy();
+    expect(screen.getByText("Hidden")).toBeTruthy();
+  });
+
+  it("replaces the not set up badge rather than joining it", () => {
+    show([released(local, "soon", "locked")]);
+
+    expect(screen.getByText("Coming soon")).toBeTruthy();
+    expect(screen.queryByText("Draft")).toBeNull();
+    expect(screen.queryByText("Hidden")).toBeNull();
+  });
+});
+
 // Issue #2178: a scenario missing a game or a map cannot be launched, and used
 // to look exactly like one that can.
 describe("the Draft badge", () => {
