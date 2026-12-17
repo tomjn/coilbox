@@ -30208,6 +30208,10 @@ msgstr "retningen er ikke tre tall med enhetslengde"
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr "spillet har ikke noe kortnavn Coilbox kjenner, så filen til widgeten har ingen plass å havne på"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -44984,6 +44988,10 @@ msgstr "Erstatte eksisterende mappe?"
 msgid "Replace media"
 msgstr "Erstatt medier"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Replace textures already there"
@@ -44993,6 +45001,10 @@ msgstr "Erstatt teksturer som allerede finnes"
 #, fuzzy
 msgid "Replace the map"
 msgstr "Erstatt kartet"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -45054,6 +45066,10 @@ msgstr "Erstatter ordrene til en gruppe og setter den i gang med de nye."
 #, fuzzy
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
 msgstr "Erstatter den faktiske rekkevidden i den avstandsavhengige skadeformelen når den er satt til en verdi som ikke er null."
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
+msgstr ""
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -60671,6 +60687,10 @@ msgstr "Bruk det"
 #, fuzzy
 msgid "Use its script"
 msgstr "Bruk skriptet"
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
+msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy

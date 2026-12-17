@@ -24984,6 +24984,10 @@ msgstr "its facing is not three numbers of unit length"
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr "its game has no short name coilbox knows, so the widget's file has no place to go"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr "Its game, map, opponents, start positions and mod options are replaced."
+
 #: src/lego/connectors.ts
 msgid "its id is not a name"
 msgstr "its id is not a name"
@@ -37189,6 +37193,10 @@ msgstr "Replace existing folder?"
 msgid "Replace media"
 msgstr "Replace media"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr "Replace setup"
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Replace textures already there"
 msgstr "Replace textures already there"
@@ -37196,6 +37204,10 @@ msgstr "Replace textures already there"
 #: src/conquest/pages/components/ImportMapForm.tsx
 msgid "Replace the map"
 msgstr "Replace the map"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
+msgstr "Replace this mission's setup with {presetName}?"
 
 #: src/lego/pages/components/ScriptTab.tsx
 msgid "Replace this script?"
@@ -37245,6 +37257,10 @@ msgstr "Replaces a group's orders and puts it in motion on the new ones."
 #: src/content/unitFieldNotes.ts
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
 msgstr "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
+msgstr "Replacing…"
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -50189,6 +50205,10 @@ msgstr "Use it"
 #: src/lego/pages/components/GameUnitBrowser.tsx
 msgid "Use its script"
 msgstr "Use its script"
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
+msgstr "Use preset"
 
 #: src/lego/pages/components/WorthSection.tsx
 msgid "Use saved table"
