@@ -6,7 +6,7 @@
  * "install it, or set the scenario up on a game you have" is two real choices,
  * and knowing which route a launch takes is the difference between testing the
  * mission and testing the generated game around it. A **player** on the
- * Scenarios page has a file someone sent them and often no editor at all, so
+ * Campaigns page has a file someone sent them and often no editor at all, so
  * the second choice is an instruction they cannot follow, and coilbox's own
  * plumbing (the test mutator, mission runtime versions) is not theirs to know
  * about. All a player can act on is "install that game" and "update coilbox".

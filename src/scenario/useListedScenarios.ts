@@ -6,8 +6,8 @@ import { useScenarios } from "./scenarios";
 import { isEditable } from "./storage";
 
 /**
- * Every stored scenario, and the ones of them the Scenarios page lists. Both
- * lists wait for the campaigns, or a campaign's own scenario would be listed
+ * Every stored scenario, and the standalone ones the Campaigns page lists.
+ * Both lists wait for the campaigns, or a campaign's own scenario would be listed
  * until they had loaded (issue #6214).
  */
 export function useListedScenarios() {
@@ -26,9 +26,8 @@ export function useListedScenarios() {
 }
 
 /**
- * Whether there is anything on the Scenarios page, which is what decides
- * whether a player sees it in the nav at all. Mirrors the Campaigns item, which
- * appears once a campaign exists.
+ * Whether the Campaigns page lists a standalone scenario, which shows its nav
+ * item to a player with no campaigns (`useHasMissions`).
  */
 export function useHasScenarios(): boolean {
   const { listed, loading } = useListedScenarios();

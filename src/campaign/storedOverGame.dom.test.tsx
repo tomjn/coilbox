@@ -50,8 +50,7 @@ vi.mock("./images", () => ({
 }));
 vi.mock("./units", () => ({ writeCarriedCopies: async () => {} }));
 
-import { scenarioPicks } from "../home/contentArt";
-import { campaignImageUrl, campaignMediaUrl } from "../lib/assetUrl";
+import { campaignMediaUrl } from "../lib/assetUrl";
 import { refreshCampaigns } from "./campaigns";
 import { duplicateCampaign } from "./duplicate";
 import {
@@ -184,18 +183,6 @@ describe("a stored campaign sharing a game campaign's id", () => {
       campaignMediaUrl("copy", "voice.ogg"),
     );
     expect(mocks.scenarioGameCampaignFile).not.toHaveBeenCalled();
-  });
-
-  it("has its stored art on the scenario's home card", async () => {
-    await shipInGame("cards");
-    await store("cards");
-    const url = campaignImageUrl("cards", "landing.png");
-
-    const campaigns = [{ campaign: campaignDocument("cards") }];
-    expect(scenarioPicks([{ scenario }], campaigns)[0]).toEqual({
-      kind: "image",
-      url,
-    });
   });
 
   it("does not have the game's dialogue clips written over its own", async () => {

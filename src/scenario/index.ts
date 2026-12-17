@@ -1,11 +1,11 @@
 import { msg, t } from "@lingui/core/macro";
 import type { FramePlugin } from "@picoframe/plugin-sdk";
-import { Flag, Target } from "lucide-react";
+import { Flag } from "lucide-react";
+import { makeLegacyRedirect } from "../content/pages/LegacyRedirect";
 import CoilMark from "../general/CoilMark";
 import { featureVisible, gateFeature } from "../general/features";
 import { lazyText } from "../i18n/pluginText";
 import { getCachedScenario, subscribeScenarios } from "./scenarios";
-import { useHasScenarios } from "./useListedScenarios";
 
 /**
  * The Scenarios plugin's frontend half: a **Scenario builder**, behind the mission builders toggle,
@@ -18,34 +18,14 @@ import { useHasScenarios } from "./useListedScenarios";
  * groups merge by id), and its routes are `gateFeature`-wrapped so a deep
  * link is not reachable while the toggle is off.
  *
- * The player-facing half is a Scenarios list that plays a scenario bare. It
- * joins the existing **Play** group (nav groups merge by id) beside Campaigns,
- * because a scenario is something you play rather than something you author,
- * and it is shown only once there is a scenario to play
- * ({@link useHasScenarios}). It is not behind a toggle.
+ * Players find standalone scenarios on the Campaigns page. Until issue #6241 they
+ * had their own page at `/scenarios`. That address still redirects, because
+ * shared links and a distribution's welcome page can hold it.
  */
 const scenarioPlugin: FramePlugin = {
   id: "scenario",
   version: "0.0.0",
   nav: [
-    {
-      id: "play",
-      label: lazyText(msg`Play`),
-      order: 5,
-      items: [
-        {
-          id: "scenario.list",
-          label: lazyText(msg`Scenarios`),
-          to: "/scenarios",
-          // Beside Campaigns (order 1) and before Conquest (order 2), which is
-          // where a one-off mission belongs. A fraction keeps it there without
-          // renumbering three other plugins' items.
-          order: 1.5,
-          icon: Target,
-          useVisible: useHasScenarios,
-        },
-      ],
-    },
     {
       id: "builder",
       label: lazyText(msg`Campaign builder`),
@@ -76,8 +56,7 @@ const scenarioPlugin: FramePlugin = {
   routes: [
     {
       path: "scenarios",
-      lazy: () => import("./pages/ScenariosPage"),
-      crumb: lazyText(msg`Scenarios`),
+      lazy: async () => ({ default: makeLegacyRedirect("/campaign") }),
     },
     {
       path: "scenario-builder",

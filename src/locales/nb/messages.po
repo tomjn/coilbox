@@ -5472,7 +5472,7 @@ msgstr "{name} er pålogget"
 msgid "{name} is part of {campaign}, so it is played there."
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 #, fuzzy
 msgid "{name} is ready to play."
 msgstr "{name} er klar til å spilles."
@@ -5545,11 +5545,11 @@ msgstr ""
 msgid "{name} wants to be friends"
 msgstr "{name} vil bli venn med deg"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} was imported, but it is not released yet."
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 #, fuzzy
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr "{name} ble importert, men oppgir verken spill eller kart, så det er ingenting å spille ennå."
@@ -26184,7 +26184,6 @@ msgid "From {fileName}"
 msgstr "Fra {fileName}"
 
 #: src/campaign/pages/components/ScenarioStage.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "From {fromGame}"
 msgstr "Fra {fromGame}"
@@ -37106,11 +37105,6 @@ msgstr "ikke noe scenario her lenger"
 msgid "No scenarios are ready to attach. Build one in the <0>Scenario builder</0> and give it a game and a map first."
 msgstr "Ingen scenarioer er klare til å knyttes til. Bygg et i <0>scenarioredigeringen</0> og gi det et spill og et kart først."
 
-#: src/scenario/pages/ScenariosPage.tsx
-#, fuzzy
-msgid "No scenarios are ready to play yet. Import one someone shared with you."
-msgstr "Ingen scenarioer er klare til å spilles ennå. Importer et som noen har delt med deg."
-
 #: src/campaign/pages/components/ScenarioPicker.tsx
 #, fuzzy
 msgid "No scenarios for {gameFilter}. <0>Show all</0>"
@@ -41649,9 +41643,7 @@ msgstr "Plater"
 #: src/placement/SurfaceBars.tsx
 #: src/play/index.ts
 #: src/runlite/index.ts
-#: src/scenario/index.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
 msgid "Play"
@@ -47039,7 +47031,6 @@ msgstr "scenarioer"
 
 #: src/hub/api.ts
 #: src/scenario/index.ts
-#: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "Scenarios"
 msgstr "Scenarioer"
@@ -50574,11 +50565,6 @@ msgstr "Sett den ved siden av byggingen"
 #, fuzzy
 msgid "Stand-in unit"
 msgstr "Stedfortrederenhet"
-
-#: src/scenario/pages/ScenariosPage.tsx
-#, fuzzy
-msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
-msgstr "Frittstående oppdrag: et kart, en startstyrke og noe å gjøre. Spill et alene, uten en kampanje rundt."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/campaign/pages/components/StandaloneCard.tsx

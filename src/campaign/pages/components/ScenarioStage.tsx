@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import { Diamond, Download, Loader2, Play } from "lucide-react";
-import { type Ref, useEffect, useRef } from "react";
+import { type ReactNode, type Ref, useEffect, useRef } from "react";
 import { GameIcon } from "@/components/GameIcon";
 import type { ScenarioObjective } from "../../../scenario/model";
 import type { LoadedScenario } from "../../../scenario/storage";
@@ -37,6 +37,7 @@ export function ScenarioStage({
   placement,
   onSelect,
   onEnter,
+  action,
   ref,
   wallRef,
 }: {
@@ -46,6 +47,8 @@ export function ScenarioStage({
   placement: WallPlacement;
   onSelect: (scenarioId: string) => void;
   onEnter: () => void;
+  /** Drawn at the end of the wall's heading row. */
+  action: ReactNode;
   /** The text and the button, which the page looks in for the first button. */
   ref: Ref<HTMLElement>;
   wallRef: Ref<HTMLDivElement>;
@@ -194,6 +197,7 @@ export function ScenarioStage({
         placement={placement}
         onSelect={onSelect}
         onEnter={onEnter}
+        action={action}
       />
     </div>
   );

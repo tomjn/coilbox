@@ -509,7 +509,7 @@ export function updateCandidate(
  * resolves to no candidate and the page is the page it always was.
  *
  * A scenario bundled on its own has no campaign progress to read, so its card
- * goes when the scenario's id is in `wins`, the record the Scenarios page writes
+ * goes when the scenario's id is in `wins`, the record the play drawer writes
  * when the player wins one (issue #3549).
  */
 export function startCandidate(
@@ -525,7 +525,6 @@ export function startCandidate(
       id: `start:scenario:${scenario.id}`,
       kind: "start",
       title: scenario.name,
-      // The Scenarios page's own second line for the same scenario.
       detail: `${scenario.setup.gameName} · ${scenario.setup.mapName}`,
       to: scenarioRoute(scenario.id),
       touchedAt: now,

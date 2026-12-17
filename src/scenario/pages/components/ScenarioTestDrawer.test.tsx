@@ -235,7 +235,7 @@ describe("the engine log after a scenario test run", () => {
 });
 
 /**
- * Issue #2164. The choice is offered by the same drawer the Scenarios page
+ * Issue #2164. The choice is offered by the same drawer the Campaigns page
  * opens, so a player pressing Play and an author testing a change pick their
  * difficulty in one place.
  */

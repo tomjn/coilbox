@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 /**
- * The Scenarios sidebar item follows what the page lists (issue #6214): a page
- * holding only Coming soon scenarios has it for their author and nobody else.
+ * Whether the Campaigns page lists a standalone scenario, which shows its sidebar
+ * item to a player with no campaigns. A Coming soon scenario counts for its
+ * author and nobody else (issue #6214).
  */
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";

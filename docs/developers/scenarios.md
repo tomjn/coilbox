@@ -2,7 +2,7 @@
 
 A **scenario** is authored content the engine plays: where the units start, what the zones are, what happens when the player reaches one, what they are being asked to do, and who says what along the way. Coilbox's campaigns stop at the engine boundary, so a campaign mission on its own is a skirmish setup with a briefing over it. A scenario is the other half, and it runs inside the game.
 
-The **Scenario builder** is hidden until you turn on **Mission builders** in Settings > General. It then appears in the sidebar as Campaign builder > **Scenarios**. A finished scenario that no campaign uses also shows up under Play > **Scenarios**.
+The **Scenario builder** is hidden until you turn on **Mission builders** in Settings > General. It then appears in the sidebar as Campaign builder > **Scenarios**. A finished scenario that no campaign uses also shows up on the Campaigns page, under Play > **Campaigns**.
 
 Two things to know before you spend an evening on this:
 
@@ -13,7 +13,7 @@ Two things to know before you spend an evening on this:
 
 Three words that sound alike and mean different things:
 
-- A **scenario** is the in-engine content. It carries its own skirmish setup (game, map, participants, mod options) alongside spawns, zones, triggers, objectives and dialogue. It is a standalone document, playable on its own from the Scenarios page unless a campaign uses it.
+- A **scenario** is the in-engine content. It carries its own skirmish setup (game, map, participants, mod options) alongside spawns, zones, triggers, objectives and dialogue. It is a standalone document, playable on its own from the Campaigns page unless a campaign uses it.
 - A **mission** wraps a scenario and adds presentation: the briefing text, panorama, side graphic, voiceover and cutscene the player sees before the engine starts. Missions live inside campaigns. See [Campaigns](campaigns.md).
 - A **campaign** is an ordered list of missions, unchanged by any of this.
 
@@ -39,17 +39,17 @@ Go to **Campaign builder > Scenarios** and press **New scenario**. Give it a nam
 
 ### Keep a scenario back until it is ready
 
-Under the description, **Status** says whether players can play the scenario. **Ready** is where it starts. Pick **Draft** while you are working on it, or **Coming soon** if it is planned. The Scenarios page does not list either kind to players.
+Under the description, **Status** says whether players can play the scenario. **Ready** is where it starts. Pick **Draft** while you are working on it, or **Coming soon** if it is planned. The Campaigns page does not show either kind to players.
 
 **What players see** appears when the status is not Ready. Its choices matter when you make a campaign mission from the scenario. In the campaign, **Locked** lists the mission with its label and **Hidden** leaves it out. For a scenario on its own, both look the same to players.
 
-You see more than players do. While **Mission builders** is on, the Scenarios page also lists your own Locked scenarios that no campaign uses, with their label and no Play button. Your Hidden ones are only in the scenario builder.
+You see more than players do. While **Mission builders** is on, the Campaigns page also shows your own Locked scenarios that no campaign uses, with their label and no Play button. Your Hidden ones are only in the scenario builder.
 
 ![The Status field set to Draft, with What players see beside it set to Hidden.](/screenshots/release-status.jpg)
 
 **Test in game** works whatever the status is. You can share a scenario that is not Ready as a code, a link or a file, so somebody else can work on it, but you cannot publish it to the community hub. Hidden does not take anything out of what you share, and versions of coilbox from before this setting offer the scenario as an ordinary one.
 
-The scenario builder's list shows the label on each row, with **Hidden** beside it when that is what you picked. A Ready scenario with no game or map also has a **Draft** label there, and the Scenarios page does not list it.
+The scenario builder's list shows the label on each row, with **Hidden** beside it when that is what you picked. A Ready scenario with no game or map also has a **Draft** label there, and the Campaigns page does not show it.
 
 Campaign missions have the same setting. A mission made from a scenario starts with the scenario's status and keeps its own after that. See [Release missions over time](campaigns.md#release-missions-over-time).
 
@@ -426,11 +426,11 @@ The button is disabled with a reason for the things you have to fix elsewhere: n
 
 Both the editor's drawer and the player's offer a difficulty, for a scenario that varies by one. See [Difficulty](#difficulty).
 
-**Play > Scenarios** is the player-facing half. It is for standalone scenarios. It lists every Ready scenario that names a game and a map and that no campaign uses, with its contents, and gives each one a **Play** button that runs the same pipeline. It also has its own **Import**, so a scenario someone sent you can be brought in and played without Mission builders or the editor. The sidebar item is hidden until there is at least one scenario to list.
+**Play > Campaigns** is where players find standalone scenarios. Each game's row of campaigns ends with a **Standalone scenarios** card, which shows every Ready scenario that names a game and a map and that no campaign uses. The selected one has a **Play** button that runs the same pipeline. There is an **Import** button there too, so a scenario someone sent you can be brought in and played without Mission builders or the editor. The sidebar item is hidden until there is at least one campaign or scenario to show.
 
-A scenario leaves this page as soon as a mission in one of the player's campaigns uses it. It is played through the campaign instead. That includes your own campaigns on your own machine. So you can release a campaign with unfinished missions, and their scenarios do not turn up here. A direct link to a Ready scenario still opens it.
+A scenario leaves that card as soon as a mission in one of the player's campaigns uses it. It is played through the campaign instead. That includes your own campaigns on your own machine. So you can release a campaign with unfinished missions, and their scenarios do not turn up there. A direct link to one opens the campaign that uses it.
 
-A player is told the same facts as an author in different words. "Install it from Content" is something anyone can do, so it is said either way, while "set the scenario up on a game you have", the test mutator and mission runtime versions are the author's and are not shown on the Scenarios page at all. A player is told that coilbox sets up what the game needs and leaves their copy of it alone.
+A player is told the same facts as an author in different words. "Install it from Content" is something anyone can do, so it is said either way, while "set the scenario up on a game you have", the test mutator and mission runtime versions are the author's and are not shown on the Campaigns page at all. A player is told that coilbox sets up what the game needs and leaves their copy of it alone.
 
 ## Share a scenario
 
@@ -438,7 +438,7 @@ A player is told the same facts as an author in different words. "Install it fro
 
 A scenario is the one shareable thing with no upper bound on size, because those clips travel inside it. A code is capped at 512 KB of content, which no amount of authoring will reach on its own (the Silence the Jericho mission below is a 3,155 character code, and copying it out to 581 triggers still only makes an 18,000 character one), but which 380 KB of portraits and voice clips passes by itself. When a scenario is past it, Share says so and offers the file alone, rather than handing you a code that would fail on the other end. A link is capped lower still, so a scenario with any real amount of media gets a code and a file but no link.
 
-**Import** reads any of them back, from either **Play > Scenarios** or the builder: paste a code into the box, or press **Import from file…**. It **always makes a new copy**: importing your own export gives you a second scenario with a new id, never an overwrite. Something that is not a coilbox scenario, is damaged, or was made by a newer coilbox is rejected with a reason rather than half-read. A clip an import cannot write, one over 16 MB for instance, is skipped and the line that named it loses it, rather than the whole scenario being refused.
+**Import** reads any of them back, from either **Play > Campaigns** or the builder: paste a code into the box, or press **Import from file…**. It **always makes a new copy**: importing your own export gives you a second scenario with a new id, never an overwrite. Something that is not a coilbox scenario, is damaged, or was made by a newer coilbox is rejected with a reason rather than half-read. A clip an import cannot write, one over 16 MB for instance, is skipped and the line that named it loses it, rather than the whole scenario being refused.
 
 If the scenario is played on a game or a map you do not have, import offers to download them first, the same way importing a campaign does. Nothing is written until they are both here, so cancelling leaves you with nothing to clean up.
 
@@ -448,11 +448,11 @@ The other way to ship one is to attach it to a campaign mission and bundle the c
 
 A [distribution profile](distribution-profile.md) can hand out scenarios the same way it hands out campaigns. Share the scenario, choose **Export as file**, and drop the `.json` into the portable `.coilbox/scenarios/` folder beside the executable, with any name you like. Coilbox lists it alongside the player's own, marked **Bundled**.
 
-Set the scenario's [status](#keep-a-scenario-back-until-it-is-ready) to Ready before you export it. Coilbox does not list a bundled scenario that is not Ready, on the Scenarios page or in the scenario builder.
+Set the scenario's [status](#keep-a-scenario-back-until-it-is-ready) to Ready before you export it. Coilbox does not list a bundled scenario that is not Ready, on the Campaigns page or in the scenario builder.
 
 A bundled scenario is read-only:
 
-- It plays from **Play > Scenarios** exactly as any other scenario does, unless a campaign uses it. Its dialogue portraits and voice clips travel inside the export file and are written out the first time it is played, so its radio messages have their pictures and voices.
+- It plays from **Play > Campaigns** exactly as any other scenario does, unless a campaign uses it. Its dialogue portraits and voice clips travel inside the export file and are written out the first time it is played, so its radio messages have their pictures and voices.
 - It cannot be edited or deleted. Opening its editor route says so instead of opening the editor, and the Scenario builder row has no Edit and no Delete.
 - It can still be **Shared**. Import the code or the file back and you have a local copy that is yours to change.
 
@@ -503,7 +503,7 @@ If the two ever do disagree, because the archive was built by hand or the docume
 
 **Silence the Jericho** is the first mission authored end to end in the Scenario builder, and you can download it as an export: [silence-the-jericho.json](/scenarios/silence-the-jericho.json).
 
-Importing it takes nothing but coilbox. Open **Play > Scenarios**, press **Import**, then **Import from file…** and pick it. With Mission builders on you can do the same from **Campaign builder > Scenarios** and get a scenario you can read and edit like any other.
+Importing it takes nothing but coilbox. Open Settings, then **Library > Import**, press **Open a file instead…** and pick it. With Mission builders on you can do the same from **Campaign builder > Scenarios** and get a scenario you can read and edit like any other.
 
 Playing it needs the game it was written for. That machine also needs, in this order:
 
@@ -512,7 +512,7 @@ Playing it needs the game it was written for. That machine also needs, in this o
 3. **The three adoption guards.** They are not upstream in Splinter Faction yet, so this repo keeps them as `scripts/sf-proof/splinterfaction-guards.patch`. Without them the game's own end conditions end the mission early, and its faction picker and start-spot picker run over the top of a mission that is already playing. See [running the proof yourself](mission-runtime.md#running-the-proof-yourself).
 4. **The map `AcidicQuarry 5.17`** in `maps/`. A scenario's zones are map coordinates, so this mission plays on that map and no other.
 
-With all four the mission appears under **Play > Scenarios** with a **Play** button, and **Test in game** in the editor runs the same pipeline.
+With all four the mission is on the **Standalone scenarios** card under **Play > Campaigns**, with a **Play** button, and **Test in game** in the editor runs the same pipeline.
 
 The export is built from `src/scenario/fixtures/jericho.json` by `bun scripts/build-jericho-export.mjs`, and `src/scenario/example.test.ts` fails if the two ever drift apart.
 

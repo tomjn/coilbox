@@ -252,51 +252,6 @@ const campaigns: Drawing = {
 };
 
 /**
- * A reticle over receding ground.
- *
- * A scenario is one objective on one piece of ground, so the drawing is an aimed
- * shot rather than a list. The perspective grid keeps it a place and not an
- * abstract target.
- */
-const scenarios: Drawing = {
-  pools: [
-    [198, 92, 118, 0.19],
-    [30, 190, 130, 0.08],
-  ],
-  paint: (p) => {
-    const horizon = 66;
-    const lanes = [-70, 0, 70, 140, 210, 280, 350, 420]
-      .map((x) => `<path d="M160 ${horizon} L${x} 210"/>`)
-      .join("");
-    const bands = [96, 118, 146, 182]
-      .map((y) => `<path d="M-10 ${y} L330 ${y}"/>`)
-      .join("");
-    const ticks = [
-      "M198 30 L198 48",
-      "M198 136 L198 154",
-      "M136 92 L154 92",
-      "M242 92 L260 92",
-    ]
-      .map((d) => `<path d="${d}"/>`)
-      .join("");
-    return (
-      `<g fill="none" stroke="${p.faint}" stroke-width="1" stroke-opacity="0.22">` +
-      lanes +
-      bands +
-      "</g>" +
-      `<g fill="none" stroke="${p.line}" stroke-width="1.5" stroke-opacity="0.45">` +
-      '<circle cx="198" cy="92" r="54"/>' +
-      '<circle cx="198" cy="92" r="34"/>' +
-      "</g>" +
-      `<g fill="none" stroke="${p.spark}" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round">` +
-      ticks +
-      "</g>" +
-      `<circle cx="198" cy="92" r="5" fill="${p.spark}" fill-opacity="0.85"/>`
-    );
-  },
-};
-
-/**
  * A galaxy: a lit core, orbital sweeps, a starfield.
  *
  * Conquest is the one tool whose whole subject is a picture of a galaxy, so a
@@ -495,7 +450,7 @@ const downloads: Drawing = {
  *
  * A save list is a stack of moments and the front of it is the one you would
  * load. Drawn as trapezoids so the stack has depth without needing a perspective
- * grid, which the scenario card already owns.
+ * grid.
  */
 const savegames: Drawing = {
   pools: [
@@ -1896,7 +1851,6 @@ const DRAWINGS: Record<string, Drawing> = {
   "play.savegames": savegames,
   "campaign.list": campaigns,
   "campaign.builder": campaignBuilder,
-  "scenario.list": scenarios,
   "scenario.builder": scenarioBuilder,
   "conquest.list": conquest,
   "runlite.list": warpath,

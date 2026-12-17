@@ -77,6 +77,11 @@ vi.mock("../useCampaignArt", () => ({ useCampaignArt: () => h.art }));
 vi.mock("../../content/config", () => ({
   useUnitsyncMinimap: () => ({ url: null }),
 }));
+vi.mock("../../hub/imports", () => ({ useRecordHubImport: () => () => {} }));
+vi.mock("@picoframe/frame", async (importActual) => ({
+  ...(await importActual<object>()),
+  useDrawer: () => ({ open: () => {}, close: () => {} }),
+}));
 // Standalone scenarios are tested in `CampaignsPage.scenarios.dom.test.tsx`.
 vi.mock("../../scenario/useListedScenarios", () => ({
   useListedScenarios: () => ({
