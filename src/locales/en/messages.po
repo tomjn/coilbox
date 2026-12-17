@@ -8996,6 +8996,10 @@ msgstr "Accent"
 msgid "Accent color"
 msgstr "Accent color"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Accent colour"
+msgstr "Accent colour"
+
 #: src/multiplayer/MatchFoundPanel.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
@@ -31221,6 +31225,10 @@ msgstr "Nostalgia"
 msgid "not"
 msgstr "not"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Not a colour: {accent}"
+msgstr "Not a colour: {accent}"
+
 #: src/play/presetRecord.ts
 msgid "Not a new best on {name}. This win was {slower} slower than {best}."
 msgstr "Not a new best on {name}. This win was {slower} slower than {best}."
@@ -31499,6 +31507,7 @@ msgstr "Not sent to the server"
 msgid "not set"
 msgstr "not set"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx

@@ -10929,6 +10929,10 @@ msgstr "Accent"
 msgid "Accent color"
 msgstr "Accentfärg"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Accent colour"
+msgstr ""
+
 #: src/multiplayer/MatchFoundPanel.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
@@ -37748,6 +37752,10 @@ msgstr "Nostalgi"
 msgid "not"
 msgstr "inte"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Not a colour: {accent}"
+msgstr ""
+
 #: src/play/presetRecord.ts
 #, fuzzy
 msgid "Not a new best on {name}. This win was {slower} slower than {best}."
@@ -38086,6 +38094,7 @@ msgstr "Inte skickat till servern"
 msgid "not set"
 msgstr "inte angivet"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx

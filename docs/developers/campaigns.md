@@ -322,7 +322,12 @@ The icon is not used on this page. The player sees it on the campaign's own page
 
 A campaign can have an accent colour. Coilbox uses it for the campaign's progress bars on the Campaigns page, for the main buttons and the links on the campaign's own page and its briefings, and for the pattern it draws when there is no picture.
 
-Campaign builder has no field for it. Open the exported file in a text editor and set the campaign's `accent` to a hue, a saturation and a lightness, such as `"accent": "28 90% 55%"`. A campaign without one uses the player's own theme colour.
+1. Open the campaign in Campaign builder and expand **Presentation**.
+2. Under **Accent colour**, pick a colour.
+
+A campaign without one uses the player's own theme colour. To go back to that, press the reset button beside the colour.
+
+The exported file stores the colour as the campaign's `accent`, a hue, a saturation and a lightness such as `"accent": "28 90% 55%"`. Coilbox ignores a value written any other way, and the field says it is not a colour.
 
 ### Which game a campaign is listed under
 
