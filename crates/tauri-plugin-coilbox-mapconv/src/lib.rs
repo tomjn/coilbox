@@ -1199,7 +1199,7 @@ async fn mc_write_mapinfo(opts: mapinfo_write::WriteOpts) -> CliResult {
 }
 
 /// `mc_write_skybox` writes a generated sky into a compiled map as
-/// `<outDir>/maps/skybox.jpg` and sets `atmosphere.skyBox` in its `mapinfo.lua`.
+/// `skybox.jpg` in the map's `maps/` folder and sets `atmosphere.skyBox` in its `mapinfo.lua`.
 /// `jpeg` is the picture's bytes. Returns `{ path, mapinfoChanged }`.
 #[tauri::command]
 async fn mc_write_skybox(out_dir: String, jpeg: Vec<u8>) -> CliResult {
@@ -1242,8 +1242,8 @@ async fn mc_write_minimap(folder: String, png: Vec<u8>) -> CliResult {
 const DNTS_CACHE_SUBDIR: &str = "mapconv-dnts";
 
 /// `mc_write_splats` generates splat detail for the map compiled as
-/// `<outDir>/<outSuffix>.smf` from its heightmap (#5090), writes it under
-/// `<outDir>/maps/` and names it in `mapinfo.lua`. `texture` is the diffuse
+/// `<outDir>/<outSuffix>.smf` from its heightmap (#5090), writes it into the
+/// map's `maps/` folder and names it in `mapinfo.lua`. `texture` is the diffuse
 /// texture the ground type is picked from, and `choices` the textures, tile
 /// sizes and strengths (#6089), and the author's own whole map images (#6090),
 /// each reported on `on_progress` as its conversion starts. Returns

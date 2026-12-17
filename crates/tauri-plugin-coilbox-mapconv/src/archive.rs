@@ -84,6 +84,17 @@ pub(crate) fn archive_root(dir: &Path) -> &Path {
     }
 }
 
+/// The folder on disk that the archive's `maps/` comes from, for a map that
+/// compiles into `dir`: `dir` itself when it is that `maps/` folder, otherwise
+/// the one inside it.
+pub(crate) fn maps_dir(dir: &Path) -> PathBuf {
+    if archive_root(dir) == dir {
+        dir.join("maps")
+    } else {
+        dir.to_path_buf()
+    }
+}
+
 /// Where a file that `literal` names is on disk, and the path it goes in at.
 ///
 /// The engine reads `skyBox` only from `maps/<ref>`, and the other textures from
