@@ -62,7 +62,7 @@ You cannot play a mission with either label. It does not hold you up. Win the mi
 You get the mission once its author releases it and you have the new version of the campaign. How that works depends on where the campaign came from:
 
 - If it came with your game or with your copy of coilbox, update that. You keep your progress, and the new mission is there to play. If you had finished the campaign, everything it unlocked stays open.
-- If somebody sent you a file, [import](#import-a-campaign-somebody-shared) the new one. It is added as a second campaign, with no missions completed. Your first copy and its progress stay as they were, and everything it unlocked stays open.
+- If somebody sent you a file, [import](#import-a-campaign-somebody-shared) the new one. Coilbox asks whether to update your copy. Updating keeps your progress, and the new mission is there to play. If you would rather keep your copy as it is, add the file as a second campaign instead. The second campaign has no missions completed, and the first copy and its progress stay as they were. Either way, everything the campaign unlocked stays open.
 
 If you imported a campaign and Mission builders is still on in Settings > General, coilbox treats the campaign as your own work. You can then open missions with these labels, and you also see missions marked Hidden, which the author is not showing to players. Wins in any of them are not saved. Turn Mission builders off to see the campaign as its author means players to.
 
@@ -239,5 +239,9 @@ Campaigns come as a single file. They are not on the community hub and do not ha
 3. Select Import and pick the campaign file.
 
 If the campaign uses a game or a map you do not have, coilbox offers to download it. The campaign then appears under Play > Campaigns.
+
+If you already imported an earlier version of the campaign, coilbox asks whether to update that copy or add the file separately. Update replaces your copy with the new version and keeps your progress and replays. It is the main button when you have not changed your copy and the file is newer. Add separately is the main button when you changed your copy, or when the file is older or the same version, because updating would replace your changes. If you have several copies, choose the one to update. A game that is starting or running stops you updating until it finishes.
+
+A campaign you made yourself is never offered for updating. Importing your own exported file adds a second campaign.
 
 A campaign that came with your game, or with a copy of coilbox set up for your game, needs no importing. It is already on the Campaigns page.

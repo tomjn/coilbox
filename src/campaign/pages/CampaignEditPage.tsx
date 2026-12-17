@@ -460,6 +460,16 @@ export default function CampaignEditPage() {
     setSave({ kind: "unsaved" });
   };
 
+  /** Write when a text box loses focus, but only if something was typed or the
+   *  last write failed. A box clicked into and out of again would otherwise
+   *  stamp a new `updatedAt`, and an imported campaign would then read as
+   *  changed by its player (issue #6216). */
+  const persistOnBlur = () => {
+    if (save.kind === "unsaved" || save.kind === "failed") {
+      void persist(campaign);
+    }
+  };
+
   /** Move a mission one place via its arrow button (issue #2397).
    *
    *  When the press lands the mission at either end of the list, the button
@@ -726,7 +736,7 @@ export default function CampaignEditPage() {
             value={campaign.title}
             placeholder={t`Untitled campaign`}
             onChange={(e) => edit((c) => ({ ...c, title: e.target.value }))}
-            onBlur={() => void persist(campaign)}
+            onBlur={persistOnBlur}
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
             }}
@@ -745,7 +755,7 @@ export default function CampaignEditPage() {
             onChange={(e) =>
               edit((c) => ({ ...c, description: e.target.value }))
             }
-            onBlur={() => void persist(campaign)}
+            onBlur={persistOnBlur}
           />
         </div>
       </header>

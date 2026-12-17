@@ -9599,6 +9599,10 @@ msgstr "Ett spel körs. Motorn läser widgeten när en match startar, så en än
 msgid "A game is starting or running on {title}. Wait for it to finish, then update."
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "A game is starting or running. Update when it has finished."
+msgstr ""
+
 #: src/downloads/pages/SettingsSection.tsx
 msgid "A game or map archive dropped on the window, or opened with Coilbox, is copied to where new downloads go."
 msgstr ""
@@ -11532,6 +11536,10 @@ msgstr "Lägg till repo"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
 msgid "Add required campaign"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Add separately"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -16464,6 +16472,10 @@ msgstr ""
 #, fuzzy
 msgid "changed"
 msgstr "ändrad"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Changed"
+msgstr ""
 
 #. placeholder {0}: when(project.updatedAt)
 #: src/workshop/pages/ProjectsPage.tsx
@@ -29310,6 +29322,10 @@ msgstr ""
 msgid "In progress"
 msgstr "Pågår"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "In the file"
+msgstr ""
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "In the map file"
 msgstr ""
@@ -31048,6 +31064,7 @@ msgstr "Senaste inloggning"
 msgid "Last played"
 msgstr "Senast spelad"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Last played {when}"
 msgstr ""
@@ -33370,6 +33387,10 @@ msgstr "Största vattendjup"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Maximum wind"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "May have been changed"
 msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
@@ -37858,6 +37879,10 @@ msgstr "Inte uppdaterat:"
 msgid "Not built"
 msgstr "Inte byggd"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Not changed"
+msgstr ""
+
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Not checked"
 msgstr ""
@@ -38046,6 +38071,10 @@ msgstr "inte placerad"
 #, fuzzy
 msgid "Not placed"
 msgstr "Inte placerad"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Not played"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -39221,6 +39250,10 @@ msgstr "På menyn"
 #, fuzzy
 msgid "On the model"
 msgstr "På modellen"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "On this computer"
+msgstr ""
 
 #: src/direct/share.ts
 #, fuzzy
@@ -56853,6 +56886,10 @@ msgstr "Den här filen är tom och inget i den kan spelas upp. Ett spel som stä
 msgid "This file is not a coilbox style."
 msgstr "Den här filen är inte en Coilbox-stil."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "This file is older than the copy you have."
+msgstr ""
+
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
 msgid "This file loads {includedFiles} with keyload, which coilbox does not follow, so bindings from there are not shown. Saving keeps the keyload line."
@@ -60387,6 +60424,7 @@ msgstr ""
 msgid "Up to date. Last checked {lastCheckedText}"
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
@@ -60492,6 +60530,10 @@ msgstr "Uppdateringskälla"
 #, fuzzy
 msgid "Update the mission runtime"
 msgstr "Uppdatera uppdragsmiljön"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Update this campaign?"
+msgstr ""
 
 #: src/play/pages/components/GameUpdateButton.tsx
 msgid "Update to {shownVersion}"
@@ -63458,6 +63500,10 @@ msgstr "Du har redan en erövring på den handgjorda kartan ”{mapTitle}”, oc
 msgid "You already have this login."
 msgstr "Du har redan den här inloggningen."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You already have this version."
+msgstr ""
+
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
 msgid "You and {other} have not played on opposing teams. {leftLabel} on the same team or with an unknown team are not counted."
@@ -63624,6 +63670,10 @@ msgstr ""
 msgid "You have already added a unit called {cloneKey}. Rename that one, or edit it instead of copying again."
 msgstr "Du har redan lagt till en enhet som heter {cloneKey}. Byt namn på den, eller redigera den i stället för att kopiera igen."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You have changed this campaign since you imported it. Updating replaces your changes."
+msgstr ""
+
 #. placeholder {0}: requested.name
 #: src/multiplayer/chat/conversation.ts
 #, fuzzy
@@ -63650,6 +63700,10 @@ msgstr "Du har inte delat någon repris med {playerName} än."
 msgid "You imported this before. Nothing of it is here now."
 msgstr "Du har importerat det här tidigare. Inget av det finns här nu."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You keep your progress."
+msgstr ""
+
 #: src/sound/events.ts
 #, fuzzy
 msgid "You launch a game"
@@ -63669,6 +63723,10 @@ msgstr "Du lämnade personens strid."
 #, fuzzy
 msgid "You logged in to another server, so coilbox did not join battle {linkBattle} on {linkAddress}. Open the link again to join it."
 msgstr "Du loggade in på en annan server, så coilbox gick inte med i strid {linkBattle} på {linkAddress}. Öppna länken igen för att gå med."
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You may have changed this campaign since you imported it. Updating replaces any changes."
+msgstr ""
 
 #: src/hub/pages/components/AccountControl.tsx
 #, fuzzy

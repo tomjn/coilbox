@@ -21,6 +21,7 @@ import {
   exactMapRequirement,
 } from "../../content/resolveContent";
 import { useGamePresetParam } from "../../content/useGamePresetParam";
+import { useReplayUserState } from "../../content/replayUserState";
 import { usePreferredTarget } from "../../play/config";
 import {
   campaignDelete,
@@ -28,7 +29,11 @@ import {
   campaignImport,
   campaignSave,
 } from "../bindings";
-import { refreshCampaigns, useCampaigns } from "../campaigns";
+import {
+  refreshCampaigns,
+  useCampaignProgress,
+  useCampaigns,
+} from "../campaigns";
 import { copyTitle, duplicateCampaign } from "../duplicate";
 import { inlineCampaignForExport } from "../images";
 import { importCampaign as importFile } from "../importCampaign";
@@ -39,6 +44,7 @@ import {
 } from "../listing";
 import type { Campaign } from "../model";
 import { readyMissions } from "../release";
+import { replaceableCopies } from "../replace";
 import { collectCampaignScenarioMedia } from "../scenarioMedia";
 import {
   type CampaignExportContents,
@@ -48,6 +54,7 @@ import {
 import { removeUnitsGame } from "../units";
 import { CampaignRowMenu } from "./components/CampaignRowMenu";
 import { CampaignRowThumb } from "./components/CampaignRowThumb";
+import { ImportUpdateDrawer } from "./components/ImportUpdateDrawer";
 
 /** Every game+map a campaign's Ready missions need installed, deduped by the
  * shared gate itself (#387) — a campaign with several missions on one game only
@@ -131,13 +138,56 @@ export default function CampaignBuilderPage() {
     target?.dataDir,
   );
 
+  const { progress, update } = useCampaignProgress();
+  const { moveCampaign } = useReplayUserState();
+  // The file, and the copies of it the player could update, once the install
+  // gate has finished and there is a question to ask.
+  const [asking, setAsking] = useState<{
+    parsed: CampaignExportContents;
+    copies: Campaign[];
+  } | null>(null);
+
   // `importFile` mints a fresh id so importing never collides with an
   // existing campaign, writes the file's images, clips and units under it, then
   // saves. Only runs once every mission's game+map clears the resolve gate
-  // (#387), so nothing is written to disk before that.
-  const finishImport = async (parsed: CampaignExportContents) => {
-    const { id } = await importFile(parsed);
+  // (#387), so nothing is written to disk before that. With `replace` it also
+  // gives the new copy the old one's progress and removes the old one (#6216).
+  const finishImport = async (
+    parsed: CampaignExportContents,
+    replace?: { copy: Campaign; launching: () => boolean },
+  ) => {
+    const { id, keptOld } = await importFile(
+      parsed,
+      replace && {
+        ...replace,
+        update,
+        dataDir: target?.dataDir,
+        moveReplays: moveCampaign,
+      },
+    );
+    if (keptOld) {
+      // Both copies are in the list now. Opening the editor would hide why.
+      await refreshCampaigns().catch(() => {});
+      setActionError(keptOld);
+      return;
+    }
     navigate(`/campaign-builder/${id}`);
+  };
+
+  // Asked after the install gate, not before: its downloads can take minutes,
+  // and the answer would be about the list as it was when they started. The
+  // list is read again here rather than taken from the screen, because the
+  // Import button works while the page is still loading it.
+  const continueImport = async (parsed: CampaignExportContents) => {
+    const stored = await refreshCampaigns();
+    const copies = replaceableCopies(stored, parsed.campaign, progress);
+    if (copies.length === 0) {
+      await finishImport(parsed);
+      setPendingCampaign(null);
+      return;
+    }
+    setAsking({ parsed, copies });
+    setPendingCampaign(null);
   };
 
   const importCampaign = async () => {
@@ -432,10 +482,25 @@ export default function CampaignBuilderPage() {
           requirements={requirementsForCampaign(pendingCampaign.campaign)}
           target={target ?? undefined}
           targetLoading={targetLoading}
-          onContinue={() =>
-            finishImport(pendingCampaign).then(() => setPendingCampaign(null))
-          }
+          onContinue={() => continueImport(pendingCampaign)}
           onCancel={() => setPendingCampaign(null)}
+        />
+      )}
+
+      {asking && (
+        <ImportUpdateDrawer
+          file={asking.parsed.campaign}
+          copies={asking.copies}
+          progress={progress}
+          onUpdate={async (copy, launching) => {
+            await finishImport(asking.parsed, { copy, launching });
+            setAsking(null);
+          }}
+          onAdd={async () => {
+            await finishImport(asking.parsed);
+            setAsking(null);
+          }}
+          onClose={() => setAsking(null)}
         />
       )}
     </div>

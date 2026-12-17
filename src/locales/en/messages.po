@@ -7867,6 +7867,10 @@ msgstr "A game is running. The engine reads the widget when a match starts, so a
 msgid "A game is starting or running on {title}. Wait for it to finish, then update."
 msgstr "A game is starting or running on {title}. Wait for it to finish, then update."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "A game is starting or running. Update when it has finished."
+msgstr "A game is starting or running. Update when it has finished."
+
 #: src/downloads/pages/SettingsSection.tsx
 msgid "A game or map archive dropped on the window, or opened with Coilbox, is copied to where new downloads go."
 msgstr "A game or map archive dropped on the window, or opened with Coilbox, is copied to where new downloads go."
@@ -9508,6 +9512,10 @@ msgstr "Add repository"
 #: src/campaign/pages/components/CampaignRequires.tsx
 msgid "Add required campaign"
 msgstr "Add required campaign"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Add separately"
+msgstr "Add separately"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -13587,6 +13595,10 @@ msgstr "Change which servers Coilbox uses"
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 msgid "changed"
 msgstr "changed"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Changed"
+msgstr "Changed"
 
 #. placeholder {0}: when(project.updatedAt)
 #: src/workshop/pages/ProjectsPage.tsx
@@ -24247,6 +24259,10 @@ msgstr "In production"
 msgid "In progress"
 msgstr "In progress"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "In the file"
+msgstr "In the file"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "In the map file"
 msgstr "In the map file"
@@ -25675,6 +25691,7 @@ msgstr "Last login"
 msgid "Last played"
 msgstr "Last played"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Last played {when}"
 msgstr "Last played {when}"
@@ -27612,6 +27629,10 @@ msgstr "Maximum water depth"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Maximum wind"
 msgstr "Maximum wind"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "May have been changed"
+msgstr "May have been changed"
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/lego/pages/components/ModelViewport.tsx
@@ -31318,6 +31339,10 @@ msgstr "Not brought up to date:"
 msgid "Not built"
 msgstr "Not built"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Not changed"
+msgstr "Not changed"
+
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Not checked"
 msgstr "Not checked"
@@ -31472,6 +31497,10 @@ msgstr "not placed"
 #: src/scenario/pages/components/ContentsList.tsx
 msgid "Not placed"
 msgstr "Not placed"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Not played"
+msgstr "Not played"
 
 #: src/profile/health.ts
 msgid "Not portable (standard per-user install)"
@@ -32433,6 +32462,10 @@ msgstr "On the menu"
 #: src/lego/pages/components/AnchorList.tsx
 msgid "On the model"
 msgstr "On the model"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "On this computer"
+msgstr "On this computer"
 
 #: src/direct/share.ts
 msgid "On this network"
@@ -47042,6 +47075,10 @@ msgstr "This file is empty and nothing in it can be played. A game that was clos
 msgid "This file is not a coilbox style."
 msgstr "This file is not a coilbox style."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "This file is older than the copy you have."
+msgstr "This file is older than the copy you have."
+
 #: src/content/pages/KeybindsSection.tsx
 msgid "This file loads {includedFiles} with keyload, which coilbox does not follow, so bindings from there are not shown. Saving keeps the keyload line."
 msgstr "This file loads {includedFiles} with keyload, which coilbox does not follow, so bindings from there are not shown. Saving keeps the keyload line."
@@ -49954,6 +49991,7 @@ msgstr "Up to date with {releaseName}"
 msgid "Up to date. Last checked {lastCheckedText}"
 msgstr "Up to date. Last checked {lastCheckedText}"
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
@@ -50045,6 +50083,10 @@ msgstr "Update source"
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "Update the mission runtime"
 msgstr "Update the mission runtime"
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Update this campaign?"
+msgstr "Update this campaign?"
 
 #: src/play/pages/components/GameUpdateButton.tsx
 msgid "Update to {shownVersion}"
@@ -52521,6 +52563,10 @@ msgstr "You already have a conquest on the hand-made map \"{mapTitle}\", and a m
 msgid "You already have this login."
 msgstr "You already have this login."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You already have this version."
+msgstr "You already have this version."
+
 #: src/content/pages/MatchupPage.tsx
 msgid "You and {other} have not played on opposing teams. {leftLabel} on the same team or with an unknown team are not counted."
 msgstr "You and {other} have not played on opposing teams. {leftLabel} on the same team or with an unknown team are not counted."
@@ -52656,6 +52702,10 @@ msgstr "You have a newer version of this game."
 msgid "You have already added a unit called {cloneKey}. Rename that one, or edit it instead of copying again."
 msgstr "You have already added a unit called {cloneKey}. Rename that one, or edit it instead of copying again."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You have changed this campaign since you imported it. Updating replaces your changes."
+msgstr "You have changed this campaign since you imported it. Updating replaces your changes."
+
 #. placeholder {0}: requested.name
 #: src/multiplayer/chat/conversation.ts
 msgid "You have not joined {0}."
@@ -52677,6 +52727,10 @@ msgstr "You haven't shared a replay with {playerName} yet."
 msgid "You imported this before. Nothing of it is here now."
 msgstr "You imported this before. Nothing of it is here now."
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You keep your progress."
+msgstr "You keep your progress."
+
 #: src/sound/events.ts
 msgid "You launch a game"
 msgstr "You launch a game"
@@ -52692,6 +52746,10 @@ msgstr "You left their battle."
 #: src/multiplayer/invite/InviteLinkHost.tsx
 msgid "You logged in to another server, so coilbox did not join battle {linkBattle} on {linkAddress}. Open the link again to join it."
 msgstr "You logged in to another server, so coilbox did not join battle {linkBattle} on {linkAddress}. Open the link again to join it."
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You may have changed this campaign since you imported it. Updating replaces any changes."
+msgstr "You may have changed this campaign since you imported it. Updating replaces any changes."
 
 #: src/hub/pages/components/AccountControl.tsx
 msgid "You need an account to share things on the hub. Browsing and importing need no account."

@@ -296,7 +296,9 @@ describe("the campaign's accent colour", () => {
       expect(campaignSave).not.toHaveBeenCalled();
 
       // A write from elsewhere on the page carries it as it was.
-      fireEvent.blur(screen.getByRole("textbox", { name: "Campaign title" }));
+      const title = screen.getByRole("textbox", { name: "Campaign title" });
+      fireEvent.change(title, { target: { value: "Landfall II" } });
+      fireEvent.blur(title);
       await waitFor(() => expect(campaignSave).toHaveBeenCalled());
       expect(saved().accent).toBe(accent);
     },
