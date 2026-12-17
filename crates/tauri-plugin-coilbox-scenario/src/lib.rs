@@ -277,9 +277,12 @@ async fn scenario_media_read<R: Runtime>(
 /// `scenario_media_write`, materialising a clip carried by an imported scenario
 /// file under the name the document already references.
 ///
-/// The name is kept rather than minted anew, because an import writes into a
-/// brand new scenario's own media folder, where nothing can collide. Keeping it
-/// means the imported document needs no rewriting to stay valid.
+/// The name is kept rather than minted anew, so the imported document needs no
+/// rewriting to stay valid. The folder is not always new. A campaign import
+/// writes into the folder of a scenario id the machine may already hold, and
+/// a clip with a plain name such as `kesh.png` can then be replaced by a
+/// different picture. So the write goes beside the file and is renamed over it:
+/// a write that fails leaves the earlier clip, which a campaign still plays.
 #[tauri::command]
 async fn scenario_media_write<R: Runtime>(
     app: AppHandle<R>,
@@ -300,13 +303,18 @@ async fn scenario_media_write<R: Runtime>(
         Ok(d) => d.join(&scenario_id),
         Err(e) => return CliResult::err(e),
     };
-    if let Err(e) = std::fs::create_dir_all(&dir) {
-        return CliResult::err(format!("could not create media dir: {e}"));
-    }
-    match std::fs::write(dir.join(&file), bytes) {
+    match write_clip(&dir, &file, &bytes) {
         Ok(()) => CliResult::ok(json!({})),
-        Err(e) => CliResult::err(format!("could not write media: {e}")),
+        Err(e) => CliResult::err(e),
     }
+}
+
+/// Put one clip in a scenario's media folder, keeping the earlier clip of that
+/// name if the write fails.
+fn write_clip(dir: &Path, file: &str, bytes: &[u8]) -> Result<(), String> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("could not create media dir: {e}"))?;
+    coilbox_portable::write_replacing(&dir.join(file), bytes)
+        .map_err(|e| format!("could not write media: {e}"))
 }
 
 /// `scenario_export`, writing a caller-serialized scenario export file to a
@@ -1096,6 +1104,39 @@ mod tests {
         assert!(!safe_media_name("../escape.png"));
         assert!(!safe_media_name("sub/dir.png"));
         assert!(!safe_media_name("has space.png"));
+    }
+
+    #[test]
+    fn write_clip_replaces_an_earlier_clip_of_the_same_name() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("s1");
+        write_clip(&dir, "kesh.png", b"first").unwrap();
+        write_clip(&dir, "kesh.png", b"second").unwrap();
+        assert_eq!(std::fs::read(dir.join("kesh.png")).unwrap(), b"second");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+    }
+
+    /// A folder nothing can be created in. An overwrite in place opens the clip
+    /// that is already there, which the folder's permissions do not stop, and
+    /// would give the new bytes. Not run where permissions do not apply.
+    #[cfg(unix)]
+    #[test]
+    fn a_clip_that_cannot_be_written_leaves_the_earlier_clip() {
+        use std::os::unix::fs::PermissionsExt;
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("s1");
+        write_clip(&dir, "kesh.png", b"earlier").unwrap();
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let can_create_here = std::fs::write(dir.join("probe"), b"").is_ok();
+
+        let result = write_clip(&dir, "kesh.png", b"newer");
+
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        if can_create_here {
+            return; // running as root
+        }
+        assert!(result.is_err());
+        assert_eq!(std::fs::read(dir.join("kesh.png")).unwrap(), b"earlier");
     }
 
     #[test]

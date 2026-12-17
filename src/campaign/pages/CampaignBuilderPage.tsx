@@ -30,7 +30,8 @@ import {
 } from "../bindings";
 import { refreshCampaigns, useCampaigns } from "../campaigns";
 import { copyTitle, duplicateCampaign } from "../duplicate";
-import { inlineCampaignForExport, materializeCampaignImages } from "../images";
+import { inlineCampaignForExport } from "../images";
+import { importCampaign as importFile } from "../importCampaign";
 import {
   campaignIsPlayable,
   campaignSourceBadge,
@@ -38,13 +39,8 @@ import {
 } from "../listing";
 import type { Campaign } from "../model";
 import { readyMissions } from "../release";
+import { collectCampaignScenarioMedia } from "../scenarioMedia";
 import {
-  collectCampaignScenarioMedia,
-  dropUnavailableDialogueMedia,
-  restoreCampaignScenarioMedia,
-} from "../scenarioMedia";
-import {
-  asImported,
   type CampaignExportContents,
   parseCampaignExport,
   wrapCampaignForExport,
@@ -135,24 +131,12 @@ export default function CampaignBuilderPage() {
     target?.dataDir,
   );
 
-  // Mint a fresh id so importing never collides with an existing campaign,
-  // materialize every inlined (data-URI) image (icon, background and each
-  // mission's panorama + side graphic) to disk as files under the new id, write
-  // any attached scenario's dialogue clips into the scenario media store, then
-  // save. Only runs once every mission's game+map clears the resolve gate
+  // `importFile` mints a fresh id so importing never collides with an
+  // existing campaign, writes the file's images, clips and units under it, then
+  // saves. Only runs once every mission's game+map clears the resolve gate
   // (#387), so nothing is written to disk before that.
   const finishImport = async (parsed: CampaignExportContents) => {
-    const id = crypto.randomUUID();
-    const materialized = await materializeCampaignImages(parsed.campaign, id);
-    const withMedia = parsed.media
-      ? dropUnavailableDialogueMedia(
-          materialized,
-          await restoreCampaignScenarioMedia(parsed.media),
-        )
-      : materialized;
-    const campaign = asImported(withMedia, id);
-    await campaignSave({ id, json: JSON.stringify(campaign) });
-    await refreshCampaigns();
+    const { id } = await importFile(parsed);
     navigate(`/campaign-builder/${id}`);
   };
 

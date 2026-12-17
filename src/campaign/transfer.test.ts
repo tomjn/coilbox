@@ -362,6 +362,38 @@ describe("a campaign's cover, requirements and lineage through export", () => {
     expect(again.lineageId).toBe("first-id");
     expect(again.requires).toEqual(authored.requires);
   });
+
+  it("records when it was imported and the version the file held", () => {
+    const imported = roundTrip(authored, "second-id");
+    expect(imported.imported).toEqual({
+      at: "t2",
+      version: authored.updatedAt,
+    });
+    expect(imported.updatedAt).toBe("t2");
+  });
+
+  // The author's original has no record, so an import of it is the first.
+  it("keeps the version the author saved when it is passed on and imported again", () => {
+    const first = roundTrip(authored, "second-id");
+    const again = asImported(
+      parseCampaignExport(JSON.stringify(wrapCampaignForExport(first)))
+        ?.campaign as Campaign,
+      "third-id",
+      "t3",
+    );
+    expect(again.imported).toEqual({ at: "t3", version: authored.updatedAt });
+  });
+
+  it("uses the edit as the version when the copy was edited before it was passed on", () => {
+    const first = { ...roundTrip(authored, "second-id"), updatedAt: "t2-edit" };
+    const again = asImported(
+      parseCampaignExport(JSON.stringify(wrapCampaignForExport(first)))
+        ?.campaign as Campaign,
+      "third-id",
+      "t3",
+    );
+    expect(again.imported).toEqual({ at: "t3", version: "t2-edit" });
+  });
 });
 
 describe("release status through export", () => {

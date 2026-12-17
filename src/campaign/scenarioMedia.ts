@@ -33,14 +33,19 @@ import { type CampaignScenarioMedia, parseCampaignExport } from "./transfer";
  * would also make every imported mission read as `orphaned` even for an author
  * who has the source scenario, so the id is kept.
  *
- * Writing under an id this machine already has is safe: stored clip names are
- * minted as `<uuid>.<ext>` per import (`scenario_media_import`), so a given name
- * always holds the same bytes and an overwrite is a rewrite of what was there.
+ * Writing under an id this machine already has is not always a rewrite of what
+ * was there. Clips made in coilbox are named `<uuid>.<ext>` (`scenario_media_import`),
+ * so a name holds the same bytes. A campaign that came from a game can name its
+ * clips plainly, such as `kesh.png`, and a newer file can carry a different
+ * picture under that name. Replacing an imported campaign shares scenario ids
+ * with the copy it replaces, so that picture replaces the old copy's too. That is
+ * accepted. A write that fails leaves the earlier clip, because the plugin writes
+ * beside the file and renames.
  */
 
 /** Each attached scenario's id mapped to the clip names it references, unioned
  * across missions so two missions on one scenario are read once. */
-function referencedClips(campaign: Campaign): Map<string, Set<string>> {
+export function referencedClips(campaign: Campaign): Map<string, Set<string>> {
   const wanted = new Map<string, Set<string>>();
   for (const mission of campaign.missions) {
     if (!mission.scenario) continue;

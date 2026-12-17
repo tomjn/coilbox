@@ -391,4 +391,19 @@ describe("a copy's cover, requirements and lineage", () => {
     expect(campaign.requires).toEqual(requires);
     expect(campaign).not.toHaveProperty("lineageId");
   });
+
+  // A duplicate taken for an import would be offered as the copy to replace,
+  // and replacing it would delete the author's own work.
+  it("is not an import, so a later import is never offered it", async () => {
+    const { campaign } = await duplicateCampaign(
+      campaignNamed({
+        lineageId: "first-id",
+        imported: { at: "2026-02-01T00:00:00.000Z", version: "2026-01-01" },
+      }),
+      "Copy of Beachhead",
+    );
+
+    expect(campaign).not.toHaveProperty("lineageId");
+    expect(campaign).not.toHaveProperty("imported");
+  });
 });

@@ -236,6 +236,14 @@ export interface CampaignRequirement {
   title: string;
 }
 
+/** When a campaign was imported, and the version the file held. */
+export interface CampaignImported {
+  /** The time of the import, which is also the `updatedAt` it saved with. */
+  at: string;
+  /** The `updatedAt` of the version in the file, as written by its author. */
+  version: string;
+}
+
 export interface Campaign {
   schemaVersion: 1;
   id: string;
@@ -245,6 +253,13 @@ export interface Campaign {
    * campaign. Absent means the campaign still has its first id.
    */
   lineageId?: string;
+  /**
+   * Set only by an import, and removed by a duplicate. Says when this copy was
+   * imported and which version of the campaign the file held, so a later import
+   * of the same campaign can tell whether the copy was edited since (its
+   * `updatedAt` is no longer `at`) and whether the file is older.
+   */
+  imported?: CampaignImported;
   type: "ta";
   title: string;
   description: string;
@@ -345,6 +360,31 @@ export interface ProgressFile {
  */
 export function campaignLineage(campaign: Campaign): string {
   return campaign.lineageId ?? campaign.id;
+}
+
+/**
+ * The date of a campaign's version: when its author last saved it. An imported
+ * copy that has not been edited reports the version its file held, because the
+ * day it was imported says nothing about the campaign. Without that, a player
+ * who imports a campaign and passes it on would stamp it with the day they
+ * imported it, and the author's next release would look older than it.
+ *
+ * "Edited" is `updatedAt` differing from the time of the import, not being later
+ * than it, so a computer clock that was put back does not hide an edit.
+ */
+export function campaignVersion(campaign: Campaign): string {
+  const { imported } = campaign;
+  return imported && campaign.updatedAt === imported.at
+    ? imported.version
+    : campaign.updatedAt;
+}
+
+/** The `imported` field of a document, or none when either part is no string. */
+function parseImported(value: unknown): { imported: CampaignImported } | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { at, version } = value as Record<string, unknown>;
+  if (typeof at !== "string" || typeof version !== "string") return null;
+  return { imported: { at, version } };
 }
 
 /** The on-disk / shared shape produced by export and consumed by import. */
@@ -645,6 +685,7 @@ export function parseCampaignJson(json: string): Campaign | null {
   const map = parseCampaignMap(d.map);
   const cover = parseImageRef(d.cover);
   const requires = parseRequires(d.requires);
+  const imported = parseImported(d.imported);
 
   return {
     schemaVersion: 1,
@@ -652,6 +693,7 @@ export function parseCampaignJson(json: string): Campaign | null {
     ...(typeof d.lineageId === "string" && d.lineageId !== ""
       ? { lineageId: d.lineageId }
       : {}),
+    ...imported,
     type: "ta",
     title: d.title,
     description: typeof d.description === "string" ? d.description : "",

@@ -9409,6 +9409,10 @@ msgstr "Uma nave de guerra morta flutua no campo de destroços. Abordá-la é um
 msgid "A dependency of this game is missing"
 msgstr "Falta uma dependência deste jogo"
 
+#: src/campaign/importCampaign.ts
+msgid "a dialogue clip"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "A diameter, not a radius."
@@ -9602,6 +9606,10 @@ msgstr "Um jogo está rodando. Ele grava as configurações de widgets de volta 
 #, fuzzy
 msgid "A game is running. The engine reads the widget when a match starts, so a change now lands in the next one."
 msgstr "Um jogo está rodando. A engine lê o widget quando uma partida começa, então uma alteração agora vale para a próxima."
+
+#: src/campaign/importCampaign.ts
+msgid "A game is starting or running on {title}. Wait for it to finish, then update."
+msgstr ""
 
 #: src/downloads/pages/SettingsSection.tsx
 msgid "A game or map archive dropped on the window, or opened with Coilbox, is copied to where new downloads go."
@@ -9954,6 +9962,10 @@ msgstr "um caminho que não existe mais"
 #, fuzzy
 msgid "A picture of this map is not available, so the match is drawn on plain ground."
 msgstr "Não há imagem deste mapa, então a partida é desenhada em um terreno liso."
+
+#: src/campaign/importCampaign.ts
+msgid "a picture or file"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -20306,6 +20318,10 @@ msgstr "Não foi possível iniciar um modelo: {reason}"
 #, fuzzy
 msgid "Could not start a room on port {port}."
 msgstr "Não foi possível iniciar uma sala na porta {port}."
+
+#: src/campaign/importCampaign.ts
+msgid "Could not store everything in the file ({what}), so the copy you have was not replaced. Nothing has changed."
+msgstr ""
 
 #: src/lego/mutator.ts
 #, fuzzy
@@ -53318,6 +53334,10 @@ msgstr "O arquivo está no documento, mas não pôde ser lido de volta, então t
 msgid "The file is larger than the mirror takes."
 msgstr "O arquivo é maior do que o espelho aceita."
 
+#: src/campaign/importCampaign.ts
+msgid "The file is missing the unit {names}, so the copy you have was not replaced. Nothing has changed."
+msgstr ""
+
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
 msgid "The file is permanently removed from your demos folder — this can't be undone. If this replay has been analysed, its stored analysis is deleted with it."
@@ -54866,6 +54886,26 @@ msgstr ""
 msgid "The new account's password is copied, not set"
 msgstr "A senha da nova conta é copiada, não definida"
 
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because it changed while the file was being imported."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because the list of campaigns could not be read: {reason}"
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
+msgstr ""
+
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "The new version gives orders to units, which the installed one does not."
 msgstr ""
@@ -55879,6 +55919,10 @@ msgstr ""
 #, fuzzy
 msgid "the unit"
 msgstr "a unidade"
+
+#: src/campaign/importCampaign.ts
+msgid "the unit {name}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

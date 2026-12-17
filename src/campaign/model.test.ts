@@ -1,7 +1,7 @@
 // biome-ignore-all lint/style/noNonNullAssertion: a test that parsed a fixture it wrote wants to read the result, and a failed assertion is the test failing
 
 import { describe, expect, it } from "vitest";
-import { campaignLineage, parseCampaignJson } from "./model";
+import { campaignLineage, campaignVersion, parseCampaignJson } from "./model";
 
 /** A minimal valid campaign JSON with one mission; extra mission fields spread in. */
 function campaignJson(missionExtra: Record<string, unknown> = {}): string {
@@ -411,6 +411,60 @@ describe("parseCampaignJson - cover, requirements and lineage", () => {
   it("drops a lineage id that is not text", () => {
     const c = parseCampaignJson(withFields({ lineageId: 7 }));
     expect(c).not.toHaveProperty("lineageId");
+  });
+});
+
+describe("the record of an import", () => {
+  const withFields = (fields: Record<string, unknown>) =>
+    JSON.stringify({ ...JSON.parse(campaignJson()), ...fields });
+  const imported = { at: "2026-12-01T10:00:00.000Z", version: "2026-11-01" };
+
+  it("survives a round trip", () => {
+    const c = parseCampaignJson(withFields({ imported }));
+    expect(c!.imported).toEqual(imported);
+    expect(parseCampaignJson(JSON.stringify(c))).toEqual(c);
+  });
+
+  it("is absent on a campaign that was not imported", () => {
+    expect(parseCampaignJson(campaignJson())).not.toHaveProperty("imported");
+  });
+
+  it.each([
+    ["a part that is not text", { at: 1, version: "v" }],
+    ["a missing part", { at: "2026-12-01" }],
+    ["something that is not an object", "2026-12-01"],
+  ])("is dropped with %s, and the campaign still loads", (_name, value) => {
+    const c = parseCampaignJson(withFields({ imported: value }));
+    expect(c!.missions).toHaveLength(1);
+    expect(c).not.toHaveProperty("imported");
+  });
+});
+
+describe("campaignVersion", () => {
+  const base = parseCampaignJson(campaignJson())!;
+
+  it("is when the author last saved a campaign that was never imported", () => {
+    expect(campaignVersion({ ...base, updatedAt: "2026-05-01" })).toBe(
+      "2026-05-01",
+    );
+  });
+
+  it("is the version the file held for a copy that was not edited", () => {
+    const copy = {
+      ...base,
+      updatedAt: "2026-12-01T10:00:00.000Z",
+      imported: { at: "2026-12-01T10:00:00.000Z", version: "2026-11-01" },
+    };
+    expect(campaignVersion(copy)).toBe("2026-11-01");
+  });
+
+  it("is when it was last saved once the copy was edited", () => {
+    const copy = {
+      ...base,
+      updatedAt: "2026-12-05T10:00:00.000Z",
+      imported: { at: "2026-12-01T10:00:00.000Z", version: "2026-11-01" },
+    };
+    expect(campaignVersion(copy)).toBe("2026-12-05T10:00:00.000Z");
   });
 });
 
