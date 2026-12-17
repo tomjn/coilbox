@@ -31,6 +31,12 @@ export function currentScreen(): string {
 /**
  * `sessionStorage` lasts as long as the window, and so does Rust's list of runs.
  * A failure to read or write it only loses the record.
+ *
+ * Nothing deletes it. A record is read back only for a run id Rust still lists,
+ * so one left behind is never read. Deleting it when the launch promise settled
+ * lost it on every reload: the webview drops the launch's request as the page
+ * goes, Tauri sends it again, Rust refuses the second copy, and the old page saw
+ * that as the game ending.
  */
 const KEY = "coilbox.play.run";
 
@@ -52,9 +58,4 @@ export function runRecordOf(runId: string): RunRecord | null {
   } catch {
     return null;
   }
-}
-
-/** Drop the record when it is this run's, and leave any other run's alone. */
-export function forgetRunRecord(runId: string): void {
-  if (runRecordOf(runId)) sessionStorage.removeItem(KEY);
 }

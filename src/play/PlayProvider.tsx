@@ -35,7 +35,6 @@ import { CrashDrawer } from "./pages/components/CrashDrawer";
 import { ASK_EVERY_MS } from "./relayCarrying";
 import {
   currentScreen,
-  forgetRunRecord,
   keepRunRecord,
   type RunAbout,
   runRecordOf,
@@ -260,7 +259,6 @@ export function PlayProvider({ children }: { children: ReactNode }) {
   } = useCrashTriage();
 
   const clearRun = useCallback(() => {
-    if (activeRunIdRef.current) forgetRunRecord(activeRunIdRef.current);
     phaseRef.current = "idle";
     activeRunIdRef.current = null;
     setMusicSuspended("game", false);
