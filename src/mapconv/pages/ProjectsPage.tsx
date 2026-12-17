@@ -133,7 +133,11 @@ export default function ProjectsPage() {
       outDir,
     });
     navigate("/mapconv/compile", {
-      state: { seedOpts: compileOpts, seedOutDir: outDir },
+      state: {
+        seedOpts: compileOpts,
+        seedOutDir: outDir,
+        newProject: true,
+      },
     });
   }
 
@@ -240,6 +244,7 @@ export default function ProjectsPage() {
 
       <NewProjectDrawer
         open={creating}
+        projects={projects}
         onOpenChange={setCreating}
         onCreated={started}
       />

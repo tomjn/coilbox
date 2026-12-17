@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MapProject } from "../../projects";
 import { NewProjectDrawer } from "./NewProjectDrawer";
 
 const create = vi.fn(
@@ -17,23 +18,44 @@ const create = vi.fn(
   }),
 );
 
+const m = vi.hoisted(() => ({
+  config: {} as Record<string, unknown>,
+  setConfig: vi.fn(),
+  picker: "",
+}));
+
 vi.mock("../../bindings", () => ({
   mcCreateProject: vi.fn(),
+  mcReadMapDoc: async () => ({ text: null }),
   mcCreateBlankProject: (args: Parameters<typeof create>[0]) => create(args),
 }));
 vi.mock("../../config", () => ({
-  useMapconvConfig: () => [{ lastOutDir: "/maps" }, vi.fn()],
+  useMapconvConfig: () => [m.config, m.setConfig],
 }));
-vi.mock("./PathField", () => ({ PathField: () => null }));
+vi.mock("./PathField", () => ({
+  PathField: ({ label, value }: { label: string; value: string }) => {
+    if (label === "Location") m.picker = value;
+    return null;
+  },
+}));
 
 window.HTMLElement.prototype.scrollIntoView = () => {};
 window.HTMLElement.prototype.hasPointerCapture = () => false;
 
+beforeEach(() => {
+  m.config = { lastOutDir: "/maps", rememberDirs: true };
+  m.setConfig.mockClear();
+});
 afterEach(cleanup);
 
-function openBlank(onCreated = vi.fn()) {
+function openBlank(onCreated = vi.fn(), projects: MapProject[] = []) {
   render(
-    <NewProjectDrawer open onOpenChange={vi.fn()} onCreated={onCreated} />,
+    <NewProjectDrawer
+      open
+      projects={projects}
+      onOpenChange={vi.fn()}
+      onCreated={onCreated}
+    />,
   );
   fireEvent.click(screen.getByRole("radio", { name: "Blank map" }));
   return onCreated;
@@ -52,6 +74,7 @@ describe("NewProjectDrawer blank map", () => {
 
   it("makes the map and hands back its heightmap and ground height", async () => {
     const onCreated = openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
     fireEvent.change(screen.getByRole("textbox", { name: /Map name/ }), {
       target: { value: "Flat" },
     });
@@ -71,6 +94,34 @@ describe("NewProjectDrawer blank map", () => {
       heightmap: "/maps/Flat/heightmap.png",
       groundHeight: 100,
     });
+  });
+
+  it("remembers the folder the project was made in", async () => {
+    const onCreated = openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.change(screen.getByRole("textbox", { name: /Map name/ }), {
+      target: { value: "Flat" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(m.setConfig).toHaveBeenCalledWith({
+      ...m.config,
+      lastProjectParent: "/maps",
+    });
+  });
+
+  it("suggests that folder over the last compile output", async () => {
+    m.config = { lastOutDir: "/maps/Flat/maps", lastProjectParent: "/mine" };
+    openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/mine"));
+  });
+
+  it("suggests nothing inside a project when none is remembered", async () => {
+    m.config = { lastOutDir: "/maps/Flat/maps" };
+    openBlank(vi.fn(), [
+      { folderPath: "/maps/Flat", kind: "compile", outDir: "/maps/Flat/maps" },
+    ] as MapProject[]);
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
   });
 
   it("needs a ground height above the sea", () => {

@@ -127,6 +127,8 @@ export interface MapAppearance {
 export interface Config {
   lastTextureDir?: string;
   lastOutDir?: string;
+  /** The folder the last new project was made in. */
+  lastProjectParent?: string;
   lastSmfDir?: string;
   defaultCompressionType: CompressionType;
   rememberDirs: boolean;

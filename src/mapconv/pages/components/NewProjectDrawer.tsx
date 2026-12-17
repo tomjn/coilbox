@@ -11,6 +11,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { errorText } from "@/lib/helpers";
 import { mcCreateBlankProject, mcCreateProject } from "../../bindings";
 import { useMapconvConfig } from "../../config";
+import { outsideProjects } from "../../newProjectLocation";
+import type { MapProject } from "../../projects";
 import { ColourField } from "./MapinfoOptions";
 import { PathField } from "./PathField";
 
@@ -48,15 +50,18 @@ function channels(hex: string): [number, number, number] {
  */
 export function NewProjectDrawer({
   open,
+  projects,
   onOpenChange,
   onCreated,
 }: {
   open: boolean;
+  /** A suggested location is never inside one of these. */
+  projects: MapProject[];
   onOpenChange: (open: boolean) => void;
   onCreated: (project: NewProject) => void;
 }) {
   const { t } = useLingui();
-  const [cfg] = useMapconvConfig();
+  const [cfg, setCfg] = useMapconvConfig();
   const [name, setName] = useState("");
   const [parent, setParent] = useState("");
   const [texture, setTexture] = useState("");
@@ -71,7 +76,7 @@ export function NewProjectDrawer({
   useEffect(() => {
     if (!open) return;
     setName("");
-    setParent(cfg.lastOutDir ?? "");
+    setParent("");
     setTexture("");
     setFrom("images");
     setWidth("8");
@@ -79,7 +84,24 @@ export function NewProjectDrawer({
     setColour(GROUND_COLOUR);
     setGround("100");
     setError(null);
-  }, [open, cfg.lastOutDir]);
+  }, [open]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: suggested once per opening, from the projects as they are then
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    const suggestion =
+      cfg.lastProjectParent !== undefined
+        ? Promise.resolve(cfg.lastProjectParent)
+        : outsideProjects(cfg.lastOutDir ?? "", projects);
+    // A folder picked while this was looked up stays.
+    void suggestion.then((dir) => {
+      if (live) setParent((picked) => picked || dir);
+    });
+    return () => {
+      live = false;
+    };
+  }, [open, cfg.lastProjectParent, cfg.lastOutDir]);
 
   // Above the sea, since the map's highest point is twice the ground height.
   const groundHeight = Number(ground);
@@ -110,7 +132,9 @@ export function NewProjectDrawer({
     setCreating(true);
     setError(null);
     try {
-      onCreated(await make());
+      const made = await make();
+      if (cfg.rememberDirs) setCfg({ ...cfg, lastProjectParent: parent });
+      onCreated(made);
       onOpenChange(false);
     } catch (err) {
       setError(errorText(err));
@@ -188,7 +212,7 @@ export function NewProjectDrawer({
               onChange={setParent}
               disabled={creating}
               directory
-              defaultPath={cfg.lastOutDir}
+              defaultPath={parent || undefined}
             />
             {from === "images" ? (
               <PathField

@@ -1,0 +1,36 @@
+import { mcReadMapDoc } from "./bindings";
+import type { MapProject } from "./projects";
+
+/**
+ * The folder New project suggests when none was remembered: `last`, the last
+ * compile output folder, unless that is inside a map project. Then it is the
+ * folder the outermost such project sits in (issue #6191).
+ */
+export async function outsideProjects(
+  last: string,
+  projects: MapProject[],
+): Promise<string> {
+  const listed = new Set(
+    // A compile entry for a `maps/` folder stands for the project around it.
+    projects.map((p) =>
+      p.outDir === undefined && p.kind === "compile"
+        ? p.folderPath.replace(/[\\/]maps$/, "")
+        : p.folderPath,
+    ),
+  );
+  // Each `end` closes one ancestor of `last`, outermost first.
+  const ends = [...last.matchAll(/[\\/]|$/g)].map((m) => m.index);
+  let parent = "";
+  for (const end of ends) {
+    const folder = last.slice(0, end);
+    if (folder === "") continue;
+    if (listed.has(folder)) return parent;
+    const marked = await mcReadMapDoc({ folder }).then(
+      ({ text }) => text !== null,
+      () => false,
+    );
+    if (marked) return parent;
+    parent = folder;
+  }
+  return last;
+}
