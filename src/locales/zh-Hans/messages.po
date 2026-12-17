@@ -37209,6 +37209,10 @@ msgstr "还没有保存遭遇战预设。请从单人游戏中保存一个。"
 msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then attach it here as a mission."
 msgstr "还没有遭遇战预设。请在<0>游玩 → 单人游戏</0>页面设置一局游戏并保存为预设，然后将其作为任务附加到这里。"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then use it here."
+msgstr ""
+
 #: src/content/pages/components/AiRecordSection.tsx
 #, fuzzy
 msgid "No skirmishes against AI yet. Games from campaign, Conquest and Warpath are not counted here."

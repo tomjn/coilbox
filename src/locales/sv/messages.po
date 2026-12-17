@@ -37221,6 +37221,10 @@ msgstr "Inga förinställningar för skärmytsling har sparats än. Spara en fr�
 msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then attach it here as a mission."
 msgstr "Inga förinställningar för skärmytsling än. Ställ in ett spel på skärmen <0>Spela → Enspelare</0> och spara det som en förinställning, och koppla sedan det hit som ett uppdrag."
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then use it here."
+msgstr ""
+
 #: src/content/pages/components/AiRecordSection.tsx
 #, fuzzy
 msgid "No skirmishes against AI yet. Games from campaign, Conquest and Warpath are not counted here."
