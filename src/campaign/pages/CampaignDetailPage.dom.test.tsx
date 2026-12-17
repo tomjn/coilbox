@@ -50,6 +50,7 @@ const h = vi.hoisted(() => ({
       { id: "m2", title: "Third", location: "c" },
     ] as { id: string; title: string; location?: string }[],
     map: { source: { source: "handmade", id: "reach" } },
+    accent: undefined as string | undefined,
   },
 }));
 
@@ -145,6 +146,7 @@ beforeEach(() => {
   h.builderOn = false;
   h.source = "local";
   h.requires = undefined;
+  h.campaign.accent = undefined;
 });
 afterEach(() => {
   cleanup();
@@ -158,6 +160,19 @@ describe("a campaign with no map", () => {
     expect(screen.getByTestId("background")).toBeTruthy();
     clickRow("Second");
     expect(briefing()).toBe("Briefing m1");
+  });
+});
+
+describe("a campaign with an accent", () => {
+  const states: CampaignMapState[] = [{ state: "none" }, ready];
+  it.each(states)("recolours its page with the map $state", (map) => {
+    h.campaign.accent = "28 90% 55%";
+    const { container } = open(map);
+    const page = container.querySelector<HTMLElement>("[data-campaign-accent]");
+    expect(page).toBe(container.firstElementChild);
+    expect(page?.style.getPropertyValue("--color-primary")).toBe(
+      "hsl(28 90% 55%)",
+    );
   });
 });
 

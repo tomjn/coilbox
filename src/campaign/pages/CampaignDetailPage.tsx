@@ -3,7 +3,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useHideSidebar } from "@picoframe/frame";
 import { ArrowLeft, ChevronRight, CircleCheck, Lock } from "lucide-react";
 import {
-  type CSSProperties,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -15,6 +14,7 @@ import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
 import { HUD_CARD_CLASS } from "../../conquest/pages/components/hudChrome";
 import { SkeletonList } from "../../content/pages/components/states";
 import { useReduceMotion } from "../../general/display";
+import { accentProps } from "../accent";
 import {
   type LoadedCampaign,
   useCampaignProgress,
@@ -86,7 +86,10 @@ export default function CampaignDetailPage() {
 
   if (unmet) {
     return (
-      <div className="flex flex-col gap-4 p-4">
+      <div
+        className="flex flex-col gap-4 p-4"
+        {...accentProps(loaded.campaign.accent)}
+      >
         <BackLink />
         <CampaignLockNotice unmet={unmet} campaigns={campaigns} />
       </div>
@@ -184,20 +187,12 @@ function LoadedPage({
     }
   };
 
-  // An authored accent recolours the primary token for this campaign's pages
-  // only (profile.json proves --primary overriding is safe app-wide; this is
-  // the same trick scoped to a subtree).
-  const accentStyle = campaign.accent
-    ? ({ "--primary": campaign.accent } as CSSProperties)
-    : undefined;
+  const accent = accentProps(campaign.accent);
 
   if (map.state === "ready" || map.state === "loading") {
     return (
       // Dark under the canvas on either theme, as the other maps are.
-      <div
-        className="relative h-full overflow-hidden bg-[#05070f]"
-        style={accentStyle}
-      >
+      <div className="relative h-full overflow-hidden bg-[#05070f]" {...accent}>
         {map.state === "ready" && (
           <CampaignMapView
             doc={map.doc}
@@ -235,7 +230,7 @@ function LoadedPage({
   }
 
   return (
-    <div className="relative min-h-full" style={accentStyle}>
+    <div className="relative min-h-full" {...accent}>
       {/* Campaign backdrop (if any), dimmed for text contrast. A video backdrop
           renders reachable pause/mute controls, so the wrapper isn't aria-hidden;
           the empty-alt image and the dimming layer are decorative on their own. */}
@@ -431,7 +426,7 @@ function MissionRow({
           state === "complete"
             ? "border-emerald-500/70 text-emerald-600 dark:text-emerald-400"
             : state === "available"
-              ? "border-primary/70 text-primary"
+              ? "border-primary-ink/70 text-primary-ink"
               : "border-border/60 text-muted-foreground"
         }`}
         aria-hidden

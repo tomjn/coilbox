@@ -9,7 +9,7 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
-import { type CSSProperties, useMemo } from "react";
+import { useMemo } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { invalidateMapPreview } from "../../content/config";
@@ -19,6 +19,7 @@ import {
   ScanFailed,
 } from "../../content/pages/components/states";
 import { usePreferredTarget } from "../../play/config";
+import { accentProps } from "../accent";
 import { useCampaignProgress, useCampaigns } from "../campaigns";
 import type { CampaignGameOrigin } from "../gameCampaigns";
 import { CampaignMapView } from "../map/CampaignMapView";
@@ -106,7 +107,10 @@ function MissionBriefing({
 
   if (unmet) {
     return (
-      <div className="flex h-full flex-col gap-4 p-4">
+      <div
+        className="flex h-full flex-col gap-4 p-4"
+        {...accentProps(loaded.campaign.accent)}
+      >
         <BackLink campaignId={id} missionId={missionId} />
         <CampaignLockNotice unmet={unmet} campaigns={campaigns} />
       </div>
@@ -167,11 +171,7 @@ function MissionStage({
   return (
     <div
       className="relative flex h-full flex-col overflow-hidden"
-      style={
-        campaign.accent
-          ? ({ "--primary": campaign.accent } as CSSProperties)
-          : undefined
-      }
+      {...accentProps(campaign.accent)}
     >
       {/* Background: the mission map or its chosen unit as a spinning backdrop,
           else a full-bleed panorama, else the campaign's map on the mission's
