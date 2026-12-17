@@ -1,7 +1,6 @@
-import { spawnSync } from "node:child_process";
-
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import { weaponCount } from "./aimResolver";
 import { declaredPieces, missingPieces } from "./luaPieces";
 import { buildLuaScript, unitScript } from "./luaScript";
@@ -19,14 +18,13 @@ import { answeredCallins } from "./scenarioMarks";
  * globals (`piece`, `Spin`, ...) that only exist inside Recoil.
  */
 function luaCompiles(lua: string): boolean {
-  const result = spawnSync(
-    "luajit",
+  const result = runLuajit(
     [
       "-e",
       "local src = io.read('*a'); local f, err = loadstring(src); " +
         "if not f then io.stderr:write(err); os.exit(1) end os.exit(0)",
     ],
-    { input: lua },
+    lua,
   );
   return result.status === 0;
 }

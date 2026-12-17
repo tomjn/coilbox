@@ -1,9 +1,9 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import {
   type BodyPlan,
   bodyPlanById,
@@ -142,12 +142,12 @@ io.write(tostring((script.QueryWeapon1())), "\\n")
 io.write(tostring(aimed), "\\n")
 io.write(tostring(script.AimWeapon2 ~= nil), "\\n")
 `;
-  const result = spawnSync("luajit", ["-e", harness], { input: lua });
+  const result = runLuajit(["-e", harness], lua);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
   const [calls = "", aimFrom = "", query = "", aimed = "", weapon2 = ""] =
-    result.stdout.toString().split("\n");
+    result.stdout.split("\n");
   return {
     calls: calls.split(",").filter(Boolean),
     aimFrom,

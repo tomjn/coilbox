@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import { WRECK_POSE } from "./animPresets";
 import { type LegoProject, newProject } from "./model";
 import type { LegoPartInfo, LoadedPack } from "./pack";
@@ -218,18 +218,17 @@ describe("buildWreckFeature", () => {
   it("is a features file the engine's loader takes", () => {
     const def = legoUnitDef(tank(), BOUNDS, "def", TOTALS);
     const lua = buildWreckFeature(tank(), def);
-    const result = spawnSync(
-      "luajit",
+    const result = runLuajit(
       [
         "-e",
         "local f = assert(loadstring(io.read('*a'))) local t = f() " +
           "local w = t.tank_dead " +
           "io.write(w.object, ' ', w.metal, ' ', w.damage, ' ', tostring(w.blocking))",
       ],
-      { input: lua },
+      lua,
     );
-    expect(result.stderr?.toString() ?? "").toBe("");
-    expect(result.stdout.toString()).toBe("coilbox/tank_dead.s3o 75 450 true");
+    expect(result.stderr).toBe("");
+    expect(result.stdout).toBe("coilbox/tank_dead.s3o 75 450 true");
   });
 });
 

@@ -1,7 +1,7 @@
-import { spawnSync } from "node:child_process";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import { buildLuaScript } from "./luaScript";
 import {
   type LegoPiece,
@@ -108,13 +108,12 @@ moving = true
 script.StartMoving()
 for name, axis in pairs(spun) do io.write(name .. "=" .. axis .. "\\n") end
 `;
-  const result = spawnSync("luajit", ["-e", harness], { input: lua });
+  const result = runLuajit(["-e", harness], lua);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
   return Object.fromEntries(
     result.stdout
-      .toString()
       .split("\n")
       .filter(Boolean)
       .map((line) => {
