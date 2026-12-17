@@ -11,6 +11,7 @@ import { type CampaignStatus, missionsWon } from "../../status";
 import { answersTo, canBypassLock } from "../../unlock";
 import { useBuilderOn } from "./CampaignLockNotice";
 import { CampaignProgressBar } from "./CampaignProgressBar";
+import { PlaythroughsButton } from "./PlaythroughsDrawer";
 import { StageBackdrop } from "./StageBackdrop";
 
 const BUTTON_CLASS = "h-11 px-6 text-base";
@@ -169,6 +170,15 @@ export function CampaignStage({
             >
               <Trans>All missions</Trans>
             </Link>
+          )}
+          {/* After the links, because Enter presses the first one here. */}
+          {state.kind !== "locked" && count > 0 && (
+            <PlaythroughsButton
+              key={campaign.id}
+              campaign={campaign}
+              variant="secondary"
+              className={BUTTON_CLASS}
+            />
           )}
           {state.kind === "locked" && canBypassLock(loaded, builderOn) && (
             <Link

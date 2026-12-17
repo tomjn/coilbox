@@ -1902,6 +1902,10 @@ msgstr "{columns} stops from the start to the boss, {nodeCount} nodes in all, {f
 msgid "{commands, plural, one {# command withheld} other {# commands withheld}}"
 msgstr "{commands, plural, one {# command withheld} other {# commands withheld}}"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "{completed, plural, one {It has won # mission. This can't be undone.} other {It has won # missions. This can't be undone.}}"
+msgstr "{completed, plural, one {It has won # mission. This can't be undone.} other {It has won # missions. This can't be undone.}}"
+
 #: src/scenario/pages/components/triggers.ts
 msgid "{conditions, plural, one {# condition} other {all of # conditions}}"
 msgstr "{conditions, plural, one {# condition} other {all of # conditions}}"
@@ -9162,6 +9166,10 @@ msgstr "Activated as an aircraft takes off, then deactivated once it has landed,
 msgid "Activated, for a unit that opens or spins up when it is on."
 msgstr "Activated, for a unit that opens or spins up when it is on."
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Active"
+msgstr "Active"
+
 #: src/multiplayer/chat/emoji.ts
 msgid "Activities"
 msgstr "Activities"
@@ -13140,6 +13148,7 @@ msgstr "Can't damage its own unit"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/components/ConfirmPopover.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -15609,6 +15618,7 @@ msgstr "Compiling…"
 
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 msgid "Complete"
 msgstr "Complete"
@@ -17503,6 +17513,7 @@ msgstr "Delay between shots in a burst"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -17694,6 +17705,10 @@ msgstr "Delete matching"
 msgid "Delete model?"
 msgstr "Delete model?"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete playthrough"
+msgstr "Delete playthrough"
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 msgid "Delete point"
 msgstr "Delete point"
@@ -17795,6 +17810,10 @@ msgstr "Delete this copy? It cannot be undone."
 msgid "Delete this engine"
 msgstr "Delete this engine"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete this playthrough?"
+msgstr "Delete this playthrough?"
+
 #: src/content/pages/components/DeleteReplayButton.tsx
 msgid "Delete this replay?"
 msgstr "Delete this replay?"
@@ -17861,6 +17880,7 @@ msgid "Deleting a scenario cannot be undone."
 msgstr "Deleting a scenario cannot be undone."
 
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -25603,6 +25623,10 @@ msgstr "Last login"
 msgid "Last played"
 msgstr "Last played"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Last played {when}"
+msgstr "Last played {when}"
+
 #: src/content/pages/components/GameSourcesTab.tsx
 msgid "Last result"
 msgstr "Last result"
@@ -29152,6 +29176,10 @@ msgstr "New objective"
 msgid "New password"
 msgstr "New password"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "New playthrough"
+msgstr "New playthrough"
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 msgid "New preset from replay"
 msgstr "New preset from replay"
@@ -30296,6 +30324,10 @@ msgstr "No player to compare against yet."
 #: src/content/pages/components/PlayerPicker.tsx
 msgid "No players match \"{query}\"."
 msgstr "No players match \"{query}\"."
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "No playthroughs."
+msgstr "No playthroughs."
 
 #: src/scenario/pages/components/GroupControls.tsx
 msgid "no points yet"
@@ -34588,6 +34620,14 @@ msgstr "Plays original game"
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Plays sound"
 msgstr "Plays sound"
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs"
+msgstr "Playthroughs"
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs cannot change while a game is starting or running."
+msgstr "Playthroughs cannot change while a game is starting or running."
 
 #: src/account/pages/SettingsSection.tsx
 msgid "Playtime"
@@ -41672,6 +41712,7 @@ msgid "Star twinkle, nebulae and other decorative touches. Sound has its own set
 msgstr "Star twinkle, nebulae and other decorative touches. Sound has its own settings page."
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
