@@ -25,6 +25,7 @@ import { missingLaunchDependency } from "../play/launchContent";
 import { usePlay } from "../play/PlayProvider";
 import { type Difficulty, usesDifficulty } from "../scenario/model";
 import { launchScenarioForPlayer } from "../scenario/playerLaunch";
+import { isReady } from "../scenario/release";
 import { useCampaignProgress } from "./campaigns";
 import { type MissionNeed, missionNeeds } from "./missionNeeds";
 import type { Campaign, CampaignMission } from "./model";
@@ -275,7 +276,14 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
   // the mission in front of the player is a picker worth leaving out.
   const variesByDifficulty =
     !!mission.scenario && usesDifficulty(mission.scenario);
-  const difficulty = runDifficulty(progress, campaign.id);
+  // A mission that is not released is only played to test it, so nothing about
+  // the attempt reaches progress (issue #6214). A level picked for it is held
+  // here, because saving one would start a playthrough.
+  const released = isReady(mission);
+  const [testDifficulty, setTestDifficulty] = useState<Difficulty>();
+  const difficulty =
+    (released ? undefined : testDifficulty) ??
+    runDifficulty(progress, campaign.id);
 
   const noEngine = !targetLoading && !target;
   // Everything the briefing's download panel has to get, engine first. `missing`
@@ -317,29 +325,31 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
       setError(null);
       try {
         const playthroughId = launchedId.current;
-        await update((file) =>
-          outcome === "victory"
-            ? recordFinished(
-                applyVictory(
+        if (released) {
+          await update((file) =>
+            outcome === "victory"
+              ? recordFinished(
+                  applyVictory(
+                    file,
+                    campaign.id,
+                    mission.id,
+                    undefined,
+                    returnedVars.current ?? undefined,
+                    playthroughId,
+                  ),
+                  campaign,
+                  undefined,
+                  playthroughId,
+                )
+              : applyDefeat(
                   file,
                   campaign.id,
                   mission.id,
                   undefined,
-                  returnedVars.current ?? undefined,
                   playthroughId,
                 ),
-                campaign,
-                undefined,
-                playthroughId,
-              )
-            : applyDefeat(
-                file,
-                campaign.id,
-                mission.id,
-                undefined,
-                playthroughId,
-              ),
-        );
+          );
+        }
         setAutoDetected(auto);
         setPhase(outcome);
       } catch (e) {
@@ -353,7 +363,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
         setSaving(false);
       }
     },
-    [update, campaign, mission.id],
+    [update, campaign, mission.id, released],
   );
 
   const start = useCallback(async () => {
@@ -609,13 +619,17 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     async (level: Difficulty) => {
       if (launching) return;
       setError(null);
+      if (!released) {
+        setTestDifficulty(level);
+        return;
+      }
       try {
         await update((file) => chooseDifficulty(file, campaign.id, level));
       } catch (e) {
         setError(describeError(e));
       }
     },
-    [update, campaign.id, launching],
+    [update, campaign.id, launching, released],
   );
 
   const recordVictory = useCallback(
@@ -639,13 +653,15 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
   // Continue button points at the right next mission — or `null` when the
   // campaign is complete. Read from the launched playthrough, which took the
   // win even if another is active by now.
-  const nextMission = nextAvailableMission(
-    campaign,
-    campaignPlaythroughs(progress, campaign.id).find(
-      (p) => p.id === launchedId.current,
-    ) ?? activePlaythrough(progress, campaign.id),
-    mission.id,
-  );
+  const nextMission = released
+    ? nextAvailableMission(
+        campaign,
+        campaignPlaythroughs(progress, campaign.id).find(
+          (p) => p.id === launchedId.current,
+        ) ?? activePlaythrough(progress, campaign.id),
+        mission.id,
+      )
+    : null;
 
   return {
     phase,

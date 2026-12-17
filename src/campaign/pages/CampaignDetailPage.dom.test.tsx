@@ -23,6 +23,7 @@ import {
 } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
+import type { Release } from "../../scenario/release";
 import type { CampaignMapView } from "../map/CampaignMapView";
 import type { CampaignMapState } from "../map/useCampaignMap";
 import type { ProgressFile } from "../model";
@@ -53,7 +54,12 @@ const h = vi.hoisted(() => ({
       { id: "m0", title: "First", location: "a" },
       { id: "m1", title: "Second", location: "b" },
       { id: "m2", title: "Third", location: "c" },
-    ] as { id: string; title: string; location?: string }[],
+    ] as {
+      id: string;
+      title: string;
+      location?: string;
+      release?: Release;
+    }[],
     map: { source: { source: "handmade", id: "reach" } },
     accent: undefined as string | undefined,
   },
@@ -433,5 +439,97 @@ describe("the playthroughs drawer", () => {
     h.progress = progressOf({});
     open({ state: "none" });
     expect(button()).toBeNull();
+  });
+});
+
+describe("missions that are not released", () => {
+  const original = h.campaign.missions;
+  const locations = ["a", "b", "c"];
+  beforeEach(() => {
+    h.campaign.missions = [
+      { id: "m0", title: "First", location: "a" },
+      {
+        id: "m1",
+        title: "Secret",
+        location: "b",
+        release: { status: "draft", players: "hidden" },
+      },
+      {
+        id: "m2",
+        title: "Later",
+        location: locations[2],
+        release: { status: "soon", players: "locked" },
+      },
+      { id: "m3", title: "Last" },
+    ];
+  });
+  afterEach(() => {
+    h.campaign.missions = original;
+  });
+
+  const row = (title: string) =>
+    screen.getByText(title).closest("li") as HTMLElement;
+  const layouts: [string, CampaignMapState][] = [
+    ["the list", { state: "none" }],
+    ["the map", ready],
+  ];
+
+  it.each(layouts)("shows a player no hidden one in %s", (_, map) => {
+    open(map);
+    expect(screen.queryByText("Secret")).toBeNull();
+    // The count leaves out the hidden one and the locked one.
+    expect(screen.getByText("1/2 missions complete")).toBeTruthy();
+    expect(row("Later").getAttribute("aria-disabled")).toBe("true");
+    expect(within(row("Later")).getByText("Coming soon")).toBeTruthy();
+    expect(within(row("Later")).queryByText("Hidden")).toBeNull();
+    expect(row("Later").textContent?.startsWith("2")).toBe(true);
+    // The locked one does not block the mission after it.
+    expect(row("Last").getAttribute("aria-disabled")).toBeNull();
+    clickRow("Later");
+    wait(FOCUS_MS);
+    expect(briefing()).toBeUndefined();
+  });
+
+  it("draws the map without the hidden one", () => {
+    open(ready);
+    expect(view().campaign.missions.map((m) => m.id)).toEqual([
+      "m0",
+      "m2",
+      "m3",
+    ]);
+    clickLocation("c");
+    wait(FOCUS_MS);
+    expect(briefing()).toBeUndefined();
+  });
+
+  it.each(layouts)("lets the author open either from %s", (_, map) => {
+    h.builderOn = true;
+    open(map);
+    expect(screen.getByText("1/2 missions complete")).toBeTruthy();
+    const secret = within(row("Secret"));
+    expect(secret.getByText("Draft")).toBeTruthy();
+    expect(secret.getByText("Hidden")).toBeTruthy();
+    // No number, so the others read as they do for a player.
+    expect(row("Secret").textContent?.startsWith("Secret")).toBe(true);
+    expect(row("Later").textContent?.startsWith("2")).toBe(true);
+    clickRow("Secret");
+    wait(FOCUS_MS);
+    expect(briefing()).toBe("Briefing m1");
+  });
+
+  it("opens a locked one for its author from the map", () => {
+    h.builderOn = true;
+    open(ready);
+    clickLocation("c");
+    wait(FOCUS_MS);
+    expect(briefing()).toBe("Briefing m2");
+  });
+
+  it("gives no author's view of a game's campaign", () => {
+    h.builderOn = true;
+    h.source = "game";
+    open({ state: "none" });
+    expect(screen.queryByText("Secret")).toBeNull();
+    expect(row("Later").getAttribute("aria-disabled")).toBe("true");
   });
 });

@@ -15417,6 +15417,10 @@ msgstr ""
 msgid "Coming closer"
 msgstr ""
 
+#: src/campaign/pages/components/ReleaseBadge.tsx
+msgid "Coming soon"
+msgstr ""
+
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -18661,6 +18665,7 @@ msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Draft"
 msgstr ""
@@ -22895,6 +22900,7 @@ msgstr ""
 msgid "hidden"
 msgstr ""
 
+#: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/profile/SettingsSection.tsx
 msgid "Hidden"
 msgstr ""
@@ -28045,6 +28051,10 @@ msgstr ""
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 msgid "Mission complete. The next mission is ready."
+msgstr ""
+
+#: src/campaign/pages/MissionBriefingPage.tsx
+msgid "Mission complete. The win was not saved, because this mission is not released."
 msgstr ""
 
 #: src/campaign/pages/MissionBriefingPage.tsx
@@ -47330,6 +47340,10 @@ msgstr ""
 
 #: src/scenario/moveIntoGame.ts
 msgid "This mission is not in a game coilbox can write to."
+msgstr ""
+
+#: src/campaign/pages/MissionBriefingPage.tsx
+msgid "This mission is not released yet."
 msgstr ""
 
 #: src/campaign/pages/MissionBriefingPage.tsx

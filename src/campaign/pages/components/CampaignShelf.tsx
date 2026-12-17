@@ -83,7 +83,7 @@ function CampaignShelfCard({
 }) {
   const { t } = useLingui();
   const { campaign } = loaded;
-  const { completed, everFinished, state } = status;
+  const { completed, everFinished, state, total } = status;
   const art = useCampaignArt(loaded, "card");
   const locked = state.kind === "locked";
   const draft = state.kind === "draft";
@@ -93,8 +93,7 @@ function CampaignShelfCard({
     draft && t`Draft`,
     everFinished && t`Complete`,
     state.kind === "new" && !everFinished && t`Not started`,
-    state.kind === "playing" &&
-      missionsWon(completed ?? 0, campaign.missions.length),
+    state.kind === "playing" && missionsWon(completed ?? 0, total),
   ]
     .filter(Boolean)
     .join(", ");
@@ -163,7 +162,11 @@ function CampaignShelfCard({
           {campaign.title}
         </span>
         {completed !== undefined && (
-          <CampaignProgressBar campaign={campaign} completed={completed} />
+          <CampaignProgressBar
+            campaign={campaign}
+            completed={completed}
+            total={total}
+          />
         )}
       </span>
     </button>

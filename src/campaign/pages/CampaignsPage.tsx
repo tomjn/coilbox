@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { describeError } from "@/i18n/uiError";
 import {
   EmptyState,
   ErrorBanner,
@@ -13,6 +14,7 @@ import {
 } from "../campaigns";
 import { groupCampaigns } from "../listing";
 import type { ProgressFile } from "../model";
+import { recordEarlierFinishes } from "../results";
 import { campaignStatus, openingCampaign, SELECTED_PARAM } from "../status";
 import { CampaignShelf } from "./components/CampaignShelf";
 import { CampaignStage } from "./components/CampaignStage";
@@ -35,17 +37,35 @@ export default function CampaignsPage() {
     progress,
     loading: progressLoading,
     error: progressError,
+    update,
   } = useCampaignProgress();
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Campaigns finished before coilbox recorded finishes get their record now,
+  // so a mission released later does not lock what they unlocked (issue #6214).
+  // Once for each list, because a failed save puts the old file back.
+  const recorded = useRef<LoadedCampaign[]>(undefined);
+  useEffect(() => {
+    if (loading || progressLoading || progressError) return;
+    if (recorded.current === campaigns) return;
+    recorded.current = campaigns;
+    const all = campaigns.map((l) => l.campaign);
+    if (recordEarlierFinishes(progress, all) === progress) return;
+    update((file) => recordEarlierFinishes(file, all)).catch((e) =>
+      setSaveError(describeError(e)),
+    );
+  }, [loading, progressLoading, progressError, campaigns, progress, update]);
 
   return (
     <div className="relative isolate flex min-h-full flex-col">
       <h1 className="sr-only">
         <Trans>Campaigns</Trans>
       </h1>
-      {(error || progressError) && (
+      {(error || progressError || saveError) && (
         <div className="relative z-10 flex flex-col gap-2 p-4">
           {error && <ErrorBanner message={error} />}
           {progressError && <ProgressUnreadable error={progressError} />}
+          {saveError && <ErrorBanner message={saveError} />}
         </div>
       )}
       {loading || progressLoading ? (
