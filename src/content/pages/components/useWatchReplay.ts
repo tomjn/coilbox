@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useState } from "react";
 import { describeError } from "@/i18n/uiError";
 import { usePlay } from "../../../play/PlayProvider";
+import { currentScreen, type RunAbout } from "../../../play/runAbout";
 import type { ReplayWatch } from "../../replayEngine";
 import { useReplayUserState } from "../../replayUserState";
 import { isBlocked, useWatchTarget } from "./useWatchTarget";
@@ -16,6 +17,8 @@ export function useWatchReplay(
   engineVersion: string,
   watch: ReplayWatch,
   dependencyBlock?: string | null,
+  /** The replay's game and map, which the launch itself does not name. */
+  about?: Pick<RunAbout, "game" | "map">,
 ) {
   const resolveTarget = useWatchTarget(engineVersion, watch);
   const { launchReplay } = usePlay();
@@ -25,6 +28,7 @@ export function useWatchReplay(
 
   async function watchReplay() {
     if (isBlocked(watch) || dependencyBlock) return;
+    const screen = currentScreen();
     setPending(true);
     setError(null);
     try {
@@ -37,6 +41,7 @@ export function useWatchReplay(
         demoPath: replayPath,
         executable: target.executable,
         dataDir: target.dataDir,
+        about: { ...about, screen },
       });
       if (res.exitCode && res.exitCode !== 0) {
         const exitCode = res.exitCode;

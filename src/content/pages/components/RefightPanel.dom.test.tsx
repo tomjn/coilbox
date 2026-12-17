@@ -14,7 +14,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ConfigOption, DemoInfo } from "../../bindings";
 
 const launch = vi.hoisted(() =>
-  vi.fn(async (_kind: string, _args: { config: unknown }) => ({ exitCode: 0 })),
+  vi.fn(async (_kind: string, _args: { config: unknown; about?: unknown }) => ({
+    exitCode: 0,
+  })),
 );
 
 vi.mock("@/components/ui/popover", () => ({
@@ -104,9 +106,11 @@ describe("refighting a replay", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    window.location.hash = "#/replays/a";
     fireEvent.click(await screen.findByRole("button", { name: /Refight now/ }));
 
     await waitFor(() => expect(launch).toHaveBeenCalledTimes(1));
+    expect(launch.mock.lastCall?.[1]?.about).toEqual({ screen: "/replays/a" });
     expect(launch.mock.lastCall?.[1]?.config).toMatchObject({
       modOptions: { maxunits: "5000" },
       mapOptions: { fog: "1" },

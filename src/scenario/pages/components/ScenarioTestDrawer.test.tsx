@@ -78,8 +78,11 @@ vi.mock("@/play/compatTarget", () => ({ resolveCompatTarget }));
 vi.mock("@/content/useGameUnits", () => ({
   useGameUnits: () => ({ units: [], archive: null }),
 }));
+const playLaunch = vi.hoisted(() =>
+  vi.fn(async (_kind: string, _opts: unknown) => ({})),
+);
 vi.mock("@/play/PlayProvider", () => ({
-  usePlay: () => ({ running: false, launch: async () => ({}) }),
+  usePlay: () => ({ running: false, launch: playLaunch }),
 }));
 // The adopted route, so the mutator's offer is not part of what is on screen.
 vi.mock("./useScenarioGate", () => ({
@@ -422,6 +425,9 @@ describe("a game with compatibility mode", () => {
     await screen.findByText(/The game has closed/);
     expect(resolveCompatTarget.mock.calls[0][0].game).toBe(GAME);
     expect(launchScenario.mock.calls[0][0].compat).toEqual(use);
+    expect(playLaunch.mock.calls[0]?.[1]).toMatchObject({
+      about: { screen: "/", game: GAME.name },
+    });
   });
 
   it("launches the game itself when the switch is off", async () => {

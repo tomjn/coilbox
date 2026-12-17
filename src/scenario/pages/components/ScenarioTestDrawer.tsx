@@ -43,6 +43,7 @@ import { usePreferredTarget } from "@/play/config";
 import { classifyLine } from "@/play/crash";
 import { type DetectedResult, detectBattleResult } from "@/play/detect";
 import { usePlay } from "@/play/PlayProvider";
+import { currentScreen } from "@/play/runAbout";
 import { MUTATOR_FOLDER } from "../../../lib/generatedGames";
 import {
   launchScenario,
@@ -249,6 +250,7 @@ export function ScenarioTestDrawer({
 
   async function run() {
     if (!target) return;
+    const screen = currentScreen();
     setPhase({ state: "writing" });
     setRunLog(null);
     setOutcome(null);
@@ -317,6 +319,11 @@ export function ScenarioTestDrawer({
           setPhase({ state: "playing" });
           startedAtMs = Date.now();
           return play.launch("skirmish", {
+            about: {
+              screen,
+              game: scenario.setup.gameName,
+              map: scenario.setup.mapName,
+            },
             config,
             executable: target.executable,
             dataDir: target.dataDir,

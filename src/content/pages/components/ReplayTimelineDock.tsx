@@ -862,6 +862,7 @@ export function ReplayTimelineDock({
             dependencyBlock={dependencyBlock}
             game={game}
             clock={clock}
+            about={{ game: game ?? info.gameType, map: info.mapName }}
           />
         </div>
         {/* Scrolls when the lanes are opened past the dock's cap. The side
