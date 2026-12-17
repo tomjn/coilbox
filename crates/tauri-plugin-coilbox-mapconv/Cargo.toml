@@ -41,3 +41,6 @@ image = { workspace = true, features = ["png", "bmp", "tga", "jpeg", "tiff"] }
 png = "0.18"
 # BC3 (DXT5) encoder for detail_normals.dds. Already in the tree for coilbox-texture's decode.
 texpresso = "2"
+
+[dev-dependencies]
+tempfile = { workspace = true }

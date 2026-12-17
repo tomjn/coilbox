@@ -14592,6 +14592,10 @@ msgstr "淡出（秒）"
 msgid "Blend time (s)"
 msgstr "混合时间（秒）"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Blend width (elmos)"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Blender reads no <0>.dds</0>, so this unit's textures are decoded to PNG on the way in, and one over 2048 across is written smaller. The full size copy still goes to <1>unittextures</1> for the engine."
@@ -23037,6 +23041,10 @@ msgstr "已获得"
 msgid "east"
 msgstr "东"
 
+#: src/mapconv/symmetryText.ts
+msgid "East"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "east edge"
@@ -30334,6 +30342,7 @@ msgid "Kbot speed"
 msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #: src/skins/SkinTrialBar.tsx
 #, fuzzy
 msgid "Keep"
@@ -32436,6 +32445,10 @@ msgstr "设为操作员"
 msgid "Make smaller"
 msgstr ""
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Make symmetric"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
@@ -33665,6 +33678,17 @@ msgstr ""
 #, fuzzy
 msgid "Mirrored twin"
 msgstr "镜像副本"
+
+#. placeholder {0}: make.progress.index
+#. placeholder {1}: make.progress.total
+#. placeholder {2}: make.progress.file
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Mirroring image {0} of {1}, {2}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Mirroring the images"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -37503,6 +37527,14 @@ msgstr ""
 msgid "north"
 msgstr "北"
 
+#: src/mapconv/symmetryText.ts
+msgid "North"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "North east"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "north edge"
@@ -37512,6 +37544,10 @@ msgstr "北边缘"
 #, fuzzy
 msgid "north to south"
 msgstr "自北向南"
+
+#: src/mapconv/symmetryText.ts
+msgid "North west"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -49007,6 +49043,10 @@ msgstr "侧边图像（视频）"
 msgid "Side panel"
 msgstr "侧面板"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Side to keep"
+msgstr ""
+
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Side trips to every town"
@@ -49793,10 +49833,22 @@ msgstr "来源"
 msgid "south"
 msgstr "南"
 
+#: src/mapconv/symmetryText.ts
+msgid "South"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "South east"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "south edge"
 msgstr "南边缘"
+
+#: src/mapconv/symmetryText.ts
+msgid "South west"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -51220,6 +51272,10 @@ msgstr "对称模式"
 #, fuzzy
 msgid "Symmetry options"
 msgstr "对称选项"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Symmetry preview"
+msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -61305,6 +61361,10 @@ msgstr "见多识广"
 #, fuzzy
 msgid "west"
 msgstr "西"
+
+#: src/mapconv/symmetryText.ts
+msgid "West"
+msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy

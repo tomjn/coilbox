@@ -12025,6 +12025,10 @@ msgstr "Blend out (s)"
 msgid "Blend time (s)"
 msgstr "Blend time (s)"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Blend width (elmos)"
+msgstr "Blend width (elmos)"
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Blender reads no <0>.dds</0>, so this unit's textures are decoded to PNG on the way in, and one over 2048 across is written smaller. The full size copy still goes to <1>unittextures</1> for the engine."
 msgstr "Blender reads no <0>.dds</0>, so this unit's textures are decoded to PNG on the way in, and one over 2048 across is written smaller. The full size copy still goes to <1>unittextures</1> for the engine."
@@ -19025,6 +19029,10 @@ msgstr "Earned"
 msgid "east"
 msgstr "east"
 
+#: src/mapconv/symmetryText.ts
+msgid "East"
+msgstr "East"
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "east edge"
 msgstr "east edge"
@@ -25066,6 +25074,7 @@ msgid "Kbot speed"
 msgstr "Kbot speed"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #: src/skins/SkinTrialBar.tsx
 msgid "Keep"
 msgstr "Keep"
@@ -26803,6 +26812,10 @@ msgstr "Make operator"
 msgid "Make smaller"
 msgstr "Make smaller"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Make symmetric"
+msgstr "Make symmetric"
+
 #: src/content/unitFieldNotes.ts
 msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
 msgstr "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
@@ -27844,6 +27857,17 @@ msgstr "Mirror: top to bottom"
 #: src/lego/pages/components/SymmetryPopover.tsx
 msgid "Mirrored twin"
 msgstr "Mirrored twin"
+
+#. placeholder {0}: make.progress.index
+#. placeholder {1}: make.progress.total
+#. placeholder {2}: make.progress.file
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Mirroring image {0} of {1}, {2}"
+msgstr "Mirroring image {0} of {1}, {2}"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Mirroring the images"
+msgstr "Mirroring the images"
 
 #: src/content/unitFieldNotes.ts
 msgid "Missile and Torpedo only. Fraction of the distance to the target added as extra arc height; at 1.0 the arc is as tall as it is long."
@@ -30992,6 +31016,14 @@ msgstr "Normal map for the whole map"
 msgid "north"
 msgstr "north"
 
+#: src/mapconv/symmetryText.ts
+msgid "North"
+msgstr "North"
+
+#: src/mapconv/symmetryText.ts
+msgid "North east"
+msgstr "North east"
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "north edge"
 msgstr "north edge"
@@ -30999,6 +31031,10 @@ msgstr "north edge"
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "north to south"
 msgstr "north to south"
+
+#: src/mapconv/symmetryText.ts
+msgid "North west"
+msgstr "North west"
 
 #: src/content/unitFieldNotes.ts
 msgid "Nose and velocity alignment"
@@ -40482,6 +40518,10 @@ msgstr "side graphic video"
 msgid "Side panel"
 msgstr "Side panel"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Side to keep"
+msgstr "Side to keep"
+
 #: src/runlite/pages/components/RunSetupForm.tsx
 msgid "Side trips to every town"
 msgstr "Side trips to every town"
@@ -41140,9 +41180,21 @@ msgstr "Sources"
 msgid "south"
 msgstr "south"
 
+#: src/mapconv/symmetryText.ts
+msgid "South"
+msgstr "South"
+
+#: src/mapconv/symmetryText.ts
+msgid "South east"
+msgstr "South east"
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "south edge"
 msgstr "south edge"
+
+#: src/mapconv/symmetryText.ts
+msgid "South west"
+msgstr "South west"
 
 #: src/content/unitFieldNotes.ts
 msgid "Space separated category names this unit refuses to pursue."
@@ -42320,6 +42372,10 @@ msgstr "Symmetry mode"
 #: src/lego/pages/components/SymmetryPopover.tsx
 msgid "Symmetry options"
 msgstr "Symmetry options"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Symmetry preview"
+msgstr "Symmetry preview"
 
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Symmetry: a new piece gets a twin or a ring of copies, which follow it (M)"
@@ -50683,6 +50739,10 @@ msgstr "Well travelled"
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "west"
 msgstr "west"
+
+#: src/mapconv/symmetryText.ts
+msgid "West"
+msgstr "West"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "west edge"

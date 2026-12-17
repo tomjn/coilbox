@@ -6673,6 +6673,7 @@ dependencies = [
  "tauri",
  "tauri-plugin",
  "tauri-plugin-coilbox-unitsync",
+ "tempfile",
  "texpresso",
  "zip",
 ]

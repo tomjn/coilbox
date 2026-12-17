@@ -23,6 +23,7 @@ mod mapinfo_write;
 mod metal_image;
 mod metal_layout;
 mod minimap;
+mod mirror;
 mod placer;
 mod project;
 mod sidecar;
@@ -41,12 +42,16 @@ use sidecar::{
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::{
     ipc::Channel,
     plugin::{Builder, TauriPlugin},
     AppHandle, Manager, Runtime, State,
 };
+
+/// Cancel flags for runs done in this process, such as mirroring, by run id.
+type CancelFlags = Arc<Mutex<HashMap<String, Arc<AtomicBool>>>>;
 
 /// Running children keyed by frontend-supplied run id, so `mc_cancel` can kill a
 /// run in flight. A run removes its own entry when it finishes reaping.
@@ -2087,7 +2092,15 @@ async fn mc_decompile<R: Runtime>(
 
 /// `mc_cancel` — kill an in-flight run by id.
 #[tauri::command]
-async fn mc_cancel(reg: State<'_, SharedRegistry>, run_id: String) -> Result<CliResult, ()> {
+async fn mc_cancel(
+    reg: State<'_, SharedRegistry>,
+    flags: State<'_, CancelFlags>,
+    run_id: String,
+) -> Result<CliResult, ()> {
+    if let Some(flag) = flags.lock().unwrap().get(&run_id) {
+        flag.store(true, Ordering::Relaxed);
+        return Ok(CliResult::ok(json!({ "cancelled": true })));
+    }
     let child = reg.lock().unwrap().remove(&run_id);
     Ok(match child {
         Some(mut c) => {
@@ -2099,7 +2112,88 @@ async fn mc_cancel(reg: State<'_, SharedRegistry>, run_id: String) -> Result<Cli
     })
 }
 
-/// `mc_open_path` — open a folder (or file's location) in the OS file manager,
+/// `mc_mirror_images` writes a mirrored `-sym` copy beside each source image
+/// (#6103). Returns `{ files }` in the order given.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn mc_mirror_images(
+    flags: State<'_, CancelFlags>,
+    sources: Vec<mirror::Source>,
+    rule: mirror::Rule,
+    blend: f64,
+    world_width: f64,
+    world_height: f64,
+    run_id: String,
+    on_progress: Channel<mirror::Progress>,
+) -> Result<CliResult, ()> {
+    let cancel = Arc::new(AtomicBool::new(false));
+    flags.lock().unwrap().insert(run_id.clone(), cancel.clone());
+    let blend = mirror::Blend {
+        width: blend,
+        world_width,
+        world_height,
+    };
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        mirror::write_copies(&sources, rule, blend, &cancel, &|p| {
+            let _ = on_progress.send(p);
+        })
+    })
+    .await;
+    flags.lock().unwrap().remove(&run_id);
+    Ok(match result {
+        Ok(Ok(files)) => CliResult::ok(json!({
+            "files": files.iter().map(|f| f.to_string_lossy()).collect::<Vec<_>>(),
+        })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("mirror task failed: {e}")),
+    })
+}
+
+/// `mc_mirror_preview` draws what `mc_mirror_images` would write, at preview
+/// size, without writing into the map (#6103). Returns `{ picture, width,
+/// height, heights }`, the two files named under the thumbnail cache.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn mc_mirror_preview<R: Runtime>(
+    app: AppHandle<R>,
+    texture: String,
+    heightmap: String,
+    rule: mirror::Rule,
+    blend: f64,
+    world_width: f64,
+    world_height: f64,
+    texture_max: u32,
+    height_max: u32,
+    run_id: String,
+) -> CliResult {
+    let Some(cache) = thumb_cache_dir(&app) else {
+        return CliResult::err("no cache directory to write the preview to".to_string());
+    };
+    let blend = mirror::Blend {
+        width: blend,
+        world_width,
+        world_height,
+    };
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        mirror::preview(
+            Path::new(&texture),
+            Path::new(&heightmap),
+            rule,
+            blend,
+            (texture_max.max(1), height_max.max(1)),
+            &cache,
+            &run_id,
+        )
+    })
+    .await;
+    match result {
+        Ok(Ok(p)) => CliResult::ok(json!(p)),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("mirror preview task failed: {e}")),
+    }
+}
+
+/// `mc_open_path`— open a folder (or file's location) in the OS file manager,
 /// so the user can get at the decompiled/compiled output.
 #[tauri::command]
 async fn mc_open_path(path: String) -> CliResult {
@@ -2152,6 +2246,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("coilbox-mapconv")
         .setup(|app, _api| {
             app.manage(SharedRegistry::default());
+            app.manage(CancelFlags::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -2208,6 +2303,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_remove_start_boxes,
             mc_decompile,
             mc_cancel,
+            mc_mirror_images,
+            mc_mirror_preview,
             mc_open_path,
             mc_open_url
         ])
