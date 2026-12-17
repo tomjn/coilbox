@@ -469,6 +469,7 @@ msgid "(none)"
 msgstr "（无）"
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#: src/campaign/pages/components/CampaignRequires.tsx
 msgid "(not installed)"
 msgstr ""
 
@@ -11365,6 +11366,10 @@ msgstr ""
 msgid "Add box"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add campaign"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -11486,6 +11491,10 @@ msgstr "添加私人备注"
 #, fuzzy
 msgid "Add repository"
 msgstr "添加仓库"
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add required campaign"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -15585,6 +15594,7 @@ msgid "Bundle or download the game archive (.sdz/.sd7). {scanned}"
 msgstr "请内置或下载游戏归档（.sdz/.sd7）。{scanned}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/downloads/activityRows.ts
@@ -20369,6 +20379,14 @@ msgstr "统计某支队伍在整张地图上的单位，而不只是区域内的
 
 #: src/campaign/media.ts
 msgid "cover"
+msgstr ""
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Cover"
+msgstr ""
+
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "Cover set"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -26103,6 +26121,7 @@ msgid "from {source}"
 msgstr "来自 {source}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/sound/MusicSource.tsx
 #, fuzzy
 msgid "From a game"
@@ -35636,6 +35655,10 @@ msgstr ""
 msgid "No counted game has a figure for {label}."
 msgstr "计入的对局中没有 {label} 的数据。"
 
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "No cover"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
@@ -35941,6 +35964,7 @@ msgstr "无标志"
 msgid "no game"
 msgstr "无游戏"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/MissionFacts.tsx
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
@@ -36478,6 +36502,10 @@ msgstr "这段时间内没有下达命令。"
 #, fuzzy
 msgid "No orders were given."
 msgstr "没有下达任何指令。"
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "No other campaign can be added."
+msgstr ""
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -44423,6 +44451,10 @@ msgstr "取消操作员"
 msgid "Remove pool files no package uses"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Remove required campaign {title}"
+msgstr ""
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Remove server"
@@ -45002,6 +45034,10 @@ msgstr "请求"
 #, fuzzy
 msgid "required · the map's diffuse colour image · sets the map size · siblings auto-fill below"
 msgstr "必填 · 地图的漫反射颜色图像 · 决定地图大小 · 下方的同组文件会自动填充"
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Requires"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50726,6 +50762,10 @@ msgstr "初始值 {value}"
 #, fuzzy
 msgid "Starts cloaked"
 msgstr "开始时已隐形"
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Starts locked"
+msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -63737,6 +63777,7 @@ msgstr "你的小部件"
 msgid "yours"
 msgstr "你的"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #, fuzzy
 msgid "Yours"

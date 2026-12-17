@@ -52,7 +52,7 @@ function requirementMet(
 }
 
 /** Whether following `requires` from `start` reaches the lineage `target`. */
-function leadsBackTo(
+export function leadsBackTo(
   start: string,
   target: string,
   loaded: readonly LoadedCampaign[],

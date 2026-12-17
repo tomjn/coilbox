@@ -53,6 +53,7 @@ import { missionFromScenario, scenarioAttachment } from "../missionScenario";
 import type { Campaign, CampaignMission } from "../model";
 import { CampaignImage, CampaignImageField } from "./components/CampaignImage";
 import { CampaignMapSection } from "./components/CampaignMapSection";
+import { CampaignRequires } from "./components/CampaignRequires";
 import { CampaignUnits } from "./components/CampaignUnits";
 import { DECORATIVE_DEFAULTS, PlaybackTuning } from "./components/MediaPlayer";
 import { MissionEditorDrawer } from "./components/MissionEditorDrawer";
@@ -689,7 +690,11 @@ export default function CampaignEditPage() {
             <ChevronRight className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-90" />
             <Trans>Presentation</Trans>
             <span className="truncate text-xs font-normal text-muted-foreground">
-              {presentationSummary(!!campaign.icon, !!campaign.background)}
+              {presentationSummary(
+                !!campaign.icon,
+                !!campaign.background,
+                !!campaign.cover,
+              )}
             </span>
           </CollapsibleTrigger>
         </h2>
@@ -749,6 +754,46 @@ export default function CampaignEditPage() {
               }
             />
           )}
+          <CampaignImageField
+            campaignId={campaign.id}
+            // The cover is encoded with the background's bounds.
+            kind="background"
+            value={campaign.cover}
+            onChange={(cover) => void persistMedia({ ...campaign, cover })}
+            label={t`Cover`}
+            gameName={campaign.missions[0]?.snapshot.gameName}
+            preview={
+              <div className="aspect-[3/4] w-32 overflow-hidden rounded-md border border-border/50 bg-muted">
+                <CampaignImage
+                  campaignId={campaign.id}
+                  image={campaign.cover}
+                  alt=""
+                  className="size-full object-cover"
+                />
+              </div>
+            }
+          />
+          <CampaignRequires
+            campaign={campaign}
+            campaigns={campaigns}
+            onAdd={(requirement) =>
+              void changeLatest((c) => ({
+                ...c,
+                requires: [...(c.requires ?? []), requirement],
+              }))
+            }
+            onRemove={(requirementId) =>
+              void changeLatest((c) => {
+                const requires = c.requires?.filter(
+                  (r) => r.id !== requirementId,
+                );
+                return {
+                  ...c,
+                  requires: requires?.length ? requires : undefined,
+                };
+              })
+            }
+          />
         </CollapsibleContent>
       </Collapsible>
 

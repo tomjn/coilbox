@@ -16,7 +16,7 @@ The **Campaign builder** is hidden until you turn on **Mission builders** in Set
 
 1. **Turn on Mission builders** in Settings > General. **Campaign builder** now appears in the sidebar (it lives in its own group, not under Play).
 2. **Set up a skirmish preset first.** A mission reuses a Singleplayer preset as its starting point, so go to **Play > Singleplayer**, configure the map, game, AI opponents, teams and mod options you want, and save it as a preset (the presets drawer, button next to Spectate).
-3. **Create a campaign** — Campaign builder > New. Give it a title; optionally add a campaign icon and background image.
+3. **Create a campaign** — Campaign builder > New. Give it a title; optionally add a campaign icon, background image, portrait cover and the campaigns a player must finish first.
 4. **Add a mission** and open its editor. Attach the preset from step 2 — this **snapshots** its whole setup into the mission (see the note below). Then write the mission's briefing, objectives, and add any media.
 5. **Repeat** for each mission. Missions play in the order you list them.
 6. **Play-test** from the Campaigns list (visible once the campaign exists). Each mission launches like a normal skirmish; on exit Coilbox works out win/loss.
