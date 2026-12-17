@@ -66,8 +66,11 @@ export interface ConnectionSessionProps {
   ) => void;
   /** Tell the provider a seen mark moved, so unread counts re-render. */
   onSeenChange: () => void;
-  /** Whether a game is running, which every connection reports (issue #2848). */
-  ingame: boolean;
+  /**
+   * Whether a game is running, which every connection reports (issue #2848).
+   * Null while that is not yet known.
+   */
+  ingame: boolean | null;
   /** Whether the user set themselves away by hand, on every connection. */
   manualAway: boolean;
 }
@@ -367,18 +370,14 @@ export function ConnectionSession({
   // Away status (issue #333): see useAwayStatus for the design. The provider
   // owns the in-game and manual away choices, because one person at one
   // keyboard is in a game or away on every connection at once (issue #2848).
-  // They are copied in here after the hook's own reset on a session change,
-  // so a connection that opens mid-game still reports it. The resolved pair
-  // is copied into the entry for the context to read.
-  const { status, setIngame, manualAway, setManualAway } = useAwayStatus(
+  // Manual away is copied in here after the hook's own reset on a session
+  // change. The resolved pair is copied into the entry for the context to read.
+  const { status, manualAway, setManualAway } = useAwayStatus(
     activeKey,
     protocol,
     mirror.phase,
+    ingame,
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: activeKey is the re-apply trigger, after the hook resets on a session change
-  useEffect(() => {
-    setIngame(ingame);
-  }, [activeKey, ingame, setIngame]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: activeKey is the re-apply trigger, after the hook resets on a session change
   useEffect(() => {
     setManualAway(manualAwayWanted);

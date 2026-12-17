@@ -753,7 +753,18 @@ function refuseLogin(
  * page — the page just reads this context rather than holding connection state
  * locally (which would desync from the persistent Rust-side socket on remount).
  */
-export function MultiplayerProvider({ children }: { children: ReactNode }) {
+export function MultiplayerProvider({
+  children,
+  hostedRun = false,
+}: {
+  children: ReactNode;
+  /**
+   * Whether the engine that is up is a battle this player hosts, null while not
+   * known. It is what says so after a reload, when nothing has called
+   * `setIngame` (issue #6223).
+   */
+  hostedRun?: boolean | null;
+}) {
   // Each connection's state, keyed by server key (issue #2841). The context's
   // single-connection fields read one entry, `focusKey`, so every caller that
   // predates the map keeps working unchanged.
@@ -2540,7 +2551,8 @@ export function MultiplayerProvider({ children }: { children: ReactNode }) {
 
   // One person is in a game, or away, on every connection at once, so both
   // choices are held here and handed to every session (issue #2848).
-  const [ingame, setIngame] = useState(false);
+  const [raised, setIngame] = useState(false);
+  const ingame = raised || hostedRun;
   const [manualAwayWanted, setManualAway] = useState(false);
   // Manual away is session state: logging out of the last connection clears
   // it, as closing the one connection did before.

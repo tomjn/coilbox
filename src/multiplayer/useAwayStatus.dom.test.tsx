@@ -42,7 +42,7 @@ afterEach(() => {
 describe("useAwayStatus", () => {
   it("sends MYSTATUS once the connection is ready", async () => {
     const { result } = renderHook(() =>
-      useAwayStatus("AF@server:8201", "tasserver", "ready"),
+      useAwayStatus("AF@server:8201", "tasserver", "ready", false),
     );
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toEqual({
@@ -56,7 +56,7 @@ describe("useAwayStatus", () => {
   it("dedupes: an unrelated re-render doesn't resend an unchanged status", async () => {
     const { result, rerender } = renderHook(
       ({ phase }: { phase: "ready" }) =>
-        useAwayStatus("AF@server:8201", "tasserver", phase),
+        useAwayStatus("AF@server:8201", "tasserver", phase, false),
       { initialProps: { phase: "ready" } },
     );
     await waitFor(() => expect(sent).toHaveLength(1));
@@ -67,13 +67,15 @@ describe("useAwayStatus", () => {
     expect(result.current.status).toEqual({ ingame: false, away: false });
   });
 
-  it("setIngame flips the ingame bit and sends the new pair", async () => {
-    const { result } = renderHook(() =>
-      useAwayStatus("AF@server:8201", "tasserver", "ready"),
+  it("a change of the in-game answer sends the new pair", async () => {
+    const { rerender } = renderHook(
+      ({ ingame }: { ingame: boolean }) =>
+        useAwayStatus("AF@server:8201", "tasserver", "ready", ingame),
+      { initialProps: { ingame: false } },
     );
     await waitFor(() => expect(sent).toHaveLength(1));
 
-    act(() => result.current.setIngame(true));
+    rerender({ ingame: true });
     await waitFor(() => expect(sent).toHaveLength(2));
     expect(sent[1]).toEqual({
       serverKey: "AF@server:8201",
@@ -84,7 +86,7 @@ describe("useAwayStatus", () => {
 
   it("setManualAway is sticky: it flips the away bit and stays set", async () => {
     const { result } = renderHook(() =>
-      useAwayStatus("AF@server:8201", "tasserver", "ready"),
+      useAwayStatus("AF@server:8201", "tasserver", "ready", false),
     );
     await waitFor(() => expect(sent).toHaveLength(1));
 
@@ -98,10 +100,10 @@ describe("useAwayStatus", () => {
     });
   });
 
-  it("resets ingame and manual-away on a new connection", async () => {
+  it("resets manual-away on a new connection", async () => {
     const { result, rerender } = renderHook(
       ({ activeKey }: { activeKey: string | null }) =>
-        useAwayStatus(activeKey, "tasserver", "ready"),
+        useAwayStatus(activeKey, "tasserver", "ready", false),
       { initialProps: { activeKey: "AF@server:8201" as string | null } },
     );
     await waitFor(() => expect(sent).toHaveLength(1));
@@ -114,7 +116,9 @@ describe("useAwayStatus", () => {
   });
 
   it("never publishes on a Tachyon connection, which has nothing client-wide to send", async () => {
-    renderHook(() => useAwayStatus("AF@tachyon:443", "tachyon", "ready"));
+    renderHook(() =>
+      useAwayStatus("AF@tachyon:443", "tachyon", "ready", false),
+    );
     await act(async () => {});
     expect(sent).toHaveLength(0);
   });
@@ -122,7 +126,7 @@ describe("useAwayStatus", () => {
   it("stays silent until the connection reaches ready", async () => {
     const { rerender } = renderHook(
       ({ phase }: { phase: "awaitGreeting" | "ready" | null }) =>
-        useAwayStatus("AF@server:8201", "tasserver", phase),
+        useAwayStatus("AF@server:8201", "tasserver", phase, false),
       { initialProps: { phase: null as "awaitGreeting" | "ready" | null } },
     );
     await act(async () => {});

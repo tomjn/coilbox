@@ -528,9 +528,14 @@ function BattleRoomPage() {
   }
 
   // The server still says we are in game, and no engine of ours is up or coming.
+  // Not said while still looking for an engine from before a reload.
   const { clearStaleIngame } = room;
   const staleIngame =
-    room.selfHost && room.hostIngame && !launch.running && !launching;
+    room.selfHost &&
+    room.hostIngame &&
+    !launch.looking &&
+    !launch.running &&
+    !launching;
   useEffect(() => {
     if (staleIngame) clearStaleIngame();
   }, [staleIngame, clearStaleIngame]);

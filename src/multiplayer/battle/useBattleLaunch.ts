@@ -106,7 +106,8 @@ async function vetHostAddress(
  * singleplayer skirmish uses. When `host` is set we build a host-mode config
  * (`isHost:true`, bound to our HOSTPORT), otherwise a client config pointing at
  * the host, vetted first by [`vetHostAddress`]. `running` is app-wide (one game
- * at a time), `error` is local, and the launch resolves when the engine exits.
+ * at a time) and means nothing while `looking`, `error` is local, and the
+ * launch resolves when the engine exits.
  *
  * `blocked` is a reason the local install cannot play this battle at all, from
  * [`launchBlock`]. Every way a match can start funnels through here (the host's
@@ -136,7 +137,7 @@ export function useBattleLaunch(
   directRoom = false,
   battleId: number | null = null,
 ) {
-  const { running, kind, launch, cancel } = usePlay();
+  const { running, looking, kind, launch, cancel } = usePlay();
   const { setProvenance } = useReplayUserState();
   const [error, setError] = useState<string | null>(null);
   // Read at the moment of launching rather than from the render that built
@@ -158,7 +159,9 @@ export function useBattleLaunch(
     }) => {
       if (!serverKey || !target) return;
       const battle =
-        battleId === null ? undefined : { serverKey, id: battleId };
+        battleId === null
+          ? undefined
+          : { serverKey, id: battleId, hosted: host };
       const mine = ++latestRef.current;
       const current = () => latestRef.current === mine;
       if (blocked) {
@@ -265,5 +268,5 @@ export function useBattleLaunch(
     ],
   );
 
-  return { running, error, launch: doLaunch };
+  return { running, looking, error, launch: doLaunch };
 }

@@ -20,8 +20,6 @@ export interface AwayStatusHook {
    * bits together, so the provider owns the pair and is its only sender.
    */
   status: ClientFlags;
-  /** Flag the running game, from the battle room's launch/exit path. */
-  setIngame: (ingame: boolean) => void;
   /** Whether the user has set themselves away by hand. */
   manualAway: boolean;
   /** Set (or clear) away by hand. Sticky: activity won't clear it, only the
@@ -32,16 +30,17 @@ export interface AwayStatusHook {
 /**
  * Away status (issue #333). `MYSTATUS` carries `ingame` and `away` on one line,
  * so the provider owns both bits rather than each caller sending its own pair
- * and clearing the other's. Inputs: the battle room's launch flag, the
- * topbar's manual toggle, and the idle watcher. Both choices are session
- * state, cleared with the connection.
+ * and clearing the other's. Inputs: the provider's in-game answer, the
+ * topbar's manual toggle, and the idle watcher. The manual choice is session
+ * state, cleared with the connection. A null `ingame` is not yet known, and
+ * nothing is sent until it is (issue #6223).
  */
 export function useAwayStatus(
   activeKey: string | null,
   protocol: LobbyProtocol,
   phase: LoginPhase | null,
+  ingame: boolean | null,
 ): AwayStatusHook {
-  const [ingame, setIngame] = useState(false);
   const [manualAway, setManualAway] = useState(false);
   const [autoAway] = useSetting<boolean>(AUTO_AWAY_ENABLED_KEY, true);
   const [autoAwayMinutes] = useSetting<number>(
@@ -56,7 +55,7 @@ export function useAwayStatus(
     clampAwayMinutes(autoAwayMinutes),
   );
   const status = useMemo(
-    () => resolveStatus({ ingame, manualAway, idle }),
+    () => resolveStatus({ ingame: ingame === true, manualAway, idle }),
     [ingame, manualAway, idle],
   );
 
@@ -68,7 +67,6 @@ export function useAwayStatus(
   // biome-ignore lint/correctness/useExhaustiveDependencies: activeKey is the reset trigger (a session change), not read in the body
   useEffect(() => {
     sentStatusRef.current = null;
-    setIngame(false);
     setManualAway(false);
   }, [activeKey]);
 
@@ -76,14 +74,14 @@ export function useAwayStatus(
   // Tachyon connection publishes nothing here (see `publishesStatus`).
   useEffect(() => {
     if (activeKey == null || phase !== "ready") return;
-    if (!publishesStatus(protocol)) return;
+    if (!publishesStatus(protocol) || ingame === null) return;
     const sent = sentStatusRef.current;
     if (sent && sameStatus(sent, status)) return;
     sentStatusRef.current = status;
     mpSetStatus({ serverKey: activeKey, ...status }).catch((e) =>
       console.warn("multiplayer: MYSTATUS failed", e),
     );
-  }, [activeKey, protocol, phase, status]);
+  }, [activeKey, protocol, phase, ingame, status]);
 
-  return { status, setIngame, manualAway, setManualAway };
+  return { status, manualAway, setManualAway };
 }
