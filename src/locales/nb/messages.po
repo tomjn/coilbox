@@ -36443,6 +36443,10 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr "Ingen speil kan ta imot en opplasting akkurat nå. Prøv igjen senere."
 
 #: src/campaign/listing.ts
+msgid "No missions are ready yet"
+msgstr ""
+
+#: src/campaign/listing.ts
 #, fuzzy
 msgid "No missions yet"
 msgstr "Ingen oppdrag ennå"
@@ -50569,6 +50573,10 @@ msgstr ""
 msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr "startkampanjen ''{campaignTitle}'' har ingen oppdrag"
 
+#: src/profile/start.ts
+msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Start conditions"
@@ -50613,6 +50621,10 @@ msgstr "Begynn her"
 #, fuzzy
 msgid "Start mission"
 msgstr "Start oppdraget"
+
+#: src/profile/start.ts
+msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -50716,6 +50728,10 @@ msgstr "startscenarioet ''{id}'' er ikke et medfølgende scenario. Spillerne har
 #, fuzzy
 msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenarios/ and use the `id` from that file"
 msgstr "startscenarioet ''{id}'' følger ikke med. Legg eksporten i .coilbox/scenarios/ og bruk `id` fra den filen"
+
+#: src/profile/start.ts
+msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -57172,10 +57188,22 @@ msgstr "Dette oppdraget følger med {gameName}, som spiller det selv."
 msgid "This mission does not name an engine, so the newest one is offered."
 msgstr "Dette oppdraget oppgir ingen motor, så den nyeste tilbys."
 
+#: src/campaign/run.ts
+msgid "This mission has no game"
+msgstr ""
+
+#: src/campaign/run.ts
+msgid "This mission has no game or map"
+msgstr ""
+
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
 msgid "This mission has no game set yet, so there is no archive to browse. Use the file picker instead."
 msgstr "Dette oppdraget har ikke noe spill ennå, så det er ikke noe arkiv å bla gjennom. Bruk filvelgeren i stedet."
+
+#: src/campaign/run.ts
+msgid "This mission has no map"
+msgstr ""
 
 #: src/scenario/moveIntoGame.ts
 #, fuzzy
@@ -57745,6 +57773,10 @@ msgstr "Dette scenarioet har ingen deltakere ennå. En blåkopi kan likevel legg
 #, fuzzy
 msgid "This scenario is {size}, past the {limit} a share code can carry.{because} Export it as a file and send that instead."
 msgstr "Dette scenarioet er {size}, mer enn de {limit} en delingskode kan bære.{because} Eksporter det som en fil og send den i stedet."
+
+#: src/hub/publish.ts
+msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
+msgstr ""
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #, fuzzy

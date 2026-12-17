@@ -1,5 +1,6 @@
 import type { ProgressFile } from "../campaign/model";
 import { activePlaythrough } from "../campaign/progress";
+import { readyMissions } from "../campaign/release";
 import type { GameRef } from "../conquest/model";
 import type { ConquestUnlocks } from "../conquest/unlocks";
 import type { AchievementResult } from "../content/achievements";
@@ -8,6 +9,7 @@ import type { StatRecord } from "../content/bindings";
 import type { InstalledGame } from "../play/installedGames";
 import { MAX_ASCENSION, unlockedLoadouts, unlocksFor } from "../runlite/meta";
 import type { RogueliteMeta, RunStats } from "../runlite/model";
+import type { Release } from "../scenario/release";
 import { createGameResolver, type GameId } from "./games";
 
 export interface CampaignRow {
@@ -74,6 +76,7 @@ export interface CareerInput {
           id: string;
           title: string;
           snapshot?: { gameName?: string };
+          release?: Release;
         }[];
       };
     }[];
@@ -132,17 +135,18 @@ export function campaignRows(
     const saved = activePlaythrough(source.progress, campaign.id);
     if (!saved) continue;
     const done = new Set(saved.completedMissionIds);
-    const completed = campaign.missions.filter((m) => done.has(m.id)).length;
+    const missions = readyMissions(campaign);
+    const completed = missions.filter((m) => done.has(m.id)).length;
     if (completed === 0 && !saved.lastPlayedMissionId) continue;
-    const next = campaign.missions.find((m) => !done.has(m.id));
+    const next = missions.find((m) => !done.has(m.id));
     rows.push({
-      gameName: campaignGameName(campaign.missions),
+      gameName: campaignGameName(missions),
       row: {
         id: campaign.id,
         title: campaign.title,
-        missions: campaign.missions.length,
+        missions: missions.length,
         completed,
-        finished: campaign.missions.length > 0 && next === undefined,
+        finished: missions.length > 0 && next === undefined,
         nextMission: next?.title,
       },
     });

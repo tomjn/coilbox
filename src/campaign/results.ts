@@ -11,6 +11,7 @@ import {
   campaignPlaythroughs,
   missionStates,
 } from "./progress";
+import { readyMissions } from "./release";
 
 /**
  * Pure progress transitions for the play flow, kept apart from the run hook so the
@@ -141,14 +142,14 @@ export function chooseDifficulty(
 }
 
 /**
- * Whether a run has finished the campaign: every mission that is not skippable
- * is complete. A campaign with no missions is never finished.
+ * Whether a run has finished the campaign: every Ready mission that is not
+ * skippable is complete. A campaign with no such mission is never finished.
  */
 export function campaignFinished(
   campaign: Campaign,
   progress: CampaignProgress | undefined,
 ): boolean {
-  const required = campaign.missions.filter((m) => !m.skippable);
+  const required = readyMissions(campaign).filter((m) => !m.skippable);
   if (required.length === 0) return false;
   const completed = new Set(progress?.completedMissionIds ?? []);
   return required.every((m) => completed.has(m.id));
@@ -175,6 +176,26 @@ export function recordFinished(
     : activePlaythrough(file, campaign.id);
   if (!campaignFinished(campaign, played)) return file;
   return { ...file, finished: { ...file.finished, [lineage]: now } };
+}
+
+/**
+ * Record the finishes of every playthrough, for wins saved before `finished`
+ * existed. Without an entry, what such a player unlocked locks again when the
+ * campaign gains a Ready mission (issue #6214). Returns `file` itself when
+ * nothing changes.
+ */
+export function recordEarlierFinishes(
+  file: ProgressFile,
+  campaigns: readonly Campaign[],
+  now: string = new Date().toISOString(),
+): ProgressFile {
+  let next = file;
+  for (const campaign of campaigns) {
+    for (const { id } of campaignPlaythroughs(file, campaign.id)) {
+      next = recordFinished(next, campaign, now, id);
+    }
+  }
+  return next;
 }
 
 /**

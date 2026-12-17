@@ -34,6 +34,7 @@ import {
   switchPlaythrough,
 } from "../../playthroughs";
 import { activePlaythrough, campaignPlaythroughs } from "../../progress";
+import { readyMissions } from "../../release";
 import { campaignFinished } from "../../results";
 import { useCampaignLaunching } from "../../run";
 import { missionsWon } from "../../status";
@@ -108,7 +109,7 @@ function Playthroughs({ campaign }: { campaign: Campaign }) {
     (a, b) => playedAt(b) - playedAt(a),
   );
   const activeId = activePlaythrough(progress, campaign.id)?.id;
-  const variesByDifficulty = campaign.missions.some(
+  const variesByDifficulty = readyMissions(campaign).some(
     (m) => m.scenario && usesDifficulty(m.scenario),
   );
 
@@ -249,8 +250,9 @@ function PlaythroughRow({
 }) {
   const { t } = useLingui();
   const id = useId();
-  const total = campaign.missions.length;
-  const completed = campaign.missions.filter((m) =>
+  const missions = readyMissions(campaign);
+  const total = missions.length;
+  const completed = missions.filter((m) =>
     playthrough.completedMissionIds.includes(m.id),
   ).length;
   // The file is not validated, so an unknown level is left out.

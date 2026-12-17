@@ -6,6 +6,7 @@ import {
   parseSetup,
   type Scenario,
 } from "../scenario/model";
+import { parseRelease, type Release } from "../scenario/release";
 import { type CampaignMap, parseCampaignMap } from "./map/source";
 
 /**
@@ -175,6 +176,8 @@ export interface CampaignMission {
   skippable: boolean;
   /** The id of a location on the campaign's map. */
   location?: string;
+  /** Absent when Ready. */
+  release?: Release;
 }
 
 /**
@@ -606,6 +609,7 @@ export function parseCampaignJson(json: string): Campaign | null {
     // two in any order.
     const panoramaMap = parseMapPreview(m.panoramaMap);
     const sideGraphicMap = parseMapPreview(m.sideGraphicMap);
+    const release = parseRelease(m.release);
     missions.push({
       id: m.id,
       title: m.title,
@@ -634,6 +638,7 @@ export function parseCampaignJson(json: string): Campaign | null {
       ...(typeof m.location === "string" && m.location.trim() !== ""
         ? { location: m.location }
         : {}),
+      ...(release ? { release } : {}),
     });
   }
 

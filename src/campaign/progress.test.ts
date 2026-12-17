@@ -7,6 +7,7 @@ import {
   readProgressFile,
   resumeMissionId,
 } from "./progress";
+import { campaignFinished } from "./results";
 
 /** Build a minimal mission with only the fields `missionStates` reads. */
 function mission(id: string, skippable = false): CampaignMission {
@@ -202,5 +203,34 @@ describe("activePlaythrough", () => {
     };
     expect(activePlaythrough(file, "c")?.id).toBe("y");
     expect(activePlaythrough(file, "other")).toBeUndefined();
+  });
+});
+
+describe("a mission that is not Ready (issue #6214)", () => {
+  const soon = (id: string): CampaignMission => ({
+    ...mission(id),
+    release: { status: "soon", players: "locked" },
+  });
+
+  it.each([
+    ["first", [soon("x"), mission("a"), mission("b")]],
+    ["in the middle", [mission("a"), soon("x"), mission("b")]],
+    ["last", [mission("a"), mission("b"), soon("x")]],
+  ])("blocks nothing when it is %s", (_, missions) => {
+    const c = campaign(missions);
+    const at = (...won: string[]) =>
+      Object.fromEntries(missionStates(c, progress(won)));
+    expect(at()).toEqual({ a: "available", b: "locked", x: "locked" });
+    expect(at("a")).toEqual({ a: "complete", b: "available", x: "locked" });
+    expect(campaignFinished(c, progress(["a"]))).toBe(false);
+    expect(campaignFinished(c, progress(["a", "b"]))).toBe(true);
+  });
+
+  it("is locked and not resumed even when it was won before", () => {
+    const c = campaign([mission("a"), soon("x"), mission("b")]);
+    const states = missionStates(c, progress(["a", "x"]));
+    expect(states.get("x")).toBe("locked");
+    expect(states.get("b")).toBe("available");
+    expect(resumeMissionId(c, progress([], "x"))).toBeUndefined();
   });
 });

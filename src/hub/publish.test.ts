@@ -95,6 +95,19 @@ describe("whyNotPublishable", () => {
     );
   });
 
+  it("refuses a scenario that is not Ready, even a finished one", () => {
+    const scenario = parseScenario({
+      id: "s1",
+      name: "Ambush at the pass",
+      setup: { gameName: "BAR", mapName: "Comet", participants: [] },
+      release: { status: "soon" },
+    });
+    const held = code("scenario", { scenario, media: {} });
+    expect(whyNotPublishable(publication({ code: held }))).toBe(
+      "This scenario is not marked Ready. Set it to Ready before sharing it.",
+    );
+  });
+
   it("refuses a scenario that names no game and map", () => {
     const draft = scenarioCode({ gameName: "", mapName: "" });
     expect(whyNotPublishable(publication({ code: draft }))).toBe(

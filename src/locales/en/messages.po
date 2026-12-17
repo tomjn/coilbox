@@ -30145,6 +30145,10 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr "No mirror can take an upload right now. Try again later."
 
 #: src/campaign/listing.ts
+msgid "No missions are ready yet"
+msgstr "No missions are ready yet"
+
+#: src/campaign/listing.ts
 msgid "No missions yet"
 msgstr "No missions yet"
 
@@ -41809,6 +41813,10 @@ msgstr "start campaign ''{campaignId}'' ships inside a game, not with this distr
 msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr "start campaign ''{campaignTitle}'' has no missions"
 
+#: src/profile/start.ts
+msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
+msgstr "start campaign ''{campaignTitle}'' has no missions that are ready"
+
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Start conditions"
 msgstr "Start conditions"
@@ -41845,6 +41853,10 @@ msgstr "Start here"
 #: src/home/continue.ts
 msgid "Start mission"
 msgstr "Start mission"
+
+#: src/profile/start.ts
+msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
+msgstr "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
 
 #: src/profile/start.ts
 msgid "start mission ''{missionId}'' is not in campaign ''{campaignTitle}''"
@@ -41931,6 +41943,10 @@ msgstr "start scenario ''{id}'' is not a bundled one. Players will not have it u
 #: src/profile/start.ts
 msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenarios/ and use the `id` from that file"
 msgstr "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenarios/ and use the `id` from that file"
+
+#: src/profile/start.ts
+msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
+msgstr "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
 
 #: src/profile/start.ts
 msgid "start scenario ''{scenarioName}'' names no game and map, so there is nothing to play"
@@ -47284,9 +47300,21 @@ msgstr "This mission comes with {gameName}, which plays it itself."
 msgid "This mission does not name an engine, so the newest one is offered."
 msgstr "This mission does not name an engine, so the newest one is offered."
 
+#: src/campaign/run.ts
+msgid "This mission has no game"
+msgstr "This mission has no game"
+
+#: src/campaign/run.ts
+msgid "This mission has no game or map"
+msgstr "This mission has no game or map"
+
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 msgid "This mission has no game set yet, so there is no archive to browse. Use the file picker instead."
 msgstr "This mission has no game set yet, so there is no archive to browse. Use the file picker instead."
+
+#: src/campaign/run.ts
+msgid "This mission has no map"
+msgstr "This mission has no map"
 
 #: src/scenario/moveIntoGame.ts
 msgid "This mission is not in a game coilbox can write to."
@@ -47750,6 +47778,10 @@ msgstr "This scenario has no participants yet. A blueprint can still be added, a
 #: src/scenario/transfer.ts
 msgid "This scenario is {size}, past the {limit} a share code can carry.{because} Export it as a file and send that instead."
 msgstr "This scenario is {size}, past the {limit} a share code can carry.{because} Export it as a file and send that instead."
+
+#: src/hub/publish.ts
+msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
+msgstr "This scenario is not marked Ready. Set it to Ready before sharing it."
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 msgid "This scenario is played on a game or a map you don't have. Download what is missing below, or cancel. Nothing is imported until it is all here."

@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import type { NodeEmphasis } from "../../conquest/galaxy3d/GalaxyView";
 import { type GalaxyDoc, NEUTRAL } from "../../conquest/model";
 import { RUN_DIM, TYPE_COLOR } from "../../runlite/galaxyAdapter";
+import { isReady } from "../../scenario/release";
 import { accentHex } from "../accent";
 import type { Campaign } from "../model";
 import type { MissionState } from "../progress";
@@ -72,9 +73,12 @@ export function campaignOverlay(
   const inertIds = new Set<string>();
   const emphasis = new Map<string, NodeEmphasis>();
   for (const { id } of doc.nodes) {
-    const here = route
-      .filter((s) => s.location === id)
-      .map((s) => states.get(s.mission.id));
+    const placed = route.filter((s) => s.location === id);
+    // A mission that is not Ready colours only a location with no Ready one.
+    const ready = placed.filter((s) => isReady(s.mission));
+    const here = (ready.length > 0 ? ready : placed).map((s) =>
+      states.get(s.mission.id),
+    );
     if (here.length === 0) {
       owners[id] = NEUTRAL;
       if (mode === "play") {

@@ -30,6 +30,7 @@ import { type MissionNeed, missionNeeds } from "./missionNeeds";
 import type { Campaign, CampaignMission } from "./model";
 import { launchVars, readReturnedVars } from "./persistentVars";
 import { activePlaythrough, campaignPlaythroughs } from "./progress";
+import { shownMissions } from "./release";
 import {
   applyDefeat,
   applyVictory,
@@ -177,7 +178,14 @@ export function missionUnfinishedReason(
   const noGame = !mission.snapshot?.gameName;
   const noMap = !mission.snapshot?.mapName;
   if (!noGame && !noMap) return null;
-  const position = campaign.missions.findIndex((m) => m.id === mission.id) + 1;
+  // The number a player's list shows. A hidden mission has none.
+  const position =
+    shownMissions(campaign).findIndex((m) => m.id === mission.id) + 1;
+  if (position === 0) {
+    if (noGame && noMap) return t`This mission has no game or map`;
+    if (noGame) return t`This mission has no game`;
+    return t`This mission has no map`;
+  }
   if (noGame && noMap) return t`Mission ${position} has no game or map`;
   if (noGame) return t`Mission ${position} has no game`;
   return t`Mission ${position} has no map`;

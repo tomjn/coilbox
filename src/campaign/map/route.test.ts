@@ -98,3 +98,19 @@ describe("missionAtLocation", () => {
     expect(at("c")).toBeUndefined();
   });
 });
+
+describe("missionAtLocation with a mission that is not Ready", () => {
+  const c = campaign("a", "a", "b");
+  c.missions[0].release = { status: "soon", players: "locked" };
+  c.missions[2].release = { status: "soon", players: "locked" };
+  const at = (location: string) =>
+    missionAtLocation(c, new Map(), location)?.id;
+
+  it("passes over it for a Ready one", () => {
+    expect(at("a")).toBe("m1");
+  });
+
+  it("answers it where there is no other", () => {
+    expect(at("b")).toBe("m2");
+  });
+});

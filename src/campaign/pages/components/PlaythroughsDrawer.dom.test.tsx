@@ -177,6 +177,16 @@ describe("the list", () => {
   });
 });
 
+describe("a mission that is not Ready (issue #6214)", () => {
+  it("is in no count", async () => {
+    const release = { status: "soon", players: "locked" } as const;
+    const [first, second] = campaign.missions;
+    await open({ ...campaign, missions: [first, { ...second, release }] });
+
+    for (const row of rows()) expect(row.textContent).toContain("Complete");
+  });
+});
+
 describe("switching", () => {
   it("saves the other playthrough as active, with the drawer still open", async () => {
     await open();

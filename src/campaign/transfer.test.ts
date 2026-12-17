@@ -363,3 +363,31 @@ describe("a campaign's cover, requirements and lineage through export", () => {
     expect(again.requires).toEqual(authored.requires);
   });
 });
+
+describe("release status through export", () => {
+  const release = { status: "soon", players: "locked" } as const;
+
+  it("keeps each mission's, and its scenario's", () => {
+    const base = withScenario();
+    const source: Campaign = {
+      ...base,
+      missions: [
+        {
+          ...base.missions[0],
+          release,
+          scenario: { ...scenario(), release },
+        },
+      ],
+    };
+    const json = JSON.stringify(wrapCampaignForExport(source, media));
+    const mission = parseCampaignExport(json)?.campaign.missions[0];
+    expect(mission?.release).toEqual(release);
+    expect(mission?.scenario?.release).toEqual(release);
+  });
+
+  it("reads a file without one as Ready", () => {
+    const json = JSON.stringify(wrapCampaignForExport(withMission()));
+    const mission = parseCampaignExport(json)?.campaign.missions[0];
+    expect(mission && "release" in mission).toBe(false);
+  });
+});

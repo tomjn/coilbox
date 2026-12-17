@@ -11,6 +11,7 @@ import { mediaKind } from "../lib/assetUrl";
 import type { LoadedCampaign } from "./campaigns";
 import { campaignFallbackMap, campaignGame } from "./listing";
 import type { ImageRef } from "./model";
+import { leadMission } from "./release";
 
 /** A portrait card, or the backdrop of a whole page. */
 export type ArtPlace = "card" | "stage";
@@ -80,7 +81,7 @@ export function campaignArtOrder(
     media("cover", campaign.cover);
     media("background", campaign.background);
   }
-  const first = campaign.missions[0];
+  const first = leadMission(campaign);
   // A live map or unit preview replaces the panorama file the mission names.
   if (first && !first.panoramaMap && !first.panoramaUnit) {
     media("panorama", first.panorama);
