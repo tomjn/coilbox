@@ -54,6 +54,7 @@ permissions = [
   "allow-mc-file-stamps",
   "allow-mc-write-start-boxes",
   "allow-mc-remove-start-boxes",
+  "allow-mc-list-maps",
   "allow-mc-decompile",
   "allow-mc-cancel",
   "allow-mc-mirror-images",

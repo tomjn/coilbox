@@ -904,12 +904,25 @@ export const mcWriteMinimap = defineCommand<
   { path: string }
 >("coilbox-mapconv", "mc_write_minimap");
 
+/** What Decompile takes out of a map. */
+export type DecompileTake = "everything" | "noTexture" | "minimap";
+
+/** The maps a folder holds, none for a single map's own folder or a file. */
+export const mcListMaps = defineCommand<{ folder: string }, { maps: string[] }>(
+  "coilbox-mapconv",
+  "mc_list_maps",
+);
+
 export const mcDecompile = defineCommand<
   {
     inputPath: string;
     runId: string;
     /** Also write the mip level images, `mip1.png` to `mip3.png`. */
     mips: boolean;
+    /** Everything when absent. */
+    take?: DecompileTake;
+    /** Put the map in a folder of its own, named after it, in this one. */
+    outputFolder?: string;
     onLog: Channel<LogLine>;
   },
   {

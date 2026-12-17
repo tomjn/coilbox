@@ -2780,6 +2780,10 @@ msgstr "{done} από {total}"
 msgid "{done} of {total} made"
 msgstr "Έγιναν {done} από {total}"
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "{done} of {total} maps decompiled, {failed} failed"
+msgstr ""
+
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "{done} of {total} sent"
@@ -21009,6 +21013,7 @@ msgstr "Η έξοδος της απομεταγλώττισης εμφανίζε
 msgid "decompiled"
 msgstr "απομεταγλωττίστηκε"
 
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "decompiling…"
@@ -24128,6 +24133,14 @@ msgstr "Όλοι εναντίον όλων."
 #, fuzzy
 msgid "Everyone with moderator or admin access on this server."
 msgstr "Όλοι με πρόσβαση συντονιστή ή διαχειριστή σε αυτόν τον διακομιστή."
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything"
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything but the ground picture"
+msgstr ""
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -37976,6 +37989,10 @@ msgstr "Δεν έχετε συνδεθεί. Συνδεθείτε ως {lastUsern
 msgid "Not signed in. Connect to a lobby account to manage it here."
 msgstr "Δεν έχετε συνδεθεί. Συνδεθείτε σε έναν λογαριασμό λόμπι για να τον διαχειριστείτε εδώ."
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "not started"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Not started"
@@ -40213,6 +40230,7 @@ msgstr "Έξοδος"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "Output folder"
 msgstr "Φάκελος εξόδου"
@@ -40911,6 +40929,10 @@ msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a feature, then click the map to place one. Escape stops placing."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Pick a folder of maps…"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
@@ -47284,6 +47306,10 @@ msgstr "Επιλέξτε μια συνομιλία."
 msgid "Select a file to preview it."
 msgstr "Επιλέξτε ένα αρχείο για προεπισκόπηση."
 
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Select a folder of maps"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -48612,6 +48638,7 @@ msgstr "Βολές ανά ριπή"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Show"
@@ -51358,6 +51385,10 @@ msgstr "Ετικέτα"
 #, fuzzy
 msgid "Tags"
 msgstr "Ετικέτες"
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Take"
+msgstr ""
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -54401,6 +54432,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του μικροχάρ
 
 #: src/mapconv/problems.ts
 msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "The minimap only"
 msgstr ""
 
 #: src/downloads/failureReason.ts
@@ -60926,6 +60961,10 @@ msgstr "αναμονή για τον παίκτη"
 #, fuzzy
 msgid "Wait for them"
 msgstr "Αναμονή για αυτούς"
+
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "waiting"
+msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy

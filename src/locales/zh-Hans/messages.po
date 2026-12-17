@@ -2779,6 +2779,10 @@ msgstr "{done} / {total}"
 msgid "{done} of {total} made"
 msgstr "已生成 {done} / {total}"
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "{done} of {total} maps decompiled, {failed} failed"
+msgstr ""
+
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "{done} of {total} sent"
@@ -21005,6 +21009,7 @@ msgstr "反编译输出会显示在这里。"
 msgid "decompiled"
 msgstr "已反编译"
 
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "decompiling…"
@@ -24122,6 +24127,14 @@ msgstr "各自为战。"
 #, fuzzy
 msgid "Everyone with moderator or admin access on this server."
 msgstr "此服务器上所有拥有协管员或管理员权限的人。"
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything"
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Everything but the ground picture"
+msgstr ""
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -37964,6 +37977,10 @@ msgstr "未登录。以 {lastUsername} 连接即可管理该账号。"
 msgid "Not signed in. Connect to a lobby account to manage it here."
 msgstr "未登录。连接到大厅账号即可在此管理。"
 
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "not started"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Not started"
@@ -40197,6 +40214,7 @@ msgstr "输出"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "Output folder"
 msgstr "输出文件夹"
@@ -40895,6 +40913,10 @@ msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a feature, then click the map to place one. Escape stops placing."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Pick a folder of maps…"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
@@ -47262,6 +47284,10 @@ msgstr "请选择一个对话。"
 msgid "Select a file to preview it."
 msgstr "选择一个文件即可预览。"
 
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Select a folder of maps"
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -48589,6 +48615,7 @@ msgstr "每轮连发发数"
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/ViewportBar.tsx
+#: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Show"
@@ -51328,6 +51355,10 @@ msgstr "标签"
 #, fuzzy
 msgid "Tags"
 msgstr "标签"
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "Take"
+msgstr ""
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -54371,6 +54402,10 @@ msgstr "无法读取小地图：{failure}"
 
 #: src/mapconv/problems.ts
 msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
+msgstr ""
+
+#: src/mapconv/pages/DecompilePage.tsx
+msgid "The minimap only"
 msgstr ""
 
 #: src/downloads/failureReason.ts
@@ -60895,6 +60930,10 @@ msgstr "等待玩家"
 #, fuzzy
 msgid "Wait for them"
 msgstr "等待他们"
+
+#: src/mapconv/pages/components/FolderResults.tsx
+msgid "waiting"
+msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy

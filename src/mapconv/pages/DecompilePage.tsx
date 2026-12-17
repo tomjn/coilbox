@@ -22,7 +22,8 @@ import {
   useState,
 } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { CheckField } from "@/components/Field";
+import { CheckField, Field } from "@/components/Field";
+import { OptionSelect } from "@/components/OptionSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
@@ -31,9 +32,11 @@ import { basename, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { versionLabel } from "@/lib/utils";
 import {
+  type DecompileTake,
   type LogLine,
   mcCancel,
   mcDecompile,
+  mcListMaps,
   mcOpenPath,
   mcProbe,
   mcReadMapinfo,
@@ -44,6 +47,7 @@ import { useMapconvConfig } from "../config";
 import { type DecompileResult, useDecompileDraft } from "../drafts";
 import { useMapProjects } from "../projects";
 import { DecompiledSections } from "./components/DecompiledSections";
+import { FolderResults, type FolderRow } from "./components/FolderResults";
 import { MapPreview3D } from "./components/MapPreview3D";
 import {
   useFolderDetailTexture,
@@ -106,6 +110,21 @@ export default function DecompilePage() {
     () => seededInput ?? draft.inputPath,
   );
   const [mips, setMips] = useState(() => draft.mips ?? false);
+  const [take, setTake] = useState<DecompileTake>(
+    () => draft.take ?? "everything",
+  );
+  const [outputFolder, setOutputFolder] = useState(
+    () => draft.outputFolder ?? "",
+  );
+  // The maps of a chosen folder, with the folder they were listed from.
+  const [listed, setListed] = useState<{ folder: string; maps: string[] }>({
+    folder: "",
+    maps: [],
+  });
+  const [rows, setRows] = useState<FolderRow[]>([]);
+  // Cancel stops a folder run once the map in progress is done, as does leaving
+  // the page, which would otherwise leave no way to stop it.
+  const stopRef = useRef(false);
   const [running, setRunning] = useState(false);
   const [logLines, setLogLines] = useState<LogLine[]>([]);
   const [result, setResult] = useState<Result | null>(() => draft.result);
@@ -145,6 +164,32 @@ export default function DecompilePage() {
 
   useClaimFileDrop();
 
+  useEffect(
+    () => () => {
+      stopRef.current = true;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    let current = true;
+    setRows([]);
+    if (inputPath === "") return;
+    mcListMaps({ folder: inputPath }).then(
+      ({ maps }) => {
+        if (current) setListed({ folder: inputPath, maps });
+      },
+      (e) => {
+        if (current) setRunError(errorText(e));
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [inputPath]);
+  const folderMaps = listed.folder === inputPath ? listed.maps : [];
+  const isFolder = folderMaps.length > 0;
+
   // Native file drop (Tauri exposes real paths; HTML5 drag-drop can't in a webview).
   useEffect(() => {
     let active = true;
@@ -160,11 +205,19 @@ export default function DecompilePage() {
           setDragging(false);
           if (runningRef.current) return;
           const file = p.paths.find((f) => ACCEPTS.test(f));
+          const refuse = () =>
+            setRunError(t`Drop a .smf, .sdz, .sd7, or .sdd folder.`);
           if (file) {
             setInputPath(file);
             setRunError(null);
           } else if (p.paths.length) {
-            setRunError(t`Drop a .smf, .sdz, .sd7, or .sdd folder.`);
+            // A folder of maps has no extension to know it by.
+            const [first] = p.paths;
+            mcListMaps({ folder: first }).then(({ maps }) => {
+              if (maps.length === 0) return refuse();
+              setInputPath(first);
+              setRunError(null);
+            }, refuse);
           }
         }
       })
@@ -187,9 +240,12 @@ export default function DecompilePage() {
   // Persist the form and result so the panel and its preview survive navigation.
   // Transient run state (logs, running, probe) is intentionally not persisted.
   useEffect(() => {
-    const id = setTimeout(() => setDraft({ inputPath, result, mips }), 400);
+    const id = setTimeout(
+      () => setDraft({ inputPath, result, mips, take, outputFolder }),
+      400,
+    );
     return () => clearTimeout(id);
-  }, [inputPath, result, mips, setDraft]);
+  }, [inputPath, result, mips, take, outputFolder, setDraft]);
 
   // Reads the map's settings for a result that has none: one just decompiled,
   // or one saved before the page showed them.
@@ -210,43 +266,91 @@ export default function DecompilePage() {
     };
   }, [unread]);
 
-  const canRun = !running && inputPath !== "";
+  const canRun =
+    !running && inputPath !== "" && (!isFolder || outputFolder !== "");
+
+  /** Decompile one map, record it as a project and return its result. */
+  async function decompile(
+    input: string,
+    runId: string,
+    output: string | undefined,
+  ): Promise<Result> {
+    const onLog = new Channel<LogLine>();
+    onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
+    const res = await mcDecompile({
+      inputPath: input,
+      runId,
+      mips,
+      take,
+      outputFolder: output,
+      onLog,
+    });
+    // Best-effort mapinfo.lua read for metadata + preview appearance hints.
+    const appearance = await mcReadMapinfo({ path: res.directory }).catch(
+      () => null,
+    );
+    // And the skybox DDS, if the decompiled output includes one.
+    const skybox = await mcReadSkybox({ path: res.directory }).catch(
+      () => null,
+    );
+    // Record (or refresh) this map as a project, pictured by the ground
+    // picture where one was written.
+    upsertProject({
+      folderPath: res.directory,
+      name: appearance?.name || basename(output ? input : res.directory),
+      kind: "decompiled",
+      previewPath: joinPath(
+        res.directory,
+        take === "everything" ? "texture.png" : "minimap.png",
+      ),
+    });
+    return {
+      take,
+      directory: res.directory,
+      smfPath: res.smfPath,
+      mapInfo: res.mapInfo,
+      minimap: res.minimap,
+      appearance,
+      skyboxSrc: skybox?.dataUrl ?? null,
+    };
+  }
+
+  async function runFolder() {
+    const update = (path: string, row: Partial<FolderRow>) =>
+      setRows((prev) =>
+        prev.map((r) => (r.path === path ? { ...r, ...row } : r)),
+      );
+    setRows(folderMaps.map((path) => ({ path, status: "waiting" })));
+    for (const path of folderMaps) {
+      if (stopRef.current) {
+        update(path, { status: "cancelled" });
+        continue;
+      }
+      update(path, { status: "running" });
+      try {
+        const done = await decompile(path, crypto.randomUUID(), outputFolder);
+        update(path, { status: "done", result: done });
+      } catch (e) {
+        update(path, { status: "failed", error: errorText(e) });
+      }
+    }
+  }
 
   async function run() {
     setRunning(true);
     setResult(null);
     setRunError(null);
     setLogLines([]);
-    const runId = crypto.randomUUID();
-    runIdRef.current = runId;
-    const onLog = new Channel<LogLine>();
-    onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
+    stopRef.current = false;
     try {
-      const res = await mcDecompile({ inputPath, runId, mips, onLog });
-      // Best-effort mapinfo.lua read for metadata + preview appearance hints.
-      const appearance = await mcReadMapinfo({ path: res.directory }).catch(
-        () => null,
-      );
-      // And the skybox DDS, if the decompiled output includes one.
-      const skybox = await mcReadSkybox({ path: res.directory }).catch(
-        () => null,
-      );
-      setResult({
-        directory: res.directory,
-        smfPath: res.smfPath,
-        mapInfo: res.mapInfo,
-        minimap: res.minimap,
-        appearance,
-        skyboxSrc: skybox?.dataUrl ?? null,
-      });
-      // Record (or refresh) this map as a project. mapdecompile writes
-      // texture.png into the directory, so that's a reliable preview.
-      upsertProject({
-        folderPath: res.directory,
-        name: appearance?.name || basename(res.directory),
-        kind: "decompiled",
-        previewPath: joinPath(res.directory, "texture.png"),
-      });
+      if (isFolder) {
+        await runFolder();
+      } else {
+        setRows([]);
+        const runId = crypto.randomUUID();
+        runIdRef.current = runId;
+        setResult(await decompile(inputPath, runId, undefined));
+      }
       if (cfg.rememberDirs) setCfg({ ...cfg, lastSmfDir: dirname(inputPath) });
     } catch (e) {
       setRunError(errorText(e));
@@ -269,7 +373,21 @@ export default function DecompilePage() {
     }
   }
 
+  async function browseMaps() {
+    const picked = await open({
+      title: t`Select a folder of maps`,
+      directory: true,
+      multiple: false,
+      defaultPath: cfg.lastSmfDir,
+    });
+    if (typeof picked === "string") {
+      setInputPath(picked);
+      setRunError(null);
+    }
+  }
+
   async function cancel() {
+    stopRef.current = true;
     if (runIdRef.current) {
       try {
         await mcCancel({ runId: runIdRef.current });
@@ -282,9 +400,10 @@ export default function DecompilePage() {
   const directory = result?.directory ?? "";
   const author = result?.appearance?.author ?? "";
   // The preview needs the sizes from the .smf header.
-  const preview = result?.mapInfo
-    ? { ...result, mapInfo: result.mapInfo }
-    : null;
+  const preview =
+    result?.mapInfo && result.take !== "minimap"
+      ? { ...result, mapInfo: result.mapInfo }
+      : null;
 
   // The map's start positions on the preview, from the same settings the Start
   // positions section shows.
@@ -378,22 +497,62 @@ export default function DecompilePage() {
             defaultPath={cfg.lastSmfDir}
           />
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={browseFolder}
-            disabled={running}
-          >
-            <FolderInput /> <Trans>Pick a .sdd folder…</Trans>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={browseFolder}
+              disabled={running}
+            >
+              <FolderInput /> <Trans>Pick a .sdd folder…</Trans>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={browseMaps}
+              disabled={running}
+            >
+              <FolderInput /> <Trans>Pick a folder of maps…</Trans>
+            </Button>
+          </div>
 
-          <CheckField
-            label={t`Extract mip levels`}
-            checked={mips}
-            onChange={setMips}
-            disabled={running}
-          />
+          {isFolder && (
+            <PathField
+              label={t`Output folder`}
+              value={outputFolder}
+              onChange={setOutputFolder}
+              disabled={running}
+              directory
+            />
+          )}
+
+          <Field label={t`Take`}>
+            <OptionSelect
+              ariaLabel={t`Take`}
+              value={take}
+              onValueChange={(v) => setTake(v as DecompileTake)}
+              disabled={running}
+              options={[
+                { value: "everything", label: t`Everything` },
+                {
+                  value: "noTexture",
+                  label: t`Everything but the ground picture`,
+                },
+                { value: "minimap", label: t`The minimap only` },
+              ]}
+            />
+          </Field>
+
+          {take === "everything" && (
+            <CheckField
+              label={t`Extract mip levels`}
+              checked={mips}
+              onChange={setMips}
+              disabled={running}
+            />
+          )}
 
           {result && (
             <DecompiledSections key={result.directory} result={result} />
@@ -426,7 +585,11 @@ export default function DecompilePage() {
                 framed={false}
                 className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
                 heightmapPath={joinPath(preview.directory, "heightmap.png")}
-                texturePath={joinPath(preview.directory, "texture.png")}
+                texturePath={
+                  (preview.take ?? "everything") === "everything"
+                    ? joinPath(preview.directory, "texture.png")
+                    : undefined
+                }
                 // Prefer the mapinfo.lua range (what the engine uses) over the
                 // baked-in SMF header, falling back when there's no mapinfo.lua.
                 minHeight={
@@ -470,6 +633,9 @@ export default function DecompilePage() {
               />
             )}
             <div className="flex min-h-0 flex-1 flex-col overflow-auto">
+              {rows.length > 0 && (
+                <FolderResults rows={rows} onShow={setResult} />
+              )}
               {result && (
                 <div className="border-b border-border bg-card/50 p-4">
                   <div className="flex items-start gap-2 text-sm">

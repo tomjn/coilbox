@@ -53,6 +53,7 @@ const COMMANDS: &[&str] = &[
     "mc_write_map_options",
     "mc_write_start_boxes",
     "mc_remove_start_boxes",
+    "mc_list_maps",
     "mc_decompile",
     "mc_cancel",
     "mc_mirror_images",

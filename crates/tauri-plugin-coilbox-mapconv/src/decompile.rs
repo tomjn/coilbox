@@ -1,0 +1,142 @@
+//! What the Decompile page takes out of a map without `mapdecompile`, which
+//! always writes the ground picture, and the maps a folder holds (issue #6094).
+
+use crate::{archive, smf};
+use serde::Deserialize;
+use std::path::{Path, PathBuf};
+
+/// The page's Take choice.
+#[derive(Deserialize, Clone, Copy, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub enum Take {
+    #[default]
+    Everything,
+    NoTexture,
+    Minimap,
+}
+
+fn has_extension(path: &Path, wanted: &[&str]) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| wanted.iter().any(|w| e.eq_ignore_ascii_case(w)))
+}
+
+/// Whether `dir` is one map's own tree: a `.sdd`, a folder with a
+/// `mapinfo.lua`, or the `maps/` folder inside either.
+fn is_one_map(dir: &Path) -> bool {
+    let root = archive::archive_root(dir);
+    [dir, root]
+        .iter()
+        .any(|d| has_extension(d, &["sdd"]) || d.join("mapinfo.lua").is_file())
+}
+
+/// The `.smf`, `.sdz` and `.sd7` files directly inside `folder`, sorted. Empty
+/// when `folder` is a single map's own tree, or is not a folder.
+pub fn list_maps(folder: &Path) -> Result<Vec<PathBuf>, String> {
+    if !folder.is_dir() || is_one_map(folder) {
+        return Ok(Vec::new());
+    }
+    let entries = std::fs::read_dir(folder)
+        .map_err(|e| format!("could not read {}: {e}", folder.display()))?;
+    let mut maps: Vec<PathBuf> = entries
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_file() && has_extension(p, &["smf", "sdz", "sd7"]))
+        .collect();
+    maps.sort();
+    Ok(maps)
+}
+
+/// Copy the `.smf` at `source` into `dest`, with its tile files when the ground
+/// picture is wanted. Returns the copy.
+pub fn copy_smf(source: &Path, dest: &Path, take: Take) -> Result<PathBuf, String> {
+    let name = source.file_name().ok_or("invalid map filename")?;
+    std::fs::create_dir_all(dest)
+        .map_err(|e| format!("could not create {}: {e}", dest.display()))?;
+    let copy = |from: &Path, to: &Path| {
+        std::fs::copy(from, to).map_err(|e| format!("could not copy {}: {e}", from.display()))
+    };
+    let copied = dest.join(name);
+    copy(source, &copied)?;
+    if take == Take::Everything {
+        let beside = source.parent().unwrap_or_else(|| Path::new("."));
+        for tiles in smf::read_smf_tile_files(source)? {
+            // A name, never a path out of the folder.
+            if let Some(tiles) = Path::new(&tiles).file_name() {
+                if beside.join(tiles).is_file() {
+                    copy(&beside.join(tiles), &dest.join(tiles))?;
+                }
+            }
+        }
+    }
+    Ok(copied)
+}
+
+fn save_grey(path: PathBuf, (width, height, bytes): (u32, u32, Vec<u8>)) -> Result<(), String> {
+    image::GrayImage::from_raw(width, height, bytes)
+        .ok_or("the map layer is the wrong size")?
+        .save(&path)
+        .map_err(|e| format!("could not write {}: {e}", path.display()))
+}
+
+fn write_minimap(directory: &Path, smf_path: &Path) -> Result<(), String> {
+    let blocks = smf::read_smf_minimap(smf_path)?;
+    let mut pixels = vec![0u8; 1024 * 1024 * 4];
+    texpresso::Format::Bc1.decompress(&blocks, 1024, 1024, &mut pixels);
+    image::RgbaImage::from_raw(1024, 1024, pixels)
+        .ok_or("the minimap is the wrong size")?
+        .save(directory.join("minimap.png"))
+        .map_err(|e| format!("could not write minimap.png: {e}"))
+}
+
+fn write_heightmap(directory: &Path, smf_path: &Path) -> Result<(), String> {
+    let at = smf::locate_smf_heights(smf_path)?;
+    let words = smf::read_smf_heights(smf_path, &at)?
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|w| u16::from_le_bytes(*w))
+        .collect();
+    image::ImageBuffer::<image::Luma<u16>, Vec<u16>>::from_raw(
+        at.info.mapx as u32 + 1,
+        at.info.mapy as u32 + 1,
+        words,
+    )
+    .ok_or("the heightmap is the wrong size")?
+    .save(directory.join("heightmap.png"))
+    .map_err(|e| format!("could not write heightmap.png: {e}"))
+}
+
+/// Write `features.txt` as `mapcompile` reads it, grouped by name as
+/// `mapdecompile` writes it. The angle is the one the compiler stored as
+/// `32767 - degrees / 360 * 65535`.
+fn write_features(directory: &Path, smf_path: &Path) -> Result<(), String> {
+    let mut features = smf::read_smf_features(smf_path)?;
+    features.sort_by(|a, b| a.name.cmp(&b.name));
+    let text: String = features
+        .iter()
+        .map(|f| {
+            let degrees = (32767.0 - f64::from(f.rotation)) / 65535.0 * 360.0;
+            format!("{} {:.6} {:.6} {:.6} {degrees:.6}\n", f.name, f.x, f.y, f.z)
+        })
+        .collect();
+    std::fs::write(directory.join("features.txt"), text)
+        .map_err(|e| format!("could not write features.txt: {e}"))
+}
+
+/// Write what `take` asks for, ground picture aside, from `directory/mapfile`
+/// into `directory`. The metal and grass maps are the caller's, which writes
+/// them after `mapdecompile` too.
+pub fn write_layers(directory: &Path, mapfile: &str, take: Take) -> Result<(), String> {
+    let smf_path = directory.join(mapfile);
+    write_minimap(directory, &smf_path)?;
+    if take == Take::Minimap {
+        return Ok(());
+    }
+    write_heightmap(directory, &smf_path)?;
+    save_grey(
+        directory.join("typemap.png"),
+        smf::read_smf_types(&smf_path)?,
+    )?;
+    write_features(directory, &smf_path)
+}
