@@ -6,7 +6,11 @@ import {
   campaignLineage,
   type ProgressFile,
 } from "./model";
-import { missionStates } from "./progress";
+import {
+  activePlaythrough,
+  campaignPlaythroughs,
+  missionStates,
+} from "./progress";
 
 /**
  * Pure progress transitions for the play flow, kept apart from the run hook so the
@@ -16,15 +20,37 @@ import { missionStates } from "./progress";
  */
 
 /**
- * The campaign's progress entry, or an empty one when it hasn't been played.
- * The transitions below spread it rather than rebuilding it field by field, so
- * what the run carries that has nothing to do with winning, its difficulty,
- * survives a win and a loss.
+ * Write `change` to the campaign's active playthrough, starting one when there
+ * is none. The playthrough is spread rather than rebuilt field by field, so what
+ * it carries that has nothing to do with winning, its difficulty, survives a win
+ * and a loss.
  */
-function entry(file: ProgressFile, campaignId: string): CampaignProgress {
-  return (
-    file.campaigns[campaignId] ?? { completedMissionIds: [], updatedAt: "" }
-  );
+function writeActive(
+  file: ProgressFile,
+  campaignId: string,
+  now: string,
+  change: (prev: CampaignProgress) => Partial<CampaignProgress>,
+): ProgressFile {
+  const prev = activePlaythrough(file, campaignId) ?? {
+    id: crypto.randomUUID(),
+    startedAt: now,
+    completedMissionIds: [],
+    updatedAt: "",
+  };
+  const next = { ...prev, ...change(prev), updatedAt: now };
+  const others = campaignPlaythroughs(file, campaignId);
+  return {
+    ...file,
+    campaigns: {
+      ...file.campaigns,
+      [campaignId]: {
+        activeId: next.id,
+        playthroughs: others.some((p) => p.id === next.id)
+          ? others.map((p) => (p.id === next.id ? next : p))
+          : [...others, next],
+      },
+    },
+  };
 }
 
 /**
@@ -42,27 +68,19 @@ export function applyVictory(
   now: string = new Date().toISOString(),
   vars?: Record<string, number>,
 ): ProgressFile {
-  const prev = entry(file, campaignId);
-  const completed = new Set(prev.completedMissionIds);
-  completed.add(missionId);
-  const carried =
-    vars && Object.keys(vars).length > 0
-      ? { ...prev.vars, ...vars }
-      : prev.vars;
-  return {
-    ...file,
-    schemaVersion: 1,
-    campaigns: {
-      ...file.campaigns,
-      [campaignId]: {
-        ...prev,
-        completedMissionIds: [...completed],
-        lastPlayedMissionId: missionId,
-        ...(carried ? { vars: carried } : {}),
-        updatedAt: now,
-      },
-    },
-  };
+  return writeActive(file, campaignId, now, (prev) => {
+    const completed = new Set(prev.completedMissionIds);
+    completed.add(missionId);
+    const carried =
+      vars && Object.keys(vars).length > 0
+        ? { ...prev.vars, ...vars }
+        : prev.vars;
+    return {
+      completedMissionIds: [...completed],
+      lastPlayedMissionId: missionId,
+      ...(carried ? { vars: carried } : {}),
+    };
+  });
 }
 
 /**
@@ -78,15 +96,9 @@ export function applyDefeat(
   missionId: string,
   now: string = new Date().toISOString(),
 ): ProgressFile {
-  const prev = entry(file, campaignId);
-  return {
-    ...file,
-    schemaVersion: 1,
-    campaigns: {
-      ...file.campaigns,
-      [campaignId]: { ...prev, lastPlayedMissionId: missionId, updatedAt: now },
-    },
-  };
+  return writeActive(file, campaignId, now, () => ({
+    lastPlayedMissionId: missionId,
+  }));
 }
 
 /**
@@ -102,7 +114,7 @@ export function runDifficulty(
   file: ProgressFile,
   campaignId: string,
 ): Difficulty | undefined {
-  const said = file.campaigns[campaignId]?.difficulty;
+  const said = activePlaythrough(file, campaignId)?.difficulty;
   return DIFFICULTIES.find((level) => level === said);
 }
 
@@ -119,14 +131,7 @@ export function chooseDifficulty(
   difficulty: Difficulty,
   now: string = new Date().toISOString(),
 ): ProgressFile {
-  return {
-    ...file,
-    schemaVersion: 1,
-    campaigns: {
-      ...file.campaigns,
-      [campaignId]: { ...entry(file, campaignId), difficulty, updatedAt: now },
-    },
-  };
+  return writeActive(file, campaignId, now, () => ({ difficulty }));
 }
 
 /**
@@ -154,8 +159,9 @@ export function recordFinished(
   now: string = new Date().toISOString(),
 ): ProgressFile {
   const lineage = campaignLineage(campaign);
-  if (file.finished?.[lineage]) return file;
-  if (!campaignFinished(campaign, file.campaigns[campaign.id])) return file;
+  if (file.finished[lineage]) return file;
+  const played = activePlaythrough(file, campaign.id);
+  if (!campaignFinished(campaign, played)) return file;
   return { ...file, finished: { ...file.finished, [lineage]: now } };
 }
 

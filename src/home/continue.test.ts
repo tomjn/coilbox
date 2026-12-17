@@ -30,6 +30,7 @@ vi.mock("../profile/profile", async (importOriginal) => ({
 }));
 
 import type { Campaign, ProgressFile } from "../campaign/model";
+import { readProgressFile } from "../campaign/progress";
 import { listedHandmadeMaps } from "../conquest/handmade/conquest";
 import type { ConquestStateFile } from "../conquest/model";
 import { defaultSkirmishDraft, type StoredSkirmishDraft } from "../play/drafts";
@@ -54,6 +55,11 @@ import {
   warpathCandidate,
   withStart,
 } from "./continue";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 const NOW = Date.parse("2026-08-07T12:00:00.000Z");
 const minutesAgo = (n: number) => new Date(NOW - n * 60_000).toISOString();
@@ -239,7 +245,7 @@ function campaign(id: string, title: string): { campaign: Campaign } {
   };
 }
 
-const noProgress: ProgressFile = { schemaVersion: 1, campaigns: {} };
+const noProgress: ProgressFile = progressOf({});
 
 describe("campaignCandidate", () => {
   it("finds nothing on a fresh install", () => {
@@ -253,16 +259,13 @@ describe("campaignCandidate", () => {
   });
 
   it("offers the mission left hanging mid-attempt", () => {
-    const progress: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: {
-        c1: {
-          completedMissionIds: ["m1"],
-          lastPlayedMissionId: "m2",
-          updatedAt: minutesAgo(5),
-        },
+    const progress: ProgressFile = progressOf({
+      c1: {
+        completedMissionIds: ["m1"],
+        lastPlayedMissionId: "m2",
+        updatedAt: minutesAgo(5),
       },
-    };
+    });
     const c = campaignCandidate([campaign("c1", "Core War")], progress);
     expect(c?.title).toBe("Core War");
     expect(c?.detail).toBe("The Ridge");
@@ -270,16 +273,13 @@ describe("campaignCandidate", () => {
   });
 
   it("finds nothing when the last-played mission is already complete", () => {
-    const progress: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: {
-        c1: {
-          completedMissionIds: ["m1", "m2"],
-          lastPlayedMissionId: "m2",
-          updatedAt: minutesAgo(5),
-        },
+    const progress: ProgressFile = progressOf({
+      c1: {
+        completedMissionIds: ["m1", "m2"],
+        lastPlayedMissionId: "m2",
+        updatedAt: minutesAgo(5),
       },
-    };
+    });
     expect(
       campaignCandidate([campaign("c1", "Core War")], progress),
     ).toBeUndefined();
@@ -288,16 +288,13 @@ describe("campaignCandidate", () => {
   it("skips a campaign whose progress has no readable timestamp", () => {
     // `applyDefeat` synthesises an entry with an empty `updatedAt` for a
     // campaign that was never played, which parses to NaN.
-    const progress: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: {
-        c1: {
-          completedMissionIds: [],
-          lastPlayedMissionId: "m2",
-          updatedAt: "",
-        },
+    const progress: ProgressFile = progressOf({
+      c1: {
+        completedMissionIds: [],
+        lastPlayedMissionId: "m2",
+        updatedAt: "",
       },
-    };
+    });
     expect(
       campaignCandidate([campaign("c1", "Core War")], progress),
     ).toBeUndefined();
@@ -650,12 +647,10 @@ describe("startCandidate", () => {
       campaign: coreWar,
       mission: coreWar.missions[missionAt],
     }) as const;
-  const completed = (ids: string[]): ProgressFile => ({
-    schemaVersion: 1,
-    campaigns: {
+  const completed = (ids: string[]): ProgressFile =>
+    progressOf({
       c1: { completedMissionIds: ids, updatedAt: minutesAgo(5) },
-    },
-  });
+    });
 
   it("is nothing for a profile with no start key", () => {
     expect(startCandidate({ status: "none" }, noProgress, NOW)).toBeUndefined();
@@ -678,16 +673,13 @@ describe("startCandidate", () => {
   });
 
   it("stays while the mission has been tried and not finished", () => {
-    const progress: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: {
-        c1: {
-          completedMissionIds: [],
-          lastPlayedMissionId: "m1",
-          updatedAt: minutesAgo(5),
-        },
+    const progress: ProgressFile = progressOf({
+      c1: {
+        completedMissionIds: [],
+        lastPlayedMissionId: "m1",
+        updatedAt: minutesAgo(5),
       },
-    };
+    });
     expect(startCandidate(named(0), progress, NOW)).toBeDefined();
   });
 
@@ -842,16 +834,13 @@ describe("collectCandidates", () => {
     const sources: ResumeSources = {
       runs: run("Kappa Reach", minutesAgo(30)),
       campaigns: [campaign("c1", "Core War")],
-      progress: {
-        schemaVersion: 1,
-        campaigns: {
-          c1: {
-            completedMissionIds: [],
-            lastPlayedMissionId: "m1",
-            updatedAt: minutesAgo(30),
-          },
+      progress: progressOf({
+        c1: {
+          completedMissionIds: [],
+          lastPlayedMissionId: "m1",
+          updatedAt: minutesAgo(30),
         },
-      },
+      }),
       galaxies: [{ galaxy: { id: "g1", title: "The Rim" } }],
       conquests: conquestFile("g1", minutesAgo(30)),
       lobby: lobby(),

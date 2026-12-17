@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readProgressFile } from "../campaign/progress";
 import { listedHandmadeMaps } from "../conquest/handmade/conquest";
 import type { AchievementResult } from "../content/achievements";
 import type { StatAi, StatPlayer, StatRecord } from "../content/bindings";
@@ -12,6 +13,11 @@ import {
   careerTotals,
 } from "./career";
 import { createGameResolver, stripVersion } from "./games";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 const installed = (name: string, shortname: string, version: string) => ({
   name,
@@ -184,14 +190,12 @@ describe("buildCareer", () => {
             "Balanced Annihilation V15.9.8",
           ]),
         ],
-        progress: {
-          campaigns: {
-            c1: {
-              completedMissionIds: ["c1-m0"],
-              lastPlayedMissionId: "c1-m0",
-            },
+        progress: progressOf({
+          c1: {
+            completedMissionIds: ["c1-m0"],
+            lastPlayedMissionId: "c1-m0",
           },
-        },
+        }),
       },
       conquest: {
         galaxies: [
@@ -355,7 +359,7 @@ describe("buildCareer", () => {
       installed: [BA],
       campaigns: {
         campaigns: [campaign("c", "Unplayed", ["x"])],
-        progress: { campaigns: {} },
+        progress: progressOf({}),
       },
       conquest: { galaxies: [], state: { conquests: {} }, unlocks: {} },
       ai: { records: [], player: "", refights: new Set(), scripted: new Set() },
@@ -475,7 +479,7 @@ describe("buildCareer", () => {
           campaigns: [
             campaign("c", "Ridge", ["Balanced Annihilation V15.9.8"]),
           ],
-          progress: { campaigns: { c: { completedMissionIds: ["c-m0"] } } },
+          progress: progressOf({ c: { completedMissionIds: ["c-m0"] } }),
         },
         warpath: { ...emptyMeta, games: { ba: baRecord } },
       });
@@ -497,9 +501,7 @@ describe("buildCareer", () => {
             "Balanced Annihilation V15.9.8",
           ]),
         ],
-        progress: {
-          campaigns: { c: { completedMissionIds: ["c-m0", "gone"] } },
-        },
+        progress: progressOf({ c: { completedMissionIds: ["c-m0", "gone"] } }),
       },
     });
     expect(career.games).toHaveLength(1);
@@ -513,7 +515,7 @@ describe("buildCareer", () => {
       ...none,
       campaigns: {
         campaigns: [campaign("c", "Short", ["Zero-K v1.0"])],
-        progress: { campaigns: { c: { completedMissionIds: ["c-m0"] } } },
+        progress: progressOf({ c: { completedMissionIds: ["c-m0"] } }),
       },
     });
     expect(career.games[0].campaigns[0]).toMatchObject({
@@ -527,7 +529,7 @@ describe("buildCareer", () => {
       ...none,
       campaigns: {
         campaigns: [campaign("c", "Bare", [undefined])],
-        progress: { campaigns: { c: { completedMissionIds: ["c-m0"] } } },
+        progress: progressOf({ c: { completedMissionIds: ["c-m0"] } }),
       },
     });
     expect(career.games[0].title).toBe("Game not named");

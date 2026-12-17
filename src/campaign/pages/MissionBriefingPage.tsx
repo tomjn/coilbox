@@ -25,7 +25,7 @@ import { CampaignMapView } from "../map/CampaignMapView";
 import { useCampaignMap } from "../map/useCampaignMap";
 import type { MissionNeed } from "../missionNeeds";
 import type { Campaign, CampaignMission } from "../model";
-import { missionStates } from "../progress";
+import { activePlaythrough, missionStates } from "../progress";
 import { cameFromMission } from "../returnState";
 import { useMissionRun } from "../run";
 import { BriefingProse } from "./components/Briefing";
@@ -147,7 +147,7 @@ function MissionStage({
   // the order is set. Not behind a gate, for the same reason as the 3D ones.
   const map = useCampaignMap(campaign);
   const { progress } = useCampaignProgress();
-  const record = progress.campaigns[campaign.id];
+  const record = activePlaythrough(progress, campaign.id);
   const states = useMemo(
     () => missionStates(campaign, record),
     [campaign, record],

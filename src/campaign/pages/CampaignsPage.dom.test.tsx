@@ -33,7 +33,13 @@ vi.mock("./components/CampaignImage", () => ({
 
 import type { LoadedCampaign } from "../campaigns";
 import type { Campaign, CampaignMission } from "../model";
+import { readProgressFile } from "../progress";
 import CampaignsPage from "./CampaignsPage";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 /** A mission carrying only the snapshot fields a card reads. */
 function mission(gameName: string, mapName = "Comet Catcher"): CampaignMission {
@@ -65,7 +71,7 @@ function campaignOf(missions: CampaignMission[]): LoadedCampaign {
 function show(campaigns: LoadedCampaign[]) {
   useCampaigns.mockReturnValue({ campaigns, loading: false, error: null });
   useCampaignProgress.mockReturnValue({
-    progress: { schemaVersion: 1, campaigns: {} },
+    progress: progressOf({}),
     loading: false,
     error: null,
   });

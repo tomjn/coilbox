@@ -34,7 +34,7 @@ vi.mock("../runlite/runs", () => ({ useRuns: () => ({ runs: {}, ...done }) }));
 vi.mock("../campaign/campaigns", () => ({
   useCampaigns: () => ({ campaigns: [], ...done }),
   useCampaignProgress: () => ({
-    progress: { schemaVersion: 1, campaigns: {} },
+    progress: progressOf({}),
     ...done,
   }),
 }));
@@ -58,7 +58,13 @@ vi.mock("../updater/UpdaterProvider", () => ({
   useAvailableUpdate: () => ({ update: null, version: null }),
 }));
 
+import { readProgressFile } from "../campaign/progress";
 import { useResume } from "./continue";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 const ACTIVE: ConquestStateFile = {
   schemaVersion: 1,

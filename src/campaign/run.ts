@@ -23,6 +23,7 @@ import { useCampaignProgress } from "./campaigns";
 import { type MissionNeed, missionNeeds } from "./missionNeeds";
 import type { Campaign, CampaignMission } from "./model";
 import { launchVars, readReturnedVars } from "./persistentVars";
+import { activePlaythrough } from "./progress";
 import {
   applyDefeat,
   applyVictory,
@@ -534,7 +535,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
   // campaign is complete.
   const nextMission = nextAvailableMission(
     campaign,
-    progress.campaigns[campaign.id],
+    activePlaythrough(progress, campaign.id),
     mission.id,
   );
 

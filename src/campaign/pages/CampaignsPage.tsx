@@ -15,7 +15,7 @@ import {
 import { useCampaignProgress, useCampaigns } from "../campaigns";
 import { campaignSourceBadge, campaignUnplayableReason } from "../listing";
 import type { Campaign } from "../model";
-import { resumeMissionId } from "../progress";
+import { activePlaythrough, resumeMissionId } from "../progress";
 import { CampaignIconBox } from "./components/CampaignImage";
 
 /** The single most recently touched campaign with an incomplete mission to
@@ -27,7 +27,7 @@ function findResumeTarget(
   progress: ReturnType<typeof useCampaignProgress>["progress"],
 ): { campaignId: string; missionId: string } | undefined {
   const candidates = campaigns.flatMap(({ campaign }) => {
-    const entry = progress.campaigns[campaign.id];
+    const entry = activePlaythrough(progress, campaign.id);
     const missionId = resumeMissionId(campaign, entry);
     if (!missionId || !entry) return [];
     return [{ campaignId: campaign.id, missionId, updatedAt: entry.updatedAt }];
@@ -92,7 +92,7 @@ export default function CampaignsPage() {
                 badge={campaignSourceBadge(loaded)}
                 completed={completedCount(
                   loaded.campaign,
-                  progress.campaigns[loaded.campaign.id],
+                  activePlaythrough(progress, loaded.campaign.id),
                 )}
                 continueMissionId={
                   resumeTarget?.campaignId === loaded.campaign.id

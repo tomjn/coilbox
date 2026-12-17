@@ -10,6 +10,12 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CampaignMapView } from "../map/CampaignMapView";
 import type { CampaignMapState } from "../map/useCampaignMap";
+import { readProgressFile } from "../progress";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 const h = vi.hoisted(() => ({
   mission: {} as Record<string, unknown>,
@@ -52,7 +58,7 @@ vi.mock("../campaigns", () => ({
     loading: false,
   }),
   useCampaignProgress: () => ({
-    progress: { campaigns: { c1: { completedMissionIds: [], updatedAt: "" } } },
+    progress: progressOf({ c1: { completedMissionIds: [], updatedAt: "" } }),
   }),
 }));
 vi.mock("../run", () => ({ useMissionRun: () => h.run }));

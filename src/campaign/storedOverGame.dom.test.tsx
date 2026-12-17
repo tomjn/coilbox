@@ -61,6 +61,7 @@ import {
 } from "./gameCampaigns";
 import type { Campaign } from "./model";
 import { resolvePanoramaDataUri, useCampaignImage } from "./panorama";
+import { readProgressFile } from "./progress";
 import { ensureCampaignScenarioMedia } from "./scenarioMedia";
 import { wrapCampaignForExport } from "./transfer";
 
@@ -133,15 +134,19 @@ async function store(...ids: string[]) {
 function cardArt(id: string) {
   const campaigns = [{ campaign: campaignDocument(id) }];
   return {
-    campaign: campaignPicks(campaigns, {
-      schemaVersion: 1,
-      campaigns: {
-        [id]: {
-          lastPlayedMissionId: "m1",
-          updatedAt: "2026-11-02T00:00:00.000Z",
-        },
-      },
-    } as unknown as Parameters<typeof campaignPicks>[1]),
+    campaign: campaignPicks(
+      campaigns,
+      readProgressFile(
+        JSON.stringify({
+          campaigns: {
+            [id]: {
+              lastPlayedMissionId: "m1",
+              updatedAt: "2026-11-02T00:00:00.000Z",
+            },
+          },
+        }),
+      ),
+    ),
     scenario: scenarioPicks([{ scenario }], campaigns),
   };
 }

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Campaign, CampaignMission, CampaignProgress } from "./model";
-import { missionStates, resumeMissionId } from "./progress";
+import {
+  activePlaythrough,
+  emptyProgressFile,
+  missionStates,
+  readProgressFile,
+  resumeMissionId,
+} from "./progress";
 
 /** Build a minimal mission with only the fields `missionStates` reads. */
 function mission(id: string, skippable = false): CampaignMission {
@@ -107,5 +113,94 @@ describe("resumeMissionId", () => {
   it("is undefined when the last-played mission no longer exists", () => {
     const c = campaign([mission("a"), mission("b")]);
     expect(resumeMissionId(c, progress([], "deleted"))).toBeUndefined();
+  });
+});
+
+describe("readProgressFile", () => {
+  const record = {
+    completedMissionIds: ["a"],
+    lastPlayedMissionId: "a",
+    difficulty: "hard",
+    vars: { rescued: 2 },
+    updatedAt: "2026-08-01T09:32:25.999Z",
+  };
+  const run = (id: string, updatedAt: string) => ({
+    id,
+    startedAt: "",
+    completedMissionIds: [],
+    updatedAt,
+  });
+  const read = (file: unknown) => readProgressFile(JSON.stringify(file));
+
+  it("reads a version 1 entry as one active playthrough", () => {
+    expect(read({ schemaVersion: 1, campaigns: { c: record } })).toEqual({
+      schemaVersion: 2,
+      campaigns: {
+        c: {
+          activeId: "c",
+          playthroughs: [{ ...record, id: "c", startedAt: record.updatedAt }],
+        },
+      },
+      finished: {},
+    });
+  });
+
+  it("reads an entry with playthroughs as version 2, whatever the file says", () => {
+    const runs = { activeId: "x", playthroughs: [run("x", "")] };
+    const file = read({
+      schemaVersion: 1,
+      // An older build writes its own fields beside the playthroughs.
+      campaigns: { c: { ...runs, ...record } },
+      finished: { c: "then" },
+    });
+    expect(file.campaigns.c).toEqual(runs);
+    expect(file.finished).toEqual({ c: "then" });
+  });
+
+  it("falls back to the most recently played when activeId names nothing", () => {
+    const file = read({
+      schemaVersion: 2,
+      campaigns: {
+        c: {
+          activeId: "gone",
+          playthroughs: [
+            run("old", "2026-01-01T00:00:00.000Z"),
+            run("new", "2026-02-01T00:00:00.000Z"),
+            run("never", ""),
+          ],
+        },
+      },
+    });
+    expect(file.campaigns.c.activeId).toBe("new");
+  });
+
+  it("drops an entry with no playthrough left", () => {
+    expect(
+      read({ campaigns: { c: { activeId: "x", playthroughs: [] } } }).campaigns,
+    ).toEqual({});
+  });
+
+  it.each(["not json", "null", "[]", "{}"])("reads %s as empty", (json) => {
+    expect(readProgressFile(json)).toEqual(emptyProgressFile());
+  });
+});
+
+describe("activePlaythrough", () => {
+  const playthrough = (id: string) => ({
+    id,
+    startedAt: "",
+    completedMissionIds: [id],
+    updatedAt: "",
+  });
+
+  it("is the one activeId names, or nothing for an unplayed campaign", () => {
+    const file = {
+      ...emptyProgressFile(),
+      campaigns: {
+        c: { activeId: "y", playthroughs: ["x", "y"].map(playthrough) },
+      },
+    };
+    expect(activePlaythrough(file, "c")?.id).toBe("y");
+    expect(activePlaythrough(file, "other")).toBeUndefined();
   });
 });

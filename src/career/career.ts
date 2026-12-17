@@ -1,3 +1,5 @@
+import type { ProgressFile } from "../campaign/model";
+import { activePlaythrough } from "../campaign/progress";
 import type { GameRef } from "../conquest/model";
 import type { ConquestUnlocks } from "../conquest/unlocks";
 import type { AchievementResult } from "../content/achievements";
@@ -75,12 +77,7 @@ export interface CareerInput {
         }[];
       };
     }[];
-    progress: {
-      campaigns: Record<
-        string,
-        { completedMissionIds: string[]; lastPlayedMissionId?: string }
-      >;
-    };
+    progress: ProgressFile;
   } | null;
   conquest: {
     galaxies: readonly { galaxy: { id: string; game: GameRef } }[];
@@ -132,7 +129,7 @@ export function campaignRows(
 ): { gameName: string | undefined; row: CampaignRow }[] {
   const rows: { gameName: string | undefined; row: CampaignRow }[] = [];
   for (const { campaign } of source.campaigns) {
-    const saved = source.progress.campaigns[campaign.id];
+    const saved = activePlaythrough(source.progress, campaign.id);
     if (!saved) continue;
     const done = new Set(saved.completedMissionIds);
     const completed = campaign.missions.filter((m) => done.has(m.id)).length;
