@@ -18,7 +18,7 @@ The **Campaign builder** is hidden until you turn on **Mission builders** in Set
 2. **Set up a skirmish preset first.** A mission reuses a Singleplayer preset as its starting point, so go to **Play > Singleplayer**, configure the map, game, AI opponents, teams and mod options you want, and save it as a preset (the presets drawer, button next to Spectate).
 3. **Create a campaign** — Campaign builder > New. Give it a title; optionally add a campaign icon, background image, portrait [cover](#give-a-campaign-a-cover) and the [campaigns a player must finish first](#require-other-campaigns-first).
 4. **Add a mission** and open its editor. Attach the preset from step 2 — this **snapshots** its whole setup into the mission (see the note below). Then write the mission's briefing, objectives, and add any media.
-5. **Repeat** for each mission. Missions play in the order you list them.
+5. **Repeat** for each mission. Missions play in the order you list them. You do not have to finish them all before you share the campaign. See [Release missions over time](#release-missions-over-time).
 6. **Play-test** from **Play > Campaigns**, which is in the sidebar once a campaign exists. Select your campaign's card, then **Start**. Each mission launches like a normal skirmish; on exit Coilbox works out win/loss.
 7. **Export** the campaign to a single `.json` to share it, or bundle it into a distribution (both below).
 
@@ -48,16 +48,98 @@ Use this for scripted difficulty (e.g. no artillery in mission 1) rather than as
 
 A [scenario](scenarios.md#restrictions) has restrictions of its own, which are a different mechanism. Those are enforced by the mission runtime, bind only the teams the scenario declares, and can be lifted mid-mission. **Restricted Units** here stays what it always was.
 
+## Release missions over time
+
+You can share a campaign before all its missions are finished. Each mission has a **Status**, at the top of **Content** in the mission editor:
+
+- **Ready** is a mission players can play. Every mission starts as Ready, apart from a blank one and one made from a scenario that is not Ready.
+- **Draft** is for a mission you are still working on.
+- **Coming soon** is for a mission you have planned and want players to know about.
+
+When you pick Draft or Coming soon, **What players see** appears beside it:
+
+- **Locked** lists the mission with its title and its Draft or Coming soon label. Players cannot open it.
+- **Hidden** leaves the mission out of the list and off the campaign's map.
+
+Draft starts on Hidden and Coming soon starts on Locked. You can change either.
+
+![The Status field set to Draft, with What players see beside it set to Hidden.](/screenshots/release-status.jpg)
+
+The mission's row in the campaign editor shows its label, with **Hidden** beside it when players do not see the mission.
+
+Only Ready missions count. Players unlock the Ready missions in order, past any that are not Ready. They finish the campaign by winning the Ready ones. "3 of 5 missions" means 5 Ready missions.
+
+Releasing a campaign with unfinished missions does not put their scenarios on the player's Scenarios page. That page leaves out every scenario that one of the player's campaigns uses, whatever its status. Players reach those through the campaign.
+
+### Release a campaign one mission at a time
+
+1. Add your missions in order. For one you have not built, select **Blank mission** beside From preset and From scenario. It has no game or map, and it starts as Coming soon and Locked.
+2. Give each blank mission a title, because players see it in the list.
+3. Build and [playtest](#playtest-a-mission-before-you-release-it) the first mission, and set it to **Ready**.
+4. Share the campaign. Players can play the first mission and see what is coming.
+5. When the next mission is finished, set it to Ready and share the campaign again.
+
+To fill in a blank mission, open its editor and use **Attach scenario**. That gives it the scenario's game and map and leaves its status alone. You cannot put a preset into a blank mission. Add a mission that uses a preset with **From preset**, and delete the blank one.
+
+A campaign with no Ready missions cannot be played. Neither can one where a Ready mission has no game or no map. Both are marked **Draft** in Campaign builder's list and on the Campaigns page. This is not the same as the Draft status, which belongs to one mission and does not stop players playing the rest.
+
+### What players get when you release a mission
+
+- In a [campaign inside your game](#ship-a-campaign-inside-your-game) or [bundled in a distribution](#bundle-a-campaign-in-a-distribution), players get the new mission with the update and keep their progress. This needs the campaign's `id` to stay the same, so export it from the same campaign in Campaign builder each time. A copy you duplicated or imported has another `id`.
+- From a file you send them, importing the new version adds a second campaign with no missions completed. The first copy and its progress stay as they were.
+
+In both cases, campaigns they had already unlocked by finishing this one stay unlocked, even though it now has a mission they have not won.
+
+### Playtest a mission before you release it
+
+Select **Preview** on the mission's row in the campaign editor, then **Start mission** on its briefing. The mission needs a game and a map, but it does not have to be Ready.
+
+You can also start it from the campaign's own page. While **Mission builders** is on in Settings > General, that page lists your own campaigns' Hidden missions too, with their labels. Turn Mission builders off to see the page as a player does.
+
+Nothing about the attempt is saved to your campaign progress while the mission is not Ready. If you win, the result screen says so. The mission is therefore not already won when you release it.
+
+Missions that are not Ready in a bundled campaign or a game's campaign cannot be opened, even with Mission builders on. Playtest them in your own copy in Campaign builder.
+
+### A Hidden mission is still in the file
+
+Hidden keeps a mission out of a player's view in coilbox. It does not take the mission out of the file you share.
+
+- Anyone can read the whole mission, with its title and briefing, by opening the file in a text editor.
+- Anyone who imports the file sees the Hidden missions while Mission builders is on, and can play them. Importing a campaign needs Mission builders, so this is likely.
+- Versions of coilbox from before this setting do not know about it. They show every mission as an ordinary one, whether it is Locked or Hidden. If one of them has no game or map, as a blank mission has, those versions mark the whole campaign as a draft and it cannot be started there.
+
+When you export a campaign with missions that are not Ready, coilbox tells you how many there are before it asks where to save the file. If a mission has to stay secret, keep it out of the campaign until you release it.
+
+### Set the status in the file
+
+Export writes the status for you. If you edit `campaign.json` by hand, it is the mission's `release`:
+
+```json
+{
+  "title": "The crossing",
+  "release": { "status": "soon", "players": "locked" }
+}
+```
+
+| Key | What it holds |
+| --- | --- |
+| `status` | `"draft"` or `"soon"` |
+| `players` | `"locked"` or `"hidden"`. Leave it out to get Hidden for a draft and Locked for coming soon. |
+
+A mission with no `release` is Ready. If `status` is any other word, the mission is a Hidden draft.
+
 ## Missions that play a scenario
 
 A mission wraps a scenario and adds presentation. The scenario is everything in the game (spawns, zones, triggers, objectives, dialogue), and the mission is everything the player sees before the engine starts (briefing, panorama, side graphic, voiceover, cutscene). A mission with no scenario is the kind campaigns have always had, and still plays as an ordinary skirmish. Nothing needed migrating.
 
 Author the scenario first, in the [Scenario builder](scenarios.md), then attach it. Two ways:
 
-- **From scenario** beside the Missions header builds a whole new mission around a scenario, titled after it.
+- **From scenario** beside the Missions header builds a whole new mission around a scenario, titled after it. The mission starts with the scenario's [status](#release-missions-over-time).
 - The **Scenario** field in a mission's editor attaches one to a mission you already have, with **Attach scenario** or **Change scenario**.
 
 Attaching **copies the whole scenario document into the mission** and sets the mission's game and map from it, the same way attaching a preset snapshots its setup. Editing the source scenario afterwards does not reach a mission that already attached it. The mission editor says so: it shows **Matches the stored scenario**, or the date the attached copy was taken and the date the stored one was last edited, with an **Update to latest** button. **Detach** takes it off and leaves the mission a plain skirmish.
+
+A campaign only uses the mission's own status. Changing the scenario's status later does not change the mission's, and neither does **Update to latest**.
 
 A scenario's dialogue clips stay in coilbox's own store rather than inside the mission, so deleting a scenario a campaign mission uses keeps its clips behind for that mission. The builder says which of the two it is doing when you press delete.
 
@@ -163,7 +245,8 @@ Coilbox works the route out each time. Nothing about it is stored.
 
 - Missions are taken in the order of the mission list. Missions that are not placed are skipped.
 - Between one placed mission and the next, the route follows the shortest path along the map's links.
-- Two missions can share a location. Selecting it opens the first mission there that is not complete, or the last one when all are complete.
+- Two missions can share a location. Selecting it opens the first Ready mission there that is not complete, or the last one when all are complete.
+- A Hidden mission is not on the player's map. A Locked one is faded, like a mission the player has not reached.
 - If no links join two locations, nothing is drawn between them. Both missions still play.
 
 The player sees the route drawn only as far as their last completed mission.
@@ -226,12 +309,12 @@ A campaign with no cover still gets a picture. Coilbox uses the first of these i
 | --- | --- | --- |
 | 1 | the cover | the background, image or video |
 | 2 | the background, if it is an image | the cover |
-| 3 | the first mission's panorama, if it is an image | the first mission's panorama, if it is an image |
-| 4 | the picture of the first mission's map | the picture of the first mission's map |
+| 3 | the first Ready mission's panorama, if it is an image | the first Ready mission's panorama, if it is an image |
+| 4 | the picture of the first Ready mission's map | the picture of the first Ready mission's map |
 | 5 | the game's banner | the game's banner |
 | 6 | a pattern coilbox draws | a pattern coilbox draws |
 
-Coilbox skips the panorama when the first mission shows its map or a unit there in 3D. It skips the map's picture when the player does not have the map, and the banner when the campaign is [listed under Other](#which-game-a-campaign-is-listed-under).
+If no mission is Ready, coilbox uses the first Locked one. It skips the panorama when that mission shows its map or a unit there in 3D. It skips the map's picture when the player does not have the map, and the banner when the campaign is [listed under Other](#which-game-a-campaign-is-listed-under).
 
 The icon is not used on this page. The player sees it on the campaign's own page.
 
@@ -246,8 +329,9 @@ Campaign builder has no field for it. Open the exported file in a text editor an
 When a player has campaigns for more than one game, the Campaigns page has a button for each game. You do not choose the game. Coilbox works it out.
 
 - A campaign [shipped inside a game](#ship-a-campaign-inside-your-game) is listed under that game, whatever its missions use.
-- Any other campaign is listed under the game that all its missions use. Two versions of one game count as the same game.
-- A campaign with no missions, with missions on different games, or with a mission that has no game chosen, is listed under **Other**.
+- Any other campaign is listed under the game that all its Ready missions use. Two versions of one game count as the same game.
+- A campaign whose Ready missions are on different games, or with a Ready mission that has no game chosen, is listed under **Other**.
+- If no mission is Ready, coilbox goes by the missions that have a game chosen. With none of those, the campaign is listed under Other.
 
 Within a game, a campaign comes after the ones it requires. Apart from that, the player's own campaigns come first, then bundled ones, then the game's. Each of those has the most recently edited first, by the `updatedAt` date in its file.
 
@@ -259,7 +343,7 @@ You can keep a campaign locked until the player has finished others, such as the
 2. Under **Requires**, select **Add campaign**. A drawer lists your other campaigns, the bundled ones and those inside your installed games.
 3. Select the campaign the player must finish first.
 
-Add as many as you need. The player has to finish all of them. A campaign counts as finished when the player has won every mission that is not skippable, in any one playthrough.
+Add as many as you need. The player has to finish all of them. A campaign counts as finished when the player has won every Ready mission that is not skippable, in any one playthrough. Releasing another mission later does not lock anything the player had unlocked.
 
 The drawer leaves out any campaign that already requires this one, because two campaigns cannot each wait for the other. If you write such a loop into the files by hand, coilbox ignores it and both are open. In Campaign builder's list, a padlock marks each campaign that starts locked.
 
@@ -338,7 +422,7 @@ Each file in `campaigns/` is an exported campaign, dropped in as-is: export from
 
 To ship **audio or video** (which can't be embedded), reference the files by relative path from `.coilbox/` — a `"local"` media reference such as `{ "kind": "local", "path": "briefings/intro.mp4" }` for a panorama, voiceover or cutscene, or `![](images/art.jpg)` inline in a Markdown briefing — and place the files under `.coilbox/` alongside the campaign. These paths resolve the same way as [distribution-profile](distribution-profile.md) welcome-screen media. If a name in a Markdown briefing has a space in it, wrap it in angle brackets, as in `![](<images/my art.jpg>)`.
 
-Bundled campaigns are on the Campaigns page with a Bundled label. They are read-only (no edit/delete in the builder) but otherwise play exactly like local ones, and their progress is tracked the same way.
+Bundled campaigns are on the Campaigns page with a Bundled label. They are read-only (no edit/delete in the builder) but otherwise play exactly like local ones, and their progress is tracked the same way. To ship one with missions still to come, see [Release missions over time](#release-missions-over-time).
 
 A profile can name a bundled campaign as where a new player starts, which puts a card for it on the home page. See [`start`](distribution-profile.md#start-object). [Teaching your game](teaching-your-game.md) walks through the whole route.
 
@@ -409,6 +493,8 @@ Coilbox stores the copies under `campaign/units/<campaign id>/` in its data fold
 A campaign in a game is read-only. Coilbox never writes into the game, and the campaign has no Edit or Delete in Campaign builder. Players can still Duplicate it to get an editable copy, and Export it.
 
 Progress is kept in coilbox's own data folder, keyed by the campaign's `id`, the same as any other campaign. Nothing is written to the game. Keep the `id` the same between releases of your game, or players lose their place and what finishing it had unlocked.
+
+A game can ship a campaign with missions still to come, and release them in later versions of the game. Nobody can open one that is not Ready in the game's own copy, and that includes you. See [Release missions over time](#release-missions-over-time).
 
 If a distribution bundles a campaign with the same `id`, coilbox lists that one and not the game's. A copy the player imports gets a new `id`, so it is listed as well as the game's. If two installed games ship a campaign with the same `id`, only the first is listed.
 
