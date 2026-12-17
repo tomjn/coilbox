@@ -203,11 +203,44 @@ end
 -- it (issue #3987).
 local deathExplosions, deathCount = {}, 0
 
+-- The units the engine has dying, by id, with the frame each died on and its
+-- definition. A unit killed with its death effect stays in the world until its
+-- death script ends (CUnit::KillUnit), and `deathLength` is the most frames the
+-- engine has kept one of each definition (issue #4041).
+local dying, deathLength = {}, {}
+
+function gadget:UnitDestroyed(unitID, unitDefID)
+	dying[unitID] = { since = Spring.GetGameFrame(), def = unitDefID }
+end
+
+local function lookAtDying()
+	local now = Spring.GetGameFrame()
+	for unitID, one in pairs(dying) do
+		if not (Spring.ValidUnitID(unitID) and Spring.GetUnitIsDead(unitID)) then
+			deathLength[one.def] = math.max(deathLength[one.def] or 0, now - one.since)
+			dying[unitID] = nil
+		end
+	end
+end
+
+--- Whether a dying unit is at `x`, `y`, `z`: within its radius of its middle.
+local function dyingAt(x, y, z)
+	for unitID in pairs(dying) do
+		if Spring.ValidUnitID(unitID) and Spring.GetUnitIsDead(unitID) then
+			local _, _, _, mx, my, mz = Spring.GetUnitPosition(unitID, true)
+			if (mx - x) ^ 2 + (my - y) ^ 2 + (mz - z) ^ 2 <= Spring.GetUnitRadius(unitID) ^ 2 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function gadget:Explosion(weaponDefID, x, y, z)
 	explosions = explosions + 1
 	if shotWeapons[weaponDefID] then
 		impactCount = impactCount + 1
-		impacts[impactCount] = { def = weaponDefID, x = x, y = y, z = z, ground = Spring.GetGroundHeight(x, z), frame = Spring.GetGameRulesParam("coilbox_rewind_frame") }
+		impacts[impactCount] = { def = weaponDefID, x = x, y = y, z = z, ground = Spring.GetGroundHeight(x, z), frame = Spring.GetGameRulesParam("coilbox_rewind_frame"), dying = dyingAt(x, y, z) }
 	else
 		deathCount = deathCount + 1
 		deathExplosions[deathCount] = { def = weaponDefID, x = x, z = z }
@@ -757,6 +790,45 @@ local function allShots(held)
 	return list
 end
 
+--- The units of the track that die before its end: the frame each died on,
+-- where it was then, and its engine definition.
+local function trackDeaths()
+	local h = track.header
+	local bySerial = {}
+	for k = 0, h.windowCount - 1 do
+		local w = assert(track:loadWindow(k))
+		for i = 1, w.unitCount do
+			local serial, last = w.unitSerial[i], w.unitLastFrame[i]
+			local def = UnitDefNames[info.unitDefs[w.unitDef[i] + 1]]
+			local one = bySerial[serial]
+			if def and (not one or one.frame < last) and w:sampleTransform(i, last, transform) then
+				bySerial[serial] = { frame = last, def = def, x = transform[1], y = transform[2], z = transform[3] }
+			end
+		end
+	end
+	local list = {}
+	for _, one in pairs(bySerial) do
+		if one.frame < h.lastFrame then
+			list[#list + 1] = one
+		end
+	end
+	return list
+end
+
+--- Whether a shot ended on a unit that was dying in the match: inside the
+-- unit's footprint and height, after it died and before the engine has taken
+-- as long as the playback has seen a death of its kind take (issue #4041).
+local function overkill(one, deaths)
+	for _, dead in ipairs(deaths) do
+		local def = dead.def
+		local after = one.endFrame - dead.frame
+		if after > 0 and after <= (deathLength[def.id] or 0) and (one.ex - dead.x) ^ 2 + (one.ez - dead.z) ^ 2 <= def.radius ^ 2 and one.ey >= dead.y - def.radius and one.ey <= dead.y + def.height + def.radius then
+			return true
+		end
+	end
+	return false
+end
+
 --- The engine's weapon projectiles of the track's weapons.
 local function airborne()
 	local list = {}
@@ -873,6 +945,7 @@ local function shotPlan(asked)
 	say(string.format("start first=%d last=%d tolerance=%s step=%s rotation_bits=%d", first, last, tostring(h.tolerance), tostring(h.positionStep), h.rotationBits))
 	local held = weapons()
 	local shots = allShots(held)
+	local deaths = trackDeaths()
 	-- The shots whose frames the plan plays. Every shot of the track is still
 	-- measured against, since a frame in the span has shots from outside it.
 	local span = shots
@@ -1093,6 +1166,36 @@ local function shotPlan(asked)
 				for weapon, n in pairs(missed) do
 					say(string.format("missed %s weapon=%s shots=%d", label, info.weaponDefs[weapon], n))
 				end
+				-- Shots a dying unit caught away from where and when the track has
+				-- them end, and shots that ended on a dying unit in the match and
+				-- landed nowhere here (issue #4041).
+				local dyingHits, dyingWrong, overkills, overkillLost = 0, 0, 0, 0
+				for n = before + 1, impactCount do
+					local hit = impacts[n]
+					if hit.dying then
+						dyingHits = dyingHits + 1
+						local matched = false
+						for _, one in ipairs(shots) do
+							if off(one, hit) then
+								matched = true
+								break
+							end
+						end
+						if not matched then
+							dyingWrong = dyingWrong + 1
+						end
+					end
+				end
+				for _, one in ipairs(shots) do
+					if one.endFrame and one.endFrame > from and one.endFrame <= to and overkill(one, deaths) then
+						overkills = overkills + 1
+						if not claimed[one] then
+							overkillLost = overkillLost + 1
+							say(string.format("overkill_lost %s serial=%d weapon=%s end=%d", label, one.serial, info.weaponDefs[one.weapon], one.endFrame))
+						end
+					end
+				end
+				say(string.format("dying %s speed=%s hits=%d unmatched=%d overkill=%d overkill_lost=%d", label, tostring(speed), dyingHits, dyingWrong, overkills, overkillLost))
 			end
 			if speed > 2 or direction == -1 then
 				-- Nothing should land here, so say what did and what was near.
@@ -2822,6 +2925,7 @@ local function plan()
 end
 
 function gadget:GameFrame()
+	lookAtDying()
 	if track then
 		lookAtDeathGround()
 	end
