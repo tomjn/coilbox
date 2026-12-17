@@ -2271,6 +2271,10 @@ msgstr "{columns} paradas desde el inicio hasta el jefe, {nodeCount} nodos en to
 msgid "{commands, plural, one {# command withheld} other {# commands withheld}}"
 msgstr "{commands, plural, one {# comando retenido} other {# comandos retenidos}}"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "{completed, plural, one {It has won # mission. This can't be undone.} other {It has won # missions. This can't be undone.}}"
+msgstr ""
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "{conditions, plural, one {# condition} other {all of # conditions}}"
@@ -11132,6 +11136,10 @@ msgstr "Se activa cuando un avión despega y se desactiva cuando aterriza, como 
 msgid "Activated, for a unit that opens or spins up when it is on."
 msgstr "Activado, para una unidad que se abre o se pone en marcha cuando está encendida."
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Active"
+msgstr ""
+
 #: src/multiplayer/chat/emoji.ts
 #, fuzzy
 msgid "Activities"
@@ -15940,6 +15948,7 @@ msgstr "No puede dañar a su propia unidad"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/components/ConfirmPopover.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -18899,6 +18908,7 @@ msgstr "Compilando…"
 
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 #, fuzzy
 msgid "Complete"
@@ -21205,6 +21215,7 @@ msgstr "Retardo entre disparos de una ráfaga"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -21430,6 +21441,10 @@ msgstr "Eliminar coincidencias"
 msgid "Delete model?"
 msgstr "¿Eliminar el modelo?"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete playthrough"
+msgstr ""
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Delete point"
@@ -21552,6 +21567,10 @@ msgstr ""
 msgid "Delete this engine"
 msgstr ""
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete this playthrough?"
+msgstr ""
+
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
 msgid "Delete this replay?"
@@ -21634,6 +21653,7 @@ msgid "Deleting a scenario cannot be undone."
 msgstr "Eliminar un escenario no se puede deshacer."
 
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -30966,6 +30986,10 @@ msgstr "Último inicio de sesión"
 msgid "Last played"
 msgstr "Última partida"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Last played {when}"
+msgstr ""
+
 #: src/content/pages/components/GameSourcesTab.tsx
 #, fuzzy
 msgid "Last result"
@@ -35225,6 +35249,10 @@ msgstr "Nuevo objetivo"
 msgid "New password"
 msgstr "Nueva contraseña"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "New playthrough"
+msgstr ""
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
 msgid "New preset from replay"
@@ -36623,6 +36651,10 @@ msgstr "Todavía no hay ningún jugador con el que comparar."
 #, fuzzy
 msgid "No players match \"{query}\"."
 msgstr "Ningún jugador coincide con \"{query}\"."
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "No playthroughs."
+msgstr ""
 
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
@@ -41842,6 +41874,14 @@ msgstr "Reproduce el juego original"
 
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Plays sound"
+msgstr ""
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs"
+msgstr ""
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs cannot change while a game is starting or running."
 msgstr ""
 
 #: src/account/pages/SettingsSection.tsx
@@ -50386,6 +50426,7 @@ msgid "Star twinkle, nebulae and other decorative touches. Sound has its own set
 msgstr ""
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
