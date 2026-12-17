@@ -27,6 +27,11 @@ const m = vi.hoisted(() => ({
   },
   asked: [] as string[],
   games: [{ name: "Alpha" }, { name: "Beta" }] as { name: string }[],
+  custom: { features: [], models: {}, errors: [] } as {
+    features: { name: string; object?: string }[];
+    models: Record<string, unknown>;
+    errors: string[];
+  },
 }));
 
 vi.mock("@picoframe/frame", () => ({
@@ -39,11 +44,7 @@ vi.mock("@picoframe/frame", () => ({
 }));
 vi.mock("./bindings", () => ({
   mcReadFeatures: m.read,
-  mcReadCustomFeatures: async () => ({
-    features: [],
-    models: {},
-    errors: [],
-  }),
+  mcReadCustomFeatures: async () => m.custom,
 }));
 vi.mock("@/play/config", () => ({
   usePreferredTarget: () => ({
@@ -117,6 +118,7 @@ afterEach(() => {
   m.read.mockReset();
   m.models.mockReset();
   m.asked = [];
+  m.custom = { features: [], models: {}, errors: [] };
   m.defs = {
     features: [],
     loading: false,
@@ -258,6 +260,24 @@ describe("useCompileFeatures", () => {
     expect(result.current.unmodelled).toEqual(["nosuch"]);
     expect(result.current.games).toEqual(["Alpha", "Beta"]);
     expect(result.current.gameName).toBe("Alpha");
+  });
+
+  it("draws a type the project defines with the project's own model", async () => {
+    const palm = { root: { name: "palm" } };
+    m.custom = {
+      features: [{ name: "hpalm1", object: "hpalm1.s3o" }],
+      models: { "hpalm1.s3o": palm },
+      errors: [],
+    };
+    m.read.mockResolvedValue({ features: [spot("hpalm1")], errors: [] });
+    m.models.mockResolvedValue(new Map());
+    const { result } = run(true);
+    await waitFor(() => expect(result.current.set).not.toBeNull());
+    await waitFor(() => expect(result.current.unmodelled).toEqual([]));
+    const set = result.current.set;
+    const object = set?.types.get("hpalm1")?.object ?? "";
+    expect(set?.models.get(object)).toBe(palm);
+    expect(m.models).not.toHaveBeenCalled();
   });
 
   it("draws from the game the author chose", async () => {
