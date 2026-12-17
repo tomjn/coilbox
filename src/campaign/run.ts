@@ -1,5 +1,11 @@
 import { t } from "@lingui/core/macro";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { describeError } from "@/i18n/uiError";
 import { useCompatSettings } from "../content/compatSettings";
 import { useUnitsyncScan } from "../content/config";
@@ -23,7 +29,7 @@ import { useCampaignProgress } from "./campaigns";
 import { type MissionNeed, missionNeeds } from "./missionNeeds";
 import type { Campaign, CampaignMission } from "./model";
 import { launchVars, readReturnedVars } from "./persistentVars";
-import { activePlaythrough } from "./progress";
+import { activePlaythrough, campaignPlaythroughs } from "./progress";
 import {
   applyDefeat,
   applyVictory,
@@ -72,6 +78,45 @@ export type MissionRunPhase =
 export interface MissionRequirement {
   kind: "game" | "map" | "atlas";
   name: string;
+}
+
+/**
+ * How far a campaign's launch has got: getting ready, waiting on the engine
+ * launch, or saving what came back.
+ */
+type LaunchStage = "preparing" | "engine" | "finishing";
+
+/**
+ * The latest launch of each campaign, held outside the page so that leaving the
+ * briefing and coming back does not forget it. The token is the launch's own, so
+ * a cancelled one that settles late cannot touch the one started after it.
+ */
+const launches = new Map<string, { token: symbol; stage: LaunchStage }>();
+const launchListeners = new Set<() => void>();
+
+function notifyLaunches() {
+  for (const listener of launchListeners) listener();
+}
+
+function subscribeLaunches(onChange: () => void): () => void {
+  launchListeners.add(onChange);
+  return () => {
+    launchListeners.delete(onChange);
+  };
+}
+
+/**
+ * Whether this campaign has a launch under way. While the launch itself is
+ * pending, `usePlay` decides: the player can give up on one that never settles,
+ * and only `usePlay` hears of it.
+ */
+export function useCampaignLaunching(campaignId: string): boolean {
+  const { starting, running } = usePlay();
+  const stage = useSyncExternalStore(
+    subscribeLaunches,
+    () => launches.get(campaignId)?.stage,
+  );
+  return stage === "engine" ? starting || running : stage !== undefined;
 }
 
 /**
@@ -159,13 +204,14 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
   } = usePreferredTarget();
   const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
   const { running, launch } = usePlay();
-  const { progress, save } = useCampaignProgress();
+  const { progress, update } = useCampaignProgress();
   const { setProvenance } = useReplayUserState();
   const [compatSettings] = useCompatSettings();
 
   const [phase, setPhase] = useState<MissionRunPhase>("briefing");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const launching = useCampaignLaunching(campaign.id);
   // Set only when the just-shown victory/defeat was auto-detected from the
   // replay, so the page can show a small "detected, not reported" note.
   const [autoDetected, setAutoDetected] = useState(false);
@@ -178,6 +224,9 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
   // so they wait here until the result is known, automatically or from the
   // player's own Victory.
   const returnedVars = useRef<Record<string, number> | null>(null);
+  // The playthrough the last launch was made from, which takes its result
+  // however long the game ran and whichever is active by then.
+  const launchedId = useRef<string | undefined>(undefined);
 
   const atlasPacks = useMissingAtlasPacks(campaign);
   const snapshot = mission.snapshot;
@@ -249,6 +298,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     !missing &&
     !dependencyBlock &&
     !running &&
+    !launching &&
     !scan.loading;
 
   /** Apply a Victory/Defeat progress transition and land on that phase — shared by
@@ -258,20 +308,30 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
       setSaving(true);
       setError(null);
       try {
-        const next =
+        const playthroughId = launchedId.current;
+        await update((file) =>
           outcome === "victory"
             ? recordFinished(
                 applyVictory(
-                  progress,
+                  file,
                   campaign.id,
                   mission.id,
                   undefined,
                   returnedVars.current ?? undefined,
+                  playthroughId,
                 ),
                 campaign,
+                undefined,
+                playthroughId,
               )
-            : applyDefeat(progress, campaign.id, mission.id);
-        await save(next);
+            : applyDefeat(
+                file,
+                campaign.id,
+                mission.id,
+                undefined,
+                playthroughId,
+              ),
+        );
         setAutoDetected(auto);
         setPhase(outcome);
       } catch (e) {
@@ -285,7 +345,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
         setSaving(false);
       }
     },
-    [save, progress, campaign, mission.id],
+    [update, campaign, mission.id],
   );
 
   const start = useCallback(async () => {
@@ -294,6 +354,19 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     const map = maps.find((m) => m.name === snapshot.mapName);
     if (!game || !map || dependencyBlock) return;
     setError(null);
+    // Chosen now so the replay can be tagged with it. An unplayed campaign has
+    // none yet, and its playthrough is only saved with the result, so that a
+    // cancelled launch writes no progress.
+    launchedId.current =
+      activePlaythrough(progress, campaign.id)?.id ?? crypto.randomUUID();
+    const token = Symbol();
+    launches.set(campaign.id, { token, stage: "preparing" });
+    notifyLaunches();
+    const reach = (stage: LaunchStage) => {
+      if (launches.get(campaign.id)?.token !== token) return false;
+      launches.set(campaign.id, { token, stage });
+      return true;
+    };
     // Snapshot the replay files that exist before the engine runs, so a diff
     // afterwards finds the one this launch just wrote. A failure here (content
     // root unreadable, say) just disables detection for this run — it never
@@ -305,12 +378,21 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     } catch {
       beforePaths = null;
     }
-    const startEngine = (config: BattleConfig) =>
-      launch("campaign", {
+    const startEngine = async (config: BattleConfig) => {
+      const outcome = launch("campaign", {
         config,
         executable: target.executable,
         dataDir: target.dataDir,
       });
+      // Not announced: `usePlay` renders next with `starting` set, and telling
+      // the page now would draw it once with neither.
+      reach("engine");
+      try {
+        return await outcome;
+      } finally {
+        if (reach("finishing")) notifyLaunches();
+      }
+    };
     setLeftOut([]);
     returnedVars.current = null;
     try {
@@ -454,6 +536,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
           mode: "campaign",
           campaignId: campaign.id,
           missionId: mission.id,
+          playthroughId: launchedId.current,
         });
       }
       // A nonzero exit with no new replay is stronger than either signal
@@ -475,6 +558,11 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
       }
     } catch (e) {
       setError(describeError(e));
+    } finally {
+      if (launches.get(campaign.id)?.token === token) {
+        launches.delete(campaign.id);
+        notifyLaunches();
+      }
     }
   }, [
     target,
@@ -500,17 +588,21 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
    * mission's, so it holds for every mission after this one until it is changed
    * again, which is what lets a player stuck on mission 4 drop the level and
    * carry on.
+   *
+   * Ignored during a launch. On an unplayed campaign the choice would start a
+   * second playthrough beside the one that is going to take the result.
    */
   const setDifficulty = useCallback(
     async (level: Difficulty) => {
+      if (launching) return;
       setError(null);
       try {
-        await save(chooseDifficulty(progress, campaign.id, level));
+        await update((file) => chooseDifficulty(file, campaign.id, level));
       } catch (e) {
         setError(describeError(e));
       }
     },
-    [save, progress, campaign.id],
+    [update, campaign.id, launching],
   );
 
   const recordVictory = useCallback(
@@ -532,10 +624,13 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
 
   // Computed from the (now-updated) progress after a win, so the victory screen's
   // Continue button points at the right next mission — or `null` when the
-  // campaign is complete.
+  // campaign is complete. Read from the launched playthrough, which took the
+  // win even if another is active by now.
   const nextMission = nextAvailableMission(
     campaign,
-    activePlaythrough(progress, campaign.id),
+    campaignPlaythroughs(progress, campaign.id).find(
+      (p) => p.id === launchedId.current,
+    ) ?? activePlaythrough(progress, campaign.id),
     mission.id,
   );
 
@@ -555,6 +650,8 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     /** The engine's reason when the content scan failed, else null. */
     scanError: scan.error ?? null,
     running,
+    /** True from Start until the launch ends or the player gives up on it. */
+    launching,
     saving,
     autoDetected,
     /** What the campaign's builder units lost on the last launch, as lines. */

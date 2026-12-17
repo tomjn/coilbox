@@ -62,7 +62,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** By `updatedAt`, reading one that is no date as the oldest. */
-function mostRecentlyPlayed(playthroughs: Playthrough[]): Playthrough {
+export function mostRecentlyPlayed(playthroughs: Playthrough[]): Playthrough {
   const at = (p: Playthrough) => Date.parse(p.updatedAt) || 0;
   return playthroughs.reduce((best, p) => (at(p) > at(best) ? p : best));
 }
