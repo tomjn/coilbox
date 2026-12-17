@@ -1,4 +1,5 @@
 import type { GalaxyDoc } from "../../conquest/model";
+import { isReady } from "../../scenario/release";
 import type { Campaign, CampaignMission } from "../model";
 import type { MissionState } from "../progress";
 
@@ -73,13 +74,16 @@ export function campaignRoute(doc: GalaxyDoc, campaign: Campaign): RouteStep[] {
 
 /**
  * The mission a location opens: the first one there that is not complete, or
- * the last one when all are complete.
+ * the last one when all are complete. Those that are not Ready are passed over
+ * unless the location has no other.
  */
 export function missionAtLocation(
   campaign: Campaign,
   states: Map<string, MissionState>,
   location: string,
 ): CampaignMission | undefined {
-  const here = campaign.missions.filter((m) => m.location === location);
+  const all = campaign.missions.filter((m) => m.location === location);
+  const ready = all.filter(isReady);
+  const here = ready.length > 0 ? ready : all;
   return here.find((m) => states.get(m.id) !== "complete") ?? here.at(-1);
 }

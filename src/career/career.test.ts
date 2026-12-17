@@ -10,6 +10,7 @@ import {
   type Career,
   type CareerGame,
   type CareerInput,
+  campaignRows,
   careerTotals,
 } from "./career";
 import { createGameResolver, stripVersion } from "./games";
@@ -547,6 +548,25 @@ describe("buildCareer", () => {
       },
     });
     expect(career.isEmpty).toBe(true);
+  });
+});
+
+describe("campaignRows with a mission that is not Ready", () => {
+  it("counts only the Ready ones", () => {
+    const listed = campaign("c", "C", ["BAR", "BAR", "Zero-K", "Zero-K"]);
+    const release = { status: "soon", players: "locked" } as const;
+    const missions = listed.campaign.missions.map((m, i) =>
+      i > 1 ? { ...m, release } : m,
+    );
+    const [{ gameName, row }] = campaignRows({
+      campaigns: [{ campaign: { ...listed.campaign, missions } }],
+      progress: progressOf({
+        c: { completedMissionIds: ["c-m0", "c-m1", "c-m2"], updatedAt: "" },
+      }),
+    });
+    expect(gameName).toBe("BAR");
+    expect(row).toMatchObject({ missions: 2, completed: 2, finished: true });
+    expect(row.nextMission).toBeUndefined();
   });
 });
 

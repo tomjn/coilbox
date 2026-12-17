@@ -12,9 +12,11 @@ import {
   campaignFinished,
   chooseDifficulty,
   nextAvailableMission,
+  recordEarlierFinishes,
   recordFinished,
   runDifficulty,
 } from "./results";
+import { campaignLock } from "./unlock";
 
 function mission(id: string, skippable = false): CampaignMission {
   return {
@@ -327,5 +329,66 @@ describe("recordFinished", () => {
 
   it("never counts a campaign with no missions as finished", () => {
     expect(campaignFinished(campaign([]), undefined)).toBe(false);
+  });
+});
+
+describe("a finished campaign that gains a Ready mission (issue #6214)", () => {
+  const coming: CampaignMission = {
+    ...mission("b"),
+    release: { status: "soon", players: "locked" },
+  };
+  const before = campaign([mission("a"), coming]);
+  const after = campaign([mission("a"), mission("b")]);
+  const sequel: Campaign = {
+    ...campaign([mission("s")]),
+    id: "d",
+    requires: [{ id: "c", title: "C" }],
+  };
+  const lockAfter = (file: ProgressFile) =>
+    campaignLock(
+      sequel,
+      [
+        { campaign: after, source: "local" },
+        { campaign: sequel, source: "local" },
+      ],
+      file,
+    );
+  const won = played({ completedMissionIds: ["a"], updatedAt: "" });
+
+  it("offers the new mission and keeps what it unlocked", () => {
+    const file = recordFinished(won, before, NOW);
+    expect(campaignFinished(after, active(file))).toBe(false);
+    expect(nextAvailableMission(after, active(file), "a")?.id).toBe("b");
+    expect(lockAfter(file)).toBeNull();
+  });
+
+  it("does the same for a finish saved before `finished` existed", () => {
+    expect(lockAfter(won)).not.toBeNull();
+    const file = recordEarlierFinishes(won, [before, sequel], NOW);
+    expect(file.finished).toEqual({ c: NOW });
+    expect(lockAfter(file)).toBeNull();
+  });
+
+  it("returns the same file when there is nothing to record", () => {
+    expect(recordEarlierFinishes(won, [after, sequel], NOW)).toBe(won);
+    const recorded = recordEarlierFinishes(won, [before], NOW);
+    expect(recordEarlierFinishes(recorded, [before], NOW)).toBe(recorded);
+  });
+
+  it("looks at every playthrough, not only the active one", () => {
+    const run = (id: string, completedMissionIds: string[]) => ({
+      id,
+      startedAt: "",
+      completedMissionIds,
+      updatedAt: "",
+    });
+    const playthroughs = [run("old", ["a"]), run("new", [])];
+    const file: ProgressFile = {
+      ...empty,
+      campaigns: { c: { activeId: "new", playthroughs } },
+    };
+    expect(recordEarlierFinishes(file, [before], NOW).finished).toEqual({
+      c: NOW,
+    });
   });
 });

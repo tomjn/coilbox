@@ -196,6 +196,29 @@ describe("a mission that was never finished", () => {
   });
 });
 
+describe("a hidden mission that was never finished", () => {
+  const hiddenOn = (gameName: string, mapName: string): CampaignMission => ({
+    ...missionOn("m1", gameName, mapName),
+    release: { status: "draft", players: "hidden" },
+  });
+
+  it("leaves the others numbered as the player's list has them", () => {
+    const broken = missionOn("m2", "BA", "");
+    const campaign = campaignOf(hiddenOn("", ""), broken);
+
+    expect(open(campaign, broken).unfinished).toBe("Mission 1 has no map");
+    expect(campaignUnplayableReason(campaign)).toBe("Mission 1 has no map");
+  });
+
+  it("is given no number", () => {
+    const hidden = hiddenOn("BA", "");
+
+    expect(open(campaignOf(hidden), hidden).unfinished).toBe(
+      "This mission has no map",
+    );
+  });
+});
+
 describe("a mission naming content that is not installed", () => {
   it("still asks for the download", () => {
     const mission = missionOn("m1", "BA", "Delta");

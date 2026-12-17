@@ -19,6 +19,7 @@ import {
   missionStates,
   resumeMissionId,
 } from "./progress";
+import { readyMissions } from "./release";
 import { campaignFinished } from "./results";
 import { campaignLock, requirementMet } from "./unlock";
 
@@ -33,6 +34,8 @@ export interface CampaignStatus {
   state: CampaignState;
   /** Missions won in the active playthrough, or undefined when there is none. */
   completed: number | undefined;
+  /** The missions that count, which `completed` is out of. */
+  total: number;
   /** Finished in any playthrough, which earns the card its tick. */
   everFinished: boolean;
 }
@@ -62,6 +65,7 @@ export function campaignStatus(
     state: state(),
     completed:
       run && [...states.values()].filter((s) => s === "complete").length,
+    total: readyMissions(campaign).length,
     everFinished: requirementMet(
       campaignLineage(campaign),
       campaigns,

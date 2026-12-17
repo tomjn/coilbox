@@ -144,6 +144,32 @@ describe("the stage order", () => {
   });
 });
 
+describe("a hidden first mission (issue #6214)", () => {
+  it("puts neither its panorama nor its map on the card", () => {
+    const order = campaignArtOrder(
+      loaded({
+        missions: [
+          mission({
+            panorama: file("secret.jpg"),
+            snapshot: {
+              gameName: "BAR",
+              mapName: "Secret",
+            } as CampaignMission["snapshot"],
+            release: { status: "draft", players: "hidden" },
+          }),
+          mission({ id: "m2", panorama: file("pano.jpg") }),
+        ],
+      }),
+      "card",
+    );
+    expect(order).toContainEqual(
+      expect.objectContaining({ ref: file("pano.jpg") }),
+    );
+    expect(order).toContainEqual({ from: "map", mapName: "Tabula" });
+    expect(JSON.stringify(order)).not.toMatch(/secret/i);
+  });
+});
+
 describe("resolveCampaignArt", () => {
   const order = campaignArtOrder(everything, "card");
 

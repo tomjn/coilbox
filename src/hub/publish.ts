@@ -10,6 +10,7 @@ import {
 import { MAX_IMPORT_BYTES } from "@/deeplink/fetchImport";
 import { describeError } from "@/i18n/uiError";
 import { isSetUp } from "@/scenario/listing";
+import { isReady } from "@/scenario/release";
 import { parseScenarioPayload } from "@/scenario/transfer";
 import {
   coldStart,
@@ -112,6 +113,9 @@ export function whyNotPublishable(publication: Publication): string | null {
   // ever launch.
   if (found.kind === "scenario") {
     const parsed = parseScenarioPayload(container.payload);
+    if (parsed && !isReady(parsed.scenario)) {
+      return t`This scenario is not marked Ready. Set it to Ready before sharing it.`;
+    }
     if (parsed && !isSetUp(parsed.scenario)) {
       return t`This scenario names no game and map, so there is nothing to play yet. Set both before sharing it.`;
     }

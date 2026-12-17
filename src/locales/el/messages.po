@@ -36443,6 +36443,10 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr "Κανένας καθρέφτης δεν μπορεί να δεχτεί μεταφόρτωση αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα."
 
 #: src/campaign/listing.ts
+msgid "No missions are ready yet"
+msgstr ""
+
+#: src/campaign/listing.ts
 #, fuzzy
 msgid "No missions yet"
 msgstr "Καμία αποστολή ακόμη"
@@ -50566,6 +50570,10 @@ msgstr ""
 msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr "Η εκστρατεία εκκίνησης «{campaignTitle}» δεν έχει αποστολές"
 
+#: src/profile/start.ts
+msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Start conditions"
@@ -50610,6 +50618,10 @@ msgstr "Ξεκινήστε εδώ"
 #, fuzzy
 msgid "Start mission"
 msgstr "Έναρξη αποστολής"
+
+#: src/profile/start.ts
+msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -50713,6 +50725,10 @@ msgstr "Το σενάριο εκκίνησης «{id}» δεν είναι ενσ
 #, fuzzy
 msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenarios/ and use the `id` from that file"
 msgstr "Το σενάριο εκκίνησης «{id}» δεν είναι ενσωματωμένο. Βάλτε την εξαγωγή του στο .coilbox/scenarios/ και χρησιμοποιήστε το `id` από εκείνο το αρχείο"
+
+#: src/profile/start.ts
+msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -57169,10 +57185,22 @@ msgstr "Αυτή η αποστολή έρχεται με το {gameName}, που
 msgid "This mission does not name an engine, so the newest one is offered."
 msgstr "Αυτή η αποστολή δεν ορίζει μηχανή, οπότε προσφέρεται η νεότερη."
 
+#: src/campaign/run.ts
+msgid "This mission has no game"
+msgstr ""
+
+#: src/campaign/run.ts
+msgid "This mission has no game or map"
+msgstr ""
+
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
 msgid "This mission has no game set yet, so there is no archive to browse. Use the file picker instead."
 msgstr "Αυτή η αποστολή δεν έχει ακόμη παιχνίδι, οπότε δεν υπάρχει αρχειοθήκη για περιήγηση. Χρησιμοποιήστε τον επιλογέα αρχείων."
+
+#: src/campaign/run.ts
+msgid "This mission has no map"
+msgstr ""
 
 #: src/scenario/moveIntoGame.ts
 #, fuzzy
@@ -57742,6 +57770,10 @@ msgstr "Αυτό το σενάριο δεν έχει ακόμη συμμετέχ
 #, fuzzy
 msgid "This scenario is {size}, past the {limit} a share code can carry.{because} Export it as a file and send that instead."
 msgstr "Αυτό το σενάριο είναι {size}, πάνω από τα {limit} που χωρά ένας κωδικός κοινοποίησης.{because} Εξαγάγετέ το ως αρχείο και στείλτε αυτό."
+
+#: src/hub/publish.ts
+msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
+msgstr ""
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #, fuzzy

@@ -18,10 +18,12 @@
 import { plural, t } from "@lingui/core/macro";
 import { sameGameFamily } from "../content/resolveContent";
 import { relativeTime } from "../lib/relativeTime";
+import { isReady } from "../scenario/release";
 import type { LoadedCampaign } from "./campaigns";
 import type { CampaignGameOrigin } from "./gameCampaigns";
 import type { Campaign, ProgressFile } from "./model";
 import { activePlaythrough } from "./progress";
+import { leadMission, readyMissions, shownMissions } from "./release";
 import { answersTo } from "./unlock";
 
 /**
@@ -47,11 +49,14 @@ export function campaignGameLabel(campaign: Campaign): string | null {
  * The game a campaign belongs to (issue #6030), or null when it has none. A
  * game's own campaign belongs to that game. Any other belongs to a game only
  * when every mission names it, at whatever version, so a campaign with no
- * missions, with a mission naming no game, or spanning games has none.
+ * missions, with a mission naming no game, or spanning games has none. A
+ * mission that is not Ready and names no game yet is left out (issue #6214).
  */
 export function campaignGame(loaded: LoadedCampaign): string | null {
   if (loaded.origin) return loaded.origin.gameName;
-  const names = loaded.campaign.missions.map((m) => m.snapshot?.gameName);
+  const names = loaded.campaign.missions
+    .filter((m) => isReady(m) || m.snapshot?.gameName)
+    .map((m) => m.snapshot?.gameName);
   const [first] = names;
   if (!first) return null;
   return names.every((n) => n && sameGameFamily(n, first)) ? first : null;
@@ -162,11 +167,12 @@ export function campaignSummary(
 /**
  * Whether a campaign can be played from its first mission to its last.
  *
- * Two things stop it, and both are reachable without leaving the builder:
+ * Three things stop it, and all are reachable without leaving the builder:
  *
  * - No missions at all. A campaign starts this way, and one that was never
  *   finished stays this way.
- * - A mission whose snapshot names no game or no map. The preset picker offers
+ * - No Ready mission (issue #6214).
+ * - A Ready mission whose snapshot names no game or no map. The preset picker offers
  *   a preset reading "No game · No map" as readily as a complete one, and the
  *   snapshot is a copy of whatever was picked. Play order is the array order, so
  *   one such mission blocks every mission after it.
@@ -190,17 +196,19 @@ export function campaignIsPlayable(campaign: Campaign): boolean {
  * problem the reader cannot even go and look at. Naming the mission is the
  * difference between a dead end and a to-do.
  *
- * The position is the mission's place in the sequence, counting from one,
- * because that is how the detail page numbers them.
+ * The position is the mission's place among those a player sees, counting from
+ * one, because that is how the detail page numbers them.
  */
 export function campaignUnplayableReason(campaign: Campaign): string | null {
   if (campaign.missions.length === 0) return t`No missions yet`;
-  const at = campaign.missions.findIndex(
+  const ready = readyMissions(campaign);
+  if (ready.length === 0) return t`No missions are ready yet`;
+  const short = ready.find(
     (m) => !m.snapshot?.gameName || !m.snapshot?.mapName,
   );
-  if (at === -1) return null;
-  const snapshot = campaign.missions[at].snapshot;
-  const position = at + 1;
+  if (!short) return null;
+  const { snapshot } = short;
+  const position = shownMissions(campaign).indexOf(short) + 1;
   if (!snapshot?.gameName && !snapshot?.mapName) {
     return t`Mission ${position} has no game or map`;
   }
@@ -249,12 +257,11 @@ export function sortCampaigns<
 
 /**
  * The map a campaign's row can draw when the campaign has no emblem of its own:
- * the first mission's, because that is the one an author sees first and the one
- * the campaign opens on. Null when there are no missions, or the first has no
- * map.
+ * the {@link leadMission}'s, because that is the one the campaign opens on. Null
+ * when there is no such mission, or it has no map.
  */
 export function campaignFallbackMap(campaign: Campaign): string | null {
-  return campaign.missions[0]?.snapshot?.mapName || null;
+  return leadMission(campaign)?.snapshot?.mapName || null;
 }
 
 /**

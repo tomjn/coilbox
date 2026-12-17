@@ -333,6 +333,53 @@ describe("campaignGame", () => {
   });
 });
 
+describe("missions that are not Ready (issue #6214)", () => {
+  const soon = (gameName: string, mapName = ""): CampaignMission => ({
+    ...mission(gameName, mapName),
+    release: { status: "soon", players: "locked" },
+  });
+  const hidden = (gameName: string, mapName = ""): CampaignMission => ({
+    ...mission(gameName, mapName),
+    release: { status: "draft", players: "hidden" },
+  });
+
+  it("makes a campaign with none Ready a draft", () => {
+    expect(campaignUnplayableReason(campaign([soon(""), hidden("")]))).toBe(
+      "No missions are ready yet",
+    );
+  });
+
+  it("changes neither the game nor the verdict with a blank one", () => {
+    const loaded = listed("a", ["BAR"]);
+    loaded.campaign.missions.push(soon(""));
+    expect(campaignUnplayableReason(loaded.campaign)).toBeNull();
+    expect(campaignGame(loaded)).toBe("BAR");
+    expect(campaignGameLabel(loaded.campaign)).toBe("BAR");
+  });
+
+  it("takes the games named when none is Ready", () => {
+    const loaded = listed("a", []);
+    loaded.campaign.missions.push(soon(""), soon("BAR"));
+    expect(campaignGame(loaded)).toBe("BAR");
+  });
+
+  it("numbers a mission as the player's list does", () => {
+    const broken = campaign([mission("BAR"), hidden(""), mission("BAR", "")]);
+    expect(campaignUnplayableReason(broken)).toBe("Mission 2 has no map");
+  });
+
+  it("never draws a hidden mission's map for the campaign", () => {
+    const first = hidden("BAR", "Secret");
+    expect(
+      campaignFallbackMap(campaign([first, mission("BAR", "Comet")])),
+    ).toBe("Comet");
+    expect(campaignFallbackMap(campaign([first, soon("BAR", "Tabula")]))).toBe(
+      "Tabula",
+    );
+    expect(campaignFallbackMap(campaign([first]))).toBeNull();
+  });
+});
+
 describe("groupCampaigns", () => {
   const played = (times: Record<string, string>) =>
     readProgressFile(

@@ -186,3 +186,35 @@ describe("resolveStart, naming a scenario", () => {
     }
   });
 });
+
+describe("resolveStart and a release status (issue #6214)", () => {
+  const release = { status: "soon", players: "locked" } as const;
+  const unreleased = { ...mission("m1", "Landfall"), release };
+
+  it("starts at the first Ready mission", () => {
+    const r = resolveStart({ campaign: "c1" }, [
+      campaign("c1", "bundled", [unreleased, mission("m2", "The Ridge")]),
+    ]);
+    expect(r.status === "ok" && r.mission.id).toBe("m2");
+  });
+
+  it("reports a campaign with none Ready", () => {
+    expect(
+      issue({ campaign: "c1" }, [campaign("c1", "bundled", [unreleased])]),
+    ).toContain("no missions that are ready");
+  });
+
+  it("reports a named mission that is not Ready", () => {
+    expect(
+      issue({ campaign: "c1", mission: "m1" }, [
+        campaign("c1", "bundled", [unreleased]),
+      ]),
+    ).toContain("is not ready");
+  });
+
+  it("reports a scenario that is not Ready", () => {
+    const made = scenario("s1", "bundled", false);
+    const held = { ...made, scenario: { ...made.scenario, release } };
+    expect(issue({ scenario: "s1" }, [], [held])).toContain("is not ready");
+  });
+});

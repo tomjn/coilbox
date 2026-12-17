@@ -30144,6 +30144,10 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr ""
 
 #: src/campaign/listing.ts
+msgid "No missions are ready yet"
+msgstr ""
+
+#: src/campaign/listing.ts
 msgid "No missions yet"
 msgstr ""
 
@@ -41804,6 +41808,10 @@ msgstr ""
 msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr ""
 
+#: src/profile/start.ts
+msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Start conditions"
 msgstr ""
@@ -41839,6 +41847,10 @@ msgstr ""
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/home/continue.ts
 msgid "Start mission"
+msgstr ""
+
+#: src/profile/start.ts
+msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
 msgstr ""
 
 #: src/profile/start.ts
@@ -41925,6 +41937,10 @@ msgstr ""
 
 #: src/profile/start.ts
 msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenarios/ and use the `id` from that file"
+msgstr ""
+
+#: src/profile/start.ts
+msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
 msgstr ""
 
 #: src/profile/start.ts
@@ -47279,8 +47295,20 @@ msgstr ""
 msgid "This mission does not name an engine, so the newest one is offered."
 msgstr ""
 
+#: src/campaign/run.ts
+msgid "This mission has no game"
+msgstr ""
+
+#: src/campaign/run.ts
+msgid "This mission has no game or map"
+msgstr ""
+
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 msgid "This mission has no game set yet, so there is no archive to browse. Use the file picker instead."
+msgstr ""
+
+#: src/campaign/run.ts
+msgid "This mission has no map"
 msgstr ""
 
 #: src/scenario/moveIntoGame.ts
@@ -47744,6 +47772,10 @@ msgstr ""
 
 #: src/scenario/transfer.ts
 msgid "This scenario is {size}, past the {limit} a share code can carry.{because} Export it as a file and send that instead."
+msgstr ""
+
+#: src/hub/publish.ts
+msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
 msgstr ""
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx

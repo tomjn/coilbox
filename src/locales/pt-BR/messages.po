@@ -36443,6 +36443,10 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr "Nenhum espelho pode receber um envio agora. Tente de novo mais tarde."
 
 #: src/campaign/listing.ts
+msgid "No missions are ready yet"
+msgstr ""
+
+#: src/campaign/listing.ts
 #, fuzzy
 msgid "No missions yet"
 msgstr "Nenhuma missão ainda"
@@ -50566,6 +50570,10 @@ msgstr ""
 msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr "a campanha inicial ''{campaignTitle}'' não tem missões"
 
+#: src/profile/start.ts
+msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Start conditions"
@@ -50610,6 +50618,10 @@ msgstr "Comece aqui"
 #, fuzzy
 msgid "Start mission"
 msgstr "Iniciar missão"
+
+#: src/profile/start.ts
+msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -50713,6 +50725,10 @@ msgstr "o cenário inicial ''{id}'' não é um empacotado. Os jogadores não o t
 #, fuzzy
 msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenarios/ and use the `id` from that file"
 msgstr "o cenário inicial ''{id}'' não está empacotado. Coloque a exportação dele em .coilbox/scenarios/ e use o `id` desse arquivo"
+
+#: src/profile/start.ts
+msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -57169,10 +57185,22 @@ msgstr "Esta missão vem com {gameName}, que a joga por conta própria."
 msgid "This mission does not name an engine, so the newest one is offered."
 msgstr "Esta missão não indica engine, então a mais nova é oferecida."
 
+#: src/campaign/run.ts
+msgid "This mission has no game"
+msgstr ""
+
+#: src/campaign/run.ts
+msgid "This mission has no game or map"
+msgstr ""
+
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
 msgid "This mission has no game set yet, so there is no archive to browse. Use the file picker instead."
 msgstr "Esta missão ainda não tem jogo definido, então não há arquivo compactado para navegar. Use o seletor de arquivos."
+
+#: src/campaign/run.ts
+msgid "This mission has no map"
+msgstr ""
 
 #: src/scenario/moveIntoGame.ts
 #, fuzzy
@@ -57742,6 +57770,10 @@ msgstr "Este cenário ainda não tem participantes. Uma planta ainda pode ser ad
 #, fuzzy
 msgid "This scenario is {size}, past the {limit} a share code can carry.{because} Export it as a file and send that instead."
 msgstr "Este cenário tem {size}, acima dos {limit} que um código de compartilhamento comporta.{because} Exporte como arquivo e envie o arquivo."
+
+#: src/hub/publish.ts
+msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
+msgstr ""
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #, fuzzy
