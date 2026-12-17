@@ -1785,13 +1785,23 @@ async fn mc_create_project(parent: String, name: String, texture: String) -> Cli
 /// `{ installed, replaced, path }`. When an archive with that name is already
 /// there and `replace` is not set, nothing is copied and `installed` is false.
 #[tauri::command]
-async fn mc_install_map(sdz_path: String, root_path: String, replace: bool) -> CliResult {
+async fn mc_install_map(
+    sdz_path: String,
+    root_path: String,
+    replace: bool,
+    own: Option<Vec<PathBuf>>,
+) -> CliResult {
     let maps = Path::new(&root_path).join("maps");
     if let Err(e) = coilbox_portable::refuse_read_only(&maps) {
         return CliResult::err(e);
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
-        install::install_map(Path::new(&sdz_path), Path::new(&root_path), replace)
+        install::install_map(
+            Path::new(&sdz_path),
+            Path::new(&root_path),
+            replace,
+            &own.unwrap_or_default(),
+        )
     })
     .await;
     match result {
