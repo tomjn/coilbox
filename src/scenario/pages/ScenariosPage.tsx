@@ -23,11 +23,12 @@ import {
   ErrorBanner,
   SkeletonList,
 } from "../../content/pages/components/states";
+import { useFeature } from "../../general/features";
 import { type ScenarioLaunchBlock, scenarioLaunchBlock } from "../launch";
 import { isSetUp, scenarioContents, scenarioIsListed } from "../listing";
 import type { Scenario } from "../model";
 import { scenarioRoute, useScenarios } from "../scenarios";
-import type { LoadedScenario } from "../storage";
+import { isEditable, type LoadedScenario } from "../storage";
 import { ScenarioImportButton } from "./components/ScenarioImportButton";
 import { ScenarioTestDrawer } from "./components/ScenarioTestDrawer";
 
@@ -40,9 +41,9 @@ import { ScenarioTestDrawer } from "./components/ScenarioTestDrawer";
  * author testing a change want the identical compile, write, read back, launch.
  * Only the wording differs.
  *
- * Drafts with no game or map are left to the builder, and so is a Hidden one. A
- * Locked one is listed with its label and no Play button
- * ({@link scenarioIsListed}).
+ * Drafts with no game or map are left to the builder. So is one that is not
+ * released, except that its author sees a Locked one with its label and no Play
+ * button ({@link scenarioIsListed}).
  * A scenario that is set up but cannot be launched right now stays in the list
  * and says why, since "install that game" is something the player can act on.
  *
@@ -101,12 +102,17 @@ export default function ScenariosPage() {
   const recordHubImport = useRecordHubImport();
 
   // A bundled scenario is played exactly as a local one is, so the filter is
-  // the document's own ({@link scenarioIsListed}). Where it came from is carried
-  // along rather than dropped, because a game's own mission is badged with the
-  // game and plays out of that game's archive (issue #2160).
+  // the document's own ({@link scenarioIsListed}), except that only its author
+  // is shown one that is not released. Where it came from is carried along
+  // rather than dropped, because a game's own mission is badged with the game
+  // and plays out of that game's archive (issue #2160).
+  const builderOn = useFeature("missions");
   const listed = useMemo(
-    () => scenarios.filter((l) => scenarioIsListed(l.scenario)),
-    [scenarios],
+    () =>
+      scenarios.filter((l) =>
+        scenarioIsListed(l.scenario, builderOn && isEditable(l)),
+      ),
+    [scenarios, builderOn],
   );
 
   // An imported scenario lands in the list behind the toast. One that cannot be

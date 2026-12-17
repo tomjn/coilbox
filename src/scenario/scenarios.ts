@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { describeError } from "@/i18n/uiError";
 import { useUnitsyncScan } from "../content/config";
+import { useFeature } from "../general/features";
 import { usePreferredTarget } from "../play/config";
 import { gameScenarios } from "./gameScenarios";
 import { scenarioIsListed } from "./listing";
-import { type GameOrigin, type LoadedScenario, listScenarios } from "./storage";
+import {
+  type GameOrigin,
+  isEditable,
+  type LoadedScenario,
+  listScenarios,
+} from "./storage";
 
 /**
  * Session cache of the parsed scenario list, so navigating back to the Scenario
@@ -233,7 +239,13 @@ export function useScenarios() {
  */
 export function useHasScenarios(): boolean {
   const { scenarios, loading } = useScenarios();
-  return !loading && scenarios.some((l) => scenarioIsListed(l.scenario));
+  const builderOn = useFeature("missions");
+  return (
+    !loading &&
+    scenarios.some((l) =>
+      scenarioIsListed(l.scenario, builderOn && isEditable(l)),
+    )
+  );
 }
 
 /**

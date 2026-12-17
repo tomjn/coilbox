@@ -84,12 +84,15 @@ export function isSetUp(scenario: Scenario): boolean {
 }
 
 /**
- * Whether the Scenarios page lists a scenario for a player (issue #6214). A
- * Locked one is listed with its label even with no game or map, and a Hidden
- * one never is.
+ * Whether the Scenarios page lists a scenario (issue #6214). One that is not
+ * released is listed to its author alone: a Locked one with its label, even with
+ * no game or map, and a Hidden one not at all. The author is whoever can edit it
+ * with the mission builders on.
  */
-export function scenarioIsListed(scenario: Scenario): boolean {
-  if (scenario.release) return scenario.release.players === "locked";
+export function scenarioIsListed(scenario: Scenario, author = false): boolean {
+  if (scenario.release) {
+    return author && scenario.release.players === "locked";
+  }
   return isSetUp(scenario);
 }
 

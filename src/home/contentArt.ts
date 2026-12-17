@@ -361,9 +361,10 @@ export function scenarioPicks(
   scenarios: readonly { scenario: ScenarioSummary }[],
   campaigns: readonly { campaign: Campaign }[] = [],
 ): readonly ContentPick[] {
-  // A hidden scenario's map would give it away on the Home card (issue #6214).
+  // An unreleased scenario's map would give it away on the Home card (issue
+  // #6214).
   const named = scenarios.find(
-    (s) => s.scenario.setup.mapName && s.scenario.release?.players !== "hidden",
+    (s) => s.scenario.setup.mapName && !s.scenario.release,
   );
   if (!named) return [];
   const { id, setup } = named.scenario;

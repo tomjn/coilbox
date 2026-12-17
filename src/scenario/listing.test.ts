@@ -227,14 +227,21 @@ describe("scenarioIsListed", () => {
     expect(scenarioIsListed(build({ setup: noMap }))).toBe(false);
   });
 
-  it("lists a Locked one with or without a game and map", () => {
+  it("lists no unreleased one to anyone but its author", () => {
+    for (const players of ["locked", "hidden"]) {
+      const release = { status: "soon", players };
+      expect(scenarioIsListed(build({ release }))).toBe(false);
+    }
+  });
+
+  it("lists a Locked one to its author, with or without a game and map", () => {
     const release = { status: "soon", players: "locked" };
-    expect(scenarioIsListed(build({ release }))).toBe(true);
-    expect(scenarioIsListed(build({ release, setup: noMap }))).toBe(true);
+    expect(scenarioIsListed(build({ release }), true)).toBe(true);
+    expect(scenarioIsListed(build({ release, setup: noMap }), true)).toBe(true);
   });
 
   it("never lists a Hidden one", () => {
     const release = { status: "draft", players: "hidden" };
-    expect(scenarioIsListed(build({ release }))).toBe(false);
+    expect(scenarioIsListed(build({ release }), true)).toBe(false);
   });
 });

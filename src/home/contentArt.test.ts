@@ -259,20 +259,23 @@ describe("scenarioPicks", () => {
     }),
   });
 
-  it("offers no map from a Hidden scenario (issue #6214)", () => {
-    const hidden = {
-      scenario: {
-        id: "s0",
-        setup: { mapName: "Secret" },
-        release: { status: "draft" as const, players: "hidden" as const },
-      },
-    };
+  it.each(["locked", "hidden"] as const)(
+    "offers no map from a %s unreleased scenario (issue #6214)",
+    (players) => {
+      const unreleased = {
+        scenario: {
+          id: "s0",
+          setup: { mapName: "Secret" },
+          release: { status: "draft" as const, players },
+        },
+      };
 
-    expect(scenarioPicks([hidden])).toEqual([]);
-    expect(scenarioPicks([hidden, ...scenarios])).toEqual([
-      { kind: "map", mapName: "Tabula-v6" },
-    ]);
-  });
+      expect(scenarioPicks([unreleased])).toEqual([]);
+      expect(scenarioPicks([unreleased, ...scenarios])).toEqual([
+        { kind: "map", mapName: "Tabula-v6" },
+      ]);
+    },
+  );
 
   it("offers the panorama of the mission it is attached to, then its map", () => {
     expect(scenarioPicks(scenarios, [attached("c1", "s1")])).toEqual([
