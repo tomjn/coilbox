@@ -470,6 +470,7 @@ msgstr "(aucun)"
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
 #: src/campaign/pages/components/CampaignRequires.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 msgid "(not installed)"
 msgstr ""
 
@@ -2444,6 +2445,7 @@ msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minute} other {# minutes}}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignStage.tsx
 #, fuzzy
 msgid "{count, plural, one {# mission} other {# missions}}"
 msgstr "{count, plural, one {# mission} other {# missions}}"
@@ -7469,15 +7471,14 @@ msgstr "{tooShallowCount, plural, one {Le bâtiment {tooShallowList} n’est pas
 msgid "{topGames, plural, one {most played: {topName}, # game} other {most played: {topName}, # games}}"
 msgstr "{topGames, plural, one {le plus joué : {topName}, # partie} other {le plus joué : {topName}, # parties}}"
 
+#: src/campaign/status.ts
+msgid "{total, plural, one {{completed} of # mission} other {{completed} of # missions}}"
+msgstr ""
+
 #: src/campaign/pages/CampaignDetailPage.tsx
 #, fuzzy
 msgid "{total, plural, one {{completed}/# mission complete} other {{completed}/# missions complete}}"
 msgstr "{total, plural, one {{completed}/# mission terminée} other {{completed}/# missions terminées}}"
-
-#: src/campaign/pages/CampaignsPage.tsx
-#, fuzzy
-msgid "{total, plural, one {{completed}/# mission} other {{completed}/# missions}}"
-msgstr "{total, plural, one {{completed}/# mission} other {{completed}/# missions}}"
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
@@ -12041,6 +12042,10 @@ msgstr "Tous les équipements"
 msgid "all Map options"
 msgstr "toutes les options de carte"
 
+#: src/campaign/pages/components/CampaignStage.tsx
+msgid "All missions"
+msgstr ""
+
 #: src/widgets/pages/RemoveWidget.tsx
 #, fuzzy
 msgid "All of its files are deleted. You can install it again from Coilbox widgets."
@@ -13610,11 +13615,6 @@ msgstr "Créez le contenu en jeu d’une mission : ce qui apparaît, ce que sur
 #, fuzzy
 msgid "Author a sequence of skirmish missions from your saved presets. Local campaigns are editable; bundled campaigns are read-only."
 msgstr "Créez une suite de missions d’escarmouche à partir de vos préréglages enregistrés. Les campagnes locales sont modifiables ; les campagnes intégrées sont en lecture seule."
-
-#: src/campaign/pages/CampaignsPage.tsx
-#, fuzzy
-msgid "Authored sequences of skirmish missions. Play a campaign mission by mission, tracking your progress as you go."
-msgstr "Des suites de missions d’escarmouche créées par des auteurs. Jouez une campagne mission par mission, en suivant votre progression."
 
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -15797,6 +15797,7 @@ msgstr "campagnes"
 #: src/campaign/index.ts
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/CampaignsPage.tsx
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "Campaigns"
@@ -18896,6 +18897,8 @@ msgstr "Compilation de la mission"
 msgid "Compiling…"
 msgstr "Compilation…"
 
+#: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 #, fuzzy
 msgid "Complete"
@@ -19251,7 +19254,7 @@ msgstr "Contenu"
 msgid "Contents ({fileCount} files)"
 msgstr "Contenu ({fileCount} fichiers)"
 
-#: src/campaign/pages/CampaignsPage.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/components/ContinueBadge.tsx
 #: src/deeplink/DeepLinkHandler.tsx
@@ -22558,7 +22561,7 @@ msgid "DPS scaled to a metal cost of 100, so units of different cost can be comp
 msgstr "DPS ramené à un coût de 100 métal, pour comparer directement des unités de coûts différents."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
-#: src/campaign/pages/CampaignsPage.tsx
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Draft"
@@ -25146,6 +25149,7 @@ msgid "Finish signing in the browser window that opened. Coilbox stops waiting a
 msgstr "Terminez la connexion dans la fenêtre de navigateur qui s’est ouverte. Coilbox cesse d’attendre au bout d’une minute."
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 msgid "Finish these campaigns to unlock this one:"
 msgstr ""
 
@@ -26700,6 +26704,7 @@ msgstr "Gameplay"
 msgid "games"
 msgstr "jeux"
 
+#: src/campaign/pages/components/GameSwitcher.tsx
 #: src/content/index.ts
 #: src/content/pages/components/DownloadFolders.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -29216,6 +29221,7 @@ msgstr "Sur place"
 msgid "In production"
 msgstr ""
 
+#: src/campaign/pages/components/GameSwitcher.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
@@ -32008,6 +32014,7 @@ msgid "lock the room"
 msgstr "verrouiller le salon"
 
 #: src/campaign/pages/CampaignDetailPage.tsx
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -35333,6 +35340,10 @@ msgstr "Résultat suivant"
 msgid "Next:"
 msgstr "Ensuite :"
 
+#: src/campaign/pages/components/CampaignStage.tsx
+msgid "Next: {missionTitle}"
+msgstr ""
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "next: {nextMission}"
@@ -38054,6 +38065,7 @@ msgstr "Non connecté. Connectez-vous à un compte de lobby pour le gérer ici."
 msgid "not started"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Not started"
@@ -39592,6 +39604,10 @@ msgstr ""
 msgid "Open another file"
 msgstr "Ouvrir un autre fichier"
 
+#: src/campaign/pages/components/CampaignStage.tsx
+msgid "Open anyway"
+msgstr ""
+
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Open arsenal"
@@ -40188,6 +40204,7 @@ msgstr "Jeu d’origine"
 msgid "other"
 msgstr "autre"
 
+#: src/campaign/pages/components/GameSwitcher.tsx
 #: src/content/mapAggregate.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
@@ -40840,6 +40857,10 @@ msgstr "Mettre {label} en pause"
 msgid "Pause at each look"
 msgstr "Pause à chaque regard"
 
+#: src/campaign/pages/components/StageBackdrop.tsx
+msgid "Pause backdrop video"
+msgstr ""
+
 #: src/sound/SoundSettings.tsx
 #, fuzzy
 msgid "Pause music"
@@ -41485,6 +41506,10 @@ msgstr "Tout lire"
 #, fuzzy
 msgid "Play as"
 msgstr "Jouer en tant que"
+
+#: src/campaign/pages/components/StageBackdrop.tsx
+msgid "Play backdrop video"
+msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -50360,6 +50385,7 @@ msgstr "Mettre une étoile sur GitHub"
 msgid "Star twinkle, nebulae and other decorative touches. Sound has its own settings page."
 msgstr ""
 
+#: src/campaign/pages/components/CampaignStage.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
