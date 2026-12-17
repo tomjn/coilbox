@@ -78,6 +78,21 @@ fn live_runs(reg: &RunRegistry) -> Vec<String> {
         .collect()
 }
 
+/// Whether `run_id` already has an engine up, waiting for it to close if so.
+///
+/// A page reload drops a launch request and Tauri sends it again. Refusing that
+/// copy told the outgoing page its game had ended (issue #6223).
+fn wait_if_already_launched(reg: &RunRegistry, run_id: &str) -> bool {
+    let up = || live_runs(reg).iter().any(|id| id == run_id);
+    if !up() {
+        return false;
+    }
+    while up() {
+        std::thread::sleep(POLL_INTERVAL);
+    }
+    true
+}
+
 /// The process id of the engine `run_id` is still running, for a caller outside
 /// this plugin.
 ///
@@ -466,6 +481,14 @@ async fn play_launch<R: Runtime>(
         return Ok(CliResult::err(format!(
             "engine executable not found: {executable}"
         )));
+    }
+    // The same launch sent again: answer when its engine closes, without the
+    // exit status, which belongs to the first request.
+    let (copy_reg, copy_id) = (reg.inner().clone(), run_id.clone());
+    let copy =
+        tauri::async_runtime::spawn_blocking(move || wait_if_already_launched(&copy_reg, &copy_id));
+    if matches!(copy.await, Ok(true)) {
+        return Ok(launch_result(Ok::<_, tauri::Error>(Ok(None))));
     }
     // Single game at a time.
     if !live_runs(&reg).is_empty() {
@@ -1133,6 +1156,30 @@ mod tests {
         let mut child = std::process::Command::new(bin).args(args).spawn().unwrap();
         child.wait().unwrap();
         reg.lock().unwrap().insert(run_id.to_string(), child);
+    }
+
+    /// A page reload drops the launch request and Tauri sends it again. The
+    /// copy is answered when the engine closes, not refused at once (issue #6223).
+    #[test]
+    fn a_launch_sent_again_waits_for_its_run_to_end() {
+        let reg = RunRegistry::default();
+        assert!(!wait_if_already_launched(&reg, "a-run"));
+
+        let (bin, args) = a_process_that_lasts();
+        let launching = {
+            let reg = reg.clone();
+            std::thread::spawn(move || {
+                launch_blocking(bin, args, a_data_dir(), "a-run".to_string(), reg, nowhere())
+            })
+        };
+        eventually_running(&reg, "a-run");
+        assert!(!wait_if_already_launched(&reg, "another-run"));
+        assert!(wait_if_already_launched(&reg, "a-run"));
+        assert!(live_runs(&reg).is_empty(), "it answered with the engine up");
+        launching
+            .join()
+            .expect("the launch thread")
+            .expect("launched");
     }
 
     #[test]

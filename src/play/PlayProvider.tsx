@@ -131,6 +131,11 @@ interface PlayContextValue {
    * ready to start one is `starting`, and is not being in a game.
    */
   running: boolean;
+  /**
+   * True on a new page until Rust has said whether an engine from before a
+   * reload is up. `running` answers nothing until then.
+   */
+  looking: boolean;
   /** True from pressing launch until the engine process exists. */
   starting: boolean;
   /** Run id of the live game. Null when idle. */
@@ -230,6 +235,7 @@ async function writeWidgetSet(
 export function PlayProvider({ children }: { children: ReactNode }) {
   const [running, setRunning] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [looking, setLooking] = useState(true);
   // A run found after a webview reload. Its launch promise went with the old
   // page, so nothing will say when it ends unless Rust is asked.
   const [adoptedRunId, setAdoptedRunId] = useState<string | null>(null);
@@ -442,7 +448,9 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     let mounted = true;
     void liveRuns().then((runs) => {
       const found = runs?.[0];
-      if (mounted && found && phaseRef.current === "idle") adopt(found);
+      if (!mounted) return;
+      if (found && phaseRef.current === "idle") adopt(found);
+      setLooking(false);
     });
     return () => {
       mounted = false;
@@ -578,6 +586,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     <PlayContext.Provider
       value={{
         running,
+        looking,
         starting,
         activeRunId,
         kind,
