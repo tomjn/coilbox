@@ -3250,313 +3250,333 @@ export default function CompilePage() {
                 </Button>
               </>
             )}
-            {running ? (
-              <Button size="sm" variant="outline" onClick={cancel}>
-                <Square /> <Trans>Cancel</Trans>
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                variant={result ? "outline" : "default"}
-                onClick={run}
-                disabled={!canRun || make.busy === "write"}
-              >
-                <Play className="fill-current" /> <Trans>Compile</Trans>
-              </Button>
-            )}
-            <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
-              <BarTip tip={t`Write`}>
-                <PopoverTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={!result || testing || publishing}
-                  >
-                    {writing ? (
-                      <Loader2 className="animate-spin" />
-                    ) : (
-                      <FileText />
-                    )}{" "}
-                    <BarLabel>
-                      <Trans>Write</Trans>
-                    </BarLabel>
-                    <ChevronUp />
-                  </Button>
-                </PopoverTrigger>
-              </BarTip>
-              <PopoverContent
-                side="top"
-                align="start"
-                className="flex w-auto flex-col gap-1 p-1"
-              >
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="justify-start"
-                  onClick={() => {
-                    setWriteMenuOpen(false);
-                    void writeMapinfo();
-                  }}
-                  disabled={writingMapinfo || writingSplats}
-                >
-                  <FileText /> <Trans>Write mapinfo.lua</Trans>
-                </Button>
-                {!skyboxSrc && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="justify-start"
-                    onClick={() => {
-                      setWriteMenuOpen(false);
-                      void writeSky();
-                    }}
-                    disabled={
-                      writingSky || writingMapinfo || writingSplats || packaging
-                    }
-                  >
-                    <Sunrise /> <Trans>Write sky</Trans>
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="justify-start"
-                  onClick={() => {
-                    setWriteMenuOpen(false);
-                    void writeSplats();
-                  }}
-                  disabled={
-                    writingSplats || writingMapinfo || writingSky || packaging
-                  }
-                >
-                  <Layers /> <Trans>Write ground detail</Trans>
-                </Button>
-                {featureWay === "lua" && result && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="justify-start"
-                    onClick={() => {
-                      setWriteMenuOpen(false);
-                      void writeFeatureLua(result.outDir);
-                    }}
-                    disabled={writingPlacer || packaging}
-                  >
-                    <TreePine /> <Trans>Write features Lua</Trans>
-                  </Button>
-                )}
-                {writesLayout && result && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="justify-start"
-                    onClick={() => {
-                      setWriteMenuOpen(false);
-                      void writeMetalLayout(result.outDir);
-                    }}
-                    disabled={writingLayout || packaging}
-                  >
-                    <Gem /> <Trans>Write Zero-K layout file</Trans>
-                  </Button>
-                )}
-                {writesBoxes && result && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="justify-start"
-                    onClick={() => {
-                      setWriteMenuOpen(false);
-                      void writeStartBoxes(result.outDir);
-                    }}
-                    disabled={writingBoxes || packaging}
-                  >
-                    <VectorSquare /> <Trans>Write start boxes</Trans>
-                  </Button>
-                )}
-                {writesOptions && result && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="justify-start"
-                    onClick={() => {
-                      setWriteMenuOpen(false);
-                      void writeMapOptions(result.outDir);
-                    }}
-                    disabled={writingOptions || packaging}
-                  >
-                    <ListChecks /> <Trans>Write map options</Trans>
-                  </Button>
-                )}
-              </PopoverContent>
-            </Popover>
-            <BarTip
-              tip={
-                releaseBlocked
-                  ? t`Fix the errors in the problems list to package the map.`
-                  : t`Package`
+            {/* A preview takes the place of what builds the map, which would
+                build it unmirrored, so the bar stays one row (issue #6197).
+                Hidden, not removed, so each keeps what it was told. */}
+            <div
+              className="contents"
+              hidden={
+                !!make.preview &&
+                test.state !== "running" &&
+                publish.state !== "running"
               }
             >
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={packageMap}
-                disabled={
-                  !result ||
-                  releaseBlocked ||
-                  testing ||
-                  publishing ||
-                  packaging ||
-                  writingMapinfo ||
-                  writingSky ||
-                  writingSplats ||
-                  writingPlacer ||
-                  writingBoxes ||
-                  writingOptions ||
-                  writingLayout ||
-                  installing
-                }
-              >
-                {packaging ? <Loader2 className="animate-spin" /> : <Package />}{" "}
-                <BarLabel>
-                  <Trans>Package</Trans>
-                </BarLabel>
-              </Button>
-            </BarTip>
-            <OptionSelect
-              size="sm"
-              className="w-20"
-              ariaLabel={t`Package format`}
-              value={packageFormat}
-              onValueChange={(next) => {
-                // The archive packaged before is the other kind.
-                clearPackage();
-                setPackageFormat(next as PackageFormat);
-              }}
-              disabled={testing || publishing || packaging || installing}
-              options={[
-                { value: "sdz", label: ".sdz" },
-                { value: "sd7", label: ".sd7" },
-              ]}
-            />
-            <PublishButton
-              stages={stages}
-              state={publish}
-              onState={setPublish}
-              ready={canRun}
-              compiled={result !== null}
-              blocked={releaseBlocked}
-              map={{
-                name: mapinfo.name,
-                version: mapinfo.version,
-                onVersion: (version) => setMapinfo((m) => ({ ...m, version })),
-                outDir: result?.outDir ?? outDir,
-                outSuffix: result?.outSuffix ?? outSuffix.trim(),
-                folder: docFolder,
-                seedFrom: mapinfoSeed,
-                packagePath: packResult?.path,
-                format: packageFormat,
-              }}
-            />
-            <Popover
-              open={replaceOpen}
-              onOpenChange={(o) => {
-                if (!o) answerReplace(false);
-              }}
-            >
-              <BarTip tip={t`Install`}>
-                <PopoverAnchor asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void installMap(false)}
-                    disabled={
-                      !packResult ||
-                      installing ||
-                      testing ||
-                      uploading ||
-                      !mapsRoot.path
-                    }
-                  >
-                    {installing ? (
-                      <Loader2 className="animate-spin" />
-                    ) : (
-                      <PackageCheck />
-                    )}{" "}
-                    <BarLabel>
-                      <Trans>Install</Trans>
-                    </BarLabel>
-                  </Button>
-                </PopoverAnchor>
-              </BarTip>
-              {packResult && result && (
-                <PopoverContent
-                  align="start"
-                  side="top"
-                  className="flex w-80 flex-col gap-3"
+              {running ? (
+                <Button size="sm" variant="outline" onClick={cancel}>
+                  <Square /> <Trans>Cancel</Trans>
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant={result ? "outline" : "default"}
+                  onClick={run}
+                  disabled={!canRun || make.busy === "write"}
                 >
-                  <div className="flex flex-col gap-1">
-                    <h3 className="break-words text-sm font-medium">
-                      {t`Replace ${basename(packResult.path)}?`}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      <Trans>
-                        A map with this name is already installed. The engine
-                        caches archives by name, so a changed map under an
-                        unchanged name can confuse it. Package it under a new
-                        name with a version suffix, such as {result.outSuffix}
-                        _v2, to keep both.
-                      </Trans>
-                    </p>
-                  </div>
-                  <div className="flex justify-end gap-2">
+                  <Play className="fill-current" /> <Trans>Compile</Trans>
+                </Button>
+              )}
+              <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
+                <BarTip tip={t`Write`}>
+                  <PopoverTrigger asChild>
                     <Button
-                      type="button"
                       size="sm"
                       variant="outline"
-                      onClick={() => answerReplace(false)}
+                      disabled={!result || testing || publishing}
                     >
-                      <Trans>Cancel</Trans>
+                      {writing ? (
+                        <Loader2 className="animate-spin" />
+                      ) : (
+                        <FileText />
+                      )}{" "}
+                      <BarLabel>
+                        <Trans>Write</Trans>
+                      </BarLabel>
+                      <ChevronUp />
                     </Button>
+                  </PopoverTrigger>
+                </BarTip>
+                <PopoverContent
+                  side="top"
+                  align="start"
+                  className="flex w-auto flex-col gap-1 p-1"
+                >
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start"
+                    onClick={() => {
+                      setWriteMenuOpen(false);
+                      void writeMapinfo();
+                    }}
+                    disabled={writingMapinfo || writingSplats}
+                  >
+                    <FileText /> <Trans>Write mapinfo.lua</Trans>
+                  </Button>
+                  {!skyboxSrc && (
                     <Button
-                      type="button"
+                      variant="ghost"
                       size="sm"
-                      variant="destructive"
-                      disabled={installing}
+                      className="justify-start"
                       onClick={() => {
-                        if (replaceAnswer.current) answerReplace(true);
-                        else void installMap(true);
+                        setWriteMenuOpen(false);
+                        void writeSky();
                       }}
+                      disabled={
+                        writingSky ||
+                        writingMapinfo ||
+                        writingSplats ||
+                        packaging
+                      }
                     >
-                      <Trans>Replace</Trans>
+                      <Sunrise /> <Trans>Write sky</Trans>
                     </Button>
-                  </div>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start"
+                    onClick={() => {
+                      setWriteMenuOpen(false);
+                      void writeSplats();
+                    }}
+                    disabled={
+                      writingSplats || writingMapinfo || writingSky || packaging
+                    }
+                  >
+                    <Layers /> <Trans>Write ground detail</Trans>
+                  </Button>
+                  {featureWay === "lua" && result && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start"
+                      onClick={() => {
+                        setWriteMenuOpen(false);
+                        void writeFeatureLua(result.outDir);
+                      }}
+                      disabled={writingPlacer || packaging}
+                    >
+                      <TreePine /> <Trans>Write features Lua</Trans>
+                    </Button>
+                  )}
+                  {writesLayout && result && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start"
+                      onClick={() => {
+                        setWriteMenuOpen(false);
+                        void writeMetalLayout(result.outDir);
+                      }}
+                      disabled={writingLayout || packaging}
+                    >
+                      <Gem /> <Trans>Write Zero-K layout file</Trans>
+                    </Button>
+                  )}
+                  {writesBoxes && result && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start"
+                      onClick={() => {
+                        setWriteMenuOpen(false);
+                        void writeStartBoxes(result.outDir);
+                      }}
+                      disabled={writingBoxes || packaging}
+                    >
+                      <VectorSquare /> <Trans>Write start boxes</Trans>
+                    </Button>
+                  )}
+                  {writesOptions && result && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start"
+                      onClick={() => {
+                        setWriteMenuOpen(false);
+                        void writeMapOptions(result.outDir);
+                      }}
+                      disabled={writingOptions || packaging}
+                    >
+                      <ListChecks /> <Trans>Write map options</Trans>
+                    </Button>
+                  )}
                 </PopoverContent>
-              )}
-            </Popover>
-            <BarTip tip={t`Show in folder`}>
-              <Button
-                variant="outline"
+              </Popover>
+              <BarTip
+                tip={
+                  releaseBlocked
+                    ? t`Fix the errors in the problems list to package the map.`
+                    : t`Package`
+                }
+              >
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={packageMap}
+                  disabled={
+                    !result ||
+                    releaseBlocked ||
+                    testing ||
+                    publishing ||
+                    packaging ||
+                    writingMapinfo ||
+                    writingSky ||
+                    writingSplats ||
+                    writingPlacer ||
+                    writingBoxes ||
+                    writingOptions ||
+                    writingLayout ||
+                    installing
+                  }
+                >
+                  {packaging ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <Package />
+                  )}{" "}
+                  <BarLabel>
+                    <Trans>Package</Trans>
+                  </BarLabel>
+                </Button>
+              </BarTip>
+              <OptionSelect
                 size="sm"
-                disabled={!result}
-                onClick={() => {
-                  if (result)
-                    mcOpenPath({ path: result.outDir }).catch(() => {});
+                className="w-20"
+                ariaLabel={t`Package format`}
+                value={packageFormat}
+                onValueChange={(next) => {
+                  // The archive packaged before is the other kind.
+                  clearPackage();
+                  setPackageFormat(next as PackageFormat);
+                }}
+                disabled={testing || publishing || packaging || installing}
+                options={[
+                  { value: "sdz", label: ".sdz" },
+                  { value: "sd7", label: ".sd7" },
+                ]}
+              />
+              <PublishButton
+                stages={stages}
+                state={publish}
+                onState={setPublish}
+                ready={canRun}
+                compiled={result !== null}
+                blocked={releaseBlocked}
+                map={{
+                  name: mapinfo.name,
+                  version: mapinfo.version,
+                  onVersion: (version) =>
+                    setMapinfo((m) => ({ ...m, version })),
+                  outDir: result?.outDir ?? outDir,
+                  outSuffix: result?.outSuffix ?? outSuffix.trim(),
+                  folder: docFolder,
+                  seedFrom: mapinfoSeed,
+                  packagePath: packResult?.path,
+                  format: packageFormat,
+                }}
+              />
+              <Popover
+                open={replaceOpen}
+                onOpenChange={(o) => {
+                  if (!o) answerReplace(false);
                 }}
               >
-                <FolderOpen />{" "}
-                <BarLabel>
-                  <Trans>Show in folder</Trans>
-                </BarLabel>
-              </Button>
-            </BarTip>
-            <TestPlayButton
-              stages={stages}
-              state={test}
-              onState={setTest}
-              ready={canRun && !uploading}
-              blocked={releaseBlocked}
-              primary={result !== null}
-            />
+                <BarTip tip={t`Install`}>
+                  <PopoverAnchor asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void installMap(false)}
+                      disabled={
+                        !packResult ||
+                        installing ||
+                        testing ||
+                        uploading ||
+                        !mapsRoot.path
+                      }
+                    >
+                      {installing ? (
+                        <Loader2 className="animate-spin" />
+                      ) : (
+                        <PackageCheck />
+                      )}{" "}
+                      <BarLabel>
+                        <Trans>Install</Trans>
+                      </BarLabel>
+                    </Button>
+                  </PopoverAnchor>
+                </BarTip>
+                {packResult && result && (
+                  <PopoverContent
+                    align="start"
+                    side="top"
+                    className="flex w-80 flex-col gap-3"
+                  >
+                    <div className="flex flex-col gap-1">
+                      <h3 className="break-words text-sm font-medium">
+                        {t`Replace ${basename(packResult.path)}?`}
+                      </h3>
+                      <p className="text-xs text-muted-foreground">
+                        <Trans>
+                          A map with this name is already installed. The engine
+                          caches archives by name, so a changed map under an
+                          unchanged name can confuse it. Package it under a new
+                          name with a version suffix, such as {result.outSuffix}
+                          _v2, to keep both.
+                        </Trans>
+                      </p>
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => answerReplace(false)}
+                      >
+                        <Trans>Cancel</Trans>
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="destructive"
+                        disabled={installing}
+                        onClick={() => {
+                          if (replaceAnswer.current) answerReplace(true);
+                          else void installMap(true);
+                        }}
+                      >
+                        <Trans>Replace</Trans>
+                      </Button>
+                    </div>
+                  </PopoverContent>
+                )}
+              </Popover>
+              <BarTip tip={t`Show in folder`}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!result}
+                  onClick={() => {
+                    if (result)
+                      mcOpenPath({ path: result.outDir }).catch(() => {});
+                  }}
+                >
+                  <FolderOpen />{" "}
+                  <BarLabel>
+                    <Trans>Show in folder</Trans>
+                  </BarLabel>
+                </Button>
+              </BarTip>
+              <TestPlayButton
+                stages={stages}
+                state={test}
+                onState={setTest}
+                ready={canRun && !uploading}
+                blocked={releaseBlocked}
+                primary={result !== null}
+              />
+            </div>
           </div>
         </div>
       </MetalToolProvider>
