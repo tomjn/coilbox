@@ -1486,8 +1486,8 @@ async fn mc_write_map_doc(folder: String, text: String) -> CliResult {
     }
 }
 
-/// `mc_read_metal_layout` runs `<folder>/mapconfig/map_metal_layout.lua` and
-/// returns `{ spots }`, each `{ x, z, metal }` in elmos. Empty when the project
+/// `mc_read_metal_layout` runs `mapconfig/map_metal_layout.lua` under the map's
+/// root and returns `{ spots }`, each `{ x, z, metal }` in elmos. Empty when the project
 /// has no such file.
 #[tauri::command]
 async fn mc_read_metal_layout(folder: String) -> CliResult {
@@ -1581,7 +1581,8 @@ async fn mc_save_custom_feature(
 }
 
 /// `mc_read_features` reads the features a project places: the features file
-/// from the Source maps section, then `mapconfig/featureplacer/config.lua`.
+/// from the Source maps section, then `mapconfig/featureplacer/config.lua` under
+/// the map's root.
 /// Returns `{ features, errors }`, each feature shaped like `PlacedFeature`.
 /// `features_file` is empty for none, and a file that is not there places none.
 #[tauri::command]

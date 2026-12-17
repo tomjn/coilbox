@@ -17,6 +17,7 @@ use coilbox_springlua::SpringLua;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::archive::archive_root;
 use crate::placer::{is_ours, on_disk, read_text, remove_ours, write_ours, Placement, MARKER};
 
 /// Where the layout lives under a map's root.
@@ -56,11 +57,13 @@ fn spot(entry: &Value) -> Option<LayoutSpot> {
     })
 }
 
-/// The spots `folder`'s `mapconfig/map_metal_layout.lua` places, in file order.
-/// Empty when the folder has no such file or its `spots` is not a table. An
+/// The spots `mapconfig/map_metal_layout.lua` places, in file order, taken from
+/// the root of the map `folder` is in (see [`archive_root`]). Empty when there is
+/// no such file or its `spots` is not a table. An
 /// entry without a numeric `x`, `z` and `metal` is left out. A file that does
 /// not run is an error.
 pub fn read(folder: &Path) -> Result<Vec<LayoutSpot>, String> {
+    let folder = archive_root(folder);
     if !folder.join(LAYOUT_FILE).is_file() {
         return Ok(Vec::new());
     }
@@ -185,6 +188,18 @@ mod tests {
             spots.iter().map(|s| (s.x, s.z)).collect::<Vec<_>>(),
             vec![(100.0, 200.0), (500.0, 600.0)]
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_decompiled_maps_folder_reads_the_layout_above_it() {
+        let dir = project(
+            "decompiled.sdd",
+            Some("return { spots = { { x = 1, z = 2, metal = 3 } } }"),
+        );
+        let maps = dir.join("maps");
+        std::fs::create_dir_all(&maps).unwrap();
+        assert_eq!(read(&maps).unwrap(), vec![placed(1.0, 2.0, 3.0)]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
