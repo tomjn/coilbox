@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { useUnitsyncScan } from "../content/config";
 import { describeError } from "@/i18n/uiError";
+import { useUnitsyncScan } from "../content/config";
 import { createDocumentStore } from "../lib/documentStore";
 import { usePreferredTarget } from "../play/config";
 import {
