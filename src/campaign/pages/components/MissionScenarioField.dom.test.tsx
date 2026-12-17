@@ -90,3 +90,61 @@ describe("a campaign mission's compiled scenario", () => {
     expect(screen.queryByRole("button", { name: /Mission Lua/ })).toBeNull();
   });
 });
+
+describe("unreleased scenarios (issue #6214)", () => {
+  /** A scenario with a game and a map, so the picker would offer it. */
+  function named(name: string, release?: Scenario["release"]): Scenario {
+    const made = newScenario(name);
+    return {
+      ...made,
+      id: name,
+      setup: { ...made.setup, gameName: "Game 1", mapName: "Comet" },
+      release,
+    };
+  }
+  const draft = { status: "draft", players: "hidden" } as const;
+  const stored = [
+    { scenario: named("Own draft", draft), source: "local" },
+    { scenario: named("Shipped", undefined), source: "bundled" },
+    { scenario: named("Shipped draft", draft), source: "bundled" },
+  ];
+
+  it("offers the author's own, labelled, and only released shipped ones", () => {
+    useScenarios.mockReturnValue({ scenarios: stored, loading: false });
+    render(<MissionScenarioField mission={mission} onChange={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /Attach scenario/ }));
+
+    const rows = screen.getAllByRole("listitem").map((li) => li.textContent);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatch(/^Own draftDraftHidden/);
+    expect(rows[1]).toMatch(/^ShippedGame 1/);
+  });
+
+  it("still compares a copy with a shipped one, without offering its content", () => {
+    const attached = {
+      ...named("Shipped draft"),
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    useScenarios.mockReturnValue({
+      scenarios: [
+        {
+          scenario: {
+            ...named("Shipped draft", draft),
+            updatedAt: "2026-02-01T00:00:00.000Z",
+          },
+          source: "bundled",
+        },
+      ],
+      loading: false,
+    });
+    render(
+      <MissionScenarioField
+        mission={attachScenario(mission, attached)}
+        onChange={() => {}}
+      />,
+    );
+
+    expect(screen.getByText(/has been edited since/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Update/ })).toBeNull();
+  });
+});

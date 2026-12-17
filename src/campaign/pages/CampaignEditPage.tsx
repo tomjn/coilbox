@@ -37,6 +37,7 @@ import { usePreferredTarget } from "@/play/config";
 import type { SkirmishDraft } from "@/play/drafts";
 import { type SkirmishPreset, useSkirmishPresets } from "@/play/presets";
 import { useScenarios } from "@/scenario/scenarios";
+import { offeredToBuild } from "@/scenario/storage";
 import {
   DetailLoading,
   ErrorBanner,
@@ -153,9 +154,10 @@ export default function CampaignEditPage() {
   const { campaigns, loading } = useCampaigns();
   const { presets } = useSkirmishPresets();
   const { scenarios: loadedScenarios } = useScenarios();
-  // The documents alone: a campaign mission attaches a copy of one, and where
-  // it came from makes no difference to that.
+  // Every document, to say what became of the copy a mission holds. Only what
+  // the author may build from is offered for a new copy (issue #6214).
   const scenarios = loadedScenarios.map((l) => l.scenario);
+  const offered = offeredToBuild(loadedScenarios).map((l) => l.scenario);
   const drawer = useDrawer();
   // Map minimaps for the mission-row thumbnails, keyed by map name.
   const { target } = usePreferredTarget();
@@ -574,7 +576,7 @@ export default function CampaignEditPage() {
       width: "32rem",
       content: (
         <ScenarioPickerDrawer
-          scenarios={scenarios}
+          scenarios={offered}
           initialGameName={
             campaign.missions.length === 0 ? presetGame : undefined
           }
@@ -1060,11 +1062,15 @@ export default function CampaignEditPage() {
                         {attachment.state === "stale" && (
                           <>
                             <StaleScenarioBadge />
-                            <MissionScenarioUpdateButton
-                              mission={m}
-                              attachment={attachment}
-                              onUpdate={applyMission}
-                            />
+                            {offered.some(
+                              (s) => s.id === attachment.live.id,
+                            ) && (
+                              <MissionScenarioUpdateButton
+                                mission={m}
+                                attachment={attachment}
+                                onUpdate={applyMission}
+                              />
+                            )}
                           </>
                         )}
                       </div>
