@@ -195,6 +195,26 @@ describe("Make symmetric", () => {
     expect(m.writes).toEqual([]);
   });
 
+  // happy-dom lays nothing out, so this holds the bar to what fits one row.
+  it("puts the preview in place of the buttons that build the map", async () => {
+    const builds = ["Compile", "Write", "Package", "Publish", "Install"];
+    const button = (name: string) => screen.queryByRole("button", { name });
+    await preview();
+    for (const name of [...builds, "Show in folder"]) {
+      expect(button(name)).toBeNull();
+    }
+    expect(
+      screen.queryByRole("combobox", { name: "Package format" }),
+    ).toBeNull();
+    expect(screen.getByText("Symmetry preview")).toBeTruthy();
+    expect(button("Keep")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    for (const name of [...builds, "Show in folder"]) {
+      expect(button(name)).toBeTruthy();
+    }
+  });
+
   it("points the form at the copies and mirrors what is placed, in one step", async () => {
     m.images.mockResolvedValue({
       files: ["/m/texture-sym.png", "/m/metalmap-sym.png", "/m/height-sym.png"],
