@@ -268,6 +268,7 @@ describe("TestDrawer's sandbox launch", () => {
       autohost: true,
       onEngineStarted: expect.any(Function),
       testLaunch: true,
+      about: { screen: "/", game: GAME.name },
     });
   });
 
@@ -290,6 +291,7 @@ describe("TestDrawer's sandbox launch", () => {
       executable: "/engine/spring",
       dataDir: "/data",
       testLaunch: true,
+      about: { screen: "/", game: GAME.name },
     });
   });
 

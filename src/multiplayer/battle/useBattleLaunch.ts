@@ -16,6 +16,7 @@ import {
   mpProbeHost,
   mpWatchEngine,
 } from "../bindings";
+import { battleRoomHref } from "./battleRoomKey";
 import { checkHostAddress } from "./hostAddress";
 
 /**
@@ -147,6 +148,8 @@ export function useBattleLaunch(
       onEngineStarted?: () => void;
       /** Stop the battle engine already up and launch this one instead. */
       replace?: boolean;
+      /** The screen to go back to, when it is not the battle's room. */
+      screen?: string;
     }) => {
       if (!serverKey || !target) return;
       const mine = ++latestRef.current;
@@ -209,6 +212,7 @@ export function useBattleLaunch(
         if (!current()) return;
         const tellTheRelay = tellTheRelayAboutTheEngine(relayed, serverKey);
         const res = await launch("battle", {
+          about: { screen: opts?.screen ?? battleRoomHref(serverKey) },
           config,
           executable: target.executable,
           dataDir: target.dataDir,

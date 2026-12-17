@@ -761,6 +761,7 @@ export default function SkirmishPage() {
     }
     try {
       const res = await launch("skirmish", {
+        about: { screen: "/play/skirmish" },
         config,
         executable: target.executable,
         dataDir: target.dataDir,

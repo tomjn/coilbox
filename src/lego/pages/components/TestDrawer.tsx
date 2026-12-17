@@ -46,6 +46,7 @@ import { usePlay } from "../../../play/PlayProvider";
 import { GamePickerButton } from "../../../play/pages/components/GamePickerButton";
 import { GamePickerPanel } from "../../../play/pages/components/GamePickerPanel";
 import type { Participant } from "../../../play/participants";
+import { currentScreen } from "../../../play/runAbout";
 import type { ScratchSandbox } from "../../bindings";
 import type { LegoProject } from "../../model";
 import type { LoadedPack } from "../../pack";
@@ -265,6 +266,7 @@ export function TestDrawer({ open, onOpenChange, project, pack, raw }: Props) {
     }>,
   ) {
     if (!target || !game || !map) return;
+    const screen = currentScreen();
     setCheck(null);
     setSkeletonProblem(null);
     setAction(next);
@@ -314,6 +316,8 @@ export function TestDrawer({ open, onOpenChange, project, pack, raw }: Props) {
       const result = await launch("skirmish", {
         ...reachable,
         testLaunch: true,
+        // The game picked, not the scratch game written over it.
+        about: { screen, game: game.name },
         config: toBattleConfig({
           participants,
           mapName: map.name,

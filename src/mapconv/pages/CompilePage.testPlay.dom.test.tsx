@@ -306,6 +306,7 @@ describe("Test play", () => {
     const [kind, opts] = m.launch.mock.calls[0];
     expect(kind).toBe("skirmish");
     expect(opts.executable).toBe("/e/spring");
+    expect(opts.about).toMatchObject({ game: "Beta" });
     expect(opts.config).toMatchObject({
       mapName: "Tumbledown 1",
       // The Skirmish page's game, until another is picked.

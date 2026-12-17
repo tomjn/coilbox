@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { describeError } from "@/i18n/uiError";
 import { usePlay } from "../../../play/PlayProvider";
+import { currentScreen, type RunAbout } from "../../../play/runAbout";
 import type { ReplayWatch } from "../../replayEngine";
 import type { ReplayClock } from "../../replayMapView/clock";
 import {
@@ -29,6 +30,7 @@ export function OpenInEngineButton({
   dependencyBlock,
   game,
   clock,
+  about,
 }: {
   replayPath: string;
   engineVersion: string;
@@ -38,6 +40,8 @@ export function OpenInEngineButton({
   /** Another installed version of the replay's game, when its own is missing. */
   game?: string;
   clock: ReplayClock;
+  /** The game and map being opened, for the topbar. */
+  about?: Pick<RunAbout, "game" | "map">;
 }) {
   const { t: tr } = useLingui();
   const resolveTarget = useWatchTarget(engineVersion, watch);
@@ -47,6 +51,7 @@ export function OpenInEngineButton({
 
   async function onOpen() {
     if (isBlocked(watch) || dependencyBlock) return;
+    const screen = currentScreen();
     setPending(true);
     setError(null);
     try {
@@ -60,6 +65,7 @@ export function OpenInEngineButton({
         // The clock can sit between two frames.
         startFrame: Math.max(0, Math.round(clock.frame)),
         paused: true,
+        about: { ...about, screen },
       });
       if (res.exitCode && res.exitCode !== 0) {
         const exitCode = res.exitCode;

@@ -11,6 +11,7 @@ import {
 import { describeError } from "@/i18n/uiError";
 import { useReplayTarget } from "../../../play/config";
 import { usePlay } from "../../../play/PlayProvider";
+import { currentScreen } from "../../../play/runAbout";
 import { contentAnalysisCheck, type DemoInfo } from "../../bindings";
 import { FRAMES_PER_SECOND } from "../../chatClock";
 import {
@@ -96,7 +97,10 @@ export function WatchWithRewindButton({
     info.engineVersion,
     watch,
     dependencyBlock,
+    { game: info.gameType, map: info.mapName },
   );
+  /** The screen the recording was asked for on. */
+  const recordedFrom = useRef<string | undefined>(undefined);
   const queue = useAnalysisQueue();
   const analyses = useStoredAnalyses();
   const tracks = useStoredTracks();
@@ -189,7 +193,7 @@ export function WatchWithRewindButton({
     recordBlocker,
   });
 
-  async function launch() {
+  async function launch(screen = currentScreen()) {
     setPending(true);
     setError(null);
     setNotice(null);
@@ -201,6 +205,7 @@ export function WatchWithRewindButton({
         executable: launchTarget.executable,
         dataDir: launchTarget.dataDir,
         game,
+        about: { screen, game: game ?? info.gameType, map: info.mapName },
       });
       if (res.exitCode && res.exitCode !== 0) {
         const exitCode = res.exitCode;
@@ -215,6 +220,7 @@ export function WatchWithRewindButton({
 
   async function record() {
     if (!target || !gameId) return;
+    recordedFrom.current = currentScreen();
     setConfirming(false);
     setPending(true);
     setError(null);
@@ -258,7 +264,7 @@ export function WatchWithRewindButton({
       );
       return;
     }
-    await launch();
+    await launch(recordedFrom.current);
   }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the job leaves the queue or fails, which is what ends a recording.

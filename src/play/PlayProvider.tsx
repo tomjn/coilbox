@@ -30,9 +30,17 @@ import {
   playLaunchSave,
   playStatus,
 } from "./bindings";
+import { COMPAT_BASE_OPTION } from "./compatTarget";
 import { LaunchContentProvider } from "./LaunchContentProvider";
 import { CrashDrawer } from "./pages/components/CrashDrawer";
 import { ASK_EVERY_MS } from "./relayCarrying";
+import {
+  currentScreen,
+  forgetRunRecord,
+  keepRunRecord,
+  type RunAbout,
+  runRecordOf,
+} from "./runAbout";
 import { type CrashContext, useCrashTriage } from "./useCrashTriage";
 
 /** Which kind of run is live, for labelling. A campaign mission launches through
@@ -88,12 +96,15 @@ interface LaunchOpts {
   autohost?: boolean;
   /** The unit builder's Test in game, muted and in a window (issue #5198). */
   testLaunch?: boolean;
+  /** What the run is, where what `start` works out would not be right. */
+  about?: Partial<RunAbout>;
 }
 
 interface ReplayOpts {
   demoPath: string;
   executable: string;
   dataDir: string;
+  about?: Partial<RunAbout>;
 }
 
 interface PlaybackOpts {
@@ -106,12 +117,14 @@ interface PlaybackOpts {
   startFrame?: number;
   /** Open on the player's own pause. */
   paused?: boolean;
+  about?: Partial<RunAbout>;
 }
 
 interface SaveOpts {
   savePath: string;
   executable: string;
   dataDir: string;
+  about?: Partial<RunAbout>;
 }
 
 interface PlayContextValue {
@@ -125,6 +138,11 @@ interface PlayContextValue {
   /** Run id of the live game, for `focusGame`. Null when idle. */
   activeRunId: string | null;
   kind: RunKind | null;
+  /**
+   * The screen, game and map of the run. Null when idle, and for a run found
+   * after a reload with no record of its launch (issue #6210).
+   */
+  about: RunAbout | null;
   /**
    * True while the game that is running is the one going through this
    * machine's relay (#2097).
@@ -221,6 +239,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
   const [adoptedRunId, setAdoptedRunId] = useState<string | null>(null);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [kind, setKind] = useState<RunKind | null>(null);
+  const [about, setAbout] = useState<RunAbout | null>(null);
   // The run whose traffic goes through this machine's relay, by id rather than
   // as a flag, so the pill that warns about it is naming a game rather than
   // reading that a relay exists somewhere (#2097).
@@ -244,6 +263,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
   } = useCrashTriage();
 
   const clearRun = useCallback(() => {
+    if (activeRunIdRef.current) forgetRunRecord(activeRunIdRef.current);
     phaseRef.current = "idle";
     activeRunIdRef.current = null;
     setMusicSuspended("game", false);
@@ -252,6 +272,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     setAdoptedRunId(null);
     setActiveRunId(null);
     setKind(null);
+    setAbout(null);
     setRelayedRunId(null);
   }, []);
 
@@ -265,8 +286,9 @@ export function PlayProvider({ children }: { children: ReactNode }) {
       ) => Promise<LaunchOutcome>,
       {
         onEngineStarted,
-        relayed,
-      }: Pick<LaunchOpts, "onEngineStarted" | "relayed"> = {},
+        relayed = false,
+        about,
+      }: Pick<LaunchOpts, "onEngineStarted" | "relayed" | "about"> = {},
     ) => {
       // A badge can outlive its engine if a launch promise never settles. Only a
       // process that is really there may refuse the player.
@@ -292,11 +314,16 @@ export function PlayProvider({ children }: { children: ReactNode }) {
         throw new Error("a game is already running");
       }
       const runId = crypto.randomUUID();
+      const runAbout: RunAbout = {
+        ...about,
+        screen: about?.screen ?? currentScreen(),
+      };
       phaseRef.current = "starting";
       activeRunIdRef.current = runId;
       setStarting(true);
       setActiveRunId(runId);
       setKind(runKind);
+      setAbout(runAbout);
       // Set to null for every ordinary launch as well as recorded for a relayed
       // one, so a run that has nothing to do with a relay says so rather than
       // inheriting whatever the last one left behind.
@@ -308,6 +335,11 @@ export function PlayProvider({ children }: { children: ReactNode }) {
           console.warn(`play: launch refused, run ${found} is already up`);
           adoptRef.current(found);
           throw new Error("a game is already running");
+        }
+        // Only once no other engine is up, so a refused launch leaves the
+        // running game's record alone.
+        if (activeRunIdRef.current === runId) {
+          keepRunRecord({ runId, kind: runKind, relayed, about: runAbout });
         }
         // The engine folder can be deleted while coilbox runs. Check the disk
         // now rather than start a process that cannot exist.
@@ -384,9 +416,10 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     [clearRun, inspect],
   );
 
-  // Take on a run whose launch this page does not hold. Only the launch knew
-  // whether a relay carries it, so a relay being up is read as carrying it: a
-  // needless question on the X costs far less than ending a game for everybody.
+  // Take on a run whose launch this page does not hold, from the record kept
+  // before a reload. Without one, only the launch knew whether a relay carries
+  // the run, so a relay being up is read as carrying it: a needless question on
+  // the X costs far less than ending a game for everybody.
   const adopt = useCallback((runId: string) => {
     phaseRef.current = "running";
     activeRunIdRef.current = runId;
@@ -394,9 +427,12 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     setStarting(false);
     setRunning(true);
     setActiveRunId(runId);
-    setKind(null);
-    setRelayedRunId(null);
+    const record = runRecordOf(runId);
+    setKind(record?.kind ?? null);
+    setAbout(record?.about ?? null);
+    setRelayedRunId(record?.relayed ? runId : null);
     setAdoptedRunId(runId);
+    if (record) return;
     void mpRelayTraffic({})
       .then(({ relaying }) => {
         if (relaying && activeRunIdRef.current === runId) {
@@ -439,7 +475,8 @@ export function PlayProvider({ children }: { children: ReactNode }) {
       runKind: "skirmish" | "battle" | "campaign" | "conquest" | "runlite",
       opts: LaunchOpts,
     ) => {
-      const { onEngineStarted, relayed, ...args } = opts;
+      const { onEngineStarted, relayed, about, ...args } = opts;
+      const { config } = args;
       return start(
         runKind,
         {
@@ -456,59 +493,73 @@ export function PlayProvider({ children }: { children: ReactNode }) {
             runId,
             onEvent,
           }),
-        { onEngineStarted, relayed },
+        {
+          onEngineStarted,
+          relayed,
+          about: {
+            ...about,
+            game:
+              about?.game ??
+              config.modOptions?.[COMPAT_BASE_OPTION] ??
+              config.gameType,
+            map: about?.map ?? config.mapName,
+          },
+        },
       );
     },
     [start],
   );
 
   const launchReplay = useCallback(
-    (opts: ReplayOpts) =>
+    ({ about, ...args }: ReplayOpts) =>
       start(
         "replay",
         {
-          dataDir: opts.dataDir,
-          engine: opts.executable,
+          dataDir: args.dataDir,
+          engine: args.executable,
           // The engine reads the game and map out of the demo, so coilbox knows
           // neither. Naming the file is the useful thing it does know.
-          file: opts.demoPath,
+          file: args.demoPath,
         },
-        (runId, onEvent) => playLaunchReplay({ ...opts, runId, onEvent }),
+        (runId, onEvent) => playLaunchReplay({ ...args, runId, onEvent }),
+        { about },
       ),
     [start],
   );
 
   const launchReplayPlayback = useCallback(
-    (opts: PlaybackOpts) =>
+    ({ about, ...args }: PlaybackOpts) =>
       start(
         "replay",
         {
-          dataDir: opts.dataDir,
-          engine: opts.executable,
-          game: opts.game,
-          file: opts.replayPath,
+          dataDir: args.dataDir,
+          engine: args.executable,
+          game: args.game,
+          file: args.replayPath,
         },
         (runId, onEvent) =>
           contentReplayPlaybackLaunch({
-            ...opts,
+            ...args,
             language: getLocale(),
             runId,
             onEvent,
           }),
+        { about },
       ),
     [start],
   );
 
   const launchSave = useCallback(
-    (opts: SaveOpts) =>
+    ({ about, ...args }: SaveOpts) =>
       start(
         "save",
         {
-          dataDir: opts.dataDir,
-          engine: opts.executable,
-          file: opts.savePath,
+          dataDir: args.dataDir,
+          engine: args.executable,
+          file: args.savePath,
         },
-        (runId, onEvent) => playLaunchSave({ ...opts, runId, onEvent }),
+        (runId, onEvent) => playLaunchSave({ ...args, runId, onEvent }),
+        { about },
       ),
     [start],
   );
@@ -540,6 +591,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
         starting,
         activeRunId,
         kind,
+        about,
         relayed: activeRunId !== null && activeRunId === relayedRunId,
         launch,
         launchReplay,
