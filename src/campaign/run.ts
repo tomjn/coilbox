@@ -81,16 +81,20 @@ export interface MissionRequirement {
 }
 
 /**
- * The campaigns with a launch under way, from Start until it ends. Longer than
- * `usePlay().running`, which begins only once the engine does, and held outside
- * the page so that leaving the briefing and coming back does not forget it.
+ * How far a campaign's launch has got: getting ready, waiting on the engine
+ * launch, or saving what came back.
  */
-const launches = new Set<string>();
+type LaunchStage = "preparing" | "engine" | "finishing";
+
+/**
+ * The latest launch of each campaign, held outside the page so that leaving the
+ * briefing and coming back does not forget it. The token is the launch's own, so
+ * a cancelled one that settles late cannot touch the one started after it.
+ */
+const launches = new Map<string, { token: symbol; stage: LaunchStage }>();
 const launchListeners = new Set<() => void>();
 
-function setLaunching(campaignId: string, launching: boolean) {
-  if (launching) launches.add(campaignId);
-  else launches.delete(campaignId);
+function notifyLaunches() {
   for (const listener of launchListeners) listener();
 }
 
@@ -99,6 +103,20 @@ function subscribeLaunches(onChange: () => void): () => void {
   return () => {
     launchListeners.delete(onChange);
   };
+}
+
+/**
+ * Whether this campaign has a launch under way. While the launch itself is
+ * pending, `usePlay` decides: the player can give up on one that never settles,
+ * and only `usePlay` hears of it.
+ */
+export function useCampaignLaunching(campaignId: string): boolean {
+  const { starting, running } = usePlay();
+  const stage = useSyncExternalStore(
+    subscribeLaunches,
+    () => launches.get(campaignId)?.stage,
+  );
+  return stage === "engine" ? starting || running : stage !== undefined;
 }
 
 /**
@@ -193,9 +211,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
   const [phase, setPhase] = useState<MissionRunPhase>("briefing");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const launching = useSyncExternalStore(subscribeLaunches, () =>
-    launches.has(campaign.id),
-  );
+  const launching = useCampaignLaunching(campaign.id);
   // Set only when the just-shown victory/defeat was auto-detected from the
   // replay, so the page can show a small "detected, not reported" note.
   const [autoDetected, setAutoDetected] = useState(false);
@@ -343,7 +359,14 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     // cancelled launch writes no progress.
     launchedId.current =
       activePlaythrough(progress, campaign.id)?.id ?? crypto.randomUUID();
-    setLaunching(campaign.id, true);
+    const token = Symbol();
+    launches.set(campaign.id, { token, stage: "preparing" });
+    notifyLaunches();
+    const reach = (stage: LaunchStage) => {
+      if (launches.get(campaign.id)?.token !== token) return false;
+      launches.set(campaign.id, { token, stage });
+      return true;
+    };
     // Snapshot the replay files that exist before the engine runs, so a diff
     // afterwards finds the one this launch just wrote. A failure here (content
     // root unreadable, say) just disables detection for this run — it never
@@ -355,12 +378,21 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     } catch {
       beforePaths = null;
     }
-    const startEngine = (config: BattleConfig) =>
-      launch("campaign", {
+    const startEngine = async (config: BattleConfig) => {
+      const outcome = launch("campaign", {
         config,
         executable: target.executable,
         dataDir: target.dataDir,
       });
+      // Not announced: `usePlay` renders next with `starting` set, and telling
+      // the page now would draw it once with neither.
+      reach("engine");
+      try {
+        return await outcome;
+      } finally {
+        if (reach("finishing")) notifyLaunches();
+      }
+    };
     setLeftOut([]);
     returnedVars.current = null;
     try {
@@ -527,7 +559,10 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     } catch (e) {
       setError(describeError(e));
     } finally {
-      setLaunching(campaign.id, false);
+      if (launches.get(campaign.id)?.token === token) {
+        launches.delete(campaign.id);
+        notifyLaunches();
+      }
     }
   }, [
     target,
@@ -615,7 +650,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     /** The engine's reason when the content scan failed, else null. */
     scanError: scan.error ?? null,
     running,
-    /** True from Start until the launch ends. */
+    /** True from Start until the launch ends or the player gives up on it. */
     launching,
     saving,
     autoDetected,

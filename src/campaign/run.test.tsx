@@ -28,6 +28,7 @@ const {
   launchScenario,
   loadUnitCopies,
   playLaunch,
+  playState,
   progressState,
   resolveCompatTarget,
   saved,
@@ -43,6 +44,8 @@ const {
   launchScenario: vi.fn(),
   loadUnitCopies: vi.fn(),
   playLaunch: vi.fn(),
+  // What `usePlay` says about a launch, set per test.
+  playState: { starting: false, running: false },
   resolveCompatTarget: vi.fn(),
   // Dependency archives the scanned game lacks, set per test.
   scanState: { missingDependencies: undefined as string[] | undefined },
@@ -146,7 +149,7 @@ vi.mock("../play/config", () => ({
 }));
 
 vi.mock("../play/PlayProvider", () => ({
-  usePlay: () => ({ running: false, launch: playLaunch }),
+  usePlay: () => ({ ...playState, launch: playLaunch }),
 }));
 
 import { primeScan } from "../content/config";
@@ -268,6 +271,8 @@ beforeEach(() => {
   installedAtlases.folders = [];
   playLaunch.mockReset();
   playLaunch.mockResolvedValue({ exitCode: null });
+  playState.starting = false;
+  playState.running = false;
   resolveCompatTarget.mockReset();
   resolveCompatTarget.mockResolvedValue({ kind: "off" });
   detectBattleResult.mockReset();
@@ -835,6 +840,40 @@ describe("the playthrough a mission was launched from", () => {
     expect(activePlaythrough(next, "c1")?.id).toBe(second.id);
     expect(next.finished).toEqual({ other: "then" });
   });
+
+  it("records the campaign as finished from a playthrough no longer active", async () => {
+    progressState.file = progressAt("easy");
+    win();
+    launchScenario.mockImplementation(async () => {
+      const file = progressState.file as ProgressFile;
+      progressState.file = {
+        ...file,
+        campaigns: {
+          c1: {
+            activeId: "new",
+            playthroughs: [
+              ...campaignPlaythroughs(file, "c1"),
+              {
+                id: "new",
+                startedAt: "",
+                updatedAt: "",
+                completedMissionIds: [],
+              },
+            ],
+          },
+        },
+      };
+      return { ok: true, config: { myPlayerName: "Player" }, exitCode: 0 };
+    });
+    const { campaign, mission } = campaignWith(flat());
+    const { result } = renderHook(() => useMissionRun(campaign, mission));
+
+    await act(async () => {
+      await result.current.start();
+    });
+
+    expect((saved.at(-1) as ProgressFile).finished.c1).toBeTruthy();
+  });
 });
 
 describe("while a mission is being launched", () => {
@@ -916,6 +955,61 @@ describe("while a mission is being launched", () => {
       await result.current.start();
     });
 
+    expect(result.current.launching).toBe(false);
+  });
+
+  it("is over when the player cancels a launch that never settles", async () => {
+    const exits: ((outcome: unknown) => void)[] = [];
+    playLaunch.mockImplementation(
+      () => new Promise((resolve) => exits.push(resolve)),
+    );
+    launchScenario.mockImplementation(
+      async (input: { launch: (config: object) => Promise<object> }) => ({
+        ...(await input.launch({})),
+        ok: true,
+        config: { myPlayerName: "Player" },
+      }),
+    );
+    const { campaign, mission } = campaignWith(varying());
+    const { result, rerender } = renderHook(() =>
+      useMissionRun(campaign, mission),
+    );
+
+    let first: Promise<void> | undefined;
+    await act(async () => {
+      first = result.current.start();
+    });
+    await waitFor(() => expect(exits).toHaveLength(1));
+    playState.starting = true;
+    rerender();
+    expect(result.current.launching).toBe(true);
+
+    // The topbar X: `usePlay` lets go and the promise stays pending.
+    playState.starting = false;
+    rerender();
+    expect(result.current.launching).toBe(false);
+    expect(result.current.canStart).toBe(true);
+
+    let second: Promise<void> | undefined;
+    await act(async () => {
+      second = result.current.start();
+    });
+    await waitFor(() => expect(exits).toHaveLength(2));
+    playState.starting = true;
+
+    // The cancelled launch settling late leaves the second one blocking.
+    await act(async () => {
+      exits[0]({ exitCode: null });
+      await first;
+    });
+    rerender();
+    expect(result.current.launching).toBe(true);
+    expect(result.current.canStart).toBe(false);
+
+    await act(async () => {
+      exits[1]({ exitCode: null });
+      await second;
+    });
     expect(result.current.launching).toBe(false);
   });
 });
