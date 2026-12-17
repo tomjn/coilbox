@@ -202,6 +202,14 @@ export default defineConfig({
               text: "Compile and decompile maps",
               link: "/developers/mapping-tools",
             },
+            {
+              text: "Make a map from start to finish",
+              link: "/developers/make-a-map",
+            },
+            {
+              text: "Coming from PyMapConv",
+              link: "/developers/from-pymapconv",
+            },
           ],
         },
         {

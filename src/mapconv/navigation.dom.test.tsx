@@ -198,14 +198,19 @@ describe("ways into Compile", () => {
   });
 
   it.each([
-    [0, { recompileDir: "/maps/b.sdd" }],
+    [0, { openProject: true, recompileDir: "/maps/b.sdd" }],
     [
       1,
-      { seedOpts: { maintexture: "/maps/c.png" }, seedOutDir: "/maps/c.sdd" },
+      {
+        openProject: true,
+        seedOpts: { maintexture: "/maps/c.png" },
+        seedOutDir: "/maps/c.sdd",
+      },
     ],
     [
       2,
       {
+        openProject: true,
         seedOpts: { maintexture: "/maps/d/texture.png" },
         seedOutDir: "/maps/d/maps",
       },
@@ -222,6 +227,7 @@ describe("ways into Compile", () => {
     open("/mapconv/projects");
     fireEvent.click(await screen.findByRole("link", { name: "Compiled map" }));
     expect(await compileState()).toEqual({
+      openProject: true,
       seedOpts: { maintexture: "/maps/c.png" },
       seedOutDir: "/maps/c.sdd",
     });
@@ -231,6 +237,7 @@ describe("ways into Compile", () => {
     open("/mapconv/projects");
     fireEvent.click(await screen.findByRole("link", { name: "Started map" }));
     expect(await compileState()).toEqual({
+      openProject: true,
       seedOpts: { maintexture: "/maps/d/texture.png" },
       seedOutDir: "/maps/d/maps",
     });

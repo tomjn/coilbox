@@ -1,14 +1,10 @@
 # Compile and decompile maps
 
-Coilbox can build a map for the engine from a set of images, and take an existing map apart back into those images. It does this with SpringMapConvNG, a map compiler that comes with coilbox, so there is nothing else to install.
+Mapping tools is where you make a map for the engine. You start a project, shape the ground on a 3D view, place metal, start boxes and features on it, then compile, test play, package and publish it. You can also take an existing map apart and start from that.
 
-The tools are under Mapping tools in the sidebar:
+Coilbox compiles maps with SpringMapConvNG, which comes with coilbox, so there is nothing else to install.
 
-- Projects lists the maps you have compiled or decompiled.
-- Compile builds a map from your images.
-- Decompile takes a map apart.
-
-This page covers what is on each screen. The detail of the map format, such as how to paint a heightmap or what goes in `mapinfo.lua`, belongs to the engine's own guides. See [Map making guides](#map-making-guides) at the end.
+This page says what each part of the tools is for and what it writes. To follow one map from start to finish, read [Make a map from start to finish](make-a-map.md). If you use PyMapConv today, [Coming from PyMapConv](from-pymapconv.md) says where each of its options is in coilbox. The detail of the map format belongs to the engine's own guides, listed under [Map making guides](#map-making-guides) at the end.
 
 ## Turn on Mapping tools
 
@@ -17,102 +13,181 @@ Mapping tools is hidden until you turn it on.
 1. Open Settings, then General.
 2. Under Tools, turn on Mapping tools.
 
-Mapping tools now appears in the sidebar, with Projects, Compile and Decompile under it.
+Mapping tools now appears in the sidebar, with Projects and Decompile under it. Mapping wiki and Beginner guide open the Spring mapping wiki in your browser.
 
-## What a map is made of
+## Projects
 
-A compiled map is two files with the same name. The `.smf` file holds the shape of the ground and the other maps. The `.smt` file holds the ground texture, cut into tiles.
+Mapping tools > Projects opens Mapping projects, the list of your maps. Every map you make, open or decompile is added here, so you can come back to it.
 
-You make a map from these images:
+At the top:
 
-- The main texture is the colour picture painted across the whole map. Its size sets the size of the map, and each side must be a multiple of 1024 pixels, such as 1024, 2048 or 8192.
-- The heightmap is a greyscale image of the ground. White is the highest point and black the lowest. Each side should be the texture's size divided by 8, plus 1. An 8192 pixel texture needs a 1025 pixel heightmap.
-- The metal map marks where the metal is. Brighter red means more metal. Green and blue are ignored.
-- The type map gives each part of the map a terrain type.
-- The minimap is the small picture of the map that players see in the lobby and in the game.
-- The vegetation map is a greyscale image of where grass grows. Brighter means denser grass.
-- The features file is a text file that places trees, rocks and other features, one per line.
+- Start a new project makes a new map. See [Start a new project](#start-a-new-project).
+- Create from existing map picks one of your installed maps and opens it on the Decompile page, ready to take apart.
+- Open from folder adds a map folder you already have, such as a `.sdd`.
 
-Only the main texture is required. Images can be PNG, BMP, TGA, JPEG or TIFF.
+Each card shows a picture of the map, its name, its folder, and whether you made it here or decompiled it.
 
-## Compile a map
+- Open opens the map on the Compile page, with the options you used last time.
+- Folder opens the project's folder on your computer.
+- The bin removes the project from the list. The files stay on your computer.
 
-1. Open Mapping tools > Compile.
-2. Next to Main texture (-t), select Browse and pick your texture.
-3. Next to Output folder, select Browse and pick the folder to write the map to.
-4. Type a name in Output name (-o). This is the file name of the `.smf` and `.smt`, without the extension.
-5. Select Compile.
+## Start a new project
 
-The compiler's messages appear on the right while it runs. Cancel stops it.
+Start a new project opens a drawer. Give the map a name and pick a Location. Coilbox makes a folder with the map's name inside the Location, and the compiled map goes in a `maps` folder inside that.
 
-When it finishes, the right side says Compiled and shows the path of the `.smf`. Show in folder opens the output folder on your computer. If the compile fails, a red message says why.
+Under Start from, choose one of these:
 
-Coilbox writes only the `.smf` and `.smt`. To play the map, put them in a map archive with a `mapinfo.lua`, as the engine's map guide describes.
+- Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels.
+- Blank map starts from flat ground of one colour. Choose the Width and Height in map size units, the Ground colour and the Ground height above the sea.
+- Generated land makes hills, valleys and sea for you, with a preview beside the form. Choose the Planet, the Land layout, a Seed, and how high the Highest ground and how deep the Deepest sea are.
+
+Select Create project. The map opens on the Compile page. Map info starts empty, so give the map a Name and a Version there before you package it.
+
+A blank map or generated land comes with a heightmap made for the heights you chose, so Disable height clamping is on. Generated land also writes the ground detail textures after its first compile.
+
+The project folder holds `coilbox-map.json`. It keeps what you place on the map: metal spots, start boxes, features and map options. It travels with the folder, so copy the whole folder to move a project to another computer.
+
+## The Compile page
+
+The Compile page has five parts:
+
+- The stage, the 3D view of the map, in the middle.
+- The tool rail down the left of the stage.
+- The layer switches along the top of the stage.
+- The panel on the right, with the map's settings in sections.
+- The action bar along the bottom.
+
+Drag the line between the stage and the panel to change the panel's width. In a narrow window the panel moves under the map.
+
+### The stage
+
+The stage shows the map as ground, from the texture and the heightmap, with its water, sky and sun. It draws the heights the compile will write, so what you see is the map you will get.
+
+- Scroll to zoom.
+- With the Select tool, drag to turn the view.
+- Water shows or hides the water.
+- Wireframe shows the ground as a wire mesh.
+- The button at the top left opens the stage full screen. Select it again, or press Esc, to go back.
+
+The line at the bottom left gives the position, height and slope of the ground under the pointer. A note at the bottom right names the map's symmetry when it has one.
+
+The numbered markers are the start positions. With the Select tool, drag a marker to move that start.
+
+### The tool rail
+
+The tool rail picks what a click or drag on the stage does. Each tool except Select opens its own panel at the top of the panel on the right.
+
+- Select turns the view, and lets you drag start positions.
+- Metal places, moves and deletes metal spots. See [Metal](#metal).
+- Features places, scatters and imports trees, rocks and other features. See [Features](#features).
+- Start boxes draws the areas each team starts in. See [Start boxes](#start-boxes).
+- Measure gives the distance, height difference and average slope between two points you click.
+- Sun sets the light direction. Drag left or right to turn the sun around the map, and up or down to raise or lower it. You can also type a Direction and Height in degrees.
+
+Undo and redo at the top of the rail take back what you did with the tools. Ctrl+Z and Ctrl+Shift+Z do the same. On a Mac, use Cmd. Min height, Max height and the Sea level slider are not part of undo.
+
+### Metal
+
+The Metal tool places metal spots. Type an amount in Metal first, then click the ground to place a spot. Drag a spot to move it, and press Delete to remove the selected spot. The arrow keys nudge it.
+
+The panel lists every spot. Metal sets the amount of the selected spot, and of the next one you place. How large a spot is drawn on the stage depends on Maximum metal and Extractor radius in the Metal section. Even out sets every spot within a percentage of the middle amount to that amount, so spots that are meant to match do.
+
+If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
+
+Under Write the spots as:
+
+- Metal map image draws the spots into the metal map the compile uses, `coilbox-metal.png`. It turns on when you place the first spot. Your own metal map is not changed.
+- Zero-K layout file writes the spots as `mapconfig/map_metal_layout.lua`, the file Zero-K reads its metal from.
+
+### Features
+
+The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pick a feature lists the features of a game you have installed. The game picker beside the Features layer chooses which game that is. A feature the game has no model for is drawn as a post, orange for a vent and purple for anything else.
+
+How to add features has three ways:
+
+- Place puts the chosen feature where you click. Drag a feature to move it, or drag on bare ground to select several. `[` and `]` turn the selection by 15 degrees, and Random angle gives each new feature its own angle.
+- Scatter fills the ground under a brush as you drag. Choose the Types to scatter, the Brush radius and the Spacing. Max slope, Keep out of water, Keep off metal and Keep off starts keep features off ground where they would get in the way. Shift drag removes the chosen types.
+- From image scatters features over the whole map from a picture you painted. Red, green and blue each place a feature you choose, with a Chance for each. Low alpha marks vents places a geothermal vent at each see-through patch. Apply adds them.
+
+Import features brings in placements from other tools: a PyMapConv feature map with its feature list, a PyMapConv placement file, or a SpringBoard `model.lua`. Imported features are added to what is already there.
+
+Add your own makes a feature from an `.s3o` model of your own. The map carries the model, and the picker lists it under This map.
+
+Vent mark is a small picture Compile stamps onto the ground texture under each geothermal vent, so the vent has a mark on the ground.
+
+Write the features decides how the features reach the game:
+
+- In the map file stores them in the compiled map. A feature name can be at most 31 characters.
+- With Lua, when the match starts writes Lua into the map's `LuaGaia` folder that places them when the match starts. A tree can then move without a compile, and names can be any length.
+- Do not write them leaves the features out.
+
+### Start boxes
+
+The Start boxes tool draws the area each team may start in. Drag on the ground to draw a rectangle, or select Add box and click each corner for any other shape. Drag a corner to move it.
+
+Each box has a Long name and a Short name. Select Add start point, then click inside the box, to say where that team's commander starts. Use the start points as start positions copies them into the Start positions section.
+
+- Write the Zero-K start box file writes `mapconfig/map_startboxes.lua`.
+- Copy as SPADS commands copies the boxes as `!addbox` commands to paste into a battle room. SPADS takes only rectangles, so any other shape is copied as the smallest rectangle around it.
+
+### Layers
+
+The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip.
+
+- Metal shows where the metal is and marks each spot with a ring at the extractor's reach.
+- Features shows the features the project places.
+- Slope colours the ground from flat to steep.
+- Passable shows where one kind of unit cannot go. Pick the kind of unit beside it.
+- Type map shows the terrain type of each part of the map.
+- Grass shows where grass grows.
+
+A layer with nothing to show stays off, and its tooltip says why.
+
+### The panel
+
+The panel holds the map's settings, in this order. Select a heading to open or close its section. A section that holds images shows a small picture of the first one beside its heading.
+
+- Map info is the map's Name, Short name, Description, Author and Version, as lobbies show them.
+- Ground texture is the main texture, the compression type, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
+- Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads.
+- Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`.
+- Source maps is the type map, vegetation map and features file.
+- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
+- Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
+- Compression tuning is Threshold, Compare count and Smooth texture.
+- Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
+- Start positions is where each team starts, in elmos.
+- Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
+- Map options are the settings a host can change before a match, written to `mapoptions.lua`.
+- Files lists every file the map's package will hold, and lets you add and remove files. Files that `mapinfo.lua` names but cannot find are listed at the top.
+- Playability measures the map with a game's units: how much of it each kind of unit can reach, the narrowest points between starts, and where buildings fit.
+- Other settings lists every other `mapinfo.lua` setting, so you can change one without editing the file.
+
+The question mark beside a field explains it. Learn more opens the matching page of the Spring mapping wiki.
+
+### Symmetry
+
+Pick the symmetry under Symmetry: Left to right, Top to bottom, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis.
+
+With Mirror what I place on, the Metal, Features and Start boxes tools put a copy on the other side of everything you place, move or delete.
+
+Make symmetric copies one side of the map onto the other. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
+
+### The action bar
+
+The action bar runs the steps that turn the project into a map players can use. In a narrow window, Write, Package, Publish, Install and Show in folder are icons. Hold the pointer over one to see its name.
+
+- The run state at the left says whether the map is compiled, and when. Select it to open the output drawer, which shows the compiler's messages and what each step wrote.
+- Problems lists what is wrong with the map. Show takes you to each one. A warning lets you carry on. An error turns off Package, Publish and Test play until you fix it.
+- Compile builds the `.smf` and `.smt` in the output folder. It also writes the two lobby pictures beside them, `<name>.jpg` and a small `<name>.png`.
+- Write writes the map's other files into its folder: `mapinfo.lua`, a sky, the ground detail textures, and the features Lua, Zero-K layout file, start boxes and map options when you have chosen them.
+- Package puts the map into an archive in its output folder, named after the output name. The menu beside it picks `.sdz` or `.sd7`. An `.sd7` is smaller and takes longer to write.
+- Publish sends the packaged map to the hub. It shows what will be sent and what the hub already has before anything is sent. You need to be signed in to the hub.
+- Install copies the package into your maps folder, so games can load it.
+- Show in folder opens the output folder.
+- Test play does every step it needs, compile, write, package and install, then starts a match on the map. The arrow beside it picks the Game, the AI to play Against, or Look around alone.
 
 Coilbox keeps what you filled in when you leave the page or close coilbox.
-
-### Let coilbox find your other images
-
-Give your images these names and put them in the same folder as the main texture:
-
-- `heightmap` or `height`
-- `metalmap` or `metal`
-- `typemap` or `type`
-- `minimap`
-- `vegmap` or `vegetationmap`
-- `features.txt` for the features file
-
-When you pick the main texture, coilbox fills in any of these it finds, and opens Advanced options to show them. It does not replace a field you have already filled in.
-
-If there is a `mapinfo.lua` in that folder or the one above it, coilbox also reads the map's lowest and highest points from it into Min height and Max height.
-
-### Check the texture size
-
-Under Main texture, coilbox shows the size of the picture you picked. If a side is not a multiple of 1024, a warning says so. The compiler will probably refuse the texture.
-
-### Compression type
-
-Compression type (-ct) decides how the `.smt` tiles are packed. It trades file size against how long the compile takes. Each choice starts with its number:
-
-- 1, No compression, is the fastest and makes the largest file.
-- 2, Fast, shares tiles that match one of the last few tiles.
-- 3, Insane, compares every tile on the map. It makes the smallest file and takes the longest.
-- 4, High quality fast, is a good choice for most maps.
-
-To change which type the page starts with, see [Settings](#settings).
-
-### Advanced options
-
-Select Advanced options to see the rest. The number beside it is how many of these you have filled in.
-
-Under Source maps, each image from [What a map is made of](#what-a-map-is-made-of) has its own field and Browse button:
-
-- Heightmap (-h)
-- Metal map (-m)
-- Type map (-z)
-- Minimap (-minimap)
-- Vegetation map (-v)
-- Features file (-features)
-
-Under Height range:
-
-- Min height (-minh) is the height of black in the heightmap, the lowest point of the map. It is 0 if you leave it empty. Below 0 is under water.
-- Max height (-maxh) is the height of white, the highest point. It is 1 if you leave it empty. The gap between the two sets how steep the ground is.
-- Disable height clamping (-noclamp) is not recommended, because the heights lose precision. Set Min height and Max height instead.
-
-If Min height is not below Max height, a warning says the ground will be flat or upside down.
-
-Under Compression tuning:
-
-- Threshold (-th) is how closely two tiles must match to be shared. It is 0.8 if you leave it empty.
-- Compare count (-ccount) is how many tiles types 2 and 4 compare against. It is 64 if you leave it empty.
-- Smooth texture (-smooth) blurs the main texture before compiling.
-
-The letters in brackets are the compiler's own option names, so you can match them to its documentation.
-
-### Get help on the page
-
-The question mark beside a field explains it. Learn more opens the matching page of the Spring mapping wiki in your browser. Beginner guide and Mapping wiki at the top of the page do the same.
 
 ## Decompile a map
 
@@ -122,66 +197,33 @@ Decompiling takes a map apart into its images, so you can change a map or see ho
 2. Choose the map. Select Browse to pick a `.smf`, `.sdz` or `.sd7` file, or drag the file onto the window. For a map that is a `.sdd` folder, select Pick a .sdd folder….
 3. Select Decompile.
 
-Extract mip levels also writes `mip1.png`, `mip2.png` and `mip3.png`, the ground texture at half, quarter and eighth size as the map holds it. Tick it for a map that looks different from a distance than up close, so that Recompile can keep that look. It is off until you tick it, and the page remembers your choice.
+Take chooses what to write: Everything, Everything but the ground picture, or The minimap only. With Everything, Extract mip levels also writes `mip1.png`, `mip2.png` and `mip3.png`, the ground texture at half, quarter and eighth size as the map holds it. Tick it for a map that looks different from a distance than up close.
 
 The images go into the folder that holds the map's `.smf`:
 
 - A `.smf` file is decompiled where it is.
-- A `.sdz` or `.sd7` archive is first unpacked into a folder beside it, with the same name ending in `-edit.sdd`. The images go inside that folder. The copy's `mapinfo.lua` gets `-edit` on the end of its version, so `Acidic Quarry 5.17` becomes `Acidic Quarry 5.17-edit`. That keeps your copy apart from the original in game lobbies and map lists. The original archive is not changed.
+- A `.sdz` or `.sd7` archive is first unpacked into a folder beside it, with the same name ending in `-edit.sdd`. The images go inside that folder. The copy's `mapinfo.lua` gets `-edit` on the end of its version, so `Acidic Quarry 5.17` becomes `Acidic Quarry 5.17-edit`. That keeps your copy apart from the original in lobbies and map lists. The original archive is not changed.
 - A `.sdd` folder is decompiled in place.
 
-When it finishes, a [3D preview](#the-3d-preview) appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, a playability panel and the decompiler's output. Drag the line beside the preview to change its width, or the line under it to change how much room the result gets. In a narrow window the page is one column.
-
-The playability panel measures the map you decompiled with the units of the game you choose in it. It shows how much of the map each movement class can stand on, the narrowest points between start positions, where buildings fit and how much metal there is.
-
-Under the input, the page shows the map's settings in the same sections as Compile, in the same order: Terrain, Map info, Sky and light, Water, Gameplay, Terrain types and Start positions. The number beside a heading is how many settings the map's `mapinfo.lua` sets there. Terrain also shows the map's size, world size and height range.
-
-The settings are read only. To change them, select Recompile.
-
-A map with no `mapinfo.lua` has only the Terrain section, with what the `.smf` file says. If the `mapinfo.lua` cannot be read, the page says why.
+When it finishes, a 3D view of the map appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, a playability panel and the decompiler's output. The map's settings are shown read only, in the same sections as the Compile page.
 
 - Show in folder opens the folder with the images.
-- Recompile opens Compile with the decompiled texture, the other images found beside it and the same folder filled in. Output name is taken from the folder's name, so check it before you select Compile. The Map info, Sky and light, Water, Gameplay, Terrain, Terrain types and Start positions sections are filled from the map's `mapinfo.lua`, so the recompiled map keeps its settings. A field the map does not set stays empty. Write mapinfo.lua leaves a setting you do not change as the map wrote it. If the file cannot be read, Compile says why and those fields start empty.
+- Recompile opens the map on the Compile page, with its images and its `mapinfo.lua` settings filled in. Check Output name before you compile.
 
-You can also start from a map you already have. Open Library > Maps, select the map, then select Open in mapconv decompile. Decompile opens with that map chosen. The button is only there with Mapping tools on.
+You can also start from a map you already have. Open Library > Maps, select the map, then select Decompile. Create from existing map on Mapping projects does the same.
 
-## Projects
+### Decompile a folder of maps
 
-Every map you compile or decompile is added to Mapping tools > Projects, so you can come back to it.
-
-Each project shows a picture of the map, its name, whether it was compile or decompiled, and its folder.
-
-- Compile opens Compile ready to build the map again. A compiled map comes back with every option you used last time. A decompiled map comes back as it would from Recompile.
-- Folder opens the project's folder on your computer.
-- The bin removes the project from the list. The files stay on your computer.
-
-To add a map folder you already have, select Import .sdd folder… at the top and pick the folder.
-
-## The 3D preview
-
-The 3D preview shows the map as ground, from the texture and the heightmap. On Compile it appears once you have chosen both a main texture and a heightmap. On Decompile it appears when a map has been taken apart. It is the same view as on a map's page in the Library.
-
-Both pages stand a numbered marker on each start position. On Compile you can drag a marker to move that start. On Decompile the markers show where the map's `mapinfo.lua` puts its players and cannot be moved. A map that sets no start positions has no markers.
-
-- Drag to turn the map. Scroll to zoom.
-- Water shows or hides the water. It starts off for a map with no ground below sea level.
-- Wireframe shows the ground as a wire mesh.
-- The button at the top left opens the preview full screen. Select it again, or press Esc, to go back.
-
-The label at the bottom left gives the height range the preview uses.
-
-If the map has a `mapinfo.lua`, the preview uses its water colour, sky and sun. If the map names a skybox that the preview cannot show, it draws a plain sky and says flat sky at the bottom right.
+Select Pick a folder of maps… to take apart every `.smf`, `.sdz` and `.sd7` in a folder in one run. Each map gets its own row with its progress. Show draws a finished map on the page, and each one is added to Projects. A map whose output folder is already there is reported as failed, so your edits are never overwritten. Cancel stops after the map in progress.
 
 ## Settings
 
-Open Settings, then Advanced > mapconv.
+Open Settings, then Advanced > Map compiler.
 
-Under Defaults:
+- Compression is the compression type a new map starts with.
+- Remember folders starts each Browse in the folder you used last time.
 
-- Default compression type is the Compression type the Compile page starts with.
-- Remember last-used folders starts each Browse in the folder you used last time.
-
-SpringMapConvNG sidecars shows whether coilbox can find its two compiler programs. mapcompile compiles and mapdecompile decompiles. Each says available or not found. If one is not found, its page shows a warning and the tool cannot run.
+Tools shows whether coilbox can find its two compiler programs, as Found or Missing. mapcompile compiles and mapdecompile decompiles. If one is missing, its page shows a warning and the tool cannot run.
 
 ## Map making guides
 
