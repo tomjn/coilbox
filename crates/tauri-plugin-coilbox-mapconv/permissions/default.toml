@@ -48,6 +48,8 @@ permissions = [
   "allow-mc-write-feature-placer",
   "allow-mc-remove-feature-placer",
   "allow-mc-read-start-boxes",
+  "allow-mc-read-map-options",
+  "allow-mc-write-map-options",
   "allow-mc-file-stamps",
   "allow-mc-write-start-boxes",
   "allow-mc-remove-start-boxes",

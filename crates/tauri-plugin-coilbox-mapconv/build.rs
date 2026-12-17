@@ -48,6 +48,8 @@ const COMMANDS: &[&str] = &[
     "mc_write_feature_placer",
     "mc_remove_feature_placer",
     "mc_read_start_boxes",
+    "mc_read_map_options",
+    "mc_write_map_options",
     "mc_write_start_boxes",
     "mc_remove_start_boxes",
     "mc_decompile",
