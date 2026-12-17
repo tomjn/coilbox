@@ -18,6 +18,7 @@ import {
 import type { SkirmishDraft } from "@/play/drafts";
 import { usePlay } from "@/play/PlayProvider";
 import { SaveAsPresetButton } from "@/play/pages/components/SaveAsPresetButton";
+import { currentScreen } from "@/play/runAbout";
 import { tagAndIngestFreshReplay } from "../../../play/tagReplayProvenance";
 import type { DemoInfo } from "../../bindings";
 import { demoInfoToSkirmishDraft } from "../../demoToSkirmish";
@@ -200,6 +201,7 @@ function RefightForm({
       setError(t`This replay has no seated players to refight.`);
       return;
     }
+    const screen = currentScreen();
     setPending(true);
     setError(null);
     let beforePaths: Set<string> | null = null;
@@ -223,6 +225,7 @@ function RefightForm({
         mapOptions: info.mapOptions,
       });
       const res = await launch("skirmish", {
+        about: { screen },
         config,
         executable: target.executable,
         dataDir: target.dataDir,

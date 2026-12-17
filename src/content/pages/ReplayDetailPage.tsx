@@ -414,6 +414,7 @@ export default function ReplayDetailPage() {
                   engineVersion={info.engineVersion}
                   watch={engine.watch}
                   dependencyBlock={dependencyBlock}
+                  about={{ game: info.gameType, map: info.mapName }}
                 />
               )}
             </div>

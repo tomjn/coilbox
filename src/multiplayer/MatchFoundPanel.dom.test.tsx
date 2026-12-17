@@ -185,6 +185,21 @@ describe("with a single Tachyon connection", () => {
   });
 });
 
+describe("when the server says where the match is", () => {
+  it("records the launch as coming from matchmaking, not a battle room", () => {
+    const entry = connection(KEY_A, emptyState(true, "Duel"));
+    setConnections({ [KEY_A]: entry });
+    const { rerender } = render(<MatchFoundPanel />);
+
+    setConnections({
+      [KEY_A]: { ...entry, mirror: { ...entry.mirror, battleStartSeq: 1 } },
+    });
+    rerender(<MatchFoundPanel />);
+
+    expect(wire.launchFn).toHaveBeenCalledWith({ screen: "/matchmaking" });
+  });
+});
+
 describe("with two Tachyon connections", () => {
   it("renders a panel for each one that has a match", () => {
     setConnections({

@@ -1,3 +1,4 @@
+import { accentHex } from "../../accent";
 import type { Campaign } from "../../model";
 
 /**
@@ -22,7 +23,7 @@ export function CampaignProgressBar({
         className="h-full rounded-full"
         style={{
           width: `${share * 100}%`,
-          backgroundColor: `hsl(${campaign.accent ?? "var(--primary)"})`,
+          backgroundColor: accentHex(campaign.accent) ?? "hsl(var(--primary))",
         }}
       />
     </div>

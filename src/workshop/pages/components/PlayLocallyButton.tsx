@@ -44,6 +44,7 @@ import {
 } from "@/play/config";
 import { usePlay } from "@/play/PlayProvider";
 import { MapPickerDrawer } from "@/play/pages/components/MapPickerDrawer";
+import { currentScreen } from "@/play/runAbout";
 import { useCompiledProject, workshopCompile } from "../../compile";
 import {
   settledSummary,
@@ -242,6 +243,7 @@ export function PlayLocallyButton({
   async function run() {
     if (!target || !game || !map) return;
     const route = selectedRoute;
+    const screen = currentScreen();
     setTypedNote(null);
     setPhase({ state: "writing" });
     try {
@@ -393,6 +395,7 @@ export function PlayLocallyButton({
 
       setPhase({ state: "playing" });
       const result = await launch("skirmish", {
+        about: { screen, game: game.name },
         config: toBattleConfig({
           participants,
           mapName: map.name,

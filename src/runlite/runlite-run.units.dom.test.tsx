@@ -222,6 +222,10 @@ describe("a Warpath run carrying units from the unit builder", () => {
     expect(engineLaunch.mock.calls[0][1].config.gameType).toBe(
       "Coilbox run units",
     );
+    expect(engineLaunch.mock.calls[0][1].about).toMatchObject({
+      screen: "/warpath/run-1",
+      game: "SplinterFaction 2.0",
+    });
   });
 
   it("plays a scenario node on top of the units mutator", async () => {

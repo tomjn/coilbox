@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { Play } from "lucide-react";
 import { usePlay } from "../../../play/PlayProvider";
+import type { RunAbout } from "../../../play/runAbout";
 import type { ReplayWatch } from "../../replayEngine";
 import { useWatchReplay } from "./useWatchReplay";
 import { isBlocked, launchBlockedReason } from "./useWatchTarget";
@@ -24,12 +25,15 @@ export function WatchButton({
   engineVersion,
   watch,
   dependencyBlock,
+  about,
 }: {
   replayPath: string;
   engineVersion: string;
   watch: ReplayWatch;
   /** `replayDependencyBlock`: why the replay's game cannot run, or null. */
   dependencyBlock?: string | null;
+  /** The replay's game and map, for the topbar. */
+  about?: Pick<RunAbout, "game" | "map">;
 }) {
   const { t } = useLingui();
   const { running } = usePlay();
@@ -37,7 +41,7 @@ export function WatchButton({
     watchReplay: onWatch,
     pending,
     error,
-  } = useWatchReplay(replayPath, engineVersion, watch, dependencyBlock);
+  } = useWatchReplay(replayPath, engineVersion, watch, dependencyBlock, about);
 
   const title =
     launchBlockedReason(watch, dependencyBlock) ??

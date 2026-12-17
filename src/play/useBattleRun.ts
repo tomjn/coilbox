@@ -42,6 +42,7 @@ import type { GameChoice, GameOffer, InstalledGame } from "./installedGames";
 import { decideLaunchGame } from "./installedGames";
 import { missingLaunchDependency } from "./launchContent";
 import { usePlay } from "./PlayProvider";
+import { currentScreen } from "./runAbout";
 
 /* -------------------------------------------------------------------------- *
  * The battle hook shared by conquest (`useConquestBattleRun`) and warpath
@@ -82,6 +83,8 @@ export const PLAYER_NAME = "You";
 export interface UseBattleRunOptions<TResolved> {
   /** The `usePlay().launch` kind this mode launches as. */
   launchMode: "conquest" | "runlite";
+  /** The address of the run's own screen, when the run has one to go back to. */
+  screen?: string;
   /** The game to resolve against the installed list. */
   gameRef: GameRef;
   /** The newer version of the game the player already declined, if any. */
@@ -163,6 +166,7 @@ export interface UseBattleRunOptions<TResolved> {
 export function useBattleRun<TResolved>(opts: UseBattleRunOptions<TResolved>) {
   const {
     launchMode,
+    screen,
     gameRef,
     declinedGameUpdate,
     onGameChoice,
@@ -326,6 +330,11 @@ export function useBattleRun<TResolved>(opts: UseBattleRunOptions<TResolved>) {
 
   const start = useCallback(async () => {
     if (!target || !hasDomainState || !installedGame) return;
+    const about = {
+      screen: screen ?? currentScreen(),
+      game: installedGame.name,
+      map: mapName,
+    };
     // With the game's compatibility switch on, the battle runs over its
     // mutator, and the units mutator depends on the mutator rather than the
     // game (issue #4664). Off, nothing about the mutator is read. A stale or
@@ -341,6 +350,7 @@ export function useBattleRun<TResolved>(opts: UseBattleRunOptions<TResolved>) {
     }
     const startEngine = (config: BattleConfig) =>
       launch(launchMode, {
+        about,
         config,
         executable: target.executable,
         dataDir: target.dataDir,
@@ -518,6 +528,8 @@ export function useBattleRun<TResolved>(opts: UseBattleRunOptions<TResolved>) {
     units,
     playerUnits,
     compatSettings,
+    screen,
+    mapName,
   ]);
 
   const recordVictory = useCallback(
