@@ -135,6 +135,7 @@ export default function ProjectsPage() {
       state: {
         seedOpts: compileOpts,
         seedOutDir: outDir,
+        newProject: true,
         ...(p.groundDetail ? { groundDetail: true } : {}),
       },
     });
@@ -243,6 +244,7 @@ export default function ProjectsPage() {
 
       <NewProjectDrawer
         open={creating}
+        projects={projects}
         onOpenChange={setCreating}
         onCreated={started}
       />

@@ -46,7 +46,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -392,6 +392,7 @@ export default function CompilePage() {
   const [draft, setDraft] = useCompileDraft();
   const { projects, upsertProject } = useMapProjects();
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Seed from the persisted draft so the form (and its path-driven preview)
   // survives navigation and restarts. The debounced effect below writes it back.
@@ -1359,6 +1360,7 @@ export default function CompilePage() {
       recompileDir?: string;
       seedOpts?: CompileOpts;
       seedOutDir?: string;
+      newProject?: boolean;
       groundDetail?: boolean;
     } | null;
     if (st?.seedOpts) {
@@ -1369,11 +1371,16 @@ export default function CompilePage() {
       setMaintexture(o.maintexture);
       setOutSuffix(o.outSuffix);
       if (st.seedOutDir) setOutDir(st.seedOutDir);
-      if (st.groundDetail) {
-        // A new map, so nothing an earlier one set may be written into it.
+      if (st.newProject) {
+        // Nothing an earlier map set may be written into this one.
         setMapinfo(defaultMapinfoDraft);
         setGroundDetail(undefined);
-        setGroundAfterCompile(st.seedOutDir);
+        if (st.groundDetail) setGroundAfterCompile(st.seedOutDir);
+        // Coming back to this history entry must not do this again.
+        navigate(".", {
+          replace: true,
+          state: { ...st, newProject: undefined, groundDetail: undefined },
+        });
       }
       if (o.compressionType) setCt(String(o.compressionType));
       setAdvanced({

@@ -64,6 +64,7 @@ describe("starting a blank map", () => {
     fireEvent.click(screen.getByRole("button", { name: "make blank" }));
     expect(JSON.parse(screen.getByRole("status").textContent ?? "")).toEqual({
       seedOutDir: "/maps/Flat/maps",
+      newProject: true,
       seedOpts: {
         maintexture: "/maps/Flat/texture.png",
         heightmap: "/maps/Flat/heightmap.png",
