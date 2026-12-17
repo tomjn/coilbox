@@ -119,10 +119,18 @@ export function useScenarioPlay() {
     }
   };
 
-  /** Why it cannot be played right now, and the download that would fix that. */
+  /**
+   * Why it cannot be played right now, and the download that would fix that.
+   * `missing` is true when its engine, game or map is not installed, also when
+   * there is no download to offer.
+   */
   const check = (
     scenario: Scenario,
-  ): { blocker: string | null; download: ScenarioDownload | null } => {
+  ): {
+    blocker: string | null;
+    missing: boolean;
+    download: ScenarioDownload | null;
+  } => {
     // An unreleased one has nothing to play, so nothing blocks it.
     const block = scenario.release ? null : blockFor(scenario);
     // An engine is only offered once a version to fetch is known.
@@ -131,6 +139,7 @@ export function useScenarioPlay() {
       (!block.needs.engine || engineOffer.kind === "download");
     return {
       blocker: block?.reason ?? null,
+      missing: block?.kind === "download",
       download:
         block && offered
           ? {
