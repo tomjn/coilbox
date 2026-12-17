@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import { Diamond, Download, Loader2, Play } from "lucide-react";
-import type { Ref } from "react";
+import { type Ref, useEffect, useRef } from "react";
 import { GameIcon } from "@/components/GameIcon";
 import type { ScenarioObjective } from "../../../scenario/model";
 import type { LoadedScenario } from "../../../scenario/storage";
@@ -61,11 +61,24 @@ export function ScenarioStage({
   const beside = placement === "beside";
 
   const off = download ? download.disabled : !!blocker;
+  const pressedFrom = useRef<Element>(null);
   const press = () => {
     if (off) return;
-    if (download) download.onClick();
-    else void openPlay(loaded);
+    if (download) {
+      pressedFrom.current = document.activeElement;
+      download.onClick();
+    } else void openPlay(loaded);
   };
+  // The download's drawer does not give focus back when it closes, so it goes
+  // back to the button or the tile it was opened from.
+  const downloading = !!download?.busy;
+  useEffect(() => {
+    const from = pressedFrom.current;
+    if (downloading || !from) return;
+    pressedFrom.current = null;
+    if (from instanceof HTMLElement && document.activeElement === document.body)
+      from.focus({ preventScroll: true });
+  }, [downloading]);
 
   return (
     <div className={cn("flex flex-1", !beside && "flex-col")}>
@@ -73,7 +86,7 @@ export function ScenarioStage({
         ref={ref}
         aria-label={scenario.name}
         className={cn(
-          "relative flex flex-col justify-end gap-4 px-6 py-4",
+          "relative flex flex-col justify-end gap-3 px-6 pb-4 pt-2",
           beside ? "w-lg shrink-0" : "max-w-lg flex-1",
         )}
       >
@@ -99,11 +112,11 @@ export function ScenarioStage({
         )}
 
         {objectives.length > 0 && (
-          <div className="flex flex-col gap-2 text-sm">
+          <div className="flex flex-col gap-1 text-sm">
             <h3 className="font-semibold">
               <Trans>Objectives</Trans>
             </h3>
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-1">
               {objectives.map(({ id, kind, text }) => (
                 <li key={id} className="flex gap-2">
                   <Diamond
@@ -133,11 +146,14 @@ export function ScenarioStage({
             <Trans>Map: {mapName}</Trans>
           </p>
         )}
-        {blocker && <p className="text-sm text-foreground/85">{blocker}</p>}
 
         {/* Kept at its height when there is nothing to press, as the campaign's
-            stage keeps it. */}
-        <div className="flex min-h-11 flex-wrap gap-3">
+            stage keeps it. The reason is read first and drawn after the button,
+            where it adds no line to the page. */}
+        <div className="flex min-h-11 flex-row-reverse items-center justify-end gap-4">
+          {blocker && (
+            <p className="min-w-0 text-sm text-foreground/85">{blocker}</p>
+          )}
           {!release && (
             // One button whatever it does, and marked rather than disabled, so
             // it keeps focus while a download runs and when Play replaces it.
@@ -146,7 +162,7 @@ export function ScenarioStage({
               onClick={press}
               className={cn(
                 BUTTON_CLASS,
-                "gap-2 aria-disabled:cursor-default aria-disabled:opacity-50",
+                "shrink-0 gap-2 aria-disabled:cursor-default aria-disabled:opacity-50",
               )}
             >
               {download?.busy ? (

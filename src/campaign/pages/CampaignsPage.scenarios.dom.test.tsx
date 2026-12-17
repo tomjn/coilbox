@@ -504,6 +504,27 @@ describe("a scenario that cannot be played", () => {
     await waitFor(() => expect(button("Play")).toBe(download));
     expect(document.activeElement).toBe(download);
   });
+
+  it.each([
+    ["the button", () => button("Download map").focus()],
+    ["a tile", () => tile(/^Alpha/).focus()],
+  ])("gives focus back to %s when the drawer closes", async (_, focus) => {
+    h.scan.data = scanOf([GAME], []);
+    let cancel = () => {};
+    h.ensureContent.mockReturnValue(
+      new Promise((resolve) => {
+        cancel = () => resolve({ ready: false });
+      }),
+    );
+    await show([scenario("Alpha")], at);
+    focus();
+    const from = document.activeElement as HTMLElement;
+    fireEvent.click(button("Download map"));
+    // As the drawer leaves it, taking focus and then going away.
+    from.blur();
+    await act(async () => cancel());
+    expect(document.activeElement).toBe(from);
+  });
 });
 
 describe("the keys", () => {
