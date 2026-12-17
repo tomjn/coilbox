@@ -2237,6 +2237,7 @@ describe("opening the engine at the moment shown", () => {
         game: undefined,
         startFrame: 88,
         paused: true,
+        about: { screen: "/", game: "Some Game 1.0", map: "Test Map" },
       },
     ]);
   });

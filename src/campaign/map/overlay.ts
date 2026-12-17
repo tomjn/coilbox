@@ -1,8 +1,8 @@
 import { t } from "@lingui/core/macro";
 import type { NodeEmphasis } from "../../conquest/galaxy3d/GalaxyView";
 import { type GalaxyDoc, NEUTRAL } from "../../conquest/model";
-import { hslToHex } from "../../lib/teamColor";
 import { RUN_DIM, TYPE_COLOR } from "../../runlite/galaxyAdapter";
+import { accentHex } from "../accent";
 import type { Campaign } from "../model";
 import type { MissionState } from "../progress";
 import { campaignRoute } from "./route";
@@ -30,16 +30,6 @@ export interface CampaignOverlay {
   emphasis: Map<string, NodeEmphasis>;
 }
 
-/** A campaign's `accent` is an `H S% L%` triple, which the map view cannot read. */
-function accentColor(accent: string | undefined): string {
-  const found = accent
-    ?.trim()
-    .match(/^(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%$/);
-  if (!found) return TYPE_COLOR.start;
-  const [h, s, l] = found.slice(1).map(Number);
-  return hslToHex(h % 360, Math.min(s, 100) / 100, Math.min(l, 100) / 100);
-}
-
 /**
  * The map document for the view, with the campaign's two factions in place of
  * the map's own. A new document rebuilds the scene, so this depends on nothing
@@ -55,7 +45,11 @@ export function campaignMapDoc(
     playableFactionIds: undefined,
     rules: undefined,
     factions: [
-      { id: CAMPAIGN_PLAYER, name: t`You`, color: accentColor(accent) },
+      {
+        id: CAMPAIGN_PLAYER,
+        name: t`You`,
+        color: accentHex(accent) ?? TYPE_COLOR.start,
+      },
       { id: CAMPAIGN_ENEMY, name: t`Enemies`, color: TYPE_COLOR.battle },
     ],
     nodes: map.nodes.map((node) => ({ ...node, owner: NEUTRAL })),

@@ -49,7 +49,7 @@ export function RunDifficulty({
           <ToggleGroupItem
             key={level}
             value={level}
-            className="rounded-md border border-border/60 px-4 data-[state=on]:border-primary data-[state=on]:bg-primary/10"
+            className="rounded-md border border-border/60 px-4 data-[state=on]:border-primary-ink data-[state=on]:bg-primary/10"
           >
             {DIFFICULTY_LABEL[level]}
           </ToggleGroupItem>

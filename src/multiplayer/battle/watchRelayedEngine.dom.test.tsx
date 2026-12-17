@@ -27,6 +27,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { LaunchEvent } from "@/play/bindings";
 import type { PlayTarget } from "@/play/config";
 import { PlayProvider } from "@/play/PlayProvider";
+import { runRecordOf } from "@/play/runAbout";
+import { battleRoomHref } from "./battleRoomKey";
 import { useBattleLaunch } from "./useBattleLaunch";
 
 /** The launch arguments the fake `play_launch` was handed, one per launch. */
@@ -199,6 +201,8 @@ it("names the run it started to the sidecar when the battle is relayed", async (
     }),
   );
   expect(mpWatchEngine).toHaveBeenCalledTimes(1);
+  // The battle's own room is the screen to go back to (issue #6210).
+  expect(runRecordOf(run.runId)?.about.screen).toBe(battleRoomHref(ALICE));
 });
 
 function Host({ onEngineStarted }: { onEngineStarted: () => void }) {

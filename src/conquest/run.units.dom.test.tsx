@@ -192,6 +192,12 @@ describe("a conquest carrying units from the unit builder", () => {
     expect(engineLaunch.mock.calls[0][1].config.gameType).toBe(
       "Coilbox conquest units",
     );
+    // The topbar goes back to this conquest and names the game, not the
+    // mutator (issue #6210).
+    expect(engineLaunch.mock.calls[0][1].about).toMatchObject({
+      screen: `/conquest/${encodeURIComponent(galaxy.id)}`,
+      game: "SplinterFaction 2.0",
+    });
     expect(result.current.leftOut).toEqual([
       "armap is not in SplinterFaction 2.0, so it does not build skyfort.",
     ]);

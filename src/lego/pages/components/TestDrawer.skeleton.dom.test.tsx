@@ -150,6 +150,8 @@ describe("TestDrawer and the skeleton overlay", () => {
     expect(toBattleConfig).toHaveBeenCalledWith(
       expect.objectContaining({ modOptions: { allowuserwidgets: "1" } }),
     );
+    // The game picked, not the scratch game written over it (issue #6210).
+    expect(launch.mock.calls[0]?.[1]?.about).toMatchObject({ game: GAME.name });
   });
 
   it("reads the options of the compatibility mutator's archive when the game's switch is on", async () => {

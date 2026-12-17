@@ -125,6 +125,7 @@ const {
       _kind: string,
       _opts: {
         config: { gameType: string; modOptions: unknown; compatBase?: string };
+        about?: unknown;
       },
     ) => ({ exitCode: 0 }),
   ),
@@ -353,6 +354,7 @@ describe("PlayLocallyButton", () => {
     expect(opts.config.modOptions).toEqual({
       tweakdefs: "ZG8geCA9IDUuNTU1NTU1MyBlbmQ",
     });
+    expect(opts.about).toMatchObject({ game: project.gameName });
     expect(
       screen.getByText(/1 typed value is written so the game's own Lua/),
     ).toBeTruthy();

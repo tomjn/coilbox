@@ -170,6 +170,7 @@ describe("Watch on an unverified engine", () => {
         replayPath="/replays/a.sdfz"
         engineVersion={RECORDED}
         watch={{ kind: "verify" }}
+        about={{ game: "Game 1", map: "Map 1" }}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /watch/i }));
@@ -178,6 +179,7 @@ describe("Watch on an unverified engine", () => {
       demoPath: "/replays/a.sdfz",
       executable: "/root/engine/folder/spring",
       dataDir: "/root",
+      about: { screen: "/", game: "Game 1", map: "Map 1" },
     });
   });
 });
