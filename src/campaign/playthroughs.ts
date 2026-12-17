@@ -90,6 +90,23 @@ export function deletePlaythrough(
 }
 
 /**
+ * Give `toId` the whole entry `fromId` has: every playthrough, which is active,
+ * and each one's wins, difficulty and saved variables. `fromId` keeps its entry.
+ * An entry for a campaign that is never saved does nothing, which is also what
+ * one left by a deleted campaign does. Returns `file` itself when `fromId` has
+ * not been played.
+ */
+export function copyCampaignProgress(
+  file: ProgressFile,
+  fromId: string,
+  toId: string,
+): ProgressFile {
+  const entry = file.campaigns[fromId];
+  if (!entry) return file;
+  return { ...file, campaigns: { ...file.campaigns, [toId]: entry } };
+}
+
+/**
  * Which replays a mission's battle history lists: the active playthrough's
  * attempts, and those recorded before replays carried a playthrough id.
  */

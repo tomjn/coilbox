@@ -121,6 +121,14 @@ export function useReplayUserState() {
     update(key, { provenance });
   };
 
+  /** Link every replay of campaign `fromId` to `toId`, in one write. */
+  const moveCampaign = (fromId: string, toId: string) => {
+    const next = moveReplayCampaign(latest, fromId, toId);
+    if (next === latest) return;
+    latest = next;
+    setState(latest);
+  };
+
   /** Every tag in use, sorted, for the filter dropdown. */
   const allTags = (): string[] => {
     const set = new Set<string>();
@@ -138,8 +146,39 @@ export function useReplayUserState() {
     setNote,
     setTags,
     setProvenance,
+    moveCampaign,
     allTags,
   };
+}
+
+/**
+ * The replay state with every campaign replay of `fromId` linked to `toId`
+ * instead, for a campaign replaced by a newer copy under a new id. Only the
+ * link changes, so notes, tags, stars and the rest stay. Returns `state` itself
+ * when no replay links to `fromId`.
+ */
+export function moveReplayCampaign(
+  state: Record<string, ReplayUserState>,
+  fromId: string,
+  toId: string,
+): Record<string, ReplayUserState> {
+  let moved = false;
+  const next: Record<string, ReplayUserState> = {};
+  for (const [filename, s] of Object.entries(state)) {
+    if (
+      s.provenance?.mode === "campaign" &&
+      s.provenance.campaignId === fromId
+    ) {
+      moved = true;
+      next[filename] = {
+        ...s,
+        provenance: { ...s.provenance, campaignId: toId },
+      };
+    } else {
+      next[filename] = s;
+    }
+  }
+  return moved ? next : state;
 }
 
 /**
