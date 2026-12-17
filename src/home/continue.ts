@@ -502,7 +502,9 @@ export function updateCandidate(
  * (issue #3378), until the player has finished it.
  *
  * Finished is the campaign progress file's answer, the same list the campaign
- * pages read, so there is no flag of this card's own to fall out of step. A
+ * pages read, so there is no flag of this card's own to fall out of step. With
+ * `progress` null, a file that could not be read, a campaign mission has no
+ * card, since nothing says it is unfinished (issue #6207). A
  * profile with no `start` key, or one naming a campaign that is not bundled,
  * resolves to no candidate and the page is the page it always was.
  *
@@ -512,7 +514,7 @@ export function updateCandidate(
  */
 export function startCandidate(
   start: StartResolution,
-  progress: ProgressFile,
+  progress: ProgressFile | null,
   now: number,
   wins: ScenarioWins = {},
 ): ResumeCandidate | undefined {
@@ -530,7 +532,7 @@ export function startCandidate(
       startScenario: scenario,
     };
   }
-  if (start.status !== "ok") return undefined;
+  if (start.status !== "ok" || !progress) return undefined;
   const { campaign, mission } = start;
   const done =
     activePlaythrough(progress, campaign.id)?.completedMissionIds ?? [];
@@ -763,7 +765,7 @@ export function useResume(): {
         campaigns.campaigns,
         startScenarios.scenarios,
       ),
-      progress.progress,
+      progress.error ? null : progress.progress,
       now,
       wins,
     ),

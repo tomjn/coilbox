@@ -49,6 +49,7 @@ import {
 } from "./components/MissionUnitPreview";
 import { PanoramaScroller } from "./components/PanoramaScroller";
 import { PhaseCard } from "./components/PhaseCard";
+import { ProgressUnreadable } from "./components/ProgressUnreadable";
 import { RunDifficulty } from "./components/RunDifficulty";
 import { useMissionUnit } from "./components/useMissionUnit";
 
@@ -80,7 +81,11 @@ function MissionBriefing({
   missionId?: string;
 }) {
   const { campaigns, loading } = useCampaigns();
-  const { progress, loading: progressLoading } = useCampaignProgress();
+  const {
+    progress,
+    loading: progressLoading,
+    error: progressError,
+  } = useCampaignProgress();
   const loaded = campaigns.find((c) => c.campaign.id === id);
   const mission = loaded?.campaign.missions.find((m) => m.id === missionId);
   const unmet = useCampaignLock(loaded, campaigns, progress);
@@ -89,6 +94,17 @@ function MissionBriefing({
     return (
       <div className="flex h-full flex-col p-4">
         <BackLink campaignId={id} missionId={missionId} />
+      </div>
+    );
+  }
+
+  // No Start: a result could not be saved. Before the lock, which would
+  // otherwise read as nothing finished.
+  if (progressError) {
+    return (
+      <div className="flex h-full flex-col gap-4 p-4">
+        <BackLink campaignId={id} missionId={missionId} />
+        <ProgressUnreadable error={progressError} />
       </div>
     );
   }

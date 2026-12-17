@@ -25,6 +25,7 @@ const h = vi.hoisted(() => ({
   unitUnavailable: false,
   views: [] as unknown[],
   builderOn: false,
+  progressError: null as string | null,
   match: undefined as ((p: ReplayProvenance) => boolean) | undefined,
   requires: undefined as { id: string; title: string }[] | undefined,
 }));
@@ -61,6 +62,7 @@ vi.mock("../campaigns", () => ({
   }),
   useCampaignProgress: () => ({
     progress: progressOf({ c1: { completedMissionIds: [], updatedAt: "" } }),
+    error: h.progressError,
   }),
 }));
 vi.mock("../run", () => ({ useMissionRun: () => h.run }));
@@ -169,6 +171,7 @@ beforeEach(() => {
   h.views.length = 0;
   h.unitUnavailable = false;
   h.builderOn = false;
+  h.progressError = null;
   h.requires = undefined;
   h.run = { needs: [], unfinished: null, phase: "briefing", leftOut: [] };
 });
@@ -303,5 +306,17 @@ describe("the briefing's difficulty picker", () => {
     h.run = { ...h.run, variesByDifficulty: true, ...state };
     open({}, { state: "none" });
     expect(picker().disabled).toBe(disabled);
+  });
+});
+
+describe("progress that cannot be read", () => {
+  it("shows why in place of the briefing", () => {
+    h.progressError = "progress.json is not valid JSON";
+    open({}, { state: "none" });
+
+    expect(screen.getByRole("alert").textContent).toMatch(
+      /could not be read.*progress\.json is not valid JSON/,
+    );
+    expect(screen.queryByRole("heading", { name: "Second" })).toBeNull();
   });
 });

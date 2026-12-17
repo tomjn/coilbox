@@ -23,6 +23,7 @@ const h = vi.hoisted(() => ({
   campaigns: [] as unknown[],
   progress: {} as object,
   builderOn: false,
+  progressError: null as string | null,
   reduceMotion: false,
   art: undefined as unknown,
 }));
@@ -31,7 +32,7 @@ vi.mock("../campaigns", () => ({
   useCampaignProgress: () => ({
     progress: readProgressFile(JSON.stringify(h.progress)),
     loading: false,
-    error: null,
+    error: h.progressError,
   }),
 }));
 vi.mock("../useCampaignArt", () => ({ useCampaignArt: () => h.art }));
@@ -131,10 +132,23 @@ const card = (name: string | RegExp) =>
 beforeEach(() => {
   h.progress = {};
   h.builderOn = false;
+  h.progressError = null;
   h.reduceMotion = false;
   h.art = { from: "cover", url: "a.png", video: false, onError: () => {} };
 });
 afterEach(cleanup);
+
+describe("progress that cannot be read", () => {
+  it("shows why, and nothing that reads as unplayed", () => {
+    h.progressError = "progress.json is not valid JSON";
+    show([campaign("a", "Beachhead")]);
+
+    expect(screen.getByRole("alert").textContent).toMatch(
+      /could not be read.*progress\.json is not valid JSON/,
+    );
+    expect(screen.queryByText("Beachhead")).toBeNull();
+  });
+});
 
 describe("the stage", () => {
   it("starts a campaign nobody has played", () => {

@@ -37,6 +37,7 @@ const h = vi.hoisted(() => ({
   reduceMotion: false,
   briefingState: undefined as unknown,
   builderOn: false,
+  progressError: null as string | null,
   source: "local",
   requires: undefined as { id: string; title: string }[] | undefined,
   campaign: {
@@ -66,6 +67,7 @@ vi.mock("../campaigns", () => ({
     progress: progressOf({
       c1: { completedMissionIds: ["m0"], updatedAt: "" },
     }),
+    error: h.progressError,
   }),
 }));
 vi.mock("../listing", () => ({ campaignSourceBadge: () => null }));
@@ -144,6 +146,7 @@ beforeEach(() => {
   h.views.length = 0;
   h.reduceMotion = false;
   h.builderOn = false;
+  h.progressError = null;
   h.source = "local";
   h.requires = undefined;
   h.campaign.accent = undefined;
@@ -350,5 +353,18 @@ describe("a locked campaign", () => {
     open({ state: "none" });
     expect(screen.queryByText(/Finish these campaigns/)).toBeNull();
     expect(screen.getByText("First")).toBeTruthy();
+  });
+});
+
+describe("progress that cannot be read", () => {
+  it("shows why in place of the missions, even for a locked campaign", () => {
+    h.progressError = "progress.json is not valid JSON";
+    h.requires = [{ id: "c0", title: "The first road" }];
+    open({ state: "none" });
+
+    expect(screen.getByRole("alert").textContent).toMatch(
+      /could not be read.*progress\.json is not valid JSON/,
+    );
+    expect(screen.queryByRole("list")).toBeNull();
   });
 });

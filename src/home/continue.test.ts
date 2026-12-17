@@ -663,6 +663,11 @@ describe("startCandidate", () => {
     ).toBeUndefined();
   });
 
+  it("is nothing when the progress file cannot be read", () => {
+    // Nothing says the mission is unfinished, so the card does not claim it.
+    expect(startCandidate(named(0), null, NOW)).toBeUndefined();
+  });
+
   it("offers the mission on a fresh install", () => {
     const c = startCandidate(named(0), noProgress, NOW);
     expect(c?.kind).toBe("start");

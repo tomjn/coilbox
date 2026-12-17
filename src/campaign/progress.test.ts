@@ -180,8 +180,22 @@ describe("readProgressFile", () => {
     ).toEqual({});
   });
 
-  it.each(["not json", "null", "[]", "{}"])("reads %s as empty", (json) => {
-    expect(readProgressFile(json)).toEqual(emptyProgressFile());
+  it("reads an object holding nothing as empty", () => {
+    expect(readProgressFile("{}")).toEqual(emptyProgressFile());
+  });
+
+  it.each([
+    "",
+    '{"campaigns":{"c":{"completedMissionIds":["a"',
+    "not json",
+    "null",
+    "[]",
+    '{"campaigns":[]}',
+    '{"finished":"c"}',
+    '{"campaigns":{"c":null}}',
+    '{"campaigns":{"c":{"activeId":"x","playthroughs":[null]}}}',
+  ])("refuses the damaged file %s", (json) => {
+    expect(() => readProgressFile(json)).toThrow(/progress\.json/);
   });
 });
 
