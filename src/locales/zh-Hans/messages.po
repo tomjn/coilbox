@@ -16035,7 +16035,7 @@ msgstr "取消下载 {label}"
 msgid "Cancel invite"
 msgstr "取消邀请"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Cancel launch"
 msgstr "取消启动"
@@ -23422,13 +23422,13 @@ msgstr "请在路由器中启用 UPnP 或 NAT-PMP，或将 <0/> 转发到 <1>{la
 msgid "encounters"
 msgstr "遭遇"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "End game"
 msgstr "结束游戏"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "End it for everybody"
 msgstr "为所有人结束"
@@ -29194,7 +29194,6 @@ msgstr ""
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
-#: src/play/InGameBadge.tsx
 #, fuzzy
 msgid "In game"
 msgstr "游戏中"
@@ -29225,6 +29224,7 @@ msgstr ""
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "In progress"
 msgstr "进行中"
@@ -30476,7 +30476,7 @@ msgstr "保留此预设未设置的选项"
 msgid "Keep out of water"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Keep playing"
 msgstr "继续游玩"
@@ -39762,6 +39762,10 @@ msgstr "打开对局列表。"
 msgid "Open the battle page"
 msgstr "打开对局页面"
 
+#: src/play/GameIndicator.tsx
+msgid "Open the battle room. {label}"
+msgstr ""
+
 #: src/downloads/pages/components/EngineUpload.tsx
 msgid "Open the build the hub has"
 msgstr ""
@@ -39847,6 +39851,10 @@ msgstr ""
 #, fuzzy
 msgid "Open the scenario"
 msgstr "打开场景"
+
+#: src/play/GameIndicator.tsx
+msgid "Open the screen that launched this game. {label}"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -45559,11 +45567,6 @@ msgstr "回位时间"
 msgid "Return to the galaxy"
 msgstr "返回银河"
 
-#: src/play/InGameBadge.tsx
-#, fuzzy
-msgid "Return to the game"
-msgstr "返回游戏"
-
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -50702,7 +50705,7 @@ msgstr "启动和停止"
 msgid "Starting fire state"
 msgstr "初始开火状态"
 
-#: src/play/InGameBadge.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "Starting game"
 msgstr "正在启动游戏"
@@ -56742,7 +56745,7 @@ msgstr "此游戏缺少其依赖的内容"
 msgid "This game names its units in <0>{unitsFile}</0> rather than in their definitions, so <1>{projectName}</1> goes into <2>language/{language}/coilbox.json</2> beside it. That is coilbox's own file, holding the names of the units coilbox put in this folder and nothing else. The game's own file is never opened for writing."
 msgstr "此游戏在 <0>{unitsFile}</0> 中为单位命名，而不是在其定义中，所以 <1>{projectName}</1> 会写入旁边的 <2>language/{language}/coilbox.json</2>。这是 coilbox 自己的文件，只包含 coilbox 放入此文件夹的单位名称。游戏自己的文件永远不会被打开写入。"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "This game runs through your machine's relay. Ending it here ends it for everybody playing in it, not just for you."
 msgstr "此游戏通过你机器上的中继运行。在这里结束游戏，会让所有正在游玩的人都结束，而不只是你。"
