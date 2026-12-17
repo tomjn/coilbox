@@ -154,6 +154,57 @@ pub fn read_smf_metal(path: &std::path::Path, at: &SmfMetal) -> Result<Vec<u8>, 
     Ok(bytes)
 }
 
+const OFF_NUM_EXTRA_HEADERS: usize = 76;
+/// The size of `SMFHeader`, which the extra headers follow.
+const HEADER_LEN: u64 = 80;
+/// `MEH_Vegetation`, the extra header that points at the grass map.
+const EXTRA_VEGETATION: i32 = 1;
+
+/// A compiled map's grass map: `mapx / 4` by `mapy / 4` bytes, one per 32 elmos,
+/// north row first. Found as `CSMFMapFile::ReadGrassMap` finds it, and `None`
+/// when the map has no vegetation header.
+pub fn read_smf_grass(path: &std::path::Path) -> Result<Option<(u32, u32, Vec<u8>)>, String> {
+    use std::io::{Read, Seek, SeekFrom};
+    let short = || "the SMF ends before its grass map does".to_string();
+    let mut file =
+        std::fs::File::open(path).map_err(|e| format!("could not open {}: {e}", path.display()))?;
+    let mut head = [0u8; HEADER_LEN as usize];
+    file.read_exact(&mut head)
+        .map_err(|_| "file too small to be an SMF".to_string())?;
+    let info = parse_smf_header(&head)?;
+    let count = i32::from_le_bytes(std::array::from_fn(|i| head[OFF_NUM_EXTRA_HEADERS + i]));
+    let mut at = HEADER_LEN;
+    for _ in 0..count {
+        let mut extra = [0u8; 12];
+        file.seek(SeekFrom::Start(at))
+            .and_then(|_| file.read_exact(&mut extra))
+            .map_err(|_| short())?;
+        let word = |o: usize| i32::from_le_bytes(std::array::from_fn(|i| extra[o + i]));
+        let (size, kind, pointer) = (word(0), word(4), word(8));
+        if kind != EXTRA_VEGETATION {
+            // The size counts its own two words.
+            if size < 8 {
+                break;
+            }
+            at += size as u64;
+            continue;
+        }
+        let (width, height) = ((info.mapx / 4).max(0) as u64, (info.mapy / 4).max(0) as u64);
+        let len = width.saturating_mul(height);
+        let start = u64::try_from(pointer).map_err(|_| short())?;
+        let size = file.metadata().map_err(|_| short())?.len();
+        if start.saturating_add(len) > size {
+            return Err(short());
+        }
+        let mut grass = vec![0u8; len as usize];
+        file.seek(SeekFrom::Start(start))
+            .and_then(|_| file.read_exact(&mut grass))
+            .map_err(|_| short())?;
+        return Ok(Some((width as u32, height as u32, grass)));
+    }
+    Ok(None)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
