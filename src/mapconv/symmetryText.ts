@@ -1,6 +1,7 @@
 /** What each symmetry kind is called in the picker and on the stage. */
 
 import { t } from "@lingui/core/macro";
+import type { MirrorKeep } from "./bindings";
 import type { Symmetry } from "./symmetry";
 
 /** The kind's name in the Symmetry section's picker. */
@@ -40,6 +41,28 @@ export function symmetryNote(symmetry: Symmetry): string {
       return t`Half turn`;
     case "quarterTurn":
       return t`Quarter turn`;
+  }
+}
+
+/** A side, half or quarter Make symmetric can keep. */
+export function keepLabel(keep: MirrorKeep): string {
+  switch (keep) {
+    case "west":
+      return t`West`;
+    case "east":
+      return t`East`;
+    case "north":
+      return t`North`;
+    case "south":
+      return t`South`;
+    case "northEast":
+      return t`North east`;
+    case "southWest":
+      return t`South west`;
+    case "northWest":
+      return t`North west`;
+    case "southEast":
+      return t`South east`;
   }
 }
 

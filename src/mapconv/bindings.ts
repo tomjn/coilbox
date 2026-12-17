@@ -940,6 +940,68 @@ export const mcCancel = defineCommand<
   { cancelled: boolean }
 >("coilbox-mapconv", "mc_cancel");
 
+/** Which side, half or quarter Make symmetric keeps. */
+export type MirrorKeep =
+  | "west"
+  | "east"
+  | "north"
+  | "south"
+  | "northEast"
+  | "southWest"
+  | "northWest"
+  | "southEast";
+
+/** The symmetry to apply and the side whose content stays. */
+export interface MirrorImageRule {
+  symmetry: string;
+  keep: MirrorKeep;
+}
+
+/** Which image of a run is being mirrored. */
+export interface MirrorProgress {
+  file: string;
+  index: number;
+  total: number;
+}
+
+/**
+ * Write a mirrored `-sym` copy beside each source image, leaving the originals.
+ * `blend` is in elmos and applies to the sources marked `heights`. `mcCancel`
+ * with the same `runId` stops it, leaving no copy.
+ */
+export const mcMirrorImages = defineCommand<
+  {
+    sources: { path: string; heights: boolean }[];
+    rule: MirrorImageRule;
+    blend: number;
+    worldWidth: number;
+    worldHeight: number;
+    runId: string;
+    onProgress: Channel<MirrorProgress>;
+  },
+  { files: string[] }
+>("coilbox-mapconv", "mc_mirror_images");
+
+/**
+ * The mirrored ground and heights at preview size, without writing into the
+ * map. `picture` and `heights` name files under `coilbox://mapconvthumb/`,
+ * the second holding `width * height` 16 bit words.
+ */
+export const mcMirrorPreview = defineCommand<
+  {
+    texture: string;
+    heightmap: string;
+    rule: MirrorImageRule;
+    blend: number;
+    worldWidth: number;
+    worldHeight: number;
+    textureMax: number;
+    heightMax: number;
+    runId: string;
+  },
+  { picture: string; width: number; height: number; heights: string }
+>("coilbox-mapconv", "mc_mirror_preview");
+
 /** Open a folder in the OS file manager (Finder/Explorer/file manager). */
 export const mcOpenPath = defineCommand<{ path: string }, { opened: boolean }>(
   "coilbox-mapconv",
@@ -994,3 +1056,58 @@ export const mcRemoveStartBoxes = defineCommand<
   { outDir: string },
   FeaturePlacerResult
 >("coilbox-mapconv", "mc_remove_start_boxes");
+
+/** A `list` option's item. */
+export interface MapOptionItem {
+  key: string;
+  name: string;
+  desc: string;
+}
+
+export const MAP_OPTION_TYPES = [
+  "bool",
+  "number",
+  "list",
+  "string",
+  "section",
+] as const;
+export type MapOptionType = (typeof MAP_OPTION_TYPES)[number];
+
+/** One entry of `mapoptions.lua`. Values are the text of the form's fields, and
+ *  empty text is a field left out. A `bool` default is `"1"` or `"0"`. */
+export interface MapOption {
+  key: string;
+  name: string;
+  desc: string;
+  type: MapOptionType;
+  def: string;
+  min: string;
+  max: string;
+  step: string;
+  maxlen: string;
+  items: MapOptionItem[];
+  section: string;
+}
+
+/** What the map's `mapoptions.lua` holds. */
+export interface MapOptionsFile {
+  /** Whether coilbox wrote it. */
+  own: boolean;
+  options: MapOption[];
+  /** The entries the engine would not take. */
+  skipped: string[];
+}
+
+/** Read `mapoptions.lua` at the root of the map that compiles into `outDir`.
+ *  `file` is null when there is none. */
+export const mcReadMapOptions = defineCommand<
+  { outDir: string },
+  { file: MapOptionsFile | null }
+>("coilbox-mapconv", "mc_read_map_options");
+
+/** Write `mapoptions.lua`. With no options it removes the file coilbox wrote. A
+ *  file coilbox did not write is only overwritten with `takeOver`. */
+export const mcWriteMapOptions = defineCommand<
+  { outDir: string; options: MapOption[]; takeOver: boolean },
+  FeaturePlacerResult
+>("coilbox-mapconv", "mc_write_map_options");

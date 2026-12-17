@@ -22,6 +22,7 @@ import {
   ImageIcon,
   Info,
   Layers,
+  ListChecks,
   Loader2,
   MapPin,
   Mountain,
@@ -93,6 +94,7 @@ import {
   mcWriteFeaturePlacer,
   mcWriteFeatures,
   mcWriteMapinfo,
+  mcWriteMapOptions,
   mcWriteMetalLayout,
   mcWriteMinimap,
   mcWriteSkybox,
@@ -145,6 +147,7 @@ import { useImageMetalGrid } from "../metalGrid";
 import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
+import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
 import type { Heights } from "../playability";
 import { type ProblemPlace, unfitSpotText } from "../problems";
 import { useMapProjects } from "../projects";
@@ -157,7 +160,7 @@ import {
   settleNoclamp,
 } from "../recompile";
 import { panoramaJpeg } from "../skyPanorama";
-import { useSourceHeights } from "../sourceHeights";
+import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
@@ -166,6 +169,7 @@ import {
   type CompileFeatures,
   useCompileFeatures,
 } from "../useCompileFeatures";
+import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useProblems } from "../useProblems";
@@ -187,6 +191,7 @@ import { FeatureToolProvider } from "./components/featureToolContext";
 import { GroundDetailSection } from "./components/GroundDetailSection";
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
 import { LayerSwitches } from "./components/LayerSwitches";
+import { MakeSymmetricFields } from "./components/MakeSymmetricFields";
 import {
   GameplayOptions,
   IdentityOptions,
@@ -197,6 +202,7 @@ import {
   TerrainTypeOptions,
   WaterOptions,
 } from "./components/MapinfoOptions";
+import { MapOptionsSection } from "./components/MapOptionsSection";
 import { MapPreview3D } from "./components/MapPreview3D";
 import { MapToolRail } from "./components/MapToolRail";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
@@ -349,6 +355,7 @@ type SectionKey =
   | "terrainTypes"
   | "starts"
   | "symmetry"
+  | "mapOptions"
   | "files"
   | "playability"
   | "other";
@@ -492,6 +499,11 @@ export default function CompilePage() {
   const [writingBoxes, setWritingBoxes] = useState(false);
   const [boxFile, setBoxFile] = useState<FeaturePlacerResult | null>(null);
   const [boxError, setBoxError] = useState<string | null>(null);
+  const [writingOptions, setWritingOptions] = useState(false);
+  const [optionsFile, setOptionsFile] = useState<FeaturePlacerResult | null>(
+    null,
+  );
+  const [optionsError, setOptionsError] = useState<string | null>(null);
   const [packaging, setPackaging] = useState(false);
   const [packageFormat, setPackageFormat] = useSetting<PackageFormat>(
     "mapconv.packageFormat",
@@ -591,6 +603,7 @@ export default function CompilePage() {
     !writingSplats &&
     !writingPlacer &&
     !writingBoxes &&
+    !writingOptions &&
     !writingLayout &&
     !packaging &&
     !installing &&
@@ -717,6 +730,8 @@ export default function CompilePage() {
     setPlacerError(null);
     setBoxFile(null);
     setBoxError(null);
+    setOptionsFile(null);
+    setOptionsError(null);
     setLayoutFile(null);
     setLayoutFileError(null);
     clearPackage();
@@ -771,6 +786,7 @@ export default function CompilePage() {
       if (writesBoxes) await writeStartBoxes(outDir);
       else if (mapDoc.doc.outputs.startBoxes !== undefined)
         await removeStartBoxes(outDir);
+      if (writesOptions) await writeMapOptions(outDir);
       const compiled = {
         smfPath: res.smfPath,
         outDir,
@@ -920,6 +936,31 @@ export default function CompilePage() {
       }
     } catch (e) {
       setBoxError(errorText(e));
+    }
+  }
+
+  /** Writes the map's options. Resolves to whether it ran. With `takeOver`, a
+   *  file coilbox did not write is replaced. */
+  async function writeMapOptions(
+    dir: string,
+    options = mapDoc.doc.mapOptions ?? [],
+    takeOver = false,
+  ): Promise<boolean> {
+    clearPackage();
+    setWritingOptions(true);
+    setOptionsFile(null);
+    setOptionsError(null);
+    try {
+      setOptionsFile(
+        await mcWriteMapOptions({ outDir: dir, options, takeOver }),
+      );
+      return true;
+    } catch (e) {
+      setOptionsError(errorText(e));
+      return false;
+    } finally {
+      setWritingOptions(false);
+      filesChanged();
     }
   }
 
@@ -1110,6 +1151,7 @@ export default function CompilePage() {
         return;
       if (writesLayout && !(await writeMetalLayout(result.outDir))) return;
       if (writesBoxes && !(await writeStartBoxes(result.outDir))) return;
+      if (writesOptions && !(await writeMapOptions(result.outDir))) return;
       if (!mapinfoResult && !(await writeMapinfo())) return;
       await packArchive(result);
     } catch (e) {
@@ -1136,6 +1178,7 @@ export default function CompilePage() {
     if (featureWay === "lua" && !(await writeFeatureLua(dir))) return false;
     if (writesLayout && !(await writeMetalLayout(dir))) return false;
     if (writesBoxes && !(await writeStartBoxes(dir))) return false;
+    if (writesOptions && !(await writeMapOptions(dir))) return false;
     return writeMapinfo(compiled);
   }
 
@@ -1380,6 +1423,8 @@ export default function CompilePage() {
     mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.startBoxes === true;
   // Switching the start box file off takes coilbox's away at once, as choosing
   // another way for the features does.
+  const writesOptions =
+    mapDoc.ready && docFolder !== "" && mapDoc.doc.mapOptions !== undefined;
   const lastBoxes = useRef({ folder: docFolder, on: writesBoxes });
   // biome-ignore lint/correctness/useExhaustiveDependencies: the switch is the trigger
   useEffect(() => {
@@ -1691,6 +1736,90 @@ export default function CompilePage() {
   const sourceHeights = heightSource.error
     ? { heights: null, error: heightSource.error, words: undefined }
     : readHeights;
+  // Make symmetric: its preview on the view, then the `-sym` copies (#6103).
+  const make = useMakeSymmetric({
+    symmetry,
+    sources: {
+      texture: maintexture,
+      heightmap: heightSource.path,
+      revision: heightSource.revision,
+      others: [
+        advanced.metalmap,
+        advanced.typemap,
+        advanced.vegmap,
+        advanced.minimap,
+        advanced.features,
+        advanced.mip1,
+        advanced.mip2,
+        advanced.mip3,
+      ].map((path) => path.trim()),
+    },
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+  });
+  // Stretched to the full range as the compile will, unless no-clamp is set.
+  const mirroredWords = make.preview?.heightWords;
+  const mirroredView = useMemo(
+    () =>
+      mirroredWords &&
+      compiledHeightGrid(
+        mirroredWords,
+        mirroredWords.width,
+        mirroredWords.height,
+        advanced.noclamp,
+      ),
+    [mirroredWords, advanced.noclamp],
+  );
+  // The run takes a while, so what it replaces is read when it ends.
+  const current = useRef({ doc: mapDoc.doc, mapinfo, advanced });
+  current.current = { doc: mapDoc.doc, mapinfo, advanced };
+  async function keepMirrored() {
+    setOutputOpen(true);
+    const done = await make.write();
+    if (!done) return;
+    const { doc, mapinfo: info, advanced: fields } = current.current;
+    const copy = (path: string) => done.copies.get(path.trim()) ?? path;
+    const beforeFields = { texture: maintexture, advanced: fields };
+    const afterFields = {
+      texture: copy(maintexture),
+      advanced: {
+        ...fields,
+        heightmap: done.copies.get(heightSource.path ?? "") ?? fields.heightmap,
+        metalmap: copy(fields.metalmap),
+        typemap: copy(fields.typemap),
+        vegmap: copy(fields.vegmap),
+        minimap: copy(fields.minimap),
+        features: copy(fields.features),
+        mip1: copy(fields.mip1),
+        mip2: copy(fields.mip2),
+        mip3: copy(fields.mip3),
+      },
+    };
+    const beforeRows = info.startRows;
+    const afterRows = beforeRows && mirrorStartRows(beforeRows, done.rule);
+    const nextDoc = mapDoc.ready ? mirrorDoc(doc, done.rule) : doc;
+    const place = (
+      to: typeof beforeFields,
+      startRows: MapinfoDraft["startRows"],
+    ) => {
+      setMaintexture(to.texture);
+      setAdvanced(to.advanced);
+      setMapinfo((m) => ({ ...m, startRows }));
+    };
+    place(afterFields, afterRows);
+    if (nextDoc !== doc) mapDoc.change(nextDoc);
+    history.push({
+      undo: () => {
+        place(beforeFields, beforeRows);
+        if (nextDoc !== doc) mapDoc.undo();
+      },
+      redo: () => {
+        place(afterFields, afterRows);
+        if (nextDoc !== doc) mapDoc.redo();
+      },
+    });
+    filesChanged();
+  }
   // The heights under the Sea level control while it is dragged, shown on the
   // view before they are written.
   const [seaPreview, setSeaPreview] = useState<HeightPair | null>(null);
@@ -1991,7 +2120,9 @@ export default function CompilePage() {
     layoutFileError ??
     layoutFile?.kept ??
     boxError ??
-    boxFile?.kept;
+    boxFile?.kept ??
+    optionsError ??
+    optionsFile?.kept;
   useEffect(() => {
     if (failure) setOutputOpen(true);
   }, [failure]);
@@ -2021,6 +2152,7 @@ export default function CompilePage() {
     writingSplats ||
     writingPlacer ||
     writingBoxes ||
+    writingOptions ||
     writingLayout;
   const testFailure =
     test.state === "failed"
@@ -2164,8 +2296,9 @@ export default function CompilePage() {
                             ? undefined
                             : heightSource.path
                         }
-                        heightWords={viewHeights.current}
+                        heightWords={mirroredView ?? viewHeights.current}
                         texturePath={maintexture}
+                        textureSrc={make.preview?.textureSrc}
                         minHeight={(seaPreview ?? formHeights).minHeight}
                         maxHeight={(seaPreview ?? formHeights).maxHeight}
                         // Dimensions arrive with the texture decode; the preview shows a
@@ -2624,6 +2757,31 @@ export default function CompilePage() {
                       disabled={!mapDoc.ready}
                       worldWidth={textureWidth}
                       worldHeight={textureHeight}
+                    >
+                      <MakeSymmetricFields
+                        make={make}
+                        disabled={!mapDoc.ready || running || writing}
+                      />
+                    </SymmetrySection>
+                  </Section>
+                  <Section
+                    title={t`Map options`}
+                    icon={ListChecks}
+                    {...section("mapOptions")}
+                  >
+                    <MapOptionsSection
+                      outDir={outDir}
+                      version={filesVersion}
+                      options={mapDoc.doc.mapOptions}
+                      onChange={(mapOptions) =>
+                        changeDoc({ ...mapDoc.doc, mapOptions })
+                      }
+                      onTakeOver={(mapOptions) => {
+                        changeDoc({ ...mapDoc.doc, mapOptions });
+                        void writeMapOptions(outDir, mapOptions, true);
+                      }}
+                      disabled={!mapDoc.ready || running || writingOptions}
+                      error={optionsError ?? optionsFile?.kept}
                     />
                   </Section>
                   <Section
@@ -2891,6 +3049,16 @@ export default function CompilePage() {
                           {boxError ?? boxFile?.kept}
                         </p>
                       )}
+                      {optionsFile && optionsFile.written.length > 0 && (
+                        <p className="mt-2 text-sm">
+                          <Trans>Wrote the map options</Trans>
+                        </p>
+                      )}
+                      {(optionsError ?? optionsFile?.kept) && (
+                        <p className="mt-2 break-words text-sm text-destructive">
+                          {optionsError ?? optionsFile?.kept}
+                        </p>
+                      )}
                       {splatError && (
                         <p className="mt-2 break-words text-sm text-destructive">
                           {splatError}
@@ -2929,6 +3097,31 @@ export default function CompilePage() {
                         {runError}
                       </AlertDescription>
                     </Alert>
+                  )}
+                  {make.busy === "write" && (
+                    <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-sm">
+                      <Loader2
+                        size={14}
+                        className="shrink-0 motion-safe:animate-spin"
+                      />
+                      <span role="status" className="mr-auto min-w-0 break-all">
+                        {make.progress ? (
+                          <Trans>
+                            Mirroring image {make.progress.index} of{" "}
+                            {make.progress.total}, {make.progress.file}
+                          </Trans>
+                        ) : (
+                          <Trans>Mirroring the images</Trans>
+                        )}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={make.cancelWrite}
+                      >
+                        <Square /> <Trans>Cancel</Trans>
+                      </Button>
+                    </div>
                   )}
                   <div className="min-h-0 flex-1 overflow-auto bg-card/20 p-4">
                     {logLines.length === 0 ? (
@@ -2996,6 +3189,24 @@ export default function CompilePage() {
             </Button>
             <ProblemsButton problems={problems} onShow={showProblem} />
             <span className="mr-auto" />
+            {make.preview && (
+              <>
+                <span className="text-xs text-muted-foreground">
+                  <Trans>Symmetry preview</Trans>
+                </span>
+                <Button size="sm" onClick={() => void keepMirrored()}>
+                  <Trans>Keep</Trans>
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={make.discard}
+                  disabled={make.busy === "write"}
+                >
+                  <Trans>Cancel</Trans>
+                </Button>
+              </>
+            )}
             {running ? (
               <Button size="sm" variant="outline" onClick={cancel}>
                 <Square /> <Trans>Cancel</Trans>
@@ -3005,7 +3216,7 @@ export default function CompilePage() {
                 size="sm"
                 variant={result ? "outline" : "default"}
                 onClick={run}
-                disabled={!canRun}
+                disabled={!canRun || make.busy === "write"}
               >
                 <Play className="fill-current" /> <Trans>Compile</Trans>
               </Button>
@@ -3119,6 +3330,20 @@ export default function CompilePage() {
                     <VectorSquare /> <Trans>Write start boxes</Trans>
                   </Button>
                 )}
+                {writesOptions && result && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start"
+                    onClick={() => {
+                      setWriteMenuOpen(false);
+                      void writeMapOptions(result.outDir);
+                    }}
+                    disabled={writingOptions || packaging}
+                  >
+                    <ListChecks /> <Trans>Write map options</Trans>
+                  </Button>
+                )}
               </PopoverContent>
             </Popover>
             <BarTip
@@ -3143,6 +3368,7 @@ export default function CompilePage() {
                   writingSplats ||
                   writingPlacer ||
                   writingBoxes ||
+                  writingOptions ||
                   writingLayout ||
                   installing
                 }

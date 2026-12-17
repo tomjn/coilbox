@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
+import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -25,7 +26,10 @@ export function SymmetrySection({
   disabled,
   worldWidth,
   worldHeight,
+  children,
 }: {
+  /** What the chosen kind can do, below the choice. */
+  children?: ReactNode;
   doc: MapDoc;
   change: (next: MapDoc) => void;
   /** No project folder to save the choice in, or it has not been read yet. */
@@ -91,6 +95,7 @@ export function SymmetrySection({
           <Trans>Mirror what I place</Trans>
         </Label>
       </div>
+      {children}
     </div>
   );
 }
