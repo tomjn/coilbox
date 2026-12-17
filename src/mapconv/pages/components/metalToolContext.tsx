@@ -14,7 +14,7 @@ export interface MetalToolState {
   /** The index in the document's `metalSpots` of the selected spot. */
   selected: number | null;
   select: (index: number | null) => void;
-  /** The text of the amount a new spot is given. Empty when none was typed. */
+  /** The text of the amount a new spot is given. Empty when the field was cleared. */
   amount: string;
   setAmount: (text: string) => void;
   /** How many clicks on the ground found no amount, so the panel can ask. */
