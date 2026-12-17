@@ -2,7 +2,7 @@
 
 A **scenario** is authored content the engine plays: where the units start, what the zones are, what happens when the player reaches one, what they are being asked to do, and who says what along the way. Coilbox's campaigns stop at the engine boundary, so a campaign mission on its own is a skirmish setup with a briefing over it. A scenario is the other half, and it runs inside the game.
 
-The **Scenario builder** is hidden until you turn on **Mission builders** in Settings > General. It then appears in the sidebar as Campaign builder > **Scenarios**. A scenario you can play also shows up under Play > **Scenarios**.
+The **Scenario builder** is hidden until you turn on **Mission builders** in Settings > General. It then appears in the sidebar as Campaign builder > **Scenarios**. A scenario players can play also shows up under Play > **Scenarios**.
 
 Two things to know before you spend an evening on this:
 
@@ -36,6 +36,18 @@ The question a packaged `.sd7` or `.sdz` is asked is whether the mission is alre
 ## Author a scenario
 
 Go to **Campaign builder > Scenarios** and press **New scenario**. Give it a name and, if you like, a description.
+
+### Keep a scenario back until it is ready
+
+Under the description, **Status** says whether players can play the scenario. **Ready** is where it starts. Pick **Draft** while you are working on it, or **Coming soon** to tell players about it early. **What players see** then decides whether the Scenarios page lists it with that label and no Play button (**Locked**), or leaves it out (**Hidden**).
+
+![The Status field set to Draft, with What players see beside it set to Hidden.](/screenshots/release-status.jpg)
+
+**Test in game** works whatever the status is. You can share a scenario that is not Ready as a code, a link or a file, so somebody else can work on it, but you cannot publish it to the community hub. Hidden does not take anything out of what you share, and versions of coilbox from before this setting offer the scenario as an ordinary one.
+
+The scenario builder's list shows the label on each row, with **Hidden** beside it when players do not see the scenario. A Ready scenario with no game or map also has a **Draft** label there, and players do not see that one either.
+
+Campaign missions have the same setting. A mission made from a scenario starts with the scenario's status and keeps its own after that. See [Release missions over time](campaigns.md#release-missions-over-time).
 
 ### Set the game and map
 
@@ -410,7 +422,7 @@ The button is disabled with a reason for the things you have to fix elsewhere: n
 
 Both the editor's drawer and the player's offer a difficulty, for a scenario that varies by one. See [Difficulty](#difficulty).
 
-**Play > Scenarios** is the player-facing half. It lists every scenario that names a game and a map, with its contents, and gives each one a **Play** button that runs the same pipeline. It also has its own **Import**, so a scenario someone sent you can be brought in and played without Mission builders or the editor. The sidebar item is hidden until at least one scenario is ready to play.
+**Play > Scenarios** is the player-facing half. It lists every Ready scenario that names a game and a map, with its contents, and gives each one a **Play** button that runs the same pipeline. A Locked scenario is listed with its label and no button. It also has its own **Import**, so a scenario someone sent you can be brought in and played without Mission builders or the editor. The sidebar item is hidden until there is at least one scenario to list.
 
 A player is told the same facts as an author in different words. "Install it from Content" is something anyone can do, so it is said either way, while "set the scenario up on a game you have", the test mutator and mission runtime versions are the author's and are not shown on the Scenarios page at all. A player is told that coilbox sets up what the game needs and leaves their copy of it alone.
 
@@ -430,7 +442,7 @@ The other way to ship one is to attach it to a campaign mission and bundle the c
 
 A [distribution profile](distribution-profile.md) can hand out scenarios the same way it hands out campaigns. Share the scenario, choose **Export as file**, and drop the `.json` into the portable `.coilbox/scenarios/` folder beside the executable, with any name you like. Coilbox lists it alongside the player's own, marked **Bundled**.
 
-A bundled scenario is read-only:
+The scenario's [status](#keep-a-scenario-back-until-it-is-ready) travels with the file, so you can ship one as Coming soon. A bundled scenario is read-only:
 
 - It plays from **Play > Scenarios** exactly as any other scenario does. Its dialogue portraits and voice clips travel inside the export file and are written out the first time it is played, so its radio messages have their pictures and voices.
 - It cannot be edited or deleted. Opening its editor route says so instead of opening the editor, and the Scenario builder row has no Edit and no Delete.
