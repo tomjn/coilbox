@@ -7,7 +7,13 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Drawer } from "@picoframe/frame";
 import { Check, History, Plus, Trash2 } from "lucide-react";
-import { type ComponentProps, useId, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { describeError } from "@/i18n/uiError";
 import { ErrorBanner } from "../../../content/pages/components/states";
@@ -89,6 +95,15 @@ function Playthroughs({ campaign }: { campaign: Campaign }) {
   // Takes focus when the control that had it goes away, so that keys are not
   // read by the page behind.
   const body = useRef<HTMLDivElement>(null);
+
+  // A game starting disables the control with focus, and a browser then moves
+  // focus to the document body, where the page behind reads the keys.
+  useLayoutEffect(() => {
+    const on = document.activeElement;
+    if (blocked && (on === document.body || body.current?.contains(on))) {
+      body.current?.focus();
+    }
+  }, [blocked]);
 
   const playthroughs = [...campaignPlaythroughs(progress, campaign.id)].sort(
     (a, b) => playedAt(b) - playedAt(a),
@@ -242,7 +257,11 @@ function PlaythroughRow({
   ).length;
   // The file is not validated, so an unknown level is left out.
   const difficulty = DIFFICULTIES.find((l) => l === playthrough.difficulty);
-  const when = relativeTime(playthrough.updatedAt);
+  // A new run's date is when it was made, which is not a time it was played.
+  const played =
+    playthrough.lastPlayedMissionId !== undefined ||
+    playthrough.completedMissionIds.length > 0;
+  const when = played ? relativeTime(playthrough.updatedAt) : null;
 
   return (
     <li className="flex items-center gap-2">

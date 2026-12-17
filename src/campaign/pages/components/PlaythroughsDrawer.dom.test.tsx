@@ -134,13 +134,38 @@ describe("the list", () => {
         c1: {
           activeId: "a",
           playthroughs: [
-            { id: "a", completedMissionIds: [], difficulty: "brutal" },
+            {
+              id: "a",
+              completedMissionIds: [],
+              lastPlayedMissionId: "m1",
+              difficulty: "brutal",
+            },
           ],
         },
       },
     };
     await open();
     expect(rows()[0].textContent).toBe("0 of 2 missionsActive");
+  });
+
+  it("gives no date played to a run with no mission played", async () => {
+    await open();
+    await act(async () => press("New playthrough"));
+
+    expect(rows()[0].textContent).not.toContain("Last played");
+    expect(rows()[1].textContent).toContain("Last played");
+  });
+
+  it("gives the date of a run that has only lost", async () => {
+    const file = two();
+    Object.assign(file.campaigns.c1.playthroughs[1], {
+      completedMissionIds: [],
+      lastPlayedMissionId: "m1",
+    });
+    h.file = file;
+    await open();
+
+    expect(rows()[0].textContent).toContain("Last played");
   });
 
   it("has no button for a campaign nobody has played", async () => {
@@ -334,6 +359,28 @@ describe.each([
     ] as HTMLButtonElement[];
     expect(actions).toHaveLength(5);
     expect(actions.every((a) => a.disabled)).toBe(true);
+  });
+});
+
+describe("a game starting with the drawer open", () => {
+  // happy-dom leaves focus on a disabled button. The webview moves it to the
+  // body, so both are tried.
+  it.each([
+    ["has focus", () => {}],
+    ["has lost focus", () => (document.activeElement as HTMLElement).blur()],
+  ])("takes focus from a row that %s", async (_, lose) => {
+    const view = await open();
+    const row = rows()[1];
+    row.focus();
+    lose();
+
+    h.play = { running: false, starting: true };
+    view.rerender(<PlaythroughsButton campaign={campaign} />);
+
+    expect(row.disabled).toBe(true);
+    const focused = document.activeElement as HTMLElement;
+    expect(focused).not.toBe(row);
+    expect(screen.getByRole("dialog").contains(focused)).toBe(true);
   });
 });
 
