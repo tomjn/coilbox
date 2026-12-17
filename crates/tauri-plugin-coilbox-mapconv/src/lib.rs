@@ -15,6 +15,7 @@ mod inspect;
 mod install;
 mod luapatch;
 mod map_doc;
+mod map_options;
 mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_settings;
@@ -1755,6 +1756,42 @@ async fn mc_remove_start_boxes(out_dir: String) -> CliResult {
     )
 }
 
+/// `mc_read_map_options` reads `mapoptions.lua` at the root of the map that
+/// compiles into `out_dir`. `file` is null when the map has no such file.
+#[tauri::command]
+async fn mc_read_map_options(out_dir: String) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        map_options::read(archive::archive_root(Path::new(&out_dir)))
+    })
+    .await
+    {
+        Ok(Ok(file)) => CliResult::ok(serde_json::json!({ "file": file })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("map options task failed: {e}")),
+    }
+}
+
+/// `mc_write_map_options` writes `options` as `mapoptions.lua` at the map's
+/// root. With no options it removes the file coilbox wrote. An author's own file
+/// is only overwritten with `take_over`.
+#[tauri::command]
+async fn mc_write_map_options(
+    out_dir: String,
+    options: Vec<map_options::MapOption>,
+    take_over: bool,
+) -> CliResult {
+    placer_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            map_options::write(
+                archive::archive_root(Path::new(&out_dir)),
+                &options,
+                take_over,
+            )
+        })
+        .await,
+    )
+}
+
 fn placer_result(done: Result<Result<placer::Placement, String>, tauri::Error>) -> CliResult {
     match done {
         Ok(Ok(placement)) => match serde_json::to_value(placement) {
@@ -1781,6 +1818,35 @@ async fn mc_create_project(parent: String, name: String, texture: String) -> Cli
         Ok(Ok(c)) => CliResult::ok(json!({
             "folder": c.folder.to_string_lossy(),
             "texture": c.texture.to_string_lossy(),
+        })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("project task failed: {e}")),
+    }
+}
+
+/// `mc_create_blank_project` starts a flat map: it makes `<parent>/<name>` and
+/// writes a ground picture in `colour` and a level heightmap into it. Returns
+/// `{ folder, texture, heightmap }`.
+#[tauri::command]
+async fn mc_create_blank_project(
+    parent: String,
+    name: String,
+    width: u32,
+    height: u32,
+    colour: [u8; 3],
+) -> CliResult {
+    if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&parent)) {
+        return CliResult::err(e);
+    }
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        project::create_blank_project(Path::new(&parent), &name, width, height, colour)
+    })
+    .await;
+    match result {
+        Ok(Ok(made)) => CliResult::ok(json!({
+            "folder": made.folder.to_string_lossy(),
+            "texture": made.texture.to_string_lossy(),
+            "heightmap": made.heightmap.to_string_lossy(),
         })),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("project task failed: {e}")),
@@ -2213,6 +2279,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_gadget_handler,
             mc_install_map,
             mc_create_project,
+            mc_create_blank_project,
             mc_read_map_doc,
             mc_write_map_doc,
             mc_read_metal_layout,
@@ -2229,6 +2296,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_feature_placer,
             mc_remove_feature_placer,
             mc_read_start_boxes,
+            mc_read_map_options,
+            mc_write_map_options,
             mc_file_stamps,
             mc_write_start_boxes,
             mc_remove_start_boxes,

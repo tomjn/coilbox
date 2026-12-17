@@ -5693,6 +5693,10 @@ msgstr "{skipped, plural, one {# file in the zip was left out, because a map doe
 msgid "{skipped, plural, one {# part of the file draws points or lines, which a Spring model has no way to hold, so it has been left out.} other {# parts of the file draw points or lines, which a Spring model has no way to hold, so they have been left out.}}"
 msgstr "{skipped, plural, one {# part of the file draws points or lines, which a Spring model has no way to hold, so it has been left out.} other {# parts of the file draw points or lines, which a Spring model has no way to hold, so they have been left out.}}"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "{skipped, plural, one {Taking it over drops # entry.} other {Taking it over drops # entries.}}"
+msgstr "{skipped, plural, one {Taking it over drops # entry.} other {Taking it over drops # entries.}}"
+
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 msgid "{skippedCount} could not be deleted: {firstSkipped}"
 msgstr "{skippedCount} could not be deleted: {firstSkipped}"
@@ -9405,6 +9409,10 @@ msgstr "Add it anyway"
 msgid "Add it from its GitHub repo again to get it back."
 msgstr "Add it from its GitHub repo again to get it back."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add item"
+msgstr "Add item"
+
 #: src/skins/SkinsSettings.tsx
 msgid "Add its zip file again to get it back."
 msgstr "Add its zip file again to get it back."
@@ -9433,6 +9441,10 @@ msgstr "Add note for {name}"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 msgid "Add objective"
 msgstr "Add objective"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add option"
+msgstr "Add option"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Add private note"
@@ -10512,6 +10524,10 @@ msgstr "Another invite is still open. Answer or close it, then open this link ag
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "Another link is still open. Answer or close it, then open this link again."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Another option has this key."
+msgstr "Another option has this key."
 
 #: src/play/botName.ts
 msgid "Another player already has this name."
@@ -11992,6 +12008,10 @@ msgstr "black smoke"
 #: src/lego/pages/components/NewUnitPopover.tsx
 msgid "Blank"
 msgstr "Blank"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Blank map"
+msgstr "Blank map"
 
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "Blend in (s)"
@@ -17323,6 +17343,7 @@ msgstr "default"
 
 #: src/content/pages/components/DownloadFolders.tsx
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/profile/SettingsSection.tsx
 #: src/sound/SoundSettings.tsx
 msgid "Default"
@@ -17873,6 +17894,7 @@ msgstr "Describe it instead"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
@@ -18631,6 +18653,10 @@ msgstr "Drag to add features. Shift drag removes them."
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
+msgstr "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
+
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "drag to pan · scroll to zoom · right-drag to tilt"
 msgstr "drag to pan · scroll to zoom · right-drag to tilt"
@@ -19187,6 +19213,10 @@ msgstr "Ellipsoid"
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "elmos"
 msgstr "elmos"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "elmos above the sea"
+msgstr "elmos above the sea"
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
@@ -22391,6 +22421,10 @@ msgstr "Ground"
 msgid "Ground ambient"
 msgstr "Ground ambient"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Ground colour"
+msgstr "Ground colour"
+
 #: src/content/engineSettingText.ts
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Ground detail"
@@ -22408,6 +22442,10 @@ msgstr "Ground flash"
 #: src/content/unitFieldNotes.ts
 msgid "Ground friction"
 msgstr "Ground friction"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Ground height"
+msgstr "Ground height"
 
 #: src/content/unitFieldNotes.ts
 msgid "Ground mark depth"
@@ -22714,6 +22752,7 @@ msgstr "height"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
 msgid "Height"
@@ -23483,6 +23522,10 @@ msgstr "How the game itself looks, sounds and handles."
 msgid "how the larger heightmap is shrunk"
 msgstr "how the larger heightmap is shrunk"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "How the lobby shows it"
+msgstr "How the lobby shows it"
+
 #: src/content/pages/components/MapAggregate.tsx
 msgid "How the sides were arranged"
 msgstr "How the sides were arranged"
@@ -23712,6 +23755,10 @@ msgstr "Image"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Image {0} of {1}."
 msgstr "Image {0} of {1}."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Image files"
+msgstr "Image files"
 
 #: src/campaign/pages/components/CampaignImage.tsx
 msgid "Image from game files"
@@ -24028,6 +24075,10 @@ msgstr "In game"
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
 msgid "In game widget"
 msgstr "In game widget"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "in map size units"
+msgstr "in map size units"
 
 #: src/content/engineSettingText.ts
 msgid "In milliseconds."
@@ -24749,6 +24800,22 @@ msgstr "Italic"
 msgid "Item"
 msgstr "Item"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n}"
+msgstr "Item {n}"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} description"
+msgstr "Item {n} description"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} key"
+msgstr "Item {n} key"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} name"
+msgstr "Item {n} name"
+
 #: src/content/pages/components/HubGamePreview.tsx
 msgid "Items"
 msgstr "Items"
@@ -25163,6 +25230,7 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "Kept, because they were changed after the last export:"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Key"
 msgstr "Key"
 
@@ -26022,6 +26090,7 @@ msgid "Links"
 msgstr "Links"
 
 #: src/lego/pages/components/Inventory.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "List"
 msgstr "List"
 
@@ -26436,6 +26505,10 @@ msgstr "Long name"
 #: src/content/pages/ReplaysPage.tsx
 msgid "Longest"
 msgstr "Longest"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Longest length"
+msgstr "Longest length"
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Longest time without a kill"
@@ -26933,6 +27006,8 @@ msgid "Map of {mapName}"
 msgstr "Map of {mapName}"
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/play/presetParts.ts
 msgid "Map options"
@@ -27342,6 +27417,10 @@ msgstr "Max slope"
 msgid "Max slope (degrees)"
 msgstr "Max slope (degrees)"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Maximum"
+msgstr "Maximum"
+
 #: src/content/unitFieldNotes.ts
 msgid "Maximum in play"
 msgstr "Maximum in play"
@@ -27673,6 +27752,10 @@ msgstr "Minimap of {mapName}"
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 msgid "Minimap of {mapTitle}"
 msgstr "Minimap of {mapTitle}"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Minimum"
+msgstr "Minimum"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Minimum colour"
@@ -28439,6 +28522,7 @@ msgstr "mysql program"
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -28523,6 +28607,10 @@ msgstr "Name or key"
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Name the map, pick where its folder goes and its texture."
 msgstr "Name the map, pick where its folder goes and its texture."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Name the map, pick where its folder goes, its size and its ground."
+msgstr "Name the map, pick where its folder goes, its size and its ground."
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "Name this copy"
@@ -29082,6 +29170,7 @@ msgstr "Nightmare"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 msgid "No"
 msgstr "No"
@@ -30393,6 +30482,10 @@ msgstr "No script found, so the unit opens with the animation presets."
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "No scripts here."
 msgstr "No scripts here."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "No section"
+msgstr "No section"
 
 #: src/lego/rerollPart.ts
 msgid "No seed from {first} to {last} found another compound part that fits. Try again or change it by hand."
@@ -31847,6 +31940,7 @@ msgstr "nowhere yet"
 msgid "number"
 msgstr "number"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Number"
 msgstr "Number"
@@ -36434,6 +36528,10 @@ msgstr "Remove {item}"
 msgid "Remove {itemLabel} from queue"
 msgstr "Remove {itemLabel} from queue"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove {label}"
+msgstr "Remove {label}"
+
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 msgid "Remove {label} from this build menu"
 msgstr "Remove {label} from this build menu"
@@ -36521,6 +36619,10 @@ msgstr "Remove from favourites"
 #: src/downloads/pages/ActivityPage.tsx
 msgid "Remove from queue"
 msgstr "Remove from queue"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove item {n}"
+msgstr "Remove item {n}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "Remove login"
@@ -36772,6 +36874,7 @@ msgstr "Renders"
 msgid "Reopen the seed and rules this project was made from, to change one and replay it"
 msgstr "Reopen the seed and rules this project was made from, to change one and replay it"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 msgid "Reorder {label}, {position} of {total}"
 msgstr "Reorder {label}, {position} of {total}"
@@ -38810,6 +38913,10 @@ msgstr "Seconds to return to rest when it stops. Empty uses the unit's time."
 msgid "section"
 msgstr "section"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Section"
+msgstr "Section"
+
 #: src/workshop/pages/components/CommandPalette.tsx
 msgid "Sections"
 msgstr "Sections"
@@ -40345,6 +40452,10 @@ msgstr "Shown beside the briefing card: a still image, a looping muted video, or
 msgid "Shown over the unit"
 msgstr "Shown over the unit"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Shown under"
+msgstr "Shown under"
+
 #: src/general/pages/SettingsSection.tsx
 msgid "Shows how many frames a second each 3D view draws, in its bottom right corner."
 msgstr "Shows how many frames a second each 3D view draws, in its bottom right corner."
@@ -41527,6 +41638,10 @@ msgstr "Start conquest"
 msgid "Start editing"
 msgstr "Start editing"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Start from"
+msgstr "Start from"
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Start from the starter"
 msgstr "Start from the starter"
@@ -41831,6 +41946,7 @@ msgstr "Stays upright"
 msgid "steady load"
 msgstr "steady load"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "Step"
 msgstr "Step"
@@ -42342,6 +42458,10 @@ msgstr "Take off and land"
 msgid "Take only the parts you want. Everything you leave unticked stays as you have it."
 msgstr "Take only the parts you want. Everything you leave unticked stays as you have it."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Take over mapoptions.lua"
+msgstr "Take over mapoptions.lua"
+
 #: src/lego/pages/components/ScriptTab.tsx
 msgid "Take ownership of this script"
 msgstr "Take ownership of this script"
@@ -42707,6 +42827,7 @@ msgstr "Testing a scenario here leaves its compiled mission in the game folder. 
 msgid "text"
 msgstr "text"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Text"
 msgstr "Text"
@@ -46877,6 +46998,14 @@ msgstr "This map could not be opened."
 msgid "This map could not be read."
 msgstr "This map could not be read."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has its own mapoptions.lua, shown read only. Taking it over rewrites it, and the comments and code in it are lost."
+msgstr "This map has its own mapoptions.lua, shown read only. Taking it over rewrites it, and the comments and code in it are lost."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has no options."
+msgstr "This map has no options."
+
 #: src/placement/LayoutControls.tsx
 msgid "This map has no water on it: nothing on it is below the waterline, and its lowest ground is {lowest} elmos. Every building here that needs water is refused wherever it stands, marked in cyan. This blueprint wants a map with a coast rather than a different spot on this one."
 msgstr "This map has no water on it: nothing on it is below the waterline, and its lowest ground is {lowest} elmos. Every building here that needs water is refused wherever it stands, marked in cyan. This blueprint wants a map with a coast rather than a different spot on this one."
@@ -48614,6 +48743,10 @@ msgstr "two spots are {distance} elmos apart, at {ax}, {az} and {bx}, {bz}"
 #: src/lego/proposePlan.ts
 msgid "Two wheels on one side are the same distance front to back, so which axle each is on is unknown and no plan is proposed."
 msgstr "Two wheels on one side are the same distance front to back, so which axle each is on is unknown and no plan is proposed."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Type"
+msgstr "Type"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 msgid "Type {username} to confirm"
@@ -51318,6 +51451,7 @@ msgid "width"
 msgstr "width"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Width"
 msgstr "Width"
@@ -51722,6 +51856,10 @@ msgid "Write loader"
 msgstr "Write loader"
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Write map options"
+msgstr "Write map options"
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Write mapinfo.lua"
 msgstr "Write mapinfo.lua"
 
@@ -51894,6 +52032,10 @@ msgid "Wrote the features as Lua"
 msgstr "Wrote the features as Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the map options"
+msgstr "Wrote the map options"
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the start boxes"
 msgstr "Wrote the start boxes"
 
@@ -51972,10 +52114,12 @@ msgstr "yellow star"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 msgid "Yes"
 msgstr "Yes"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Yes or no"
 msgstr "Yes or no"

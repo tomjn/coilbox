@@ -6666,6 +6666,7 @@ dependencies = [
  "coilbox-thumb-cache",
  "image",
  "picoframe-core",
+ "png",
  "serde",
  "serde_json",
  "sevenz-rust2",

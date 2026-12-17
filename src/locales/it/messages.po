@@ -6933,6 +6933,10 @@ msgstr "{skipped, plural, one {# file nello zip è stato escluso, perché una ma
 msgid "{skipped, plural, one {# part of the file draws points or lines, which a Spring model has no way to hold, so it has been left out.} other {# parts of the file draw points or lines, which a Spring model has no way to hold, so they have been left out.}}"
 msgstr "{skipped, plural, one {# parte del file disegna punti o linee, che un modello Spring non può contenere, quindi è stata esclusa.} other {# parti del file disegnano punti o linee, che un modello Spring non può contenere, quindi sono state escluse.}}"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "{skipped, plural, one {Taking it over drops # entry.} other {Taking it over drops # entries.}}"
+msgstr ""
+
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #, fuzzy
 msgid "{skippedCount} could not be deleted: {firstSkipped}"
@@ -11423,6 +11427,10 @@ msgstr "Aggiungilo comunque"
 msgid "Add it from its GitHub repo again to get it back."
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add item"
+msgstr ""
+
 #: src/skins/SkinsSettings.tsx
 msgid "Add its zip file again to get it back."
 msgstr ""
@@ -11457,6 +11465,10 @@ msgstr "Aggiungi una nota per {name}"
 #, fuzzy
 msgid "Add objective"
 msgstr "Aggiungi obiettivo"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add option"
+msgstr ""
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -12762,6 +12774,10 @@ msgstr "C’è ancora un altro invito aperto. Rispondi o chiudilo, poi apri di n
 #, fuzzy
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "C’è ancora un altro link aperto. Rispondi o chiudilo, poi apri di nuovo questo link."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Another option has this key."
+msgstr ""
 
 #: src/play/botName.ts
 msgid "Another player already has this name."
@@ -14557,6 +14573,10 @@ msgstr "fumo nero"
 #, fuzzy
 msgid "Blank"
 msgstr "Vuoto"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Blank map"
+msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -21006,6 +21026,7 @@ msgstr "predefinita"
 
 #: src/content/pages/components/DownloadFolders.tsx
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/profile/SettingsSection.tsx
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -21669,6 +21690,7 @@ msgstr "Descrivila invece"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
@@ -22570,6 +22592,10 @@ msgstr ""
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "drag to pan · scroll to zoom · right-drag to tilt"
@@ -23237,6 +23263,10 @@ msgstr "Ellissoide"
 #, fuzzy
 msgid "elmos"
 msgstr "elmo"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "elmos above the sea"
+msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
@@ -27115,6 +27145,10 @@ msgstr "Terreno"
 msgid "Ground ambient"
 msgstr "Ambiente del terreno"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Ground colour"
+msgstr ""
+
 #: src/content/engineSettingText.ts
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Ground detail"
@@ -27135,6 +27169,10 @@ msgstr "Lampo a terra"
 #, fuzzy
 msgid "Ground friction"
 msgstr "Attrito al suolo"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Ground height"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27500,6 +27538,7 @@ msgstr "altezza"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #, fuzzy
@@ -28436,6 +28475,10 @@ msgstr "Come appare, suona e si controlla il gioco stesso."
 msgid "how the larger heightmap is shrunk"
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "How the lobby shows it"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "How the sides were arranged"
@@ -28707,6 +28750,10 @@ msgstr "Immagine"
 #. placeholder {1}: converting.total
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Image {0} of {1}."
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Image files"
 msgstr ""
 
 #: src/campaign/pages/components/CampaignImage.tsx
@@ -29091,6 +29138,10 @@ msgstr "In gioco"
 #, fuzzy
 msgid "In game widget"
 msgstr "Widget in gioco"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "in map size units"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "In milliseconds."
@@ -29966,6 +30017,22 @@ msgstr "Corsivo"
 msgid "Item"
 msgstr "Elemento"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n}"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} description"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} key"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} name"
+msgstr ""
+
 #: src/content/pages/components/HubGamePreview.tsx
 msgid "Items"
 msgstr ""
@@ -30473,6 +30540,7 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "Mantenuti, perché modificati dopo l’ultima esportazione:"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Key"
 msgstr "Keyframe"
@@ -31524,6 +31592,7 @@ msgid "Links"
 msgstr "Link"
 
 #: src/lego/pages/components/Inventory.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "List"
 msgstr "Elenco"
@@ -32025,6 +32094,10 @@ msgstr ""
 #, fuzzy
 msgid "Longest"
 msgstr "La più lunga"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Longest length"
+msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Longest time without a kill"
@@ -32610,6 +32683,8 @@ msgid "Map of {mapName}"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/play/presetParts.ts
 #, fuzzy
@@ -33097,6 +33172,10 @@ msgstr "Pendenza massima"
 msgid "Max slope (degrees)"
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Maximum"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Maximum in play"
@@ -33491,6 +33570,10 @@ msgstr "Minimappa di {mapName}"
 #, fuzzy
 msgid "Minimap of {mapTitle}"
 msgstr "Minimappa di {mapTitle}"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Minimum"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Minimum colour"
@@ -34412,6 +34495,7 @@ msgstr ""
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -34511,6 +34595,10 @@ msgstr "Nome o chiave"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Name the map, pick where its folder goes and its texture."
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Name the map, pick where its folder goes, its size and its ground."
 msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -35192,6 +35280,7 @@ msgstr "Incubo"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
 msgid "No"
@@ -36801,6 +36890,10 @@ msgstr "Nessuno script trovato, quindi l’unità si apre con le animazioni prei
 #, fuzzy
 msgid "No scripts here."
 msgstr "Nessuno script qui."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "No section"
+msgstr ""
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -38576,6 +38669,7 @@ msgstr "ancora da nessuna parte"
 msgid "number"
 msgstr "numero"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Number"
 msgstr ""
@@ -44140,6 +44234,10 @@ msgstr "Rimuovi {item}"
 msgid "Remove {itemLabel} from queue"
 msgstr "Rimuovi {itemLabel} dalla coda"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove {label}"
+msgstr ""
+
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
 msgid "Remove {label} from this build menu"
@@ -44246,6 +44344,10 @@ msgstr "Rimuovi dai preferiti"
 #, fuzzy
 msgid "Remove from queue"
 msgstr "Rimuovi dalla coda"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove item {n}"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -44553,6 +44655,7 @@ msgstr "Render"
 msgid "Reopen the seed and rules this project was made from, to change one and replay it"
 msgstr "Riapri il seme e le regole da cui è nato questo progetto, per cambiarne una e rigenerarlo"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
 msgid "Reorder {label}, {position} of {total}"
@@ -47021,6 +47124,10 @@ msgstr "Secondi per tornare a riposo quando si ferma. Vuoto usa il tempo dell’
 msgid "section"
 msgstr "sezione"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Section"
+msgstr ""
+
 #: src/workshop/pages/components/CommandPalette.tsx
 #, fuzzy
 msgid "Sections"
@@ -48879,6 +48986,10 @@ msgstr "Mostrato accanto alla scheda del briefing: un’immagine fissa, un video
 msgid "Shown over the unit"
 msgstr "Mostrato sopra l’unità"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Shown under"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Shows how many frames a second each 3D view draws, in its bottom right corner."
@@ -50293,6 +50404,10 @@ msgstr "Inizia la Conquista"
 msgid "Start editing"
 msgstr "Inizia a modificare"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Start from"
+msgstr ""
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Start from the starter"
@@ -50664,6 +50779,7 @@ msgstr "Resta dritta"
 msgid "steady load"
 msgstr "carico costante"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "Step"
@@ -51288,6 +51404,10 @@ msgstr "Decolla e atterra"
 msgid "Take only the parts you want. Everything you leave unticked stays as you have it."
 msgstr "Prendi solo le parti che vuoi. Tutto ciò che lasci deselezionato resta com’è."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Take over mapoptions.lua"
+msgstr ""
+
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
 msgid "Take ownership of this script"
@@ -51722,6 +51842,7 @@ msgstr "Provare uno scenario qui lascia la sua missione compilata nella cartella
 msgid "text"
 msgstr "testo"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Text"
 msgstr ""
@@ -56758,6 +56879,14 @@ msgstr "Impossibile aprire questa mappa."
 msgid "This map could not be read."
 msgstr "Impossibile leggere questa mappa."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has its own mapoptions.lua, shown read only. Taking it over rewrites it, and the comments and code in it are lost."
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has no options."
+msgstr ""
+
 #: src/placement/LayoutControls.tsx
 #, fuzzy
 msgid "This map has no water on it: nothing on it is below the waterline, and its lowest ground is {lowest} elmos. Every building here that needs water is refused wherever it stands, marked in cyan. This blueprint wants a map with a coast rather than a different spot on this one."
@@ -58881,6 +59010,10 @@ msgstr "due punti distano {distance} elmos, in {ax}, {az} e {bx}, {bz}"
 #, fuzzy
 msgid "Two wheels on one side are the same distance front to back, so which axle each is on is unknown and no plan is proposed."
 msgstr "Due ruote sullo stesso lato sono alla stessa distanza tra davanti e dietro, quindi non si sa su quale asse sia ciascuna e nessun piano viene proposto."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Type"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -62121,6 +62254,7 @@ msgid "width"
 msgstr "larghezza"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
@@ -62608,6 +62742,10 @@ msgid "Write loader"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Write map options"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Write mapinfo.lua"
 msgstr "Scrivi mapinfo.lua"
@@ -62813,6 +62951,10 @@ msgid "Wrote the features as Lua"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the map options"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the start boxes"
 msgstr ""
 
@@ -62905,11 +63047,13 @@ msgstr "stella gialla"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
 msgid "Yes"
 msgstr "Sì"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Yes or no"
 msgstr ""

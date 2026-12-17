@@ -666,6 +666,23 @@ export const mcCreateProject = defineCommand<
 >("coilbox-mapconv", "mc_create_project");
 
 /**
+ * Start a flat map: make `<parent>/<name>/maps` and write `texture.png`, in
+ * `colour`, and a level 16-bit `heightmap.png` into `<parent>/<name>`. `width`
+ * and `height` are map size units, even numbers from 2 to 32. Fails when that
+ * folder already exists.
+ */
+export const mcCreateBlankProject = defineCommand<
+  {
+    parent: string;
+    name: string;
+    width: number;
+    height: number;
+    colour: [number, number, number];
+  },
+  { folder: string; texture: string; heightmap: string }
+>("coilbox-mapconv", "mc_create_blank_project");
+
+/**
  * Read `<folder>/coilbox-map.json`, what an author placed on the map. `text` is
  * null when the project has no file yet. See `mapDoc.ts` for the shape.
  */
@@ -1026,3 +1043,58 @@ export const mcRemoveStartBoxes = defineCommand<
   { outDir: string },
   FeaturePlacerResult
 >("coilbox-mapconv", "mc_remove_start_boxes");
+
+/** A `list` option's item. */
+export interface MapOptionItem {
+  key: string;
+  name: string;
+  desc: string;
+}
+
+export const MAP_OPTION_TYPES = [
+  "bool",
+  "number",
+  "list",
+  "string",
+  "section",
+] as const;
+export type MapOptionType = (typeof MAP_OPTION_TYPES)[number];
+
+/** One entry of `mapoptions.lua`. Values are the text of the form's fields, and
+ *  empty text is a field left out. A `bool` default is `"1"` or `"0"`. */
+export interface MapOption {
+  key: string;
+  name: string;
+  desc: string;
+  type: MapOptionType;
+  def: string;
+  min: string;
+  max: string;
+  step: string;
+  maxlen: string;
+  items: MapOptionItem[];
+  section: string;
+}
+
+/** What the map's `mapoptions.lua` holds. */
+export interface MapOptionsFile {
+  /** Whether coilbox wrote it. */
+  own: boolean;
+  options: MapOption[];
+  /** The entries the engine would not take. */
+  skipped: string[];
+}
+
+/** Read `mapoptions.lua` at the root of the map that compiles into `outDir`.
+ *  `file` is null when there is none. */
+export const mcReadMapOptions = defineCommand<
+  { outDir: string },
+  { file: MapOptionsFile | null }
+>("coilbox-mapconv", "mc_read_map_options");
+
+/** Write `mapoptions.lua`. With no options it removes the file coilbox wrote. A
+ *  file coilbox did not write is only overwritten with `takeOver`. */
+export const mcWriteMapOptions = defineCommand<
+  { outDir: string; options: MapOption[]; takeOver: boolean },
+  FeaturePlacerResult
+>("coilbox-mapconv", "mc_write_map_options");
