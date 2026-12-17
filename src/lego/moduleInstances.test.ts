@@ -1,8 +1,8 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { runLuajit } from "../lib/runLuajit";
 import { type AnimPreset, presetById } from "./animPresets";
 import { addBuildArm, BUILD_ARM_ID } from "./buildArm";
 import {
@@ -22,14 +22,13 @@ import { reparentPiece } from "./reparent";
 
 /** Whether luajit compiles `lua`, as `luaScript.test.ts` checks it. */
 function luaCompiles(lua: string): boolean {
-  const result = spawnSync(
-    "luajit",
+  const result = runLuajit(
     [
       "-e",
       "local src = io.read('*a'); local f, err = loadstring(src); " +
         "if not f then io.stderr:write(err); os.exit(1) end os.exit(0)",
     ],
-    { input: lua },
+    lua,
   );
   return result.status === 0;
 }

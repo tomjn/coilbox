@@ -1,9 +1,9 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import { isRole, presetById, unmetRequirements } from "./animPresets";
 import { checkBalance, SAME_POSITION } from "./balance";
 import {
@@ -281,11 +281,11 @@ for key in pairs(turned) do out[#out + 1] = key end
 table.sort(out)
 io.write(table.concat(out, "\\n"))
 `;
-  const result = spawnSync("luajit", ["-e", harness], { input: lua });
+  const result = runLuajit(["-e", harness], lua);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
-  return result.stdout.toString().split("\n").filter(Boolean);
+  return result.stdout.split("\n").filter(Boolean);
 }
 
 function fromPlan(

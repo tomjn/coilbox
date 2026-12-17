@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { isLuaIdentifier, luaLiteral, luaString } from "./lua";
+import { runLuajit } from "./runLuajit";
 
 /**
  * What luajit makes of the literal, as JSON, or the error it refused with.
@@ -43,10 +43,7 @@ function readBack(lua: string): unknown {
     end
     io.write(dump(value))
   `;
-  const result = spawnSync("luajit", ["-e", script], {
-    input: lua,
-    encoding: "utf8",
-  });
+  const result = runLuajit(["-e", script], lua);
   if (result.status !== 0) throw new Error(result.stderr);
   return JSON.parse(result.stdout);
 }

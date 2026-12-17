@@ -1,6 +1,5 @@
-import { spawnSync } from "node:child_process";
-
 import { describe, expect, it } from "vitest";
+import { runLuajit } from "../lib/runLuajit";
 import { mirrorLimits, withLimits, yawArc } from "./jointLimits";
 import { buildLuaScript } from "./luaScript";
 import { mirrorPiece } from "./mirror";
@@ -100,12 +99,11 @@ function StartThread() end
 ${script}
 ${driver}
 `;
-  const result = spawnSync("luajit", ["-"], { input: harness });
+  const result = runLuajit(["-"], harness);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}\n${harness}`);
+    throw new Error(`luajit failed: ${result.stderr}\n${harness}`);
   }
   return result.stdout
-    .toString()
     .trim()
     .split("\n")
     .map((line) => {
@@ -265,11 +263,10 @@ COB = {}
 ${script}
 script.StartBuilding(${heading}, ${pitch})
 `;
-    const result = spawnSync("luajit", ["-"], { input: harness });
-    if (result.status !== 0) throw new Error(result.stderr.toString());
+    const result = runLuajit(["-"], harness);
+    if (result.status !== 0) throw new Error(result.stderr);
     return Object.fromEntries(
       result.stdout
-        .toString()
         .trim()
         .split("\n")
         .map((line) => {

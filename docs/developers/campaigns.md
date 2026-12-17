@@ -16,10 +16,10 @@ The **Campaign builder** is hidden until you turn on **Mission builders** in Set
 
 1. **Turn on Mission builders** in Settings > General. **Campaign builder** now appears in the sidebar (it lives in its own group, not under Play).
 2. **Set up a skirmish preset first.** A mission reuses a Singleplayer preset as its starting point, so go to **Play > Singleplayer**, configure the map, game, AI opponents, teams and mod options you want, and save it as a preset (the presets drawer, button next to Spectate).
-3. **Create a campaign** — Campaign builder > New. Give it a title; optionally add a campaign icon, background image, portrait cover and the campaigns a player must finish first.
+3. **Create a campaign** — Campaign builder > New. Give it a title; optionally add a campaign icon, background image, portrait [cover](#give-a-campaign-a-cover) and the [campaigns a player must finish first](#require-other-campaigns-first).
 4. **Add a mission** and open its editor. Attach the preset from step 2 — this **snapshots** its whole setup into the mission (see the note below). Then write the mission's briefing, objectives, and add any media.
 5. **Repeat** for each mission. Missions play in the order you list them.
-6. **Play-test** from the Campaigns list (visible once the campaign exists). Each mission launches like a normal skirmish; on exit Coilbox works out win/loss.
+6. **Play-test** from **Play > Campaigns**, which is in the sidebar once a campaign exists. Select your campaign's card, then **Start**. Each mission launches like a normal skirmish; on exit Coilbox works out win/loss.
 7. **Export** the campaign to a single `.json` to share it, or bundle it into a distribution (both below).
 
 A mission's skirmish setup is a **snapshot**: when you attach a preset to a mission, its full configuration (map, game, participants, start positions, mod options) is copied in at that point. Editing the source preset later does not change missions that already used it — a campaign always plays the setup it was authored with.
@@ -207,6 +207,97 @@ A player without the map gets the campaign as a list. A notice above the mission
 
 A generated map with a style the player's coilbox cannot build is shown the same way, with a notice that this version of coilbox cannot draw the map.
 
+## How a campaign looks on the Campaigns page
+
+Players choose a campaign on the **Campaigns** page. The selected campaign's picture fills the page, and a row of portrait cards along the bottom shows the campaigns for one game. [Find your way around the Campaigns page](../players/campaigns-and-scenarios.md#find-your-way-around-the-campaigns-page) describes what the player sees there.
+
+### Give a campaign a cover
+
+The cover is the picture on the campaign's card.
+
+1. Open the campaign in Campaign builder and expand **Presentation**.
+2. Under **Cover**, select **Choose image** and pick a file. The preview shows how the card crops it.
+
+Cards are three units wide and four tall. A picture of another shape is cropped evenly from both sides, or from the top and bottom. Coilbox scales a cover down to fit 2560 by 1440 pixels when you choose it, so 1080 by 1440 is the largest portrait cover that keeps its size. The campaign's title covers the bottom of the card, so keep faces and lettering away from there. A cover is a still image. A video does not work.
+
+A campaign with no cover still gets a picture. Coilbox uses the first of these it finds:
+
+| | On the card | Filling the page |
+| --- | --- | --- |
+| 1 | the cover | the background, image or video |
+| 2 | the background, if it is an image | the cover |
+| 3 | the first mission's panorama, if it is an image | the first mission's panorama, if it is an image |
+| 4 | the picture of the first mission's map | the picture of the first mission's map |
+| 5 | the game's banner | the game's banner |
+| 6 | a pattern coilbox draws | a pattern coilbox draws |
+
+Coilbox skips the panorama when the first mission shows its map or a unit there in 3D. It skips the map's picture when the player does not have the map, and the banner when the campaign is [listed under Other](#which-game-a-campaign-is-listed-under).
+
+The icon is not used on this page. The player sees it on the campaign's own page.
+
+### Give a campaign its own colour
+
+A campaign can have an accent colour. Coilbox uses it for the campaign's progress bars on the Campaigns page, for the main buttons and the links on the campaign's own page and its briefings, and for the pattern it draws when there is no picture.
+
+Campaign builder has no field for it. Open the exported file in a text editor and set the campaign's `accent` to a hue, a saturation and a lightness, such as `"accent": "28 90% 55%"`. A campaign without one uses the player's own theme colour.
+
+### Which game a campaign is listed under
+
+When a player has campaigns for more than one game, the Campaigns page has a button for each game. You do not choose the game. Coilbox works it out.
+
+- A campaign [shipped inside a game](#ship-a-campaign-inside-your-game) is listed under that game, whatever its missions use.
+- Any other campaign is listed under the game that all its missions use. Two versions of one game count as the same game.
+- A campaign with no missions, with missions on different games, or with a mission that has no game chosen, is listed under **Other**.
+
+Within a game, a campaign comes after the ones it requires. Apart from that, the player's own campaigns come first, then bundled ones, then the game's. Each of those has the most recently edited first, by the `updatedAt` date in its file.
+
+## Require other campaigns first
+
+You can keep a campaign locked until the player has finished others, such as the first part of a story.
+
+1. Open the campaign in Campaign builder and expand **Presentation**.
+2. Under **Requires**, select **Add campaign**. A drawer lists your other campaigns, the bundled ones and those inside your installed games.
+3. Select the campaign the player must finish first.
+
+Add as many as you need. The player has to finish all of them. A campaign counts as finished when the player has won every mission that is not skippable, in any one playthrough.
+
+The drawer leaves out any campaign that already requires this one, because two campaigns cannot each wait for the other. If you write such a loop into the files by hand, coilbox ignores it and both are open. In Campaign builder's list, a padlock marks each campaign that starts locked.
+
+### What the player sees
+
+A locked campaign has a grey card with a padlock. Selecting it shows "Finish these campaigns to unlock this one:" with the title of each campaign still to finish. The campaign has no Start button, and its missions and briefings cannot be opened from anywhere else in coilbox.
+
+If the player does not have a required campaign, its title is shown with "(not installed)" and the campaign stays locked. So ship both campaigns together, or tell players where to get the first one.
+
+Once the player has finished a campaign, coilbox remembers it. Deleting the playthrough, or the campaign itself, does not lock anything again.
+
+### Test a campaign that is locked
+
+You do not have to finish the first campaign to test the second. While **Mission builders** is on in Settings > General, your own locked campaigns have an **Open anyway** button. Their missions and briefings open as normal.
+
+![The Campaigns page with the locked campaign Last Light selected. It names two campaigns to finish, The Long Coast and Embers of Arcadia, and the second is marked not installed. The Open anyway button is underneath.](/screenshots/campaigns-page-open-anyway.jpg)
+
+The button is only on campaigns you made or imported. Bundled campaigns and those inside a game have to be unlocked by playing. To test one of those, use your own copy in Campaign builder.
+
+### How a requirement finds its campaign
+
+A requirement names the other campaign by its lineage id, which is the `id` it had when it was first made. Its title can change without breaking anything.
+
+- Export and import keep the lineage id. Import gives the campaign a new `id`, and stores the first one as `lineageId`. So a player can import both of your campaigns, and finishing the first unlocks the second.
+- Duplicate does not keep it. A copy is a new campaign with a lineage id of its own, so finishing the copy does not unlock anything that requires the original. The copy still has the original's own requirements.
+
+If you replace the first part of a story with a duplicate you have edited, open the second part and add the new one under Requires in its place.
+
+In the campaign's file, the requirements look like this:
+
+```json
+"requires": [
+  { "id": "act-one", "title": "The landing" }
+]
+```
+
+`id` is the required campaign's `lineageId`, or its `id` if it has no `lineageId`. `title` is what a player sees when they do not have that campaign.
+
 ## Export and import
 
 A campaign can be exported to a single `.json` file (Campaign builder > a campaign > Export) for sharing. The export format:
@@ -247,7 +338,7 @@ Each file in `campaigns/` is an exported campaign, dropped in as-is: export from
 
 To ship **audio or video** (which can't be embedded), reference the files by relative path from `.coilbox/` — a `"local"` media reference such as `{ "kind": "local", "path": "briefings/intro.mp4" }` for a panorama, voiceover or cutscene, or `![](images/art.jpg)` inline in a Markdown briefing — and place the files under `.coilbox/` alongside the campaign. These paths resolve the same way as [distribution-profile](distribution-profile.md) welcome-screen media. If a name in a Markdown briefing has a space in it, wrap it in angle brackets, as in `![](<images/my art.jpg>)`.
 
-Bundled campaigns show up in the Campaigns list marked read-only (no edit/delete in the builder) but otherwise play exactly like local ones, and their progress is tracked the same way.
+Bundled campaigns are on the Campaigns page with a Bundled label. They are read-only (no edit/delete in the builder) but otherwise play exactly like local ones, and their progress is tracked the same way.
 
 A profile can name a bundled campaign as where a new player starts, which puts a card for it on the home page. See [`start`](distribution-profile.md#start-object). [Teaching your game](teaching-your-game.md) walks through the whole route.
 
@@ -255,7 +346,7 @@ One exception: a bundled campaign whose missions carry a [scenario](scenarios.md
 
 ## Ship a campaign inside your game
 
-A game can carry its own campaigns. Anyone who installs the game and opens coilbox finds them in the Campaigns list, in the order you wrote them, with no distribution and no import. This works for a loose `.sdd` folder, a packaged `.sdz` or `.sd7`, and a rapid install.
+A game can carry its own campaigns. Anyone who installs the game and opens coilbox finds them on the Campaigns page under that game, with no distribution and no import. This works for a loose `.sdd` folder, a packaged `.sdz` or `.sd7`, and a rapid install.
 
 Put each campaign in its own folder under `campaigns/` at the root of the game:
 
@@ -276,6 +367,37 @@ Media goes beside `campaign.json`. A `"file"` reference in the document, such as
 
 A Markdown briefing can use the same files inline. `![](landing.jpg)` shows `landing.jpg` from the campaign's folder, and an audio or video file name shows a player. Give the bare file name. Coilbox does not read folders inside the campaign folder, so `![](briefings/landing.jpg)` does not load. If a name has a space in it, wrap it in angle brackets, as in `![](<first landing.jpg>)`.
 
+### A cover and required campaigns in a game
+
+If you set these in Campaign builder, the export already holds them. You can also write them in `campaign.json` yourself. Here the second part of a story requires the first:
+
+```
+<your game>/
+  campaigns/
+    act-one/
+      campaign.json    # "id": "act-one"
+      cover.jpg
+    act-two/
+      campaign.json    # "id": "act-two", requires "act-one"
+      cover.jpg
+```
+
+In `act-two/campaign.json`, beside the `title` and `missions`:
+
+```json
+"id": "act-two",
+"cover": { "kind": "file", "file": "cover.jpg" },
+"requires": [
+  { "id": "act-one", "title": "The landing" }
+]
+```
+
+`cover` names an image in the same folder. See [Give a campaign a cover](#give-a-campaign-a-cover) for the shape, and for what players see without one.
+
+Each entry in `requires` gives the `id` in the required campaign's own `campaign.json`. That is the `id` field in the file, not the folder's name. If the file also has a `lineageId`, either one works. This is only so for a campaign inside a game. To require a bundled campaign or a player's own, use its `lineageId` when it has one.
+
+On the Campaigns page, a campaign comes after the ones it requires, so act one is before act two. Campaigns that do not require each other are in order of `updatedAt`, the newest first.
+
 ### Units from the unit builder in a game
 
 A game's campaign can bring [units from the unit builder](#units-from-the-unit-builder). There is nothing extra to ship. Attach the units in Campaign builder, export the campaign and save the file as `campaign.json`. The export holds each unit's `unit.json` and textures inside it, so the game needs no unit folders, and coilbox does not read loose unit files from the campaign's folder.
@@ -286,9 +408,9 @@ Coilbox stores the copies under `campaign/units/<campaign id>/` in its data fold
 
 A campaign in a game is read-only. Coilbox never writes into the game, and the campaign has no Edit or Delete in Campaign builder. Players can still Duplicate it to get an editable copy, and Export it.
 
-Progress is kept in coilbox's own data folder, keyed by the campaign's `id`, the same as any other campaign. Nothing is written to the game. Keep the `id` the same between releases of your game, or players lose their place.
+Progress is kept in coilbox's own data folder, keyed by the campaign's `id`, the same as any other campaign. Nothing is written to the game. Keep the `id` the same between releases of your game, or players lose their place and what finishing it had unlocked.
 
-If a player has a local campaign with the same `id`, for example one they imported, coilbox lists theirs and not the game's. If two installed games ship a campaign with the same `id`, only the first is listed.
+If a distribution bundles a campaign with the same `id`, coilbox lists that one and not the game's. A copy the player imports gets a new `id`, so it is listed as well as the game's. If two installed games ship a campaign with the same `id`, only the first is listed.
 
 ## How coilbox detects a win or a loss
 
