@@ -1,5 +1,4 @@
-import { spawnSync } from "node:child_process";
-
+import { runLuajit } from "../lib/runLuajit";
 import {
   type LegoAction,
   type LegoActionTrack,
@@ -178,12 +177,11 @@ for f = 0, ${frames - 1} do
   io.write(${watched}, "\\n")
 end
 `;
-  const result = spawnSync("luajit", ["-e", harness], { input: lua });
+  const result = runLuajit(["-e", harness], lua);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
   return result.stdout
-    .toString()
     .split("\n")
     .filter(Boolean)
     .map((line) => line.trim().split(/\s+/).map(Number));

@@ -1,8 +1,8 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import {
   WALK_BIPED,
   WALK_DROP,
@@ -409,12 +409,11 @@ for f = 0, ${frames - 1} do
   io.write(f, " ", anim("turn", "${thigh}", x_axis).at, " ", anim("turn", "${shin}", x_axis).at, " ", anim("move", "${body}", y_axis).at, " ", anim("turn", "${thigh}", z_axis).at, "\\n")
 end
 `;
-  const result = spawnSync("luajit", ["-e", harness], { input: lua });
+  const result = runLuajit(["-e", harness], lua);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
   return result.stdout
-    .toString()
     .split("\n")
     .filter(Boolean)
     .map((line) => {
@@ -711,13 +710,13 @@ for _ = 1, ${steps} do
   for _, co in ipairs(threads) do assert(coroutine.resume(co)) end
 end
 `;
-  const result = spawnSync("luajit", ["-e", harness], { input: lua });
+  const result = runLuajit(["-e", harness], lua);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
   const out: WalkStep[] = [];
   let turns = new Map<string, number>();
-  for (const line of result.stdout.toString().split("\n").filter(Boolean)) {
+  for (const line of result.stdout.split("\n").filter(Boolean)) {
     const [kind, key, value] = line.split(" ");
     if (kind === "turn") {
       turns.set(key, Number(value));

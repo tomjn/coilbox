@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/content/bindings", () => ({
@@ -6,6 +5,7 @@ vi.mock("@/content/bindings", () => ({
 }));
 
 import { unitsyncLuaExec } from "@/content/bindings";
+import { runLuajit } from "../../lib/runLuajit";
 import {
   FEATURE_OBJECTS_LUA,
   type GameModelLookups,
@@ -250,21 +250,16 @@ end
 `;
 
   it("lists the features with the post step hidden, and puts VFS back", () => {
-    const run = spawnSync(
-      "luajit",
+    const run = runLuajit(
       [
         "-e",
         "local src = io.read('*a'); local f, err = loadstring(src); " +
           "if not f then io.stderr:write(err); os.exit(1) end " +
           "local out = f(); io.write(out, '|', tostring(VFS.FileExists('gamedata/featuredefs_post.lua')))",
       ],
-      {
-        input: `${VFS_STAND_IN}\nreturn (function()\n${FEATURE_OBJECTS_LUA}\nend)()`,
-      },
+      `${VFS_STAND_IN}\nreturn (function()\n${FEATURE_OBJECTS_LUA}\nend)()`,
     );
-    expect(run.stderr?.toString() ?? "").toBe("");
-    expect(run.stdout.toString()).toBe(
-      "pinetree1=trees/pine_a.s3o;rock=Rock.S3O|true",
-    );
+    expect(run.stderr).toBe("");
+    expect(run.stdout).toBe("pinetree1=trees/pine_a.s3o;rock=Rock.S3O|true");
   });
 });

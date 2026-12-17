@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import { BREAK_APART, PRESETS } from "./animPresets";
 import { breakGroups } from "./breakApart";
 import { buildLuaScript } from "./luaScript";
@@ -119,13 +119,11 @@ local returned = script.Killed(${recentDamage}, 100)
 for _, line in ipairs(calls) do io.write(line .. "\\n") end
 io.write("return " .. tostring(returned) .. "\\n")
 `;
-  const result = spawnSync("luajit", ["-e", harness], {
-    input: buildLuaScript(project),
-  });
+  const result = runLuajit(["-e", harness], buildLuaScript(project));
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
-  const lines = result.stdout.toString().split("\n").filter(Boolean);
+  const lines = result.stdout.split("\n").filter(Boolean);
   const last = lines.pop() ?? "";
   return { calls: lines, returned: Number(last.replace("return ", "")) };
 }

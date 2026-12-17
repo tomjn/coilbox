@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import { PRESETS } from "./animPresets";
 import { buildLuaScript } from "./luaScript";
 import { type LegoPiece, type LegoProject, newProject } from "./model";
@@ -225,12 +225,12 @@ end
 for i = 1, #watch do io.write("S " .. i .. " " .. table.concat(series[i], " ") .. "\\n") end
 for _, c in ipairs(calls) do io.write(c .. "\\n") end
 `;
-  const result = spawnSync("luajit", ["-e", harness], { input: lua });
+  const result = runLuajit(["-e", harness], lua);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
   const sample: Sample = { series: watch.map(() => []), calls: [] };
-  for (const line of result.stdout.toString().split("\n").filter(Boolean)) {
+  for (const line of result.stdout.split("\n").filter(Boolean)) {
     const parts = line.split(" ");
     if (parts[0] === "S") {
       sample.series[Number(parts[1]) - 1] = parts.slice(2).map(Number);
