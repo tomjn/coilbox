@@ -474,3 +474,23 @@ describe("groupCampaigns", () => {
     expect(shape(groups)).toEqual([["A", ["x", "after", "y"]]]);
   });
 });
+
+describe("an unreleased mission on another game (issue #6214)", () => {
+  const elsewhere: CampaignMission = {
+    ...mission("Zero-K"),
+    id: "elsewhere",
+    release: { status: "draft", players: "hidden" },
+  };
+
+  it("leaves the campaign on the game of its Ready missions", () => {
+    const c = campaign([mission("BAR"), elsewhere]);
+    expect(campaignGame({ campaign: c, source: "local" })).toBe("BAR");
+    expect(campaignGameLabel(c)).toBe("BAR");
+  });
+
+  it("counts when no mission is Ready", () => {
+    const c = campaign([elsewhere]);
+    expect(campaignGame({ campaign: c, source: "local" })).toBe("Zero-K");
+    expect(campaignGameLabel(c)).toBe("Zero-K");
+  });
+});

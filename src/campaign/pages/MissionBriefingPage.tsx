@@ -3,6 +3,7 @@ import { Button, buttonVariants, cn, useHideSidebar } from "@picoframe/frame";
 import {
   ArrowLeft,
   Loader2,
+  Lock,
   Play,
   RotateCcw,
   Skull,
@@ -10,7 +11,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { useMemo } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { Link, Navigate, useLocation, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { invalidateMapPreview } from "../../content/config";
 import { ReplayHistoryList } from "../../content/pages/components/ReplayHistoryList";
@@ -19,6 +20,7 @@ import {
   ScanFailed,
 } from "../../content/pages/components/states";
 import { usePreferredTarget } from "../../play/config";
+import { isReady } from "../../scenario/release";
 import { accentProps } from "../accent";
 import { useCampaignProgress, useCampaigns } from "../campaigns";
 import type { CampaignGameOrigin } from "../gameCampaigns";
@@ -28,12 +30,15 @@ import type { MissionNeed } from "../missionNeeds";
 import type { Campaign, CampaignMission } from "../model";
 import { missionAttempt } from "../playthroughs";
 import { activePlaythrough, missionStates } from "../progress";
+import { shownMissions } from "../release";
 import { cameFromMission } from "../returnState";
 import { useMissionRun } from "../run";
+import { canBypassLock } from "../unlock";
 import { BriefingProse } from "./components/Briefing";
 import { CampaignImage } from "./components/CampaignImage";
 import {
   CampaignLockNotice,
+  useBuilderOn,
   useCampaignLock,
 } from "./components/CampaignLockNotice";
 import {
@@ -89,6 +94,7 @@ function MissionBriefing({
   const loaded = campaigns.find((c) => c.campaign.id === id);
   const mission = loaded?.campaign.missions.find((m) => m.id === missionId);
   const unmet = useCampaignLock(loaded, campaigns, progress);
+  const builderOn = useBuilderOn();
 
   if (loading || progressLoading) {
     return (
@@ -122,6 +128,21 @@ function MissionBriefing({
     );
   }
 
+  // What keeps a player out of a mission that is not released (issue #6214).
+  // Its author gets the briefing, to playtest it.
+  const release = canBypassLock(loaded, builderOn)
+    ? undefined
+    : mission.release;
+
+  if (release?.players === "hidden") {
+    return (
+      <Navigate
+        to={`/campaign/${encodeURIComponent(loaded.campaign.id)}`}
+        replace
+      />
+    );
+  }
+
   if (unmet) {
     return (
       <div
@@ -130,6 +151,23 @@ function MissionBriefing({
       >
         <BackLink campaignId={id} missionId={missionId} />
         <CampaignLockNotice unmet={unmet} campaigns={campaigns} />
+      </div>
+    );
+  }
+
+  if (release) {
+    return (
+      <div
+        className="flex h-full flex-col gap-4 p-4"
+        {...accentProps(loaded.campaign.accent)}
+      >
+        <BackLink campaignId={id} missionId={missionId} />
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-10 text-center">
+          <Lock className="size-6 text-muted-foreground" aria-hidden />
+          <p className="text-sm">
+            <Trans>This mission is not released yet.</Trans>
+          </p>
+        </div>
       </div>
     );
   }
@@ -167,6 +205,11 @@ function MissionStage({
   // The campaign's map, on the mission's location, when nothing above it in
   // the order is set. Not behind a gate, for the same reason as the 3D ones.
   const map = useCampaignMap(campaign);
+  // As the campaign page draws it, without the hidden missions.
+  const drawn = useMemo(
+    () => ({ ...campaign, missions: shownMissions(campaign) }),
+    [campaign],
+  );
   const { progress } = useCampaignProgress();
   const record = activePlaythrough(progress, campaign.id);
   const states = useMemo(
@@ -226,7 +269,7 @@ function MissionStage({
           <div className="h-full w-full bg-[#05070f]" aria-hidden>
             <CampaignMapView
               doc={mapDoc}
-              campaign={campaign}
+              campaign={drawn}
               states={states}
               mode="play"
               // As the campaign page left it when it opened the briefing.
@@ -289,7 +332,9 @@ function MissionStage({
                 />
               )}
               {run.phase === "checking" && <Checking />}
-              {run.phase === "result" && <ResultPrompt run={run} />}
+              {run.phase === "result" && (
+                <ResultPrompt mission={mission} run={run} />
+              )}
               {run.phase === "victory" && (
                 <Victory campaign={campaign} mission={mission} run={run} />
               )}
@@ -541,15 +586,23 @@ function Checking() {
   );
 }
 
-function ResultPrompt({ run }: { run: ReturnType<typeof useMissionRun> }) {
+function ResultPrompt({
+  mission,
+  run,
+}: {
+  mission: CampaignMission;
+  run: ReturnType<typeof useMissionRun>;
+}) {
   return (
     <PhaseCard>
       <h2 className="text-xl font-semibold">
         <Trans>How did it go?</Trans>
       </h2>
-      <p className="text-sm text-muted-foreground">
-        <Trans>Report the outcome to record your progress.</Trans>
-      </p>
+      {isReady(mission) && (
+        <p className="text-sm text-muted-foreground">
+          <Trans>Report the outcome to record your progress.</Trans>
+        </p>
+      )}
       {run.error && (
         <Alert variant="destructive" className="p-3">
           <AlertDescription className="text-destructive">
@@ -592,7 +645,12 @@ function Victory({
         </h2>
       </div>
       <p className="text-sm text-muted-foreground">
-        {next ? (
+        {!isReady(mission) ? (
+          <Trans>
+            Mission complete. The win was not saved, because this mission is not
+            released.
+          </Trans>
+        ) : next ? (
           <Trans>Mission complete. The next mission is ready.</Trans>
         ) : (
           <Trans>Mission complete. You finished the campaign.</Trans>

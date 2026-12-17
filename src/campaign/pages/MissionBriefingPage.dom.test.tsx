@@ -28,6 +28,7 @@ const h = vi.hoisted(() => ({
   progressError: null as string | null,
   match: undefined as ((p: ReplayProvenance) => boolean) | undefined,
   requires: undefined as { id: string; title: string }[] | undefined,
+  source: "local",
 }));
 
 const stub =
@@ -55,7 +56,7 @@ vi.mock("../campaigns", () => ({
           map: { source: { source: "handmade", id: "reach" } },
           requires: h.requires,
         },
-        source: "local",
+        source: h.source,
       },
     ],
     loading: false,
@@ -173,6 +174,7 @@ beforeEach(() => {
   h.builderOn = false;
   h.progressError = null;
   h.requires = undefined;
+  h.source = "local";
   h.run = { needs: [], unfinished: null, phase: "briefing", leftOut: [] };
 });
 afterEach(cleanup);
@@ -306,6 +308,46 @@ describe("the briefing's difficulty picker", () => {
     h.run = { ...h.run, variesByDifficulty: true, ...state };
     open({}, { state: "none" });
     expect(picker().disabled).toBe(disabled);
+  });
+});
+
+describe("a mission that is not released", () => {
+  const locked = { release: { status: "soon", players: "locked" } };
+  const hidden = { release: { status: "draft", players: "hidden" } };
+
+  it("says so in place of a locked one's briefing", () => {
+    open(locked, { state: "none" });
+    expect(screen.getByText("This mission is not released yet.")).toBeTruthy();
+    expect(screen.queryByText("Second")).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Back" }));
+    expect(screen.getByTestId("state")).toBeTruthy();
+  });
+
+  it("goes to the campaign's page for a hidden one", () => {
+    open(hidden, { state: "none" });
+    expect(screen.getByTestId("state").textContent).toBe("null");
+    expect(screen.queryByText("Second")).toBeNull();
+  });
+
+  it.each([locked, hidden])("is briefed to its author", (mission) => {
+    h.builderOn = true;
+    open(mission, { state: "none" });
+    expect(screen.getByRole("heading", { name: "Second" })).toBeTruthy();
+  });
+
+  it("stays shut in a game's campaign with the builder on", () => {
+    h.builderOn = true;
+    h.source = "game";
+    open(locked, { state: "none" });
+    expect(screen.getByText("This mission is not released yet.")).toBeTruthy();
+  });
+
+  it("says a win was not saved", () => {
+    h.builderOn = true;
+    h.run = { ...h.run, phase: "victory", nextMission: null };
+    open(locked, { state: "none" });
+    expect(screen.getByText(/The win was not saved/)).toBeTruthy();
+    expect(screen.queryByText(/You finished the campaign/)).toBeNull();
   });
 });
 

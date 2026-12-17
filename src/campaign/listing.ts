@@ -18,13 +18,23 @@
 import { plural, t } from "@lingui/core/macro";
 import { sameGameFamily } from "../content/resolveContent";
 import { relativeTime } from "../lib/relativeTime";
-import { isReady } from "../scenario/release";
 import type { LoadedCampaign } from "./campaigns";
 import type { CampaignGameOrigin } from "./gameCampaigns";
 import type { Campaign, ProgressFile } from "./model";
 import { activePlaythrough } from "./progress";
 import { leadMission, readyMissions, shownMissions } from "./release";
 import { answersTo } from "./unlock";
+
+/**
+ * The game names that say which game a campaign is on: its Ready missions', so
+ * that an unreleased one on another game moves nothing (issue #6214). With none
+ * Ready, whichever games its missions name.
+ */
+function judgedGames(campaign: Campaign): (string | undefined)[] {
+  const ready = readyMissions(campaign);
+  if (ready.length > 0) return ready.map((m) => m.snapshot?.gameName);
+  return campaign.missions.map((m) => m.snapshot?.gameName).filter(Boolean);
+}
 
 /**
  * Which game a campaign's missions are on, or null when nothing has been
@@ -36,9 +46,7 @@ import { answersTo } from "./unlock";
  * a glance that it does not.
  */
 export function campaignGameLabel(campaign: Campaign): string | null {
-  const names = new Set(
-    campaign.missions.map((m) => m.snapshot?.gameName).filter(Boolean),
-  );
+  const names = new Set(judgedGames(campaign).filter(Boolean));
   if (names.size === 0) return null;
   if (names.size === 1) return [...names][0] as string;
   const gameCount = names.size;
@@ -49,14 +57,11 @@ export function campaignGameLabel(campaign: Campaign): string | null {
  * The game a campaign belongs to (issue #6030), or null when it has none. A
  * game's own campaign belongs to that game. Any other belongs to a game only
  * when every mission names it, at whatever version, so a campaign with no
- * missions, with a mission naming no game, or spanning games has none. A
- * mission that is not Ready and names no game yet is left out (issue #6214).
+ * missions, with a mission naming no game, or spanning games has none.
  */
 export function campaignGame(loaded: LoadedCampaign): string | null {
   if (loaded.origin) return loaded.origin.gameName;
-  const names = loaded.campaign.missions
-    .filter((m) => isReady(m) || m.snapshot?.gameName)
-    .map((m) => m.snapshot?.gameName);
+  const names = judgedGames(loaded.campaign);
   const [first] = names;
   if (!first) return null;
   return names.every((n) => n && sameGameFamily(n, first)) ? first : null;

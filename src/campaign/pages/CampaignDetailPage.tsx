@@ -14,6 +14,7 @@ import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
 import { HUD_CARD_CLASS } from "../../conquest/pages/components/hudChrome";
 import { SkeletonList } from "../../content/pages/components/states";
 import { useReduceMotion } from "../../general/display";
+import { isReady } from "../../scenario/release";
 import { accentProps } from "../accent";
 import {
   type LoadedCampaign,
@@ -30,15 +31,19 @@ import {
   type MissionState,
   missionStates,
 } from "../progress";
+import { readyMissions, shownMissions } from "../release";
 import { cameFromMission, missionCameFrom } from "../returnState";
 import { campaignsPath } from "../status";
+import { canBypassLock } from "../unlock";
 import { CampaignIconBox, CampaignImage } from "./components/CampaignImage";
 import {
   CampaignLockNotice,
+  useBuilderOn,
   useCampaignLock,
 } from "./components/CampaignLockNotice";
 import { PlaythroughsButton } from "./components/PlaythroughsDrawer";
 import { ProgressUnreadable } from "./components/ProgressUnreadable";
+import { ReleaseBadge } from "./components/ReleaseBadge";
 
 /**
  * A campaign's detail page: the title/description header and the mission sequence
@@ -136,6 +141,15 @@ function LoadedPage({
   record: CampaignProgress | undefined;
 }) {
   const { campaign } = loaded;
+  // An author is also listed the hidden missions, and may open any that is not
+  // released (issue #6214).
+  const author = canBypassLock(loaded, useBuilderOn());
+  // What the map draws. Held, because the map rebuilds its overlay whenever the
+  // campaign object changes.
+  const drawn = useMemo(
+    () => ({ ...campaign, missions: shownMissions(campaign) }),
+    [campaign],
+  );
   const map = useCampaignMap(campaign);
   const states = useMemo(
     () => missionStates(campaign, record),
@@ -191,7 +205,7 @@ function LoadedPage({
   }, [opening, openBriefing]);
 
   const openMission = (mission: CampaignMission) => {
-    if ((states.get(mission.id) ?? "locked") === "locked") return;
+    if (!canOpen(mission, states, author)) return;
     const placed =
       map.state === "ready" &&
       map.doc.nodes.some((n) => n.id === mission.location);
@@ -211,13 +225,13 @@ function LoadedPage({
         {map.state === "ready" && (
           <CampaignMapView
             doc={map.doc}
-            campaign={campaign}
+            campaign={drawn}
             states={states}
             mode="play"
             selectedId={opening?.location ?? null}
             onSelect={(location) => {
               const mission =
-                location && missionAtLocation(campaign, states, location);
+                location && missionAtLocation(drawn, states, location);
               if (mission) openMission(mission);
             }}
             focusId={opening?.location ?? null}
@@ -237,6 +251,7 @@ function LoadedPage({
           <MissionList
             campaign={campaign}
             states={states}
+            author={author}
             onOpen={openMission}
           />
         </div>
@@ -279,7 +294,7 @@ function LoadedPage({
             {map.state === "missing" && (
               <MissingMapNotice campaign={campaign} title={map.title} />
             )}
-            <MissionList campaign={campaign} states={states} />
+            <MissionList campaign={campaign} states={states} author={author} />
           </div>
         </div>
       </div>
@@ -297,7 +312,7 @@ function CampaignSummary({
 }) {
   const { campaign } = loaded;
   const badge = campaignSourceBadge(loaded);
-  const total = campaign.missions.length;
+  const total = readyMissions(campaign).length;
   const completed = campaign.missions.filter(
     (m) => states.get(m.id) === "complete",
   ).length;
@@ -380,17 +395,34 @@ function MissingMapNotice({
   );
 }
 
+/**
+ * Whether a mission's row and place on the map open its briefing. One that is
+ * not released is always locked, and opens for its author alone.
+ */
+function canOpen(
+  mission: CampaignMission,
+  states: Map<string, MissionState>,
+  author: boolean,
+): boolean {
+  if (!isReady(mission)) return author;
+  return (states.get(mission.id) ?? "locked") !== "locked";
+}
+
 /** The missions in play order. */
 function MissionList({
   campaign,
   states,
+  author,
   onOpen,
 }: {
   campaign: Campaign;
   states: Map<string, MissionState>;
+  author: boolean;
   /** Given on a map, where opening a mission moves the camera first. */
   onOpen?: (mission: CampaignMission) => void;
 }) {
+  // Numbered as a player's list is, so a hidden mission has no number.
+  const numbered = shownMissions(campaign);
   return (
     <section className="flex min-w-0 flex-col gap-2">
       <h2 className="text-sm font-medium text-muted-foreground">
@@ -399,13 +431,14 @@ function MissionList({
       {/* The rail: a vertical connector through the mission badges,
           masked by each badge's solid background. */}
       <ol className="relative flex flex-col gap-2 before:absolute before:bottom-6 before:left-[25px] before:top-6 before:w-px before:bg-border/60">
-        {campaign.missions.map((mission, i) => (
+        {shownMissions(campaign, author).map((mission) => (
           <MissionRow
             key={mission.id}
             campaignId={campaign.id}
             mission={mission}
-            index={i}
+            number={numbered.indexOf(mission) + 1}
             state={states.get(mission.id) ?? "locked"}
+            open={canOpen(mission, states, author)}
             onOpen={onOpen}
           />
         ))}
@@ -431,14 +464,17 @@ function BackLink() {
 function MissionRow({
   campaignId,
   mission,
-  index,
+  number,
   state,
+  open,
   onOpen,
 }: {
   campaignId: string;
   mission: CampaignMission;
-  index: number;
+  /** Zero for a hidden mission, which has none. */
+  number: number;
   state: MissionState;
+  open: boolean;
   onOpen?: (mission: CampaignMission) => void;
 }) {
   const inner = (
@@ -453,7 +489,7 @@ function MissionRow({
         }`}
         aria-hidden
       >
-        {index + 1}
+        {number || null}
       </span>
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-medium">{mission.title}</span>
@@ -462,12 +498,20 @@ function MissionRow({
             {mission.subtitle}
           </span>
         )}
+        {/* Under the title, which beside it is cut short in the map's panel. */}
+        {mission.release && (
+          <div className="mt-1">
+            <ReleaseBadge release={mission.release} />
+          </div>
+        )}
       </div>
-      <MissionStateIcon state={state} />
+      <span className="ml-auto flex shrink-0 items-center">
+        <MissionStateIcon state={open && state === "locked" ? null : state} />
+      </span>
     </>
   );
 
-  if (state === "locked") {
+  if (!open) {
     return (
       <li
         aria-disabled
@@ -497,12 +541,13 @@ function MissionRow({
   );
 }
 
-function MissionStateIcon({ state }: { state: MissionState }) {
+/** `null` is a mission that opens without being released, so shows no state. */
+function MissionStateIcon({ state }: { state: MissionState | null }) {
   const { t } = useLingui();
   if (state === "complete") {
     return (
       <CircleCheck
-        className="ml-auto size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+        className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
         aria-label={t`Completed`}
       />
     );
@@ -510,14 +555,14 @@ function MissionStateIcon({ state }: { state: MissionState }) {
   if (state === "locked") {
     return (
       <Lock
-        className="ml-auto size-4 shrink-0 text-muted-foreground"
+        className="size-4 shrink-0 text-muted-foreground"
         aria-label={t`Locked`}
       />
     );
   }
   return (
     <ChevronRight
-      className="ml-auto size-4 shrink-0 text-muted-foreground"
+      className="size-4 shrink-0 text-muted-foreground"
       aria-hidden
     />
   );

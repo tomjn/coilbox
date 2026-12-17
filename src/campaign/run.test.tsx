@@ -1026,3 +1026,78 @@ describe("while a mission is being launched", () => {
     expect(result.current.launching).toBe(false);
   });
 });
+
+describe("a mission that is not released (issue #6214)", () => {
+  const started = (file: ProgressFile) => {
+    progressState.file = file;
+    const { campaign, mission } = campaignWith(varying());
+    const draft: CampaignMission = {
+      ...mission,
+      release: { status: "draft", players: "locked" },
+    };
+    const two = {
+      ...campaign,
+      missions: [draft, { ...mission, id: "m2" }],
+    };
+    return renderHook(() => useMissionRun(two, draft)).result;
+  };
+  const ends = (outcome: "victory" | "ambiguous") => {
+    launchScenario.mockResolvedValue({
+      ok: true,
+      config: { myPlayerName: "Player" },
+      exitCode: 0,
+    });
+    detectBattleResult.mockResolvedValue({
+      outcome,
+      replay: { path: "/w/demos/m1.sdfz", filename: "m1.sdfz" },
+    });
+  };
+  const files: [string, () => ProgressFile][] = [
+    ["no playthrough", () => progressOf({})],
+    ["a playthrough", () => progressAt("easy")],
+  ];
+
+  describe.each(files)("with %s", (_, file) => {
+    it("saves nothing from a win", async () => {
+      ends("victory");
+      const result = started(file());
+      await act(async () => {
+        await result.current.start();
+      });
+      await waitFor(() => expect(result.current.phase).toBe("victory"));
+      expect(result.current.nextMission).toBeNull();
+      expect(saved).toEqual([]);
+      // Still tagged, so it is not counted as a match against the AI.
+      expect(setProvenance).toHaveBeenCalledWith(
+        "m1.sdfz",
+        expect.objectContaining({ mode: "campaign", missionId: "m1" }),
+      );
+    });
+
+    it("saves nothing from a defeat", async () => {
+      ends("ambiguous");
+      const result = started(file());
+      await act(async () => {
+        await result.current.start();
+      });
+      await act(async () => {
+        await result.current.recordDefeat();
+      });
+      expect(result.current.phase).toBe("defeat");
+      expect(saved).toEqual([]);
+    });
+
+    it("launches at a chosen level without saving it", async () => {
+      const result = started(file());
+      await act(async () => {
+        await result.current.setDifficulty("hard");
+      });
+      expect(result.current.difficulty).toBe("hard");
+      await act(async () => {
+        await result.current.start();
+      });
+      expect(launchScenario.mock.calls[0][0].difficulty).toBe("hard");
+      expect(saved).toEqual([]);
+    });
+  });
+});
