@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * The cover and the required campaigns in the editor's Presentation section
- * (issue #6033). Kept apart from `CampaignEditPage.dom.test.tsx` because that
+ * (issue #6033), and its accent colour (issue #6215). Kept apart from `CampaignEditPage.dom.test.tsx` because that
  * file stubs the image field out, and setting a cover needs the real one.
  */
 
@@ -167,6 +167,62 @@ describe("the campaign's cover", () => {
     expect(saved()).not.toHaveProperty("cover");
     expect(screen.getByText(/· No cover$/)).toBeTruthy();
   });
+});
+
+describe("the campaign's accent colour", () => {
+  const swatch = () =>
+    screen.getByLabelText<HTMLInputElement>(/^Accent colour/);
+  const reset = () =>
+    screen.queryByRole("button", { name: "Reset Accent colour" });
+
+  it("saves a picked colour as a triple", async () => {
+    show();
+    expect(screen.getByText("Not set")).toBeTruthy();
+    expect(reset()).toBeNull();
+
+    fireEvent.change(swatch(), { target: { value: "#ff0000" } });
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().accent).toBe("0 100% 50%");
+    expect(swatch().value).toBe("#ff0000");
+    expect(screen.queryByText("Not set")).toBeNull();
+  });
+
+  it("drops the field on reset", async () => {
+    show({ accent: "28 90% 55%" });
+
+    fireEvent.click(reset() as HTMLElement);
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved()).not.toHaveProperty("accent");
+    expect(screen.getByText("Not set")).toBeTruthy();
+  });
+
+  it("shows a value it cannot read, and can reset it", async () => {
+    show({ accent: "#ff8800" });
+    expect(screen.getByText("Not a colour: #ff8800")).toBeTruthy();
+
+    fireEvent.click(reset() as HTMLElement);
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved()).not.toHaveProperty("accent");
+  });
+
+  it.each(["28 90% 55%", "#ff8800"])(
+    "keeps %j when nothing is picked",
+    async (accent) => {
+      show({ accent });
+      fireEvent.focus(swatch());
+      fireEvent.change(swatch(), { target: { value: swatch().value } });
+      fireEvent.blur(swatch());
+      expect(campaignSave).not.toHaveBeenCalled();
+
+      // A write from elsewhere on the page carries it as it was.
+      fireEvent.blur(screen.getByRole("textbox", { name: "Campaign title" }));
+      await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+      expect(saved().accent).toBe(accent);
+    },
+  );
 });
 
 describe("the campaigns this one requires", () => {

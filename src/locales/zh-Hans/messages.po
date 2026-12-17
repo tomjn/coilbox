@@ -10928,6 +10928,10 @@ msgstr "强调色"
 msgid "Accent color"
 msgstr "强调色"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Accent colour"
+msgstr ""
+
 #: src/multiplayer/MatchFoundPanel.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
@@ -37736,6 +37740,10 @@ msgstr "怀旧"
 msgid "not"
 msgstr "非"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
+msgid "Not a colour: {accent}"
+msgstr ""
+
 #: src/play/presetRecord.ts
 #, fuzzy
 msgid "Not a new best on {name}. This win was {slower} slower than {best}."
@@ -38074,6 +38082,7 @@ msgstr "未发送到服务器"
 msgid "not set"
 msgstr "未设置"
 
+#: src/campaign/pages/components/CampaignAccentField.tsx
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx

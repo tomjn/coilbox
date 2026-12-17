@@ -54,6 +54,7 @@ import { useCampaignMap } from "../map/useCampaignMap";
 import { campaignMediaFiles, deleteUnnamedMedia } from "../media";
 import { missionFromScenario, scenarioAttachment } from "../missionScenario";
 import type { Campaign, CampaignMission } from "../model";
+import { CampaignAccentField } from "./components/CampaignAccentField";
 import { CampaignImage, CampaignImageField } from "./components/CampaignImage";
 import { CampaignMapSection } from "./components/CampaignMapSection";
 import { CampaignRequires } from "./components/CampaignRequires";
@@ -810,6 +811,10 @@ export default function CampaignEditPage() {
                 />
               </div>
             }
+          />
+          <CampaignAccentField
+            accent={campaign.accent}
+            onChange={(accent) => void changeLatest((c) => ({ ...c, accent }))}
           />
           <CampaignRequires
             campaign={campaign}

@@ -41,7 +41,7 @@ export function isBlackHex(hex: string): boolean {
 }
 
 /** `#rrggbb` -> HSL (h in 0..360, s/l in 0..1). Inverse of {@link hslToHex}. */
-function hexToHsl(hex: string): [number, number, number] {
+export function hexToHsl(hex: string): [number, number, number] {
   const [r, g, b] = channels(hex).map((c) => c / 255);
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
