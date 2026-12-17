@@ -242,6 +242,7 @@ describe("Watch with rewind", () => {
       executable: "/engines/2026/spring",
       dataDir: "/data",
       game: undefined,
+      about: expect.objectContaining({ screen: "/" }),
     });
     expect(commands()).not.toContain("content_analysis_enqueue");
     expect(LAUNCH_PLAIN).not.toHaveBeenCalled();

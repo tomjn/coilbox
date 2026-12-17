@@ -31,6 +31,7 @@ import {
 import { useSkirmishDraft } from "@/play/drafts";
 import { usePlay } from "@/play/PlayProvider";
 import { aiKey, aiName, defaultAi } from "@/play/participants";
+import { currentScreen } from "@/play/runAbout";
 import { withinGameFilter } from "@/profile/gameScope";
 import { runSteps, type TestStepId } from "../../testPlay";
 import { type TestPlayStages, useInstallSteps } from "./installSteps";
@@ -129,6 +130,7 @@ export function TestPlayButton<Compiled>({
 
   async function run() {
     if (!target || !game) return;
+    const screen = currentScreen();
     const { steps, scanned } = installSteps(stages, target);
     let ended: TestPlayState = { state: "idle" };
     steps.push({
@@ -146,6 +148,7 @@ export function TestPlayButton<Compiled>({
             ? [you]
             : [you, { ...opponent, ai, name: aiName(ai, [you]) }];
         const outcome = await launch("skirmish", {
+          about: { screen, game: game.name },
           config: toBattleConfig({
             participants,
             mapName: scanned.mapName,

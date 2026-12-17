@@ -106,7 +106,8 @@ function Panel({ serverKey }: { serverKey: string }) {
     if (launched.current === startSeq) return;
     launched.current = startSeq;
     if (!target) return;
-    launch().catch(() => {});
+    // Nobody is in a battle room for a match from a queue.
+    launch({ screen: "/matchmaking" }).catch(() => {});
   }, [startSeq, target, launch]);
 
   if (!found) return null;

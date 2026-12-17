@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { describeError } from "@/i18n/uiError";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useUnitsyncScan } from "../content/config";
 import { createDocumentStore } from "../lib/documentStore";
 import { usePreferredTarget } from "../play/config";
@@ -207,38 +200,54 @@ export function useHasCampaigns(): boolean {
   return !loading && campaigns.length > 0;
 }
 
+const progressStore = createDocumentStore<ProgressFile>(async () => {
+  const { json } = await campaignProgressLoad({});
+  return readProgressFile(json);
+}, emptyProgressFile());
+
+/** Settles when the last update asked for has. */
+let lastUpdate: Promise<unknown> = Promise.resolve();
+
 /**
- * Load / save wrappers around the progress commands. Progress is stored separately
- * from campaign documents so read-only campaigns, bundled or shipped in a game,
- * still track progress, in coilbox's own data folder.
- * The document is opaque to Rust, and {@link readProgressFile} parses it.
+ * Apply `change` to the progress file, show the result to every consumer, and
+ * write it. Building on the cache rather than on a caller's copy means a change
+ * made while a game ran is not undone by its result.
+ *
+ * Updates run one at a time, so writes cannot land out of order. A failed write
+ * puts back the file from before the change and is thrown to the caller. The
+ * file is not read again, because a write that failed part way has left it
+ * empty or cut short.
+ */
+function updateProgress(
+  change: (file: ProgressFile) => ProgressFile,
+): Promise<void> {
+  const update = lastUpdate.then(async () => {
+    const before = progressStore.getForWrite();
+    const next = progressStore.publish(change(before));
+    try {
+      await campaignProgressSave({ json: JSON.stringify(next) });
+    } catch (e) {
+      progressStore.publish(before);
+      throw e;
+    }
+  });
+  lastUpdate = update.catch(() => {});
+  return update;
+}
+
+/**
+ * The shared progress file. Progress is stored separately from campaign documents
+ * so read-only campaigns, bundled or shipped in a game, still track progress, in
+ * coilbox's own data folder. The document is opaque to Rust, and
+ * {@link readProgressFile} parses it.
  */
 export function useCampaignProgress() {
-  const [progress, setProgress] = useState<ProgressFile>(emptyProgressFile);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { json } = await campaignProgressLoad({});
-      setProgress(readProgressFile(json));
-    } catch (e) {
-      setError(describeError(e));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const save = useCallback(async (next: ProgressFile) => {
-    setProgress(next);
-    await campaignProgressSave({ json: JSON.stringify(next) });
-  }, []);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-
-  return { progress, loading, error, refresh, save };
+  const { data, loading, error, refresh } = progressStore.useStore();
+  return {
+    progress: data,
+    loading,
+    error,
+    refresh,
+    update: updateProgress,
+  };
 }

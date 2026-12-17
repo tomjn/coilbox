@@ -95,7 +95,7 @@ export default function SavegamesPage() {
     return arr;
   }, [filtered, sort]);
 
-  const resume = async (savePath: string) => {
+  const resume = async (savePath: string, map?: string) => {
     if (!executable || !selected) return;
     setPending(true);
     setActionError(null);
@@ -104,6 +104,7 @@ export default function SavegamesPage() {
         savePath,
         executable,
         dataDir: selected.rootPath,
+        about: { screen: "/play/savegames", map },
       });
       if (res.exitCode && res.exitCode !== 0) {
         const exitCode = res.exitCode;
@@ -214,7 +215,7 @@ export default function SavegamesPage() {
                   <div className="flex shrink-0 items-center gap-1.5">
                     <Button
                       size="sm"
-                      onClick={() => resume(s.path)}
+                      onClick={() => resume(s.path, s.mapName ?? undefined)}
                       disabled={running || !executable}
                       title={
                         !executable
