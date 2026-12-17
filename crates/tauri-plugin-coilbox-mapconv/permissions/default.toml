@@ -53,6 +53,8 @@ permissions = [
   "allow-mc-remove-start-boxes",
   "allow-mc-decompile",
   "allow-mc-cancel",
+  "allow-mc-mirror-images",
+  "allow-mc-mirror-preview",
   "allow-mc-open-path",
   "allow-mc-open-url",
 ]

@@ -909,6 +909,68 @@ export const mcCancel = defineCommand<
   { cancelled: boolean }
 >("coilbox-mapconv", "mc_cancel");
 
+/** Which side, half or quarter Make symmetric keeps. */
+export type MirrorKeep =
+  | "west"
+  | "east"
+  | "north"
+  | "south"
+  | "northEast"
+  | "southWest"
+  | "northWest"
+  | "southEast";
+
+/** The symmetry to apply and the side whose content stays. */
+export interface MirrorImageRule {
+  symmetry: string;
+  keep: MirrorKeep;
+}
+
+/** Which image of a run is being mirrored. */
+export interface MirrorProgress {
+  file: string;
+  index: number;
+  total: number;
+}
+
+/**
+ * Write a mirrored `-sym` copy beside each source image, leaving the originals.
+ * `blend` is in elmos and applies to the sources marked `heights`. `mcCancel`
+ * with the same `runId` stops it, leaving no copy.
+ */
+export const mcMirrorImages = defineCommand<
+  {
+    sources: { path: string; heights: boolean }[];
+    rule: MirrorImageRule;
+    blend: number;
+    worldWidth: number;
+    worldHeight: number;
+    runId: string;
+    onProgress: Channel<MirrorProgress>;
+  },
+  { files: string[] }
+>("coilbox-mapconv", "mc_mirror_images");
+
+/**
+ * The mirrored ground and heights at preview size, without writing into the
+ * map. `picture` and `heights` name files under `coilbox://mapconvthumb/`,
+ * the second holding `width * height` 16 bit words.
+ */
+export const mcMirrorPreview = defineCommand<
+  {
+    texture: string;
+    heightmap: string;
+    rule: MirrorImageRule;
+    blend: number;
+    worldWidth: number;
+    worldHeight: number;
+    textureMax: number;
+    heightMax: number;
+    runId: string;
+  },
+  { picture: string; width: number; height: number; heights: string }
+>("coilbox-mapconv", "mc_mirror_preview");
+
 /** Open a folder in the OS file manager (Finder/Explorer/file manager). */
 export const mcOpenPath = defineCommand<{ path: string }, { opened: boolean }>(
   "coilbox-mapconv",
