@@ -12,17 +12,52 @@ To make your own, see [Campaigns](../developers/campaigns.md) and [Scenarios](..
 ## Play a campaign
 
 1. Open Play > Campaigns in the sidebar.
-2. Select a campaign. Its page lists the missions in order, with how many you have completed.
-3. Select a mission to open its briefing.
+2. Select a campaign from the row of cards at the bottom.
+3. Select Start, or Continue if you have already begun it. The briefing for your next mission opens.
 4. Select Start mission. The game opens in its own window.
 
-On the campaign's page, each mission shows its state:
+![The Campaigns page with Quarry Run selected. Its picture fills the page, with its title, its description, "3 missions" and the Start and All missions buttons on the left. Buttons for two games are at the top. Five cards run along the bottom. Two have a progress bar, and one of those has a green tick. Another has a Draft label and the last a padlock.](/screenshots/campaigns-page.jpg)
+
+### Find your way around the Campaigns page
+
+The campaign you have selected fills the page with its picture. Its title, what it is about and how far you have got are on the left. The page opens on the campaign you played most recently and have not finished.
+
+The cards along the bottom are all the campaigns for one game. Scroll the row sideways if they do not all fit. Each card shows how you stand with that campaign:
+
+- A bar shows how many of its missions you have won.
+- A green tick means you have finished it.
+- A padlock means it is locked. See [Open a locked campaign](#open-a-locked-campaign).
+- Draft means its author has not finished making it. Select it to see why it cannot be played.
+
+If you have campaigns for more than one game, the games are listed at the top. Select one to see its campaigns. A green dot beside a game means you are part way through a campaign there. Other holds the campaigns that do not belong to one game.
+
+You can also use the keyboard. The Left and Right arrow keys move between campaigns, and Enter does the same as Start or Continue.
+
+A label beside the title says where a campaign came from. Bundled means it came with your copy of coilbox. From and a game's name means it is part of that game. A campaign you imported or made has no label.
+
+### See all the missions
+
+Select All missions to open the campaign's own page. It lists the missions in order, with how many you have completed. Select a mission to open its briefing.
+
+Each mission shows its state:
 
 - A tick means you have completed it.
 - A padlock means it is locked. Win the mission before it to open it.
 - An arrow means you can play it now.
 
-A campaign that came with your copy of coilbox or your game is marked Bundled. A campaign marked Draft is unfinished, and the line under it says which mission cannot be played.
+This is also how you replay a mission after you have finished the campaign.
+
+### Open a locked campaign
+
+Some campaigns stay locked until you have finished others, such as the second part of a story. A locked campaign has a grey card with a padlock. Select the card to see which campaigns to finish first.
+
+![A locked campaign, The crossing, selected on the Campaigns page. Under its title it says "Finish these campaigns to unlock this one", with a button for The landing.](/screenshots/campaigns-page-locked.jpg)
+
+Select a campaign's name there to go to it. When you have finished every campaign named, the locked one opens.
+
+A name marked "(not installed)" is a campaign you do not have. You need to get that campaign and finish it too. It may come with a game you have not installed, or as a file to [import](#import-a-campaign-somebody-shared).
+
+Once a campaign has opened, it stays open. Starting a campaign again, or deleting your progress in it, does not lock anything.
 
 ### Campaigns on a map
 
@@ -53,9 +88,9 @@ The briefing fills the screen. It shows the campaign's name, the mission's title
 
 In a campaign on a map, the briefing shows that map behind it, with the camera on the mission's place, unless the mission has a picture of its own.
 
-Battle history lists your earlier attempts at this mission. Select Back at the top left to return to the campaign's page.
+Battle history lists your earlier attempts at this mission in the [playthrough](#play-a-campaign-more-than-once) you are on. Attempts from before coilbox had playthroughs are listed in all of them. Select Back at the top left to return to the campaign's page.
 
-Some missions play differently at each difficulty. Those show Difficulty above Start mission, with Easy, Normal and Hard. The level you pick applies to the rest of the campaign, and you can change it on any later briefing. A campaign where you never pick a level plays at Normal.
+Some missions play differently at each difficulty. Those show Difficulty above Start mission, with Easy, Normal and Hard. The level you pick applies to the rest of this playthrough, and you can change it on any later briefing. If you never pick a level, you play at Normal.
 
 ## If the mission needs something you do not have
 
@@ -92,7 +127,34 @@ Coilbox saves your progress for each campaign as you play. It is still there the
 - You can replay any mission you have completed.
 - Some campaigns let you skip a mission. The mission after it opens even before you win the one you skipped.
 
-On the Campaigns page, Continue appears beside the campaign you played most recently, if you left a mission there unfinished. Select it to go straight to that mission's briefing.
+You finish a campaign when you have won every mission in it, apart from any you are allowed to skip. Its card then keeps its green tick, even if you play it again or delete your progress.
+
+### Play a campaign more than once
+
+Each run through a campaign is a playthrough, with its own progress and its own difficulty. Start a new one to play from the first mission again without losing the run you have.
+
+1. Select the campaign on the Campaigns page.
+2. Select Playthroughs. The button appears once you have played a mission or picked a difficulty.
+3. Select New playthrough.
+4. If the campaign plays differently at each difficulty, pick a level and select Start.
+
+The new playthrough is now the active one. Close the panel and select Continue to play its first mission.
+
+![The Playthroughs panel for The long road. The first playthrough is marked Active, at 1 of 3 missions on Hard. The second is Complete, on Normal. Each has a bin button beside it, and New playthrough is underneath.](/screenshots/campaign-playthroughs.jpg)
+
+Coilbox always plays and saves to the active playthrough. To go back to another one, select it in the list. There is no limit on how many you keep.
+
+To delete a playthrough, select the bin beside it and then Delete. Its progress is gone for good. If it was the active one, the one you played most recently takes over. A campaign you finished stays finished, and everything it unlocked stays open.
+
+You cannot start, switch or delete a playthrough while a game is starting or running. Close the game first.
+
+The Playthroughs button is on the campaign's own page too.
+
+### If coilbox cannot read your progress
+
+If the Campaigns page says "Campaign progress could not be read", the file that holds your progress is damaged. Your campaigns are still installed. Coilbox hides them so that nothing is saved over the damaged file.
+
+The file is `campaign/progress.json` in coilbox's data folder. If you have a backup of it, put the backup in its place and open the Campaigns page again. If you do not, move the damaged file out of the folder. Your campaigns come back, with no progress.
 
 ## Play a scenario
 
@@ -153,4 +215,4 @@ Campaigns come as a single file. They are not on the community hub and do not ha
 
 If the campaign uses a game or a map you do not have, coilbox offers to download it. The campaign then appears under Play > Campaigns.
 
-A campaign that came with your game, or with a copy of coilbox set up for your game, needs no importing. It is already in the list.
+A campaign that came with your game, or with a copy of coilbox set up for your game, needs no importing. It is already on the Campaigns page.
