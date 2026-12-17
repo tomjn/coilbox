@@ -16044,7 +16044,7 @@ msgstr "{label} のダウンロードをキャンセル"
 msgid "Cancel invite"
 msgstr "招待をキャンセル"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Cancel launch"
 msgstr "起動をキャンセル"
@@ -23447,13 +23447,13 @@ msgstr "ルーターで UPnP か NAT-PMP を有効にするか、<0/> を <1>{la
 msgid "encounters"
 msgstr "遭遇"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "End game"
 msgstr "ゲームを終了"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "End it for everybody"
 msgstr "全員のゲームを終了"
@@ -29220,7 +29220,6 @@ msgstr ""
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
-#: src/play/InGameBadge.tsx
 #, fuzzy
 msgid "In game"
 msgstr "ゲーム中"
@@ -29251,6 +29250,7 @@ msgstr ""
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "In progress"
 msgstr "進行中"
@@ -30502,7 +30502,7 @@ msgstr "このプリセットが設定しないオプションを維持"
 msgid "Keep out of water"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Keep playing"
 msgstr "プレイを続ける"
@@ -39808,6 +39808,10 @@ msgstr "試合一覧を開きます。"
 msgid "Open the battle page"
 msgstr "試合ページを開く"
 
+#: src/play/GameIndicator.tsx
+msgid "Open the battle room. {label}"
+msgstr ""
+
 #: src/downloads/pages/components/EngineUpload.tsx
 msgid "Open the build the hub has"
 msgstr ""
@@ -39893,6 +39897,10 @@ msgstr ""
 #, fuzzy
 msgid "Open the scenario"
 msgstr "シナリオを開く"
+
+#: src/play/GameIndicator.tsx
+msgid "Open the screen that launched this game. {label}"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -45613,11 +45621,6 @@ msgstr "戻る時間"
 msgid "Return to the galaxy"
 msgstr "銀河に戻る"
 
-#: src/play/InGameBadge.tsx
-#, fuzzy
-msgid "Return to the game"
-msgstr "ゲームに戻る"
-
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -50769,7 +50772,7 @@ msgstr "開始と停止"
 msgid "Starting fire state"
 msgstr "初期の射撃状態"
 
-#: src/play/InGameBadge.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "Starting game"
 msgstr "ゲームを開始中"
@@ -56809,7 +56812,7 @@ msgstr "このゲームは依存しているものが不足しています"
 msgid "This game names its units in <0>{unitsFile}</0> rather than in their definitions, so <1>{projectName}</1> goes into <2>language/{language}/coilbox.json</2> beside it. That is coilbox's own file, holding the names of the units coilbox put in this folder and nothing else. The game's own file is never opened for writing."
 msgstr "このゲームはユニット名を定義ではなく <0>{unitsFile}</0> で付けているため、<1>{projectName}</1> はその隣の <2>language/{language}/coilbox.json</2> に入ります。これは coilbox 独自のファイルで、coilbox がこのフォルダーに入れたユニットの名前だけを保持します。ゲーム自体のファイルが書き込み用に開かれることはありません。"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "This game runs through your machine's relay. Ending it here ends it for everybody playing in it, not just for you."
 msgstr "このゲームは自分のマシンのリレーを経由しています。ここで終了すると、自分だけでなく、プレイ中の全員のゲームが終了します。"

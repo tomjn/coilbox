@@ -13239,7 +13239,7 @@ msgstr "Cancel downloading {label}"
 msgid "Cancel invite"
 msgstr "Cancel invite"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 msgid "Cancel launch"
 msgstr "Cancel launch"
 
@@ -19383,12 +19383,12 @@ msgstr "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgid "encounters"
 msgstr "encounters"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 msgid "End game"
 msgstr "End game"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 msgid "End it for everybody"
 msgstr "End it for everybody"
 
@@ -24170,7 +24170,6 @@ msgstr "in elmos"
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
-#: src/play/InGameBadge.tsx
 msgid "In game"
 msgstr "In game"
 
@@ -24198,6 +24197,7 @@ msgstr "In production"
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
+#: src/play/GameIndicator.tsx
 msgid "In progress"
 msgstr "In progress"
 
@@ -25227,7 +25227,7 @@ msgstr "Keep options this preset does not set"
 msgid "Keep out of water"
 msgstr "Keep out of water"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 msgid "Keep playing"
 msgstr "Keep playing"
 
@@ -32917,6 +32917,10 @@ msgstr "Open the battle list."
 msgid "Open the battle page"
 msgstr "Open the battle page"
 
+#: src/play/GameIndicator.tsx
+msgid "Open the battle room. {label}"
+msgstr "Open the battle room. {label}"
+
 #: src/downloads/pages/components/EngineUpload.tsx
 msgid "Open the build the hub has"
 msgstr "Open the build the hub has"
@@ -32991,6 +32995,10 @@ msgstr "Open the replay of match {gameId}?"
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 msgid "Open the scenario"
 msgstr "Open the scenario"
+
+#: src/play/GameIndicator.tsx
+msgid "Open the screen that launched this game. {label}"
+msgstr "Open the screen that launched this game. {label}"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Open the Script tab"
@@ -37723,10 +37731,6 @@ msgstr "Return time"
 msgid "Return to the galaxy"
 msgstr "Return to the galaxy"
 
-#: src/play/InGameBadge.tsx
-msgid "Return to the game"
-msgstr "Return to the game"
-
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
 msgid "Return to the map"
@@ -42002,7 +42006,7 @@ msgstr "Starting and stopping"
 msgid "Starting fire state"
 msgstr "Starting fire state"
 
-#: src/play/InGameBadge.tsx
+#: src/play/GameIndicator.tsx
 msgid "Starting game"
 msgstr "Starting game"
 
@@ -47007,7 +47011,7 @@ msgstr "This game is missing something it depends on"
 msgid "This game names its units in <0>{unitsFile}</0> rather than in their definitions, so <1>{projectName}</1> goes into <2>language/{language}/coilbox.json</2> beside it. That is coilbox's own file, holding the names of the units coilbox put in this folder and nothing else. The game's own file is never opened for writing."
 msgstr "This game names its units in <0>{unitsFile}</0> rather than in their definitions, so <1>{projectName}</1> goes into <2>language/{language}/coilbox.json</2> beside it. That is coilbox's own file, holding the names of the units coilbox put in this folder and nothing else. The game's own file is never opened for writing."
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 msgid "This game runs through your machine's relay. Ending it here ends it for everybody playing in it, not just for you."
 msgstr "This game runs through your machine's relay. Ending it here ends it for everybody playing in it, not just for you."
 

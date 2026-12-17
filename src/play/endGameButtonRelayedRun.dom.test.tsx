@@ -1,23 +1,23 @@
 // @vitest-environment happy-dom
 
 /**
- * Which game the in-game pill's relay warning belongs to (issue #2097).
+ * Which game the X's relay warning belongs to (issue #2097).
  *
- * The pill used to decide from two facts, neither of which named a game: the
+ * The badge used to decide from two facts, neither of which named a game: the
  * route this client last hosted at, which nothing cleared when a battle ended,
  * and whether a relay sidecar was running on the machine at all. A sidecar can
  * outlive the game it carried by up to the four minutes of the agent's traffic
  * backstop, so a skirmish started inside that window got the relay label and an
  * X that asked whether to end the game for everybody. It ends it for nobody.
  *
- * So this drives the real launch path rather than handing the pill a prop: a
+ * So this drives the real launch path rather than handing the button a prop: a
  * relayed battle, then a second run started while the backend still says a
  * relay is up, with the same `mp_relay_traffic` answer standing for both. The
  * only thing that changes between them is which run is on screen, which is the
  * whole of the fix.
  *
  * Both halves are asserted. A test that only showed the skirmish drawing
- * nothing would stay green if the pill stopped warning about relayed games too,
+ * nothing would stay green if the X stopped warning about relayed games too,
  * which is issue #2094 all over again and the worse of the two failures.
  */
 
@@ -27,7 +27,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useBattleLaunch } from "@/multiplayer/battle/useBattleLaunch";
 import type { BattleConfig, LaunchEvent } from "@/play/bindings";
 import type { PlayTarget } from "@/play/config";
-import InGameBadge from "./InGameBadge";
+import EndGameButton from "./EndGameButton";
 import { PlayProvider, usePlay } from "./PlayProvider";
 
 vi.mock("@/components/ui/popover", () => ({
@@ -54,7 +54,6 @@ const { playCancel } = vi.hoisted(() => ({
 
 vi.mock("@/play/bindings", () => ({
   playCancel,
-  playFocus: vi.fn(async () => ({ focused: false })),
   playLaunchReplay: vi.fn(),
   playLaunchSave: vi.fn(),
   playLaunch: vi.fn(
@@ -137,7 +136,7 @@ const skirmish: BattleConfig = {
   allyTeams: [{ numAllies: 0 }],
 };
 
-/** Both ways into a run, next to the pill that describes whichever is live. */
+/** Both ways into a run, next to the X that ends whichever is live. */
 function Screen() {
   const { launch } = usePlay();
   const battle = useBattleLaunch("alice@bar:8200", target, true);
@@ -158,7 +157,7 @@ function Screen() {
       >
         skirmish
       </button>
-      <InGameBadge />
+      <EndGameButton />
     </>
   );
 }
@@ -174,11 +173,8 @@ async function startRun(which: "host" | "skirmish"): Promise<Launched> {
   return run;
 }
 
-/** Everything the pill has on it, as one string. */
-async function pillSays(): Promise<string> {
-  const pill = await screen.findByTitle("Return to the game");
-  return pill.closest("div")?.textContent ?? "";
-}
+const warning = () => screen.queryByText(/ends it for everybody playing in it/);
+const theX = () => screen.queryByRole("button", { name: "End game" });
 
 beforeEach(() => {
   launched.length = 0;
@@ -202,29 +198,23 @@ afterEach(() => {
 it("warns about the relay on the game that is going through it", async () => {
   await startRun("host");
 
-  await waitFor(async () =>
-    expect(await pillSays()).toContain("Relaying 41 KB/s"),
-  );
-  screen.getByRole("button", { name: "End game" }).click();
+  await waitFor(() => expect(warning()).toBeTruthy());
+  theX()?.click();
   expect(playCancel).not.toHaveBeenCalled();
-  expect(screen.getByText(/ends it for everybody playing in it/)).toBeTruthy();
 });
 
 it("says nothing about a relay left running behind a later skirmish", async () => {
   const relayed = await startRun("host");
-  await waitFor(async () =>
-    expect(await pillSays()).toContain("Relaying 41 KB/s"),
-  );
+  await waitFor(() => expect(warning()).toBeTruthy());
   relayed.finish();
-  await waitFor(() =>
-    expect(screen.queryByTitle("Return to the game")).toBeNull(),
-  );
+  await waitFor(() => expect(theX()).toBeNull());
 
   // The sidecar is still up, which is what `mpRelayTraffic` has said all along
   // and goes on saying. It is carrying nothing anybody is playing.
   await startRun("skirmish");
 
-  expect(await pillSays()).toBe("In game");
-  screen.getByRole("button", { name: "End game" }).click();
+  await waitFor(() => expect(theX()).toBeTruthy());
+  expect(warning()).toBeNull();
+  theX()?.click();
   expect(playCancel).toHaveBeenCalledTimes(1);
 });

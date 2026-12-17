@@ -538,6 +538,19 @@ describe("a mission on a game with compatibility mode", () => {
     expect(config.compatBase).toBe("BA");
   });
 
+  // Issue #6210. The topbar names the mission's game and links back to it.
+  it("tells the run it is this mission, on the game and map as written", async () => {
+    resolveCompatTarget.mockResolvedValue(USE);
+    await start(false);
+
+    expect(playLaunch).toHaveBeenCalledWith(
+      "campaign",
+      expect.objectContaining({
+        about: { screen: "/campaign/c1/m1", game: "BA", map: "Comet" },
+      }),
+    );
+  });
+
   it("writes the units mutator over the compat mutator, not the game", async () => {
     resolveCompatTarget.mockResolvedValue(USE);
     composeUnits.mockResolvedValue({
