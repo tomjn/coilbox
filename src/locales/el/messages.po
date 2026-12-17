@@ -19931,6 +19931,10 @@ msgstr "Δεν ήταν δυνατή η φιλοξενία της μάχης: {r
 msgid "Could not host the battle."
 msgstr "Δεν ήταν δυνατή η φιλοξενία της μάχης."
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Could not import {title}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Could not install an archive"
@@ -29178,6 +29182,10 @@ msgstr "Οι διευθύνσεις URL εισαγωγής πρέπει να ε�
 #, fuzzy
 msgid "Imported"
 msgstr "Εισηγμένα"
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Imported {title}"
+msgstr ""
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
@@ -54934,11 +54942,11 @@ msgid "The new account's password is copied, not set"
 msgstr "Ο κωδικός πρόσβασης του νέου λογαριασμού αντιγράφεται, δεν ορίζεται"
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed ({reason}). You can delete it from the list."
 msgstr ""
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game started while the file was being imported."
 msgstr ""
 
 #: src/campaign/importCampaign.ts

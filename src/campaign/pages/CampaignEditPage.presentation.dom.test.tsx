@@ -266,6 +266,29 @@ describe("the campaign's accent colour", () => {
     expect(saved().accent).toBe("0 100% 50%");
   });
 
+  // The colour's write is made from the document as it was when the colour was
+  // picked, so a title typed while it waits is not in it. Saying Saved once it
+  // lands would leave the title off disk when the box is left.
+  it("saves a title typed while a colour is waiting, once the colour is written", async () => {
+    vi.useFakeTimers();
+    show();
+
+    drag("#ff0000");
+    fireEvent.change(screen.getByRole("textbox", { name: "Campaign title" }), {
+      target: { value: "Landfall II" },
+    });
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/^Saved /)).toBeNull();
+
+    fireEvent.blur(screen.getByRole("textbox", { name: "Campaign title" }));
+    await act(() => vi.advanceTimersByTimeAsync(0));
+
+    expect(campaignSave).toHaveBeenCalledTimes(2);
+    expect(saved().title).toBe("Landfall II");
+    expect(saved().accent).toBe("0 100% 50%");
+  });
+
   it("drops the field on reset", async () => {
     show({ accent: "28 90% 55%" });
 

@@ -16465,6 +16465,10 @@ msgstr ""
 msgid "Could not host the battle."
 msgstr ""
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Could not import {title}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Could not install an archive"
 msgstr ""
@@ -24139,6 +24143,10 @@ msgstr ""
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/pages/ItemPage.tsx
 msgid "Imported"
+msgstr ""
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Imported {title}"
 msgstr ""
 
 #: src/lego/pages/components/GameScriptPanel.tsx
@@ -45479,11 +45487,11 @@ msgid "The new account's password is copied, not set"
 msgstr ""
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed ({reason}). You can delete it from the list."
 msgstr ""
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game started while the file was being imported."
 msgstr ""
 
 #: src/campaign/importCampaign.ts

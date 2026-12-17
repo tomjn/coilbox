@@ -19,7 +19,7 @@ import { usePlay } from "../../../play/PlayProvider";
 import type { Campaign, ProgressFile } from "../../model";
 import { campaignPlaythroughs } from "../../progress";
 import { copyEdits, fileAge } from "../../replace";
-import { useCampaignLaunching } from "../../run";
+import { campaignHasLaunch, useCampaignLaunching } from "../../run";
 
 /** When a copy was last played, or undefined when it never was. A new
  * playthrough's date is when it was made, which is not a time it was played. */
@@ -70,7 +70,9 @@ export function ImportUpdateDrawer({
   const { running, starting } = usePlay();
   const launching = useCampaignLaunching(copy?.id ?? "");
   const blocked = running || starting || launching;
-  // The import asks again between its steps, from a function made once.
+  // The import asks again between its steps, from a function made once. The
+  // page can be left while it runs, and this component's state stops there, so
+  // the launches are read directly as well.
   const blockedNow = useRef(blocked);
   blockedNow.current = blocked;
 
@@ -186,7 +188,7 @@ export function ImportUpdateDrawer({
               <Trans>This file is older than the copy you have.</Trans>
             </p>
           )}
-          {age === "same" && (
+          {age === "same" && edits !== "changed" && (
             <p>
               <Trans>You already have this version.</Trans>
             </p>
@@ -214,7 +216,12 @@ export function ImportUpdateDrawer({
             disabled={!copy || blocked || working}
             onClick={() => {
               if (copy) {
-                void run(() => onUpdate(copy, () => blockedNow.current));
+                void run(() =>
+                  onUpdate(
+                    copy,
+                    () => blockedNow.current || campaignHasLaunch(copy.id),
+                  ),
+                );
               }
             }}
           >

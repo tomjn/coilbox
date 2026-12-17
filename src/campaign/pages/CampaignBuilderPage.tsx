@@ -3,12 +3,13 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useDrawer } from "@picoframe/frame";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { Download, Loader2, Lock, Plus, RefreshCw, Upload } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { describeError } from "@/i18n/uiError";
+import { notify } from "@/notify/notify";
 import { useUnitsyncScan, useUnitsyncThumbnails } from "../../content/config";
 import { ResolveContentGate } from "../../content/pages/components/ResolveContentDrawer";
 import {
@@ -90,6 +91,16 @@ export default function CampaignBuilderPage() {
   const [busy, setBusy] = useState(false);
   const [rescanning, setRescanning] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // An import goes on after the player leaves the page, by the mouse's back
+  // button for one. What it ends with is then said in a notification, because
+  // this page is not there to show it, and it must not move the player.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const openNew = (initialTitle?: string) =>
     drawer.open({
@@ -165,6 +176,19 @@ export default function CampaignBuilderPage() {
         moveReplays: moveCampaign,
       },
     );
+    if (!mounted.current) {
+      const title = parsed.campaign.title;
+      void notify(
+        keptOld
+          ? { title: t`Imported ${title}`, body: keptOld, level: "warning" }
+          : {
+              title: t`Imported ${title}`,
+              level: "success",
+              to: `/campaign-builder/${id}`,
+            },
+      );
+      return;
+    }
     if (keptOld) {
       // Both copies are in the list now. Opening the editor would hide why.
       await refreshCampaigns().catch(() => {});
@@ -172,6 +196,27 @@ export default function CampaignBuilderPage() {
       return;
     }
     navigate(`/campaign-builder/${id}`);
+  };
+
+  // What a button in the drawer does. A failure belongs in the drawer, which
+  // stays open for another try, unless the page has gone and the drawer with it.
+  const answerImport = async (
+    parsed: CampaignExportContents,
+    replace?: { copy: Campaign; launching: () => boolean },
+  ) => {
+    try {
+      await finishImport(parsed, replace);
+    } catch (e) {
+      if (mounted.current) throw e;
+      const title = parsed.campaign.title;
+      void notify({
+        title: t`Could not import ${title}`,
+        body: describeError(e),
+        level: "error",
+      });
+      return;
+    }
+    setAsking(null);
   };
 
   // Asked after the install gate, not before: its downloads can take minutes,
@@ -492,14 +537,10 @@ export default function CampaignBuilderPage() {
           file={asking.parsed.campaign}
           copies={asking.copies}
           progress={progress}
-          onUpdate={async (copy, launching) => {
-            await finishImport(asking.parsed, { copy, launching });
-            setAsking(null);
-          }}
-          onAdd={async () => {
-            await finishImport(asking.parsed);
-            setAsking(null);
-          }}
+          onUpdate={(copy, launching) =>
+            answerImport(asking.parsed, { copy, launching })
+          }
+          onAdd={() => answerImport(asking.parsed)}
           onClose={() => setAsking(null)}
         />
       )}

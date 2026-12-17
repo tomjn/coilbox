@@ -19927,6 +19927,10 @@ msgstr "无法创建房间：{raw}"
 msgid "Could not host the battle."
 msgstr "无法创建房间。"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Could not import {title}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Could not install an archive"
@@ -29169,6 +29173,10 @@ msgstr "导入 URL 必须使用 https。"
 #, fuzzy
 msgid "Imported"
 msgstr "已导入"
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Imported {title}"
+msgstr ""
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
@@ -54904,11 +54912,11 @@ msgid "The new account's password is copied, not set"
 msgstr "新账号的密码是复制的，而不是设置的"
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed ({reason}). You can delete it from the list."
 msgstr ""
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game started while the file was being imported."
 msgstr ""
 
 #: src/campaign/importCampaign.ts

@@ -122,6 +122,16 @@ export function useCampaignLaunching(campaignId: string): boolean {
 }
 
 /**
+ * Whether a launch has been recorded for this campaign and has not ended, read
+ * now rather than through a hook. An import asks it after the page that started
+ * it has gone, when no hook is left to answer. A launch that never ended only
+ * keeps the old copy, which is safe.
+ */
+export function campaignHasLaunch(campaignId: string): boolean {
+  return launches.has(campaignId);
+}
+
+/**
  * The atlas packs this campaign's units need and this machine lacks. A copy
  * made here or imported from a file that carried its atlas needs none. Empty
  * while it is being read, and when it cannot be read: a launch then reports

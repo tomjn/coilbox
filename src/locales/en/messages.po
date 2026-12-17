@@ -16466,6 +16466,10 @@ msgstr "Could not host the battle: {raw}"
 msgid "Could not host the battle."
 msgstr "Could not host the battle."
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Could not import {title}"
+msgstr "Could not import {title}"
+
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Could not install an archive"
 msgstr "Could not install an archive"
@@ -24141,6 +24145,10 @@ msgstr "Import URLs must be https."
 #: src/hub/pages/ItemPage.tsx
 msgid "Imported"
 msgstr "Imported"
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Imported {title}"
+msgstr "Imported {title}"
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 msgid "Imported as it is. Editable, and written by the export."
@@ -45480,12 +45488,12 @@ msgid "The new account's password is copied, not set"
 msgstr "The new account's password is copied, not set"
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
-msgstr "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed ({reason}). You can delete it from the list."
+msgstr "The new copy of {title} is saved with your progress. The old copy could not be removed ({reason}). You can delete it from the list."
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
-msgstr "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game started while the file was being imported."
+msgstr "The new copy of {title} is saved with your progress. The old copy was kept because a game started while the file was being imported."
 
 #: src/campaign/importCampaign.ts
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because it changed while the file was being imported."

@@ -777,6 +777,35 @@ describe("saying whether an edit reached disk", () => {
     expect(campaignSave).toHaveBeenCalledTimes(1);
   });
 
+  // Any write that finishes used to say Saved, even when the text was typed
+  // after it started, and leaving the box then wrote nothing.
+  it("saves a title typed while another write was open, once that write is done", async () => {
+    let finish: (() => void) | undefined;
+    campaignSave.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({});
+        }),
+    );
+    show([mission()]);
+    fireEvent.click(screen.getByRole("button", { name: "Remove Beachhead" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await screen.findByText("Saving…");
+
+    fireEvent.change(titleBox(), { target: { value: "Landfall II" } });
+    finish?.();
+    await waitFor(() => expect(screen.queryByText("Saving…")).toBeNull());
+    expect(screen.queryByText(SAVED)).toBeNull();
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+
+    fireEvent.blur(titleBox());
+
+    expect(await screen.findByText(SAVED)).toBeTruthy();
+    expect(campaignSave).toHaveBeenCalledTimes(2);
+    const written = campaignSave.mock.calls.at(-1)?.[0];
+    expect(JSON.parse(written?.json ?? "{}").title).toBe("Landfall II");
+  });
+
   it("still tries a failed write again when the box is left", async () => {
     campaignSave.mockRejectedValueOnce(new Error(REFUSED));
     show([]);

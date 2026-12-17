@@ -20,7 +20,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The drawer is the app shell's, so it is stubbed down to what opened in it.
@@ -46,7 +46,7 @@ const {
   campaignImageRead,
 } = vi.hoisted(() => ({
   useCampaigns: vi.fn(),
-  campaignDelete: vi.fn(async () => ({})),
+  campaignDelete: vi.fn(async (_args: { id: string }) => ({})),
   campaignExport: vi.fn(async (_args: { json: string; dest: string }) => ({})),
   campaignImport: vi.fn(async (_args: { src: string }) => ({ json: "" })),
   campaignSave: vi.fn(async (_args: { id: string; json: string }) => ({})),
@@ -91,7 +91,19 @@ const { listed, progressNow, updateProgress, moveCampaign, game } = vi.hoisted(
 );
 vi.mock("../campaigns", () => ({
   useCampaigns,
-  refreshCampaigns: async () => listed.current,
+  // The list as the plugin would hold it: what the test started with, plus
+  // what was saved since, less what was deleted.
+  refreshCampaigns: async () => {
+    const stored = new Map<string, unknown>();
+    for (const l of listed.current as { campaign: { id: string } }[]) {
+      stored.set(l.campaign.id, l);
+    }
+    for (const [{ id, json }] of campaignSave.mock.calls) {
+      stored.set(id, { source: "local", campaign: JSON.parse(json) });
+    }
+    for (const [{ id }] of campaignDelete.mock.calls) stored.delete(id);
+    return [...stored.values()];
+  },
   useCampaignProgress: () => ({
     progress: progressNow.current,
     update: updateProgress,
@@ -108,8 +120,12 @@ vi.mock("../run", async () => {
   return {
     useCampaignLaunching: () =>
       useSyncExternalStore(game.subscribe, () => game.launching),
+    campaignHasLaunch: () => game.launching,
   };
 });
+// What an import says once the page it started on has gone.
+const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
+vi.mock("@/notify/notify", () => ({ notify }));
 vi.mock("../bindings", async () => ({
   ...(await vi.importActual<Record<string, unknown>>("../bindings")),
   campaignDelete,
@@ -211,6 +227,20 @@ const bundled: LoadedCampaign = {
   source: "bundled",
 };
 
+/** Takes the player off the page, as the mouse's back button does. */
+function Leaver() {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      aria-hidden="true"
+      tabIndex={-1}
+      data-testid="leave"
+      onClick={() => navigate("/elsewhere")}
+    />
+  );
+}
+
 function show(campaigns: LoadedCampaign[]) {
   useCampaigns.mockReturnValue({
     campaigns,
@@ -220,12 +250,14 @@ function show(campaigns: LoadedCampaign[]) {
   });
   return render(
     <MemoryRouter initialEntries={["/campaign-builder"]}>
+      <Leaver />
       <Routes>
         <Route path="/campaign-builder" element={<CampaignBuilderPage />} />
         <Route
           path="/campaign-builder/:id"
           element={<p>Editing this campaign</p>}
         />
+        <Route path="/elsewhere" element={<p>Somewhere else</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -992,6 +1024,20 @@ describe("importing a newer copy of a campaign", () => {
     expect(button("Update").disabled).toBe(false);
   });
 
+  it("does not call a changed copy the version already held", async () => {
+    await importFileOf("Beachhead", OLD_VERSION, [
+      copy("c1", "Beachhead", { updatedAt: "2026-03-05T00:00:00.000Z" }),
+    ]);
+
+    expect(
+      screen.getByText(
+        "You have changed this campaign since you imported it. Updating replaces your changes.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("You already have this version.")).toBeNull();
+    expect(isMain("Add separately")).toBe(true);
+  });
+
   // Rows 19 and 20: the player picks which copy, and only that one goes.
   describe("with several copies", () => {
     const two = () => [copy("c1", "Beachhead"), copy("c2", "Beachhead (mine)")];
@@ -1045,11 +1091,70 @@ describe("importing a newer copy of a campaign", () => {
 
     fireEvent.click(button("Update"));
 
-    await screen.findByText(/The old copy was kept because a game was started/);
+    await screen.findByText(/The old copy was kept because a game started/);
     expect(campaignSave).toHaveBeenCalledTimes(1);
     expect(campaignDelete).not.toHaveBeenCalled();
     expect(moveCampaign).not.toHaveBeenCalled();
     expect(screen.queryByText("Editing this campaign")).toBeNull();
+  });
+
+  // The mouse's back button leaves the page under the drawer. The drawer's own
+  // state stops with it, so the second check reads the launches themselves.
+  describe("when the player leaves the page during the import", () => {
+    const leave = () => act(() => fireEvent.click(screen.getByTestId("leave")));
+
+    it("keeps the old copy when a game starts after that, stays put and says so", async () => {
+      campaignSave.mockImplementationOnce(async () => {
+        leave();
+        act(() => game.launch());
+        return {};
+      });
+      await importFileOf("Beachhead 2", NEW_VERSION, [copy("c1", "Beachhead")]);
+
+      fireEvent.click(button("Update"));
+
+      await vi.waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+      expect(notify.mock.calls[0][0]).toMatchObject({
+        level: "warning",
+        body: expect.stringContaining("The old copy was kept"),
+      });
+      expect(campaignDelete).not.toHaveBeenCalled();
+      expect(moveCampaign).not.toHaveBeenCalled();
+      expect(screen.getByText("Somewhere else")).toBeTruthy();
+    });
+
+    it("stays put and says so when the import succeeds", async () => {
+      campaignSave.mockImplementationOnce(async () => {
+        leave();
+        return {};
+      });
+      await importFileOf("Beachhead 2", NEW_VERSION, [copy("c1", "Beachhead")]);
+
+      fireEvent.click(button("Update"));
+
+      await vi.waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+      expect(notify.mock.calls[0][0]).toMatchObject({ level: "success" });
+      expect(campaignDelete).toHaveBeenCalledWith({ id: "c1" });
+      expect(screen.getByText("Somewhere else")).toBeTruthy();
+      expect(screen.queryByText("Editing this campaign")).toBeNull();
+    });
+
+    it("says so when the import fails", async () => {
+      campaignSave.mockImplementationOnce(async () => {
+        leave();
+        throw new Error("disk full");
+      });
+      await importFileOf("Beachhead 2", NEW_VERSION, [copy("c1", "Beachhead")]);
+
+      fireEvent.click(button("Update"));
+
+      await vi.waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+      expect(notify.mock.calls[0][0]).toMatchObject({
+        level: "error",
+        body: expect.stringContaining("disk full"),
+      });
+      expect(screen.getByText("Somewhere else")).toBeTruthy();
+    });
   });
 
   it("imports nothing when the drawer is closed", async () => {
@@ -1089,7 +1194,9 @@ describe("importing a newer copy of a campaign", () => {
 
     fireEvent.click(button("Update"));
 
-    await screen.findByText(/The old copy could not be removed: .*in use/);
+    await screen.findByText(
+      /The old copy could not be removed \(.*in use\)\. You can delete it from the list\./,
+    );
     expect(screen.queryByText("Editing this campaign")).toBeNull();
     expect(screen.queryByText("Update this campaign?")).toBeNull();
   });
