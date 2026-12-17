@@ -28,6 +28,7 @@ import {
   applyVictory,
   chooseDifficulty,
   nextAvailableMission,
+  recordFinished,
   runDifficulty,
 } from "./results";
 import { ensureCampaignScenarioMedia } from "./scenarioMedia";
@@ -258,12 +259,15 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
       try {
         const next =
           outcome === "victory"
-            ? applyVictory(
-                progress,
-                campaign.id,
-                mission.id,
-                undefined,
-                returnedVars.current ?? undefined,
+            ? recordFinished(
+                applyVictory(
+                  progress,
+                  campaign.id,
+                  mission.id,
+                  undefined,
+                  returnedVars.current ?? undefined,
+                ),
+                campaign,
               )
             : applyDefeat(progress, campaign.id, mission.id);
         await save(next);
@@ -280,7 +284,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
         setSaving(false);
       }
     },
-    [save, progress, campaign.id, mission.id],
+    [save, progress, campaign, mission.id],
   );
 
   const start = useCallback(async () => {

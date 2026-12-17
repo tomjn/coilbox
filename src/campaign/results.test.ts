@@ -3,8 +3,10 @@ import type { Campaign, CampaignMission, ProgressFile } from "./model";
 import {
   applyDefeat,
   applyVictory,
+  campaignFinished,
   chooseDifficulty,
   nextAvailableMission,
+  recordFinished,
   runDifficulty,
 } from "./results";
 
@@ -211,5 +213,50 @@ describe("nextAvailableMission", () => {
     const after = applyVictory(empty, "c", "c", NOW).campaigns.c;
     // Nothing after index 2 -> null.
     expect(nextAvailableMission(c, after, "c")).toBeNull();
+  });
+});
+
+describe("recordFinished", () => {
+  const story = campaign([mission("a"), mission("b"), mission("side", true)]);
+
+  it("is written on the win that finishes the campaign, by lineage", () => {
+    const won = applyVictory(applyVictory(empty, "c", "a", NOW), "c", "b", NOW);
+    expect(recordFinished(won, story, NOW).finished).toEqual({ c: NOW });
+    expect(
+      recordFinished(won, { ...story, lineageId: "first" }, NOW).finished,
+    ).toEqual({ first: NOW });
+  });
+
+  it("is written when only a skippable mission is left", () => {
+    const won = applyVictory(applyVictory(empty, "c", "a", NOW), "c", "b", NOW);
+    expect(campaignFinished(story, won.campaigns.c)).toBe(true);
+    expect(recordFinished(won, story, NOW).finished).toEqual({ c: NOW });
+  });
+
+  it("is not written while a mission that is not skippable is left", () => {
+    const won = applyVictory(empty, "c", "a", NOW);
+    expect(recordFinished(won, story, NOW).finished).toBeUndefined();
+  });
+
+  it("is written once and never changed", () => {
+    const file: ProgressFile = {
+      schemaVersion: 1,
+      campaigns: { c: { completedMissionIds: ["a", "b"], updatedAt: "" } },
+      finished: { c: "earlier" },
+    };
+    expect(recordFinished(file, story, NOW).finished).toEqual({ c: "earlier" });
+  });
+
+  it("survives every other transition", () => {
+    const file: ProgressFile = { ...empty, finished: { c: "earlier" } };
+    expect(applyVictory(file, "c", "a", NOW).finished).toEqual(file.finished);
+    expect(applyDefeat(file, "c", "a", NOW).finished).toEqual(file.finished);
+    expect(chooseDifficulty(file, "c", "hard", NOW).finished).toEqual(
+      file.finished,
+    );
+  });
+
+  it("never counts a campaign with no missions as finished", () => {
+    expect(campaignFinished(campaign([]), undefined)).toBe(false);
   });
 });

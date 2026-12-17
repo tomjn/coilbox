@@ -468,6 +468,10 @@ msgstr "(sem nome de usuário)"
 msgid "(none)"
 msgstr "(nenhum)"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "(not installed)"
+msgstr ""
+
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "(now {xp})"
@@ -13776,6 +13780,10 @@ msgstr "Voltar à campanha"
 msgid "Back to campaigns"
 msgstr "Voltar às campanhas"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Back to Campaigns"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Back to Conquest"
@@ -20363,6 +20371,10 @@ msgstr "País: desconhecido"
 msgid "Counts a team's units anywhere on the map, not just inside a zone."
 msgstr "Conta as unidades de uma equipe em qualquer lugar do mapa, não só dentro de uma zona."
 
+#: src/campaign/media.ts
+msgid "cover"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -25121,6 +25133,10 @@ msgstr "Conclua o login na janela do navegador que abriu."
 #, fuzzy
 msgid "Finish signing in the browser window that opened. Coilbox stops waiting after a minute."
 msgstr "Conclua o login na janela do navegador que abriu. O Coilbox para de esperar depois de um minuto."
+
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Finish these campaigns to unlock this one:"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy

@@ -28,6 +28,10 @@ import type { Campaign, CampaignMission, ProgressFile } from "../model";
 import { type MissionState, missionStates } from "../progress";
 import { cameFromMission, missionCameFrom } from "../returnState";
 import { CampaignIconBox, CampaignImage } from "./components/CampaignImage";
+import {
+  CampaignLockNotice,
+  useCampaignLock,
+} from "./components/CampaignLockNotice";
 
 /**
  * A campaign's detail page: the title/description header and the mission sequence
@@ -48,11 +52,12 @@ export default function CampaignDetailPage() {
   useHideSidebar();
   const { id } = useParams();
   const { campaigns, loading } = useCampaigns();
-  const { progress } = useCampaignProgress();
+  const { progress, loading: progressLoading } = useCampaignProgress();
 
   const loaded = campaigns.find((c) => c.campaign.id === id);
+  const unmet = useCampaignLock(loaded, campaigns, progress);
 
-  if (loading) {
+  if (loading || progressLoading) {
     return (
       <div className="flex flex-col gap-4 p-4">
         <BackLink />
@@ -70,6 +75,15 @@ export default function CampaignDetailPage() {
             <Trans>This campaign isn't installed.</Trans>
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (unmet) {
+    return (
+      <div className="flex flex-col gap-4 p-4">
+        <BackLink />
+        <CampaignLockNotice unmet={unmet} campaigns={campaigns} />
       </div>
     );
   }

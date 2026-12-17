@@ -468,6 +468,10 @@ msgstr "(inget användarnamn)"
 msgid "(none)"
 msgstr "(ingen)"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "(not installed)"
+msgstr ""
+
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "(now {xp})"
@@ -13776,6 +13780,10 @@ msgstr "Tillbaka till kampanjen"
 msgid "Back to campaigns"
 msgstr "Tillbaka till kampanjer"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Back to Campaigns"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Back to Conquest"
@@ -20363,6 +20371,10 @@ msgstr "Land: okänt"
 msgid "Counts a team's units anywhere on the map, not just inside a zone."
 msgstr "Räknar ett lags enheter var som helst på kartan, inte bara inom en zon."
 
+#: src/campaign/media.ts
+msgid "cover"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -25121,6 +25133,10 @@ msgstr "Slutför inloggningen i webbläsarfönstret som öppnades."
 #, fuzzy
 msgid "Finish signing in the browser window that opened. Coilbox stops waiting after a minute."
 msgstr "Slutför inloggningen i webbläsarfönstret som öppnades. Coilbox slutar vänta efter en minut."
+
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Finish these campaigns to unlock this one:"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy

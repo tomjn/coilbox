@@ -468,6 +468,10 @@ msgstr "(χωρίς όνομα χρήστη)"
 msgid "(none)"
 msgstr "(κανένα)"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "(not installed)"
+msgstr ""
+
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "(now {xp})"
@@ -13776,6 +13780,10 @@ msgstr "Πίσω στην εκστρατεία"
 msgid "Back to campaigns"
 msgstr "Πίσω στις εκστρατείες"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Back to Campaigns"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Back to Conquest"
@@ -20363,6 +20371,10 @@ msgstr "Χώρα: άγνωστη"
 msgid "Counts a team's units anywhere on the map, not just inside a zone."
 msgstr "Μετρά τις μονάδες μιας ομάδας οπουδήποτε στον χάρτη, όχι μόνο μέσα σε μια ζώνη."
 
+#: src/campaign/media.ts
+msgid "cover"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -25121,6 +25133,10 @@ msgstr "Ολοκληρώστε τη σύνδεση στο παράθυρο το�
 #, fuzzy
 msgid "Finish signing in the browser window that opened. Coilbox stops waiting after a minute."
 msgstr "Ολοκληρώστε τη σύνδεση στο παράθυρο του προγράμματος περιήγησης που άνοιξε. Το Coilbox σταματά να περιμένει μετά από ένα λεπτό."
+
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Finish these campaigns to unlock this one:"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy

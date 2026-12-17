@@ -31,6 +31,10 @@ import { useMissionRun } from "../run";
 import { BriefingProse } from "./components/Briefing";
 import { CampaignImage } from "./components/CampaignImage";
 import {
+  CampaignLockNotice,
+  useCampaignLock,
+} from "./components/CampaignLockNotice";
+import {
   MissionMapBackground,
   MissionMapSideGraphic,
 } from "./components/MissionMapPreview";
@@ -74,10 +78,12 @@ function MissionBriefing({
   missionId?: string;
 }) {
   const { campaigns, loading } = useCampaigns();
+  const { progress, loading: progressLoading } = useCampaignProgress();
   const loaded = campaigns.find((c) => c.campaign.id === id);
   const mission = loaded?.campaign.missions.find((m) => m.id === missionId);
+  const unmet = useCampaignLock(loaded, campaigns, progress);
 
-  if (loading) {
+  if (loading || progressLoading) {
     return (
       <div className="flex h-full flex-col p-4">
         <BackLink campaignId={id} missionId={missionId} />
@@ -94,6 +100,15 @@ function MissionBriefing({
             <Trans>This mission isn't part of the campaign.</Trans>
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (unmet) {
+    return (
+      <div className="flex h-full flex-col gap-4 p-4">
+        <BackLink campaignId={id} missionId={missionId} />
+        <CampaignLockNotice unmet={unmet} campaigns={campaigns} />
       </div>
     );
   }

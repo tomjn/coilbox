@@ -17,6 +17,8 @@ const h = vi.hoisted(() => ({
   run: {} as Record<string, unknown>,
   unitUnavailable: false,
   views: [] as unknown[],
+  builderOn: false,
+  requires: undefined as { id: string; title: string }[] | undefined,
 }));
 
 const stub =
@@ -42,7 +44,9 @@ vi.mock("../campaigns", () => ({
           title: "The long road",
           missions: [h.mission],
           map: { source: { source: "handmade", id: "reach" } },
+          requires: h.requires,
         },
+        source: "local",
       },
     ],
     loading: false,
@@ -52,6 +56,8 @@ vi.mock("../campaigns", () => ({
   }),
 }));
 vi.mock("../run", () => ({ useMissionRun: () => h.run }));
+vi.mock("../../general/features", () => ({ useFeature: () => h.builderOn }));
+vi.mock("../../profile/hidden", () => ({ isProfileHidden: () => false }));
 vi.mock("./components/useMissionUnit", () => ({
   useMissionUnit: () => ({ unavailable: h.unitUnavailable }),
 }));
@@ -146,6 +152,8 @@ const view = () => h.views.at(-1) as ComponentProps<typeof CampaignMapView>;
 beforeEach(() => {
   h.views.length = 0;
   h.unitUnavailable = false;
+  h.builderOn = false;
+  h.requires = undefined;
   h.run = { needs: [], unfinished: null, phase: "briefing", leftOut: [] };
 });
 afterEach(cleanup);
@@ -225,5 +233,31 @@ describe("leaving the briefing for its campaign", () => {
     expect(screen.getByTestId("state").textContent).toBe(
       JSON.stringify(cameFromMission("m1")),
     );
+  });
+});
+
+describe("a locked campaign's briefing", () => {
+  const chapterOne = { id: "chapter-1", title: "Chapter one" };
+
+  it("shows the notice in place of the briefing", () => {
+    h.requires = [chapterOne];
+    open({}, { state: "none" });
+    expect(screen.getByText(/Finish these campaigns/)).toBeTruthy();
+    expect(screen.getByText("Chapter one")).toBeTruthy();
+    expect(screen.queryByText("Second")).toBeNull();
+  });
+
+  it("opens for its author while the builder is on", () => {
+    h.requires = [chapterOne];
+    h.builderOn = true;
+    open({}, { state: "none" });
+    expect(screen.queryByText(/Finish these campaigns/)).toBeNull();
+    expect(screen.getByText("Second")).toBeTruthy();
+  });
+
+  it("is the normal briefing for an open campaign", () => {
+    open({}, { state: "none" });
+    expect(screen.queryByText(/Finish these campaigns/)).toBeNull();
+    expect(screen.getByText("Second")).toBeTruthy();
   });
 });

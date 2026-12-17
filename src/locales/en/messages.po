@@ -380,6 +380,10 @@ msgstr "(no username)"
 msgid "(none)"
 msgstr "(none)"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "(not installed)"
+msgstr "(not installed)"
+
 #: src/multiplayer/DebriefingDrawer.tsx
 msgid "(now {xp})"
 msgstr "(now {xp})"
@@ -11352,6 +11356,10 @@ msgstr "Back to campaign"
 msgid "Back to campaigns"
 msgstr "Back to campaigns"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Back to Campaigns"
+msgstr "Back to Campaigns"
+
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Back to Conquest"
 msgstr "Back to Conquest"
@@ -16802,6 +16810,10 @@ msgstr "Country: unknown"
 msgid "Counts a team's units anywhere on the map, not just inside a zone."
 msgstr "Counts a team's units anywhere on the map, not just inside a zone."
 
+#: src/campaign/media.ts
+msgid "cover"
+msgstr "cover"
+
 #: src/content/unitFieldNotes.ts
 msgid "Crash drag"
 msgstr "Crash drag"
@@ -20748,6 +20760,10 @@ msgstr "Finish signing in the browser window that opened."
 #: src/hub/pages/components/AccountControl.tsx
 msgid "Finish signing in the browser window that opened. Coilbox stops waiting after a minute."
 msgstr "Finish signing in the browser window that opened. Coilbox stops waiting after a minute."
+
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Finish these campaigns to unlock this one:"
+msgstr "Finish these campaigns to unlock this one:"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 msgid "Finished"

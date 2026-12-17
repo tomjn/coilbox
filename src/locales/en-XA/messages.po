@@ -380,6 +380,10 @@ msgstr ""
 msgid "(none)"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "(not installed)"
+msgstr ""
+
 #: src/multiplayer/DebriefingDrawer.tsx
 msgid "(now {xp})"
 msgstr ""
@@ -11351,6 +11355,10 @@ msgstr ""
 msgid "Back to campaigns"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Back to Campaigns"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Back to Conquest"
 msgstr ""
@@ -16801,6 +16809,10 @@ msgstr ""
 msgid "Counts a team's units anywhere on the map, not just inside a zone."
 msgstr ""
 
+#: src/campaign/media.ts
+msgid "cover"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Crash drag"
 msgstr ""
@@ -20746,6 +20758,10 @@ msgstr ""
 
 #: src/hub/pages/components/AccountControl.tsx
 msgid "Finish signing in the browser window that opened. Coilbox stops waiting after a minute."
+msgstr ""
+
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Finish these campaigns to unlock this one:"
 msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx

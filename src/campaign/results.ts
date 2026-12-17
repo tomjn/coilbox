@@ -1,9 +1,10 @@
 import { DIFFICULTIES, type Difficulty } from "../scenario/model";
-import type {
-  Campaign,
-  CampaignMission,
-  CampaignProgress,
-  ProgressFile,
+import {
+  type Campaign,
+  type CampaignMission,
+  type CampaignProgress,
+  campaignLineage,
+  type ProgressFile,
 } from "./model";
 import { missionStates } from "./progress";
 
@@ -49,6 +50,7 @@ export function applyVictory(
       ? { ...prev.vars, ...vars }
       : prev.vars;
   return {
+    ...file,
     schemaVersion: 1,
     campaigns: {
       ...file.campaigns,
@@ -78,6 +80,7 @@ export function applyDefeat(
 ): ProgressFile {
   const prev = entry(file, campaignId);
   return {
+    ...file,
     schemaVersion: 1,
     campaigns: {
       ...file.campaigns,
@@ -117,12 +120,43 @@ export function chooseDifficulty(
   now: string = new Date().toISOString(),
 ): ProgressFile {
   return {
+    ...file,
     schemaVersion: 1,
     campaigns: {
       ...file.campaigns,
       [campaignId]: { ...entry(file, campaignId), difficulty, updatedAt: now },
     },
   };
+}
+
+/**
+ * Whether a run has finished the campaign: every mission that is not skippable
+ * is complete. A campaign with no missions is never finished.
+ */
+export function campaignFinished(
+  campaign: Campaign,
+  progress: CampaignProgress | undefined,
+): boolean {
+  const required = campaign.missions.filter((m) => !m.skippable);
+  if (required.length === 0) return false;
+  const completed = new Set(progress?.completedMissionIds ?? []);
+  return required.every((m) => completed.has(m.id));
+}
+
+/**
+ * Note the first time the campaign is finished in the file's `finished`
+ * record, by lineage. Call after {@link applyVictory}. The entry is written
+ * once and never changed or removed, so what a player unlocked stays unlocked.
+ */
+export function recordFinished(
+  file: ProgressFile,
+  campaign: Campaign,
+  now: string = new Date().toISOString(),
+): ProgressFile {
+  const lineage = campaignLineage(campaign);
+  if (file.finished?.[lineage]) return file;
+  if (!campaignFinished(campaign, file.campaigns[campaign.id])) return file;
+  return { ...file, finished: { ...file.finished, [lineage]: now } };
 }
 
 /**

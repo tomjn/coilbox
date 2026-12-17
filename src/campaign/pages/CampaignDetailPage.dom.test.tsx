@@ -30,6 +30,9 @@ const h = vi.hoisted(() => ({
   views: [] as unknown[],
   reduceMotion: false,
   briefingState: undefined as unknown,
+  builderOn: false,
+  source: "local",
+  requires: undefined as { id: string; title: string }[] | undefined,
   campaign: {
     id: "c1",
     title: "The long road",
@@ -47,7 +50,9 @@ const h = vi.hoisted(() => ({
 vi.mock("@picoframe/frame", () => ({ useHideSidebar: () => {} }));
 vi.mock("../campaigns", () => ({
   useCampaigns: () => ({
-    campaigns: [{ campaign: h.campaign, source: "user" }],
+    campaigns: [
+      { campaign: { ...h.campaign, requires: h.requires }, source: h.source },
+    ],
     loading: false,
   }),
   useCampaignProgress: () => ({
@@ -57,6 +62,8 @@ vi.mock("../campaigns", () => ({
   }),
 }));
 vi.mock("../listing", () => ({ campaignSourceBadge: () => null }));
+vi.mock("../../general/features", () => ({ useFeature: () => h.builderOn }));
+vi.mock("../../profile/hidden", () => ({ isProfileHidden: () => false }));
 vi.mock("./components/CampaignImage", () => ({
   CampaignIconBox: () => null,
   CampaignImage: () => <span data-testid="background" />,
@@ -129,6 +136,9 @@ beforeEach(() => {
   vi.useFakeTimers();
   h.views.length = 0;
   h.reduceMotion = false;
+  h.builderOn = false;
+  h.source = "local";
+  h.requires = undefined;
 });
 afterEach(() => {
   cleanup();
@@ -282,5 +292,42 @@ describe("a campaign whose map is not there yet", () => {
     expect(screen.queryByTestId("map")).toBeNull();
     expect(screen.queryByTestId("background")).toBeNull();
     expect(screen.getByText("The long road")).toBeTruthy();
+  });
+});
+
+describe("a locked campaign", () => {
+  const chapterOne = { id: "chapter-1", title: "Chapter one" };
+
+  it("shows the notice in place of its page, naming what to finish", () => {
+    h.requires = [chapterOne];
+    open({ state: "none" });
+    expect(
+      screen.getByText("Finish these campaigns to unlock this one:"),
+    ).toBeTruthy();
+    expect(screen.getByText("Chapter one")).toBeTruthy();
+    expect(screen.getByText("(not installed)")).toBeTruthy();
+    expect(screen.queryByText("First")).toBeNull();
+  });
+
+  it("opens for its author while the builder is on", () => {
+    h.requires = [chapterOne];
+    h.builderOn = true;
+    open({ state: "none" });
+    expect(screen.queryByText(/Finish these campaigns/)).toBeNull();
+    expect(screen.getByText("First")).toBeTruthy();
+  });
+
+  it("stays shut for a bundled campaign while the builder is on", () => {
+    h.requires = [chapterOne];
+    h.builderOn = true;
+    h.source = "bundled";
+    open({ state: "none" });
+    expect(screen.getByText(/Finish these campaigns/)).toBeTruthy();
+  });
+
+  it("is the normal page for a campaign with no requirements", () => {
+    open({ state: "none" });
+    expect(screen.queryByText(/Finish these campaigns/)).toBeNull();
+    expect(screen.getByText("First")).toBeTruthy();
   });
 });

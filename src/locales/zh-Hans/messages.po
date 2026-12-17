@@ -468,6 +468,10 @@ msgstr "（无用户名）"
 msgid "(none)"
 msgstr "（无）"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "(not installed)"
+msgstr ""
+
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "(now {xp})"
@@ -13775,6 +13779,10 @@ msgstr "返回战役"
 msgid "Back to campaigns"
 msgstr "返回战役列表"
 
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Back to Campaigns"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Back to Conquest"
@@ -20359,6 +20367,10 @@ msgstr "国家/地区：未知"
 msgid "Counts a team's units anywhere on the map, not just inside a zone."
 msgstr "统计某支队伍在整张地图上的单位，而不只是区域内的。"
 
+#: src/campaign/media.ts
+msgid "cover"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -25114,6 +25126,10 @@ msgstr "请在打开的浏览器窗口中完成登录。"
 #, fuzzy
 msgid "Finish signing in the browser window that opened. Coilbox stops waiting after a minute."
 msgstr "请在打开的浏览器窗口中完成登录。Coilbox 会在一分钟后停止等待。"
+
+#: src/campaign/pages/components/CampaignLockNotice.tsx
+msgid "Finish these campaigns to unlock this one:"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
