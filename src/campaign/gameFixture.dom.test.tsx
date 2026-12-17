@@ -50,6 +50,7 @@ vi.mock("../play/config", () => {
   return { usePreferredTarget: () => ({ target, loading: false }) };
 });
 vi.mock("../home/useThemeColor", () => ({ useThemeColor: () => "#3b82f6" }));
+vi.mock("../hub/config", () => ({ useHubUrl: () => "https://hub" }));
 
 import { type GameCampaign, gameCampaigns } from "./gameCampaigns";
 import { campaignGame, groupCampaigns } from "./listing";

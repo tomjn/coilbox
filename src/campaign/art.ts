@@ -46,7 +46,9 @@ export interface CampaignArt {
  */
 export interface ArtLookups {
   media: (ref: ImageRef) => string | null | undefined;
-  map: (mapName: string) => MapThumbData | null | undefined;
+  map: (
+    mapName: string,
+  ) => (MapThumbData & { notInstalled?: boolean }) | null | undefined;
   banner: string | null | undefined;
   generated: string;
 }

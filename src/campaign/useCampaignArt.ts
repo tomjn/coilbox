@@ -9,13 +9,13 @@ import {
 } from "../content/branding";
 import { useUnitsyncGameHeaders, useUnitsyncScan } from "../content/config";
 import { gameIconArt } from "../content/gameIcon";
-import { useMapThumbs } from "../content/useMapThumbs";
 import type { CardScheme } from "../home/art";
 import { proceduralCardArt } from "../home/proceduralArt";
 import { useThemeColor } from "../home/useThemeColor";
 import { useHubGameArtUrl } from "../hub/gameIcons";
 import { assetUrl, campaignImageUrl, campaignMediaUrl } from "../lib/assetUrl";
 import { usePreferredTarget } from "../play/config";
+import { useMapArt } from "../scenario/useMapArt";
 import {
   type ArtPlace,
   type ArtSource,
@@ -25,7 +25,7 @@ import {
 } from "./art";
 import type { LoadedCampaign } from "./campaigns";
 import { gameCampaignFileUrl } from "./gameCampaigns";
-import { campaignGame } from "./listing";
+import { campaignFallbackMap, campaignGame } from "./listing";
 import type { ImageRef } from "./model";
 
 /**
@@ -93,7 +93,11 @@ export function useCampaignArtList(
   const dataDir = target?.dataDir;
   const { data: scan, error, cancelled } = useUnitsyncScan(enginePath, dataDir);
 
-  const { thumbs, read: thumbsRead } = useMapThumbs();
+  // The map the campaign falls back on. It is drawn as the scenario wall draws
+  // a map, from the scan and one render rather than the batch of every map's
+  // thumbnail, which a cold cache makes slow (issue #6257).
+  const mapName = (loaded && campaignFallbackMap(loaded.campaign)) || undefined;
+  const mapArt = useMapArt(mapName);
 
   // The banner, in `GameHeader`'s order: hub, branding catalog, loading screen.
   const game = (loaded && campaignGame(loaded)) || "";
@@ -133,7 +137,13 @@ export function useCampaignArtList(
     order,
     {
       media,
-      map: (mapName) => thumbs.get(mapName) ?? (thumbsRead ? null : undefined),
+      map: () => {
+        if (mapArt.art) {
+          const { url, width, height, notInstalled } = mapArt.art;
+          return { url, width, height, notInstalled };
+        }
+        return mapArt.missingMap ? null : undefined;
+      },
       banner: banner ?? (bannerLoading ? undefined : null),
       generated: proceduralCardArt(
         loaded.campaign.id,
