@@ -7878,6 +7878,10 @@ msgstr ""
 msgid "A game is starting or running on {title}. Wait for it to finish, then update."
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "A game is starting or running. Update when it has finished."
+msgstr ""
+
 #: src/downloads/pages/SettingsSection.tsx
 msgid "A game or map archive dropped on the window, or opened with Coilbox, is copied to where new downloads go."
 msgstr ""
@@ -9518,6 +9522,10 @@ msgstr ""
 
 #: src/campaign/pages/components/CampaignRequires.tsx
 msgid "Add required campaign"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Add separately"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -13599,6 +13607,10 @@ msgstr ""
 msgid "changed"
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Changed"
+msgstr ""
+
 #. placeholder {0}: when(project.updatedAt)
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "changed {0}"
@@ -16451,6 +16463,10 @@ msgstr ""
 
 #: src/multiplayer/battles/hostBattle.ts
 msgid "Could not host the battle."
+msgstr ""
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Could not import {title}"
 msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
@@ -24129,6 +24145,10 @@ msgstr ""
 msgid "Imported"
 msgstr ""
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Imported {title}"
+msgstr ""
+
 #: src/lego/pages/components/GameScriptPanel.tsx
 msgid "Imported as it is. Editable, and written by the export."
 msgstr ""
@@ -24257,6 +24277,10 @@ msgstr ""
 #: src/multiplayer/battles/BattleList.tsx
 #: src/play/GameIndicator.tsx
 msgid "In progress"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "In the file"
 msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
@@ -25691,6 +25715,7 @@ msgstr ""
 msgid "Last played"
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Last played {when}"
 msgstr ""
@@ -27628,6 +27653,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Maximum wind"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "May have been changed"
 msgstr ""
 
 #: src/lego/pages/components/MeasureReadout.tsx
@@ -31335,6 +31364,10 @@ msgstr ""
 msgid "Not built"
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Not changed"
+msgstr ""
+
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Not checked"
 msgstr ""
@@ -31488,6 +31521,10 @@ msgstr ""
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/scenario/pages/components/ContentsList.tsx
 msgid "Not placed"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Not played"
 msgstr ""
 
 #: src/profile/health.ts
@@ -32450,6 +32487,10 @@ msgstr ""
 
 #: src/lego/pages/components/AnchorList.tsx
 msgid "On the model"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "On this computer"
 msgstr ""
 
 #: src/direct/share.ts
@@ -45446,11 +45487,11 @@ msgid "The new account's password is copied, not set"
 msgstr ""
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed ({reason}). You can delete it from the list."
 msgstr ""
 
 #: src/campaign/importCampaign.ts
-msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game started while the file was being imported."
 msgstr ""
 
 #: src/campaign/importCampaign.ts
@@ -47085,6 +47126,10 @@ msgstr ""
 
 #: src/lego/generatorStyles.ts
 msgid "This file is not a coilbox style."
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "This file is older than the copy you have."
 msgstr ""
 
 #: src/content/pages/KeybindsSection.tsx
@@ -49999,6 +50044,7 @@ msgstr ""
 msgid "Up to date. Last checked {lastCheckedText}"
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameLibrarySummary.tsx
@@ -50089,6 +50135,10 @@ msgstr ""
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "Update the mission runtime"
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "Update this campaign?"
 msgstr ""
 
 #: src/play/pages/components/GameUpdateButton.tsx
@@ -52570,6 +52620,10 @@ msgstr ""
 msgid "You already have this login."
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You already have this version."
+msgstr ""
+
 #: src/content/pages/MatchupPage.tsx
 msgid "You and {other} have not played on opposing teams. {leftLabel} on the same team or with an unknown team are not counted."
 msgstr ""
@@ -52705,6 +52759,10 @@ msgstr ""
 msgid "You have already added a unit called {cloneKey}. Rename that one, or edit it instead of copying again."
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You have changed this campaign since you imported it. Updating replaces your changes."
+msgstr ""
+
 #. placeholder {0}: requested.name
 #: src/multiplayer/chat/conversation.ts
 msgid "You have not joined {0}."
@@ -52726,6 +52784,10 @@ msgstr ""
 msgid "You imported this before. Nothing of it is here now."
 msgstr ""
 
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You keep your progress."
+msgstr ""
+
 #: src/sound/events.ts
 msgid "You launch a game"
 msgstr ""
@@ -52740,6 +52802,10 @@ msgstr ""
 
 #: src/multiplayer/invite/InviteLinkHost.tsx
 msgid "You logged in to another server, so coilbox did not join battle {linkBattle} on {linkAddress}. Open the link again to join it."
+msgstr ""
+
+#: src/campaign/pages/components/ImportUpdateDrawer.tsx
+msgid "You may have changed this campaign since you imported it. Updating replaces any changes."
 msgstr ""
 
 #: src/hub/pages/components/AccountControl.tsx
