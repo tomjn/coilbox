@@ -30219,6 +30219,10 @@ msgstr "son orientation n’est pas trois nombres de longueur unitaire"
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr "son jeu n’a pas de nom court connu de Coilbox, le fichier du widget n’a donc nulle part où aller"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -44996,6 +45000,10 @@ msgstr "Remplacer le dossier existant ?"
 msgid "Replace media"
 msgstr "Remplacer le média"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Replace textures already there"
@@ -45005,6 +45013,10 @@ msgstr "Remplacer les textures déjà présentes"
 #, fuzzy
 msgid "Replace the map"
 msgstr "Remplacer la carte"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -45066,6 +45078,10 @@ msgstr "Remplace les ordres d’un groupe et le met en mouvement sur les nouveau
 #, fuzzy
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
 msgstr "Remplace la portée réelle dans la formule de dégâts selon la portée, si la valeur est non nulle."
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
+msgstr ""
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -60681,6 +60697,10 @@ msgstr "L’utiliser"
 #, fuzzy
 msgid "Use its script"
 msgstr "Utiliser son script"
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
+msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy

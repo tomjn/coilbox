@@ -3,7 +3,7 @@
  * copy they attached has fallen behind the scenario they went on editing.
  *
  * A mission wraps a scenario and adds presentation. Attaching copies the whole
- * scenario document into the mission, the way `missionFromPreset` copies a
+ * scenario document into the mission, the way {@link snapshotPreset} copies a
  * preset's setup into `snapshot`, so a campaign plays what its author attached
  * rather than whatever the source document happens to say later.
  *
@@ -14,6 +14,7 @@
  */
 
 import type { SkirmishDraft } from "../play/drafts";
+import type { SkirmishPreset } from "../play/presets";
 import type { Scenario } from "../scenario/model";
 import type { Campaign, CampaignMission } from "./model";
 
@@ -34,6 +35,20 @@ export type ScenarioAttachment =
 /** A true copy of a scenario's setup, for a mission's launch snapshot. */
 function snapshotSetup(scenario: Scenario): SkirmishDraft {
   return structuredClone(scenario.setup);
+}
+
+/**
+ * A true copy of a preset's setup, for a mission's launch snapshot, so later
+ * preset edits never reach through into a mission.
+ */
+export function snapshotPreset(preset: SkirmishPreset): SkirmishDraft {
+  return structuredClone({
+    participants: preset.participants,
+    gameName: preset.gameName,
+    mapName: preset.mapName,
+    startPosType: preset.startPosType,
+    modOptionValues: preset.modOptionValues,
+  });
 }
 
 /**

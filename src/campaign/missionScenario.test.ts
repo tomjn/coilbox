@@ -6,6 +6,7 @@ import {
   missionFromScenario,
   scenarioAttachment,
   scenarioIsAttached,
+  snapshotPreset,
 } from "./missionScenario";
 import type { Campaign, CampaignMission } from "./model";
 
@@ -58,6 +59,30 @@ function mission(over: Partial<CampaignMission> = {}): CampaignMission {
     ...over,
   };
 }
+
+describe("snapshotPreset", () => {
+  it("copies the launch setup and nothing of the preset's own", () => {
+    const setup = {
+      participants: [],
+      gameName: "Game 1",
+      mapName: "Comet",
+      startPosType: 1,
+      modOptionValues: { startmetal: "500" },
+    };
+    const preset = {
+      ...setup,
+      id: "p1",
+      name: "Brawl",
+      createdAt: "",
+      lastUsedAt: "",
+    };
+
+    const snapshot = snapshotPreset(preset);
+
+    expect(snapshot).toStrictEqual(setup);
+    expect(snapshot.modOptionValues).not.toBe(preset.modOptionValues);
+  });
+});
 
 describe("attachScenario", () => {
   it("copies the document rather than referencing it", () => {

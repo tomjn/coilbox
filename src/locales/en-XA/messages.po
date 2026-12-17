@@ -25003,6 +25003,10 @@ msgstr ""
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr ""
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr ""
+
 #: src/lego/connectors.ts
 msgid "its id is not a name"
 msgstr ""
@@ -37219,12 +37223,20 @@ msgstr ""
 msgid "Replace media"
 msgstr ""
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Replace textures already there"
 msgstr ""
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 msgid "Replace the map"
+msgstr ""
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
 msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
@@ -37274,6 +37286,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
+msgstr ""
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
 msgstr ""
 
 #: src/play/index.ts
@@ -50228,6 +50244,10 @@ msgstr ""
 
 #: src/lego/pages/components/GameUnitBrowser.tsx
 msgid "Use its script"
+msgstr ""
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
 msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
