@@ -371,3 +371,24 @@ describe("a copy of a campaign", () => {
     expect(ensureCampaignScenarioMedia).toHaveBeenCalledWith("source-id");
   });
 });
+
+describe("a copy's cover, requirements and lineage", () => {
+  it("keeps the cover and requirements and starts a lineage of its own", async () => {
+    const requires = [{ id: "chapter-1", title: "Chapter one" }];
+    const { campaign } = await duplicateCampaign(
+      campaignNamed({
+        cover: { kind: "file", file: "old-cover.jpg" },
+        requires,
+        lineageId: "first-id",
+      }),
+      "Copy of Beachhead",
+    );
+
+    expect(campaign.cover).toEqual({ kind: "file", file: "new-image.jpg" });
+    expect(campaignImageImportData).toHaveBeenCalledWith(
+      expect.objectContaining({ campaignId: campaign.id }),
+    );
+    expect(campaign.requires).toEqual(requires);
+    expect(campaign).not.toHaveProperty("lineageId");
+  });
+});

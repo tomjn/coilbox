@@ -1,7 +1,7 @@
 // biome-ignore-all lint/style/noNonNullAssertion: a test that parsed a fixture it wrote wants to read the result, and a failed assertion is the test failing
 
 import { describe, expect, it } from "vitest";
-import { parseCampaignJson } from "./model";
+import { campaignLineage, parseCampaignJson } from "./model";
 
 /** A minimal valid campaign JSON with one mission; extra mission fields spread in. */
 function campaignJson(missionExtra: Record<string, unknown> = {}): string {
@@ -364,5 +364,60 @@ describe("parseCampaignJson - campaign map", () => {
   it.each([4, "", "   "])("leaves out a location of %j", (location) => {
     const c = parseCampaignJson(withMap({ source }, location));
     expect(c!.missions[0]).not.toHaveProperty("location");
+  });
+});
+
+describe("parseCampaignJson - cover, requirements and lineage", () => {
+  const withFields = (fields: Record<string, unknown>) =>
+    JSON.stringify({ ...JSON.parse(campaignJson()), ...fields });
+  const cover = { kind: "file", file: "cover.jpg" };
+
+  it("keeps all three through a round trip", () => {
+    const c = parseCampaignJson(
+      withFields({
+        cover,
+        requires: [{ id: "chapter-1", title: "Chapter one" }],
+        lineageId: "first-id",
+      }),
+    );
+    expect(c!.cover).toEqual(cover);
+    expect(c!.requires).toEqual([{ id: "chapter-1", title: "Chapter one" }]);
+    expect(c!.lineageId).toBe("first-id");
+    expect(parseCampaignJson(JSON.stringify(c))).toEqual(c);
+  });
+
+  it("parses a campaign with none of them to the same document as before", () => {
+    const c = parseCampaignJson(campaignJson());
+    expect(c).not.toHaveProperty("cover");
+    expect(c).not.toHaveProperty("requires");
+    expect(c).not.toHaveProperty("lineageId");
+  });
+
+  it("drops a requirement without a text id and fills a missing title", () => {
+    const c = parseCampaignJson(
+      withFields({
+        requires: [{ title: "No id" }, { id: 4 }, { id: "" }, { id: "kept" }],
+      }),
+    );
+    expect(c!.requires).toEqual([{ id: "kept", title: "" }]);
+  });
+
+  it("drops a requires that is not a list and still loads the campaign", () => {
+    const c = parseCampaignJson(withFields({ requires: "chapter-1" }));
+    expect(c!.missions).toHaveLength(1);
+    expect(c).not.toHaveProperty("requires");
+  });
+
+  it("drops a lineage id that is not text", () => {
+    const c = parseCampaignJson(withFields({ lineageId: 7 }));
+    expect(c).not.toHaveProperty("lineageId");
+  });
+});
+
+describe("campaignLineage", () => {
+  it("is the lineage id when there is one, and the id when not", () => {
+    const c = parseCampaignJson(campaignJson())!;
+    expect(campaignLineage(c)).toBe("c1");
+    expect(campaignLineage({ ...c, lineageId: "first" })).toBe("first");
   });
 });

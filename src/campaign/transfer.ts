@@ -11,7 +11,7 @@ import {
   gameIdentityFromPayload,
   type InstalledGameInfo,
 } from "../container/gameIdentity";
-import { type Campaign, parseCampaignJson } from "./model";
+import { type Campaign, campaignLineage, parseCampaignJson } from "./model";
 
 /**
  * Campaign export/import (issue #479). An exported campaign is a canonical
@@ -49,6 +49,24 @@ export const CAMPAIGN_KIND_VERSION = 2;
 /** The payload version for a campaign no older build could misread: the document
  * alone, exactly as campaigns have always been exported. */
 export const CAMPAIGN_KIND_VERSION_PLAIN = 1;
+
+/**
+ * An imported campaign under the new id it is stored as. It keeps the lineage
+ * it arrived with, so a campaign that requires it still finds it.
+ */
+export function asImported(
+  campaign: Campaign,
+  id: string,
+  now: string = new Date().toISOString(),
+): Campaign {
+  return {
+    ...campaign,
+    id,
+    lineageId: campaignLineage(campaign),
+    createdAt: campaign.createdAt || now,
+    updatedAt: now,
+  };
+}
 
 /** The pre-container wrapper, still read for backward compatibility. */
 export const EXPORT_FORMAT = "coilbox-campaign";

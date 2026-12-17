@@ -35,10 +35,11 @@ const MISSION_SLOTS = [
   ["cutscene", () => t`intro cutscene`],
 ] as const;
 
-/** The campaign's own two image slots. */
+/** The campaign's own image slots. */
 const CAMPAIGN_SLOTS = [
   ["icon", () => t`icon`],
   ["background", () => t`background`],
+  ["cover", () => t`cover`],
 ] as const;
 
 /**
@@ -52,6 +53,7 @@ export function slotRefs(campaign: Campaign): (ImageRef | undefined)[] {
   return [
     campaign.icon,
     campaign.background,
+    campaign.cover,
     ...campaign.missions.flatMap((m) => [
       m.panorama,
       m.sideGraphic,

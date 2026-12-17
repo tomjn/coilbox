@@ -221,9 +221,27 @@ function isUnitFileName(name: string): boolean {
   );
 }
 
+/**
+ * A campaign that must be finished before this one opens. `id` is the required
+ * campaign's lineage (see {@link campaignLineage}), so the link survives that
+ * campaign being exported and imported under a new id. `title` is what it was
+ * called when the author picked it, so a lock can name a campaign the player
+ * does not have.
+ */
+export interface CampaignRequirement {
+  id: string;
+  title: string;
+}
+
 export interface Campaign {
   schemaVersion: 1;
   id: string;
+  /**
+   * The id this campaign was first created with. Set on import, which gives the
+   * campaign a new id, and cleared on duplicate, because a copy is a new
+   * campaign. Absent means the campaign still has its first id.
+   */
+  lineageId?: string;
   type: "ta";
   title: string;
   description: string;
@@ -236,6 +254,10 @@ export interface Campaign {
   background?: ImageRef;
   /** Playback config for `background` when it's a video. */
   backgroundPlayback?: MediaPlayback;
+  /** Portrait picture for the campaign's card. */
+  cover?: ImageRef;
+  /** Campaigns the player must finish before this one opens. */
+  requires?: CampaignRequirement[];
   /** Array order IS the linear play order. */
   missions: CampaignMission[];
   /**
@@ -292,6 +314,21 @@ export interface ProgressFile {
   schemaVersion: 1;
   /** Keyed by campaign id. */
   campaigns: Record<string, CampaignProgress>;
+  /**
+   * When each campaign was first finished, by lineage id. Written once and
+   * never removed, so a campaign a player finished keeps what it unlocked even
+   * after the campaign is deleted. Absent in a file written before it existed.
+   */
+  finished?: Record<string, string>;
+}
+
+/**
+ * The id a campaign was first created with, which stays the same through
+ * export and import. Every bundled and game campaign keeps the id in its file,
+ * so for those it is the id.
+ */
+export function campaignLineage(campaign: Campaign): string {
+  return campaign.lineageId ?? campaign.id;
 }
 
 /** The on-disk / shared shape produced by export and consumed by import. */
@@ -437,6 +474,26 @@ export function parseUnits(value: unknown): CampaignUnit[] | undefined {
   return units.length > 0 ? units : undefined;
 }
 
+/**
+ * Narrow an unknown to a campaign's requirements, or undefined when there are
+ * none. An entry without a text id is dropped, and a missing title becomes the
+ * empty string.
+ */
+function parseRequires(value: unknown): CampaignRequirement[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const requires: CampaignRequirement[] = [];
+  for (const raw of value) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const r = raw as Record<string, unknown>;
+    if (typeof r.id !== "string" || r.id === "") continue;
+    requires.push({
+      id: r.id,
+      title: typeof r.title === "string" ? r.title : "",
+    });
+  }
+  return requires.length > 0 ? requires : undefined;
+}
+
 /** Coerce an unknown into a string array, dropping non-string members. */
 function stringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -568,10 +625,15 @@ export function parseCampaignJson(json: string): Campaign | null {
   }
 
   const map = parseCampaignMap(d.map);
+  const cover = parseImageRef(d.cover);
+  const requires = parseRequires(d.requires);
 
   return {
     schemaVersion: 1,
     id: d.id,
+    ...(typeof d.lineageId === "string" && d.lineageId !== ""
+      ? { lineageId: d.lineageId }
+      : {}),
     type: "ta",
     title: d.title,
     description: typeof d.description === "string" ? d.description : "",
@@ -580,6 +642,8 @@ export function parseCampaignJson(json: string): Campaign | null {
     icon: parseImageRef(d.icon),
     background: parseImageRef(d.background),
     backgroundPlayback: parsePlayback(d.backgroundPlayback),
+    ...(cover ? { cover } : {}),
+    ...(requires ? { requires } : {}),
     missions,
     units: parseUnits(d.units),
     briefingFiles: parseBriefingFiles(d.briefingFiles),

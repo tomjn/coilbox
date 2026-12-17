@@ -30,8 +30,8 @@ type RefSlot =
   | { briefingFile: string };
 
 /**
- * Apply an async transform to every media ref on a campaign — its icon and
- * background, plus each mission's panorama, side graphic, voiceover and cutscene,
+ * Apply an async transform to every media ref on a campaign — its icon,
+ * background and cover, plus each mission's panorama, side graphic, voiceover and cutscene,
  * the files the briefings name and the files of each attached unit's copy,
  * returning a new campaign. The transform is told which field it's handling so
  * it can pick the right encode bounds and format. A ref it resolves to
@@ -79,32 +79,36 @@ async function mapCampaignImages(
     return kept.length > 0 ? Object.fromEntries(kept) : undefined;
   };
 
-  const [icon, background, missions, units, briefing] = await Promise.all([
-    one(campaign.icon, "icon"),
-    one(campaign.background, "background"),
-    Promise.all(
-      campaign.missions.map(async (m) => {
-        const [panorama, sideGraphic, voiceover, cutscene] = await Promise.all([
-          one(m.panorama, "panorama"),
-          one(m.sideGraphic, "sideGraphic"),
-          one(m.voiceover, "panorama"),
-          one(m.cutscene, "panorama"),
-        ]);
-        return { ...m, panorama, sideGraphic, voiceover, cutscene };
-      }),
-    ),
-    campaign.units
-      ? Promise.all(campaign.units.map(unitFiles))
-      : Promise.resolve(undefined),
-    campaign.briefingFiles
-      ? briefingFiles(campaign.briefingFiles)
-      : Promise.resolve(undefined),
-  ]);
+  const [icon, background, cover, missions, units, briefing] =
+    await Promise.all([
+      one(campaign.icon, "icon"),
+      one(campaign.background, "background"),
+      one(campaign.cover, "background"),
+      Promise.all(
+        campaign.missions.map(async (m) => {
+          const [panorama, sideGraphic, voiceover, cutscene] =
+            await Promise.all([
+              one(m.panorama, "panorama"),
+              one(m.sideGraphic, "sideGraphic"),
+              one(m.voiceover, "panorama"),
+              one(m.cutscene, "panorama"),
+            ]);
+          return { ...m, panorama, sideGraphic, voiceover, cutscene };
+        }),
+      ),
+      campaign.units
+        ? Promise.all(campaign.units.map(unitFiles))
+        : Promise.resolve(undefined),
+      campaign.briefingFiles
+        ? briefingFiles(campaign.briefingFiles)
+        : Promise.resolve(undefined),
+    ]);
 
   return {
     ...campaign,
     icon,
     background,
+    cover,
     missions,
     ...(units ? { units } : {}),
     ...(campaign.briefingFiles ? { briefingFiles: briefing } : {}),

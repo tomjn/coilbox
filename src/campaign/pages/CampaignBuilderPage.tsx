@@ -43,6 +43,7 @@ import {
   restoreCampaignScenarioMedia,
 } from "../scenarioMedia";
 import {
+  asImported,
   type CampaignExportContents,
   parseCampaignExport,
   wrapCampaignForExport,
@@ -148,13 +149,7 @@ export default function CampaignBuilderPage() {
           await restoreCampaignScenarioMedia(parsed.media),
         )
       : materialized;
-    const now = new Date().toISOString();
-    const campaign: Campaign = {
-      ...withMedia,
-      id,
-      createdAt: parsed.campaign.createdAt || now,
-      updatedAt: now,
-    };
+    const campaign = asImported(withMedia, id);
     await campaignSave({ id, json: JSON.stringify(campaign) });
     await refreshCampaigns();
     navigate(`/campaign-builder/${id}`);

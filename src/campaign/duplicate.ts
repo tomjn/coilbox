@@ -116,9 +116,10 @@ async function copyCampaignMedia(
   const one = (ref: ImageRef | undefined) =>
     copyStoredMedia(sourceId, targetId, ref);
 
-  const [icon, background, briefing, missions] = await Promise.all([
+  const [icon, background, cover, briefing, missions] = await Promise.all([
     one(campaign.icon),
     one(campaign.background),
+    one(campaign.cover),
     Promise.all(
       Object.entries(campaign.briefingFiles ?? {}).map(async ([name, ref]) => {
         const copied = await one(ref);
@@ -141,7 +142,7 @@ async function copyCampaignMedia(
   const briefingFiles = briefing.length
     ? Object.fromEntries(briefing.flat())
     : undefined;
-  return { ...campaign, icon, background, briefingFiles, missions };
+  return { ...campaign, icon, background, cover, briefingFiles, missions };
 }
 
 export interface CampaignCopy {
@@ -196,8 +197,10 @@ export async function duplicateCampaign(
     await campaignUnitsCopy({ fromId: source.id, toId: id });
   }
 
+  // A copy is a new campaign, so it starts its own lineage.
+  const { lineageId: _lineageId, ...rest } = copied;
   return {
-    campaign: { ...copied, id, title, createdAt: now, updatedAt: now },
+    campaign: { ...rest, id, title, createdAt: now, updatedAt: now },
     droppedMedia: mediaCount(withBriefingFileRefs(source)) - mediaCount(copied),
   };
 }

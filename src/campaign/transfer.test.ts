@@ -3,6 +3,7 @@ import { encodeContainerJson, identify } from "../container/container";
 import type { Scenario } from "../scenario/model";
 import { type Campaign, parseCampaignJson } from "./model";
 import {
+  asImported,
   CAMPAIGN_KIND_VERSION,
   type CampaignScenarioMedia,
   EXPORT_FORMAT,
@@ -329,5 +330,36 @@ describe("parseCampaignJson with the export wrapper", () => {
       campaign: { type: "ta", id: "x" },
     });
     expect(parseCampaignJson(json)).toBeNull();
+  });
+});
+
+describe("a campaign's cover, requirements and lineage through export", () => {
+  const authored: Campaign = {
+    ...withMission(),
+    id: "first-id",
+    cover: { kind: "data", dataUri: PORTRAIT },
+    requires: [{ id: "chapter-1", title: "Chapter one" }],
+  };
+  const roundTrip = (c: Campaign, id: string) => {
+    const parsed = parseCampaignExport(
+      JSON.stringify(wrapCampaignForExport(c)),
+    );
+    if (!parsed) throw new Error("export did not parse");
+    return asImported(parsed.campaign, id, "t2");
+  };
+
+  it("keeps the cover and requirements, and the original's lineage", () => {
+    const imported = roundTrip(authored, "second-id");
+    expect(imported.id).toBe("second-id");
+    expect(imported.lineageId).toBe("first-id");
+    expect(imported.cover).toEqual(authored.cover);
+    expect(imported.requires).toEqual(authored.requires);
+  });
+
+  it("keeps the first lineage when exported and imported a second time", () => {
+    const again = roundTrip(roundTrip(authored, "second-id"), "third-id");
+    expect(again.id).toBe("third-id");
+    expect(again.lineageId).toBe("first-id");
+    expect(again.requires).toEqual(authored.requires);
   });
 });
