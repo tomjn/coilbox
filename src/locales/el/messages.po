@@ -5468,6 +5468,10 @@ msgstr "Το {name} δεν είναι συνδεδεμένο."
 msgid "{name} is online"
 msgstr "Ο παίκτης {name} είναι συνδεδεμένος"
 
+#: src/campaign/selection.ts
+msgid "{name} is part of {campaign}, so it is played there."
+msgstr ""
+
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "{name} is ready to play."
@@ -7324,6 +7328,10 @@ msgstr "{terrain, plural, one {# αλλαγή εδάφους που αυτό τ�
 msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, one {# αλλαγή εδάφους} other {# αλλαγές εδάφους}}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "{text} (optional)"
+msgstr ""
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
 msgid "{text}, {when}"
@@ -8553,6 +8561,10 @@ msgstr "{withOrders, plural, one {# έχει καταγεγραμμένες εν
 #, fuzzy
 msgid "{won} of {decided}"
 msgstr "{won} από {decided}"
+
+#: src/campaign/pages/components/StandaloneCard.tsx
+msgid "{won} of {total} won"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -26167,6 +26179,7 @@ msgstr "Από {counted} από {gameCount}."
 msgid "From {fileName}"
 msgstr "Από {fileName}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "From {fromGame}"
@@ -32955,6 +32968,7 @@ msgstr "Προβολή χάρτη"
 msgid "Map: {mapFilter}"
 msgstr "Χάρτης: {mapFilter}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
@@ -38953,6 +38967,7 @@ msgid "Objective text"
 msgstr "Κείμενο στόχου"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -41609,6 +41624,7 @@ msgid "Plates"
 msgstr "Πλάκες"
 
 #: src/campaign/index.ts
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/index.ts
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -41663,6 +41679,10 @@ msgstr "Παίξτε με 3 διαφορετικές φατρίες."
 #, fuzzy
 msgid "Play 50 games."
 msgstr "Παίξτε 50 παιχνίδια."
+
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "Play again"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -50537,6 +50557,7 @@ msgid "Standalone missions: a map, a starting force and something to do. Play on
 msgstr "Αυτόνομες αποστολές: ένας χάρτης, μια αρχική δύναμη και κάτι να κάνετε. Παίξτε μία μόνη της, χωρίς εκστρατεία γύρω της."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#: src/campaign/pages/components/StandaloneCard.tsx
 msgid "Standalone scenarios"
 msgstr ""
 
@@ -52473,6 +52494,7 @@ msgstr "Αυτό το id πορείας χρησιμοποιείται από π
 msgid "That scenario file is damaged or incomplete."
 msgstr "Αυτό το αρχείο σεναρίου είναι κατεστραμμένο ή ελλιπές."
 
+#: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""

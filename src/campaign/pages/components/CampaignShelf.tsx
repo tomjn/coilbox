@@ -4,28 +4,41 @@ import { Check, Lock } from "lucide-react";
 import { type Ref, useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useReduceMotion } from "../../../general/display";
+import type { LoadedScenario } from "../../../scenario/storage";
+import type { ScenarioWins } from "../../../scenario/wins";
 import type { LoadedCampaign } from "../../campaigns";
 import { type CampaignStatus, missionsWon } from "../../status";
 import { useCampaignArt } from "../../useCampaignArt";
 import { CampaignArtImage } from "./CampaignArtImage";
 import { CampaignProgressBar } from "./CampaignProgressBar";
+import { StandaloneCard } from "./StandaloneCard";
+
+const CARD_CLASS = "aspect-[3/4] h-[clamp(10rem,28vh,17rem)] shrink-0";
 
 /**
- * One game's campaigns as a row of portrait cards. It scrolls sideways when they
- * do not fit, and keeps the selected card in view. Only the selected card is a
- * tab stop, because Left and Right move along the row.
+ * One game's campaigns as a row of portrait cards, and last a card for its
+ * standalone scenarios when it has any. It scrolls sideways when they do not
+ * fit, and keeps the selected card in view. Only the selected card is a tab
+ * stop, because Left and Right move along the row.
  */
 export function CampaignShelf({
   campaigns,
+  scenarios,
+  wins,
   selectedId,
   statusOf,
   onSelect,
+  onSelectScenarios,
   ref,
 }: {
   campaigns: readonly LoadedCampaign[];
-  selectedId: string;
+  scenarios: readonly LoadedScenario[];
+  wins: ScenarioWins;
+  /** The selected campaign, or null when a scenario is selected. */
+  selectedId: string | null;
   statusOf: (loaded: LoadedCampaign) => CampaignStatus;
   onSelect: (campaignId: string) => void;
+  onSelectScenarios: () => void;
   ref: Ref<HTMLDivElement>;
 }) {
   const { t } = useLingui();
@@ -53,10 +66,7 @@ export function CampaignShelf({
         className="relative flex gap-4 overflow-x-auto px-6 pb-6 pt-2"
       >
         {campaigns.map((loaded) => (
-          <li
-            key={loaded.campaign.id}
-            className="aspect-[3/4] h-[clamp(10rem,28vh,17rem)] shrink-0"
-          >
+          <li key={loaded.campaign.id} className={CARD_CLASS}>
             <CampaignShelfCard
               loaded={loaded}
               status={statusOf(loaded)}
@@ -65,6 +75,16 @@ export function CampaignShelf({
             />
           </li>
         ))}
+        {scenarios.length > 0 && (
+          <li className={CARD_CLASS}>
+            <StandaloneCard
+              scenarios={scenarios}
+              wins={wins}
+              selected={selectedId === null}
+              onSelect={onSelectScenarios}
+            />
+          </li>
+        )}
       </ul>
     </div>
   );

@@ -21,6 +21,9 @@ const h = vi.hoisted(() => ({
   reading: null as Promise<void> | null,
   target: { enginePath: "/e", dataDir: "/d" } as object | null,
   asked: [] as string[],
+  /** Hold back the hub's answers. */
+  hubPicture: null as Promise<void> | null,
+  hubFacts: null as Promise<void> | null,
   held: {} as Record<string, object>,
   facts: {} as Record<string, object>,
 }));
@@ -43,11 +46,15 @@ vi.mock("../../../hub/assets/heldPictures", () => ({
   heldMapAsset: (picture: unknown) => picture,
   heldPicture: async (_: string, { map_name }: { map_name: string }) => {
     h.asked.push(map_name);
+    await h.hubPicture;
     return h.held[map_name] ?? null;
   },
 }));
 vi.mock("../../../hub/maps/knownMaps", () => ({
-  knownMap: async (_: string, name: string) => h.facts[name] ?? null,
+  knownMap: async (_: string, name: string) => {
+    await h.hubFacts;
+    return h.facts[name] ?? null;
+  },
 }));
 
 import type { Scenario } from "../../../scenario/model";
@@ -78,12 +85,14 @@ function Wall({
   scenarios,
   placement = "beside",
   action,
+  start = scenarios[0].scenario.id,
 }: {
   scenarios: WallScenario[];
   placement?: "beside" | "under";
   action?: React.ReactNode;
+  start?: string;
 }) {
-  const [selected, setSelected] = useState(scenarios[0].scenario.id);
+  const [selected, setSelected] = useState(start);
   const shown = scenarios.some((s) => s.scenario.id === selected);
   return (
     <ScenarioWall
@@ -125,6 +134,8 @@ beforeEach(() => {
   h.reading = null;
   h.target = { enginePath: "/e", dataDir: "/d" };
   h.asked = [];
+  h.hubPicture = null;
+  h.hubFacts = null;
   h.held = {};
   h.facts = {};
   onEnter.mockReset();
@@ -239,6 +250,36 @@ describe("a tile's picture", () => {
     expect(screen.getByLabelText("No picture of Faraway")).toBeTruthy();
   });
 
+  it.each(["hubPicture", "hubFacts"] as const)(
+    "is no drawing while the hub has not answered for its %s",
+    async (held) => {
+      let answer = () => {};
+      h[held] = new Promise((resolve) => {
+        answer = resolve;
+      });
+      await show(<Wall scenarios={[entry("Faraway")]} />);
+      const loading = () =>
+        tile(/^Faraway/).querySelector(".animate-pulse") !== null;
+      expect(h.asked).toEqual(["Faraway"]);
+      expect(tile(/^Faraway/).querySelector("svg")).toBeNull();
+      expect(loading()).toBe(true);
+
+      await act(async () => answer());
+      expect(screen.getByLabelText("No picture of Faraway")).toBeTruthy();
+      expect(loading()).toBe(false);
+    },
+  );
+
+  it("is a drawing for a scenario with no map, which the hub is not asked about", async () => {
+    await show(<Wall scenarios={[entry("Unmapped", { map: "" })]} />);
+    const picture = tile(/^Unmapped/).querySelector(
+      "[data-testid=tile-picture]",
+    );
+    expect(picture?.querySelector("svg")).toBeTruthy();
+    expect(picture?.querySelector(".animate-pulse")).toBeNull();
+    expect(h.asked).toEqual([]);
+  });
+
   it("is looked for on the hub when no engine is installed", async () => {
     h.target = null;
     h.thumbs = new Map();
@@ -314,6 +355,39 @@ describe("the keys", () => {
     await show(<Wall scenarios={five()} />);
     // The tile's foot and its ring, less the scroller's height.
     expect(screen.getByRole("list").scrollTop).toBe(900 + 96 + 6 - 413);
+  });
+
+  it("shows the selected tile again when the maps' shapes move it", async () => {
+    let finish = () => {};
+    h.reading = new Promise((resolve) => {
+      finish = resolve;
+    });
+    const thumbs = h.thumbs;
+    for (const thumb of thumbs.values()) thumb.width = 128;
+    h.thumbs = new Map();
+    // Where the row puts the fifth tile, from the widths of those before it.
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(
+      function (this: HTMLElement) {
+        const before = [...(this.parentElement?.children ?? [])].slice(
+          0,
+          [...(this.parentElement?.children ?? [])].indexOf(this),
+        ) as HTMLElement[];
+        return before.reduce(
+          (x, li) => x + Number.parseInt(li.style.width, 10),
+          0,
+        );
+      },
+    );
+    const view = render(
+      <Wall scenarios={five()} placement="under" start="echo" />,
+    );
+    const row = screen.getByRole("list");
+    expect(row.scrollLeft).toBe(0);
+
+    h.thumbs = thumbs;
+    await act(async () => finish());
+    view.rerender(<Wall scenarios={five()} placement="under" start="echo" />);
+    expect(row.scrollLeft).toBe(4 * 192 + 6 - 713);
   });
 
   it("does not take focus when the list changes and no tile has it", async () => {

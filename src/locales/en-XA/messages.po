@@ -4503,6 +4503,10 @@ msgstr ""
 msgid "{name} is online"
 msgstr ""
 
+#: src/campaign/selection.ts
+msgid "{name} is part of {campaign}, so it is played there."
+msgstr ""
+
 #: src/scenario/pages/ScenariosPage.tsx
 msgid "{name} is ready to play."
 msgstr ""
@@ -6012,6 +6016,10 @@ msgstr ""
 msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr ""
 
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "{text} (optional)"
+msgstr ""
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 msgid "{text}, {when}"
 msgstr ""
@@ -7008,6 +7016,10 @@ msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 msgid "{won} of {decided}"
+msgstr ""
+
+#: src/campaign/pages/components/StandaloneCard.tsx
+msgid "{won} of {total} won"
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
@@ -21627,6 +21639,7 @@ msgstr ""
 msgid "From {fileName}"
 msgstr ""
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
 msgid "From {fromGame}"
 msgstr ""
@@ -27264,6 +27277,7 @@ msgstr ""
 msgid "Map: {mapFilter}"
 msgstr ""
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
@@ -32217,6 +32231,7 @@ msgid "Objective text"
 msgstr ""
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -34405,6 +34420,7 @@ msgid "Plates"
 msgstr ""
 
 #: src/campaign/index.ts
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/index.ts
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -34450,6 +34466,10 @@ msgstr ""
 
 #: src/content/achievements.ts
 msgid "Play 50 games."
+msgstr ""
+
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "Play again"
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
@@ -41802,6 +41822,7 @@ msgid "Standalone missions: a map, a starting force and something to do. Play on
 msgstr ""
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#: src/campaign/pages/components/StandaloneCard.tsx
 msgid "Standalone scenarios"
 msgstr ""
 
@@ -43408,6 +43429,7 @@ msgstr ""
 msgid "That scenario file is damaged or incomplete."
 msgstr ""
 
+#: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""

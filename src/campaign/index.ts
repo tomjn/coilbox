@@ -5,7 +5,8 @@ import CoilMark from "../general/CoilMark";
 import { gateFeature, useFeature } from "../general/features";
 import { lazyText } from "../i18n/pluginText";
 import { gateProfileHidden, isProfileHidden } from "../profile/hidden";
-import { getCachedCampaign, useHasCampaigns } from "./campaigns";
+import { getCachedCampaign } from "./campaigns";
+import { useHasMissions } from "./useHasMissions";
 
 /**
  * The Campaigns plugin's frontend half — a player-facing Campaigns list plus an
@@ -15,7 +16,8 @@ import { getCachedCampaign, useHasCampaigns } from "./campaigns";
  * lives in `model.ts`.
  *
  * The player-facing Campaigns item joins the existing **Play** group (nav groups
- * merge by id) and is shown only once a campaign exists ({@link useHasCampaigns}).
+ * merge by id) and is shown only once a campaign or a standalone scenario exists
+ * ({@link useHasMissions}).
  * The builder joins the shared **Campaign builder** group beside Scenarios,
  * visible only while that toggle is on. Its routes are additionally
  * `gateFeature`-wrapped so a deep link isn't reachable while hidden.
@@ -35,7 +37,7 @@ const campaignPlugin: FramePlugin = {
           to: "/campaign",
           order: 1,
           icon: Milestone,
-          useVisible: useHasCampaigns,
+          useVisible: useHasMissions,
         },
       ],
     },
