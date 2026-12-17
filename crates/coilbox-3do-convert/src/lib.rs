@@ -21,6 +21,7 @@
 
 mod atlas;
 mod convert;
+mod flatten;
 mod sheet;
 
 pub use atlas::{
@@ -28,6 +29,7 @@ pub use atlas::{
     PALETTE_TILE, PALETTE_TILE_SIDE,
 };
 pub use convert::{corner_uv, is_dead_duplicate, to_s3o, Converted, Rects};
+pub use flatten::{flatten, Batch, Flat, FlatPiece};
 pub use sheet::{Sheet, SheetTile, FIRST_TOP_ROWS_VERSION, SHEET_DIR, SHEET_KIND, SHEET_VERSION};
 
 /// This converter's version, from `Cargo.toml`. A compat manifest records the
