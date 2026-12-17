@@ -18,8 +18,12 @@
 //! what marks a package as portable. Absent that file, everything behaves exactly
 //! as before.
 //!
+//! A debug build can also be pointed at a portable folder elsewhere with
+//! `COILBOX_DEV_PORTABLE_ROOT`, see [`DEV_ROOT_VAR`].
+//!
 //! Detection is lazy + memoized, so there's nothing to wire up in `main()`.
 
+use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{OnceLock, RwLock};
 
@@ -56,11 +60,50 @@ fn app_dir_from_exe(exe: Option<&Path>, appimage: Option<&Path>) -> Option<PathB
     Some(dir.to_path_buf())
 }
 
+/// Names a folder to use as the portable root in a debug build, so a developer's
+/// test profile can live outside cargo's output folder. It must be an absolute
+/// path to a folder holding a `profile.json`. Release builds ignore it.
+pub const DEV_ROOT_VAR: &str = "COILBOX_DEV_PORTABLE_ROOT";
+
+/// Pure core of [`dev_root`]: the folder `env` names under [`DEV_ROOT_VAR`], in a
+/// debug build, when it holds a `profile.json`.
+fn dev_root_in(
+    debug: bool,
+    env: impl FnOnce(&str) -> Option<OsString>,
+    is_file: impl Fn(&Path) -> bool,
+) -> Option<PathBuf> {
+    if !debug {
+        return None;
+    }
+    let dir = PathBuf::from(env(DEV_ROOT_VAR)?);
+    (dir.is_absolute() && is_file(&dir.join("profile.json"))).then_some(dir)
+}
+
+/// The dev override of the portable root, if one is in force. Memoized.
+fn dev_root() -> Option<PathBuf> {
+    static ROOT: OnceLock<Option<PathBuf>> = OnceLock::new();
+    ROOT.get_or_init(|| {
+        dev_root_in(
+            cfg!(debug_assertions),
+            |name| std::env::var_os(name),
+            |p| p.is_file(),
+        )
+    })
+    .clone()
+}
+
 /// The app anchor directory (see [`app_dir_from_exe`]). Memoized; `None` only if the
 /// executable path can't be resolved.
+///
+/// Under [`DEV_ROOT_VAR`] it is the override folder itself, so the content a
+/// portable install keeps beside the app goes there and not into cargo's output
+/// folder.
 pub fn app_dir() -> Option<PathBuf> {
     static DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
     DIR.get_or_init(|| {
+        if let Some(root) = dev_root() {
+            return Some(root);
+        }
         let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from);
         let exe = std::env::current_exe().ok();
         app_dir_from_exe(exe.as_deref(), appimage.as_deref())
@@ -86,12 +129,16 @@ fn portable_root_in(
 }
 
 /// `Some(<app_dir>/.coilbox)` when that folder exists next to the app and holds a
-/// `profile.json` — i.e. we're running in portable mode. Memoized (resolved once at
-/// first use).
+/// `profile.json` — i.e. we're running in portable mode. A debug build returns the
+/// [`DEV_ROOT_VAR`] folder instead when that is set and valid. Memoized (resolved
+/// once at first use).
 pub fn portable_root() -> Option<PathBuf> {
     static ROOT: OnceLock<Option<PathBuf>> = OnceLock::new();
-    ROOT.get_or_init(|| portable_root_in(app_dir().as_deref()?, |p| p.is_dir(), |p| p.is_file()))
-        .clone()
+    ROOT.get_or_init(|| {
+        dev_root()
+            .or_else(|| portable_root_in(app_dir().as_deref()?, |p| p.is_dir(), |p| p.is_file()))
+    })
+    .clone()
 }
 
 /// Whether coilbox is running self-contained in a `.coilbox` folder.
@@ -550,6 +597,41 @@ mod tests {
         let base = Path::new("/pkg");
         let root = portable_root_in(base, |p| p == Path::new("/pkg/.coilbox"), |_| false);
         assert_eq!(root, None);
+    }
+
+    /// An absolute folder on every platform.
+    fn dev_folder() -> PathBuf {
+        std::env::temp_dir().join("coilbox-dev")
+    }
+
+    fn dev_env(name: &str) -> Option<OsString> {
+        (name == DEV_ROOT_VAR).then(|| dev_folder().into_os_string())
+    }
+
+    #[test]
+    fn dev_root_is_the_named_folder_when_it_holds_a_profile() {
+        let profile = dev_folder().join("profile.json");
+        assert_eq!(
+            dev_root_in(true, dev_env, |p| p == profile),
+            Some(dev_folder())
+        );
+    }
+
+    #[test]
+    fn dev_root_absent_without_a_profile() {
+        assert_eq!(dev_root_in(true, dev_env, |_| false), None);
+    }
+
+    #[test]
+    fn dev_root_absent_when_unset_empty_or_relative() {
+        assert_eq!(dev_root_in(true, |_| None, |_| true), None);
+        assert_eq!(dev_root_in(true, |_| Some("".into()), |_| true), None);
+        assert_eq!(dev_root_in(true, |_| Some("dev".into()), |_| true), None);
+    }
+
+    #[test]
+    fn dev_root_ignored_in_a_release_build() {
+        assert_eq!(dev_root_in(false, dev_env, |_| true), None);
     }
 
     #[test]

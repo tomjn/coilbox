@@ -1784,6 +1784,35 @@ async fn mc_create_project(parent: String, name: String, texture: String) -> Cli
     }
 }
 
+/// `mc_create_blank_project` starts a flat map: it makes `<parent>/<name>` and
+/// writes a ground picture in `colour` and a level heightmap into it. Returns
+/// `{ folder, texture, heightmap }`.
+#[tauri::command]
+async fn mc_create_blank_project(
+    parent: String,
+    name: String,
+    width: u32,
+    height: u32,
+    colour: [u8; 3],
+) -> CliResult {
+    if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&parent)) {
+        return CliResult::err(e);
+    }
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        project::create_blank_project(Path::new(&parent), &name, width, height, colour)
+    })
+    .await;
+    match result {
+        Ok(Ok(made)) => CliResult::ok(json!({
+            "folder": made.folder.to_string_lossy(),
+            "texture": made.texture.to_string_lossy(),
+            "heightmap": made.heightmap.to_string_lossy(),
+        })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("project task failed: {e}")),
+    }
+}
+
 /// `mc_install_map` copies a packed `.sdz` or `.sd7` into `<rootPath>/maps/`. Returns
 /// `{ installed, replaced, path }`. When an archive with that name is already
 /// there and `replace` is not set, nothing is copied and `installed` is false.
@@ -2194,6 +2223,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_gadget_handler,
             mc_install_map,
             mc_create_project,
+            mc_create_blank_project,
             mc_read_map_doc,
             mc_write_map_doc,
             mc_read_metal_layout,

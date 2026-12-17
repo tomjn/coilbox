@@ -14561,6 +14561,10 @@ msgstr "黒煙"
 msgid "Blank"
 msgstr "空白"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Blank map"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Blend in (s)"
@@ -23230,6 +23234,10 @@ msgstr "楕円体"
 msgid "elmos"
 msgstr "elmo"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "elmos above the sea"
+msgstr ""
+
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
 #: src/multiplayer/admin/BansSection.tsx
@@ -27112,6 +27120,10 @@ msgstr "地面"
 msgid "Ground ambient"
 msgstr "地面の環境光"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Ground colour"
+msgstr ""
+
 #: src/content/engineSettingText.ts
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Ground detail"
@@ -27132,6 +27144,10 @@ msgstr "地面の閃光"
 #, fuzzy
 msgid "Ground friction"
 msgstr "地面の摩擦"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Ground height"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27497,6 +27513,7 @@ msgstr "高さ"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #, fuzzy
@@ -28706,6 +28723,10 @@ msgstr "画像"
 msgid "Image {0} of {1}."
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Image files"
+msgstr ""
+
 #: src/campaign/pages/components/CampaignImage.tsx
 #, fuzzy
 msgid "Image from game files"
@@ -29087,6 +29108,10 @@ msgstr "ゲーム中"
 #, fuzzy
 msgid "In game widget"
 msgstr "ゲーム内ウィジェット"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "in map size units"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "In milliseconds."
@@ -34488,6 +34513,10 @@ msgstr "名前またはキー"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Name the map, pick where its folder goes and its texture."
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Name the map, pick where its folder goes, its size and its ground."
 msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -50239,6 +50268,10 @@ msgstr "コンクエストを開始"
 msgid "Start editing"
 msgstr "編集を開始"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Start from"
+msgstr ""
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Start from the starter"
@@ -62069,6 +62102,7 @@ msgid "width"
 msgstr "幅"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
