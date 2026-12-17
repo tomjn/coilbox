@@ -37,6 +37,7 @@ import {
   CampaignLockNotice,
   useCampaignLock,
 } from "./components/CampaignLockNotice";
+import { PlaythroughsButton } from "./components/PlaythroughsDrawer";
 
 /**
  * A campaign's detail page: the title/description header and the mission sequence
@@ -44,9 +45,8 @@ import {
  * saved progress ({@link missionStates}) — complete and available missions link
  * to their briefing; locked ones are dimmed and inert.
  *
- * Progress is read through {@link useCampaignProgress}, which reloads on mount, so
- * navigating back here after finishing a mission shows the freshly-unlocked next
- * mission with no manual refresh.
+ * Progress is read through {@link useCampaignProgress}, which every consumer
+ * shares, so a mission won or a playthrough switched shows here at once.
  *
  * A campaign with a map draws it in place of the list, with the list as a rail
  * beside it. A player coming back from a mission's briefing finds the camera on
@@ -327,6 +327,13 @@ function CampaignSummary({
           />
         </div>
       </div>
+
+      <PlaythroughsButton
+        campaign={campaign}
+        variant="outline"
+        size="sm"
+        className="self-start"
+      />
     </>
   );
 }

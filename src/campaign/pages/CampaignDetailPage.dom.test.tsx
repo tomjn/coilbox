@@ -9,8 +9,9 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useSyncExternalStore } from "react";
 import {
   Link,
   MemoryRouter,
@@ -24,6 +25,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FOCUS_MS } from "../../conquest/galaxy3d/focus";
 import type { CampaignMapView } from "../map/CampaignMapView";
 import type { CampaignMapState } from "../map/useCampaignMap";
+import type { ProgressFile } from "../model";
 import { readProgressFile } from "../progress";
 
 /** A progress file holding these records, one playthrough each. */
@@ -38,6 +40,8 @@ const h = vi.hoisted(() => ({
   briefingState: undefined as unknown,
   builderOn: false,
   source: "local",
+  progress: undefined as unknown,
+  listeners: new Set<() => void>(),
   requires: undefined as { id: string; title: string }[] | undefined,
   campaign: {
     id: "c1",
@@ -53,7 +57,14 @@ const h = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@picoframe/frame", () => ({ useHideSidebar: () => {} }));
+vi.mock("@picoframe/frame", async (importActual) => ({
+  ...(await importActual<typeof import("@picoframe/frame")>()),
+  useHideSidebar: () => {},
+}));
+vi.mock("../../play/PlayProvider", () => ({
+  usePlay: () => ({ running: false, starting: false }),
+}));
+vi.mock("../run", () => ({ useCampaignLaunching: () => false }));
 vi.mock("../campaigns", () => ({
   useCampaigns: () => ({
     campaigns: [
@@ -62,9 +73,17 @@ vi.mock("../campaigns", () => ({
     loading: false,
   }),
   useCampaignProgress: () => ({
-    progress: progressOf({
-      c1: { completedMissionIds: ["m0"], updatedAt: "" },
-    }),
+    progress: useSyncExternalStore(
+      (onChange) => {
+        h.listeners.add(onChange);
+        return () => h.listeners.delete(onChange);
+      },
+      () => h.progress as ProgressFile,
+    ),
+    update: async (change: (file: ProgressFile) => ProgressFile) => {
+      h.progress = change(h.progress as ProgressFile);
+      for (const listener of h.listeners) listener();
+    },
   }),
 }));
 vi.mock("../listing", () => ({ campaignSourceBadge: () => null }));
@@ -145,6 +164,9 @@ beforeEach(() => {
   h.builderOn = false;
   h.source = "local";
   h.requires = undefined;
+  h.progress = progressOf({
+    c1: { completedMissionIds: ["m0"], updatedAt: "" },
+  });
 });
 afterEach(() => {
   cleanup();
@@ -335,5 +357,50 @@ describe("a locked campaign", () => {
     open({ state: "none" });
     expect(screen.queryByText(/Finish these campaigns/)).toBeNull();
     expect(screen.getByText("First")).toBeTruthy();
+  });
+});
+
+describe("the playthroughs drawer", () => {
+  const button = () => screen.queryByRole("button", { name: "Playthroughs" });
+  const locked = (title: string) =>
+    screen.getByText(title).closest("li")?.getAttribute("aria-disabled");
+
+  it.each([
+    ["the list layout", { state: "none" } as CampaignMapState],
+    ["the map layout", ready],
+  ])("opens from %s", (_, map) => {
+    open(map);
+    fireEvent.click(button() as HTMLElement);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("changes the mission rows behind it on a switch", async () => {
+    h.progress = progressOf({
+      c1: {
+        activeId: "1",
+        playthroughs: [
+          { id: "1", completedMissionIds: ["m0"], updatedAt: "" },
+          { id: "2", completedMissionIds: [], updatedAt: "" },
+        ],
+      },
+    });
+    open({ state: "none" });
+    expect(locked("Third")).toBe("true");
+    expect(locked("Second")).toBeNull();
+
+    fireEvent.click(button() as HTMLElement);
+    const other = within(screen.getByRole("dialog"))
+      .getAllByRole("listitem")[1]
+      .querySelector("button") as HTMLElement;
+    await act(async () => {
+      fireEvent.click(other);
+    });
+    expect(locked("Second")).toBe("true");
+  });
+
+  it("has no button for a campaign nobody has played", () => {
+    h.progress = progressOf({});
+    open({ state: "none" });
+    expect(button()).toBeNull();
   });
 });
