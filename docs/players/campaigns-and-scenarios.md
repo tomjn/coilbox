@@ -16,7 +16,7 @@ To make your own, see [Campaigns](../developers/campaigns.md) and [Scenarios](..
 3. Select Start, or Continue if you have already begun it. The briefing for your next mission opens.
 4. Select Start mission. The game opens in its own window.
 
-![The Campaigns page with Quarry Run selected. Its picture fills the page, with its title, its description, "3 missions" and the Start and All missions buttons on the left. Buttons for two games are at the top. Five cards run along the bottom. Two have a progress bar, and one of those has a green tick. Another has a Draft label and the last a padlock.](/screenshots/campaigns-page.jpg)
+![The Campaigns page with Quarry Run selected. Its picture fills the page, with its title, its description, "3 missions" and the Start and All missions buttons on the left. Buttons for two games are at the top. Six cards run along the bottom. The first has a Draft label. Two have a progress bar, and one of those has a green tick. One has a padlock. The last is Standalone scenarios.](/screenshots/campaigns-page.jpg)
 
 ### Find your way around the Campaigns page
 
