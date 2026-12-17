@@ -1,0 +1,180 @@
+// @vitest-environment happy-dom
+
+/**
+ * What the player's status says after the page reloads with a game running
+ * (issue #6223). These drive the real providers with Rust's answers stood in
+ * for.
+ */
+
+import { act, cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import {
+  installSettingsStorage,
+  memorySettingsStorage,
+} from "@/lib/storedSetting";
+import { PlayProvider } from "@/play/PlayProvider";
+import { keepRunRecord } from "@/play/runAbout";
+
+const wire = vi.hoisted(() => ({
+  /** Every `MYSTATUS` sent, as `key ingame`. */
+  statuses: [] as string[],
+  activeKeys: [] as string[],
+  playStatus: vi.fn(),
+}));
+
+vi.mock("@tauri-apps/api/core", async () =>
+  (await import("./lobbyStoreMocks.testhelper")).tauriCoreStub(),
+);
+vi.mock("@picoframe/frame", async () => {
+  const react = await import("react");
+  return {
+    useSetting: <T,>(_key: string, initial: T) => react.useState<T>(initial),
+  };
+});
+vi.mock("../notify/notify", () => ({ notify: async () => {} }));
+vi.mock("./ringEffect", () => ({ triggerRing: () => {} }));
+vi.mock("./ingameCue", () => ({ triggerIngameCue: () => {} }));
+vi.mock("./chat/mentionCue", () => ({ triggerMentionCue: () => {} }));
+vi.mock("./DebriefingDrawer", () => ({ DebriefingDrawer: () => null }));
+vi.mock("./MatchFoundPanel", () => ({ MatchFoundPanel: () => null }));
+vi.mock("./ServerMessageBoxDialog", () => ({
+  ServerMessageBoxDialog: () => null,
+}));
+vi.mock("./VerificationCodeDialog", () => ({
+  VerificationCodeDialog: () => null,
+}));
+
+vi.mock("./bindings", async () => ({
+  ...(await import("./lobbyStoreMocks.testhelper")).inertBindings(),
+  mpActiveKeys: async () => ({ keys: wire.activeKeys }),
+  // Rust says where the login stands on the channel it is handed.
+  mpReattach: async ({ onEvent }: { onEvent: FakeChannel }) => {
+    onEvent.onmessage?.({ kind: "phase", phase: "ready", agreement: null });
+    return { reattached: true };
+  },
+  mpSnapshot: async () => ({
+    state: (await import("./lobbyStoreMocks.testhelper")).emptyLobbyState(),
+  }),
+  mpRelayTraffic: async () => ({ relaying: false, bytesPerSecond: null }),
+  mpSetStatus: async (args: { serverKey: string; ingame: boolean }) => {
+    wire.statuses.push(`${args.serverKey} ${args.ingame}`);
+    return {};
+  },
+}));
+vi.mock("../lobby-servers/bindings", async () =>
+  (await import("./lobbyStoreMocks.testhelper")).lobbyServerBindings(),
+);
+vi.mock("@/play/bindings", () => ({
+  playStatus: wire.playStatus,
+  playCancel: vi.fn(),
+  playLaunch: vi.fn(),
+  playLaunchReplay: vi.fn(),
+  playLaunchSave: vi.fn(),
+}));
+vi.mock("@/content/contentState", () => ({ refreshContentState: vi.fn() }));
+vi.mock("@/content/bindings", () => ({
+  contentReplayPlaybackLaunch: vi.fn(),
+}));
+vi.mock("@/play/pages/components/CrashDrawer", () => ({
+  CrashDrawer: () => null,
+}));
+vi.mock("@/play/useCrashTriage", () => ({
+  useCrashTriage: () => ({
+    triage: null,
+    open: false,
+    setOpen: vi.fn(),
+    inspect: vi.fn(async () => {}),
+  }),
+}));
+
+import { ASK_EVERY_MS } from "@/play/relayCarrying";
+import type { FakeChannel } from "./lobbyStoreMocks.testhelper";
+import { RunAwareMultiplayerProvider } from "./RunAwareMultiplayerProvider";
+
+const KEY_A = "AF@server4.beyondallreason.info:8201";
+const KEY_B = "Zeta@lobby.recoilengine.org:8200";
+
+/** What the page before the reload kept about a battle it launched. */
+function launchedFromBattle(hosted: boolean) {
+  keepRunRecord({
+    runId: "run",
+    kind: "battle",
+    relayed: false,
+    about: {
+      screen: "/battle",
+      battle: { serverKey: KEY_A, id: 1, hosted },
+    },
+  });
+}
+
+/** A fresh page, with two connections Rust kept open. */
+async function draw() {
+  await act(async () => {
+    render(
+      <PlayProvider>
+        <RunAwareMultiplayerProvider>{null}</RunAwareMultiplayerProvider>
+      </PlayProvider>,
+    );
+  });
+  await act(async () => {});
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  // A first connect seeds its auto-join channels through this.
+  installSettingsStorage(memorySettingsStorage());
+  sessionStorage.clear();
+  wire.statuses.length = 0;
+  wire.activeKeys = [KEY_A, KEY_B];
+  wire.playStatus.mockReset().mockResolvedValue({ runs: ["run"] });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+it("keeps a host in game on every server until the engine closes", async () => {
+  launchedFromBattle(true);
+  await draw();
+
+  expect(wire.statuses.sort()).toEqual([`${KEY_A} true`, `${KEY_B} true`]);
+
+  wire.statuses.length = 0;
+  wire.playStatus.mockResolvedValue({ runs: [] });
+  await act(() => vi.advanceTimersByTimeAsync(ASK_EVERY_MS));
+
+  expect(wire.statuses.sort()).toEqual([`${KEY_A} false`, `${KEY_B} false`]);
+});
+
+it("says nothing until it knows whether the engine is still up", async () => {
+  launchedFromBattle(true);
+  let answer: (v: { runs: string[] }) => void = () => {};
+  wire.playStatus.mockReturnValue(
+    new Promise((resolve) => {
+      answer = resolve;
+    }),
+  );
+  await draw();
+
+  expect(wire.statuses).toEqual([]);
+
+  await act(async () => answer({ runs: ["run"] }));
+
+  expect(wire.statuses.sort()).toEqual([`${KEY_A} true`, `${KEY_B} true`]);
+});
+
+it("clears the status when the engine closed while the page was away", async () => {
+  launchedFromBattle(true);
+  wire.playStatus.mockResolvedValue({ runs: [] });
+  await draw();
+
+  expect(wire.statuses.sort()).toEqual([`${KEY_A} false`, `${KEY_B} false`]);
+});
+
+it("leaves a player who only joined the battle out of game", async () => {
+  launchedFromBattle(false);
+  await draw();
+
+  expect(wire.statuses.sort()).toEqual([`${KEY_A} false`, `${KEY_B} false`]);
+});

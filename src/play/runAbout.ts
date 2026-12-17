@@ -12,8 +12,12 @@ export interface RunAbout {
   /** The game to name, never a mutator coilbox wrote over it. */
   game?: string;
   map?: string;
-  /** The battle it was launched from. Absent for a matchmaking match. */
-  battle?: { serverKey: string; id: number };
+  /**
+   * The battle it was launched from. Absent for a matchmaking match. `hosted`
+   * is set when this player runs the match, so their status says they are in a
+   * game while the engine is up (issue #6223).
+   */
+  battle?: { serverKey: string; id: number; hosted?: boolean };
 }
 
 export interface RunRecord {

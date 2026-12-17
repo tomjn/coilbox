@@ -220,6 +220,7 @@ it("keeps which battle the run was launched from", async () => {
   expect(runRecordOf(run.runId)?.about.battle).toEqual({
     serverKey: ALICE,
     id: 7,
+    hosted: true,
   });
 });
 

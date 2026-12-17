@@ -16,8 +16,9 @@
  */
 
 import { plural, t } from "@lingui/core/macro";
-import { sameGameFamily } from "../content/resolveContent";
+import { sameGameFamily, stripVersionSuffix } from "../content/resolveContent";
 import { relativeTime } from "../lib/relativeTime";
+import type { LoadedScenario } from "../scenario/storage";
 import type { LoadedCampaign } from "./campaigns";
 import type { CampaignGameOrigin } from "./gameCampaigns";
 import type { Campaign, ProgressFile } from "./model";
@@ -67,31 +68,53 @@ export function campaignGame(loaded: LoadedCampaign): string | null {
   return names.every((n) => n && sameGameFamily(n, first)) ? first : null;
 }
 
-/** One game's campaigns. `game` is null for the campaigns that have none. */
-export interface CampaignGroup {
-  game: string | null;
-  campaigns: LoadedCampaign[];
+/** A game's name without its version. A development copy says `$VERSION`. */
+export function gameLabel(game: string): string {
+  return stripVersionSuffix(game.replace("$VERSION", ""));
 }
 
 /**
- * Campaigns grouped by {@link campaignGame}. Games come most recently played
- * first, then games never played in the order {@link sortCampaigns} gives their
- * first campaign, and the campaigns with no game come last.
+ * One game's campaigns and standalone scenarios. `game` is null for those that
+ * have none.
+ */
+export interface CampaignGroup {
+  game: string | null;
+  campaigns: LoadedCampaign[];
+  scenarios: LoadedScenario[];
+}
+
+/**
+ * Campaigns and scenarios grouped by game, a campaign's by {@link campaignGame}.
+ * A scenario's is the game that ships it, else the one it is set up for.
+ *
+ * Games with campaigns come most recently played first, then those never played
+ * in the order {@link sortCampaigns} gives their first campaign. Games with only
+ * scenarios follow by name, and what has no game comes last. Scenarios keep the
+ * order given.
  */
 export function groupCampaigns(
   loaded: readonly LoadedCampaign[],
   progress: ProgressFile,
+  scenarios: readonly LoadedScenario[],
 ): CampaignGroup[] {
   const groups: CampaignGroup[] = [];
-  for (const entry of sortCampaigns(loaded)) {
-    const game = campaignGame(entry);
-    const group = groups.find((g) =>
+  const groupFor = (game: string | null): CampaignGroup => {
+    const found = groups.find((g) =>
       g.game === null || game === null
         ? g.game === game
         : sameGameFamily(g.game, game),
     );
-    if (group) group.campaigns.push(entry);
-    else groups.push({ game, campaigns: [entry] });
+    if (found) return found;
+    const group: CampaignGroup = { game, campaigns: [], scenarios: [] };
+    groups.push(group);
+    return group;
+  };
+  for (const entry of sortCampaigns(loaded)) {
+    groupFor(campaignGame(entry)).campaigns.push(entry);
+  }
+  for (const entry of scenarios) {
+    const game = entry.origin?.gameName ?? entry.scenario.setup.gameName;
+    groupFor(game || null).scenarios.push(entry);
   }
   const lastPlayed = (group: CampaignGroup) =>
     Math.max(
@@ -102,14 +125,18 @@ export function groupCampaigns(
           ) || 0,
       ),
     );
+  const scenariosOnly = (group: CampaignGroup) => group.campaigns.length === 0;
   // A stable sort, so games never played keep the order they were made in.
   return groups
     .sort(
       (a, b) =>
         Number(a.game === null) - Number(b.game === null) ||
-        lastPlayed(b) - lastPlayed(a),
+        Number(scenariosOnly(a)) - Number(scenariosOnly(b)) ||
+        (scenariosOnly(a)
+          ? gameLabel(a.game ?? "").localeCompare(gameLabel(b.game ?? ""))
+          : lastPlayed(b) - lastPlayed(a)),
     )
-    .map((g) => ({ game: g.game, campaigns: requiredFirst(g.campaigns) }));
+    .map((g) => ({ ...g, campaigns: requiredFirst(g.campaigns) }));
 }
 
 /**

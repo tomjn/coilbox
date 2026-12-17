@@ -37,7 +37,7 @@ import HighlightsSettings from "./pages/HighlightsSettings";
 import IgnoreSettings from "./pages/IgnoreSettings";
 import OpenAnnihilationSettings from "./pages/OpenAnnihilationSettings";
 import RelayIndicator from "./RelayIndicator";
-import { MultiplayerProvider } from "./store";
+import { RunAwareMultiplayerProvider } from "./RunAwareMultiplayerProvider";
 
 /**
  * The multiplayer plugin's frontend half: a "Lobby" nav group and its routes,
@@ -57,13 +57,13 @@ import { MultiplayerProvider } from "./store";
  */
 function LobbyProviders({ children }: { children: ReactNode }) {
   return (
-    <MultiplayerProvider>
+    <RunAwareMultiplayerProvider>
       <HostedRoomProvider>
         {children}
         <InviteLinkHost />
         <DrawerNavigator />
       </HostedRoomProvider>
-    </MultiplayerProvider>
+    </RunAwareMultiplayerProvider>
   );
 }
 

@@ -28,6 +28,7 @@ const state = vi.hoisted(() => ({
   /** What `useBattleLaunch` answers. */
   launch: {
     running: false,
+    looking: false,
     error: null,
     launch: (() => {}) as (opts?: { onEngineStarted?: () => void }) => unknown,
   },
@@ -309,7 +310,12 @@ beforeEach(() => {
   state.joined = null;
   state.roomHookCalled = false;
   state.chatProps = null;
-  state.launch = { running: false, error: null, launch: vi.fn() };
+  state.launch = {
+    running: false,
+    looking: false,
+    error: null,
+    launch: vi.fn(),
+  };
 });
 afterEach(cleanup);
 
@@ -386,6 +392,18 @@ describe("a Recoil host's in-game flag", () => {
     });
     show();
     expect(clearStaleIngame).toHaveBeenCalledTimes(1);
+  });
+
+  it("is left alone until Rust has said whether an engine is up", () => {
+    const clearStaleIngame = vi.fn();
+    state.launch.looking = true;
+    state.room = roomFor("spring", {
+      ...hosting,
+      hostIngame: true,
+      clearStaleIngame,
+    });
+    show();
+    expect(clearStaleIngame).not.toHaveBeenCalled();
   });
 
   it("is left alone while the engine is up", () => {

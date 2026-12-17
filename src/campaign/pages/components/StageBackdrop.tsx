@@ -4,46 +4,53 @@ import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useUnitsyncMinimap } from "../../../content/config";
 import { useReduceMotion } from "../../../general/display";
+import { MapOutline } from "../../../hub/assets/MapPicture";
+import type { MissingMapPicture } from "../../../hub/assets/placeholder";
 import { playableMediaUrl } from "../../../lib/mediaStream";
 import { usePreferredTarget } from "../../../play/config";
 import type { CampaignArt } from "../../art";
-import type { LoadedCampaign } from "../../campaigns";
 import type { MediaPlayback } from "../../model";
-import { useCampaignArt } from "../../useCampaignArt";
 import { CampaignArtImage } from "./CampaignArtImage";
 import { DECORATIVE_DEFAULTS, resolvePlayback } from "./MediaPlayer";
 
+/** What is selected, as the backdrop draws it. */
+export interface BackdropPicture {
+  /** The campaign's or scenario's id, so that a change of selection fades. */
+  key: string;
+  /** Undefined while it is being read, or when `missingMap` is drawn. */
+  art: CampaignArt | undefined;
+  /** The map to draw when nothing has a picture of it. */
+  missingMap?: MissingMapPicture;
+  playback?: MediaPlayback;
+  /** `art` did not load. */
+  onError?: () => void;
+}
+
 /** One picture the stage has shown, or a blank while the next is being read. */
-interface Layer {
+interface Layer
+  extends Pick<BackdropPicture, "art" | "missingMap" | "playback"> {
   id: number;
   key: string;
-  art: CampaignArt | undefined;
-  playback: MediaPlayback | undefined;
 }
 
 /**
- * The selected campaign's art, filling the page, with the shading that keeps
- * the page's text legible over it. Each new picture fades in over the last one,
+ * The selection's picture, filling the page, with the shading that keeps the
+ * page's text legible over it. Each new picture fades in over the last one,
  * which stays until the new one has loaded and finished fading. With reduced
  * motion on it swaps as soon as it has loaded.
  */
-export function StageBackdrop({ loaded }: { loaded: LoadedCampaign }) {
-  const art = useCampaignArt(loaded, "stage");
+export function StageBackdrop({ picture }: { picture: BackdropPicture }) {
+  const { art, missingMap, playback } = picture;
   const reduceMotion = useReduceMotion();
   const [layers, setLayers] = useState<Layer[]>([]);
 
-  const key = `${loaded.campaign.id}\n${art?.url ?? ""}`;
+  const drawn = art?.url ?? (missingMap ? JSON.stringify(missingMap) : "");
+  const key = `${picture.key}\n${drawn}`;
   const top = layers[layers.length - 1];
   if (top?.key !== key) {
-    setLayers([
-      ...layers,
-      {
-        id: (top?.id ?? 0) + 1,
-        key,
-        art,
-        playback: loaded.campaign.backgroundPlayback,
-      },
-    ]);
+    const next = { id: (top?.id ?? 0) + 1, key, art, missingMap, playback };
+    // A drawing has nothing to load, so with no fade it replaces at once.
+    setLayers(missingMap && reduceMotion ? [next] : [...layers, next]);
   }
 
   return (
@@ -54,7 +61,7 @@ export function StageBackdrop({ loaded }: { loaded: LoadedCampaign }) {
           layer={layer}
           reduceMotion={reduceMotion}
           current={layer === top}
-          onError={layer === top ? art?.onError : undefined}
+          onError={layer === top ? picture.onError : undefined}
           onShown={() =>
             setLayers((all) => all.filter((l) => l.id >= layer.id))
           }
@@ -89,7 +96,7 @@ function BackdropLayer({
   onShown: () => void;
 }) {
   const { t } = useLingui();
-  const { art } = layer;
+  const { art, missingMap } = layer;
   const [ready, setReady] = useState(!art);
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -131,7 +138,12 @@ function BackdropLayer({
           ready && !reduceMotion && "animate-[fadein_500ms_ease-out]",
         )}
       >
-        {!art ? (
+        {missingMap ? (
+          // Opaque, because the outline is faint and the last picture is under.
+          <div className="flex size-full items-center justify-center bg-background">
+            <MapOutline picture={missingMap} className="size-3/5" />
+          </div>
+        ) : !art ? (
           <div className="size-full animate-pulse bg-muted motion-reduce:animate-none" />
         ) : art.video ? (
           <video
