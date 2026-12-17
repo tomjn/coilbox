@@ -99,6 +99,9 @@ struct Texture {
     source: String,
     file: String,
     team_colour: bool,
+    /// A `.3do` palette entry, drawn in this colour and backed by no file.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    palette_colour: Option<[u8; 3]>,
 }
 
 /// What the form holds when it is saved.
@@ -169,23 +172,30 @@ fn stays_inside(name: &str) -> bool {
             .all(|c| matches!(c, Component::Normal(_)))
 }
 
-/// The model file `object` names under `objects3d/`.
+/// The model file `object` names, found as the engine finds it
+/// (`CModelLoader::FindModelPath`, `rts/Rendering/Models/IModelParser.cpp`):
+/// at the map's root and then under `objects3d/`, and a name with no extension
+/// is a `.3do` before it is an `.s3o`.
 fn model_file(root: &Path, object: &str) -> Option<PathBuf> {
-    let mut parts: Vec<&str> = object.split(['/', '\\']).collect();
-    let last = parts.pop()?;
-    if !stays_inside(object) {
+    let object = object.replace('\\', "/");
+    if !stays_inside(&object) {
         return None;
     }
-    let mut dir = folder_in(root, "objects3d");
-    for part in parts {
-        dir = folder_in(&dir, part);
-    }
-    let name = if last.contains('.') {
-        last.to_string()
+    let mut parts: Vec<&str> = object.split('/').collect();
+    let last = parts.pop()?;
+    let names = if extension(last).is_empty() {
+        vec![format!("{last}.3do"), format!("{last}.s3o")]
     } else {
-        format!("{last}.s3o")
+        vec![last.to_string()]
     };
-    find_in(&dir, &name).filter(|p| p.is_file())
+    [root.to_path_buf(), folder_in(root, "objects3d")]
+        .into_iter()
+        .find_map(|base| {
+            let dir = parts.iter().fold(base, |dir, part| folder_in(&dir, part));
+            names
+                .iter()
+                .find_map(|name| find_in(&dir, name).filter(|p| p.is_file()))
+        })
 }
 
 fn read_model(path: &Path) -> Result<coilbox_s3o::Model, String> {
@@ -336,13 +346,26 @@ fn cached_texture(root: &Path, cache: &Path, name: &str) -> Option<Texture> {
         return None;
     }
     let path = find_in(&folder_in(root, "unittextures"), name)?;
-    let bytes = std::fs::read(&path).ok()?;
+    Some(Texture {
+        name: name.to_string(),
+        source: format!("unittextures/{name}"),
+        file: cache_file(&path, cache, true)?,
+        team_colour: false,
+        palette_colour: None,
+    })
+}
+
+/// Copy the image at `path` into `cache` and answer its file name there.
+/// Without `keep_alpha` a converted copy is opaque.
+fn cache_file(path: &Path, cache: &Path, keep_alpha: bool) -> Option<String> {
+    let bytes = std::fs::read(path).ok()?;
     let mut hash = DefaultHasher::new();
     bytes.hash(&mut hash);
-    let ext = extension(name);
+    let ext = extension(&path.to_string_lossy());
     let raw = matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "dds");
     let file = format!(
-        "map_{:016x}.{}",
+        "{}_{:016x}.{}",
+        if keep_alpha { "map" } else { "map3do" },
         hash.finish(),
         if raw { ext.as_str() } else { "png" }
     );
@@ -352,14 +375,114 @@ fn cached_texture(root: &Path, cache: &Path, name: &str) -> Option<Texture> {
         if raw {
             std::fs::write(&target, &bytes).ok()?;
         } else {
-            open_image(&path).ok()?.save(&target).ok()?;
+            let picture = open_image(path).ok()?;
+            if keep_alpha {
+                picture.save(&target).ok()?;
+            } else {
+                picture.to_rgb8().save(&target).ok()?;
+            }
         }
     }
-    Some(Texture {
-        name: name.to_string(),
-        source: format!("unittextures/{name}"),
-        file,
-        team_colour: false,
+    Some(file)
+}
+
+/// Formats probed for a `.3do` tile, which a model names without one.
+const TILE_FORMATS: [&str; 6] = ["dds", "tga", "png", "bmp", "jpg", "jpeg"];
+
+/// A `.3do` with the textures the map itself holds: tiles, `teamtex.txt` and
+/// `palette.pal` under `unittextures/tatex/`. The game's atlas is not read, so a
+/// tile the map lacks is drawn untextured.
+fn read_3do(root: &Path, cache: &Path, path: &Path, object: &str) -> Result<Model, String> {
+    let could_not = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", path.display());
+    let bytes = std::fs::read(path).map_err(|e| could_not(&e))?;
+    let model = coilbox_3do::read(&bytes).map_err(|e| could_not(&e))?;
+    let tatex = folder_in(&folder_in(root, "unittextures"), "tatex");
+    let held = |name: &str| find_in(&tatex, name).and_then(|p| std::fs::read(p).ok());
+    let teamtex: HashSet<String> = held("teamtex.txt")
+        .map(|b| {
+            String::from_utf8_lossy(&b)
+                .lines()
+                .map(|l| l.trim().to_lowercase())
+                .filter(|l| !l.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+    let palette = held("palette.pal").and_then(|b| coilbox_3do::read_palette(&b));
+    let flat = coilbox_3do_convert::flatten(&model, palette.as_ref());
+
+    // An empty name is the engine's `00`, and the viewer matches by name.
+    let named = |name: String| {
+        if name.is_empty() {
+            coilbox_3do::EMPTY_TEXTURE_NAME.to_string()
+        } else {
+            name
+        }
+    };
+    let textures = flat
+        .textures
+        .into_iter()
+        .map(|(name, palette_colour)| {
+            let want = name.trim().to_lowercase();
+            let team_colour = palette_colour.is_none() && teamtex.contains(&want);
+            let tile_name = format!("{want}00");
+            let tile = (palette_colour.is_none() && !team_colour && stays_inside(&tile_name))
+                .then(|| {
+                    TILE_FORMATS
+                        .iter()
+                        .find_map(|ext| find_in(&tatex, &format!("{tile_name}.{ext}")))
+                })
+                .flatten();
+            let source = tile
+                .as_deref()
+                .and_then(Path::file_name)
+                .map(|n| format!("unittextures/tatex/{}", n.to_string_lossy()))
+                .unwrap_or_default();
+            Texture {
+                file: tile
+                    .and_then(|p| cache_file(&p, cache, false))
+                    .unwrap_or_default(),
+                name: named(name),
+                source,
+                team_colour,
+                palette_colour,
+            }
+        })
+        .collect();
+
+    fn piece_of(from: coilbox_3do_convert::FlatPiece, named: &dyn Fn(String) -> String) -> Piece {
+        Piece {
+            name: from.name,
+            offset: from.offset,
+            groups: from
+                .batches
+                .into_iter()
+                .map(|b| Group {
+                    texture: b.texture.map(named),
+                    positions: b.positions,
+                    normals: b.normals,
+                    uvs: b.uvs,
+                    indices: b.indices,
+                })
+                .collect(),
+            children: from
+                .children
+                .into_iter()
+                .map(|c| piece_of(c, named))
+                .collect(),
+        }
+    }
+
+    Ok(Model {
+        format: "3do",
+        path: format!("objects3d/{object}"),
+        radius: model.radius,
+        height: model.height,
+        mid: model.mid,
+        root: piece_of(flat.root, &named),
+        textures,
+        texture2: None,
+        palette_faces: flat.palette_faces,
+        errors: Vec::new(),
     })
 }
 
@@ -390,12 +513,21 @@ pub fn read(root: &Path, cache: &Path) -> Project {
     let (features, mut errors) = definitions(root);
     let mut models = BTreeMap::new();
     for object in features.iter().filter_map(|f| f.object.as_ref()) {
-        if models.contains_key(object) || extension(object) == "3do" {
+        if models.contains_key(object) {
             continue;
         }
         let Some(path) = model_file(root, object) else {
             continue;
         };
+        if extension(&path.to_string_lossy()) == "3do" {
+            match read_3do(root, cache, &path, object) {
+                Ok(model) => {
+                    models.insert(object.clone(), model);
+                }
+                Err(e) => errors.push(e),
+            }
+            continue;
+        }
         let model = match read_model(&path) {
             Ok(model) => model,
             Err(e) => {
@@ -969,6 +1101,89 @@ mod tests {
         assert_eq!(all.len(), 1);
         assert_eq!((all[0].metal, all[0].footprint_x), (2.0, 3.0));
         assert_eq!(all[0].file, "features/sub/b.lua");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A `.3do` of one triangle whose face names `bark`, laid out by hand: the
+    /// root piece, its corners, the face's indices, the face, then the names.
+    fn a_3do() -> Vec<u8> {
+        let (vertices, indices) = (52, 52 + 36);
+        let primitive = indices + 6;
+        let texture = primitive + 32;
+        let name = texture + 5;
+        let ints =
+            |values: &[i32]| -> Vec<u8> { values.iter().flat_map(|v| v.to_le_bytes()).collect() };
+        [
+            ints(&[1, 3, 1, -1, 0, 0, 0, name, 0, vertices, primitive, 0, 0]),
+            ints(&[0, 0, 0, 65536, 0, 0, 65536, 0, 65536]),
+            [0u16, 1, 2].iter().flat_map(|i| i.to_le_bytes()).collect(),
+            ints(&[0, 3, 0, indices, texture, 0, 0, 0]),
+            b"bark\0base\0".to_vec(),
+        ]
+        .concat()
+    }
+
+    fn put(path: PathBuf, bytes: &[u8]) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, bytes).unwrap();
+    }
+
+    #[test]
+    fn a_3do_feature_is_drawn_with_the_tiles_the_map_holds() {
+        let dir = dir("3do");
+        let map = dir.join("map");
+        put(map.join("Objects3D/Stump.3DO"), &a_3do());
+        put(
+            map.join("features/stump.tdf"),
+            b"[stump]\n{\n object=stump.3do;\n}\n",
+        );
+
+        let bare = read(&map, &dir.join("cache"));
+        assert!(bare.errors.is_empty(), "{:?}", bare.errors);
+        let model = &bare.models["stump.3do"];
+        assert_eq!(model.format, "3do");
+        assert_eq!(model.root.groups[0].indices.len(), 3);
+        assert_eq!(model.textures[0].file, "", "drawn untextured");
+
+        let tile = map.join("unittextures/tatex/bark00.png");
+        std::fs::create_dir_all(tile.parent().unwrap()).unwrap();
+        image::RgbaImage::from_pixel(4, 4, image::Rgba([1, 2, 3, 0]))
+            .save(tile)
+            .unwrap();
+        let textured = read(&map, &dir.join("cache"));
+        let file = &textured.models["stump.3do"].textures[0].file;
+        assert!(dir.join("cache").join(file).is_file(), "{file}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_name_with_no_extension_is_a_3do_before_an_s3o() {
+        let dir = dir("noext");
+        let map = dir.join("map");
+        save(&map, &source(&dir), &[]).unwrap();
+        put(
+            map.join("features/plain.tdf"),
+            b"[plain]\n{\n object=rock;\n}\n",
+        );
+        assert_eq!(read(&map, &dir.join("cache")).models["rock"].format, "s3o");
+        put(map.join("objects3d/rock.3do"), &a_3do());
+        let project = read(&map, &dir.join("cache"));
+        assert_eq!(project.models["rock"].format, "3do");
+        assert_eq!(project.models["rock.s3o"].format, "s3o");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_feature_with_no_model_stays_a_post() {
+        let dir = dir("sprite");
+        let map = dir.join("map");
+        put(
+            map.join("features/grass.tdf"),
+            b"[grass]\n{\n seqname=grass1;\n}\n",
+        );
+        let project = read(&map, &dir.join("cache"));
+        assert_eq!(project.features[0].object, None);
+        assert!(project.models.is_empty());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -23,6 +23,8 @@ coilbox-texture = { path = "../coilbox-texture" }
 # Sandboxed Spring Lua evaluator: reads mapinfo.lua by evaluating it (following
 # VFS.Include etc.), with the literal scanner kept as a fallback.
 coilbox-springlua = { path = "../coilbox-springlua" }
+coilbox-3do = { path = "../coilbox-3do" }
+coilbox-3do-convert = { path = "../coilbox-3do-convert" }
 coilbox-s3o = { path = "../coilbox-s3o" }
 # A map's `features/*.tdf` definitions.
 coilbox-tdf = { path = "../coilbox-tdf" }

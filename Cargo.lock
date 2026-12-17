@@ -6654,6 +6654,8 @@ dependencies = [
 name = "tauri-plugin-coilbox-mapconv"
 version = "0.0.0"
 dependencies = [
+ "coilbox-3do",
+ "coilbox-3do-convert",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-s3o",
