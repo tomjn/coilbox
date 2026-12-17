@@ -5468,6 +5468,10 @@ msgstr "{name} är inte bifogad."
 msgid "{name} is online"
 msgstr "{name} är online"
 
+#: src/campaign/selection.ts
+msgid "{name} is part of {campaign}, so it is played there."
+msgstr ""
+
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "{name} is ready to play."
@@ -7324,6 +7328,10 @@ msgstr "{terrain, plural, one {# terrängändring som spelet inte kan göra} oth
 msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, one {# terrängändring} other {# terrängändringar}}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "{text} (optional)"
+msgstr ""
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
 msgid "{text}, {when}"
@@ -8553,6 +8561,10 @@ msgstr "{withOrders, plural, one {# har registrerade order} other {# har registr
 #, fuzzy
 msgid "{won} of {decided}"
 msgstr "{won} av {decided}"
+
+#: src/campaign/pages/components/StandaloneCard.tsx
+msgid "{won} of {total} won"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -26155,6 +26167,7 @@ msgstr "Från {counted} av {gameCount}."
 msgid "From {fileName}"
 msgstr "Från {fileName}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "From {fromGame}"
@@ -30231,6 +30244,10 @@ msgstr "dess riktning är inte tre tal av enhetslängd"
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr "dess spel har inget kortnamn som Coilbox känner till, så widgetens fil har ingen plats att hamna på"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -32938,6 +32955,7 @@ msgstr "Kartvy"
 msgid "Map: {mapFilter}"
 msgstr "Karta: {mapFilter}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
@@ -38924,6 +38942,7 @@ msgid "Objective text"
 msgstr "Måltext"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -41576,6 +41595,7 @@ msgid "Plates"
 msgstr "Plattor"
 
 #: src/campaign/index.ts
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/index.ts
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -41630,6 +41650,10 @@ msgstr "Spela 3 olika fraktioner."
 #, fuzzy
 msgid "Play 50 games."
 msgstr "Spela 50 matcher."
+
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "Play again"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -45011,6 +45035,10 @@ msgstr "Ersätta befintlig mapp?"
 msgid "Replace media"
 msgstr "Ersätt media"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Replace textures already there"
@@ -45020,6 +45048,10 @@ msgstr "Ersätt texturer som redan finns"
 #, fuzzy
 msgid "Replace the map"
 msgstr "Ersätt kartan"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -45081,6 +45113,10 @@ msgstr "Ersätter en grupps order och sätter den i rörelse med de nya."
 #, fuzzy
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
 msgstr "Ersätter den faktiska räckvidden i den avståndsberoende skadeformeln, när den är satt till ett värde som inte är noll."
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
+msgstr ""
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -50504,6 +50540,7 @@ msgid "Standalone missions: a map, a starting force and something to do. Play on
 msgstr "Fristående uppdrag: en karta, en startstyrka och något att göra. Spela ett för sig, utan en kampanj runt det."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#: src/campaign/pages/components/StandaloneCard.tsx
 msgid "Standalone scenarios"
 msgstr ""
 
@@ -52440,6 +52477,7 @@ msgstr "Det räd-id:t används av en räd som inte kunde läsas, så inget spara
 msgid "That scenario file is damaged or incomplete."
 msgstr "Den scenariofilen är skadad eller ofullständig."
 
+#: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""
@@ -60734,6 +60772,10 @@ msgstr "Använd den"
 #, fuzzy
 msgid "Use its script"
 msgstr "Använd dess skript"
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
+msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy

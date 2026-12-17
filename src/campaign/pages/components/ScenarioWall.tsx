@@ -110,7 +110,15 @@ export function ScenarioWall({
       ),
       behavior: moved && !reduceMotion ? "smooth" : "auto",
     });
-  }, [selectedId, at, placement, layout.height, size.width, reduceMotion]);
+  }, [
+    selectedId,
+    at,
+    placement,
+    layout.height,
+    layout.widths.join(),
+    size.width,
+    reduceMotion,
+  ]);
 
   // When the focused tile leaves the list, focus goes to the selected one. React
   // sends no blur for an element it removes, so the ref still holds it.

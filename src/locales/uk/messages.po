@@ -5467,6 +5467,10 @@ msgstr "{name} не приєднано."
 msgid "{name} is online"
 msgstr "{name} в мережі"
 
+#: src/campaign/selection.ts
+msgid "{name} is part of {campaign}, so it is played there."
+msgstr ""
+
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "{name} is ready to play."
@@ -7323,6 +7327,10 @@ msgstr "{terrain, plural, one {# зміна рельєфу, яку ця гра �
 msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, one {# зміна рельєфу} few {# зміни рельєфу} many {# змін рельєфу} other {# зміни рельєфу}}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "{text} (optional)"
+msgstr ""
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
 msgid "{text}, {when}"
@@ -8552,6 +8560,10 @@ msgstr "{withOrders, plural, one {# має записані накази} few {#
 #, fuzzy
 msgid "{won} of {decided}"
 msgstr "{won} з {decided}"
+
+#: src/campaign/pages/components/StandaloneCard.tsx
+msgid "{won} of {total} won"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -26148,6 +26160,7 @@ msgstr "Враховано {counted} з {gameCount}."
 msgid "From {fileName}"
 msgstr "З {fileName}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "From {fromGame}"
@@ -30222,6 +30235,10 @@ msgstr "його напрямок – не три числа одиничної 
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr "у його гри немає короткої назви, яку знає coilbox, тому файлу віджета нікуди розміститися"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -32927,6 +32944,7 @@ msgstr "Вигляд мапи"
 msgid "Map: {mapFilter}"
 msgstr "Мапа: {mapFilter}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
@@ -38910,6 +38928,7 @@ msgid "Objective text"
 msgstr "Текст цілі"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -41560,6 +41579,7 @@ msgid "Plates"
 msgstr "Плити"
 
 #: src/campaign/index.ts
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/index.ts
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -41614,6 +41634,10 @@ msgstr "Зіграйте за 3 різні фракції."
 #, fuzzy
 msgid "Play 50 games."
 msgstr "Зіграйте 50 ігор."
+
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "Play again"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -44992,6 +45016,10 @@ msgstr "Замінити наявну папку?"
 msgid "Replace media"
 msgstr "Замінити медіа"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Replace textures already there"
@@ -45001,6 +45029,10 @@ msgstr "Замінити наявні текстури"
 #, fuzzy
 msgid "Replace the map"
 msgstr "Замінити мапу"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -45062,6 +45094,10 @@ msgstr "Замінює накази групи й запускає її рух �
 #, fuzzy
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
 msgstr "Замінює фактичну дальність у формулі шкоди, що залежить від дальності, якщо задано ненульове значення."
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
+msgstr ""
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -50475,6 +50511,7 @@ msgid "Standalone missions: a map, a starting force and something to do. Play on
 msgstr "Окремі місії: мапа, стартові сили й завдання. Грайте в них окремо, без кампанії."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#: src/campaign/pages/components/StandaloneCard.tsx
 msgid "Standalone scenarios"
 msgstr ""
 
@@ -52410,6 +52447,7 @@ msgstr "Цей id прогону зайнятий прогоном, який н�
 msgid "That scenario file is damaged or incomplete."
 msgstr "Файл сценарію пошкоджений або неповний."
 
+#: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""
@@ -60703,6 +60741,10 @@ msgstr "Використати"
 #, fuzzy
 msgid "Use its script"
 msgstr "Використати його скрипт"
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
+msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy

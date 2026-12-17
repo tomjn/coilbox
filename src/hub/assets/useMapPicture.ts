@@ -13,7 +13,9 @@ import { MINIMAP_VARIANT } from "./vocabulary";
 
 /**
  * What the hub holds for `(mapName, "minimap")`, or null while it has not
- * answered, could not be reached, or holds nothing (issue #1687).
+ * answered, could not be reached, or holds nothing (issue #1687). `answered`
+ * tells the first of those from the other two. With no map to ask about, or
+ * with the hub switched off, there is nothing to wait for and it is true.
  *
  * The request is assembled in `./heldPictures.ts`, which turns a screen of maps
  * asking one at a time into one request. A profile that switched the hub off
@@ -21,14 +23,18 @@ import { MINIMAP_VARIANT } from "./vocabulary";
  * the distributor turned off: the browse screen is unreachable without it, and
  * a battle room is not.
  */
-export function useHeldMapPicture(
-  mapName: string | undefined,
-): HeldMapAsset | null {
+function useHeldMapPicture(mapName: string | undefined): {
+  held: HeldMapAsset | null;
+  answered: boolean;
+} {
   const hubUrl = useHubUrl();
-  const [held, setHeld] = useState<HeldMapAsset | null>(null);
+  const key = `${hubUrl}\n${mapName}`;
+  const [answer, setAnswer] = useState<{
+    key: string;
+    held: HeldMapAsset | null;
+  }>();
 
   useEffect(() => {
-    setHeld(null);
     if (!mapName || !isHubEnabled()) return;
     let live = true;
     heldPicture(hubUrl, {
@@ -36,14 +42,18 @@ export function useHeldMapPicture(
       map_name: mapName,
       variant: MINIMAP_VARIANT,
     }).then((picture) => {
-      if (live) setHeld(heldMapAsset(picture));
+      if (live) setAnswer({ key, held: heldMapAsset(picture) });
     });
     return () => {
       live = false;
     };
-  }, [hubUrl, mapName]);
+  }, [hubUrl, mapName, key]);
 
-  return held;
+  if (!mapName || !isHubEnabled()) return { held: null, answered: true };
+  // An answer for the last map is not one for this.
+  return answer?.key === key
+    ? { held: answer.held, answered: true }
+    : { held: null, answered: false };
 }
 
 /**
@@ -70,9 +80,23 @@ export function useMapPictureLadder(
   mapName: string | undefined,
   local: string | null | undefined,
 ): MapPicture[] {
-  const held = useHeldMapPicture(mapName && !local ? mapName : undefined);
+  return useMapPictureLookup(mapName, local).ladder;
+}
 
-  return useMemo(
+/**
+ * {@link useMapPictureLadder}, and whether the hub has answered. A caller that
+ * draws something else while it waits needs that, because until then the ladder
+ * holds only the drawing.
+ */
+export function useMapPictureLookup(
+  mapName: string | undefined,
+  local: string | null | undefined,
+): { ladder: MapPicture[]; answered: boolean } {
+  const { held, answered } = useHeldMapPicture(
+    mapName && !local ? mapName : undefined,
+  );
+
+  const ladder = useMemo(
     () =>
       mapPictureLadder({
         mapName: mapName ?? "",
@@ -82,6 +106,7 @@ export function useMapPictureLadder(
       }),
     [mapName, local, held],
   );
+  return { ladder, answered };
 }
 
 /**

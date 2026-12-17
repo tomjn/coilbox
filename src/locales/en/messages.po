@@ -4504,6 +4504,10 @@ msgstr "{name} is not attached."
 msgid "{name} is online"
 msgstr "{name} is online"
 
+#: src/campaign/selection.ts
+msgid "{name} is part of {campaign}, so it is played there."
+msgstr "{name} is part of {campaign}, so it is played there."
+
 #: src/scenario/pages/ScenariosPage.tsx
 msgid "{name} is ready to play."
 msgstr "{name} is ready to play."
@@ -6013,6 +6017,10 @@ msgstr "{terrain, plural, one {# terrain change this game cannot make} other {# 
 msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "{text} (optional)"
+msgstr "{text} (optional)"
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 msgid "{text}, {when}"
 msgstr "{text}, {when}"
@@ -7010,6 +7018,10 @@ msgstr "{withOrders, plural, one {# has orders recorded} other {# have orders re
 #: src/content/pages/components/PlayerUnitUsage.tsx
 msgid "{won} of {decided}"
 msgstr "{won} of {decided}"
+
+#: src/campaign/pages/components/StandaloneCard.tsx
+msgid "{won} of {total} won"
+msgstr "{won} of {total} won"
 
 #: src/career/pages/CareerPage.tsx
 msgid "{won} won of {finished} finished"
@@ -21616,6 +21628,7 @@ msgstr "From {counted} of {gameCount}."
 msgid "From {fileName}"
 msgstr "From {fileName}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
 msgid "From {fromGame}"
 msgstr "From {fromGame}"
@@ -25007,6 +25020,10 @@ msgstr "its facing is not three numbers of unit length"
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr "its game has no short name coilbox knows, so the widget's file has no place to go"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr "Its game, map, opponents, start positions and mod options are replaced."
+
 #: src/lego/connectors.ts
 msgid "its id is not a name"
 msgstr "its id is not a name"
@@ -27248,6 +27265,7 @@ msgstr "Map view"
 msgid "Map: {mapFilter}"
 msgstr "Map: {mapFilter}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
@@ -32189,6 +32207,7 @@ msgid "Objective text"
 msgstr "Objective text"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -34373,6 +34392,7 @@ msgid "Plates"
 msgstr "Plates"
 
 #: src/campaign/index.ts
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/index.ts
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -34419,6 +34439,10 @@ msgstr "Play 3 different factions."
 #: src/content/achievements.ts
 msgid "Play 50 games."
 msgstr "Play 50 games."
+
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "Play again"
+msgstr "Play again"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Play all"
@@ -37216,6 +37240,10 @@ msgstr "Replace existing folder?"
 msgid "Replace media"
 msgstr "Replace media"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr "Replace setup"
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Replace textures already there"
 msgstr "Replace textures already there"
@@ -37223,6 +37251,10 @@ msgstr "Replace textures already there"
 #: src/conquest/pages/components/ImportMapForm.tsx
 msgid "Replace the map"
 msgstr "Replace the map"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
+msgstr "Replace this mission's setup with {presetName}?"
 
 #: src/lego/pages/components/ScriptTab.tsx
 msgid "Replace this script?"
@@ -37272,6 +37304,10 @@ msgstr "Replaces a group's orders and puts it in motion on the new ones."
 #: src/content/unitFieldNotes.ts
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
 msgstr "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
+msgstr "Replacing…"
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -41770,6 +41806,7 @@ msgid "Standalone missions: a map, a starting force and something to do. Play on
 msgstr "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#: src/campaign/pages/components/StandaloneCard.tsx
 msgid "Standalone scenarios"
 msgstr "Standalone scenarios"
 
@@ -43376,6 +43413,7 @@ msgstr "That run id is taken by a run that could not be read, so nothing was sav
 msgid "That scenario file is damaged or incomplete."
 msgstr "That scenario file is damaged or incomplete."
 
+#: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr "That scenario is not released yet."
@@ -50252,6 +50290,10 @@ msgstr "Use it"
 #: src/lego/pages/components/GameUnitBrowser.tsx
 msgid "Use its script"
 msgstr "Use its script"
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
+msgstr "Use preset"
 
 #: src/lego/pages/components/WorthSection.tsx
 msgid "Use saved table"

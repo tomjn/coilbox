@@ -18,6 +18,7 @@ import {
   scenarioAttachment,
 } from "../../missionScenario";
 import type { CampaignMission } from "../../model";
+import { MissionPresetButton } from "./MissionPresetButton";
 import {
   editedAt,
   MissionScenarioUpdateButton,
@@ -144,6 +145,10 @@ export function MissionScenarioField({
             )}
           </PopoverContent>
         </Popover>
+
+        {attachment.state === "none" && (
+          <MissionPresetButton mission={mission} onChange={onChange} />
+        )}
 
         {attachment.state === "stale" &&
           offered.some((s) => s.id === attachment.live.id) && (

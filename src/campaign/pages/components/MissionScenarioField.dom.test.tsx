@@ -9,7 +9,13 @@
  * the stale one.
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // The stored scenarios come off disk through the plugin, which a test has no
@@ -17,6 +23,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // between what is stored and what the mission carries.
 const { useScenarios } = vi.hoisted(() => ({ useScenarios: vi.fn() }));
 vi.mock("@/scenario/scenarios", () => ({ useScenarios }));
+
+const { useSkirmishPresets } = vi.hoisted(() => ({
+  useSkirmishPresets: vi.fn(() => ({ presets: [] as unknown[] })),
+}));
+vi.mock("@/play/presets", () => ({ useSkirmishPresets }));
+vi.mock("@picoframe/frame", async (original) => ({
+  ...(await original<typeof import("@picoframe/frame")>()),
+  useDrawer: () => ({ open: vi.fn(), close: vi.fn() }),
+}));
 
 import { newScenario } from "@/scenario/create";
 import type { Scenario } from "@/scenario/model";
@@ -146,5 +161,109 @@ describe("unreleased scenarios (issue #6214)", () => {
 
     expect(screen.getByText(/has been edited since/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Update/ })).toBeNull();
+  });
+});
+
+describe("a preset's setup for a mission already written (issue #6235)", () => {
+  const preset = {
+    id: "p1",
+    name: "Island brawl",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    lastUsedAt: "2026-01-01T00:00:00.000Z",
+    participants: [{ id: "you", name: "You" }],
+    gameName: "Game 2",
+    mapName: "Islands",
+    startPosType: 1,
+    modOptionValues: { startmetal: "500" },
+  };
+  const written: CampaignMission = {
+    ...mission,
+    title: "Landfall",
+    subtitle: "The coast",
+    briefing: "Take the beach.",
+    objectives: ["Hold the landing"],
+    snapshot: {
+      participants: [],
+      gameName: "",
+      mapName: "",
+      startPosType: 0,
+      modOptionValues: { old: "1" },
+    },
+    disabledUnits: ["armcom"],
+    skippable: true,
+    panorama: { kind: "file", file: "coast.jpg" },
+    sideGraphic: { kind: "file", file: "tank.png" },
+    release: { status: "soon", players: "locked" },
+  };
+  const setUp: CampaignMission = {
+    ...written,
+    snapshot: { ...written.snapshot, gameName: "Game 1", mapName: "Comet" },
+  };
+
+  function open(forMission: CampaignMission) {
+    useScenarios.mockReturnValue({ scenarios: [], loading: false });
+    useSkirmishPresets.mockReturnValue({ presets: [preset] });
+    const onChange = vi.fn();
+    render(<MissionScenarioField mission={forMission} onChange={onChange} />);
+    const trigger = screen.getByRole("button", { name: "Use preset" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("button", { name: /Island brawl/ }));
+    return { onChange, trigger };
+  }
+
+  /** The mission as it was, with nothing but the setup changed. */
+  const given = (forMission: CampaignMission) => ({
+    ...forMission,
+    snapshot: {
+      participants: preset.participants,
+      gameName: "Game 2",
+      mapName: "Islands",
+      startPosType: 1,
+      modOptionValues: { startmetal: "500" },
+    },
+  });
+
+  it("gives a blank mission the setup without asking, and keeps the rest", async () => {
+    const { onChange, trigger } = open(written);
+
+    expect(onChange.mock.calls).toStrictEqual([[given(written)]]);
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    expect(screen.queryByRole("button", { name: /Island brawl/ })).toBeNull();
+  });
+
+  it("asks before replacing a setup, and changes nothing on Cancel", () => {
+    const { onChange } = open(setUp);
+
+    expect(
+      screen.getByRole("heading", {
+        name: "Replace this mission's setup with Island brawl?",
+      }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("replaces the setup once confirmed", async () => {
+    const { onChange, trigger } = open(setUp);
+    fireEvent.click(screen.getByRole("button", { name: "Replace setup" }));
+
+    await waitFor(() =>
+      expect(onChange.mock.calls).toStrictEqual([[given(setUp)]]),
+    );
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it("is not offered for a mission with a scenario attached", () => {
+    useScenarios.mockReturnValue({ scenarios: [], loading: false });
+    render(
+      <MissionScenarioField
+        mission={attachScenario(written, newScenario("Beachhead"))}
+        onChange={() => {}}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Use preset" })).toBeNull();
   });
 });

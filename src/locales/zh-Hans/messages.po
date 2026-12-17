@@ -5467,6 +5467,10 @@ msgstr "{name} 未附加。"
 msgid "{name} is online"
 msgstr "{name} 已上线"
 
+#: src/campaign/selection.ts
+msgid "{name} is part of {campaign}, so it is played there."
+msgstr ""
+
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "{name} is ready to play."
@@ -7323,6 +7327,10 @@ msgstr "{terrain, plural, other {# 项此游戏无法进行的地形改动}}"
 msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, other {# 项地形改动}}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "{text} (optional)"
+msgstr ""
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
 msgid "{text}, {when}"
@@ -8552,6 +8560,10 @@ msgstr "{withOrders, plural, other {# 个有命令记录}}"
 #, fuzzy
 msgid "{won} of {decided}"
 msgstr "{decided} 场中 {won} 胜"
+
+#: src/campaign/pages/components/StandaloneCard.tsx
+msgid "{won} of {total} won"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -26148,6 +26160,7 @@ msgstr "根据 {gameCount} 场中的 {counted} 场。"
 msgid "From {fileName}"
 msgstr "来自 {fileName}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "From {fromGame}"
@@ -30222,6 +30235,10 @@ msgstr "facing 不是三个数字组成的单位向量"
 msgid "its game has no short name coilbox knows, so the widget's file has no place to go"
 msgstr "其游戏没有 coilbox 认识的短名称，因此小部件的文件无处可放"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Its game, map, opponents, start positions and mod options are replaced."
+msgstr ""
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -32927,6 +32944,7 @@ msgstr "地图视图"
 msgid "Map: {mapFilter}"
 msgstr "地图：{mapFilter}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
@@ -38910,6 +38928,7 @@ msgid "Objective text"
 msgstr "目标文本"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -41560,6 +41579,7 @@ msgid "Plates"
 msgstr "板片"
 
 #: src/campaign/index.ts
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/index.ts
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -41614,6 +41634,10 @@ msgstr "使用 3 个不同的阵营游玩。"
 #, fuzzy
 msgid "Play 50 games."
 msgstr "游玩 50 场。"
+
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "Play again"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -44992,6 +45016,10 @@ msgstr "替换现有文件夹？"
 msgid "Replace media"
 msgstr "替换媒体"
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace setup"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Replace textures already there"
@@ -45001,6 +45029,10 @@ msgstr "替换已有的纹理"
 #, fuzzy
 msgid "Replace the map"
 msgstr "替换地图"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replace this mission's setup with {presetName}?"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -45062,6 +45094,10 @@ msgstr "替换一组单位的命令，并让它按新命令行动。"
 #, fuzzy
 msgid "Replaces the actual range in the range-dependent damage formula, when set to a non-zero value."
 msgstr "设为非零值时，替换随射程变化的伤害公式中的实际射程。"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "Replacing…"
+msgstr ""
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -50475,6 +50511,7 @@ msgid "Standalone missions: a map, a starting force and something to do. Play on
 msgstr "独立任务：一张地图、一支初始部队和要完成的目标。可以单独游玩，无需战役。"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#: src/campaign/pages/components/StandaloneCard.tsx
 msgid "Standalone scenarios"
 msgstr ""
 
@@ -52410,6 +52447,7 @@ msgstr "该运行 id 已被一个无法读取的运行占用，所以没有保�
 msgid "That scenario file is damaged or incomplete."
 msgstr "该场景文件已损坏或不完整。"
 
+#: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""
@@ -60703,6 +60741,10 @@ msgstr "使用"
 #, fuzzy
 msgid "Use its script"
 msgstr "使用其脚本"
+
+#: src/campaign/pages/components/MissionPresetButton.tsx
+msgid "Use preset"
+msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
