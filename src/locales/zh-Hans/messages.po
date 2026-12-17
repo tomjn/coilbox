@@ -2271,6 +2271,10 @@ msgstr "从起点到首领共 {columns} 个站点，共 {nodeCount} 个节点，
 msgid "{commands, plural, one {# command withheld} other {# commands withheld}}"
 msgstr "{commands, plural, other {暂扣 # 个命令}}"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "{completed, plural, one {It has won # mission. This can't be undone.} other {It has won # missions. This can't be undone.}}"
+msgstr ""
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "{conditions, plural, one {# condition} other {all of # conditions}}"
@@ -11132,6 +11136,10 @@ msgstr "飞机起飞时激活，着陆后停用，引擎对两种空中移动类
 msgid "Activated, for a unit that opens or spins up when it is on."
 msgstr "激活，用于开启时会打开或转动的单位。"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Active"
+msgstr ""
+
 #: src/multiplayer/chat/emoji.ts
 #, fuzzy
 msgid "Activities"
@@ -15941,6 +15949,7 @@ msgstr "不会伤害自己的单位"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/components/ConfirmPopover.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -16036,7 +16045,7 @@ msgstr "取消下载 {label}"
 msgid "Cancel invite"
 msgstr "取消邀请"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Cancel launch"
 msgstr "取消启动"
@@ -18900,6 +18909,7 @@ msgstr "正在编译…"
 
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 #, fuzzy
 msgid "Complete"
@@ -21206,6 +21216,7 @@ msgstr "连射中每发之间的间隔"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -21431,6 +21442,10 @@ msgstr "删除匹配项"
 msgid "Delete model?"
 msgstr "删除模型？"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete playthrough"
+msgstr ""
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Delete point"
@@ -21553,6 +21568,10 @@ msgstr ""
 msgid "Delete this engine"
 msgstr ""
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete this playthrough?"
+msgstr ""
+
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
 msgid "Delete this replay?"
@@ -21635,6 +21654,7 @@ msgid "Deleting a scenario cannot be undone."
 msgstr "删除场景后无法撤销。"
 
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -23423,13 +23443,13 @@ msgstr "请在路由器中启用 UPnP 或 NAT-PMP，或将 <0/> 转发到 <1>{la
 msgid "encounters"
 msgstr "遭遇"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "End game"
 msgstr "结束游戏"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "End it for everybody"
 msgstr "为所有人结束"
@@ -29195,7 +29215,6 @@ msgstr ""
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
-#: src/play/InGameBadge.tsx
 #, fuzzy
 msgid "In game"
 msgstr "游戏中"
@@ -29226,6 +29245,7 @@ msgstr ""
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "In progress"
 msgstr "进行中"
@@ -30477,7 +30497,7 @@ msgstr "保留此预设未设置的选项"
 msgid "Keep out of water"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Keep playing"
 msgstr "继续游玩"
@@ -30966,6 +30986,10 @@ msgstr "最后登录"
 #, fuzzy
 msgid "Last played"
 msgstr "最后游玩"
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Last played {when}"
+msgstr ""
 
 #: src/content/pages/components/GameSourcesTab.tsx
 #, fuzzy
@@ -35226,6 +35250,10 @@ msgstr "新建目标"
 msgid "New password"
 msgstr "新密码"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "New playthrough"
+msgstr ""
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
 msgid "New preset from replay"
@@ -36404,6 +36432,10 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr "目前没有镜像可以接收上传。请稍后再试。"
 
 #: src/campaign/listing.ts
+msgid "No missions are ready yet"
+msgstr ""
+
+#: src/campaign/listing.ts
 #, fuzzy
 msgid "No missions yet"
 msgstr "还没有任务"
@@ -36624,6 +36656,10 @@ msgstr "还没有可以比较的玩家。"
 #, fuzzy
 msgid "No players match \"{query}\"."
 msgstr "没有与“{query}”匹配的玩家。"
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "No playthroughs."
+msgstr ""
 
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
@@ -39763,6 +39799,10 @@ msgstr "打开对局列表。"
 msgid "Open the battle page"
 msgstr "打开对局页面"
 
+#: src/play/GameIndicator.tsx
+msgid "Open the battle room. {label}"
+msgstr ""
+
 #: src/downloads/pages/components/EngineUpload.tsx
 msgid "Open the build the hub has"
 msgstr ""
@@ -39848,6 +39888,10 @@ msgstr ""
 #, fuzzy
 msgid "Open the scenario"
 msgstr "打开场景"
+
+#: src/play/GameIndicator.tsx
+msgid "Open the screen that launched this game. {label}"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -41843,6 +41887,14 @@ msgstr "使用原始游戏游玩"
 
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Plays sound"
+msgstr ""
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs"
+msgstr ""
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs cannot change while a game is starting or running."
 msgstr ""
 
 #: src/account/pages/SettingsSection.tsx
@@ -45571,11 +45623,6 @@ msgstr "回位时间"
 #, fuzzy
 msgid "Return to the galaxy"
 msgstr "返回银河"
-
-#: src/play/InGameBadge.tsx
-#, fuzzy
-msgid "Return to the game"
-msgstr "返回游戏"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -50399,6 +50446,7 @@ msgid "Star twinkle, nebulae and other decorative touches. Sound has its own set
 msgstr ""
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
@@ -50509,6 +50557,10 @@ msgstr ""
 msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr "启动战役“{campaignTitle}”没有任务"
 
+#: src/profile/start.ts
+msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Start conditions"
@@ -50553,6 +50605,10 @@ msgstr "从这里开始"
 #, fuzzy
 msgid "Start mission"
 msgstr "开始任务"
+
+#: src/profile/start.ts
+msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -50657,6 +50713,10 @@ msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenar
 msgstr "启动场景 \"{id}\" 未捆绑。请将其导出文件放入 .coilbox/scenarios/，并使用该文件中的 `id`"
 
 #: src/profile/start.ts
+msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
+msgstr ""
+
+#: src/profile/start.ts
 #, fuzzy
 msgid "start scenario ''{scenarioName}'' names no game and map, so there is nothing to play"
 msgstr "启动场景“{scenarioName}”未指定游戏和地图，所以无法游玩"
@@ -50715,7 +50775,7 @@ msgstr "启动和停止"
 msgid "Starting fire state"
 msgstr "初始开火状态"
 
-#: src/play/InGameBadge.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "Starting game"
 msgstr "正在启动游戏"
@@ -56755,7 +56815,7 @@ msgstr "此游戏缺少其依赖的内容"
 msgid "This game names its units in <0>{unitsFile}</0> rather than in their definitions, so <1>{projectName}</1> goes into <2>language/{language}/coilbox.json</2> beside it. That is coilbox's own file, holding the names of the units coilbox put in this folder and nothing else. The game's own file is never opened for writing."
 msgstr "此游戏在 <0>{unitsFile}</0> 中为单位命名，而不是在其定义中，所以 <1>{projectName}</1> 会写入旁边的 <2>language/{language}/coilbox.json</2>。这是 coilbox 自己的文件，只包含 coilbox 放入此文件夹的单位名称。游戏自己的文件永远不会被打开写入。"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "This game runs through your machine's relay. Ending it here ends it for everybody playing in it, not just for you."
 msgstr "此游戏通过你机器上的中继运行。在这里结束游戏，会让所有正在游玩的人都结束，而不只是你。"
@@ -57111,10 +57171,22 @@ msgstr "此任务随 {gameName} 附带，由该游戏自己运行。"
 msgid "This mission does not name an engine, so the newest one is offered."
 msgstr "此任务没有指定引擎，所以提供最新的引擎。"
 
+#: src/campaign/run.ts
+msgid "This mission has no game"
+msgstr ""
+
+#: src/campaign/run.ts
+msgid "This mission has no game or map"
+msgstr ""
+
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
 msgid "This mission has no game set yet, so there is no archive to browse. Use the file picker instead."
 msgstr "此任务还没有设置游戏，所以没有可浏览的归档。请改用文件选择器。"
+
+#: src/campaign/run.ts
+msgid "This mission has no map"
+msgstr ""
 
 #: src/scenario/moveIntoGame.ts
 #, fuzzy
@@ -57684,6 +57756,10 @@ msgstr "此场景还没有参与者。仍然可以添加蓝图，但在有参与
 #, fuzzy
 msgid "This scenario is {size}, past the {limit} a share code can carry.{because} Export it as a file and send that instead."
 msgstr "此场景大小为 {size}，超过了分享码能承载的 {limit}。{because} 请将其导出为文件并发送。"
+
+#: src/hub/publish.ts
+msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
+msgstr ""
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #, fuzzy

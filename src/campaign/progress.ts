@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { isReady } from "../scenario/release";
 import type {
   Campaign,
   CampaignProgress,
@@ -6,6 +7,7 @@ import type {
   Playthrough,
   ProgressFile,
 } from "./model";
+import { readyMissions } from "./release";
 
 /** The empty progress document, matching the plugin's default. */
 export function emptyProgressFile(): ProgressFile {
@@ -100,7 +102,7 @@ export function activePlaythrough(
  * affordance), or `undefined` if there's nothing to resume: no progress yet,
  * the last-played mission was itself already completed (nothing left hanging
  * mid-attempt), or it references a mission the campaign no longer has (an
- * authored mission removed after it was played).
+ * authored mission removed after it was played) or one that is not Ready.
  */
 export function resumeMissionId(
   campaign: Campaign,
@@ -109,7 +111,8 @@ export function resumeMissionId(
   const missionId = progress?.lastPlayedMissionId;
   if (!missionId) return undefined;
   if (progress.completedMissionIds.includes(missionId)) return undefined;
-  if (!campaign.missions.some((m) => m.id === missionId)) return undefined;
+  if (!readyMissions(campaign).some((m) => m.id === missionId))
+    return undefined;
   return missionId;
 }
 
@@ -125,6 +128,9 @@ export type MissionState = "locked" | "available" | "complete";
  *     the mission is skippable and the previous mission is itself available.
  *   - locked    — otherwise.
  *
+ * A mission that is not Ready is locked, even one won before, and the rules
+ * above walk past it (issue #6214).
+ *
  * The skippable clause lets a run advance past an optional mission the player
  * hasn't finished: a skippable mission whose predecessor is merely *available*
  * (reached but not beaten) is itself available, so the chain doesn't dead-end.
@@ -137,13 +143,16 @@ export function missionStates(
   const states = new Map<string, MissionState>();
 
   let prevState: MissionState | undefined;
-  for (let i = 0; i < campaign.missions.length; i++) {
-    const mission = campaign.missions[i];
+  for (const mission of campaign.missions) {
+    if (!isReady(mission)) {
+      states.set(mission.id, "locked");
+      continue;
+    }
     let state: MissionState;
     if (completed.has(mission.id)) {
       state = "complete";
     } else if (
-      i === 0 ||
+      prevState === undefined ||
       prevState === "complete" ||
       (mission.skippable && prevState === "available")
     ) {

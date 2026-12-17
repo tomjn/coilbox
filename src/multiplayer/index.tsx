@@ -276,7 +276,7 @@ const multiplayerPlugin: FramePlugin = {
   slots: [
     { slot: "topbar.right", order: 100, Component: LobbyStatusButton },
     // One pill for the relay on this machine, whichever battle it carries.
-    // Where the old pill for a relay left running sat, beside the in-game badge.
+    // Where the old pill for a relay left running sat, beside the game indicator.
     { slot: "topbar.right", order: -9, Component: RelayIndicator },
     // Who the player is following, if anyone, and the way to stop.
     { slot: "topbar.right", order: -8, Component: FollowIndicator },

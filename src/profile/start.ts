@@ -1,7 +1,9 @@
 import { t } from "@lingui/core/macro";
 import type { Campaign, CampaignMission } from "../campaign/model";
+import { readyMissions } from "../campaign/release";
 import { isSetUp } from "../scenario/listing";
 import type { Scenario } from "../scenario/model";
+import { isReady } from "../scenario/release";
 
 /**
  * Where a distribution wants a new player to start (issue #3378): a campaign it
@@ -14,7 +16,7 @@ import type { Scenario } from "../scenario/model";
 export interface StartConfig {
   /** The bundled campaign's `id`. */
   campaign?: string;
-  /** A mission `id` in that campaign. Omitted means the campaign's first mission. */
+  /** A mission `id` in that campaign. Omitted means the campaign's first Ready mission. */
   mission?: string;
   /** The bundled scenario's `id`, in place of `campaign`. */
   scenario?: string;
@@ -109,11 +111,17 @@ export function resolveStart(
   const { campaign } = found;
   const campaignTitle = campaign.title;
   if (start.mission === undefined) {
-    const first = campaign.missions[0];
-    if (!first) {
+    if (campaign.missions.length === 0) {
       return {
         status: "problem",
         issue: t`start campaign ''${campaignTitle}'' has no missions`,
+      };
+    }
+    const first = readyMissions(campaign)[0];
+    if (!first) {
+      return {
+        status: "problem",
+        issue: t`start campaign ''${campaignTitle}'' has no missions that are ready`,
       };
     }
     return { status: "ok", campaign, mission: first };
@@ -124,6 +132,12 @@ export function resolveStart(
     return {
       status: "problem",
       issue: t`start mission ''${missionId}'' is not in campaign ''${campaignTitle}''`,
+    };
+  }
+  if (!isReady(mission)) {
+    return {
+      status: "problem",
+      issue: t`start mission ''${missionId}'' in campaign ''${campaignTitle}'' is not ready, so players cannot open it`,
     };
   }
   return { status: "ok", campaign, mission };
@@ -162,6 +176,13 @@ function resolveStartScenario(
         named.length > 0
           ? t`start scenario ''${id}'' is not a bundled one. Players will not have it until its export is in .coilbox/scenarios/`
           : t`start scenario ''${id}'' is not bundled. Put its export in .coilbox/scenarios/ and use the \`id\` from that file`,
+    };
+  }
+  if (!isReady(found.scenario)) {
+    const scenarioName = found.scenario.name;
+    return {
+      status: "problem",
+      issue: t`start scenario ''${scenarioName}'' is not ready, so players cannot play it`,
     };
   }
   if (!isSetUp(found.scenario)) {

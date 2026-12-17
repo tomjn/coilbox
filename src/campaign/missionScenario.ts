@@ -72,6 +72,7 @@ export function missionFromScenario(scenario: Scenario): CampaignMission {
     scenario: structuredClone(scenario),
     disabledUnits: [],
     skippable: false,
+    ...(scenario.release ? { release: { ...scenario.release } } : {}),
   };
 }
 

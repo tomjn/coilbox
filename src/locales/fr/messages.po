@@ -2271,6 +2271,10 @@ msgstr "{columns} étapes du départ au boss, {nodeCount} nœuds en tout, dont {
 msgid "{commands, plural, one {# command withheld} other {# commands withheld}}"
 msgstr "{commands, plural, one {# commande retenue} other {# commandes retenues}}"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "{completed, plural, one {It has won # mission. This can't be undone.} other {It has won # missions. This can't be undone.}}"
+msgstr ""
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "{conditions, plural, one {# condition} other {all of # conditions}}"
@@ -11132,6 +11136,10 @@ msgstr "Activé quand un avion décolle, puis désactivé une fois posé, comme 
 msgid "Activated, for a unit that opens or spins up when it is on."
 msgstr "Activé, pour une unité qui s’ouvre ou démarre quand elle est en marche."
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Active"
+msgstr ""
+
 #: src/multiplayer/chat/emoji.ts
 #, fuzzy
 msgid "Activities"
@@ -15941,6 +15949,7 @@ msgstr "Ne peut pas endommager sa propre unité"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/components/ConfirmPopover.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -16036,7 +16045,7 @@ msgstr "Annuler le téléchargement de {label}"
 msgid "Cancel invite"
 msgstr "Annuler l’invitation"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Cancel launch"
 msgstr "Annuler le lancement"
@@ -18900,6 +18909,7 @@ msgstr "Compilation…"
 
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 #, fuzzy
 msgid "Complete"
@@ -21206,6 +21216,7 @@ msgstr "Délai entre les tirs d’une rafale"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -21431,6 +21442,10 @@ msgstr "Supprimer les correspondances"
 msgid "Delete model?"
 msgstr "Supprimer le modèle ?"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete playthrough"
+msgstr ""
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Delete point"
@@ -21553,6 +21568,10 @@ msgstr ""
 msgid "Delete this engine"
 msgstr ""
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete this playthrough?"
+msgstr ""
+
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
 msgid "Delete this replay?"
@@ -21635,6 +21654,7 @@ msgid "Deleting a scenario cannot be undone."
 msgstr "La suppression d’un scénario est irréversible."
 
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -23423,13 +23443,13 @@ msgstr "Activez UPnP ou NAT-PMP sur votre routeur, ou redirigez <0/> vers <1>{la
 msgid "encounters"
 msgstr "rencontres"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "End game"
 msgstr "Terminer la partie"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "End it for everybody"
 msgstr "La terminer pour tout le monde"
@@ -29195,7 +29215,6 @@ msgstr ""
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
-#: src/play/InGameBadge.tsx
 #, fuzzy
 msgid "In game"
 msgstr "En jeu"
@@ -29226,6 +29245,7 @@ msgstr ""
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "In progress"
 msgstr "En cours"
@@ -30477,7 +30497,7 @@ msgstr "Garder les options que ce préréglage ne définit pas"
 msgid "Keep out of water"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Keep playing"
 msgstr "Continuer à jouer"
@@ -30966,6 +30986,10 @@ msgstr "Dernière connexion"
 #, fuzzy
 msgid "Last played"
 msgstr "Dernière partie"
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Last played {when}"
+msgstr ""
 
 #: src/content/pages/components/GameSourcesTab.tsx
 #, fuzzy
@@ -35226,6 +35250,10 @@ msgstr "Nouvel objectif"
 msgid "New password"
 msgstr "Nouveau mot de passe"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "New playthrough"
+msgstr ""
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
 msgid "New preset from replay"
@@ -36404,6 +36432,10 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr "Aucun miroir ne peut accepter un envoi pour le moment. Réessayez plus tard."
 
 #: src/campaign/listing.ts
+msgid "No missions are ready yet"
+msgstr ""
+
+#: src/campaign/listing.ts
 #, fuzzy
 msgid "No missions yet"
 msgstr "Pas encore de missions"
@@ -36624,6 +36656,10 @@ msgstr "Pas encore de joueur à comparer."
 #, fuzzy
 msgid "No players match \"{query}\"."
 msgstr "Aucun joueur ne correspond à « {query} »."
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "No playthroughs."
+msgstr ""
 
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
@@ -39763,6 +39799,10 @@ msgstr "Ouvrir la liste des parties."
 msgid "Open the battle page"
 msgstr "Ouvrir la page de la partie"
 
+#: src/play/GameIndicator.tsx
+msgid "Open the battle room. {label}"
+msgstr ""
+
 #: src/downloads/pages/components/EngineUpload.tsx
 msgid "Open the build the hub has"
 msgstr ""
@@ -39848,6 +39888,10 @@ msgstr ""
 #, fuzzy
 msgid "Open the scenario"
 msgstr "Ouvrir le scénario"
+
+#: src/play/GameIndicator.tsx
+msgid "Open the screen that launched this game. {label}"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -41843,6 +41887,14 @@ msgstr "Lit le jeu d’origine"
 
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Plays sound"
+msgstr ""
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs"
+msgstr ""
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs cannot change while a game is starting or running."
 msgstr ""
 
 #: src/account/pages/SettingsSection.tsx
@@ -45571,11 +45623,6 @@ msgstr "Durée du retour"
 #, fuzzy
 msgid "Return to the galaxy"
 msgstr "Retour à la galaxie"
-
-#: src/play/InGameBadge.tsx
-#, fuzzy
-msgid "Return to the game"
-msgstr "Retour au jeu"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -50399,6 +50446,7 @@ msgid "Star twinkle, nebulae and other decorative touches. Sound has its own set
 msgstr ""
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
@@ -50509,6 +50557,10 @@ msgstr ""
 msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr "la campagne de départ ''{campaignTitle}'' n’a aucune mission"
 
+#: src/profile/start.ts
+msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Start conditions"
@@ -50553,6 +50605,10 @@ msgstr "Commencez ici"
 #, fuzzy
 msgid "Start mission"
 msgstr "Démarrer la mission"
+
+#: src/profile/start.ts
+msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -50657,6 +50713,10 @@ msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenar
 msgstr "le scénario de départ ''{id}'' n’est pas inclus. Placez son export dans .coilbox/scenarios/ et utilisez l’`id` de ce fichier"
 
 #: src/profile/start.ts
+msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
+msgstr ""
+
+#: src/profile/start.ts
 #, fuzzy
 msgid "start scenario ''{scenarioName}'' names no game and map, so there is nothing to play"
 msgstr "le scénario de départ ''{scenarioName}'' n’indique ni jeu ni carte, il n’y a donc rien à jouer"
@@ -50715,7 +50775,7 @@ msgstr "Démarrage et arrêt"
 msgid "Starting fire state"
 msgstr "État de tir initial"
 
-#: src/play/InGameBadge.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "Starting game"
 msgstr "Lancement du jeu"
@@ -56755,7 +56815,7 @@ msgstr "Il manque à ce jeu une dépendance"
 msgid "This game names its units in <0>{unitsFile}</0> rather than in their definitions, so <1>{projectName}</1> goes into <2>language/{language}/coilbox.json</2> beside it. That is coilbox's own file, holding the names of the units coilbox put in this folder and nothing else. The game's own file is never opened for writing."
 msgstr "Ce jeu nomme ses unités dans <0>{unitsFile}</0> plutôt que dans leurs définitions, <1>{projectName}</1> va donc dans <2>language/{language}/coilbox.json</2> à côté. C’est le fichier propre à coilbox, qui ne contient que les noms des unités que coilbox a mises dans ce dossier. Le fichier du jeu n’est jamais ouvert en écriture."
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "This game runs through your machine's relay. Ending it here ends it for everybody playing in it, not just for you."
 msgstr "Cette partie passe par le relais de votre machine. La terminer ici la termine pour tous ceux qui y jouent, pas seulement pour vous."
@@ -57111,10 +57171,22 @@ msgstr "Cette mission est fournie avec {gameName}, qui la joue lui-même."
 msgid "This mission does not name an engine, so the newest one is offered."
 msgstr "Cette mission n’indique pas de moteur, le plus récent est donc proposé."
 
+#: src/campaign/run.ts
+msgid "This mission has no game"
+msgstr ""
+
+#: src/campaign/run.ts
+msgid "This mission has no game or map"
+msgstr ""
+
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
 msgid "This mission has no game set yet, so there is no archive to browse. Use the file picker instead."
 msgstr "Cette mission n’a pas encore de jeu, il n’y a donc pas d’archive à parcourir. Utilisez plutôt le sélecteur de fichiers."
+
+#: src/campaign/run.ts
+msgid "This mission has no map"
+msgstr ""
 
 #: src/scenario/moveIntoGame.ts
 #, fuzzy
@@ -57684,6 +57756,10 @@ msgstr "Ce scénario n’a pas encore de participants. Un plan peut quand même 
 #, fuzzy
 msgid "This scenario is {size}, past the {limit} a share code can carry.{because} Export it as a file and send that instead."
 msgstr "Ce scénario fait {size}, au-delà des {limit} qu’un code de partage peut contenir.{because} Exportez-le en fichier et envoyez plutôt celui-ci."
+
+#: src/hub/publish.ts
+msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
+msgstr ""
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #, fuzzy

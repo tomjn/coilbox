@@ -172,3 +172,31 @@ describe("campaignMapDoc", () => {
     expect(colors("teal")[0][1]).toBe(TYPE_COLOR.start);
   });
 });
+
+describe("campaignOverlay with a mission that is not Ready", () => {
+  const release = { status: "soon", players: "locked" } as const;
+  const campaign = {
+    missions: [
+      { id: "m0", location: "a" },
+      { id: "m1", location: "a", release },
+      { id: "m2", location: "b", release },
+    ],
+  } as unknown as Campaign;
+  const states = missionStates(campaign, {
+    completedMissionIds: ["m0"],
+    updatedAt: "",
+  });
+
+  it("colours a location by its Ready missions when it has any", () => {
+    const view = campaignOverlay(doc, campaign, states, "play");
+    expect(view.owners.a).toBe(CAMPAIGN_PLAYER);
+    expect(view.owners.b).toBe(CAMPAIGN_ENEMY);
+    expect(view.inertIds).toContain("b");
+  });
+
+  it("changes nothing while editing", () => {
+    const view = campaignOverlay(doc, campaign, states, "edit");
+    expect(view.owners.a).toBe(CAMPAIGN_PLAYER);
+    expect(view.owners.b).toBe(CAMPAIGN_PLAYER);
+  });
+});

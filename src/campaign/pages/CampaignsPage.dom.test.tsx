@@ -6,22 +6,25 @@
  */
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   within,
 } from "@testing-library/react";
+import { useSyncExternalStore } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LoadedCampaign } from "../campaigns";
-import type { Campaign, CampaignMission } from "../model";
+import type { Campaign, CampaignMission, ProgressFile } from "../model";
 import { readProgressFile } from "../progress";
 
 // Stored campaigns, progress and art all come off disk through the plugin.
 const h = vi.hoisted(() => ({
   campaigns: [] as unknown[],
   progress: {} as object,
+  listeners: new Set<() => void>(),
   builderOn: false,
   progressError: null as string | null,
   reduceMotion: false,
@@ -29,11 +32,29 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock("../campaigns", () => ({
   useCampaigns: () => ({ campaigns: h.campaigns, loading: false, error: null }),
-  useCampaignProgress: () => ({
-    progress: readProgressFile(JSON.stringify(h.progress)),
-    loading: false,
-    error: h.progressError,
-  }),
+  // Shared, so a change made in the drawer shows on the page behind it.
+  useCampaignProgress: () => {
+    useSyncExternalStore(
+      (onChange) => {
+        h.listeners.add(onChange);
+        return () => h.listeners.delete(onChange);
+      },
+      () => h.progress,
+    );
+    return {
+      progress: readProgressFile(JSON.stringify(h.progress)),
+      loading: false,
+      error: h.progressError,
+      update: async (change: (file: ProgressFile) => ProgressFile) => {
+        h.progress = change(readProgressFile(JSON.stringify(h.progress)));
+        for (const listener of h.listeners) listener();
+      },
+    };
+  },
+}));
+vi.mock("../run", () => ({ useCampaignLaunching: () => false }));
+vi.mock("../../play/PlayProvider", () => ({
+  usePlay: () => ({ running: false, starting: false }),
 }));
 vi.mock("../useCampaignArt", () => ({ useCampaignArt: () => h.art }));
 vi.mock("../../content/config", () => ({
@@ -419,6 +440,79 @@ describe("the selection", () => {
     fireEvent.keyDown(link, { key: "ArrowRight" });
     fireEvent.keyDown(link, { key: "Enter" });
     expect(stageTitle()).toBe("Alpha");
+  });
+});
+
+describe("the playthroughs drawer", () => {
+  const open = () =>
+    fireEvent.click(stage().getByRole("button", { name: "Playthroughs" }));
+  const two = () => ({
+    campaigns: {
+      a: {
+        activeId: "1",
+        playthroughs: [
+          { id: "1", ...run(["m1"], "m1", "2026-03-01T00:00:00Z") },
+          { id: "2", ...run([], "m1", "2026-01-01T00:00:00Z") },
+        ],
+      },
+      b: run(["m1"], "m1", "2026-02-01T00:00:00Z"),
+    },
+  });
+  const rows = () =>
+    within(screen.getByRole("dialog"))
+      .getAllByRole("listitem")
+      .map((li) => li.querySelector("button") as HTMLElement);
+  const beachhead = (more?: Partial<Campaign>) => [
+    campaign("a", "Beachhead", more),
+    campaign("b", "Bravo"),
+  ];
+
+  it("opens from the stage", () => {
+    h.progress = two();
+    show(beachhead());
+    open();
+    expect(rows()).toHaveLength(2);
+  });
+
+  it("has no button with no playthrough, or on a locked campaign", () => {
+    show(beachhead());
+    expect(stage().queryByRole("button", { name: "Playthroughs" })).toBeNull();
+    cleanup();
+
+    h.progress = two();
+    show(
+      beachhead({ requires: [{ id: "gone", title: "Embers" }] }),
+      "/campaign?selected=a",
+    );
+    expect(stage().queryByRole("button", { name: "Playthroughs" })).toBeNull();
+  });
+
+  it("leaves Enter on the page to Continue", () => {
+    h.progress = two();
+    show(beachhead());
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    expect(address()).toBe("/campaign/a/m2");
+  });
+
+  it("stays on the campaign when a switch makes another more recent", async () => {
+    h.progress = two();
+    show(beachhead());
+    open();
+    await act(async () => {
+      fireEvent.click(rows()[1]);
+    });
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(stageTitle()).toBe("Beachhead");
+    expect(stage().getByText("0 of 2 missions")).toBeTruthy();
+  });
+
+  it("keeps the arrow keys from the shelf", () => {
+    h.progress = two();
+    show(beachhead());
+    open();
+    fireEvent.keyDown(rows()[0], { key: "ArrowRight" });
+    expect(address()).toBe("/campaign?selected=a");
   });
 });
 

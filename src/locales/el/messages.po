@@ -2272,6 +2272,10 @@ msgstr "{columns} στάσεις από την αρχή ως τον αρχηγό
 msgid "{commands, plural, one {# command withheld} other {# commands withheld}}"
 msgstr "{commands, plural, one {# εντολή αποκλεισμένη} other {# εντολές αποκλεισμένες}}"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "{completed, plural, one {It has won # mission. This can't be undone.} other {It has won # missions. This can't be undone.}}"
+msgstr ""
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "{conditions, plural, one {# condition} other {all of # conditions}}"
@@ -11133,6 +11137,10 @@ msgstr "Ενεργοποιείται όταν ένα αεροσκάφος απο
 msgid "Activated, for a unit that opens or spins up when it is on."
 msgstr "Ενεργοποιείται, για μονάδα που ανοίγει ή αρχίζει να περιστρέφεται όταν είναι ενεργή."
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Active"
+msgstr ""
+
 #: src/multiplayer/chat/emoji.ts
 #, fuzzy
 msgid "Activities"
@@ -15942,6 +15950,7 @@ msgstr "Δεν μπορεί να βλάψει τη δική του μονάδα"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/components/ConfirmPopover.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -16038,7 +16047,7 @@ msgstr "Ακύρωση λήψης του {label}"
 msgid "Cancel invite"
 msgstr "Ακύρωση πρόσκλησης"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Cancel launch"
 msgstr "Ακύρωση εκκίνησης"
@@ -18904,6 +18913,7 @@ msgstr "Μεταγλώττιση…"
 
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 #, fuzzy
 msgid "Complete"
@@ -21210,6 +21220,7 @@ msgstr "Καθυστέρηση ανάμεσα στις βολές μιας ρι�
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -21435,6 +21446,10 @@ msgstr "Διαγραφή όσων ταιριάζουν"
 msgid "Delete model?"
 msgstr "Διαγραφή μοντέλου;"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete playthrough"
+msgstr ""
+
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
 msgid "Delete point"
@@ -21557,6 +21572,10 @@ msgstr ""
 msgid "Delete this engine"
 msgstr ""
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Delete this playthrough?"
+msgstr ""
+
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
 msgid "Delete this replay?"
@@ -21639,6 +21658,7 @@ msgid "Deleting a scenario cannot be undone."
 msgstr "Η διαγραφή ενός σεναρίου δεν μπορεί να αναιρεθεί."
 
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -23428,13 +23448,13 @@ msgstr "Ενεργοποιήστε το UPnP ή το NAT-PMP στον δρομο
 msgid "encounters"
 msgstr "συναντήσεις"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "End game"
 msgstr "Τέλος παιχνιδιού"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "End it for everybody"
 msgstr "Τερματισμός για όλους"
@@ -29204,7 +29224,6 @@ msgstr ""
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
-#: src/play/InGameBadge.tsx
 #, fuzzy
 msgid "In game"
 msgstr "Μέσα στο παιχνίδι"
@@ -29235,6 +29254,7 @@ msgstr ""
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "In progress"
 msgstr "Σε εξέλιξη"
@@ -30486,7 +30506,7 @@ msgstr "Διατήρηση επιλογών που δεν ορίζει αυτή 
 msgid "Keep out of water"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Keep playing"
 msgstr "Συνέχεια παιχνιδιού"
@@ -30976,6 +30996,10 @@ msgstr "Τελευταία σύνδεση"
 #, fuzzy
 msgid "Last played"
 msgstr "Τελευταίο παιχνίδι"
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Last played {when}"
+msgstr ""
 
 #: src/content/pages/components/GameSourcesTab.tsx
 #, fuzzy
@@ -35238,6 +35262,10 @@ msgstr "Νέος στόχος"
 msgid "New password"
 msgstr "Νέος κωδικός πρόσβασης"
 
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "New playthrough"
+msgstr ""
+
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
 msgid "New preset from replay"
@@ -36416,6 +36444,10 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr "Κανένας καθρέφτης δεν μπορεί να δεχτεί μεταφόρτωση αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα."
 
 #: src/campaign/listing.ts
+msgid "No missions are ready yet"
+msgstr ""
+
+#: src/campaign/listing.ts
 #, fuzzy
 msgid "No missions yet"
 msgstr "Καμία αποστολή ακόμη"
@@ -36636,6 +36668,10 @@ msgstr "Κανένας παίκτης για σύγκριση ακόμη."
 #, fuzzy
 msgid "No players match \"{query}\"."
 msgstr "Κανένας παίκτης δεν ταιριάζει με «{query}»."
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "No playthroughs."
+msgstr ""
 
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
@@ -39777,6 +39813,10 @@ msgstr "Άνοιγμα της λίστας μαχών."
 msgid "Open the battle page"
 msgstr "Άνοιγμα της σελίδας μάχης"
 
+#: src/play/GameIndicator.tsx
+msgid "Open the battle room. {label}"
+msgstr ""
+
 #: src/downloads/pages/components/EngineUpload.tsx
 msgid "Open the build the hub has"
 msgstr ""
@@ -39863,6 +39903,10 @@ msgstr ""
 #, fuzzy
 msgid "Open the scenario"
 msgstr "Άνοιγμα του σεναρίου"
+
+#: src/play/GameIndicator.tsx
+msgid "Open the screen that launched this game. {label}"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -41859,6 +41903,14 @@ msgstr "Παίζει το αρχικό παιχνίδι"
 
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Plays sound"
+msgstr ""
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs"
+msgstr ""
+
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
+msgid "Playthroughs cannot change while a game is starting or running."
 msgstr ""
 
 #: src/account/pages/SettingsSection.tsx
@@ -45591,11 +45643,6 @@ msgstr "Χρόνος επιστροφής"
 #, fuzzy
 msgid "Return to the galaxy"
 msgstr "Επιστροφή στον γαλαξία"
-
-#: src/play/InGameBadge.tsx
-#, fuzzy
-msgid "Return to the game"
-msgstr "Επιστροφή στο παιχνίδι"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -50428,6 +50475,7 @@ msgid "Star twinkle, nebulae and other decorative touches. Sound has its own set
 msgstr ""
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
@@ -50538,6 +50586,10 @@ msgstr ""
 msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr "Η εκστρατεία εκκίνησης «{campaignTitle}» δεν έχει αποστολές"
 
+#: src/profile/start.ts
+msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Start conditions"
@@ -50582,6 +50634,10 @@ msgstr "Ξεκινήστε εδώ"
 #, fuzzy
 msgid "Start mission"
 msgstr "Έναρξη αποστολής"
+
+#: src/profile/start.ts
+msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
+msgstr ""
 
 #: src/profile/start.ts
 #, fuzzy
@@ -50687,6 +50743,10 @@ msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenar
 msgstr "Το σενάριο εκκίνησης «{id}» δεν είναι ενσωματωμένο. Βάλτε την εξαγωγή του στο .coilbox/scenarios/ και χρησιμοποιήστε το `id` από εκείνο το αρχείο"
 
 #: src/profile/start.ts
+msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
+msgstr ""
+
+#: src/profile/start.ts
 #, fuzzy
 msgid "start scenario ''{scenarioName}'' names no game and map, so there is nothing to play"
 msgstr "Το σενάριο εκκίνησης «{scenarioName}» δεν ορίζει παιχνίδι και χάρτη, οπότε δεν υπάρχει τίποτα για παιχνίδι"
@@ -50745,7 +50805,7 @@ msgstr "Εκκίνηση και διακοπή"
 msgid "Starting fire state"
 msgstr "Αρχική κατάσταση πυρός"
 
-#: src/play/InGameBadge.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "Starting game"
 msgstr "Έναρξη παιχνιδιού"
@@ -56785,7 +56845,7 @@ msgstr "Σε αυτό το παιχνίδι λείπει κάτι από το ο
 msgid "This game names its units in <0>{unitsFile}</0> rather than in their definitions, so <1>{projectName}</1> goes into <2>language/{language}/coilbox.json</2> beside it. That is coilbox's own file, holding the names of the units coilbox put in this folder and nothing else. The game's own file is never opened for writing."
 msgstr "Αυτό το παιχνίδι ονομάζει τις μονάδες του στο <0>{unitsFile}</0> και όχι στους ορισμούς τους, οπότε το <1>{projectName}</1> μπαίνει στο <2>language/{language}/coilbox.json</2> δίπλα του. Αυτό είναι αρχείο του ίδιου του coilbox, με τα ονόματα των μονάδων που έβαλε το coilbox σε αυτόν τον φάκελο και τίποτα άλλο. Το αρχείο του παιχνιδιού δεν ανοίγει ποτέ για εγγραφή."
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "This game runs through your machine's relay. Ending it here ends it for everybody playing in it, not just for you."
 msgstr "Αυτό το παιχνίδι περνά από την αναμετάδοση του υπολογιστή σας. Αν το τερματίσετε εδώ, τερματίζεται για όλους όσοι παίζουν σε αυτό, όχι μόνο για εσάς."
@@ -57141,10 +57201,22 @@ msgstr "Αυτή η αποστολή έρχεται με το {gameName}, που
 msgid "This mission does not name an engine, so the newest one is offered."
 msgstr "Αυτή η αποστολή δεν ορίζει μηχανή, οπότε προσφέρεται η νεότερη."
 
+#: src/campaign/run.ts
+msgid "This mission has no game"
+msgstr ""
+
+#: src/campaign/run.ts
+msgid "This mission has no game or map"
+msgstr ""
+
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
 msgid "This mission has no game set yet, so there is no archive to browse. Use the file picker instead."
 msgstr "Αυτή η αποστολή δεν έχει ακόμη παιχνίδι, οπότε δεν υπάρχει αρχειοθήκη για περιήγηση. Χρησιμοποιήστε τον επιλογέα αρχείων."
+
+#: src/campaign/run.ts
+msgid "This mission has no map"
+msgstr ""
 
 #: src/scenario/moveIntoGame.ts
 #, fuzzy
@@ -57714,6 +57786,10 @@ msgstr "Αυτό το σενάριο δεν έχει ακόμη συμμετέχ
 #, fuzzy
 msgid "This scenario is {size}, past the {limit} a share code can carry.{because} Export it as a file and send that instead."
 msgstr "Αυτό το σενάριο είναι {size}, πάνω από τα {limit} που χωρά ένας κωδικός κοινοποίησης.{because} Εξαγάγετέ το ως αρχείο και στείλτε αυτό."
+
+#: src/hub/publish.ts
+msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
+msgstr ""
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #, fuzzy

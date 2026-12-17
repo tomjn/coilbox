@@ -123,6 +123,10 @@ async function vetHostAddress(
  * `directRoom` is a room this client hosted or joined rather than a lobby
  * server. Any other match's replay is tagged with the lobby server it was
  * played on, which goes to the hub with it (issue #5576).
+ *
+ * `battleId` is the battle the player is in, which the topbar needs to tell this
+ * run from one launched in another room (issue #6210). Null for a matchmaking
+ * match, which has no battle.
  */
 export function useBattleLaunch(
   serverKey: string | null,
@@ -130,6 +134,7 @@ export function useBattleLaunch(
   host = false,
   blocked: string | null = null,
   directRoom = false,
+  battleId: number | null = null,
 ) {
   const { running, kind, launch, cancel } = usePlay();
   const { setProvenance } = useReplayUserState();
@@ -152,6 +157,8 @@ export function useBattleLaunch(
       screen?: string;
     }) => {
       if (!serverKey || !target) return;
+      const battle =
+        battleId === null ? undefined : { serverKey, id: battleId };
       const mine = ++latestRef.current;
       const current = () => latestRef.current === mine;
       if (blocked) {
@@ -175,8 +182,8 @@ export function useBattleLaunch(
         // in, so there is still no remote address for this machine to reach.
         let config: BattleConfig;
         // Whether this machine's relay is carrying the game about to start
-        // (issues #2097 and #2099). Two things read it: the in-game pill, which
-        // warns that its X ends the game for everybody, and the sidecar, which is
+        // (issues #2097 and #2099). Two things read it: the topbar's X, which
+        // warns that it ends the game for everybody, and the sidecar, which is
         // told which process to stop relaying behind.
         //
         // It comes back with the config rather than being worked out here,
@@ -212,7 +219,10 @@ export function useBattleLaunch(
         if (!current()) return;
         const tellTheRelay = tellTheRelayAboutTheEngine(relayed, serverKey);
         const res = await launch("battle", {
-          about: { screen: opts?.screen ?? battleRoomHref(serverKey) },
+          about: {
+            screen: opts?.screen ?? battleRoomHref(serverKey),
+            battle,
+          },
           config,
           executable: target.executable,
           dataDir: target.dataDir,
@@ -248,6 +258,7 @@ export function useBattleLaunch(
       host,
       blocked,
       directRoom,
+      battleId,
       launch,
       cancel,
       setProvenance,

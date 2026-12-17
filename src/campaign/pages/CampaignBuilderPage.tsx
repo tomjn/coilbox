@@ -37,6 +37,7 @@ import {
   campaignSummary,
 } from "../listing";
 import type { Campaign } from "../model";
+import { readyMissions } from "../release";
 import {
   collectCampaignScenarioMedia,
   dropUnavailableDialogueMedia,
@@ -52,13 +53,13 @@ import { removeUnitsGame } from "../units";
 import { CampaignRowMenu } from "./components/CampaignRowMenu";
 import { CampaignRowThumb } from "./components/CampaignRowThumb";
 
-/** Every game+map a campaign's missions need installed, deduped by the shared
- * gate itself (#387) — a campaign with several missions on one game only
- * lists it once. */
+/** Every game+map a campaign's Ready missions need installed, deduped by the
+ * shared gate itself (#387) — a campaign with several missions on one game only
+ * lists it once. Nothing could install an unnamed one. */
 function requirementsForCampaign(campaign: Campaign) {
-  return campaign.missions.flatMap((m) => [
-    exactGameRequirement(m.snapshot.gameName),
-    exactMapRequirement(m.snapshot.mapName),
+  return readyMissions(campaign).flatMap(({ snapshot }) => [
+    ...(snapshot.gameName ? [exactGameRequirement(snapshot.gameName)] : []),
+    ...(snapshot.mapName ? [exactMapRequirement(snapshot.mapName)] : []),
   ]);
 }
 

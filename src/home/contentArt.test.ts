@@ -266,6 +266,14 @@ describe("scenarioPicks", () => {
     ]);
   });
 
+  it("leaves out the panorama of a hidden mission", () => {
+    const held = attached("c1", "s1");
+    held.campaign.missions[0].release = { status: "draft", players: "hidden" };
+    expect(scenarioPicks(scenarios, [held])).toEqual([
+      { kind: "map", mapName: "Tabula-v6" },
+    ]);
+  });
+
   it("keeps its minimap when no mission holds it", () => {
     expect(scenarioPicks(scenarios, [attached("c1", "other")])).toEqual([
       { kind: "map", mapName: "Tabula-v6" },

@@ -162,6 +162,7 @@ import type {
   ProgressFile,
 } from "../campaign/model";
 import { activePlaythrough } from "../campaign/progress";
+import { shownMissions } from "../campaign/release";
 import { hashString } from "../conquest/rng";
 import { imageRefUrl } from "../lib/assetUrl";
 import type { CardArtSource, CardScheme } from "./art";
@@ -361,7 +362,7 @@ export function scenarioPicks(
   const panoramas = [...campaigns]
     .sort((a, b) => a.campaign.id.localeCompare(b.campaign.id))
     .flatMap(({ campaign }) =>
-      campaign.missions
+      shownMissions(campaign)
         .filter((m) => m.scenario?.id === id)
         .map((m) => panoramaUrl(campaign.id, m)),
     );
