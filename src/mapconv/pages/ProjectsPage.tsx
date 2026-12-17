@@ -25,7 +25,10 @@ import { MapPickerDrawer } from "@/play/pages/components/MapPickerDrawer";
 import { mcOpenPath } from "../bindings";
 import { getImageInfo } from "../imageCache";
 import { type MapProject, useMapProjects } from "../projects";
-import { NewProjectDrawer } from "./components/NewProjectDrawer";
+import {
+  type NewProject,
+  NewProjectDrawer,
+} from "./components/NewProjectDrawer";
 
 /**
  * Mapping projects hub: a gallery of map folders the user has decompiled or
@@ -106,13 +109,19 @@ export default function ProjectsPage() {
     }
   }
 
-  function started(p: { name: string; folder: string; texture: string }) {
-    // `mc_create_project` made the `maps/` folder.
+  function started(p: NewProject) {
+    // Creating the project made the `maps/` folder.
     const outDir = joinPath(p.folder, "maps");
     const compileOpts = {
       maintexture: p.texture,
       outSuffix: p.name,
-      noclamp: false,
+      // A blank map's level heightmap sits halfway up this range, so its
+      // ground is at the height asked for, and -noclamp stops the compiler
+      // stretching a flat image.
+      ...(p.heightmap !== undefined && p.groundHeight !== undefined
+        ? { heightmap: p.heightmap, minh: 0, maxh: p.groundHeight * 2 }
+        : {}),
+      noclamp: p.heightmap !== undefined,
       smooth: false,
     };
     upsertProject({

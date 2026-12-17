@@ -666,6 +666,23 @@ export const mcCreateProject = defineCommand<
 >("coilbox-mapconv", "mc_create_project");
 
 /**
+ * Start a flat map: make `<parent>/<name>/maps` and write `texture.png`, in
+ * `colour`, and a level 16-bit `heightmap.png` into `<parent>/<name>`. `width`
+ * and `height` are map size units, even numbers from 2 to 32. Fails when that
+ * folder already exists.
+ */
+export const mcCreateBlankProject = defineCommand<
+  {
+    parent: string;
+    name: string;
+    width: number;
+    height: number;
+    colour: [number, number, number];
+  },
+  { folder: string; texture: string; heightmap: string }
+>("coilbox-mapconv", "mc_create_blank_project");
+
+/**
  * Read `<folder>/coilbox-map.json`, what an author placed on the map. `text` is
  * null when the project has no file yet. See `mapDoc.ts` for the shape.
  */
