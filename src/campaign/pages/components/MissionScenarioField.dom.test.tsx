@@ -294,7 +294,7 @@ describe("the empty preset list's wording (issue #6260)", () => {
   it("keeps telling the add mission drawer to attach it as a mission", () => {
     render(
       <MemoryRouter>
-        <PresetPickerDrawer presets={[]} onPick={() => {}} />
+        <PresetPickerDrawer presets={[]} onPick={() => {}} asMission />
       </MemoryRouter>,
     );
 

@@ -38,7 +38,6 @@ export function MissionPresetButton({
       <PopoverContent align="start" className="w-96 p-3">
         <PresetPickerList
           presets={presets}
-          inMission
           replacing={gameName !== "" || mapName !== ""}
           listClassName="max-h-80 overflow-auto"
           onNavigate={() => drawer.close()}

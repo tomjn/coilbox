@@ -25,7 +25,7 @@ export function PresetPickerList({
   onNavigate,
   initialGameName,
   replacing,
-  inMission,
+  asMission,
   listClassName,
 }: {
   presets: SkirmishPreset[];
@@ -40,8 +40,8 @@ export function PresetPickerList({
   initialGameName?: string;
   /** Picking replaces a setup the mission has, so each row asks first. */
   replacing?: boolean;
-  /** Shown inside a mission's editor, where the empty list says "use it here". */
-  inMission?: boolean;
+  /** Picking adds a mission, so the empty list says to attach it as one. */
+  asMission?: boolean;
   listClassName?: string;
 }) {
   const { t } = useLingui();
@@ -57,7 +57,7 @@ export function PresetPickerList({
     });
   }, [presets, query, gameFilter]);
 
-  if (presets.length === 0 && !inMission) {
+  if (presets.length === 0 && asMission) {
     return (
       <p className="text-sm text-muted-foreground">
         <Trans>
@@ -189,20 +189,23 @@ export function PresetPickerList({
   );
 }
 
-/** The picker as the app's shared drawer, for adding a mission from a preset. */
+/** The picker as the app's shared drawer, for taking a setup from a preset. */
 export function PresetPickerDrawer({
   presets,
   onPick,
   initialGameName,
+  asMission,
 }: {
   presets: SkirmishPreset[];
   onPick: (preset: SkirmishPreset) => void;
   initialGameName?: string;
+  asMission?: boolean;
 }) {
   const drawer = useDrawer();
   return (
     <PresetPickerList
       presets={presets}
+      asMission={asMission}
       initialGameName={initialGameName}
       onNavigate={() => drawer.close()}
       onPick={(preset) => {
