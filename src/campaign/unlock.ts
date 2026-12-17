@@ -36,7 +36,8 @@ export function campaignLock(
   return unmet.length > 0 ? unmet : null;
 }
 
-function requirementMet(
+/** Whether a campaign with this lineage has ever been finished. */
+export function requirementMet(
   lineage: string,
   loaded: readonly LoadedCampaign[],
   progress: ProgressFile,

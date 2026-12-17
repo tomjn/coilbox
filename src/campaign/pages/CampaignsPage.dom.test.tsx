@@ -1,51 +1,68 @@
 // @vitest-environment happy-dom
 /**
- * What the play list does with a campaign nobody can play (issue #2219).
- *
- * The list used to draw every stored campaign the same way, so a campaign with
- * no missions got a card reading "0/0 missions" and a chevron into a detail
- * page holding a title and an empty list. A campaign whose third mission names
- * no map looked finished until it failed at launch.
- *
- * Neither is hidden. The Campaigns nav item appears as soon as any campaign is
- * stored, so hiding the only one would strand the reader on "No campaigns yet",
- * and in an app where the author and the player are the same person that reads
- * as data loss. What changes is what the card says, and whether it offers a
- * click that goes nowhere.
+ * The Campaigns page (issue #6032): what the stage offers for each state a
+ * campaign can be in, the switcher, and moving the selection by pointer, by
+ * keyboard and through the address.
  */
 
-import { cleanup, render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
-
-// Stored campaigns and saved progress come off disk through the plugin. What is
-// under test is the card built from them.
-const { useCampaigns, useCampaignProgress } = vi.hoisted(() => ({
-  useCampaigns: vi.fn(),
-  useCampaignProgress: vi.fn(),
-}));
-vi.mock("../campaigns", () => ({ useCampaigns, useCampaignProgress }));
-
-// The emblem resolves its image through the plugin, and bears on nothing here.
-vi.mock("./components/CampaignImage", () => ({
-  CampaignIconBox: () => <div data-testid="icon" />,
-}));
-
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LoadedCampaign } from "../campaigns";
 import type { Campaign, CampaignMission } from "../model";
 import { readProgressFile } from "../progress";
+
+// Stored campaigns, progress and art all come off disk through the plugin.
+const h = vi.hoisted(() => ({
+  campaigns: [] as unknown[],
+  progress: {} as object,
+  builderOn: false,
+  reduceMotion: false,
+  art: undefined as unknown,
+}));
+vi.mock("../campaigns", () => ({
+  useCampaigns: () => ({ campaigns: h.campaigns, loading: false, error: null }),
+  useCampaignProgress: () => ({
+    progress: readProgressFile(JSON.stringify(h.progress)),
+    loading: false,
+    error: null,
+  }),
+}));
+vi.mock("../useCampaignArt", () => ({ useCampaignArt: () => h.art }));
+vi.mock("../../content/config", () => ({
+  useUnitsyncMinimap: () => ({ url: null }),
+}));
+vi.mock("../../play/config", () => ({
+  usePreferredTarget: () => ({ target: null, loading: false }),
+}));
+vi.mock("../../general/display", () => ({
+  useReduceMotion: () => h.reduceMotion,
+}));
+vi.mock("../../general/features", () => ({ useFeature: () => h.builderOn }));
+vi.mock("../../profile/hidden", () => ({ isProfileHidden: () => false }));
+vi.mock("@/components/GameIcon", () => ({
+  GameIcon: ({ name }: { name: string }) => (
+    <span data-testid="game-icon" data-name={name} />
+  ),
+}));
+
 import CampaignsPage from "./CampaignsPage";
 
-/** A progress file holding these records, one playthrough each. */
-function progressOf(campaigns: object) {
-  return readProgressFile(JSON.stringify({ campaigns }));
-}
-
-/** A mission carrying only the snapshot fields a card reads. */
-function mission(gameName: string, mapName = "Comet Catcher"): CampaignMission {
+function mission(
+  id: string,
+  title: string,
+  gameName = "BAR",
+  mapName = "Comet Catcher",
+): CampaignMission {
   return {
-    id: `${gameName}-${mapName}`,
-    title: "M",
+    id,
+    title,
     briefing: "",
     objectives: [],
     snapshot: { gameName, mapName } as CampaignMission["snapshot"],
@@ -54,107 +71,359 @@ function mission(gameName: string, mapName = "Comet Catcher"): CampaignMission {
   };
 }
 
-function campaignOf(missions: CampaignMission[]): LoadedCampaign {
-  const campaign: Campaign = {
-    schemaVersion: 1,
-    id: "beachhead",
-    type: "ta",
-    title: "Beachhead",
-    description: "",
-    missions,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
+function campaign(
+  id: string,
+  title: string,
+  more: Partial<Campaign> = {},
+  source: LoadedCampaign["source"] = "local",
+): LoadedCampaign {
+  return {
+    source,
+    campaign: {
+      schemaVersion: 1,
+      id,
+      type: "ta",
+      title,
+      description: `About ${title}`,
+      missions: [mission("m1", "Landfall"), mission("m2", "The ford")],
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      ...more,
+    },
   };
-  return { campaign, source: "local" };
 }
 
-function show(campaigns: LoadedCampaign[]) {
-  useCampaigns.mockReturnValue({ campaigns, loading: false, error: null });
-  useCampaignProgress.mockReturnValue({
-    progress: progressOf({}),
-    loading: false,
-    error: null,
-  });
+/** One playthrough, with these missions won and the last one played. */
+function run(won: string[], last = won[0], updatedAt = "2026-02-01T00:00:00Z") {
+  return { completedMissionIds: won, lastPlayedMissionId: last, updatedAt };
+}
+
+function Address() {
+  const { pathname, search } = useLocation();
+  return <output data-testid="address">{pathname + search}</output>;
+}
+
+function show(campaigns: LoadedCampaign[], at = "/campaign") {
+  h.campaigns = campaigns;
   return render(
-    <MemoryRouter initialEntries={["/campaign"]}>
+    <MemoryRouter initialEntries={[at]}>
+      <Address />
       <Routes>
         <Route path="/campaign" element={<CampaignsPage />} />
-        <Route path="/campaign/:id" element={<p>The campaign detail page</p>} />
+        <Route path="*" element={null} />
       </Routes>
     </MemoryRouter>,
   );
 }
 
-afterEach(() => {
-  cleanup();
-  vi.clearAllMocks();
+const address = () => screen.getByTestId("address").textContent;
+const stage = () =>
+  within(screen.getByRole("heading", { level: 2 }).closest("section") as never);
+const stageTitle = () => screen.getByRole("heading", { level: 2 }).textContent;
+const href = (name: string) =>
+  stage().queryByRole("link", { name })?.getAttribute("href");
+const card = (name: string | RegExp) =>
+  within(screen.getByRole("list", { name: "Campaigns" })).getByRole("button", {
+    name,
+  });
+
+beforeEach(() => {
+  h.progress = {};
+  h.builderOn = false;
+  h.reduceMotion = false;
+  h.art = { from: "cover", url: "a.png", video: false, onError: () => {} };
+});
+afterEach(cleanup);
+
+describe("the stage", () => {
+  it("starts a campaign nobody has played", () => {
+    show([campaign("a", "Beachhead")]);
+
+    expect(stageTitle()).toBe("Beachhead");
+    expect(stage().getByText("About Beachhead")).toBeTruthy();
+    expect(stage().getByText("2 missions")).toBeTruthy();
+    expect(href("Start")).toBe("/campaign/a/m1");
+    expect(href("All missions")).toBe("/campaign/a");
+    expect(card("Beachhead, Not started")).toBeTruthy();
+  });
+
+  it("continues one in progress at its next mission", () => {
+    h.progress = { campaigns: { a: run(["m1"]) } };
+    show([campaign("a", "Beachhead")]);
+
+    expect(stage().getByText("1 of 2 missions")).toBeTruthy();
+    expect(stage().getByText("Next: The ford")).toBeTruthy();
+    expect(stage().getByTestId("campaign-progress")).toBeTruthy();
+    expect(href("Continue")).toBe("/campaign/a/m2");
+    expect(href("All missions")).toBe("/campaign/a");
+    expect(card("Beachhead, 1 of 2 missions")).toBeTruthy();
+  });
+
+  it("continues at the mission left unfinished", () => {
+    h.progress = { campaigns: { a: run([], "m2") } };
+    show([campaign("a", "Beachhead")]);
+    expect(href("Continue")).toBe("/campaign/a/m2");
+  });
+
+  it("marks a finished one complete", () => {
+    h.progress = { campaigns: { a: run(["m1", "m2"]) } };
+    show([campaign("a", "Beachhead")]);
+
+    expect(stage().getByText("Complete")).toBeTruthy();
+    expect(href("Continue")).toBeUndefined();
+    expect(href("All missions")).toBe("/campaign/a");
+    expect(card("Beachhead, Complete")).toBeTruthy();
+  });
+
+  it("keeps the tick when a second playthrough is under way", () => {
+    h.progress = {
+      campaigns: {
+        a: {
+          activeId: "2",
+          playthroughs: [
+            { id: "1", ...run(["m1", "m2"]) },
+            { id: "2", ...run(["m1"]) },
+          ],
+        },
+      },
+    };
+    show([campaign("a", "Beachhead")]);
+    expect(href("Continue")).toBe("/campaign/a/m2");
+    expect(card("Beachhead, Complete, 1 of 2 missions")).toBeTruthy();
+  });
+
+  it("ticks one that is only in the finished record", () => {
+    h.progress = { finished: { a: "2026-02-01T00:00:00Z" } };
+    show([campaign("a", "Beachhead")]);
+    expect(card("Beachhead, Complete")).toBeTruthy();
+  });
+
+  it("says which mission stops one that cannot be played", () => {
+    show([
+      campaign("a", "Beachhead", {
+        missions: [mission("m1", "One"), mission("m2", "Two", "BAR", "")],
+      }),
+    ]);
+
+    expect(stage().getByText("Mission 2 has no map")).toBeTruthy();
+    expect(href("Start")).toBeUndefined();
+    expect(href("All missions")).toBe("/campaign/a");
+    expect(card("Beachhead, Draft")).toBeTruthy();
+  });
+
+  it("offers nothing to open on one with no missions", () => {
+    show([campaign("a", "Beachhead", { missions: [] })]);
+    expect(stage().getByText("No missions yet")).toBeTruthy();
+    expect(stage().queryAllByRole("link")).toEqual([]);
+  });
+
+  it("badges a campaign that came with coilbox", () => {
+    show([campaign("a", "Beachhead", {}, "bundled")]);
+    expect(stage().getByText("Bundled")).toBeTruthy();
+  });
 });
 
-describe("a campaign with no missions", () => {
-  const emptyCampaign = campaignOf([]);
+describe("a locked campaign", () => {
+  const locked = (source?: LoadedCampaign["source"]) => [
+    campaign("a", "Beachhead"),
+    campaign(
+      "b",
+      "Last Light",
+      {
+        requires: [
+          { id: "a", title: "Old name" },
+          { id: "gone", title: "Embers" },
+        ],
+      },
+      source,
+    ),
+  ];
 
-  it("is listed rather than hidden", () => {
-    show([emptyCampaign]);
+  it("names what to finish, and selects one that is installed", () => {
+    show(locked(), "/campaign?selected=b");
 
-    expect(screen.getByText("Beachhead")).toBeTruthy();
-    expect(screen.queryByText("No campaigns yet.")).toBeNull();
+    expect(card("Last Light, Locked")).toBeTruthy();
+    expect(stage().getByText("Embers")).toBeTruthy();
+    expect(stage().queryByRole("button", { name: /Embers/ })).toBeNull();
+    expect(stage().queryAllByRole("link")).toEqual([]);
+    expect(stage().queryByText("About Last Light")).toBeNull();
+
+    fireEvent.click(stage().getByRole("button", { name: "Beachhead" }));
+    expect(stageTitle()).toBe("Beachhead");
   });
 
-  it("says it has no missions yet", () => {
-    show([emptyCampaign]);
-
-    expect(screen.getByText("No missions yet")).toBeTruthy();
-    expect(screen.getByText("Draft")).toBeTruthy();
+  it("opens anyway for its author while the builder is on", () => {
+    h.builderOn = true;
+    show(locked(), "/campaign?selected=b");
+    fireEvent.click(stage().getByRole("link", { name: "Open anyway" }));
+    expect(address()).toBe("/campaign/b");
   });
 
-  // The detail page it would open holds a title, a 0% bar and an empty list.
-  it("offers no click into a page with nothing on it", () => {
-    show([emptyCampaign]);
-
-    expect(screen.queryByRole("link", { name: /Beachhead/ })).toBeNull();
-  });
-
-  it("does not count missions nobody is playing", () => {
-    show([emptyCampaign]);
-
-    expect(screen.queryByText("0/0 missions")).toBeNull();
-  });
-});
-
-describe("a campaign whose mission names no map", () => {
-  const shortCampaign = campaignOf([
-    mission("BAR"),
-    mission("BAR"),
-    mission("BAR", ""),
-  ]);
-
-  it("says which mission stops it", () => {
-    show([shortCampaign]);
-
-    expect(screen.getByText("Draft")).toBeTruthy();
-    expect(screen.getByText("Mission 3 has no map")).toBeTruthy();
-  });
-
-  // Missions one and two play, so the detail page is worth opening. Only the
-  // campaign with nothing in it loses its link.
-  it("keeps its link and its mission count", () => {
-    show([shortCampaign]);
-
-    expect(
-      screen.getByRole("link", { name: /Beachhead/ }).getAttribute("href"),
-    ).toBe("/campaign/beachhead");
-    expect(screen.getByText("0/3 missions")).toBeTruthy();
+  it("stays shut when it came with coilbox", () => {
+    h.builderOn = true;
+    show(locked("bundled"), "/campaign?selected=b");
+    expect(stage().queryByRole("link", { name: "Open anyway" })).toBeNull();
   });
 });
 
-describe("a campaign that plays", () => {
-  it("is left alone", () => {
-    show([campaignOf([mission("BAR"), mission("BAR")])]);
-
-    expect(screen.queryByText("Draft")).toBeNull();
-    expect(screen.getByText("0/2 missions")).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: /Beachhead/ }).getAttribute("href"),
-    ).toBe("/campaign/beachhead");
+describe("the switcher", () => {
+  const other = campaign("z", "Iron Harvest", {
+    missions: [mission("m1", "One", "Metal Factions v2.58")],
   });
+  const switcher = () => screen.queryByRole("group", { name: "Games" });
+
+  it("is hidden with one game", () => {
+    show([campaign("a", "Beachhead"), campaign("b", "Last Light")]);
+    expect(switcher()).toBeNull();
+  });
+
+  it("selects the first campaign of the game chosen", () => {
+    h.progress = { campaigns: { a: run(["m1"]) } };
+    show([
+      campaign("a", "Beachhead"),
+      other,
+      campaign("e", "Empty", { missions: [] }),
+    ]);
+
+    const chips = within(switcher() as HTMLElement).getAllByRole("button");
+    expect(chips.map((c) => c.textContent)).toEqual([
+      "BARIn progress",
+      "Metal Factions",
+      "Other",
+    ]);
+    expect(chips[0].getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(chips[1]);
+    expect(stageTitle()).toBe("Iron Harvest");
+    expect(screen.queryByRole("button", { name: /Beachhead/ })).toBeNull();
+  });
+});
+
+describe("the selection", () => {
+  const three = () => [
+    campaign("a", "Alpha", { updatedAt: "2026-01-03T00:00:00Z" }),
+    campaign("b", "Bravo", { updatedAt: "2026-01-02T00:00:00Z" }),
+    campaign("c", "Charlie", { updatedAt: "2026-01-01T00:00:00Z" }),
+  ];
+
+  it("opens on the first card when nothing is in progress", () => {
+    h.progress = { campaigns: { b: run(["m1", "m2"]) } };
+    show(three());
+    expect(stageTitle()).toBe("Alpha");
+  });
+
+  it("opens on the unfinished campaign played most recently", () => {
+    h.progress = {
+      campaigns: {
+        a: run(["m1", "m2"], "m2", "2026-03-03T00:00:00Z"),
+        b: run(["m1"], "m1", "2026-03-01T00:00:00Z"),
+        c: run(["m1"], "m1", "2026-03-02T00:00:00Z"),
+      },
+    };
+    show(three());
+    expect(stageTitle()).toBe("Charlie");
+    expect(address()).toBe("/campaign?selected=c");
+  });
+
+  it("is put in the address, and read back from it", () => {
+    const view = show(three());
+    fireEvent.click(card(/Bravo/));
+    expect(stageTitle()).toBe("Bravo");
+    expect(address()).toBe("/campaign?selected=b");
+
+    view.unmount();
+    show(three(), "/campaign?selected=b");
+    expect(stageTitle()).toBe("Bravo");
+    expect(card(/Bravo/).getAttribute("aria-current")).toBe("true");
+  });
+
+  it("falls back when the address names a campaign that is gone", () => {
+    show(three(), "/campaign?selected=gone");
+    expect(stageTitle()).toBe("Alpha");
+    expect(address()).toBe("/campaign?selected=a");
+  });
+
+  it("moves with Left and Right, and stops at the ends", () => {
+    show(three());
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(stageTitle()).toBe("Bravo");
+    expect(document.activeElement).toBe(card(/Bravo/));
+
+    fireEvent.keyDown(card(/Bravo/), { key: "ArrowRight" });
+    fireEvent.keyDown(card(/Charlie/), { key: "ArrowRight" });
+    expect(stageTitle()).toBe("Charlie");
+
+    fireEvent.keyDown(card(/Charlie/), { key: "ArrowLeft" });
+    expect(stageTitle()).toBe("Bravo");
+  });
+
+  it("opens the next mission with Enter", () => {
+    show(three(), "/campaign?selected=b");
+    fireEvent.keyDown(card(/Bravo/), { key: "Enter" });
+    expect(address()).toBe("/campaign/b/m1");
+  });
+
+  it("leaves the keys alone while another control has focus", () => {
+    show(three());
+    const link = stage().getByRole("link", { name: "All missions" });
+    link.focus();
+    fireEvent.keyDown(link, { key: "ArrowRight" });
+    fireEvent.keyDown(link, { key: "Enter" });
+    expect(stageTitle()).toBe("Alpha");
+  });
+});
+
+describe("the backdrop", () => {
+  const two = [campaign("a", "Alpha"), campaign("b", "Bravo")];
+  const layers = () => screen.getAllByTestId("stage-backdrop");
+  const load = (layer: HTMLElement) =>
+    fireEvent.load(layer.querySelector("img") as HTMLElement);
+
+  it("keeps the old picture until the new one has faded in", () => {
+    show(two);
+    load(layers()[0]);
+    fireEvent.click(card(/Bravo/));
+    expect(layers()).toHaveLength(2);
+
+    load(layers()[1]);
+    expect(layers()[1].className).toContain("animate-");
+    fireEvent.animationEnd(layers()[1]);
+    expect(layers()).toHaveLength(1);
+  });
+
+  it("swaps at once with reduced motion on", () => {
+    h.reduceMotion = true;
+    show(two);
+    load(layers()[0]);
+    fireEvent.click(card(/Bravo/));
+    load(layers()[1]);
+    expect(layers()).toHaveLength(1);
+    expect(layers()[0].className).not.toContain("animate-");
+  });
+
+  it("plays a video muted, as the campaign asks", () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockResolvedValue();
+    h.art = { from: "background", url: "a.mp4", video: true };
+    const playback = { muted: false, loop: false };
+    const view = show([
+      campaign("a", "Alpha", { backgroundPlayback: playback }),
+    ]);
+    const video = layers()[0].querySelector("video") as HTMLVideoElement;
+    expect(play).toHaveBeenCalled();
+    expect(video.muted).toBe(true);
+    expect(video.loop).toBe(false);
+
+    view.unmount();
+    play.mockClear();
+    show([campaign("a", "Alpha", { backgroundPlayback: { autoplay: false } })]);
+    expect(play).not.toHaveBeenCalled();
+    play.mockRestore();
+  });
+});
+
+it("says so when there are no campaigns", () => {
+  show([]);
+  expect(screen.getByText("No campaigns yet.")).toBeTruthy();
 });

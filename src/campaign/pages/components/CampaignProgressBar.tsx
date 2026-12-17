@@ -1,0 +1,30 @@
+import type { Campaign } from "../../model";
+
+/**
+ * How far through a campaign the player is, in the campaign's own colour when
+ * its author gave it one. Decoration beside text that says the same thing.
+ */
+export function CampaignProgressBar({
+  campaign,
+  completed,
+}: {
+  campaign: Campaign;
+  completed: number;
+}) {
+  const share = completed / Math.max(campaign.missions.length, 1);
+  return (
+    <div
+      aria-hidden
+      data-testid="campaign-progress"
+      className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/25"
+    >
+      <div
+        className="h-full rounded-full"
+        style={{
+          width: `${share * 100}%`,
+          backgroundColor: `hsl(${campaign.accent ?? "var(--primary)"})`,
+        }}
+      />
+    </div>
+  );
+}
