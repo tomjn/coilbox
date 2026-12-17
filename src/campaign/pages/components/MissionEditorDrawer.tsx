@@ -1157,7 +1157,9 @@ export function MissionEditorDrawer({
         </div>
       </Group>
 
-      <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-border/50 bg-background py-3">
+      {/* The drawer's scrolling box is padded by 4px, so bottom-0 would leave a
+          strip under the footer for the fields to show through. */}
+      <div className="sticky -bottom-1 flex items-center justify-between gap-2 border-t border-border/50 bg-background py-3">
         <RevertButton disabled={!changed(mission, initial)} onRevert={revert} />
         {/* A real click blurs the box it came from, which writes it. This is
             for the ones that do not: a keyboard activation, or a click a
