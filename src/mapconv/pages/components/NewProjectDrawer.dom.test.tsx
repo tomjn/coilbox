@@ -24,9 +24,24 @@ const m = vi.hoisted(() => ({
   picker: "",
 }));
 
+const generated = vi.fn(async (_args: unknown) => ({
+  folder: "/maps/Land",
+  texture: "/maps/Land/texture.png",
+  heightmap: "/maps/Land/heightmap.png",
+}));
+
+vi.mock("./MapPreview3D", () => ({
+  MapPreview3D: (p: { heightWords: { words: Uint16Array } }) => (
+    <div data-testid="preview">
+      {p.heightWords.words.reduce((sum, w) => sum + w, 0)}
+    </div>
+  ),
+}));
+
 vi.mock("../../bindings", () => ({
   mcCreateProject: vi.fn(),
   mcReadMapDoc: async () => ({ text: null }),
+  mcCreateGeneratedProject: (args: unknown) => generated(args),
   mcCreateBlankProject: (args: Parameters<typeof create>[0]) => create(args),
 }));
 vi.mock("../../config", () => ({
@@ -92,7 +107,8 @@ describe("NewProjectDrawer blank map", () => {
       folder: "/maps/Flat",
       texture: "/maps/Flat/texture.png",
       heightmap: "/maps/Flat/heightmap.png",
-      groundHeight: 100,
+      minHeight: 0,
+      maxHeight: 200,
     });
   });
 
@@ -139,5 +155,56 @@ describe("NewProjectDrawer blank map", () => {
       screen.getByRole<HTMLButtonElement>("button", { name: "Create project" })
         .disabled,
     ).toBe(true);
+  });
+});
+
+describe("NewProjectDrawer generated land", () => {
+  function openGenerated(onCreated = vi.fn()) {
+    render(
+      <NewProjectDrawer
+        open
+        projects={[]}
+        onOpenChange={vi.fn()}
+        onCreated={onCreated}
+      />,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Generated land" }));
+    return onCreated;
+  }
+  const seed = (value: string) =>
+    fireEvent.change(screen.getByRole("spinbutton", { name: /Seed/ }), {
+      target: { value },
+    });
+  const preview = () => screen.getByTestId("preview").textContent;
+
+  it("updates the preview when the seed changes", async () => {
+    openGenerated();
+    seed("1");
+    const first = await vi.waitFor(() => {
+      expect(screen.queryByRole("status")).toBeNull();
+      return preview();
+    });
+    seed("2");
+    await vi.waitFor(() => expect(preview()).not.toBe(first));
+  });
+
+  it("makes the map between the deepest sea and the highest ground", async () => {
+    const onCreated = openGenerated();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.change(screen.getByRole("textbox", { name: /Map name/ }), {
+      target: { value: "Land" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled(), 5000);
+    expect(generated).toHaveBeenCalledWith(
+      expect.objectContaining({ width: 8, height: 8, side: 512 }),
+    );
+    expect(onCreated).toHaveBeenCalledWith(
+      expect.objectContaining({
+        minHeight: -100,
+        maxHeight: 400,
+        groundDetail: true,
+      }),
+    );
   });
 });

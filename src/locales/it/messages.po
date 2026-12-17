@@ -21024,6 +21024,10 @@ msgstr "decompilazione…"
 msgid "deepest column {deepest}"
 msgstr "colonna più profonda {deepest}"
 
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Deepest sea"
+msgstr ""
+
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy
 msgid "default"
@@ -23269,8 +23273,13 @@ msgstr "Ellissoide"
 msgid "elmos"
 msgstr "elmo"
 
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "elmos above the sea"
+msgstr ""
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "elmos below the sea"
 msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
@@ -26783,6 +26792,10 @@ msgstr "Genera unità"
 msgid "Generated from seed {seed}, body plan {plan}, job {job}, size {size}."
 msgstr "Generato dal seed {seed}, piano corpo {plan}, job {job}, dimensione {size}."
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Generated land"
+msgstr ""
+
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
 msgid "Generated Lua"
@@ -26806,6 +26819,10 @@ msgstr "Gioco di prova generato"
 #, fuzzy
 msgid "generating preview…"
 msgstr "generazione dell’anteprima…"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Generating the land"
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
@@ -27802,6 +27819,10 @@ msgstr "Valori più alti favoriscono di più i bersagli vicini. Valori negativi 
 #, fuzzy
 msgid "highest"
 msgstr "il più alto"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Highest ground"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -30747,6 +30768,10 @@ msgstr ""
 #, fuzzy
 msgid "Land built"
 msgstr "Terra costruita"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "Land layout"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -35180,6 +35205,10 @@ msgstr "Nuova preimpostazione da replay"
 #, fuzzy
 msgid "New project"
 msgstr "Nuovo progetto"
+
+#: src/mapconv/pages/components/GeneratedLand.tsx
+msgid "New random seed"
+msgstr ""
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -41342,6 +41371,7 @@ msgid "Plane colour"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
 msgid "Planet"
@@ -47205,6 +47235,7 @@ msgstr "Vedili tutti in Statistiche"
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "Seed"

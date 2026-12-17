@@ -31,6 +31,9 @@ export interface CompileDraft {
   mapinfo?: MapinfoDraft;
   /** Absent until the Ground detail section is changed or written. */
   ground?: GroundDetail;
+  /** The output folder of a new map that gets its ground detail written after
+   * its first compile (#6102). */
+  groundAfterCompile?: string;
 }
 
 export const defaultCompileDraft: CompileDraft = {

@@ -115,11 +115,10 @@ export default function ProjectsPage() {
     const compileOpts = {
       maintexture: p.texture,
       outSuffix: p.name,
-      // A blank map's level heightmap sits halfway up this range, so its
-      // ground is at the height asked for, and -noclamp stops the compiler
-      // stretching a flat image.
-      ...(p.heightmap !== undefined && p.groundHeight !== undefined
-        ? { heightmap: p.heightmap, minh: 0, maxh: p.groundHeight * 2 }
+      // The drawer wrote this heightmap for these two heights, and -noclamp
+      // stops the compiler stretching it.
+      ...(p.heightmap !== undefined
+        ? { heightmap: p.heightmap, minh: p.minHeight, maxh: p.maxHeight }
         : {}),
       noclamp: p.heightmap !== undefined,
       smooth: false,
@@ -137,6 +136,7 @@ export default function ProjectsPage() {
         seedOpts: compileOpts,
         seedOutDir: outDir,
         newProject: true,
+        ...(p.groundDetail ? { groundDetail: true } : {}),
       },
     });
   }
