@@ -6,6 +6,7 @@
  */
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -90,7 +91,7 @@ function campaign(
 function show(
   extra: Partial<Campaign> = {},
   others: LoadedCampaign[] = [],
-): void {
+): ReturnType<typeof render> {
   useCampaigns.mockReturnValue({
     campaigns: [
       { campaign: campaign("c1", "Landfall", extra), source: "local" },
@@ -99,10 +100,11 @@ function show(
     loading: false,
     error: null,
   });
-  render(
+  return render(
     <MemoryRouter initialEntries={["/campaign-builder/c1"]}>
       <Routes>
         <Route path="/campaign-builder/:id" element={<CampaignEditPage />} />
+        <Route path="/campaign/:id" element={<p>The campaign's page</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -135,7 +137,10 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe("the campaign's cover", () => {
   it("imports a picture and saves it as the cover", async () => {
@@ -186,6 +191,79 @@ describe("the campaign's accent colour", () => {
     expect(saved().accent).toBe("0 100% 50%");
     expect(swatch().value).toBe("#ff0000");
     expect(screen.queryByText("Not set")).toBeNull();
+  });
+
+  const drag = (...colours: string[]) => {
+    for (const value of colours) {
+      fireEvent.change(swatch(), { target: { value } });
+    }
+  };
+
+  it("writes once for a drag through many colours", async () => {
+    vi.useFakeTimers();
+    show();
+
+    drag("#110000", "#220000", "#ff0000");
+    expect(swatch().value).toBe("#ff0000");
+    expect(campaignSave).not.toHaveBeenCalled();
+
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+    expect(saved().accent).toBe("0 100% 50%");
+  });
+
+  it("writes the last colour when the page is left straight away", async () => {
+    const view = show();
+
+    drag("#110000", "#ff0000");
+    view.unmount();
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalledTimes(1));
+    expect(saved().accent).toBe("0 100% 50%");
+  });
+
+  it("writes the colour before opening the preview", async () => {
+    // Preview needs a mission, and a campaign with one starts with Presentation
+    // shut.
+    show({
+      missions: [
+        {
+          id: "m1",
+          title: "Beach",
+          briefing: "",
+          objectives: [],
+          disabledUnits: [],
+          skippable: false,
+          snapshot: {
+            participants: [],
+            gameName: "",
+            mapName: "",
+            startPosType: 0,
+            modOptionValues: {},
+          },
+        },
+      ],
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Presentation/ }));
+
+    drag("#ff0000");
+    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
+
+    await screen.findByText("The campaign's page");
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+    expect(saved().accent).toBe("0 100% 50%");
+  });
+
+  it("does not write the colour again after another edit has taken it", async () => {
+    vi.useFakeTimers();
+    show();
+
+    drag("#ff0000");
+    fireEvent.blur(screen.getByRole("textbox", { name: "Campaign title" }));
+    await act(() => vi.advanceTimersByTimeAsync(400));
+
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+    expect(saved().accent).toBe("0 100% 50%");
   });
 
   it("drops the field on reset", async () => {

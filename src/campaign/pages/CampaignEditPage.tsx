@@ -79,6 +79,10 @@ import { StaleScenarioBadge } from "./components/StaleScenarioBadge";
 
 const BACK = "/campaign-builder";
 
+/** How long a picked colour waits for the next one before it is written, the
+ *  pause the map editor saves after and the battle room sends a colour after. */
+const COLOUR_PAUSE_MS = 400;
+
 /** Build a fresh mission from a preset, deep-copying its setup into the snapshot. */
 function missionFromPreset(preset: SkirmishPreset): CampaignMission {
   // structuredClone so the snapshot is a true copy — later preset edits never
@@ -232,10 +236,27 @@ export default function CampaignEditPage() {
     target.focus();
   }, [campaign?.missions]);
 
+  // One queue for the whole editing session. See `saver` below.
+  const saver = useRef<DocumentSaver<Campaign>>(undefined);
+  // A document that is on screen but waiting for a pause before it is written.
+  const unwritten = useRef<Campaign | null>(null);
+  const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const writeNow = useCallback(() => {
+    clearTimeout(pause.current);
+    const document = unwritten.current;
+    if (!document) return;
+    unwritten.current = null;
+    setSave({ kind: "saving" });
+    saver.current?.save(document);
+  }, []);
+  // Leaving the page does not wait for the pause.
+  useEffect(() => writeNow, [writeNow]);
+
   // Seed the editable copy once the (local) campaign for this id is available,
   // and re-seed if the route id changes under the same component instance.
   useEffect(() => {
     if (loaded?.source === "local" && loadedId !== loaded.campaign.id) {
+      writeNow();
       setCampaign(loaded.campaign);
       setLoadedId(loaded.campaign.id);
       // `undeleted` only ever initialised when empty, so it never noticed
@@ -258,13 +279,12 @@ export default function CampaignEditPage() {
       setError(null);
       setSave({ kind: "idle" });
     }
-  }, [loaded, loadedId]);
+  }, [loaded, loadedId, writeNow]);
 
-  // One queue for the whole editing session, so writes land in the order they
-  // were asked for and only the newest one reports (issue #2221). Every write
+  // The queue is one for the session, so writes land in the order they were
+  // asked for and only the newest one reports (issue #2221). Every write
   // carries the whole document, so two of them in flight at once left whichever
   // the plugin happened to finish last in the file. See `documentSaver.ts`.
-  const saver = useRef<DocumentSaver<Campaign>>(undefined);
   // Whether the last write the saver reported on was refused. `save` is state,
   // so a handler that waits for a write reads it as it was before that write
   // and never after it. Preview is the one thing here that has to know.
@@ -299,7 +319,7 @@ export default function CampaignEditPage() {
       onWritten: async (written) => {
         writeFailed.current = false;
         setError(null);
-        setSave({ kind: "saved", at: new Date() });
+        if (!unwritten.current) setSave({ kind: "saved", at: new Date() });
         // The document on disk is now this one, so whatever it stopped naming
         // can go. Deleting before the write was the loss in issue #2232: a
         // refused write left the stored campaign pointing at a file that had
@@ -337,11 +357,25 @@ export default function CampaignEditPage() {
    *  before it closes. */
   const persist = useCallback(async (next: Campaign) => {
     const stamped: Campaign = { ...next, updatedAt: new Date().toISOString() };
+    // This write carries the whole document, so anything waiting goes with it.
+    clearTimeout(pause.current);
+    unwritten.current = null;
     setCampaign(stamped);
     setSave({ kind: "saving" });
     saver.current?.save(stamped);
     await saver.current?.settled();
   }, []);
+
+  /** Show a document now and write it after a pause, for a control that reports
+   *  every step of a drag, which the native colour picker does. */
+  const persistAfterPause = (next: Campaign) => {
+    const stamped: Campaign = { ...next, updatedAt: new Date().toISOString() };
+    setCampaign(stamped);
+    setSave({ kind: "unsaved" });
+    unwritten.current = stamped;
+    clearTimeout(pause.current);
+    pause.current = setTimeout(writeNow, COLOUR_PAUSE_MS);
+  };
 
   /** Take the mission at `from` out of the list and put it back at `to`.
    *
@@ -532,6 +566,7 @@ export default function CampaignEditPage() {
    * built from the older document on disk.
    */
   const openPreview = async (missionId?: string) => {
+    writeNow();
     await saver.current?.settled();
     if (writeFailed.current) return;
     const to = `/campaign/${encodeURIComponent(campaign.id)}`;
@@ -814,7 +849,11 @@ export default function CampaignEditPage() {
           />
           <CampaignAccentField
             accent={campaign.accent}
-            onChange={(accent) => void changeLatest((c) => ({ ...c, accent }))}
+            onChange={(accent) =>
+              accent === undefined
+                ? void persist({ ...campaign, accent })
+                : persistAfterPause({ ...campaign, accent })
+            }
           />
           <CampaignRequires
             campaign={campaign}
