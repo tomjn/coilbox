@@ -30,10 +30,11 @@ export type ScenarioCount = {
  * What a scenario holds, counted.
  *
  * The counts are given as data rather than as a finished string because the two
- * places listing scenarios want different pictures of them. The
- * campaign pickers read them as a sentence, in the middle of a paragraph. The Scenario builder draws them as chips (issue #2180), where a
- * wall of near identical sentences was the problem. Both start here, so neither
- * can drift from the other about what a placement is.
+ * places listing scenarios want different pictures of them. The campaign
+ * pickers read them as a sentence, in the middle of a paragraph. The Scenario
+ * builder draws them as chips (issue #2180), where a wall of near identical
+ * sentences was the problem. Both start here, so neither can drift from the
+ * other about what a placement is.
  */
 export function scenarioCounts(scenario: Scenario): ScenarioCount[] {
   return [
