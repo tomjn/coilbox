@@ -56,3 +56,29 @@ describe("a map with no picture", () => {
     expect(layers()[0].querySelector("svg")).toBeTruthy();
   });
 });
+
+describe("the hub's picture of a map that is not installed", () => {
+  it("is striped and dimmed", () => {
+    render(
+      <StageBackdrop
+        picture={{
+          key: "c",
+          art: {
+            from: "map",
+            url: "hub.webp",
+            video: false,
+            notInstalled: true,
+          },
+        }}
+      />,
+    );
+    const layer = layers()[0];
+    expect(layer.querySelector("[data-not-installed]")).toBeTruthy();
+    expect(layer.querySelector("img")?.className).toContain("saturate-");
+  });
+
+  it("is not striped for an installed map", () => {
+    render(<StageBackdrop picture={art} />);
+    expect(layers()[0].querySelector("[data-not-installed]")).toBeNull();
+  });
+});

@@ -33,6 +33,7 @@ vi.mock("../scenario/bindings", () => ({
   }),
 }));
 vi.mock("../content/config", () => ({
+  currentScan: () => new Promise(() => {}),
   primeThumbnails: async () => thumbs,
   useUnitsyncThumbnails: () => ({ thumbs }),
   useUnitsyncScan: () => ({ data: { games: [] } }),

@@ -36,6 +36,8 @@ export interface CampaignArt {
   mapName?: string;
   width?: number;
   height?: number;
+  /** The hub's picture of a map that is not installed, drawn striped. */
+  notInstalled?: boolean;
 }
 
 /**

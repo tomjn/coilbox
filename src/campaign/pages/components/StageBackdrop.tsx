@@ -161,7 +161,12 @@ function BackdropLayer({
           />
         ) : (
           <>
-            <CampaignArtImage art={art} onLoad={show} onError={onError} />
+            <CampaignArtImage
+              art={art}
+              onLoad={show}
+              onError={onError}
+              largeStripes
+            />
             {art.from === "map" && <SharpMap art={art} />}
           </>
         )}

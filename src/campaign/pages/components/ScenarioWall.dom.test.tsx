@@ -26,8 +26,32 @@ const h = vi.hoisted(() => ({
   hubFacts: null as Promise<void> | null,
   held: {} as Record<string, object>,
   facts: {} as Record<string, object>,
+  /** Holds back the scan, and the maps it finds, else the thumbnails' maps. */
+  scanning: null as Promise<void> | null,
+  installed: null as string[] | null,
+  /** Each map rendered on its own. */
+  rendered: [] as string[],
 }));
 vi.mock("../../../content/config", () => ({
+  THUMB_MINIMAP_MIP: 3,
+  currentScan: async () => {
+    await h.scanning;
+    const names = h.installed ?? [...h.thumbs.keys()];
+    return { maps: names.map((name) => ({ name })), games: [], errors: [] };
+  },
+  loadUnitsyncMinimap: async (
+    _e: string,
+    _d: string,
+    map: string,
+    mip: number,
+  ) => {
+    h.rendered.push(map);
+    return {
+      file: `own-${map}-${mip}.png`,
+      widthElmos: 8192,
+      heightElmos: 4096,
+    };
+  },
   primeThumbnails: async () => {
     await h.reading;
     return h.thumbs;
@@ -57,6 +81,8 @@ vi.mock("../../../hub/maps/knownMaps", () => ({
   },
 }));
 
+import { NOT_INSTALLED_PICTURE_CLASS } from "../../../hub/assets/NotInstalledStripes";
+import { unitsyncThumbUrl } from "../../../lib/assetUrl";
 import type { Scenario } from "../../../scenario/model";
 import type { Release } from "../../../scenario/release";
 import { ScenarioWall, type WallScenario } from "./ScenarioWall";
@@ -138,6 +164,9 @@ beforeEach(() => {
   h.hubFacts = null;
   h.held = {};
   h.facts = {};
+  h.scanning = null;
+  h.installed = null;
+  h.rendered = [];
   onEnter.mockReset();
   onSelect.mockReset();
   // The scroller, with its 6px of padding and the pixel the wall keeps back,
@@ -219,11 +248,17 @@ describe("a tile's picture", () => {
     expect(h.asked).toEqual([]);
   });
 
-  it("waits for the installed maps before asking the hub", async () => {
+  it("is not striped for an installed map", async () => {
+    await show(<Wall scenarios={[entry("Alpha")]} />);
+    expect(tile(/^Alpha/).querySelector("[data-not-installed]")).toBeNull();
+  });
+
+  it("waits for the scan or the installed maps before asking the hub", async () => {
     let finish = () => {};
     h.reading = new Promise((resolve) => {
       finish = resolve;
     });
+    h.scanning = new Promise(() => {});
     await show(<Wall scenarios={[entry("Faraway")]} />);
     expect(h.asked).toEqual([]);
     expect(tile(/^Faraway/).querySelector("svg")).toBeNull();
@@ -232,7 +267,34 @@ describe("a tile's picture", () => {
     expect(h.asked).toEqual(["Faraway"]);
   });
 
-  it("is the hub's for a map that is not installed, then a drawing", async () => {
+  // The cause of issue #6255: with no thumbnails cached, reading them is a
+  // render of every installed map, and the wall stayed blank until it finished.
+  it("is an installed map's own render while the installed maps are read", async () => {
+    h.reading = new Promise(() => {});
+    h.thumbs = new Map();
+    h.installed = ["Alpha"];
+    await show(<Wall scenarios={[entry("Alpha")]} />);
+    await waitFor(() =>
+      expect(pictures(/^Alpha/)).toEqual([
+        unitsyncThumbUrl("own-Alpha-3.png"),
+        "full-Alpha.png",
+      ]),
+    );
+    expect(h.rendered).toEqual(["Alpha"]);
+    expect(h.asked).toEqual([]);
+    expect(tile(/^Alpha/).querySelector("[data-not-installed]")).toBeNull();
+  });
+
+  it("asks the hub as soon as the scan says the map is not installed", async () => {
+    h.reading = new Promise(() => {});
+    h.installed = ["Alpha"];
+    await show(<Wall scenarios={[entry("Faraway")]} />);
+    await waitFor(() => expect(h.asked).toEqual(["Faraway"]));
+    expect(h.rendered).toEqual([]);
+    expect(screen.getByLabelText("No picture of Faraway")).toBeTruthy();
+  });
+
+  it("is the hub's for a map that is not installed, striped, then a drawing", async () => {
     h.held.Faraway = {
       tier: "bucket",
       path: "far.webp",
@@ -243,11 +305,17 @@ describe("a tile's picture", () => {
     await show(<Wall scenarios={[entry("Faraway", { missing: true })]} />);
     await waitFor(() => expect(pictures(/^Faraway/)).toHaveLength(1));
     expect(pictures(/^Faraway/)[0]).toContain("far.webp");
-
     const img = tile(/^Faraway/).querySelector("img") as HTMLElement;
+    expect(img.className).toContain(NOT_INSTALLED_PICTURE_CLASS);
+    expect(tile(/^Faraway/).querySelector("[data-not-installed]")).toBeTruthy();
+    expect(
+      tile(/^Faraway/).querySelectorAll("svg.lucide-download"),
+    ).toHaveLength(1);
+
     fireEvent.error(img);
     expect(pictures(/^Faraway/)).toEqual([]);
     expect(screen.getByLabelText("No picture of Faraway")).toBeTruthy();
+    expect(tile(/^Faraway/).querySelector("[data-not-installed]")).toBeNull();
   });
 
   it.each(["hubPicture", "hubFacts"] as const)(
