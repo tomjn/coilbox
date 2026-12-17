@@ -303,6 +303,50 @@ fn main() {
         );
     }
 
+    // macOS: Quit in the app menu (Cmd+Q) ends the process without telling the
+    // page, so an edit a page was holding back to write after a pause is lost
+    // (issue #6263). Closing the window does tell it, and waits for it, so Quit
+    // closes the window instead. See `src/lib/beforeExit.ts`.
+    #[cfg(target_os = "macos")]
+    {
+        use tauri::menu::{Menu, MenuItem, MenuItemKind};
+        use tauri::Manager;
+        const QUIT_ID: &str = "coilbox-quit";
+        builder = builder
+            .menu(|app| {
+                let menu = Menu::default(app)?;
+                // The first submenu is the app menu, and the last item in it is Quit.
+                if let Some(MenuItemKind::Submenu(app_menu)) = menu.items()?.into_iter().next() {
+                    if let Some(quit) = app_menu.items()?.pop() {
+                        app_menu.remove(&quit)?;
+                    }
+                    let name = app.package_info().name.clone();
+                    app_menu.append(&MenuItem::with_id(
+                        app,
+                        QUIT_ID,
+                        format!("Quit {name}"),
+                        true,
+                        Some("Cmd+Q"),
+                    )?)?;
+                }
+                Ok(menu)
+            })
+            .on_menu_event(|app, event| {
+                if event.id().as_ref() != QUIT_ID {
+                    return;
+                }
+                match app.get_webview_window("main") {
+                    Some(window) => {
+                        if let Err(e) = window.close() {
+                            eprintln!("coilbox: could not close the window to quit: {e}");
+                            app.exit(0);
+                        }
+                    }
+                    None => app.exit(0),
+                }
+            });
+    }
+
     builder
         .invoke_handler(tauri::generate_handler![
             prepare_for_update,
