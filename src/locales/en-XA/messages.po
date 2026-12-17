@@ -18483,7 +18483,7 @@ msgstr ""
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/play/pages/components/NoEngineNotice.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download engine"
 msgstr ""
 
@@ -18512,11 +18512,11 @@ msgid "Download folder not checked, as this is not a portable install"
 msgstr ""
 
 #: src/content/pages/components/MissingContentNotice.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download game"
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download game and map"
 msgstr ""
 
@@ -18527,7 +18527,7 @@ msgstr ""
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download map"
 msgstr ""
 
@@ -18559,7 +18559,7 @@ msgstr ""
 msgid "Download the hub's track ({size})"
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download what {name} needs"
 msgstr ""
 
@@ -34340,7 +34340,7 @@ msgstr ""
 msgid "Play {label}"
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Play {name}"
 msgstr ""
 
@@ -43312,16 +43312,16 @@ msgstr ""
 msgid "That scenario file is damaged or incomplete."
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""
 
+#: src/scenario/addressProblem.ts
 #: src/scenario/pages/ScenarioEditPage.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 msgid "That scenario isn't here any more. It may have been deleted."
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/addressProblem.ts
 msgid "That scenario names no game and map, so there is nothing to play yet."
 msgstr ""
 

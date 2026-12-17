@@ -22371,7 +22371,7 @@ msgstr "下载完成"
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/play/pages/components/NoEngineNotice.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download engine"
 msgstr "下载引擎"
@@ -22405,12 +22405,12 @@ msgid "Download folder not checked, as this is not a portable install"
 msgstr ""
 
 #: src/content/pages/components/MissingContentNotice.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download game"
 msgstr "下载游戏"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download game and map"
 msgstr "下载游戏和地图"
@@ -22423,7 +22423,7 @@ msgstr "下载日志"
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download map"
 msgstr "下载地图"
@@ -22461,7 +22461,7 @@ msgstr "下载事件日志"
 msgid "Download the hub's track ({size})"
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download what {name} needs"
 msgstr "下载 {name} 所需的内容"
@@ -41530,7 +41530,7 @@ msgstr "游玩"
 msgid "Play {label}"
 msgstr "播放 {label}"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Play {name}"
 msgstr "游玩 {name}"
@@ -52347,17 +52347,17 @@ msgstr "该运行 id 已被一个无法读取的运行占用，所以没有保�
 msgid "That scenario file is damaged or incomplete."
 msgstr "该场景文件已损坏或不完整。"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""
 
+#: src/scenario/addressProblem.ts
 #: src/scenario/pages/ScenarioEditPage.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "That scenario isn't here any more. It may have been deleted."
 msgstr "该场景已不在这里，可能已被删除。"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/addressProblem.ts
 #, fuzzy
 msgid "That scenario names no game and map, so there is nothing to play yet."
 msgstr "该场景未指定游戏和地图，所以暂时无法游玩。"

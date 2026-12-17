@@ -22371,7 +22371,7 @@ msgstr "Download fertig"
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/play/pages/components/NoEngineNotice.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download engine"
 msgstr "Engine herunterladen"
@@ -22405,12 +22405,12 @@ msgid "Download folder not checked, as this is not a portable install"
 msgstr ""
 
 #: src/content/pages/components/MissingContentNotice.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download game"
 msgstr "Spiel herunterladen"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download game and map"
 msgstr "Spiel und Karte herunterladen"
@@ -22423,7 +22423,7 @@ msgstr "Protokoll herunterladen"
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download map"
 msgstr "Karte herunterladen"
@@ -22461,7 +22461,7 @@ msgstr "Ereignisprotokoll herunterladen"
 msgid "Download the hub's track ({size})"
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Download what {name} needs"
 msgstr "Herunterladen, was {name} braucht"
@@ -41530,7 +41530,7 @@ msgstr "Spielen"
 msgid "Play {label}"
 msgstr "{label} abspielen"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 #, fuzzy
 msgid "Play {name}"
 msgstr "{name} spielen"
@@ -52347,17 +52347,17 @@ msgstr "Diese Lauf-ID gehört zu einem Lauf, der nicht gelesen werden konnte, al
 msgid "That scenario file is damaged or incomplete."
 msgstr "Die Szenario-Datei ist beschädigt oder unvollständig."
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""
 
+#: src/scenario/addressProblem.ts
 #: src/scenario/pages/ScenarioEditPage.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "That scenario isn't here any more. It may have been deleted."
 msgstr "Dieses Szenario ist nicht mehr hier. Es wurde eventuell gelöscht."
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/addressProblem.ts
 #, fuzzy
 msgid "That scenario names no game and map, so there is nothing to play yet."
 msgstr "Dieses Szenario nennt kein Spiel und keine Karte, also gibt es noch nichts zu spielen."

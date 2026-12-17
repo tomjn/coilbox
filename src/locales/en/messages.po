@@ -18484,7 +18484,7 @@ msgstr "Download complete"
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/play/pages/components/NoEngineNotice.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download engine"
 msgstr "Download engine"
 
@@ -18513,11 +18513,11 @@ msgid "Download folder not checked, as this is not a portable install"
 msgstr "Download folder not checked, as this is not a portable install"
 
 #: src/content/pages/components/MissingContentNotice.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download game"
 msgstr "Download game"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download game and map"
 msgstr "Download game and map"
 
@@ -18528,7 +18528,7 @@ msgstr "Download log"
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download map"
 msgstr "Download map"
 
@@ -18560,7 +18560,7 @@ msgstr "Download the event log"
 msgid "Download the hub's track ({size})"
 msgstr "Download the hub's track ({size})"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Download what {name} needs"
 msgstr "Download what {name} needs"
 
@@ -34341,7 +34341,7 @@ msgstr "Play"
 msgid "Play {label}"
 msgstr "Play {label}"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/useScenarioPlay.tsx
 msgid "Play {name}"
 msgstr "Play {name}"
 
@@ -43313,16 +43313,16 @@ msgstr "That run id is taken by a run that could not be read, so nothing was sav
 msgid "That scenario file is damaged or incomplete."
 msgstr "That scenario file is damaged or incomplete."
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr "That scenario is not released yet."
 
+#: src/scenario/addressProblem.ts
 #: src/scenario/pages/ScenarioEditPage.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 msgid "That scenario isn't here any more. It may have been deleted."
 msgstr "That scenario isn't here any more. It may have been deleted."
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/scenario/addressProblem.ts
 msgid "That scenario names no game and map, so there is nothing to play yet."
 msgstr "That scenario names no game and map, so there is nothing to play yet."
 
