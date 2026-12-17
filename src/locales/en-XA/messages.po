@@ -12004,6 +12004,10 @@ msgstr ""
 msgid "Blend time (s)"
 msgstr ""
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Blend width (elmos)"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Blender reads no <0>.dds</0>, so this unit's textures are decoded to PNG on the way in, and one over 2048 across is written smaller. The full size copy still goes to <1>unittextures</1> for the engine."
 msgstr ""
@@ -18998,6 +19002,10 @@ msgstr ""
 msgid "east"
 msgstr ""
 
+#: src/mapconv/symmetryText.ts
+msgid "East"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "east edge"
 msgstr ""
@@ -24998,6 +25006,7 @@ msgid "Kbot speed"
 msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #: src/skins/SkinTrialBar.tsx
 msgid "Keep"
 msgstr ""
@@ -26729,6 +26738,10 @@ msgstr ""
 msgid "Make smaller"
 msgstr ""
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Make symmetric"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
 msgstr ""
@@ -27759,6 +27772,17 @@ msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 msgid "Mirrored twin"
+msgstr ""
+
+#. placeholder {0}: make.progress.index
+#. placeholder {1}: make.progress.total
+#. placeholder {2}: make.progress.file
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Mirroring image {0} of {1}, {2}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Mirroring the images"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -30898,12 +30922,24 @@ msgstr ""
 msgid "north"
 msgstr ""
 
+#: src/mapconv/symmetryText.ts
+msgid "North"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "North east"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "north edge"
 msgstr ""
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "north to south"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "North west"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -40370,6 +40406,10 @@ msgstr ""
 msgid "Side panel"
 msgstr ""
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+msgid "Side to keep"
+msgstr ""
+
 #: src/runlite/pages/components/RunSetupForm.tsx
 msgid "Side trips to every town"
 msgstr ""
@@ -41028,8 +41068,20 @@ msgstr ""
 msgid "south"
 msgstr ""
 
+#: src/mapconv/symmetryText.ts
+msgid "South"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "South east"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "south edge"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "South west"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -42202,6 +42254,10 @@ msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 msgid "Symmetry options"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Symmetry preview"
 msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
@@ -50548,6 +50604,10 @@ msgstr ""
 #: src/placement/preview.ts
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "west"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "West"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
