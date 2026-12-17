@@ -69,6 +69,8 @@ The mission's row in the campaign editor shows its label, with **Hidden** beside
 
 Only Ready missions count. Players unlock the Ready missions in order, past any that are not Ready. They finish the campaign by winning the Ready ones. "3 of 5 missions" means 5 Ready missions.
 
+Releasing a campaign with unfinished missions does not put their scenarios on the player's Scenarios page. That page leaves out every scenario that one of the player's campaigns uses, whatever its status. Players reach those through the campaign.
+
 ### Release a campaign one mission at a time
 
 1. Add your missions in order. For one you have not built, select **Blank mission** beside From preset and From scenario. It has no game or map, and it starts as Coming soon and Locked.

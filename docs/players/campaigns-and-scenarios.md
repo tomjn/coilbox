@@ -5,7 +5,7 @@ A campaign is a set of missions you play in order. Each mission has a briefing, 
 Campaigns and Scenarios are both in the Play group of the sidebar. Each one only appears once you have something to play there:
 
 - Campaigns appears once at least one campaign is installed. Some games come with one, or somebody can send you one.
-- Scenarios appears once there is at least one scenario to play, or one marked [Draft or Coming soon](#draft-and-coming-soon).
+- Scenarios appears once you have a scenario that is ready to play and is not part of a campaign.
 
 To make your own, see [Campaigns](../developers/campaigns.md) and [Scenarios](../developers/scenarios.md) in the game developer guides.
 
@@ -58,8 +58,6 @@ An author can release a campaign a few missions at a time, and list the ones sti
 You cannot play a mission with either label. It does not hold you up. Win the mission before it and the one after it opens. It does not count towards finishing the campaign either, or in the number of missions you have completed.
 
 ![A campaign's list of missions, under "0/2 missions complete". Mission 1 can be played. Mission 2 is greyed out, with a Coming soon label and a padlock. Mission 3 has only a padlock.](/screenshots/campaign-mission-coming-soon.jpg)
-
-Scenarios can have the same labels. See [Play a scenario](#play-a-scenario).
 
 You get the mission once its author releases it and you have the new version of the campaign. How that works depends on where the campaign came from:
 
@@ -187,7 +185,9 @@ The file is `campaign/progress.json` in coilbox's data folder. If you have a bac
 
 A scenario that comes inside your game is marked From and the game's name.
 
-A scenario marked Draft is one its author is still working on. Coming soon is one the author has planned. Neither has a Play button until the author releases it and you have the new version.
+The page only lists scenarios you play on their own. If one of your campaigns uses a scenario as a mission, play it from the campaign.
+
+A scenario its author has not released is not listed. If you made or imported it yourself and Mission builders is on in Settings > General, coilbox treats it as your own work. You may then see it with a Draft or Coming soon label and no Play button.
 
 When the game closes, the panel says "You won. Play it again from here." or "The game has closed. Play it again from here." If coilbox could not tell how the game ended, it says so and offers I won, so you can record the win yourself.
 
@@ -224,7 +224,7 @@ If the scenario plays on a game or a map you do not have, coilbox offers to down
 
 Importing always adds a new copy. Importing a scenario you already have gives you two.
 
-If coilbox says the scenario was imported but is not released yet, its author has marked it Draft or Coming soon. You cannot play it from the Scenarios page, and it may not be listed there.
+If coilbox says the scenario was imported but is not released yet, its author has marked it Draft or Coming soon. You cannot play it from the Scenarios page. Ask its author for the finished version.
 
 A coilbox link asks you to confirm, then opens the Scenarios page with the import ready to run.
 
