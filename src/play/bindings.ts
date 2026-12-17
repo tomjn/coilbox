@@ -289,16 +289,6 @@ export const playStatus = defineCommand<
 >("coilbox-play", "play_status");
 
 /**
- * Bring the running game's window back to the foreground. Maps the run id to the
- * live engine process on the Rust side. Best-effort — resolves `focused:false`
- * when no window could be raised (e.g. Wayland).
- */
-export const playFocus = defineCommand<{ runId: string }, { focused: boolean }>(
-  "coilbox-play",
-  "play_focus",
-);
-
-/**
  * Read the tail of the engine's most recent `infolog.txt`, or all of it when
  * `maxLines` is left out.
  *

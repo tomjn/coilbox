@@ -15,6 +15,7 @@ interface Launched {
   args: Record<string, unknown> & { runId: string };
   started: () => void;
   finish: () => void;
+  fail: (e: Error) => void;
 }
 const launched: Launched[] = [];
 
@@ -30,7 +31,6 @@ const { playCancel, playStatus, mpRelayTraffic } = vi.hoisted(() => ({
 vi.mock("@/play/bindings", () => ({
   playCancel,
   playStatus,
-  playFocus: vi.fn(async () => ({ focused: false })),
   playLaunchReplay: vi.fn(),
   playLaunchSave: vi.fn(),
   playLaunch: vi.fn(
@@ -39,11 +39,12 @@ vi.mock("@/play/bindings", () => ({
         onEvent: { onmessage: (e: LaunchEvent) => void };
       },
     ) =>
-      new Promise((resolve) => {
+      new Promise((resolve, reject) => {
         launched.push({
           args,
           started: () => args.onEvent.onmessage({ kind: "started" }),
           finish: () => resolve({ exitCode: 0, signal: null }),
+          fail: reject,
         });
       }),
   ),
@@ -218,25 +219,39 @@ it("keeps the running game's record when it refuses a launch", async () => {
   expect(play.about?.screen).toBe("/play/skirmish?preset=1");
 });
 
-it("drops the record once the game closes", async () => {
+// What a reload does in the app: the webview drops the request behind the
+// launch, Tauri sends it again, and Rust refuses the second copy. So the old
+// page sees its launch fail while the engine is still up.
+it("gets the run back when the old page's launch fails on the way out", async () => {
   await draw();
   const run = await press();
   act(() => run.started());
-  expect(sessionStorage.length).toBe(1);
+  await act(async () => run.fail(new Error("a game is already running")));
+  cleanup();
+  playStatus.mockResolvedValue({ runs: [run.args.runId] });
+
+  await draw();
+
+  await waitFor(() => expect(play.about?.game).toBe("Game 1"));
+  expect(play.kind).toBe("skirmish");
+});
+
+it("has nothing to say once the game closes", async () => {
+  await draw();
+  const run = await press();
+  act(() => run.started());
 
   await act(async () => run.finish());
 
-  expect(sessionStorage.length).toBe(0);
   expect(play.about).toBeNull();
 });
 
-it("drops the record on a cancel", async () => {
+it("has nothing to say after a cancel", async () => {
   await draw();
   const run = await press();
   act(() => run.started());
 
   await act(() => play.cancel());
 
-  expect(sessionStorage.length).toBe(0);
   expect(play.about).toBeNull();
 });

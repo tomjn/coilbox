@@ -19,7 +19,6 @@ const { playLaunch, contentStateLoad } = vi.hoisted(() => ({
 
 vi.mock("@/play/bindings", () => ({
   playCancel: vi.fn(),
-  playFocus: vi.fn(),
   playLaunch,
   playLaunchReplay: vi.fn(),
   playLaunchSave: vi.fn(),

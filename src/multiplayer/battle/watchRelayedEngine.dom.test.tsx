@@ -43,7 +43,6 @@ const launched: Launched[] = [];
 
 vi.mock("@/play/bindings", () => ({
   playCancel: vi.fn(async () => ({ cancelled: false })),
-  playFocus: vi.fn(async () => ({ focused: false })),
   playLaunchReplay: vi.fn(),
   playLaunchSave: vi.fn(),
   playLaunch: vi.fn(
@@ -128,7 +127,7 @@ const BOB = "bob@baz:8200";
 
 /** Starts a battle the moment it renders, the way the host's Start button does. */
 function Launcher({ host, serverKey }: { host: boolean; serverKey: string }) {
-  const { launch } = useBattleLaunch(serverKey, target, host);
+  const { launch } = useBattleLaunch(serverKey, target, host, null, false, 7);
   return (
     <button type="button" onClick={() => void launch()}>
       start
@@ -213,6 +212,16 @@ function Host({ onEngineStarted }: { onEngineStarted: () => void }) {
     </button>
   );
 }
+
+// The topbar shows this battle only for its own run, so the record says which
+// battle that was (issue #6210).
+it("keeps which battle the run was launched from", async () => {
+  const run = await launchBattle(true);
+  expect(runRecordOf(run.runId)?.about.battle).toEqual({
+    serverKey: ALICE,
+    id: 7,
+  });
+});
 
 it("tells the room when the engine exists, for a host's in-game flag", async () => {
   const onEngineStarted = vi.fn();

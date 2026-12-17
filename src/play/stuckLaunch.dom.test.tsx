@@ -3,7 +3,7 @@
 /**
  * Being told a game is running when nothing is. Only an engine process that is
  * really there may count as a game, and whatever coilbox shows has to come with a
- * way out. These drive the real provider and the pill together, with Rust's answers
+ * way out. These drive the real provider and the topbar indicator, with Rust's answers
  * stood in for, because the bug is in how those answers and the launch line up.
  */
 
@@ -16,9 +16,10 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { BattleConfig, LaunchEvent } from "@/play/bindings";
-import InGameBadge from "./InGameBadge";
+import GameIndicator from "./GameIndicator";
 import { PlayProvider, usePlay } from "./PlayProvider";
 
 vi.mock("@/components/ui/popover", () => ({
@@ -55,7 +56,6 @@ const { playCancel, playStatus, mpRelayTraffic, contentState } = vi.hoisted(
 vi.mock("@/play/bindings", () => ({
   playCancel,
   playStatus,
-  playFocus: vi.fn(async () => ({ focused: false })),
   playLaunchReplay: vi.fn(),
   playLaunchSave: vi.fn(),
   playLaunch: vi.fn(
@@ -73,6 +73,20 @@ vi.mock("@/play/bindings", () => ({
   ),
 }));
 vi.mock("@/multiplayer/bindings", () => ({ mpRelayTraffic }));
+// No lobby, so the indicator has only the run to show.
+vi.mock("@/multiplayer/store", () => ({
+  useMultiplayer: () => ({ connections: {}, activeKey: null }),
+}));
+vi.mock("@/multiplayer/ignore", () => ({
+  isIgnored: () => false,
+  useIgnored: () => [{}],
+}));
+vi.mock("@/components/GameIcon", () => ({ GameIcon: () => null }));
+vi.mock("@/content/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/content/config")>()),
+  useScanTargetSelection: () => ({ selected: null }),
+  useUnitsyncThumbnails: () => ({ thumbs: new Map(), loading: false }),
+}));
 vi.mock("@/content/contentState", () => ({
   refreshContentState: contentState,
 }));
@@ -117,7 +131,7 @@ function Screen() {
         launch
       </button>
       <output>{running ? "running" : "not running"}</output>
-      <InGameBadge />
+      <GameIndicator />
     </>
   );
 }
@@ -125,9 +139,11 @@ function Screen() {
 async function draw() {
   await act(async () => {
     render(
-      <PlayProvider>
-        <Screen />
-      </PlayProvider>,
+      <MemoryRouter>
+        <PlayProvider>
+          <Screen />
+        </PlayProvider>
+      </MemoryRouter>,
     );
   });
 }
@@ -172,7 +188,7 @@ it("does not count getting ready as being in game", async () => {
 
   await screen.findByText("Starting game");
   expect(screen.getByText("not running")).toBeTruthy();
-  expect(screen.queryByText("In game")).toBeNull();
+  expect(screen.queryByText("In progress")).toBeNull();
 });
 
 it("says a launch is starting, not that a game runs, to a second press", async () => {
@@ -200,7 +216,7 @@ it("lets the player give up on a launch that stalls, then launch again", async (
   press();
   const run = await engineSpawned();
   act(() => run.started());
-  await screen.findByText("In game");
+  await screen.findByText("In progress");
 });
 
 it("starts no engine for a launch the player gave up on", async () => {
@@ -230,10 +246,10 @@ it("ends an engine that appears after the player gave up on it", async () => {
   act(() => run.started());
 
   expect(playCancel).toHaveBeenCalledWith({ runId: run.runId });
-  expect(screen.queryByText("In game")).toBeNull();
+  expect(screen.queryByText("In progress")).toBeNull();
 });
 
-it("only says in game once the engine exists", async () => {
+it("only says in progress once the engine exists", async () => {
   await draw();
   press();
   const run = await engineSpawned();
@@ -241,16 +257,16 @@ it("only says in game once the engine exists", async () => {
 
   act(() => run.started());
 
-  await screen.findByText("In game");
+  await screen.findByText("In progress");
   expect(screen.getByText("running")).toBeTruthy();
 });
 
-it("clears a badge whose engine has gone instead of refusing the launch", async () => {
+it("clears an indicator whose engine has gone instead of refusing the launch", async () => {
   await draw();
   press();
   const stuck = await engineSpawned();
   act(() => stuck.started());
-  await screen.findByText("In game");
+  await screen.findByText("In progress");
   // The launch promise never settles, and Rust says nothing is up.
 
   press();
@@ -265,7 +281,7 @@ it("still refuses while the engine is really there", async () => {
   press();
   const run = await engineSpawned();
   act(() => run.started());
-  await screen.findByText("In game");
+  await screen.findByText("In progress");
   playStatus.mockResolvedValue({ runs: [run.runId] });
 
   press();
@@ -279,20 +295,20 @@ it("finds a game still running after a reload, with an X to end it", async () =>
 
   await draw();
 
-  await screen.findByText("In game");
+  await screen.findByText("In progress");
   fireEvent.click(screen.getByRole("button", { name: "End game" }));
   expect(playCancel).toHaveBeenCalledWith({ runId: "from-before" });
-  expect(screen.queryByText("In game")).toBeNull();
+  expect(screen.queryByText("In progress")).toBeNull();
 });
 
 it("clears a game found after a reload once its engine exits", async () => {
   playStatus.mockResolvedValue({ runs: ["from-before"] });
   await draw();
-  await screen.findByText("In game");
+  await screen.findByText("In progress");
 
   playStatus.mockResolvedValue({ runs: [] });
 
-  await waitFor(() => expect(screen.queryByText("In game")).toBeNull(), {
+  await waitFor(() => expect(screen.queryByText("In progress")).toBeNull(), {
     timeout: 3000,
   });
 });
@@ -313,6 +329,6 @@ it("shows an engine it did not know about when one refuses a launch", async () =
   press();
 
   await waitFor(() => expect(outcomes).toEqual(["a game is already running"]));
-  await screen.findByText("In game");
+  await screen.findByText("In progress");
   expect(launched).toEqual([]);
 });

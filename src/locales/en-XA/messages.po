@@ -13238,7 +13238,7 @@ msgstr ""
 msgid "Cancel invite"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 msgid "Cancel launch"
 msgstr ""
 
@@ -19377,12 +19377,12 @@ msgstr ""
 msgid "encounters"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 msgid "End game"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 msgid "End it for everybody"
 msgstr ""
 
@@ -24163,7 +24163,6 @@ msgstr ""
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
-#: src/play/InGameBadge.tsx
 msgid "In game"
 msgstr ""
 
@@ -24191,6 +24190,7 @@ msgstr ""
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
+#: src/play/GameIndicator.tsx
 msgid "In progress"
 msgstr ""
 
@@ -25220,7 +25220,7 @@ msgstr ""
 msgid "Keep out of water"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 msgid "Keep playing"
 msgstr ""
 
@@ -32902,6 +32902,10 @@ msgstr ""
 msgid "Open the battle page"
 msgstr ""
 
+#: src/play/GameIndicator.tsx
+msgid "Open the battle room. {label}"
+msgstr ""
+
 #: src/downloads/pages/components/EngineUpload.tsx
 msgid "Open the build the hub has"
 msgstr ""
@@ -32975,6 +32979,10 @@ msgstr ""
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 msgid "Open the scenario"
+msgstr ""
+
+#: src/play/GameIndicator.tsx
+msgid "Open the screen that launched this game. {label}"
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
@@ -37708,10 +37716,6 @@ msgstr ""
 msgid "Return to the galaxy"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
-msgid "Return to the game"
-msgstr ""
-
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
 msgid "Return to the map"
@@ -41975,7 +41979,7 @@ msgstr ""
 msgid "Starting fire state"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/GameIndicator.tsx
 msgid "Starting game"
 msgstr ""
 
@@ -46980,7 +46984,7 @@ msgstr ""
 msgid "This game names its units in <0>{unitsFile}</0> rather than in their definitions, so <1>{projectName}</1> goes into <2>language/{language}/coilbox.json</2> beside it. That is coilbox's own file, holding the names of the units coilbox put in this folder and nothing else. The game's own file is never opened for writing."
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 msgid "This game runs through your machine's relay. Ending it here ends it for everybody playing in it, not just for you."
 msgstr ""
 
