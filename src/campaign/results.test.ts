@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Campaign, CampaignMission, ProgressFile } from "./model";
 import {
+  activePlaythrough,
+  emptyProgressFile,
+  readProgressFile,
+} from "./progress";
+import {
   applyDefeat,
   applyVictory,
   campaignFinished,
@@ -35,13 +40,24 @@ function campaign(missions: CampaignMission[]): Campaign {
   };
 }
 
-const empty: ProgressFile = { schemaVersion: 1, campaigns: {} };
+const empty = emptyProgressFile();
 const NOW = "2026-07-04T00:00:00.000Z";
+
+/** A file whose campaign `c` has one playthrough holding `record`. */
+function played(record: object): ProgressFile {
+  return readProgressFile(JSON.stringify({ campaigns: { c: record } }));
+}
+
+const active = (file: ProgressFile) => activePlaythrough(file, "c");
+
+/** The fields a playthrough the transitions started carries. */
+const started = { id: expect.any(String), startedAt: NOW };
 
 describe("applyVictory", () => {
   it("adds the mission to a fresh campaign entry and marks it last-played", () => {
     const next = applyVictory(empty, "c", "a", NOW);
-    expect(next.campaigns.c).toEqual({
+    expect(active(next)).toEqual({
+      ...started,
       completedMissionIds: ["a"],
       lastPlayedMissionId: "a",
       updatedAt: NOW,
@@ -49,60 +65,74 @@ describe("applyVictory", () => {
   });
 
   it("dedupes an already-completed mission", () => {
-    const file: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: { c: { completedMissionIds: ["a"], updatedAt: "" } },
-    };
+    const file = played({ completedMissionIds: ["a"], updatedAt: "" });
     const next = applyVictory(file, "c", "a", NOW);
-    expect(next.campaigns.c.completedMissionIds).toEqual(["a"]);
-    expect(next.campaigns.c.lastPlayedMissionId).toBe("a");
+    expect(active(next)?.completedMissionIds).toEqual(["a"]);
+    expect(active(next)?.lastPlayedMissionId).toBe("a");
   });
 
   it("appends a new win without touching earlier completions", () => {
-    const file: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: { c: { completedMissionIds: ["a"], updatedAt: "" } },
-    };
+    const file = played({ completedMissionIds: ["a"], updatedAt: "" });
     const next = applyVictory(file, "c", "b", NOW);
-    expect(next.campaigns.c.completedMissionIds).toEqual(["a", "b"]);
+    expect(active(next)?.completedMissionIds).toEqual(["a", "b"]);
   });
 
   // Issue #5294.
   it("saves a won mission's vars over the saved ones, keeping the rest", () => {
-    const file: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: {
-        c: { completedMissionIds: [], updatedAt: "", vars: { a: 1, b: 2 } },
-      },
-    };
+    const file = played({
+      completedMissionIds: [],
+      updatedAt: "",
+      vars: { a: 1, b: 2 },
+    });
     const next = applyVictory(file, "c", "m", NOW, { b: 5, c: 3 });
-    expect(next.campaigns.c.vars).toEqual({ a: 1, b: 5, c: 3 });
+    expect(active(next)?.vars).toEqual({ a: 1, b: 5, c: 3 });
   });
 
   it("adds no vars key to a run that carries none", () => {
-    expect(
-      applyVictory(empty, "c", "a", NOW, {}).campaigns.c,
-    ).not.toHaveProperty("vars");
+    expect(active(applyVictory(empty, "c", "a", NOW, {}))).not.toHaveProperty(
+      "vars",
+    );
   });
 
   it("does not mutate the input document", () => {
-    const file: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: { c: { completedMissionIds: ["a"], updatedAt: "" } },
-    };
+    const file = played({ completedMissionIds: ["a"], updatedAt: "" });
     applyVictory(file, "c", "b", NOW);
-    expect(file.campaigns.c.completedMissionIds).toEqual(["a"]);
+    expect(active(file)?.completedMissionIds).toEqual(["a"]);
+  });
+});
+
+describe("writing to a campaign with several playthroughs", () => {
+  const playthrough = (id: string) => ({
+    id,
+    startedAt: "",
+    completedMissionIds: [],
+    updatedAt: "",
+  });
+  const file: ProgressFile = {
+    ...empty,
+    campaigns: {
+      c: { activeId: "y", playthroughs: ["x", "y"].map(playthrough) },
+    },
+  };
+
+  it.each([
+    ["a win", applyVictory(file, "c", "a", NOW)],
+    ["a loss", applyDefeat(file, "c", "a", NOW)],
+    ["a difficulty", chooseDifficulty(file, "c", "hard", NOW)],
+  ])("records %s on the active one only", (_, next) => {
+    expect(next.campaigns.c.activeId).toBe("y");
+    expect(next.campaigns.c.playthroughs[0]).toEqual(playthrough("x"));
+    expect(next.campaigns.c.playthroughs[1].updatedAt).toBe(NOW);
   });
 });
 
 describe("applyDefeat", () => {
   it("records last-played without changing completions", () => {
-    const file: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: { c: { completedMissionIds: ["a"], updatedAt: "" } },
-    };
+    const file = played({ completedMissionIds: ["a"], updatedAt: "" });
     const next = applyDefeat(file, "c", "b", NOW);
-    expect(next.campaigns.c).toEqual({
+    expect(active(next)).toEqual({
+      id: "c",
+      startedAt: "",
       completedMissionIds: ["a"],
       lastPlayedMissionId: "b",
       updatedAt: NOW,
@@ -111,7 +141,8 @@ describe("applyDefeat", () => {
 
   it("creates an empty entry for a never-played campaign", () => {
     const next = applyDefeat(empty, "c", "a", NOW);
-    expect(next.campaigns.c).toEqual({
+    expect(active(next)).toEqual({
+      ...started,
       completedMissionIds: [],
       lastPlayedMissionId: "a",
       updatedAt: NOW,
@@ -121,12 +152,11 @@ describe("applyDefeat", () => {
 
 /** Issue #2220. The difficulty belongs to the run, so progress is where it lives. */
 describe("the run's difficulty", () => {
-  const easyRun: ProgressFile = {
-    schemaVersion: 1,
-    campaigns: {
-      c: { completedMissionIds: ["a"], difficulty: "easy", updatedAt: "" },
-    },
-  };
+  const easyRun = played({
+    completedMissionIds: ["a"],
+    difficulty: "easy",
+    updatedAt: "",
+  });
 
   it("is nothing for a run nobody has set one on", () => {
     expect(runDifficulty(empty, "c")).toBeUndefined();
@@ -142,12 +172,11 @@ describe("the run's difficulty", () => {
   // Progress is opaque JSON read back without validation, so a level this build
   // cannot rank has to read as no choice rather than reach the engine.
   it("is nothing for a level this build cannot rank", () => {
-    const file = {
-      schemaVersion: 1,
-      campaigns: {
-        c: { completedMissionIds: [], difficulty: "nightmare", updatedAt: "" },
-      },
-    } as unknown as ProgressFile;
+    const file = played({
+      completedMissionIds: [],
+      difficulty: "nightmare",
+      updatedAt: "",
+    });
 
     expect(runDifficulty(file, "c")).toBeUndefined();
   });
@@ -155,7 +184,8 @@ describe("the run's difficulty", () => {
   it("records a choice on a campaign that has never been played", () => {
     const next = chooseDifficulty(empty, "c", "hard", NOW);
 
-    expect(next.campaigns.c).toEqual({
+    expect(active(next)).toEqual({
+      ...started,
       completedMissionIds: [],
       difficulty: "hard",
       updatedAt: NOW,
@@ -167,15 +197,15 @@ describe("the run's difficulty", () => {
   it("changes the level without disturbing what was already won", () => {
     const next = chooseDifficulty(easyRun, "c", "hard", NOW);
 
-    expect(next.campaigns.c.difficulty).toBe("hard");
-    expect(next.campaigns.c.completedMissionIds).toEqual(["a"]);
+    expect(active(next)?.difficulty).toBe("hard");
+    expect(active(next)?.completedMissionIds).toEqual(["a"]);
   });
 
   it("survives a win and a loss", () => {
-    expect(applyVictory(easyRun, "c", "b", NOW).campaigns.c.difficulty).toBe(
+    expect(active(applyVictory(easyRun, "c", "b", NOW))?.difficulty).toBe(
       "easy",
     );
-    expect(applyDefeat(easyRun, "c", "b", NOW).campaigns.c.difficulty).toBe(
+    expect(active(applyDefeat(easyRun, "c", "b", NOW))?.difficulty).toBe(
       "easy",
     );
   });
@@ -183,26 +213,23 @@ describe("the run's difficulty", () => {
   it("does not mutate the input document", () => {
     chooseDifficulty(easyRun, "c", "hard", NOW);
 
-    expect(easyRun.campaigns.c.difficulty).toBe("easy");
+    expect(active(easyRun)?.difficulty).toBe("easy");
   });
 });
 
 describe("nextAvailableMission", () => {
   it("returns the mission unlocked by a win", () => {
     const c = campaign([mission("a"), mission("b"), mission("c")]);
-    const after = applyVictory(empty, "c", "a", NOW).campaigns.c;
+    const after = active(applyVictory(empty, "c", "a", NOW));
     const next = nextAvailableMission(c, after, "a");
     expect(next?.id).toBe("b");
   });
 
   it("returns null after the last mission (campaign complete)", () => {
     const c = campaign([mission("a"), mission("b")]);
-    const after = applyVictory(
-      applyVictory(empty, "c", "a", NOW),
-      "c",
-      "b",
-      NOW,
-    ).campaigns.c;
+    const after = active(
+      applyVictory(applyVictory(empty, "c", "a", NOW), "c", "b", NOW),
+    );
     expect(nextAvailableMission(c, after, "b")).toBeNull();
   });
 
@@ -210,7 +237,7 @@ describe("nextAvailableMission", () => {
     // b is skippable so it stays available; after winning c, the next available
     // mission later in order is none (b is earlier), so campaign continues past c.
     const c = campaign([mission("a"), mission("b", true), mission("c", true)]);
-    const after = applyVictory(empty, "c", "c", NOW).campaigns.c;
+    const after = active(applyVictory(empty, "c", "c", NOW));
     // Nothing after index 2 -> null.
     expect(nextAvailableMission(c, after, "c")).toBeNull();
   });
@@ -229,19 +256,18 @@ describe("recordFinished", () => {
 
   it("is written when only a skippable mission is left", () => {
     const won = applyVictory(applyVictory(empty, "c", "a", NOW), "c", "b", NOW);
-    expect(campaignFinished(story, won.campaigns.c)).toBe(true);
+    expect(campaignFinished(story, active(won))).toBe(true);
     expect(recordFinished(won, story, NOW).finished).toEqual({ c: NOW });
   });
 
   it("is not written while a mission that is not skippable is left", () => {
     const won = applyVictory(empty, "c", "a", NOW);
-    expect(recordFinished(won, story, NOW).finished).toBeUndefined();
+    expect(recordFinished(won, story, NOW).finished).toEqual({});
   });
 
   it("is written once and never changed", () => {
     const file: ProgressFile = {
-      schemaVersion: 1,
-      campaigns: { c: { completedMissionIds: ["a", "b"], updatedAt: "" } },
+      ...played({ completedMissionIds: ["a", "b"], updatedAt: "" }),
       finished: { c: "earlier" },
     };
     expect(recordFinished(file, story, NOW).finished).toEqual({ c: "earlier" });

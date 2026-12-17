@@ -24,8 +24,12 @@ import { campaignSourceBadge } from "../listing";
 import { CampaignMapView } from "../map/CampaignMapView";
 import { missionAtLocation } from "../map/route";
 import { useCampaignMap } from "../map/useCampaignMap";
-import type { Campaign, CampaignMission, ProgressFile } from "../model";
-import { type MissionState, missionStates } from "../progress";
+import type { Campaign, CampaignMission, CampaignProgress } from "../model";
+import {
+  activePlaythrough,
+  type MissionState,
+  missionStates,
+} from "../progress";
 import { cameFromMission, missionCameFrom } from "../returnState";
 import { CampaignIconBox, CampaignImage } from "./components/CampaignImage";
 import {
@@ -92,7 +96,7 @@ export default function CampaignDetailPage() {
     <LoadedPage
       key={loaded.campaign.id}
       loaded={loaded}
-      record={progress.campaigns[loaded.campaign.id]}
+      record={activePlaythrough(progress, loaded.campaign.id)}
     />
   );
 }
@@ -110,7 +114,7 @@ function LoadedPage({
   record,
 }: {
   loaded: LoadedCampaign;
-  record: ProgressFile["campaigns"][string] | undefined;
+  record: CampaignProgress | undefined;
 }) {
   const { campaign } = loaded;
   const map = useCampaignMap(campaign);

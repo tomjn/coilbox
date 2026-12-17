@@ -160,6 +160,7 @@ import type {
   ImageRef,
   ProgressFile,
 } from "../campaign/model";
+import { activePlaythrough } from "../campaign/progress";
 import { hashString } from "../conquest/rng";
 import { imageRefUrl } from "../lib/assetUrl";
 import type { CardArtSource, CardScheme } from "./art";
@@ -311,7 +312,7 @@ export function campaignPicks(
   let bestAt = -Infinity;
   let best: readonly ContentPick[] = [];
   for (const { campaign } of campaigns) {
-    const saved = progress.campaigns[campaign.id];
+    const saved = activePlaythrough(progress, campaign.id);
     if (!saved?.lastPlayedMissionId) continue;
     const at = Date.parse(saved.updatedAt);
     if (!Number.isFinite(at) || at <= bestAt) continue;

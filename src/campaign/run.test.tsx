@@ -46,7 +46,9 @@ const {
   // Dependency archives the scanned game lacks, set per test.
   scanState: { missingDependencies: undefined as string[] | undefined },
   // The stored progress document each render starts from, set per test.
-  progressState: { file: { schemaVersion: 1, campaigns: {} } as unknown },
+  progressState: {
+    file: { schemaVersion: 2, campaigns: {}, finished: {} } as unknown,
+  },
   saved: [] as unknown[],
 }));
 
@@ -148,7 +150,13 @@ import { toBattleConfig } from "../play/config";
 import { newScenario } from "../scenario/create";
 import type { Difficulty, Scenario } from "../scenario/model";
 import type { Campaign, CampaignMission, ProgressFile } from "./model";
+import { activePlaythrough, readProgressFile } from "./progress";
 import { useMissionRun } from "./run";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 /** A scenario with one actor that is only placed on hard. */
 function varying(): Scenario {
@@ -215,16 +223,13 @@ function campaignWith(scenario: Scenario): {
 
 /** A progress document with the run's difficulty already chosen, or not. */
 function progressAt(difficulty?: Difficulty): ProgressFile {
-  return {
-    schemaVersion: 1,
-    campaigns: {
-      c1: {
-        completedMissionIds: [],
-        updatedAt: "",
-        ...(difficulty ? { difficulty } : {}),
-      },
+  return progressOf({
+    c1: {
+      completedMissionIds: [],
+      updatedAt: "",
+      ...(difficulty ? { difficulty } : {}),
     },
-  };
+  });
 }
 
 /** Start the mission and hand back what `launchScenario` was asked for. */
@@ -245,7 +250,7 @@ beforeEach(() => {
     config: { myPlayerName: "Player" },
     exitCode: null,
   });
-  progressState.file = { schemaVersion: 1, campaigns: {} };
+  progressState.file = progressOf({});
   saved.length = 0;
   scanState.missingDependencies = undefined;
   composeUnits.mockReset();
@@ -314,7 +319,9 @@ describe("a campaign mission's difficulty", () => {
     });
 
     await waitFor(() => expect(result.current.difficulty).toBe("hard"));
-    expect((saved[0] as ProgressFile).campaigns.c1.difficulty).toBe("hard");
+    expect(activePlaythrough(saved[0] as ProgressFile, "c1")?.difficulty).toBe(
+      "hard",
+    );
 
     await act(async () => {
       await result.current.start();
@@ -667,10 +674,7 @@ describe("a campaign mission's persistent vars", () => {
   }
 
   function progressWithVars(vars: Record<string, number>): ProgressFile {
-    return {
-      schemaVersion: 1,
-      campaigns: { c1: { completedMissionIds: [], updatedAt: "", vars } },
-    };
+    return progressOf({ c1: { completedMissionIds: [], updatedAt: "", vars } });
   }
 
   /** The engine exits, the replay names `outcome`, and the vars file says `vars`. */
@@ -720,15 +724,18 @@ describe("a campaign mission's persistent vars", () => {
       vars: { rescued: 6, wave: 3 },
     }));
     // `wave` is not persistent in this mission, so it is not saved.
-    expect(next.campaigns.c1.vars).toEqual({ rescued: 6, other: 1 });
-    expect(next.campaigns.c1.completedMissionIds).toEqual(["m1"]);
+    expect(activePlaythrough(next, "c1")?.vars).toEqual({
+      rescued: 6,
+      other: 1,
+    });
+    expect(activePlaythrough(next, "c1")?.completedMissionIds).toEqual(["m1"]);
   });
 
   it("saves nothing from a lost mission", async () => {
     progressState.file = progressWithVars({ rescued: 4 });
 
     const next = await play("defeat", (run) => ({ run, vars: { rescued: 6 } }));
-    expect(next.campaigns.c1.vars).toEqual({ rescued: 4 });
+    expect(activePlaythrough(next, "c1")?.vars).toEqual({ rescued: 4 });
   });
 
   it("ignores a vars file an earlier launch left behind", async () => {
@@ -738,6 +745,6 @@ describe("a campaign mission's persistent vars", () => {
       run: "an-earlier-launch",
       vars: { rescued: 99 },
     }));
-    expect(next.campaigns.c1.vars).toEqual({ rescued: 4 });
+    expect(activePlaythrough(next, "c1")?.vars).toEqual({ rescued: 4 });
   });
 });

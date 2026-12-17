@@ -6,6 +6,7 @@ import type {
   CampaignRequirement,
   ProgressFile,
 } from "./model";
+import { emptyProgressFile } from "./progress";
 import { campaignLock, canBypassLock } from "./unlock";
 
 function mission(id: string): CampaignMission {
@@ -44,7 +45,14 @@ const local = (c: Campaign): LoadedCampaign => ({
   source: "local",
 });
 
-const empty: ProgressFile = { schemaVersion: 1, campaigns: {} };
+const empty = emptyProgressFile();
+
+const playthrough = (id: string, completedMissionIds: string[]) => ({
+  id,
+  startedAt: "",
+  completedMissionIds,
+  updatedAt: "",
+});
 const one: CampaignRequirement = { id: "one", title: "Chapter one" };
 
 describe("campaignLock", () => {
@@ -74,7 +82,14 @@ describe("campaignLock", () => {
     const file: ProgressFile = {
       ...empty,
       campaigns: {
-        "new-id": { completedMissionIds: ["new-id-m1"], updatedAt: "" },
+        "new-id": {
+          // The active playthrough is a fresh one. Any playthrough counts.
+          activeId: "again",
+          playthroughs: [
+            playthrough("first", ["new-id-m1"]),
+            playthrough("again", []),
+          ],
+        },
       },
     };
     expect(

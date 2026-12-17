@@ -310,16 +310,29 @@ export interface CampaignProgress {
   updatedAt: string;
 }
 
+/** One run through a campaign. */
+export interface Playthrough extends CampaignProgress {
+  id: string;
+  startedAt: string;
+}
+
+/** A campaign's playthroughs, of which `activeId` names the one being played. */
+export interface CampaignRuns {
+  activeId: string;
+  playthroughs: Playthrough[];
+}
+
+/** Read with `readProgressFile` in `progress.ts`, which upgrades version 1. */
 export interface ProgressFile {
-  schemaVersion: 1;
+  schemaVersion: 2;
   /** Keyed by campaign id. */
-  campaigns: Record<string, CampaignProgress>;
+  campaigns: Record<string, CampaignRuns>;
   /**
    * When each campaign was first finished, by lineage id. Written once and
    * never removed, so a campaign a player finished keeps what it unlocked even
-   * after the campaign is deleted. Absent in a file written before it existed.
+   * after the campaign is deleted.
    */
-  finished?: Record<string, string>;
+  finished: Record<string, string>;
 }
 
 /**

@@ -3,6 +3,12 @@ import { newScenario } from "../scenario/create";
 import type { Scenario } from "../scenario/model";
 import type { ProgressFile } from "./model";
 import { launchVars, returnedVars, savedVars } from "./persistentVars";
+import { readProgressFile } from "./progress";
+
+/** A progress file holding these records, one playthrough each. */
+function progressOf(campaigns: object) {
+  return readProgressFile(JSON.stringify({ campaigns }));
+}
 
 /** Issue #5294. */
 
@@ -14,16 +20,13 @@ function scenario(): Scenario {
   };
 }
 
-const file: ProgressFile = {
-  schemaVersion: 1,
-  campaigns: {
-    c: {
-      completedMissionIds: [],
-      updatedAt: "",
-      vars: { rescued: 3, wave: 7, odd: "x" as unknown as number },
-    },
+const file: ProgressFile = progressOf({
+  c: {
+    completedMissionIds: [],
+    updatedAt: "",
+    vars: { rescued: 3, wave: 7, odd: "x" as unknown as number },
   },
-};
+});
 
 describe("savedVars", () => {
   it("keeps only finite numbers", () => {
