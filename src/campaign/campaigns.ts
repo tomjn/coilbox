@@ -205,22 +205,34 @@ const progressStore = createDocumentStore<ProgressFile>(async () => {
   return readProgressFile(json);
 }, emptyProgressFile());
 
+/** Settles when the last update asked for has. */
+let lastUpdate: Promise<unknown> = Promise.resolve();
+
 /**
  * Apply `change` to the progress file, show the result to every consumer, and
  * write it. Building on the cache rather than on a caller's copy means a change
- * made while a game ran is not undone by its result. A failed write reads the
- * file again, so the pages show what is on disk, and is thrown to the caller.
+ * made while a game ran is not undone by its result.
+ *
+ * Updates run one at a time, so writes cannot land out of order. A failed write
+ * puts back the file from before the change and is thrown to the caller. The
+ * file is not read again, because a write that failed part way has left it
+ * empty or cut short.
  */
-async function updateProgress(
+function updateProgress(
   change: (file: ProgressFile) => ProgressFile,
 ): Promise<void> {
-  const next = progressStore.publish(change(progressStore.getForWrite()));
-  try {
-    await campaignProgressSave({ json: JSON.stringify(next) });
-  } catch (e) {
-    await progressStore.refresh().catch(() => {});
-    throw e;
-  }
+  const update = lastUpdate.then(async () => {
+    const before = progressStore.getForWrite();
+    const next = progressStore.publish(change(before));
+    try {
+      await campaignProgressSave({ json: JSON.stringify(next) });
+    } catch (e) {
+      progressStore.publish(before);
+      throw e;
+    }
+  });
+  lastUpdate = update.catch(() => {});
+  return update;
 }
 
 /**

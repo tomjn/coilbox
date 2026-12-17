@@ -448,7 +448,7 @@ function StartArea({ run }: { run: ReturnType<typeof useMissionRun> }) {
         <RunDifficulty
           value={run.difficulty}
           onChange={run.setDifficulty}
-          disabled={run.running}
+          disabled={run.launching || run.running}
         />
       )}
       {run.scanError && <ScanFailed noun={t`games`} reason={run.scanError} />}

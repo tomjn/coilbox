@@ -93,18 +93,69 @@ describe("campaign progress", () => {
     expect(hoisted.save).not.toHaveBeenCalled();
   });
 
-  it("rejects a failed write and goes back to the file on disk", async () => {
+  it("keeps the earlier progress when a write fails and is tried again", async () => {
     hoisted.load.mockResolvedValue({
       json: JSON.stringify({ campaigns: {}, finished: { old: "then" } }),
     });
-    hoisted.save.mockRejectedValue(new Error("disk full"));
     const [one, two] = await load();
     await waitFor(() => expect(one().loading).toBe(false));
+    // A write that fails part way leaves the file empty on disk.
+    hoisted.load.mockResolvedValue({ json: "" });
+    hoisted.save.mockRejectedValueOnce(new Error("disk full"));
 
     await act(async () => {
       await expect(one().update(finish("a"))).rejects.toThrow("disk full");
     });
-    expect(one().progress.finished).toEqual({ old: "then" });
     expect(two().progress.finished).toEqual({ old: "then" });
+
+    await act(() => one().update(finish("a")));
+    expect(lastSaved().finished).toEqual({ old: "then", a: "now" });
+  });
+
+  it("starts a write only once the one before it has finished", async () => {
+    const written: object[] = [];
+    const release: (() => void)[] = [];
+    hoisted.save.mockImplementation(
+      ({ json }: { json: string }) =>
+        new Promise<void>((resolve) => {
+          release.push(() => {
+            written.push(JSON.parse(json).finished);
+            resolve();
+          });
+        }),
+    );
+    const [one, two] = await load();
+    await waitFor(() => expect(one().loading).toBe(false));
+    let both: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      both = Promise.all([
+        one().update(finish("a")),
+        two().update(finish("b")),
+      ]);
+    });
+    expect(release).toHaveLength(1);
+
+    await act(async () => release[0]());
+    expect(release).toHaveLength(2);
+    await act(async () => {
+      release[1]();
+      await both;
+    });
+    expect(written).toEqual([{ a: "now" }, { a: "now", b: "now" }]);
+  });
+
+  it("keeps a later update when the one before it fails to write", async () => {
+    hoisted.save.mockRejectedValueOnce(new Error("disk full"));
+    const [one, two] = await load();
+    await waitFor(() => expect(one().loading).toBe(false));
+
+    await act(async () => {
+      const first = one().update(finish("a"));
+      const second = two().update(finish("b"));
+      await expect(first).rejects.toThrow("disk full");
+      await second;
+    });
+    expect(lastSaved().finished).toEqual({ b: "now" });
+    expect(one().progress.finished).toEqual({ b: "now" });
   });
 });

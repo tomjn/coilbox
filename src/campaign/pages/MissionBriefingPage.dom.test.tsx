@@ -93,6 +93,11 @@ vi.mock("./components/MissionUnfinishedGate", () => ({
 vi.mock("./components/MissionNeedsPanel", () => ({
   MissionNeedsPanel: stub("needs-gate"),
 }));
+vi.mock("./components/RunDifficulty", () => ({
+  RunDifficulty: ({ disabled }: { disabled?: boolean }) => (
+    <button type="button" data-testid="difficulty" disabled={disabled} />
+  ),
+}));
 vi.mock("./components/PhaseCard", () => ({ PhaseCard: stub("phase") }));
 vi.mock("./components/Briefing", () => ({ BriefingProse: stub("prose") }));
 vi.mock("./components/CampaignImage", () => ({ CampaignImage: stub("img") }));
@@ -284,5 +289,19 @@ describe("the briefing's battle history", () => {
     expect(listed("c1")).toBe(true);
     expect(listed()).toBe(true);
     expect(listed("another")).toBe(false);
+  });
+});
+
+describe("the briefing's difficulty picker", () => {
+  const picker = () => screen.getByTestId("difficulty") as HTMLButtonElement;
+
+  it.each([
+    ["launching", { launching: true }, true],
+    ["running", { running: true }, true],
+    ["waiting", {}, false],
+  ])("is set for a %s mission", (_name, state, disabled) => {
+    h.run = { ...h.run, variesByDifficulty: true, ...state };
+    open({}, { state: "none" });
+    expect(picker().disabled).toBe(disabled);
   });
 });
