@@ -50,6 +50,7 @@ const COMMANDS: &[&str] = &[
     "mc_read_start_boxes",
     "mc_write_start_boxes",
     "mc_remove_start_boxes",
+    "mc_list_maps",
     "mc_decompile",
     "mc_cancel",
     "mc_file_stamps",
