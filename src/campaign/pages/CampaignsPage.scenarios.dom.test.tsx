@@ -35,6 +35,7 @@ const h = vi.hoisted(() => ({
   wins: {} as Record<string, string>,
   listeners: new Set<() => void>(),
   target: null as unknown,
+  refreshTarget: vi.fn(async () => {}),
   scan: { data: null as unknown, error: null as string | null, run: vi.fn() },
   running: false,
   writeRoot: { loading: false, path: "/content" as string | undefined },
@@ -107,9 +108,10 @@ vi.mock("../../play/config", () => ({
   usePreferredTarget: () => ({
     target: h.target,
     loading: false,
-    refresh: async () => {},
+    refresh: h.refreshTarget,
   }),
 }));
+vi.mock("../../hub/imports", () => ({ useRecordHubImport: () => () => {} }));
 vi.mock("../../general/display", () => ({ useReduceMotion: () => true }));
 vi.mock("../../general/features", () => ({ useFeature: () => h.builderOn }));
 vi.mock("../../profile/hidden", () => ({ isProfileHidden: () => false }));
@@ -266,6 +268,7 @@ beforeEach(() => {
   h.running = false;
   h.writeRoot = { loading: false, path: "/content" };
   h.newest = { version: "2025.06.12" };
+  h.refreshTarget.mockClear();
   h.ensureContent.mockReset();
   h.open.mockReset();
   h.notify.mockReset();
@@ -400,6 +403,38 @@ describe("the stage", () => {
   });
 });
 
+// Issue #6214: what is not for this reader to play has no tile.
+describe("the wall", () => {
+  const at = "/campaign?scenario=alpha";
+
+  it.each([
+    ["a player", false],
+    ["its author", true],
+  ])("has no tile for one a campaign uses, for %s", async (_, builderOn) => {
+    h.builderOn = builderOn;
+    const used = scenario("Bravo");
+    await show([scenario("Alpha"), used], at, [campaign("Beachhead", used)]);
+    expect(tiles()).toEqual(["Alpha, Selected"]);
+  });
+
+  it.each([
+    ["with the builder off", false, "locked", "local"],
+    ["that shipped with coilbox", true, "locked", "bundled"],
+    ["that is Hidden", true, "hidden", "local"],
+  ] as const)(
+    "has no tile for an unreleased one %s",
+    async (_, builderOn, players, source) => {
+      h.builderOn = builderOn;
+      const release = { status: "soon", players } as const;
+      await show(
+        [scenario("Alpha"), scenario("Bravo", { release }, { source })],
+        at,
+      );
+      expect(tiles()).toEqual(["Alpha, Selected"]);
+    },
+  );
+});
+
 describe("a scenario that cannot be played", () => {
   const at = "/campaign?scenario=alpha";
   const asked = () =>
@@ -445,6 +480,21 @@ describe("a scenario that cannot be played", () => {
       fireEvent.click(button("Download engine"));
     });
     expect(asked()).toEqual([["engine", "2025.06.12"]]);
+  });
+
+  it.each([
+    ["reads the engines and the scan again after a download", true],
+    ["reads neither after a cancelled one", false],
+  ])("%s", async (_, ready) => {
+    h.scan.data = scanOf([], ["Tumult"]);
+    h.ensureContent.mockResolvedValue({ ready });
+    await show([scenario("Alpha")], at);
+    await act(async () => {
+      fireEvent.click(button("Download game"));
+    });
+    expect(h.ensureContent).toHaveBeenCalledTimes(1);
+    expect(h.refreshTarget).toHaveBeenCalledTimes(ready ? 1 : 0);
+    expect(h.scan.run.mock.calls).toEqual(ready ? [[true]] : []);
   });
 
   it("marks the tile also when there is no engine to offer", async () => {

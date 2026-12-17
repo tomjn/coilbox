@@ -30,7 +30,6 @@ import { mapInScan } from "../content/scanHints";
 import { unitsyncThumbUrl } from "../lib/assetUrl";
 import { useSkirmishDraft } from "../play/drafts";
 import { useRuns } from "../runlite/runs";
-import { useScenarios } from "../scenario/scenarios";
 import { overriddenTools } from "./artOverride";
 import {
   brokenContentArt,
@@ -160,7 +159,6 @@ export function useContentCardArt(claimed: readonly ContentPick[] = []): void {
   const { replays } = useReplays(selected?.rootPath);
   const { campaigns } = useCampaigns();
   const { progress } = useCampaignProgress();
-  const { scenarios } = useScenarios();
   const { headers } = useUnitsyncGameHeaders(
     selected?.enginePath,
     selected?.rootPath,
@@ -183,9 +181,7 @@ export function useContentCardArt(claimed: readonly ContentPick[] = []): void {
   const picks = contentPicks({
     draft,
     replays,
-    campaigns,
     campaignArt,
-    scenarios,
     maps: scan?.maps ?? [],
     games: scan?.games ?? [],
     // Published by `CoilboxHome` before this hook runs, so a card the

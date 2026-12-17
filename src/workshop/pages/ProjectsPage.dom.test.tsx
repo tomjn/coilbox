@@ -87,7 +87,7 @@ vi.mock("@tauri-apps/plugin-dialog", () => ({
 }));
 
 // The hub import record is its own store behind its own hook, the same way
-// `ScenariosPage` and `BlueprintsPage` keep it out of this page's own tests:
+// `BlueprintsPage` keeps it out of this page's own tests:
 // what belongs here is only that a save that came from the hub calls it with
 // the item id, the project it made, and where to find it (issue #2728).
 const recordHubImport = vi.fn();
@@ -338,7 +338,7 @@ describe("ProjectsPage", () => {
 
   /**
    * A `coilbox://import` link carrying a project's code lands here the same
-   * way `ScenariosPage` and `BlueprintsPage` do, with `&hub=<id>` beside the
+   * way one does on `CampaignsPage` and `BlueprintsPage`, with `&hub=<id>` beside the
    * code when the hub browse screen started it (issue #2728). The record is
    * what lets the hub count the import and later tell someone where a project
    * came from, so it has to name the project this save actually made, not the

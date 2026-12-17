@@ -1,7 +1,7 @@
 /**
  * Which scenarios a player is offered, and what a row says about one.
  *
- * The Scenarios page and the Scenario builder list the same documents for
+ * The Campaigns page and the Scenario builder list the same documents for
  * different reasons, so the two questions they share live here: what a scenario
  * holds, and whether it is a document worth putting in front of the engine at
  * all.
@@ -30,9 +30,8 @@ export type ScenarioCount = {
  * What a scenario holds, counted.
  *
  * The counts are given as data rather than as a finished string because the two
- * screens listing scenarios want different pictures of them. The Scenarios page
- * and the campaign pickers read them as a sentence, in the middle of a
- * paragraph. The Scenario builder draws them as chips (issue #2180), where a
+ * places listing scenarios want different pictures of them. The
+ * campaign pickers read them as a sentence, in the middle of a paragraph. The Scenario builder draws them as chips (issue #2180), where a
  * wall of near identical sentences was the problem. Both start here, so neither
  * can drift from the other about what a placement is.
  */
@@ -84,8 +83,8 @@ export function isSetUp(scenario: Scenario): boolean {
 }
 
 /**
- * The ids of the scenarios a campaign's missions carry a copy of. The Scenarios
- * page is for standalone ones, and a campaign's own are played through the
+ * The ids of the scenarios a campaign's missions carry a copy of. The Campaigns
+ * page has no tile for these, because a campaign's own are played through the
  * campaign, where an unfinished mission stays shut (issue #6214).
  */
 export function campaignScenarioIds(campaigns: Campaign[]): Set<string> {
@@ -97,7 +96,7 @@ export function campaignScenarioIds(campaigns: Campaign[]): Set<string> {
 }
 
 /**
- * Whether the Scenarios page lists a standalone scenario (issue #6214). One that
+ * Whether the Campaigns page lists a standalone scenario (issue #6214). One that
  * is not released is listed to its author alone: a Locked one with its label,
  * even with no game or map, and a Hidden one not at all. The author is whoever
  * can edit it with the mission builders on.

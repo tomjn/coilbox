@@ -2,10 +2,10 @@
 
 A campaign is a set of missions you play in order. Each mission has a briefing, and winning one opens the next. A scenario is a single mission you play on its own, with no campaign around it. Both open the game like a singleplayer battle, and coilbox keeps track of how you did.
 
-Campaigns and Scenarios are both in the Play group of the sidebar. Each one only appears once you have something to play there:
+Both are on the Campaigns page. Open it from Play > Campaigns in the sidebar, which appears once you have something to play there:
 
-- Campaigns appears once at least one campaign is installed. Some games come with one, or somebody can send you one.
-- Scenarios appears once you have a scenario that is ready to play and is not part of a campaign.
+- A campaign. Some games come with one, or somebody can send you one.
+- A scenario that is ready to play and is not part of a campaign.
 
 To make your own, see [Campaigns](../developers/campaigns.md) and [Scenarios](../developers/scenarios.md) in the game developer guides.
 
@@ -29,9 +29,11 @@ The cards along the bottom are all the campaigns for one game. Scroll the row si
 - A padlock means it is locked. See [Open a locked campaign](#open-a-locked-campaign).
 - Draft means you cannot play the campaign yet. Either its author has not finished it, or none of its missions are released. Select it to see why.
 
-If you have campaigns for more than one game, the games are listed at the top. Select one to see its campaigns. A green dot beside a game means you are part way through a campaign there. Other holds the campaigns that do not belong to one game.
+The last card, Standalone scenarios, holds the scenarios for that game that you play on their own, and shows how many you have won. Select it to swap the campaign for the [scenarios](#play-a-scenario).
 
-You can also use the keyboard. The Left and Right arrow keys move between campaigns, and Enter does the same as Start or Continue.
+If you have campaigns or scenarios for more than one game, the games are listed at the top. Select one to see what you have for it. A green dot beside a game means you are part way through a campaign there. Other holds the campaigns that do not belong to one game.
+
+You can also use the keyboard. The Left and Right arrow keys move along the cards, and Enter does the same as Start, Continue or Play. Once you have selected a scenario's picture, all four arrow keys move between the pictures.
 
 A label beside the title says where a campaign came from. Bundled means it came with your copy of coilbox. From and a game's name means it is part of that game. A campaign you imported or made has no label.
 
@@ -177,21 +179,25 @@ The file is `campaign/progress.json` in coilbox's data folder. If you have a bac
 
 ## Play a scenario
 
-1. Open Play > Scenarios in the sidebar.
-2. Find the scenario. Each row shows its name, its description, the game and map it plays on, and what is in it.
-3. Select Play. A panel opens on the right.
-4. If the scenario plays differently at each difficulty, pick Easy, Normal or Hard under "How hard should it be?"
-5. Select Play in the panel.
+1. Open Play > Campaigns in the sidebar.
+2. If games are listed at the top, select the one you want to play.
+3. Select Standalone scenarios, the last card in the row at the bottom. If there is no row, the scenarios are already showing.
+4. Select the picture of a scenario's map. Its name, its description, its objectives and its map's name are on the left.
+5. Select Play. A panel opens on the right.
+6. If the scenario plays differently at each difficulty, pick Easy, Normal or Hard under "How hard should it be?"
+7. Select Play in the panel.
+
+A green tick on a picture means you have won that scenario. A faded picture with a download arrow means you need to download something to play it.
 
 A scenario that comes inside your game is marked From and the game's name.
 
-The page only lists scenarios you play on their own. If one of your campaigns uses a scenario as a mission, play it from the campaign.
+The page only shows scenarios you play on their own. If one of your campaigns uses a scenario as a mission, play it from the campaign.
 
-A scenario its author has not released is not listed. If you made or imported it yourself and Mission builders is on in Settings > General, coilbox treats it as your own work. You may then see it with a Draft or Coming soon label and no Play button.
+A scenario its author has not released is not shown. If you made or imported it yourself and Mission builders is on in Settings > General, coilbox treats it as your own work. You may then see it with a Draft or Coming soon label and no Play button.
 
 When the game closes, the panel says "You won. Play it again from here." or "The game has closed. Play it again from here." If coilbox could not tell how the game ended, it says so and offers I won, so you can record the win yourself.
 
-If you are missing the game, the map or an engine, the row says what is missing and offers Download game, Download map, Download game and map or Download engine. The Play button works once the download is done.
+If you are missing the game, the map or an engine, the page says what is missing. In place of Play there is a button to download it, such as Download map. When the download is done, the button says Play.
 
 ## What a scenario needs from the game
 
@@ -216,19 +222,24 @@ A scenario can come to you as a code, a link, a file or an item on the community
 
 To import a code or a file:
 
-1. Open Play > Scenarios.
-2. Select Import at the top of the page.
-3. Paste the code into the box and select Import scenario. For a file, select Import from file… and pick the file.
+1. Open Play > Campaigns.
+2. Select Standalone scenarios, the last card in the row at the bottom.
+3. Select Import, above the pictures.
+4. Paste the code into the box and select Import scenario. For a file, select Import from file… and pick the file.
+
+If you have no scenarios yet, there is no Standalone scenarios card. Open Settings, then Library > Import. Paste the code and select Import, or select Open a file instead… and pick the file. Coilbox asks you to confirm, then opens the Campaigns page and imports it there.
+
+When the import is done, the Campaigns page shows the new scenario, ready to play.
 
 If the scenario plays on a game or a map you do not have, coilbox offers to download them first. Nothing is imported until they are all installed, so cancelling leaves nothing behind.
 
 Importing always adds a new copy. Importing a scenario you already have gives you two.
 
-If coilbox says the scenario was imported but is not released yet, its author has marked it Draft or Coming soon. You cannot play it from the Scenarios page. Ask its author for the finished version.
+If coilbox says the scenario was imported but is not released yet, its author has marked it Draft or Coming soon. You cannot play it on the Campaigns page. Ask its author for the finished version.
 
-A coilbox link asks you to confirm, then opens the Scenarios page with the import ready to run.
+A coilbox link asks you to confirm, then opens the Campaigns page with the import ready to run.
 
-To import from the [community hub](https://hub.coilbox.org), open Coilbox hub in the sidebar, find the scenario and select Import. Coilbox takes you to the Scenarios page and imports it in the same way.
+To import from the [community hub](https://hub.coilbox.org), open Coilbox hub in the sidebar, find the scenario and select Import. Coilbox takes you to the Campaigns page and imports it in the same way.
 
 ## Import a campaign somebody shared
 

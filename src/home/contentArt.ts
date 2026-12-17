@@ -14,10 +14,10 @@
  * something the drawing cannot (issues #1036, #1039, #1040).
  *
  * A minimap on Singleplayer earns it: it tells you which map is loaded in your
- * setup, which no drawing of two armies can. The same minimap on Campaigns,
- * Scenarios and Replays earns nothing, because it is the same picture and so
- * carries no information at all once repeated, while the drawings it displaced
- * were six different pictures. That is why {@link PICK_PRIORITY} exists.
+ * setup, which no drawing of two armies can. The same minimap on Campaigns and
+ * Replays earns nothing, because it is the same picture and so carries no
+ * information at all once repeated, while the drawings it displaced were six
+ * different pictures. That is why {@link PICK_PRIORITY} exists.
  *
  * A campaign's own art earns it by the same test: nothing else on the page is that
  * picture, and the campaign's author chose it to stand for the campaign (issue
@@ -154,19 +154,9 @@
  */
 
 import type { CampaignArt } from "../campaign/art";
-import { gameCampaignOrigin } from "../campaign/gameCampaigns";
-import type {
-  Campaign,
-  CampaignMission,
-  ImageRef,
-  ProgressFile,
-} from "../campaign/model";
+import type { Campaign, ProgressFile } from "../campaign/model";
 import { activePlaythrough } from "../campaign/progress";
-import { shownMissions } from "../campaign/release";
 import { hashString } from "../conquest/rng";
-import { imageRefUrl } from "../lib/assetUrl";
-import { campaignScenarioIds } from "../scenario/listing";
-import { isReady, type Release } from "../scenario/release";
 import type { CardArtSource, CardScheme } from "./art";
 import { type GalaxyChart, galaxyCardArtSvg } from "./galaxyArt";
 
@@ -192,13 +182,6 @@ export type DraftSummary = { gameName: string; mapName: string };
 /** The fields of a replay listing a pick reads. */
 export type ReplaySummary = { mapName?: string };
 
-/** The fields of a scenario a pick reads. */
-export type ScenarioSummary = {
-  id: string;
-  setup: { mapName: string };
-  release?: Release;
-};
-
 /** The one field of an installed map or game a collection pick reads. */
 export type NamedContent = { name: string };
 
@@ -207,14 +190,11 @@ export interface ContentPickSources {
   draft: DraftSummary;
   /** Replays newest first, which is the order `contentListReplays` returns. */
   replays: readonly ReplaySummary[];
-  campaigns: readonly { campaign: Campaign }[];
   /**
    * The pictures of the {@link lastPlayedCampaign}, best first, as
    * `useCampaignArtList` resolved them.
    */
   campaignArt: readonly CampaignArt[];
-  /** Scenarios newest edit first, which is the order `useScenarios` returns. */
-  scenarios: readonly { scenario: ScenarioSummary }[];
   /** Every installed map, as the unitsync scan lists them. */
   maps: readonly NamedContent[];
   /** Every installed game, as the unitsync scan lists them. */
@@ -280,32 +260,6 @@ export function replayPick(
 }
 
 /**
- * The URL of a mission's panorama, where one can be drawn on a card.
- *
- * A slot has one source, so a live map or unit preview stands in for any file the
- * mission still names. A video has no place in a card's `<img>`.
- */
-function panoramaUrl(
-  campaignId: string,
-  mission: CampaignMission,
-): string | undefined {
-  if (mission.panoramaMap || mission.panoramaUnit || !mission.panorama) {
-    return undefined;
-  }
-  return campaignRefUrl(campaignId, mission.panorama);
-}
-
-/**
- * {@link imageRefUrl}, except for a file a game's campaign keeps inside its game
- * (issue #2161). That has no synchronous URL, so the card falls through to the
- * next pick rather than drawing a broken image.
- */
-function campaignRefUrl(campaignId: string, ref: ImageRef): string | undefined {
-  if (ref.kind === "file" && gameCampaignOrigin(campaignId)) return undefined;
-  return imageRefUrl(campaignId, ref);
-}
-
-/**
  * The campaign you last touched, whose picture the Campaigns card shows.
  *
  * Progress is the index rather than the campaign list, because a campaign you
@@ -342,50 +296,6 @@ export function campaignPicks(
       ? { kind: "map", mapName: a.mapName }
       : { kind: "image", url: a.url },
   );
-}
-
-/** URLs as image picks, leaving out the ones that are not there. */
-function imagePicks(urls: readonly (string | undefined)[]): ContentPick[] {
-  return urls.flatMap((url) => (url ? [{ kind: "image" as const, url }] : []));
-}
-
-/**
- * What the scenario you edited most recently has to show, best first.
- *
- * A scenario has no header art of its own by design. Its presentation belongs to
- * the campaign mission it is attached to, so the panorama of any such mission
- * comes first and the scenario's map after it. An attached copy keeps the
- * scenario's id, which is what connects the two. Campaigns are walked in id order,
- * because the list arrives in whatever order the folder was read.
- */
-export function scenarioPicks(
-  scenarios: readonly { scenario: ScenarioSummary }[],
-  campaigns: readonly { campaign: Campaign }[] = [],
-): readonly ContentPick[] {
-  // What is not released must not show on the Home card (issue #6214): neither
-  // an unreleased scenario, nor one an unreleased campaign mission uses.
-  const held = campaignScenarioIds(
-    campaigns.map(({ campaign }) => ({
-      ...campaign,
-      missions: campaign.missions.filter((m) => !isReady(m)),
-    })),
-  );
-  const named = scenarios.find(
-    (s) =>
-      s.scenario.setup.mapName &&
-      !s.scenario.release &&
-      !held.has(s.scenario.id),
-  );
-  if (!named) return [];
-  const { id, setup } = named.scenario;
-  const panoramas = [...campaigns]
-    .sort((a, b) => a.campaign.id.localeCompare(b.campaign.id))
-    .flatMap(({ campaign }) =>
-      shownMissions(campaign)
-        .filter((m) => m.scenario?.id === id)
-        .map((m) => panoramaUrl(campaign.id, m)),
-    );
-  return [...imagePicks(panoramas), { kind: "map", mapName: setup.mapName }];
 }
 
 /**
@@ -428,17 +338,14 @@ export function collectionPicks(
  *
  * The ranking is how strongly the picture is about the card, following the rule
  * at the head of this file. Your skirmish setup's map is the setup. Your newest
- * replay's map is where that match was fought. A scenario's map is the ground it
- * is set on. A campaign's is one stop on a journey the road drawing describes
- * better, so it yields to all three. Its own art is a different matter, and
- * {@link contentOffers} keeps a scenario card from taking it. The two collection cards come last because
- * they are the only ones that lose nothing by yielding: they have another
- * member to offer.
+ * replay's map is where that match was fought. A campaign's is one stop on a
+ * journey the road drawing describes better, so it yields to both. The two
+ * collection cards come last because they are the only ones that lose nothing by
+ * yielding: they have another member to offer.
  */
 export const PICK_PRIORITY: readonly string[] = [
   "play.skirmish",
   "play.replays",
-  "scenario.list",
   "campaign.list",
   "library.games",
   "library.maps",
@@ -460,19 +367,7 @@ export function contentOffers(
   const one = (pick: ContentPick | undefined) => (pick ? [pick] : []);
   add("play.skirmish", one(skirmishPick(sources.draft)));
   add("play.replays", one(replayPick(sources.replays)));
-  const campaign = sources.overridden?.has("campaign.list")
-    ? []
-    : loadable(campaignPicks(sources.campaignArt));
-  // The scenario card goes first, and would otherwise take the panorama of the
-  // mission it is attached to from the campaign whose art that is.
-  const campaignArt = new Set(campaign.slice(0, 1).map(contentKey));
-  add(
-    "scenario.list",
-    loadable(scenarioPicks(sources.scenarios, sources.campaigns)).filter(
-      (p) => p.kind !== "image" || !campaignArt.has(contentKey(p)),
-    ),
-  );
-  add("campaign.list", campaign);
+  add("campaign.list", loadable(campaignPicks(sources.campaignArt)));
   // The game in your saved setup first, then the rest of the shelf. It is a
   // member of the collection like any other, and it is the one you play.
   add("library.games", [

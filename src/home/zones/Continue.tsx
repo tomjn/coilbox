@@ -296,12 +296,6 @@ function useStartNeeds(gameName: string, mapName: string): MissionNeed[] {
  *
  * It makes the same install check {@link StartHero} does and says the same
  * words. A scenario has no picture of its own, so it draws the kind's icon.
- *
- * Where it goes depends on that check. With everything installed it opens the
- * scenario's play drawer on the Scenarios page. With something missing it opens
- * the Scenarios page without the drawer, because the download button is on the
- * scenario's row there and the drawer would cover it with a Play button that
- * cannot be pressed.
  */
 function StartScenarioHero({
   top,
@@ -315,7 +309,7 @@ function StartScenarioHero({
   const needs = useStartNeeds(scenario.setup.gameName, scenario.setup.mapName);
   const copy = startCopy(needs);
   return heroCard({
-    top: needs.length > 0 ? { ...top, to: "/scenarios" } : top,
+    top,
     label: i18n._(RESUME_KIND_COPY.start.label),
     action: copy.action,
     detail: copy.detail ?? top.detail,

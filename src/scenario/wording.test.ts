@@ -41,7 +41,7 @@ function everything(reader: ScenarioReader): string[] {
 
 /**
  * Coilbox's own plumbing, and the one instruction only someone with the editor
- * open can follow. Issue #862 is exactly this list reaching the Scenarios page.
+ * open can follow. Issue #862 is exactly this list reaching the player's page.
  */
 const AUTHOR_ONLY = [
   /mutator/i,

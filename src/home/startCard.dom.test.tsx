@@ -197,7 +197,7 @@ describe("the start card for a scenario", () => {
           kind: "start",
           title: SCENARIO.name,
           detail: "Ironhold 1.2 · Red Comet",
-          to: "/scenarios?scenario=s1",
+          to: "/campaign?scenario=s1",
           touchedAt: 0,
           startScenario: SCENARIO,
         },
@@ -206,26 +206,26 @@ describe("the start card for a scenario", () => {
     });
   });
 
-  it("offers the scenario and opens its play drawer", () => {
+  it("offers the scenario and selects it on the Campaigns page", () => {
     image.mockClear();
     const { container } = renderZone();
     expect(screen.getByRole("heading").textContent).toBe("Start here");
     expect(screen.getByText("First Steps")).toBeTruthy();
     expect(screen.getByText("Ironhold 1.2 · Red Comet")).toBeTruthy();
     const link = screen.getByRole("link");
-    expect(link.getAttribute("href")).toBe("/scenarios?scenario=s1");
+    expect(link.getAttribute("href")).toBe("/campaign?scenario=s1");
     expect(link.getAttribute("aria-label")).toBe("Start mission: First Steps");
     // A scenario has no picture of its own, so nothing asks for one.
     expect(container.querySelector("img")).toBeNull();
     expect(image).not.toHaveBeenCalled();
   });
 
-  it("opens the list, where the download is, when the map is not installed", () => {
+  it("goes to the same place, where the download is, when the map is not installed", () => {
     scan.mockReturnValue({ games: [{ name: "Ironhold 1.2" }], maps: [] });
     renderZone();
     expect(screen.getByText("Download Red Comet first")).toBeTruthy();
     const link = screen.getByRole("link");
-    expect(link.getAttribute("href")).toBe("/scenarios");
+    expect(link.getAttribute("href")).toBe("/campaign?scenario=s1");
     expect(link.getAttribute("aria-label")).toBe(
       "Download and start: First Steps",
     );

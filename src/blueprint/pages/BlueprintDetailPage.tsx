@@ -342,7 +342,7 @@ export default function BlueprintDetailPage() {
                 </>
               )}
               {/* The same door for a layout lifted out of a mission (issue
-                  #1514). The player-facing Scenarios list rather than the
+                  #1514). The player-facing Campaigns page rather than the
                   builder: the builder is advanced-gated and redirects home,
                   while this route is reachable to anybody and already answers
                   a scenario that is not there with "it may have been deleted".

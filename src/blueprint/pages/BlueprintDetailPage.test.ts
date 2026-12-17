@@ -181,10 +181,10 @@ describe("BlueprintDetailPage", () => {
     it("says which scenario, and opens it", () => {
       const html = markupFrom(source);
       expect(html).toContain("Tutorial");
-      expect(html).toContain('href="/scenarios?scenario=s1"');
+      expect(html).toContain('href="/campaign?scenario=s1"');
     });
 
-    /** The player-facing list rather than the builder, which is advanced-gated
+    /** The player-facing page rather than the builder, which is advanced-gated
      *  and redirects home. Its own answer to a scenario that is gone is the
      *  wording a deleted one gets. */
     it("does not send anybody to the builder", () => {
@@ -192,7 +192,7 @@ describe("BlueprintDetailPage", () => {
     });
 
     it("offers nothing to open for a layout drawn here", () => {
-      expect(markup()).not.toContain("/scenarios?scenario=");
+      expect(markup()).not.toContain("/campaign?scenario=");
     });
   });
 });

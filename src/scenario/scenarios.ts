@@ -107,7 +107,7 @@ export function useScenarios() {
   const [gamesDone, setGamesDone] = useState(gamesRead);
   const [error, setError] = useState<string | null>(null);
   // A game's own missions need the installed games list. The content scan
-  // already resolves and caches that (the sidebar and the Scenarios page both
+  // already resolves and caches that (the sidebar and the Campaigns page both
   // already pay for it), so this reuses it rather than scanning again.
   const { target, loading: targetLoading } = usePreferredTarget();
   const enginePath = target?.enginePath;
@@ -226,15 +226,13 @@ export function useScenarios() {
 
 /**
  * Where to send someone who wants to open one scenario (issue #1372): the
- * Scenarios list with that scenario's play drawer open.
+ * Campaigns page with that scenario selected.
  *
- * `/scenario-builder/:id` is the only route that names a single scenario today
- * and it is advanced-gated, so an ordinary player cannot be sent there. This is
- * the same address the player-facing list already answers to, plus which
- * scenario, which is why it is a param and not a route of its own.
+ * `/scenario-builder/:id` is the only route that names a single scenario and it
+ * is advanced-gated, so an ordinary player cannot be sent there.
  */
 export function scenarioRoute(id: string): string {
-  return `/scenarios?scenario=${encodeURIComponent(id)}`;
+  return `/campaign?scenario=${encodeURIComponent(id)}`;
 }
 
 /**

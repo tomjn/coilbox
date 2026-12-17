@@ -62,7 +62,7 @@ describe("prepareImport", () => {
     if (r.ok) expect(r.plan.route).toContain("/library/maps?import=");
   });
 
-  it("routes a scenario to the player-facing Scenarios list", () => {
+  it("routes a scenario to the player-facing Campaigns page", () => {
     const code = encodeContainerCode("scenario", 1, {
       scenario: { triggers: [], zones: [] },
       media: {},
@@ -71,7 +71,7 @@ describe("prepareImport", () => {
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.plan.kind).toBe("scenario");
-      expect(r.plan.route).toContain("/scenarios?import=");
+      expect(r.plan.route).toContain("/campaign?import=");
     }
   });
 

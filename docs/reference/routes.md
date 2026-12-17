@@ -14,7 +14,6 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 | ------------- | ------------- | --------------------- | ------------------ | -------- |
 | Play          | Singleplayer  | `#/play/skirmish`    | `play.skirmish`    | no       |
 | Play          | Campaigns     | `#/campaign`         | `campaign.list`    | no¹      |
-| Play          | Scenarios     | `#/scenarios`        | `scenario.list`    | no¹      |
 | Play          | Conquest      | `#/conquest`         | `conquest.list`    | **yes**  |
 | Play          | Warpath       | `#/warpath`          | `runlite.list`     | **yes**  |
 | Play          | Save games    | `#/play/savegames`   | `play.savegames`   | no       |
@@ -38,7 +37,7 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 | Settings⁴     | Accounts      | `#/settings/lobby-servers` | `settings.accounts` | no³ |
 | Settings⁴     | All settings  | `#/settings`         | `settings.all`     | no       |
 
-¹ **Campaigns** only appears in the sidebar once at least one campaign exists (bundled or created locally), and **Scenarios** once at least one scenario names a game and a map. Until then the item is hidden automatically.
+¹ **Campaigns** only appears in the sidebar once at least one campaign exists (bundled or created locally), or at least one released scenario names a game and a map. Until then the item is hidden automatically. `#/campaign?selected=<campaign id>` opens the page on one campaign, and `#/campaign?scenario=<scenario id>` on one scenario.
 
 ⁵ **Records** is the sidebar group for records of games already played, between Multiplayer and Library. Career, Player stats and Replays used to sit under Play and Multiplayer. Their nav ids and links did not change, so a profile `hide` entry or a saved link keeps working. The name Records is provisional (issue #3455). The group has no id of its own to hide: `hide` takes item ids only, and the sidebar drops a group when none of its items is visible.
 
@@ -55,6 +54,8 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 > **Old paths**: `#/content/replays(/:name)` and `#/content/stats(/:name)` redirect to `#/play/replays(/:name)` and `#/stats(/:name)` respectively, so existing bookmarks and links keep working (#467). `#/content/setup-packs` redirects to `#/library/maps`, since the Setup packs page is gone and sharing a pack now happens from the Coilbox hub screen instead.
 >
 > The Downloads group went into the Library. `#/downloads` redirects to `#/library/downloads`, `#/downloads/maps` to `#/library/maps` and `#/downloads/games` to `#/library/games`, and any query string is kept, so a `coilbox://import` link for a setup pack still opens the import drawer on the Maps page. Rapid repositories moved to `#/library/rapid` (behind Archives and Rapid).
+>
+> Scenarios moved onto the Campaigns page. `#/scenarios` redirects to `#/campaign` with its query string, so a link to one scenario or to an import still works. The `scenario.list` nav id is gone, and a picture given to it in `home.zones` is ignored.
 >
 > Content became Library, so every browser path moved from `#/content/` to `#/library/`. The old ones redirect: `#/content/maps`, `#/content/maps/:name`, `#/content/games`, `#/content/games/:name`, `#/content/games/:name/units`, `#/content/games/:name/units/:unit`, `#/content/blueprints`, `#/content/blueprints/:id`, `#/content/archives`, `#/content/archives/:name` and `#/content/archives/:name/repl`.
 >

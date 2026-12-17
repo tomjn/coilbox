@@ -61,7 +61,7 @@ Coilbox opens the page where that kind of thing lives, with the item ready to ad
 | Conquest challenge | Play > Conquest |
 | Warpath challenge | Play > Warpath |
 | Setup pack | Library > Maps |
-| Scenario | Play > Scenarios |
+| Scenario | Play > Campaigns |
 | Base blueprint | Library > Blueprints |
 | Unit tweak project | Unit tweaks, which needs Unit tools turned on in Settings > General |
 

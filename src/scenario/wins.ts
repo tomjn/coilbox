@@ -6,7 +6,7 @@ import { updateStoredSetting } from "../lib/storedSetting";
  * Which standalone scenarios the player has won (issue #3549).
  *
  * A campaign mission's win goes in the campaign progress file. A scenario played
- * on its own, from the Scenarios page, had no record at all until a
+ * on its own, from the Campaigns page, had no record at all until a
  * distribution's start card needed one to know when to go away. This is that
  * record and nothing more: the scenario's `id` against when it was first won.
  *

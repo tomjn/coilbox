@@ -5472,7 +5472,7 @@ msgstr "{name} is online"
 msgid "{name} is part of {campaign}, so it is played there."
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 #, fuzzy
 msgid "{name} is ready to play."
 msgstr "{name} is klaar om te spelen."
@@ -5545,11 +5545,11 @@ msgstr ""
 msgid "{name} wants to be friends"
 msgstr "{name} wil vrienden worden"
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} was imported, but it is not released yet."
 msgstr ""
 
-#: src/scenario/pages/ScenariosPage.tsx
+#: src/campaign/pages/CampaignsPage.tsx
 #, fuzzy
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr "{name} is geïmporteerd, maar noemt geen spel en kaart, dus er valt nog niets te spelen."
@@ -26152,7 +26152,6 @@ msgid "From {fileName}"
 msgstr "Uit {fileName}"
 
 #: src/campaign/pages/components/ScenarioStage.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "From {fromGame}"
 msgstr "Uit {fromGame}"
@@ -37057,11 +37056,6 @@ msgstr "hier is geen scenario meer"
 msgid "No scenarios are ready to attach. Build one in the <0>Scenario builder</0> and give it a game and a map first."
 msgstr "Er zijn geen scenario’s klaar om te koppelen. Bouw er een in de <0>scenario-editor</0> en geef het eerst een spel en een kaart."
 
-#: src/scenario/pages/ScenariosPage.tsx
-#, fuzzy
-msgid "No scenarios are ready to play yet. Import one someone shared with you."
-msgstr "Er zijn nog geen scenario’s klaar om te spelen. Importeer er een die iemand met je gedeeld heeft."
-
 #: src/campaign/pages/components/ScenarioPicker.tsx
 #, fuzzy
 msgid "No scenarios for {gameFilter}. <0>Show all</0>"
@@ -41588,9 +41582,7 @@ msgstr "Platen"
 #: src/placement/SurfaceBars.tsx
 #: src/play/index.ts
 #: src/runlite/index.ts
-#: src/scenario/index.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
-#: src/scenario/pages/ScenariosPage.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
 msgid "Play"
@@ -46966,7 +46958,6 @@ msgstr "scenario’s"
 
 #: src/hub/api.ts
 #: src/scenario/index.ts
-#: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "Scenarios"
 msgstr "Scenario’s"
@@ -50501,11 +50492,6 @@ msgstr "Naast de build zetten"
 #, fuzzy
 msgid "Stand-in unit"
 msgstr "Vervangende eenheid"
-
-#: src/scenario/pages/ScenariosPage.tsx
-#, fuzzy
-msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
-msgstr "Losse missies: een kaart, een startmacht en iets om te doen. Speel er een los, zonder campagne eromheen."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/campaign/pages/components/StandaloneCard.tsx
