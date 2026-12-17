@@ -53,6 +53,7 @@ vi.mock("@/components/GameIcon", () => ({
 }));
 
 import CampaignsPage from "./CampaignsPage";
+import { CampaignLockNotice } from "./components/CampaignLockNotice";
 
 function mission(
   id: string,
@@ -250,6 +251,40 @@ describe("a locked campaign", () => {
 
     fireEvent.click(stage().getByRole("button", { name: "Beachhead" }));
     expect(stageTitle()).toBe("Beachhead");
+  });
+
+  // A game's author writes the `id` they see in the other file (issue #6035).
+  const byId = () => [
+    campaign("act-one", "Beachhead", { lineageId: "saga" }, "game"),
+    campaign(
+      "b",
+      "Last Light",
+      { requires: [{ id: "act-one", title: "Old name" }] },
+      "game",
+    ),
+  ];
+
+  it("selects a game's campaign named by the id in its file", () => {
+    show(byId(), "/campaign?selected=b");
+
+    expect(stage().queryByText("(not installed)")).toBeNull();
+    fireEvent.click(stage().getByRole("button", { name: "Beachhead" }));
+    expect(stageTitle()).toBe("Beachhead");
+  });
+
+  it("names it as installed in the lock notice", () => {
+    const campaigns = byId();
+    render(
+      <MemoryRouter>
+        <CampaignLockNotice
+          unmet={[{ id: "act-one", title: "Old name" }]}
+          campaigns={campaigns}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Beachhead")).toBeTruthy();
+    expect(screen.queryByText("(not installed)")).toBeNull();
   });
 
   it("opens anyway for its author while the builder is on", () => {
