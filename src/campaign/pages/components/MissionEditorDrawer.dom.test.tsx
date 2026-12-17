@@ -1054,3 +1054,50 @@ describe("the mission's location", () => {
     expect(panorama().map((c) => c.textContent)).not.toContain("Campaign map");
   });
 });
+
+describe("the mission's status (issue #6214)", () => {
+  const status = () => screen.getByLabelText(/^Status/);
+  const players = () => screen.getByLabelText(/^What players see/);
+  const pick = (select: HTMLElement, value: string) =>
+    fireEvent.change(select, { target: { value } });
+
+  it("saves each status, starting on its own answer for players", async () => {
+    const saved: CampaignMission[] = [];
+    openDrawer(mission(), async (m) => {
+      saved.push(m);
+    });
+    expect(screen.queryByLabelText(/^What players see/)).toBeNull();
+
+    pick(status(), "draft");
+    await waitFor(() =>
+      expect(saved.at(-1)?.release).toEqual({
+        status: "draft",
+        players: "hidden",
+      }),
+    );
+
+    pick(status(), "soon");
+    await waitFor(() =>
+      expect(saved.at(-1)?.release).toEqual({
+        status: "soon",
+        players: "locked",
+      }),
+    );
+
+    pick(players(), "hidden");
+    await waitFor(() => expect(saved.at(-1)?.release?.players).toBe("hidden"));
+
+    pick(status(), "ready");
+    await waitFor(() => expect(saved.at(-1)?.release).toBeUndefined());
+  });
+
+  it("is named by the shut Content group", () => {
+    openDrawer(mission({ release: { status: "soon", players: "locked" } }));
+
+    expect(
+      screen.getByRole("button", {
+        name: /^Content.*Coming soon, no briefing/,
+      }),
+    ).toBeTruthy();
+  });
+});

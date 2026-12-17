@@ -35,7 +35,9 @@ import { refIsVideo } from "@/lib/assetUrl";
 import { createDocumentSaver, type DocumentSaver } from "@/lib/documentSaver";
 import { usePreferredTarget } from "@/play/config";
 import type { SkirmishDraft } from "@/play/drafts";
+import { initialParticipants } from "@/play/participants";
 import { type SkirmishPreset, useSkirmishPresets } from "@/play/presets";
+import { defaultRelease } from "@/scenario/release";
 import { useScenarios } from "@/scenario/scenarios";
 import {
   DetailLoading,
@@ -69,6 +71,7 @@ import {
   presentationSummary,
   useStoredPresentationOpen,
 } from "./components/presentationOpen";
+import { ReleaseBadge } from "./components/ReleaseBadge";
 import { ScenarioPickerDrawer } from "./components/ScenarioPicker";
 import { StaleScenarioBadge } from "./components/StaleScenarioBadge";
 
@@ -93,6 +96,29 @@ function missionFromPreset(preset: SkirmishPreset): CampaignMission {
     snapshot,
     disabledUnits: [],
     skippable: false,
+  };
+}
+
+/**
+ * A mission with no game or map yet, so an author can lay out a campaign before
+ * building it. Coming soon, because a Ready one would make the campaign a draft.
+ */
+function blankMission(title: string): CampaignMission {
+  return {
+    id: crypto.randomUUID(),
+    title,
+    briefing: "",
+    objectives: [],
+    snapshot: {
+      participants: initialParticipants(),
+      gameName: "",
+      mapName: "",
+      startPosType: 0,
+      modOptionValues: {},
+    },
+    disabledUnits: [],
+    skippable: false,
+    release: defaultRelease("soon"),
   };
 }
 
@@ -588,6 +614,12 @@ export default function CampaignEditPage() {
       ),
     });
 
+  const addBlankMission = () =>
+    void persist({
+      ...campaign,
+      missions: [...campaign.missions, blankMission(t`New mission`)],
+    });
+
   return (
     <div className="flex flex-col gap-5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -828,6 +860,14 @@ export default function CampaignEditPage() {
             >
               <Plus className="size-4" /> <Trans>From scenario</Trans>
             </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              onClick={addBlankMission}
+            >
+              <Plus className="size-4" /> <Trans>Blank mission</Trans>
+            </Button>
           </div>
         </div>
 
@@ -859,7 +899,8 @@ export default function CampaignEditPage() {
             <Trans>
               No missions yet. Add one from a saved skirmish preset, or from a
               scenario.
-            </Trans>
+            </Trans>{" "}
+            <Trans>Or start with a blank one.</Trans>
           </div>
         ) : (
           <ul
@@ -1028,12 +1069,13 @@ export default function CampaignEditPage() {
                             the new line. */}
                         <span className="flex min-w-0 items-center gap-1.5">
                           {m.subtitle && <span aria-hidden="true">·</span>}
-                          <MissionSetup snapshot={m.snapshot} />
+                          <MissionSetup mission={m} />
                         </span>
                         <span className="flex min-w-0 items-center gap-1.5">
                           <span aria-hidden="true">·</span>
                           <MissionFacts mission={m} />
                         </span>
+                        {m.release && <ReleaseBadge release={m.release} />}
                         {campaign.map &&
                           locations &&
                           (placedAt !== undefined ? (
@@ -1131,6 +1173,14 @@ export default function CampaignEditPage() {
                 onClick={openScenarioPicker}
               >
                 <Plus className="size-4" /> <Trans>From scenario</Trans>
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                onClick={addBlankMission}
+              >
+                <Plus className="size-4" /> <Trans>Blank mission</Trans>
               </Button>
             </li>
           </ul>

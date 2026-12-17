@@ -4,6 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { ChevronRight, Image, Plus, Trash2, Undo2, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { OptionSelect } from "@/components/OptionSelect";
+import { ReleaseField } from "@/components/ReleaseField";
 import { type SaveState, SaveStatus } from "@/components/SaveStatus";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -748,7 +749,7 @@ export function MissionEditorDrawer({
             summary the campaign page draws on the row this drawer was opened
             from, so the answer does not change on the way in. */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-1.5">
-          <MissionSetup snapshot={mission.snapshot} />
+          <MissionSetup mission={mission} />
           <MissionFacts mission={mission} />
         </div>
       </div>
@@ -767,6 +768,11 @@ export function MissionEditorDrawer({
         open={groups.content}
         onOpenChange={(o) => setGroup("content", o)}
       >
+        <ReleaseField
+          release={mission.release}
+          onChange={(release) => patch({ release })}
+        />
+
         <div className="flex flex-col gap-2">
           <Label htmlFor="mission-title" className="text-sm font-medium">
             <Trans>Title</Trans>

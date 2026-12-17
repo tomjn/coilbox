@@ -120,12 +120,12 @@ function summaryLine(parts: string[]): string {
 }
 
 /**
- * What the mission itself says: whether there is a briefing, how many
- * objectives, and whether it can be skipped.
+ * What the mission itself says: its status when it is not Ready, whether there
+ * is a briefing, how many objectives, and whether it can be skipped.
  *
  * Content is the group that opens by default, so this line is mostly read while
  * the fields it describes are on screen. It is still worth having: it is the
- * one place the three facts are said together, and somebody who shuts Content
+ * one place these facts are said together, and somebody who shuts Content
  * to get at the media below it does not lose them.
  */
 export function contentSummary(mission: CampaignMission): string {
@@ -135,6 +135,11 @@ export function contentSummary(mission: CampaignMission): string {
     plural(objectives, { one: "# objective", other: "# objectives" }),
   ];
   if (mission.skippable) parts.push(t`skippable`);
+  if (mission.release) {
+    parts.unshift(
+      mission.release.status === "draft" ? t`Draft` : t`Coming soon`,
+    );
+  }
   return summaryLine(parts);
 }
 

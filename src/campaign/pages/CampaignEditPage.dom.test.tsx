@@ -3053,3 +3053,85 @@ describe("the campaign's map", () => {
     expect(card(0)).not.toContain("Not placed");
   });
 });
+
+describe("a mission that is not Ready, in the editor (issue #6214)", () => {
+  const soon = { status: "soon", players: "locked" } as const;
+
+  /** Press From scenario and pick from the drawer it opens. */
+  function addFromScenario(scenario: Scenario) {
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "From scenario" })[0],
+    );
+    const picker = drawerOpen.mock.calls.at(-1)?.[0].content;
+    act(() => picker.props.onPick(scenario));
+  }
+
+  it("says on the row what the status is and whether players see it", () => {
+    show([
+      { ...plain("m1", "Ridge"), release: soon },
+      {
+        ...plain("m2", "Dam"),
+        release: { status: "draft", players: "hidden" },
+      },
+    ]);
+
+    const [ridge, dam] = screen.getAllByRole("listitem");
+    expect(within(ridge).getByText("Coming soon")).toBeTruthy();
+    expect(within(ridge).queryByText("Hidden")).toBeNull();
+    expect(within(dam).getByText("Draft")).toBeTruthy();
+    expect(within(dam).getByText("Hidden")).toBeTruthy();
+  });
+
+  it("adds a blank mission, Coming soon and with no game or map", async () => {
+    show([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Blank mission" }));
+    await vi.waitFor(() => expect(campaignSave).toHaveBeenCalled());
+
+    const [added] = savedMissions();
+    expect(added.release).toEqual(soon);
+    expect(added.snapshot.gameName).toBe("");
+    expect(added.snapshot.mapName).toBe("");
+    expect(screen.getByText("1. New mission")).toBeTruthy();
+    // Nothing is wrong with it, so neither gap is tinted as a problem.
+    expect(screen.getByText("No game").className).not.toContain("amber");
+    expect(screen.getByText("No map").className).not.toContain("amber");
+    // The row after the list offers it too.
+    expect(
+      screen.getAllByRole("button", { name: "Blank mission" }),
+    ).toHaveLength(2);
+  });
+
+  it("still tints the missing game and map of a Ready mission", () => {
+    const blank = plain("m1", "Ridge");
+    show([
+      { ...blank, snapshot: { ...blank.snapshot, gameName: "", mapName: "" } },
+    ]);
+
+    expect(screen.getByText("No game").className).toContain("amber");
+    expect(screen.getByText("No map").className).toContain("amber");
+  });
+
+  it("copies the scenario's status to a mission added from it", async () => {
+    show([]);
+
+    addFromScenario({ ...source, release: soon });
+    await vi.waitFor(() => expect(campaignSave).toHaveBeenCalled());
+
+    expect(savedMissions()[0].release).toEqual(soon);
+  });
+
+  it("leaves the mission's status alone when its copy is updated", async () => {
+    show(
+      [{ ...scenarioMission(asAttached), release: soon }],
+      [{ ...asStored, release: { status: "draft", players: "hidden" } }],
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: UPDATE }));
+    fireEvent.click(screen.getByRole("button", { name: "Update" }));
+    await vi.waitFor(() => expect(campaignSave).toHaveBeenCalled());
+
+    expect(savedMissions()[0].scenario?.updatedAt).toBe(STORED_AT);
+    expect(savedMissions()[0].release).toEqual(soon);
+  });
+});
