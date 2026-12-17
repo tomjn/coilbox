@@ -14,7 +14,7 @@ const { plugins } = await import("../app.plugins");
  * Every route in the app that overrides the player's theme, read off the real
  * plugin list (#1828).
  *
- * Three screens force the dark ramp. Each is text over full-bleed artwork that
+ * Four screens force the dark ramp. Each is text over full-bleed artwork that
  * is dark whatever the player picked, so following a light theme there is not a
  * theme, it is unreadable text on a picture. That was #1809 and #1785, five
  * rounds of contrast fixes between them.
@@ -38,7 +38,7 @@ const { plugins } = await import("../app.plugins");
  *
  * So deriving it means each of these screens saying a second time that its
  * backdrop is dark, in some form a test can read, and forgetting that second
- * declaration fails exactly the way forgetting the first one does. Three routes
+ * declaration fails exactly the way forgetting the first one does. Four routes
  * do not pay for a mechanism whose own line somebody can drop.
  *
  * What this does buy over a test naming the three page files: it reads the whole
@@ -52,6 +52,9 @@ const { plugins } = await import("../app.plugins");
 
 /** The routes that force an appearance, and what makes each one need it. */
 const FORCED = [
+  // The Campaigns page: the selected campaign's art fills it, under a dark
+  // shading that its text is read against.
+  "campaign: dark",
   // The mission briefing: an authored panorama, a lit 3D map, a lit 3D unit, or
   // the slate gradient it falls back to when it has none of those. All four are
   // dark, and the briefing card sits on top of them.
@@ -79,7 +82,7 @@ function flatten(
 }
 
 describe("the routes that override the player's theme", () => {
-  it("is the three screens whose artwork is dark whatever the player picked", () => {
+  it("is the screens whose artwork is dark whatever the player picked", () => {
     const forced = flatten(plugins.flatMap((p) => p.routes))
       .filter((route) => route.appearance)
       .map((route) => `${route.path}: ${route.appearance}`)

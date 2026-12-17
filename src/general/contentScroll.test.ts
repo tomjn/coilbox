@@ -120,6 +120,10 @@ describe("sideways scroll is declared, not stumbled into", () => {
    * when the content genuinely cannot be narrowed.
    */
   const DELIBERATE: Record<string, string> = {
+    "campaign/pages/components/CampaignShelf.tsx":
+      "The shelf of campaign cards (#6032). Left and Right move along it, and " +
+      "the selected card is kept in view. Wrapped, it would push the art and " +
+      "the button above it off the page.",
     "components/ui/table.tsx":
       "A table's own scroller. Columns cannot be squeezed indefinitely, and " +
       "the scrollbar sits on the table rather than on the page.",
