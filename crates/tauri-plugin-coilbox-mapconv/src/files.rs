@@ -185,7 +185,7 @@ pub fn remove(dir: &Path, path: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::archive::pack_map;
+    use crate::archive::{pack_map, Format};
 
     /// A decompiled map with a compile in `maps/`. Returns `maps/`.
     fn project(tag: &str) -> PathBuf {
@@ -225,7 +225,10 @@ mod tests {
         let maps = project("agree");
         let listing = list(&maps, "MyMap").unwrap();
         assert!(!maps.join("MyMap.sdz").exists(), "listing writes nothing");
-        assert_eq!(paths(&listing), pack_map(&maps, "MyMap").unwrap().files);
+        assert_eq!(
+            paths(&listing),
+            pack_map(&maps, "MyMap", Format::Sdz).unwrap().files
+        );
         assert!(listing.compiled);
         assert!(listing.missing.is_empty(), "{:?}", listing.missing);
         let gadget = listing

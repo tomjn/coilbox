@@ -4,17 +4,27 @@ import { publishedFileName } from "./publishName";
 
 describe("publishedFileName", () => {
   it("gives each version a name of its own", () => {
-    expect(publishedFileName("tumbledown", "1.3")).toBe("tumbledown_1.3.sdz");
-    expect(publishedFileName("tumbledown", "2 beta/a")).toBe(
+    expect(publishedFileName("tumbledown", "1.3", "sdz")).toBe(
+      "tumbledown_1.3.sdz",
+    );
+    expect(publishedFileName("tumbledown", "2 beta/a", "sdz")).toBe(
       "tumbledown_2_beta_a.sdz",
     );
   });
 
   it("adds nothing for no version, or one the name already ends in", () => {
-    expect(publishedFileName("tumbledown", " ")).toBe("tumbledown.sdz");
-    expect(publishedFileName("tumbledown_V2", "v2")).toBe("tumbledown_V2.sdz");
-    expect(publishedFileName("tumbledown-2", "2")).toBe("tumbledown-2.sdz");
-    expect(publishedFileName("tumbledown12", "2")).toBe("tumbledown12_2.sdz");
+    const sdz = (suffix: string, version: string) =>
+      publishedFileName(suffix, version, "sdz");
+    expect(sdz("tumbledown", " ")).toBe("tumbledown.sdz");
+    expect(sdz("tumbledown_V2", "v2")).toBe("tumbledown_V2.sdz");
+    expect(sdz("tumbledown-2", "2")).toBe("tumbledown-2.sdz");
+    expect(sdz("tumbledown12", "2")).toBe("tumbledown12_2.sdz");
+  });
+
+  it("keeps the format of the archive", () => {
+    expect(publishedFileName("tumbledown", "1.3", "sd7")).toBe(
+      "tumbledown_1.3.sd7",
+    );
   });
 });
 

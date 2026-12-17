@@ -40215,6 +40215,10 @@ msgstr "包"
 msgid "package {rapidPackage} via {rapidTag}"
 msgstr "通过 {rapidTag} 获取的包 {rapidPackage}"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Package format"
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Package tweak project"
