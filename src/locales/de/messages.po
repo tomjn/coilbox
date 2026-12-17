@@ -9396,6 +9396,10 @@ msgstr "Ein totes Kriegsschiff treibt im Trümmerfeld. Das Entern ist riskant �
 msgid "A dependency of this game is missing"
 msgstr "Eine Abhängigkeit dieses Spiels fehlt"
 
+#: src/campaign/importCampaign.ts
+msgid "a dialogue clip"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "A diameter, not a radius."
@@ -9589,6 +9593,10 @@ msgstr "Ein Spiel läuft. Es schreibt seine Widget-Einstellungen beim Speichern 
 #, fuzzy
 msgid "A game is running. The engine reads the widget when a match starts, so a change now lands in the next one."
 msgstr "Ein Spiel läuft. Die Engine liest das Widget beim Start einer Partie, daher wirkt eine Änderung jetzt erst in der nächsten."
+
+#: src/campaign/importCampaign.ts
+msgid "A game is starting or running on {title}. Wait for it to finish, then update."
+msgstr ""
 
 #: src/downloads/pages/SettingsSection.tsx
 msgid "A game or map archive dropped on the window, or opened with Coilbox, is copied to where new downloads go."
@@ -9941,6 +9949,10 @@ msgstr "ein Pfad, den es nicht mehr gibt"
 #, fuzzy
 msgid "A picture of this map is not available, so the match is drawn on plain ground."
 msgstr "Ein Bild dieser Karte ist nicht verfügbar, daher wird die Partie auf schlichtem Boden gezeichnet."
+
+#: src/campaign/importCampaign.ts
+msgid "a picture or file"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -20289,6 +20301,10 @@ msgstr "Modell konnte nicht begonnen werden: {reason}"
 #, fuzzy
 msgid "Could not start a room on port {port}."
 msgstr "Raum auf Port {port} konnte nicht gestartet werden."
+
+#: src/campaign/importCampaign.ts
+msgid "Could not store everything in the file ({what}), so the copy you have was not replaced. Nothing has changed."
+msgstr ""
 
 #: src/lego/mutator.ts
 #, fuzzy
@@ -54797,6 +54813,22 @@ msgstr ""
 msgid "The new account's password is copied, not set"
 msgstr "Das Passwort des neuen Kontos wird kopiert, nicht gesetzt"
 
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because it changed while the file was being imported."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because the list of campaigns could not be read: {reason}"
+msgstr ""
+
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "The new version gives orders to units, which the installed one does not."
 msgstr ""
@@ -55810,6 +55842,10 @@ msgstr ""
 #, fuzzy
 msgid "the unit"
 msgstr "die Einheit"
+
+#: src/campaign/importCampaign.ts
+msgid "the unit {name}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

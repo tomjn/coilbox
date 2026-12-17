@@ -9396,6 +9396,10 @@ msgstr "Una nave de guerra destruida va a la deriva en el campo de restos. Abord
 msgid "A dependency of this game is missing"
 msgstr "Falta una dependencia de este juego"
 
+#: src/campaign/importCampaign.ts
+msgid "a dialogue clip"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "A diameter, not a radius."
@@ -9589,6 +9593,10 @@ msgstr "Hay un juego en ejecución. Vuelve a escribir los ajustes de sus widgets
 #, fuzzy
 msgid "A game is running. The engine reads the widget when a match starts, so a change now lands in the next one."
 msgstr "Hay un juego en marcha. El motor lee el widget al empezar una partida, así que un cambio ahora llega a la siguiente."
+
+#: src/campaign/importCampaign.ts
+msgid "A game is starting or running on {title}. Wait for it to finish, then update."
+msgstr ""
 
 #: src/downloads/pages/SettingsSection.tsx
 msgid "A game or map archive dropped on the window, or opened with Coilbox, is copied to where new downloads go."
@@ -9941,6 +9949,10 @@ msgstr "una ruta que ya no existe"
 #, fuzzy
 msgid "A picture of this map is not available, so the match is drawn on plain ground."
 msgstr "No hay imagen disponible de este mapa, así que la partida se dibuja sobre terreno liso."
+
+#: src/campaign/importCampaign.ts
+msgid "a picture or file"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -20289,6 +20301,10 @@ msgstr "No se pudo empezar un modelo: {reason}"
 #, fuzzy
 msgid "Could not start a room on port {port}."
 msgstr "No se pudo iniciar una sala en el puerto {port}."
+
+#: src/campaign/importCampaign.ts
+msgid "Could not store everything in the file ({what}), so the copy you have was not replaced. Nothing has changed."
+msgstr ""
 
 #: src/lego/mutator.ts
 #, fuzzy
@@ -54797,6 +54813,22 @@ msgstr ""
 msgid "The new account's password is copied, not set"
 msgstr "La contraseña de la cuenta nueva se copia, no se fija"
 
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because it changed while the file was being imported."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because the list of campaigns could not be read: {reason}"
+msgstr ""
+
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "The new version gives orders to units, which the installed one does not."
 msgstr ""
@@ -55810,6 +55842,10 @@ msgstr ""
 #, fuzzy
 msgid "the unit"
 msgstr "la unidad"
+
+#: src/campaign/importCampaign.ts
+msgid "the unit {name}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

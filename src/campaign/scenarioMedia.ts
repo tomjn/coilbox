@@ -40,7 +40,7 @@ import { type CampaignScenarioMedia, parseCampaignExport } from "./transfer";
 
 /** Each attached scenario's id mapped to the clip names it references, unioned
  * across missions so two missions on one scenario are read once. */
-function referencedClips(campaign: Campaign): Map<string, Set<string>> {
+export function referencedClips(campaign: Campaign): Map<string, Set<string>> {
   const wanted = new Map<string, Set<string>>();
   for (const mission of campaign.missions) {
     if (!mission.scenario) continue;
