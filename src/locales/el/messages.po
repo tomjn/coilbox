@@ -15792,6 +15792,7 @@ msgstr "Αποστολή εκστρατείας"
 msgid "campaign progress"
 msgstr "πρόοδος εκστρατειών"
 
+#: src/campaign/pages/components/ProgressUnreadable.tsx
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "Campaign progress could not be read. Campaigns are not shown. {error}"
@@ -42406,6 +42407,18 @@ msgstr "Πρόγραμμα, μόνο για ανάγνωση"
 #, fuzzy
 msgid "Progress"
 msgstr "Πρόοδος"
+
+#: src/campaign/progress.ts
+msgid "progress.json holds an entry that cannot be read"
+msgstr ""
+
+#: src/campaign/progress.ts
+msgid "progress.json is not a JSON object"
+msgstr ""
+
+#: src/campaign/progress.ts
+msgid "progress.json is not valid JSON"
+msgstr ""
 
 #: src/workshop/index.ts
 #: src/workshop/pages/components/CollectionsPanel.tsx

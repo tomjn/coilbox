@@ -26,12 +26,20 @@ const h = vi.hoisted(() => ({
   progress: {} as object,
   listeners: new Set<() => void>(),
   builderOn: false,
+  progressError: null as string | null,
   reduceMotion: false,
   art: undefined as unknown,
   saves: 0,
+  saveFails: false,
+  loading: false,
+  progressLoading: false,
 }));
 vi.mock("../campaigns", () => ({
-  useCampaigns: () => ({ campaigns: h.campaigns, loading: false, error: null }),
+  useCampaigns: () => ({
+    campaigns: h.campaigns,
+    loading: h.loading,
+    error: null,
+  }),
   // Shared, so a change made in the drawer shows on the page behind it.
   useCampaignProgress: () => {
     useSyncExternalStore(
@@ -43,12 +51,20 @@ vi.mock("../campaigns", () => ({
     );
     return {
       progress: readProgressFile(JSON.stringify(h.progress)),
-      loading: false,
-      error: null,
+      loading: h.progressLoading,
+      error: h.progressError,
       update: async (change: (file: ProgressFile) => ProgressFile) => {
         h.saves += 1;
+        const before = h.progress;
         h.progress = change(readProgressFile(JSON.stringify(h.progress)));
         for (const listener of h.listeners) listener();
+        if (h.saveFails) {
+          // As the real store does: the old file comes back.
+          await Promise.resolve();
+          h.progress = before;
+          for (const listener of h.listeners) listener();
+          throw new Error("disk full");
+        }
       },
     };
   },
@@ -154,11 +170,27 @@ const card = (name: string | RegExp) =>
 beforeEach(() => {
   h.progress = {};
   h.saves = 0;
+  h.saveFails = false;
+  h.loading = false;
+  h.progressLoading = false;
   h.builderOn = false;
+  h.progressError = null;
   h.reduceMotion = false;
   h.art = { from: "cover", url: "a.png", video: false, onError: () => {} };
 });
 afterEach(cleanup);
+
+describe("progress that cannot be read", () => {
+  it("shows why, and nothing that reads as unplayed", () => {
+    h.progressError = "progress.json is not valid JSON";
+    show([campaign("a", "Beachhead")]);
+
+    expect(screen.getByRole("alert").textContent).toMatch(
+      /could not be read.*progress\.json is not valid JSON/,
+    );
+    expect(screen.queryByText("Beachhead")).toBeNull();
+  });
+});
 
 describe("the stage", () => {
   it("starts a campaign nobody has played", () => {
@@ -616,6 +648,44 @@ describe("finishes from before they were recorded", () => {
 
   it("save nothing when there is none to record", () => {
     h.progress = { campaigns: { a: run(["m1"]) } };
+    show([campaign("a", "Beachhead")]);
+    expect(h.saves).toBe(0);
+  });
+
+  it.each(["loading", "progressLoading"] as const)(
+    "wait while %s is true",
+    (still) => {
+      h[still] = true;
+      h.progress = { campaigns: { a: run(["m1", "m2"]) } };
+      const view = show([campaign("a", "Beachhead")]);
+      expect(h.saves).toBe(0);
+
+      h[still] = false;
+      view.rerender(
+        <MemoryRouter>
+          <CampaignsPage />
+        </MemoryRouter>,
+      );
+      expect(h.saves).toBe(1);
+    },
+  );
+
+  it("are tried once when the save fails", async () => {
+    h.saveFails = true;
+    h.progress = { campaigns: { a: run(["m1", "m2"]) } };
+    await act(async () => {
+      show([campaign("a", "Beachhead")]);
+    });
+
+    expect(screen.getByRole("alert").textContent).toContain("disk full");
+    expect(stageTitle()).toBe("Beachhead");
+    expect(finished()).toEqual({});
+    expect(h.saves).toBe(1);
+  });
+
+  it("are left alone when progress could not be read", () => {
+    h.progressError = "progress.json is not valid JSON";
+    h.progress = { campaigns: { a: run(["m1", "m2"]) } };
     show([campaign("a", "Beachhead")]);
     expect(h.saves).toBe(0);
   });
