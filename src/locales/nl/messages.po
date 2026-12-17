@@ -18687,6 +18687,7 @@ msgstr "Komt dichterbij"
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
@@ -22612,6 +22613,7 @@ msgstr "DPS geschaald naar metaalkosten van 100, zodat eenheden met verschillend
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -27716,6 +27718,7 @@ msgid "hidden"
 msgstr "verborgen"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -34949,6 +34952,10 @@ msgstr "Vereist een basis die door een trigger verschijnt"
 #, fuzzy
 msgid "Needs a dialogue line"
 msgstr "Vereist een dialoogregel"
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Needs a download"
+msgstr ""
 
 #: src/play/navBadges.tsx
 #, fuzzy
@@ -47638,6 +47645,10 @@ msgstr "Kies het programma Open Annihilation"
 msgid "selected"
 msgstr "geselecteerd"
 
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Selected"
+msgstr ""
+
 #: src/mapconv/pages/components/AssetPreview.tsx
 #, fuzzy
 msgid "Selected asset preview"
@@ -50471,6 +50482,10 @@ msgstr "Vervangende eenheid"
 #, fuzzy
 msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 msgstr "Losse missies: een kaart, een startmacht en iets om te doen. Speel er een los, zonder campagne eromheen."
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Standalone scenarios"
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -62824,6 +62839,7 @@ msgstr ""
 msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Zonder {names}: {baseX}x{baseZ}."
 
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
