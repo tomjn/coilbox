@@ -9,7 +9,12 @@ import type { MirrorKeep } from "./bindings";
 import { sideNames } from "./boxEdits";
 import type { MapDoc, MapPoint, StartBox } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
-import { copyFolds, mirrored, mirroredFeature, type Symmetry } from "./symmetry";
+import {
+  copyFolds,
+  mirrored,
+  mirroredFeature,
+  type Symmetry,
+} from "./symmetry";
 
 /** The sides, halves or quarters each kind can keep, the default first. */
 export function sidesOf(symmetry: Symmetry): readonly MirrorKeep[] {
@@ -125,10 +130,14 @@ function mirroredBoxes(boxes: StartBox[], rule: KeepRule): StartBox[] {
       const taken = next.filter((b): b is StartBox => b !== null);
       const shapes = box.boxes
         .map((s) => s.map((c) => whole(fold(c))))
-        .filter((s) => !taken.some((b) => b.boxes.some((o) => sameShape(o, s))));
+        .filter(
+          (s) => !taken.some((b) => b.boxes.some((o) => sameShape(o, s))),
+        );
       const points = box.startPoints
         .map((p) => whole(fold(p)))
-        .filter((p) => !taken.some((b) => b.startPoints.some((o) => near(o, p))));
+        .filter(
+          (p) => !taken.some((b) => b.startPoints.some((o) => near(o, p))),
+        );
       if (shapes.length + points.length === 0) continue;
       const slot = emptiedBoxes[filled];
       const copy = { boxes: shapes, startPoints: points };

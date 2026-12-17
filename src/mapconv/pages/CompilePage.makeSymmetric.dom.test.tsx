@@ -202,9 +202,7 @@ describe("Make symmetric", () => {
     await preview();
     fireEvent.click(screen.getByRole("button", { name: "Keep" }));
 
-    await waitFor(() =>
-      expect(m.view.texturePath).toBe("/m/texture-sym.png"),
-    );
+    await waitFor(() => expect(m.view.texturePath).toBe("/m/texture-sym.png"));
     expect(m.images.mock.lastCall?.[0]).toMatchObject({
       rule: { symmetry: "eastWest", keep: "west" },
       sources: [

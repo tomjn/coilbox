@@ -145,6 +145,7 @@ import { useImageMetalGrid } from "../metalGrid";
 import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
+import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
 import type { Heights } from "../playability";
 import { type ProblemPlace, unfitSpotText } from "../problems";
 import { useMapProjects } from "../projects";
@@ -157,9 +158,7 @@ import {
   settleNoclamp,
 } from "../recompile";
 import { panoramaJpeg } from "../skyPanorama";
-import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
-import { useMakeSymmetric } from "../useMakeSymmetric";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
@@ -168,6 +167,7 @@ import {
   type CompileFeatures,
   useCompileFeatures,
 } from "../useCompileFeatures";
+import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useProblems } from "../useProblems";
@@ -189,6 +189,7 @@ import { FeatureToolProvider } from "./components/featureToolContext";
 import { GroundDetailSection } from "./components/GroundDetailSection";
 import { HelpTip, LearnMore, WIKI } from "./components/Help";
 import { LayerSwitches } from "./components/LayerSwitches";
+import { MakeSymmetricFields } from "./components/MakeSymmetricFields";
 import {
   GameplayOptions,
   IdentityOptions,
@@ -229,7 +230,6 @@ import {
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
 import { SunToolProvider } from "./components/SunToolPanel";
-import { MakeSymmetricFields } from "./components/MakeSymmetricFields";
 import { SymmetrySection } from "./components/SymmetrySection";
 import {
   TestPlayButton,
@@ -1742,8 +1742,7 @@ export default function CompilePage() {
       texture: copy(maintexture),
       advanced: {
         ...fields,
-        heightmap:
-          done.copies.get(heightSource.path ?? "") ?? fields.heightmap,
+        heightmap: done.copies.get(heightSource.path ?? "") ?? fields.heightmap,
         metalmap: copy(fields.metalmap),
         typemap: copy(fields.typemap),
         vegmap: copy(fields.vegmap),
