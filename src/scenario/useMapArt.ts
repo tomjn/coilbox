@@ -3,16 +3,15 @@
  * shapes (issue #6240).
  */
 
-import { useEffect, useState } from "react";
 import type { CampaignArt } from "../campaign/art";
 import { useMapThumbs } from "../content/useMapThumbs";
 import type { MissingMapPicture } from "../hub/assets/placeholder";
 import {
-  useMapPictureLadder,
+  useMapPictureLookup,
   useMapPictureRung,
 } from "../hub/assets/useMapPicture";
 import { mapSampleExtent } from "../hub/maps/facts";
-import { useManyMapFacts, useMapFacts } from "../hub/maps/useMapFacts";
+import { useManyMapFacts, useMapFactsBatch } from "../hub/maps/useMapFacts";
 
 /** Infomap samples in one of the squares a map's size is given in. */
 const SAMPLES_PER_SQUARE = 32;
@@ -33,25 +32,29 @@ export interface MapArt {
 /**
  * The installed map's thumbnail, else the hub's picture of it, else a drawing.
  * The hub is asked only once the installed maps have been read, so an installed
- * map costs no request.
+ * map costs no request. Nothing is drawn until it has answered for the picture
+ * and for the map's size, so a drawing is never shown before a picture.
+ *
+ * An empty name is a scenario with no map chosen, which is drawn and not asked
+ * about. With undefined no map is wanted and nothing is returned.
  */
-export function useMapArt(mapName: string): MapArt {
+export function useMapArt(mapName: string | undefined): MapArt {
   const { thumbs, read } = useMapThumbs();
-  const thumb = thumbs.get(mapName);
-  const missing = !thumb && read ? mapName : undefined;
-  const ladder = useMapPictureLadder(
-    thumb || read ? mapName : undefined,
+  const thumb = mapName ? thumbs.get(mapName) : undefined;
+  const missing = !thumb && read && mapName ? mapName : undefined;
+  const lookup = useMapPictureLookup(
+    thumb || missing ? mapName : undefined,
     thumb?.url,
   );
-  const { picture, onError } = useMapPictureRung(ladder);
-  const extent = mapSampleExtent(useMapFacts(missing));
+  const { picture, onError } = useMapPictureRung(lookup.ladder);
+  const { facts, answered } = useMapFactsBatch(missing ? [missing] : []);
+  const extent = missing ? mapSampleExtent(facts.get(missing)) : null;
 
-  // The hub's answers are cleared in an effect, so for one render after the map
-  // changes they are still the last map's.
-  const [asked, setAsked] = useState(missing);
-  useEffect(() => setAsked(missing), [missing]);
-
-  if (!thumb && (!missing || asked !== missing)) {
+  if (mapName === undefined) {
+    return { art: undefined, missingMap: undefined, onError };
+  }
+  const waiting = !read || !lookup.answered || !answered;
+  if (mapName && !thumb && waiting) {
     return { art: undefined, missingMap: undefined, onError };
   }
   if (picture.from === "placeholder") {
