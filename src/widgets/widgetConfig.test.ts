@@ -1,5 +1,5 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
+import { runLuajit } from "../lib/runLuajit";
 import type { WidgetConfigFile } from "./handlers";
 import {
   type ConfigFileIO,
@@ -53,10 +53,7 @@ function readBack(lua: string): Record<string, unknown> {
     end
     io.write(dump(value))
   `;
-  const result = spawnSync("luajit", ["-e", script], {
-    input: lua,
-    encoding: "utf8",
-  });
+  const result = runLuajit(["-e", script], lua);
   if (result.status !== 0) throw new Error(result.stderr || "luajit failed");
   return JSON.parse(result.stdout);
 }

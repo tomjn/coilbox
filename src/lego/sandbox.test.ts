@@ -1,7 +1,7 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { effectiveTeams } from "@/play/participants";
 import { compileScenario } from "@/scenario/compile";
+import { runLuajit } from "../lib/runLuajit";
 import {
   buildDownloadMenu,
   buildSandboxGadget,
@@ -193,11 +193,11 @@ SendToUnsynced = function(...) log("to unsynced " .. table.concat({ ... }, " "))
 ${script}
 for _, c in ipairs(calls) do print(c) end
 `;
-  const run = spawnSync("luajit", ["-e", harness], { input: gadget });
+  const run = runLuajit(["-e", harness], gadget);
   return {
     status: run.status,
-    stderr: run.stderr?.toString() ?? "",
-    lines: (run.stdout?.toString() ?? "").trim().split("\n"),
+    stderr: run.stderr,
+    lines: run.stdout.trim().split("\n"),
   };
 }
 

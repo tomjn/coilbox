@@ -1,6 +1,7 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+
+import { runLuajit } from "../lib/runLuajit";
 
 const GADGET = readFileSync(
   "lua/unit-check/luarules/gadgets/coilbox_unit_check.lua",
@@ -46,10 +47,10 @@ assert(loadstring(io.read("*a")))()
 gadget:GameFrame(30)
 ${options.lastFrame ? "gadget:GameFrame(480)" : ""}
 `;
-  const run = spawnSync("luajit", ["-e", harness], { input: GADGET });
+  const run = runLuajit(["-e", harness], GADGET);
   return {
-    stderr: run.stderr?.toString() ?? "",
-    lines: (run.stdout?.toString() ?? "").trim().split("\n"),
+    stderr: run.stderr,
+    lines: run.stdout.trim().split("\n"),
   };
 }
 

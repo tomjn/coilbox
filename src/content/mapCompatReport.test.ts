@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import keysFile from "@/data/engineMapInfoKeys.json";
+import { runLuajit } from "../lib/runLuajit";
 import {
   buildMapReport,
   MAPINFO_ENTRIES_LUA,
@@ -166,19 +166,16 @@ end
 `;
 
   it("flattens the table with lowercased keys", () => {
-    const run = spawnSync(
-      "luajit",
+    const run = runLuajit(
       [
         "-e",
         "local src = io.read('*a'); local f, err = loadstring(src); " +
           "if not f then io.stderr:write(err); os.exit(1) end io.write(f())",
       ],
-      {
-        input: `${VFS_STAND_IN}\nreturn (function()\n${MAPINFO_ENTRIES_LUA}\nend)()`,
-      },
+      `${VFS_STAND_IN}\nreturn (function()\n${MAPINFO_ENTRIES_LUA}\nend)()`,
     );
-    expect(run.stderr?.toString() ?? "").toBe("");
-    expect(parseMapInfoEntries(run.stdout.toString())).toEqual([
+    expect(run.stderr).toBe("");
+    expect(parseMapInfoEntries(run.stdout)).toEqual([
       { path: "atmosphere" },
       { path: "atmosphere.minwind" },
       { path: "atmosphere.skydir" },

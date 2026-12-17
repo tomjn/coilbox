@@ -1,8 +1,8 @@
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { runLuajit } from "../lib/runLuajit";
 import { type AppliedPreset, presetById } from "./animPresets";
 import {
   duplicatePiece,
@@ -151,13 +151,12 @@ for k in pairs(out) do keys[#keys + 1] = k end
 table.sort(keys)
 for _, k in ipairs(keys) do io.write(k, "=", string.format("%.4f", out[k]), "\\n") end
 `;
-  const result = spawnSync("luajit", ["-e", harness], { input: lua });
+  const result = runLuajit(["-e", harness], lua);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
   return Object.fromEntries(
     result.stdout
-      .toString()
       .split("\n")
       .filter(Boolean)
       .map((line) => {

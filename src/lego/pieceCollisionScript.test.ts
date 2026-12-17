@@ -7,9 +7,8 @@
  * Each assertion below names the engine source it was taken from.
  */
 
-import { spawnSync } from "node:child_process";
-
 import { describe, expect, it } from "vitest";
+import { runLuajit } from "../lib/runLuajit";
 import type { LegoPiece, LegoProject } from "./model";
 import { newProject } from "./model";
 import {
@@ -213,16 +212,15 @@ describe("buildPieceCollisionScript", () => {
     ]);
     const lua = buildPieceCollisionScript(project, baked(project));
 
-    const result = spawnSync(
-      "luajit",
+    const result = runLuajit(
       [
         "-e",
         "local src = io.read('*a'); local f, err = loadstring(src); " +
           "if not f then io.stderr:write(err); os.exit(1) end os.exit(0)",
       ],
-      { input: lua },
+      lua,
     );
-    expect(result.stderr?.toString() ?? "").toBe("");
+    expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
   });
 
