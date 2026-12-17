@@ -31,6 +31,7 @@ import {
   missionStates,
 } from "../progress";
 import { cameFromMission, missionCameFrom } from "../returnState";
+import { campaignsPath } from "../status";
 import { CampaignIconBox, CampaignImage } from "./components/CampaignImage";
 import {
   CampaignLockNotice,
@@ -396,10 +397,12 @@ function MissionList({
   );
 }
 
+/** Back to the Campaigns page, with this campaign still selected. */
 function BackLink() {
+  const { id } = useParams();
   return (
     <Link
-      to="/campaign"
+      to={campaignsPath(id)}
       className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:underline"
     >
       <ArrowLeft className="size-3.5" /> <Trans>Campaigns</Trans>

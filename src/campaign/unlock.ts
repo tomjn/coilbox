@@ -10,14 +10,15 @@ import { campaignFinished } from "./results";
 
 /**
  * Whether a campaign is locked, and by what (issue #6031). A campaign names
- * the campaigns a player must finish first in `requires`, by lineage, and the
- * campaigns it names need no change.
+ * the campaigns a player must finish first in `requires`, by lineage or, for a
+ * game's campaign, by id (see {@link answersTo}). The campaigns it names need
+ * no change.
  *
  * Returns the requirements that are not met, or null when the campaign is
  * open. `loaded` is every campaign coilbox has listed. A requirement is met
  * when the progress file's `finished` record has its lineage, or when any
- * playthrough of a listed campaign with that lineage finishes it, which covers a
- * campaign finished before `finished` existed. A requirement that leads back
+ * playthrough of a listed campaign that answers to it finishes it, which covers
+ * a campaign finished before `finished` existed. A requirement that leads back
  * to this campaign, directly or through others, counts as met, so two
  * campaigns that require each other are both open rather than both shut.
  */
@@ -36,18 +37,33 @@ export function campaignLock(
   return unmet.length > 0 ? unmet : null;
 }
 
-function requirementMet(
-  lineage: string,
+/**
+ * Whether a requirement naming `id` means this campaign. A requirement names a
+ * lineage. A game's campaign also answers to the id in its file, which is what
+ * its author sees there (issue #6035).
+ */
+export function answersTo(loaded: LoadedCampaign, id: string): boolean {
+  return (
+    campaignLineage(loaded.campaign) === id ||
+    (loaded.source === "game" && loaded.campaign.id === id)
+  );
+}
+
+/** Whether the campaign a requirement names has ever been finished. */
+export function requirementMet(
+  id: string,
   loaded: readonly LoadedCampaign[],
   progress: ProgressFile,
 ): boolean {
-  if (progress.finished[lineage]) return true;
+  if (progress.finished[id]) return true;
   return loaded.some(
     (l) =>
-      campaignLineage(l.campaign) === lineage &&
-      campaignPlaythroughs(progress, l.campaign.id).some((p) =>
-        campaignFinished(l.campaign, p),
-      ),
+      answersTo(l, id) &&
+      // The record is kept by lineage, which `id` may not be.
+      (!!progress.finished[campaignLineage(l.campaign)] ||
+        campaignPlaythroughs(progress, l.campaign.id).some((p) =>
+          campaignFinished(l.campaign, p),
+        )),
   );
 }
 
@@ -60,12 +76,13 @@ export function leadsBackTo(
   const seen = new Set<string>();
   const queue = [start];
   while (queue.length > 0) {
-    const lineage = queue.shift() as string;
-    if (lineage === target) return true;
-    if (seen.has(lineage)) continue;
-    seen.add(lineage);
+    const id = queue.shift() as string;
+    if (id === target) return true;
+    if (seen.has(id)) continue;
+    seen.add(id);
     for (const l of loaded) {
-      if (campaignLineage(l.campaign) !== lineage) continue;
+      if (!answersTo(l, id)) continue;
+      if (campaignLineage(l.campaign) === target) return true;
       for (const req of l.campaign.requires ?? []) queue.push(req.id);
     }
   }

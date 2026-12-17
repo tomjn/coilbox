@@ -1,227 +1,164 @@
-import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChevronRight } from "lucide-react";
-import { useMemo } from "react";
-import { Link } from "react-router";
-import { CONTINUE_BADGE_CLASS } from "@/components/ContinueBadge";
-import { Badge } from "@/components/ui/badge";
-import { mostRecentOpen } from "@/lib/recency";
-import { cn } from "@/lib/utils";
+import { useEffect, useMemo, useRef } from "react";
+import { useSearchParams } from "react-router";
 import {
   EmptyState,
   ErrorBanner,
   SkeletonList,
 } from "../../content/pages/components/states";
-import { useCampaignProgress, useCampaigns } from "../campaigns";
-import { campaignSourceBadge, campaignUnplayableReason } from "../listing";
-import type { Campaign } from "../model";
-import { activePlaythrough, resumeMissionId } from "../progress";
-import { CampaignIconBox } from "./components/CampaignImage";
-
-/** The single most recently touched campaign with an incomplete mission to
- * resume (issue #374's "continue playing" affordance), or `undefined` if none
- * qualify. Nothing qualifies when no campaign has been played, or when every
- * last-played mission was itself finished. */
-function findResumeTarget(
-  campaigns: { campaign: Campaign }[],
-  progress: ReturnType<typeof useCampaignProgress>["progress"],
-): { campaignId: string; missionId: string } | undefined {
-  const candidates = campaigns.flatMap(({ campaign }) => {
-    const entry = activePlaythrough(progress, campaign.id);
-    const missionId = resumeMissionId(campaign, entry);
-    if (!missionId || !entry) return [];
-    return [{ campaignId: campaign.id, missionId, updatedAt: entry.updatedAt }];
-  });
-  return mostRecentOpen(
-    candidates,
-    () => true,
-    (c) => Date.parse(c.updatedAt),
-  );
-}
+import {
+  type LoadedCampaign,
+  useCampaignProgress,
+  useCampaigns,
+} from "../campaigns";
+import { groupCampaigns } from "../listing";
+import type { ProgressFile } from "../model";
+import { campaignStatus, openingCampaign, SELECTED_PARAM } from "../status";
+import { CampaignShelf } from "./components/CampaignShelf";
+import { CampaignStage } from "./components/CampaignStage";
+import { GameSwitcher } from "./components/GameSwitcher";
 
 /**
- * The Campaigns landing page: lists every campaign (local, bundled and game),
- * each card linking to its detail page and showing how many missions are
- * complete. Progress comes from {@link useCampaignProgress}, which reloads on
- * mount so returning here after a mission reflects the new count.
+ * The Campaigns page (issue #6032): the selected campaign's art fills it, with
+ * what the player can do next, and the other campaigns for its game are a shelf
+ * of cards along the foot.
  *
- * A campaign nobody can play end to end is listed too, badged Draft and told
- * why (issue #2219). Hiding it was the alternative, and it is the wrong one
- * here: `useHasCampaigns` puts the Campaigns nav item there as soon as any
- * campaign is stored, so a reader whose only campaign was unfinished would
- * follow a nav item onto a page reading "No campaigns yet". In an app where the
- * author and the player are usually the same person, that is indistinguishable
- * from having lost the campaign.
+ * A campaign nobody can play end to end is on the shelf too, badged Draft and
+ * told why (issue #2219). `useHasCampaigns` shows the nav item as soon as any
+ * campaign is stored, so hiding the only one would read as having lost it.
  */
 export default function CampaignsPage() {
   const { t } = useLingui();
   const { campaigns, loading, error } = useCampaigns();
-  const { progress } = useCampaignProgress();
-
-  const resumeTarget = useMemo(
-    () => findResumeTarget(campaigns, progress),
-    [campaigns, progress],
-  );
+  const {
+    progress,
+    loading: progressLoading,
+    error: progressError,
+  } = useCampaignProgress();
+  const failure = error ?? progressError;
 
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-lg font-semibold">
-          <Trans>Campaigns</Trans>
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          <Trans>
-            Authored sequences of skirmish missions. Play a campaign mission by
-            mission, tracking your progress as you go.
-          </Trans>
-        </p>
-      </header>
-
-      {error && <ErrorBanner message={error} />}
-
-      {loading ? (
-        <SkeletonList />
+    <div className="relative isolate flex min-h-full flex-col">
+      <h1 className="sr-only">
+        <Trans>Campaigns</Trans>
+      </h1>
+      {failure && (
+        <div className="relative z-10 p-4">
+          <ErrorBanner message={failure} />
+        </div>
+      )}
+      {loading || progressLoading ? (
+        <div className="p-4">
+          <SkeletonList />
+        </div>
       ) : campaigns.length === 0 ? (
-        <EmptyState label={t`No campaigns yet.`} />
+        <div className="p-4">
+          <EmptyState label={t`No campaigns yet.`} />
+        </div>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {campaigns.map((loaded) => (
-            <li key={loaded.campaign.id}>
-              <CampaignCard
-                campaign={loaded.campaign}
-                badge={campaignSourceBadge(loaded)}
-                completed={completedCount(
-                  loaded.campaign,
-                  activePlaythrough(progress, loaded.campaign.id),
-                )}
-                continueMissionId={
-                  resumeTarget?.campaignId === loaded.campaign.id
-                    ? resumeTarget.missionId
-                    : undefined
-                }
-              />
-            </li>
-          ))}
-        </ul>
+        <Campaigns campaigns={campaigns} progress={progress} />
       )}
     </div>
   );
 }
 
-/** Count how many of a campaign's missions are recorded complete. */
-function completedCount(
-  campaign: Campaign,
-  entry: { completedMissionIds: string[] } | undefined,
-): number {
-  if (!entry) return 0;
-  const done = new Set(entry.completedMissionIds);
-  return campaign.missions.filter((m) => done.has(m.id)).length;
-}
-
-function CampaignCard({
-  campaign,
-  badge,
-  completed,
-  continueMissionId,
+function Campaigns({
+  campaigns,
+  progress,
 }: {
-  campaign: Campaign;
-  /** "Bundled" or the game a campaign ships in, or null for the player's own. */
-  badge: string | null;
-  completed: number;
-  /** Set only for the single most-recently-touched campaign with something to
-   * resume (issue #374): swaps the trailing chevron for a "Continue" link
-   * straight into that mission's briefing, skipping the detail page. */
-  continueMissionId?: string;
+  campaigns: LoadedCampaign[];
+  progress: ProgressFile;
 }) {
-  const total = campaign.missions.length;
-  const reason = campaignUnplayableReason(campaign);
-  // The two ways a campaign is unplayable want different rows. A campaign short
-  // a game or a map still has missions to read and earlier ones to play, so its
-  // row keeps its link and the reason tells the reader where it stops. A
-  // campaign with no missions has a detail page holding a title, a 0% bar and an
-  // empty list, so the row says so here and does not offer the click.
-  const empty = total === 0;
-
-  const body = (
-    <>
-      <div
-        className={cn(
-          "transition-transform duration-300 motion-reduce:transform-none",
-          !empty && "group-hover:scale-105",
-        )}
-      >
-        <CampaignIconBox campaignId={campaign.id} icon={campaign.icon} />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium">{campaign.title}</span>
-          {/* The word the builder list already uses for this campaign, so an
-              author who saw it there recognises it here. */}
-          {reason && (
-            <Badge variant="outline" className="shrink-0 text-[10px]">
-              <Trans>Draft</Trans>
-            </Badge>
-          )}
-          {badge && (
-            <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
-              {badge}
-            </span>
-          )}
-        </div>
-        {campaign.description && (
-          <p className="line-clamp-2 text-xs text-muted-foreground">
-            {campaign.description}
-          </p>
-        )}
-        {/* "0/0 missions" is a score for a game nobody is playing. The reason
-            below says the same thing and says what to do about it. */}
-        {!empty && (
-          <span className="text-xs text-muted-foreground">
-            {plural(total, {
-              one: `${completed}/# mission`,
-              other: `${completed}/# missions`,
-            })}
-          </span>
-        )}
-        {reason && (
-          <span className="text-xs text-muted-foreground">{reason}</span>
-        )}
-      </div>
-    </>
+  const [params, setParams] = useSearchParams();
+  const groups = useMemo(
+    () => groupCampaigns(campaigns, progress),
+    [campaigns, progress],
   );
+  const asked = params.get(SELECTED_PARAM);
+  const selected =
+    campaigns.find((l) => l.campaign.id === asked) ??
+    openingCampaign(groups, progress) ??
+    campaigns[0];
+  const selectedId = selected.campaign.id;
+  const group = groups.find((g) => g.campaigns.includes(selected));
+  const shelf = group?.campaigns ?? [];
+
+  // The address replaces itself, so Back leaves the page rather than stepping
+  // through every campaign looked at.
+  const select = (campaignId: string) =>
+    setParams({ [SELECTED_PARAM]: campaignId }, { replace: true });
+
+  // The address names the opening campaign too, so coming back to it finds the
+  // same one after a battle has changed which was played last.
+  useEffect(() => {
+    if (asked !== selectedId) {
+      setParams({ [SELECTED_PARAM]: selectedId }, { replace: true });
+    }
+  }, [asked, selectedId, setParams]);
+
+  const stageRef = useRef<HTMLElement>(null);
+  const shelfRef = useRef<HTMLDivElement>(null);
+
+  // On the window, because nothing has focus when the page opens. Any other
+  // control that has focus keeps its own keys.
+  const onKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
+      return;
+    const from = e.target as Node;
+    if (from !== document.body && !shelfRef.current?.contains(from)) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      stageRef.current?.querySelector<HTMLElement>("a, button")?.click();
+      return;
+    }
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const at = shelf.indexOf(selected) + step;
+    if (!shelf[at]) return;
+    select(shelf[at].campaign.id);
+    shelfRef.current
+      ?.querySelectorAll<HTMLElement>("li > button")
+      [at]?.focus({ preventScroll: true });
+  };
+  const latestKey = useRef(onKey);
+  latestKey.current = onKey;
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => latestKey.current(e);
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, []);
+
+  const statusOf = (loaded: LoadedCampaign) =>
+    campaignStatus(loaded, campaigns, progress);
 
   return (
-    <div
-      className={cn(
-        "group flex items-center gap-3 rounded-lg border border-border/50 bg-card p-3 transition-colors",
-        !empty && "hover:border-primary/40 hover:bg-accent/50",
-      )}
-    >
-      {empty ? (
-        <div className="flex min-w-0 flex-1 items-center gap-3">{body}</div>
-      ) : (
-        <Link
-          to={`/campaign/${encodeURIComponent(campaign.id)}`}
-          className="flex min-w-0 flex-1 items-center gap-3"
-        >
-          {body}
-        </Link>
-      )}
-      {continueMissionId ? (
-        <Link
-          to={`/campaign/${encodeURIComponent(campaign.id)}/${encodeURIComponent(continueMissionId)}`}
-          className={cn(CONTINUE_BADGE_CLASS, "hover:bg-primary/25")}
-        >
-          <Trans>Continue</Trans>
-        </Link>
-      ) : (
-        !empty && (
-          <ChevronRight
-            className="size-4 shrink-0 text-muted-foreground"
-            aria-hidden
-          />
-        )
-      )}
+    <div className="flex flex-1 flex-col">
+      {/* Lifted over the backdrop, which the stage draws after it. */}
+      <div className="relative z-10">
+        <GameSwitcher
+          groups={groups}
+          selected={group}
+          progress={progress}
+          onSelect={(g) => select(g.campaigns[0].campaign.id)}
+        />
+      </div>
+      <CampaignStage
+        ref={stageRef}
+        loaded={selected}
+        status={statusOf(selected)}
+        campaigns={campaigns}
+        onSelect={select}
+      />
+      <CampaignShelf
+        // A new row per game, so it does not slide between two games' cards.
+        key={group?.game ?? ""}
+        ref={shelfRef}
+        campaigns={shelf}
+        selectedId={selectedId}
+        statusOf={statusOf}
+        onSelect={select}
+      />
     </div>
   );
 }

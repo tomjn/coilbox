@@ -470,6 +470,7 @@ msgstr "（无）"
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
 #: src/campaign/pages/components/CampaignRequires.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 msgid "(not installed)"
 msgstr ""
 
@@ -2444,6 +2445,7 @@ msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, other {# 分钟}}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignStage.tsx
 #, fuzzy
 msgid "{count, plural, one {# mission} other {# missions}}"
 msgstr "{count, plural, other {# 个任务}}"
@@ -7469,15 +7471,14 @@ msgstr "{tooShallowCount, plural, other {建筑 {tooShallowList} 所在水域不
 msgid "{topGames, plural, one {most played: {topName}, # game} other {most played: {topName}, # games}}"
 msgstr "{topGames, plural, other {最常玩：{topName}，# 场对局}}"
 
+#: src/campaign/status.ts
+msgid "{total, plural, one {{completed} of # mission} other {{completed} of # missions}}"
+msgstr ""
+
 #: src/campaign/pages/CampaignDetailPage.tsx
 #, fuzzy
 msgid "{total, plural, one {{completed}/# mission complete} other {{completed}/# missions complete}}"
 msgstr "{total, plural, other {已完成 {completed}/# 个任务}}"
-
-#: src/campaign/pages/CampaignsPage.tsx
-#, fuzzy
-msgid "{total, plural, one {{completed}/# mission} other {{completed}/# missions}}"
-msgstr "{total, plural, other {{completed}/# 个任务}}"
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
@@ -12041,6 +12042,10 @@ msgstr "所有配装"
 msgid "all Map options"
 msgstr "所有地图选项"
 
+#: src/campaign/pages/components/CampaignStage.tsx
+msgid "All missions"
+msgstr ""
+
 #: src/widgets/pages/RemoveWidget.tsx
 #, fuzzy
 msgid "All of its files are deleted. You can install it again from Coilbox widgets."
@@ -13610,11 +13615,6 @@ msgstr "创作任务的引擎内内容：生成什么、触发器监视什么、
 #, fuzzy
 msgid "Author a sequence of skirmish missions from your saved presets. Local campaigns are editable; bundled campaigns are read-only."
 msgstr "用你保存的预设编排一系列遭遇战任务。本地战役可以编辑，内置战役为只读。"
-
-#: src/campaign/pages/CampaignsPage.tsx
-#, fuzzy
-msgid "Authored sequences of skirmish missions. Play a campaign mission by mission, tracking your progress as you go."
-msgstr "编排好的一系列遭遇战任务。逐个任务游玩战役，并随时跟踪你的进度。"
 
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -15797,6 +15797,7 @@ msgstr "战役"
 #: src/campaign/index.ts
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/CampaignsPage.tsx
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "Campaigns"
@@ -18896,6 +18897,8 @@ msgstr "正在编译任务"
 msgid "Compiling…"
 msgstr "正在编译…"
 
+#: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 #, fuzzy
 msgid "Complete"
@@ -19251,7 +19254,7 @@ msgstr "内容"
 msgid "Contents ({fileCount} files)"
 msgstr "内容（{fileCount} 个文件）"
 
-#: src/campaign/pages/CampaignsPage.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/components/ContinueBadge.tsx
 #: src/deeplink/DeepLinkHandler.tsx
@@ -22558,7 +22561,7 @@ msgid "DPS scaled to a metal cost of 100, so units of different cost can be comp
 msgstr "按 100 金属消耗折算的 DPS，便于直接比较不同消耗的单位。"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
-#: src/campaign/pages/CampaignsPage.tsx
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Draft"
@@ -25146,6 +25149,7 @@ msgid "Finish signing in the browser window that opened. Coilbox stops waiting a
 msgstr "请在打开的浏览器窗口中完成登录。Coilbox 会在一分钟后停止等待。"
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 msgid "Finish these campaigns to unlock this one:"
 msgstr ""
 
@@ -26700,6 +26704,7 @@ msgstr "游戏玩法"
 msgid "games"
 msgstr "游戏"
 
+#: src/campaign/pages/components/GameSwitcher.tsx
 #: src/content/index.ts
 #: src/content/pages/components/DownloadFolders.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -29216,6 +29221,7 @@ msgstr "直接写入"
 msgid "In production"
 msgstr ""
 
+#: src/campaign/pages/components/GameSwitcher.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
@@ -32008,6 +32014,7 @@ msgid "lock the room"
 msgstr "锁定房间"
 
 #: src/campaign/pages/CampaignDetailPage.tsx
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -35333,6 +35340,10 @@ msgstr "下一个匹配"
 msgid "Next:"
 msgstr "下一步："
 
+#: src/campaign/pages/components/CampaignStage.tsx
+msgid "Next: {missionTitle}"
+msgstr ""
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "next: {nextMission}"
@@ -38054,6 +38065,7 @@ msgstr "未登录。连接到大厅账号即可在此管理。"
 msgid "not started"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Not started"
@@ -39592,6 +39604,10 @@ msgstr ""
 msgid "Open another file"
 msgstr "打开其他文件"
 
+#: src/campaign/pages/components/CampaignStage.tsx
+msgid "Open anyway"
+msgstr ""
+
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Open arsenal"
@@ -40188,6 +40204,7 @@ msgstr "原版游戏"
 msgid "other"
 msgstr "其他"
 
+#: src/campaign/pages/components/GameSwitcher.tsx
 #: src/content/mapAggregate.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
@@ -40840,6 +40857,10 @@ msgstr "暂停 {label}"
 msgid "Pause at each look"
 msgstr "每次张望时暂停"
 
+#: src/campaign/pages/components/StageBackdrop.tsx
+msgid "Pause backdrop video"
+msgstr ""
+
 #: src/sound/SoundSettings.tsx
 #, fuzzy
 msgid "Pause music"
@@ -41485,6 +41506,10 @@ msgstr "全部播放"
 #, fuzzy
 msgid "Play as"
 msgstr "使用阵营"
+
+#: src/campaign/pages/components/StageBackdrop.tsx
+msgid "Play backdrop video"
+msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -50360,6 +50385,7 @@ msgstr "在 GitHub 上加星"
 msgid "Star twinkle, nebulae and other decorative touches. Sound has its own settings page."
 msgstr ""
 
+#: src/campaign/pages/components/CampaignStage.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx

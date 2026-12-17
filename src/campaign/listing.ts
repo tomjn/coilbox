@@ -20,8 +20,9 @@ import { sameGameFamily } from "../content/resolveContent";
 import { relativeTime } from "../lib/relativeTime";
 import type { LoadedCampaign } from "./campaigns";
 import type { CampaignGameOrigin } from "./gameCampaigns";
-import { type Campaign, campaignLineage, type ProgressFile } from "./model";
+import type { Campaign, ProgressFile } from "./model";
 import { activePlaythrough } from "./progress";
+import { answersTo } from "./unlock";
 
 /**
  * Which game a campaign's missions are on, or null when nothing has been
@@ -107,11 +108,6 @@ export function groupCampaigns(
  * nothing (see `campaignLock`).
  */
 function requiredFirst(campaigns: LoadedCampaign[]): LoadedCampaign[] {
-  // A requirement names a lineage. A game's campaign also answers to the id in
-  // its file.
-  const answersTo = (l: LoadedCampaign, id: string) =>
-    campaignLineage(l.campaign) === id ||
-    (l.source === "game" && l.campaign.id === id);
   const needs = new Map(
     campaigns.map((l) => [
       l,

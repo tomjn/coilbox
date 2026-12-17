@@ -382,6 +382,7 @@ msgstr ""
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
 #: src/campaign/pages/components/CampaignRequires.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 msgid "(not installed)"
 msgstr ""
 
@@ -2043,6 +2044,7 @@ msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr ""
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignStage.tsx
 msgid "{count, plural, one {# mission} other {# missions}}"
 msgstr ""
 
@@ -6126,12 +6128,12 @@ msgstr ""
 msgid "{topGames, plural, one {most played: {topName}, # game} other {most played: {topName}, # games}}"
 msgstr ""
 
-#: src/campaign/pages/CampaignDetailPage.tsx
-msgid "{total, plural, one {{completed}/# mission complete} other {{completed}/# missions complete}}"
+#: src/campaign/status.ts
+msgid "{total, plural, one {{completed} of # mission} other {{completed} of # missions}}"
 msgstr ""
 
-#: src/campaign/pages/CampaignsPage.tsx
-msgid "{total, plural, one {{completed}/# mission} other {{completed}/# missions}}"
+#: src/campaign/pages/CampaignDetailPage.tsx
+msgid "{total, plural, one {{completed}/# mission complete} other {{completed}/# missions complete}}"
 msgstr ""
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
@@ -9927,6 +9929,10 @@ msgstr ""
 msgid "all Map options"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignStage.tsx
+msgid "All missions"
+msgstr ""
+
 #: src/widgets/pages/RemoveWidget.tsx
 msgid "All of its files are deleted. You can install it again from Coilbox widgets."
 msgstr ""
@@ -11213,10 +11219,6 @@ msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 msgid "Author a sequence of skirmish missions from your saved presets. Local campaigns are editable; bundled campaigns are read-only."
-msgstr ""
-
-#: src/campaign/pages/CampaignsPage.tsx
-msgid "Authored sequences of skirmish missions. Play a campaign mission by mission, tracking your progress as you go."
 msgstr ""
 
 #: src/profile/SettingsSection.tsx
@@ -13020,6 +13022,7 @@ msgstr ""
 #: src/campaign/index.ts
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/CampaignsPage.tsx
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/career/pages/CareerPage.tsx
 msgid "Campaigns"
 msgstr ""
@@ -15603,6 +15606,8 @@ msgstr ""
 msgid "Compiling…"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 #: src/downloads/pages/components/MapPacksDrawer.tsx
 msgid "Complete"
 msgstr ""
@@ -15891,7 +15896,7 @@ msgstr ""
 msgid "Contents ({fileCount} files)"
 msgstr ""
 
-#: src/campaign/pages/CampaignsPage.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/components/ContinueBadge.tsx
 #: src/deeplink/DeepLinkHandler.tsx
@@ -18634,7 +18639,7 @@ msgid "DPS scaled to a metal cost of 100, so units of different cost can be comp
 msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
-#: src/campaign/pages/CampaignsPage.tsx
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Draft"
 msgstr ""
@@ -20779,6 +20784,7 @@ msgid "Finish signing in the browser window that opened. Coilbox stops waiting a
 msgstr ""
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#: src/campaign/pages/components/CampaignStage.tsx
 msgid "Finish these campaigns to unlock this one:"
 msgstr ""
 
@@ -22061,6 +22067,7 @@ msgstr ""
 msgid "games"
 msgstr ""
 
+#: src/campaign/pages/components/GameSwitcher.tsx
 #: src/content/index.ts
 #: src/content/pages/components/DownloadFolders.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -24160,6 +24167,7 @@ msgstr ""
 msgid "In production"
 msgstr ""
 
+#: src/campaign/pages/components/GameSwitcher.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
@@ -26454,6 +26462,7 @@ msgid "lock the room"
 msgstr ""
 
 #: src/campaign/pages/CampaignDetailPage.tsx
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -29236,6 +29245,10 @@ msgstr ""
 msgid "Next:"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignStage.tsx
+msgid "Next: {missionTitle}"
+msgstr ""
+
 #: src/career/pages/CareerPage.tsx
 msgid "next: {nextMission}"
 msgstr ""
@@ -31466,6 +31479,7 @@ msgstr ""
 msgid "not started"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignShelf.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Not started"
 msgstr ""
@@ -32724,6 +32738,10 @@ msgstr ""
 msgid "Open another file"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignStage.tsx
+msgid "Open anyway"
+msgstr ""
+
 #: src/runlite/pages/components/RunHud.tsx
 msgid "Open arsenal"
 msgstr ""
@@ -33215,6 +33233,7 @@ msgstr ""
 msgid "other"
 msgstr ""
 
+#: src/campaign/pages/components/GameSwitcher.tsx
 #: src/content/mapAggregate.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
@@ -33751,6 +33770,10 @@ msgstr ""
 msgid "Pause at each look"
 msgstr ""
 
+#: src/campaign/pages/components/StageBackdrop.tsx
+msgid "Pause backdrop video"
+msgstr ""
+
 #: src/sound/SoundSettings.tsx
 msgid "Pause music"
 msgstr ""
@@ -34284,6 +34307,10 @@ msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Play as"
+msgstr ""
+
+#: src/campaign/pages/components/StageBackdrop.tsx
+msgid "Play backdrop video"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -41643,6 +41670,7 @@ msgstr ""
 msgid "Star twinkle, nebulae and other decorative touches. Sound has its own settings page."
 msgstr ""
 
+#: src/campaign/pages/components/CampaignStage.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
