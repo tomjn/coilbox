@@ -18,6 +18,7 @@
 //!   from the decompiled map's own `mapinfo.lua` is not new in this sense.
 //! - A value the file already has is not written, so the file keeps its own
 //!   precision and whatever it computes. [`mapinfo_read`] does the comparing.
+//! - Set or removed when the Other settings section says so: any other key.
 //! - Everything else in an existing file is left exactly as it was.
 
 use std::path::{Path, PathBuf};
@@ -26,6 +27,7 @@ use coilbox_springlua::SpringLua;
 use serde::{Deserialize, Serialize};
 
 use crate::luapatch::{apply, index_keys, remove, Key, Mode, Val};
+use crate::mapinfo_settings::SettingEdit;
 use crate::{mapinfo, mapinfo_read, smf};
 
 /// A team's start position, in elmos.
@@ -123,6 +125,9 @@ pub struct WriteOpts {
     /// lighting and water.
     #[serde(default)]
     pub seed_from: Option<String>,
+    /// The Other settings section's changes.
+    #[serde(default)]
+    pub other: Vec<SettingEdit>,
 }
 
 #[derive(Debug)]
@@ -447,6 +452,19 @@ pub fn edits(
                 });
             }
         }
+    }
+
+    // Last, so a removal wins over a new file's default.
+    for change in &opts.other {
+        let path = change.path.iter().map(|k| n(k)).collect();
+        out.push(match &change.value {
+            Some(value) => Edit::Put {
+                path,
+                val: value.to_val(),
+                mode: Mode::Set,
+            },
+            None => Edit::Remove { path },
+        });
     }
     out
 }
@@ -826,6 +844,7 @@ mod tests {
             max_height: Some(480.0),
             info: MapinfoForm::default(),
             seed_from: None,
+            other: Vec::new(),
         }
     }
 

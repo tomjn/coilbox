@@ -17,6 +17,7 @@ mod luapatch;
 mod map_doc;
 mod mapinfo;
 mod mapinfo_read;
+mod mapinfo_settings;
 mod mapinfo_write;
 mod metal_image;
 mod metal_layout;
@@ -1149,6 +1150,26 @@ async fn mc_read_mapinfo_form(dir: String) -> CliResult {
     }
 }
 
+/// `mc_read_mapinfo_settings` reads the settings at `paths`, and the `custom`
+/// entries, of the `mapinfo.lua` a write into `dir` starts from. Returns
+/// `{ settings }`.
+#[tauri::command]
+async fn mc_read_mapinfo_settings(
+    dir: String,
+    seed_from: Option<String>,
+    paths: Vec<Vec<String>>,
+) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        mapinfo_settings::read(Path::new(&dir), seed_from.as_deref(), &paths)
+    })
+    .await
+    {
+        Ok(Ok(settings)) => CliResult::ok(json!({ "settings": settings })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("mapinfo task failed: {e}")),
+    }
+}
+
 /// `mc_write_mapinfo` — write `<outDir>/mapinfo.lua` for a map `mc_compile` just
 /// built. Creates the file, or patches the one already there so every field the
 /// page does not own survives. Returns `{ path, created, changed }`.
@@ -2030,6 +2051,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_compile,
             mc_read_teams,
             mc_read_mapinfo_form,
+            mc_read_mapinfo_settings,
             mc_write_mapinfo,
             mc_write_skybox,
             mc_write_minimap,

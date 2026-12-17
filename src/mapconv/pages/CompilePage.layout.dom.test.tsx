@@ -157,7 +157,7 @@ afterEach(() => {
 });
 
 describe("the settings panel", () => {
-  it("holds every section in order, with Playability last", () => {
+  it("holds every section in order, with Other settings last", () => {
     setup();
     const titles = panel()
       .getAllByRole("heading")
@@ -179,6 +179,7 @@ describe("the settings panel", () => {
       "Symmetry",
       "Files",
       "Playability",
+      "Other settings",
     ]);
   });
 });

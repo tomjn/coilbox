@@ -2,6 +2,597 @@
   "generatedBy": "scripts/build-engine-mapinfo-keys.mjs",
   "engine": "2026.09.01",
   "source": "rts/Map/MapInfo.cpp",
+  "keys": [
+    {
+      "key": "atmosphere.cloudColor",
+      "type": "float3",
+      "default": [1, 1, 1]
+    },
+    {
+      "key": "atmosphere.cloudDensity",
+      "type": "number",
+      "default": 0.5
+    },
+    {
+      "key": "atmosphere.fluidDensity",
+      "type": "number"
+    },
+    {
+      "key": "atmosphere.fogColor",
+      "type": "float3",
+      "default": [0.7, 0.7, 0.8]
+    },
+    {
+      "key": "atmosphere.fogEnd",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "atmosphere.fogStart",
+      "type": "number",
+      "default": 0.1
+    },
+    {
+      "key": "atmosphere.maxWind",
+      "type": "number",
+      "default": 25
+    },
+    {
+      "key": "atmosphere.minWind",
+      "type": "number",
+      "default": 5
+    },
+    {
+      "key": "atmosphere.skyAxisAngle",
+      "type": "float4"
+    },
+    {
+      "key": "atmosphere.skyBox",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "atmosphere.skyColor",
+      "type": "float3",
+      "default": [0.1, 0.15, 0.7]
+    },
+    {
+      "key": "atmosphere.sunColor",
+      "type": "float3",
+      "default": [1, 1, 1]
+    },
+    {
+      "key": "author",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "autoShowMetal",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "description",
+      "type": "text"
+    },
+    {
+      "key": "extractorRadius",
+      "type": "number",
+      "default": 500
+    },
+    {
+      "key": "grass.bladeAngle",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "grass.bladeColor",
+      "type": "float3",
+      "default": [0.1, 0.4, 0.1]
+    },
+    {
+      "key": "grass.bladeHeight",
+      "type": "number",
+      "default": 4.5
+    },
+    {
+      "key": "grass.bladeWaveScale",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "grass.bladeWidth",
+      "type": "number",
+      "default": 0.7
+    },
+    {
+      "key": "grass.maxStrawsPerTurf",
+      "type": "number",
+      "default": 150
+    },
+    {
+      "key": "gravity",
+      "type": "number",
+      "default": 130
+    },
+    {
+      "key": "lighting.groundAmbientColor",
+      "type": "float3",
+      "default": [0.5, 0.5, 0.5]
+    },
+    {
+      "key": "lighting.groundDiffuseColor",
+      "type": "float3",
+      "default": [0.5, 0.5, 0.5]
+    },
+    {
+      "key": "lighting.groundShadowDensity",
+      "type": "number",
+      "default": 0.8
+    },
+    {
+      "key": "lighting.groundSpecularColor",
+      "type": "float3",
+      "default": [0.1, 0.1, 0.1]
+    },
+    {
+      "key": "lighting.specularExponent",
+      "type": "number",
+      "default": 100
+    },
+    {
+      "key": "lighting.sunDir",
+      "type": "float4",
+      "default": [0, 1, 2, 1]
+    },
+    {
+      "key": "lighting.unitAmbientColor",
+      "type": "float3",
+      "default": [0.4, 0.4, 0.4]
+    },
+    {
+      "key": "lighting.unitDiffuseColor",
+      "type": "float3",
+      "default": [0.7, 0.7, 0.7]
+    },
+    {
+      "key": "lighting.unitShadowDensity",
+      "type": "number",
+      "default": 0.8
+    },
+    {
+      "key": "lighting.unitSpecularColor",
+      "type": "float3"
+    },
+    {
+      "key": "maphardness",
+      "type": "number",
+      "default": 100
+    },
+    {
+      "key": "maxMetal",
+      "type": "number",
+      "default": 0.02
+    },
+    {
+      "key": "notDeformable",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "pfs.qtpfsConstants.layersPerUpdate",
+      "type": "number",
+      "default": 5
+    },
+    {
+      "key": "pfs.qtpfsConstants.maxNodeDepth",
+      "type": "number",
+      "default": 16
+    },
+    {
+      "key": "pfs.qtpfsConstants.maxNodesSearched",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "pfs.qtpfsConstants.maxRelativeNodesSearched",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "pfs.qtpfsConstants.maxSpeedModVal",
+      "type": "number",
+      "default": 2
+    },
+    {
+      "key": "pfs.qtpfsConstants.maxTeamSearches",
+      "type": "number",
+      "default": 25
+    },
+    {
+      "key": "pfs.qtpfsConstants.minNodeSizeX",
+      "type": "number",
+      "default": 8
+    },
+    {
+      "key": "pfs.qtpfsConstants.minNodeSizeZ",
+      "type": "number",
+      "default": 8
+    },
+    {
+      "key": "pfs.qtpfsConstants.minSpeedModVal",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "pfs.qtpfsConstants.numSpeedModBins",
+      "type": "number",
+      "default": 10
+    },
+    {
+      "key": "resources.detailNormalTex",
+      "type": "text"
+    },
+    {
+      "key": "resources.detailTex",
+      "type": "text"
+    },
+    {
+      "key": "resources.grassBladeTex",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "resources.grassShadingTex",
+      "type": "text"
+    },
+    {
+      "key": "resources.lightEmissionTex",
+      "type": "text"
+    },
+    {
+      "key": "resources.parallaxHeightTex",
+      "type": "text"
+    },
+    {
+      "key": "resources.skyReflectModTex",
+      "type": "text"
+    },
+    {
+      "key": "resources.specularTex",
+      "type": "text"
+    },
+    {
+      "key": "resources.splatDetailNormalDiffuseAlpha",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "resources.splatDetailNormalTex.alpha",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "resources.splatDetailNormalTex1",
+      "type": "text"
+    },
+    {
+      "key": "resources.splatDetailNormalTex2",
+      "type": "text"
+    },
+    {
+      "key": "resources.splatDetailNormalTex3",
+      "type": "text"
+    },
+    {
+      "key": "resources.splatDetailNormalTex4",
+      "type": "text"
+    },
+    {
+      "key": "resources.splatDetailTex",
+      "type": "text"
+    },
+    {
+      "key": "resources.splatDistrTex",
+      "type": "text"
+    },
+    {
+      "key": "smf.grassmapTex",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "smf.maxHeight",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "smf.metalmapTex",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "smf.minHeight",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "smf.minimapTex",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "smf.typemapTex",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "sound.passfilter.gainhf",
+      "type": "number"
+    },
+    {
+      "key": "sound.passfilter.gainlf",
+      "type": "number"
+    },
+    {
+      "key": "sound.preset",
+      "type": "text",
+      "default": "default"
+    },
+    {
+      "key": "splats.texMults",
+      "type": "float4",
+      "default": [1, 1, 1, 1]
+    },
+    {
+      "key": "splats.texScales",
+      "type": "float4",
+      "default": [0.02, 0.02, 0.02, 0.02]
+    },
+    {
+      "key": "terrainTypes.*.hardness",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "terrainTypes.*.moveSpeeds.hover",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "terrainTypes.*.moveSpeeds.kbot",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "terrainTypes.*.moveSpeeds.ship",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "terrainTypes.*.moveSpeeds.tank",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "terrainTypes.*.name",
+      "type": "text",
+      "default": "Default"
+    },
+    {
+      "key": "terrainTypes.*.receiveTracks",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "tidalStrength",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "voidAlphaMin",
+      "type": "number",
+      "default": 0.9
+    },
+    {
+      "key": "voidGround",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "voidWater",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "water.absorb",
+      "type": "float3",
+      "default": [0, 0, 0]
+    },
+    {
+      "key": "water.ambientFactor",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "water.baseColor",
+      "type": "float3",
+      "default": [0, 0, 0]
+    },
+    {
+      "key": "water.blurBase",
+      "type": "number",
+      "default": 2
+    },
+    {
+      "key": "water.blurExponent",
+      "type": "number",
+      "default": 1.5
+    },
+    {
+      "key": "water.causticsResolution",
+      "type": "number",
+      "default": 75
+    },
+    {
+      "key": "water.causticsStrength",
+      "type": "number",
+      "default": 0.08
+    },
+    {
+      "key": "water.damage",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "water.diffuseColor",
+      "type": "float3",
+      "default": [1, 1, 1]
+    },
+    {
+      "key": "water.diffuseFactor",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "water.fluidDensity",
+      "type": "number"
+    },
+    {
+      "key": "water.foamTexture",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "water.forceRendering",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "water.fresnelMax",
+      "type": "number",
+      "default": 0.8
+    },
+    {
+      "key": "water.fresnelMin",
+      "type": "number",
+      "default": 0.2
+    },
+    {
+      "key": "water.fresnelPower",
+      "type": "number",
+      "default": 4
+    },
+    {
+      "key": "water.minColor",
+      "type": "float3",
+      "default": [0, 0, 0]
+    },
+    {
+      "key": "water.normalTexture",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "water.numTiles",
+      "type": "number",
+      "default": 4
+    },
+    {
+      "key": "water.perlinAmplitude",
+      "type": "number",
+      "default": 0.9
+    },
+    {
+      "key": "water.perlinLacunarity",
+      "type": "number",
+      "default": 3
+    },
+    {
+      "key": "water.perlinStartFreq",
+      "type": "number",
+      "default": 8
+    },
+    {
+      "key": "water.planeColor",
+      "type": "float3",
+      "default": [0, 0.4, 0]
+    },
+    {
+      "key": "water.reflectionDistortion",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "water.repeatX",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "water.repeatY",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "water.shoreWaves",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "water.specularColor",
+      "type": "float3"
+    },
+    {
+      "key": "water.specularFactor",
+      "type": "number",
+      "default": 1
+    },
+    {
+      "key": "water.specularPower",
+      "type": "number",
+      "default": 20
+    },
+    {
+      "key": "water.surfaceAlpha",
+      "type": "number",
+      "default": 0.55
+    },
+    {
+      "key": "water.surfaceColor",
+      "type": "float3",
+      "default": [0.75, 0.8, 0.85]
+    },
+    {
+      "key": "water.texture",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "water.waveFoamDistortion",
+      "type": "number",
+      "default": 0.05
+    },
+    {
+      "key": "water.waveFoamIntensity",
+      "type": "number",
+      "default": 0.5
+    },
+    {
+      "key": "water.waveLength",
+      "type": "number",
+      "default": 0.15
+    },
+    {
+      "key": "water.waveOffsetFactor",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "water.windSpeed",
+      "type": "number",
+      "default": 1
+    }
+  ],
   "warned": [
     {
       "key": "atmosphere.skyDir",

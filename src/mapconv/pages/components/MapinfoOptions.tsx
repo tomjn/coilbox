@@ -15,13 +15,15 @@ import {
 } from "../../mapinfoForm";
 
 /** A colour that is the default until the user picks one, with a way back. */
-function ColourField({
+export function ColourField({
   label,
   value,
   fallback,
   onChange,
   disabled,
+  resettable = true,
 }: {
+  resettable?: boolean;
   label: string;
   value: string;
   fallback: string;
@@ -40,7 +42,7 @@ function ColourField({
           disabled={disabled}
         />
       </Field>
-      {value !== "" && (
+      {resettable && value !== "" && (
         <Button
           variant="ghost"
           size="icon"

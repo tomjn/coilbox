@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 /**
- * Generate the list of mapinfo.lua keys the engine warns about, for the map
+ * Generate the lists of mapinfo.lua keys the engine reads, for the Compile
+ * page's Other settings section (issue #6091), and warns about, for the map
  * page's compatibility report (issue #4565).
  *
  * The engine reads mapinfo.lua in rts/Map/MapInfo.cpp, and a key it no longer
@@ -15,6 +16,10 @@
  * through a table it cannot resolve, throws: either means the parser moved and
  * a key could be missing from the list.
  *
+ * A read whose key is not a string literal throws too, unless it is one of the
+ * numbered or list reads named in `UNNAMED`. The sound filter keys are read by
+ * name from a table in EFXPresets.cpp, so they are taken from there.
+ *
  * Only `git show` reads the checkout. It is never checked out or fetched.
  *
  * Run: bun run mapinfo:keys
@@ -26,6 +31,35 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SOURCE = "rts/Map/MapInfo.cpp";
+const SOUND_SOURCE = "rts/System/Sound/OpenAL/EFXPresets.cpp";
+
+const TYPES = {
+  String: "text",
+  Float: "number",
+  Int: "number",
+  Bool: "bool",
+  Float3: "float3",
+  Float4: "float4",
+};
+
+/** Reads with no literal key, as `table.Getter(argument`. */
+const UNNAMED = new Set([
+  // The `resources` textures, added below from the array the loop reads.
+  "mapResTable.String(pair.second",
+  // The default water caustics, a list of texture names.
+  "caustics.String(i",
+  // `splatDetailNormalTex` entries, added below as numbered keys.
+  "table.String(key",
+  // `.smf` tile files, which the compile names.
+  "smfTable.String(key",
+  // The sound filter, read by name from `SOUND_SOURCE`.
+  "filterTable.Float(name",
+  "filterTable.Float3(name",
+  "filterTable.Bool(name",
+]);
+
+/** The splat distribution has a channel for each of this many normal textures. */
+const SPLAT_CHANNELS = 4;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TAG = readFileSync(
@@ -112,15 +146,112 @@ for (const m of code.matchAll(/LOG_L\s*\(\s*L_(DEPRECATED|WARNING)\b/g)) {
 if (warned.length === 0)
   throw new Error(`${SOURCE}: no warned keys found, the parse is wrong`);
 
+/** The literal default in a getter's second argument, or `undefined`. */
+function literal(type, src) {
+  if (src === undefined) return undefined;
+  const num = (s) =>
+    /^-?(\d+\.?\d*|\.\d+)f?$/.test(s) ? Number(s.replace(/f$/, "")) : undefined;
+  if (type === "text") return /^"([^"\\]*)"$/.exec(src)?.[1];
+  if (type === "number") return num(src);
+  if (type === "bool")
+    return src === "true" ? true : src === "false" ? false : undefined;
+  const list = /^float[34]\s*\(([^()]*)\)$/.exec(src)?.[1];
+  const parts = list?.split(",").map((s) => num(s.trim()));
+  return parts?.length === Number(type.slice(-1)) &&
+    parts.every((v) => v !== undefined)
+    ? parts
+    : undefined;
+}
+
+/** `name` under the section `table` reads, or `null` for another file. */
+function pathIn(table, name) {
+  const section =
+    table === "mapInfoParser.GetRoot()" ? "" : sections.get(table);
+  if (section === undefined)
+    throw new Error(`${SOURCE}: ${name} is read from unknown ${table}`);
+  if (section === null) return null;
+  return section === "" ? name : `${section}.${name}`;
+}
+
+const keys = new Map();
+function addKey(key, type, fallback) {
+  if (keys.has(key)) return;
+  keys.set(key, {
+    key,
+    type,
+    ...(fallback === undefined ? {} : { default: fallback }),
+  });
+}
+
+const GETTER = "Get(String|Float3|Float4|Float|Int|Bool)\\s*\\(";
+const reads = new RegExp(
+  `(mapInfoParser\\.GetRoot\\(\\)|\\b\\w+)\\s*(?:\\.|->)\\s*${GETTER}`,
+  "g",
+);
+let matched = 0;
+for (const m of code.matchAll(reads)) {
+  const [call, table, getter] = m;
+  matched++;
+  // The arguments run to the bracket that closes the call.
+  const args = [""];
+  for (let i = m.index + call.length, depth = 0; ; i++) {
+    const c = code[i];
+    if (c === ")" && depth === 0) break;
+    if (c === "(" || c === "{") depth++;
+    if (c === ")" || c === "}") depth--;
+    if (c === "," && depth === 0) args.push("");
+    else args[args.length - 1] += c;
+  }
+  const [arg, rest] = args.map((a) => a.trim());
+  const name = /^"([^"]+)"$/.exec(arg)?.[1];
+  if (name === undefined) {
+    if (UNNAMED.has(`${table}.${getter}(${arg}`)) continue;
+    // `resTable`'s own lists are not mapinfo.lua.
+    if (sections.get(table) === null) continue;
+    throw new Error(`${SOURCE}: ${table}.Get${getter}(${arg}) has no name`);
+  }
+  const key = pathIn(table, name);
+  if (key !== null) addKey(key, TYPES[getter], literal(TYPES[getter], rest));
+}
+const getters = code.match(new RegExp(`(\\.|->)\\s*${GETTER}`, "g"));
+if (getters.length !== matched)
+  throw new Error(
+    `${SOURCE}: ${getters.length} reads but ${matched} were parsed`,
+  );
+
+if (sections.get("mapResTable") !== "resources")
+  throw new Error(`${SOURCE}: mapResTable no longer reads resources`);
+const textures = [...code.matchAll(/\{\s*&smf\.\w+\s*,\s*"(\w+)"\s*\}/g)];
+if (textures.length === 0)
+  throw new Error(`${SOURCE}: the resources texture array was not found`);
+for (const [, name] of textures) addKey(`resources.${name}`, "text");
+
+if (sections.get("sdnTexTable") !== "resources.splatDetailNormalTex")
+  throw new Error(`${SOURCE}: sdnTexTable no longer reads the splat normals`);
+for (let i = 1; i <= SPLAT_CHANNELS; i++)
+  addKey(`resources.splatDetailNormalTex${i}`, "text");
+
+if (!/filterTable\.GetType\(name\)/.test(code))
+  throw new Error(`${SOURCE}: the sound filter is no longer read by name`);
+const filters = [
+  ...show(SOUND_SOURCE).matchAll(/alFilterParamToName\[\w+\]\s*=\s*"(\w+)"/g),
+];
+if (filters.length === 0)
+  throw new Error(`${SOUND_SOURCE}: no sound filter names found`);
+for (const [, name] of filters) addKey(`sound.passfilter.${name}`, "number");
+
 warned.sort((a, b) => a.key.localeCompare(b.key));
 const out = {
   generatedBy: "scripts/build-engine-mapinfo-keys.mjs",
   engine: TAG,
   source: SOURCE,
+  keys: [...keys.values()].sort((a, b) => a.key.localeCompare(b.key)),
   warned,
 };
 writeFileSync(
   join(here, "..", "src", "data", "engineMapInfoKeys.json"),
   `${JSON.stringify(out, null, 2)}\n`,
 );
-console.log(`wrote ${warned.length} warned mapinfo keys from ${TAG}`);
+console.log(
+  `wrote ${keys.size} mapinfo keys, ${warned.length} warned, from ${TAG}`,
+);

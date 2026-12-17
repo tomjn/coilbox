@@ -416,6 +416,7 @@ return mapinfo
             max_height: Some(100.0),
             info,
             seed_from: None,
+            other: Vec::new(),
         }
     }
 

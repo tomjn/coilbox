@@ -30,6 +30,7 @@ import {
   Pickaxe,
   Play,
   Shapes,
+  SlidersHorizontal,
   Square,
   Sun,
   Sunrise,
@@ -71,6 +72,7 @@ import {
   type LogLine,
   type MapAppearance,
   type MapinfoRead,
+  type MapinfoSetting,
   mcCancel,
   mcCompile,
   mcFileStamps,
@@ -80,6 +82,7 @@ import {
   mcProbe,
   mcReadMapinfo,
   mcReadMapinfoForm,
+  mcReadMapinfoSettings,
   mcReadMetalLayout,
   mcReadSkybox,
   mcReadTeams,
@@ -129,6 +132,7 @@ import {
   toMapinfoForm,
   withFormAppearance,
 } from "../mapinfoForm";
+import { LOOKUP_PATHS, toSettingEdits } from "../mapinfoSettings";
 import { mapNameFromDir } from "../mapName";
 import {
   deleteSpot,
@@ -201,6 +205,7 @@ import {
 } from "./components/mapDetailTexture";
 import { MAP_TOOLS, SELECT_TOOL_ID } from "./components/mapTools";
 import { MetalToolProvider } from "./components/metalToolContext";
+import { OtherSettings } from "./components/OtherSettings";
 import { PathField } from "./components/PathField";
 import {
   CompiledPlayability,
@@ -344,7 +349,8 @@ type SectionKey =
   | "starts"
   | "symmetry"
   | "files"
-  | "playability";
+  | "playability"
+  | "other";
 
 /** The section each source image a texture's folder can supply sits in. */
 const SOURCE_SECTION: Record<
@@ -974,6 +980,7 @@ export default function CompilePage() {
             outSuffix: compiled.outSuffix,
             info: toMapinfoForm(mapinfo),
             seedFrom: mapinfoSeed ?? undefined,
+            other: toSettingEdits(mapinfo.other),
           },
         }),
       );
@@ -1465,6 +1472,34 @@ export default function CompilePage() {
       live = false;
     };
   }, [outDir, filesVersion]);
+  // What the file Write mapinfo.lua starts from sets, for Other settings.
+  const [otherFile, setOtherFile] = useState<{
+    settings: MapinfoSetting[];
+    error: string | null;
+  }>({ settings: [], error: null });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
+  useEffect(() => {
+    setOtherFile({ settings: [], error: null });
+    if (!outDir) return;
+    let live = true;
+    Promise.resolve()
+      .then(() =>
+        mcReadMapinfoSettings({
+          dir: outDir,
+          seedFrom: mapinfoSeed ?? undefined,
+          paths: LOOKUP_PATHS,
+        }),
+      )
+      .then((r) => {
+        if (live) setOtherFile({ settings: r.settings, error: null });
+      })
+      .catch((e) => {
+        if (live) setOtherFile({ settings: [], error: errorText(e) });
+      });
+    return () => {
+      live = false;
+    };
+  }, [outDir, mapinfoSeed, filesVersion]);
   const typedInfo = toMapinfoForm(mapinfo);
   const maxMetal =
     typedInfo.maxMetal ?? folderInfo?.maxMetal ?? NUMBER_DEFAULTS.maxMetal;
@@ -2639,6 +2674,27 @@ export default function CompilePage() {
                         <Trans>Compile the map to check it.</Trans>
                       </p>
                     )}
+                  </Section>
+                  <Section
+                    title={t`Other settings`}
+                    icon={SlidersHorizontal}
+                    {...section("other")}
+                  >
+                    <div className="space-y-4">
+                      {otherFile.error && (
+                        <p className="break-words text-sm text-destructive">
+                          {otherFile.error}
+                        </p>
+                      )}
+                      <OtherSettings
+                        file={otherFile.settings}
+                        edits={mapinfo.other}
+                        onChange={(other) =>
+                          setMapinfo((m) => ({ ...m, other }))
+                        }
+                        disabled={running}
+                      />
+                    </div>
                   </Section>
                 </div>
               </aside>
