@@ -4,14 +4,14 @@
  * detail, whatever map was open before (#6190).
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
-  waitFor,
 } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultGroundDetail } from "../groundDetail";
 import { defaultMapinfoDraft } from "../mapinfoForm";
 import CompilePage from "./CompilePage";
@@ -203,7 +203,20 @@ const OLD = {
   ground: defaultGroundDetail,
 };
 
-afterEach(cleanup);
+/**
+ * Runs the debounced draft write. The timers are faked, so a busy machine
+ * cannot make the test read the draft before it is written.
+ */
+const settle = () => act(() => vi.advanceTimersByTimeAsync(500));
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe("starting a new project after another map", () => {
   it("drops the old name, start positions and ground detail", async () => {
@@ -219,7 +232,8 @@ describe("starting a new project after another map", () => {
     );
     fireEvent.click(screen.getByRole("link", { name: "projects" }));
     fireEvent.click(screen.getByRole("button", { name: "make blank" }));
-    await waitFor(() => expect(m.draft.outSuffix).toBe("Flat"));
+    await settle();
+    expect(m.draft.outSuffix).toBe("Flat");
     expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
     expect(m.draft.ground).toBeUndefined();
   });
