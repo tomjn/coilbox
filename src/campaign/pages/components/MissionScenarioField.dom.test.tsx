@@ -33,11 +33,13 @@ vi.mock("@picoframe/frame", async (original) => ({
   useDrawer: () => ({ open: vi.fn(), close: vi.fn() }),
 }));
 
+import { MemoryRouter } from "react-router";
 import { newScenario } from "@/scenario/create";
 import type { Scenario } from "@/scenario/model";
 import { attachScenario } from "../../missionScenario";
 import type { CampaignMission } from "../../model";
 import { MissionScenarioField } from "./MissionScenarioField";
+import { PresetPickerDrawer } from "./PresetPickerDrawer";
 
 /** A scenario with one zone whose name says which version of it this is. */
 function versioned(zoneName: string, updatedAt: string): Scenario {
@@ -265,5 +267,41 @@ describe("a preset's setup for a mission already written (issue #6235)", () => {
     );
 
     expect(screen.queryByRole("button", { name: "Use preset" })).toBeNull();
+  });
+});
+
+describe("the empty preset list's wording (issue #6260)", () => {
+  const sentence = (tail: string) => (_: string, el: Element | null) =>
+    el?.tagName === "P" &&
+    (el.textContent ?? "").startsWith("No skirmish presets yet.") &&
+    (el.textContent ?? "").endsWith(tail);
+
+  it("tells the mission editor to use the preset there", () => {
+    useScenarios.mockReturnValue({ scenarios: [], loading: false });
+    useSkirmishPresets.mockReturnValue({ presets: [] });
+    render(
+      <MemoryRouter>
+        <MissionScenarioField mission={mission} onChange={() => {}} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Use preset" }));
+
+    expect(
+      screen.getByText(sentence("save it as a preset, then use it here.")),
+    ).toBeTruthy();
+  });
+
+  it("keeps telling the add mission drawer to attach it as a mission", () => {
+    render(
+      <MemoryRouter>
+        <PresetPickerDrawer presets={[]} onPick={() => {}} asMission />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByText(
+        sentence("save it as a preset, then attach it here as a mission."),
+      ),
+    ).toBeTruthy();
   });
 });

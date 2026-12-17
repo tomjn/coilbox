@@ -641,6 +641,7 @@ export default function CampaignEditPage() {
       content: (
         <PresetPickerDrawer
           presets={presets}
+          asMission
           initialGameName={
             campaign.missions.length === 0 ? presetGame : undefined
           }

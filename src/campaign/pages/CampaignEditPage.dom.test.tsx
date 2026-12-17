@@ -1802,6 +1802,24 @@ describe("adding another mission from the end of the list", () => {
     });
   });
 
+  // Issue #6260. This drawer adds a mission, so its empty list says to attach.
+  it("tells the Add mission drawer to attach a preset as a mission", () => {
+    show([mission()]);
+    const buttons = screen.getAllByRole("button", { name: "From preset" });
+    fireEvent.click(buttons[buttons.length - 1]);
+
+    const { content } = drawerOpen.mock.calls[0][0] as {
+      content: Parameters<typeof render>[0];
+    };
+    cleanup();
+    render(<MemoryRouter>{content}</MemoryRouter>);
+
+    expect(
+      screen.getByText(/^No skirmish presets yet\./, { selector: "p" })
+        .textContent,
+    ).toMatch(/then attach it here as a mission\.$/);
+  });
+
   it("opens the same scenario picker the header button opens", () => {
     show([mission()]);
     const buttons = screen.getAllByRole("button", { name: "From scenario" });

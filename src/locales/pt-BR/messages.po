@@ -37221,6 +37221,10 @@ msgstr "Nenhuma predefinição de escaramuça salva ainda. Salve uma em Um jogad
 msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then attach it here as a mission."
 msgstr "Nenhuma predefinição de escaramuça ainda. Configure um jogo na tela <0>Jogar → Um jogador</0> e salve como predefinição, depois anexe aqui como missão."
 
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then use it here."
+msgstr ""
+
 #: src/content/pages/components/AiRecordSection.tsx
 #, fuzzy
 msgid "No skirmishes against AI yet. Games from campaign, Conquest and Warpath are not counted here."
