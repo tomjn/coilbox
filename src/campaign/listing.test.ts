@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { LoadedScenario } from "../scenario/storage";
 import type { LoadedCampaign } from "./campaigns";
 import {
   campaignFallbackMap,
@@ -410,6 +411,7 @@ describe("groupCampaigns", () => {
         groupCampaigns(
           loaded,
           played({ first: at(5), second: at(6), none: at(8) }),
+          [],
         ),
       ),
     ).toEqual([
@@ -428,6 +430,7 @@ describe("groupCampaigns", () => {
         shipped("theirs", "SplinterFaction 0.2.08", []),
       ],
       unplayed,
+      [],
     );
     expect(shape(groups)).toEqual([
       ["SplinterFaction 0.2.07", ["mine", "theirs"]],
@@ -446,6 +449,7 @@ describe("groupCampaigns", () => {
         listed("other", ["A"], { updatedAt: at(2) }),
       ],
       unplayed,
+      [],
     );
     expect(shape(groups)).toEqual([["A", ["other", "one", "two"]]]);
   });
@@ -455,7 +459,7 @@ describe("groupCampaigns", () => {
     first.campaign.lineageId = "elsewhere";
     const second = shipped("chapter-2", "A", []);
     second.campaign.requires = [{ id: "chapter-1", title: "" }];
-    expect(shape(groupCampaigns([second, first], unplayed))).toEqual([
+    expect(shape(groupCampaigns([second, first], unplayed, []))).toEqual([
       ["A", ["chapter-1", "chapter-2"]],
     ]);
   });
@@ -470,8 +474,82 @@ describe("groupCampaigns", () => {
     const groups = groupCampaigns(
       [loop("after", "x", 3), loop("x", "y", 2), loop("y", "x", 1)],
       unplayed,
+      [],
     );
     expect(shape(groups)).toEqual([["A", ["x", "after", "y"]]]);
+  });
+
+  const scenario = (
+    id: string,
+    gameName: string,
+    origin?: string,
+  ): LoadedScenario => ({
+    source: origin === undefined ? "local" : "game",
+    origin:
+      origin === undefined
+        ? undefined
+        : { gameName: origin, archivePath: "a", folder: "f", loose: false },
+    scenario: { id, setup: { gameName } } as LoadedScenario["scenario"],
+  });
+  const scenarios = (groups: ReturnType<typeof groupCampaigns>) =>
+    groups.map((g) => [
+      g.game,
+      g.campaigns.map((l) => l.campaign.id),
+      g.scenarios.map((l) => l.scenario.id),
+    ]);
+
+  it("joins scenarios to their game at any version, in the order given", () => {
+    const groups = groupCampaigns([listed("mine", ["BAR 1.0"])], unplayed, [
+      scenario("newer", "BAR 2.0"),
+      scenario("older", "BAR 1.0"),
+    ]);
+    expect(scenarios(groups)).toEqual([
+      ["BAR 1.0", ["mine"], ["newer", "older"]],
+    ]);
+  });
+
+  it("puts a game's scenario with the game that ships it", () => {
+    const groups = groupCampaigns([], unplayed, [
+      scenario("theirs", "Zero-K 1", "BAR 2.0"),
+      scenario("mine", "BAR 1.0"),
+    ]);
+    expect(scenarios(groups)).toEqual([["BAR 2.0", [], ["theirs", "mine"]]]);
+  });
+
+  it("puts games with only scenarios after the rest, by name, and no game last", () => {
+    const groups = groupCampaigns(
+      [listed("none", []), listed("played", ["Zero-K"])],
+      played({ played: at(5), none: at(8) }),
+      [
+        scenario("unset", ""),
+        scenario("s", "SplinterFaction 0.2"),
+        scenario("m", "Metal Factions v2"),
+      ],
+    );
+    expect(scenarios(groups)).toEqual([
+      ["Zero-K", ["played"], []],
+      ["Metal Factions v2", [], ["m"]],
+      ["SplinterFaction 0.2", [], ["s"]],
+      [null, ["none"], ["unset"]],
+    ]);
+  });
+
+  it("orders scenario-only games by their names without versions", () => {
+    const groups = groupCampaigns([], unplayed, [
+      scenario("b", "Tech $VERSION"),
+      scenario("a", "Tech Annihilation 1"),
+    ]);
+    expect(groups.map((g) => g.game)).toEqual([
+      "Tech $VERSION",
+      "Tech Annihilation 1",
+    ]);
+  });
+
+  it("keeps a game with scenarios and no campaigns behind one never played", () => {
+    const groups = groupCampaigns([listed("new", ["Zed"])], unplayed, [
+      scenario("s", "Alpha"),
+    ]);
+    expect(groups.map((g) => g.game)).toEqual(["Zed", "Alpha"]);
   });
 });
 

@@ -10,6 +10,7 @@ import { campaignGame, campaignSourceBadge } from "../../listing";
 import { shownMissions } from "../../release";
 import { type CampaignStatus, missionsWon } from "../../status";
 import { answersTo, canBypassLock } from "../../unlock";
+import { useCampaignArt } from "../../useCampaignArt";
 import { useBuilderOn } from "./CampaignLockNotice";
 import { CampaignProgressBar } from "./CampaignProgressBar";
 import { PlaythroughsButton } from "./PlaythroughsDrawer";
@@ -36,6 +37,7 @@ export function CampaignStage({
   ref: Ref<HTMLElement>;
 }) {
   const { campaign } = loaded;
+  const art = useCampaignArt(loaded, "stage");
   const { state } = status;
   const game = campaignGame(loaded);
   const badge = campaignSourceBadge(loaded);
@@ -55,7 +57,14 @@ export function CampaignStage({
 
   return (
     <>
-      <StageBackdrop loaded={loaded} />
+      <StageBackdrop
+        picture={{
+          key: campaign.id,
+          art,
+          playback: campaign.backgroundPlayback,
+          onError: art?.onError,
+        }}
+      />
       <section
         ref={ref}
         aria-label={campaign.title}
