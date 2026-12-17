@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { isReady } from "../scenario/release";
 import type {
   Campaign,
@@ -21,6 +22,10 @@ export function emptyProgressFile(): ProgressFile {
  * because an older build writes `schemaVersion: 1` over an upgraded file. Any
  * other entry is a version 1 record and becomes a single playthrough. Its id is
  * the campaign id, so it is the same on every read until a result saves it.
+ *
+ * A damaged file throws: text that is not a JSON object, or one holding an entry
+ * that cannot be read. Skipping what cannot be read would let the next save
+ * replace it (issue #6207).
  */
 export function readProgressFile(json: string): ProgressFile {
   const file = emptyProgressFile();
@@ -28,15 +33,16 @@ export function readProgressFile(json: string): ProgressFile {
   try {
     parsed = JSON.parse(json);
   } catch {
-    return file;
+    throw new Error(t`progress.json is not valid JSON`);
   }
-  if (!isRecord(parsed)) return file;
-  if (isRecord(parsed.finished)) {
-    file.finished = parsed.finished as Record<string, string>;
+  if (!isRecord(parsed)) {
+    throw new Error(t`progress.json is not a JSON object`);
   }
-  if (!isRecord(parsed.campaigns)) return file;
-  for (const [campaignId, entry] of Object.entries(parsed.campaigns)) {
-    if (!isRecord(entry)) continue;
+  const { campaigns = {}, finished = {} } = parsed;
+  if (!isRecord(campaigns) || !isRecord(finished)) throw damagedEntry();
+  file.finished = finished as Record<string, string>;
+  for (const [campaignId, entry] of Object.entries(campaigns)) {
+    if (!isRecord(entry)) throw damagedEntry();
     if (!Array.isArray(entry.playthroughs)) {
       const record = entry as unknown as CampaignProgress;
       file.campaigns[campaignId] = {
@@ -48,6 +54,7 @@ export function readProgressFile(json: string): ProgressFile {
       continue;
     }
     const { activeId, playthroughs } = entry as unknown as CampaignRuns;
+    if (!playthroughs.every(isRecord)) throw damagedEntry();
     if (playthroughs.length === 0) continue;
     file.campaigns[campaignId] = {
       activeId: playthroughs.some((p) => p.id === activeId)
@@ -57,6 +64,10 @@ export function readProgressFile(json: string): ProgressFile {
     };
   }
   return file;
+}
+
+function damagedEntry(): Error {
+  return new Error(t`progress.json holds an entry that cannot be read`);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

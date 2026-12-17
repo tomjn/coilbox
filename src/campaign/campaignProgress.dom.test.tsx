@@ -6,6 +6,7 @@
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProgressFile } from "./model";
+import { applyVictory } from "./results";
 
 const hoisted = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn() }));
 
@@ -18,7 +19,7 @@ vi.mock("./bindings", () => ({
 afterEach(cleanup);
 
 beforeEach(() => {
-  hoisted.load.mockReset().mockResolvedValue({ json: "" });
+  hoisted.load.mockReset().mockResolvedValue({ json: "{}" });
   hoisted.save.mockReset().mockResolvedValue(undefined);
 });
 
@@ -93,6 +94,17 @@ describe("campaign progress", () => {
     expect(hoisted.save).not.toHaveBeenCalled();
   });
 
+  it("shows an error for a damaged file and writes no mission result over it", async () => {
+    hoisted.load.mockResolvedValue({ json: '{"campaigns":{"c":' });
+    const [one] = await load();
+    await waitFor(() => expect(one().error).toMatch(/progress\.json/));
+
+    await expect(
+      one().update((file) => applyVictory(file, "c", "m")),
+    ).rejects.toThrow(/not been changed/);
+    expect(hoisted.save).not.toHaveBeenCalled();
+  });
+
   it("keeps the earlier progress when a write fails and is tried again", async () => {
     hoisted.load.mockResolvedValue({
       json: JSON.stringify({ campaigns: {}, finished: { old: "then" } }),
@@ -100,7 +112,7 @@ describe("campaign progress", () => {
     const [one, two] = await load();
     await waitFor(() => expect(one().loading).toBe(false));
     // A write that fails part way leaves the file empty on disk.
-    hoisted.load.mockResolvedValue({ json: "" });
+    hoisted.load.mockResolvedValue({ json: "{}" });
     hoisted.save.mockRejectedValueOnce(new Error("disk full"));
 
     await act(async () => {

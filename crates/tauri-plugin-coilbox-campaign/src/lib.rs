@@ -26,6 +26,7 @@ use images::{data_uri_bytes, data_url, reencode_image, ImageKind};
 use picoframe_core::CliResult;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use tauri::{
     plugin::{Builder, TauriPlugin},
@@ -622,15 +623,45 @@ async fn campaign_import(src: String) -> CliResult {
     }
 }
 
+/// The progress document, or the empty one when there is no file yet. A file
+/// that is there and cannot be read is an error, so that it is not taken for a
+/// new player's and saved over (issue #6207).
+fn read_progress(path: &Path) -> Result<String, String> {
+    match std::fs::read_to_string(path) {
+        Ok(json) => Ok(json),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(DEFAULT_PROGRESS.to_string()),
+        Err(e) => Err(format!("could not read {}: {e}", path.display())),
+    }
+}
+
+/// Written beside the file and then renamed over it, so a save that fails part
+/// way leaves the old progress whole.
+fn write_progress(path: &Path, json: &str) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("could not create campaign dir: {e}"))?;
+    }
+    let partial = path.with_extension("json.tmp");
+    std::fs::File::create(&partial)
+        .and_then(|mut file| {
+            file.write_all(json.as_bytes())?;
+            file.sync_all()
+        })
+        .and_then(|()| std::fs::rename(&partial, path))
+        .map_err(|e| {
+            let _ = std::fs::remove_file(&partial);
+            format!("could not write progress: {e}")
+        })
+}
+
 /// `campaign_progress_load` — the opaque `progress.json`, or an empty default when
-/// it doesn't exist yet.
+/// it doesn't exist yet. See [`read_progress`].
 #[tauri::command]
 async fn campaign_progress_load<R: Runtime>(app: AppHandle<R>) -> CliResult {
-    let json = progress_path(&app)
-        .ok()
-        .and_then(|p| std::fs::read_to_string(p).ok())
-        .unwrap_or_else(|| DEFAULT_PROGRESS.to_string());
-    CliResult::ok(json!({ "json": json }))
+    match progress_path(&app).and_then(|p| read_progress(&p)) {
+        Ok(json) => CliResult::ok(json!({ "json": json })),
+        Err(e) => CliResult::err(e),
+    }
 }
 
 /// `campaign_progress_save` — persist the opaque progress document.
@@ -640,14 +671,9 @@ async fn campaign_progress_save<R: Runtime>(app: AppHandle<R>, json: String) -> 
         Ok(p) => p,
         Err(e) => return CliResult::err(e),
     };
-    if let Some(parent) = path.parent() {
-        if let Err(e) = std::fs::create_dir_all(parent) {
-            return CliResult::err(format!("could not create campaign dir: {e}"));
-        }
-    }
-    match std::fs::write(&path, json) {
+    match write_progress(&path, &json) {
         Ok(()) => CliResult::ok(json!({})),
-        Err(e) => CliResult::err(format!("could not write progress: {e}")),
+        Err(e) => CliResult::err(e),
     }
 }
 
@@ -712,6 +738,56 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_missing_progress_file_reads_as_the_empty_document() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("campaign").join("progress.json");
+        assert_eq!(read_progress(&path), Ok(DEFAULT_PROGRESS.to_string()));
+    }
+
+    #[test]
+    fn a_progress_file_that_cannot_be_read_is_an_error() {
+        let tmp = tempfile::tempdir().unwrap();
+        // A folder exists at the path and cannot be read as a file.
+        let path = tmp.path().join("progress.json");
+        std::fs::create_dir(&path).unwrap();
+        assert!(read_progress(&path).is_err());
+    }
+
+    #[test]
+    fn a_saved_progress_file_reads_back_with_nothing_left_beside_it() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("campaign").join("progress.json");
+        write_progress(&path, "first").unwrap();
+        write_progress(&path, "second").unwrap();
+        assert_eq!(read_progress(&path), Ok("second".to_string()));
+        assert_eq!(
+            std::fs::read_dir(path.parent().unwrap()).unwrap().count(),
+            1
+        );
+    }
+
+    #[test]
+    fn a_save_that_cannot_write_its_temporary_file_keeps_the_old_progress() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("progress.json");
+        std::fs::write(&path, "old").unwrap();
+        std::fs::create_dir(tmp.path().join("progress.json.tmp")).unwrap();
+
+        assert!(write_progress(&path, "new").is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "old");
+    }
+
+    #[test]
+    fn a_save_that_cannot_replace_the_file_leaves_no_temporary_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("progress.json");
+        std::fs::create_dir(&path).unwrap();
+
+        assert!(write_progress(&path, "new").is_err());
+        assert!(!tmp.path().join("progress.json.tmp").exists());
+    }
 
     #[test]
     fn mission_vars_sit_beside_the_demos_folder() {
