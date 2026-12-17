@@ -28,10 +28,12 @@ const {
   launchScenario,
   loadUnitCopies,
   playLaunch,
+  playState,
   progressState,
   resolveCompatTarget,
   saved,
   scanState,
+  setProvenance,
 } = vi.hoisted(() => ({
   composeUnits: vi.fn(),
   detectBattleResult: vi.fn(),
@@ -42,9 +44,12 @@ const {
   launchScenario: vi.fn(),
   loadUnitCopies: vi.fn(),
   playLaunch: vi.fn(),
+  // What `usePlay` says about a launch, set per test.
+  playState: { starting: false, running: false },
   resolveCompatTarget: vi.fn(),
   // Dependency archives the scanned game lacks, set per test.
   scanState: { missingDependencies: undefined as string[] | undefined },
+  setProvenance: vi.fn(),
   // The stored progress document each render starts from, set per test.
   progressState: {
     file: { schemaVersion: 2, campaigns: {}, finished: {} } as unknown,
@@ -85,16 +90,18 @@ vi.mock("../lego/pack", () => ({
   }),
 }));
 
-// The progress store, with the plugin taken out of it. Real React state, so a
-// save re-renders the hook under test exactly as the app's own store does.
+// The progress store, with the plugin taken out of it. `progressState.file` is
+// the stored file, and real React state re-renders the hook under test after an
+// update exactly as the app's own store does.
 vi.mock("./campaigns", () => ({
   useCampaignProgress: () => {
     const [progress, setProgress] = useState(progressState.file);
-    const save = useCallback(async (next: unknown) => {
-      saved.push(next);
-      setProgress(next);
+    const update = useCallback(async (change: (file: unknown) => unknown) => {
+      progressState.file = change(progressState.file);
+      saved.push(progressState.file);
+      setProgress(progressState.file);
     }, []);
-    return { progress, save, loading: false, error: null, refresh: vi.fn() };
+    return { progress, update, loading: false, error: null, refresh: vi.fn() };
   },
 }));
 
@@ -126,7 +133,7 @@ vi.mock("../content/config", () => ({
 }));
 
 vi.mock("../content/replayUserState", () => ({
-  useReplayUserState: () => ({ setProvenance: vi.fn() }),
+  useReplayUserState: () => ({ setProvenance }),
 }));
 
 vi.mock("../play/config", () => ({
@@ -142,7 +149,7 @@ vi.mock("../play/config", () => ({
 }));
 
 vi.mock("../play/PlayProvider", () => ({
-  usePlay: () => ({ running: false, launch: playLaunch }),
+  usePlay: () => ({ ...playState, launch: playLaunch }),
 }));
 
 import { primeScan } from "../content/config";
@@ -150,7 +157,11 @@ import { toBattleConfig } from "../play/config";
 import { newScenario } from "../scenario/create";
 import type { Difficulty, Scenario } from "../scenario/model";
 import type { Campaign, CampaignMission, ProgressFile } from "./model";
-import { activePlaythrough, readProgressFile } from "./progress";
+import {
+  activePlaythrough,
+  campaignPlaythroughs,
+  readProgressFile,
+} from "./progress";
 import { useMissionRun } from "./run";
 
 /** A progress file holding these records, one playthrough each. */
@@ -260,6 +271,8 @@ beforeEach(() => {
   installedAtlases.folders = [];
   playLaunch.mockReset();
   playLaunch.mockResolvedValue({ exitCode: null });
+  playState.starting = false;
+  playState.running = false;
   resolveCompatTarget.mockReset();
   resolveCompatTarget.mockResolvedValue({ kind: "off" });
   detectBattleResult.mockReset();
@@ -746,5 +759,257 @@ describe("a campaign mission's persistent vars", () => {
       vars: { rescued: 99 },
     }));
     expect(activePlaythrough(next, "c1")?.vars).toEqual({ rescued: 4 });
+  });
+});
+
+describe("the playthrough a mission was launched from", () => {
+  const win = () => {
+    launchScenario.mockResolvedValue({
+      ok: true,
+      config: { myPlayerName: "Player" },
+      exitCode: 0,
+    });
+    detectBattleResult.mockResolvedValue({
+      outcome: "victory",
+      replay: { path: "/w/demos/m1.sdfz", filename: "m1.sdfz" },
+    });
+  };
+
+  async function play() {
+    const { campaign, mission } = campaignWith(flat());
+    const two = {
+      ...campaign,
+      missions: [mission, { ...mission, id: "m2" }],
+    };
+    const { result } = renderHook(() => useMissionRun(two, mission));
+    await act(async () => {
+      await result.current.start();
+    });
+    await waitFor(() => expect(result.current.phase).toBe("victory"));
+    // Read from the playthrough that was launched, which has `m1` won.
+    expect(result.current.nextMission?.id).toBe("m2");
+    return saved.at(-1) as ProgressFile;
+  }
+
+  it("tags a first attempt with the id the result is then saved under", async () => {
+    win();
+
+    const next = await play();
+    const id = activePlaythrough(next, "c1")?.id;
+    expect(id).toBeTruthy();
+    expect(setProvenance).toHaveBeenCalledWith("m1.sdfz", {
+      mode: "campaign",
+      campaignId: "c1",
+      missionId: "m1",
+      playthroughId: id,
+    });
+  });
+
+  it("takes the result, on top of what changed during the game", async () => {
+    progressState.file = progressAt("easy");
+    win();
+    launchScenario.mockImplementation(async () => {
+      // Another playthrough is started and another campaign finished while the
+      // engine runs.
+      const file = progressState.file as ProgressFile;
+      progressState.file = {
+        ...file,
+        campaigns: {
+          c1: {
+            activeId: "new",
+            playthroughs: [
+              ...campaignPlaythroughs(file, "c1"),
+              {
+                id: "new",
+                startedAt: "",
+                updatedAt: "",
+                completedMissionIds: [],
+              },
+            ],
+          },
+        },
+        finished: { other: "then" },
+      };
+      return { ok: true, config: { myPlayerName: "Player" }, exitCode: 0 };
+    });
+
+    const next = await play();
+    const [first, second] = campaignPlaythroughs(next, "c1");
+    expect(first.completedMissionIds).toEqual(["m1"]);
+    expect(second.completedMissionIds).toEqual([]);
+    expect(activePlaythrough(next, "c1")?.id).toBe(second.id);
+    expect(next.finished).toEqual({ other: "then" });
+  });
+
+  it("records the campaign as finished from a playthrough no longer active", async () => {
+    progressState.file = progressAt("easy");
+    win();
+    launchScenario.mockImplementation(async () => {
+      const file = progressState.file as ProgressFile;
+      progressState.file = {
+        ...file,
+        campaigns: {
+          c1: {
+            activeId: "new",
+            playthroughs: [
+              ...campaignPlaythroughs(file, "c1"),
+              {
+                id: "new",
+                startedAt: "",
+                updatedAt: "",
+                completedMissionIds: [],
+              },
+            ],
+          },
+        },
+      };
+      return { ok: true, config: { myPlayerName: "Player" }, exitCode: 0 };
+    });
+    const { campaign, mission } = campaignWith(flat());
+    const { result } = renderHook(() => useMissionRun(campaign, mission));
+
+    await act(async () => {
+      await result.current.start();
+    });
+
+    expect((saved.at(-1) as ProgressFile).finished.c1).toBeTruthy();
+  });
+});
+
+describe("while a mission is being launched", () => {
+  it("takes no difficulty choice, so one playthrough gets the win", async () => {
+    let exit: (result: unknown) => void = () => {};
+    launchScenario.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          exit = resolve;
+        }),
+    );
+    detectBattleResult.mockResolvedValue({
+      outcome: "victory",
+      replay: { path: "/w/demos/m1.sdfz", filename: "m1.sdfz" },
+    });
+    const { campaign, mission } = campaignWith(varying());
+    const { result } = renderHook(() => useMissionRun(campaign, mission));
+
+    let started: Promise<void> | undefined;
+    await act(async () => {
+      started = result.current.start();
+    });
+    await waitFor(() => expect(launchScenario).toHaveBeenCalled());
+    expect(result.current.launching).toBe(true);
+
+    await act(async () => {
+      await result.current.setDifficulty("hard");
+    });
+    await act(async () => {
+      exit({ ok: true, config: { myPlayerName: "Player" }, exitCode: 0 });
+      await started;
+    });
+
+    const next = saved.at(-1) as ProgressFile;
+    expect(campaignPlaythroughs(next, "c1")).toHaveLength(1);
+    expect(activePlaythrough(next, "c1")?.completedMissionIds).toEqual(["m1"]);
+    expect(result.current.launching).toBe(false);
+  });
+
+  it("is still under way on a briefing opened again", async () => {
+    let exit: (result: unknown) => void = () => {};
+    launchScenario.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          exit = resolve;
+        }),
+    );
+    const { campaign, mission } = campaignWith(varying());
+    const first = renderHook(() => useMissionRun(campaign, mission));
+
+    let started: Promise<void> | undefined;
+    await act(async () => {
+      started = first.result.current.start();
+    });
+    await waitFor(() => expect(launchScenario).toHaveBeenCalled());
+    first.unmount();
+    const { result } = renderHook(() => useMissionRun(campaign, mission));
+
+    expect(result.current.launching).toBe(true);
+    expect(result.current.canStart).toBe(false);
+    await act(async () => {
+      await result.current.setDifficulty("hard");
+    });
+    expect(saved).toEqual([]);
+
+    await act(async () => {
+      exit({ ok: true, config: { myPlayerName: "Player" }, exitCode: null });
+      await started;
+    });
+    expect(result.current.launching).toBe(false);
+    expect(result.current.canStart).toBe(true);
+  });
+
+  it("is over once a launch is cancelled", async () => {
+    const { campaign, mission } = campaignWith(varying());
+    const { result } = renderHook(() => useMissionRun(campaign, mission));
+
+    await act(async () => {
+      await result.current.start();
+    });
+
+    expect(result.current.launching).toBe(false);
+  });
+
+  it("is over when the player cancels a launch that never settles", async () => {
+    const exits: ((outcome: unknown) => void)[] = [];
+    playLaunch.mockImplementation(
+      () => new Promise((resolve) => exits.push(resolve)),
+    );
+    launchScenario.mockImplementation(
+      async (input: { launch: (config: object) => Promise<object> }) => ({
+        ...(await input.launch({})),
+        ok: true,
+        config: { myPlayerName: "Player" },
+      }),
+    );
+    const { campaign, mission } = campaignWith(varying());
+    const { result, rerender } = renderHook(() =>
+      useMissionRun(campaign, mission),
+    );
+
+    let first: Promise<void> | undefined;
+    await act(async () => {
+      first = result.current.start();
+    });
+    await waitFor(() => expect(exits).toHaveLength(1));
+    playState.starting = true;
+    rerender();
+    expect(result.current.launching).toBe(true);
+
+    // The topbar X: `usePlay` lets go and the promise stays pending.
+    playState.starting = false;
+    rerender();
+    expect(result.current.launching).toBe(false);
+    expect(result.current.canStart).toBe(true);
+
+    let second: Promise<void> | undefined;
+    await act(async () => {
+      second = result.current.start();
+    });
+    await waitFor(() => expect(exits).toHaveLength(2));
+    playState.starting = true;
+
+    // The cancelled launch settling late leaves the second one blocking.
+    await act(async () => {
+      exits[0]({ exitCode: null });
+      await first;
+    });
+    rerender();
+    expect(result.current.launching).toBe(true);
+    expect(result.current.canStart).toBe(false);
+
+    await act(async () => {
+      exits[1]({ exitCode: null });
+      await second;
+    });
+    expect(result.current.launching).toBe(false);
   });
 });

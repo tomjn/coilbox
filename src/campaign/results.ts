@@ -20,31 +20,35 @@ import {
  */
 
 /**
- * Write `change` to the campaign's active playthrough, starting one when there
- * is none. The playthrough is spread rather than rebuilt field by field, so what
- * it carries that has nothing to do with winning, its difficulty, survives a win
- * and a loss.
+ * Write `change` to one of the campaign's playthroughs, the active one when
+ * `playthroughId` is not given, starting it when there is none. Writing to
+ * another one leaves the active one active. The playthrough is spread rather
+ * than rebuilt field by field, so what it carries that has nothing to do with
+ * winning, its difficulty, survives a win and a loss.
  */
-function writeActive(
+function writeRun(
   file: ProgressFile,
   campaignId: string,
+  playthroughId: string | undefined,
   now: string,
   change: (prev: CampaignProgress) => Partial<CampaignProgress>,
 ): ProgressFile {
-  const prev = activePlaythrough(file, campaignId) ?? {
-    id: crypto.randomUUID(),
+  const others = campaignPlaythroughs(file, campaignId);
+  const active = activePlaythrough(file, campaignId);
+  const id = playthroughId ?? active?.id ?? crypto.randomUUID();
+  const prev = others.find((p) => p.id === id) ?? {
+    id,
     startedAt: now,
     completedMissionIds: [],
     updatedAt: "",
   };
   const next = { ...prev, ...change(prev), updatedAt: now };
-  const others = campaignPlaythroughs(file, campaignId);
   return {
     ...file,
     campaigns: {
       ...file.campaigns,
       [campaignId]: {
-        activeId: next.id,
+        activeId: active?.id ?? next.id,
         playthroughs: others.some((p) => p.id === next.id)
           ? others.map((p) => (p.id === next.id ? next : p))
           : [...others, next],
@@ -67,8 +71,9 @@ export function applyVictory(
   missionId: string,
   now: string = new Date().toISOString(),
   vars?: Record<string, number>,
+  playthroughId?: string,
 ): ProgressFile {
-  return writeActive(file, campaignId, now, (prev) => {
+  return writeRun(file, campaignId, playthroughId, now, (prev) => {
     const completed = new Set(prev.completedMissionIds);
     completed.add(missionId);
     const carried =
@@ -95,8 +100,9 @@ export function applyDefeat(
   campaignId: string,
   missionId: string,
   now: string = new Date().toISOString(),
+  playthroughId?: string,
 ): ProgressFile {
-  return writeActive(file, campaignId, now, () => ({
+  return writeRun(file, campaignId, playthroughId, now, () => ({
     lastPlayedMissionId: missionId,
   }));
 }
@@ -131,7 +137,7 @@ export function chooseDifficulty(
   difficulty: Difficulty,
   now: string = new Date().toISOString(),
 ): ProgressFile {
-  return writeActive(file, campaignId, now, () => ({ difficulty }));
+  return writeRun(file, campaignId, undefined, now, () => ({ difficulty }));
 }
 
 /**
@@ -150,17 +156,23 @@ export function campaignFinished(
 
 /**
  * Note the first time the campaign is finished in the file's `finished`
- * record, by lineage. Call after {@link applyVictory}. The entry is written
- * once and never changed or removed, so what a player unlocked stays unlocked.
+ * record, by lineage. Call after {@link applyVictory}, with the playthrough it
+ * wrote to when that may not be the active one. The entry is written once and
+ * never changed or removed, so what a player unlocked stays unlocked.
  */
 export function recordFinished(
   file: ProgressFile,
   campaign: Campaign,
   now: string = new Date().toISOString(),
+  playthroughId?: string,
 ): ProgressFile {
   const lineage = campaignLineage(campaign);
   if (file.finished[lineage]) return file;
-  const played = activePlaythrough(file, campaign.id);
+  const played = playthroughId
+    ? campaignPlaythroughs(file, campaign.id).find(
+        (p) => p.id === playthroughId,
+      )
+    : activePlaythrough(file, campaign.id);
   if (!campaignFinished(campaign, played)) return file;
   return { ...file, finished: { ...file.finished, [lineage]: now } };
 }

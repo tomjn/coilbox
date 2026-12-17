@@ -8,6 +8,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReplayProvenance } from "../../content/replayUserState";
 import type { CampaignMapView } from "../map/CampaignMapView";
 import type { CampaignMapState } from "../map/useCampaignMap";
 import { readProgressFile } from "../progress";
@@ -24,6 +25,7 @@ const h = vi.hoisted(() => ({
   unitUnavailable: false,
   views: [] as unknown[],
   builderOn: false,
+  match: undefined as ((p: ReplayProvenance) => boolean) | undefined,
   requires: undefined as { id: string; title: string }[] | undefined,
 }));
 
@@ -91,6 +93,11 @@ vi.mock("./components/MissionUnfinishedGate", () => ({
 vi.mock("./components/MissionNeedsPanel", () => ({
   MissionNeedsPanel: stub("needs-gate"),
 }));
+vi.mock("./components/RunDifficulty", () => ({
+  RunDifficulty: ({ disabled }: { disabled?: boolean }) => (
+    <button type="button" data-testid="difficulty" disabled={disabled} />
+  ),
+}));
 vi.mock("./components/PhaseCard", () => ({ PhaseCard: stub("phase") }));
 vi.mock("./components/Briefing", () => ({ BriefingProse: stub("prose") }));
 vi.mock("./components/CampaignImage", () => ({ CampaignImage: stub("img") }));
@@ -98,7 +105,10 @@ vi.mock("./components/MissionMediaFields", () => ({
   MissionMediaPlayer: () => null,
 }));
 vi.mock("../../content/pages/components/ReplayHistoryList", () => ({
-  ReplayHistoryList: () => null,
+  ReplayHistoryList: (props: { match: (p: ReplayProvenance) => boolean }) => {
+    h.match = props.match;
+    return null;
+  },
 }));
 vi.mock("../../play/config", () => ({
   usePreferredTarget: () => ({ target: undefined }),
@@ -265,5 +275,33 @@ describe("a locked campaign's briefing", () => {
     open({}, { state: "none" });
     expect(screen.queryByText(/Finish these campaigns/)).toBeNull();
     expect(screen.getByText("Second")).toBeTruthy();
+  });
+});
+
+describe("the briefing's battle history", () => {
+  it("lists the active playthrough's attempts and those with no id", () => {
+    open({}, { state: "none" });
+    const attempt = { mode: "campaign", campaignId: "c1", missionId: "m1" };
+    const listed = (playthroughId?: string) =>
+      h.match?.({ ...attempt, playthroughId } as ReplayProvenance);
+
+    // The record `progressOf` makes takes the campaign's id.
+    expect(listed("c1")).toBe(true);
+    expect(listed()).toBe(true);
+    expect(listed("another")).toBe(false);
+  });
+});
+
+describe("the briefing's difficulty picker", () => {
+  const picker = () => screen.getByTestId("difficulty") as HTMLButtonElement;
+
+  it.each([
+    ["launching", { launching: true }, true],
+    ["running", { running: true }, true],
+    ["waiting", {}, false],
+  ])("is set for a %s mission", (_name, state, disabled) => {
+    h.run = { ...h.run, variesByDifficulty: true, ...state };
+    open({}, { state: "none" });
+    expect(picker().disabled).toBe(disabled);
   });
 });
