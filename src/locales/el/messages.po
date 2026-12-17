@@ -2449,6 +2449,10 @@ msgstr "{count, plural, one {# χάρτης παραλείφθηκε: {list}.} o
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# λεπτό} other {# λεπτά}}"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
+msgstr ""
+
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
 #, fuzzy
@@ -14611,6 +14615,10 @@ msgstr "Κενό"
 msgid "Blank map"
 msgstr ""
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Blank mission"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Blend in (s)"
@@ -18673,6 +18681,7 @@ msgstr "κομήτης"
 msgid "Coming closer"
 msgstr "Πλησιάζει"
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
@@ -22597,6 +22606,7 @@ msgstr "DPS κλιμακωμένο σε κόστος μετάλλου 100, ώσ�
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -24332,6 +24342,7 @@ msgstr "Εκρήξεις"
 msgid "Exponent on the dot product between the scar's projection direction and the terrain normal, used to stop the decal appearing on surfaces it shouldn't. 0 disables the cutoff entirely."
 msgstr "Εκθέτης στο εσωτερικό γινόμενο ανάμεσα στην κατεύθυνση προβολής του σημαδιού και το κανονικό διάνυσμα του εδάφους, που εμποδίζει το decal να εμφανίζεται σε επιφάνειες όπου δεν πρέπει. Το 0 απενεργοποιεί εντελώς την αποκοπή."
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
@@ -35265,6 +35276,10 @@ msgstr "Νέοι χάρτες"
 msgid "new maps go here"
 msgstr "οι νέοι χάρτες πηγαίνουν εδώ"
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "New mission"
+msgstr ""
+
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "New model"
@@ -40150,6 +40165,10 @@ msgstr "Ή φιλοξενήστε δική σας αίθουσα. Δεν χρε�
 #, fuzzy
 msgid "Or one of the common ones"
 msgstr "Ή μία από τις συνηθισμένες"
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Or start with a blank one."
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy

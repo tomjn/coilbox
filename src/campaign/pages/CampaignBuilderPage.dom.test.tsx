@@ -34,14 +34,26 @@ const {
   useCampaigns,
   campaignDelete,
   campaignExport,
+  campaignImport,
   campaignSave,
   campaignImageRead,
 } = vi.hoisted(() => ({
   useCampaigns: vi.fn(),
   campaignDelete: vi.fn(async () => ({})),
-  campaignExport: vi.fn(async () => ({})),
-  campaignSave: vi.fn(async () => ({})),
+  campaignExport: vi.fn(async (_args: { json: string; dest: string }) => ({})),
+  campaignImport: vi.fn(async (_args: { src: string }) => ({ json: "" })),
+  campaignSave: vi.fn(async (_args: { id: string; json: string }) => ({})),
   campaignImageRead: vi.fn(async () => ({ dataUrl: "data:image/png;base64," })),
+}));
+// What an import asks the install gate for, answered as all installed.
+const { resolving } = vi.hoisted(() => ({
+  resolving: { requirements: [] as { label: string }[] },
+}));
+vi.mock("../../content/useResolveContent", () => ({
+  useResolveContent: (requirements: { label: string }[]) => {
+    resolving.requirements = requirements;
+    return { resolved: true, loading: false, missing: [] };
+  },
 }));
 vi.mock("../campaigns", () => ({
   useCampaigns,
@@ -51,6 +63,7 @@ vi.mock("../bindings", async () => ({
   ...(await vi.importActual<Record<string, unknown>>("../bindings")),
   campaignDelete,
   campaignExport,
+  campaignImport,
   campaignSave,
   campaignImageRead,
 }));
@@ -63,10 +76,11 @@ vi.mock("../scenarioMedia", async () => ({
 }));
 
 // Export picks its destination with the OS file dialog.
-const { save } = vi.hoisted(() => ({
+const { save, open } = vi.hoisted(() => ({
   save: vi.fn(async () => "/tmp/Beachhead.json"),
+  open: vi.fn(async () => ""),
 }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ save, open: vi.fn() }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ save, open }));
 
 const { preferredTarget, legoScratchRemove } = vi.hoisted(() => ({
   preferredTarget: {
@@ -98,6 +112,7 @@ vi.mock("./components/CampaignImage", () => ({
 
 import type { LoadedCampaign } from "../campaigns";
 import type { Campaign, CampaignMission } from "../model";
+import { parseCampaignExport, wrapCampaignForExport } from "../transfer";
 import CampaignBuilderPage from "./CampaignBuilderPage";
 
 function campaignNamed(
@@ -632,5 +647,93 @@ describe("what a campaign row says", () => {
     expect(
       link.querySelectorAll("a, button, input, select, textarea, [tabindex]"),
     ).toHaveLength(0);
+  });
+});
+
+describe("sharing missions that are not Ready (issue #6214)", () => {
+  const soon = { status: "soon", players: "locked" } as const;
+
+  /** A blank mission, as the editor's button adds one, between two others. */
+  const half = campaignNamed("half", "Half made", {
+    missions: [
+      mission("BAR", "Comet Catcher"),
+      {
+        ...mission("", ""),
+        id: "blank",
+        release: soon,
+        snapshot: {
+          participants: [],
+          gameName: "",
+          mapName: "",
+          startPosType: 0,
+          modOptionValues: {},
+        },
+      },
+      {
+        ...mission("Unreleased", "Elsewhere"),
+        release: { status: "draft", players: "hidden" },
+      },
+    ],
+  });
+
+  const exportFromMenu = (title: string) => {
+    openMenuByKeyboard(title);
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: /Export/ }), {
+      key: "Enter",
+    });
+  };
+
+  it("says what the file holds before exporting, and keeps every mission", async () => {
+    show([{ campaign: half, source: "local" }]);
+    exportFromMenu("Half made");
+
+    expect(opened.map((o) => o.title)).toEqual(["Export campaign"]);
+    expect(save).not.toHaveBeenCalled();
+
+    cleanup();
+    render(opened[0].content);
+    expect(screen.getByText(/^2 missions are not Ready\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+
+    await vi.waitFor(() => expect(campaignExport).toHaveBeenCalled());
+    const { json } = campaignExport.mock.calls[0][0];
+    const read = parseCampaignExport(json);
+    expect(read?.campaign.missions.map((m) => m.release)).toEqual([
+      undefined,
+      soon,
+      { status: "draft", players: "hidden" },
+    ]);
+  });
+
+  it("exports at once when every mission is Ready", async () => {
+    show([local]);
+    exportFromMenu("Beachhead");
+
+    await vi.waitFor(() => expect(campaignExport).toHaveBeenCalled());
+    expect(opened).toEqual([]);
+  });
+
+  it("imports a blank mission without asking for its game or map", async () => {
+    open.mockResolvedValue("/tmp/half.json");
+    campaignImport.mockResolvedValue({
+      json: JSON.stringify(wrapCampaignForExport(half, undefined, [])),
+    });
+    show([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    await screen.findByText("Editing this campaign");
+
+    // Only the Ready mission's game and map are asked for.
+    expect(resolving.requirements.map((r) => r.label)).toEqual([
+      "BAR",
+      "Comet Catcher",
+    ]);
+    const stored = JSON.parse(campaignSave.mock.calls[0][0].json) as Campaign;
+    expect(stored.missions.map((m) => m.snapshot.gameName)).toEqual([
+      "BAR",
+      "",
+      "Unreleased",
+    ]);
+    expect(stored.missions[1].release).toEqual(soon);
   });
 });

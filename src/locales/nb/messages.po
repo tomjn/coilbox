@@ -2449,6 +2449,10 @@ msgstr "{count, plural, one {# kart ble hoppet over: {list}.} other {# kart ble 
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minutt} other {# minutter}}"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
+msgstr ""
+
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
 #, fuzzy
@@ -14611,6 +14615,10 @@ msgstr "Tom"
 msgid "Blank map"
 msgstr ""
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Blank mission"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Blend in (s)"
@@ -18673,6 +18681,7 @@ msgstr "komet"
 msgid "Coming closer"
 msgstr "Nærmer seg"
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
@@ -22597,6 +22606,7 @@ msgstr "DPS skalert til en metallkostnad på 100, så enheter med ulik kostnad k
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -24332,6 +24342,7 @@ msgstr "Eksplosjoner"
 msgid "Exponent on the dot product between the scar's projection direction and the terrain normal, used to stop the decal appearing on surfaces it shouldn't. 0 disables the cutoff entirely."
 msgstr "Eksponent på prikkproduktet mellom arrets projeksjonsretning og terrengnormalen, brukt for å hindre at dekalen dukker opp på flater den ikke skal. 0 slår av grensen helt."
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
@@ -35265,6 +35276,10 @@ msgstr "Nye kart"
 msgid "new maps go here"
 msgstr "nye kart havner her"
 
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "New mission"
+msgstr ""
+
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "New model"
@@ -40150,6 +40165,10 @@ msgstr "Eller vær vert for et eget rom. Det trenger ingen server og ingen konto
 #, fuzzy
 msgid "Or one of the common ones"
 msgstr "Eller en av de vanlige"
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Or start with a blank one."
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy

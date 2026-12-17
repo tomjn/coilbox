@@ -2,7 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useDrawer } from "@picoframe/frame";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { Download, Loader2, Lock, Plus, RefreshCw } from "lucide-react";
+import { Download, Loader2, Lock, Plus, RefreshCw, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
@@ -276,6 +276,30 @@ export default function CampaignBuilderPage() {
     }
   };
 
+  // The file keeps every mission, so an author is told before exporting one
+  // that is not Ready (issue #6214).
+  const startExport = (campaign: Campaign) => {
+    const unreleased =
+      campaign.missions.length - readyMissions(campaign).length;
+    if (unreleased === 0) {
+      void exportCampaign(campaign);
+      return;
+    }
+    drawer.open({
+      title: t`Export campaign`,
+      width: "24rem",
+      content: (
+        <UnreleasedExportForm
+          count={unreleased}
+          onExport={() => {
+            drawer.close();
+            void exportCampaign(campaign);
+          }}
+        />
+      ),
+    });
+  };
+
   return (
     <div className="flex flex-col gap-5 p-4">
       <PageHeader
@@ -409,7 +433,7 @@ export default function CampaignBuilderPage() {
                   editable={!readOnly}
                   deletable={!readOnly}
                   onDuplicate={() => void duplicate(campaign)}
-                  onExport={() => void exportCampaign(campaign)}
+                  onExport={() => startExport(campaign)}
                   onDelete={() => remove(campaign.id)}
                 />
               </li>
@@ -430,6 +454,30 @@ export default function CampaignBuilderPage() {
           onCancel={() => setPendingCampaign(null)}
         />
       )}
+    </div>
+  );
+}
+
+/** What an export holding missions that are not Ready says before it goes. */
+function UnreleasedExportForm({
+  count,
+  onExport,
+}: {
+  count: number;
+  onExport: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm">
+        {plural(count, {
+          one: "# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.",
+          other:
+            "# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.",
+        })}
+      </p>
+      <Button className="gap-1.5" onClick={onExport}>
+        <Upload className="size-4" aria-hidden="true" /> <Trans>Export</Trans>
+      </Button>
     </div>
   );
 }
