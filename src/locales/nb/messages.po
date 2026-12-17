@@ -14558,6 +14558,10 @@ msgstr "svart røyk"
 msgid "Blank"
 msgstr "Tom"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Blank map"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Blend in (s)"
@@ -23230,6 +23234,10 @@ msgstr "Ellipsoide"
 msgid "elmos"
 msgstr "elmo"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "elmos above the sea"
+msgstr ""
+
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
 #: src/multiplayer/admin/BansSection.tsx
@@ -27107,6 +27115,10 @@ msgstr "Bakke"
 msgid "Ground ambient"
 msgstr "Omgivelseslys på bakken"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Ground colour"
+msgstr ""
+
 #: src/content/engineSettingText.ts
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Ground detail"
@@ -27127,6 +27139,10 @@ msgstr "Bakkeglimt"
 #, fuzzy
 msgid "Ground friction"
 msgstr "Bakkefriksjon"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Ground height"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27492,6 +27508,7 @@ msgstr "høyde"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #, fuzzy
@@ -28701,6 +28718,10 @@ msgstr "Bilde"
 msgid "Image {0} of {1}."
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Image files"
+msgstr ""
+
 #: src/campaign/pages/components/CampaignImage.tsx
 #, fuzzy
 msgid "Image from game files"
@@ -29083,6 +29104,10 @@ msgstr "I spillet"
 #, fuzzy
 msgid "In game widget"
 msgstr "Widget i spillet"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "in map size units"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "In milliseconds."
@@ -34487,6 +34512,10 @@ msgstr "Navn eller nøkkel"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Name the map, pick where its folder goes and its texture."
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Name the map, pick where its folder goes, its size and its ground."
 msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -50241,6 +50270,10 @@ msgstr "Start erobring"
 msgid "Start editing"
 msgstr "Begynn å redigere"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Start from"
+msgstr ""
+
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Start from the starter"
@@ -62061,6 +62094,7 @@ msgid "width"
 msgstr "bredde"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"

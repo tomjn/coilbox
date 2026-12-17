@@ -32,6 +32,7 @@ permissions = [
   "allow-mc-write-gadget-handler",
   "allow-mc-install-map",
   "allow-mc-create-project",
+  "allow-mc-create-blank-project",
   "allow-mc-read-map-doc",
   "allow-mc-write-map-doc",
   "allow-mc-read-metal-layout",
