@@ -1,36 +1,26 @@
-import { t as coreT } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button, useDrawer } from "@picoframe/frame";
+import { Button } from "@picoframe/frame";
 import { Download, Loader2, Play } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ReleaseBadge } from "@/campaign/pages/components/ReleaseBadge";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
-import { useUnitsyncScan } from "@/content/config";
 import { useImportParam } from "@/deeplink/useImportParam";
 import { useOneShotParam } from "@/deeplink/useOneShotParam";
-import { useWriteRoot } from "@/downloads/config";
-import { fetchNewestRecoil } from "@/downloads/engineInstall";
 import { useRecordHubImport } from "@/hub/imports";
 import { notify } from "@/notify/notify";
-import { usePreferredTarget } from "@/play/config";
-import { skirmishEngineOffer } from "@/play/engineOffer";
-import { useLaunchContent } from "@/play/LaunchContentProvider";
-import { launchRequirements } from "@/play/launchContent";
-import { usePlay } from "@/play/PlayProvider";
 import {
   EmptyState,
   ErrorBanner,
   SkeletonList,
 } from "../../content/pages/components/states";
-import { type ScenarioLaunchBlock, scenarioLaunchBlock } from "../launch";
+import { addressProblem } from "../addressProblem";
 import { isSetUp, scenarioContents } from "../listing";
 import type { Scenario } from "../model";
 import { scenarioRoute } from "../scenarios";
-import type { LoadedScenario } from "../storage";
 import { useListedScenarios } from "../useListedScenarios";
+import { type ScenarioDownload, useScenarioPlay } from "../useScenarioPlay";
 import { ScenarioImportButton } from "./components/ScenarioImportButton";
-import { ScenarioTestDrawer } from "./components/ScenarioTestDrawer";
 
 /**
  * The player-facing list of standalone scenarios: every released one that is set
@@ -58,47 +48,7 @@ export default function ScenariosPage() {
   // dropped, because a game's own mission is badged with the game and plays out
   // of that game's archive (issue #2160).
   const { scenarios, listed, loading, error } = useListedScenarios();
-  const {
-    target,
-    loading: targetLoading,
-    refresh: refreshTarget,
-  } = usePreferredTarget();
-  const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
-  const play = usePlay();
-  const { ensureContent } = useLaunchContent();
-  const writeRoot = useWriteRoot();
-  // The scenario whose download is open. One check runs at a time, so one
-  // button is busy at a time.
-  const [downloading, setDownloading] = useState<string | null>(null);
-  // The engine to offer when none is installed, which is the same newest Recoil
-  // release the skirmish page offers (issue #3365). Fetched only when needed.
-  const noEngine = !targetLoading && !target;
-  const [newestEngine, setNewestEngine] = useState<{
-    loaded: boolean;
-    version: string | null;
-  }>({ loaded: false, version: null });
-  useEffect(() => {
-    if (!noEngine) return;
-    let cancelled = false;
-    fetchNewestRecoil()
-      .then(({ release }) => {
-        if (!cancelled)
-          setNewestEngine({ loaded: true, version: release?.version ?? null });
-      })
-      .catch(() => {
-        if (!cancelled) setNewestEngine({ loaded: true, version: null });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [noEngine]);
-  const engineOffer = skirmishEngineOffer({
-    hasTarget: !noEngine,
-    targetLoading,
-    writeRoot,
-    newestEngine,
-  });
-  const drawer = useDrawer();
+  const { check, openPlay } = useScenarioPlay();
   // A confirmed `coilbox://import` deep link carrying a scenario code lands
   // here, because this page is not advanced-gated and the builder is. It names
   // the hub item it came from when the hub browse screen started it (#1368).
@@ -129,65 +79,6 @@ export default function ScenariosPage() {
     }
   };
 
-  // The same refusal the drawer's button carries, shown a step earlier so the
-  // player does not open a drawer to find out they cannot play anything.
-  const blockFor = (scenario: Scenario): ScenarioLaunchBlock | null =>
-    scenarioLaunchBlock({
-      scenario,
-      hasEngine: targetLoading || !!target,
-      games: scan.data?.games ?? null,
-      maps: scan.data?.maps ?? null,
-      running: play.running,
-      reader: "player",
-      scanError: scan.error,
-    });
-
-  // Fetch what the row is missing through the shared launch check (issue
-  // #3367). The scenario's own archive is never asked for: it is generated, so
-  // the requirements are the base game and the map. Once everything is
-  // installed the page reads its own scan again, which is what turns the row
-  // playable without a reload.
-  const download = async (scenario: Scenario, block: ScenarioLaunchBlock) => {
-    if (block.kind !== "download") return;
-    const name = scenario.name;
-    setDownloading(scenario.id);
-    try {
-      const check = await ensureContent({
-        requirements: launchRequirements({
-          engineVersion: block.needs.engine
-            ? engineOffer.kind === "download"
-              ? engineOffer.version
-              : undefined
-            : undefined,
-          game: block.needs.game,
-          map: block.needs.map,
-        }),
-        target,
-        title: t`Download what ${name} needs`,
-      });
-      if (!check.ready) return;
-      await refreshTarget();
-      await scan.run(true);
-    } finally {
-      setDownloading(null);
-    }
-  };
-
-  const openPlay = (loaded: LoadedScenario) => {
-    const name = loaded.scenario.name;
-    return drawer.open({
-      title: t`Play ${name}`,
-      width: "32rem",
-      content: (
-        <ScenarioTestDrawer
-          scenario={loaded.scenario}
-          origin={loaded.origin}
-          mode="play"
-        />
-      ),
-    });
-  };
-
   // Opening one scenario by address (issue #1372, `scenarioRoute`): the same
   // drawer its row's Play button opens, so a link and the row end in the same
   // place. Waits for the list, and says what happened when the id names a
@@ -200,19 +91,13 @@ export default function ScenariosPage() {
     if (!openScenarioId || loading) return;
     if (opened.current === openScenarioId) return;
     opened.current = openScenarioId;
-    const found = scenarios.find((l) => l.scenario.id === openScenarioId);
-    const warn = (title: string) => void notify({ title, level: "warning" });
-    if (!found) {
-      warn(t`That scenario isn't here any more. It may have been deleted.`);
-    } else if (found.scenario.release) {
-      warn(t`That scenario is not released yet.`);
-    } else if (!isSetUp(found.scenario)) {
-      warn(
-        t`That scenario names no game and map, so there is nothing to play yet.`,
-      );
-    } else {
-      void openPlay(found);
+    const problem = addressProblem(scenarios, openScenarioId);
+    if (problem) {
+      void notify({ title: problem, level: "warning" });
+      return;
     }
+    const found = scenarios.find((l) => l.scenario.id === openScenarioId);
+    if (found) void openPlay(found);
   }, [openScenarioId, loading, scenarios]);
 
   return (
@@ -239,14 +124,7 @@ export default function ScenariosPage() {
       ) : (
         <ul className="flex flex-col gap-2">
           {listed.map((loaded) => {
-            // An unreleased one has nothing to play, so nothing blocks it.
-            const block = loaded.scenario.release
-              ? null
-              : blockFor(loaded.scenario);
-            // An engine is only offered once a version to fetch is known.
-            const offered =
-              block?.kind === "download" &&
-              (!block.needs.engine || engineOffer.kind === "download");
+            const { blocker, download } = check(loaded.scenario);
             return (
               <li key={loaded.scenario.id}>
                 <ScenarioCard
@@ -256,17 +134,8 @@ export default function ScenariosPage() {
                       ? loaded.origin?.gameName
                       : undefined
                   }
-                  blocker={block?.reason ?? null}
-                  download={
-                    block && offered
-                      ? {
-                          label: downloadLabel(block),
-                          busy: downloading === loaded.scenario.id,
-                          disabled: downloading !== null,
-                          onClick: () => download(loaded.scenario, block),
-                        }
-                      : null
-                  }
+                  blocker={blocker}
+                  download={download}
                   onPlay={() => openPlay(loaded)}
                 />
               </li>
@@ -291,12 +160,7 @@ function ScenarioCard({
   /** Why it cannot be played right now, or null. */
   blocker: string | null;
   /** A download that would unblock it, when one can. */
-  download: {
-    label: string;
-    busy: boolean;
-    disabled: boolean;
-    onClick: () => void;
-  } | null;
+  download: ScenarioDownload | null;
   onPlay: () => void;
 }) {
   const { release, setup } = scenario;
@@ -352,13 +216,4 @@ function ScenarioCard({
       </div>
     </div>
   );
-}
-
-/** What the download button says, from what it fetches. */
-function downloadLabel(block: ScenarioLaunchBlock): string {
-  if (block.kind !== "download") return "";
-  const { engine, game, map } = block.needs;
-  if (engine) return coreT`Download engine`;
-  if (game && map) return coreT`Download game and map`;
-  return game ? coreT`Download game` : coreT`Download map`;
 }
