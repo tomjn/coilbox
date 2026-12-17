@@ -242,14 +242,49 @@ describe("our own relayed battle", () => {
   });
 });
 
-// The host left the battle room during the game, so the sidecar carrying it
-// looks like one left behind. It is not.
-it("does not call the relay under a running game left over", async () => {
-  play.running = true;
-  play.relayed = true;
-  leftRunning.mockResolvedValue({ relaying: true, bytesPerSecond: 0 });
-  await draw();
-  expect(pill()).toBeNull();
+// No hosting route is recorded after the host leaves the room during the game,
+// or after the page reloads. The sidecar carrying the game looks like one left
+// behind and is not, so there is the figure and nothing to press.
+describe("a relayed game with no hosted battle", () => {
+  beforeEach(() => {
+    play.running = true;
+    play.relayed = true;
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: 41984 });
+    leftRunning.mockResolvedValue({ relaying: true, bytesPerSecond: 41984 });
+  });
+
+  const nothingToPress = () => {
+    expect(screen.queryAllByRole("button")).toEqual([]);
+    expect(leftRunning).not.toHaveBeenCalledTimes(2);
+  };
+
+  it("says what the relay is carrying, as plain text", async () => {
+    await draw();
+    expect(screen.getByTitle(RELAY_CARRYING_DETAIL).textContent).toBe(
+      "Relaying 41 KB/s",
+    );
+
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: 0 });
+    await aSecondLater();
+    expect(screen.getByTitle(RELAY_CARRYING_DETAIL).textContent).toBe(
+      "Relay running, no traffic",
+    );
+    nothingToPress();
+  });
+
+  it("keeps the figure when the host leaves the room mid-game", async () => {
+    recordHostingRoute(KEY, "relay");
+    await draw();
+    expect(screen.getByRole("button", { name: "Go to battle" })).toBeTruthy();
+
+    await act(async () => {
+      recordHostingRoute(KEY, null);
+    });
+    expect(screen.getByTitle(RELAY_CARRYING_DETAIL).textContent).toBe(
+      "Relaying 41 KB/s",
+    );
+    nothingToPress();
+  });
 });
 
 describe("a relay an earlier coilbox left running", () => {

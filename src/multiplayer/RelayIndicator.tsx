@@ -37,15 +37,18 @@ import { relayPingLabel, useRelayPing } from "./relayPing";
  * (issue #2062). The first used to be a word in the battle room's header, gone
  * the moment the host looked anywhere else, and the second a pill with nothing
  * to press (issue #2074).
+ *
+ * A relayed game can outlast the hosted battle, when the host leaves the room or
+ * the page reloads. Its figure then shows as plain text (issue #6210).
  */
 export default function RelayIndicator() {
   const { running, relayed } = usePlay();
   // The connection whose battle goes through the relay, which need not be the
   // one in focus once several servers are open (issue #2844).
   const hostingKey = useRelayHostingKey();
-  const ours = useOurRelay(hostingKey !== null);
-  const leftover = useRelayLeftRunning(ours !== null);
   const playingThroughIt = running && relayed;
+  const ours = useOurRelay(hostingKey !== null || playingThroughIt);
+  const leftover = useRelayLeftRunning(ours !== null);
   if (ours && hostingKey) {
     return (
       <OurRelay
@@ -55,8 +58,18 @@ export default function RelayIndicator() {
       />
     );
   }
-  // A host who left the room during the game has a relay that looks left
-  // behind, and it is carrying the game they are in.
+  // With no hosted battle the relay looks left behind. Under a relayed game it
+  // is carrying that game, so there is nothing to go to or close.
+  if (ours && playingThroughIt) {
+    return (
+      <span
+        title={relayCarryingDetail()}
+        className="px-3 py-1 text-xs font-medium text-muted-foreground"
+      >
+        {relayCarryingLabel(ours.bytesPerSecond)}
+      </span>
+    );
+  }
   if (leftover && !playingThroughIt) {
     return <LeftRelay bytesPerSecond={leftover.bytesPerSecond} />;
   }
@@ -83,18 +96,18 @@ const WARM_PILL =
   "flex animate-pulse items-center gap-1.5 rounded-full bg-orange-500/15 px-3 py-1 text-xs font-medium text-orange-600 hover:bg-orange-500/25 motion-reduce:animate-none dark:text-orange-400";
 
 /**
- * The relay carrying the battle this coilbox is hosting, asked once a second
- * while `hosting` is true, and not at all otherwise.
+ * The relay carrying this coilbox's battle or game, asked once a second while
+ * `ours` is true, and not at all otherwise.
  *
- * `hosting` is the route the last battle opened on, which the hosting form
- * records only once a battle is open and leaving it clears. So an ordinary
- * session never asks, and a relayed one asks for as long as the backend says
- * the relay is there and stops the moment it is not.
+ * `ours` is a hosted battle on the relay route, which the hosting form records
+ * only once a battle is open and leaving it clears, or a relayed game that is
+ * running. So an ordinary session never asks, and a relayed one asks for as long
+ * as the backend says the relay is there and stops the moment it is not.
  */
-function useOurRelay(hosting: boolean): OurCarrying | null {
+function useOurRelay(ours: boolean): OurCarrying | null {
   const [relay, setRelay] = useState<OurCarrying | null>(null);
   useEffect(() => {
-    if (!hosting) {
+    if (!ours) {
       setRelay(null);
       return;
     }
@@ -126,7 +139,7 @@ function useOurRelay(hosting: boolean): OurCarrying | null {
       live = false;
       clearTimeout(asking);
     };
-  }, [hosting]);
+  }, [ours]);
   return relay;
 }
 
