@@ -269,6 +269,7 @@ function show(
   missions: CampaignMission[],
   stored: Scenario[] = [],
   art: Partial<Campaign> = {},
+  storedSource?: "local",
 ) {
   useCampaigns.mockReturnValue({
     campaigns: [{ campaign: campaign(missions, art), source: "local" }],
@@ -276,7 +277,7 @@ function show(
     error: null,
   });
   useScenarios.mockReturnValue({
-    scenarios: stored.map((scenario) => ({ scenario })),
+    scenarios: stored.map((scenario) => ({ scenario, source: storedSource })),
     loading: false,
   });
   render(
@@ -3153,6 +3154,9 @@ describe("a mission that is not Ready, in the editor (issue #6214)", () => {
     show(
       [{ ...scenarioMission(asAttached), release: soon }],
       [{ ...asStored, release: { status: "draft", players: "hidden" } }],
+      {},
+      // The author's own, which is offered for a new copy however unfinished.
+      "local",
     );
 
     fireEvent.click(screen.getByRole("button", { name: UPDATE }));
