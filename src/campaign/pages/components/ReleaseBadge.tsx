@@ -9,7 +9,7 @@ import type { Release } from "../../../scenario/release";
 export function ReleaseBadge({ release }: { release: Release }) {
   return (
     <span className="flex shrink-0 gap-1">
-      <Badge variant="outline">
+      <Badge variant="outline" className="text-[10px]">
         {release.status === "draft" ? (
           <Trans>Draft</Trans>
         ) : (
@@ -17,7 +17,7 @@ export function ReleaseBadge({ release }: { release: Release }) {
         )}
       </Badge>
       {release.players === "hidden" && (
-        <Badge variant="secondary">
+        <Badge variant="secondary" className="text-[10px]">
           <Trans>Hidden</Trans>
         </Badge>
       )}

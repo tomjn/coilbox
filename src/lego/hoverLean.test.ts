@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
+import { runLuajit } from "../lib/runLuajit";
 import { HOVER_LEAN, PRESETS } from "./animPresets";
 import { type DriveMotion, driveAlong, pathPoints } from "./drive";
 import { buildLuaScript } from "./luaScript";
@@ -116,12 +116,11 @@ for f = 0, ${headings.length - 1} do
 end
 for _, line in ipairs(log) do io.write(line .. "\\n") end
 `;
-  const result = spawnSync("luajit", ["-e", harness], { input: lua });
+  const result = runLuajit(["-e", harness], lua);
   if (result.status !== 0) {
-    throw new Error(`luajit failed: ${result.stderr.toString()}`);
+    throw new Error(`luajit failed: ${result.stderr}`);
   }
   return result.stdout
-    .toString()
     .split("\n")
     .filter(Boolean)
     .map((line) => {
