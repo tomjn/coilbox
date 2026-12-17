@@ -25,7 +25,7 @@ Profiles ride on **[portable mode](../players/portable-mode.md)**. Put a `.coilb
 ```
 
 - On **macOS**, `.coilbox` sits beside `Coilbox.app`, not inside it.
-- In **development** (`bun tauri dev`), the binary runs from `target/debug/`, so the file lives at `target/debug/.coilbox/profile.json`.
+- In **development** (`bun tauri dev`), the binary runs from `target/debug/`, so the file lives at `target/debug/.coilbox/profile.json`. To keep it elsewhere, set `COILBOX_DEV_PORTABLE_ROOT` to the absolute path of a folder that holds `profile.json`. Only debug builds read the variable.
 
 The profile is only read when Coilbox is running in portable mode (i.e. a `.coilbox` folder exists). A normal per-user install ignores it.
 
