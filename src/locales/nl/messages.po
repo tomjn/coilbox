@@ -6933,6 +6933,10 @@ msgstr "{skipped, plural, one {# bestand in de zip is weggelaten, omdat een kaar
 msgid "{skipped, plural, one {# part of the file draws points or lines, which a Spring model has no way to hold, so it has been left out.} other {# parts of the file draw points or lines, which a Spring model has no way to hold, so they have been left out.}}"
 msgstr "{skipped, plural, one {# onderdeel van het bestand tekent punten of lijnen, en die kan een Spring-model niet bevatten, dus het is weggelaten.} other {# onderdelen van het bestand tekenen punten of lijnen, en die kan een Spring-model niet bevatten, dus ze zijn weggelaten.}}"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "{skipped, plural, one {Taking it over drops # entry.} other {Taking it over drops # entries.}}"
+msgstr ""
+
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #, fuzzy
 msgid "{skippedCount} could not be deleted: {firstSkipped}"
@@ -11423,6 +11427,10 @@ msgstr "Toch toevoegen"
 msgid "Add it from its GitHub repo again to get it back."
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add item"
+msgstr ""
+
 #: src/skins/SkinsSettings.tsx
 msgid "Add its zip file again to get it back."
 msgstr ""
@@ -11457,6 +11465,10 @@ msgstr "Notitie voor {name} toevoegen"
 #, fuzzy
 msgid "Add objective"
 msgstr "Doel toevoegen"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add option"
+msgstr ""
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -12762,6 +12774,10 @@ msgstr "Er staat nog een andere uitnodiging open. Beantwoord of sluit die en ope
 #, fuzzy
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "Er staat nog een andere link open. Beantwoord of sluit die en open deze link daarna opnieuw."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Another option has this key."
+msgstr ""
 
 #: src/play/botName.ts
 msgid "Another player already has this name."
@@ -21006,6 +21022,7 @@ msgstr "standaard"
 
 #: src/content/pages/components/DownloadFolders.tsx
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/profile/SettingsSection.tsx
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -21669,6 +21686,7 @@ msgstr "Beschrijf het in plaats daarvan"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
@@ -22568,6 +22586,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
 msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
@@ -28445,6 +28467,10 @@ msgstr "Hoe het spel zelf eruitziet, klinkt en aanvoelt."
 msgid "how the larger heightmap is shrunk"
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "How the lobby shows it"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "How the sides were arranged"
@@ -29983,6 +30009,22 @@ msgstr "Cursief"
 msgid "Item"
 msgstr "Item"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n}"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} description"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} key"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} name"
+msgstr ""
+
 #: src/content/pages/components/HubGamePreview.tsx
 msgid "Items"
 msgstr ""
@@ -30489,6 +30531,7 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "Behouden, omdat ze na de laatste export zijn gewijzigd:"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Key"
 msgstr "Keyframe"
@@ -31540,6 +31583,7 @@ msgid "Links"
 msgstr "Links"
 
 #: src/lego/pages/components/Inventory.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "List"
 msgstr "Lijst"
@@ -32041,6 +32085,10 @@ msgstr ""
 #, fuzzy
 msgid "Longest"
 msgstr "Langste"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Longest length"
+msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Longest time without a kill"
@@ -32622,6 +32670,8 @@ msgid "Map of {mapName}"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/play/presetParts.ts
 #, fuzzy
@@ -33109,6 +33159,10 @@ msgstr "Maximale helling"
 msgid "Max slope (degrees)"
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Maximum"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Maximum in play"
@@ -33503,6 +33557,10 @@ msgstr "Minikaart van {mapName}"
 #, fuzzy
 msgid "Minimap of {mapTitle}"
 msgstr "Minikaart van {mapTitle}"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Minimum"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Minimum colour"
@@ -34413,6 +34471,7 @@ msgstr ""
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -35197,6 +35256,7 @@ msgstr "Nachtmerrie"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
 msgid "No"
@@ -36806,6 +36866,10 @@ msgstr "Geen script gevonden, dus de eenheid opent met de animatievoorinstelling
 #, fuzzy
 msgid "No scripts here."
 msgstr "Geen scripts hier."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "No section"
+msgstr ""
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -38569,6 +38633,7 @@ msgstr "nog nergens"
 msgid "number"
 msgstr "getal"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Number"
 msgstr ""
@@ -44133,6 +44198,10 @@ msgstr "{item} verwijderen"
 msgid "Remove {itemLabel} from queue"
 msgstr "{itemLabel} uit de wachtrij verwijderen"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove {label}"
+msgstr ""
+
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
 msgid "Remove {label} from this build menu"
@@ -44239,6 +44308,10 @@ msgstr "Uit favorieten verwijderen"
 #, fuzzy
 msgid "Remove from queue"
 msgstr "Uit de wachtrij verwijderen"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove item {n}"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -44546,6 +44619,7 @@ msgstr "Renders"
 msgid "Reopen the seed and rules this project was made from, to change one and replay it"
 msgstr "De seed en regels waaruit dit project gemaakt is opnieuw openen, om er een te wijzigen en het opnieuw te maken"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
 msgid "Reorder {label}, {position} of {total}"
@@ -47014,6 +47088,10 @@ msgstr "Seconden om terug te keren naar rust als hij stopt. Leeg gebruikt de tij
 msgid "section"
 msgstr "onderdeel"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Section"
+msgstr ""
+
 #: src/workshop/pages/components/CommandPalette.tsx
 #, fuzzy
 msgid "Sections"
@@ -48872,6 +48950,10 @@ msgstr "Getoond naast de briefingkaart: een stilstaande afbeelding, een herhalen
 msgid "Shown over the unit"
 msgstr "Getoond boven de eenheid"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Shown under"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Shows how many frames a second each 3D view draws, in its bottom right corner."
@@ -50645,6 +50727,7 @@ msgstr "Blijft rechtop"
 msgid "steady load"
 msgstr "gelijkmatige belasting"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "Step"
@@ -51265,6 +51348,10 @@ msgstr "Opstijgen en landen"
 msgid "Take only the parts you want. Everything you leave unticked stays as you have it."
 msgstr "Neem alleen de onderdelen die je wilt. Alles wat je niet aanvinkt, blijft zoals je het hebt."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Take over mapoptions.lua"
+msgstr ""
+
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
 msgid "Take ownership of this script"
@@ -51699,6 +51786,7 @@ msgstr "Als je hier een scenario test, blijft de gecompileerde missie in de spel
 msgid "text"
 msgstr "tekst"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Text"
 msgstr ""
@@ -56735,6 +56823,14 @@ msgstr "Deze kaart kon niet geopend worden."
 msgid "This map could not be read."
 msgstr "Deze kaart kon niet gelezen worden."
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has its own mapoptions.lua, shown read only. Taking it over rewrites it, and the comments and code in it are lost."
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has no options."
+msgstr ""
+
 #: src/placement/LayoutControls.tsx
 #, fuzzy
 msgid "This map has no water on it: nothing on it is below the waterline, and its lowest ground is {lowest} elmos. Every building here that needs water is refused wherever it stands, marked in cyan. This blueprint wants a map with a coast rather than a different spot on this one."
@@ -58858,6 +58954,10 @@ msgstr "twee plekken liggen {distance} elmos uit elkaar, op {ax}, {az} en {bx}, 
 #, fuzzy
 msgid "Two wheels on one side are the same distance front to back, so which axle each is on is unknown and no plan is proposed."
 msgstr "Twee wielen aan één kant liggen even ver van voor naar achter, dus het is onbekend op welke as elk zit en er wordt geen plan voorgesteld."
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Type"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -62582,6 +62682,10 @@ msgid "Write loader"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Write map options"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Write mapinfo.lua"
 msgstr "mapinfo.lua schrijven"
@@ -62787,6 +62891,10 @@ msgid "Wrote the features as Lua"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the map options"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the start boxes"
 msgstr ""
 
@@ -62879,11 +62987,13 @@ msgstr "gele ster"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
 msgid "Yes"
 msgstr "Ja"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Yes or no"
 msgstr ""

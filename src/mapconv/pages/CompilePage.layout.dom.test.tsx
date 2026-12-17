@@ -49,6 +49,8 @@ vi.mock("../bindings", () => ({
   mcWriteMapinfo: async () => ({ path: "/m/mapinfo.lua", created: true }),
   mcReadMapDoc: async () => ({ text: null }),
   mcReadMetalLayout: async () => ({ spots: [] }),
+  mcReadMapOptions: async () => ({ file: null }),
+  mcWriteMapOptions: async () => ({ written: [], removed: [], kept: null }),
   mcWriteMapDoc: async () => {},
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -177,6 +179,7 @@ describe("the settings panel", () => {
       "Terrain types",
       "Start positions (elmos)",
       "Symmetry",
+      "Map options",
       "Files",
       "Playability",
       "Other settings",

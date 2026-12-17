@@ -6932,6 +6932,10 @@ msgstr "{skipped, plural, other {zip 中的 # 个文件已排除，因为地图�
 msgid "{skipped, plural, one {# part of the file draws points or lines, which a Spring model has no way to hold, so it has been left out.} other {# parts of the file draw points or lines, which a Spring model has no way to hold, so they have been left out.}}"
 msgstr "{skipped, plural, other {文件中有 # 个部分绘制的是点或线，Spring 模型无法容纳，因此已排除。}}"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "{skipped, plural, one {Taking it over drops # entry.} other {Taking it over drops # entries.}}"
+msgstr ""
+
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #, fuzzy
 msgid "{skippedCount} could not be deleted: {firstSkipped}"
@@ -11422,6 +11426,10 @@ msgstr "仍然添加"
 msgid "Add it from its GitHub repo again to get it back."
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add item"
+msgstr ""
+
 #: src/skins/SkinsSettings.tsx
 msgid "Add its zip file again to get it back."
 msgstr ""
@@ -11456,6 +11464,10 @@ msgstr "为 {name} 添加备注"
 #, fuzzy
 msgid "Add objective"
 msgstr "添加目标"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Add option"
+msgstr ""
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -12761,6 +12773,10 @@ msgstr "另一个邀请仍未处理。请答复或关闭它，然后重新打开
 #, fuzzy
 msgid "Another link is still open. Answer or close it, then open this link again."
 msgstr "另一个链接仍未处理。请答复或关闭它，然后重新打开此链接。"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Another option has this key."
+msgstr ""
 
 #: src/play/botName.ts
 msgid "Another player already has this name."
@@ -21002,6 +21018,7 @@ msgstr "默认"
 
 #: src/content/pages/components/DownloadFolders.tsx
 #: src/i18n/frameStrings.ts
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/profile/SettingsSection.tsx
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -21665,6 +21682,7 @@ msgstr "改为描述"
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
@@ -22563,6 +22581,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
 msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
@@ -28437,6 +28459,10 @@ msgstr "游戏本身的画面、声音和操作手感。"
 msgid "how the larger heightmap is shrunk"
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "How the lobby shows it"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "How the sides were arranged"
@@ -29974,6 +30000,22 @@ msgstr "斜体"
 msgid "Item"
 msgstr "条目"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n}"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} description"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} key"
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Item {n} name"
+msgstr ""
+
 #: src/content/pages/components/HubGamePreview.tsx
 msgid "Items"
 msgstr ""
@@ -30479,6 +30521,7 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "已保留，因为它们在上次导出后有改动："
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Key"
 msgstr "关键帧"
@@ -31530,6 +31573,7 @@ msgid "Links"
 msgstr "链接"
 
 #: src/lego/pages/components/Inventory.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "List"
 msgstr "列表"
@@ -32030,6 +32074,10 @@ msgstr ""
 #, fuzzy
 msgid "Longest"
 msgstr "最长优先"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Longest length"
+msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
 msgid "Longest time without a kill"
@@ -32611,6 +32659,8 @@ msgid "Map of {mapName}"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/play/presetParts.ts
 #, fuzzy
@@ -33097,6 +33147,10 @@ msgstr "最大坡度"
 msgid "Max slope (degrees)"
 msgstr ""
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Maximum"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Maximum in play"
@@ -33491,6 +33545,10 @@ msgstr "{mapName} 的小地图"
 #, fuzzy
 msgid "Minimap of {mapTitle}"
 msgstr "{mapTitle} 的小地图"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Minimum"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Minimum colour"
@@ -34401,6 +34459,7 @@ msgstr ""
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -35185,6 +35244,7 @@ msgstr "噩梦"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
 msgid "No"
@@ -36794,6 +36854,10 @@ msgstr "未找到脚本，所以单位会使用动画预设打开。"
 #, fuzzy
 msgid "No scripts here."
 msgstr "这里没有脚本。"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "No section"
+msgstr ""
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -38555,6 +38619,7 @@ msgstr "尚未指定"
 msgid "number"
 msgstr "数字"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Number"
 msgstr ""
@@ -44114,6 +44179,10 @@ msgstr "移除 {item}"
 msgid "Remove {itemLabel} from queue"
 msgstr "将 {itemLabel} 从队列中移除"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove {label}"
+msgstr ""
+
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
 msgid "Remove {label} from this build menu"
@@ -44220,6 +44289,10 @@ msgstr "从收藏中移除"
 #, fuzzy
 msgid "Remove from queue"
 msgstr "从队列中移除"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Remove item {n}"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -44527,6 +44600,7 @@ msgstr "渲染图"
 msgid "Reopen the seed and rules this project was made from, to change one and replay it"
 msgstr "重新打开创建此项目所用的种子和规则，修改其中一项后重新生成"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
 msgid "Reorder {label}, {position} of {total}"
@@ -46992,6 +47066,10 @@ msgstr "停止后回到静止状态所需的秒数。留空则使用单位的时
 msgid "section"
 msgstr "分区"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Section"
+msgstr ""
+
 #: src/workshop/pages/components/CommandPalette.tsx
 #, fuzzy
 msgid "Sections"
@@ -48849,6 +48927,10 @@ msgstr "显示在简报卡片旁边：一张静态图片、一段循环静音视
 msgid "Shown over the unit"
 msgstr "显示在单位上方"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Shown under"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Shows how many frames a second each 3D view draws, in its bottom right corner."
@@ -50615,6 +50697,7 @@ msgstr "保持直立"
 msgid "steady load"
 msgstr "稳定负载"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "Step"
@@ -51235,6 +51318,10 @@ msgstr "起飞和着陆"
 msgid "Take only the parts you want. Everything you leave unticked stays as you have it."
 msgstr "只取你想要的部分。未勾选的内容保持原样。"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Take over mapoptions.lua"
+msgstr ""
+
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
 msgid "Take ownership of this script"
@@ -51669,6 +51756,7 @@ msgstr "在这里测试场景会把编译后的任务留在游戏文件夹中。
 msgid "text"
 msgstr "文本"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Text"
 msgstr ""
@@ -56705,6 +56793,14 @@ msgstr "无法打开此地图。"
 msgid "This map could not be read."
 msgstr "无法读取此地图。"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has its own mapoptions.lua, shown read only. Taking it over rewrites it, and the comments and code in it are lost."
+msgstr ""
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "This map has no options."
+msgstr ""
+
 #: src/placement/LayoutControls.tsx
 #, fuzzy
 msgid "This map has no water on it: nothing on it is below the waterline, and its lowest ground is {lowest} elmos. Every building here that needs water is refused wherever it stands, marked in cyan. This blueprint wants a map with a coast rather than a different spot on this one."
@@ -58827,6 +58923,10 @@ msgstr "两个点位相距 {distance} elmo，位于 {ax}、{az} 和 {bx}、{bz}"
 #, fuzzy
 msgid "Two wheels on one side are the same distance front to back, so which axle each is on is unknown and no plan is proposed."
 msgstr "同一侧的两个轮子前后距离相同，因此无法得知各自在哪根车轴上，也不推荐任何方案。"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+msgid "Type"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -62551,6 +62651,10 @@ msgid "Write loader"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Write map options"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Write mapinfo.lua"
 msgstr "写入 mapinfo.lua"
@@ -62756,6 +62860,10 @@ msgid "Wrote the features as Lua"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the map options"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the start boxes"
 msgstr ""
 
@@ -62848,11 +62956,13 @@ msgstr "黄色恒星"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
 msgid "Yes"
 msgstr "是"
 
+#: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Yes or no"
 msgstr ""

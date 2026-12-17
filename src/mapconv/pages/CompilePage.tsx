@@ -22,6 +22,7 @@ import {
   ImageIcon,
   Info,
   Layers,
+  ListChecks,
   Loader2,
   MapPin,
   Mountain,
@@ -93,6 +94,7 @@ import {
   mcWriteFeaturePlacer,
   mcWriteFeatures,
   mcWriteMapinfo,
+  mcWriteMapOptions,
   mcWriteMetalLayout,
   mcWriteMinimap,
   mcWriteSkybox,
@@ -197,6 +199,7 @@ import {
   TerrainTypeOptions,
   WaterOptions,
 } from "./components/MapinfoOptions";
+import { MapOptionsSection } from "./components/MapOptionsSection";
 import { MapPreview3D } from "./components/MapPreview3D";
 import { MapToolRail } from "./components/MapToolRail";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
@@ -349,6 +352,7 @@ type SectionKey =
   | "terrainTypes"
   | "starts"
   | "symmetry"
+  | "mapOptions"
   | "files"
   | "playability"
   | "other";
@@ -492,6 +496,11 @@ export default function CompilePage() {
   const [writingBoxes, setWritingBoxes] = useState(false);
   const [boxFile, setBoxFile] = useState<FeaturePlacerResult | null>(null);
   const [boxError, setBoxError] = useState<string | null>(null);
+  const [writingOptions, setWritingOptions] = useState(false);
+  const [optionsFile, setOptionsFile] = useState<FeaturePlacerResult | null>(
+    null,
+  );
+  const [optionsError, setOptionsError] = useState<string | null>(null);
   const [packaging, setPackaging] = useState(false);
   const [packageFormat, setPackageFormat] = useSetting<PackageFormat>(
     "mapconv.packageFormat",
@@ -591,6 +600,7 @@ export default function CompilePage() {
     !writingSplats &&
     !writingPlacer &&
     !writingBoxes &&
+    !writingOptions &&
     !writingLayout &&
     !packaging &&
     !installing &&
@@ -717,6 +727,8 @@ export default function CompilePage() {
     setPlacerError(null);
     setBoxFile(null);
     setBoxError(null);
+    setOptionsFile(null);
+    setOptionsError(null);
     setLayoutFile(null);
     setLayoutFileError(null);
     clearPackage();
@@ -771,6 +783,7 @@ export default function CompilePage() {
       if (writesBoxes) await writeStartBoxes(outDir);
       else if (mapDoc.doc.outputs.startBoxes !== undefined)
         await removeStartBoxes(outDir);
+      if (writesOptions) await writeMapOptions(outDir);
       const compiled = {
         smfPath: res.smfPath,
         outDir,
@@ -920,6 +933,31 @@ export default function CompilePage() {
       }
     } catch (e) {
       setBoxError(errorText(e));
+    }
+  }
+
+  /** Writes the map's options. Resolves to whether it ran. With `takeOver`, a
+   *  file coilbox did not write is replaced. */
+  async function writeMapOptions(
+    dir: string,
+    options = mapDoc.doc.mapOptions ?? [],
+    takeOver = false,
+  ): Promise<boolean> {
+    clearPackage();
+    setWritingOptions(true);
+    setOptionsFile(null);
+    setOptionsError(null);
+    try {
+      setOptionsFile(
+        await mcWriteMapOptions({ outDir: dir, options, takeOver }),
+      );
+      return true;
+    } catch (e) {
+      setOptionsError(errorText(e));
+      return false;
+    } finally {
+      setWritingOptions(false);
+      filesChanged();
     }
   }
 
@@ -1110,6 +1148,7 @@ export default function CompilePage() {
         return;
       if (writesLayout && !(await writeMetalLayout(result.outDir))) return;
       if (writesBoxes && !(await writeStartBoxes(result.outDir))) return;
+      if (writesOptions && !(await writeMapOptions(result.outDir))) return;
       if (!mapinfoResult && !(await writeMapinfo())) return;
       await packArchive(result);
     } catch (e) {
@@ -1136,6 +1175,7 @@ export default function CompilePage() {
     if (featureWay === "lua" && !(await writeFeatureLua(dir))) return false;
     if (writesLayout && !(await writeMetalLayout(dir))) return false;
     if (writesBoxes && !(await writeStartBoxes(dir))) return false;
+    if (writesOptions && !(await writeMapOptions(dir))) return false;
     return writeMapinfo(compiled);
   }
 
@@ -1380,6 +1420,8 @@ export default function CompilePage() {
     mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.startBoxes === true;
   // Switching the start box file off takes coilbox's away at once, as choosing
   // another way for the features does.
+  const writesOptions =
+    mapDoc.ready && docFolder !== "" && mapDoc.doc.mapOptions !== undefined;
   const lastBoxes = useRef({ folder: docFolder, on: writesBoxes });
   // biome-ignore lint/correctness/useExhaustiveDependencies: the switch is the trigger
   useEffect(() => {
@@ -1991,7 +2033,9 @@ export default function CompilePage() {
     layoutFileError ??
     layoutFile?.kept ??
     boxError ??
-    boxFile?.kept;
+    boxFile?.kept ??
+    optionsError ??
+    optionsFile?.kept;
   useEffect(() => {
     if (failure) setOutputOpen(true);
   }, [failure]);
@@ -2021,6 +2065,7 @@ export default function CompilePage() {
     writingSplats ||
     writingPlacer ||
     writingBoxes ||
+    writingOptions ||
     writingLayout;
   const testFailure =
     test.state === "failed"
@@ -2627,6 +2672,26 @@ export default function CompilePage() {
                     />
                   </Section>
                   <Section
+                    title={t`Map options`}
+                    icon={ListChecks}
+                    {...section("mapOptions")}
+                  >
+                    <MapOptionsSection
+                      outDir={outDir}
+                      version={filesVersion}
+                      options={mapDoc.doc.mapOptions}
+                      onChange={(mapOptions) =>
+                        changeDoc({ ...mapDoc.doc, mapOptions })
+                      }
+                      onTakeOver={(mapOptions) => {
+                        changeDoc({ ...mapDoc.doc, mapOptions });
+                        void writeMapOptions(outDir, mapOptions, true);
+                      }}
+                      disabled={!mapDoc.ready || running || writingOptions}
+                      error={optionsError ?? optionsFile?.kept}
+                    />
+                  </Section>
+                  <Section
                     title={t`Files`}
                     icon={FolderTree}
                     id="compile-section-files"
@@ -2891,6 +2956,16 @@ export default function CompilePage() {
                           {boxError ?? boxFile?.kept}
                         </p>
                       )}
+                      {optionsFile && optionsFile.written.length > 0 && (
+                        <p className="mt-2 text-sm">
+                          <Trans>Wrote the map options</Trans>
+                        </p>
+                      )}
+                      {(optionsError ?? optionsFile?.kept) && (
+                        <p className="mt-2 break-words text-sm text-destructive">
+                          {optionsError ?? optionsFile?.kept}
+                        </p>
+                      )}
                       {splatError && (
                         <p className="mt-2 break-words text-sm text-destructive">
                           {splatError}
@@ -3119,6 +3194,20 @@ export default function CompilePage() {
                     <VectorSquare /> <Trans>Write start boxes</Trans>
                   </Button>
                 )}
+                {writesOptions && result && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start"
+                    onClick={() => {
+                      setWriteMenuOpen(false);
+                      void writeMapOptions(result.outDir);
+                    }}
+                    disabled={writingOptions || packaging}
+                  >
+                    <ListChecks /> <Trans>Write map options</Trans>
+                  </Button>
+                )}
               </PopoverContent>
             </Popover>
             <BarTip
@@ -3143,6 +3232,7 @@ export default function CompilePage() {
                   writingSplats ||
                   writingPlacer ||
                   writingBoxes ||
+                  writingOptions ||
                   writingLayout ||
                   installing
                 }

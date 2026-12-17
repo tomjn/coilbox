@@ -15,6 +15,7 @@ mod inspect;
 mod install;
 mod luapatch;
 mod map_doc;
+mod map_options;
 mod mapinfo;
 mod mapinfo_read;
 mod mapinfo_settings;
@@ -1750,6 +1751,42 @@ async fn mc_remove_start_boxes(out_dir: String) -> CliResult {
     )
 }
 
+/// `mc_read_map_options` reads `mapoptions.lua` at the root of the map that
+/// compiles into `out_dir`. `file` is null when the map has no such file.
+#[tauri::command]
+async fn mc_read_map_options(out_dir: String) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        map_options::read(archive::archive_root(Path::new(&out_dir)))
+    })
+    .await
+    {
+        Ok(Ok(file)) => CliResult::ok(serde_json::json!({ "file": file })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("map options task failed: {e}")),
+    }
+}
+
+/// `mc_write_map_options` writes `options` as `mapoptions.lua` at the map's
+/// root. With no options it removes the file coilbox wrote. An author's own file
+/// is only overwritten with `take_over`.
+#[tauri::command]
+async fn mc_write_map_options(
+    out_dir: String,
+    options: Vec<map_options::MapOption>,
+    take_over: bool,
+) -> CliResult {
+    placer_result(
+        tauri::async_runtime::spawn_blocking(move || {
+            map_options::write(
+                archive::archive_root(Path::new(&out_dir)),
+                &options,
+                take_over,
+            )
+        })
+        .await,
+    )
+}
+
 fn placer_result(done: Result<Result<placer::Placement, String>, tauri::Error>) -> CliResult {
     match done {
         Ok(Ok(placement)) => match serde_json::to_value(placement) {
@@ -2164,6 +2201,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_feature_placer,
             mc_remove_feature_placer,
             mc_read_start_boxes,
+            mc_read_map_options,
+            mc_write_map_options,
             mc_file_stamps,
             mc_write_start_boxes,
             mc_remove_start_boxes,

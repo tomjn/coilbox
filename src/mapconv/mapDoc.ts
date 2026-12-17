@@ -17,6 +17,8 @@
  * and written back, so a file saved by a newer coilbox is not damaged.
  */
 
+import { MAP_OPTION_TYPES, type MapOption } from "./bindings";
+
 /** The file's name inside the project folder. */
 export const MAP_DOC_FILE = "coilbox-map.json";
 
@@ -71,6 +73,9 @@ export interface MapDoc {
   /** The picture stamped on the texture at each geothermal vent, as a path.
    *  Absent draws nothing. */
   ventMark?: string;
+  /** The map's options, written as `mapoptions.lua`. Absent until edited, and
+   *  nothing is written. */
+  mapOptions?: MapOption[];
   /** Any field this version does not know, kept for the next save. */
   [unknown: string]: unknown;
 }
@@ -199,6 +204,42 @@ function feature(v: unknown, path: string): MapFeature {
   };
 }
 
+function mapOption(v: unknown, path: string): MapOption {
+  const raw = record(v, path);
+  const field = (from: Record<string, unknown>, key: string, at: string) =>
+    optional(from, key, text, `${at}.`, "");
+  const type = MAP_OPTION_TYPES.find((known) => known === raw.type);
+  return {
+    ...raw,
+    key: field(raw, "key", path),
+    name: field(raw, "name", path),
+    desc: field(raw, "desc", path),
+    type: type ?? fail(`${path}.type`, "a type of option"),
+    def: field(raw, "def", path),
+    min: field(raw, "min", path),
+    max: field(raw, "max", path),
+    step: field(raw, "step", path),
+    maxlen: field(raw, "maxlen", path),
+    items: optional(
+      raw,
+      "items",
+      (list, at) =>
+        each(list, at, (item, where) => {
+          const entry = record(item, where);
+          return {
+            ...entry,
+            key: field(entry, "key", where),
+            name: field(entry, "name", where),
+            desc: field(entry, "desc", where),
+          };
+        }),
+      `${path}.`,
+      [],
+    ),
+    section: field(raw, "section", path),
+  };
+}
+
 function switches(v: unknown, path: string): Record<string, boolean | string> {
   const raw = record(v, path);
   const out: Record<string, boolean | string> = {};
@@ -263,6 +304,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
           [],
         ),
         outputs: optional(top, "outputs", switches, "", {}),
+        ...(top.mapOptions === undefined
+          ? {}
+          : { mapOptions: each(top.mapOptions, "mapOptions", mapOption) }),
         ...(top.ventMark === undefined
           ? {}
           : { ventMark: text(top.ventMark, "ventMark") }),
