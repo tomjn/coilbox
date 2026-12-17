@@ -1582,3 +1582,17 @@ describe("placed features (issue #5841)", () => {
     expect(usesDifficulty(plain)).toBe(false);
   });
 });
+
+describe("parseScenario: the release status", () => {
+  const release = { status: "draft", players: "locked" };
+
+  it("reads a document without one as Ready, adding no key", () => {
+    expect("release" in parseScenario(doc())!).toBe(false);
+  });
+
+  it("keeps it through a save and a read", () => {
+    const first = parseScenario(doc({ release }))!;
+    expect(first.release).toEqual(release);
+    expect(parseScenario(JSON.parse(JSON.stringify(first)))).toEqual(first);
+  });
+});

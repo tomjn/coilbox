@@ -419,3 +419,22 @@ describe("dropMissingDialogueMedia", () => {
     ]);
   });
 });
+
+describe("release status through export", () => {
+  const release = { status: "draft", players: "hidden" } as const;
+  const roundTrip = (source: Scenario) => {
+    const read = readScenarioExport(
+      encodeScenarioExport({ scenario: source, media: {} }),
+    );
+    if (!read.ok) throw new Error("the export was refused");
+    return read.payload.scenario;
+  };
+
+  it("keeps it", () => {
+    expect(roundTrip(scenario({ release })).release).toEqual(release);
+  });
+
+  it("reads a file without one as Ready", () => {
+    expect("release" in roundTrip(scenario())).toBe(false);
+  });
+});

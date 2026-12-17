@@ -8,6 +8,7 @@ import {
   type Rgb,
   uniqueParticipantIds,
 } from "../play/participants";
+import { parseRelease, type Release } from "./release";
 import {
   ACTION_TYPES,
   CONDITION_TYPES,
@@ -511,6 +512,8 @@ export interface Scenario {
   id: string;
   name: string;
   description: string;
+  /** Absent when Ready. Nothing in a campaign reads a mission's copy of it. */
+  release?: Release;
   /**
    * The lowest mission runtime version that can play this scenario, computed by
    * the editor from the trigger types used. Coilbox refuses to launch it against
@@ -1434,11 +1437,13 @@ export function parseScenario(value: unknown): Scenario | null {
   }
 
   const vars = parseVars(value.vars);
+  const release = parseRelease(value.release);
   return {
     schemaVersion: SCENARIO_SCHEMA_VERSION,
     id: sid,
     name,
     description: str(value.description) ?? "",
+    ...(release ? { release } : {}),
     runtimeVersion: num(value.runtimeVersion) ?? SCENARIO_RUNTIME_VERSION,
     setup,
     teams,

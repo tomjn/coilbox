@@ -162,3 +162,24 @@ describe("scenarioAttachment", () => {
     ).toBe("orphaned");
   });
 });
+
+describe("a release status and a scenario (issue #6214)", () => {
+  const soon = { status: "soon", players: "locked" } as const;
+  const draft = { status: "draft", players: "hidden" } as const;
+
+  it("is copied to a mission added from the scenario", () => {
+    expect(missionFromScenario(scenario({ release: soon })).release).toEqual(
+      soon,
+    );
+    expect("release" in missionFromScenario(scenario())).toBe(false);
+  });
+
+  it("leaves the mission's own alone when the copy is updated", () => {
+    const own = mission({ release: soon });
+    expect(attachScenario(own, scenario({ release: draft })).release).toEqual(
+      soon,
+    );
+    const ready = attachScenario(mission(), scenario({ release: draft }));
+    expect("release" in ready).toBe(false);
+  });
+});

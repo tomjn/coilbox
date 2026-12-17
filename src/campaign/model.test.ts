@@ -421,3 +421,18 @@ describe("campaignLineage", () => {
     expect(campaignLineage({ ...c, lineageId: "first" })).toBe("first");
   });
 });
+
+describe("parseCampaignJson: a mission's release status", () => {
+  const release = { status: "soon", players: "hidden" };
+
+  it("reads a mission without one as Ready, adding no key", () => {
+    const mission = parseCampaignJson(campaignJson())!.missions[0];
+    expect("release" in mission).toBe(false);
+  });
+
+  it("keeps it through a save and a read", () => {
+    const first = parseCampaignJson(campaignJson({ release }))!;
+    expect(first.missions[0].release).toEqual(release);
+    expect(parseCampaignJson(JSON.stringify(first))).toEqual(first);
+  });
+});
