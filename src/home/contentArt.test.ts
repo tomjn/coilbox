@@ -987,6 +987,19 @@ describe("remembering a campaign's art", () => {
     );
     expect([...next.keys()]).toEqual(["scenario.list"]);
   });
+
+  it("drops the old picture of a card whose new one is not written", () => {
+    // Carrying it would paint the last campaign's cover on every launch after
+    // one whose card was a generated picture.
+    const next = rememberedFrom(
+      new Map([["campaign.list", "data:image/svg+xml,x"]]),
+      new Map<string, ContentPick>([
+        ["campaign.list", { kind: "image", url: "data:image/svg+xml,x" }],
+      ]),
+      new Map([["campaign.list", { pick: { kind: "image", url }, url }]]),
+    );
+    expect(next.size).toBe(0);
+  });
 });
 
 describe("an image that will not load", () => {

@@ -883,7 +883,8 @@ export function rememberedFrom(
     taken.add(contentKey(pick));
   }
   for (const [toolId, entry] of entries) {
-    if (next.has(toolId)) continue;
+    // A card answered for this time has moved on, written down or not.
+    if (resolved.has(toolId)) continue;
     const key = contentKey(entry.pick);
     if (taken.has(key)) continue;
     next.set(toolId, entry);
