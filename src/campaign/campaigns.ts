@@ -1,5 +1,7 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useUnitsyncScan } from "../content/config";
+import { describeError } from "@/i18n/uiError";
 import { createDocumentStore } from "../lib/documentStore";
 import { usePreferredTarget } from "../play/config";
 import {
@@ -200,10 +202,28 @@ export function useHasCampaigns(): boolean {
   return !loading && campaigns.length > 0;
 }
 
-const progressStore = createDocumentStore<ProgressFile>(async () => {
-  const { json } = await campaignProgressLoad({});
-  return readProgressFile(json);
-}, emptyProgressFile());
+/**
+ * A file that cannot be read, or is damaged, throws an error that says where it
+ * is and how to start again, which every page shows as it is (issue #6228).
+ */
+async function fetchProgress(): Promise<ProgressFile> {
+  const load = await campaignProgressLoad({});
+  try {
+    if (load.json === null) throw new Error(load.error);
+    return readProgressFile(load.json);
+  } catch (e) {
+    const reason = describeError(e);
+    const path = load.path;
+    throw new Error(
+      t`${reason}. If you move ${path} somewhere else, campaigns start again with no progress, and you still have the old file to repair.`,
+    );
+  }
+}
+
+const progressStore = createDocumentStore<ProgressFile>(
+  fetchProgress,
+  emptyProgressFile(),
+);
 
 /** Settles when the last update asked for has. */
 let lastUpdate: Promise<unknown> = Promise.resolve();
@@ -214,9 +234,7 @@ let lastUpdate: Promise<unknown> = Promise.resolve();
  * made while a game ran is not undone by its result.
  *
  * Updates run one at a time, so writes cannot land out of order. A failed write
- * puts back the file from before the change and is thrown to the caller. The
- * file is not read again, because a write that failed part way has left it
- * empty or cut short.
+ * puts back the file from before the change and is thrown to the caller.
  */
 function updateProgress(
   change: (file: ProgressFile) => ProgressFile,

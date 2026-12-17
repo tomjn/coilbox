@@ -5291,6 +5291,10 @@ msgstr "{ratio} metal destroyed for each metal spent"
 msgid "{reached} reached a unit"
 msgstr "{reached} reached a unit"
 
+#: src/campaign/campaigns.ts
+msgid "{reason}. If you move {path} somewhere else, campaigns start again with no progress, and you still have the old file to repair."
+msgstr "{reason}. If you move {path} somewhere else, campaigns start again with no progress, and you still have the old file to repair."
+
 #: src/content/pages/components/ReplayMapHeat.tsx
 msgid "{recordedGame} is not installed, so nothing says what each building is for and every mark is the same shape."
 msgstr "{recordedGame} is not installed, so nothing says what each building is for and every mark is the same shape."

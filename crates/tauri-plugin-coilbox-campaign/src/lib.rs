@@ -633,7 +633,7 @@ fn read_progress(path: &Path) -> Result<String, String> {
     match std::fs::read_to_string(path) {
         Ok(json) => Ok(json),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(DEFAULT_PROGRESS.to_string()),
-        Err(e) => Err(format!("could not read {}: {e}", path.display())),
+        Err(e) => Err(format!("could not read progress.json: {e}")),
     }
 }
 
@@ -663,12 +663,23 @@ fn write_progress(path: &Path, json: &str) -> Result<(), String> {
     replace_file(path, json).map_err(|e| format!("could not write progress: {e}"))
 }
 
+/// The progress file's path and its text. A file that cannot be read gives
+/// `error` in place of the text, so the message a player gets can still name
+/// the file (issue #6228).
+fn load_progress(path: &Path) -> serde_json::Value {
+    let shown = path.to_string_lossy();
+    match read_progress(path) {
+        Ok(json) => json!({ "path": shown, "json": json }),
+        Err(error) => json!({ "path": shown, "json": null, "error": error }),
+    }
+}
+
 /// `campaign_progress_load` — the opaque `progress.json`, or an empty default when
-/// it doesn't exist yet. See [`read_progress`].
+/// it doesn't exist yet, with its path. See [`load_progress`].
 #[tauri::command]
 async fn campaign_progress_load<R: Runtime>(app: AppHandle<R>) -> CliResult {
-    match progress_path(&app).and_then(|p| read_progress(&p)) {
-        Ok(json) => CliResult::ok(json!({ "json": json })),
+    match progress_path(&app) {
+        Ok(path) => CliResult::ok(load_progress(&path)),
         Err(e) => CliResult::err(e),
     }
 }
@@ -839,6 +850,24 @@ mod tests {
             "second"
         );
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_progress_load_names_its_file_whether_or_not_it_can_be_read() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("progress.json");
+        std::fs::write(&path, "text").unwrap();
+        assert_eq!(
+            load_progress(&path),
+            json!({ "path": path.to_string_lossy(), "json": "text" })
+        );
+
+        std::fs::remove_file(&path).unwrap();
+        std::fs::create_dir(&path).unwrap();
+        let load = load_progress(&path);
+        assert_eq!(load["path"], json!(path.to_string_lossy()));
+        assert_eq!(load["json"], json!(null));
+        assert!(load["error"].is_string());
     }
 
     #[test]
