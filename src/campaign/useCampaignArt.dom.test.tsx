@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 const thumbs = vi.hoisted(() => new Map([["Comet", { url: "comet.png" }]]));
 
 vi.mock("../content/config", () => ({
+  currentScan: () => new Promise(() => {}),
   primeThumbnails: async () => thumbs,
   useUnitsyncThumbnails: () => ({ thumbs }),
   useUnitsyncScan: () => ({ data: { games: [] } }),

@@ -1,5 +1,9 @@
 import { cn } from "@picoframe/frame";
 import type { CSSProperties } from "react";
+import {
+  NOT_INSTALLED_PICTURE_CLASS,
+  NotInstalledStripes,
+} from "../../../hub/assets/NotInstalledStripes";
 import type { CampaignArt } from "../../art";
 
 /**
@@ -12,11 +16,14 @@ export function CampaignArtImage({
   onLoad,
   onError,
   className,
+  largeStripes,
 }: {
   art: CampaignArt;
   onLoad?: () => void;
   onError?: () => void;
   className?: string;
+  /** Wider stripes over a map that is not installed, for a whole page. */
+  largeStripes?: boolean;
 }) {
   const shape =
     art.from === "map" && art.width && art.height
@@ -42,15 +49,23 @@ export function CampaignArtImage({
         shape
           ? "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 object-fill"
           : "inset-0 size-full object-cover",
+        art.notInstalled && NOT_INSTALLED_PICTURE_CLASS,
         className,
       )}
     />
   );
-  return shape ? (
+  const picture = shape ? (
     <span className="absolute inset-0 overflow-hidden [container-type:size]">
       {img}
     </span>
   ) : (
     img
+  );
+  if (!art.notInstalled) return picture;
+  return (
+    <>
+      {picture}
+      <NotInstalledStripes large={largeStripes} />
+    </>
   );
 }
