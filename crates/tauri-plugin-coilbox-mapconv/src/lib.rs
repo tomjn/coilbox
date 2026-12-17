@@ -1362,15 +1362,20 @@ async fn mc_ground_weights(heightmap: String, min_height: f64, max_height: f64) 
     }
 }
 
-/// `mc_package_map` writes `<outDir>/<outSuffix>.sdz` from a finished compile and
-/// the `mapinfo.lua` beside it. Returns `{ path, files }`.
+/// `mc_package_map` writes `<outDir>/<outSuffix>.sdz`, or `.sd7` when `format`
+/// asks for it, from a finished compile and the `mapinfo.lua` beside it. Returns
+/// `{ path, files }`.
 #[tauri::command]
-async fn mc_package_map(out_dir: String, out_suffix: String) -> CliResult {
+async fn mc_package_map(
+    out_dir: String,
+    out_suffix: String,
+    format: Option<archive::Format>,
+) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&out_dir)) {
         return CliResult::err(e);
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
-        archive::pack_map(Path::new(&out_dir), &out_suffix)
+        archive::pack_map(Path::new(&out_dir), &out_suffix, format.unwrap_or_default())
     })
     .await;
     match result {
@@ -1776,7 +1781,7 @@ async fn mc_create_project(parent: String, name: String, texture: String) -> Cli
     }
 }
 
-/// `mc_install_map` copies a packed `.sdz` into `<rootPath>/maps/`. Returns
+/// `mc_install_map` copies a packed `.sdz` or `.sd7` into `<rootPath>/maps/`. Returns
 /// `{ installed, replaced, path }`. When an archive with that name is already
 /// there and `replace` is not set, nothing is copied and `installed` is false.
 #[tauri::command]

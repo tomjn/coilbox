@@ -28,6 +28,7 @@ const m = vi.hoisted(() => ({
   exists: false,
   calls: [] as string[],
   launch: vi.fn(),
+  formats: [] as string[],
 }));
 
 vi.mock("@picoframe/frame", async () => {
@@ -62,7 +63,8 @@ vi.mock("../bindings", () => ({
     m.calls.push("write");
     return { path: "/m/mapinfo.lua", created: true, changed: true };
   },
-  mcPackMap: async () => {
+  mcPackMap: async ({ format }: { format: string }) => {
+    m.formats.push(format);
     m.calls.push("package");
     return { path: "/m/m.sdz", files: [] };
   },
@@ -262,6 +264,7 @@ afterEach(() => {
   m.stamp = "1";
   m.exists = false;
   m.calls = [];
+  m.formats = [];
   m.launch.mockReset();
 });
 
@@ -381,6 +384,21 @@ describe("Test play", () => {
       gameType: "Alpha",
       ais: [],
     });
+  });
+
+  it("saves the package format and packages in it", async () => {
+    show();
+    await press();
+    await ended();
+    fireEvent.click(screen.getByRole("combobox", { name: "Package format" }));
+    fireEvent.click(await screen.findByRole("option", { name: ".sd7" }));
+    expect(m.settings["mapconv.packageFormat"]).toBe("sd7");
+
+    fireEvent.click(screen.getByRole("button", { name: "Package" }));
+    await waitFor(() => expect(m.formats).toEqual(["sdz", "sd7"]));
+    await press();
+    await waitFor(() => expect(m.formats).toEqual(["sdz", "sd7", "sd7"]));
+    await ended();
   });
 
   it("stops at a failed step, names it and opens the drawer", async () => {

@@ -45,7 +45,7 @@ import { formatBytes, formatList } from "@/lib/format";
 import { basename } from "@/lib/helpers";
 import { usePreferredTarget } from "@/play/config";
 import { mcFileStamps, mcInspectProject, mcPackageList } from "../../bindings";
-import { publishedFileName } from "../../publishName";
+import { type PackageFormat, publishedFileName } from "../../publishName";
 import { runSteps, TestPlayStopped, type TestStep } from "../../testPlay";
 import { BarLabel, BarTip } from "./BarTip";
 import { HelpTip } from "./Help";
@@ -177,11 +177,11 @@ export function PublishButton<Compiled>({
             t`Coilbox could not find the file for this map.`,
         );
       }
-      // Installed as `<output name>.sdz`, whatever the version.
-      const stem = basename(archive).replace(/\.sdz$/i, "");
+      // Installed as `<output name>.<format>`, whatever the version.
+      const stem = basename(archive).replace(/\.sd[z7]$/i, "");
       facts = {
         ...read.facts,
-        filename: publishedFileName(stem, read.facts.version),
+        filename: publishedFileName(stem, read.facts.version, map.format),
       };
       path = read.path ?? archive;
       grant = await beginManualSend({
@@ -411,6 +411,8 @@ export interface PublishMap {
   seedFrom: string | null;
   /** The last package, when nothing has been written since. */
   packagePath?: string;
+  /** The kind of archive it is packaged as. */
+  format: PackageFormat;
 }
 
 function PublishPanel({
@@ -431,7 +433,7 @@ function PublishPanel({
   onPublish: () => void;
 }) {
   const { t } = useLingui();
-  const { outDir, outSuffix, folder, seedFrom, packagePath } = map;
+  const { outDir, outSuffix, folder, seedFrom, packagePath, format } = map;
 
   // What mapinfo.lua already says, which an empty field leaves as it is.
   const [written, setWritten] = useState<{ name: string; version: string }>();
@@ -517,7 +519,7 @@ function PublishPanel({
             ? t`Version ${versions}`
             : t`No version of this map yet`),
     ],
-    [t`File`, publishedFileName(outSuffix, version)],
+    [t`File`, publishedFileName(outSuffix, version, format)],
     [
       t`Size`,
       size === undefined
