@@ -37,24 +37,26 @@ Both `apt-get install` steps in CI fail from time to time on the runner rather t
 
 Verifying a change on screen is expected for anything visual. Read this before starting an instance.
 
-**Run your own instance in portable mode, and prove it is portable before you touch it.** Portable mode keeps the instance out of the user's app data. It is on only when a `.coilbox` folder beside the binary holds a file named `profile.json` (`portable_root()` in `crates/coilbox-portable/src/lib.rs`). The `data` and `cache` folders alone do nothing: without `profile.json` the app runs on the real profile in `~/Library/Application Support/com.tomjn.coilbox`, and that has already put test imports into the user's unit builder library. For `bun tauri dev` the binary is `target/debug/coilbox`, so `<app-dir>` is `target/debug` in the checkout or worktree you launch from. mbx can delete that folder when the disk runs low, so check `profile.json` is there immediately before every launch, not only when you seed it.
+**Run your own instance in portable mode, and prove it is portable before you touch it.** Portable mode keeps the instance out of the user's app data. Keep your test profile at `~/.coilbox-dev/<name>`, with a `<name>` of your own, and start the app with `COILBOX_DEV_PORTABLE_ROOT` set to that folder. It is outside the repo, so vite does not watch it. Never put anything under `target/`: mbx manages the build folders and deletes them.
+
+Only debug builds read the variable (`portable_root()` in `crates/coilbox-portable/src/lib.rs`). The folder must be an absolute path that holds a file named `profile.json`. The `data` and `cache` folders alone do nothing: without `profile.json` the app runs on the real profile in `~/Library/Application Support/com.tomjn.coilbox`, and that has already put test imports into the user's unit builder library.
 
 A fresh portable profile has no content folders, so the game picker comes up empty. Seed it with a copy of the user's profile. Then turn off everything in the copy that acts as the user, before the first launch, because the lobby connects and the hub sends at startup:
 
 ```sh
-mkdir -p <app-dir>/.coilbox/data <app-dir>/.coilbox/cache
-echo '{}' > <app-dir>/.coilbox/profile.json
-cp -R "$HOME/Library/Application Support/com.tomjn.coilbox/." <app-dir>/.coilbox/data/
-jq '. + {"multiplayer.autoConnect":"false","lobbyServers.accounts":"{\"accounts\":[]}","lobbyServers.lastLogin":"null","hub.autoSendReplays":"false","hub.assetUploads":"false","hub.usageReport.enabled":"false"}' <app-dir>/.coilbox/data/uberstress/settings.json > <app-dir>/.coilbox/data/uberstress/settings.new.json
-mv <app-dir>/.coilbox/data/uberstress/settings.new.json <app-dir>/.coilbox/data/uberstress/settings.json
+mkdir -p ~/.coilbox-dev/<name>/data ~/.coilbox-dev/<name>/cache
+echo '{}' > ~/.coilbox-dev/<name>/profile.json
+cp -R "$HOME/Library/Application Support/com.tomjn.coilbox/." ~/.coilbox-dev/<name>/data/
+jq '. + {"multiplayer.autoConnect":"false","lobbyServers.accounts":"{\"accounts\":[]}","lobbyServers.lastLogin":"null","hub.autoSendReplays":"false","hub.assetUploads":"false","hub.usageReport.enabled":"false"}' ~/.coilbox-dev/<name>/data/uberstress/settings.json > ~/.coilbox-dev/<name>/data/uberstress/settings.new.json
+mv ~/.coilbox-dev/<name>/data/uberstress/settings.new.json ~/.coilbox-dev/<name>/data/uberstress/settings.json
 ```
 
 The settings file maps each key to a JSON-encoded string, which is why `false` is written as `"false"`. Clearing the saved accounts and the last login leaves the lobby nothing to connect at startup. The two hub switches stop it sending finished matches and pictures without a button press. The usage report switch stops the daily report.
 
 Before you do anything else in the app, prove it is portable:
 
-1. Check `<app-dir>/.coilbox/profile.json` exists before you launch.
-2. After launch, call `plugin:coilbox-profile|profile_load` with the Tauri MCP's `ipc_execute_command`. Its `root` must be `<app-dir>/.coilbox`. An empty `root` means the app is on the real profile. Stop it at once and fix the folder.
+1. Check `~/.coilbox-dev/<name>/profile.json` exists before you launch.
+2. After launch, call `plugin:coilbox-profile|profile_load` with the Tauri MCP's `ipc_execute_command`. Its `root` must be your folder, as an absolute path. An empty `root` means the app is on the real profile. Stop it at once and fix the folder.
 
 Three things the copy still shares with the user:
 
@@ -62,7 +64,7 @@ Three things the copy still shares with the user:
 - The hub sign-in and lobby passwords. These live in the macOS keychain, which portable mode does not redirect, so the instance is signed in to the hub as the user. Do not press a send, publish or upload button.
 - Their existing projects. Delete only what you create.
 
-Start the instance with `bun tauri dev`. git-safe refuses to launch a built coilbox binary directly. Never run `bun tauri dev` or cargo with `HOME` set to a throwaway folder. In the main checkout `target/` is a link into `~/Library/Caches/mbx/targets/v1/`, so the whole build folder moves into that `HOME`.
+Start the instance with `COILBOX_DEV_PORTABLE_ROOT=$HOME/.coilbox-dev/<name> bun tauri dev`, and delete the folder when you are done with it. git-safe refuses to launch a built coilbox binary directly. Never run `bun tauri dev` or cargo with `HOME` set to a throwaway folder. In the main checkout `target/` is a link into `~/Library/Caches/mbx/targets/v1/`, so the whole build folder moves into that `HOME`.
 
 **Connect to your own instance by port.** The Tauri MCP is `@hypothesi/tauri-mcp-server` talking to the `tauri-plugin-mcp-bridge` crate. Each dev instance takes the first free port from 9223 on `127.0.0.1` and logs it at startup, as `MCP Bridge plugin initialized for 'Coilbox' (...) on 127.0.0.1:<port>`. Every instance has the same bundle ID, so start the session with `driver_session` and that port rather than letting it pick the newest app. Another agent's instance or the user's may hold 9223. Confirm which app you are driving before believing what you see. The MCP often times out while unit pictures render. Stop and start the driver session, then wait again. The crate version in `src-tauri/Cargo.toml` and the server version in `.mcp.json` move together.
 
@@ -121,4 +123,4 @@ On this machine mbx manages the build folders. `cargo` on PATH is the mbx shim, 
 
 To free disk, run `mbx gc`. Preview it with `mbx gc --dry-run`. It removes the least recently used incremental state and build folders first and keeps anything a running build holds. Do not delete anything under `target/` by hand, and do not run `cargo clean` or `scripts/sweep-target.pl`, which throw away builds mbx is tracking.
 
-mbx also runs `mbx gc --automatic` when the disk runs low, and it can delete a whole build folder, `target/debug/.coilbox` included, while you work. A build that fails on missing files may be that, so check `pgrep -f "mbx gc"` before blaming the code.
+mbx also runs `mbx gc --automatic` when the disk runs low, and it can delete a whole build folder while you work. A build that fails on missing files may be that, so check `pgrep -f "mbx gc"` before blaming the code.
