@@ -51,6 +51,9 @@ export function ColourField({
         <Button
           variant="ghost"
           size="icon"
+          // A hint under the swatch makes the row taller, so the button is held
+          // level with the swatch rather than the row's bottom.
+          className={hint ? "mt-4 self-start" : undefined}
           aria-label={t`Reset ${label}`}
           onClick={() => onChange("")}
           disabled={disabled}

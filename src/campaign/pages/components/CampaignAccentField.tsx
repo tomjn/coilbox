@@ -17,21 +17,24 @@ export function CampaignAccentField({
   const { t } = useLingui();
   const hex = accentHex(accent);
   return (
-    <ColourField
-      label={t`Accent colour`}
-      value={hex ?? ""}
-      fallback={NO_ACCENT_SWATCH}
-      canReset={accent !== undefined}
-      hint={
-        accent === undefined
-          ? t`Not set`
-          : hex === null
-            ? t`Not a colour: ${accent}`
-            : undefined
-      }
-      onChange={(picked) =>
-        onChange(picked === "" ? undefined : accentFromHex(picked))
-      }
-    />
+    // Capped, or the swatch fills the column and dwarfs the fields beside it.
+    <div className="max-w-xs">
+      <ColourField
+        label={t`Accent colour`}
+        value={hex ?? ""}
+        fallback={NO_ACCENT_SWATCH}
+        canReset={accent !== undefined}
+        hint={
+          accent === undefined
+            ? t`Not set`
+            : hex === null
+              ? t`Not a colour: ${accent}`
+              : undefined
+        }
+        onChange={(picked) =>
+          onChange(picked === "" ? undefined : accentFromHex(picked))
+        }
+      />
+    </div>
   );
 }
