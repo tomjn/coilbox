@@ -6,7 +6,7 @@
 //!
 //! - The features file chosen in the Source maps section, which `mapcompile`
 //!   writes into the `.smf`. Each line is `name x y z rotation`.
-//! - `mapconfig/featureplacer/config.lua` under the project's folder, whose
+//! - `mapconfig/featureplacer/config.lua` under the map's root, whose
 //!   `objectlist` the FeaturePlacer gadget turns into features when a match
 //!   starts. Each row is `{ name, x, z, rot }`.
 //!
@@ -20,6 +20,7 @@ use coilbox_springlua::SpringLua;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::archive::archive_root;
 use crate::metal_layout::entries;
 
 /// Where the feature placer's list lives under a map's root.
@@ -165,7 +166,15 @@ fn from_placer(folder: &Path) -> Features {
         return out;
     }
     for (index, row) in entries(list).into_iter().enumerate() {
-        let number = |key: &str| row.get(key)?.as_f64().filter(|n| n.is_finite());
+        // Lists write numbers as strings too (`rot = "9865"`), which the engine
+        // takes as numbers.
+        let number = |key: &str| {
+            match row.get(key)? {
+                Value::String(text) => text.trim().parse::<f64>().ok(),
+                other => other.as_f64(),
+            }
+            .filter(|n| n.is_finite())
+        };
         let kind = row
             .get("name")
             .and_then(Value::as_str)
@@ -195,7 +204,8 @@ fn from_placer(folder: &Path) -> Features {
 }
 
 /// Both sources for the project in `folder`: the features file first, then the
-/// feature placer's list. `features_file` is the path from the Source maps
+/// feature placer's list, which is under the map's root (see [`archive_root`]).
+/// `features_file` is the path from the Source maps
 /// section, empty for none, and is taken from `folder` when it is relative. A
 /// file that is not there places nothing and is not an error.
 pub fn read(folder: &Path, features_file: &str) -> Features {
@@ -218,7 +228,7 @@ pub fn read(folder: &Path, features_file: &str) -> Features {
                 .push(format!("could not read {}: {e}", path.display())),
         }
     }
-    let placer = from_placer(folder);
+    let placer = from_placer(archive_root(folder));
     out.features.extend(placer.features);
     out.errors.extend(placer.errors);
     out
@@ -390,7 +400,7 @@ mod tests {
             &dir,
             "return { objectlist = {\n\
              { name = 'Rock', x = 100, z = 200, rot = 16384 },\n\
-             { name = 'tree', x = 300, z = 400, rot = 16384 },\n\
+             { name = 'tree', x = 300, z = 400, rot = \"16384\" },\n\
              } }",
         );
         let read = read(&dir, "");
@@ -401,6 +411,10 @@ mod tests {
         assert_eq!((rock.x, rock.y, rock.z), (100.0, 0.0, 200.0));
         assert_eq!(rock.source, Source::FeaturePlacer);
         assert!(close(rock.rotation, std::f64::consts::FRAC_PI_2));
+        assert!(close(
+            read.features[1].rotation,
+            std::f64::consts::FRAC_PI_2
+        ));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -443,6 +457,23 @@ mod tests {
                 ("b".to_string(), Source::FeaturePlacer)
             ]
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_decompiled_maps_folder_reads_the_list_above_it_and_the_file_in_it() {
+        let dir = project("decompiled.sdd");
+        let maps = dir.join("maps");
+        std::fs::create_dir_all(&maps).unwrap();
+        std::fs::write(maps.join("features.txt"), "a 1 0 2 90\n").unwrap();
+        placer(
+            &dir,
+            "return { objectlist = { { name = 'b', x = 3, z = 4 } } }",
+        );
+        let read = read(&maps, "features.txt");
+        assert!(read.errors.is_empty(), "{:?}", read.errors);
+        let kinds: Vec<_> = read.features.iter().map(|f| f.kind.as_str()).collect();
+        assert_eq!(kinds, ["a", "b"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

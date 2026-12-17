@@ -641,10 +641,11 @@ export const mcWriteGadgetHandler = defineCommand<
  * `installed` is false. When `sdzPath` is already the archive in `maps/`,
  * nothing is copied and `installed` is true with `replaced` false. `replaced` is
  * true when the copy took the place of one. An archive of another kind (`.sdz`,
- * `.sd7`, `.sdd`) with the same name is an error whatever `replace` says.
+ * `.sd7`, `.sdd`) with the same name is an error whatever `replace` says, unless
+ * it is an `.sdz` or `.sd7` named in `own`, which is removed.
  */
 export const mcInstallMap = defineCommand<
-  { sdzPath: string; rootPath: string; replace: boolean },
+  { sdzPath: string; rootPath: string; replace: boolean; own?: string[] },
   { installed: boolean; replaced: boolean; path: string }
 >("coilbox-mapconv", "mc_install_map");
 

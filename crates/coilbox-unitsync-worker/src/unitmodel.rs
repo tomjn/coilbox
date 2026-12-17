@@ -1088,139 +1088,54 @@ fn assimp_piece(piece: &coilbox_assimp::Piece, texture: Option<&str>) -> ModelPi
 
 // ---------------------------------------------------------------- 3do
 
-/// Flatten a `.3do`. A face names its own texture and has no UV, so a piece
-/// becomes one batch per distinct texture, and each face's corners are expanded
-/// rather than shared: two faces meeting at a corner have different normals for
-/// it, and under different textures they cannot share a vertex at all.
+/// Flatten a `.3do`, as [`coilbox_3do_convert::flatten`] does it.
 fn from_3do(
     path: &str,
     model: &coilbox_3do::Model,
     palette: Option<&coilbox_3do::Palette>,
 ) -> UnitModelOutput {
-    let mut names: Vec<String> = Vec::new();
-    let mut palette_faces = 0u32;
-    let mut palette_colours: BTreeMap<String, [u8; 3]> = BTreeMap::new();
-    let root = do3_piece(
-        &model.root,
-        &mut names,
-        &mut palette_faces,
-        &mut palette_colours,
-        palette,
-    );
+    let flat = coilbox_3do_convert::flatten(model, palette);
     UnitModelOutput {
         format: "3do".into(),
         path: path.to_string(),
         radius: model.radius,
         height: model.height,
         mid: model.mid,
-        root: Some(root),
-        textures: names
+        root: Some(do3_piece(flat.root)),
+        textures: flat
+            .textures
             .into_iter()
-            .map(|name| {
-                let palette_colour = palette_colours.get(&name).copied();
-                ModelTexture {
-                    name,
-                    palette_colour,
-                    ..Default::default()
-                }
+            .map(|(name, palette_colour)| ModelTexture {
+                name,
+                palette_colour,
+                ..Default::default()
             })
             .collect(),
         // A `.3do` has no second texture: its team-colour regions are named
         // face by face, and `resolve_texture` flags them instead.
         texture2: None,
-        palette_faces,
+        palette_faces: flat.palette_faces,
         invert_team_colour: false,
         errors: Vec::new(),
     }
 }
 
-fn do3_piece(
-    piece: &coilbox_3do::Piece,
-    names: &mut Vec<String>,
-    palette_faces: &mut u32,
-    palette_colours: &mut BTreeMap<String, [u8; 3]>,
-    palette: Option<&coilbox_3do::Palette>,
-) -> ModelPiece {
-    // Ordered so a piece's batches come out in a stable order, and so the
-    // untextured batch (the `None` key) is always first.
-    let mut batches: BTreeMap<Option<String>, ModelGroup> = BTreeMap::new();
-
-    for prim in &piece.primitives {
-        let key = match &prim.texture {
-            // Any name, empty included, resolves against `unittextures/tatex/`
-            // the same way: the engine's `S3DOPiece::GetTexture`
-            // (`rts/Rendering/Models/3DOParser.cpp`) appends `00` to whatever
-            // the file gives and an empty name is not in `teamtex.txt` either,
-            // so it becomes `"00"` and looks up real artwork rather than
-            // drawing plain (issue #2610).
-            coilbox_3do::Texture::Name(n) => {
-                if !names.iter().any(|k| k == n) {
-                    names.push(n.clone());
-                }
-                Some(n.clone())
-            }
-            // A palette entry that resolves gets its own synthetic name, one
-            // per entry the model actually uses, so it draws in its real
-            // colour rather than the plain grey an unresolved face falls back
-            // to below.
-            coilbox_3do::Texture::Palette(n) => match resolve_palette_entry(palette, *n) {
-                Some(rgb) => {
-                    let name = palette_tile_name(*n);
-                    if !names.iter().any(|k| k == &name) {
-                        names.push(name.clone());
-                    }
-                    palette_colours.insert(name.clone(), rgb);
-                    Some(name)
-                }
-                None => {
-                    *palette_faces += 1;
-                    None
-                }
-            },
-        };
-        let group = batches.entry(key.clone()).or_insert_with(|| ModelGroup {
-            texture: key,
-            ..Default::default()
-        });
-        let base = (group.positions.len() / 3) as u32;
-        for (corner, &vi) in prim.indices.iter().enumerate() {
-            let pos = piece.vertices[vi as usize];
-            let normal = prim
-                .vertex_normals
-                .get(corner)
-                .copied()
-                .unwrap_or(prim.normal);
-            group.positions.extend_from_slice(&pos);
-            group.normals.extend_from_slice(&normal);
-            // A `.3do` face is stretched over the whole of its texture, so its
-            // corners take the corners of the texture rather than a stored UV.
-            group
-                .uvs
-                .extend_from_slice(&coilbox_3do_convert::corner_uv(corner, prim.indices.len()));
-        }
-        // A face of any corner count is a fan around its first corner. The
-        // reader has already dropped everything with fewer than three.
-        //
-        // Wound backwards, because the engine derives a `.3do` face normal as
-        // the negative of the usual right-handed cross product. Winding the fan
-        // forwards would make the side the normals point at the back face, and
-        // every lit face would come out dark.
-        for i in 1..prim.indices.len().saturating_sub(1) {
-            group
-                .indices
-                .extend_from_slice(&[base, base + i as u32 + 1, base + i as u32]);
-        }
-    }
-
+fn do3_piece(piece: coilbox_3do_convert::FlatPiece) -> ModelPiece {
     ModelPiece {
-        name: piece.name.clone(),
+        name: piece.name,
         offset: piece.offset,
-        groups: batches.into_values().collect(),
-        children: piece
-            .children
-            .iter()
-            .map(|c| do3_piece(c, names, palette_faces, palette_colours, palette))
+        groups: piece
+            .batches
+            .into_iter()
+            .map(|b| ModelGroup {
+                texture: b.texture,
+                positions: b.positions,
+                normals: b.normals,
+                uvs: b.uvs,
+                indices: b.indices,
+            })
             .collect(),
+        children: piece.children.into_iter().map(do3_piece).collect(),
     }
 }
 
@@ -1379,21 +1294,6 @@ pub(crate) fn palette_in(
 ) -> Option<coilbox_3do::Palette> {
     let bytes = read(PALETTE_FILE, PALETTE_READ_CAP)?;
     coilbox_3do::read_palette(&bytes)
-}
-
-/// The colour a resolved [`coilbox_3do::Texture::Palette`] entry means, or
-/// `None` when there is no palette table or the entry falls outside it.
-fn resolve_palette_entry(palette: Option<&coilbox_3do::Palette>, entry: i32) -> Option<[u8; 3]> {
-    let index = usize::try_from(entry).ok()?;
-    palette?.get(index).copied()
-}
-
-/// The synthetic [`ModelTexture::name`] a resolved palette entry is filed
-/// under. Distinct for every entry a model actually uses, so two different
-/// colours never collapse onto one material, and safe from colliding with a
-/// real `.3do` texture name, which the format stores with no path separator.
-fn palette_tile_name(entry: i32) -> String {
-    format!("/palette/{entry}")
 }
 
 /// Resolve one texture name to an archive member, and copy its bytes into the
@@ -2535,24 +2435,6 @@ mod tests {
     fn a_face_with_more_than_four_corners_is_all_the_textures_top_left() {
         assert_eq!(uvs_of_one_face(5), vec![0.0; 10]);
         assert_eq!(uvs_of_one_face(6), vec![0.0; 12]);
-    }
-
-    #[test]
-    fn resolve_palette_entry_reads_the_table_by_index() {
-        let palette = a_palette();
-        assert_eq!(resolve_palette_entry(Some(&palette), 3), Some([10, 20, 30]));
-    }
-
-    #[test]
-    fn resolve_palette_entry_refuses_a_negative_or_out_of_range_index() {
-        let palette = a_palette();
-        assert_eq!(resolve_palette_entry(Some(&palette), -1), None);
-        assert_eq!(resolve_palette_entry(Some(&palette), 256), None);
-    }
-
-    #[test]
-    fn resolve_palette_entry_refuses_with_no_table_at_all() {
-        assert_eq!(resolve_palette_entry(None, 3), None);
     }
 
     /// The specimen this issue is about: a face naming a palette entry the
