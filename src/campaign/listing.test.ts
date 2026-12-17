@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
+import type { LoadedCampaign } from "./campaigns";
 import {
   campaignFallbackMap,
+  campaignGame,
   campaignGameLabel,
   campaignIsPlayable,
   campaignSourceBadge,
   campaignSummary,
   campaignUnplayableReason,
+  groupCampaigns,
   sortCampaigns,
 } from "./listing";
 import type { Campaign, CampaignMission } from "./model";
+import { readProgressFile } from "./progress";
 
 /** A mission carrying only the snapshot fields a row reads. */
 function mission(gameName: string, mapName = "Comet Catcher"): CampaignMission {
@@ -264,5 +268,162 @@ describe("campaignSourceBadge", () => {
   it("marks a bundled campaign and leaves the player's own alone", () => {
     expect(campaignSourceBadge({ source: "bundled" })).toBe("Bundled");
     expect(campaignSourceBadge({ source: "local" })).toBeNull();
+  });
+});
+
+/** A listed campaign on these games, one mission each. */
+function listed(
+  id: string,
+  games: string[],
+  over: Partial<Campaign> = {},
+  source: LoadedCampaign["source"] = "local",
+): LoadedCampaign {
+  return {
+    campaign: {
+      ...campaign(games.map((g) => mission(g))),
+      id,
+      title: id,
+      ...over,
+    },
+    source,
+  };
+}
+
+/** A game's own campaign, which belongs to the game whatever its missions say. */
+function shipped(
+  id: string,
+  gameName: string,
+  games: string[],
+): LoadedCampaign {
+  return {
+    ...listed(id, games, {}, "game"),
+    origin: { gameName, archivePath: "/g.sd7", folder: id, loose: false },
+  };
+}
+
+describe("campaignGame", () => {
+  it("gives a game's own campaign to that game", () => {
+    expect(campaignGame(shipped("a", "Zero-K v1", ["BAR", "XTA"]))).toBe(
+      "Zero-K v1",
+    );
+  });
+
+  it("gives a campaign to the one game its missions name", () => {
+    expect(campaignGame(listed("a", ["BAR", "BAR"]))).toBe("BAR");
+  });
+
+  it("counts two versions of one game as one game", () => {
+    expect(
+      campaignGame(
+        listed("a", ["SplinterFaction 0.2.07", "SplinterFaction 0.2.08"]),
+      ),
+    ).toBe("SplinterFaction 0.2.07");
+  });
+
+  it("has no game for a campaign with no missions", () => {
+    expect(campaignGame(listed("a", []))).toBeNull();
+  });
+
+  it("has no game for a campaign spanning games", () => {
+    expect(campaignGame(listed("a", ["BAR", "Zero-K"]))).toBeNull();
+  });
+
+  it("has no game while a mission names none", () => {
+    expect(campaignGame(listed("a", ["BAR", ""]))).toBeNull();
+  });
+});
+
+describe("groupCampaigns", () => {
+  const played = (times: Record<string, string>) =>
+    readProgressFile(
+      JSON.stringify({
+        campaigns: Object.fromEntries(
+          Object.entries(times).map(([id, updatedAt]) => [
+            id,
+            { completedMissionIds: [], updatedAt },
+          ]),
+        ),
+      }),
+    );
+  const unplayed = played({});
+  const shape = (groups: ReturnType<typeof groupCampaigns>) =>
+    groups.map((g) => [g.game, g.campaigns.map((l) => l.campaign.id)]);
+  const at = (day: number) => `2026-01-0${day}T00:00:00Z`;
+
+  it("orders games by most recent play, then never played, then no game", () => {
+    const loaded = [
+      listed("none", [], { updatedAt: at(9) }),
+      listed("never-new", ["New"], { updatedAt: at(4) }),
+      listed("never-old", ["Old"], { updatedAt: at(3) }),
+      listed("first", ["A"], { updatedAt: at(2) }),
+      listed("second", ["B"], { updatedAt: at(1) }),
+    ];
+    expect(
+      shape(
+        groupCampaigns(
+          loaded,
+          played({ first: at(5), second: at(6), none: at(8) }),
+        ),
+      ),
+    ).toEqual([
+      ["B", ["second"]],
+      ["A", ["first"]],
+      ["New", ["never-new"]],
+      ["Old", ["never-old"]],
+      [null, ["none"]],
+    ]);
+  });
+
+  it("puts two versions of a game and its own campaign in one group", () => {
+    const groups = groupCampaigns(
+      [
+        listed("mine", ["SplinterFaction 0.2.07"]),
+        shipped("theirs", "SplinterFaction 0.2.08", []),
+      ],
+      unplayed,
+    );
+    expect(shape(groups)).toEqual([
+      ["SplinterFaction 0.2.07", ["mine", "theirs"]],
+    ]);
+  });
+
+  it("puts a campaign after the one it requires", () => {
+    // Newest first is the sort, so `two` would otherwise lead.
+    const groups = groupCampaigns(
+      [
+        listed("one", ["A"], { updatedAt: at(1), lineageId: "lineage-one" }),
+        listed("two", ["A"], {
+          updatedAt: at(3),
+          requires: [{ id: "lineage-one", title: "one" }],
+        }),
+        listed("other", ["A"], { updatedAt: at(2) }),
+      ],
+      unplayed,
+    );
+    expect(shape(groups)).toEqual([["A", ["other", "one", "two"]]]);
+  });
+
+  it("finds a game's campaign by the id in its file", () => {
+    const first = shipped("chapter-1", "A", []);
+    first.campaign.lineageId = "elsewhere";
+    const second = shipped("chapter-2", "A", []);
+    second.campaign.requires = [{ id: "chapter-1", title: "" }];
+    expect(shape(groupCampaigns([second, first], unplayed))).toEqual([
+      ["A", ["chapter-1", "chapter-2"]],
+    ]);
+  });
+
+  it("keeps the sort for campaigns that require each other", () => {
+    // `after` requires one of the loop, so it still follows it.
+    const loop = (id: string, needs: string, day: number) =>
+      listed(id, ["A"], {
+        updatedAt: at(day),
+        requires: [{ id: needs, title: "" }],
+      });
+    const groups = groupCampaigns(
+      [loop("after", "x", 3), loop("x", "y", 2), loop("y", "x", 1)],
+      unplayed,
+    );
+    expect(shape(groups)).toEqual([["A", ["x", "after", "y"]]]);
   });
 });

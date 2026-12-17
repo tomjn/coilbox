@@ -20,9 +20,9 @@
  * were six different pictures. That is why {@link PICK_PRIORITY} exists.
  *
  * A campaign's own art earns it by the same test: nothing else on the page is that
- * picture, and the campaign's author chose it to stand for the campaign. So
- * {@link campaignPicks} offers the played mission's panorama, then the campaign's
- * background, and only then the map (issue #1025).
+ * picture, and the campaign's author chose it to stand for the campaign (issue
+ * #1025). Which picture that is follows the card order in `campaign/art.ts`, the
+ * same one the Campaigns page draws, so a campaign looks the same in both places.
  *
  * Warpath earns nothing at any priority, so it offers no content: a run is a
  * journey across a galaxy and one battle's map is a fact about a fight the card
@@ -153,6 +153,7 @@
  * wash of the terrain rather than as detail competing with the label.
  */
 
+import type { CampaignArt } from "../campaign/art";
 import { gameCampaignOrigin } from "../campaign/gameCampaigns";
 import type {
   Campaign,
@@ -174,8 +175,8 @@ import { type GalaxyChart, galaxyCardArtSvg } from "./galaxyArt";
  * What a card should show, before anything renders it.
  *
  * A map name resolves through unitsync's minimap cache and a game name through
- * its header-art cache. A campaign's image needs no renderer, so its pick already
- * holds the URL.
+ * its header-art cache. A campaign's image is already resolved, so its pick holds
+ * the URL.
  */
 export type ContentPick =
   | { kind: "map"; mapName: string }
@@ -200,7 +201,11 @@ export interface ContentPickSources {
   /** Replays newest first, which is the order `contentListReplays` returns. */
   replays: readonly ReplaySummary[];
   campaigns: readonly { campaign: Campaign }[];
-  progress: ProgressFile;
+  /**
+   * The pictures of the {@link lastPlayedCampaign}, best first, as
+   * `useCampaignArtList` resolved them.
+   */
+  campaignArt: readonly CampaignArt[];
   /** Scenarios newest edit first, which is the order `useScenarios` returns. */
   scenarios: readonly { scenario: ScenarioSummary }[];
   /** Every installed map, as the unitsync scan lists them. */
@@ -294,44 +299,42 @@ function campaignRefUrl(campaignId: string, ref: ImageRef): string | undefined {
 }
 
 /**
- * What the campaign you last touched has to show, best first: the panorama of the
- * mission you last played, the campaign's background, then that mission's map.
+ * The campaign you last touched, whose picture the Campaigns card shows.
  *
  * Progress is the index rather than the campaign list, because a campaign you
  * have never opened says nothing about you. An unreadable timestamp is dropped
  * the way `rankCandidates` drops one, so the pick cannot turn on a `NaN`
  * comparison.
- *
- * A mission that has since been deleted still leaves the campaign's background,
- * which does not depend on it.
  */
-export function campaignPicks(
-  campaigns: readonly { campaign: Campaign }[],
+export function lastPlayedCampaign<T extends { campaign: Campaign }>(
+  campaigns: readonly T[],
   progress: ProgressFile,
-): readonly ContentPick[] {
+): T | undefined {
   let bestAt = -Infinity;
-  let best: readonly ContentPick[] = [];
-  for (const { campaign } of campaigns) {
-    const saved = activePlaythrough(progress, campaign.id);
+  let best: T | undefined;
+  for (const loaded of campaigns) {
+    const saved = activePlaythrough(progress, loaded.campaign.id);
     if (!saved?.lastPlayedMissionId) continue;
     const at = Date.parse(saved.updatedAt);
     if (!Number.isFinite(at) || at <= bestAt) continue;
-    const mission = campaign.missions.find(
-      (m) => m.id === saved.lastPlayedMissionId,
-    );
-    const panorama = mission && panoramaUrl(campaign.id, mission);
-    const background =
-      campaign.background && campaignRefUrl(campaign.id, campaign.background);
-    const mapName = mission?.snapshot?.mapName;
-    const picks: ContentPick[] = [
-      ...imagePicks([panorama, background]),
-      ...(mapName ? [{ kind: "map" as const, mapName }] : []),
-    ];
-    if (picks.length === 0) continue;
     bestAt = at;
-    best = picks;
+    best = loaded;
   }
   return best;
+}
+
+/**
+ * A campaign's pictures as picks. A map stays a map pick, so it renders with the
+ * other cards' minimaps and two cards never show one map.
+ */
+export function campaignPicks(
+  art: readonly CampaignArt[],
+): readonly ContentPick[] {
+  return art.map((a) =>
+    a.mapName
+      ? { kind: "map", mapName: a.mapName }
+      : { kind: "image", url: a.url },
+  );
 }
 
 /** URLs as image picks, leaving out the ones that are not there. */
@@ -439,10 +442,10 @@ export function contentOffers(
   add("play.replays", one(replayPick(sources.replays)));
   const campaign = sources.overridden?.has("campaign.list")
     ? []
-    : loadable(campaignPicks(sources.campaigns, sources.progress));
+    : loadable(campaignPicks(sources.campaignArt));
   // The scenario card goes first, and would otherwise take the panorama of the
   // mission it is attached to from the campaign whose art that is.
-  const campaignArt = new Set(campaign.map(contentKey));
+  const campaignArt = new Set(campaign.slice(0, 1).map(contentKey));
   add(
     "scenario.list",
     loadable(scenarioPicks(sources.scenarios, sources.campaigns)).filter(
@@ -873,8 +876,9 @@ export function rememberedFrom(
     const pick = picks.get(toolId);
     // A URL with no pick behind it cannot be checked next launch, so it is not
     // worth remembering. An embedded image is the picture itself rather than a
-    // name for it, and one of those can fill the storage quota alone.
-    if (!pick || (pick.kind === "image" && url.startsWith("data:"))) continue;
+    // name for it, and one of those can fill the storage quota alone. A blob
+    // URL dies with this launch.
+    if (!pick || (pick.kind === "image" && /^(data|blob):/.test(url))) continue;
     next.set(toolId, { pick, url });
     taken.add(contentKey(pick));
   }

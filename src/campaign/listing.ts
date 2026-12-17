@@ -16,9 +16,12 @@
  */
 
 import { plural, t } from "@lingui/core/macro";
+import { sameGameFamily } from "../content/resolveContent";
 import { relativeTime } from "../lib/relativeTime";
+import type { LoadedCampaign } from "./campaigns";
 import type { CampaignGameOrigin } from "./gameCampaigns";
-import type { Campaign } from "./model";
+import { type Campaign, campaignLineage, type ProgressFile } from "./model";
+import { activePlaythrough } from "./progress";
 
 /**
  * Which game a campaign's missions are on, or null when nothing has been
@@ -37,6 +40,107 @@ export function campaignGameLabel(campaign: Campaign): string | null {
   if (names.size === 1) return [...names][0] as string;
   const gameCount = names.size;
   return plural(gameCount, { one: "# game", other: "# games" });
+}
+
+/**
+ * The game a campaign belongs to (issue #6030), or null when it has none. A
+ * game's own campaign belongs to that game. Any other belongs to a game only
+ * when every mission names it, at whatever version, so a campaign with no
+ * missions, with a mission naming no game, or spanning games has none.
+ */
+export function campaignGame(loaded: LoadedCampaign): string | null {
+  if (loaded.origin) return loaded.origin.gameName;
+  const names = loaded.campaign.missions.map((m) => m.snapshot?.gameName);
+  const [first] = names;
+  if (!first) return null;
+  return names.every((n) => n && sameGameFamily(n, first)) ? first : null;
+}
+
+/** One game's campaigns. `game` is null for the campaigns that have none. */
+export interface CampaignGroup {
+  game: string | null;
+  campaigns: LoadedCampaign[];
+}
+
+/**
+ * Campaigns grouped by {@link campaignGame}. Games come most recently played
+ * first, then games never played in the order {@link sortCampaigns} gives their
+ * first campaign, and the campaigns with no game come last.
+ */
+export function groupCampaigns(
+  loaded: readonly LoadedCampaign[],
+  progress: ProgressFile,
+): CampaignGroup[] {
+  const groups: CampaignGroup[] = [];
+  for (const entry of sortCampaigns(loaded)) {
+    const game = campaignGame(entry);
+    const group = groups.find((g) =>
+      g.game === null || game === null
+        ? g.game === game
+        : sameGameFamily(g.game, game),
+    );
+    if (group) group.campaigns.push(entry);
+    else groups.push({ game, campaigns: [entry] });
+  }
+  const lastPlayed = (group: CampaignGroup) =>
+    Math.max(
+      ...group.campaigns.map(
+        (l) =>
+          Date.parse(
+            activePlaythrough(progress, l.campaign.id)?.updatedAt ?? "",
+          ) || 0,
+      ),
+    );
+  // A stable sort, so games never played keep the order they were made in.
+  return groups
+    .sort(
+      (a, b) =>
+        Number(a.game === null) - Number(b.game === null) ||
+        lastPlayed(b) - lastPlayed(a),
+    )
+    .map((g) => ({ game: g.game, campaigns: requiredFirst(g.campaigns) }));
+}
+
+/**
+ * The same campaigns, each after every one of them it requires, and otherwise in
+ * the order given. A requirement that loops back orders nothing, as it locks
+ * nothing (see `campaignLock`).
+ */
+function requiredFirst(campaigns: LoadedCampaign[]): LoadedCampaign[] {
+  // A requirement names a lineage. A game's campaign also answers to the id in
+  // its file.
+  const answersTo = (l: LoadedCampaign, id: string) =>
+    campaignLineage(l.campaign) === id ||
+    (l.source === "game" && l.campaign.id === id);
+  const needs = new Map(
+    campaigns.map((l) => [
+      l,
+      campaigns.filter(
+        (other) =>
+          other !== l &&
+          l.campaign.requires?.some((r) => answersTo(other, r.id)),
+      ),
+    ]),
+  );
+  const reaches = (
+    from: LoadedCampaign,
+    to: LoadedCampaign,
+    seen = new Set<LoadedCampaign>(),
+  ): boolean =>
+    from === to ||
+    (needs.get(from) ?? []).some(
+      (next) => !seen.has(next) && reaches(next, to, seen.add(next)),
+    );
+  const placed = new Set<LoadedCampaign>();
+  const rest = [...campaigns];
+  while (rest.length > 0) {
+    // With the loops left out, one of the rest is always ready.
+    const at = rest.findIndex((l) =>
+      needs.get(l)?.every((n) => placed.has(n) || reaches(n, l)),
+    );
+    placed.add(rest.splice(at, 1)[0]);
+  }
+  return [...placed];
 }
 
 /**

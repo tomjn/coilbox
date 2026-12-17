@@ -298,7 +298,7 @@ export function useBrandingCatalog(): CompiledEntry[] {
 const NO_ENTRIES: CompiledEntry[] = [];
 
 /** {@link useBrandingCatalog}, plus whether the catalog is still loading. */
-function useBrandingCatalogState(): {
+export function useBrandingCatalogState(): {
   entries: CompiledEntry[];
   loading: boolean;
 } {
