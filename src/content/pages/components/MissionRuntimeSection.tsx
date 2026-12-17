@@ -269,7 +269,8 @@ function MissionRow({
  * Each is named from the `scenario.json` beside its compiled mission, which is
  * what {@link useScenarios} already read and parsed for the Scenarios list. A
  * mission that ships only `mission.lua` has no name to show, so it is listed by
- * its folder, which is also what `coilbox_mission` carries.
+ * its folder, which is also what `coilbox_mission` carries. So is a Hidden one,
+ * because its name is not for players yet (issue #6214).
  *
  * Works on a packaged `.sd7`/`.sdz` as well as a loose `.sdd`, unlike every
  * other read on this page, because a packaged game shipping its own missions is
@@ -296,11 +297,15 @@ function ShippedMissions({ root }: { root: string }) {
 
   if (shipped.length === 0) return null;
 
-  /** The name in the mission's own document, when it ships one that parsed. */
-  const named = (folder: string): string | null =>
-    scenarios.find(
+  /** The name in the mission's own document, when it ships one a player may
+   *  read. */
+  const named = (folder: string): string | null => {
+    const found = scenarios.find(
       (l) => l.origin?.archivePath === root && l.origin.folder === folder,
-    )?.scenario.name ?? null;
+    )?.scenario;
+    if (!found || found.release?.players === "hidden") return null;
+    return found.name;
+  };
 
   return (
     <Collapsible className="border-t border-border/50 pt-3">

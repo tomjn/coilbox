@@ -6,6 +6,7 @@ import {
   playableScenarios,
   scenarioContents,
   scenarioCounts,
+  scenarioIsListed,
 } from "./listing";
 import { parseScenario, type Scenario } from "./model";
 
@@ -215,5 +216,25 @@ describe("playableScenarios", () => {
       "a",
       "b",
     ]);
+  });
+});
+
+describe("scenarioIsListed", () => {
+  const noMap = { gameName: "", mapName: "", participants: [] };
+
+  it("lists a Ready scenario only once it is set up", () => {
+    expect(scenarioIsListed(build())).toBe(true);
+    expect(scenarioIsListed(build({ setup: noMap }))).toBe(false);
+  });
+
+  it("lists a Locked one with or without a game and map", () => {
+    const release = { status: "soon", players: "locked" };
+    expect(scenarioIsListed(build({ release }))).toBe(true);
+    expect(scenarioIsListed(build({ release, setup: noMap }))).toBe(true);
+  });
+
+  it("never lists a Hidden one", () => {
+    const release = { status: "draft", players: "hidden" };
+    expect(scenarioIsListed(build({ release }))).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import { describeError } from "@/i18n/uiError";
 import { useUnitsyncScan } from "../content/config";
 import { usePreferredTarget } from "../play/config";
 import { gameScenarios } from "./gameScenarios";
-import { playableScenarios } from "./listing";
+import { scenarioIsListed } from "./listing";
 import { type GameOrigin, type LoadedScenario, listScenarios } from "./storage";
 
 /**
@@ -227,15 +227,13 @@ export function useScenarios() {
 
 /**
  * Whether there is anything on the Scenarios page, which is what decides
- * whether a player sees it in the nav at all. A stored draft with no game or
- * map does not count, the same way it is not listed. Mirrors the Campaigns
- * item, which appears once a campaign exists.
+ * whether a player sees it in the nav at all. It asks what the page asks
+ * ({@link scenarioIsListed}). Mirrors the Campaigns item, which appears once a
+ * campaign exists.
  */
 export function useHasScenarios(): boolean {
   const { scenarios, loading } = useScenarios();
-  return (
-    !loading && playableScenarios(scenarios.map((l) => l.scenario)).length > 0
-  );
+  return !loading && scenarios.some((l) => scenarioIsListed(l.scenario));
 }
 
 /**

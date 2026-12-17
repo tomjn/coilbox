@@ -165,6 +165,7 @@ import { activePlaythrough } from "../campaign/progress";
 import { shownMissions } from "../campaign/release";
 import { hashString } from "../conquest/rng";
 import { imageRefUrl } from "../lib/assetUrl";
+import type { Release } from "../scenario/release";
 import type { CardArtSource, CardScheme } from "./art";
 import { type GalaxyChart, galaxyCardArtSvg } from "./galaxyArt";
 
@@ -191,7 +192,11 @@ export type DraftSummary = { gameName: string; mapName: string };
 export type ReplaySummary = { mapName?: string };
 
 /** The fields of a scenario a pick reads. */
-export type ScenarioSummary = { id: string; setup: { mapName: string } };
+export type ScenarioSummary = {
+  id: string;
+  setup: { mapName: string };
+  release?: Release;
+};
 
 /** The one field of an installed map or game a collection pick reads. */
 export type NamedContent = { name: string };
@@ -356,7 +361,10 @@ export function scenarioPicks(
   scenarios: readonly { scenario: ScenarioSummary }[],
   campaigns: readonly { campaign: Campaign }[] = [],
 ): readonly ContentPick[] {
-  const named = scenarios.find((s) => s.scenario.setup.mapName);
+  // A hidden scenario's map would give it away on the Home card (issue #6214).
+  const named = scenarios.find(
+    (s) => s.scenario.setup.mapName && s.scenario.release?.players !== "hidden",
+  );
   if (!named) return [];
   const { id, setup } = named.scenario;
   const panoramas = [...campaigns]

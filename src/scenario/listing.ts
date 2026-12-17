@@ -84,6 +84,16 @@ export function isSetUp(scenario: Scenario): boolean {
 }
 
 /**
+ * Whether the Scenarios page lists a scenario for a player (issue #6214). A
+ * Locked one is listed with its label even with no game or map, and a Hidden
+ * one never is.
+ */
+export function scenarioIsListed(scenario: Scenario): boolean {
+  if (scenario.release) return scenario.release.players === "locked";
+  return isSetUp(scenario);
+}
+
+/**
  * The campaigns with a mission carrying a copy of this scenario, by title.
  *
  * More than one is possible. Two missions can attach the same scenario, in one
@@ -105,8 +115,10 @@ export function campaignsUsingScenario(
 }
 
 /**
- * The scenarios a player is offered, newest edit first, as
- * {@link listScenarios} already orders them.
+ * The scenarios with something to launch, newest edit first, as
+ * {@link listScenarios} already orders them. An author picks from these, so the
+ * release status does not narrow them ({@link scenarioIsListed} is the player's
+ * question).
  *
  * Only setup is judged here. Whether the game is *installed* is a separate
  * question, asked per row by `scenarioLaunchBlocker` so the answer can be a
