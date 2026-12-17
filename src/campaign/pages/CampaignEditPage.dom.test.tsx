@@ -1776,13 +1776,15 @@ describe("the campaign editor's presentation section", () => {
   it("says nothing is set yet, so a shut section is still an invitation", () => {
     show([mission()]);
 
-    expect(screen.getByText("No icon or background yet")).toBeTruthy();
+    expect(
+      screen.getByText("No icon or background yet · No cover"),
+    ).toBeTruthy();
   });
 
   it("says which of the two is set", () => {
     show([mission()], [], { icon: { kind: "file", file: "emblem.png" } });
 
-    expect(screen.getByText("Icon set, no background")).toBeTruthy();
+    expect(screen.getByText("Icon set, no background · No cover")).toBeTruthy();
   });
 
   it("opens on click, putting the pickers back", () => {

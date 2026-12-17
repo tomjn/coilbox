@@ -2,7 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useDrawer } from "@picoframe/frame";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { Download, Loader2, Plus, RefreshCw } from "lucide-react";
+import { Download, Loader2, Lock, Plus, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
@@ -356,6 +356,17 @@ export default function CampaignBuilderPage() {
                       <span className="truncate text-sm font-medium">
                         {campaign.title}
                       </span>
+                      {!!campaign.requires?.length && (
+                        <span className="shrink-0" title={t`Starts locked`}>
+                          <Lock
+                            className="size-3.5 text-muted-foreground"
+                            aria-hidden
+                          />
+                          <span className="sr-only">
+                            <Trans>Starts locked</Trans>
+                          </span>
+                        </span>
+                      )}
                       {/* Not a link, and nothing to tab to. The whole row is
                           already a link into the editor, which is where an
                           author fixes this. */}

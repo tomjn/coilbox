@@ -381,6 +381,7 @@ msgid "(none)"
 msgstr "(none)"
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#: src/campaign/pages/components/CampaignRequires.tsx
 msgid "(not installed)"
 msgstr "(not installed)"
 
@@ -9357,6 +9358,10 @@ msgstr "Add as portable"
 msgid "Add box"
 msgstr "Add box"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add campaign"
+msgstr "Add campaign"
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 msgid "Add channel"
 msgstr "Add channel"
@@ -9461,6 +9466,10 @@ msgstr "Add private note"
 #: src/downloads/pages/SettingsSection.tsx
 msgid "Add repository"
 msgstr "Add repository"
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add required campaign"
+msgstr "Add required campaign"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -12844,6 +12853,7 @@ msgid "Bundle or download the game archive (.sdz/.sd7). {scanned}"
 msgstr "Bundle or download the game archive (.sdz/.sd7). {scanned}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/downloads/activityRows.ts
@@ -16813,6 +16823,14 @@ msgstr "Counts a team's units anywhere on the map, not just inside a zone."
 #: src/campaign/media.ts
 msgid "cover"
 msgstr "cover"
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Cover"
+msgstr "Cover"
+
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "Cover set"
+msgstr "Cover set"
 
 #: src/content/unitFieldNotes.ts
 msgid "Crash drag"
@@ -21561,6 +21579,7 @@ msgid "from {source}"
 msgstr "from {source}"
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/sound/MusicSource.tsx
 msgid "From a game"
 msgstr "From a game"
@@ -29479,6 +29498,10 @@ msgstr "No content folders to measure yet. Add one in <0>Content folders</0>."
 msgid "No counted game has a figure for {label}."
 msgstr "No counted game has a figure for {label}."
 
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "No cover"
+msgstr "No cover"
+
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 msgid "no decided games"
@@ -29729,6 +29752,7 @@ msgstr "no flags"
 msgid "no game"
 msgstr "no game"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/MissionFacts.tsx
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
@@ -30170,6 +30194,10 @@ msgstr "No orders were given in this stretch."
 #: src/content/pages/components/ReplayBuildOrders.tsx
 msgid "No orders were given."
 msgstr "No orders were given."
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "No other campaign can be added."
+msgstr "No other campaign can be added."
 
 #: src/lego/rerollPart.ts
 msgid "No other compound part is in the {category} category."
@@ -36713,6 +36741,10 @@ msgstr "Remove operator"
 msgid "Remove pool files no package uses"
 msgstr "Remove pool files no package uses"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Remove required campaign {title}"
+msgstr "Remove required campaign {title}"
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "Remove server"
 msgstr "Remove server"
@@ -37188,6 +37220,10 @@ msgstr "Requests"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "required · the map's diffuse colour image · sets the map size · siblings auto-fill below"
 msgstr "required · the map's diffuse colour image · sets the map size · siblings auto-fill below"
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Requires"
+msgstr "Requires"
 
 #: src/content/unitFieldNotes.ts
 msgid "Requires stockpiling"
@@ -41941,6 +41977,10 @@ msgstr "starts at {value}"
 #: src/content/unitFieldNotes.ts
 msgid "Starts cloaked"
 msgstr "Starts cloaked"
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Starts locked"
+msgstr "Starts locked"
 
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "Starts on"
@@ -52718,6 +52758,7 @@ msgstr "Your widgets"
 msgid "yours"
 msgstr "yours"
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/multiplayer/battle/BattleEngineCard.tsx
 msgid "Yours"
 msgstr "Yours"

@@ -600,6 +600,24 @@ describe("what a campaign row says", () => {
     });
   });
 
+  // Issue #6033: an author can see which campaigns start locked.
+  it("puts a padlock on a campaign that has requirements, and no other", () => {
+    show([
+      {
+        campaign: campaignNamed("two", "Chapter two", {
+          requires: [{ id: "beachhead", title: "Beachhead" }],
+        }),
+        source: "local",
+      },
+      local,
+    ]);
+
+    expect(screen.getAllByTitle("Starts locked")).toHaveLength(1);
+    expect(
+      screen.getByTitle("Starts locked").closest("a")?.getAttribute("href"),
+    ).toBe("/campaign-builder/two");
+  });
+
   // Everything added here is text and a picture inside the row's own link. A
   // second tab stop in a row is a list a keyboard has to walk twice.
   it("adds nothing inside the row link that takes focus", () => {

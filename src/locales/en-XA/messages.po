@@ -381,6 +381,7 @@ msgid "(none)"
 msgstr ""
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#: src/campaign/pages/components/CampaignRequires.tsx
 msgid "(not installed)"
 msgstr ""
 
@@ -9356,6 +9357,10 @@ msgstr ""
 msgid "Add box"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add campaign"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 msgid "Add channel"
 msgstr ""
@@ -9459,6 +9464,10 @@ msgstr ""
 
 #: src/downloads/pages/SettingsSection.tsx
 msgid "Add repository"
+msgstr ""
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Add required campaign"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -12843,6 +12852,7 @@ msgid "Bundle or download the game archive (.sdz/.sd7). {scanned}"
 msgstr ""
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/downloads/activityRows.ts
@@ -16811,6 +16821,14 @@ msgstr ""
 
 #: src/campaign/media.ts
 msgid "cover"
+msgstr ""
+
+#: src/campaign/pages/CampaignEditPage.tsx
+msgid "Cover"
+msgstr ""
+
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "Cover set"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -21560,6 +21578,7 @@ msgid "from {source}"
 msgstr ""
 
 #: src/campaign/listing.ts
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/sound/MusicSource.tsx
 msgid "From a game"
 msgstr ""
@@ -29478,6 +29497,10 @@ msgstr ""
 msgid "No counted game has a figure for {label}."
 msgstr ""
 
+#: src/campaign/pages/components/presentationOpen.ts
+msgid "No cover"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
 msgid "no decided games"
@@ -29728,6 +29751,7 @@ msgstr ""
 msgid "no game"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/MissionFacts.tsx
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
@@ -30168,6 +30192,10 @@ msgstr ""
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
 msgid "No orders were given."
+msgstr ""
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "No other campaign can be added."
 msgstr ""
 
 #: src/lego/rerollPart.ts
@@ -36712,6 +36740,10 @@ msgstr ""
 msgid "Remove pool files no package uses"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Remove required campaign {title}"
+msgstr ""
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "Remove server"
 msgstr ""
@@ -37186,6 +37218,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "required · the map's diffuse colour image · sets the map size · siblings auto-fill below"
+msgstr ""
+
+#: src/campaign/pages/components/CampaignRequires.tsx
+msgid "Requires"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -41939,6 +41975,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Starts cloaked"
+msgstr ""
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Starts locked"
 msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
@@ -52717,6 +52757,7 @@ msgstr ""
 msgid "yours"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignRequires.tsx
 #: src/multiplayer/battle/BattleEngineCard.tsx
 msgid "Yours"
 msgstr ""

@@ -1,0 +1,246 @@
+// @vitest-environment happy-dom
+/**
+ * The cover and the required campaigns in the editor's Presentation section
+ * (issue #6033). Kept apart from `CampaignEditPage.dom.test.tsx` because that
+ * file stubs the image field out, and setting a cover needs the real one.
+ */
+
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const { drawerOpen } = vi.hoisted(() => ({ drawerOpen: vi.fn() }));
+vi.mock("@picoframe/frame", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+  useDrawer: () => ({ open: drawerOpen, close: () => {}, isOpen: false }),
+}));
+
+const {
+  campaignSave,
+  campaignMediaDelete,
+  campaignImageImport,
+  useCampaigns,
+  openDialog,
+} = vi.hoisted(() => ({
+  campaignSave: vi.fn(async (_args: { id: string; json: string }) => ({})),
+  campaignMediaDelete: vi.fn(async () => ({ deleted: true })),
+  campaignImageImport: vi.fn(async () => ({ file: "front.jpg" })),
+  useCampaigns: vi.fn(),
+  openDialog: vi.fn(async () => "/tmp/front.png"),
+}));
+vi.mock("../bindings", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("../bindings")),
+  campaignSave,
+  campaignMediaDelete,
+  campaignImageImport,
+  campaignImageRead: async () => ({ dataUrl: "data:image/jpeg;base64," }),
+}));
+vi.mock("../campaigns", () => ({
+  useCampaigns,
+  refreshCampaigns: async () => [],
+}));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openDialog }));
+vi.mock("@/scenario/scenarios", () => ({
+  useScenarios: () => ({ scenarios: [], loading: false }),
+}));
+vi.mock("@/play/presets", () => ({
+  useSkirmishPresets: () => ({ presets: [] }),
+}));
+vi.mock("@/play/config", () => ({ usePreferredTarget: () => ({}) }));
+vi.mock("@/content/config", () => ({
+  useUnitsyncThumbnails: () => ({ thumbs: new Map() }),
+  useScanEpoch: () => 0,
+}));
+vi.mock("./components/CampaignUnits", () => ({ CampaignUnits: () => null }));
+vi.mock("./components/CampaignMapSection", () => ({
+  CampaignMapSection: () => null,
+}));
+
+import type { LoadedCampaign } from "../campaigns";
+import type { Campaign } from "../model";
+import CampaignEditPage from "./CampaignEditPage";
+
+function campaign(
+  id: string,
+  title: string,
+  extra: Partial<Campaign> = {},
+): Campaign {
+  return {
+    schemaVersion: 1,
+    id,
+    type: "ta",
+    title,
+    description: "",
+    missions: [],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    ...extra,
+  };
+}
+
+/** Show the editor on `c1`, with `others` installed beside it. A campaign with
+ *  no missions starts with Presentation open. */
+function show(
+  extra: Partial<Campaign> = {},
+  others: LoadedCampaign[] = [],
+): void {
+  useCampaigns.mockReturnValue({
+    campaigns: [
+      { campaign: campaign("c1", "Landfall", extra), source: "local" },
+      ...others,
+    ],
+    loading: false,
+    error: null,
+  });
+  render(
+    <MemoryRouter initialEntries={["/campaign-builder/c1"]}>
+      <Routes>
+        <Route path="/campaign-builder/:id" element={<CampaignEditPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+function saved(): Campaign {
+  const last = campaignSave.mock.calls.at(-1)?.[0];
+  if (!last) throw new Error("nothing was saved");
+  return JSON.parse(last.json) as Campaign;
+}
+
+/** Open the requirements drawer and draw what it was given. */
+function openPicker() {
+  fireEvent.click(screen.getByRole("button", { name: "Add campaign" }));
+  const opened = drawerOpen.mock.calls.at(-1)?.[0] as {
+    content: React.ReactElement;
+  };
+  return within(render(opened.content).container);
+}
+
+/** The block the Cover field draws. */
+const coverField = () =>
+  within(screen.getByText("Cover").parentElement as HTMLElement);
+
+beforeEach(() => {
+  campaignSave.mockClear();
+  campaignMediaDelete.mockClear();
+  campaignImageImport.mockClear();
+  drawerOpen.mockClear();
+  localStorage.clear();
+});
+
+afterEach(cleanup);
+
+describe("the campaign's cover", () => {
+  it("imports a picture and saves it as the cover", async () => {
+    show();
+
+    fireEvent.click(coverField().getByRole("button", { name: "Choose image" }));
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().cover).toEqual({ kind: "file", file: "front.jpg" });
+    expect(campaignImageImport).toHaveBeenCalledWith({
+      campaignId: "c1",
+      srcPath: "/tmp/front.png",
+      kind: "background",
+    });
+    expect(screen.getByText(/· Cover set$/)).toBeTruthy();
+  });
+
+  it("clears the cover on Remove and deletes its file", async () => {
+    show({ cover: { kind: "file", file: "old.jpg" } });
+
+    fireEvent.click(coverField().getByRole("button", { name: "Remove" }));
+
+    await waitFor(() =>
+      expect(campaignMediaDelete).toHaveBeenCalledWith({
+        campaignId: "c1",
+        file: "old.jpg",
+      }),
+    );
+    expect(saved()).not.toHaveProperty("cover");
+    expect(screen.getByText(/· No cover$/)).toBeTruthy();
+  });
+});
+
+describe("the campaigns this one requires", () => {
+  const chapterOne: LoadedCampaign = {
+    campaign: campaign("imported-id", "Chapter one", { lineageId: "first" }),
+    source: "bundled",
+  };
+
+  it("adds one by its lineage, saying its game and source", async () => {
+    show({}, [
+      {
+        ...chapterOne,
+        source: "game",
+        origin: {
+          gameName: "BAR 1.0",
+          archivePath: "/g.sdz",
+          folder: "campaigns/one",
+          loose: false,
+        },
+      },
+    ]);
+    const drawer = openPicker();
+
+    const row = drawer.getByRole("button", { name: /Chapter one/ });
+    expect(row.textContent).toContain("BAR 1.0 · From a game");
+    fireEvent.click(row);
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved().requires).toEqual([{ id: "first", title: "Chapter one" }]);
+  });
+
+  it("removes one, and drops the field with the last", async () => {
+    show({ requires: [{ id: "first", title: "Old name" }] }, [chapterOne]);
+
+    // The installed campaign's own title, not the stored one.
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Remove required campaign Chapter one",
+      }),
+    );
+
+    await waitFor(() => expect(campaignSave).toHaveBeenCalled());
+    expect(saved()).not.toHaveProperty("requires");
+  });
+
+  it("leaves out a campaign that would make a loop, or is already required", () => {
+    show({ requires: [{ id: "first", title: "Chapter one" }] }, [
+      chapterOne,
+      {
+        campaign: campaign("c2", "Direct", {
+          requires: [{ id: "c1", title: "Landfall" }],
+        }),
+        source: "local",
+      },
+      {
+        campaign: campaign("c3", "Indirect", {
+          requires: [{ id: "c2", title: "Direct" }],
+        }),
+        source: "local",
+      },
+      { campaign: campaign("c4", "Unrelated"), source: "local" },
+    ]);
+    const drawer = openPicker();
+
+    expect(drawer.getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "UnrelatedNo game · Yours",
+    ]);
+  });
+
+  it("shows the stored title of one that is not installed", () => {
+    show({ requires: [{ id: "gone", title: "Lost chapter" }] });
+
+    const entry = screen.getByRole("listitem");
+    expect(entry.textContent).toContain("Lost chapter");
+    expect(entry.textContent).toContain("(not installed)");
+  });
+});
