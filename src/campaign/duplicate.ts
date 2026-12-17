@@ -31,7 +31,7 @@ import { campaignMediaImportData, campaignUnitsCopy } from "./bindings";
 import { withBriefingFileRefs } from "./briefingFiles";
 import { gameCampaignFileUrl, gameCampaignOrigin } from "./gameCampaigns";
 import { inlineCampaignImages, materializeCampaignImages } from "./images";
-import { slotRefs } from "./media";
+import { mediaCount } from "./media";
 import type { Campaign, ImageRef } from "./model";
 import { ensureCampaignScenarioMedia } from "./scenarioMedia";
 import { writeCarriedCopies } from "./units";
@@ -54,14 +54,6 @@ export function copyTitle(title: string, taken: Iterable<string>): string {
     candidate = t`${base} (${copyNumber})`;
   }
   return candidate;
-}
-
-/** How many of a campaign's media slots and briefing files are filled. */
-function mediaCount(campaign: Campaign): number {
-  return [
-    ...slotRefs(campaign),
-    ...Object.values(campaign.briefingFiles ?? {}),
-  ].filter(Boolean).length;
 }
 
 /**
@@ -197,8 +189,9 @@ export async function duplicateCampaign(
     await campaignUnitsCopy({ fromId: source.id, toId: id });
   }
 
-  // A copy is a new campaign, so it starts its own lineage.
-  const { lineageId: _lineageId, ...rest } = copied;
+  // A copy is a new campaign, so it starts its own lineage. It was not imported
+  // either, so a later import is never offered it as the copy to replace.
+  const { lineageId: _lineageId, imported: _imported, ...rest } = copied;
   return {
     campaign: { ...rest, id, title, createdAt: now, updatedAt: now },
     droppedMedia: mediaCount(withBriefingFileRefs(source)) - mediaCount(copied),

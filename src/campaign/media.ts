@@ -63,6 +63,14 @@ export function slotRefs(campaign: Campaign): (ImageRef | undefined)[] {
   ];
 }
 
+/** How many of a campaign's media slots and briefing files are filled. */
+export function mediaCount(campaign: Campaign): number {
+  return [
+    ...slotRefs(campaign),
+    ...Object.values(campaign.briefingFiles ?? {}),
+  ].filter(Boolean).length;
+}
+
 /**
  * The files this mission imported. Only a `file` ref is one: a `data` ref
  * carries its bytes inline and a `local` ref points at something the

@@ -7711,6 +7711,10 @@ msgstr ""
 msgid "A dependency of this game is missing"
 msgstr ""
 
+#: src/campaign/importCampaign.ts
+msgid "a dialogue clip"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "A diameter, not a radius."
 msgstr ""
@@ -7868,6 +7872,10 @@ msgstr ""
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 msgid "A game is running. The engine reads the widget when a match starts, so a change now lands in the next one."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "A game is starting or running on {title}. Wait for it to finish, then update."
 msgstr ""
 
 #: src/downloads/pages/SettingsSection.tsx
@@ -8158,6 +8166,10 @@ msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "A picture of this map is not available, so the match is drawn on plain ground."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "a picture or file"
 msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
@@ -16768,6 +16780,10 @@ msgstr ""
 
 #: src/direct/room.ts
 msgid "Could not start a room on port {port}."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "Could not store everything in the file ({what}), so the copy you have was not replaced. Nothing has changed."
 msgstr ""
 
 #: src/lego/mutator.ts
@@ -44115,6 +44131,10 @@ msgstr ""
 msgid "The file is larger than the mirror takes."
 msgstr ""
 
+#: src/campaign/importCampaign.ts
+msgid "The file is missing the unit {names}, so the copy you have was not replaced. Nothing has changed."
+msgstr ""
+
 #: src/content/pages/components/DeleteReplayButton.tsx
 msgid "The file is permanently removed from your demos folder — this can't be undone. If this replay has been analysed, its stored analysis is deleted with it."
 msgstr ""
@@ -45425,6 +45445,26 @@ msgstr ""
 msgid "The new account's password is copied, not set"
 msgstr ""
 
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy could not be removed: {reason}"
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game was started on it while the file was being imported."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because it changed while the file was being imported."
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because the list of campaigns could not be read: {reason}"
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
+msgstr ""
+
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "The new version gives orders to units, which the installed one does not."
 msgstr ""
@@ -46258,6 +46298,10 @@ msgstr ""
 
 #: src/lego/skeletonEdit.ts
 msgid "the unit"
+msgstr ""
+
+#: src/campaign/importCampaign.ts
+msgid "the unit {name}"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts

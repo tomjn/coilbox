@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Campaign, CampaignMission, ProgressFile } from "./model";
 import {
+  copyCampaignProgress,
   deletePlaythrough,
   missionAttempt,
   startPlaythrough,
@@ -144,6 +145,54 @@ describe("deletePlaythrough", () => {
       c: NOW,
     });
     expect(deletePlaythrough(file, campaign, "a", NOW).finished).toEqual({});
+  });
+});
+
+describe("copyCampaignProgress", () => {
+  const played: ProgressFile = {
+    ...emptyProgressFile(),
+    campaigns: {
+      c: {
+        activeId: "b",
+        playthroughs: [
+          {
+            id: "a",
+            startedAt: "2026-01-01",
+            updatedAt: "2026-01-02",
+            completedMissionIds: ["m1"],
+          },
+          {
+            id: "b",
+            startedAt: "2026-02-01",
+            updatedAt: "2026-02-02",
+            completedMissionIds: ["m1", "side"],
+            lastPlayedMissionId: "side",
+            difficulty: "hard",
+            vars: { gold: 3 },
+          },
+        ],
+      },
+    },
+  };
+
+  it("gives the new id every playthrough, the active one, difficulty and saved variables", () => {
+    const after = copyCampaignProgress(played, "c", "c2");
+
+    expect(after.campaigns.c2).toEqual(played.campaigns.c);
+    expect(activePlaythrough(after, "c2")?.id).toBe("b");
+    expect(activePlaythrough(after, "c2")?.difficulty).toBe("hard");
+    expect(activePlaythrough(after, "c2")?.vars).toEqual({ gold: 3 });
+  });
+
+  it("leaves the old id's entry where it is", () => {
+    const after = copyCampaignProgress(played, "c", "c2");
+
+    expect(after.campaigns.c).toEqual(played.campaigns.c);
+    expect(played.campaigns).not.toHaveProperty("c2");
+  });
+
+  it("does nothing for a campaign that was never played", () => {
+    expect(copyCampaignProgress(played, "unplayed", "c2")).toBe(played);
   });
 });
 
