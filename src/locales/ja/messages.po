@@ -18699,6 +18699,7 @@ msgstr "接近中"
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
@@ -22627,6 +22628,7 @@ msgstr "メタルコスト 100 に換算した DPS で、コストの異なる�
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -27728,6 +27730,7 @@ msgid "hidden"
 msgstr "非表示"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -34957,6 +34960,10 @@ msgstr "トリガーで出現する基地が必要です"
 #, fuzzy
 msgid "Needs a dialogue line"
 msgstr "セリフが必要"
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Needs a download"
+msgstr ""
 
 #: src/play/navBadges.tsx
 #, fuzzy
@@ -47636,6 +47643,10 @@ msgstr "Open Annihilation のプログラムを選択"
 msgid "selected"
 msgstr "選択済み"
 
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Selected"
+msgstr ""
+
 #: src/mapconv/pages/components/AssetPreview.tsx
 #, fuzzy
 msgid "Selected asset preview"
@@ -50462,6 +50473,10 @@ msgstr "代役ユニット"
 #, fuzzy
 msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 msgstr "単独のミッション：マップ、初期戦力、そしてやるべきこと。キャンペーンなしで単独でプレイできます。"
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Standalone scenarios"
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -62833,6 +62848,7 @@ msgstr ""
 msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "{names} を除く：{baseX}x{baseZ}。"
 
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx

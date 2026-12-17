@@ -18699,6 +18699,7 @@ msgstr "正在靠近"
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
@@ -22627,6 +22628,7 @@ msgstr "按 100 金属消耗折算的 DPS，便于直接比较不同消耗的单
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -27728,6 +27730,7 @@ msgid "hidden"
 msgstr "隐藏"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -34957,6 +34960,10 @@ msgstr "需要一个由触发器出现的基地"
 #, fuzzy
 msgid "Needs a dialogue line"
 msgstr "需要台词"
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Needs a download"
+msgstr ""
 
 #: src/play/navBadges.tsx
 #, fuzzy
@@ -47636,6 +47643,10 @@ msgstr "选择 Open Annihilation 程序"
 msgid "selected"
 msgstr "已选择"
 
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Selected"
+msgstr ""
+
 #: src/mapconv/pages/components/AssetPreview.tsx
 #, fuzzy
 msgid "Selected asset preview"
@@ -50462,6 +50473,10 @@ msgstr "替身单位"
 #, fuzzy
 msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 msgstr "独立任务：一张地图、一支初始部队和要完成的目标。可以单独游玩，无需战役。"
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Standalone scenarios"
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -62833,6 +62848,7 @@ msgstr ""
 msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "不含 {names}：{baseX}x{baseZ}。"
 
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx

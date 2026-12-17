@@ -18699,6 +18699,7 @@ msgstr "Наближається"
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
@@ -22627,6 +22628,7 @@ msgstr "DPS, приведений до вартості 100 металу, щоб
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -27728,6 +27730,7 @@ msgid "hidden"
 msgstr "приховано"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -34957,6 +34960,10 @@ msgstr "Потрібна база, що з’являється з тригер�
 #, fuzzy
 msgid "Needs a dialogue line"
 msgstr "Потрібна репліка"
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Needs a download"
+msgstr ""
 
 #: src/play/navBadges.tsx
 #, fuzzy
@@ -47636,6 +47643,10 @@ msgstr "Виберіть програму Open Annihilation"
 msgid "selected"
 msgstr "вибрано"
 
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Selected"
+msgstr ""
+
 #: src/mapconv/pages/components/AssetPreview.tsx
 #, fuzzy
 msgid "Selected asset preview"
@@ -50462,6 +50473,10 @@ msgstr "Замінна одиниця"
 #, fuzzy
 msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 msgstr "Окремі місії: мапа, стартові сили й завдання. Грайте в них окремо, без кампанії."
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Standalone scenarios"
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -62833,6 +62848,7 @@ msgstr ""
 msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Без урахування {names}: {baseX}x{baseZ}."
 
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx

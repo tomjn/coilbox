@@ -15451,6 +15451,7 @@ msgstr ""
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
@@ -18705,6 +18706,7 @@ msgstr ""
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Draft"
@@ -22942,6 +22944,7 @@ msgid "hidden"
 msgstr ""
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 msgid "Hidden"
@@ -28940,6 +28943,10 @@ msgstr ""
 
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs a dialogue line"
+msgstr ""
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Needs a download"
 msgstr ""
 
 #: src/play/navBadges.tsx
@@ -39399,6 +39406,10 @@ msgstr ""
 msgid "selected"
 msgstr ""
 
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Selected"
+msgstr ""
+
 #: src/mapconv/pages/components/AssetPreview.tsx
 msgid "Selected asset preview"
 msgstr ""
@@ -41755,6 +41766,10 @@ msgstr ""
 
 #: src/scenario/pages/ScenariosPage.tsx
 msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
+msgstr ""
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Standalone scenarios"
 msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
@@ -52015,6 +52030,7 @@ msgstr ""
 msgid "Without {names}: {baseX}x{baseZ}."
 msgstr ""
 
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
