@@ -36,6 +36,20 @@
     "Noto Sans CJK SC", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* The accent as text: `text-primary-ink` and `border-primary-ink`. It is
+   `--color-primary` everywhere except under a campaign's own accent, which can be
+   too dark or too light to read as text (`campaign/accent.ts`). `inline`, so the
+   fallback is read where the class is used and not once at `:root`. */
+@theme inline {
+  --color-primary-ink: var(--primary-ink, var(--color-primary));
+}
+[data-campaign-accent] {
+  --primary-ink: var(--primary-ink-light);
+}
+.dark [data-campaign-accent] {
+  --primary-ink: var(--primary-ink-dark);
+}
+
 /* Width of the sidebar beside the battle room and the singleplayer setup screen
    (`BattleRoomPage`, `SkirmishPage`). Both read it, so the map and the start-box
    editor stay the same size in both places. Above 3xl it becomes a share of the
