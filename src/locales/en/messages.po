@@ -15423,6 +15423,7 @@ msgid "Coming closer"
 msgstr "Coming closer"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr "Coming soon"
@@ -18672,6 +18673,7 @@ msgstr "DPS scaled to a metal cost of 100, so units of different cost can be com
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Draft"
@@ -22908,6 +22910,7 @@ msgid "hidden"
 msgstr "hidden"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 msgid "Hidden"
@@ -28907,6 +28910,10 @@ msgstr "Needs a base that appears from a trigger"
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs a dialogue line"
 msgstr "Needs a dialogue line"
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Needs a download"
+msgstr "Needs a download"
 
 #: src/play/navBadges.tsx
 msgid "Needs a game"
@@ -39352,6 +39359,10 @@ msgstr "Select the Open Annihilation program"
 msgid "selected"
 msgstr "selected"
 
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Selected"
+msgstr "Selected"
+
 #: src/mapconv/pages/components/AssetPreview.tsx
 msgid "Selected asset preview"
 msgstr "Selected asset preview"
@@ -41709,6 +41720,10 @@ msgstr "Stand-in unit"
 #: src/scenario/pages/ScenariosPage.tsx
 msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 msgstr "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Standalone scenarios"
+msgstr "Standalone scenarios"
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 msgid "standard"
@@ -51948,6 +51963,7 @@ msgstr "Within percent of the median"
 msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Without {names}: {baseX}x{baseZ}."
 
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx

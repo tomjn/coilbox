@@ -18670,6 +18670,7 @@ msgid "Coming closer"
 msgstr "Nähert sich"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
@@ -22593,6 +22594,7 @@ msgstr "DPS auf Metallkosten von 100 umgerechnet, damit sich Einheiten mit unter
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -27693,6 +27695,7 @@ msgid "hidden"
 msgstr "verborgen"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -34922,6 +34925,10 @@ msgstr "Braucht eine Basis, die durch einen Auslöser erscheint"
 #, fuzzy
 msgid "Needs a dialogue line"
 msgstr "Braucht eine Dialogzeile"
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Needs a download"
+msgstr ""
 
 #: src/play/navBadges.tsx
 #, fuzzy
@@ -47588,6 +47595,10 @@ msgstr "Das Open-Annihilation-Programm auswählen"
 msgid "selected"
 msgstr "ausgewählt"
 
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Selected"
+msgstr ""
+
 #: src/mapconv/pages/components/AssetPreview.tsx
 #, fuzzy
 msgid "Selected asset preview"
@@ -50414,6 +50425,10 @@ msgstr "Stellvertreter"
 #, fuzzy
 msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 msgstr "Einzelne Missionen: eine Karte, eine Startstreitmacht und eine Aufgabe. Spielen Sie eine für sich, ohne Kampagne drumherum."
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Standalone scenarios"
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -62765,6 +62780,7 @@ msgstr ""
 msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Ohne {names}: {baseX}x{baseZ}."
 
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
