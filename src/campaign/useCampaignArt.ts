@@ -7,13 +7,9 @@ import {
   useBrandingCatalogState,
   useBrandingImageState,
 } from "../content/branding";
-import {
-  primeThumbnails,
-  useUnitsyncGameHeaders,
-  useUnitsyncScan,
-  useUnitsyncThumbnails,
-} from "../content/config";
+import { useUnitsyncGameHeaders, useUnitsyncScan } from "../content/config";
 import { gameIconArt } from "../content/gameIcon";
+import { useMapThumbs } from "../content/useMapThumbs";
 import type { CardScheme } from "../home/art";
 import { proceduralCardArt } from "../home/proceduralArt";
 import { useThemeColor } from "../home/useThemeColor";
@@ -97,23 +93,7 @@ export function useCampaignArtList(
   const dataDir = target?.dataDir;
   const { data: scan, error, cancelled } = useUnitsyncScan(enginePath, dataDir);
 
-  // The thumbnail hook answers with an empty batch before it has started, so
-  // the same read is awaited here to tell that apart from a missing map.
-  const { thumbs } = useUnitsyncThumbnails(enginePath, dataDir);
-  const targetKey = `${dataDir}\n${enginePath}`;
-  const [thumbsRead, setThumbsRead] = useState<string>();
-  useEffect(() => {
-    if (!enginePath || !dataDir) return;
-    let stale = false;
-    primeThumbnails(enginePath, dataDir)
-      .catch(() => {})
-      .then(() => {
-        if (!stale) setThumbsRead(`${dataDir}\n${enginePath}`);
-      });
-    return () => {
-      stale = true;
-    };
-  }, [enginePath, dataDir]);
+  const { thumbs, read: thumbsRead } = useMapThumbs();
 
   // The banner, in `GameHeader`'s order: hub, branding catalog, loading screen.
   const game = (loaded && campaignGame(loaded)) || "";
@@ -153,12 +133,7 @@ export function useCampaignArtList(
     order,
     {
       media,
-      map: (mapName) => {
-        if (targetLoading) return undefined;
-        if (!target) return null;
-        const thumb = thumbs.get(mapName);
-        return thumb ?? (thumbsRead === targetKey ? null : undefined);
-      },
+      map: (mapName) => thumbs.get(mapName) ?? (thumbsRead ? null : undefined),
       banner: banner ?? (bannerLoading ? undefined : null),
       generated: proceduralCardArt(
         loaded.campaign.id,
