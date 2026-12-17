@@ -296,6 +296,9 @@ function FeatureNote({ features }: { features: CompileFeatures }) {
 /** What the project's `map_metal_layout.lua` offers before it has been read. */
 const NO_LAYOUT = { spots: [] as MetalSpot[], error: null };
 
+/** The amount the Metal tool gives a new spot until another is typed. */
+const DEFAULT_METAL_AMOUNT = "2";
+
 /** Drawn when no spot is. A constant, so the layer is not redrawn for it. */
 const NO_SPOTS: MapPoint[] = [];
 const NO_UNFIT: UnfitSpot[] = [];
@@ -436,7 +439,7 @@ export default function CompilePage() {
   // The Metal tool's selection, the amount a new spot is given, and the spots
   // the project's own layout file offers.
   const [selectedSpot, setSelectedSpot] = useState<number | null>(null);
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(DEFAULT_METAL_AMOUNT);
   const [askedForAmount, setAskedForAmount] = useState(0);
   const [layout, setLayout] = useState<{
     spots: MetalSpot[];

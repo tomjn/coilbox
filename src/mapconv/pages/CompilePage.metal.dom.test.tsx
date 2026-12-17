@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * The Metal tool on the Compile page (issue #6075): it offers the map's spots
- * and takes none until asked, a click places a spot with the amount typed, a
+ * and takes none until asked, a click places a spot with the amount shown, a
  * drag is one change, and undo takes each back.
  *
  * The 3D view is not here. The page's `useMetalSpotEditing` is replaced by a
@@ -332,12 +332,25 @@ describe("placing, moving and deleting", () => {
     );
   });
 
-  it("asks for an amount first when none has been typed", async () => {
+  it("places a spot with the starting amount when none has been typed", async () => {
     await setup();
     chooseMetal();
+    expect(panel().getByRole("textbox", { name: "Metal" })).toHaveProperty(
+      "value",
+      "2",
+    );
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.spots).toEqual([{ x: 256, z: 512, metal: 2 }]);
+  });
+
+  it("asks for an amount when the field has been cleared", async () => {
+    await setup();
+    chooseMetal();
+    const metal = panel().getByRole("textbox", { name: "Metal" });
+    fireEvent.change(metal, { target: { value: "" } });
+    fireEvent.blur(metal);
     expect(m.editing?.amount).toBeNull();
     act(() => m.editing?.onNeedAmount());
-    const metal = panel().getByRole("textbox", { name: "Metal" });
     expect(metal.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(metal);
   });
