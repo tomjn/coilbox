@@ -97,6 +97,7 @@ export default function MapconvSettings() {
                         rememberDirs: false,
                         lastTextureDir: undefined,
                         lastOutDir: undefined,
+                        lastProjectParent: undefined,
                         lastSmfDir: undefined,
                       },
                 )
