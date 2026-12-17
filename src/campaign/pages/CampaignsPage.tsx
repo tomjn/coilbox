@@ -17,6 +17,7 @@ import { campaignStatus, openingCampaign, SELECTED_PARAM } from "../status";
 import { CampaignShelf } from "./components/CampaignShelf";
 import { CampaignStage } from "./components/CampaignStage";
 import { GameSwitcher } from "./components/GameSwitcher";
+import { ProgressUnreadable } from "./components/ProgressUnreadable";
 
 /**
  * The Campaigns page (issue #6032): the selected campaign's art fills it, with
@@ -35,23 +36,23 @@ export default function CampaignsPage() {
     loading: progressLoading,
     error: progressError,
   } = useCampaignProgress();
-  const failure = error ?? progressError;
 
   return (
     <div className="relative isolate flex min-h-full flex-col">
       <h1 className="sr-only">
         <Trans>Campaigns</Trans>
       </h1>
-      {failure && (
-        <div className="relative z-10 p-4">
-          <ErrorBanner message={failure} />
+      {(error || progressError) && (
+        <div className="relative z-10 flex flex-col gap-2 p-4">
+          {error && <ErrorBanner message={error} />}
+          {progressError && <ProgressUnreadable error={progressError} />}
         </div>
       )}
       {loading || progressLoading ? (
         <div className="p-4">
           <SkeletonList />
         </div>
-      ) : campaigns.length === 0 ? (
+      ) : progressError ? null : campaigns.length === 0 ? (
         <div className="p-4">
           <EmptyState label={t`No campaigns yet.`} />
         </div>
