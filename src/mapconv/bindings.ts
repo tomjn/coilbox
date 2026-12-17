@@ -711,7 +711,7 @@ export const mcReadFeatures = defineCommand<
   MapFeaturesResult
 >("coilbox-mapconv", "mc_read_features");
 
-/** One feature the map's own `features/*.lua` defines (issue #6088). */
+/** One feature the map's own `features/` folder defines (issue #6088). */
 export interface CustomFeature {
   name: string;
   description: string;

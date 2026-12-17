@@ -1,9 +1,11 @@
 //! Features a map carries itself (issue #6088): a model in `objects3d/`, its
-//! textures in `unittextures/` and a definition in `features/<name>.lua`.
+//! textures in `unittextures/` and a definition under `features/`.
 //!
 //! Reads every definition under a map's root for the picker and the 3D view,
-//! and writes one from the "Add your own" form. A file the form wrote starts
-//! with [`MARKER`], and only such a file is written over.
+//! as the engine does (issue #6115), and writes one from the "Add your own"
+//! form. A file the form wrote starts with [`MARKER`], and only such a file is
+//! written over. A decompiled map's project is its `maps/` folder, so every
+//! entry point here reads and writes the folder above it.
 
 use std::collections::{BTreeMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -11,8 +13,9 @@ use std::path::{Component, Path, PathBuf};
 
 use coilbox_springlua::SpringLua;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 
+use crate::archive::archive_root;
 use crate::features::MAX_NAME_BYTES;
 use crate::open_image;
 
@@ -198,53 +201,97 @@ fn extension(name: &str) -> String {
         .unwrap_or_default()
 }
 
-/// The definition files under `features/`, in name order.
-fn definition_files(root: &Path) -> Vec<PathBuf> {
-    let mut files: Vec<PathBuf> = std::fs::read_dir(folder_in(root, "features"))
+/// The files ending `ext` anywhere under `dir`, in path order.
+fn files_under(dir: &Path, ext: &str) -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(dir)
         .into_iter()
         .flatten()
         .filter_map(Result::ok)
-        .map(|e| e.path())
-        .filter(|p| p.is_file() && extension(&p.to_string_lossy()) == "lua")
-        .collect();
+    {
+        let path = entry.path();
+        if entry.file_type().is_ok_and(|t| t.is_dir()) {
+            files.extend(files_under(&path, ext));
+        } else if path.is_file() && extension(&path.to_string_lossy()) == ext {
+            files.push(path);
+        }
+    }
     files.sort();
     files
 }
 
-/// Every definition under the map's root, and the files that would not read.
+/// The feature tables a `.tdf` file holds. Its values are all text.
+fn tdf_table(path: &Path) -> Result<Map<String, Value>, String> {
+    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+    let (text, _) = coilbox_tdf::decode(&bytes);
+    let document = coilbox_tdf::parse(&text).map_err(|e| e.to_string())?;
+    Ok(document
+        .tree()
+        .into_iter()
+        .filter_map(|(name, node)| match node {
+            coilbox_tdf::Node::Table(keys) => {
+                let keys = keys.into_iter().filter_map(|(key, node)| match node {
+                    coilbox_tdf::Node::Value(value) => Some((key, Value::String(value))),
+                    coilbox_tdf::Node::Table(_) => None,
+                });
+                Some((name, Value::Object(keys.collect())))
+            }
+            coilbox_tdf::Node::Value(_) => None,
+        })
+        .collect())
+}
+
+/// The table a `.lua` definition file returns, and whether the form wrote it.
+fn lua_table(root: &Path, path: &Path, file: &str) -> Result<(bool, Map<String, Value>), String> {
+    let src = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let lua = SpringLua::new(root).map_err(|e| e.to_string())?;
+    // `lowerkeys` is a global in the engine's definition loader. On the first
+    // line, so error line numbers stay true.
+    let value = lua
+        .eval_value(&format!("lowerkeys = __lowerkeys; {src}"), file)
+        .map_err(|e| e.to_string())?;
+    match value {
+        Value::Object(table) => Ok((src.starts_with(MARKER), table)),
+        _ => Err("does not return a table of features".into()),
+    }
+}
+
+/// Every definition under the map's root, in name order, and the files that
+/// would not read. The `.tdf` files are read first and the `.lua` files after,
+/// so a later definition of a name replaces an earlier one, as in the engine.
 pub fn definitions(root: &Path) -> (Vec<Definition>, Vec<String>) {
-    let mut out = Vec::new();
+    let root = archive_root(root);
+    let folder = folder_in(root, "features");
+    let mut out = BTreeMap::new();
     let mut errors = Vec::new();
-    for path in definition_files(root) {
-        let file_name = path
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let file = format!("features/{file_name}");
-        let table = std::fs::read_to_string(&path)
-            .map_err(|e| e.to_string())
-            .and_then(|src| {
-                let lua = SpringLua::new(root).map_err(|e| e.to_string())?;
-                // `lowerkeys` is a global in the engine's definition loader.
-                // On the first line, so error line numbers stay true.
-                let value = lua
-                    .eval_value(&format!("lowerkeys = __lowerkeys; {src}"), &file)
-                    .map_err(|e| e.to_string())?;
-                Ok((src.starts_with(MARKER), value))
-            });
+    let mut paths = files_under(&folder, "tdf");
+    paths.extend(files_under(&folder, "lua"));
+    for path in paths {
+        let below = path.strip_prefix(&folder).unwrap_or(&path);
+        let file = format!("features/{}", below.to_string_lossy().replace('\\', "/"));
+        let table = if extension(&file) == "tdf" {
+            tdf_table(&path).map(|table| (false, table))
+        } else {
+            lua_table(root, &path, &file)
+        };
         match table {
-            Ok((owned, Value::Object(table))) => {
+            Ok((owned, table)) => {
                 for (name, def) in &table {
-                    if def.is_object() {
-                        out.push(definition(name, def, owned, &file));
+                    if let Value::Object(keys) = def {
+                        // The engine reads a definition's keys in any case.
+                        let keys = keys
+                            .iter()
+                            .map(|(k, v)| (k.to_lowercase(), v.clone()))
+                            .collect();
+                        let def = definition(name, &Value::Object(keys), owned, &file);
+                        out.insert(def.name.clone(), def);
                     }
                 }
             }
-            Ok(_) => errors.push(format!("{file}: does not return a table of features")),
             Err(e) => errors.push(format!("{file}: {e}")),
         }
     }
-    (out, errors)
+    (out.into_values().collect(), errors)
 }
 
 fn definition(name: &str, def: &Value, owned: bool, file: &str) -> Definition {
@@ -256,6 +303,11 @@ fn definition(name: &str, def: &Value, owned: bool, file: &str) -> Definition {
     let flag = |key: &str, or: bool| match def.get(key) {
         Some(Value::Bool(b)) => *b,
         Some(Value::Number(n)) => n.as_f64() != Some(0.0),
+        Some(Value::String(s)) => match s.trim() {
+            s if s.eq_ignore_ascii_case("true") => true,
+            s if s.eq_ignore_ascii_case("false") => false,
+            s => s.parse::<f64>().map_or(or, |n| n != 0.0),
+        },
         _ => or,
     };
     let text = |key: &str| def.get(key).and_then(Value::as_str).map(str::to_string);
@@ -267,7 +319,7 @@ fn definition(name: &str, def: &Value, owned: bool, file: &str) -> Definition {
         footprint_z: number("footprintz", 1.0),
         height: number("height", 0.0),
         blocking: flag("blocking", true),
-        reclaimable: flag("reclaimable", false),
+        reclaimable: flag("reclaimable", !flag("indestructible", false)),
         metal: number("metal", 0.0),
         energy: number("energy", 0.0),
         damage: number("damage", 0.0),
@@ -334,6 +386,7 @@ fn piece(from: &coilbox_s3o::Piece, texture: Option<&str>) -> Piece {
 /// The definitions under the map's root and their models, with the textures
 /// copied into `cache`.
 pub fn read(root: &Path, cache: &Path) -> Project {
+    let root = archive_root(root);
     let (features, mut errors) = definitions(root);
     let mut models = BTreeMap::new();
     for object in features.iter().filter_map(|f| f.object.as_ref()) {
@@ -379,6 +432,7 @@ pub fn read(root: &Path, cache: &Path) -> Project {
 
 /// What the picked model at `path` asks for, and where its textures are.
 pub fn inspect(root: &Path, path: &Path) -> Result<ModelInfo, String> {
+    let root = archive_root(root);
     let model = read_model(path)?;
     let beside = path.parent().unwrap_or(Path::new(""));
     let mut places = vec![beside.to_path_buf()];
@@ -562,6 +616,7 @@ fn used_by_others(root: &Path, others: &[&Definition]) -> HashSet<String> {
 /// name as the engine has it. Nothing is written when anything is refused.
 pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, String> {
     check(r)?;
+    let root = archive_root(root);
     coilbox_portable::refuse_read_only(root)?;
     let name = r.name.to_lowercase();
     let replaces = r.replaces.as_ref().map(|n| n.to_lowercase());
@@ -858,6 +913,62 @@ mod tests {
         let mut request = source(&dir);
         request.replaces = Some("hand_rock".into());
         assert!(save(&map, &request, &[]).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The shape of Tumult once decompiled: several types in one TDF file, in a
+    /// folder under `features/`, beside the `maps/` folder the project is.
+    #[test]
+    fn a_decompiled_maps_tdf_types_are_read_with_their_models() {
+        let dir = dir("tdf");
+        let map = dir.join("map");
+        save(&map, &source(&dir), &[]).unwrap();
+        std::fs::remove_file(map.join("features/my_rock.lua")).unwrap();
+        std::fs::create_dir_all(map.join("features/all worlds")).unwrap();
+        std::fs::create_dir_all(map.join("maps")).unwrap();
+        std::fs::write(
+            map.join("features/all worlds/palms.tdf"),
+            "[HPalm1]\n{\n object=rock.s3o;\n footprintx=2;\n blocking=0;\n energy=200;\n}\n\
+             [hpalm2]\n{\n object=rock;\n indestructible=1;\n}\n",
+        )
+        .unwrap();
+
+        let project = read(&map.join("maps"), &dir.join("cache"));
+
+        assert!(project.errors.is_empty(), "{:?}", project.errors);
+        let [one, two] = &project.features[..] else {
+            panic!("{:?}", project.features);
+        };
+        assert_eq!(one.name, "hpalm1");
+        assert_eq!(
+            (one.footprint_x, one.blocking, one.energy, one.reclaimable),
+            (2.0, false, 200.0, true)
+        );
+        assert!(!one.owned);
+        assert_eq!(one.file, "features/all worlds/palms.tdf");
+        assert!(!two.reclaimable);
+        assert_eq!(
+            project.models.keys().collect::<Vec<_>>(),
+            ["rock", "rock.s3o"]
+        );
+    }
+
+    #[test]
+    fn a_lua_definition_replaces_a_tdf_one_and_its_keys_may_be_in_any_case() {
+        let dir = dir("both");
+        let map = dir.join("map");
+        std::fs::create_dir_all(map.join("features/sub")).unwrap();
+        std::fs::write(map.join("features/a.tdf"), "[rock]\n{\n metal=1;\n}\n").unwrap();
+        std::fs::write(
+            map.join("features/sub/b.lua"),
+            "return { Rock = { metal = 2, footprintX = 3 } }",
+        )
+        .unwrap();
+        let (all, errors) = definitions(&map);
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(all.len(), 1);
+        assert_eq!((all[0].metal, all[0].footprint_x), (2.0, 3.0));
+        assert_eq!(all[0].file, "features/sub/b.lua");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

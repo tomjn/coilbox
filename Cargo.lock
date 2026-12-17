@@ -6659,6 +6659,7 @@ dependencies = [
  "coilbox-s3o",
  "coilbox-springlua",
  "coilbox-startboxes",
+ "coilbox-tdf",
  "coilbox-texture",
  "coilbox-thumb-cache",
  "image",
