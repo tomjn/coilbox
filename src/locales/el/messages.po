@@ -6435,6 +6435,10 @@ msgstr ""
 msgid "{reached} reached a unit"
 msgstr "Έφτασαν σε μονάδα: {reached}"
 
+#: src/campaign/campaigns.ts
+msgid "{reason}. If you move {path} somewhere else, campaigns start again with no progress, and you still have the old file to repair."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
 msgid "{recordedGame} is not installed, so nothing says what each building is for and every mark is the same shape."
@@ -18687,6 +18691,7 @@ msgstr "Πλησιάζει"
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 msgid "Coming soon"
 msgstr ""
@@ -22612,6 +22617,7 @@ msgstr "DPS κλιμακωμένο σε κόστος μετάλλου 100, ώσ�
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/campaign/pages/components/missionEditorGroups.ts
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -27716,6 +27722,7 @@ msgid "hidden"
 msgstr "κρυφό"
 
 #: src/campaign/pages/components/ReleaseBadge.tsx
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -34953,6 +34960,10 @@ msgstr "Απαιτεί μια βάση που εμφανίζεται από έν
 #, fuzzy
 msgid "Needs a dialogue line"
 msgstr "Απαιτεί μια ατάκα"
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Needs a download"
+msgstr ""
 
 #: src/play/navBadges.tsx
 #, fuzzy
@@ -47654,6 +47665,10 @@ msgstr "Επιλέξτε το πρόγραμμα Open Annihilation"
 msgid "selected"
 msgstr "επιλεγμένο"
 
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Selected"
+msgstr ""
+
 #: src/mapconv/pages/components/AssetPreview.tsx
 #, fuzzy
 msgid "Selected asset preview"
@@ -50487,6 +50502,10 @@ msgstr "Μονάδα αντικατάστασης"
 #, fuzzy
 msgid "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 msgstr "Αυτόνομες αποστολές: ένας χάρτης, μια αρχική δύναμη και κάτι να κάνετε. Παίξτε μία μόνη της, χωρίς εκστρατεία γύρω της."
+
+#: src/campaign/pages/components/ScenarioWall.tsx
+msgid "Standalone scenarios"
+msgstr ""
 
 #: src/runlite/pages/components/RunSetupForm.tsx
 #, fuzzy
@@ -62844,6 +62863,7 @@ msgstr ""
 msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Χωρίς {names}: {baseX}x{baseZ}."
 
+#: src/campaign/pages/components/ScenarioWall.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx

@@ -118,10 +118,14 @@ export const campaignImport = defineCommand<{ src: string }, { json: string }>(
   "campaign_import",
 );
 
-/** Load the opaque progress document (an empty default when none exists yet). */
+/**
+ * Load the opaque progress document (an empty default when none exists yet),
+ * with the path of its file. `json` is null when the file cannot be read, and
+ * `error` then says why.
+ */
 export const campaignProgressLoad = defineCommand<
   Record<string, never>,
-  { json: string }
+  { path: string } & ({ json: string } | { json: null; error: string })
 >("coilbox-campaign", "campaign_progress_load");
 
 /** Persist the opaque progress document. */

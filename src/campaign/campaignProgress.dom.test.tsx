@@ -66,6 +66,27 @@ const finish =
 const lastSaved = () => JSON.parse(hoisted.save.mock.calls.at(-1)?.[0].json);
 
 describe("campaign progress", () => {
+  const path = "/data/campaign/progress.json";
+
+  it.each([
+    ["is damaged", { path, json: "not json" }, "is not valid JSON"],
+    [
+      "cannot be read",
+      { path, json: null, error: "could not read progress.json: denied" },
+      "could not read progress.json: denied",
+    ],
+  ])(
+    "says where a file that %s is and how to start again",
+    async (_, answer, reason) => {
+      hoisted.load.mockResolvedValue(answer);
+      const [one] = await load();
+
+      await waitFor(() => expect(one().error).not.toBeNull());
+      expect(one().error).toContain(reason);
+      expect(one().error).toContain(`move ${path} somewhere else`);
+    },
+  );
+
   it("shows an update made through one consumer in the other", async () => {
     const [one, two] = await load();
     await waitFor(() => expect(one().loading).toBe(false));
