@@ -229,7 +229,7 @@ export function BriefingProse({
     <div
       className={cn(
         "text-sm leading-relaxed text-foreground/90",
-        "[&_a]:text-primary [&_a]:underline",
+        "[&_a]:text-primary-ink [&_a]:underline",
         "[&_code]:font-mono [&_code]:text-xs",
         "[&_h1]:mt-2 [&_h1]:font-semibold [&_h2]:mt-2 [&_h2]:font-semibold",
         "[&_li]:ml-4 [&_li]:list-disc [&_p]:my-1 [&_ul]:my-1",
