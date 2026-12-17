@@ -4504,6 +4504,10 @@ msgstr "{name} is not attached."
 msgid "{name} is online"
 msgstr "{name} is online"
 
+#: src/campaign/selection.ts
+msgid "{name} is part of {campaign}, so it is played there."
+msgstr "{name} is part of {campaign}, so it is played there."
+
 #: src/scenario/pages/ScenariosPage.tsx
 msgid "{name} is ready to play."
 msgstr "{name} is ready to play."
@@ -6013,6 +6017,10 @@ msgstr "{terrain, plural, one {# terrain change this game cannot make} other {# 
 msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "{text} (optional)"
+msgstr "{text} (optional)"
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 msgid "{text}, {when}"
 msgstr "{text}, {when}"
@@ -7010,6 +7018,10 @@ msgstr "{withOrders, plural, one {# has orders recorded} other {# have orders re
 #: src/content/pages/components/PlayerUnitUsage.tsx
 msgid "{won} of {decided}"
 msgstr "{won} of {decided}"
+
+#: src/campaign/pages/components/StandaloneCard.tsx
+msgid "{won} of {total} won"
+msgstr "{won} of {total} won"
 
 #: src/career/pages/CareerPage.tsx
 msgid "{won} won of {finished} finished"
@@ -21600,6 +21612,7 @@ msgstr "From {counted} of {gameCount}."
 msgid "From {fileName}"
 msgstr "From {fileName}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
 msgid "From {fromGame}"
 msgstr "From {fromGame}"
@@ -27236,6 +27249,7 @@ msgstr "Map view"
 msgid "Map: {mapFilter}"
 msgstr "Map: {mapFilter}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
@@ -32177,6 +32191,7 @@ msgid "Objective text"
 msgstr "Objective text"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -34361,6 +34376,7 @@ msgid "Plates"
 msgstr "Plates"
 
 #: src/campaign/index.ts
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/index.ts
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -34407,6 +34423,10 @@ msgstr "Play 3 different factions."
 #: src/content/achievements.ts
 msgid "Play 50 games."
 msgstr "Play 50 games."
+
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "Play again"
+msgstr "Play again"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Play all"
@@ -41770,6 +41790,7 @@ msgid "Standalone missions: a map, a starting force and something to do. Play on
 msgstr "Standalone missions: a map, a starting force and something to do. Play one on its own, without a campaign around it."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#: src/campaign/pages/components/StandaloneCard.tsx
 msgid "Standalone scenarios"
 msgstr "Standalone scenarios"
 
@@ -43376,6 +43397,7 @@ msgstr "That run id is taken by a run that could not be read, so nothing was sav
 msgid "That scenario file is damaged or incomplete."
 msgstr "That scenario file is damaged or incomplete."
 
+#: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr "That scenario is not released yet."

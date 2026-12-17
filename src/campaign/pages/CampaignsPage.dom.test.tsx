@@ -77,6 +77,21 @@ vi.mock("../useCampaignArt", () => ({ useCampaignArt: () => h.art }));
 vi.mock("../../content/config", () => ({
   useUnitsyncMinimap: () => ({ url: null }),
 }));
+// Standalone scenarios are tested in `CampaignsPage.scenarios.dom.test.tsx`.
+vi.mock("../../scenario/useListedScenarios", () => ({
+  useListedScenarios: () => ({
+    scenarios: [],
+    listed: [],
+    loading: false,
+    error: null,
+  }),
+}));
+vi.mock("../../scenario/useMapArt", () => ({
+  useMapArt: () => ({ art: undefined, missingMap: undefined }),
+}));
+vi.mock("../../scenario/wins", () => ({
+  useScenarioWins: () => ({ wins: {} }),
+}));
 vi.mock("../../play/config", () => ({
   usePreferredTarget: () => ({ target: null, loading: false }),
 }));
