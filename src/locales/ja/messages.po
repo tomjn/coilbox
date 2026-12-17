@@ -6438,6 +6438,10 @@ msgstr ""
 msgid "{reached} reached a unit"
 msgstr "{reached} 件がユニットに到達"
 
+#: src/campaign/campaigns.ts
+msgid "{reason}. If you move {path} somewhere else, campaigns start again with no progress, and you still have the old file to repair."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
 msgid "{recordedGame} is not installed, so nothing says what each building is for and every mark is the same shape."
