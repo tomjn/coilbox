@@ -16044,7 +16044,7 @@ msgstr "Скасувати завантаження {label}"
 msgid "Cancel invite"
 msgstr "Скасувати запрошення"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Cancel launch"
 msgstr "Скасувати запуск"
@@ -23442,13 +23442,13 @@ msgstr "Увімкніть UPnP або NAT-PMP у роутері або пере
 msgid "encounters"
 msgstr "зустрічі"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "End game"
 msgstr "Завершити гру"
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "End it for everybody"
 msgstr "Завершити для всіх"
@@ -29214,7 +29214,6 @@ msgstr ""
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
-#: src/play/InGameBadge.tsx
 #, fuzzy
 msgid "In game"
 msgstr "У грі"
@@ -29245,6 +29244,7 @@ msgstr ""
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/multiplayer/battle/runningMatch.ts
 #: src/multiplayer/battles/BattleList.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "In progress"
 msgstr "Триває"
@@ -30496,7 +30496,7 @@ msgstr "Залишити параметри, які цей шаблон не з�
 msgid "Keep out of water"
 msgstr ""
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "Keep playing"
 msgstr "Грати далі"
@@ -39798,6 +39798,10 @@ msgstr "Відкрити список матчів."
 msgid "Open the battle page"
 msgstr "Відкрити сторінку матчу"
 
+#: src/play/GameIndicator.tsx
+msgid "Open the battle room. {label}"
+msgstr ""
+
 #: src/downloads/pages/components/EngineUpload.tsx
 msgid "Open the build the hub has"
 msgstr ""
@@ -39883,6 +39887,10 @@ msgstr ""
 #, fuzzy
 msgid "Open the scenario"
 msgstr "Відкрити сценарій"
+
+#: src/play/GameIndicator.tsx
+msgid "Open the screen that launched this game. {label}"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -45603,11 +45611,6 @@ msgstr "Час повернення"
 msgid "Return to the galaxy"
 msgstr "Повернутися до галактики"
 
-#: src/play/InGameBadge.tsx
-#, fuzzy
-msgid "Return to the game"
-msgstr "Повернутися до гри"
-
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -50759,7 +50762,7 @@ msgstr "Рушання й зупинка"
 msgid "Starting fire state"
 msgstr "Початковий стан вогню"
 
-#: src/play/InGameBadge.tsx
+#: src/play/GameIndicator.tsx
 #, fuzzy
 msgid "Starting game"
 msgstr "Запуск гри"
@@ -56799,7 +56802,7 @@ msgstr "Цій грі бракує чогось, від чого вона зал
 msgid "This game names its units in <0>{unitsFile}</0> rather than in their definitions, so <1>{projectName}</1> goes into <2>language/{language}/coilbox.json</2> beside it. That is coilbox's own file, holding the names of the units coilbox put in this folder and nothing else. The game's own file is never opened for writing."
 msgstr "Ця гра задає назви юнітів у <0>{unitsFile}</0>, а не в їхніх визначеннях, тож <1>{projectName}</1> іде в <2>language/{language}/coilbox.json</2> поруч. Це власний файл coilbox, що містить лише назви юнітів, які coilbox поклав у цю папку. Власний файл гри ніколи не відкривається для запису."
 
-#: src/play/InGameBadge.tsx
+#: src/play/EndGameButton.tsx
 #, fuzzy
 msgid "This game runs through your machine's relay. Ending it here ends it for everybody playing in it, not just for you."
 msgstr "Ця гра йде через ретранслятор вашого комп’ютера. Її завершення тут завершує її для всіх, хто в неї грає, а не лише для вас."

@@ -3,7 +3,7 @@ import type { FramePlugin } from "@picoframe/plugin-sdk";
 import { Clapperboard, FileText, Save, Swords } from "lucide-react";
 import { lazyText } from "../i18n/pluginText";
 import { RECORDS_GROUP } from "../recordsGroup";
-import InGameBadge from "./InGameBadge";
+import GameIndicator from "./GameIndicator";
 import { PlayPluginProvider } from "./PlayPluginProvider";
 import EngineLogSection from "./pages/EngineLogSection";
 
@@ -104,7 +104,7 @@ const playPlugin: FramePlugin = {
     },
   ],
   Provider: PlayPluginProvider,
-  slots: [{ slot: "topbar.right", order: -10, Component: InGameBadge }],
+  slots: [{ slot: "topbar.right", order: -10, Component: GameIndicator }],
 };
 
 export default playPlugin;

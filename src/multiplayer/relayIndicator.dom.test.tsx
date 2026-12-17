@@ -23,7 +23,7 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordHostingRoute } from "@/direct/hostingRoute";
-import { ASK_EVERY_MS } from "@/play/relayCarrying";
+import { ASK_EVERY_MS, RELAY_CARRYING_DETAIL } from "@/play/relayCarrying";
 import RelayIndicator from "./RelayIndicator";
 
 const traffic = vi.fn();
@@ -204,13 +204,32 @@ describe("our own relayed battle", () => {
     expect(navigate).toHaveBeenCalledWith("/battles");
   });
 
-  // The in-game badge already says what the relay carries during a game, and
-  // owns the warning on ending it.
-  it("stands aside while the relayed game is running", async () => {
+  // Issue #6210. The topbar's game indicator carries no figure, so this pill
+  // stays up during the game and follows the relay through it.
+  it("keeps saying what it carries while the relayed game is running", async () => {
     play.running = true;
     play.relayed = true;
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: 41984 });
     await draw();
-    expect(pill()).toBeNull();
+    expect(pill()?.textContent).toBe("Relaying 41 KB/s");
+    expect(screen.getByTitle(RELAY_CARRYING_DETAIL)).toBe(pill());
+
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: 0 });
+    await aSecondLater();
+    expect(pill()?.textContent).toBe("Relay running, no traffic");
+  });
+
+  // A sidecar coilbox has stopped hearing from. No rate is invented for it.
+  it("says a relay is there without inventing a rate for it", async () => {
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: null });
+    await draw();
+    expect(pill()?.textContent).toBe("Relay running");
+  });
+
+  // Only during the game is every other player's traffic passing through.
+  it("says nothing about other players' traffic before the game", async () => {
+    await draw();
+    expect(screen.queryByTitle(RELAY_CARRYING_DETAIL)).toBeNull();
   });
 
   it("goes when the relay does", async () => {
@@ -220,6 +239,51 @@ describe("our own relayed battle", () => {
     traffic.mockResolvedValue({ relaying: false, bytesPerSecond: null });
     await aSecondLater();
     expect(pill()).toBeNull();
+  });
+});
+
+// No hosting route is recorded after the host leaves the room during the game,
+// or after the page reloads. The sidecar carrying the game looks like one left
+// behind and is not, so there is the figure and nothing to press.
+describe("a relayed game with no hosted battle", () => {
+  beforeEach(() => {
+    play.running = true;
+    play.relayed = true;
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: 41984 });
+    leftRunning.mockResolvedValue({ relaying: true, bytesPerSecond: 41984 });
+  });
+
+  const nothingToPress = () => {
+    expect(screen.queryAllByRole("button")).toEqual([]);
+    expect(leftRunning).not.toHaveBeenCalledTimes(2);
+  };
+
+  it("says what the relay is carrying, as plain text", async () => {
+    await draw();
+    expect(screen.getByTitle(RELAY_CARRYING_DETAIL).textContent).toBe(
+      "Relaying 41 KB/s",
+    );
+
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: 0 });
+    await aSecondLater();
+    expect(screen.getByTitle(RELAY_CARRYING_DETAIL).textContent).toBe(
+      "Relay running, no traffic",
+    );
+    nothingToPress();
+  });
+
+  it("keeps the figure when the host leaves the room mid-game", async () => {
+    recordHostingRoute(KEY, "relay");
+    await draw();
+    expect(screen.getByRole("button", { name: "Go to battle" })).toBeTruthy();
+
+    await act(async () => {
+      recordHostingRoute(KEY, null);
+    });
+    expect(screen.getByTitle(RELAY_CARRYING_DETAIL).textContent).toBe(
+      "Relaying 41 KB/s",
+    );
+    nothingToPress();
   });
 });
 

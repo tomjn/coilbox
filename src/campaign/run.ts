@@ -391,6 +391,11 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
         config,
         executable: target.executable,
         dataDir: target.dataDir,
+        about: {
+          screen: `/campaign/${encodeURIComponent(campaign.id)}/${encodeURIComponent(mission.id)}`,
+          game: snapshot.gameName,
+          map: snapshot.mapName,
+        },
       });
       // Not announced: `usePlay` renders next with `starting` set, and telling
       // the page now would draw it once with neither.
