@@ -331,6 +331,15 @@ describe("an imported scenario", () => {
     expect(address()).toBe("/campaign?scenario=charlie");
   });
 
+  it("does not pull the player back once they have left the page", async () => {
+    await open("/campaign?import=CODE");
+    await follow("/conquest");
+    await finishImport(scenario("Charlie"));
+    expect(address()).toBe("/conquest");
+    expect(said()).toEqual([["Charlie is ready to play.", "success"]]);
+    expect(h.record).toHaveBeenCalledTimes(1);
+  });
+
   it("is not selected with no game and map, and gives one message", async () => {
     await open("/campaign?import=CODE");
     await finishImport(

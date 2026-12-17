@@ -148,6 +148,16 @@ export default function CampaignsPage() {
     void notify({ title: notice, level: "warning" });
   }, [notice, arrival]);
 
+  // The drawer closes when the player leaves, but an import that is already
+  // storing finishes anyway. It says how it went and does not bring them back.
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
+
   const builderOn = useFeature("missions");
   const recordHubImport = useRecordHubImport();
   const imported = (scenario: Scenario, hubItemId?: string) => {
@@ -155,7 +165,7 @@ export default function CampaignsPage() {
     recordHubImport(hubItemId, [id], scenarioRoute(id));
     // One the page does not list is not selected, or `selectionNotice` would
     // warn about it on top of the message below.
-    if (scenarioIsListed(scenario, builderOn)) {
+    if (here.current && scenarioIsListed(scenario, builderOn)) {
       setParams((prev) => writeSelection(prev, { kind: "scenario", id }), {
         replace: true,
       });
