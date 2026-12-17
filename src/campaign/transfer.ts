@@ -11,7 +11,12 @@ import {
   gameIdentityFromPayload,
   type InstalledGameInfo,
 } from "../container/gameIdentity";
-import { type Campaign, campaignLineage, parseCampaignJson } from "./model";
+import {
+  type Campaign,
+  campaignLineage,
+  campaignVersion,
+  parseCampaignJson,
+} from "./model";
 
 /**
  * Campaign export/import (issue #479). An exported campaign is a canonical
@@ -52,7 +57,9 @@ export const CAMPAIGN_KIND_VERSION_PLAIN = 1;
 
 /**
  * An imported campaign under the new id it is stored as. It keeps the lineage
- * it arrived with, so a campaign that requires it still finds it.
+ * it arrived with, so a campaign that requires it still finds it. It records
+ * when it was imported and which version the file held, which a later import of
+ * the same campaign reads (`replace.ts`).
  */
 export function asImported(
   campaign: Campaign,
@@ -63,6 +70,7 @@ export function asImported(
     ...campaign,
     id,
     lineageId: campaignLineage(campaign),
+    imported: { at: now, version: campaignVersion(campaign) },
     createdAt: campaign.createdAt || now,
     updatedAt: now,
   };
