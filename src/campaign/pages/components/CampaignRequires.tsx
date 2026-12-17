@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, useDrawer } from "@picoframe/frame";
 import { Plus, Trash2 } from "lucide-react";
 import type { LoadedCampaign } from "../../campaigns";
-import { campaignGameLabel } from "../../listing";
+import { campaignGame, campaignGameLabel } from "../../listing";
 import {
   type Campaign,
   type CampaignRequirement,
@@ -136,8 +136,9 @@ function RequirementPickerDrawer({
   return (
     <ul className="flex flex-col gap-1.5">
       {campaigns.map((l) => {
+        // A campaign spanning games has no one game, so it says how many.
         const game =
-          l.origin?.gameName || campaignGameLabel(l.campaign) || t`No game`;
+          campaignGame(l) ?? campaignGameLabel(l.campaign) ?? t`No game`;
         return (
           <li key={l.campaign.id}>
             <button
