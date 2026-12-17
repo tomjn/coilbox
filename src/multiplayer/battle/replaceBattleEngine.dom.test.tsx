@@ -31,7 +31,6 @@ const { playCancel } = vi.hoisted(() => ({
 
 vi.mock("@/play/bindings", () => ({
   playCancel,
-  playFocus: vi.fn(async () => ({ focused: false })),
   playLaunchReplay: vi.fn(),
   playLaunchSave: vi.fn(),
   playLaunch: vi.fn(

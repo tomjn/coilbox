@@ -30,7 +30,6 @@ const { playCancel, playStatus, mpRelayTraffic } = vi.hoisted(() => ({
 vi.mock("@/play/bindings", () => ({
   playCancel,
   playStatus,
-  playFocus: vi.fn(async () => ({ focused: false })),
   playLaunchReplay: vi.fn(),
   playLaunchSave: vi.fn(),
   playLaunch: vi.fn(

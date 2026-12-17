@@ -43,7 +43,6 @@ const launched: Launched[] = [];
 
 vi.mock("@/play/bindings", () => ({
   playCancel: vi.fn(async () => ({ cancelled: false })),
-  playFocus: vi.fn(async () => ({ focused: false })),
   playLaunchReplay: vi.fn(),
   playLaunchSave: vi.fn(),
   playLaunch: vi.fn(

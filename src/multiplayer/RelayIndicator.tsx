@@ -11,7 +11,11 @@ import { useRelayHostingKey } from "@/direct/hostingRoute";
 import { describeError } from "@/i18n/uiError";
 import { notify } from "@/notify/notify";
 import { usePlay } from "@/play/PlayProvider";
-import { ASK_EVERY_MS, relayCarryingLabel } from "@/play/relayCarrying";
+import {
+  ASK_EVERY_MS,
+  relayCarryingDetail,
+  relayCarryingLabel,
+} from "@/play/relayCarrying";
 import { battleRoomHref } from "./battle/battleRoomKey";
 import { leaveBattle } from "./battle/leaveBattle";
 import { LeftoverRelayAgent } from "./battles/LeftoverRelayAgent";
@@ -33,10 +37,6 @@ import { relayPingLabel, useRelayPing } from "./relayPing";
  * (issue #2062). The first used to be a word in the battle room's header, gone
  * the moment the host looked anywhere else, and the second a pill with nothing
  * to press (issue #2074).
- *
- * It stands aside while a relayed game is running, because the in-game badge
- * already says what the relay is carrying and owns the warning on ending the
- * game (issue #2094).
  */
 export default function RelayIndicator() {
   const { running, relayed } = usePlay();
@@ -45,9 +45,21 @@ export default function RelayIndicator() {
   const hostingKey = useRelayHostingKey();
   const ours = useOurRelay(hostingKey !== null);
   const leftover = useRelayLeftRunning(ours !== null);
-  if (running && relayed) return null;
-  if (ours && hostingKey) return <OurRelay serverKey={hostingKey} {...ours} />;
-  if (leftover) return <LeftRelay bytesPerSecond={leftover.bytesPerSecond} />;
+  const playingThroughIt = running && relayed;
+  if (ours && hostingKey) {
+    return (
+      <OurRelay
+        serverKey={hostingKey}
+        detail={playingThroughIt ? relayCarryingDetail() : undefined}
+        {...ours}
+      />
+    );
+  }
+  // A host who left the room during the game has a relay that looks left
+  // behind, and it is carrying the game they are in.
+  if (leftover && !playingThroughIt) {
+    return <LeftRelay bytesPerSecond={leftover.bytesPerSecond} />;
+  }
   return null;
 }
 
@@ -175,7 +187,8 @@ function OurRelay({
   letThrough,
   heardFrom,
   overTls,
-}: OurCarrying & { serverKey: string }) {
+  detail,
+}: OurCarrying & { serverKey: string; detail?: string }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -209,7 +222,7 @@ function OurRelay({
   return (
     <Popover open={open} onOpenChange={choose}>
       <PopoverTrigger asChild>
-        <button type="button" className={QUIET_PILL}>
+        <button type="button" title={detail} className={QUIET_PILL}>
           <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
           {label}
         </button>

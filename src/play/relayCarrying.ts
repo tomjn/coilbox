@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { formatSpeed } from "@/downloads/pages/components/ProgressBar";
 
 /**
- * What the in-game pill says about a game its host is relaying (issue #2024).
+ * What the relay pill says about a game its host is relaying (issue #2024).
  *
  * A host who took the relay route is carrying every other player's traffic on
  * their own machine, and until now nothing on screen said so. The thing they

@@ -23,7 +23,7 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordHostingRoute } from "@/direct/hostingRoute";
-import { ASK_EVERY_MS } from "@/play/relayCarrying";
+import { ASK_EVERY_MS, RELAY_CARRYING_DETAIL } from "@/play/relayCarrying";
 import RelayIndicator from "./RelayIndicator";
 
 const traffic = vi.fn();
@@ -204,13 +204,32 @@ describe("our own relayed battle", () => {
     expect(navigate).toHaveBeenCalledWith("/battles");
   });
 
-  // The in-game badge already says what the relay carries during a game, and
-  // owns the warning on ending it.
-  it("stands aside while the relayed game is running", async () => {
+  // Issue #6210. The topbar's game indicator carries no figure, so this pill
+  // stays up during the game and follows the relay through it.
+  it("keeps saying what it carries while the relayed game is running", async () => {
     play.running = true;
     play.relayed = true;
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: 41984 });
     await draw();
-    expect(pill()).toBeNull();
+    expect(pill()?.textContent).toBe("Relaying 41 KB/s");
+    expect(screen.getByTitle(RELAY_CARRYING_DETAIL)).toBe(pill());
+
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: 0 });
+    await aSecondLater();
+    expect(pill()?.textContent).toBe("Relay running, no traffic");
+  });
+
+  // A sidecar coilbox has stopped hearing from. No rate is invented for it.
+  it("says a relay is there without inventing a rate for it", async () => {
+    traffic.mockResolvedValue({ relaying: true, bytesPerSecond: null });
+    await draw();
+    expect(pill()?.textContent).toBe("Relay running");
+  });
+
+  // Only during the game is every other player's traffic passing through.
+  it("says nothing about other players' traffic before the game", async () => {
+    await draw();
+    expect(screen.queryByTitle(RELAY_CARRYING_DETAIL)).toBeNull();
   });
 
   it("goes when the relay does", async () => {
@@ -221,6 +240,16 @@ describe("our own relayed battle", () => {
     await aSecondLater();
     expect(pill()).toBeNull();
   });
+});
+
+// The host left the battle room during the game, so the sidecar carrying it
+// looks like one left behind. It is not.
+it("does not call the relay under a running game left over", async () => {
+  play.running = true;
+  play.relayed = true;
+  leftRunning.mockResolvedValue({ relaying: true, bytesPerSecond: 0 });
+  await draw();
+  expect(pill()).toBeNull();
 });
 
 describe("a relay an earlier coilbox left running", () => {

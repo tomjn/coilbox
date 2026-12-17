@@ -175,8 +175,8 @@ export function useBattleLaunch(
         // in, so there is still no remote address for this machine to reach.
         let config: BattleConfig;
         // Whether this machine's relay is carrying the game about to start
-        // (issues #2097 and #2099). Two things read it: the in-game pill, which
-        // warns that its X ends the game for everybody, and the sidecar, which is
+        // (issues #2097 and #2099). Two things read it: the topbar's X, which
+        // warns that it ends the game for everybody, and the sidecar, which is
         // told which process to stop relaying behind.
         //
         // It comes back with the config rather than being worked out here,

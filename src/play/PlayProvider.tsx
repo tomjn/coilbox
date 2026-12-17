@@ -24,7 +24,6 @@ import {
   type LaunchEvent,
   type LaunchOutcome,
   playCancel,
-  playFocus,
   playLaunch,
   playLaunchReplay,
   playLaunchSave,
@@ -135,7 +134,7 @@ interface PlayContextValue {
   running: boolean;
   /** True from pressing launch until the engine process exists. */
   starting: boolean;
-  /** Run id of the live game, for `focusGame`. Null when idle. */
+  /** Run id of the live game. Null when idle. */
   activeRunId: string | null;
   kind: RunKind | null;
   /**
@@ -165,8 +164,6 @@ interface PlayContextValue {
   launchReplayPlayback: (opts: PlaybackOpts) => Promise<LaunchOutcome>;
   /** Resume a savegame; resolves when the engine exits. */
   launchSave: (opts: SaveOpts) => Promise<LaunchOutcome>;
-  /** Bring the running game's window to the foreground (best-effort). */
-  focusGame: () => void;
   /**
    * Force-quit the running game or abandon a launch still getting ready, and
    * immediately clear run state, regardless of whether the engine cooperates or
@@ -241,7 +238,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
   const [kind, setKind] = useState<RunKind | null>(null);
   const [about, setAbout] = useState<RunAbout | null>(null);
   // The run whose traffic goes through this machine's relay, by id rather than
-  // as a flag, so the pill that warns about it is naming a game rather than
+  // as a flag, so the X that warns about it is naming a game rather than
   // reading that a relay exists somewhere (#2097).
   const [relayedRunId, setRelayedRunId] = useState<string | null>(null);
   // Synchronous guard: state lags a render behind, so gate on a ref to reject a
@@ -564,11 +561,6 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     [start],
   );
 
-  const focusGame = useCallback(() => {
-    if (!activeRunId) return;
-    void playFocus({ runId: activeRunId }).catch(() => {});
-  }, [activeRunId]);
-
   const cancel = useCallback(() => {
     const runId = activeRunIdRef.current;
     if (!runId) return Promise.resolve();
@@ -597,7 +589,6 @@ export function PlayProvider({ children }: { children: ReactNode }) {
         launchReplay,
         launchReplayPlayback,
         launchSave,
-        focusGame,
         cancel,
       }}
     >
