@@ -42,6 +42,7 @@ import {
   useCampaignLock,
 } from "./components/CampaignLockNotice";
 import { PlaythroughsButton } from "./components/PlaythroughsDrawer";
+import { ProgressUnreadable } from "./components/ProgressUnreadable";
 import { ReleaseBadge } from "./components/ReleaseBadge";
 
 /**
@@ -62,7 +63,11 @@ export default function CampaignDetailPage() {
   useHideSidebar();
   const { id } = useParams();
   const { campaigns, loading } = useCampaigns();
-  const { progress, loading: progressLoading } = useCampaignProgress();
+  const {
+    progress,
+    loading: progressLoading,
+    error: progressError,
+  } = useCampaignProgress();
 
   const loaded = campaigns.find((c) => c.campaign.id === id);
   const unmet = useCampaignLock(loaded, campaigns, progress);
@@ -72,6 +77,16 @@ export default function CampaignDetailPage() {
       <div className="flex flex-col gap-4 p-4">
         <BackLink />
         <SkeletonList />
+      </div>
+    );
+  }
+
+  // Before the lock, which would otherwise read as nothing finished.
+  if (progressError) {
+    return (
+      <div className="flex flex-col gap-4 p-4">
+        <BackLink />
+        <ProgressUnreadable error={progressError} />
       </div>
     );
   }

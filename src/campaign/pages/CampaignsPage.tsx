@@ -19,6 +19,7 @@ import { campaignStatus, openingCampaign, SELECTED_PARAM } from "../status";
 import { CampaignShelf } from "./components/CampaignShelf";
 import { CampaignStage } from "./components/CampaignStage";
 import { GameSwitcher } from "./components/GameSwitcher";
+import { ProgressUnreadable } from "./components/ProgressUnreadable";
 
 /**
  * The Campaigns page (issue #6032): the selected campaign's art fills it, with
@@ -39,37 +40,39 @@ export default function CampaignsPage() {
     update,
   } = useCampaignProgress();
   const [saveError, setSaveError] = useState<string | null>(null);
-  const failure = error ?? progressError ?? saveError;
 
   // Campaigns finished before coilbox recorded finishes get their record now,
   // so a mission released later does not lock what they unlocked (issue #6214).
   // Once for each list, because a failed save puts the old file back.
   const recorded = useRef<LoadedCampaign[]>(undefined);
   useEffect(() => {
-    if (loading || progressLoading || recorded.current === campaigns) return;
+    if (loading || progressLoading || progressError) return;
+    if (recorded.current === campaigns) return;
     recorded.current = campaigns;
     const all = campaigns.map((l) => l.campaign);
     if (recordEarlierFinishes(progress, all) === progress) return;
     update((file) => recordEarlierFinishes(file, all)).catch((e) =>
       setSaveError(describeError(e)),
     );
-  }, [loading, progressLoading, campaigns, progress, update]);
+  }, [loading, progressLoading, progressError, campaigns, progress, update]);
 
   return (
     <div className="relative isolate flex min-h-full flex-col">
       <h1 className="sr-only">
         <Trans>Campaigns</Trans>
       </h1>
-      {failure && (
-        <div className="relative z-10 p-4">
-          <ErrorBanner message={failure} />
+      {(error || progressError || saveError) && (
+        <div className="relative z-10 flex flex-col gap-2 p-4">
+          {error && <ErrorBanner message={error} />}
+          {progressError && <ProgressUnreadable error={progressError} />}
+          {saveError && <ErrorBanner message={saveError} />}
         </div>
       )}
       {loading || progressLoading ? (
         <div className="p-4">
           <SkeletonList />
         </div>
-      ) : campaigns.length === 0 ? (
+      ) : progressError ? null : campaigns.length === 0 ? (
         <div className="p-4">
           <EmptyState label={t`No campaigns yet.`} />
         </div>

@@ -15787,6 +15787,7 @@ msgstr "Misja kampanii"
 msgid "campaign progress"
 msgstr "postęp kampanii"
 
+#: src/campaign/pages/components/ProgressUnreadable.tsx
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "Campaign progress could not be read. Campaigns are not shown. {error}"
@@ -42381,6 +42382,18 @@ msgstr "Program, tylko do odczytu"
 #, fuzzy
 msgid "Progress"
 msgstr "Postęp"
+
+#: src/campaign/progress.ts
+msgid "progress.json holds an entry that cannot be read"
+msgstr ""
+
+#: src/campaign/progress.ts
+msgid "progress.json is not a JSON object"
+msgstr ""
+
+#: src/campaign/progress.ts
+msgid "progress.json is not valid JSON"
+msgstr ""
 
 #: src/workshop/index.ts
 #: src/workshop/pages/components/CollectionsPanel.tsx
