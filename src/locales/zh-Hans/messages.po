@@ -5467,6 +5467,10 @@ msgstr "{name} 未附加。"
 msgid "{name} is online"
 msgstr "{name} 已上线"
 
+#: src/campaign/selection.ts
+msgid "{name} is part of {campaign}, so it is played there."
+msgstr ""
+
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "{name} is ready to play."
@@ -7319,6 +7323,10 @@ msgstr "{terrain, plural, other {# 项此游戏无法进行的地形改动}}"
 msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, other {# 项地形改动}}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "{text} (optional)"
+msgstr ""
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
 msgid "{text}, {when}"
@@ -8548,6 +8556,10 @@ msgstr "{withOrders, plural, other {# 个有命令记录}}"
 #, fuzzy
 msgid "{won} of {decided}"
 msgstr "{decided} 场中 {won} 胜"
+
+#: src/campaign/pages/components/StandaloneCard.tsx
+msgid "{won} of {total} won"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -26128,6 +26140,7 @@ msgstr "根据 {gameCount} 场中的 {counted} 场。"
 msgid "From {fileName}"
 msgstr "来自 {fileName}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "From {fromGame}"
@@ -32907,6 +32920,7 @@ msgstr "地图视图"
 msgid "Map: {mapFilter}"
 msgstr "地图：{mapFilter}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
@@ -38890,6 +38904,7 @@ msgid "Objective text"
 msgstr "目标文本"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -41540,6 +41555,7 @@ msgid "Plates"
 msgstr "板片"
 
 #: src/campaign/index.ts
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/index.ts
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -41594,6 +41610,10 @@ msgstr "使用 3 个不同的阵营游玩。"
 #, fuzzy
 msgid "Play 50 games."
 msgstr "游玩 50 场。"
+
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "Play again"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -50455,6 +50475,7 @@ msgid "Standalone missions: a map, a starting force and something to do. Play on
 msgstr "独立任务：一张地图、一支初始部队和要完成的目标。可以单独游玩，无需战役。"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#: src/campaign/pages/components/StandaloneCard.tsx
 msgid "Standalone scenarios"
 msgstr ""
 
@@ -52390,6 +52411,7 @@ msgstr "该运行 id 已被一个无法读取的运行占用，所以没有保�
 msgid "That scenario file is damaged or incomplete."
 msgstr "该场景文件已损坏或不完整。"
 
+#: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""

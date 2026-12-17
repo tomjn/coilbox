@@ -5467,6 +5467,10 @@ msgstr "{name} は添付されていません。"
 msgid "{name} is online"
 msgstr "{name} がオンラインになりました"
 
+#: src/campaign/selection.ts
+msgid "{name} is part of {campaign}, so it is played there."
+msgstr ""
+
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "{name} is ready to play."
@@ -7319,6 +7323,10 @@ msgstr "{terrain, plural, other {このゲームでは行えない # 件の地�
 msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, other {# 件の地形変更}}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "{text} (optional)"
+msgstr ""
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
 msgid "{text}, {when}"
@@ -8548,6 +8556,10 @@ msgstr "{withOrders, plural, other {# 件は命令が記録されています}}"
 #, fuzzy
 msgid "{won} of {decided}"
 msgstr "{decided} 中 {won}"
+
+#: src/campaign/pages/components/StandaloneCard.tsx
+msgid "{won} of {total} won"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -26128,6 +26140,7 @@ msgstr "{gameCount} 試合中 {counted} 試合から。"
 msgid "From {fileName}"
 msgstr "{fileName} から"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/scenario/pages/ScenariosPage.tsx
 #, fuzzy
 msgid "From {fromGame}"
@@ -32907,6 +32920,7 @@ msgstr "マップビュー"
 msgid "Map: {mapFilter}"
 msgstr "マップ：{mapFilter}"
 
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/content/pages/components/MapDownloadThumb.tsx
 #: src/content/pages/components/MapNotInstalled.tsx
@@ -38890,6 +38904,7 @@ msgid "Objective text"
 msgstr "目標のテキスト"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -41540,6 +41555,7 @@ msgid "Plates"
 msgstr "プレート"
 
 #: src/campaign/index.ts
+#: src/campaign/pages/components/ScenarioStage.tsx
 #: src/conquest/index.ts
 #: src/content/pages/components/GameCard.tsx
 #: src/content/pages/components/GameHeader.tsx
@@ -41594,6 +41610,10 @@ msgstr "3 つの異なる勢力でプレイする。"
 #, fuzzy
 msgid "Play 50 games."
 msgstr "50 試合プレイする。"
+
+#: src/campaign/pages/components/ScenarioStage.tsx
+msgid "Play again"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -50455,6 +50475,7 @@ msgid "Standalone missions: a map, a starting force and something to do. Play on
 msgstr "単独のミッション：マップ、初期戦力、そしてやるべきこと。キャンペーンなしで単独でプレイできます。"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#: src/campaign/pages/components/StandaloneCard.tsx
 msgid "Standalone scenarios"
 msgstr ""
 
@@ -52390,6 +52411,7 @@ msgstr "その実行 ID は読み込めない実行で使われているため�
 msgid "That scenario file is damaged or incomplete."
 msgstr "そのシナリオファイルは破損しているか不完全です。"
 
+#: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
 msgid "That scenario is not released yet."
 msgstr ""
