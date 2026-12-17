@@ -5,11 +5,18 @@
  */
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { useHasScenarios, useScenarios } from "./scenarios";
+import { useScenarios } from "./scenarios";
+import { useHasScenarios } from "./useListedScenarios";
 
-const h = vi.hoisted(() => ({ builderOn: false }));
+const h = vi.hoisted(() => ({
+  builderOn: false,
+  campaigns: [] as unknown[],
+}));
 
 vi.mock("../general/features", () => ({ useFeature: () => h.builderOn }));
+vi.mock("../campaign/campaigns", () => ({
+  useCampaigns: () => ({ campaigns: h.campaigns, loading: false }),
+}));
 vi.mock("../content/config", () => ({
   useUnitsyncScan: () => ({ data: undefined }),
 }));
@@ -22,6 +29,7 @@ vi.mock("./storage", async (importActual) => ({
     {
       source: "local",
       scenario: {
+        id: "s1",
         setup: { gameName: "", mapName: "" },
         release: { status: "soon", players: "locked" },
         updatedAt: "",
@@ -32,6 +40,19 @@ vi.mock("./storage", async (importActual) => ({
 
 beforeEach(() => {
   h.builderOn = false;
+  h.campaigns = [];
+});
+
+it("shows no item when a campaign uses the only scenario", async () => {
+  h.builderOn = true;
+  h.campaigns = [{ campaign: { missions: [{ scenario: { id: "s1" } }] } }];
+  const { result } = renderHook(() => ({
+    has: useHasScenarios(),
+    list: useScenarios(),
+  }));
+
+  await waitFor(() => expect(result.current.list.scenarios).toHaveLength(1));
+  expect(result.current.has).toBe(false);
 });
 
 it("shows the author the item for a Locked scenario with no game or map", async () => {

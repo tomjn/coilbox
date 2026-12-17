@@ -34,9 +34,13 @@ const mocks = vi.hoisted(() => ({
   openId: null as string | null,
   imported: null as unknown,
   builderOn: false,
+  campaigns: [] as unknown[],
 }));
 
 vi.mock("@/general/features", () => ({ useFeature: () => mocks.builderOn }));
+vi.mock("@/campaign/campaigns", () => ({
+  useCampaigns: () => ({ campaigns: mocks.campaigns, loading: false }),
+}));
 vi.mock("@/play/config", () => ({
   usePreferredTarget: () => ({
     target: mocks.target,
@@ -132,8 +136,27 @@ beforeEach(() => {
   mocks.openId = null;
   mocks.imported = null;
   mocks.builderOn = false;
+  mocks.campaigns = [];
 });
 afterEach(cleanup);
+
+// Issue #6214: a campaign's scenarios are played through the campaign, and one
+// behind an unfinished mission must not turn up here.
+describe("ScenariosPage and campaign scenarios", () => {
+  it.each([
+    ["a player", false],
+    ["its author", true],
+  ])("lists none that a campaign mission uses, to %s", (_, builderOn) => {
+    mocks.builderOn = builderOn;
+    mocks.campaigns = [
+      { campaign: { missions: [{ scenario: { id: "s1" } }] } },
+    ];
+    render(<ScenariosPage />);
+
+    expect(screen.queryByText("Hold the line")).toBeNull();
+    expect(screen.getByText(/No scenarios are ready to play/)).toBeTruthy();
+  });
+});
 
 describe("ScenariosPage download offer", () => {
   it("offers the missing game and asks for the game, never the generated archive", async () => {

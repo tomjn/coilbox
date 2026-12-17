@@ -84,10 +84,23 @@ export function isSetUp(scenario: Scenario): boolean {
 }
 
 /**
- * Whether the Scenarios page lists a scenario (issue #6214). One that is not
- * released is listed to its author alone: a Locked one with its label, even with
- * no game or map, and a Hidden one not at all. The author is whoever can edit it
- * with the mission builders on.
+ * The ids of the scenarios a campaign's missions carry a copy of. The Scenarios
+ * page is for standalone ones, and a campaign's own are played through the
+ * campaign, where an unfinished mission stays shut (issue #6214).
+ */
+export function campaignScenarioIds(campaigns: Campaign[]): Set<string> {
+  return new Set(
+    campaigns.flatMap((c) =>
+      c.missions.flatMap((m) => (m.scenario ? [m.scenario.id] : [])),
+    ),
+  );
+}
+
+/**
+ * Whether the Scenarios page lists a standalone scenario (issue #6214). One that
+ * is not released is listed to its author alone: a Locked one with its label,
+ * even with no game or map, and a Hidden one not at all. The author is whoever
+ * can edit it with the mission builders on.
  */
 export function scenarioIsListed(scenario: Scenario, author = false): boolean {
   if (scenario.release) {
