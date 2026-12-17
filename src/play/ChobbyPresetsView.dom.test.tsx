@@ -346,9 +346,9 @@ describe("a preset written from another game", () => {
   });
 
   const writeIt = async () => {
-    fireEvent.click(
-      await screen.findByRole("combobox", { name: "Preset to write" }),
-    );
+    // The list is disabled until the file has been read.
+    await screen.findByText("Skirmish 2v2");
+    fireEvent.click(screen.getByRole("combobox", { name: "Preset to write" }));
     fireEvent.click(screen.getByRole("option", { name: "Theirs" }));
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Write" }));
