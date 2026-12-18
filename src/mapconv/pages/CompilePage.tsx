@@ -104,7 +104,7 @@ import {
 import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
-import { useCompileDraft } from "../drafts";
+import { type CompileDraft, useCompileDraft } from "../drafts";
 import { geoVents } from "../featureEdits";
 import {
   defaultGroundDetail,
@@ -575,19 +575,25 @@ export default function CompilePage() {
 
   // Persist the working draft (debounced — one write after typing settles, not
   // per keystroke). Transient run state (logs, result, probe) is intentionally
-  // not persisted.
+  // not persisted. A change still waiting when the page closes is written then.
+  const pendingDraft = useRef<CompileDraft | null>(null);
+  const saveDraft = useRef(setDraft);
+  saveDraft.current = setDraft;
   useEffect(() => {
+    const next: CompileDraft = {
+      maintexture,
+      outDir,
+      outSuffix,
+      ct,
+      advanced,
+      mapinfo,
+      ground: groundDetail,
+      groundAfterCompile,
+    };
+    pendingDraft.current = next;
     const id = setTimeout(() => {
-      setDraft({
-        maintexture,
-        outDir,
-        outSuffix,
-        ct,
-        advanced,
-        mapinfo,
-        ground: groundDetail,
-        groundAfterCompile,
-      });
+      pendingDraft.current = null;
+      saveDraft.current(next);
     }, 400);
     return () => clearTimeout(id);
   }, [
@@ -599,8 +605,13 @@ export default function CompilePage() {
     mapinfo,
     groundDetail,
     groundAfterCompile,
-    setDraft,
   ]);
+  useEffect(
+    () => () => {
+      if (pendingDraft.current) saveDraft.current(pendingDraft.current);
+    },
+    [],
+  );
 
   // The map's name as mapinfo.lua will have it: the Name field, or the output
   // name the writer falls back to.
