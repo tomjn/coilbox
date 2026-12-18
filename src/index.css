@@ -220,8 +220,12 @@ header:has(> [data-slot="topbar-center"]) {
   min-height: 3rem;
   padding-block: 0.25rem;
 }
+/* Only what the other groups leave. A large `flex-shrink` will not do, because
+   the fraction of a pixel it leaves the right hand group to lose still wraps
+   it. */
 [data-slot="breadcrumbs"] {
-  flex-shrink: 1000;
+  flex: 1 1 0%;
+  max-width: max-content;
 }
 [data-slot="topbar-center"] + div {
   flex-wrap: wrap;
