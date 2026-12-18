@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button, cn, NavGate } from "@picoframe/frame";
+import { Button, cn } from "@picoframe/frame";
 import { Bookmark, Gamepad2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
@@ -69,9 +69,9 @@ import { useBattleRoom } from "../battle/useBattleRoom";
 import { useBattleRoomKey } from "../battle/useBattleRoomKey";
 import { useRejoinRequest } from "../battle/useRejoinRequest";
 import { VotePanel } from "../battle/VotePanel";
-import { useMpRevealed } from "../navPredicates";
 import { useNoteActions } from "../notes";
 import { isOaBattle } from "../oaHost";
+import { RevealedRouteGate } from "../RevealedRouteGate";
 import { useServerLookForKey } from "../serverLook";
 import { useStatsRelations } from "../statsRelation";
 import { relationSummary } from "../statsRelationSummary";
@@ -1006,8 +1006,8 @@ function BattleRoomOrList() {
 /** Route entry: gated behind having connected at least once this session. */
 export default function BattleRoomRoute() {
   return (
-    <NavGate use={useMpRevealed} redirectTo="/lobby">
+    <RevealedRouteGate>
       <BattleRoomOrList />
-    </NavGate>
+    </RevealedRouteGate>
   );
 }
