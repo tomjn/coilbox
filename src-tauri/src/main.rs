@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod asset_protocol;
+mod before_exit;
 mod media_stream;
 mod open_file;
 mod portable_update;
@@ -303,9 +304,58 @@ fn main() {
         );
     }
 
+    // macOS: Quit in the app menu (Cmd+Q) ends the process without telling the
+    // page, so an edit a page was holding back to write after a pause is lost
+    // (issue #6263). Closing the window does tell it, and waits for it, so Quit
+    // closes the window instead. See `before_exit`.
+    #[cfg(target_os = "macos")]
+    {
+        use tauri::menu::{Menu, MenuItem, MenuItemKind};
+        use tauri::Manager;
+        const QUIT_ID: &str = "coilbox-quit";
+        builder = builder
+            .menu(|app| {
+                let menu = Menu::default(app)?;
+                // The first submenu is the app menu, and the last item in it is Quit.
+                if let Some(MenuItemKind::Submenu(app_menu)) = menu.items()?.into_iter().next() {
+                    if let Some(quit) = app_menu.items()?.pop() {
+                        app_menu.remove(&quit)?;
+                    }
+                    let name = app.package_info().name.clone();
+                    app_menu.append(&MenuItem::with_id(
+                        app,
+                        QUIT_ID,
+                        format!("Quit {name}"),
+                        true,
+                        Some("Cmd+Q"),
+                    )?)?;
+                }
+                Ok(menu)
+            })
+            .on_menu_event(|app, event| {
+                if event.id().as_ref() != QUIT_ID {
+                    return;
+                }
+                match app.get_webview_window("main") {
+                    Some(window) => {
+                        if let Err(e) = window.close() {
+                            eprintln!("coilbox: could not close the window to quit: {e}");
+                            app.exit(0);
+                        }
+                    }
+                    None => app.exit(0),
+                }
+            });
+    }
+
     builder
+        .manage(before_exit::Holds::default())
+        .on_page_load(|webview, payload| before_exit::on_page_load(webview, payload.event()))
+        .on_window_event(before_exit::on_window_event)
         .invoke_handler(tauri::generate_handler![
             prepare_for_update,
+            before_exit::before_exit_hold,
+            before_exit::before_exit_release,
             media_stream::media_stream_base,
             open_file::launch_archives,
             portable_update::portable_update_supported,

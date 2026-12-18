@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { exit } from "@tauri-apps/plugin-process";
 import { LogOut } from "lucide-react";
+import { flushBeforeExit } from "../lib/beforeExit";
 import { getProfile } from "../profile/profile";
 
 /**
@@ -13,7 +14,9 @@ import { getProfile } from "../profile/profile";
  * the escape hatch a fullscreen build otherwise lacks.
  */
 export function quitApp(): void {
-  exit(0).catch((e) => console.warn("quit: exit failed", e));
+  flushBeforeExit()
+    .then(() => exit(0))
+    .catch((e) => console.warn("quit: exit failed", e));
 }
 
 /**
