@@ -26677,6 +26677,7 @@ msgstr "游戏端口"
 msgid "Game required"
 msgstr "需要游戏"
 
+#: src/campaign/pages/components/LaunchingPanel.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -42256,6 +42257,10 @@ msgstr "预检"
 msgid "Preflight could not run: {preflightError}"
 msgstr "预检无法运行：{preflightError}"
 
+#: src/campaign/pages/components/LaunchingPanel.tsx
+msgid "Preparing the mission"
+msgstr ""
+
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #, fuzzy
 msgid "Preparing…"
@@ -46768,6 +46773,10 @@ msgstr "保存中"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "保存到其他位置没有问题，因为没有游戏会读取它。要写入游戏自己的文件，请先关闭游戏。"
 
+#: src/campaign/pages/components/LaunchingPanel.tsx
+msgid "Saving the result"
+msgstr ""
+
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
 msgid "Saving..."
@@ -51002,6 +51011,10 @@ msgstr "初始领土"
 #, fuzzy
 msgid "Starting the engine"
 msgstr "正在启动引擎"
+
+#: src/campaign/pages/components/LaunchingPanel.tsx
+msgid "Starting the game"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
