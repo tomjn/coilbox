@@ -934,7 +934,17 @@ fn render_with(
     }
 }
 
-/// Render a small thumbnail for every map in one `Init` session.
+/// The progress line for one finished thumbnail: a whole JSON object with the
+/// thumbnail under `progress`, which is how the reader tells it from the final
+/// result (the same shape `convert3do` reports in).
+fn progress_line(thumbnail: &Thumbnail) -> Option<String> {
+    serde_json::to_string(&serde_json::json!({ "progress": thumbnail })).ok()
+}
+
+/// Render a small thumbnail for every map in one `Init` session. Each one is
+/// also printed as a progress line the moment it is done, so a caller that reads
+/// the worker's output as it arrives can show it before the last map is drawn
+/// (issue #6293). The returned output still holds all of them.
 pub fn render_all(lib: &str, mip: i32, cache_dir: Option<&Path>) -> ThumbnailsOutput {
     let us = match unsafe { Unitsync::load(Path::new(lib)) } {
         Ok(u) => u,
@@ -983,7 +993,7 @@ pub fn render_all(lib: &str, mip: i32, cache_dir: Option<&Path>) -> ThumbnailsOu
                         .map(|e| format!("{name}: {e}")),
                 );
                 let (width_elmos, height_elmos) = dims_elmos(dims);
-                thumbnails.push(Thumbnail {
+                let thumbnail = Thumbnail {
                     name,
                     file: image.file,
                     data_url: image.data_url,
@@ -991,7 +1001,11 @@ pub fn render_all(lib: &str, mip: i32, cache_dir: Option<&Path>) -> ThumbnailsOu
                     height: dims.map(|(_, h)| h),
                     width_elmos,
                     height_elmos,
-                });
+                };
+                if let Some(line) = progress_line(&thumbnail) {
+                    crate::out::progress(&line);
+                }
+                thumbnails.push(thumbnail);
             }
             Err(e) => errors.push(format!("{name}: {e}")),
         }
@@ -1159,6 +1173,33 @@ mod tests {
             .map(|(a, b)| u64::from(a.abs_diff(*b)))
             .sum();
         total as f64 / want.len() as f64
+    }
+
+    #[test]
+    fn a_finished_thumbnail_is_one_progress_line_carrying_its_name_and_file() {
+        let line = progress_line(&Thumbnail {
+            name: "Tumult".into(),
+            file: Some("tumult-3.png".into()),
+            data_url: None,
+            width: Some(16),
+            height: Some(8),
+            width_elmos: Some(8192),
+            height_elmos: Some(4096),
+        })
+        .expect("a thumbnail serialises");
+        assert!(!line.contains('\n'), "one line per thumbnail: {line}");
+        let value: serde_json::Value = serde_json::from_str(&line).expect("a JSON object");
+        let object = value.as_object().expect("an object");
+        assert_eq!(
+            object.len(),
+            1,
+            "only the progress key, so it is not a result"
+        );
+        let progress = &value["progress"];
+        assert_eq!(progress["name"], "Tumult");
+        assert_eq!(progress["file"], "tumult-3.png");
+        assert_eq!(progress["widthElmos"], 8192);
+        assert!(progress.get("dataUrl").is_none());
     }
 
     /// The size the hub takes, checked against the vocabulary rather than

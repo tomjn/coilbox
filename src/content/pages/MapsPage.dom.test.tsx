@@ -32,6 +32,8 @@ const hoisted = vi.hoisted(() => ({
   enqueue: vi.fn(),
   cancel: vi.fn(),
   openDrawer: vi.fn(),
+  thumbs: new Map<string, { url: string }>(),
+  thumbsLoading: false,
 }));
 
 vi.mock("../config", () => ({
@@ -41,7 +43,10 @@ vi.mock("../config", () => ({
     selectedKey: "k",
     setSelectedKey: () => {},
   }),
-  useUnitsyncThumbnails: () => ({ thumbs: new Map(), loading: false }),
+  useUnitsyncThumbnails: () => ({
+    thumbs: hoisted.thumbs,
+    loading: hoisted.thumbsLoading,
+  }),
 }));
 vi.mock("../lastKnownScan", () => ({
   useScanWithLastKnown: () => ({
@@ -116,6 +121,8 @@ beforeEach(() => {
     ["Supreme Isthmus v2", mapFacts(2, ["water map"])],
     ["Isis", mapFacts(4)],
   ]);
+  hoisted.thumbs = new Map();
+  hoisted.thumbsLoading = false;
   hoisted.enqueue.mockReset();
   hoisted.cancel.mockReset();
   hoisted.openDrawer.mockReset();
@@ -259,6 +266,21 @@ describe("Maps page", () => {
       .getAllByRole("radio")
       .map((c) => c.textContent);
     expect(chips).toEqual(["All4", "My maps2", "New maps2"]);
+  });
+
+  // Issue #6293: the batch of pictures is still being drawn, and has one map.
+  it("shows a map's picture while the batch is still drawing the others", () => {
+    hoisted.thumbs = new Map([["Comet Catcher Redux", { url: "comet.png" }]]);
+    hoisted.thumbsLoading = true;
+    renderPage();
+    const drawn = within(card("Comet Catcher Redux"));
+    expect(drawn.getByRole("img").getAttribute("src")).toBe("comet.png");
+    expect(drawn.queryByRole("status")).toBeNull();
+    const waiting = within(card("my_test_map v3"));
+    expect(waiting.queryByRole("img")).toBeNull();
+    expect(
+      waiting.getByRole("status", { name: "Loading minimap" }),
+    ).toBeTruthy();
   });
 
   it("names a mirror index that could not be read", () => {
