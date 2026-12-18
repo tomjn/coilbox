@@ -73,7 +73,7 @@ Tactical draws start areas only when the mission's start positions are chosen in
 
 Transmission does not draw the side graphic or the briefing text. It reads the voiceover's script instead. A Transmission mission whose script has no line with text is drawn as a Dossier, and its **Presentation** group shows a **Shown as Dossier** warning.
 
-<!-- screenshot: builder-briefings.png - The campaign edit page's Cast section with two members, each with a portrait, a name and a colour, and the Briefings section below it with Layout set to Tactical and the four facts checkboxes. -->
+![The Cast section with two members, each with a portrait, name and colour, and the Briefings section below with Layout set to Tactical and four facts ticked.](/screenshots/builder-briefings.png)
 
 ### The facts
 
@@ -121,7 +121,7 @@ A script is timed when every line with text has a start time and the times never
 
 In Dossier and Tactical, a mission with a voiceover script and no briefing text shows the script's lines in its place.
 
-<!-- screenshot: builder-script.png - The Voiceover script editor in the mission editor's Presentation group, with three lines, each with a speaker, a start time with Use current time beside it, and the text, and Add line and Import captions underneath. -->
+![The Voiceover script editor with three lines, each with a speaker, start time, Use current time button and text, and the Add line and Import captions buttons underneath.](/screenshots/builder-script.png)
 
 ### Import a caption file
 

@@ -116,7 +116,7 @@ Battle history lists the attempts in the playthrough you are on. Attempts from b
 
 In a campaign on a map, the briefing shows that map behind it, with the camera on the mission's place, unless the mission has a picture of its own.
 
-<!-- screenshot: briefing-dossier.png - A Dossier briefing: the campaign's name and "Mission 2 of 8" at the top, the briefing card with its text, voiceover player and objectives, and the bar along the bottom with Battle history, Watch cutscene and Start mission. -->
+![A Dossier briefing with the campaign name and Mission 2 of 8 at the top, a card with the briefing text, voiceover player, caption and objectives, and a bottom bar with Battle history, Watch cutscene and Start mission.](/screenshots/briefing-dossier.png)
 
 ### How a briefing can look
 
@@ -126,9 +126,9 @@ The campaign's author chooses one of three layouts, and a mission can use a diff
 - Tactical puts the mission's map beside the briefing, with the start areas drawn on it when the mission has them. Under Forces, it lists everyone in the battle, with you first.
 - Transmission gives the briefing a line at a time from whoever is speaking, with their name and portrait. The mission's title and objectives are in a small panel at the top right.
 
-<!-- screenshot: briefing-tactical.png - A Tactical briefing: the briefing text, objectives and Forces list on the left, and the mission's map on the right with the start areas drawn on it. -->
+![A Tactical briefing with the briefing text, objectives and Forces list on the left, and the mission's map on the right with two start areas drawn on it.](/screenshots/briefing-tactical.png)
 
-<!-- screenshot: briefing-transmission.png - A Transmission briefing: a speaker's portrait and name at the bottom left with their current line, and the mission's title and objectives in a small panel at the top right. -->
+![A Transmission briefing with a speaker's portrait, name and current line at the bottom left, and the mission title and objectives in a small panel at the top right.](/screenshots/briefing-transmission.png)
 
 A briefing can also say what you are playing, such as "You play Aven", "Against Gear and Claw", the map's name, or "3 units withheld" when some units are not allowed. Each author chooses which of these to show. Some leave them out on purpose, so the enemy is a surprise.
 
@@ -148,7 +148,7 @@ When the author has timed the words to the voiceover, captions show each line as
 
 Select Transcript to read every line of the briefing, with who says it. It is there whenever the author wrote the voiceover's words down, whether or not they are timed.
 
-<!-- screenshot: briefing-captions.png - The voiceover player under the briefing text, playing, with the Captions button pressed, a Transcript button beside it and a caption under the player showing the speaker's portrait, name and line. -->
+![The voiceover player under the briefing text, with the Captions button pressed, a Transcript button beside it, and a caption showing the speaker's portrait, name and line.](/screenshots/briefing-captions.png)
 
 ### Cutscenes
 
@@ -161,7 +161,7 @@ Some cutscenes play by themselves when the briefing opens. That only happens the
 
 If coilbox could not start the sound, select Play cutscene.
 
-<!-- screenshot: cutscene.png - A cutscene filling the window, with a caption along the bottom and the controls under it: play, mute, the progress bar, Captions and Skip. -->
+![A cutscene filling the window, with a caption along the bottom and controls under it for pause, mute, the progress bar, Captions and Skip.](/screenshots/cutscene.png)
 
 ## If the mission needs something you do not have
 
