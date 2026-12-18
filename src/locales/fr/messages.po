@@ -26753,6 +26753,7 @@ msgstr "Port du jeu"
 msgid "Game required"
 msgstr "Jeu requis"
 
+#: src/campaign/pages/components/LaunchingPanel.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -42364,6 +42365,10 @@ msgstr "Prévol"
 msgid "Preflight could not run: {preflightError}"
 msgstr "Le prévol n’a pas pu s’exécuter : {preflightError}"
 
+#: src/campaign/pages/components/LaunchingPanel.tsx
+msgid "Preparing the mission"
+msgstr ""
+
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #, fuzzy
 msgid "Preparing…"
@@ -46888,6 +46893,10 @@ msgstr "Enregistrement"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "Enregistrer un fichier ailleurs ne pose pas de problème, car aucun jeu ne le lit. Fermez le jeu pour écrire dans le fichier du jeu."
 
+#: src/campaign/pages/components/LaunchingPanel.tsx
+msgid "Saving the result"
+msgstr ""
+
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
 msgid "Saving..."
@@ -51135,6 +51144,10 @@ msgstr "Territoire de départ"
 #, fuzzy
 msgid "Starting the engine"
 msgstr "Démarrage du moteur"
+
+#: src/campaign/pages/components/LaunchingPanel.tsx
+msgid "Starting the game"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
