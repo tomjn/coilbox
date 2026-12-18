@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button, cn, NavGate } from "@picoframe/frame";
+import { Button, cn } from "@picoframe/frame";
 import { Gamepad2, LogOut, Star, UserCheck, Users, UserX } from "lucide-react";
 import {
   type ReactNode,
@@ -41,9 +41,9 @@ import { useIsHighlighted } from "../chat/useIsHighlighted";
 import { usePlayerActions } from "../chat/usePlayerActions";
 import { useIgnoreActions } from "../ignore";
 import { canChannelModerate, chanServInfo } from "../moderation";
-import { useMpRevealed } from "../navPredicates";
 import { useNoteActions } from "../notes";
 import { protocolForKey } from "../protocol";
+import { RevealedRouteGate } from "../RevealedRouteGate";
 import { isUberserver } from "../serverAdmin";
 import { useStatsRelations } from "../statsRelation";
 import { relationSummary } from "../statsRelationSummary";
@@ -68,7 +68,7 @@ function IconTip({ label, children }: { label: string; children: ReactNode }) {
  * The chat hub: sidebar of channels + DMs, a reusable ChatPane for the active
  * conversation, a toggleable member panel, and the channel-browser drawer.
  * Connection lives on the Login page. When disconnected this shows a prompt.
- * Reachable only once the user has connected this session (see the `NavGate`
+ * Reachable only once the user has connected this session (see the `RevealedRouteGate`
  * wrapper below). Before that, the route redirects to Login.
  *
  * The active conversation now carries its own `serverKey` (issue #2843):
@@ -583,8 +583,8 @@ function ChatPage() {
 /** Route entry: gated behind having connected at least once this session. */
 export default function ChatRoute() {
   return (
-    <NavGate use={useMpRevealed} redirectTo="/lobby">
+    <RevealedRouteGate>
       <ChatPage />
-    </NavGate>
+    </RevealedRouteGate>
   );
 }
