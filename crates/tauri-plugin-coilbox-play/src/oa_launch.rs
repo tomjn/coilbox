@@ -17,7 +17,7 @@
 //! characters, a game name over 16 and a password over 10. Coilbox does not
 //! repeat those checks, so OA's own refusal is what the player reads.
 
-use crate::{launch_result, oa, ExitOutcome, POLL_INTERVAL};
+use crate::{answer_once, launch_result, oa, ExitOutcome, LaunchRequests, Reply, POLL_INTERVAL};
 use picoframe_core::CliResult;
 use serde::Serialize;
 use serde_json::{json, Map, Value};
@@ -33,7 +33,91 @@ use tauri::{ipc::Channel, State};
 /// The running Open Annihilation, keyed by the frontend's run id like the
 /// Recoil registry. OA's discovery port is one per machine, so this holds at
 /// most one entry. A launch removes its own entry when the process exits.
+///
+/// This is the same Rust type as the engine's `RunRegistry`, so Tauri manages
+/// one map for both, and engine runs are in it too. [`oa_runs`] tells an OA run
+/// apart by its [`OaFollows`] entry.
 pub(crate) type OaRegistry = Arc<Mutex<HashMap<String, Child>>>;
+
+/// Where a run's status lines go: the channel of the page that is following it.
+pub(crate) type Sink = Box<dyn Fn(&OaEvent) + Send>;
+
+/// One OA run's status lines so far, and the page they go to.
+pub(crate) struct Follow {
+    events: Vec<OaEvent>,
+    sink: Sink,
+}
+
+/// Every OA run started this session, by run id (issue #6231).
+///
+/// A reload kills the channel the launch was given, and the page's record of
+/// the run goes with it. The new page follows the run with
+/// [`play_oa_follow`], which hands it every line OA has sent so far and every
+/// line after. An entry stays after OA exits, as the launch's answer does in
+/// [`crate::requests`], so a page that reloads as OA closes still gets the last
+/// lines. OA sends a line per screen change or match event, so this stays small.
+pub(crate) type OaFollows = Arc<Mutex<HashMap<String, Follow>>>;
+
+/// Keep `event` for `run_id` and send it to the page following the run.
+fn follow_send(follows: &OaFollows, run_id: &str, event: OaEvent) {
+    if let Some(follow) = follows.lock().unwrap().get_mut(run_id) {
+        (follow.sink)(&event);
+        follow.events.push(event);
+    }
+}
+
+/// Send `run_id`'s lines to `sink` from now on, after every line it has sent
+/// so far. Both happen under one hold of the lock, so no line can arrive
+/// between the two and be missed or sent twice. False for a run id this session
+/// has not started.
+fn follow_swap(follows: &OaFollows, run_id: &str, sink: Sink) -> bool {
+    let mut follows = follows.lock().unwrap();
+    let Some(follow) = follows.get_mut(run_id) else {
+        return false;
+    };
+    for event in &follow.events {
+        sink(event);
+    }
+    follow.sink = sink;
+    true
+}
+
+/// The OA runs whose process is still up.
+pub(crate) fn oa_runs(reg: &OaRegistry, follows: &OaFollows) -> Vec<String> {
+    let follows = follows.lock().unwrap();
+    crate::live_runs(reg)
+        .into_iter()
+        .filter(|run_id| follows.contains_key(run_id))
+        .collect()
+}
+
+/// [`run_blocking`] with its lines kept in `follows`, so a page can follow the
+/// run after a reload.
+fn launch_following(
+    bin: &Path,
+    args: &[String],
+    run_id: &str,
+    reg: &OaRegistry,
+    follows: &OaFollows,
+    sink: Sink,
+) -> Result<Option<ExitOutcome>, String> {
+    follows.lock().unwrap().insert(
+        run_id.to_string(),
+        Follow {
+            events: Vec::new(),
+            sink,
+        },
+    );
+    run_blocking(bin, args, run_id, reg, |event| {
+        follow_send(follows, run_id, event)
+    })
+}
+
+fn channel_sink(channel: Channel<OaEvent>) -> Sink {
+    Box::new(move |event| {
+        let _ = channel.send(event.clone());
+    })
+}
 
 const STATUS_FLAG: &str = "--status-stdout";
 
@@ -411,31 +495,84 @@ pub(crate) fn cancel(reg: &OaRegistry, run_id: &str) -> bool {
 /// It is refused while another Open Annihilation runs, because its discovery
 /// port is one per machine. It rejects with OA's own words when OA refuses an
 /// option before it opens a window.
+///
+/// A request Tauri sends again after a reload gets the first request's answer
+/// and starts nothing (issue #6231).
 #[tauri::command]
 pub async fn play_oa_launch(
     reg: State<'_, OaRegistry>,
+    follows: State<'_, OaFollows>,
+    requests: State<'_, LaunchRequests>,
     executable: String,
     args: Vec<String>,
     run_id: String,
     on_event: Channel<OaEvent>,
-) -> Result<CliResult, ()> {
-    let bin = PathBuf::from(&executable);
-    if !bin.is_file() {
-        return Ok(CliResult::err(format!(
-            "Open Annihilation not found: {executable}"
-        )));
-    }
-    let reg = reg.inner().clone();
-    let result = tauri::async_runtime::spawn_blocking(move || {
-        // The stored path may have gone stale since the player chose it, and
-        // running it would otherwise start whatever is there now.
-        oa::check_with_default_wait(&bin)?;
-        run_blocking(&bin, &args, &run_id, &reg, |event| {
-            let _ = on_event.send(event);
+) -> Reply {
+    let id = run_id.clone();
+    let (reg, follows) = (reg.inner().clone(), follows.inner().clone());
+    answer_once(requests.inner(), &id, || async move {
+        let bin = PathBuf::from(&executable);
+        if !bin.is_file() {
+            return Ok(CliResult::err(format!(
+                "Open Annihilation not found: {executable}"
+            )));
+        }
+        let result = tauri::async_runtime::spawn_blocking(move || {
+            // The stored path may have gone stale since the player chose it, and
+            // running it would otherwise start whatever is there now.
+            oa::check_with_default_wait(&bin)?;
+            launch_following(&bin, &args, &run_id, &reg, &follows, channel_sink(on_event))
         })
+        .await;
+        Ok(launch_result(result))
     })
-    .await;
-    Ok(launch_result(result))
+    .await
+}
+
+/// `play_oa_status` lists the Open Annihilation runs whose process is up, as
+/// `play_status` does for engines. A page that has reloaded asks this before
+/// it starts OA.
+#[tauri::command]
+pub async fn play_oa_status(
+    reg: State<'_, OaRegistry>,
+    follows: State<'_, OaFollows>,
+) -> Result<CliResult, ()> {
+    Ok(CliResult::ok(json!({ "runs": oa_runs(&reg, &follows) })))
+}
+
+/// The page that follows `run_id` from now on gets its lines on `sink`, every
+/// one sent so far first. Answers what the launch answers, once OA has exited.
+async fn follow(follows: &OaFollows, requests: &LaunchRequests, run_id: &str, sink: Sink) -> Reply {
+    if !follow_swap(follows, run_id, sink) {
+        return Ok(CliResult::err(
+            "no Open Annihilation was started with that id",
+        ));
+    }
+    requests.answer_of(run_id).await.unwrap_or_else(|| {
+        Ok(CliResult::err(
+            "the Open Annihilation launch ended without an answer",
+        ))
+    })
+}
+
+/// `play_oa_follow` sends the status lines of the Open Annihilation `run_id`
+/// started down `on_event` instead of the channel its launch was given, every
+/// line so far first. It resolves as `play_oa_launch` does for that run. This
+/// is how a page that has reloaded picks up the run (issue #6231).
+#[tauri::command]
+pub async fn play_oa_follow(
+    follows: State<'_, OaFollows>,
+    requests: State<'_, LaunchRequests>,
+    run_id: String,
+    on_event: Channel<OaEvent>,
+) -> Reply {
+    follow(
+        follows.inner(),
+        requests.inner(),
+        &run_id,
+        channel_sink(on_event),
+    )
+    .await
 }
 
 /// `play_oa_cancel` ends the Open Annihilation a launch started, by run id. The
@@ -803,6 +940,228 @@ echo "{{\"event\":\"screen\",\"seq\":1,\"frame\":0,\"tick\":0,\"name\":\"$*\"}}"
         assert!(launch.join().unwrap().unwrap().is_none());
         assert!(reg.lock().unwrap().is_empty());
         assert!(!cancel(&reg, "first"));
+    }
+
+    /// What one page hears from a run: the kind of each line, in order.
+    fn a_page() -> (Sink, mpsc::Receiver<String>) {
+        let (tx, rx) = mpsc::channel();
+        let sink: Sink = Box::new(move |event| {
+            let kind = serde_json::to_value(event).unwrap()["kind"].clone();
+            let _ = tx.send(kind.as_str().unwrap().to_string());
+        });
+        (sink, rx)
+    }
+
+    fn heard(page: &mpsc::Receiver<String>, count: usize) -> Vec<String> {
+        (0..count)
+            .map(|_| page.recv_timeout(A_FEW_SECONDS).expect("a line arrives"))
+            .collect()
+    }
+
+    /// One `play_oa_launch` request, as the command handles it but without
+    /// checking the program is OA.
+    fn a_launch_request(
+        requests: &LaunchRequests,
+        reg: &OaRegistry,
+        follows: &OaFollows,
+        bin: &Path,
+        run_id: &str,
+        sink: Sink,
+    ) -> Value {
+        let (reg, follows, bin, id) = (
+            reg.clone(),
+            follows.clone(),
+            bin.to_path_buf(),
+            run_id.to_string(),
+        );
+        let reply = tauri::async_runtime::block_on(answer_once(requests, run_id, || async move {
+            let result = tauri::async_runtime::spawn_blocking(move || {
+                launch_following(&bin, &[], &id, &reg, &follows, sink)
+            })
+            .await;
+            Ok(launch_result(result))
+        }));
+        serde_json::to_value(reply.unwrap()).unwrap()
+    }
+
+    /// A stand-in OA that says hello and shows a screen, waits for a file
+    /// named `go` beside it, then starts a match and exits.
+    fn an_oa_that_waits(dir: &Dir) -> PathBuf {
+        let go = dir.0.join("go");
+        dir.program(
+            "oa",
+            &format!(
+                r#"{HELLO}
+echo '{{"event":"screen","seq":1,"frame":0,"tick":0,"name":"battle-room"}}'
+while [ ! -f '{go}' ]; do sleep 0.05; done
+echo '{{"event":"match","seq":2,"frame":0,"tick":0,"change":"started"}}'"#,
+                go = go.display()
+            ),
+        )
+    }
+
+    fn let_it_go(dir: &Dir) {
+        std::fs::write(dir.0.join("go"), "").unwrap();
+    }
+
+    /// Issue #6231: the page reloads while OA runs. The new page follows the
+    /// run, hears what it missed and what comes after, and gets the launch's
+    /// answer when OA exits.
+    #[test]
+    fn a_page_that_follows_a_running_oa_hears_every_line_and_the_answer() {
+        let dir = Dir::new("follow");
+        let oa = an_oa_that_waits(&dir);
+        let (requests, reg, follows) = (
+            LaunchRequests::default(),
+            OaRegistry::default(),
+            OaFollows::default(),
+        );
+        let (old_sink, old_page) = a_page();
+        let launch = {
+            let (requests, reg, follows, oa) =
+                (requests.clone(), reg.clone(), follows.clone(), oa.clone());
+            std::thread::spawn(move || {
+                a_launch_request(&requests, &reg, &follows, &oa, "run", old_sink)
+            })
+        };
+        assert_eq!(heard(&old_page, 2), ["hello", "screen"]);
+        assert_eq!(oa_runs(&reg, &follows), ["run"]);
+
+        let (new_sink, new_page) = a_page();
+        let followed = {
+            let (requests, follows) = (requests.clone(), follows.clone());
+            std::thread::spawn(move || {
+                let reply =
+                    tauri::async_runtime::block_on(follow(&follows, &requests, "run", new_sink));
+                serde_json::to_value(reply.unwrap()).unwrap()
+            })
+        };
+        assert_eq!(heard(&new_page, 2), ["hello", "screen"]);
+        let_it_go(&dir);
+        assert_eq!(heard(&new_page, 1), ["match"]);
+
+        let launched = launch.join().unwrap();
+        assert_eq!(launched["data"]["exitCode"], 0, "{launched}");
+        assert_eq!(followed.join().unwrap(), launched);
+        assert!(
+            old_page.try_recv().is_err(),
+            "the dead page's channel gets nothing after the follow"
+        );
+        assert!(oa_runs(&reg, &follows).is_empty(), "OA has gone");
+    }
+
+    #[test]
+    fn following_a_run_id_never_started_is_an_error() {
+        let (sink, _) = a_page();
+        let reply = tauri::async_runtime::block_on(follow(
+            &OaFollows::default(),
+            &LaunchRequests::default(),
+            "never",
+            sink,
+        ));
+        let reply = serde_json::to_value(reply.unwrap()).unwrap();
+        assert_eq!(reply["success"], false, "{reply}");
+    }
+
+    /// OA closed while the page was reloading. Following gets its lines and its
+    /// answer, so the page records the match and ends the run.
+    #[test]
+    fn following_a_run_that_has_ended_answers_how_it_ended() {
+        let dir = Dir::new("follow-ended");
+        let oa = an_oa_that_waits(&dir);
+        let_it_go(&dir);
+        let (requests, reg, follows) = (
+            LaunchRequests::default(),
+            OaRegistry::default(),
+            OaFollows::default(),
+        );
+        let (sink, _) = a_page();
+        let launched = a_launch_request(&requests, &reg, &follows, &oa, "run", sink);
+
+        let (sink, page) = a_page();
+        let followed = tauri::async_runtime::block_on(follow(&follows, &requests, "run", sink));
+        assert_eq!(serde_json::to_value(followed.unwrap()).unwrap(), launched);
+        assert_eq!(heard(&page, 3), ["hello", "screen", "match"]);
+    }
+
+    /// The status lists OA runs only, though engine runs share its registry.
+    #[test]
+    fn the_status_lists_a_running_oa_and_no_engine_run() {
+        let dir = Dir::new("status");
+        let reg = OaRegistry::default();
+        let follows = OaFollows::default();
+        let engine = std::process::Command::new("sleep")
+            .arg("60")
+            .spawn()
+            .unwrap();
+        reg.lock().unwrap().insert("engine".to_string(), engine);
+        let oa = an_oa_that_waits(&dir);
+        let (sink, page) = a_page();
+        let launch = {
+            let (reg, follows) = (reg.clone(), follows.clone());
+            std::thread::spawn(move || {
+                // The engine run holds the registry, so this one is refused.
+                launch_following(&oa, &[], "oa", &reg, &follows, sink)
+            })
+        };
+        assert_eq!(
+            launch.join().unwrap().unwrap_err(),
+            "Open Annihilation is already running."
+        );
+        assert!(oa_runs(&reg, &follows).is_empty());
+        assert_eq!(crate::live_runs(&reg), ["engine"]);
+        drop(page);
+        assert!(cancel(&reg, "engine"));
+
+        let oa = an_oa_that_waits(&dir);
+        let (sink, page) = a_page();
+        let launch = {
+            let (reg, follows) = (reg.clone(), follows.clone());
+            std::thread::spawn(move || launch_following(&oa, &[], "oa", &reg, &follows, sink))
+        };
+        heard(&page, 2);
+        assert_eq!(oa_runs(&reg, &follows), ["oa"]);
+        let_it_go(&dir);
+        assert!(launch.join().unwrap().is_ok());
+        assert!(oa_runs(&reg, &follows).is_empty());
+    }
+
+    /// A launch Tauri sends again after a reload gets the first answer and
+    /// starts no second OA.
+    #[test]
+    fn a_launch_sent_again_while_oa_runs_gets_the_first_answer() {
+        let dir = Dir::new("resent");
+        let oa = an_oa_that_waits(&dir);
+        let (requests, reg, follows) = (
+            LaunchRequests::default(),
+            OaRegistry::default(),
+            OaFollows::default(),
+        );
+        let (sink, page) = a_page();
+        let first = {
+            let (requests, reg, follows, oa) =
+                (requests.clone(), reg.clone(), follows.clone(), oa.clone());
+            std::thread::spawn(move || {
+                a_launch_request(&requests, &reg, &follows, &oa, "run", sink)
+            })
+        };
+        heard(&page, 2);
+        let copy = {
+            let (requests, reg, follows, oa) =
+                (requests.clone(), reg.clone(), follows.clone(), oa.clone());
+            std::thread::spawn(move || {
+                let (sink, _) = a_page();
+                a_launch_request(&requests, &reg, &follows, &oa, "run", sink)
+            })
+        };
+        requests.wait_for_a_copy("run");
+        let_it_go(&dir);
+
+        let first = first.join().unwrap();
+        assert_eq!(first["data"]["exitCode"], 0, "{first}");
+        assert_eq!(copy.join().unwrap(), first, "not refused as a second OA");
+        assert_eq!(heard(&page, 1), ["match"]);
+        assert!(page.try_recv().is_err(), "one OA said one match line");
     }
 
     /// The real OA, started in the one way that opens no window: an option it

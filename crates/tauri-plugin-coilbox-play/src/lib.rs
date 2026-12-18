@@ -1006,6 +1006,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             app.manage(LaunchRequests::default());
             app.manage(AutohostRegistry::default());
             app.manage(oa_launch::OaRegistry::default());
+            app.manage(oa_launch::OaFollows::default());
             if let Ok(cache) = coilbox_portable::cache_dir(app) {
                 let _ = OUTPUT_LOG.set(cache.join(OUTPUT_LOG_NAME));
             }
@@ -1033,7 +1034,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             play_oa_check,
             play_oa_maps,
             oa_launch::play_oa_launch,
-            oa_launch::play_oa_cancel
+            oa_launch::play_oa_cancel,
+            oa_launch::play_oa_status,
+            oa_launch::play_oa_follow
         ])
         .build()
 }

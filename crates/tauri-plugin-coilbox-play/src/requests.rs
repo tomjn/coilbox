@@ -137,6 +137,17 @@ impl<T: Clone + Send + Sync + 'static> Requests<T> {
         Some(answer)
     }
 
+    /// The answer the first request for `run_id` gives, waiting for it if it has
+    /// not finished. `None` for a run id no request has carried, and when the
+    /// first request ended without an answer.
+    pub(crate) async fn answer_of(&self, run_id: &str) -> Option<T> {
+        let slot = self.0.lock().unwrap().get(run_id).cloned()?;
+        tauri::async_runtime::spawn_blocking(move || slot.wait())
+            .await
+            .ok()
+            .flatten()
+    }
+
     /// Block until a copy has joined the first request for `run_id` and is
     /// waiting on it. The map and the first request each hold the run's slot,
     /// and a copy takes a third hold when it arrives. For a test to release
@@ -213,6 +224,41 @@ mod tests {
 
         assert_eq!(first.join().unwrap().as_deref(), Some("first"));
         assert_eq!(copy.join().unwrap().as_deref(), Some("first"));
+    }
+
+    #[test]
+    fn answer_of_waits_for_the_first_answer_and_knows_no_other_id() {
+        let requests = Requests::<String>::default();
+        assert_eq!(
+            tauri::async_runtime::block_on(requests.answer_of("a")),
+            None
+        );
+        let (claimed_tx, claimed_rx) = mpsc::channel();
+        let (finish_tx, finish_rx) = mpsc::channel::<()>();
+        let first = {
+            let requests = requests.clone();
+            std::thread::spawn(move || {
+                tauri::async_runtime::block_on(requests.once("a", || async move {
+                    claimed_tx.send(()).unwrap();
+                    finish_rx.recv().unwrap();
+                    "first".to_string()
+                }))
+            })
+        };
+        claimed_rx.recv().unwrap();
+        let asked = {
+            let requests = requests.clone();
+            std::thread::spawn(move || tauri::async_runtime::block_on(requests.answer_of("a")))
+        };
+        requests.wait_for_a_copy("a");
+        finish_tx.send(()).unwrap();
+
+        assert_eq!(first.join().unwrap().as_deref(), Some("first"));
+        assert_eq!(asked.join().unwrap().as_deref(), Some("first"));
+        assert_eq!(
+            tauri::async_runtime::block_on(requests.answer_of("a")).as_deref(),
+            Some("first")
+        );
     }
 
     #[test]
