@@ -680,6 +680,25 @@ describe("the four groups (issue #2261)", () => {
     expect(screen.getByText("Briefing voiceover")).toBeTruthy();
   });
 
+  it("offers a voiceover autoplay, and keeps the choice (issue #6268)", async () => {
+    const saved: CampaignMission[] = [];
+    openDrawer(
+      mission({ voiceover: { kind: "file", file: "saved.ogg" } }),
+      async (m) => {
+        saved.push(m);
+      },
+    );
+    expand("Presentation");
+
+    const autoplay = screen.getAllByRole("switch", { name: "Autoplay" })[0];
+    expect(autoplay.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(autoplay);
+
+    await waitFor(() =>
+      expect(saved.at(-1)?.voiceoverPlayback).toEqual({ autoplay: true }),
+    );
+  });
+
   it("says what each shut group is holding when it is holding nothing", () => {
     openDrawer(mission());
 

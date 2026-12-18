@@ -2883,6 +2883,10 @@ msgstr "{effects, plural, other {爆発エフェクト # 個}}"
 msgid "{elapsed} elapsed"
 msgstr "経過時間：{elapsed}"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr ""
+
 #: src/lego/measure.ts
 #, fuzzy
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
@@ -15116,6 +15120,7 @@ msgstr "ブリーフィングのナレーション"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "ブリーフィングのナレーション"
@@ -16224,6 +16229,10 @@ msgstr "首都のみ"
 #, fuzzy
 msgid "Capital only (default)"
 msgstr "首都のみ（デフォルト）"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -34646,6 +34655,7 @@ msgid "Mutators"
 msgstr "ミューテーター"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 #, fuzzy
 msgid "Mute {label}"
@@ -41056,6 +41066,7 @@ msgid "Pause"
 msgstr "一時停止"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Pause {label}"
 msgstr "{label} を一時停止"
@@ -41670,6 +41681,7 @@ msgid "Play"
 msgstr "プレイ"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Play {label}"
 msgstr "{label} を再生"
@@ -41786,6 +41798,10 @@ msgstr "ユニットを変更せずに、このプリセットだけを再生"
 #, fuzzy
 msgid "Play this project on your own machine"
 msgstr "このプロジェクトを自分のマシンでプレイ"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
+msgstr ""
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -45624,6 +45640,10 @@ msgstr "休息と修理"
 msgid "Restart"
 msgstr ""
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
+msgstr ""
+
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 #, fuzzy
@@ -47553,6 +47573,10 @@ msgstr "計測フェーズの前にアカウントを作成（register）"
 #, fuzzy
 msgid "Seed SQL"
 msgstr "シード SQL"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -58935,6 +58959,10 @@ msgstr "軌跡エフェクト"
 msgid "Trajectory choice"
 msgstr "弾道の選択"
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Transform"
@@ -60367,6 +60395,7 @@ msgid "Unmute"
 msgstr "ミュート解除"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Unmute {label}"
 msgstr "{label} のミュートを解除"

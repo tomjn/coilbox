@@ -2883,6 +2883,10 @@ msgstr "{effects, plural, one {# efecto de explosión} other {# efectos de explo
 msgid "{elapsed} elapsed"
 msgstr "Tiempo transcurrido: {elapsed}"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr ""
+
 #: src/lego/measure.ts
 #, fuzzy
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
@@ -15116,6 +15120,7 @@ msgstr "voz en off del informe de misión"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "Voz en off del informe de misión"
@@ -16224,6 +16229,10 @@ msgstr "Solo la capital"
 #, fuzzy
 msgid "Capital only (default)"
 msgstr "Solo la capital (predeterminado)"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -34646,6 +34655,7 @@ msgid "Mutators"
 msgstr "Mutadores"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 #, fuzzy
 msgid "Mute {label}"
@@ -41056,6 +41066,7 @@ msgid "Pause"
 msgstr "Pausa"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Pause {label}"
 msgstr "Pausar {label}"
@@ -41670,6 +41681,7 @@ msgid "Play"
 msgstr "Jugar"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Play {label}"
 msgstr "Reproducir {label}"
@@ -41786,6 +41798,10 @@ msgstr "Reproducir esta plantilla por separado, sin cambiar la unidad"
 #, fuzzy
 msgid "Play this project on your own machine"
 msgstr "Jugar este proyecto en tu equipo"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
+msgstr ""
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -45624,6 +45640,10 @@ msgstr "Descanso y reparación"
 msgid "Restart"
 msgstr ""
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
+msgstr ""
+
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 #, fuzzy
@@ -47553,6 +47573,10 @@ msgstr "Crear cuentas antes de la fase cronometrada (register)"
 #, fuzzy
 msgid "Seed SQL"
 msgstr "SQL de semilla"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -58935,6 +58959,10 @@ msgstr "Efecto de estela"
 msgid "Trajectory choice"
 msgstr "Elección de trayectoria"
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Transform"
@@ -60367,6 +60395,7 @@ msgid "Unmute"
 msgstr "Quitar silencio"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Unmute {label}"
 msgstr "Quitar silencio a {label}"

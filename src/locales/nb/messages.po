@@ -2884,6 +2884,10 @@ msgstr "{effects, plural, one {# eksplosjonseffekt} other {# eksplosjonseffekter
 msgid "{elapsed} elapsed"
 msgstr "{elapsed} gått"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr ""
+
 #: src/lego/measure.ts
 #, fuzzy
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
@@ -15117,6 +15121,7 @@ msgstr "fortellerstemme i orienteringen"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "Fortellerstemme i orienteringen"
@@ -16226,6 +16231,10 @@ msgstr "Bare hovedstad"
 #, fuzzy
 msgid "Capital only (default)"
 msgstr "Bare hovedstad (standard)"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -34658,6 +34667,7 @@ msgid "Mutators"
 msgstr "Mutatorer"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 #, fuzzy
 msgid "Mute {label}"
@@ -41072,6 +41082,7 @@ msgid "Pause"
 msgstr "Pause"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Pause {label}"
 msgstr "Sett {label} på pause"
@@ -41686,6 +41697,7 @@ msgid "Play"
 msgstr "Spill"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Play {label}"
 msgstr "Spill {label}"
@@ -41802,6 +41814,10 @@ msgstr "Spill denne forhåndsinnstillingen alene, uten å endre enheten"
 #, fuzzy
 msgid "Play this project on your own machine"
 msgstr "Spill dette prosjektet på din egen maskin"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
+msgstr ""
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -45643,6 +45659,10 @@ msgstr "Hvile og reparasjon"
 msgid "Restart"
 msgstr ""
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
+msgstr ""
+
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 #, fuzzy
@@ -47575,6 +47595,10 @@ msgstr "Opprett kontoer før den tidsmålte fasen (register)"
 #, fuzzy
 msgid "Seed SQL"
 msgstr "Frø-SQL"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -58966,6 +58990,10 @@ msgstr "Sporeffekt"
 msgid "Trajectory choice"
 msgstr "Valg av bane"
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Transform"
@@ -60398,6 +60426,7 @@ msgid "Unmute"
 msgstr "Slå på lyd"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Unmute {label}"
 msgstr "Slå på lyd for {label}"
