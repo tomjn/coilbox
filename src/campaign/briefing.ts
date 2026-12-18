@@ -13,7 +13,7 @@ import type {
  */
 
 /** A line with text is one with something other than spaces in it. */
-function hasText(line: BriefingLine): boolean {
+export function hasText(line: BriefingLine): boolean {
   return line.text.trim() !== "";
 }
 
@@ -23,7 +23,7 @@ function hasText(line: BriefingLine): boolean {
  * has nothing to show in that layout, so it falls back to `dossier`.
  */
 export function missionBriefingLayout(
-  campaign: Campaign,
+  campaign: Pick<Campaign, "briefingLayout">,
   mission: CampaignMission,
 ): BriefingLayout {
   const layout = mission.briefingLayout ?? campaign.briefingLayout ?? "dossier";
@@ -31,6 +31,32 @@ export function missionBriefingLayout(
     return "dossier";
   }
   return layout;
+}
+
+/**
+ * The mission asks for the transmission layout and has no line to show in it,
+ * so its briefing is drawn as a dossier (issue #6273). `campaign` is absent
+ * when the editor does not know the campaign's own layout.
+ */
+export function layoutFallsBack(
+  campaign: Pick<Campaign, "briefingLayout"> | undefined,
+  mission: CampaignMission,
+): boolean {
+  const asked = mission.briefingLayout ?? campaign?.briefingLayout;
+  return (
+    asked === "transmission" &&
+    missionBriefingLayout(campaign ?? {}, mission) === "dossier"
+  );
+}
+
+/**
+ * The mission has a voiceover and a script with something to say, but the
+ * script is not timed, so no caption will show over the voiceover (issue #6273).
+ */
+export function captionsWillNotShow(mission: CampaignMission): boolean {
+  const script = mission.script;
+  if (!mission.voiceover || !script?.some(hasText)) return false;
+  return !scriptIsTimed(script);
 }
 
 /**
