@@ -167,6 +167,12 @@ fn main() {
             .unwrap_or(0)
     );
 
+    // Dev builds only: end with the process that started us, so a rebuild under
+    // `tauri dev` replaces this app rather than leaving it running beside the
+    // new one when a cargo shim sits in between (issue #6105).
+    #[cfg(debug_assertions)]
+    coilbox_proc::die_with_own_parent();
+
     #[cfg(target_os = "linux")]
     pin_gio_modules_to_bundle();
     #[cfg(target_os = "linux")]
