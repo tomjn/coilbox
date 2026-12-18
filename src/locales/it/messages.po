@@ -1153,6 +1153,11 @@ msgstr "{0, plural, one {# unità prodotta} other {# unità prodotte}}"
 msgid "{0, plural, one {# unit selected} other {# units selected}}"
 msgstr "{0, plural, one {# unità selezionata} other {# unità selezionate}}"
 
+#. placeholder {0}: mission.disabledUnits.length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
+msgstr ""
+
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
 #. placeholder {2}: off.length
@@ -1274,6 +1279,11 @@ msgstr ""
 #. placeholder {0}: added.length
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{0, plural, one {Added a replay to your library} other {Added # replays to your library}}"
+msgstr ""
+
+#. placeholder {0}: opponents(mission).length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {Against # opponent} other {Against # opponents}}"
 msgstr ""
 
 #. placeholder {0}: missions.length
@@ -11873,6 +11883,10 @@ msgstr "Dopo che l’unità è rimasta ferma per un po’ senza mirare o sparare
 #, fuzzy
 msgid "Against"
 msgstr "Contro"
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "Against {named}"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/components/AiRecordSection.tsx
@@ -63877,6 +63891,10 @@ msgstr "solo tu · per squadra"
 #, fuzzy
 msgid "you only · unlocks units"
 msgstr "solo tu · sblocca unità"
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "You play {side}"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy

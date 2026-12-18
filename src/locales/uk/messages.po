@@ -1153,6 +1153,11 @@ msgstr "{0, plural, one {Створено # юніт} few {Створено # ю
 msgid "{0, plural, one {# unit selected} other {# units selected}}"
 msgstr "{0, plural, one {Вибрано # юніт} few {Вибрано # юніти} many {Вибрано # юнітів} other {Вибрано # юніта}}"
 
+#. placeholder {0}: mission.disabledUnits.length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
+msgstr ""
+
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
 #. placeholder {2}: off.length
@@ -1274,6 +1279,11 @@ msgstr ""
 #. placeholder {0}: added.length
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{0, plural, one {Added a replay to your library} other {Added # replays to your library}}"
+msgstr ""
+
+#. placeholder {0}: opponents(mission).length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {Against # opponent} other {Against # opponents}}"
 msgstr ""
 
 #. placeholder {0}: missions.length
@@ -11872,6 +11882,10 @@ msgstr "Коли юніт деякий час стоїть, не цілячис�
 #, fuzzy
 msgid "Against"
 msgstr "Проти"
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "Against {named}"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/components/AiRecordSection.tsx
@@ -63846,6 +63860,10 @@ msgstr "лише ви · для кожної команди"
 #, fuzzy
 msgid "you only · unlocks units"
 msgstr "лише ви · розблоковує юніти"
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "You play {side}"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
