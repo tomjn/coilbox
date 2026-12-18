@@ -15124,9 +15124,9 @@ msgstr "ブリーフィングの背景"
 msgid "briefing voiceover"
 msgstr "ブリーフィングのナレーション"
 
+#: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "ブリーフィングのナレーション"
@@ -25971,6 +25971,10 @@ msgstr "強制的に観戦"
 msgid "forced"
 msgstr "強制"
 
+#: src/campaign/pages/components/TacticalBriefing.tsx
+msgid "Forces"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Forces the direction the scar decal is projected from, as if from a projector at that world-space vector. All zeroes uses the ground normal instead; '{'0, 1, 0'}' suits orbital-type weapons."
@@ -31960,6 +31964,7 @@ msgstr "マッププレビューを読み込み中…"
 msgid "Loading maps…"
 msgstr "マップを読み込み中…"
 
+#: src/campaign/pages/components/TacticalBriefing.tsx
 #: src/content/pages/components/MapThumb.tsx
 #: src/play/pages/components/MinimapPreview.tsx
 #, fuzzy
@@ -38992,9 +38997,9 @@ msgstr "目標 {position}"
 msgid "Objective text"
 msgstr "目標のテキスト"
 
+#: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/ScenarioStage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/triggerTypes.ts
@@ -63551,6 +63556,7 @@ msgid "you"
 msgstr "自分"
 
 #: src/campaign/map/overlay.ts
+#: src/campaign/pages/components/TacticalBriefing.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx

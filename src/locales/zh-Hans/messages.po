@@ -15124,9 +15124,9 @@ msgstr "简报背景"
 msgid "briefing voiceover"
 msgstr "简报旁白"
 
+#: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "简报旁白"
@@ -25971,6 +25971,10 @@ msgstr "强制观战"
 msgid "forced"
 msgstr "强制"
 
+#: src/campaign/pages/components/TacticalBriefing.tsx
+msgid "Forces"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Forces the direction the scar decal is projected from, as if from a projector at that world-space vector. All zeroes uses the ground normal instead; '{'0, 1, 0'}' suits orbital-type weapons."
@@ -31960,6 +31964,7 @@ msgstr "正在加载地图预览…"
 msgid "Loading maps…"
 msgstr "正在加载地图…"
 
+#: src/campaign/pages/components/TacticalBriefing.tsx
 #: src/content/pages/components/MapThumb.tsx
 #: src/play/pages/components/MinimapPreview.tsx
 #, fuzzy
@@ -38992,9 +38997,9 @@ msgstr "目标 {position}"
 msgid "Objective text"
 msgstr "目标文本"
 
+#: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/ScenarioStage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/triggerTypes.ts
@@ -63551,6 +63556,7 @@ msgid "you"
 msgstr "你"
 
 #: src/campaign/map/overlay.ts
+#: src/campaign/pages/components/TacticalBriefing.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx
