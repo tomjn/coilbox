@@ -2642,6 +2642,10 @@ msgstr "{count, plural, one {Скомпільована місія має # пр
 msgid "{count, plural, one {The mission runtime reported # problem while it played:} other {The mission runtime reported # problems while it played:}}"
 msgstr "{count, plural, one {Середовище місій під час гри повідомило про # проблему:} few {Середовище місій під час гри повідомило про # проблеми:} many {Середовище місій під час гри повідомило про # проблем:} other {Середовище місій під час гри повідомило про # проблеми:}}"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "{count, plural, one {This adds # line.} other {This adds # lines.}}"
+msgstr ""
+
 #: src/scenario/wording.ts
 #, fuzzy
 msgid "{count, plural, one {This scenario has # problem, so it did not start. Whoever made it has to fix it.} other {This scenario has # problems, so it did not start. Whoever made it has to fix it.}}"
@@ -6529,6 +6533,10 @@ msgstr "{renames}. Старі назви досі працюють."
 #, fuzzy
 msgid "{repeating, plural, one {the repeating queue on # building} other {the repeating queue on # buildings}}"
 msgstr "{repeating, plural, one {черга повторення на # будівлі} few {черга повторення на # будівлях} many {черга повторення на # будівлях} other {черга повторення на # будівлі}}"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "{replaced, plural, one {It replaces the # line in the script now.} other {It replaces the # lines in the script now.}}"
+msgstr ""
 
 #: src/blueprint/pack.ts
 #, fuzzy
@@ -11512,6 +11520,10 @@ msgstr ""
 msgid "Add its zip file again to get it back."
 msgstr ""
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Add line"
+msgstr ""
+
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -15113,6 +15125,14 @@ msgstr "Брифінг"
 msgid "Briefing backdrop"
 msgstr "Тло брифінгу"
 
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Briefing facts"
+msgstr ""
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Briefing layout"
+msgstr ""
+
 #: src/campaign/media.ts
 #, fuzzy
 msgid "briefing voiceover"
@@ -16019,6 +16039,7 @@ msgstr "Не може пошкодити власний юніт"
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/components/ConfirmPopover.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -16230,6 +16251,7 @@ msgstr "Лише столиця"
 msgid "Capital only (default)"
 msgstr "Лише столиця (типово)"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
 msgstr ""
@@ -16961,6 +16983,10 @@ msgstr "Вибрати елемент ({noun}) для {label}"
 msgid "Choose a {noun} from {archiveLabel}"
 msgstr "Вибрати елемент ({noun}) з {archiveLabel}"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Choose a caption file"
+msgstr ""
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Choose a collection"
@@ -17152,6 +17178,10 @@ msgstr "Вибір до гри"
 #, fuzzy
 msgid "Choose folder"
 msgstr "Вибрати папку"
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Choose for this mission"
+msgstr ""
 
 #: src/play/pages/components/GameSelectCard.tsx
 #, fuzzy
@@ -20019,6 +20049,10 @@ msgstr "Не вдалося виміряти мапу: {error}"
 msgid "Could not open that file"
 msgstr "Не вдалося відкрити цей файл"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Could not open the file picker."
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Could not open the replay"
 msgstr ""
@@ -20221,6 +20255,10 @@ msgstr "Не вдалося прочитати метал мапи: {error}"
 #, fuzzy
 msgid "could not read the parts pack: {status}"
 msgstr "не вдалося прочитати пакет деталей: {status}"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Could not read this caption file."
+msgstr ""
 
 #: src/content/pages/components/ArchiveModelPreview.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -20849,6 +20887,10 @@ msgstr "Обрізано: максимум {maxFrameChars} символів."
 msgid "cutscene"
 msgstr "ролик"
 
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
+msgid "Cutscene script"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Cyan"
@@ -21062,6 +21104,10 @@ msgstr "Втрати беруться з відтворення матчу, як
 #, fuzzy
 msgid "Deaths, Damage dealt, Buildings finished and the two starting unit layers"
 msgstr "Втрати, Завдана шкода, Завершені будівлі й обидва шари стартових юнітів"
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Debrief"
+msgstr ""
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -22330,6 +22376,7 @@ msgid "Doors"
 msgstr "Двері"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
 msgid "Dossier"
 msgstr ""
 
@@ -24820,6 +24867,10 @@ msgstr "Завод, бо {reason}."
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 msgid "Facts"
+msgstr ""
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Facts this briefing states"
 msgstr ""
 
 #: src/workshop/explosionGenerators.ts
@@ -29018,6 +29069,7 @@ msgstr "Гучність звуку влучання (під водою)"
 #: src/blueprint/pages/components/BlueprintImportButton.tsx
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/content/pages/components/KeymapsPanel.tsx
 #: src/deeplink/index.ts
 #: src/deeplink/pages/ImportSection.tsx
@@ -29121,6 +29173,10 @@ msgstr "Імпортувати креслення"
 #, fuzzy
 msgid "Import campaign"
 msgstr "Імпортувати кампанію"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Import captions"
+msgstr ""
 
 #: src/challenge/ChallengeCodeInput.tsx
 #: src/challenge/ImportChallengeForm.tsx
@@ -34312,6 +34368,14 @@ msgstr "Передати кожну зону ({boxHolders}) наступному
 msgid "Move here to collect it: a schematic that unlocks units, or a field upgrade for you."
 msgstr "Перемістіться сюди, щоб забрати це: схему, що відкриває юніти, або польове вдосконалення для вас."
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Move line {n} down"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Move line {n} up"
+msgstr ""
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "Move mode. Arrows move it again."
@@ -35451,6 +35515,10 @@ msgstr "Новий набір"
 msgid "New set name"
 msgstr "Назва нового набору"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "New speakers: {names}."
+msgstr ""
+
 #: src/lego/generatorStyles.ts
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
@@ -35742,6 +35810,14 @@ msgstr "Ще немає кампаній."
 #, fuzzy
 msgid "No campaigns yet. Start one with New campaign, or import a shared one."
 msgstr "Ще немає кампаній. Почніть нову кнопкою «Нова кампанія» або імпортуйте ту, якою поділилися."
+
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "No captions"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "No captions found in this file."
+msgstr ""
 
 #: src/lego/gameFit.ts
 #, fuzzy
@@ -37289,6 +37365,10 @@ msgstr "Пароль кімнати не може містити пробілі�
 #, fuzzy
 msgid "No spaces in your name. A room announces names in single wire fields, so a name with a space in it does not survive the trip."
 msgstr "Ім’я не може містити пробілів. Кімната оголошує імена в окремих полях протоколу, тож ім’я з пробілом не дійде цілим."
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "No speaker"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -44703,6 +44783,10 @@ msgstr "Прибрати з черги"
 msgid "Remove item {n}"
 msgstr ""
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Remove line {n}"
+msgstr ""
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Remove login"
@@ -46355,6 +46439,10 @@ msgstr "Те саме, що accuracy, але використовується, �
 msgid "Same as default"
 msgstr "За замовчуванням"
 
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Same as the campaign"
+msgstr ""
+
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
 msgid "Same name and size"
@@ -47119,6 +47207,7 @@ msgstr "Знімок екрана"
 msgid "Screenshots"
 msgstr "Знімки екрана"
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/content/assetKinds.ts
 #, fuzzy
 msgid "script"
@@ -49359,6 +49448,10 @@ msgstr "Показано"
 msgid "Shown as"
 msgstr "Показувати як"
 
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "Shown as Dossier"
+msgstr ""
+
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
 msgid "Shown beside the briefing card: a still image, a looping muted video, or the mission's map or one of the game's units as a drag-to-rotate spinning preview layered over the backdrop."
@@ -50306,6 +50399,10 @@ msgstr "З’являється на позиції мапи {position}"
 msgid "Speaker"
 msgstr "Мовець"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Speaker of line {n}"
+msgstr ""
+
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
 #: src/multiplayer/chat/friendBattleAction.ts
@@ -50934,6 +51031,10 @@ msgstr "стартовий сценарій «{scenarioName}» не вказує
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Start the match"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Start time of line {n}"
 msgstr ""
 
 #: src/scenario/validate.ts
@@ -51745,6 +51846,7 @@ msgid "table of {0}"
 msgstr "таблиця з {0}"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
 msgid "Tactical"
 msgstr ""
 
@@ -52260,6 +52362,10 @@ msgstr "текстовий файл; один об’єкт на рядок: [td
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 msgid "Text files"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Text of line {n}"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -54599,6 +54705,7 @@ msgid "the map"
 msgstr "мапа"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
 msgid "The map"
 msgstr ""
 
@@ -55065,6 +55172,7 @@ msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in t
 msgstr "єдина копія сценарію «{scenarioName}», якого вже немає в редакторі сценаріїв"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
 msgid "The opponents"
 msgstr ""
 
@@ -55577,6 +55685,10 @@ msgstr "На екрані, де ви були, сталася неочікува
 #, fuzzy
 msgid "The script could not be run: {failure}"
 msgstr "Не вдалося виконати скрипт: {failure}"
+
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "The script has lines without a start time, or out of order, so no captions will show over the voiceover."
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -57496,6 +57608,10 @@ msgstr "Ця місія відтворює копію, прикріплену з
 msgid "This mission ships inside {gameName}, which is packaged, so it cannot be edited here. Share it to make a copy of your own."
 msgstr "Ця місія постачається всередині {gameName}, яку запаковано, тож тут її не можна редагувати. Поділіться нею, щоб зробити власну копію."
 
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "This mission uses the Transmission layout but its script has no line with text, so its briefing is drawn as a Dossier."
+msgstr ""
+
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
 msgid "This mode places nothing here. Pick a mode above the map, or press full stop to step through what is already placed."
@@ -58969,6 +59085,7 @@ msgid "Transform"
 msgstr "Трансформація"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
 msgid "Transmission"
 msgstr ""
 
@@ -60406,6 +60523,7 @@ msgid "Unmute {username}"
 msgstr "Зняти заглушення з {username}"
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
 msgid "Unnamed"
@@ -60839,6 +60957,14 @@ msgstr ""
 #, fuzzy
 msgid "Use a library weapon"
 msgstr "Використати зброю з бібліотеки"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Use current time"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Use current time for line {n}"
+msgstr ""
 
 #: src/hub/pages/components/HubAddressField.tsx
 msgid "Use default"
@@ -61355,6 +61481,10 @@ msgstr "Голосовий кліп"
 #, fuzzy
 msgid "voiceover"
 msgstr "озвучення"
+
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
+msgid "Voiceover script"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Void water"
@@ -63008,6 +63138,7 @@ msgid "Withdraw the invitation to {name}"
 msgstr "Відкликати запрошення для {name}"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
 msgid "Withheld units"
 msgstr ""
 
@@ -64165,6 +64296,7 @@ msgid "Your ship gave out. The warpath is over."
 msgstr "Ваш корабель не витримав. Похід Шляхом війни завершено."
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
 msgid "Your side"
 msgstr ""
 
