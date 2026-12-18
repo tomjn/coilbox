@@ -4,12 +4,17 @@
  * picture before the batch of every installed map's thumbnails has finished
  * (issue #6259). The batch never lands in this test, so the picture was
  * rendered for the one map.
+ *
+ * And the roster is told no start position count while that map is still being
+ * read (issue #6313).
  */
 
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const MAP = { name: "Comet Catcher Redux", archives: [], info: {} };
+
+const unitsync = vi.hoisted(() => ({ minimap: {} as object }));
 
 vi.mock("@picoframe/frame", async (original) => ({
   ...(await original<typeof import("@picoframe/frame")>()),
@@ -28,7 +33,7 @@ vi.mock("@/content/config", () => ({
   useUnitsyncGameHeaders: () => ({ headers: [] }),
   useUnitsyncGameInfo: () => ({ info: null }),
   useUnitsyncMapMeta: () => ({ meta: new Map() }),
-  useUnitsyncMinimap: () => ({}),
+  useUnitsyncMinimap: () => unitsync.minimap,
   useUnitsyncScan: () => ({
     data: { games: [], maps: [MAP], errors: [] },
     loading: false,
@@ -71,7 +76,9 @@ vi.mock("@/play/pages/components/MapCard", () => ({
   ),
 }));
 vi.mock("@/play/pages/components/ParticipantsTable", () => ({
-  ParticipantsTable: () => null,
+  ParticipantsTable: ({ startPosCount }: { startPosCount?: number }) => (
+    <div data-testid="start-count">{startPosCount ?? "unknown"}</div>
+  ),
 }));
 vi.mock("@/play/pages/components/GameOptionsPanel", () => ({
   GameOptionsPanel: () => null,
@@ -95,5 +102,34 @@ describe("the scenario builder's setup panel before every map's thumbnail has be
     expect(screen.getByTestId("map-card").textContent).toBe(
       "data:image/png;base64,own",
     );
+  });
+});
+
+describe("the scenario builder's setup panel counting a map's start positions", () => {
+  it.each([
+    [
+      "while the map is being read",
+      { loading: true, startPositions: [] },
+      "unknown",
+    ],
+    [
+      "once the map is read",
+      {
+        loading: false,
+        startPositions: [
+          { x: 1, z: 2 },
+          { x: 3, z: 4 },
+        ],
+      },
+      "2",
+    ],
+  ])("tells the roster the count %s", async (_when, minimap, expected) => {
+    unitsync.minimap = minimap;
+    const scenario = newScenario("Beachhead");
+    scenario.setup.mapName = MAP.name;
+    render(<SetupPanel scenario={scenario} issues={[]} onChange={() => {}} />);
+    await act(async () => {});
+
+    expect(screen.getByTestId("start-count").textContent).toBe(expected);
   });
 });
