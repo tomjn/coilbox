@@ -103,13 +103,17 @@ async fn conquest_save<R: Runtime>(app: AppHandle<R>, id: String, json: String) 
         Ok(d) => d,
         Err(e) => return CliResult::err(e),
     };
-    if let Err(e) = std::fs::create_dir_all(&dir) {
-        return CliResult::err(format!("could not create conquest dir: {e}"));
-    }
-    match std::fs::write(dir.join(format!("{id}.json")), json) {
+    match write_galaxy(&dir, &id, &json) {
         Ok(()) => CliResult::ok(json!({})),
-        Err(e) => CliResult::err(format!("could not write galaxy: {e}")),
+        Err(e) => CliResult::err(e),
     }
+}
+
+/// Put a galaxy document in `dir`, keeping the earlier one if the write fails.
+fn write_galaxy(dir: &Path, id: &str, json: &str) -> Result<(), String> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("could not create conquest dir: {e}"))?;
+    coilbox_portable::write_replacing(&dir.join(format!("{id}.json")), json.as_bytes())
+        .map_err(|e| format!("could not write galaxy: {e}"))
 }
 
 /// `conquest_delete` — remove a galaxy document. Missing file is fine (a
@@ -131,15 +135,35 @@ async fn conquest_delete<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult
     CliResult::ok(json!({}))
 }
 
+/// The state document, or the empty one when there is no file yet. A file that
+/// is there and cannot be read is an error, so that it is not taken for a new
+/// player's and saved over (issue #6247).
+fn read_state(path: &Path) -> Result<String, String> {
+    match std::fs::read_to_string(path) {
+        Ok(json) => Ok(json),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(DEFAULT_STATE.to_string()),
+        Err(e) => Err(format!("could not read state.json: {e}")),
+    }
+}
+
+/// Put the state document at `path`, keeping the earlier one if the write fails.
+fn write_state(path: &Path, json: &str) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("could not create conquest dir: {e}"))?;
+    }
+    coilbox_portable::write_replacing(path, json.as_bytes())
+        .map_err(|e| format!("could not write conquest state: {e}"))
+}
+
 /// `conquest_state_load` — the opaque `state.json`, or an empty default when
-/// it doesn't exist yet.
+/// it doesn't exist yet. A file that cannot be read is an error.
 #[tauri::command]
 async fn conquest_state_load<R: Runtime>(app: AppHandle<R>) -> CliResult {
-    let json = state_path(&app)
-        .ok()
-        .and_then(|p| std::fs::read_to_string(p).ok())
-        .unwrap_or_else(|| DEFAULT_STATE.to_string());
-    CliResult::ok(json!({ "json": json }))
+    match state_path(&app).and_then(|p| read_state(&p)) {
+        Ok(json) => CliResult::ok(json!({ "json": json })),
+        Err(e) => CliResult::err(e),
+    }
 }
 
 /// `conquest_state_save` — persist the opaque conquest-state document.
@@ -149,14 +173,9 @@ async fn conquest_state_save<R: Runtime>(app: AppHandle<R>, json: String) -> Cli
         Ok(p) => p,
         Err(e) => return CliResult::err(e),
     };
-    if let Some(parent) = path.parent() {
-        if let Err(e) = std::fs::create_dir_all(parent) {
-            return CliResult::err(format!("could not create conquest dir: {e}"));
-        }
-    }
-    match std::fs::write(&path, json) {
+    match write_state(&path, &json) {
         Ok(()) => CliResult::ok(json!({})),
-        Err(e) => CliResult::err(format!("could not write conquest state: {e}")),
+        Err(e) => CliResult::err(e),
     }
 }
 
@@ -272,6 +291,101 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_missing_state_file_reads_as_the_empty_state() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("conquest").join("state.json");
+        assert_eq!(read_state(&path), Ok(DEFAULT_STATE.to_string()));
+    }
+
+    #[test]
+    fn a_state_file_that_cannot_be_read_is_an_error() {
+        let tmp = tempfile::tempdir().unwrap();
+        // A folder exists at the path and cannot be read as a file.
+        let path = tmp.path().join("state.json");
+        std::fs::create_dir(&path).unwrap();
+        assert!(read_state(&path).is_err());
+    }
+
+    #[test]
+    fn a_saved_state_reads_back_with_nothing_left_beside_it() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("conquest").join("state.json");
+        write_state(&path, "first").unwrap();
+        write_state(&path, "second").unwrap();
+        assert_eq!(read_state(&path), Ok("second".to_string()));
+        assert_eq!(
+            std::fs::read_dir(path.parent().unwrap()).unwrap().count(),
+            1
+        );
+    }
+
+    /// A folder nothing can be created in. An overwrite in place opens the file
+    /// that is already there, which the folder's permissions do not stop, and
+    /// would give the new text. Returns false where permissions do not apply,
+    /// such as when running as root.
+    #[cfg(unix)]
+    fn lock_dir(dir: &Path) -> bool {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+        std::fs::write(dir.join("probe"), b"").is_err()
+    }
+
+    #[cfg(unix)]
+    fn unlock_dir(dir: &Path) {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_state_save_that_fails_keeps_the_earlier_state() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("state.json");
+        std::fs::write(&path, "old").unwrap();
+        let locked = lock_dir(tmp.path());
+
+        let result = write_state(&path, "new");
+
+        unlock_dir(tmp.path());
+        if !locked {
+            return; // running as root
+        }
+        assert!(result.is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "old");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_galaxy_save_that_fails_keeps_the_earlier_galaxy() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("g-1.json");
+        std::fs::write(&path, "old").unwrap();
+        let locked = lock_dir(tmp.path());
+
+        let result = write_galaxy(tmp.path(), "g-1", "new");
+
+        unlock_dir(tmp.path());
+        if !locked {
+            return; // running as root
+        }
+        assert!(result.is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "old");
+    }
+
+    #[test]
+    fn a_saved_galaxy_leaves_no_temporary_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("galaxies");
+        write_galaxy(&dir, "g-1", "first").unwrap();
+        write_galaxy(&dir, "g-1", "second").unwrap();
+        assert_eq!(
+            std::fs::read_to_string(dir.join("g-1.json")).unwrap(),
+            "second"
+        );
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+    }
 
     #[test]
     fn default_state_is_valid_json() {
