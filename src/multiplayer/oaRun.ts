@@ -63,9 +63,10 @@ let inBattleThisSession = false;
 
 /**
  * `sessionStorage` lasts as long as the window, and so does Rust's list of
- * runs. As with the engine's record in `../play/runAbout`, nothing deletes it:
- * it is read back only for a run id Rust still lists, so one left behind is
- * never read. A failure to read or write it only loses the record.
+ * runs. The page that sees a run end deletes its record, so a record that is
+ * left names a run whose end no page has handled yet, which the next page
+ * follows if Rust started it. A failure to read or write it only loses the
+ * record.
  */
 const RECORD_KEY = "coilbox.oa.run";
 
@@ -74,6 +75,14 @@ function keepOaRunRecord(record: OaRunRecord) {
     sessionStorage.setItem(RECORD_KEY, JSON.stringify(record));
   } catch (e) {
     console.warn("oa: could not keep the run's record", e);
+  }
+}
+
+function forgetOaRunRecord(id: string) {
+  try {
+    if (oaRunRecord()?.runId === id) sessionStorage.removeItem(RECORD_KEY);
+  } catch (e) {
+    console.warn("oa: could not forget the run's record", e);
   }
 }
 
@@ -153,6 +162,7 @@ async function follow(
     } catch {
       // Nothing to do: OA is gone either way.
     }
+    forgetOaRunRecord(id);
     if (runId === id) {
       runId = null;
       runBattle = null;
@@ -193,12 +203,17 @@ export async function startOaRun({
   );
 }
 
-/** Whether Rust still lists `id` as a running OA. A failure to ask says yes. */
+/**
+ * Whether Rust still lists `id` as a running OA. A failure to ask says no,
+ * because a page that can neither follow the run nor ask about it would
+ * otherwise keep the player in the battle, flagged in game, for good.
+ */
 async function stillRunning(id: string) {
   try {
     return (await playOaStatus({})).runs.includes(id);
-  } catch {
-    return true;
+  } catch (e) {
+    console.warn("oa: could not ask whether Open Annihilation still runs", e);
+    return false;
   }
 }
 
@@ -232,7 +247,9 @@ let resumed: Promise<void> | null = null;
  * Only the first call in a page load does anything, and every call resolves
  * once that one has looked, so a caller that is about to start OA waits on it
  * rather than start a second. `handlersFor` builds what the run does with its
- * stream from the kept record. The run follows OA from its first line again.
+ * stream from the kept record. The run follows OA from its first line again,
+ * and one that ended during the reload is followed too, so its last lines are
+ * kept and its end is handled as it would have been.
  */
 export function resumeOaRun(
   handlersFor: (record: OaRunRecord) => OaRunHandlers,
@@ -240,13 +257,13 @@ export function resumeOaRun(
   resumed ??= (async () => {
     const record = oaRunRecord();
     if (!record || runId) return;
-    let runs: string[];
+    let started: string[];
     try {
-      runs = (await playOaStatus({})).runs;
+      started = (await playOaStatus({})).started;
     } catch {
       return;
     }
-    if (!runs.includes(record.runId) || runId) return;
+    if (!started.includes(record.runId) || runId) return;
     runId = record.runId;
     runBattle = record.battle;
     // The lobby mirror may not have been rebuilt yet, and an empty one is not

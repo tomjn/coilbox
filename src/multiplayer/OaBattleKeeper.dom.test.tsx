@@ -129,7 +129,9 @@ beforeEach(() => {
   sessionStorage.clear();
   launches = [];
   follows = [];
-  bindings.playOaStatus.mockReset().mockResolvedValue({ runs: [] });
+  bindings.playOaStatus
+    .mockReset()
+    .mockResolvedValue({ runs: [], started: [] });
   bindings.playOaFollow.mockReset().mockImplementation(
     (a: Launch) =>
       new Promise((resolve) => {
@@ -335,8 +337,11 @@ describe("a lobby drop", () => {
 describe("a page reload while OA runs (issue #6231)", () => {
   const hosted = () => battle({ host: ME });
 
-  /** What the page kept before it reloaded, and Rust listing the run. */
-  function reloadedWith(runs: string[]) {
+  /**
+   * What the page kept before it reloaded, the runs Rust lists as up, and the
+   * runs it started this session, by default the same.
+   */
+  function reloadedWith(runs: string[], started = runs) {
     sessionStorage.setItem(
       "coilbox.oa.run",
       JSON.stringify({
@@ -345,7 +350,7 @@ describe("a page reload while OA runs (issue #6231)", () => {
         hosting: true,
       }),
     );
-    bindings.playOaStatus.mockResolvedValue({ runs });
+    bindings.playOaStatus.mockResolvedValue({ runs, started });
   }
 
   it("follows the running OA rather than starting it, and stays in the battle", async () => {
@@ -385,18 +390,53 @@ describe("a page reload while OA runs (issue #6231)", () => {
       expect(mocks.leaveBattle).not.toHaveBeenCalled();
       expect(bindings.playOaLaunch).not.toHaveBeenCalled();
 
-      bindings.playOaStatus.mockResolvedValue({ runs: [] });
+      bindings.playOaStatus.mockResolvedValue({ runs: [], started: [] });
       await act(() => vi.advanceTimersByTimeAsync(3000));
       expect(mocks.leaveBattle.mock.calls).toEqual([[KEY]]);
       expect(mocks.notify).not.toHaveBeenCalled();
     } finally {
-      bindings.playOaStatus.mockResolvedValue({ runs: [] });
+      bindings.playOaStatus.mockResolvedValue({ runs: [], started: [] });
       await act(() => vi.advanceTimersByTimeAsync(3000));
       vi.useRealTimers();
     }
   });
 
-  it("ignores a kept run that Rust no longer lists, and starts OA", async () => {
+  it("ends a run that OA closed during the reload, and does not start OA again", async () => {
+    reloadedWith([], ["the-run"]);
+    const view = show(connection(hosted()));
+    await waitFor(() => expect(follows).toHaveLength(1));
+    act(() =>
+      follows[0].onEvent.onmessage({ kind: "screen", name: "mp_battleroom" }),
+    );
+    await act(async () => follows[0].finish({ exitCode: 0, signal: null }));
+    expect(mocks.setIngame.mock.calls).toEqual([[true], [false]]);
+    expect(mocks.leaveBattle.mock.calls).toEqual([[KEY]]);
+    expect(sessionStorage.getItem("coilbox.oa.run")).toBeNull();
+    await update(view, connection(hosted()));
+    expect(bindings.playOaLaunch).not.toHaveBeenCalled();
+  });
+
+  it("leaves when it can neither follow OA nor ask whether it still runs", async () => {
+    reloadedWith(["the-run"]);
+    bindings.playOaFollow.mockRejectedValue(new Error("no such command"));
+    // Rust answers the page's first look, then fails every ask after it.
+    bindings.playOaStatus
+      .mockRejectedValue(new Error("no such command"))
+      .mockResolvedValueOnce({ runs: ["the-run"], started: ["the-run"] });
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      show(connection(hosted()));
+      await act(() => vi.advanceTimersByTimeAsync(3000));
+      expect(bindings.playOaFollow).toHaveBeenCalled();
+      expect(mocks.leaveBattle.mock.calls).toEqual([[KEY]]);
+    } finally {
+      bindings.playOaStatus.mockResolvedValue({ runs: [], started: [] });
+      await act(() => vi.advanceTimersByTimeAsync(3000));
+      vi.useRealTimers();
+    }
+  });
+
+  it("ignores a kept run that Rust never started, and starts OA", async () => {
     reloadedWith([]);
     show(connection(hosted()));
     await waitFor(() => expect(launches).toHaveLength(1));

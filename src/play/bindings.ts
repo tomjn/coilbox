@@ -409,12 +409,13 @@ export const playOaLaunch = defineCommand<
 >("coilbox-play", "play_oa_launch");
 
 /**
- * The Open Annihilation runs whose process is up. The page's own record of a
- * run goes with the webview, so this is how it finds one after a reload.
+ * The Open Annihilation runs whose process is up, and in `started` every run
+ * this session launched, ended or not. The page's own record of a run goes
+ * with the webview, so this is how it finds one after a reload.
  */
 export const playOaStatus = defineCommand<
   Record<string, never>,
-  { runs: string[] }
+  { runs: string[]; started: string[] }
 >("coilbox-play", "play_oa_status");
 
 /**

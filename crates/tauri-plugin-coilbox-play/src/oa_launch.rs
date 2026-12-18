@@ -96,6 +96,11 @@ pub(crate) fn oa_runs(reg: &OaRegistry, follows: &OaFollows) -> Vec<String> {
     live_runs_of(reg, follows, true)
 }
 
+/// Every OA run this session has launched, whether or not it is still up.
+fn started_runs(follows: &OaFollows) -> Vec<String> {
+    follows.lock().unwrap().keys().cloned().collect()
+}
+
 /// The engine runs whose process is still up.
 pub(crate) fn engine_runs(reg: &OaRegistry, follows: &OaFollows) -> Vec<String> {
     live_runs_of(reg, follows, false)
@@ -540,14 +545,19 @@ pub async fn play_oa_launch(
 }
 
 /// `play_oa_status` lists the Open Annihilation runs whose process is up, as
-/// `play_status` does for engines. A page that has reloaded asks this before
-/// it starts OA.
+/// `play_status` does for engines, and in `started` every run this session has
+/// launched, ended or not. A page that has reloaded asks this before it starts
+/// OA, and follows a run it holds a record of if it is in `started`: one that
+/// ended during the reload still has its last lines and its end to hand over.
 #[tauri::command]
 pub async fn play_oa_status(
     reg: State<'_, OaRegistry>,
     follows: State<'_, OaFollows>,
 ) -> Result<CliResult, ()> {
-    Ok(CliResult::ok(json!({ "runs": oa_runs(&reg, &follows) })))
+    Ok(CliResult::ok(json!({
+        "runs": oa_runs(&reg, &follows),
+        "started": started_runs(&follows),
+    })))
 }
 
 /// The page that follows `run_id` from now on gets its lines on `sink`, every
@@ -1087,6 +1097,12 @@ echo '{{"event":"match","seq":2,"frame":0,"tick":0,"change":"started"}}'"#,
         );
         let (sink, _) = a_page();
         let launched = a_launch_request(&requests, &reg, &follows, &oa, "run", sink);
+        assert!(oa_runs(&reg, &follows).is_empty(), "OA has gone");
+        assert_eq!(
+            started_runs(&follows),
+            ["run"],
+            "but the page can follow it"
+        );
 
         let (sink, page) = a_page();
         let followed = tauri::async_runtime::block_on(follow(&follows, &requests, "run", sink));

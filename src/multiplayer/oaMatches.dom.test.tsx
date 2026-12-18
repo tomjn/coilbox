@@ -140,7 +140,9 @@ beforeEach(() => {
   launched = [];
   forgetOaResume();
   sessionStorage.clear();
-  bindings.playOaStatus.mockReset().mockResolvedValue({ runs: [] });
+  bindings.playOaStatus
+    .mockReset()
+    .mockResolvedValue({ runs: [], started: [] });
   bindings.playOaFollow.mockReset();
   storage = memoryStorage();
   resetOaMatches();
@@ -328,11 +330,17 @@ describe("keeping a finished Open Annihilation match", () => {
     act(() => launch.onEvent.onmessage(hello));
     act(() => launch.onEvent.onmessage(gameOver));
     expect(stored()).toHaveLength(1);
-    // The page goes. Its run is over as far as this module knows, and the new
-    // page looks again.
+    // The page goes. A page that goes never sees its run end, so its record is
+    // left for the next one. The run is over as far as this module knows, and
+    // the new page looks again.
+    const kept = sessionStorage.getItem("coilbox.oa.run") ?? "";
     await act(async () => launch.finish({ exitCode: 0, signal: null }));
+    sessionStorage.setItem("coilbox.oa.run", kept);
     forgetOaResume();
-    bindings.playOaStatus.mockResolvedValue({ runs: [runId] });
+    bindings.playOaStatus.mockResolvedValue({
+      runs: [runId],
+      started: [runId],
+    });
     let followed: FakeChannel<OaEvent> | null = null;
     let close = () => {};
     bindings.playOaFollow.mockImplementation(
