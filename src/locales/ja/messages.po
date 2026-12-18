@@ -4271,6 +4271,10 @@ msgstr "{lineName} を書き込めませんでした：{problem}"
 msgid "{lineName} written"
 msgstr "{lineName} を書き込みました"
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+msgstr ""
+
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
 msgid "{lines, plural, one {# line} other {# lines}}"
@@ -11423,6 +11427,10 @@ msgstr ""
 msgid "Add campaign"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Add cast member"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -15122,6 +15130,10 @@ msgstr "ブリーフィング作成済み"
 msgid "Briefing written"
 msgstr "ブリーフィング作成済み"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Briefings"
+msgstr ""
+
 #: src/content/mapImage.ts
 #, fuzzy
 msgid "Brightest spot: {legend}."
@@ -16247,6 +16259,10 @@ msgstr ""
 #, fuzzy
 msgid "Cartographer"
 msgstr "地図製作者"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Cast"
+msgstr ""
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -18648,6 +18664,7 @@ msgstr "当たり判定の大きさ（フラットな表記）"
 msgid "colormap, held as one constant colour."
 msgstr "colormap、一定の 1 色として保持。"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -22303,6 +22320,10 @@ msgstr "ドア"
 msgid "Doors"
 msgstr "ドア"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Dossier"
+msgstr ""
+
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
 msgid "Double click to fill the view"
@@ -24787,6 +24808,10 @@ msgstr "工場が建設を開始"
 #, fuzzy
 msgid "Factory, because {reason}."
 msgstr "{reason} ため、工場です。"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Facts"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -31177,6 +31202,7 @@ msgstr "起動中…"
 msgid "Layer exported."
 msgstr "レイヤーをエクスポートしました。"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/hub/preview.ts
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -34685,6 +34711,7 @@ msgid "mysql program"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -42104,6 +42131,7 @@ msgstr "ポータブル"
 msgid "Portable mode active — {portableRoot}"
 msgstr "ポータブルモード有効 — {portableRoot}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Portrait"
@@ -44464,6 +44492,7 @@ msgstr "リミックス済み"
 msgid "Remixed from"
 msgstr "リミックス元"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -44560,6 +44589,7 @@ msgstr "{mapTitle} を削除"
 msgid "Remove {mapTitle}?"
 msgstr "{mapTitle} を削除しますか？"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
@@ -44590,6 +44620,7 @@ msgstr "{name} をプロジェクトから外す"
 msgid "Remove {name} from the comparison"
 msgstr "{name} を比較から外す"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -44865,6 +44896,7 @@ msgstr "削除中"
 msgid "Removing {name}…"
 msgstr "{name} を削除中…"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -51688,6 +51720,10 @@ msgstr "表"
 msgid "table of {0}"
 msgstr "{0} 個の表"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Tactical"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Tag"
@@ -54538,6 +54574,10 @@ msgstr "最も低い足または車輪が地面から {height} elmo 上にあり
 msgid "the map"
 msgstr "マップ"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The map"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The map \"{savedTitle}\" is no longer installed."
@@ -54999,6 +55039,10 @@ msgstr "最後に開始されたものが優先されます。"
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr "シナリオ「{scenarioName}」の唯一のコピー（シナリオエディターにはもうありません）"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The opponents"
+msgstr ""
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -58896,6 +58940,10 @@ msgstr "弾道の選択"
 msgid "Transform"
 msgstr "変形"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Transmission"
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
 msgid "Transparent background"
@@ -60328,6 +60376,7 @@ msgstr "{label} のミュートを解除"
 msgid "Unmute {username}"
 msgstr "{username} の発言禁止を解除"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
 msgid "Unnamed"
@@ -62929,6 +62978,10 @@ msgstr "一緒にプレイ：{lastTogether}"
 msgid "Withdraw the invitation to {name}"
 msgstr "{name} への招待を取り消す"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Withheld units"
+msgstr ""
+
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
@@ -64081,6 +64134,10 @@ msgstr "設定を読み取れませんでした。古いファイルは {copy} �
 #, fuzzy
 msgid "Your ship gave out. The warpath is over."
 msgstr "船が力尽きました。ウォーパスは終わりです。"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Your side"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
