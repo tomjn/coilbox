@@ -14,7 +14,7 @@ You don't need to build the app to help:
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) (frontend tooling and scripts)
+- [Bun](https://bun.sh) 1.4.5 or newer (frontend tooling and scripts). CI pins 1.4.5. Bun 1.3.14 can lose part of a program's output in scripts and tests.
 - A Rust toolchain (`rustup`, stable)
 - The [Tauri v2 system dependencies](https://tauri.app/start/prerequisites/) for your OS (WebKit, etc.)
 
