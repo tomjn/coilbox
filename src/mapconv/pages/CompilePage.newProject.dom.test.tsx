@@ -10,7 +10,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { Link, MemoryRouter, Route, Routes } from "react-router";
+import { Link, MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultGroundDetail } from "../groundDetail";
 import { defaultMapinfoDraft } from "../mapinfoForm";
@@ -209,6 +209,16 @@ const OLD = {
  */
 const settle = () => act(() => vi.advanceTimersByTimeAsync(500));
 
+/** The browser's Back button. */
+function Back() {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      back
+    </button>
+  );
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
 });
@@ -236,5 +246,31 @@ describe("starting a new project after another map", () => {
     expect(m.draft.outSuffix).toBe("Flat");
     expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
     expect(m.draft.ground).toBeUndefined();
+  });
+
+  it("keeps the new map info when the page is left and reopened within the pause (#6237)", async () => {
+    m.draft = OLD;
+    render(
+      <MemoryRouter initialEntries={["/mapconv/compile"]}>
+        <Link to="/">projects</Link>
+        <Back />
+        <Routes>
+          <Route path="/" element={<ProjectsPage />} />
+          <Route path="/mapconv/compile" element={<CompilePage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("link", { name: "projects" }));
+    fireEvent.click(screen.getByRole("button", { name: "make blank" }));
+    // Leave before the 400ms draft write.
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    fireEvent.click(screen.getByRole("link", { name: "projects" }));
+    expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
+    expect(m.draft.outSuffix).toBe("Flat");
+    fireEvent.click(screen.getByRole("button", { name: "back" }));
+    await settle();
+    expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
+    expect(m.draft.ground).toBeUndefined();
+    expect(m.draft.outSuffix).toBe("Flat");
   });
 });
