@@ -86,7 +86,7 @@ export interface MissionRequirement {
  * How far a campaign's launch has got: getting ready, waiting on the engine
  * launch, or saving what came back.
  */
-type LaunchStage = "preparing" | "engine" | "finishing";
+export type LaunchStage = "preparing" | "engine" | "finishing";
 
 /**
  * The latest launch of each campaign, held outside the page so that leaving the
@@ -231,6 +231,10 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const launching = useCampaignLaunching(campaign.id);
+  const stage = useSyncExternalStore(
+    subscribeLaunches,
+    () => launches.get(campaign.id)?.stage,
+  );
   // Set only when the just-shown victory/defeat was auto-detected from the
   // replay, so the page can show a small "detected, not reported" note.
   const [autoDetected, setAutoDetected] = useState(false);
@@ -694,6 +698,8 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     running,
     /** True from Start until the launch ends or the player gives up on it. */
     launching,
+    /** How far the launch has got, or undefined when none is recorded. */
+    stage,
     saving,
     autoDetected,
     /** What the campaign's builder units lost on the last launch, as lines. */
