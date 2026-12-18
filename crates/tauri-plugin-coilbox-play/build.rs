@@ -25,6 +25,8 @@ const COMMANDS: &[&str] = &[
     "play_oa_maps",
     "play_oa_launch",
     "play_oa_cancel",
+    "play_oa_status",
+    "play_oa_follow",
 ];
 
 fn main() {

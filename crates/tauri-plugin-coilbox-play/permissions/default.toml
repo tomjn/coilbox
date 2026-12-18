@@ -25,4 +25,6 @@ permissions = [
   "allow-play-oa-maps",
   "allow-play-oa-launch",
   "allow-play-oa-cancel",
+  "allow-play-oa-status",
+  "allow-play-oa-follow",
 ]
