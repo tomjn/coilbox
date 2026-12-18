@@ -3,14 +3,8 @@
  * shapes (issue #6240).
  */
 
-import { useEffect, useState } from "react";
 import type { CampaignArt } from "../campaign/art";
-import {
-  loadUnitsyncMinimap,
-  type MapThumbData,
-  THUMB_MINIMAP_MIP,
-} from "../content/config";
-import { useMapThumbs } from "../content/useMapThumbs";
+import { useMapThumbs, useOwnThumb } from "../content/useMapThumbs";
 import type { MissingMapPicture } from "../hub/assets/placeholder";
 import {
   useMapPictureLookup,
@@ -18,7 +12,6 @@ import {
 } from "../hub/assets/useMapPicture";
 import { mapSampleExtent } from "../hub/maps/facts";
 import { useManyMapFacts, useMapFactsBatch } from "../hub/maps/useMapFacts";
-import { unitsyncThumbUrl } from "../lib/assetUrl";
 
 /** Infomap samples in one of the squares a map's size is given in. */
 const SAMPLES_PER_SQUARE = 32;
@@ -99,45 +92,6 @@ export function useMapArt(mapName: string | undefined): MapArt {
     missingMap: undefined,
     onError,
   };
-}
-
-/**
- * One installed map's thumbnail, rendered on its own. Undefined while it renders
- * or when no map is given, null when it could not be rendered.
- */
-function useOwnThumb(
-  target: { enginePath: string; dataDir: string } | null,
-  mapName: string | undefined,
-): MapThumbData | null | undefined {
-  const enginePath = target?.enginePath;
-  const dataDir = target?.dataDir;
-  const key =
-    enginePath && dataDir && mapName
-      ? `${dataDir}\n${enginePath}\n${mapName}`
-      : undefined;
-  const [answer, setAnswer] = useState<{
-    key: string;
-    thumb: MapThumbData | null;
-  }>();
-  useEffect(() => {
-    if (!key || !enginePath || !dataDir || !mapName) return;
-    let live = true;
-    loadUnitsyncMinimap(enginePath, dataDir, mapName, THUMB_MINIMAP_MIP)
-      .then((res): MapThumbData | null => {
-        const url = res.file ? unitsyncThumbUrl(res.file) : res.dataUrl;
-        return url
-          ? { url, width: res.widthElmos, height: res.heightElmos }
-          : null;
-      })
-      .catch(() => null)
-      .then((thumb) => {
-        if (live) setAnswer({ key, thumb });
-      });
-    return () => {
-      live = false;
-    };
-  }, [key, enginePath, dataDir, mapName]);
-  return key && answer?.key === key ? answer.thumb : undefined;
 }
 
 /**
