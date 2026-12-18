@@ -32,6 +32,7 @@ import { useMissionRun } from "../run";
 import { canBypassLock } from "../unlock";
 import { BackLink } from "./components/BackLink";
 import { BriefingProse } from "./components/Briefing";
+import { BriefingFacts } from "./components/BriefingFacts";
 import { BriefingFrame } from "./components/BriefingFrame";
 import { CampaignImage } from "./components/CampaignImage";
 import {
@@ -531,6 +532,8 @@ function Briefing({
             </ul>
           </div>
         )}
+
+        <BriefingFacts campaign={campaign} mission={mission} />
       </div>
 
       {/* Optional side graphic: a spinning 3D map preview, a spinning unit, or a

@@ -461,3 +461,18 @@ describe("a script with no briefing text", () => {
     expect(screen.queryByText("Hold the line")).toBeNull();
   });
 });
+
+describe("the facts row", () => {
+  it("is the last thing in the briefing card", () => {
+    open({ briefingFacts: ["map"], objectives: ["Hold the pass"] });
+    const facts = screen.getByTestId("briefing-facts");
+    expect(facts.textContent).toBe("Map");
+    expect(facts.parentElement?.lastElementChild).toBe(facts);
+    expect(screen.getByText("Hold the pass")).toBeTruthy();
+  });
+
+  it("is not drawn when the author chose no facts", () => {
+    open({});
+    expect(screen.queryByTestId("briefing-facts")).toBeNull();
+  });
+});
