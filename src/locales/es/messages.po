@@ -12289,6 +12289,7 @@ msgid "Allowed"
 msgstr ""
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
+#: src/multiplayer/battle/MemberRow.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
 msgid "Ally"
@@ -52155,6 +52156,7 @@ msgstr "equipo"
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
+#: src/multiplayer/battle/MemberRow.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #: src/scenario/pages/components/ActorControls.tsx
 #: src/scenario/pages/components/BaseControls.tsx

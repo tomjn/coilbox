@@ -10152,6 +10152,7 @@ msgid "Allowed"
 msgstr "Allowed"
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
+#: src/multiplayer/battle/MemberRow.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 msgid "Ally"
 msgstr "Ally"
@@ -43211,6 +43212,7 @@ msgstr "team"
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
+#: src/multiplayer/battle/MemberRow.tsx
 #: src/play/pages/components/ParticipantsTable.tsx
 #: src/scenario/pages/components/ActorControls.tsx
 #: src/scenario/pages/components/BaseControls.tsx

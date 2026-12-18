@@ -76,6 +76,13 @@ export const CONTROL_SIZE = "size-6";
  */
 export const SELECT_SIZE = "py-0 data-[size=sm]:h-6";
 
+/**
+ * A team or ally cell. A narrow list has no header over it, so it names itself
+ * from `data-label`.
+ */
+const SEAT_CELL =
+  "px-2 py-1 @max-4xl:order-3 @max-4xl:px-1 @max-4xl:flex @max-4xl:items-center @max-4xl:gap-1.5 @max-4xl:empty:hidden @max-4xl:before:text-xs @max-4xl:before:text-muted-foreground @max-4xl:before:content-[attr(data-label)]";
+
 /** Ready state as a round check/cross; spectators show an eye (always "ready"). */
 function ReadyIcon({ row }: { row: Row }) {
   const { t } = useLingui();
@@ -260,9 +267,12 @@ export function MemberRow({
         "border-border/40 hover:bg-transparent",
         striped && "bg-muted/30",
         flashIngame && "ingame-flash",
+        // Two lines in a narrow list. The `after` pseudo-element breaks the
+        // line, and the `before` one indents the second past the ready icon.
+        "@max-4xl:flex @max-4xl:flex-wrap @max-4xl:items-center @max-4xl:before:order-2 @max-4xl:before:w-8 @max-4xl:after:order-1 @max-4xl:after:basis-full",
       )}
     >
-      <TableCell className="px-3 py-1">
+      <TableCell className="px-3 py-1 @max-4xl:w-8 @max-4xl:px-2">
         <div className="flex items-center justify-center gap-1.5">
           <ReadyIcon row={row} />
           {/* Humans only. Sync is whether a player's client has the map and the
@@ -279,7 +289,9 @@ export function MemberRow({
         </div>
       </TableCell>
 
-      <TableCell className="px-3 py-1">
+      {/* `max-w-0` stops a long AI name widening the column, which pushed
+          the ally column off the list. */}
+      <TableCell className="px-3 py-1 @max-4xl:min-w-0 @max-4xl:flex-1 @4xl:max-w-0">
         <div className="flex items-center gap-2.5">
           {sharedWith ? (
             // A file-explorer-style branch in the team (leader's) colour,
@@ -384,11 +396,11 @@ export function MemberRow({
           than trailing the name, so they line up down the table instead of
           starting at a different place on every row. Empty when a row has
           nothing to show. */}
-      <TableCell className="px-2 py-1 text-center">
+      <TableCell className="px-2 py-1 text-center @max-4xl:empty:hidden">
         {row.rank != null && <RankBadge rank={row.rank} />}
       </TableCell>
 
-      <TableCell className="px-2 py-1 text-center">
+      <TableCell className="px-2 py-1 text-center @max-4xl:empty:hidden">
         {onSetNote && (
           <NoteButton
             name={row.name}
@@ -400,7 +412,7 @@ export function MemberRow({
         )}
       </TableCell>
 
-      <TableCell className="px-2 py-1 text-center">
+      <TableCell className="px-2 py-1 text-center @max-4xl:empty:hidden">
         {row.kind === "human" && onSetBonus && (
           <BonusButton
             name={row.name}
@@ -411,7 +423,7 @@ export function MemberRow({
       </TableCell>
 
       {showFaction && (
-        <TableCell className="px-2 py-1">
+        <TableCell className="px-2 py-1 @max-4xl:order-4 @max-4xl:px-1">
           {row.spectator ? (
             <span className="text-xs text-muted-foreground">–</span>
           ) : sharedWith ? (
@@ -451,7 +463,7 @@ export function MemberRow({
       )}
 
       {showTeam && (
-        <TableCell className="px-2 py-1">
+        <TableCell data-label={t`Team`} className={SEAT_CELL}>
           {row.spectator ? (
             <span className="text-xs text-muted-foreground">–</span>
           ) : canEditTeam ? (
@@ -483,7 +495,7 @@ export function MemberRow({
         </TableCell>
       )}
 
-      <TableCell className="px-2 py-1">
+      <TableCell data-label={t`Ally`} className={SEAT_CELL}>
         {row.spectator ? (
           <span className="text-xs text-muted-foreground">–</span>
         ) : sharedWith ? null : canEditAlly ? (
@@ -501,7 +513,7 @@ export function MemberRow({
       </TableCell>
 
       {showActions && (
-        <TableCell className="px-2 py-1 text-right">
+        <TableCell className="px-2 py-1 text-right @max-4xl:empty:hidden">
           <MemberActionsMenu
             row={row}
             control={control ?? null}
