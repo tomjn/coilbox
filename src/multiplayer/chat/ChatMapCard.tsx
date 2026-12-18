@@ -15,6 +15,7 @@ import {
 } from "@/content/libraryMaps";
 import { scanSettled } from "@/content/scanSettled";
 import { useLibrary } from "@/content/useLibrary";
+import { useThumbsWithMap } from "@/content/useMapThumbs";
 import { buildMapLink } from "@/deeplink/build";
 import { dispatchDeepLink } from "@/deeplink/bus";
 import { useContentRoots, useWriteRootPath } from "@/downloads/config";
@@ -181,8 +182,14 @@ function ResolvedMapCard({
   dataDir: string | undefined;
 }) {
   const { t } = useLingui();
-  const { thumbs } = useUnitsyncThumbnails(enginePath, dataDir);
+  const batch = useUnitsyncThumbnails(enginePath, dataDir);
   const installedName = record?.installed?.name;
+  const thumbs = useThumbsWithMap(
+    batch.thumbs,
+    enginePath,
+    dataDir,
+    installedName,
+  );
   const thumb = installedName ? thumbs.get(installedName) : undefined;
   // An installed map is read locally, and that answer is better than the hub's.
   const facts = useMapFacts(installedName ? undefined : mapName) ?? undefined;
