@@ -12512,9 +12512,9 @@ msgstr "Briefing layout"
 msgid "briefing voiceover"
 msgstr "briefing voiceover"
 
+#: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
 msgid "Briefing voiceover"
 msgstr "Briefing voiceover"
 
@@ -21556,6 +21556,10 @@ msgstr "Force spectate"
 msgid "forced"
 msgstr "forced"
 
+#: src/campaign/pages/components/TacticalBriefing.tsx
+msgid "Forces"
+msgstr "Forces"
+
 #: src/content/unitFieldNotes.ts
 msgid "Forces the direction the scar decal is projected from, as if from a projector at that world-space vector. All zeroes uses the ground normal instead; '{'0, 1, 0'}' suits orbital-type weapons."
 msgstr "Forces the direction the scar decal is projected from, as if from a projector at that world-space vector. All zeroes uses the ground normal instead; '{'0, 1, 0'}' suits orbital-type weapons."
@@ -26524,6 +26528,7 @@ msgstr "Loading map preview…"
 msgid "Loading maps…"
 msgstr "Loading maps…"
 
+#: src/campaign/pages/components/TacticalBriefing.tsx
 #: src/content/pages/components/MapThumb.tsx
 #: src/play/pages/components/MinimapPreview.tsx
 msgid "Loading minimap"
@@ -32379,9 +32384,9 @@ msgstr "Objective {position}"
 msgid "Objective text"
 msgstr "Objective text"
 
+#: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/ScenarioStage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/triggerTypes.ts
@@ -52835,6 +52840,7 @@ msgid "you"
 msgstr "you"
 
 #: src/campaign/map/overlay.ts
+#: src/campaign/pages/components/TacticalBriefing.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx

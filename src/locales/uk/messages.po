@@ -15152,9 +15152,9 @@ msgstr ""
 msgid "briefing voiceover"
 msgstr "озвучення брифінгу"
 
+#: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "Озвучення брифінгу"
@@ -26047,6 +26047,10 @@ msgstr "Примусово зробити глядачем"
 msgid "forced"
 msgstr "примусово"
 
+#: src/campaign/pages/components/TacticalBriefing.tsx
+msgid "Forces"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Forces the direction the scar decal is projected from, as if from a projector at that world-space vector. All zeroes uses the ground normal instead; '{'0, 1, 0'}' suits orbital-type weapons."
@@ -32042,6 +32046,7 @@ msgstr "Завантаження попереднього перегляду м�
 msgid "Loading maps…"
 msgstr "Завантаження мап…"
 
+#: src/campaign/pages/components/TacticalBriefing.tsx
 #: src/content/pages/components/MapThumb.tsx
 #: src/play/pages/components/MinimapPreview.tsx
 #, fuzzy
@@ -39099,9 +39104,9 @@ msgstr "Ціль {position}"
 msgid "Objective text"
 msgstr "Текст цілі"
 
+#: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/ScenarioStage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
 #: src/hub/preview.ts
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/triggerTypes.ts
@@ -63735,6 +63740,7 @@ msgid "you"
 msgstr "ви"
 
 #: src/campaign/map/overlay.ts
+#: src/campaign/pages/components/TacticalBriefing.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
 #: src/multiplayer/battle/MemberRow.tsx
