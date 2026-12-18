@@ -14,6 +14,7 @@ import { slotRefs } from "./media";
 import {
   type Campaign,
   type CampaignUnit,
+  type CastMember,
   type ImageRef,
   UNIT_FILE,
 } from "./model";
@@ -31,7 +32,7 @@ type RefSlot =
 
 /**
  * Apply an async transform to every media ref on a campaign — its icon,
- * background and cover, plus each mission's panorama, side graphic, voiceover and cutscene,
+ * background and cover, each cast member's portrait, plus each mission's panorama, side graphic, voiceover and cutscene,
  * the files the briefings name and the files of each attached unit's copy,
  * returning a new campaign. The transform is told which field it's handling so
  * it can pick the right encode bounds and format. A ref it resolves to
@@ -79,11 +80,22 @@ async function mapCampaignImages(
     return kept.length > 0 ? Object.fromEntries(kept) : undefined;
   };
 
-  const [icon, background, cover, missions, units, briefing] =
+  // A member stays when its portrait goes, so `slotRefs` lines up before and
+  // after, which `inlineCampaignForExport` relies on.
+  const castMember = async (member: CastMember) => {
+    const { portrait: ref, ...rest } = member;
+    const portrait = await one(ref, "icon");
+    return portrait ? { ...rest, portrait } : rest;
+  };
+
+  const [icon, background, cover, cast, missions, units, briefing] =
     await Promise.all([
       one(campaign.icon, "icon"),
       one(campaign.background, "background"),
       one(campaign.cover, "background"),
+      campaign.cast
+        ? Promise.all(campaign.cast.map(castMember))
+        : Promise.resolve(undefined),
       Promise.all(
         campaign.missions.map(async (m) => {
           const [panorama, sideGraphic, voiceover, cutscene] =
@@ -109,6 +121,7 @@ async function mapCampaignImages(
     icon,
     background,
     cover,
+    ...(cast ? { cast } : {}),
     missions,
     ...(units ? { units } : {}),
     ...(campaign.briefingFiles ? { briefingFiles: briefing } : {}),
