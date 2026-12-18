@@ -30,10 +30,12 @@ import { type DownloadProgress, dlDownloadEngineRecoil } from "./bindings";
 import DownloadQueueBadge from "./DownloadQueueBadge";
 import {
   DownloadQueueProvider,
+  type EnqueueInput,
   useDownloadQueue,
 } from "./DownloadQueueProvider";
 import { downloadMapAnySource } from "./downloadMap";
 import { IDLE_RATE } from "./downloadRate";
+import { setHubMapBase } from "./hubMapBase";
 import type { ProgressSink } from "./progressChannel";
 import { useQueuedDownload } from "./useQueuedDownload";
 
@@ -50,6 +52,7 @@ const pending: Pending[] = [];
 vi.mock("./bindings", () => ({
   dlCancel: vi.fn(async () => ({})),
   dlDownload: vi.fn(),
+  dlDownloadEngineHub: vi.fn(),
   dlDownloadEngineRecoil: vi.fn(),
   dlDownloadEngineSpring: vi.fn(),
   dlDownloadFile: vi.fn(),
@@ -794,6 +797,51 @@ describe("a download reported from outside the queue", () => {
     await waitFor(() => expect(result.current.items[0]?.status).toBe("done"));
     expect(downloadMapAnySource).toHaveBeenCalledTimes(1);
     expect(reportDownload).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells the hub after a hub engine installs and after it updates, and a failed ping fails neither", async () => {
+    const actual = await vi.importActual<typeof import("../hub/downloadCount")>(
+      "../hub/downloadCount",
+    );
+    vi.mocked(reportDownload).mockImplementation(actual.reportDownload);
+    const fetchMock = vi.fn(async () => {
+      throw new Error("offline");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    setHubMapBase("https://hub.test");
+
+    const { result } = renderHook(() => useDownloadQueue(), { wrapper });
+    const build = (sha256: string): EnqueueInput => ({
+      kind: "engineHub",
+      label: "Engine 2026.07.04",
+      args: {
+        version: "2026.07.04",
+        sources: ["https://example.invalid/engine.7z"],
+        sha256,
+        writePath: "/data",
+      },
+    });
+
+    // An update is the same request again with the replaced build's hash.
+    for (const [run, sha256] of ["ab".repeat(32), "cd".repeat(32)].entries()) {
+      let id = "";
+      let status: string | undefined;
+      act(() => {
+        id = result.current.enqueue(build(sha256));
+        void result.current.waitFor(id).then((i) => {
+          status = i?.status;
+        });
+      });
+      await waitFor(() => expect(status).toBe("done"));
+      expect(fetchMock).toHaveBeenCalledTimes(run + 1);
+      expect(fetchMock).toHaveBeenLastCalledWith(
+        "https://hub.test/api/v1/engines/downloaded",
+        expect.objectContaining({ body: JSON.stringify({ sha256 }) }),
+      );
+    }
+
+    setHubMapBase(null);
+    vi.unstubAllGlobals();
   });
 
   it("runs an engine download through the archive-cache warm", async () => {
