@@ -47,6 +47,7 @@ import {
   exactGameRequirement,
   exactMapRequirement,
 } from "@/content/resolveContent";
+import { useThumbsWithMap } from "@/content/useMapThumbs";
 import { hostBlockedReason, NEW_ROOM_TARGET } from "@/direct/room";
 import { useFactionLogos } from "@/factions/logos";
 import { describeError } from "@/i18n/uiError";
@@ -223,7 +224,7 @@ export default function SkirmishPage() {
   } = useSkirmishDebrief();
 
   const scan = useUnitsyncScan(enginePath, dataDir);
-  const { thumbs } = useUnitsyncThumbnails(enginePath, dataDir);
+  const { thumbs: batchThumbs } = useUnitsyncThumbnails(enginePath, dataDir);
   const { meta } = useUnitsyncMapMeta(enginePath, dataDir);
   const { headers: gameHeaders } = useUnitsyncGameHeaders(enginePath, dataDir);
 
@@ -238,6 +239,7 @@ export default function SkirmishPage() {
   const [gameName, setGameName] = useState(() => draft.gameName);
   const bonusSuggestions = useAiBonusSuggestions(participants, gameName);
   const [mapName, setMapName] = useState(() => draft.mapName);
+  const thumbs = useThumbsWithMap(batchThumbs, enginePath, dataDir, mapName);
   const [startPosType, setStartPosType] = useState(() => draft.startPosType);
   // Ally start boxes for choose-in-game, on the same 0..200 grid the battle room
   // draws on. Kept while another start-position mode is picked so switching back

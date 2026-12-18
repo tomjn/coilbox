@@ -23,6 +23,7 @@ import {
   useUnitsyncGameHeaders,
   useUnitsyncThumbnails,
 } from "@/content/config";
+import { useThumbsWithMap } from "@/content/useMapThumbs";
 import { describeError } from "@/i18n/uiError";
 import { identifierFieldProps } from "@/lib/identifierField";
 import { useSkirmishAis } from "@/play/config";
@@ -147,9 +148,15 @@ export function HostRoomForm({
     draft?.mapName || undefined,
   );
   const compat = useHostCompat(content.target, content.selectedGame);
-  const { thumbs } = useUnitsyncThumbnails(
+  const batch = useUnitsyncThumbnails(
     content.target?.enginePath,
     content.target?.dataDir,
+  );
+  const thumbs = useThumbsWithMap(
+    batch.thumbs,
+    content.target?.enginePath,
+    content.target?.dataDir,
+    content.mapName,
   );
   // Swaps the drawer's whole content for the map picker grid, with a back
   // button, rather than stacking a second drawer on top of the one this form

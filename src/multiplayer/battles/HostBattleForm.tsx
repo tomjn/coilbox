@@ -15,6 +15,7 @@ import {
   useUnitsyncThumbnails,
 } from "@/content/config";
 import { ScanFailed } from "@/content/pages/components/states";
+import { useThumbsWithMap } from "@/content/useMapThumbs";
 import { battlePasswordProblem } from "@/deeplink/parse";
 import { playOaCheck } from "@/play/bindings";
 import type { PlayTarget } from "@/play/config";
@@ -214,7 +215,13 @@ export function HostBattleForm({
   const checkingEngines = unverified.some(
     (t) => !unreadableEngines.has(t.executable),
   );
-  const { thumbs } = useUnitsyncThumbnails(target?.enginePath, target?.dataDir);
+  const batch = useUnitsyncThumbnails(target?.enginePath, target?.dataDir);
+  const thumbs = useThumbsWithMap(
+    batch.thumbs,
+    target?.enginePath,
+    target?.dataDir,
+    mapName,
+  );
   // Swaps the drawer's whole content for the map picker grid, with a back
   // button, rather than stacking a second drawer on top of the one this form
   // is already showing in (issue #2796).
