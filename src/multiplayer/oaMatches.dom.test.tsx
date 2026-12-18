@@ -29,6 +29,8 @@ vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
 const bindings = vi.hoisted(() => ({
   playOaLaunch: vi.fn(),
   playOaCancel: vi.fn(),
+  playOaStatus: vi.fn(),
+  playOaFollow: vi.fn(),
 }));
 vi.mock("../play/bindings", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../play/bindings")>()),
@@ -42,7 +44,7 @@ import {
   resetOaMatches,
   useOaMatches,
 } from "./oaMatches";
-import { cancelOaRun, startOaRun } from "./oaRun";
+import { cancelOaRun, forgetOaResume, resumeOaRun, startOaRun } from "./oaRun";
 
 type Launch = {
   onEvent: FakeChannel<OaEvent>;
@@ -124,6 +126,7 @@ async function run() {
     executable: "/oa/open-annihilation",
     args: ["--join", "203.0.113.9"],
     battle,
+    hosting: false,
     onEnd: ended,
   });
   await vi.waitFor(() => expect(launched).toHaveLength(1));
@@ -135,6 +138,10 @@ const stored = (): OaMatchRecord[] =>
 
 beforeEach(() => {
   launched = [];
+  forgetOaResume();
+  sessionStorage.clear();
+  bindings.playOaStatus.mockReset().mockResolvedValue({ runs: [] });
+  bindings.playOaFollow.mockReset();
   storage = memoryStorage();
   resetOaMatches();
   bindings.playOaCancel.mockReset().mockImplementation(async () => {
@@ -314,6 +321,41 @@ describe("keeping a finished Open Annihilation match", () => {
     expect(storage.get(OA_MATCHES_KEY)).toBeNull();
   });
 
+  it("keeps a match once when a page that reloaded is sent the run's lines again", async () => {
+    render(<OaMatchKeeper />, { wrapper });
+    const { launch } = await run();
+    const runId = bindings.playOaLaunch.mock.calls[0][0].runId;
+    act(() => launch.onEvent.onmessage(hello));
+    act(() => launch.onEvent.onmessage(gameOver));
+    expect(stored()).toHaveLength(1);
+    // The page goes. Its run is over as far as this module knows, and the new
+    // page looks again.
+    await act(async () => launch.finish({ exitCode: 0, signal: null }));
+    forgetOaResume();
+    bindings.playOaStatus.mockResolvedValue({ runs: [runId] });
+    let followed: FakeChannel<OaEvent> | null = null;
+    let close = () => {};
+    bindings.playOaFollow.mockImplementation(
+      (a: { onEvent: FakeChannel<OaEvent> }) => {
+        followed = a.onEvent;
+        return new Promise((resolve) => {
+          close = () => resolve({ exitCode: 0, signal: null });
+        });
+      },
+    );
+    await act(() => resumeOaRun(() => ({})));
+    const channel = followed as FakeChannel<OaEvent> | null;
+    if (!channel) throw new Error("the new page did not follow the run");
+
+    act(() => channel.onmessage(hello));
+    act(() => channel.onmessage(gameOver));
+    expect(stored()).toHaveLength(1);
+    // A second match, played after the reload.
+    act(() => channel.onmessage(gameOver));
+    expect(stored().map((m) => m.id)).toEqual([`${runId}:1`, `${runId}:2`]);
+    await act(async () => close());
+  });
+
   it("still hands the game over to the caller's own handler", async () => {
     render(<OaMatchKeeper />, { wrapper });
     const seen: OaEvent[] = [];
@@ -321,6 +363,7 @@ describe("keeping a finished Open Annihilation match", () => {
       executable: "/oa/open-annihilation",
       args: [],
       battle,
+      hosting: false,
       onEvent: (e) => seen.push(e),
     });
     await vi.waitFor(() => expect(launched).toHaveLength(1));

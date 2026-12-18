@@ -1,7 +1,15 @@
 import { t } from "@lingui/core/macro";
 import { Channel } from "@tauri-apps/api/core";
 import { describeError } from "@/i18n/uiError";
-import { type OaEvent, playOaCancel, playOaLaunch } from "../play/bindings";
+import {
+  type LaunchOutcome,
+  type OaEvent,
+  playOaCancel,
+  playOaFollow,
+  playOaLaunch,
+  playOaStatus,
+} from "../play/bindings";
+import { ASK_EVERY_MS } from "../play/relayCarrying";
 import { oaGameOverLine, parseOaMatch, recordOaMatch } from "./oaMatches";
 
 /**
@@ -21,9 +29,31 @@ import { oaGameOverLine, parseOaMatch, recordOaMatch } from "./oaMatches";
  * guaranteed to be there when OA says the game is over.
  */
 
+/** The lobby battle a run is for. */
+export interface OaRunBattle {
+  serverKey: string;
+  battleId: number;
+}
+
+/** What a caller does with a run's status stream, and when OA is gone. */
+export interface OaRunHandlers {
+  /** Each line of OA's status stream. */
+  onEvent?: (event: OaEvent) => void;
+  /** Once, when OA is gone, however it went, with why it failed or null. */
+  onEnd?: (error: string | null) => void;
+}
+
+/** What a page needs to take on a run after a reload (issue #6231). */
+export interface OaRunRecord {
+  runId: string;
+  battle: OaRunBattle;
+  /** Whether this player hosts the battle, which decides when they are in game. */
+  hosting: boolean;
+}
+
 let runId: string | null = null;
 /** The battle the running OA is for. */
-let runBattle: { serverKey: string; battleId: number } | null = null;
+let runBattle: OaRunBattle | null = null;
 /**
  * Whether the connection has shown the player in the battle during this
  * unbroken stretch of being connected. Only then can a battle that is no longer
@@ -31,36 +61,48 @@ let runBattle: { serverKey: string; battleId: number } | null = null;
  */
 let inBattleThisSession = false;
 
+/**
+ * `sessionStorage` lasts as long as the window, and so does Rust's list of
+ * runs. As with the engine's record in `../play/runAbout`, nothing deletes it:
+ * it is read back only for a run id Rust still lists, so one left behind is
+ * never read. A failure to read or write it only loses the record.
+ */
+const RECORD_KEY = "coilbox.oa.run";
+
+function keepOaRunRecord(record: OaRunRecord) {
+  try {
+    sessionStorage.setItem(RECORD_KEY, JSON.stringify(record));
+  } catch (e) {
+    console.warn("oa: could not keep the run's record", e);
+  }
+}
+
+function oaRunRecord(): OaRunRecord | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(RECORD_KEY) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
 /** The battle the running OA is for, or null while none runs. */
 export function oaRunBattle() {
   return runId ? runBattle : null;
 }
 
 /**
- * Start OA with `args` for `battle`. Does nothing while a run exists. Resolves
- * when OA has exited and `onEnd` has run, and never rejects: a failure goes to
- * `onEnd`, and is forgotten with the run.
+ * Run `id` until `send` settles: pass each line on, keep each finished match,
+ * and call `onEnd`. Shared by a run this page started and one it took on after
+ * a reload. A run taken on is sent every line again, from the first, and the
+ * match ids count from the first `game_over` either way, so a match the page
+ * kept before the reload has the same id and is not kept twice.
  */
-export async function startOaRun({
-  executable,
-  args,
-  battle,
-  onEvent,
-  onEnd,
-}: {
-  executable: string;
-  args: string[];
-  battle: { serverKey: string; battleId: number };
-  /** Each line of OA's status stream. */
-  onEvent?: (event: OaEvent) => void;
-  /** Once, when OA is gone, however it went, with why it failed or null. */
-  onEnd?: (error: string | null) => void;
-}): Promise<void> {
-  if (runId) return;
-  const id = crypto.randomUUID();
-  runId = id;
-  runBattle = battle;
-  inBattleThisSession = true;
+async function follow(
+  id: string,
+  battle: OaRunBattle,
+  send: (channel: Channel<OaEvent>) => Promise<LaunchOutcome>,
+  { onEvent, onEnd }: OaRunHandlers,
+): Promise<void> {
   const channel = new Channel<OaEvent>();
   let version: string | null = null;
   let matches = 0;
@@ -94,12 +136,7 @@ export async function startOaRun({
   };
   let error: string | null = null;
   try {
-    const outcome = await playOaLaunch({
-      executable,
-      args,
-      runId: id,
-      onEvent: channel,
-    });
+    const outcome = await send(channel);
     if (refusal) {
       error = refusal;
     } else if (outcome.exitCode) {
@@ -116,9 +153,118 @@ export async function startOaRun({
     } catch {
       // Nothing to do: OA is gone either way.
     }
-    runId = null;
-    runBattle = null;
+    if (runId === id) {
+      runId = null;
+      runBattle = null;
+    }
   }
+}
+
+/**
+ * Start OA with `args` for `battle`. Does nothing while a run exists. Resolves
+ * when OA has exited and `onEnd` has run, and never rejects: a failure goes to
+ * `onEnd`, and is forgotten with the run.
+ */
+export async function startOaRun({
+  executable,
+  args,
+  battle,
+  hosting,
+  onEvent,
+  onEnd,
+}: {
+  executable: string;
+  args: string[];
+  battle: OaRunBattle;
+  hosting: boolean;
+} & OaRunHandlers): Promise<void> {
+  if (runId) return;
+  const id = crypto.randomUUID();
+  runId = id;
+  runBattle = battle;
+  inBattleThisSession = true;
+  keepOaRunRecord({ runId: id, battle, hosting });
+  await follow(
+    id,
+    battle,
+    (channel) =>
+      playOaLaunch({ executable, args, runId: id, onEvent: channel }),
+    { onEvent, onEnd },
+  );
+}
+
+/** Whether Rust still lists `id` as a running OA. A failure to ask says yes. */
+async function stillRunning(id: string) {
+  try {
+    return (await playOaStatus({})).runs.includes(id);
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Follow `id` again. A page that cannot follow it, as when the command fails,
+ * waits until Rust stops listing it, so the player stays in the battle until
+ * OA closes. How it ended is then not known, and is not reported as a failure.
+ */
+async function followAgain(id: string, channel: Channel<OaEvent>) {
+  try {
+    return await playOaFollow({ runId: id, onEvent: channel });
+  } catch (e) {
+    console.warn("oa: could not follow the running Open Annihilation", e);
+    await new Promise<void>((resolve) => {
+      const timer = setInterval(() => {
+        void stillRunning(id).then((running) => {
+          if (running) return;
+          clearInterval(timer);
+          resolve();
+        });
+      }, ASK_EVERY_MS);
+    });
+    return { exitCode: null, signal: null };
+  }
+}
+
+let resumed: Promise<void> | null = null;
+
+/**
+ * Take on the OA this window started before the page reloaded (issue #6231).
+ * Only the first call in a page load does anything, and every call resolves
+ * once that one has looked, so a caller that is about to start OA waits on it
+ * rather than start a second. `handlersFor` builds what the run does with its
+ * stream from the kept record. The run follows OA from its first line again.
+ */
+export function resumeOaRun(
+  handlersFor: (record: OaRunRecord) => OaRunHandlers,
+): Promise<void> {
+  resumed ??= (async () => {
+    const record = oaRunRecord();
+    if (!record || runId) return;
+    let runs: string[];
+    try {
+      runs = (await playOaStatus({})).runs;
+    } catch {
+      return;
+    }
+    if (!runs.includes(record.runId) || runId) return;
+    runId = record.runId;
+    runBattle = record.battle;
+    // The lobby mirror may not have been rebuilt yet, and an empty one is not
+    // a leave until it has shown the player in the battle again.
+    inBattleThisSession = false;
+    void follow(
+      record.runId,
+      record.battle,
+      (channel) => followAgain(record.runId, channel),
+      handlersFor(record),
+    );
+  })();
+  return resumed;
+}
+
+/** Forget that a page load has looked for a run to take on. For tests. */
+export function forgetOaResume() {
+  resumed = null;
 }
 
 /** End the running OA, if there is one. The run's `onEnd` follows. */

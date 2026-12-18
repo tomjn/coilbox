@@ -156,10 +156,25 @@ interface Storage {
 let storage: Storage | null = null;
 let waiting: OaMatchRecord[] = [];
 
-/** Add a match to the stored list, or hold it until the list can be written. */
+/** `records` without any whose id is in `held`. */
+function notIn(held: OaMatchRecord[], records: OaMatchRecord[]) {
+  const ids = new Set(held.map((r) => r.id));
+  return records.filter((r) => !ids.has(r.id));
+}
+
+/**
+ * Add a match to the stored list, or hold it until the list can be written. A
+ * match whose id is already kept or held is not added again: a page that takes
+ * on a run after a reload is sent its `game_over` lines again (issue #6231).
+ */
 export function recordOaMatch(record: OaMatchRecord) {
-  if (storage) storage.write([...storage.read(), record]);
-  else waiting.push(record);
+  if (notIn(waiting, [record]).length === 0) return;
+  if (!storage) {
+    waiting.push(record);
+    return;
+  }
+  const kept = storage.read();
+  if (notIn(kept, [record]).length > 0) storage.write([...kept, record]);
 }
 
 function attach(next: Storage): () => void {
@@ -167,7 +182,9 @@ function attach(next: Storage): () => void {
   if (waiting.length > 0) {
     const flush = waiting;
     waiting = [];
-    next.write([...next.read(), ...flush]);
+    const kept = next.read();
+    const fresh = notIn(kept, flush);
+    if (fresh.length > 0) next.write([...kept, ...fresh]);
   }
   return () => {
     if (storage === next) storage = null;
