@@ -4272,6 +4272,10 @@ msgstr "{lineName} não foi gravado: {problem}"
 msgid "{lineName} written"
 msgstr "{lineName} gravado"
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+msgstr ""
+
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
 msgid "{lines, plural, one {# line} other {# lines}}"
@@ -11424,6 +11428,10 @@ msgstr ""
 msgid "Add campaign"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Add cast member"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -15123,6 +15131,10 @@ msgstr "instruções da missão escritas"
 msgid "Briefing written"
 msgstr "Instruções da missão escritas"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Briefings"
+msgstr ""
+
 #: src/content/mapImage.ts
 #, fuzzy
 msgid "Brightest spot: {legend}."
@@ -16249,6 +16261,10 @@ msgstr ""
 #, fuzzy
 msgid "Cartographer"
 msgstr "Cartógrafo"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Cast"
+msgstr ""
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -18652,6 +18668,7 @@ msgstr "Tamanho do volume de colisão (grafia plana)"
 msgid "colormap, held as one constant colour."
 msgstr "colormap, mantido como uma cor constante."
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -22307,6 +22324,10 @@ msgstr "Porta"
 msgid "Doors"
 msgstr "Portas"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Dossier"
+msgstr ""
+
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
 msgid "Double click to fill the view"
@@ -24793,6 +24814,10 @@ msgstr "A fábrica começa a construir"
 #, fuzzy
 msgid "Factory, because {reason}."
 msgstr "Fábrica, porque {reason}."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Facts"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -31187,6 +31212,7 @@ msgstr "Iniciando…"
 msgid "Layer exported."
 msgstr "Camada exportada."
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/hub/preview.ts
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -34697,6 +34723,7 @@ msgid "mysql program"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -42120,6 +42147,7 @@ msgstr "portátil"
 msgid "Portable mode active — {portableRoot}"
 msgstr "Modo portátil ativo: {portableRoot}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Portrait"
@@ -44483,6 +44511,7 @@ msgstr "Remixado"
 msgid "Remixed from"
 msgstr "Remixado de"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -44579,6 +44608,7 @@ msgstr "Remover {mapTitle}"
 msgid "Remove {mapTitle}?"
 msgstr "Remover {mapTitle}?"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
@@ -44609,6 +44639,7 @@ msgstr "Remover {name} dos projetos"
 msgid "Remove {name} from the comparison"
 msgstr "Remover {name} da comparação"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -44884,6 +44915,7 @@ msgstr "Removendo"
 msgid "Removing {name}…"
 msgstr "Removendo {name}…"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -51718,6 +51750,10 @@ msgstr "Tabela"
 msgid "table of {0}"
 msgstr "tabela de {0}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Tactical"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Tag"
@@ -54568,6 +54604,10 @@ msgstr "O pé ou roda mais baixo está {height} elmos acima do chão."
 msgid "the map"
 msgstr "o mapa"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The map"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The map \"{savedTitle}\" is no longer installed."
@@ -55029,6 +55069,10 @@ msgstr "A última iniciada fica com ele."
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr "a única cópia do cenário \"{scenarioName}\", que não está mais no editor de cenários"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The opponents"
+msgstr ""
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -58927,6 +58971,10 @@ msgstr "Escolha de trajetória"
 msgid "Transform"
 msgstr "Transformar"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Transmission"
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
 msgid "Transparent background"
@@ -60359,6 +60407,7 @@ msgstr "Ativar som de {label}"
 msgid "Unmute {username}"
 msgstr "Ativar som de {username}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
 msgid "Unnamed"
@@ -62960,6 +63009,10 @@ msgstr "com você: {lastTogether}"
 msgid "Withdraw the invitation to {name}"
 msgstr "Retirar o convite para {name}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Withheld units"
+msgstr ""
+
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
@@ -64113,6 +64166,10 @@ msgstr "Não foi possível ler suas configurações. O arquivo antigo foi guarda
 #, fuzzy
 msgid "Your ship gave out. The warpath is over."
 msgstr "Sua nave não aguentou. A Trilha de guerra acabou."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Your side"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
