@@ -151,6 +151,7 @@ import {
 } from "../presets";
 import { reconcileParticipantAis } from "../reconcileAi";
 import { useAiBonusSuggestions } from "../useAiBonusSuggestions";
+import { startPositionCount } from "../usePresetFitFacts";
 import { coilboxWidgetInstalled, withUserWidgets } from "../userWidgets";
 import { useSkirmishDebrief } from "../useSkirmishDebrief";
 import { DebriefDrawer } from "./components/DebriefDrawer";
@@ -1456,7 +1457,7 @@ export default function SkirmishPage() {
             aiConfig={aiConfig}
             disabled={running}
             startPosType={startPosType}
-            startPosCount={minimap.startPositions?.length}
+            startPosCount={startPositionCount(minimap)}
             onUpdate={updateParticipant}
             onSetTeam={(id, team) =>
               setParticipants((ps) => setParticipantTeam(ps, id, team))

@@ -23,12 +23,10 @@ function declaredOptions(read: {
 
 /** A start position count, or undefined while unread or when the map defines
  *  none, so neither case warns about a roster. */
-function positionCount(
+export function startPositionCount(
   read: ReturnType<typeof useUnitsyncMinimap>,
 ): number | undefined {
-  return read.loading || read.startPositions.length === 0
-    ? undefined
-    : read.startPositions.length;
+  return read.loading ? undefined : read.startPositions?.length || undefined;
 }
 
 /**
@@ -120,8 +118,8 @@ export function usePresetFitFacts({
       preset: declaredOptions(presetMap),
     },
     startPositions: {
-      current: positionCount(currentPositions),
-      preset: positionCount(presetPositions),
+      current: startPositionCount(currentPositions),
+      preset: startPositionCount(presetPositions),
     },
     presetMapInstalled:
       checkMapInstalled && scan.data && presetMapName

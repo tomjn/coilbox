@@ -128,6 +128,15 @@ it("draws nothing with no battle and no game", () => {
   expect(container.querySelector("header")?.childElementCount).toBe(0);
 });
 
+it("keeps its words off a narrow topbar, and in the tooltip", () => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(414);
+  inABattle();
+  draw();
+  expect(screen.getByText("Friday night").className).toBe("sr-only");
+  expect(link()?.getAttribute("title")).toBe("Friday night");
+  vi.restoreAllMocks();
+});
+
 describe("where it goes", () => {
   it("opens the skirmish page for a skirmish", () => {
     run("skirmish", "/play/skirmish");

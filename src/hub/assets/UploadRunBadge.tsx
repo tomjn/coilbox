@@ -7,6 +7,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
+import { useCompactTopbar } from "@/lib/useTopbarWidth";
 import {
   type RunningUpload,
   stopUploadRun,
@@ -39,6 +40,7 @@ import {
 export default function UploadRunBadge() {
   const { t } = useLingui();
   const runs = useRunningUploads();
+  const [compact, measure] = useCompactTopbar();
   if (runs.length === 0) return null;
 
   // A send somebody pressed a button for is named for what it sends, since it
@@ -60,7 +62,9 @@ export default function UploadRunBadge() {
     <Popover>
       <PopoverTrigger asChild>
         <button
+          ref={measure}
           type="button"
+          title={compact ? label : undefined}
           className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={described}
         >
@@ -68,7 +72,7 @@ export default function UploadRunBadge() {
             size={14}
             className="animate-pulse motion-reduce:animate-none"
           />
-          {label}
+          <span className={compact ? "sr-only" : undefined}>{label}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 space-y-4">

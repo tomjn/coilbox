@@ -7,7 +7,7 @@ import {
   useUnitsyncThumbnails,
 } from "@/content/config";
 import { MapThumb } from "@/content/pages/components/MapThumb";
-import { useTopbarWidth } from "@/lib/useTopbarWidth";
+import { isCompactTopbar, useTopbarWidth } from "@/lib/useTopbarWidth";
 import EndGameButton from "./EndGameButton";
 import { useShownGame } from "./useShownGame";
 
@@ -30,6 +30,8 @@ export default function GameIndicator() {
   // At most a third of the topbar. A percentage would not do, because the slot
   // the indicator sits in takes its width from what is in it.
   const maxWidth = topbarWidth && topbarWidth / 3;
+  // A narrow topbar leaves no useful room for words beside the two squares.
+  const compact = isCompactTopbar(topbarWidth);
 
   const { text, href } = shown;
   const label =
@@ -42,7 +44,7 @@ export default function GameIndicator() {
     <>
       <GameIcon name={shown.game ?? ""} size={SQUARE} />
       <MapSquare name={shown.map} />
-      <span className="min-w-0 truncate">{label}</span>
+      <span className={compact ? "sr-only" : "min-w-0 truncate"}>{label}</span>
     </>
   );
 

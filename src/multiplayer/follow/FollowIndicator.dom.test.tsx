@@ -18,6 +18,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -145,6 +146,22 @@ it("names the friend and stops on Unfollow", () => {
   fireEvent.click(screen.getByRole("button", { name: "Unfollow" }));
   expect(getFollow()).toBeNull();
   expect(screen.queryByText(/Following/)).toBeNull();
+});
+
+it("keeps the friend's name off a narrow topbar, and in the tooltip", () => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(414);
+  const { container } = render(
+    <header>
+      <FollowIndicator />
+    </header>,
+  );
+  act(() => setFollow({ serverKey: KEY, name: "amy" }));
+  // The popover is drawn in line here and says the same, so the pill's own
+  // words are the first.
+  const words = within(container).getAllByText("Following amy")[0];
+  expect(words.className).toBe("sr-only");
+  expect(words.closest("button")?.title).toBe("Following amy");
+  vi.restoreAllMocks();
 });
 
 it("joins the friend's battle once, on their connection", async () => {
