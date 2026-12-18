@@ -32,6 +32,7 @@ import { useRef, useState } from "react";
 import { scenarioContents } from "@/scenario/listing";
 import { getLocale } from "../../../i18n";
 import { refIsVideo } from "../../../lib/assetUrl";
+import { hasText } from "../../briefing";
 import type { CampaignMission } from "../../model";
 
 /** The four jobs the drawer's fields split into. */
@@ -197,6 +198,9 @@ export function presentationSummary(mission: CampaignMission): string {
     slotSummary(mission, "sideGraphic"),
     mission.voiceover ? t`voiceover` : null,
     mission.cutscene ? t`cutscene` : null,
+    mission.script?.some(hasText) || mission.cutsceneScript?.some(hasText)
+      ? t`script`
+      : null,
   ].filter((s): s is string => s !== null);
   if (set.length === 0) {
     return t`No panorama, side graphic, voiceover or cutscene`;

@@ -9,7 +9,7 @@ import {
   Target,
   Trophy,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { invalidateMapPreview } from "../../content/config";
@@ -333,7 +333,12 @@ function MissionStage({
                     <ResultPrompt mission={mission} run={run} />
                   )}
                   {run.phase === "victory" && (
-                    <Victory campaign={campaign} mission={mission} run={run} />
+                    <Victory
+                      campaign={campaign}
+                      gameOrigin={gameOrigin}
+                      mission={mission}
+                      run={run}
+                    />
                   )}
                   {run.phase === "defeat" && (
                     <Defeat mission={mission} run={run} />
@@ -379,14 +384,22 @@ function BriefingPhase({
   const url = useCampaignImage(campaign.id, mission.voiceover);
   const voiceover = useVoiceover(url, mission.voiceoverPlayback);
   const [captions, setCaptions] = useStoredCaptions();
+  // The launching panel takes the briefing's place, and the sound must not
+  // play behind it. The audio element stays, so the player picks up where it
+  // was if the launch fails.
+  const { pause } = voiceover;
+  const busy = run.launching || run.running;
+  useEffect(() => {
+    if (busy) pause();
+  }, [busy, pause]);
   return (
     <BriefingFrame
       campaign={campaign}
       mission={mission}
       run={run}
-      onStart={voiceover.pause}
+      onStart={pause}
+      kept={url ? <VoiceoverAudio voiceover={voiceover} src={url} /> : null}
     >
-      {url && <VoiceoverAudio voiceover={voiceover} src={url} />}
       <Briefing
         campaign={campaign}
         gameOrigin={gameOrigin}
@@ -670,10 +683,12 @@ function ResultPrompt({
 
 function Victory({
   campaign,
+  gameOrigin,
   mission,
   run,
 }: {
   campaign: Campaign;
+  gameOrigin?: CampaignGameOrigin;
   mission: CampaignMission;
   run: ReturnType<typeof useMissionRun>;
 }) {
@@ -698,6 +713,19 @@ function Victory({
           <Trans>Mission complete. You finished the campaign.</Trans>
         )}
       </p>
+      {mission.debrief?.trim() && (
+        // The author's words for after a win. Scrolls inside the card, so a
+        // long one cannot push the buttons off the page.
+        <div className="max-h-[40vh] overflow-y-auto">
+          <BriefingProse
+            campaignId={campaign.id}
+            gameOrigin={gameOrigin}
+            files={campaign.briefingFiles}
+          >
+            {mission.debrief}
+          </BriefingProse>
+        </div>
+      )}
       {run.autoDetected && <AutoDetectedNote />}
       <div className="flex flex-wrap gap-3">
         {next ? (

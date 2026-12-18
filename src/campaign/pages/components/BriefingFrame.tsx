@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Drawer } from "@picoframe/frame";
 import { History, Play } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ReplayHistoryList } from "../../../content/pages/components/ReplayHistoryList";
 import {
@@ -17,6 +17,7 @@ import { shownMissions } from "../../release";
 import type { useMissionRun } from "../../run";
 import { BackLink } from "./BackLink";
 import { CampaignProgressBar } from "./CampaignProgressBar";
+import { LaunchingPanel } from "./LaunchingPanel";
 import { RunDifficulty } from "./RunDifficulty";
 
 /**
@@ -31,6 +32,7 @@ export function BriefingFrame({
   mission,
   run,
   onStart,
+  kept,
   children,
 }: {
   campaign: Campaign;
@@ -38,13 +40,27 @@ export function BriefingFrame({
   run: ReturnType<typeof useMissionRun>;
   /** Called as Start is pressed, before the mission starts. */
   onStart?: () => void;
+  /** Stays mounted while the launching panel replaces `children`. */
+  kept?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useLingui();
+  const busy = run.launching || run.running;
   return (
     <div className="flex h-full min-h-0 flex-col">
       <TopLine campaign={campaign} mission={mission} />
-      <div className="flex min-h-0 flex-1 items-end px-4 pb-4">{children}</div>
+      {kept}
+      <div className="flex min-h-0 flex-1 items-end px-4 pb-4">
+        {busy ? (
+          <LaunchingPanel
+            mission={mission}
+            stage={run.stage}
+            running={run.running}
+          />
+        ) : (
+          children
+        )}
+      </div>
       <div className="flex flex-col gap-2 px-4 pb-2">
         {run.error && (
           <Alert variant="destructive" className="p-3">
@@ -134,9 +150,21 @@ function StartBar({
   const { target } = usePreferredTarget();
   const { progress } = useCampaignProgress();
   const [historyOpen, setHistoryOpen] = useState(false);
+  const busy = run.launching || run.running;
+  const bar = useRef<HTMLDivElement>(null);
+  const wasBusy = useRef(false);
+  // A launch that ends with the briefing still here (it failed) leaves focus
+  // on the page body, because the control that had it was disabled. Start is
+  // the next thing the player wants.
+  useEffect(() => {
+    if (wasBusy.current && !busy)
+      bar.current?.querySelector<HTMLButtonElement>("[data-start]")?.focus();
+    wasBusy.current = busy;
+  }, [busy]);
 
   return (
     <div
+      ref={bar}
       data-testid="start-bar"
       className="flex flex-wrap items-center gap-3 border-t border-border/50 bg-background/80 px-4 py-3 backdrop-blur-sm"
     >
@@ -148,13 +176,14 @@ function StartBar({
           compact
           value={run.difficulty}
           onChange={run.setDifficulty}
-          disabled={run.launching || run.running}
+          disabled={busy}
         />
       )}
       <Button
         type="button"
         variant="ghost"
         onClick={() => setHistoryOpen(true)}
+        disabled={busy}
       >
         <History className="size-4" aria-hidden />
         <Trans>Battle history</Trans>
@@ -176,12 +205,13 @@ function StartBar({
         />
       </Drawer>
       <Button
+        data-start
         className="ml-auto"
         onClick={() => {
           onStart?.();
           run.start();
         }}
-        disabled={!run.canStart}
+        disabled={busy || !run.canStart}
       >
         <Play className="size-4 fill-current" />{" "}
         {run.running
