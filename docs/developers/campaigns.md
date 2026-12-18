@@ -4,7 +4,7 @@ A **campaign** is an authored, linear sequence of skirmish missions. Each missio
 
 A mission can also carry a [scenario](scenarios.md), which is what puts spawns, triggers, objectives and dialogue inside the game rather than only in the briefing. See [Missions that play a scenario](#missions-that-play-a-scenario).
 
-![A mission briefing screen: title, subtitle, briefing text and objectives over the mission's panorama, with a Start Mission button.](/screenshots/mission-briefing.png)
+![A mission briefing screen: title, subtitle, briefing text and objectives over the mission's panorama, with a Start mission button.](/screenshots/mission-briefing.png)
 
 Everything below is about authoring and shipping those missions — the mission is the unit of work in a campaign, so most of the detail (setup snapshot, briefing media, unit restrictions, win/loss) is per-mission.
 
@@ -34,8 +34,8 @@ Missions carry more than a still panorama:
 
 - **Briefing** — authored as **Markdown**. Embed media inline by relative path with the image syntax: `![](images/intro.jpg)` shows an image, and a source ending in an audio or video extension renders an `<audio>` / `<video>` player instead (`![](briefings/vo.mp3)`, `![](briefings/intro.mp4)`). These paths are for a [bundled campaign](#bundle-a-campaign-in-a-distribution). A [campaign inside a game](#ship-a-campaign-inside-your-game) names its files differently. A link to `https:`, `mailto:` or `tel:` opens in the reader's browser, mail client or dialler. Any other link is refused, because Coilbox has no back button to return from a page drawn over it, so link a bundled file with the image syntax above rather than as a link.
 - **Panorama** and **side graphic**: each can be a still image, a looping muted video, the mission's map as a live 3D preview, or one of the mission's game's units as a spinning 3D model. Pick the source in the mission editor. If the player's install can't draw the chosen unit, the briefing shows that slot's image instead.
-- **Voiceover** (audio): an optional player on the briefing screen.
-- **Cutscene** (video): plays full window from the Watch cutscene button on the briefing screen. With autoplay on it also opens by itself, until the mission is completed, once each time Coilbox runs.
+- **Voiceover** (audio): an optional player on the briefing screen, with captions and a transcript when you write its [script](#write-a-script).
+- **Cutscene** (video): plays full window from the Watch cutscene button on the briefing screen. See [The cutscene](#the-cutscene).
 
 How the files are stored depends on where the campaign comes from:
 
@@ -52,6 +52,170 @@ Each mission can disable specific units via **Restricted Units** in the mission 
 Use this for scripted difficulty (e.g. no artillery in mission 1) rather than as a player-only handicap.
 
 A [scenario](scenarios.md#restrictions) has restrictions of its own, which are a different mechanism. Those are enforced by the mission runtime, bind only the teams the scenario declares, and can be lifted mid-mission. **Restricted Units** here stays what it always was.
+
+## Briefings
+
+Each mission's briefing uses one of three layouts. It can name its speakers, caption its voiceover and say which side the player has and who they face. What the player sees is in [Read the briefing](../players/campaigns-and-scenarios.md#read-the-briefing).
+
+### Choose a layout
+
+| Layout | What it shows | Suits |
+| --- | --- | --- |
+| Dossier | A card with the title, the briefing text, the voiceover, the objectives and the facts, with the side graphic beside it | Most missions. It is the default. |
+| Tactical | The briefing text, the objectives and a Forces list, beside the mission's minimap with its start areas | Missions where the ground and the sides matter |
+| Transmission | One line at a time, large, beside the speaker's portrait and name, with the title and objectives in a small panel | Missions told by characters. It needs a [script](#write-a-script). |
+
+To set the layout for the whole campaign, open it in Campaign builder and choose one under **Briefings** > **Layout**.
+
+To give one mission another layout, open its editor, expand **Presentation** and set **Briefing layout**. **Same as the campaign** follows the campaign's choice.
+
+Tactical draws start areas only when the mission's start positions are chosen in game and it has start boxes. It never draws scenario zones, units or triggers, because they would give the mission away. It does not draw the side graphic, because the map takes its place.
+
+Transmission does not draw the side graphic or the briefing text. It reads the voiceover's script instead. A Transmission mission whose script has no line with text is drawn as a Dossier, and its **Presentation** group shows a **Shown as Dossier** warning.
+
+<!-- screenshot: builder-briefings.png - The campaign edit page's Cast section with two members, each with a portrait, a name and a colour, and the Briefings section below it with Layout set to Tactical and the four facts checkboxes. -->
+
+### The facts
+
+A briefing can state four facts about the mission. Each one is a checkbox under **Briefings** > **Facts**:
+
+| Checkbox | What the briefing says | Left out when |
+| --- | --- | --- |
+| **Your side** | "You play Aven" | The player's side is empty or random |
+| **The opponents** | "Against Gear and Claw", or "Against 2 opponents" when no opponent has a side set | There are no opponents |
+| **The map** | The map's name | Never |
+| **Withheld units** | "3 units withheld", from [Restricted Units](#unit-restrictions) | No unit is restricted |
+
+A new campaign states none of them. Turn on only what you want players to know. Leaving the opponents off keeps the enemy a surprise, and some stories need that. An empty side means the engine picks the game's first side, which the briefing does not look up. If you want the side named, set it on the mission.
+
+To choose differently for one mission, set **Briefing facts** in its **Presentation** group to **Choose for this mission** and tick the ones it states. Ticking none states nothing for that mission.
+
+Dossier shows the facts under the objectives. Tactical shows only **Withheld units**, because its Forces list and map already say the rest. If you want to hide the enemy in one mission of a Tactical campaign, give that mission another layout. Transmission shows no facts.
+
+### The cast
+
+The cast is the campaign's list of speakers. A script line names one of them, and the briefing shows their portrait and name beside the line.
+
+1. Open the campaign in Campaign builder.
+2. Under **Cast**, select **Add cast member**.
+3. Give them a **Name**, a **Portrait** and a **Colour**.
+
+The name is always written out in the normal text colour. The colour is a bar beside the name and a ring around the portrait, so players can tell speakers apart without relying on colour. A member with no portrait gets their initials on their colour. Portraits are cropped square.
+
+Removing a member that script lines still name asks first and says how many lines. Those lines keep their text and lose their speaker.
+
+### Write a script
+
+A script is the words of the voiceover or the cutscene, a line at a time. Each line has a speaker, its text and a start time. Captions, the transcript and the Transmission layout all come from it.
+
+In the mission's editor, expand **Presentation**. **Voiceover script** is under **Briefing voiceover**, and **Cutscene script** is under **Intro cutscene**. For each line:
+
+1. Select **Add line**.
+2. Pick the speaker, or leave it on **No speaker**.
+3. Type the text. It is plain text, not Markdown.
+4. Type the start time as minutes and seconds to a tenth, such as `1:04.5`, or as seconds, such as `64.5`.
+
+The arrows beside a line move it up or down.
+
+A script is timed when every line with text has a start time and the times never go back. A voiceover with a script that is not timed shows a **No captions** warning on the **Presentation** group.
+
+In Dossier and Tactical, a mission with a voiceover script and no briefing text shows the script's lines in its place.
+
+<!-- screenshot: builder-script.png - The Voiceover script editor in the mission editor's Presentation group, with three lines, each with a speaker, a start time with Use current time beside it, and the text, and Add line and Import captions underneath. -->
+
+### Import a caption file
+
+Select **Import captions** to fill the script from a WebVTT (`.vtt`) or SubRip (`.srt`) file. Coilbox says how many lines it will add, which new speakers it will add to the cast, and how many lines it will replace if the script has some already. Select **Import** to go ahead.
+
+- Each WebVTT cue becomes a line with the cue's start and end. A voice tag such as `<v Fleet Control>` names the speaker. Other tags are removed.
+- Each SubRip block becomes a line. SubRip has no speakers, so pick them afterwards.
+- A speaker is matched to the cast by name, without regard to case. A name that is not in the cast is added to it, with no portrait or colour.
+
+A file with no cues is refused, and the script stays as it was.
+
+### Time lines by listening
+
+You do not need a caption tool to time a script.
+
+1. Play the voiceover or cutscene in the mission editor.
+2. When a line starts, select **Use current time** on it.
+
+The start time is set from where the player is, to a tenth of a second. **Use current time** appears once the mission has the voiceover or cutscene the script belongs to.
+
+### What players get
+
+| Voiceover | Script | Dossier and Tactical | Transmission |
+| --- | --- | --- | --- |
+| Yes | Timed | A caption for each line as it is spoken, and **Transcript** | Each line appears as it is spoken |
+| Yes | Not timed | **Transcript** only | Every line at once in a list, with the voice playing |
+| No | Any | **Transcript** only | The player moves on with **Next**, Space or Enter |
+| Any | None | Nothing new | Drawn as Dossier |
+
+Coilbox never reads text aloud itself. All sound comes from a file you supply. A Transmission briefing with no voiceover is silent, and the player reads it at their own pace.
+
+Captions are on until a player turns them off with **Captions**. Their choice applies to every campaign. A line with no end time stays up until the next line starts. A line with an end time leaves a gap before the next one, so a pause in the voice shows no caption.
+
+### The cutscene
+
+Under **Intro cutscene** in the mission's **Presentation** group, **Autoplay** makes the cutscene open by itself when the briefing does. It opens only when all of these are true:
+
+- the player has not completed the mission in their current playthrough
+- it has not already opened since coilbox started
+
+So a retry after a defeat goes straight to the briefing. Without **Autoplay**, the cutscene opens only from **Watch cutscene** in the briefing's bottom bar. Players can skip it at any point.
+
+The **Cutscene script** captions the cutscene when it is timed. When a cutscene opened by itself and the voiceover also has **Autoplay** on, the voiceover starts once the cutscene ends or is skipped.
+
+### The debrief
+
+**Debrief**, at the end of the mission's **Presentation** group, is Markdown shown on the victory screen between the heading and the buttons. It does not show after a defeat.
+
+### Briefing fields in the file
+
+Export writes these for you. If you edit `campaign.json` by hand, the campaign holds the cast and the campaign's defaults:
+
+```json
+{
+  "cast": [
+    {
+      "id": "fleet-control",
+      "name": "Fleet Control",
+      "portrait": { "kind": "local", "path": "portraits/fleet-control.png" },
+      "colour": "200 70% 50%"
+    }
+  ],
+  "briefingLayout": "transmission",
+  "briefingFacts": ["side", "map"]
+}
+```
+
+A mission holds its own choices and scripts:
+
+```json
+{
+  "title": "Aqua Regis",
+  "briefingLayout": "tactical",
+  "briefingFacts": [],
+  "script": [
+    { "id": "l1", "speaker": "fleet-control", "text": "Establish a base.", "start": 0, "end": 2.5 }
+  ],
+  "cutsceneScript": [],
+  "debrief": "The coast is ours."
+}
+```
+
+| Key | Where | What it holds |
+| --- | --- | --- |
+| `cast` | Campaign | Speakers, each with an `id`, a `name`, an optional `portrait` and an optional `colour` written like the [accent](#give-a-campaign-its-own-colour) |
+| `briefingLayout` | Campaign or mission | `"dossier"`, `"tactical"` or `"transmission"`. Leave it out of the campaign for Dossier, and out of a mission to follow the campaign. |
+| `briefingFacts` | Campaign or mission | Any of `"side"`, `"opponents"`, `"map"` and `"restrictions"`. Leave it out of the campaign for none, and out of a mission to follow the campaign. `[]` on a mission states none. |
+| `script` | Mission | The voiceover's lines |
+| `cutsceneScript` | Mission | The cutscene's lines |
+| `debrief` | Mission | Markdown shown on victory |
+
+A line has an `id`, its `text`, and optionally a `speaker`, which is a cast member's `id`, a `start` and an `end`, in seconds. Coilbox drops a `start` or `end` that is negative, and an `end` at or before its `start`. A `speaker` that names nobody in the cast shows the line with no speaker. A layout or fact coilbox does not know is dropped, so a mission from a newer coilbox falls back to Dossier.
+
+A portrait path works the way other [media](#mission-media) does: in a bundled campaign it is relative to the `.coilbox/` folder.
 
 ## Release missions over time
 

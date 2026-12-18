@@ -101,17 +101,67 @@ If the campaign uses a map you do not have, the page shows the list as usual, wi
 
 ## Read the briefing
 
-The briefing fills the screen. It shows the campaign's name, the mission's title, and the briefing text the author wrote. Some missions also have:
+The briefing fills the screen. The campaign's name is at the top left. Select it to go back to the campaign's page. At the top right, "Mission 2 of 8" says where this mission comes in the campaign, beside a bar showing how many missions you have won.
 
-- Objectives, a list of what you need to do.
-- A voiceover or a video. Use its play and mute buttons.
-- A picture, a spinning map or a unit beside the briefing.
+The bar along the bottom stays in place however long the briefing is. It holds:
+
+- Difficulty, with Easy, Normal and Hard, on a mission that plays differently at each level.
+- Battle history, which lists your earlier attempts at this mission.
+- Watch cutscene, when the mission has a cutscene.
+- Start mission, at the right.
+
+The level you pick applies to the rest of this [playthrough](#play-a-campaign-more-than-once), and you can change it on any later briefing. If you never pick a level, you play at Normal.
+
+Battle history lists the attempts in the playthrough you are on. Attempts from before coilbox had playthroughs are listed in all of them.
 
 In a campaign on a map, the briefing shows that map behind it, with the camera on the mission's place, unless the mission has a picture of its own.
 
-Battle history lists your earlier attempts at this mission in the [playthrough](#play-a-campaign-more-than-once) you are on. Attempts from before coilbox had playthroughs are listed in all of them. Select Back at the top left to return to the campaign's page.
+<!-- screenshot: briefing-dossier.png - A Dossier briefing: the campaign's name and "Mission 2 of 8" at the top, the briefing card with its text, voiceover player and objectives, and the bar along the bottom with Battle history, Watch cutscene and Start mission. -->
 
-Some missions play differently at each difficulty. Those show Difficulty above Start mission, with Easy, Normal and Hard. The level you pick applies to the rest of this playthrough, and you can change it on any later briefing. If you never pick a level, you play at Normal.
+### How a briefing can look
+
+The campaign's author chooses one of three layouts, and a mission can use a different one from the rest of its campaign.
+
+- Dossier is a card with the mission's title, the briefing text and the objectives. Some missions add a picture, a spinning map or a unit beside it.
+- Tactical puts the mission's map beside the briefing, with the start areas drawn on it when the mission has them. Under Forces, it lists everyone in the battle, with you first.
+- Transmission gives the briefing a line at a time from whoever is speaking, with their name and portrait. The mission's title and objectives are in a small panel at the top right.
+
+<!-- screenshot: briefing-tactical.png - A Tactical briefing: the briefing text, objectives and Forces list on the left, and the mission's map on the right with the start areas drawn on it. -->
+
+<!-- screenshot: briefing-transmission.png - A Transmission briefing: a speaker's portrait and name at the bottom left with their current line, and the mission's title and objectives in a small panel at the top right. -->
+
+A briefing can also say what you are playing, such as "You play Aven", "Against Gear and Claw", the map's name, or "3 units withheld" when some units are not allowed. Each author chooses which of these to show. Some leave them out on purpose, so the enemy is a surprise.
+
+In Transmission, the briefing moves on in one of three ways:
+
+- With a voiceover whose lines are timed, each line appears as it is spoken.
+- With a voiceover whose lines are not timed, every line is shown at once in a list you can scroll.
+- With no voiceover, select Next or press Space or Enter to move to the next line, and Back to return to the one before.
+
+Select Skip briefing in the bottom bar to stop the voiceover and go to the last line. You can select Start mission at any point. You never have to hear the whole briefing first.
+
+### Voiceover, captions and the transcript
+
+Some briefings have a voiceover. Its player has play and pause, restart, mute and a bar you can drag to move through it. Some voiceovers start by themselves. If coilbox could not start the sound, select Play voiceover.
+
+When the author has timed the words to the voiceover, captions show each line as it is spoken, with the speaker's name and portrait. Captions are on to begin with. Select Captions on the player to turn them off or on again. Coilbox remembers your choice for every campaign, and for cutscenes too.
+
+Select Transcript to read every line of the briefing, with who says it. It is there whenever the author wrote the voiceover's words down, whether or not they are timed.
+
+<!-- screenshot: briefing-captions.png - The voiceover player under the briefing text, playing, with the Captions button pressed, a Transcript button beside it and a caption under the player showing the speaker's portrait, name and line. -->
+
+### Cutscenes
+
+A mission can have a cutscene, a video that plays over the whole window. It has play and pause, mute, a bar to move through it, and Captions when the author has timed its words.
+
+Some cutscenes play by themselves when the briefing opens. That only happens the first time you open the mission's briefing each time you run coilbox, and only until you have won the mission. So retrying after a defeat takes you straight to the briefing.
+
+- To skip a cutscene, select Skip or press Esc. The briefing then shows.
+- To watch it again, select Watch cutscene in the bottom bar.
+
+If coilbox could not start the sound, select Play cutscene.
+
+<!-- screenshot: cutscene.png - A cutscene filling the window, with a caption along the bottom and the controls under it: play, mute, the progress bar, Captions and Skip. -->
 
 ## If the mission needs something you do not have
 
@@ -126,9 +176,11 @@ If the card says Unfinished mission instead, the author never chose a game or a 
 
 ## After the mission
 
+While the game starts, the briefing makes way for a panel with the mission's title and how far the launch has got: Preparing the mission, Starting the game, then Game running while you play.
+
 When the game closes, coilbox reads the replay to see whether you won. While it does, the screen says Checking result.
 
-- Victory means the mission is complete. Select Continue to go to the next mission's briefing, or Back to campaign.
+- Victory means the mission is complete. Some missions have a debrief from the author under the heading. Select Continue to go to the next mission's briefing, or Back to campaign.
 - Defeat means you did not win. You lose no progress. Select Retry to go back to the briefing and try again, or Back to campaign.
 
 When coilbox read the result from the replay, the screen says "Result detected from the replay."
