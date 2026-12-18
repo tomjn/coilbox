@@ -1621,6 +1621,12 @@ msgstr "{0} in copie extra"
 msgid "{0} loads none of your widgets."
 msgstr "{0} non carica nessuno dei tuoi widget."
 
+#. placeholder {0}: index + 1
+#. placeholder {1}: lines.length
+#: src/campaign/pages/components/TransmissionPanel.tsx
+msgid "{0} of {1}"
+msgstr ""
+
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "{0} on the hub"
@@ -13843,6 +13849,7 @@ msgstr "retro"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/components/BackLink.tsx
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -15156,6 +15163,7 @@ msgstr "voce fuori campo del briefing"
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "Voce fuori campo del briefing"
@@ -35604,6 +35612,7 @@ msgstr "Più recente"
 msgid "Newest first"
 msgstr "Più recenti"
 
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #: src/hub/pages/BrowsePage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -49938,6 +49947,10 @@ msgstr ""
 #, fuzzy
 msgid "Skip"
 msgstr "Salta"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Skip briefing"
+msgstr ""
 
 #: src/onboarding/Wizard.tsx
 #, fuzzy

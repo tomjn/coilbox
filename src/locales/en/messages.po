@@ -1372,6 +1372,12 @@ msgstr "{0} in extra copies"
 msgid "{0} loads none of your widgets."
 msgstr "{0} loads none of your widgets."
 
+#. placeholder {0}: index + 1
+#. placeholder {1}: lines.length
+#: src/campaign/pages/components/TransmissionPanel.tsx
+msgid "{0} of {1}"
+msgstr "{0} of {1}"
+
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "{0} on the hub"
@@ -11427,6 +11433,7 @@ msgstr "back"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/components/BackLink.tsx
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -12515,6 +12522,7 @@ msgstr "briefing voiceover"
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/components/TransmissionPanel.tsx
 msgid "Briefing voiceover"
 msgstr "Briefing voiceover"
 
@@ -29501,6 +29509,7 @@ msgstr "Newest"
 msgid "Newest first"
 msgstr "Newest first"
 
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #: src/hub/pages/BrowsePage.tsx
 #: src/runlite/pages/RunPage.tsx
 msgid "Next"
@@ -41342,6 +41351,10 @@ msgstr "Skins"
 #: src/onboarding/Wizard.tsx
 msgid "Skip"
 msgstr "Skip"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Skip briefing"
+msgstr "Skip briefing"
 
 #: src/onboarding/Wizard.tsx
 msgid "Skip setup"

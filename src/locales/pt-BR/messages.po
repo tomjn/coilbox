@@ -1621,6 +1621,12 @@ msgstr "{0} em cópias extras"
 msgid "{0} loads none of your widgets."
 msgstr "{0} não carrega nenhum dos seus widgets."
 
+#. placeholder {0}: index + 1
+#. placeholder {1}: lines.length
+#: src/campaign/pages/components/TransmissionPanel.tsx
+msgid "{0} of {1}"
+msgstr ""
+
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "{0} on the hub"
@@ -13843,6 +13849,7 @@ msgstr "trás"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/components/BackLink.tsx
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -15156,6 +15163,7 @@ msgstr "narração das instruções da missão"
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "Narração das instruções da missão"
@@ -35604,6 +35612,7 @@ msgstr "Mais recentes"
 msgid "Newest first"
 msgstr "Mais recentes"
 
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #: src/hub/pages/BrowsePage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -49938,6 +49947,10 @@ msgstr ""
 #, fuzzy
 msgid "Skip"
 msgstr "Pular"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Skip briefing"
+msgstr ""
 
 #: src/onboarding/Wizard.tsx
 #, fuzzy

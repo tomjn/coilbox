@@ -41,8 +41,10 @@ export function VoiceoverPlayer({
   campaignId: string;
   cast: CastMember[] | undefined;
   script: BriefingLine[] | undefined;
-  captions: boolean;
-  onCaptionsChange: (on: boolean) => void;
+  captions?: boolean;
+  /** Without it the Captions button is not drawn. A layout whose lines are the
+   * briefing has no captions to switch. */
+  onCaptionsChange?: (on: boolean) => void;
 }) {
   const { t } = useLingui();
   const { playing, muted, time, duration, blocked } = voiceover;
@@ -106,11 +108,11 @@ export function VoiceoverPlayer({
       <span className="text-xs tabular-nums text-muted-foreground">
         {elapsed} / {total}
       </span>
-      {scriptIsTimed(script ?? []) && (
+      {onCaptionsChange && scriptIsTimed(script ?? []) && (
         <Button
           type="button"
           variant={captions ? "secondary" : "ghost"}
-          aria-pressed={captions}
+          aria-pressed={!!captions}
           onClick={() => onCaptionsChange(!captions)}
         >
           <Captions className="size-4" aria-hidden />
