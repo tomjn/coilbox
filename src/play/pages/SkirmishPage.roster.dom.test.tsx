@@ -24,6 +24,11 @@ const play = vi.hoisted(() => ({
   cancel: vi.fn(),
 }));
 
+const unitsync = vi.hoisted(() => ({
+  startPositions: [] as { x: number; z: number }[],
+  loading: false,
+}));
+
 const row = (id: string, kind: Participant["kind"]): Participant => ({
   id,
   kind,
@@ -76,8 +81,8 @@ vi.mock("@/content/config", async (importOriginal) => ({
   useUnitsyncGameInfo: () => ({ info: null, loading: false }),
   useUnitsyncMinimap: () => ({
     url: null,
-    startPositions: [],
-    loading: false,
+    startPositions: unitsync.startPositions,
+    loading: unitsync.loading,
     env: undefined,
   }),
   useReplays: () => ({ replays: [], refresh: vi.fn() }),
@@ -111,8 +116,17 @@ vi.mock("../PlayProvider", () => ({
 vi.mock("./components/GameSelectCard", () => ({ GameSelectCard: () => null }));
 vi.mock("./components/MapCard", () => ({ MapCard: () => null }));
 vi.mock("./components/ParticipantsTable", () => ({
-  ParticipantsTable: ({ participants }: { participants: Participant[] }) => (
-    <div data-testid="roster">{participants.map((p) => p.id).join(" ")}</div>
+  ParticipantsTable: ({
+    participants,
+    startPosCount,
+  }: {
+    participants: Participant[];
+    startPosCount?: number;
+  }) => (
+    <>
+      <div data-testid="roster">{participants.map((p) => p.id).join(" ")}</div>
+      <div data-testid="start-count">{startPosCount ?? "unknown"}</div>
+    </>
   ),
 }));
 vi.mock("../useAiBonusSuggestions", () => ({
@@ -131,6 +145,8 @@ afterEach(() => {
   play.running = false;
   play.relayed = false;
   play.cancel.mockClear();
+  unitsync.startPositions = [];
+  unitsync.loading = false;
 });
 
 function renderPage() {
@@ -174,5 +190,26 @@ describe("SkirmishPage while a game is running", () => {
     renderPage();
 
     expect(screen.queryByRole("button", { name: "End game" })).toBeNull();
+  });
+});
+
+describe("SkirmishPage counting a map's start positions", () => {
+  const count = () => screen.getByTestId("start-count").textContent;
+
+  it("tells the table no count while the map is being read", () => {
+    unitsync.loading = true;
+    renderPage();
+
+    expect(count()).toBe("unknown");
+  });
+
+  it("tells the table the count once the map is read", () => {
+    unitsync.startPositions = [
+      { x: 1, z: 2 },
+      { x: 3, z: 4 },
+    ];
+    renderPage();
+
+    expect(count()).toBe("2");
   });
 });

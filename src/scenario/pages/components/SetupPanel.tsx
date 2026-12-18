@@ -77,6 +77,7 @@ import { GameSelectCard } from "@/play/pages/components/GameSelectCard";
 import { MapCard } from "@/play/pages/components/MapCard";
 import { ParticipantsTable } from "@/play/pages/components/ParticipantsTable";
 import { type SkirmishPreset, useSkirmishPresets } from "@/play/presets";
+import { startPositionCount } from "@/play/usePresetFitFacts";
 import { getProfile } from "@/profile/profile";
 import { StartPosCard } from "@/startbox/StartPosCard";
 import type { Scenario } from "../../model";
@@ -484,7 +485,7 @@ export function SetupPanel({
               ais={ais}
               aiConfig={aiConfig}
               startPosType={setup.startPosType}
-              startPosCount={minimap.startPositions?.length}
+              startPosCount={startPositionCount(minimap)}
               onUpdate={(id, patch) =>
                 edit(
                   rows.map((p) => (p.id === id ? { ...p, ...patch } : p)),
