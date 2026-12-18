@@ -2883,6 +2883,10 @@ msgstr "{effects, plural, one {# ефект вибуху} few {# ефекти в
 msgid "{elapsed} elapsed"
 msgstr "Минуло: {elapsed}"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr ""
+
 #: src/lego/measure.ts
 #, fuzzy
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
@@ -15108,6 +15112,7 @@ msgstr "озвучення брифінгу"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "Озвучення брифінгу"
@@ -16212,6 +16217,10 @@ msgstr "Лише столиця"
 #, fuzzy
 msgid "Capital only (default)"
 msgstr "Лише столиця (типово)"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -34620,6 +34629,7 @@ msgid "Mutators"
 msgstr "Мутатори"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 #, fuzzy
 msgid "Mute {label}"
@@ -41029,6 +41039,7 @@ msgid "Pause"
 msgstr "Пауза"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Pause {label}"
 msgstr "Пауза {label}"
@@ -41643,6 +41654,7 @@ msgid "Play"
 msgstr "Грати"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Play {label}"
 msgstr "Відтворити {label}"
@@ -41759,6 +41771,10 @@ msgstr "Відтворити цю готову анімацію окремо, н
 #, fuzzy
 msgid "Play this project on your own machine"
 msgstr "Грати в цей проєкт на власному комп’ютері"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
+msgstr ""
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -45592,6 +45608,10 @@ msgstr "Відпочинок і ремонт"
 msgid "Restart"
 msgstr ""
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
+msgstr ""
+
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 #, fuzzy
@@ -47521,6 +47541,10 @@ msgstr "Створити облікові записи перед хрономе
 #, fuzzy
 msgid "Seed SQL"
 msgstr "SQL сіда"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -58891,6 +58915,10 @@ msgstr "Ефект сліду"
 msgid "Trajectory choice"
 msgstr "Вибір траєкторії"
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Transform"
@@ -60319,6 +60347,7 @@ msgid "Unmute"
 msgstr "Увімкнути звук"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Unmute {label}"
 msgstr "Увімкнути звук {label}"

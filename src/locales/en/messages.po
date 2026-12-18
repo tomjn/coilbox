@@ -2402,6 +2402,10 @@ msgstr "{effects, plural, one {# explosion effect} other {# explosion effects}}"
 msgid "{elapsed} elapsed"
 msgstr "{elapsed} elapsed"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} of {total}"
+
 #: src/lego/measure.ts
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
 msgstr "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
@@ -12468,6 +12472,7 @@ msgstr "briefing voiceover"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 msgid "Briefing voiceover"
 msgstr "Briefing voiceover"
 
@@ -13385,6 +13390,10 @@ msgstr "Capital only"
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Capital only (default)"
 msgstr "Capital only (default)"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
+msgstr "Captions"
 
 #: src/content/unitFieldNotes.ts
 msgid "Capture speed"
@@ -28673,6 +28682,7 @@ msgid "Mutators"
 msgstr "Mutators"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 msgid "Mute {label}"
 msgstr "Mute {label}"
@@ -33946,6 +33956,7 @@ msgid "Pause"
 msgstr "Pause"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Pause {label}"
 msgstr "Pause {label}"
 
@@ -34456,6 +34467,7 @@ msgid "Play"
 msgstr "Play"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Play {label}"
 msgstr "Play {label}"
 
@@ -34550,6 +34562,10 @@ msgstr "Play this preset on its own, without changing the unit"
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 msgid "Play this project on your own machine"
 msgstr "Play this project on your own machine"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
+msgstr "Play voiceover"
 
 #: src/content/achievements.ts
 msgid "Play your first recorded game."
@@ -37732,6 +37748,10 @@ msgstr "Rest & repair"
 msgid "Restart"
 msgstr "Restart"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
+msgstr "Restart {label}"
+
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 msgid "Restart now"
@@ -39322,6 +39342,10 @@ msgstr "Seed accounts before the timed phase (register)"
 #: src/uberstress/pages/RunPage.tsx
 msgid "Seed SQL"
 msgstr "Seed SQL"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
+msgstr "Seek {label}"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 msgid "seen before"
@@ -48758,6 +48782,10 @@ msgstr "Trail effect"
 msgid "Trajectory choice"
 msgstr "Trajectory choice"
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr "Transcript"
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 msgid "Transform"
 msgstr "Transform"
@@ -49941,6 +49969,7 @@ msgid "Unmute"
 msgstr "Unmute"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Unmute {label}"
 msgstr "Unmute {label}"
 
