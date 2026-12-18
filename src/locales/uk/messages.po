@@ -13803,7 +13803,7 @@ msgid "back"
 msgstr "ззаду"
 
 #: src/campaign/pages/CampaignEditPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BackLink.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -14316,7 +14316,7 @@ msgstr "Хост матчу"
 msgid "Battle founder (optional)"
 msgstr "Хост матчу (необов’язково)"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -26666,7 +26666,7 @@ msgstr "Гра запущена"
 msgid "Game running — settings are frozen until the engine exits."
 msgstr "Гра запущена – налаштування заморожено, доки рушій не завершить роботу."
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Game running…"
@@ -26790,7 +26790,7 @@ msgid "Gameplay"
 msgstr "Ігровий процес"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
@@ -31446,7 +31446,7 @@ msgstr "Перетягування лівою"
 msgid "Left out of the start positions:"
 msgstr "Не враховано в стартових позиціях:"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -31907,7 +31907,7 @@ msgstr "Завантаження каналів…"
 msgid "Loading colour…"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "Loading content…"
 msgstr "Завантаження вмісту…"
@@ -33971,6 +33971,11 @@ msgstr "Місія {position} не має гри чи мапи"
 msgid "Mission {position} has no map"
 msgstr "Місія {position} не має мапи"
 
+#. placeholder {0}: shown.length
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Mission {position} of {0}"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Mission builders"
@@ -35577,7 +35582,7 @@ msgstr "Для цього рушія архівів не знайдено."
 msgid "No archives reported for this map."
 msgstr "Для цієї мапи архівів не повідомлено."
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "No attempts recorded yet."
 msgstr "Спроб ще не записано."
@@ -50750,7 +50755,7 @@ msgstr "Стартові гру й мапу не перевірено щодо �
 msgid "Start here"
 msgstr "Почніть тут"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/home/continue.ts
 #, fuzzy
 msgid "Start mission"

@@ -46,4 +46,18 @@ describe("choosing a difficulty for a campaign run", () => {
 
     screen.getByText(/rest of the campaign/i);
   });
+
+  // In the start bar there is one row and no text under it.
+  it("is one row of buttons when compact, with the note as a tooltip", () => {
+    render(<RunDifficulty compact value="normal" onChange={vi.fn()} />);
+
+    expect(screen.getByRole("radiogroup", { name: "Difficulty" })).toBeTruthy();
+    expect(screen.getByText("Difficulty").className).toBe("sr-only");
+    expect(screen.queryByText(/rest of the campaign/i)).toBeNull();
+    expect(
+      screen
+        .getByRole("radiogroup", { name: "Difficulty" })
+        .getAttribute("title"),
+    ).toMatch(/rest of the campaign/i);
+  });
 });
