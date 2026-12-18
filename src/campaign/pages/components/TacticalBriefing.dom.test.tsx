@@ -163,9 +163,17 @@ describe("the map", () => {
     expect((map() as HTMLElement).style.aspectRatio).toBe("1 / 1");
   });
 
-  it("has its name written in a corner", () => {
+  it("has its name written above it, not over it", () => {
     show();
-    expect(screen.getByTestId("tactical-map-name").textContent).toBe("Tumult");
+    const name = screen.getByTestId("tactical-map-name");
+    expect(name.textContent).toBe("Tumult");
+    // Over the picture it can cover a start area's label (#6309).
+    expect(name.classList.contains("absolute")).toBe(false);
+    expect((map() as HTMLElement).contains(name)).toBe(false);
+    expect(
+      name.compareDocumentPosition(map() as HTMLElement) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("shows a spinner while it loads", () => {
