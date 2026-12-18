@@ -279,6 +279,58 @@ describe("parseCampaignJson - snapshot validation", () => {
     );
     expect(c!.missions[0].snapshot).toEqual(snapshot);
   });
+
+  // Issue #6249.
+  describe("start boxes and map options", () => {
+    const base = {
+      participants: [],
+      mapName: "Comet Catcher",
+      gameName: "BAR",
+      startPosType: 2,
+      modOptionValues: {},
+    };
+    const read = (extra: Record<string, unknown>) =>
+      parseCampaignJson(
+        JSON.stringify({
+          type: "ta",
+          id: "c1",
+          title: "T",
+          missions: [{ id: "m1", title: "M", snapshot: { ...base, ...extra } }],
+        }),
+      )!.missions[0].snapshot;
+
+    it("keeps them through a save and load", () => {
+      const startRects = {
+        "0": { left: 0, top: 0, right: 100, bottom: 100 },
+        "1": { left: 100, top: 100, right: 200, bottom: 200 },
+      };
+      const mapOptionValues = { fog: "1" };
+      const loaded = read({ startRects, mapOptionValues });
+      expect(loaded.startRects).toEqual(startRects);
+      expect(loaded.mapOptionValues).toEqual(mapOptionValues);
+    });
+
+    it("drops malformed boxes and options, and keeps the valid boxes", () => {
+      const loaded = read({
+        startRects: {
+          "0": { left: 0, top: 0, right: 100, bottom: 100 },
+          "1": { left: 50, top: 0, right: 10, bottom: 100 },
+          x: { left: 0, top: 0, right: 100, bottom: 100 },
+        },
+        mapOptionValues: { fog: 1 },
+      });
+      expect(loaded.startRects).toEqual({
+        "0": { left: 0, top: 0, right: 100, bottom: 100 },
+      });
+      expect(loaded).not.toHaveProperty("mapOptionValues");
+    });
+
+    it("adds neither field when the document has none", () => {
+      const loaded = read({ startRects: "nope", mapOptionValues: [] });
+      expect(loaded).not.toHaveProperty("startRects");
+      expect(loaded).not.toHaveProperty("mapOptionValues");
+    });
+  });
 });
 
 // Issue #4516.
