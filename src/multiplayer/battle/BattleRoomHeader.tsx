@@ -246,8 +246,8 @@ export function BattleRoomHeader({
   );
 
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-border p-4">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+    <header className="flex items-center justify-between gap-4 border-b border-border p-4 @max-4xl:flex-col @max-4xl:items-stretch @max-4xl:gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-3 @max-4xl:flex-none">
         <LobbyServerIcon url={serverIconUrl} className="size-6" />
         <div>
           {connectionLabel && (
@@ -344,7 +344,7 @@ export function BattleRoomHeader({
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-4">
+      <div className="flex shrink-0 items-center gap-4 @max-4xl:flex-wrap @max-4xl:gap-y-2">
         <label
           htmlFor="battle-spectate"
           className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground"

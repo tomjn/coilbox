@@ -601,7 +601,7 @@ function BattleRoomPage() {
   }
 
   return (
-    <main className="flex h-full min-h-0 flex-col">
+    <main className="@container flex h-full min-h-0 flex-col">
       <BattleRoomHeader
         battle={battle}
         myStatus={room.myStatus}
@@ -694,10 +694,14 @@ function BattleRoomPage() {
         spectating={room.myStatus ? !room.myStatus.battleStatus.mode : false}
       />
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      {/* A narrow page puts the side panel under the list and chat and scrolls
+          the two together. */}
+      <div className="flex min-h-0 flex-1 overflow-hidden @max-3xl:flex-col @max-3xl:overflow-y-auto">
         <div
           ref={split.columnRef}
-          className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
+          // Stacked, the column keeps a height of its own for the split to divide:
+          // the chat's 22rem floor and room for a few players above it.
+          className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4 @max-3xl:h-[max(100%,40rem)] @max-3xl:flex-none"
         >
           <div
             ref={split.tableRef}
@@ -759,7 +763,7 @@ function BattleRoomPage() {
           />
         </div>
 
-        <aside className="w-[var(--battle-sidebar-width)] shrink-0 space-y-4 overflow-y-auto border-l border-border p-4">
+        <aside className="w-[var(--battle-sidebar-width)] shrink-0 space-y-4 overflow-y-auto border-l border-border p-4 @max-3xl:w-full @max-3xl:overflow-visible @max-3xl:border-t @max-3xl:border-l-0">
           <BattleMapCard
             key={room.contentNonce}
             battle={battle}
