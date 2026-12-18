@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DIFFICULTY_LABEL } from "@/play/scenarioDifficulty";
 import {
@@ -24,15 +24,26 @@ export function RunDifficulty({
   value,
   onChange,
   disabled,
+  compact,
 }: {
   value: Difficulty | undefined;
   onChange: (level: Difficulty) => void;
   disabled?: boolean;
+  /**
+   * One row of buttons for a bar: the label is read aloud but not drawn, and the
+   * note about the rest of the campaign is a tooltip.
+   */
+  compact?: boolean;
 }) {
+  const { t } = useLingui();
   return (
     <div className="flex flex-col gap-2">
       <span
-        className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
+        className={
+          compact
+            ? "sr-only"
+            : "text-xs font-medium uppercase tracking-wide text-muted-foreground"
+        }
         id="campaign-difficulty-label"
       >
         <Trans>Difficulty</Trans>
@@ -42,6 +53,11 @@ export function RunDifficulty({
         value={value ?? DEFAULT_DIFFICULTY}
         onValueChange={(v) => v && onChange(v as Difficulty)}
         aria-labelledby="campaign-difficulty-label"
+        title={
+          compact
+            ? t`Applies to the rest of the campaign. Change it whenever you like.`
+            : undefined
+        }
         className="justify-start gap-2"
         disabled={disabled}
       >
@@ -55,11 +71,13 @@ export function RunDifficulty({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <p className="text-xs text-muted-foreground">
-        <Trans>
-          Applies to the rest of the campaign. Change it whenever you like.
-        </Trans>
-      </p>
+      {!compact && (
+        <p className="text-xs text-muted-foreground">
+          <Trans>
+            Applies to the rest of the campaign. Change it whenever you like.
+          </Trans>
+        </p>
+      )}
     </div>
   );
 }
