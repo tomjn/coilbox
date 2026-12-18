@@ -447,6 +447,29 @@ describe("launchScenario", () => {
     });
   });
 
+  // Issue #6249.
+  it("plays with the setup's start boxes and map options", async () => {
+    const rect = { left: 0, top: 0, right: 100, bottom: 100 };
+    const scenario = build({
+      setup: {
+        gameName: "Splinter Faction test",
+        mapName: "Comet Catcher Redux",
+        startPosType: 2,
+        modOptionValues: {},
+        participants: [you],
+        startRects: { "0": rect },
+        mapOptionValues: { fog: "1" },
+      },
+    });
+
+    const result = await run(scenario, [LOOSE]);
+
+    expect(result.ok && result.config.mapOptions).toEqual({ fog: "1" });
+    expect(result.ok && result.config.allyTeams[0].startRect).toEqual([
+      0, 0, 0.5, 0.5,
+    ]);
+  });
+
   it("restricts nothing when the setup captured nothing", async () => {
     const result = await run(build(), [LOOSE]);
 

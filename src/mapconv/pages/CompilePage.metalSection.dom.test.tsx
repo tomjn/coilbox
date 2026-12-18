@@ -4,7 +4,13 @@
  * table. The table is in the Playability section, after a compile (issue #6118).
  */
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import CompilePage from "./CompilePage";
@@ -185,6 +191,13 @@ describe("the Compile page's Metal and Playability sections", () => {
     ).toBeTruthy();
     expect(screen.queryByRole("columnheader", { name: "Building" })).toBeNull();
 
+    // Compile waits for the map document to be read.
+    await waitFor(() => {
+      expect(
+        (screen.getByRole("button", { name: /^Compile$/ }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
     expect(await screen.findByRole("cell", { name: "mex" })).toBeTruthy();
     expect(
