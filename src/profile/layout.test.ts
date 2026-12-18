@@ -33,6 +33,15 @@ describe("buildLayoutConfig", () => {
     expect(cfg.sidebar?.popover).toBe(true);
   });
 
+  it("collapses the sidebar in a narrow window, with or without a layout block", () => {
+    for (const profile of [base, { ...base, layout: { popover: false } }]) {
+      // bare boolean = locked, so no toggle appears in Appearance settings
+      expect(buildLayoutConfig(profile, null).sidebar?.collapseWhenNarrow).toBe(
+        true,
+      );
+    }
+  });
+
   it("hides the breadcrumb when hideBreadcrumb is set", () => {
     const cfg = buildLayoutConfig(
       { ...base, layout: { hideBreadcrumb: true } },
