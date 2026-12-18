@@ -48,25 +48,33 @@ vi.mock("../campaigns", () => ({
   refreshCampaigns: async () => [],
 }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openDialog }));
-// The window's close request, which Tauri hands to the page and waits on.
-const { closeHandlers, unlisten } = vi.hoisted(() => ({
-  closeHandlers: [] as Array<(event: object) => Promise<void>>,
-  unlisten: vi.fn(),
+// Rust keeps the window open while the page holds it, and hands the page its
+// close request. See `src-tauri/src/before_exit.rs`.
+const { closeHandlers, tauriInvoke, destroy } = vi.hoisted(() => ({
+  closeHandlers: [] as Array<() => Promise<void>>,
+  tauriInvoke: vi.fn(async (command: string, _args?: object) =>
+    command === "before_exit_hold" ? 7 : undefined,
+  ),
+  destroy: vi.fn(async () => {}),
+}));
+vi.mock("@tauri-apps/api/core", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@tauri-apps/api/core")),
+  invoke: tauriInvoke,
+}));
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: async (event: string, handler: () => Promise<void>) => {
+    if (event === "coilbox://before-exit") closeHandlers.push(handler);
+    return () => {};
+  },
 }));
 vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({
-    onCloseRequested: async (handler: (event: object) => Promise<void>) => {
-      closeHandlers.push(handler);
-      return () => {
-        closeHandlers.splice(closeHandlers.indexOf(handler), 1);
-        unlisten();
-      };
-    },
-  }),
+  getCurrentWindow: () => ({ destroy }),
 }));
 const closeRequested = async () => {
-  for (const handler of closeHandlers) await handler({});
+  for (const handler of closeHandlers) await handler();
 };
+const holdCalls = (command: string) =>
+  tauriInvoke.mock.calls.filter(([name]) => name === command);
 vi.mock("@/scenario/scenarios", () => ({
   useScenarios: () => ({ scenarios: [], loading: false }),
 }));
@@ -153,7 +161,8 @@ beforeEach(() => {
   campaignMediaDelete.mockClear();
   campaignImageImport.mockClear();
   drawerOpen.mockClear();
-  unlisten.mockClear();
+  tauriInvoke.mockClear();
+  destroy.mockClear();
   localStorage.clear();
 });
 
@@ -256,23 +265,51 @@ describe("the campaign's accent colour", () => {
     expect(saved().accent).toBe("0 100% 50%");
   });
 
-  it("writes the last colour when the window is asked to close, before it closes", async () => {
+  it("writes the last colour when the window is asked to close, then closes it", async () => {
     vi.useFakeTimers();
     show();
 
     drag("#ff0000");
     expect(campaignSave).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(0));
     await act(() => closeRequested());
 
     expect(campaignSave).toHaveBeenCalledTimes(1);
     expect(saved().accent).toBe("0 100% 50%");
+    expect(destroy).toHaveBeenCalledTimes(1);
   });
 
-  it("stops listening for a close request once the page is left", async () => {
-    show().unmount();
+  // Rust keeps the window open while it is held, so the page holds it only
+  // while there is something to write.
+  it("holds the window only while a colour is waiting to be written", async () => {
+    vi.useFakeTimers();
+    show();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(holdCalls("before_exit_hold")).toHaveLength(0);
 
-    await waitFor(() => expect(unlisten).toHaveBeenCalled());
-    expect(closeHandlers).toHaveLength(0);
+    drag("#110000", "#ff0000");
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(holdCalls("before_exit_hold")).toHaveLength(1);
+    expect(holdCalls("before_exit_release")).toHaveLength(0);
+
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+    expect(holdCalls("before_exit_release")).toEqual([
+      ["before_exit_release", { page: 7 }],
+    ]);
+  });
+
+  it("lets the window go once the page is left and the colour written", async () => {
+    const view = show();
+
+    drag("#ff0000");
+    await waitFor(() => expect(holdCalls("before_exit_hold")).toHaveLength(1));
+    view.unmount();
+
+    await waitFor(() =>
+      expect(holdCalls("before_exit_release")).toHaveLength(1),
+    );
+    expect(campaignSave).toHaveBeenCalledTimes(1);
   });
 
   it("writes the colour before opening the preview", async () => {

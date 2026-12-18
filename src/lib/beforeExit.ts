@@ -1,3 +1,5 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 /**
@@ -6,8 +8,9 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
  * page unmounts. Closing the window or reloading never unmounts anything, and
  * WKWebView fires no `beforeunload`, so these are the signals it does give:
  *
- * - The window's close request, which Tauri hands to the page and waits on, so
- *   the write can finish before the window goes.
+ * - The window's close request. While a page holds the window, Rust keeps it
+ *   open and hands the request to the page, which closes the window once the
+ *   write has finished. See `src-tauri/src/before_exit.rs`.
  * - `pagehide`, which is how the page learns of a reload. Nothing waits for it,
  *   so the write is only started.
  * - The page turning hidden, which covers the same ground when `pagehide` does
@@ -33,26 +36,44 @@ function flushWhenHidden() {
   if (document.visibilityState === "hidden") flushWithoutWaiting();
 }
 
+/** Sent by Rust when the window is asked to close while this page holds it. */
+const CLOSE_REQUESTED = "coilbox://before-exit";
+
+let answering: Promise<unknown> | undefined;
+
+/** Listen for the close request, once, and keep listening. A listener here
+ *  does not hold the window, so it is safe to leave up. */
+function answerCloseRequests(): Promise<unknown> {
+  answering ??= listen(CLOSE_REQUESTED, async () => {
+    await flushBeforeExit();
+    await getCurrentWindow().destroy();
+  });
+  return answering;
+}
+
 function attach(): () => void {
   window.addEventListener("pagehide", flushWithoutWaiting);
   document.addEventListener("visibilitychange", flushWhenHidden);
-  // Listening for the close request makes Tauri hold the window open until the
-  // handler returns, and then close it, so this is only up while something is
-  // registered.
-  let closeListener: Promise<() => void> | undefined;
-  try {
-    closeListener = getCurrentWindow().onCloseRequested(async () => {
-      await flushBeforeExit();
+  // While the hold is open Rust keeps the window, and hands its close request
+  // to this page. The listener goes up first, so a hold always has an answer.
+  const held = answerCloseRequests()
+    .then(() => invoke<number>("before_exit_hold"))
+    .catch((e) => {
+      console.warn("beforeExit: could not hold the window", e);
+      return undefined;
     });
-  } catch {
-    // Not running in Tauri, as in a test.
-  }
   return () => {
     window.removeEventListener("pagehide", flushWithoutWaiting);
     document.removeEventListener("visibilitychange", flushWhenHidden);
-    closeListener
-      ?.then((unlisten) => unlisten())
-      .catch((e) => console.warn("beforeExit: could not stop listening", e));
+    held
+      .then((page) =>
+        page === undefined
+          ? undefined
+          : invoke("before_exit_release", { page }),
+      )
+      .catch((e) =>
+        console.warn("beforeExit: could not release the window", e),
+      );
   };
 }
 
