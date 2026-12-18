@@ -57,11 +57,12 @@ Before you do anything else in the app, prove it is portable:
 1. Check `~/.coilbox-dev/<name>/profile.json` exists before you launch.
 2. After launch, call `plugin:coilbox-profile|profile_load` with the Tauri MCP's `ipc_execute_command`. Its `root` must be your folder, as an absolute path. An empty `root` means the app is on the real profile. Stop it at once and fix the folder.
 
-Three things the copy still shares with the user:
+Four things the copy still shares with the user:
 
 - Content folders. The copy lists the user's real ones, such as `~/.spring`. Anything that writes into a content folder, such as Write skeletons, a download or an engine install, writes into the real folder.
 - The hub sign-in and lobby passwords. These live in the macOS keychain, which portable mode does not redirect, so the instance is signed in to the hub as the user. Do not press a send, publish or upload button.
 - Their existing projects. Delete only what you create.
+- The engine's settings file. A game started from the instance reads and rewrites `springsettings.cfg` in the engine's own folder under `~/.spring/engine`, not one in your profile, because `exclusive_config` names the engine's write folder. So it starts full screen if the user plays full screen, covering their screen, and setting `Fullscreen=0` in your profile changes nothing. Do not start a game from a test instance unless the task needs one.
 
 Start the instance with `COILBOX_DEV_PORTABLE_ROOT=$HOME/.coilbox-dev/<name> bun tauri dev`, and delete the folder when you are done with it. git-safe refuses to launch a built coilbox binary directly. Never run `bun tauri dev` or cargo with `HOME` set to a throwaway folder. In the main checkout `target/` is a link into `~/Library/Caches/mbx/targets/v1/`, so the whole build folder moves into that `HOME`.
 
@@ -70,6 +71,8 @@ Start the instance with `COILBOX_DEV_PORTABLE_ROOT=$HOME/.coilbox-dev/<name> bun
 **A window nobody can see still paints, but does not animate.** If the user is full screen in another app your window stays occluded and `document.visibilityState` is `hidden`. Screenshots are genuine, but CSS transitions never run, so anything that slides in sits at its start position and appears in no shot. Read the DOM for those and say so, rather than taking the screen off the user for a prettier picture.
 
 **Use `webview_execute_js` to read, or to send input events, never to patch the app.** Dispatching synthetic events, such as pointer events on the WebGL canvas to drive a drag, works on the current bridge. With the previous MCP plugin, monkey-patching renderer internals and setting `window.location.hash` both took the app down with a SIGTERM. Nobody has tested whether the bridge does the same, so do neither, and navigate by clicking through the UI with `webview_interact`.
+
+**Native file dialogs can be driven.** An open or save dialog runs in its own `openAndSavePanelService` process, which the Tauri MCP cannot reach. Post key events with CGEvent to that process's PID, such as Cmd+Shift+G, a path and Return.
 
 **Anchor any `pkill` to your own path.** `pkill -f "tauri dev"` matches every checkout on the machine, not yours. Use the absolute path of your own binary and your own vite.
 
