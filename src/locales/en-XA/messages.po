@@ -964,6 +964,11 @@ msgstr ""
 msgid "{0, plural, one {# unit selected} other {# units selected}}"
 msgstr ""
 
+#. placeholder {0}: mission.disabledUnits.length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
+msgstr ""
+
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
 #. placeholder {2}: off.length
@@ -1071,6 +1076,11 @@ msgstr ""
 #. placeholder {0}: added.length
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{0, plural, one {Added a replay to your library} other {Added # replays to your library}}"
+msgstr ""
+
+#. placeholder {0}: opponents(mission).length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {Against # opponent} other {Against # opponents}}"
 msgstr ""
 
 #. placeholder {0}: missions.length
@@ -9790,6 +9800,10 @@ msgstr ""
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "Against"
+msgstr ""
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "Against {named}"
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
@@ -52844,6 +52858,10 @@ msgstr ""
 
 #: src/runlite/pages/components/NodeOverlays.tsx
 msgid "you only · unlocks units"
+msgstr ""
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "You play {side}"
 msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx

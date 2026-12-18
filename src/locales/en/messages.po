@@ -964,6 +964,11 @@ msgstr "{0, plural, one {# unit made} other {# units made}}"
 msgid "{0, plural, one {# unit selected} other {# units selected}}"
 msgstr "{0, plural, one {# unit selected} other {# units selected}}"
 
+#. placeholder {0}: mission.disabledUnits.length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
+msgstr "{0, plural, one {# unit withheld} other {# units withheld}}"
+
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
 #. placeholder {2}: off.length
@@ -1072,6 +1077,11 @@ msgstr "{0, plural, one {Added # feature.} other {Added # features.}}"
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{0, plural, one {Added a replay to your library} other {Added # replays to your library}}"
 msgstr "{0, plural, one {Added a replay to your library} other {Added # replays to your library}}"
+
+#. placeholder {0}: opponents(mission).length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {Against # opponent} other {Against # opponents}}"
+msgstr "{0, plural, one {Against # opponent} other {Against # opponents}}"
 
 #. placeholder {0}: missions.length
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -9792,6 +9802,10 @@ msgstr "After the unit has stood still without aiming or firing for a while, eac
 #: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "Against"
 msgstr "Against"
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "Against {named}"
+msgstr "Against {named}"
 
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/components/AiRecordSection.tsx
@@ -52846,6 +52860,10 @@ msgstr "you only · per-team"
 #: src/runlite/pages/components/NodeOverlays.tsx
 msgid "you only · unlocks units"
 msgstr "you only · unlocks units"
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "You play {side}"
+msgstr "You play {side}"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 msgid "You retreat, hull scarred."
