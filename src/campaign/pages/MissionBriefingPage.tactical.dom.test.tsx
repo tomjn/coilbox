@@ -65,9 +65,6 @@ vi.mock("./components/Briefing", () => ({
     <div>{children}</div>
   ),
 }));
-vi.mock("./components/MissionMediaFields", () => ({
-  MissionMediaPlayer: () => null,
-}));
 vi.mock("../../content/pages/components/ReplayHistoryList", () => ({
   ReplayHistoryList: () => <div />,
 }));

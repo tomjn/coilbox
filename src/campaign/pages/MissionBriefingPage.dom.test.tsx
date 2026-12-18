@@ -113,9 +113,6 @@ vi.mock("./components/RunDifficulty", () => ({
 vi.mock("./components/PhaseCard", () => ({ PhaseCard: stub("phase") }));
 vi.mock("./components/Briefing", () => ({ BriefingProse: stub("prose") }));
 vi.mock("./components/CampaignImage", () => ({ CampaignImage: stub("img") }));
-vi.mock("./components/MissionMediaFields", () => ({
-  MissionMediaPlayer: () => null,
-}));
 vi.mock("../../content/pages/components/ReplayHistoryList", () => ({
   ReplayHistoryList: (props: { match: (p: ReplayProvenance) => boolean }) => {
     h.match = props.match;

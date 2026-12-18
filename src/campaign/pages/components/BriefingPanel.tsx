@@ -11,7 +11,6 @@ import type {
 } from "../../model";
 import { BriefingProse } from "./Briefing";
 import { BriefingFacts } from "./BriefingFacts";
-import { MissionMediaPlayer } from "./MissionMediaFields";
 import { SpeakerLine } from "./SpeakerLine";
 import { linesWithText, TranscriptLink } from "./TranscriptDrawer";
 import type { Voiceover } from "./useVoiceover";
@@ -36,7 +35,7 @@ export function shownCaption(
 /**
  * What a briefing says in words, for every layout that has a panel: the
  * mission's title and subtitle, the briefing text (or the script's lines in its
- * place), the voiceover player, the cutscene, the objectives and the facts. A
+ * place), the voiceover player, the objectives and the facts. A
  * layout adds its own parts through `afterObjectives`, and takes the caption
  * out of the panel with `captionInPanel={false}` to draw it elsewhere.
  */
@@ -136,12 +135,6 @@ export function BriefingPanel({
           )}
         </div>
       )}
-
-      <MissionMediaPlayer
-        campaignId={campaign.id}
-        cutscene={mission.cutscene}
-        cutscenePlayback={mission.cutscenePlayback}
-      />
 
       {/* A blank row is kept in the stored mission so the editor never
           deletes a placeholder out from under whoever is typing (issue

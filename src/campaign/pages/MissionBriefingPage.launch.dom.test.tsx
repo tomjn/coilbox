@@ -93,9 +93,6 @@ vi.mock("./components/PhaseCard", () => ({
     <div>{children}</div>
   ),
 }));
-vi.mock("./components/MissionMediaFields", () => ({
-  MissionMediaPlayer: () => null,
-}));
 vi.mock("./components/RunDifficulty", () => ({
   RunDifficulty: ({ disabled }: { disabled?: boolean }) => (
     <button type="button" data-testid="difficulty" disabled={disabled} />

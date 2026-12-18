@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Button, buttonVariants, cn, useHideSidebar } from "@picoframe/frame";
 import { Loader2, Lock, Play, RotateCcw, Skull, Trophy } from "lucide-react";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { invalidateMapPreview } from "../../content/config";
@@ -11,6 +11,7 @@ import { accentProps } from "../accent";
 import { missionBriefingLayout } from "../briefing";
 import { useCampaignProgress, useCampaigns } from "../campaigns";
 import { useStoredCaptions } from "../captionsSetting";
+import { cutsceneOpensByItself, markCutsceneOpened } from "../cutscene";
 import type { CampaignGameOrigin } from "../gameCampaigns";
 import { CampaignMapView } from "../map/CampaignMapView";
 import { useCampaignMap } from "../map/useCampaignMap";
@@ -32,6 +33,7 @@ import {
   useBuilderOn,
   useCampaignLock,
 } from "./components/CampaignLockNotice";
+import { CutscenePlayer } from "./components/CutscenePlayer";
 import {
   MissionMapBackground,
   MissionMapSideGraphic,
@@ -357,7 +359,8 @@ function MissionStage({
 
 /**
  * The briefing and its frame. The voiceover is owned here, above both, so the
- * page has one audio element and one clock. Leaving the briefing for another
+ * page has one audio element and one clock. The cutscene is opened from here
+ * too, because the two take turns. Leaving the briefing for another
  * phase unmounts it, which pauses it, and Start pauses it before the mission
  * begins.
  */
@@ -373,7 +376,28 @@ function BriefingPhase({
   run: ReturnType<typeof useMissionRun>;
 }) {
   const url = useCampaignImage(campaign.id, mission.voiceover);
-  const voiceover = useVoiceover(url, mission.voiceoverPlayback);
+  const cutsceneUrl = useCampaignImage(campaign.id, mission.cutscene);
+  const { progress } = useCampaignProgress();
+  // "auto" opened by itself on arrival, "button" was asked for.
+  const [cutscene, setCutscene] = useState<"closed" | "auto" | "button">(() =>
+    cutsceneOpensByItself(campaign, mission, progress) ? "auto" : "closed",
+  );
+  // The scan can still put the install gate here in the briefing's place, so a
+  // cutscene that opens by itself waits for it.
+  const showing =
+    cutscene === "button" || (cutscene === "auto" && !run.scanLoading)
+      ? cutsceneUrl
+      : undefined;
+  useEffect(() => {
+    if (showing) markCutsceneOpened(campaign.id, mission.id);
+  }, [showing, campaign.id, mission.id]);
+  // Held back while a cutscene that opened by itself is still to finish.
+  const voiceover = useVoiceover(
+    url,
+    cutscene === "auto"
+      ? { ...mission.voiceoverPlayback, autoplay: false }
+      : mission.voiceoverPlayback,
+  );
   const [captions, setCaptions] = useStoredCaptions();
   const layout = missionBriefingLayout(campaign, mission);
   // Held here because Skip briefing is in the frame's start bar.
@@ -386,12 +410,17 @@ function BriefingPhase({
   useEffect(() => {
     if (busy) pause();
   }, [busy, pause]);
+  const watchCutscene = () => {
+    pause();
+    setCutscene("button");
+  };
   return (
     <BriefingFrame
       campaign={campaign}
       mission={mission}
       run={run}
       onStart={pause}
+      onWatchCutscene={cutsceneUrl ? watchCutscene : undefined}
       kept={url ? <VoiceoverAudio voiceover={voiceover} src={url} /> : null}
       skip={
         layout === "transmission" && transmission
@@ -423,6 +452,16 @@ function BriefingPhase({
           voiceover={url ? voiceover : undefined}
           captions={captions}
           onCaptionsChange={setCaptions}
+        />
+      )}
+      {showing && (
+        <CutscenePlayer
+          campaign={campaign}
+          mission={mission}
+          src={showing}
+          captions={captions}
+          onCaptionsChange={setCaptions}
+          onClose={() => setCutscene("closed")}
         />
       )}
     </BriefingFrame>

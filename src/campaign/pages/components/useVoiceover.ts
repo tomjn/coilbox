@@ -8,13 +8,13 @@ import {
 import type { MediaPlayback } from "../../model";
 import { CUE_DEFAULTS, resolvePlayback } from "./MediaPlayer";
 
-/** What {@link useVoiceover} gives the player, the captions and the page. */
-export interface Voiceover {
-  /** For the one `<audio>` element, which {@link VoiceoverAudio} renders. */
-  ref: RefObject<HTMLAudioElement | null>;
+/** What {@link useCueMedia} gives a player, its captions and the page. */
+export interface CueMedia<T extends HTMLMediaElement = HTMLMediaElement> {
+  /** For the one element these drive. */
+  ref: RefObject<T | null>;
   playing: boolean;
   muted: boolean;
-  /** Seconds into the audio. Read on every animation frame while it plays. */
+  /** Seconds into the media. Read on every animation frame while it plays. */
   time: number;
   /** Seconds, or 0 until the element knows. */
   duration: number;
@@ -28,25 +28,27 @@ export interface Voiceover {
   blocked: boolean;
 }
 
+/** The voiceover's, for the one `<audio>` element {@link VoiceoverAudio} renders. */
+export type Voiceover = CueMedia<HTMLAudioElement>;
+
 /** A play() that was cut short by a pause() is not a refusal. */
 function isAbort(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
 /**
- * The briefing's voiceover. It owns the one audio element on the page and
- * everything else reads what it returns, so the player, the captions and any
- * later layout share one clock.
+ * Drives one `<audio>` or `<video>` cue. Everything else reads what it returns,
+ * so the player, the captions and any later layout share one clock.
  *
  * With `autoplay` on it asks the element to play on arrival. When the webview
  * refuses, `blocked` turns true and the player shows a Play button. It never
  * starts the sound muted in its place.
  */
-export function useVoiceover(
+export function useCueMedia<T extends HTMLMediaElement>(
   src: string | undefined,
   playback: MediaPlayback | undefined,
-): Voiceover {
-  const ref = useRef<HTMLAudioElement>(null);
+): CueMedia<T> {
+  const ref = useRef<T>(null);
   const {
     autoplay,
     loop,
@@ -128,7 +130,7 @@ export function useVoiceover(
     return () => cancelAnimationFrame(frame);
   }, [playing]);
 
-  const play = useCallback((el: HTMLAudioElement) => {
+  const play = useCallback((el: T) => {
     Promise.resolve(el.play()).then(
       () => setBlocked(false),
       (error) => {
@@ -186,4 +188,14 @@ export function useVoiceover(
     pause,
     blocked,
   };
+}
+
+/**
+ * The briefing's voiceover. It owns the one audio element on the page.
+ */
+export function useVoiceover(
+  src: string | undefined,
+  playback: MediaPlayback | undefined,
+): Voiceover {
+  return useCueMedia<HTMLAudioElement>(src, playback);
 }

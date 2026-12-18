@@ -2903,6 +2903,7 @@ msgstr "{effects, plural, other {# 个爆炸效果}}"
 msgid "{elapsed} elapsed"
 msgstr "已用时间：{elapsed}"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "{elapsed} of {total}"
 msgstr ""
@@ -15161,7 +15162,6 @@ msgstr "简报旁白"
 
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/TransmissionPanel.tsx
 #, fuzzy
 msgid "Briefing voiceover"
@@ -16273,6 +16273,7 @@ msgstr "仅首都"
 msgid "Capital only (default)"
 msgstr "仅首都（默认）"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
@@ -29857,8 +29858,8 @@ msgstr "内部名称"
 msgid "intro cutscene"
 msgstr "开场动画"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #, fuzzy
 msgid "Intro cutscene"
 msgstr "开场动画"
@@ -34746,6 +34747,7 @@ msgstr "变异器归档"
 msgid "Mutators"
 msgstr "变异器"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
@@ -41174,6 +41176,7 @@ msgstr "巡逻"
 msgid "Pause"
 msgstr "暂停"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41789,6 +41792,7 @@ msgstr "板片"
 msgid "Play"
 msgstr "游玩"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41841,6 +41845,10 @@ msgstr "使用阵营"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
 msgid "Play backdrop video"
+msgstr ""
+
+#: src/campaign/pages/components/CutscenePlayer.tsx
+msgid "Play cutscene"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -47700,6 +47708,7 @@ msgstr "在计时阶段前创建种子账号（register）"
 msgid "Seed SQL"
 msgstr "种子 SQL"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Seek {label}"
 msgstr ""
@@ -49917,6 +49926,7 @@ msgstr ""
 msgid "Skins"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
 msgid "Skip"
 msgstr "跳过"
@@ -60556,6 +60566,7 @@ msgstr "未匹配"
 msgid "Unmute"
 msgstr "取消静音"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -61836,6 +61847,10 @@ msgstr "观看"
 #, fuzzy
 msgid "Watch anyway"
 msgstr "仍然观看"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Watch cutscene"
+msgstr ""
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy
