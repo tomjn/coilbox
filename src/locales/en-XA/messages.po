@@ -2422,6 +2422,7 @@ msgstr ""
 msgid "{elapsed} elapsed"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "{elapsed} of {total}"
 msgstr ""
@@ -12520,7 +12521,6 @@ msgstr ""
 
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/TransmissionPanel.tsx
 msgid "Briefing voiceover"
 msgstr ""
@@ -13445,6 +13445,7 @@ msgstr ""
 msgid "Capital only (default)"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
@@ -24736,8 +24737,8 @@ msgstr ""
 msgid "intro cutscene"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 msgid "Intro cutscene"
 msgstr ""
 
@@ -28798,6 +28799,7 @@ msgstr ""
 msgid "Mutators"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
@@ -34090,6 +34092,7 @@ msgstr ""
 msgid "Pause"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Pause {label}"
@@ -34601,6 +34604,7 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Play {label}"
@@ -34644,6 +34648,10 @@ msgstr ""
 
 #: src/campaign/pages/components/StageBackdrop.tsx
 msgid "Play backdrop video"
+msgstr ""
+
+#: src/campaign/pages/components/CutscenePlayer.tsx
+msgid "Play cutscene"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -39500,6 +39508,7 @@ msgstr ""
 msgid "Seed SQL"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Seek {label}"
 msgstr ""
@@ -41347,6 +41356,7 @@ msgstr ""
 msgid "Skins"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
 msgid "Skip"
 msgstr ""
@@ -50177,6 +50187,7 @@ msgstr ""
 msgid "Unmute"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Unmute {label}"
@@ -51258,6 +51269,10 @@ msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 msgid "Watch anyway"
+msgstr ""
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Watch cutscene"
 msgstr ""
 
 #: src/placement/LayoutControls.tsx

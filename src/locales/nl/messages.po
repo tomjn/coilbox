@@ -2904,6 +2904,7 @@ msgstr "{effects, plural, one {# explosie-effect} other {# explosie-effecten}}"
 msgid "{elapsed} elapsed"
 msgstr "{elapsed} verstreken"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "{elapsed} of {total}"
 msgstr ""
@@ -15162,7 +15163,6 @@ msgstr "voice-over van briefing"
 
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/TransmissionPanel.tsx
 #, fuzzy
 msgid "Briefing voiceover"
@@ -16275,6 +16275,7 @@ msgstr "Alleen hoofdstad"
 msgid "Capital only (default)"
 msgstr "Alleen hoofdstad (standaard)"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
@@ -29866,8 +29867,8 @@ msgstr "Interne naam"
 msgid "intro cutscene"
 msgstr "intro-tussenfilmpje"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #, fuzzy
 msgid "Intro cutscene"
 msgstr "Intro-tussenfilmpje"
@@ -34758,6 +34759,7 @@ msgstr "Mutatorarchief"
 msgid "Mutators"
 msgstr "Mutators"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
@@ -41190,6 +41192,7 @@ msgstr "Patrouilleren"
 msgid "Pause"
 msgstr "Pauzeren"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41805,6 +41808,7 @@ msgstr "Platen"
 msgid "Play"
 msgstr "Spelen"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41857,6 +41861,10 @@ msgstr "Spelen als"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
 msgid "Play backdrop video"
+msgstr ""
+
+#: src/campaign/pages/components/CutscenePlayer.tsx
+msgid "Play cutscene"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -47722,6 +47730,7 @@ msgstr "Accounts aanmaken vóór de getimede fase (register)"
 msgid "Seed SQL"
 msgstr "Seed-SQL"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Seek {label}"
 msgstr ""
@@ -49943,6 +49952,7 @@ msgstr ""
 msgid "Skins"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
 #, fuzzy
 msgid "Skip"
@@ -60587,6 +60597,7 @@ msgstr "Niet gekoppeld"
 msgid "Unmute"
 msgstr "Dempen opheffen"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -61867,6 +61878,10 @@ msgstr "Bekijken"
 #, fuzzy
 msgid "Watch anyway"
 msgstr "Toch bekijken"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Watch cutscene"
+msgstr ""
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy

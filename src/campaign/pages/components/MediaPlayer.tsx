@@ -248,65 +248,6 @@ export function CampaignVideo({
   );
 }
 
-/**
- * A controllable campaign audio clip (mission voiceover) — a slim bar with the same
- * pause/play + mute/unmute controls. No scrubber by design; audio here is a short
- * briefing cue, not a media file to seek. Autoplay honours the (muted) resolved
- * config; browsers block audible autoplay regardless.
- */
-export function CampaignAudio({
-  src,
-  playback,
-  label,
-}: {
-  src: string;
-  playback?: MediaPlayback;
-  label: string;
-}) {
-  const { t } = useLingui();
-  const ref = useRef<HTMLAudioElement>(null);
-  const resolved = resolvePlayback(playback, CUE_DEFAULTS);
-  const { playing, muted, togglePlay, toggleMute } = useMediaControls(
-    ref,
-    resolved.muted,
-  );
-  return (
-    <div className="flex items-center gap-2 rounded-md border border-border/50 bg-muted/30 p-1.5">
-      {/* biome-ignore lint/a11y/useMediaCaption: author-supplied voiceover has no caption track */}
-      <audio
-        ref={ref}
-        src={playableMediaUrl(src)}
-        autoPlay={resolved.autoplay}
-        loop={resolved.loop}
-        aria-label={label}
-      />
-      <Button
-        size="icon"
-        variant="ghost"
-        className="size-9"
-        onClick={togglePlay}
-        aria-label={playing ? t`Pause ${label}` : t`Play ${label}`}
-      >
-        {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
-      </Button>
-      <Button
-        size="icon"
-        variant="ghost"
-        className="size-9"
-        onClick={toggleMute}
-        aria-label={muted ? t`Unmute ${label}` : t`Mute ${label}`}
-      >
-        {muted ? (
-          <VolumeX className="size-4" />
-        ) : (
-          <Volume2 className="size-4" />
-        )}
-      </Button>
-      <span className="truncate text-xs text-muted-foreground">{label}</span>
-    </div>
-  );
-}
-
 /** One labelled switch row, matching the map-preview tuning panel's style. */
 function SwitchRow({
   label,

@@ -2903,6 +2903,7 @@ msgstr "{effects, plural, one {# ефект вибуху} few {# ефекти в
 msgid "{elapsed} elapsed"
 msgstr "Минуло: {elapsed}"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "{elapsed} of {total}"
 msgstr ""
@@ -15161,7 +15162,6 @@ msgstr "озвучення брифінгу"
 
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/TransmissionPanel.tsx
 #, fuzzy
 msgid "Briefing voiceover"
@@ -16273,6 +16273,7 @@ msgstr "Лише столиця"
 msgid "Capital only (default)"
 msgstr "Лише столиця (типово)"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
@@ -29857,8 +29858,8 @@ msgstr "Внутрішня назва"
 msgid "intro cutscene"
 msgstr "вступний ролик"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #, fuzzy
 msgid "Intro cutscene"
 msgstr "Вступний ролик"
@@ -34746,6 +34747,7 @@ msgstr "Архів мутатора"
 msgid "Mutators"
 msgstr "Мутатори"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
@@ -41174,6 +41176,7 @@ msgstr "Патрулювати"
 msgid "Pause"
 msgstr "Пауза"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41789,6 +41792,7 @@ msgstr "Плити"
 msgid "Play"
 msgstr "Грати"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41841,6 +41845,10 @@ msgstr "Грати за"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
 msgid "Play backdrop video"
+msgstr ""
+
+#: src/campaign/pages/components/CutscenePlayer.tsx
+msgid "Play cutscene"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -47700,6 +47708,7 @@ msgstr "Створити облікові записи перед хрономе
 msgid "Seed SQL"
 msgstr "SQL сіда"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Seek {label}"
 msgstr ""
@@ -49917,6 +49926,7 @@ msgstr ""
 msgid "Skins"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
 msgid "Skip"
 msgstr "Пропустити"
@@ -60556,6 +60566,7 @@ msgstr "Не зіставлено"
 msgid "Unmute"
 msgstr "Увімкнути звук"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -61836,6 +61847,10 @@ msgstr "Дивитися"
 #, fuzzy
 msgid "Watch anyway"
 msgstr "Усе одно дивитися"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Watch cutscene"
+msgstr ""
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy

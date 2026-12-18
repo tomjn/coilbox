@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Drawer } from "@picoframe/frame";
-import { History, Play } from "lucide-react";
+import { Film, History, Play } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ReplayHistoryList } from "../../../content/pages/components/ReplayHistoryList";
@@ -24,7 +24,7 @@ import { RunDifficulty } from "./RunDifficulty";
  * What every briefing layout shares: a top line saying which campaign and which
  * mission this is, the layout's own panel (`children`), the reasons Start might
  * not work, and a bar pinned to the bottom of the page holding the difficulty
- * choice, the battle history and Start. The panel scrolls inside itself, so the
+ * choice, the battle history, the cutscene and Start. The panel scrolls inside itself, so the
  * bar stays where it is however long the briefing is.
  */
 export function BriefingFrame({
@@ -34,6 +34,7 @@ export function BriefingFrame({
   onStart,
   kept,
   skip,
+  onWatchCutscene,
   children,
 }: {
   campaign: Campaign;
@@ -46,6 +47,8 @@ export function BriefingFrame({
   /** A layout that delivers the briefing a piece at a time offers Skip briefing
    * in the start bar. */
   skip?: SkipBriefing;
+  /** Absent when the mission has no cutscene. */
+  onWatchCutscene?: () => void;
   children: ReactNode;
 }) {
   const { t } = useLingui();
@@ -89,6 +92,7 @@ export function BriefingFrame({
         run={run}
         onStart={onStart}
         skip={skip}
+        onWatchCutscene={onWatchCutscene}
       />
     </div>
   );
@@ -153,12 +157,14 @@ function StartBar({
   run,
   onStart,
   skip,
+  onWatchCutscene,
 }: {
   campaign: Campaign;
   mission: CampaignMission;
   run: ReturnType<typeof useMissionRun>;
   onStart?: () => void;
   skip?: SkipBriefing;
+  onWatchCutscene?: () => void;
 }) {
   const { t } = useLingui();
   const { target } = usePreferredTarget();
@@ -231,6 +237,18 @@ function StartBar({
           emptyLabel={t`No attempts recorded yet.`}
         />
       </Drawer>
+      {onWatchCutscene && (
+        <Button
+          data-watch-cutscene
+          type="button"
+          variant="ghost"
+          onClick={onWatchCutscene}
+          disabled={busy}
+        >
+          <Film className="size-4" aria-hidden />
+          <Trans>Watch cutscene</Trans>
+        </Button>
+      )}
       {skip && (
         <Button
           type="button"

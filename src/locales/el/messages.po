@@ -2904,6 +2904,7 @@ msgstr "{effects, plural, one {# εφέ έκρηξης} other {# εφέ έκρη
 msgid "{elapsed} elapsed"
 msgstr "Πέρασαν {elapsed}"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "{elapsed} of {total}"
 msgstr ""
@@ -15162,7 +15163,6 @@ msgstr "εκφώνηση ενημέρωσης αποστολής"
 
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/TransmissionPanel.tsx
 #, fuzzy
 msgid "Briefing voiceover"
@@ -16275,6 +16275,7 @@ msgstr "Μόνο πρωτεύουσα"
 msgid "Capital only (default)"
 msgstr "Μόνο πρωτεύουσα (προεπιλογή)"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
@@ -29866,8 +29867,8 @@ msgstr "Εσωτερικό όνομα"
 msgid "intro cutscene"
 msgstr "εισαγωγική cutscene"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #, fuzzy
 msgid "Intro cutscene"
 msgstr "Εισαγωγική cutscene"
@@ -34758,6 +34759,7 @@ msgstr "Αρχειοθήκη mutator"
 msgid "Mutators"
 msgstr "Mutators"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
@@ -41190,6 +41192,7 @@ msgstr "Περιπολία"
 msgid "Pause"
 msgstr "Παύση"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41805,6 +41808,7 @@ msgstr "Πλάκες"
 msgid "Play"
 msgstr "Παιχνίδι"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41857,6 +41861,10 @@ msgstr "Παιχνίδι ως"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
 msgid "Play backdrop video"
+msgstr ""
+
+#: src/campaign/pages/components/CutscenePlayer.tsx
+msgid "Play cutscene"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -47722,6 +47730,7 @@ msgstr "Προετοιμασία λογαριασμών πριν από τη χ�
 msgid "Seed SQL"
 msgstr "SQL προετοιμασίας"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Seek {label}"
 msgstr ""
@@ -49943,6 +49952,7 @@ msgstr ""
 msgid "Skins"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
 #, fuzzy
 msgid "Skip"
@@ -60587,6 +60597,7 @@ msgstr "Χωρίς αντιστοίχιση"
 msgid "Unmute"
 msgstr "Κατάργηση σίγασης"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -61867,6 +61878,10 @@ msgstr "Παρακολούθηση"
 #, fuzzy
 msgid "Watch anyway"
 msgstr "Παρακολούθηση παρ’ όλα αυτά"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Watch cutscene"
+msgstr ""
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy

@@ -2904,6 +2904,7 @@ msgstr "{effects, plural, one {# explosionseffekt} other {# explosionseffekter}}
 msgid "{elapsed} elapsed"
 msgstr "{elapsed} har gått"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "{elapsed} of {total}"
 msgstr ""
@@ -15162,7 +15163,6 @@ msgstr "berättarröst i orienteringen"
 
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/TransmissionPanel.tsx
 #, fuzzy
 msgid "Briefing voiceover"
@@ -16275,6 +16275,7 @@ msgstr "Bara huvudstad"
 msgid "Capital only (default)"
 msgstr "Bara huvudstad (standard)"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
@@ -29866,8 +29867,8 @@ msgstr "Internt namn"
 msgid "intro cutscene"
 msgstr "inledande mellansekvens"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #, fuzzy
 msgid "Intro cutscene"
 msgstr "Inledande mellansekvens"
@@ -34758,6 +34759,7 @@ msgstr "Mutatorarkiv"
 msgid "Mutators"
 msgstr "Mutatorer"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
@@ -41190,6 +41192,7 @@ msgstr "Patrullera"
 msgid "Pause"
 msgstr "Paus"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41805,6 +41808,7 @@ msgstr "Plattor"
 msgid "Play"
 msgstr "Spela"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41857,6 +41861,10 @@ msgstr "Spela som"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
 msgid "Play backdrop video"
+msgstr ""
+
+#: src/campaign/pages/components/CutscenePlayer.tsx
+msgid "Play cutscene"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -47722,6 +47730,7 @@ msgstr "Skapa konton före den tidsmätta fasen (register)"
 msgid "Seed SQL"
 msgstr "SQL för startdata"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Seek {label}"
 msgstr ""
@@ -49943,6 +49952,7 @@ msgstr ""
 msgid "Skins"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
 #, fuzzy
 msgid "Skip"
@@ -60587,6 +60597,7 @@ msgstr "Inte kopplad"
 msgid "Unmute"
 msgstr "Häv tystning"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -61867,6 +61878,10 @@ msgstr "Titta"
 #, fuzzy
 msgid "Watch anyway"
 msgstr "Titta ändå"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Watch cutscene"
+msgstr ""
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy

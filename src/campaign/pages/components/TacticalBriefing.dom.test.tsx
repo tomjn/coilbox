@@ -43,7 +43,6 @@ vi.mock("./Briefing", () => ({
     <div>{children}</div>
   ),
 }));
-vi.mock("./MissionMediaFields", () => ({ MissionMediaPlayer: () => null }));
 vi.mock("./VoiceoverPlayer", () => ({ VoiceoverPlayer: () => null }));
 
 const { TacticalBriefing } = await import("./TacticalBriefing");

@@ -2422,6 +2422,7 @@ msgstr "{effects, plural, one {# explosion effect} other {# explosion effects}}"
 msgid "{elapsed} elapsed"
 msgstr "{elapsed} elapsed"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "{elapsed} of {total}"
 msgstr "{elapsed} of {total}"
@@ -12521,7 +12522,6 @@ msgstr "briefing voiceover"
 
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/TransmissionPanel.tsx
 msgid "Briefing voiceover"
 msgstr "Briefing voiceover"
@@ -13446,6 +13446,7 @@ msgstr "Capital only"
 msgid "Capital only (default)"
 msgstr "Capital only (default)"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
@@ -24737,8 +24738,8 @@ msgstr "Internal name"
 msgid "intro cutscene"
 msgstr "intro cutscene"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 msgid "Intro cutscene"
 msgstr "Intro cutscene"
 
@@ -28799,6 +28800,7 @@ msgstr "Mutator archive"
 msgid "Mutators"
 msgstr "Mutators"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
@@ -34091,6 +34093,7 @@ msgstr "Patrol"
 msgid "Pause"
 msgstr "Pause"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Pause {label}"
@@ -34602,6 +34605,7 @@ msgstr "Plates"
 msgid "Play"
 msgstr "Play"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Play {label}"
@@ -34646,6 +34650,10 @@ msgstr "Play as"
 #: src/campaign/pages/components/StageBackdrop.tsx
 msgid "Play backdrop video"
 msgstr "Play backdrop video"
+
+#: src/campaign/pages/components/CutscenePlayer.tsx
+msgid "Play cutscene"
+msgstr "Play cutscene"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 msgid "Play in reverse"
@@ -39501,6 +39509,7 @@ msgstr "Seed accounts before the timed phase (register)"
 msgid "Seed SQL"
 msgstr "Seed SQL"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Seek {label}"
 msgstr "Seek {label}"
@@ -41348,6 +41357,7 @@ msgstr "skin.zip is {size}, which is larger than a skin may be ({limit})."
 msgid "Skins"
 msgstr "Skins"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
 msgid "Skip"
 msgstr "Skip"
@@ -50178,6 +50188,7 @@ msgstr "Unmatched"
 msgid "Unmute"
 msgstr "Unmute"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Unmute {label}"
@@ -51260,6 +51271,10 @@ msgstr "Watch"
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 msgid "Watch anyway"
 msgstr "Watch anyway"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Watch cutscene"
+msgstr "Watch cutscene"
 
 #: src/placement/LayoutControls.tsx
 msgid "Watch it go up"

@@ -2903,6 +2903,7 @@ msgstr "{effects, plural, other {爆発エフェクト # 個}}"
 msgid "{elapsed} elapsed"
 msgstr "経過時間：{elapsed}"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "{elapsed} of {total}"
 msgstr ""
@@ -15161,7 +15162,6 @@ msgstr "ブリーフィングのナレーション"
 
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/TransmissionPanel.tsx
 #, fuzzy
 msgid "Briefing voiceover"
@@ -16273,6 +16273,7 @@ msgstr "首都のみ"
 msgid "Capital only (default)"
 msgstr "首都のみ（デフォルト）"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
@@ -29857,8 +29858,8 @@ msgstr "内部名"
 msgid "intro cutscene"
 msgstr "オープニングムービー"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
-#: src/campaign/pages/components/MissionMediaFields.tsx
 #, fuzzy
 msgid "Intro cutscene"
 msgstr "オープニングムービー"
@@ -34746,6 +34747,7 @@ msgstr "ミューテーターアーカイブ"
 msgid "Mutators"
 msgstr "ミューテーター"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
@@ -41174,6 +41176,7 @@ msgstr "パトロール"
 msgid "Pause"
 msgstr "一時停止"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41789,6 +41792,7 @@ msgstr "プレート"
 msgid "Play"
 msgstr "プレイ"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -41841,6 +41845,10 @@ msgstr "使用勢力"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
 msgid "Play backdrop video"
+msgstr ""
+
+#: src/campaign/pages/components/CutscenePlayer.tsx
+msgid "Play cutscene"
 msgstr ""
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -47700,6 +47708,7 @@ msgstr "計測フェーズの前にアカウントを作成（register）"
 msgid "Seed SQL"
 msgstr "シード SQL"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Seek {label}"
 msgstr ""
@@ -49917,6 +49926,7 @@ msgstr ""
 msgid "Skins"
 msgstr ""
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
 msgid "Skip"
 msgstr "スキップ"
@@ -60556,6 +60566,7 @@ msgstr "未照合"
 msgid "Unmute"
 msgstr "ミュート解除"
 
+#: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
@@ -61836,6 +61847,10 @@ msgstr "観戦"
 #, fuzzy
 msgid "Watch anyway"
 msgstr "それでも観戦"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Watch cutscene"
+msgstr ""
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy

@@ -8,59 +8,15 @@ import { describeError } from "@/i18n/uiError";
 import { AUDIO_EXTS, VIDEO_EXTS } from "../../../lib/assetUrl";
 import { playableMediaUrl } from "../../../lib/mediaStream";
 import { campaignMediaImport } from "../../bindings";
-import type { MediaPlayback, MediaRef } from "../../model";
+import type { MediaRef } from "../../model";
 import { useCampaignImage } from "../../panorama";
 import { ArchiveMediaImportButton } from "./ArchiveMediaImportButton";
-import { CampaignAudio, CampaignVideo, CUE_DEFAULTS } from "./MediaPlayer";
 
 /**
  * Audio/video widgets for missions. Unlike images, AV is copied verbatim into the
  * campaign's `media/<id>/` folder ({@link campaignMediaImport}) and played straight
- * from the `coilbox://` protocol — never re-encoded or inlined as a data URI. Shared
- * by the mission editor (author-side {@link MissionAvField}) and the briefing screen
- * ({@link MissionMediaPlayer}).
+ * from the `coilbox://` protocol — never re-encoded or inlined as a data URI.
  */
-
-/** The briefing-screen players for a mission's voiceover (audio) and cutscene (video). */
-export function MissionMediaPlayer({
-  campaignId,
-  voiceover,
-  voiceoverPlayback,
-  cutscene,
-  cutscenePlayback,
-}: {
-  campaignId: string;
-  voiceover?: MediaRef;
-  voiceoverPlayback?: MediaPlayback;
-  cutscene?: MediaRef;
-  cutscenePlayback?: MediaPlayback;
-}) {
-  const { t } = useLingui();
-  const audio = useCampaignImage(campaignId, voiceover);
-  const video = useCampaignImage(campaignId, cutscene);
-  if (!audio && !video) return null;
-  return (
-    <div className="flex flex-col gap-2">
-      {audio && (
-        <CampaignAudio
-          src={audio}
-          playback={voiceoverPlayback}
-          label={t`Briefing voiceover`}
-        />
-      )}
-      {video && (
-        <CampaignVideo
-          src={video}
-          playback={cutscenePlayback}
-          defaults={CUE_DEFAULTS}
-          variant="inline"
-          label={t`Intro cutscene`}
-          className="max-h-64 w-full rounded-md bg-black"
-        />
-      )}
-    </div>
-  );
-}
 
 /**
  * A "choose / replace / remove" control for one mission audio or video slot. Picks a
