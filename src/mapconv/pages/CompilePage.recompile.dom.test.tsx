@@ -295,6 +295,13 @@ describe("Recompile over a draft holding another map", () => {
     await waitFor(() => {
       expect(field("Heightmap (-h)").value).toBe("/hbh/heightmap.png");
     });
+    // Compile waits for the map document to be read.
+    await waitFor(() => {
+      expect(
+        (screen.getByRole("button", { name: /^Compile$/ }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(false);
+    });
     fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
     await writeMapinfo();
     await waitFor(() => {
@@ -318,6 +325,13 @@ describe("Recompile over a draft holding another map", () => {
     setup("/hbh");
     fireEvent.change(field("Main texture (-t)"), {
       target: { value: "/next/texture.png" },
+    });
+    // Compile waits for the map document to be read.
+    await waitFor(() => {
+      expect(
+        (screen.getByRole("button", { name: /^Compile$/ }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(false);
     });
     fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
     await writeMapinfo();

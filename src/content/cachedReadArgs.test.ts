@@ -13,6 +13,14 @@ vi.mock("@picoframe/plugin-sdk", () => ({
   },
 }));
 
+// A channel needs the webview's bridge to open, and a test has none.
+vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tauri-apps/api/core")>()),
+  Channel: class {
+    onmessage: (message: unknown) => void = () => {};
+  },
+}));
+
 import {
   unitsyncArchiveTree,
   unitsyncFactionLogos,
@@ -184,6 +192,18 @@ describe("a read of everything carries the scan's lists", () => {
     ]);
     for (const call of sent) expect(call.args.maps).toEqual([mapRef]);
     expect(sent[0]?.args.mip).toBe(3);
+  });
+
+  it("sends a channel for the thumbnails and hands it to the caller's callback", async () => {
+    const drawn: unknown[] = [];
+    await unitsyncThumbnails({ ...target, onThumbnail: (t) => drawn.push(t) });
+    const channel = sent[0]?.args.onProgress as {
+      onmessage: (message: unknown) => void;
+    };
+    channel.onmessage({ name: "Comet Catcher", file: "comet.png" });
+    expect(drawn).toEqual([{ name: "Comet Catcher", file: "comet.png" }]);
+    // The callback is the channel's, not an argument of its own.
+    expect(sent[0]?.args.onThumbnail).toBeUndefined();
   });
 
   it("sends every game with the game headers read", async () => {

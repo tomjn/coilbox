@@ -82,6 +82,34 @@ describe("snapshotPreset", () => {
     expect(snapshot).toStrictEqual(setup);
     expect(snapshot.modOptionValues).not.toBe(preset.modOptionValues);
   });
+
+  // Issue #6249.
+  it("copies the preset's start boxes and map options", () => {
+    const startRects = {
+      "0": { left: 0, top: 0, right: 100, bottom: 100 },
+    };
+    const mapOptionValues = { fog: "1" };
+    const preset = {
+      participants: [],
+      gameName: "Game 1",
+      mapName: "Comet",
+      startPosType: 2,
+      modOptionValues: {},
+      startRects,
+      mapOptionValues,
+      id: "p1",
+      name: "Brawl",
+      createdAt: "",
+      lastUsedAt: "",
+    };
+
+    const snapshot = snapshotPreset(preset);
+
+    expect(snapshot.startRects).toStrictEqual(startRects);
+    expect(snapshot.mapOptionValues).toStrictEqual(mapOptionValues);
+    expect(snapshot.startRects).not.toBe(startRects);
+    expect(snapshot.mapOptionValues).not.toBe(mapOptionValues);
+  });
 });
 
 describe("attachScenario", () => {

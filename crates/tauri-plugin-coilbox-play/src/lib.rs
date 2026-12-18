@@ -15,15 +15,18 @@ mod launch;
 mod launch_settings;
 pub mod oa;
 mod oa_launch;
+mod requests;
 pub mod script;
 mod sysinfo;
 
 use launch::build_engine_args;
 use picoframe_core::CliResult;
+use requests::Requests;
 use script::{generate_script, BattleConfig};
 use serde::Serialize;
 use serde_json::json;
 use std::collections::HashMap;
+use std::future::Future;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ExitStatus, Stdio};
@@ -43,6 +46,14 @@ type RunRegistry = Arc<Mutex<HashMap<String, Child>>>;
 /// The autohost connection of each run launched with one, keyed by run id like
 /// [`RunRegistry`]. A run removes its own entry when the engine exits.
 type AutohostRegistry = Arc<Mutex<HashMap<String, Arc<autohost::Autohost>>>>;
+
+/// What a launch command answers with.
+type Reply = Result<CliResult, ()>;
+
+/// Every launch request seen this session, keyed by run id, with its answer.
+/// See [`requests`] for why a launch has to be remembered from the moment its
+/// request arrives and not only while its engine is up.
+type LaunchRequests = Requests<Reply>;
 
 /// The process id of the engine a run is still running, or `None` when it is
 /// not running one.
@@ -76,21 +87,6 @@ fn live_runs(reg: &RunRegistry) -> Vec<String> {
         .iter_mut()
         .filter_map(|(run_id, child)| matches!(child.try_wait(), Ok(None)).then(|| run_id.clone()))
         .collect()
-}
-
-/// Whether `run_id` already has an engine up, waiting for it to close if so.
-///
-/// A page reload drops a launch request and Tauri sends it again. Refusing that
-/// copy told the outgoing page its game had ended (issue #6223).
-fn wait_if_already_launched(reg: &RunRegistry, run_id: &str) -> bool {
-    let up = || live_runs(reg).iter().any(|id| id == run_id);
-    if !up() {
-        return false;
-    }
-    while up() {
-        std::thread::sleep(POLL_INTERVAL);
-    }
-    true
 }
 
 /// The process id of the engine `run_id` is still running, for a caller outside
@@ -428,6 +424,24 @@ fn launch_blocking_with(
     }
 }
 
+/// Answer a launch request, running `first` only if no request with this run id
+/// has come before.
+///
+/// A page reload drops a launch request and Tauri sends it again. A copy gets
+/// the first request's answer, however far the first has got, so it never
+/// starts a game (issues #6223 and #6243).
+async fn answer_once<Fut: Future<Output = Reply>>(
+    requests: &LaunchRequests,
+    run_id: &str,
+    first: impl FnOnce() -> Fut,
+) -> Reply {
+    requests.once(run_id, first).await.unwrap_or_else(|| {
+        Ok(CliResult::err(
+            "the launch this request repeats ended without an answer",
+        ))
+    })
+}
+
 /// Turn a finished launch task into the command's reply, shared by the three
 /// launch commands.
 ///
@@ -468,6 +482,7 @@ async fn play_launch<R: Runtime>(
     app: AppHandle<R>,
     reg: State<'_, RunRegistry>,
     hosts: State<'_, AutohostRegistry>,
+    requests: State<'_, LaunchRequests>,
     config: BattleConfig,
     executable: String,
     data_dir: String,
@@ -475,20 +490,44 @@ async fn play_launch<R: Runtime>(
     autohost: Option<bool>,
     test_launch: Option<bool>,
     on_event: Channel<LaunchEvent>,
-) -> Result<CliResult, ()> {
+) -> Reply {
+    let id = run_id.clone();
+    answer_once(requests.inner(), &id, || {
+        start_launch(
+            app,
+            reg,
+            hosts,
+            config,
+            executable,
+            data_dir,
+            run_id,
+            autohost,
+            test_launch,
+            on_event,
+        )
+    })
+    .await
+}
+
+/// The first request for a run id: everything `play_launch` does.
+#[allow(clippy::too_many_arguments)]
+async fn start_launch<R: Runtime>(
+    app: AppHandle<R>,
+    reg: State<'_, RunRegistry>,
+    hosts: State<'_, AutohostRegistry>,
+    config: BattleConfig,
+    executable: String,
+    data_dir: String,
+    run_id: String,
+    autohost: Option<bool>,
+    test_launch: Option<bool>,
+    on_event: Channel<LaunchEvent>,
+) -> Reply {
     let bin = PathBuf::from(&executable);
     if !bin.is_file() {
         return Ok(CliResult::err(format!(
             "engine executable not found: {executable}"
         )));
-    }
-    // The same launch sent again: answer when its engine closes, without the
-    // exit status, which belongs to the first request.
-    let (copy_reg, copy_id) = (reg.inner().clone(), run_id.clone());
-    let copy =
-        tauri::async_runtime::spawn_blocking(move || wait_if_already_launched(&copy_reg, &copy_id));
-    if matches!(copy.await, Ok(true)) {
-        return Ok(launch_result(Ok::<_, tauri::Error>(Ok(None))));
     }
     // Single game at a time.
     if !live_runs(&reg).is_empty() {
@@ -638,16 +677,34 @@ async fn play_ask_lua_rules(
 /// `play_launch` this writes no start script: the engine reads map/game/players
 /// from the demo when it's passed as the positional argument. Shares the run
 /// registry, so it refuses to start while any game/replay is already running.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 async fn play_launch_replay<R: Runtime>(
     _app: AppHandle<R>,
+    reg: State<'_, RunRegistry>,
+    requests: State<'_, LaunchRequests>,
+    demo_path: String,
+    executable: String,
+    data_dir: String,
+    run_id: String,
+    on_event: Channel<LaunchEvent>,
+) -> Reply {
+    let id = run_id.clone();
+    answer_once(requests.inner(), &id, || {
+        start_replay(reg, demo_path, executable, data_dir, run_id, on_event)
+    })
+    .await
+}
+
+/// The first request for a run id: everything `play_launch_replay` does.
+async fn start_replay(
     reg: State<'_, RunRegistry>,
     demo_path: String,
     executable: String,
     data_dir: String,
     run_id: String,
     on_event: Channel<LaunchEvent>,
-) -> Result<CliResult, ()> {
+) -> Reply {
     let bin = PathBuf::from(&executable);
     if !bin.is_file() {
         return Ok(CliResult::err(format!(
@@ -676,16 +733,34 @@ async fn play_launch_replay<R: Runtime>(
 /// this writes no start script: the engine reads everything from the save when it's
 /// passed as the positional argument (it dispatches on the extension). Shares the
 /// run registry, so it refuses to start while any game/replay is already running.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 async fn play_launch_save<R: Runtime>(
     _app: AppHandle<R>,
+    reg: State<'_, RunRegistry>,
+    requests: State<'_, LaunchRequests>,
+    save_path: String,
+    executable: String,
+    data_dir: String,
+    run_id: String,
+    on_event: Channel<LaunchEvent>,
+) -> Reply {
+    let id = run_id.clone();
+    answer_once(requests.inner(), &id, || {
+        start_save(reg, save_path, executable, data_dir, run_id, on_event)
+    })
+    .await
+}
+
+/// The first request for a run id: everything `play_launch_save` does.
+async fn start_save(
     reg: State<'_, RunRegistry>,
     save_path: String,
     executable: String,
     data_dir: String,
     run_id: String,
     on_event: Channel<LaunchEvent>,
-) -> Result<CliResult, ()> {
+) -> Reply {
     let bin = PathBuf::from(&executable);
     if !bin.is_file() {
         return Ok(CliResult::err(format!(
@@ -782,10 +857,16 @@ async fn play_cancel(reg: State<'_, RunRegistry>, run_id: String) -> Result<CliR
 
 /// `play_status` — the runs with an engine up right now. The frontend's own record
 /// of a run goes with the webview, and this is how it finds a game that is still
-/// running after a reload.
+/// running after a reload. Open Annihilation runs share the registry and are
+/// left out, or the page would take one on as an engine game (issue #6231).
 #[tauri::command]
-async fn play_status(reg: State<'_, RunRegistry>) -> Result<CliResult, ()> {
-    Ok(CliResult::ok(json!({ "runs": live_runs(&reg) })))
+async fn play_status(
+    reg: State<'_, RunRegistry>,
+    follows: State<'_, oa_launch::OaFollows>,
+) -> Result<CliResult, ()> {
+    Ok(CliResult::ok(
+        json!({ "runs": oa_launch::engine_runs(&reg, &follows) }),
+    ))
 }
 
 /// `play_focus` — bring the running game's window back to the foreground (the user
@@ -928,8 +1009,10 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("coilbox-play")
         .setup(|app, _api| {
             app.manage(RunRegistry::default());
+            app.manage(LaunchRequests::default());
             app.manage(AutohostRegistry::default());
             app.manage(oa_launch::OaRegistry::default());
+            app.manage(oa_launch::OaFollows::default());
             if let Ok(cache) = coilbox_portable::cache_dir(app) {
                 let _ = OUTPUT_LOG.set(cache.join(OUTPUT_LOG_NAME));
             }
@@ -957,7 +1040,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             play_oa_check,
             play_oa_maps,
             oa_launch::play_oa_launch,
-            oa_launch::play_oa_cancel
+            oa_launch::play_oa_cancel,
+            oa_launch::play_oa_status,
+            oa_launch::play_oa_follow
         ])
         .build()
 }
@@ -1158,28 +1243,117 @@ mod tests {
         reg.lock().unwrap().insert(run_id.to_string(), child);
     }
 
-    /// A page reload drops the launch request and Tauri sends it again. The
-    /// copy is answered when the engine closes, not refused at once (issue #6223).
-    #[test]
-    fn a_launch_sent_again_waits_for_its_run_to_end() {
-        let reg = RunRegistry::default();
-        assert!(!wait_if_already_launched(&reg, "a-run"));
+    /// One launch request as the launch commands handle it: the first for a run
+    /// id starts a process, and `starts` counts how many times that happened.
+    /// `before_start` runs once the request has claimed its run id and before
+    /// the process starts.
+    fn a_launch_request(
+        requests: &LaunchRequests,
+        reg: &RunRegistry,
+        starts: &Arc<std::sync::atomic::AtomicUsize>,
+        run_id: &str,
+        before_start: impl FnOnce(),
+    ) -> serde_json::Value {
+        let reply = tauri::async_runtime::block_on(answer_once(requests, run_id, || async {
+            starts.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            before_start();
+            let (bin, args) = a_process_that_lasts();
+            let (reg, id) = (reg.clone(), run_id.to_string());
+            let result = tauri::async_runtime::spawn_blocking(move || {
+                launch_blocking(bin, args, a_data_dir(), id, reg, nowhere())
+            })
+            .await;
+            Ok(launch_result(result))
+        }));
+        serde_json::to_value(reply.expect("a launch command never fails")).unwrap()
+    }
 
-        let (bin, args) = a_process_that_lasts();
-        let launching = {
-            let reg = reg.clone();
+    /// What every request for the one run has to be answered with: the first
+    /// request's exit status, and not the answer of a cancelled run.
+    fn assert_how_it_ended(answer: &serde_json::Value, starts: &std::sync::atomic::AtomicUsize) {
+        assert_eq!(answer["success"], true, "{answer}");
+        assert_eq!(answer["data"]["exitCode"], 0, "{answer}");
+        assert_eq!(
+            starts.load(std::sync::atomic::Ordering::SeqCst),
+            1,
+            "one process for one run"
+        );
+    }
+
+    /// Issue #6243: the page reloads after the request is made and before the
+    /// engine has started, so the run is not in the registry yet.
+    #[test]
+    fn a_launch_sent_again_before_its_process_starts_gets_the_first_answer() {
+        let (requests, reg) = (LaunchRequests::default(), RunRegistry::default());
+        let starts = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let (claimed_tx, claimed_rx) = std::sync::mpsc::channel();
+        let (go_tx, go_rx) = std::sync::mpsc::channel::<()>();
+        let first = {
+            let (requests, reg, starts) = (requests.clone(), reg.clone(), starts.clone());
             std::thread::spawn(move || {
-                launch_blocking(bin, args, a_data_dir(), "a-run".to_string(), reg, nowhere())
+                a_launch_request(&requests, &reg, &starts, "a-run", || {
+                    claimed_tx.send(()).unwrap();
+                    go_rx.recv().unwrap();
+                })
             })
         };
+        claimed_rx.recv().unwrap();
+        assert_eq!(pid_of(&reg, "a-run"), None, "no process yet");
+        let copy = {
+            let (requests, reg, starts) = (requests.clone(), reg.clone(), starts.clone());
+            std::thread::spawn(move || a_launch_request(&requests, &reg, &starts, "a-run", || {}))
+        };
+        requests.wait_for_a_copy("a-run");
+        go_tx.send(()).unwrap();
+
+        let first = first.join().expect("the first request");
+        let copy = copy.join().expect("the copy");
+        assert_eq!(copy, first);
+        assert_how_it_ended(&copy, &starts);
+    }
+
+    /// The case issue #6223 fixed, now answered with the first request's own
+    /// result rather than one shaped like a cancel.
+    #[test]
+    fn a_launch_sent_again_while_its_engine_runs_gets_the_first_answer() {
+        let (requests, reg) = (LaunchRequests::default(), RunRegistry::default());
+        let starts = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let first = {
+            let (requests, reg, starts) = (requests.clone(), reg.clone(), starts.clone());
+            std::thread::spawn(move || a_launch_request(&requests, &reg, &starts, "a-run", || {}))
+        };
         eventually_running(&reg, "a-run");
-        assert!(!wait_if_already_launched(&reg, "another-run"));
-        assert!(wait_if_already_launched(&reg, "a-run"));
-        assert!(live_runs(&reg).is_empty(), "it answered with the engine up");
-        launching
-            .join()
-            .expect("the launch thread")
-            .expect("launched");
+
+        let copy = a_launch_request(&requests, &reg, &starts, "a-run", || {});
+
+        let first = first.join().expect("the first request");
+        assert_eq!(copy, first);
+        assert_how_it_ended(&copy, &starts);
+    }
+
+    /// Issue #6243: the copy arrives after the game has closed and its run has
+    /// left the registry. It must not start the game the player just finished.
+    #[test]
+    fn a_launch_sent_again_after_its_game_ended_gets_the_first_answer() {
+        let (requests, reg) = (LaunchRequests::default(), RunRegistry::default());
+        let starts = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let first = a_launch_request(&requests, &reg, &starts, "a-run", || {});
+        assert_eq!(pid_of(&reg, "a-run"), None, "the game is over");
+
+        let copy = a_launch_request(&requests, &reg, &starts, "a-run", || {});
+
+        assert_eq!(copy, first);
+        assert_how_it_ended(&copy, &starts);
+    }
+
+    /// A different run id is a new launch, and starts its own process.
+    #[test]
+    fn a_launch_with_another_run_id_is_not_a_copy() {
+        let (requests, reg) = (LaunchRequests::default(), RunRegistry::default());
+        let starts = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        a_launch_request(&requests, &reg, &starts, "a-run", || {});
+        a_launch_request(&requests, &reg, &starts, "another-run", || {});
+        assert_eq!(starts.load(std::sync::atomic::Ordering::SeqCst), 2);
     }
 
     #[test]

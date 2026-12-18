@@ -1153,6 +1153,11 @@ msgstr "{0, plural, other {已生产 # 个单位}}"
 msgid "{0, plural, one {# unit selected} other {# units selected}}"
 msgstr "{0, plural, other {已选择 # 个单位}}"
 
+#. placeholder {0}: mission.disabledUnits.length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
+msgstr ""
+
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
 #. placeholder {2}: off.length
@@ -1274,6 +1279,11 @@ msgstr ""
 #. placeholder {0}: added.length
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{0, plural, one {Added a replay to your library} other {Added # replays to your library}}"
+msgstr ""
+
+#. placeholder {0}: opponents(mission).length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {Against # opponent} other {Against # opponents}}"
 msgstr ""
 
 #. placeholder {0}: missions.length
@@ -2883,6 +2893,10 @@ msgstr "{effects, plural, other {# 个爆炸效果}}"
 msgid "{elapsed} elapsed"
 msgstr "已用时间：{elapsed}"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr ""
+
 #: src/lego/measure.ts
 #, fuzzy
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
@@ -4270,6 +4284,10 @@ msgstr "{lineName} 未写入：{problem}"
 #, fuzzy
 msgid "{lineName} written"
 msgstr "已写入 {lineName}"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+msgstr ""
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -11423,6 +11441,10 @@ msgstr ""
 msgid "Add campaign"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Add cast member"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -11860,6 +11882,10 @@ msgstr "单位静止一段时间且没有瞄准或开火后，每个炮塔会在
 #, fuzzy
 msgid "Against"
 msgstr "对阵"
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "Against {named}"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/components/AiRecordSection.tsx
@@ -13803,7 +13829,7 @@ msgid "back"
 msgstr "后"
 
 #: src/campaign/pages/CampaignEditPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BackLink.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -14316,7 +14342,7 @@ msgstr "房间房主"
 msgid "Battle founder (optional)"
 msgstr "房间房主（可选）"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -15108,6 +15134,7 @@ msgstr "简报旁白"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "简报旁白"
@@ -15121,6 +15148,10 @@ msgstr "已写简报"
 #, fuzzy
 msgid "Briefing written"
 msgstr "已写简报"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Briefings"
+msgstr ""
 
 #: src/content/mapImage.ts
 #, fuzzy
@@ -16213,6 +16244,10 @@ msgstr "仅首都"
 msgid "Capital only (default)"
 msgstr "仅首都（默认）"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Capture speed"
@@ -16247,6 +16282,10 @@ msgstr ""
 #, fuzzy
 msgid "Cartographer"
 msgstr "制图师"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Cast"
+msgstr ""
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -18648,6 +18687,7 @@ msgstr "碰撞体积尺寸（扁平写法）"
 msgid "colormap, held as one constant colour."
 msgstr "colormap，保持为一种固定颜色。"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -22303,6 +22343,10 @@ msgstr "门"
 msgid "Doors"
 msgstr "门"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Dossier"
+msgstr ""
+
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
 msgid "Double click to fill the view"
@@ -24788,6 +24832,10 @@ msgstr "工厂开始建造"
 msgid "Factory, because {reason}."
 msgstr "{reason}，因此是工厂。"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Facts"
+msgstr ""
+
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Fades over"
@@ -26666,7 +26714,7 @@ msgstr "游戏运行中"
 msgid "Game running — settings are frozen until the engine exits."
 msgstr "游戏运行中——引擎退出前设置会被锁定。"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Game running…"
@@ -26790,7 +26838,7 @@ msgid "Gameplay"
 msgstr "游戏玩法"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
@@ -31177,6 +31225,7 @@ msgstr "启动中…"
 msgid "Layer exported."
 msgstr "已导出图层。"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/hub/preview.ts
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -31446,7 +31495,7 @@ msgstr "左键拖动"
 msgid "Left out of the start positions:"
 msgstr "出生点统计已排除："
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -31907,7 +31956,7 @@ msgstr "正在加载频道…"
 msgid "Loading colour…"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "Loading content…"
 msgstr "正在加载内容…"
@@ -33971,6 +34020,11 @@ msgstr "任务 {position} 没有游戏或地图"
 msgid "Mission {position} has no map"
 msgstr "任务 {position} 没有地图"
 
+#. placeholder {0}: shown.length
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Mission {position} of {0}"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Mission builders"
@@ -34615,6 +34669,7 @@ msgid "Mutators"
 msgstr "变异器"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 #, fuzzy
 msgid "Mute {label}"
@@ -34680,6 +34735,7 @@ msgid "mysql program"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -35577,7 +35633,7 @@ msgstr "未找到此引擎的归档。"
 msgid "No archives reported for this map."
 msgstr "此地图没有报告任何归档。"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "No attempts recorded yet."
 msgstr "还没有挑战记录。"
@@ -37208,6 +37264,10 @@ msgstr "还没有保存遭遇战预设。请从单人游戏中保存一个。"
 #, fuzzy
 msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then attach it here as a mission."
 msgstr "还没有遭遇战预设。请在<0>游玩 → 单人游戏</0>页面设置一局游戏并保存为预设，然后将其作为任务附加到这里。"
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then use it here."
+msgstr ""
 
 #: src/content/pages/components/AiRecordSection.tsx
 #, fuzzy
@@ -41020,6 +41080,7 @@ msgid "Pause"
 msgstr "暂停"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Pause {label}"
 msgstr "暂停 {label}"
@@ -41634,6 +41695,7 @@ msgid "Play"
 msgstr "游玩"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Play {label}"
 msgstr "播放 {label}"
@@ -41750,6 +41812,10 @@ msgstr "单独播放此预设，不改变单位"
 #, fuzzy
 msgid "Play this project on your own machine"
 msgstr "在你自己的机器上游玩此项目"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
+msgstr ""
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -42095,6 +42161,7 @@ msgstr "便携"
 msgid "Portable mode active — {portableRoot}"
 msgstr "便携模式已启用 — {portableRoot}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Portrait"
@@ -44455,6 +44522,7 @@ msgstr "已改编"
 msgid "Remixed from"
 msgstr "改编自"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -44551,6 +44619,7 @@ msgstr "移除 {mapTitle}"
 msgid "Remove {mapTitle}?"
 msgstr "移除 {mapTitle}？"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
@@ -44581,6 +44650,7 @@ msgstr "从项目中移除 {name}"
 msgid "Remove {name} from the comparison"
 msgstr "从比较中移除 {name}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -44856,6 +44926,7 @@ msgstr "移除中"
 msgid "Removing {name}…"
 msgstr "正在移除 {name}…"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -45581,6 +45652,10 @@ msgstr "休整维修"
 
 #: src/profile/SettingsSection.tsx
 msgid "Restart"
+msgstr ""
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
 msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
@@ -47512,6 +47587,10 @@ msgstr "在计时阶段前创建种子账号（register）"
 #, fuzzy
 msgid "Seed SQL"
 msgstr "种子 SQL"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -50746,7 +50825,7 @@ msgstr "未对照捆绑内容检查启动游戏和地图"
 msgid "Start here"
 msgstr "从这里开始"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/home/continue.ts
 #, fuzzy
 msgid "Start mission"
@@ -51678,6 +51757,10 @@ msgstr "表格"
 #, fuzzy
 msgid "table of {0}"
 msgstr "含 {0} 项的表"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Tactical"
+msgstr ""
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -54529,6 +54612,10 @@ msgstr "最低的脚或轮子离地 {height} elmo。"
 msgid "the map"
 msgstr "地图"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The map"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The map \"{savedTitle}\" is no longer installed."
@@ -54990,6 +55077,10 @@ msgstr "最后开始的那个生效。"
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr "场景“{scenarioName}”的唯一副本（已不在场景编辑器中）"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The opponents"
+msgstr ""
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -58882,10 +58973,18 @@ msgstr "拖尾效果"
 msgid "Trajectory choice"
 msgstr "弹道选择"
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Transform"
 msgstr "变换"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Transmission"
+msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -60310,6 +60409,7 @@ msgid "Unmute"
 msgstr "取消静音"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Unmute {label}"
 msgstr "取消静音 {label}"
@@ -60319,6 +60419,7 @@ msgstr "取消静音 {label}"
 msgid "Unmute {username}"
 msgstr "解除 {username} 的禁言"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
 msgid "Unnamed"
@@ -62920,6 +63021,10 @@ msgstr "与你同场：{lastTogether}"
 msgid "Withdraw the invitation to {name}"
 msgstr "撤回给 {name} 的邀请"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Withheld units"
+msgstr ""
+
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
@@ -63756,6 +63861,10 @@ msgstr "仅你 · 按队伍"
 msgid "you only · unlocks units"
 msgstr "仅限你 · 解锁单位"
 
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "You play {side}"
+msgstr ""
+
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
 msgid "You retreat, hull scarred."
@@ -64072,6 +64181,10 @@ msgstr "无法读取你的设置。旧文件保存在 {copy}"
 #, fuzzy
 msgid "Your ship gave out. The warpath is over."
 msgstr "你的舰船撑不住了。征途结束。"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Your side"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy

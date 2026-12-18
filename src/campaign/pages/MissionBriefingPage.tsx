@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, buttonVariants, cn, useHideSidebar } from "@picoframe/frame";
 import {
-  ArrowLeft,
   Loader2,
   Lock,
   Play,
@@ -14,27 +13,27 @@ import { useMemo } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { invalidateMapPreview } from "../../content/config";
-import { ReplayHistoryList } from "../../content/pages/components/ReplayHistoryList";
-import {
-  DependencyBlocked,
-  ScanFailed,
-} from "../../content/pages/components/states";
 import { usePreferredTarget } from "../../play/config";
 import { isReady } from "../../scenario/release";
 import { accentProps } from "../accent";
+import { currentLine, scriptIsTimed } from "../briefing";
 import { useCampaignProgress, useCampaigns } from "../campaigns";
+import { useStoredCaptions } from "../captionsSetting";
 import type { CampaignGameOrigin } from "../gameCampaigns";
 import { CampaignMapView } from "../map/CampaignMapView";
 import { useCampaignMap } from "../map/useCampaignMap";
 import type { MissionNeed } from "../missionNeeds";
 import type { Campaign, CampaignMission } from "../model";
-import { missionAttempt } from "../playthroughs";
+import { useCampaignImage } from "../panorama";
 import { activePlaythrough, missionStates } from "../progress";
 import { shownMissions } from "../release";
 import { cameFromMission } from "../returnState";
 import { useMissionRun } from "../run";
 import { canBypassLock } from "../unlock";
+import { BackLink } from "./components/BackLink";
 import { BriefingProse } from "./components/Briefing";
+import { BriefingFacts } from "./components/BriefingFacts";
+import { BriefingFrame } from "./components/BriefingFrame";
 import { CampaignImage } from "./components/CampaignImage";
 import {
   CampaignLockNotice,
@@ -55,8 +54,12 @@ import {
 import { PanoramaScroller } from "./components/PanoramaScroller";
 import { PhaseCard } from "./components/PhaseCard";
 import { ProgressUnreadable } from "./components/ProgressUnreadable";
-import { RunDifficulty } from "./components/RunDifficulty";
+import { SpeakerLine } from "./components/SpeakerLine";
+import { linesWithText, TranscriptLink } from "./components/TranscriptDrawer";
 import { useMissionUnit } from "./components/useMissionUnit";
+import { useVoiceover, type Voiceover } from "./components/useVoiceover";
+import { VoiceoverAudio } from "./components/VoiceoverAudio";
+import { VoiceoverPlayer } from "./components/VoiceoverPlayer";
 
 /**
  * The mission briefing and play flow. A full-bleed panorama (or a dark gradient
@@ -306,42 +309,47 @@ function MissionStage({
         aria-hidden
       />
 
-      <div className="relative z-10 flex h-full min-h-0 flex-col p-4">
-        <BackLink campaignId={campaign.id} missionId={mission.id} />
+      <div className="relative z-10 flex h-full min-h-0 flex-col">
+        {/* Two hard blocks, and they are not the same block. A mission that
+            names no game or map was never finished, so it says so and offers
+            nothing to install. A mission naming content this machine does not
+            have withholds the briefing until the requirement is installed. */}
+        {run.unfinished || run.needs.length > 0 || run.phase !== "briefing" ? (
+          <div className="flex h-full min-h-0 flex-col p-4">
+            <BackLink campaignId={campaign.id} missionId={mission.id} />
 
-        <div className="flex min-h-0 flex-1 items-end">
-          {/* Two hard blocks, and they are not the same block. A mission that
-              names no game or map was never finished, so it says so and offers
-              nothing to install. A mission naming content this machine does not
-              have withholds the briefing until the requirement is installed. */}
-          {run.unfinished ? (
-            <MissionUnfinishedGate
-              campaignId={campaign.id}
-              reason={run.unfinished}
-            />
-          ) : run.needs.length > 0 ? (
-            <MissionRequiredGate mission={mission} run={run} />
-          ) : (
-            <>
-              {run.phase === "briefing" && (
-                <Briefing
-                  campaign={campaign}
-                  gameOrigin={gameOrigin}
-                  mission={mission}
-                  run={run}
+            <div className="flex min-h-0 flex-1 items-end">
+              {run.unfinished ? (
+                <MissionUnfinishedGate
+                  campaignId={campaign.id}
+                  reason={run.unfinished}
                 />
+              ) : run.needs.length > 0 ? (
+                <MissionRequiredGate mission={mission} run={run} />
+              ) : (
+                <>
+                  {run.phase === "checking" && <Checking />}
+                  {run.phase === "result" && (
+                    <ResultPrompt mission={mission} run={run} />
+                  )}
+                  {run.phase === "victory" && (
+                    <Victory campaign={campaign} mission={mission} run={run} />
+                  )}
+                  {run.phase === "defeat" && (
+                    <Defeat mission={mission} run={run} />
+                  )}
+                </>
               )}
-              {run.phase === "checking" && <Checking />}
-              {run.phase === "result" && (
-                <ResultPrompt mission={mission} run={run} />
-              )}
-              {run.phase === "victory" && (
-                <Victory campaign={campaign} mission={mission} run={run} />
-              )}
-              {run.phase === "defeat" && <Defeat mission={mission} run={run} />}
-            </>
-          )}
-        </div>
+            </div>
+          </div>
+        ) : (
+          <BriefingPhase
+            campaign={campaign}
+            gameOrigin={gameOrigin}
+            mission={mission}
+            run={run}
+          />
+        )}
       </div>
     </div>
   );
@@ -351,7 +359,13 @@ function MissionStage({
  * Phases
  * -------------------------------------------------------------------------- */
 
-function Briefing({
+/**
+ * The briefing and its frame. The voiceover is owned here, above both, so the
+ * page has one audio element and one clock. Leaving the briefing for another
+ * phase unmounts it, which pauses it, and Start pauses it before the mission
+ * begins.
+ */
+function BriefingPhase({
   campaign,
   gameOrigin,
   mission,
@@ -362,9 +376,46 @@ function Briefing({
   mission: CampaignMission;
   run: ReturnType<typeof useMissionRun>;
 }) {
+  const url = useCampaignImage(campaign.id, mission.voiceover);
+  const voiceover = useVoiceover(url, mission.voiceoverPlayback);
+  const [captions, setCaptions] = useStoredCaptions();
+  return (
+    <BriefingFrame
+      campaign={campaign}
+      mission={mission}
+      run={run}
+      onStart={voiceover.pause}
+    >
+      {url && <VoiceoverAudio voiceover={voiceover} src={url} />}
+      <Briefing
+        campaign={campaign}
+        gameOrigin={gameOrigin}
+        mission={mission}
+        voiceover={url ? voiceover : undefined}
+        captions={captions}
+        onCaptionsChange={setCaptions}
+      />
+    </BriefingFrame>
+  );
+}
+
+function Briefing({
+  campaign,
+  gameOrigin,
+  mission,
+  voiceover,
+  captions,
+  onCaptionsChange,
+}: {
+  campaign: Campaign;
+  gameOrigin?: CampaignGameOrigin;
+  mission: CampaignMission;
+  /** Absent when the mission has no voiceover. */
+  voiceover?: Voiceover;
+  captions: boolean;
+  onCaptionsChange: (on: boolean) => void;
+}) {
   const { t } = useLingui();
-  const { target } = usePreferredTarget();
-  const { progress } = useCampaignProgress();
   // As for the panorama: a unit the player's install cannot draw falls back to
   // the slot's still image, or to no side graphic at all.
   const unit = useMissionUnit(
@@ -372,34 +423,87 @@ function Briefing({
     mission.sideGraphicUnit,
   );
   const unitGraphic = mission.sideGraphicUnit && !unit.unavailable;
+  const lines = linesWithText(mission.script);
+  const timed = scriptIsTimed(mission.script ?? []);
+  // Only while the voiceover plays: a line paused on screen would read as stuck.
+  const caption =
+    voiceover?.playing && timed && captions
+      ? currentLine(mission.script ?? [], voiceover.time)
+      : undefined;
   return (
-    <div className="flex w-full items-end gap-4">
-      <div className="flex w-full max-w-2xl flex-col gap-4 rounded-xl border border-border/50 bg-card/80 p-5 backdrop-blur-sm">
+    <div className="flex max-h-full min-h-0 w-full items-end gap-4">
+      <div className="flex max-h-full min-h-0 w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-xl border border-border/50 bg-card/80 p-5 backdrop-blur-sm">
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {campaign.title}
-          </span>
           <h1 className="text-2xl font-semibold">{mission.title}</h1>
           {mission.subtitle && (
             <p className="text-sm text-muted-foreground">{mission.subtitle}</p>
           )}
         </div>
 
-        {mission.briefing && (
+        {mission.briefing?.trim() ? (
           <BriefingProse
-            className="max-h-40 overflow-auto"
             campaignId={campaign.id}
             gameOrigin={gameOrigin}
             files={campaign.briefingFiles}
           >
             {mission.briefing}
           </BriefingProse>
+        ) : (
+          // A script with no briefing text is the briefing: its lines stand
+          // where the text would be.
+          lines.length > 0 && (
+            <ol className="flex flex-col gap-3">
+              {lines.map((line) => (
+                <li key={line.id}>
+                  <SpeakerLine
+                    line={line}
+                    cast={campaign.cast}
+                    campaignId={campaign.id}
+                    size="transcript"
+                  />
+                </li>
+              ))}
+            </ol>
+          )
+        )}
+
+        {voiceover ? (
+          <VoiceoverPlayer
+            voiceover={voiceover}
+            label={t`Briefing voiceover`}
+            campaignId={campaign.id}
+            cast={campaign.cast}
+            script={mission.script}
+            captions={captions}
+            onCaptionsChange={onCaptionsChange}
+          />
+        ) : (
+          <div className="flex">
+            <TranscriptLink
+              campaignId={campaign.id}
+              cast={campaign.cast}
+              script={mission.script}
+            />
+          </div>
+        )}
+
+        {voiceover && timed && captions && (
+          // Held at the height of a portrait, so the card does not move as
+          // each line comes and goes.
+          <div className="min-h-10">
+            {caption && (
+              <SpeakerLine
+                line={caption}
+                cast={campaign.cast}
+                campaignId={campaign.id}
+                size="caption"
+              />
+            )}
+          </div>
         )}
 
         <MissionMediaPlayer
           campaignId={campaign.id}
-          voiceover={mission.voiceover}
-          voiceoverPlayback={mission.voiceoverPlayback}
           cutscene={mission.cutscene}
           cutscenePlayback={mission.cutscenePlayback}
         />
@@ -411,9 +515,9 @@ function Briefing({
             skipped here rather than shown. */}
         {mission.objectives.some((o) => o.trim() !== "") && (
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <h2 className="text-sm font-semibold">
               <Trans>Objectives</Trans>
-            </span>
+            </h2>
             <ul className="flex flex-col gap-1.5">
               {mission.objectives.map(
                 (o, i) =>
@@ -429,36 +533,7 @@ function Briefing({
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            <Trans>Battle history</Trans>
-          </span>
-          <ReplayHistoryList
-            dataDir={target?.dataDir}
-            match={missionAttempt(
-              campaign.id,
-              mission.id,
-              activePlaythrough(progress, campaign.id)?.id,
-            )}
-            emptyLabel={t`No attempts recorded yet.`}
-          />
-        </div>
-
-        {run.error && (
-          <Alert variant="destructive" className="p-3">
-            <AlertDescription className="text-destructive">
-              {run.error}
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {run.leftOut.map((line) => (
-          <p key={line} className="text-xs text-muted-foreground">
-            <Trans>Left out: {line}</Trans>
-          </p>
-        ))}
-
-        <StartArea run={run} />
+        <BriefingFacts campaign={campaign} mission={mission} />
       </div>
 
       {/* Optional side graphic: a spinning 3D map preview, a spinning unit, or a
@@ -493,39 +568,6 @@ function Briefing({
           />
         </div>
       ) : null}
-    </div>
-  );
-}
-
-/** The Start button plus the reasons it might be unavailable. */
-function StartArea({ run }: { run: ReturnType<typeof useMissionRun> }) {
-  const { t } = useLingui();
-  return (
-    <div className="flex flex-col gap-3">
-      {/* Only for a mission that actually plays differently at each level
-          (issue #2220). The choice is the run's, and it reaches the engine
-          through the same `launchScenario` call the mission launches by. */}
-      {run.variesByDifficulty && (
-        <RunDifficulty
-          value={run.difficulty}
-          onChange={run.setDifficulty}
-          disabled={run.launching || run.running}
-        />
-      )}
-      {run.scanError && <ScanFailed noun={t`games`} reason={run.scanError} />}
-      {run.dependencyBlock && (
-        <DependencyBlocked reason={run.dependencyBlock} />
-      )}
-      <div className="flex items-center gap-3">
-        <Button onClick={run.start} disabled={!run.canStart}>
-          <Play className="size-4 fill-current" />{" "}
-          {run.running
-            ? t`Game running…`
-            : run.scanLoading
-              ? t`Loading content…`
-              : t`Start mission`}
-        </Button>
-      </div>
     </div>
   );
 }
@@ -723,23 +765,5 @@ function AutoDetectedNote() {
     <p className="text-xs text-muted-foreground">
       <Trans>Result detected from the replay.</Trans>
     </p>
-  );
-}
-
-function BackLink({
-  campaignId,
-  missionId,
-}: {
-  campaignId?: string;
-  missionId?: string;
-}) {
-  return (
-    <Link
-      to={`/campaign/${encodeURIComponent(campaignId ?? "")}`}
-      state={missionId && cameFromMission(missionId)}
-      className="inline-flex w-fit items-center gap-1 rounded bg-black/30 px-2 py-1 text-xs text-white backdrop-blur-sm hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-    >
-      <ArrowLeft className="size-3.5" /> <Trans>Back</Trans>
-    </Link>
   );
 }

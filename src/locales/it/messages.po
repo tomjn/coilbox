@@ -1153,6 +1153,11 @@ msgstr "{0, plural, one {# unità prodotta} other {# unità prodotte}}"
 msgid "{0, plural, one {# unit selected} other {# units selected}}"
 msgstr "{0, plural, one {# unità selezionata} other {# unità selezionate}}"
 
+#. placeholder {0}: mission.disabledUnits.length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
+msgstr ""
+
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
 #. placeholder {2}: off.length
@@ -1274,6 +1279,11 @@ msgstr ""
 #. placeholder {0}: added.length
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{0, plural, one {Added a replay to your library} other {Added # replays to your library}}"
+msgstr ""
+
+#. placeholder {0}: opponents(mission).length
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "{0, plural, one {Against # opponent} other {Against # opponents}}"
 msgstr ""
 
 #. placeholder {0}: missions.length
@@ -2884,6 +2894,10 @@ msgstr "{effects, plural, one {# effetto di esplosione} other {# effetti di espl
 msgid "{elapsed} elapsed"
 msgstr "{elapsed} trascorsi"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr ""
+
 #: src/lego/measure.ts
 #, fuzzy
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
@@ -4271,6 +4285,10 @@ msgstr "{lineName} non è stato scritto: {problem}"
 #, fuzzy
 msgid "{lineName} written"
 msgstr "{lineName} scritto"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+msgstr ""
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -11424,6 +11442,10 @@ msgstr ""
 msgid "Add campaign"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Add cast member"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -11861,6 +11883,10 @@ msgstr "Dopo che l’unità è rimasta ferma per un po’ senza mirare o sparare
 #, fuzzy
 msgid "Against"
 msgstr "Contro"
+
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "Against {named}"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/components/AiRecordSection.tsx
@@ -13804,7 +13830,7 @@ msgid "back"
 msgstr "retro"
 
 #: src/campaign/pages/CampaignEditPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BackLink.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -14317,7 +14343,7 @@ msgstr "Fondatore della battaglia"
 msgid "Battle founder (optional)"
 msgstr "Fondatore della battaglia (facoltativo)"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -15109,6 +15135,7 @@ msgstr "voce fuori campo del briefing"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "Voce fuori campo del briefing"
@@ -15122,6 +15149,10 @@ msgstr "briefing scritto"
 #, fuzzy
 msgid "Briefing written"
 msgstr "Briefing scritto"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Briefings"
+msgstr ""
 
 #: src/content/mapImage.ts
 #, fuzzy
@@ -16215,6 +16246,10 @@ msgstr "Solo capitale"
 msgid "Capital only (default)"
 msgstr "Solo capitale (predefinito)"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Capture speed"
@@ -16249,6 +16284,10 @@ msgstr ""
 #, fuzzy
 msgid "Cartographer"
 msgstr "Cartografo"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Cast"
+msgstr ""
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -18652,6 +18691,7 @@ msgstr "Dimensioni del volume di collisione (grafia piatta)"
 msgid "colormap, held as one constant colour."
 msgstr "colormap, mantenuta come un unico colore costante."
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -22307,6 +22347,10 @@ msgstr "Porta"
 msgid "Doors"
 msgstr "Porte"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Dossier"
+msgstr ""
+
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
 msgid "Double click to fill the view"
@@ -24794,6 +24838,10 @@ msgstr "La fabbrica inizia a costruire"
 msgid "Factory, because {reason}."
 msgstr "Fabbrica, perché {reason}."
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Facts"
+msgstr ""
+
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Fades over"
@@ -26673,7 +26721,7 @@ msgstr "Gioco in esecuzione"
 msgid "Game running — settings are frozen until the engine exits."
 msgstr "Gioco in esecuzione: le impostazioni sono bloccate finché il motore non esce."
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Game running…"
@@ -26798,7 +26846,7 @@ msgid "Gameplay"
 msgstr "Gameplay"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
@@ -31187,6 +31235,7 @@ msgstr "Avvio…"
 msgid "Layer exported."
 msgstr "Livello esportato."
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/hub/preview.ts
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -31456,7 +31505,7 @@ msgstr "Trascina con il sinistro"
 msgid "Left out of the start positions:"
 msgstr "Esclusi dalle posizioni iniziali:"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -31917,7 +31966,7 @@ msgstr "Caricamento dei canali…"
 msgid "Loading colour…"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "Loading content…"
 msgstr "Caricamento dei contenuti…"
@@ -33983,6 +34032,11 @@ msgstr "La missione {position} non ha né gioco né mappa"
 msgid "Mission {position} has no map"
 msgstr "La missione {position} non ha una mappa"
 
+#. placeholder {0}: shown.length
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Mission {position} of {0}"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Mission builders"
@@ -34627,6 +34681,7 @@ msgid "Mutators"
 msgstr "Mutatori"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 #, fuzzy
 msgid "Mute {label}"
@@ -34692,6 +34747,7 @@ msgid "mysql program"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -35589,7 +35645,7 @@ msgstr "Nessun archivio trovato per questo motore."
 msgid "No archives reported for this map."
 msgstr "Nessun archivio segnalato per questa mappa."
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "No attempts recorded yet."
 msgstr "Ancora nessun tentativo registrato."
@@ -37220,6 +37276,10 @@ msgstr "Ancora nessuna preimpostazione di schermaglia salvata. Salvane una da Gi
 #, fuzzy
 msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then attach it here as a mission."
 msgstr "Ancora nessuna preimpostazione di schermaglia. Configura una partita nella schermata <0>Gioca → Giocatore singolo</0> e salvala come preimpostazione, poi collegala qui come missione."
+
+#: src/campaign/pages/components/PresetPickerDrawer.tsx
+msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then use it here."
+msgstr ""
 
 #: src/content/pages/components/AiRecordSection.tsx
 #, fuzzy
@@ -41036,6 +41096,7 @@ msgid "Pause"
 msgstr "Pausa"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Pause {label}"
 msgstr "Metti in pausa {label}"
@@ -41650,6 +41711,7 @@ msgid "Play"
 msgstr "Gioca"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Play {label}"
 msgstr "Riproduci {label}"
@@ -41766,6 +41828,10 @@ msgstr "Riproduci questa preimpostazione da sola, senza modificare l’unità"
 #, fuzzy
 msgid "Play this project on your own machine"
 msgstr "Gioca questo progetto sul tuo computer"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
+msgstr ""
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -42111,6 +42177,7 @@ msgstr "portabile"
 msgid "Portable mode active — {portableRoot}"
 msgstr "Modalità portabile attiva: {portableRoot}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Portrait"
@@ -44474,6 +44541,7 @@ msgstr "Remix"
 msgid "Remixed from"
 msgstr "Remix di"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -44570,6 +44638,7 @@ msgstr "Rimuovi {mapTitle}"
 msgid "Remove {mapTitle}?"
 msgstr "Rimuovere {mapTitle}?"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
@@ -44600,6 +44669,7 @@ msgstr "Rimuovi {name} dai progetti"
 msgid "Remove {name} from the comparison"
 msgstr "Rimuovi {name} dal confronto"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -44875,6 +44945,7 @@ msgstr "Rimozione"
 msgid "Removing {name}…"
 msgstr "Rimozione di {name}…"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -45600,6 +45671,10 @@ msgstr "Riposo e riparazione"
 
 #: src/profile/SettingsSection.tsx
 msgid "Restart"
+msgstr ""
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
 msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
@@ -47534,6 +47609,10 @@ msgstr "Crea gli account prima della fase cronometrata (register)"
 #, fuzzy
 msgid "Seed SQL"
 msgstr "SQL dei semi"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -50775,7 +50854,7 @@ msgstr "Gioco e mappa iniziali non verificati rispetto al pacchetto"
 msgid "Start here"
 msgstr "Inizia da qui"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/home/continue.ts
 #, fuzzy
 msgid "Start mission"
@@ -51708,6 +51787,10 @@ msgstr "Tabella"
 #, fuzzy
 msgid "table of {0}"
 msgstr "tabella di {0}"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Tactical"
+msgstr ""
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -54559,6 +54642,10 @@ msgstr "Il piede o la ruota più bassi sono a {height} elmo sopra il terreno."
 msgid "the map"
 msgstr "la mappa"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The map"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The map \"{savedTitle}\" is no longer installed."
@@ -55020,6 +55107,10 @@ msgstr "Vince l’ultima avviata."
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr "l’unica copia dello scenario «{scenarioName}», che non è più nell’editor di scenari"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The opponents"
+msgstr ""
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -58913,10 +59004,18 @@ msgstr "Effetto scia"
 msgid "Trajectory choice"
 msgstr "Scelta della traiettoria"
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Transform"
 msgstr "Trasformazione"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Transmission"
+msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -60341,6 +60440,7 @@ msgid "Unmute"
 msgstr "Riattiva audio"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Unmute {label}"
 msgstr "Riattiva audio di {label}"
@@ -60350,6 +60450,7 @@ msgstr "Riattiva audio di {label}"
 msgid "Unmute {username}"
 msgstr "Riattiva {username}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
 msgid "Unnamed"
@@ -62951,6 +63052,10 @@ msgstr "con te: {lastTogether}"
 msgid "Withdraw the invitation to {name}"
 msgstr "Ritira l’invito a {name}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Withheld units"
+msgstr ""
+
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
@@ -63787,6 +63892,10 @@ msgstr "solo tu · per squadra"
 msgid "you only · unlocks units"
 msgstr "solo tu · sblocca unità"
 
+#: src/campaign/pages/components/BriefingFacts.tsx
+msgid "You play {side}"
+msgstr ""
+
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
 msgid "You retreat, hull scarred."
@@ -64104,6 +64213,10 @@ msgstr "Impossibile leggere le tue impostazioni. Il vecchio file è conservato i
 #, fuzzy
 msgid "Your ship gave out. The warpath is over."
 msgstr "La tua nave ha ceduto. La spedizione del Sentiero di guerra è finita."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Your side"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy

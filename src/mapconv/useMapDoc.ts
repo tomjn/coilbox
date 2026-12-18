@@ -39,6 +39,9 @@ export interface UseMapDoc {
   doc: MapDoc;
   /** Whether the file has been read and can be changed. */
   ready: boolean;
+  /** Whether the file is still being read. False once the read has finished,
+   *  whether or not it worked. */
+  loading: boolean;
   /** Replace the document, as one step in the undo history. Does nothing until
    *  the file has been read, or when it could not be. */
   change: (next: MapDoc) => void;
@@ -153,6 +156,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
   return {
     doc: state.doc,
     ready,
+    loading: state.status === "loading",
     change,
     undo,
     redo,

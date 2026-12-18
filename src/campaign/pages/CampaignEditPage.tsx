@@ -59,6 +59,8 @@ import {
 } from "../missionScenario";
 import type { Campaign, CampaignMission } from "../model";
 import { CampaignAccentField } from "./components/CampaignAccentField";
+import { CampaignBriefings } from "./components/CampaignBriefings";
+import { CampaignCast } from "./components/CampaignCast";
 import { CampaignImage, CampaignImageField } from "./components/CampaignImage";
 import { CampaignMapSection } from "./components/CampaignMapSection";
 import { CampaignRequires } from "./components/CampaignRequires";
@@ -651,6 +653,7 @@ export default function CampaignEditPage() {
       content: (
         <PresetPickerDrawer
           presets={presets}
+          asMission
           initialGameName={
             campaign.missions.length === 0 ? presetGame : undefined
           }
@@ -906,6 +909,20 @@ export default function CampaignEditPage() {
           />
         </CollapsibleContent>
       </Collapsible>
+
+      <CampaignCast
+        campaign={campaign}
+        gameName={artGame}
+        onType={edit}
+        onBlur={persistOnBlur}
+        onPause={persistAfterPause}
+        onPersist={persistMedia}
+      />
+
+      <CampaignBriefings
+        campaign={campaign}
+        onChange={(next) => void persist(next)}
+      />
 
       <CampaignUnits campaign={campaign} onChange={changeLatest} />
 

@@ -52,6 +52,7 @@ import {
 import { mergeMapTiers } from "@/content/mapTiers";
 import { ScanFailed } from "@/content/pages/components/states";
 import { useGameUnits } from "@/content/useGameUnits";
+import { useThumbsWithMap } from "@/content/useMapThumbs";
 import { useFactionLogos } from "@/factions/logos";
 import { formatList } from "@/lib/format";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
@@ -169,7 +170,13 @@ export function SetupPanel({
   const dataDir = target?.dataDir;
 
   const scan = useUnitsyncScan(enginePath, dataDir);
-  const { thumbs } = useUnitsyncThumbnails(enginePath, dataDir);
+  const batch = useUnitsyncThumbnails(enginePath, dataDir);
+  const thumbs = useThumbsWithMap(
+    batch.thumbs,
+    enginePath,
+    dataDir,
+    scenario.setup.mapName,
+  );
   const { meta } = useUnitsyncMapMeta(enginePath, dataDir);
   const { headers } = useUnitsyncGameHeaders(enginePath, dataDir);
 

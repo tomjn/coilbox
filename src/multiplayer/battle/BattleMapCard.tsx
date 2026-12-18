@@ -6,6 +6,7 @@ import {
   useUnitsyncThumbnails,
 } from "@/content/config";
 import { mergeMapTiers } from "@/content/mapTiers";
+import { useThumbsWithMap } from "@/content/useMapThumbs";
 import { useMapPictureLadder } from "@/hub/assets/useMapPicture";
 import { mapSampleExtent } from "@/hub/maps/facts";
 import { useMapFacts } from "@/hub/maps/useMapFacts";
@@ -87,7 +88,13 @@ export function BattleMapCard({
 }) {
   const { t } = useLingui();
   const minimap = useUnitsyncMinimap(enginePath, dataDir, battle.map);
-  const { thumbs } = useUnitsyncThumbnails(enginePath, dataDir);
+  const batch = useUnitsyncThumbnails(enginePath, dataDir);
+  const thumbs = useThumbsWithMap(
+    batch.thumbs,
+    enginePath,
+    dataDir,
+    battle.map,
+  );
   const { meta } = useUnitsyncMapMeta(enginePath, dataDir);
 
   // When the map isn't installed, unitsync can't render a minimap, so the remote

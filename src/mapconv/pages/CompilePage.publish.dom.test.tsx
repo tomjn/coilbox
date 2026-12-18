@@ -39,6 +39,11 @@ const m = vi.hoisted(() => ({
   update: (_state: unknown) => {},
   listener: undefined as ((state: unknown) => void) | undefined,
   started: 0,
+  /** Holds the map document's read back until it is released, or null. */
+  docGate: null as Promise<void> | null,
+  /** Makes the map document's read fail. */
+  docFails: false,
+  docReads: 0,
 }));
 
 vi.mock("@picoframe/frame", async () => {
@@ -154,7 +159,12 @@ vi.mock("../bindings", () => ({
     return { installed: true, replaced: false, path: INSTALLED };
   },
   mcRemoveFeaturePlacer: async () => ({ written: [], removed: [] }),
-  mcReadMapDoc: async () => ({ text: null }),
+  mcReadMapDoc: async () => {
+    m.docReads += 1;
+    await m.docGate;
+    if (m.docFails) throw new Error("map.json cannot be read");
+    return { text: null };
+  },
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcInspectProject: async () => ({
@@ -313,6 +323,9 @@ afterEach(() => {
   m.outcome = null;
   m.conflict = false;
   m.sent = undefined;
+  m.docGate = null;
+  m.docFails = false;
+  m.docReads = 0;
 });
 
 function Shown() {
@@ -356,6 +369,34 @@ async function press(popover: HTMLElement, name = "Publish Tumbledown 1") {
 }
 
 const listed: ArchiveUploadOutcome = { kind: "listed" };
+
+describe("Compile before the map document is read (issue #6238)", () => {
+  const compileButton = () =>
+    screen.getByRole("button", { name: "Compile" }) as HTMLButtonElement;
+
+  it("stays disabled until the document has been read", async () => {
+    let release = () => {};
+    m.docGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    show();
+    await waitFor(() => expect(m.docReads).toBeGreaterThan(0));
+    // Long enough for the rest of the page to be ready to compile.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(compileButton().disabled).toBe(true);
+
+    release();
+    await waitFor(() => expect(compileButton().disabled).toBe(false));
+    fireEvent.click(compileButton());
+    await waitFor(() => expect(m.calls).toContain("compile"));
+  });
+
+  it("is not held back for good by a document that cannot be read", async () => {
+    m.docFails = true;
+    show();
+    await waitFor(() => expect(compileButton().disabled).toBe(false));
+  });
+});
 
 describe("Publish", () => {
   it("shows what would be sent and sends nothing until the inner press", async () => {
