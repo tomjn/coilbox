@@ -48,6 +48,10 @@ export function snapshotPreset(preset: SkirmishPreset): SkirmishDraft {
     mapName: preset.mapName,
     startPosType: preset.startPosType,
     modOptionValues: preset.modOptionValues,
+    ...(preset.startRects ? { startRects: preset.startRects } : {}),
+    ...(preset.mapOptionValues
+      ? { mapOptionValues: preset.mapOptionValues }
+      : {}),
   });
 }
 
