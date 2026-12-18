@@ -77,6 +77,7 @@ export function MissionAvField({
   label,
   help,
   gameName,
+  mediaRef,
 }: {
   campaignId: string;
   kind: "audio" | "video";
@@ -89,6 +90,11 @@ export function MissionAvField({
    * archive browser alongside the file picker, matching `kind`.
    */
   gameName?: string;
+  /**
+   * Given the preview element, so the script editor can read where the author
+   * has played it to (issue #6273).
+   */
+  mediaRef?: (element: HTMLMediaElement | null) => void;
 }) {
   const { t } = useLingui();
   const [error, setError] = useState<string | null>(null);
@@ -134,10 +140,16 @@ export function MissionAvField({
       {src &&
         (kind === "audio" ? (
           // biome-ignore lint/a11y/useMediaCaption: author-supplied audio has no caption track
-          <audio controls src={playableMediaUrl(src)} className="w-full" />
+          <audio
+            ref={mediaRef}
+            controls
+            src={playableMediaUrl(src)}
+            className="w-full"
+          />
         ) : (
           // biome-ignore lint/a11y/useMediaCaption: author-supplied video has no caption track
           <video
+            ref={mediaRef}
             controls
             src={playableMediaUrl(src)}
             className="max-h-40 w-full rounded-md bg-black"
