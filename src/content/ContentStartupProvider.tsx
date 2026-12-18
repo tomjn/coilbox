@@ -71,10 +71,7 @@ export default function ContentStartupProvider({
       // First run with no prior snapshot: detect standard data roots first, so
       // there's a target to scan (the same step the Folders section does).
       if (state.lastScanAt == null) {
-        ({ state } = await contentRescan({
-          withCounts: true,
-          includeZerok: prefs.probeZeroK,
-        }));
+        ({ state } = await contentRescan({ withCounts: true }));
         setContentState(state);
       }
       // Warm the rapid pool (read `.sdp` manifests into the page cache) so the
@@ -111,7 +108,7 @@ export default function ContentStartupProvider({
       // The failure is recorded in the shared scan-error cache and surfaced by
       // the content page the user opens — nothing to show here.
     }
-  }, [prefs.probeZeroK, preferredId]);
+  }, [preferredId]);
 
   useEffect(() => {
     if (ran.current) return;

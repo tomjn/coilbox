@@ -2,7 +2,9 @@ import { defineCommand } from "@picoframe/plugin-sdk";
 import { Channel } from "@tauri-apps/api/core";
 import type { DownloadProgress } from "../downloads/bindings";
 import type { ArchiveFacts } from "../hub/archiveUploads";
+import { readStoredSettingIfInstalled } from "../lib/storedSetting";
 import type { LaunchEvent, LaunchOutcome } from "../play/bindings";
+import type { ContentPrefs } from "./config";
 import type { Award, AwardId } from "./matchStatsAwards";
 import { gameArchivePath, gameRefs, mapHint, mapRefs } from "./scanHints";
 import type { UnitCategory } from "./unitCategory";
@@ -108,11 +110,21 @@ export const contentStateLoad = defineCommand<
   { state: ContentState }
 >("coilbox-content", "content_state_load");
 
-/** Recompute roots/engines from scratch and persist. */
-export const contentRescan = defineCommand<
-  { withCounts?: boolean; includeZerok?: boolean } | undefined,
+const rescan = defineCommand<
+  { withCounts?: boolean; includeZerok: boolean },
   { state: ContentState }
 >("coilbox-content", "content_rescan");
+
+/**
+ * Recompute roots/engines from scratch and persist. The player's Zero-K setting
+ * is read here because a rescan without it drops a folder found through Steam.
+ */
+export function contentRescan(args?: { withCounts?: boolean }) {
+  const { probeZeroK = false } = readStoredSettingIfInstalled<
+    Partial<ContentPrefs>
+  >("content.prefs", {});
+  return rescan({ ...args, includeZerok: probeZeroK });
+}
 
 /** Rescan a single tracked root; returns the refreshed root. */
 export const contentScanRoot = defineCommand<
