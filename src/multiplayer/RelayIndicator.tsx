@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/popover";
 import { useRelayHostingKey } from "@/direct/hostingRoute";
 import { describeError } from "@/i18n/uiError";
+import { useCompactTopbar } from "@/lib/useTopbarWidth";
+import { cn } from "@/lib/utils";
 import { notify } from "@/notify/notify";
 import { usePlay } from "@/play/PlayProvider";
 import {
@@ -49,6 +51,7 @@ export default function RelayIndicator() {
   const playingThroughIt = running && relayed;
   const ours = useOurRelay(hostingKey !== null || playingThroughIt);
   const leftover = useRelayLeftRunning(ours !== null);
+  const [compact, measure] = useCompactTopbar();
   if (ours && hostingKey) {
     return (
       <OurRelay
@@ -63,10 +66,20 @@ export default function RelayIndicator() {
   if (ours && playingThroughIt) {
     return (
       <span
-        title={relayCarryingDetail()}
-        className="px-3 py-1 text-xs font-medium text-muted-foreground"
+        ref={measure}
+        title={
+          compact
+            ? `${relayCarryingLabel(ours.bytesPerSecond)}\n${relayCarryingDetail()}`
+            : relayCarryingDetail()
+        }
+        className="flex items-center px-3 py-1 text-xs font-medium text-muted-foreground"
       >
-        {relayCarryingLabel(ours.bytesPerSecond)}
+        {compact && (
+          <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
+        )}
+        <span className={compact ? "sr-only" : undefined}>
+          {relayCarryingLabel(ours.bytesPerSecond)}
+        </span>
       </span>
     );
   }
@@ -231,13 +244,20 @@ function OurRelay({
   }
 
   const label = relayCarryingLabel(bytesPerSecond);
+  const [compact, measure] = useCompactTopbar();
+  const tip = [compact ? label : undefined, detail].filter(Boolean).join("\n");
 
   return (
     <Popover open={open} onOpenChange={choose}>
       <PopoverTrigger asChild>
-        <button type="button" title={detail} className={QUIET_PILL}>
+        <button
+          ref={measure}
+          type="button"
+          title={tip || undefined}
+          className={cn(QUIET_PILL, compact && "h-6")}
+        >
           <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
-          {label}
+          <span className={compact ? "sr-only" : undefined}>{label}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 space-y-3">
@@ -358,6 +378,8 @@ type Agent = { pid: number | null; ours: boolean } | "unreadable" | null;
  */
 function LeftRelay({ bytesPerSecond }: Carrying) {
   const [agent, setAgent] = useState<Agent>(null);
+  const [compact, measure] = useCompactTopbar();
+  const label = relayCarryingLabel(bytesPerSecond);
   useEffect(() => {
     let live = true;
     mpLeftoverRelayAgent({})
@@ -375,9 +397,14 @@ function LeftRelay({ bytesPerSecond }: Carrying) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" className={WARM_PILL}>
+        <button
+          ref={measure}
+          type="button"
+          title={compact ? label : undefined}
+          className={cn(WARM_PILL, compact && "h-6")}
+        >
           <span aria-hidden className="size-2 rounded-full bg-orange-500" />
-          {relayCarryingLabel(bytesPerSecond)}
+          <span className={compact ? "sr-only" : undefined}>{label}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80">

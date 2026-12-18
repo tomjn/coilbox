@@ -18,3 +18,18 @@ export function useTopbarWidth() {
   }, []);
   return [width, measure] as const;
 }
+
+/** A topbar narrower than this has no room for the status items' words. */
+export function isCompactTopbar(width: number | undefined) {
+  return width !== undefined && width < 768;
+}
+
+/**
+ * Whether a status item should draw its icon alone, keeping its words for
+ * screen readers and the tooltip (issues #6261, #6305), and the ref to put on
+ * the item.
+ */
+export function useCompactTopbar() {
+  const [width, measure] = useTopbarWidth();
+  return [isCompactTopbar(width), measure] as const;
+}

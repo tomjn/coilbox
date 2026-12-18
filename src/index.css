@@ -210,6 +210,29 @@ main[data-slot="content-scroll"] {
   overflow-x: hidden;
 }
 
+/* The top bar's status items never leave the screen (#6305). Each drops to an
+   icon in a narrow bar, and this is for when the icons still do not fit: the
+   breadcrumb gives way first, then the right hand group wraps and the bar grows.
+   `src/general/topbarWrap.test.ts` checks these selectors still match the markup
+   picoframe ships. */
+header:has(> [data-slot="topbar-center"]) {
+  height: auto;
+  min-height: 3rem;
+  padding-block: 0.25rem;
+}
+/* Only what the other groups leave. A large `flex-shrink` will not do, because
+   the fraction of a pixel it leaves the right hand group to lose still wraps
+   it. */
+[data-slot="breadcrumbs"] {
+  flex: 1 1 0%;
+  max-width: max-content;
+}
+[data-slot="topbar-center"] + div {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
 html,
 body,
 #root {
