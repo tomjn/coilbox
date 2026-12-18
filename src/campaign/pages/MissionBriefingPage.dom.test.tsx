@@ -384,6 +384,12 @@ describe("the briefing's start bar", () => {
     // The card scrolls on its own, and the text has no height of its own.
     expect(card.className).toContain("overflow-y-auto");
     expect(screen.getByTestId("prose").className).not.toContain("max-h");
+    // Its height comes from a stretched column. A percentage would not apply
+    // inside the row, which has only a maximum height (issue #6307).
+    expect(card.parentElement?.className).toContain("self-stretch");
+    expect(card.parentElement?.className).toContain("flex-col");
+    expect(card.className).toContain("min-h-0");
+    expect(card.className).not.toContain("max-h-full");
   });
 
   it("heads the objectives in sentence case", () => {

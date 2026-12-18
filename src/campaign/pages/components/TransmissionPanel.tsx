@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@picoframe/frame";
+import { Button, cn } from "@picoframe/frame";
 import { Target } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { isTypingTarget } from "../../../lib/scenarioEditing/history";
@@ -135,9 +135,9 @@ export function TransmissionPanel({
             aria-live={mode === "paced" ? "polite" : "off"}
             aria-atomic="true"
             data-testid="transmission-line"
-            className="min-h-16"
+            className="flex min-h-16 flex-col"
           >
-            <div key={line.id} className={FADE}>
+            <div key={line.id} className={cn("min-h-0 overflow-y-auto", FADE)}>
               <SpeakerLine
                 line={line}
                 cast={campaign.cast}

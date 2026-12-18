@@ -493,15 +493,20 @@ function Briefing({
   const unitGraphic = mission.sideGraphicUnit && !unit.unavailable;
   return (
     <div className="flex max-h-full min-h-0 w-full items-end gap-4">
-      <div className="flex max-h-full min-h-0 w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-xl border border-border/50 bg-card/80 p-5 backdrop-blur-sm">
-        <BriefingPanel
-          campaign={campaign}
-          gameOrigin={gameOrigin}
-          mission={mission}
-          voiceover={voiceover}
-          captions={captions}
-          onCaptionsChange={onCaptionsChange}
-        />
+      {/* The row has a maximum height and no height, so a percentage on the
+          card would not apply. This column stretches to the row's height, and
+          the card shrinks inside it and scrolls. */}
+      <div className="flex min-h-0 w-full max-w-2xl flex-col justify-end self-stretch">
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto rounded-xl border border-border/50 bg-card/80 p-5 backdrop-blur-sm">
+          <BriefingPanel
+            campaign={campaign}
+            gameOrigin={gameOrigin}
+            mission={mission}
+            voiceover={voiceover}
+            captions={captions}
+            onCaptionsChange={onCaptionsChange}
+          />
+        </div>
       </div>
 
       {/* Optional side graphic: a spinning 3D map preview, a spinning unit, or a
