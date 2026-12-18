@@ -266,6 +266,119 @@ pub fn die_with_parent(cmd: &mut Command) -> &mut Command {
     cmd
 }
 
+/// Kills this process with SIGKILL as soon as the process that started it
+/// exits. Returns at once, leaving a thread to watch.
+///
+/// For a dev build under `tauri dev`. On a rebuild tauri-cli kills the `cargo
+/// run` it started with SIGKILL. Plain cargo has replaced itself with the app
+/// by then, so the app dies. A cargo shim that starts cargo as a child, such as
+/// mbx, dies alone and leaves the app running under launchd (issue #6105).
+/// With this, the app ends the same way whichever cargo started it. Children
+/// reading our standard input, such as the unitsync workers, see it close and
+/// exit as they would after any SIGKILL.
+///
+/// Does nothing when the parent is already pid 1, or on platforms other than
+/// macOS and Linux.
+pub fn die_with_own_parent() {
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    {
+        let parent = unsafe { libc::getppid() };
+        if parent <= 1 {
+            return;
+        }
+        let watch = move || {
+            if let Err(e) = wait_for_exit(parent) {
+                eprintln!("coilbox: cannot watch the parent process {parent}: {e}");
+                return;
+            }
+            unsafe { libc::kill(libc::getpid(), libc::SIGKILL) };
+        };
+        if let Err(e) = std::thread::Builder::new()
+            .name("parent-watch".into())
+            .spawn(watch)
+        {
+            eprintln!("coilbox: cannot watch the parent process {parent}: {e}");
+        }
+    }
+}
+
+/// Blocks until process `pid`, this process's parent, has exited.
+#[cfg(target_os = "macos")]
+fn wait_for_exit(pid: libc::pid_t) -> std::io::Result<()> {
+    let kq = unsafe { libc::kqueue() };
+    if kq < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    let mut change: libc::kevent = unsafe { std::mem::zeroed() };
+    change.ident = pid as libc::uintptr_t;
+    change.filter = libc::EVFILT_PROC;
+    change.flags = libc::EV_ADD | libc::EV_ONESHOT;
+    change.fflags = libc::NOTE_EXIT;
+    let mut changes: *const libc::kevent = &change;
+    let mut n_changes = 1;
+    loop {
+        // The parent may have exited before the watch began, and kqueue then
+        // refuses the pid. Our parent changes the moment it exits, so ask.
+        if unsafe { libc::getppid() } != pid {
+            return Ok(());
+        }
+        let mut event: libc::kevent = unsafe { std::mem::zeroed() };
+        let n = unsafe { libc::kevent(kq, changes, n_changes, &mut event, 1, std::ptr::null()) };
+        if n < 0 {
+            let e = std::io::Error::last_os_error();
+            if e.kind() == std::io::ErrorKind::Interrupted {
+                // Adding the same watch twice is harmless.
+                continue;
+            }
+            return if unsafe { libc::getppid() } != pid {
+                Ok(())
+            } else {
+                Err(e)
+            };
+        }
+        if n == 1 && event.flags & libc::EV_ERROR != 0 {
+            return if unsafe { libc::getppid() } != pid {
+                Ok(())
+            } else {
+                Err(std::io::Error::from_raw_os_error(event.data as i32))
+            };
+        }
+        if n == 1 && event.fflags & libc::NOTE_EXIT != 0 {
+            return Ok(());
+        }
+        changes = std::ptr::null();
+        n_changes = 0;
+    }
+}
+
+/// Blocks until process `pid`, this process's parent, has exited.
+#[cfg(target_os = "linux")]
+fn wait_for_exit(pid: libc::pid_t) -> std::io::Result<()> {
+    let fd = unsafe { libc::syscall(libc::SYS_pidfd_open, pid, 0) };
+    if fd < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    let mut poll = libc::pollfd {
+        fd: fd as libc::c_int,
+        events: libc::POLLIN,
+        revents: 0,
+    };
+    loop {
+        // The pid may already belong to a parent that exited before the
+        // descriptor was opened. Our parent changes the moment it exits.
+        if unsafe { libc::getppid() } != pid {
+            return Ok(());
+        }
+        if unsafe { libc::poll(&mut poll, 1, -1) } > 0 {
+            return Ok(());
+        }
+        let e = std::io::Error::last_os_error();
+        if e.kind() != std::io::ErrorKind::Interrupted {
+            return Err(e);
+        }
+    }
+}
+
 /// The command line of process `pid`, arguments included, or `None` when there
 /// is no such process. Unix only.
 #[cfg(unix)]
@@ -1144,6 +1257,92 @@ mod leftover_tests {
 
         assert_eq!(command_line(pid), None);
         assert!(!kill_if_command_line_has(pid, &[""]));
+    }
+}
+
+#[cfg(all(test, any(target_os = "macos", target_os = "linux")))]
+mod parent_watch_tests {
+    use super::*;
+    use std::io::{BufRead, BufReader, Write};
+    use std::process::Stdio;
+
+    const HELPER: &str = "parent_watch_tests::watcher";
+
+    /// Not a test. The test below starts it under a shell with `--ignored
+    /// --exact`. It watches the shell, says so and waits to be killed.
+    #[test]
+    #[ignore = "the process the parent watch test starts, not a test"]
+    fn watcher() {
+        if std::env::var_os("PARENT_WATCH_HELPER").is_none() {
+            return;
+        }
+        die_with_own_parent();
+        println!("watching");
+        std::io::stdout().flush().unwrap();
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(60));
+        }
+    }
+
+    /// Kills the watcher on drop, so a failed assertion does not leave it
+    /// running.
+    struct Watcher(u32);
+
+    impl Drop for Watcher {
+        fn drop(&mut self) {
+            kill_if_command_line_has(self.0, &[HELPER]);
+        }
+    }
+
+    /// Running and not a zombie waiting for whoever adopted it to reap it.
+    fn alive(pid: u32) -> bool {
+        let out = Command::new("ps")
+            .args(["-o", "stat=", "-p", &pid.to_string()])
+            .output()
+            .unwrap();
+        let stat = String::from_utf8_lossy(&out.stdout);
+        let stat = stat.trim();
+        !stat.is_empty() && !stat.starts_with('Z')
+    }
+
+    #[test]
+    fn a_process_dies_when_its_parent_exits() {
+        let exe = std::env::current_exe().unwrap();
+        // The shell starts the watcher, prints its pid, then exits when its
+        // standard input closes.
+        let mut shell = Command::new("sh")
+            .args([
+                "-c",
+                &format!("\"$0\" {HELPER} --exact --ignored --nocapture & echo $!; read _"),
+            ])
+            .arg(&exe)
+            .env("PARENT_WATCH_HELPER", "1")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut lines = BufReader::new(shell.stdout.take().unwrap()).lines();
+        let pid: u32 = lines.next().unwrap().unwrap().trim().parse().unwrap();
+        let watcher = Watcher(pid);
+        // The test harness prints its own lines around the watcher's.
+        assert!(
+            lines.any(|l| l.unwrap() == "watching"),
+            "the watcher never started"
+        );
+        assert!(alive(pid), "the watcher runs while its parent does");
+
+        drop(shell.stdin.take());
+        shell.wait().unwrap();
+
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while alive(pid) {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the watcher outlived its parent"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        drop(watcher);
     }
 }
 
