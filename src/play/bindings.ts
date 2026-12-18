@@ -408,6 +408,26 @@ export const playOaLaunch = defineCommand<
   LaunchOutcome
 >("coilbox-play", "play_oa_launch");
 
+/**
+ * The Open Annihilation runs whose process is up, and in `started` every run
+ * this session launched, ended or not. The page's own record of a run goes
+ * with the webview, so this is how it finds one after a reload.
+ */
+export const playOaStatus = defineCommand<
+  Record<string, never>,
+  { runs: string[]; started: string[] }
+>("coilbox-play", "play_oa_status");
+
+/**
+ * Send the status stream of the Open Annihilation `runId` started down
+ * `onEvent`, every line so far first, instead of the channel its launch was
+ * given. Resolves as that launch does. For a page that has reloaded.
+ */
+export const playOaFollow = defineCommand<
+  { runId: string; onEvent: Channel<OaEvent> },
+  LaunchOutcome
+>("coilbox-play", "play_oa_follow");
+
 /** End the Open Annihilation a launch started, by run id. */
 export const playOaCancel = defineCommand<
   { runId: string },

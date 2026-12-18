@@ -10,9 +10,12 @@ const NO_ACCENT_SWATCH = "#808080";
 export function CampaignAccentField({
   accent,
   onChange,
+  label,
 }: {
   accent: string | undefined;
   onChange: (accent: string | undefined) => void;
+  /** What the field is called. The campaign's own accent by default. */
+  label?: string;
 }) {
   const { t } = useLingui();
   const hex = accentHex(accent);
@@ -20,7 +23,7 @@ export function CampaignAccentField({
     // Capped, or the swatch fills the column and dwarfs the fields beside it.
     <div className="max-w-xs">
       <ColourField
-        label={t`Accent colour`}
+        label={label ?? t`Accent colour`}
         value={hex ?? ""}
         fallback={NO_ACCENT_SWATCH}
         canReset={accent !== undefined}

@@ -44,6 +44,7 @@ import {
   STATS_UPDATED_EVENT,
   type StartPos,
   type StatRecord,
+  type ThumbnailProgress,
   type UnitBuildpicsResult,
   type UnitDatasetResult,
   type UnitDisplay,
@@ -779,21 +780,30 @@ async function batchForScan<T>(
   pending: Map<string, Promise<T>>,
   enginePath: string,
   dataDir: string,
-  read: () => Promise<T>,
+  read: (readKey: string) => Promise<T>,
 ): Promise<T> {
-  const key = `${dataDir}::${enginePath}`;
-  const scan = await currentScan(enginePath, dataDir).catch(() => undefined);
-  const token = scan ?? scanToken(key);
+  const { key, token, readKey } = await batchTarget(enginePath, dataDir);
   const held = cache.get(key);
   if (held && held.token === token) return held.value;
-  // Keyed on the token too, so a caller after a rescan does not join a read
-  // that was opened before it.
-  const open = typeof token === "string" ? token : scanSerial(token);
-  return shareInFlight(pending, `${key}::${open}`, async () => {
-    const value = await read();
+  return shareInFlight(pending, readKey, async () => {
+    const value = await read(readKey);
     cache.set(key, { token, value });
     return value;
   });
+}
+
+/**
+ * What a batch read of this target is for right now: its cache key, the scan it
+ * answers for, and `readKey`, which names that one read. The key carries the
+ * token, so a caller after a rescan does not join a read that was opened before
+ * it.
+ */
+async function batchTarget(enginePath: string, dataDir: string) {
+  const key = `${dataDir}::${enginePath}`;
+  const scan = await currentScan(enginePath, dataDir).catch(() => undefined);
+  const token = scan ?? scanToken(key);
+  const open = typeof token === "string" ? token : scanSerial(token);
+  return { key, token, readKey: `${key}::${open}` };
 }
 
 /** A number for each scan answer, so an open read can be keyed on its scan. */
@@ -825,10 +835,27 @@ const thumbnailsCache = new Map<
 const thumbnailsPending = new Map<string, Promise<Map<string, MapThumbData>>>();
 
 /**
+ * The pictures drawn so far by each open batch, keyed by the read (the target
+ * and the scan it answers for, as `batchTarget` names it). A list shows these
+ * while the batch runs and the whole answer once it ends (issue #6293). Keyed on
+ * the scan as well as the target so a rescan during a batch starts from nothing
+ * and never inherits the pictures of the batch before it.
+ */
+const thumbnailsPartial = new Map<string, Map<string, MapThumbData>>();
+const partialListeners = new Map<string, Set<() => void>>();
+
+function tellPartialListeners(readKey: string) {
+  for (const l of [...(partialListeners.get(readKey) ?? [])]) l();
+}
+
+/**
  * Render (or read from cache) every map's thumbnail for a target, populating
  * `thumbnailsCache` (name -> thumbnail + dimensions). Shared by the page hook and
  * the launch warm-up. The PNGs themselves are cached on disk by the worker, so
  * this is fast after the first run even across restarts.
+ *
+ * Each picture is also put in `thumbnailsPartial` as the worker draws it, which
+ * is what {@link useUnitsyncThumbnails} shows before this resolves.
  */
 export async function primeThumbnails(
   enginePath: string,
@@ -839,19 +866,81 @@ export async function primeThumbnails(
     thumbnailsPending,
     enginePath,
     dataDir,
-    async () => {
-      const res = await unitsyncThumbnails({ enginePath, dataDir, mip: 3 });
-      const map = new Map<string, MapThumbData>();
-      for (const t of res.thumbnails) {
+    async (readKey) => {
+      thumbnailsPartial.set(readKey, new Map());
+      // With a warm disk cache the pictures arrive in a burst, and a list
+      // drawn again for each one is work thrown away, so listeners hear of
+      // them once a frame.
+      let frame: number | undefined;
+      const onThumbnail = (t: ThumbnailProgress) => {
         const url = renderedUrl(t, unitsyncThumbUrl);
-        if (url) map.set(t.name, { url, width: t.width, height: t.height });
+        const held = thumbnailsPartial.get(readKey);
+        // Nothing held means the batch has ended, and its answer has them all.
+        if (!url || !held) return;
+        // A new object each time, so a hook holding the last one re-renders.
+        const next = new Map(held);
+        next.set(t.name, { url, width: t.width, height: t.height });
+        thumbnailsPartial.set(readKey, next);
+        if (frame === undefined)
+          frame = requestAnimationFrame(() => {
+            frame = undefined;
+            tellPartialListeners(readKey);
+          });
+      };
+      try {
+        const res = await unitsyncThumbnails({
+          enginePath,
+          dataDir,
+          mip: 3,
+          onThumbnail,
+        });
+        const map = new Map<string, MapThumbData>();
+        for (const t of res.thumbnails) {
+          const url = renderedUrl(t, unitsyncThumbUrl);
+          if (url) map.set(t.name, { url, width: t.width, height: t.height });
+        }
+        return map;
+      } finally {
+        if (frame !== undefined) cancelAnimationFrame(frame);
+        thumbnailsPartial.delete(readKey);
       }
-      return map;
     },
   );
 }
 
-/** Lazily render and cache thumbnails for every map (name -> thumbnail + dims). */
+/**
+ * The pictures of `enginePath`'s batch as they are drawn, then the whole of it
+ * once it ends. `onDrawn` gets the map so far each time more pictures arrive,
+ * and the map is complete when this resolves.
+ */
+async function primeThumbnailsStreaming(
+  enginePath: string,
+  dataDir: string,
+  onDrawn: (drawn: Map<string, MapThumbData>) => void,
+): Promise<Map<string, MapThumbData>> {
+  const { readKey } = await batchTarget(enginePath, dataDir);
+  const listeners = partialListeners.get(readKey) ?? new Set();
+  partialListeners.set(readKey, listeners);
+  const listener = () => {
+    const drawn = thumbnailsPartial.get(readKey);
+    if (drawn) onDrawn(drawn);
+  };
+  listeners.add(listener);
+  try {
+    // A page that opens while the batch runs starts from what it has drawn.
+    listener();
+    return await primeThumbnails(enginePath, dataDir);
+  } finally {
+    listeners.delete(listener);
+    if (listeners.size === 0) partialListeners.delete(readKey);
+  }
+}
+
+/**
+ * Lazily render and cache thumbnails for every map (name -> thumbnail + dims).
+ * `thumbs` holds the pictures drawn so far while `loading` is true, so a list
+ * fills in map by map, and the whole batch once `loading` is false.
+ */
 export function useUnitsyncThumbnails(enginePath?: string, dataDir?: string) {
   const scan = useScanToken(enginePath, dataDir);
   const [thumbs, setThumbs] = useState<Map<string, MapThumbData>>(new Map());
@@ -865,7 +954,9 @@ export function useUnitsyncThumbnails(enginePath?: string, dataDir?: string) {
     }
     let cancelled = false;
     setLoading(true);
-    primeThumbnails(enginePath, dataDir)
+    primeThumbnailsStreaming(enginePath, dataDir, (drawn) => {
+      if (!cancelled) setThumbs(drawn);
+    })
       .then((map) => {
         if (!cancelled) setThumbs(map);
       })

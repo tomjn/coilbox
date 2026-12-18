@@ -2659,6 +2659,10 @@ msgstr "{count, plural, one {A missão compilada tem # problema, então não foi
 msgid "{count, plural, one {The mission runtime reported # problem while it played:} other {The mission runtime reported # problems while it played:}}"
 msgstr "{count, plural, one {O runtime de missões relatou # problema durante a partida:} other {O runtime de missões relatou # problemas durante a partida:}}"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "{count, plural, one {This adds # line.} other {This adds # lines.}}"
+msgstr ""
+
 #: src/scenario/wording.ts
 #, fuzzy
 msgid "{count, plural, one {This scenario has # problem, so it did not start. Whoever made it has to fix it.} other {This scenario has # problems, so it did not start. Whoever made it has to fix it.}}"
@@ -4291,6 +4295,10 @@ msgstr "{lineName} não foi gravado: {problem}"
 #, fuzzy
 msgid "{lineName} written"
 msgstr "{lineName} gravado"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+msgstr ""
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -6542,6 +6550,10 @@ msgstr "{renames}. Os nomes antigos continuam funcionando."
 #, fuzzy
 msgid "{repeating, plural, one {the repeating queue on # building} other {the repeating queue on # buildings}}"
 msgstr "{repeating, plural, one {a fila repetida em # construção} other {a fila repetida em # construções}}"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "{replaced, plural, one {It replaces the # line in the script now.} other {It replaces the # lines in the script now.}}"
+msgstr ""
 
 #: src/blueprint/pack.ts
 #, fuzzy
@@ -11444,6 +11456,10 @@ msgstr ""
 msgid "Add campaign"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Add cast member"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -11519,6 +11535,10 @@ msgstr ""
 
 #: src/skins/SkinsSettings.tsx
 msgid "Add its zip file again to get it back."
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Add line"
 msgstr ""
 
 #: src/lobby-servers/AddAccountForm.tsx
@@ -15127,6 +15147,14 @@ msgstr "Instruções da missão"
 msgid "Briefing backdrop"
 msgstr "Fundo das instruções da missão"
 
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Briefing facts"
+msgstr ""
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Briefing layout"
+msgstr ""
+
 #: src/campaign/media.ts
 #, fuzzy
 msgid "briefing voiceover"
@@ -15149,6 +15177,10 @@ msgstr "instruções da missão escritas"
 #, fuzzy
 msgid "Briefing written"
 msgstr "Instruções da missão escritas"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Briefings"
+msgstr ""
 
 #: src/content/mapImage.ts
 #, fuzzy
@@ -16030,6 +16062,7 @@ msgstr "Não causa dano à própria unidade"
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/components/ConfirmPopover.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -16242,6 +16275,7 @@ msgstr "Só a capital"
 msgid "Capital only (default)"
 msgstr "Só a capital (padrão)"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
 msgstr ""
@@ -16280,6 +16314,10 @@ msgstr ""
 #, fuzzy
 msgid "Cartographer"
 msgstr "Cartógrafo"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Cast"
+msgstr ""
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -16969,6 +17007,10 @@ msgstr "Escolher {noun} para {label}"
 msgid "Choose a {noun} from {archiveLabel}"
 msgstr "Escolher {noun} de {archiveLabel}"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Choose a caption file"
+msgstr ""
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Choose a collection"
@@ -17160,6 +17202,10 @@ msgstr "Escolher antes do jogo"
 #, fuzzy
 msgid "Choose folder"
 msgstr "Escolher pasta"
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Choose for this mission"
+msgstr ""
 
 #: src/play/pages/components/GameSelectCard.tsx
 #, fuzzy
@@ -18683,6 +18729,7 @@ msgstr "Tamanho do volume de colisão (grafia plana)"
 msgid "colormap, held as one constant colour."
 msgstr "colormap, mantido como uma cor constante."
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -20028,6 +20075,10 @@ msgstr "Não foi possível medir o mapa: {error}"
 msgid "Could not open that file"
 msgstr "Não foi possível abrir esse arquivo"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Could not open the file picker."
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Could not open the replay"
 msgstr ""
@@ -20230,6 +20281,10 @@ msgstr "Não foi possível ler o metal do mapa: {error}"
 #, fuzzy
 msgid "could not read the parts pack: {status}"
 msgstr "não foi possível ler o pacote de peças: {status}"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Could not read this caption file."
+msgstr ""
 
 #: src/content/pages/components/ArchiveModelPreview.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -20858,6 +20913,10 @@ msgstr "Cortado em {maxFrameChars} caracteres."
 msgid "cutscene"
 msgstr "cena"
 
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
+msgid "Cutscene script"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Cyan"
@@ -21071,6 +21130,10 @@ msgstr "As baixas vêm da reprodução de uma partida, que é feita na própria 
 #, fuzzy
 msgid "Deaths, Damage dealt, Buildings finished and the two starting unit layers"
 msgstr "Baixas, Dano causado, Construções concluídas e as duas camadas de unidades iniciais"
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Debrief"
+msgstr ""
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -22337,6 +22400,11 @@ msgstr "Porta"
 #, fuzzy
 msgid "Doors"
 msgstr "Portas"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Dossier"
+msgstr ""
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -24824,6 +24892,14 @@ msgstr "A fábrica começa a construir"
 #, fuzzy
 msgid "Factory, because {reason}."
 msgstr "Fábrica, porque {reason}."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Facts"
+msgstr ""
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Facts this briefing states"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -29028,6 +29104,7 @@ msgstr "Volume do som de impacto (debaixo d’água)"
 #: src/blueprint/pages/components/BlueprintImportButton.tsx
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/content/pages/components/KeymapsPanel.tsx
 #: src/deeplink/index.ts
 #: src/deeplink/pages/ImportSection.tsx
@@ -29132,6 +29209,10 @@ msgstr "Importar planta"
 #, fuzzy
 msgid "Import campaign"
 msgstr "Importar campanha"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Import captions"
+msgstr ""
 
 #: src/challenge/ChallengeCodeInput.tsx
 #: src/challenge/ImportChallengeForm.tsx
@@ -31223,6 +31304,7 @@ msgstr "Iniciando…"
 msgid "Layer exported."
 msgstr "Camada exportada."
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/hub/preview.ts
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -34326,6 +34408,14 @@ msgstr "Passar cada uma das {boxHolders} áreas para o próximo aliado"
 msgid "Move here to collect it: a schematic that unlocks units, or a field upgrade for you."
 msgstr "Mova-se até aqui para coletá-lo: um esquema que desbloqueia unidades ou um aprimoramento de campo para você."
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Move line {n} down"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Move line {n} up"
+msgstr ""
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "Move mode. Arrows move it again."
@@ -34735,6 +34825,7 @@ msgid "mysql program"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -35464,6 +35555,10 @@ msgstr "Novo conjunto"
 msgid "New set name"
 msgstr "Nome do novo conjunto"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "New speakers: {names}."
+msgstr ""
+
 #: src/lego/generatorStyles.ts
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
@@ -35756,6 +35851,14 @@ msgstr "Nenhuma campanha ainda."
 #, fuzzy
 msgid "No campaigns yet. Start one with New campaign, or import a shared one."
 msgstr "Nenhuma campanha ainda. Comece uma com Nova campanha ou importe uma compartilhada."
+
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "No captions"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "No captions found in this file."
+msgstr ""
 
 #: src/lego/gameFit.ts
 #, fuzzy
@@ -37303,6 +37406,10 @@ msgstr "Sem espaços na senha da sala. Uma sala a envia em um único campo do pr
 #, fuzzy
 msgid "No spaces in your name. A room announces names in single wire fields, so a name with a space in it does not survive the trip."
 msgstr "Sem espaços no seu nome. Uma sala anuncia os nomes em campos únicos do protocolo, então um nome com espaço não chega inteiro."
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "No speaker"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -42165,6 +42272,7 @@ msgstr "portátil"
 msgid "Portable mode active — {portableRoot}"
 msgstr "Modo portátil ativo: {portableRoot}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Portrait"
@@ -44532,6 +44640,7 @@ msgstr "Remixado"
 msgid "Remixed from"
 msgstr "Remixado de"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -44628,6 +44737,7 @@ msgstr "Remover {mapTitle}"
 msgid "Remove {mapTitle}?"
 msgstr "Remover {mapTitle}?"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
@@ -44658,6 +44768,7 @@ msgstr "Remover {name} dos projetos"
 msgid "Remove {name} from the comparison"
 msgstr "Remover {name} da comparação"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -44722,6 +44833,10 @@ msgstr "Remover da fila"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Remove item {n}"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Remove line {n}"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -44933,6 +45048,7 @@ msgstr "Removendo"
 msgid "Removing {name}…"
 msgstr "Removendo {name}…"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -46377,6 +46493,10 @@ msgstr "Igual à precisão, mas usada enquanto a unidade que dispara está em mo
 msgid "Same as default"
 msgstr "Igual ao padrão"
 
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Same as the campaign"
+msgstr ""
+
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
 msgid "Same name and size"
@@ -47146,6 +47266,7 @@ msgstr "Captura de tela"
 msgid "Screenshots"
 msgstr "Capturas de tela"
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/content/assetKinds.ts
 #, fuzzy
 msgid "script"
@@ -49387,6 +49508,10 @@ msgstr "Visível"
 msgid "Shown as"
 msgstr "Mostrar como"
 
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "Shown as Dossier"
+msgstr ""
+
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
 msgid "Shown beside the briefing card: a still image, a looping muted video, or the mission's map or one of the game's units as a drag-to-rotate spinning preview layered over the backdrop."
@@ -50344,6 +50469,10 @@ msgstr "Surge na posição {position} do mapa"
 msgid "Speaker"
 msgstr "Orador"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Speaker of line {n}"
+msgstr ""
+
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
 #: src/multiplayer/chat/friendBattleAction.ts
@@ -50973,6 +51102,10 @@ msgstr "o cenário inicial ''{scenarioName}'' não indica jogo nem mapa, então 
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Start the match"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Start time of line {n}"
 msgstr ""
 
 #: src/scenario/validate.ts
@@ -51787,6 +51920,11 @@ msgstr "Tabela"
 msgid "table of {0}"
 msgstr "tabela de {0}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Tactical"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Tag"
@@ -52299,6 +52437,10 @@ msgstr "arquivo de texto, um objeto por linha: [tdfname] [x] [y] [z] [rotation]"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 msgid "Text files"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Text of line {n}"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -54637,6 +54779,11 @@ msgstr "O pé ou roda mais baixo está {height} elmos acima do chão."
 msgid "the map"
 msgstr "o mapa"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "The map"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The map \"{savedTitle}\" is no longer installed."
@@ -55098,6 +55245,11 @@ msgstr "A última iniciada fica com ele."
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr "a única cópia do cenário \"{scenarioName}\", que não está mais no editor de cenários"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "The opponents"
+msgstr ""
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -55608,6 +55760,10 @@ msgstr "A tela em que você estava teve um erro inesperado. Recarregar costuma r
 #, fuzzy
 msgid "The script could not be run: {failure}"
 msgstr "Não foi possível rodar o script: {failure}"
+
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "The script has lines without a start time, or out of order, so no captions will show over the voiceover."
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -57527,6 +57683,10 @@ msgstr "Esta missão joga a cópia anexada da versão de {attachedEdit}. O cená
 msgid "This mission ships inside {gameName}, which is packaged, so it cannot be edited here. Share it to make a copy of your own."
 msgstr "Esta missão vem dentro de {gameName}, que está empacotado, então não pode ser editada aqui. Compartilhe-a para fazer uma cópia sua."
 
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "This mission uses the Transmission layout but its script has no line with text, so its briefing is drawn as a Dossier."
+msgstr ""
+
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
 msgid "This mode places nothing here. Pick a mode above the map, or press full stop to step through what is already placed."
@@ -59000,6 +59160,11 @@ msgstr ""
 msgid "Transform"
 msgstr "Transformar"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Transmission"
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
 msgid "Transparent background"
@@ -60433,6 +60598,8 @@ msgstr "Ativar som de {label}"
 msgid "Unmute {username}"
 msgstr "Ativar som de {username}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
 msgid "Unnamed"
@@ -60866,6 +61033,14 @@ msgstr ""
 #, fuzzy
 msgid "Use a library weapon"
 msgstr "Usar uma arma da biblioteca"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Use current time"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Use current time for line {n}"
+msgstr ""
 
 #: src/hub/pages/components/HubAddressField.tsx
 msgid "Use default"
@@ -61382,6 +61557,10 @@ msgstr "Clipe de voz"
 #, fuzzy
 msgid "voiceover"
 msgstr "narração"
+
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
+msgid "Voiceover script"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Void water"
@@ -63034,6 +63213,11 @@ msgstr "com você: {lastTogether}"
 msgid "Withdraw the invitation to {name}"
 msgstr "Retirar o convite para {name}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Withheld units"
+msgstr ""
+
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
@@ -64192,6 +64376,11 @@ msgstr "Não foi possível ler suas configurações. O arquivo antigo foi guarda
 #, fuzzy
 msgid "Your ship gave out. The warpath is over."
 msgstr "Sua nave não aguentou. A Trilha de guerra acabou."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Your side"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy

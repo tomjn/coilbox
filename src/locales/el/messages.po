@@ -2659,6 +2659,10 @@ msgstr "{count, plural, one {Η μεταγλωττισμένη αποστολή 
 msgid "{count, plural, one {The mission runtime reported # problem while it played:} other {The mission runtime reported # problems while it played:}}"
 msgstr "{count, plural, one {Το περιβάλλον εκτέλεσης αποστολών ανέφερε # πρόβλημα κατά το παιχνίδι:} other {Το περιβάλλον εκτέλεσης αποστολών ανέφερε # προβλήματα κατά το παιχνίδι:}}"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "{count, plural, one {This adds # line.} other {This adds # lines.}}"
+msgstr ""
+
 #: src/scenario/wording.ts
 #, fuzzy
 msgid "{count, plural, one {This scenario has # problem, so it did not start. Whoever made it has to fix it.} other {This scenario has # problems, so it did not start. Whoever made it has to fix it.}}"
@@ -4291,6 +4295,10 @@ msgstr "Το {lineName} δεν γράφτηκε: {problem}"
 #, fuzzy
 msgid "{lineName} written"
 msgstr "Το {lineName} γράφτηκε"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+msgstr ""
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -6542,6 +6550,10 @@ msgstr "{renames}. Τα παλιά ονόματα λειτουργούν ακό�
 #, fuzzy
 msgid "{repeating, plural, one {the repeating queue on # building} other {the repeating queue on # buildings}}"
 msgstr "{repeating, plural, one {η επαναλαμβανόμενη ουρά σε # κτίριο} other {η επαναλαμβανόμενη ουρά σε # κτίρια}}"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "{replaced, plural, one {It replaces the # line in the script now.} other {It replaces the # lines in the script now.}}"
+msgstr ""
 
 #: src/blueprint/pack.ts
 #, fuzzy
@@ -11444,6 +11456,10 @@ msgstr ""
 msgid "Add campaign"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Add cast member"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -11519,6 +11535,10 @@ msgstr ""
 
 #: src/skins/SkinsSettings.tsx
 msgid "Add its zip file again to get it back."
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Add line"
 msgstr ""
 
 #: src/lobby-servers/AddAccountForm.tsx
@@ -15127,6 +15147,14 @@ msgstr "Ενημέρωση αποστολής"
 msgid "Briefing backdrop"
 msgstr "Σκηνικό ενημέρωσης αποστολής"
 
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Briefing facts"
+msgstr ""
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Briefing layout"
+msgstr ""
+
 #: src/campaign/media.ts
 #, fuzzy
 msgid "briefing voiceover"
@@ -15149,6 +15177,10 @@ msgstr "η ενημέρωση αποστολής γράφτηκε"
 #, fuzzy
 msgid "Briefing written"
 msgstr "Η ενημέρωση αποστολής γράφτηκε"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Briefings"
+msgstr ""
 
 #: src/content/mapImage.ts
 #, fuzzy
@@ -16030,6 +16062,7 @@ msgstr "Δεν μπορεί να βλάψει τη δική του μονάδα"
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/components/ConfirmPopover.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -16242,6 +16275,7 @@ msgstr "Μόνο πρωτεύουσα"
 msgid "Capital only (default)"
 msgstr "Μόνο πρωτεύουσα (προεπιλογή)"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Captions"
 msgstr ""
@@ -16280,6 +16314,10 @@ msgstr ""
 #, fuzzy
 msgid "Cartographer"
 msgstr "Χαρτογράφος"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Cast"
+msgstr ""
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -16969,6 +17007,10 @@ msgstr "Επιλογή {noun} για {label}"
 msgid "Choose a {noun} from {archiveLabel}"
 msgstr "Επιλογή {noun} από {archiveLabel}"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Choose a caption file"
+msgstr ""
+
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
 msgid "Choose a collection"
@@ -17160,6 +17202,10 @@ msgstr "Επιλογή πριν από το παιχνίδι"
 #, fuzzy
 msgid "Choose folder"
 msgstr "Επιλογή φακέλου"
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Choose for this mission"
+msgstr ""
 
 #: src/play/pages/components/GameSelectCard.tsx
 #, fuzzy
@@ -18683,6 +18729,7 @@ msgstr "Μέγεθος όγκου σύγκρουσης (επίπεδη γραφ�
 msgid "colormap, held as one constant colour."
 msgstr "colormap, ως ένα σταθερό χρώμα."
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -20028,6 +20075,10 @@ msgstr "Δεν ήταν δυνατή η μέτρηση του χάρτη: {error
 msgid "Could not open that file"
 msgstr "Δεν ήταν δυνατό το άνοιγμα αυτού του αρχείου"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Could not open the file picker."
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Could not open the replay"
 msgstr ""
@@ -20230,6 +20281,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του μετάλλου
 #, fuzzy
 msgid "could not read the parts pack: {status}"
 msgstr "δεν ήταν δυνατή η ανάγνωση του πακέτου εξαρτημάτων: {status}"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Could not read this caption file."
+msgstr ""
 
 #: src/content/pages/components/ArchiveModelPreview.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -20858,6 +20913,10 @@ msgstr "Περικόπηκε στους {maxFrameChars} χαρακτήρες."
 msgid "cutscene"
 msgstr "cutscene"
 
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
+msgid "Cutscene script"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "Cyan"
@@ -21071,6 +21130,10 @@ msgstr "Οι απώλειες προέρχονται από την αναπαρ�
 #, fuzzy
 msgid "Deaths, Damage dealt, Buildings finished and the two starting unit layers"
 msgstr "Απώλειες, Ζημιά που προκλήθηκε, Ολοκληρωμένα κτίρια και τα δύο επίπεδα αρχικών μονάδων"
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Debrief"
+msgstr ""
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -22337,6 +22400,11 @@ msgstr "Πόρτα"
 #, fuzzy
 msgid "Doors"
 msgstr "Πόρτες"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Dossier"
+msgstr ""
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -24824,6 +24892,14 @@ msgstr "Το εργοστάσιο αρχίζει να κατασκευάζει"
 #, fuzzy
 msgid "Factory, because {reason}."
 msgstr "Εργοστάσιο, επειδή {reason}."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Facts"
+msgstr ""
+
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Facts this briefing states"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -29028,6 +29104,7 @@ msgstr "Ένταση ήχου πρόσκρουσης (κάτω από το νε�
 #: src/blueprint/pages/components/BlueprintImportButton.tsx
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/content/pages/components/KeymapsPanel.tsx
 #: src/deeplink/index.ts
 #: src/deeplink/pages/ImportSection.tsx
@@ -29132,6 +29209,10 @@ msgstr "Εισαγωγή σχεδίου"
 #, fuzzy
 msgid "Import campaign"
 msgstr "Εισαγωγή εκστρατείας"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Import captions"
+msgstr ""
 
 #: src/challenge/ChallengeCodeInput.tsx
 #: src/challenge/ImportChallengeForm.tsx
@@ -31223,6 +31304,7 @@ msgstr "Εκκίνηση…"
 msgid "Layer exported."
 msgstr "Το επίπεδο εξήχθη."
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/hub/preview.ts
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -34326,6 +34408,14 @@ msgstr "Μετακίνηση καθεμιάς από τις {boxHolders} περ�
 msgid "Move here to collect it: a schematic that unlocks units, or a field upgrade for you."
 msgstr "Μετακινηθείτε εδώ για να το συλλέξετε: ένα σχέδιο που ξεκλειδώνει μονάδες ή μια αναβάθμιση πεδίου για εσάς."
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Move line {n} down"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Move line {n} up"
+msgstr ""
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "Move mode. Arrows move it again."
@@ -34735,6 +34825,7 @@ msgid "mysql program"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -35464,6 +35555,10 @@ msgstr "Νέο σύνολο"
 msgid "New set name"
 msgstr "Όνομα νέου συνόλου"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "New speakers: {names}."
+msgstr ""
+
 #: src/lego/generatorStyles.ts
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
@@ -35756,6 +35851,14 @@ msgstr "Καμία εκστρατεία ακόμη."
 #, fuzzy
 msgid "No campaigns yet. Start one with New campaign, or import a shared one."
 msgstr "Καμία εκστρατεία ακόμη. Ξεκινήστε μία με το Νέα εκστρατεία ή εισαγάγετε μία κοινοποιημένη."
+
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "No captions"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "No captions found in this file."
+msgstr ""
 
 #: src/lego/gameFit.ts
 #, fuzzy
@@ -37303,6 +37406,10 @@ msgstr "Χωρίς κενά στον κωδικό πρόσβασης αίθου�
 #, fuzzy
 msgid "No spaces in your name. A room announces names in single wire fields, so a name with a space in it does not survive the trip."
 msgstr "Χωρίς κενά στο όνομά σας. Η αίθουσα ανακοινώνει τα ονόματα σε μεμονωμένα πεδία, οπότε ένα όνομα με κενό δεν φτάνει σωστά."
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "No speaker"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -42165,6 +42272,7 @@ msgstr "φορητό"
 msgid "Portable mode active — {portableRoot}"
 msgstr "Ενεργή φορητή λειτουργία — {portableRoot}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Portrait"
@@ -44532,6 +44640,7 @@ msgstr "Με remix"
 msgid "Remixed from"
 msgstr "Remix από"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -44628,6 +44737,7 @@ msgstr "Αφαίρεση: {mapTitle}"
 msgid "Remove {mapTitle}?"
 msgstr "Αφαίρεση του {mapTitle};"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
@@ -44658,6 +44768,7 @@ msgstr "Αφαίρεση του {name} από τα έργα"
 msgid "Remove {name} from the comparison"
 msgstr "Αφαίρεση του {name} από τη σύγκριση"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -44722,6 +44833,10 @@ msgstr "Αφαίρεση από την ουρά"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Remove item {n}"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Remove line {n}"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -44933,6 +45048,7 @@ msgstr "Αφαίρεση"
 msgid "Removing {name}…"
 msgstr "Αφαίρεση του {name}…"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -46377,6 +46493,10 @@ msgstr "Όπως η ακρίβεια, αλλά χρησιμοποιείται ό
 msgid "Same as default"
 msgstr "Όπως η προεπιλογή"
 
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Same as the campaign"
+msgstr ""
+
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
 msgid "Same name and size"
@@ -47146,6 +47266,7 @@ msgstr "Στιγμιότυπο οθόνης"
 msgid "Screenshots"
 msgstr "Στιγμιότυπα οθόνης"
 
+#: src/campaign/pages/components/missionEditorGroups.ts
 #: src/content/assetKinds.ts
 #, fuzzy
 msgid "script"
@@ -49387,6 +49508,10 @@ msgstr "Εμφανίζεται"
 msgid "Shown as"
 msgstr "Εμφάνιση ως"
 
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "Shown as Dossier"
+msgstr ""
+
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
 msgid "Shown beside the briefing card: a still image, a looping muted video, or the mission's map or one of the game's units as a drag-to-rotate spinning preview layered over the backdrop."
@@ -50344,6 +50469,10 @@ msgstr "Εμφανίζεται στη θέση χάρτη {position}"
 msgid "Speaker"
 msgstr "Ομιλητής"
 
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Speaker of line {n}"
+msgstr ""
+
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
 #: src/multiplayer/chat/friendBattleAction.ts
@@ -50973,6 +51102,10 @@ msgstr "Το σενάριο εκκίνησης «{scenarioName}» δεν ορί�
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Start the match"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Start time of line {n}"
 msgstr ""
 
 #: src/scenario/validate.ts
@@ -51787,6 +51920,11 @@ msgstr "Πίνακας"
 msgid "table of {0}"
 msgstr "πίνακας {0}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Tactical"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Tag"
@@ -52299,6 +52437,10 @@ msgstr "αρχείο κειμένου, ένα αντικείμενο ανά γρ
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 msgid "Text files"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Text of line {n}"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -54637,6 +54779,11 @@ msgstr "Το χαμηλότερο πόδι ή τροχός είναι {height} e
 msgid "the map"
 msgstr "ο χάρτης"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "The map"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The map \"{savedTitle}\" is no longer installed."
@@ -55098,6 +55245,11 @@ msgstr "Επικρατεί αυτό που ξεκίνησε τελευταίο."
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr "το μοναδικό αντίγραφο του σεναρίου «{scenarioName}», που δεν υπάρχει πλέον στον Δημιουργό σεναρίων"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "The opponents"
+msgstr ""
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -55608,6 +55760,10 @@ msgstr "Η οθόνη στην οποία βρισκόσασταν συνάντ�
 #, fuzzy
 msgid "The script could not be run: {failure}"
 msgstr "Δεν ήταν δυνατή η εκτέλεση του script: {failure}"
+
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "The script has lines without a start time, or out of order, so no captions will show over the voiceover."
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -57527,6 +57683,10 @@ msgstr "Αυτή η αποστολή παίζει το αντίγραφο που
 msgid "This mission ships inside {gameName}, which is packaged, so it cannot be edited here. Share it to make a copy of your own."
 msgstr "Αυτή η αποστολή περιέχεται στο {gameName}, που είναι συμπιεσμένο, οπότε δεν μπορεί να επεξεργαστεί εδώ. Κοινοποιήστε την για να δημιουργήσετε δικό σας αντίγραφο."
 
+#: src/campaign/pages/components/ScriptWarningBadges.tsx
+msgid "This mission uses the Transmission layout but its script has no line with text, so its briefing is drawn as a Dossier."
+msgstr ""
+
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
 msgid "This mode places nothing here. Pick a mode above the map, or press full stop to step through what is already placed."
@@ -59000,6 +59160,11 @@ msgstr ""
 msgid "Transform"
 msgstr "Μετασχηματισμός"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Transmission"
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
 msgid "Transparent background"
@@ -60433,6 +60598,8 @@ msgstr "Κατάργηση σίγασης: {label}"
 msgid "Unmute {username}"
 msgstr "Κατάργηση σίγασης: {username}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
+#: src/campaign/pages/components/ScriptEditor.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
 msgid "Unnamed"
@@ -60866,6 +61033,14 @@ msgstr ""
 #, fuzzy
 msgid "Use a library weapon"
 msgstr "Χρήση όπλου βιβλιοθήκης"
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Use current time"
+msgstr ""
+
+#: src/campaign/pages/components/ScriptEditor.tsx
+msgid "Use current time for line {n}"
+msgstr ""
 
 #: src/hub/pages/components/HubAddressField.tsx
 msgid "Use default"
@@ -61382,6 +61557,10 @@ msgstr "Φωνητικό απόσπασμα"
 #, fuzzy
 msgid "voiceover"
 msgstr "αφήγηση"
+
+#: src/campaign/pages/components/MissionEditorDrawer.tsx
+msgid "Voiceover script"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Void water"
@@ -63034,6 +63213,11 @@ msgstr "μαζί σας: {lastTogether}"
 msgid "Withdraw the invitation to {name}"
 msgstr "Ανάκληση της πρόσκλησης προς {name}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Withheld units"
+msgstr ""
+
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
@@ -64192,6 +64376,11 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεώ
 #, fuzzy
 msgid "Your ship gave out. The warpath is over."
 msgstr "Το σκάφος σας κατέρρευσε. Το Μονοπάτι Μάχης τελείωσε."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+#: src/campaign/pages/components/MissionBriefingSettings.tsx
+msgid "Your side"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
