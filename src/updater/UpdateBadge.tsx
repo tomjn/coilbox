@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { Download, RefreshCw } from "lucide-react";
 import { Link } from "react-router";
+import { useCompactTopbar } from "@/lib/useTopbarWidth";
 import { useUpdater } from "./UpdaterProvider";
 
 /**
@@ -16,6 +17,7 @@ import { useUpdater } from "./UpdaterProvider";
 export default function UpdateBadge() {
   const { t } = useLingui();
   const { update, progress, installed } = useUpdater();
+  const [compact, measure] = useCompactTopbar();
   if (!update || progress.status === "downloading") return null;
 
   const restart = installed;
@@ -26,11 +28,13 @@ export default function UpdateBadge() {
       : t`Update available`;
   return (
     <Link
+      ref={measure}
       to="/settings/updates"
+      title={compact ? label : undefined}
       className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/20"
     >
       {restart ? <RefreshCw size={14} /> : <Download size={14} />}
-      {label}
+      <span className={compact ? "sr-only" : undefined}>{label}</span>
     </Link>
   );
 }

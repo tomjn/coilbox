@@ -144,6 +144,21 @@ describe("our own relayed battle", () => {
 
   // The lobby names each joiner and coilbox lets them through, and the relay
   // hears from them once their game starts. The panel shows both.
+  it("shows only its dot in a narrow topbar, and keeps the words", async () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(414);
+    await act(async () => {
+      render(
+        <header>
+          <RelayIndicator />
+        </header>,
+      );
+    });
+    const words = screen.getByText("Relay running, no traffic");
+    expect(words.className).toBe("sr-only");
+    expect(pill()?.title).toBe("Relay running, no traffic");
+    vi.restoreAllMocks();
+  });
+
   it("says who has been let through and who has been heard from", async () => {
     traffic.mockResolvedValue({
       relaying: true,

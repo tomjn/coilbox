@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { describeError } from "@/i18n/uiError";
+import { useCompactTopbar } from "@/lib/useTopbarWidth";
 import { notify } from "../../notify/notify";
 import { battleRoomHref } from "../battle/battleRoomKey";
 import { leaveBattle } from "../battle/leaveBattle";
@@ -192,6 +193,7 @@ export default function FollowIndicator() {
   const blocked = useFollowDriver(follow);
   const connection = useConnection(follow?.serverKey);
   const servers = useProtocolServers();
+  const [compact, measure] = useCompactTopbar();
   if (!follow) return null;
 
   const { serverKey, name } = follow;
@@ -205,7 +207,15 @@ export default function FollowIndicator() {
     <Popover>
       <PopoverTrigger asChild>
         <button
+          ref={measure}
           type="button"
+          title={
+            compact
+              ? blocked
+                ? t`Cannot follow ${name}`
+                : t`Following ${name}`
+              : undefined
+          }
           className={cn(
             "flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium",
             blocked
@@ -218,7 +228,9 @@ export default function FollowIndicator() {
           ) : (
             <Footprints aria-hidden className="size-3.5" />
           )}
-          {blocked ? t`Cannot follow ${name}` : t`Following ${name}`}
+          <span className={compact ? "sr-only" : undefined}>
+            {blocked ? t`Cannot follow ${name}` : t`Following ${name}`}
+          </span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 space-y-3">

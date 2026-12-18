@@ -8,6 +8,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
+import { useCompactTopbar } from "@/lib/useTopbarWidth";
 import {
   analysisPercent,
   analysisProgressLabel,
@@ -34,6 +35,7 @@ import {
 export default function AnalysisQueueBadge() {
   const { t } = useLingui();
   const queue = useAnalysisQueue();
+  const [compact, measure] = useCompactTopbar();
   if (analysisRunHidden()) return null;
   const { running, queued, failures, waitingForGame } = queue;
   const jobs = (running ? 1 : 0) + queued.length;
@@ -59,7 +61,9 @@ export default function AnalysisQueueBadge() {
     <Popover>
       <PopoverTrigger asChild>
         <button
+          ref={measure}
           type="button"
+          title={compact ? label : undefined}
           className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={t`${label}. Open to see or cancel.`}
         >
@@ -69,7 +73,7 @@ export default function AnalysisQueueBadge() {
               running ? "animate-pulse motion-reduce:animate-none" : undefined
             }
           />
-          {label}
+          {compact ? jobs || failureCount : label}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="flex w-80 flex-col gap-3">

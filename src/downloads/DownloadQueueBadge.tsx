@@ -19,6 +19,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { formatBytes } from "@/lib/format";
+import { useCompactTopbar } from "@/lib/useTopbarWidth";
 import { type QueueItem, useDownloadQueue } from "./DownloadQueueProvider";
 import { formatDuration } from "./downloadRate";
 import {
@@ -157,6 +158,7 @@ export default function DownloadQueueBadge() {
   const removeLabel = (itemLabel: string) => t`Remove ${itemLabel} from queue`;
   const { running, active, queued, reported, cancel, acknowledgeFailures } =
     useDownloadQueue();
+  const [compact, measure] = useCompactTopbar();
   if (running.length === 0 && queued.length === 0 && reported.length === 0)
     return null;
 
@@ -166,7 +168,15 @@ export default function DownloadQueueBadge() {
     <Popover onOpenChange={(open) => open && acknowledgeFailures()}>
       <PopoverTrigger asChild>
         <button
+          ref={measure}
           type="button"
+          title={
+            compact
+              ? summary
+                ? t`${count} downloading · ${summary}`
+                : t`${count} downloading`
+              : undefined
+          }
           className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={
             summary
@@ -179,9 +189,11 @@ export default function DownloadQueueBadge() {
             className="animate-pulse motion-reduce:animate-none"
           />
           <span className="tabular-nums">
-            {summary
-              ? t`${count} downloading · ${summary}`
-              : t`${count} downloading`}
+            {compact
+              ? count
+              : summary
+                ? t`${count} downloading · ${summary}`
+                : t`${count} downloading`}
           </span>
         </button>
       </PopoverTrigger>
