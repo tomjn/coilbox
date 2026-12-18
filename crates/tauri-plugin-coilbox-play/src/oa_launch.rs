@@ -82,13 +82,23 @@ fn follow_swap(follows: &OaFollows, run_id: &str, sink: Sink) -> bool {
     true
 }
 
-/// The OA runs whose process is still up.
-pub(crate) fn oa_runs(reg: &OaRegistry, follows: &OaFollows) -> Vec<String> {
+/// The live runs in `reg` that are OA runs, when `oa` is true, or engine runs.
+fn live_runs_of(reg: &OaRegistry, follows: &OaFollows, oa: bool) -> Vec<String> {
     let follows = follows.lock().unwrap();
     crate::live_runs(reg)
         .into_iter()
-        .filter(|run_id| follows.contains_key(run_id))
+        .filter(|run_id| follows.contains_key(run_id) == oa)
         .collect()
+}
+
+/// The OA runs whose process is still up.
+pub(crate) fn oa_runs(reg: &OaRegistry, follows: &OaFollows) -> Vec<String> {
+    live_runs_of(reg, follows, true)
+}
+
+/// The engine runs whose process is still up.
+pub(crate) fn engine_runs(reg: &OaRegistry, follows: &OaFollows) -> Vec<String> {
+    live_runs_of(reg, follows, false)
 }
 
 /// [`run_blocking`] with its lines kept in `follows`, so a page can follow the
@@ -1084,9 +1094,10 @@ echo '{{"event":"match","seq":2,"frame":0,"tick":0,"change":"started"}}'"#,
         assert_eq!(heard(&page, 3), ["hello", "screen", "match"]);
     }
 
-    /// The status lists OA runs only, though engine runs share its registry.
+    /// Each status lists its own kind of run, though both share one registry.
+    /// A page that took an OA run for an engine game would show a game running.
     #[test]
-    fn the_status_lists_a_running_oa_and_no_engine_run() {
+    fn the_oa_and_engine_statuses_each_list_only_their_own_runs() {
         let dir = Dir::new("status");
         let reg = OaRegistry::default();
         let follows = OaFollows::default();
@@ -1109,7 +1120,7 @@ echo '{{"event":"match","seq":2,"frame":0,"tick":0,"change":"started"}}'"#,
             "Open Annihilation is already running."
         );
         assert!(oa_runs(&reg, &follows).is_empty());
-        assert_eq!(crate::live_runs(&reg), ["engine"]);
+        assert_eq!(engine_runs(&reg, &follows), ["engine"]);
         drop(page);
         assert!(cancel(&reg, "engine"));
 
@@ -1121,6 +1132,7 @@ echo '{{"event":"match","seq":2,"frame":0,"tick":0,"change":"started"}}'"#,
         };
         heard(&page, 2);
         assert_eq!(oa_runs(&reg, &follows), ["oa"]);
+        assert!(engine_runs(&reg, &follows).is_empty());
         let_it_go(&dir);
         assert!(launch.join().unwrap().is_ok());
         assert!(oa_runs(&reg, &follows).is_empty());

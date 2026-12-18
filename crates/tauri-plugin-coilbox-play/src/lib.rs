@@ -857,10 +857,16 @@ async fn play_cancel(reg: State<'_, RunRegistry>, run_id: String) -> Result<CliR
 
 /// `play_status` — the runs with an engine up right now. The frontend's own record
 /// of a run goes with the webview, and this is how it finds a game that is still
-/// running after a reload.
+/// running after a reload. Open Annihilation runs share the registry and are
+/// left out, or the page would take one on as an engine game (issue #6231).
 #[tauri::command]
-async fn play_status(reg: State<'_, RunRegistry>) -> Result<CliResult, ()> {
-    Ok(CliResult::ok(json!({ "runs": live_runs(&reg) })))
+async fn play_status(
+    reg: State<'_, RunRegistry>,
+    follows: State<'_, oa_launch::OaFollows>,
+) -> Result<CliResult, ()> {
+    Ok(CliResult::ok(
+        json!({ "runs": oa_launch::engine_runs(&reg, &follows) }),
+    ))
 }
 
 /// `play_focus` — bring the running game's window back to the foreground (the user
