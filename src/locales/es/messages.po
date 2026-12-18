@@ -1621,6 +1621,12 @@ msgstr "{0} en copias adicionales"
 msgid "{0} loads none of your widgets."
 msgstr "{0} no carga ninguno de tus widgets."
 
+#. placeholder {0}: index + 1
+#. placeholder {1}: lines.length
+#: src/campaign/pages/components/TransmissionPanel.tsx
+msgid "{0} of {1}"
+msgstr ""
+
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "{0} on the hub"
@@ -13822,6 +13828,7 @@ msgstr "trasero"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/components/BackLink.tsx
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -15127,6 +15134,7 @@ msgstr "voz en off del informe de misión"
 #: src/campaign/pages/components/BriefingPanel.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "Voz en off del informe de misión"
@@ -35497,6 +35505,7 @@ msgstr "Más recientes"
 msgid "Newest first"
 msgstr "Más recientes"
 
+#: src/campaign/pages/components/TransmissionPanel.tsx
 #: src/hub/pages/BrowsePage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -49786,6 +49795,10 @@ msgstr ""
 #: src/onboarding/Wizard.tsx
 msgid "Skip"
 msgstr "Omitir"
+
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Skip briefing"
+msgstr ""
 
 #: src/onboarding/Wizard.tsx
 msgid "Skip setup"
