@@ -257,6 +257,8 @@ describe("useUnitsyncMinimap", () => {
     bindings.unitsyncMinimap.mockResolvedValueOnce({
       dataUrl: "data:image/png;base64,AAAA",
       startPositions: [{ x: 1, z: 2 }],
+      widthElmos: 8192,
+      heightElmos: 4096,
     });
     bindings.unitsyncMinimap.mockReturnValueOnce(never());
     const { result, rerender, renders } = recorded(
@@ -265,10 +267,14 @@ describe("useUnitsyncMinimap", () => {
     );
     await waitFor(() => expect(result.current.url).not.toBeNull());
     expect(result.current.startPositions).toHaveLength(1);
+    expect(result.current.widthElmos).toBe(8192);
+    expect(result.current.heightElmos).toBe(4096);
     const before = renders.length;
     rerender({ map: "B" });
     expect(renders[before].url).toBeNull();
     expect(renders[before].startPositions).toEqual([]);
+    expect(renders[before].widthElmos).toBeUndefined();
+    expect(renders[before].heightElmos).toBeUndefined();
     expect(renders[before].appearance).toBeNull();
     expect(renders[before].loading).toBe(true);
   });

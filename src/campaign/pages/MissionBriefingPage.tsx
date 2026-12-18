@@ -1,14 +1,6 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { Button, buttonVariants, cn, useHideSidebar } from "@picoframe/frame";
-import {
-  Loader2,
-  Lock,
-  Play,
-  RotateCcw,
-  Skull,
-  Target,
-  Trophy,
-} from "lucide-react";
+import { Loader2, Lock, Play, RotateCcw, Skull, Trophy } from "lucide-react";
 import { useEffect, useMemo } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -16,7 +8,7 @@ import { invalidateMapPreview } from "../../content/config";
 import { usePreferredTarget } from "../../play/config";
 import { isReady } from "../../scenario/release";
 import { accentProps } from "../accent";
-import { currentLine, scriptIsTimed } from "../briefing";
+import { missionBriefingLayout } from "../briefing";
 import { useCampaignProgress, useCampaigns } from "../campaigns";
 import { useStoredCaptions } from "../captionsSetting";
 import type { CampaignGameOrigin } from "../gameCampaigns";
@@ -32,8 +24,8 @@ import { useMissionRun } from "../run";
 import { canBypassLock } from "../unlock";
 import { BackLink } from "./components/BackLink";
 import { BriefingProse } from "./components/Briefing";
-import { BriefingFacts } from "./components/BriefingFacts";
 import { BriefingFrame } from "./components/BriefingFrame";
+import { BriefingPanel } from "./components/BriefingPanel";
 import { CampaignImage } from "./components/CampaignImage";
 import {
   CampaignLockNotice,
@@ -44,7 +36,6 @@ import {
   MissionMapBackground,
   MissionMapSideGraphic,
 } from "./components/MissionMapPreview";
-import { MissionMediaPlayer } from "./components/MissionMediaFields";
 import { MissionNeedsPanel } from "./components/MissionNeedsPanel";
 import { MissionUnfinishedGate } from "./components/MissionUnfinishedGate";
 import {
@@ -54,12 +45,10 @@ import {
 import { PanoramaScroller } from "./components/PanoramaScroller";
 import { PhaseCard } from "./components/PhaseCard";
 import { ProgressUnreadable } from "./components/ProgressUnreadable";
-import { SpeakerLine } from "./components/SpeakerLine";
-import { linesWithText, TranscriptLink } from "./components/TranscriptDrawer";
+import { TacticalBriefing } from "./components/TacticalBriefing";
 import { useMissionUnit } from "./components/useMissionUnit";
 import { useVoiceover, type Voiceover } from "./components/useVoiceover";
 import { VoiceoverAudio } from "./components/VoiceoverAudio";
-import { VoiceoverPlayer } from "./components/VoiceoverPlayer";
 
 /**
  * The mission briefing and play flow. A full-bleed panorama (or a dark gradient
@@ -400,14 +389,25 @@ function BriefingPhase({
       onStart={pause}
       kept={url ? <VoiceoverAudio voiceover={voiceover} src={url} /> : null}
     >
-      <Briefing
-        campaign={campaign}
-        gameOrigin={gameOrigin}
-        mission={mission}
-        voiceover={url ? voiceover : undefined}
-        captions={captions}
-        onCaptionsChange={setCaptions}
-      />
+      {missionBriefingLayout(campaign, mission) === "tactical" ? (
+        <TacticalBriefing
+          campaign={campaign}
+          gameOrigin={gameOrigin}
+          mission={mission}
+          voiceover={url ? voiceover : undefined}
+          captions={captions}
+          onCaptionsChange={setCaptions}
+        />
+      ) : (
+        <Briefing
+          campaign={campaign}
+          gameOrigin={gameOrigin}
+          mission={mission}
+          voiceover={url ? voiceover : undefined}
+          captions={captions}
+          onCaptionsChange={setCaptions}
+        />
+      )}
     </BriefingFrame>
   );
 }
@@ -428,7 +428,6 @@ function Briefing({
   captions: boolean;
   onCaptionsChange: (on: boolean) => void;
 }) {
-  const { t } = useLingui();
   // As for the panorama: a unit the player's install cannot draw falls back to
   // the slot's still image, or to no side graphic at all.
   const unit = useMissionUnit(
@@ -436,117 +435,17 @@ function Briefing({
     mission.sideGraphicUnit,
   );
   const unitGraphic = mission.sideGraphicUnit && !unit.unavailable;
-  const lines = linesWithText(mission.script);
-  const timed = scriptIsTimed(mission.script ?? []);
-  // Only while the voiceover plays: a line paused on screen would read as stuck.
-  const caption =
-    voiceover?.playing && timed && captions
-      ? currentLine(mission.script ?? [], voiceover.time)
-      : undefined;
   return (
     <div className="flex max-h-full min-h-0 w-full items-end gap-4">
       <div className="flex max-h-full min-h-0 w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-xl border border-border/50 bg-card/80 p-5 backdrop-blur-sm">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{mission.title}</h1>
-          {mission.subtitle && (
-            <p className="text-sm text-muted-foreground">{mission.subtitle}</p>
-          )}
-        </div>
-
-        {mission.briefing?.trim() ? (
-          <BriefingProse
-            campaignId={campaign.id}
-            gameOrigin={gameOrigin}
-            files={campaign.briefingFiles}
-          >
-            {mission.briefing}
-          </BriefingProse>
-        ) : (
-          // A script with no briefing text is the briefing: its lines stand
-          // where the text would be.
-          lines.length > 0 && (
-            <ol className="flex flex-col gap-3">
-              {lines.map((line) => (
-                <li key={line.id}>
-                  <SpeakerLine
-                    line={line}
-                    cast={campaign.cast}
-                    campaignId={campaign.id}
-                    size="transcript"
-                  />
-                </li>
-              ))}
-            </ol>
-          )
-        )}
-
-        {voiceover ? (
-          <VoiceoverPlayer
-            voiceover={voiceover}
-            label={t`Briefing voiceover`}
-            campaignId={campaign.id}
-            cast={campaign.cast}
-            script={mission.script}
-            captions={captions}
-            onCaptionsChange={onCaptionsChange}
-          />
-        ) : (
-          <div className="flex">
-            <TranscriptLink
-              campaignId={campaign.id}
-              cast={campaign.cast}
-              script={mission.script}
-            />
-          </div>
-        )}
-
-        {voiceover && timed && captions && (
-          // Held at the height of a portrait, so the card does not move as
-          // each line comes and goes.
-          <div className="min-h-10">
-            {caption && (
-              <SpeakerLine
-                line={caption}
-                cast={campaign.cast}
-                campaignId={campaign.id}
-                size="caption"
-              />
-            )}
-          </div>
-        )}
-
-        <MissionMediaPlayer
-          campaignId={campaign.id}
-          cutscene={mission.cutscene}
-          cutscenePlayback={mission.cutscenePlayback}
+        <BriefingPanel
+          campaign={campaign}
+          gameOrigin={gameOrigin}
+          mission={mission}
+          voiceover={voiceover}
+          captions={captions}
+          onCaptionsChange={onCaptionsChange}
         />
-
-        {/* A blank row is kept in the stored mission so the editor never
-            deletes a placeholder out from under whoever is typing (issue
-            #2264). That is an editor concern only: a player reading this
-            screen gets nothing from an empty bullet, so blank rows are
-            skipped here rather than shown. */}
-        {mission.objectives.some((o) => o.trim() !== "") && (
-          <div className="flex flex-col gap-2">
-            <h2 className="text-sm font-semibold">
-              <Trans>Objectives</Trans>
-            </h2>
-            <ul className="flex flex-col gap-1.5">
-              {mission.objectives.map(
-                (o, i) =>
-                  o.trim() !== "" && (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: a plain ordered string list with no stable id, and a blank objective (issue #2264) can repeat
-                    <li key={i} className="flex items-start gap-2 text-sm">
-                      <Target className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      <span>{o}</span>
-                    </li>
-                  ),
-              )}
-            </ul>
-          </div>
-        )}
-
-        <BriefingFacts campaign={campaign} mission={mission} />
       </div>
 
       {/* Optional side graphic: a spinning 3D map preview, a spinning unit, or a

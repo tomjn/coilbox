@@ -2169,6 +2169,9 @@ export function useUnitsyncMinimap(
 ) {
   const [url, setUrl] = useState<string | null>(null);
   const [startPositions, setStartPositions] = useState<StartPos[]>([]);
+  // The map's size in elmos, which gives the picture's proportions back: the
+  // picture is a square the map was sampled into.
+  const [size, setSize] = useState<{ width?: number; height?: number }>({});
   const [env, setEnv] = useState<{
     minWind?: number;
     maxWind?: number;
@@ -2193,6 +2196,7 @@ export function useUnitsyncMinimap(
     if (!enginePath || !dataDir || !mapName || !key) {
       setUrl(null);
       setStartPositions([]);
+      setSize({});
       setEnv({});
       setAppearance(null);
       return;
@@ -2201,6 +2205,7 @@ export function useUnitsyncMinimap(
       const url = renderedUrl(res, unitsyncThumbUrl);
       setUrl(url);
       setStartPositions(res.startPositions ?? []);
+      setSize({ width: res.widthElmos, height: res.heightElmos });
       setEnv({
         minWind: res.minWind,
         maxWind: res.maxWind,
@@ -2238,6 +2243,7 @@ export function useUnitsyncMinimap(
     let cancelled = false;
     setUrl(null);
     setStartPositions([]);
+    setSize({});
     setEnv({});
     setAppearance(null);
     setLoading(true);
@@ -2262,13 +2268,25 @@ export function useUnitsyncMinimap(
     return {
       url: null,
       startPositions: [] as StartPos[],
+      widthElmos: undefined,
+      heightElmos: undefined,
       env: {} as typeof env,
       appearance: null,
       loading: !!key,
       error: null,
     };
   }
-  return { url, startPositions, env, appearance, loading, error };
+  return {
+    url,
+    startPositions,
+    /** The map's size in elmos, absent when the map has no metal infomap. */
+    widthElmos: size.width,
+    heightElmos: size.height,
+    env,
+    appearance,
+    loading,
+    error,
+  };
 }
 
 /** Session cache of height picture results, keyed by

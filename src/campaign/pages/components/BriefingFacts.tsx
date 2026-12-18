@@ -101,17 +101,20 @@ const ICONS: Record<BriefingFact, ReactNode> = {
 /**
  * The row of facts the campaign's author chose for a briefing, drawn last in the
  * briefing card. A fact with nothing to say for this mission is left out, and
- * when none is left, no row is drawn.
+ * when none is left, no row is drawn. A layout that already says a fact
+ * elsewhere on the screen leaves it out through `omit`.
  */
 export function BriefingFacts({
   campaign,
   mission,
+  omit = [],
 }: {
   campaign: Campaign;
   mission: CampaignMission;
+  omit?: BriefingFact[];
 }) {
-  const facts = missionBriefingFacts(campaign, mission).filter((fact) =>
-    hasFact(fact, mission),
+  const facts = missionBriefingFacts(campaign, mission).filter(
+    (fact) => !omit.includes(fact) && hasFact(fact, mission),
   );
   if (facts.length === 0) return null;
   return (
