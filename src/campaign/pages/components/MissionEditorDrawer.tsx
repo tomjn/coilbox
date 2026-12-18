@@ -38,14 +38,17 @@ import {
 } from "../../../content/pages/components/UnitPicker";
 import { mediaKind, refIsVideo } from "../../../lib/assetUrl";
 import { campaignImageImport, campaignMediaImport } from "../../bindings";
+import { captionsWillNotShow, layoutFallsBack } from "../../briefing";
 import { withLocation } from "../../map/change";
 import { campaignLocations } from "../../map/locations";
 import { useCampaignMap } from "../../map/useCampaignMap";
 import { scenarioAttachment } from "../../missionScenario";
 import type {
+  BriefingLine,
   Campaign,
   CampaignMission,
   CampaignUnit,
+  CastMember,
   MapPreviewConfig,
   UnitPreviewConfig,
 } from "../../model";
@@ -62,6 +65,7 @@ import {
   DECORATIVE_DEFAULTS,
   PlaybackTuning,
 } from "./MediaPlayer";
+import { MissionBriefingSettings } from "./MissionBriefingSettings";
 import { MissionFacts, MissionSetup } from "./MissionFacts";
 import {
   MissionMapBackground,
@@ -81,6 +85,8 @@ import {
   useMissionGroups,
 } from "./missionEditorGroups";
 import { PanoramaScroller } from "./PanoramaScroller";
+import { ScriptEditor } from "./ScriptEditor";
+import { LayoutFallbackBadge, UntimedScriptBadge } from "./ScriptWarningBadges";
 import { StaleScenarioBadge } from "./StaleScenarioBadge";
 import { UnitRestrictions } from "./UnitRestrictions";
 import { useMissionUnit } from "./useMissionUnit";
@@ -500,6 +506,7 @@ export function MissionEditorDrawer({
   builtUnits,
   campaign,
   onSave,
+  onSaveCast,
 }: {
   campaignId: string;
   mission: CampaignMission;
@@ -521,6 +528,14 @@ export function MissionEditorDrawer({
   scenarios?: Scenario[];
   /** Store this mission, as part of the whole campaign. Called on every change. */
   onSave: (mission: CampaignMission) => Promise<void>;
+  /**
+   * Store this mission and add `added` to the campaign's cast, in one write.
+   * A caption import can name speakers the cast lacks, and a line must never
+   * be stored naming a speaker the campaign does not have (issue #6273). Until
+   * the write lands, every write of the mission goes through this, so a retry
+   * carries the new members too. Without it the members are not stored.
+   */
+  onSaveCast?: (mission: CampaignMission, added: CastMember[]) => Promise<void>;
 }) {
   const { t } = useLingui();
   const drawer = useDrawer();
@@ -538,6 +553,20 @@ export function MissionEditorDrawer({
   const handed = useRef<CampaignMission>(initial);
   const write = useRef(onSave);
   write.current = onSave;
+  const writeCast = useRef(onSaveCast);
+  writeCast.current = onSaveCast;
+  // Speakers a caption import added, whose write has not landed. The cast the
+  // script editors list is the campaign's and these: the `campaign` handed in
+  // was fixed when the drawer opened, so it never learns of an import's.
+  const [addedCast, setAddedCast] = useState<CastMember[]>([]);
+  const owedCast = useRef<CastMember[]>([]);
+  const cast = [
+    ...(campaign?.cast ?? []),
+    ...addedCast.filter((a) => !campaign?.cast?.some((c) => c.id === a.id)),
+  ];
+  // The two previews' media elements, for Use current time.
+  const voiceoverEl = useRef<HTMLMediaElement | null>(null);
+  const cutsceneEl = useRef<HTMLMediaElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const mediaExample = "![](images/art.jpg)";
 
@@ -559,12 +588,27 @@ export function MissionEditorDrawer({
   // away and renders again. Nothing written on the way out may read it.
   latest.current = reseeded ? initial : mission;
 
+  /** Hand the mission to the page, with any speakers still owed to the cast. */
+  const send = async (m: CampaignMission) => {
+    const owed = owedCast.current;
+    if (owed.length > 0 && writeCast.current) {
+      await writeCast.current(stored(m), owed);
+      owedCast.current = owedCast.current.filter((c) => !owed.includes(c));
+    } else {
+      await write.current(stored(m));
+    }
+  };
+
+  // For the closing write, whose effect cannot list `send` as a dependency.
+  const sending = useRef(send);
+  sending.current = send;
+
   /** Write the mission, and say where that write got to. */
   const persist = async (next: CampaignMission) => {
     handed.current = next;
     setSave({ kind: "saving" });
     try {
-      await write.current(stored(next));
+      await send(next);
       setError(null);
       setSave({ kind: "saved", at: new Date() });
     } catch (e) {
@@ -626,7 +670,7 @@ export function MissionEditorDrawer({
     () => () => {
       if (!changed(latest.current, handed.current)) return;
       handed.current = latest.current;
-      void write.current(stored(latest.current));
+      void sending.current(latest.current);
     },
     [],
   );
@@ -715,6 +759,29 @@ export function MissionEditorDrawer({
   const addObjective = () => patch({ objectives: [...mission.objectives, ""] });
   const removeObjective = (i: number) =>
     patch({ objectives: mission.objectives.filter((_, j) => j !== i) });
+
+  // A script with no line is no script, so the field leaves the document. A
+  // line with no text is a line, and stays until its Remove button is pressed.
+  const scriptChange = (
+    key: "script" | "cutsceneScript",
+    lines: BriefingLine[],
+  ): Partial<CampaignMission> => ({
+    [key]: lines.length > 0 ? lines : undefined,
+  });
+
+  /** Replace a script with the lines of an imported caption file. The speakers
+   *  it adds go to the page with the mission, in one write. */
+  const importScript = (
+    key: "script" | "cutsceneScript",
+    lines: BriefingLine[],
+    added: CastMember[],
+  ) => {
+    if (added.length > 0) {
+      setAddedCast((a) => [...a, ...added]);
+      owedCast.current = [...owedCast.current, ...added];
+    }
+    patch(scriptChange(key, lines));
+  };
 
   const revert = () => {
     setMission(initial);
@@ -918,6 +985,14 @@ export function MissionEditorDrawer({
       <Group
         title={t`Presentation`}
         summary={presentationSummary(mission)}
+        marker={
+          captionsWillNotShow(mission) || layoutFallsBack(campaign, mission) ? (
+            <span className="flex flex-wrap gap-1.5">
+              {captionsWillNotShow(mission) && <UntimedScriptBadge />}
+              {layoutFallsBack(campaign, mission) && <LayoutFallbackBadge />}
+            </span>
+          ) : undefined
+        }
         open={groups.presentation}
         onOpenChange={(o) => setGroup("presentation", o)}
       >
@@ -1103,6 +1178,9 @@ export function MissionEditorDrawer({
             label={t`Briefing voiceover`}
             help={t`Optional audio played on the briefing screen.`}
             gameName={mission.snapshot.gameName}
+            mediaRef={(el) => {
+              voiceoverEl.current = el;
+            }}
           />
           {mission.voiceover && (
             <PlaybackTuning
@@ -1117,6 +1195,25 @@ export function MissionEditorDrawer({
         </div>
 
         <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium">
+            <Trans>Voiceover script</Trans>
+          </span>
+          <ScriptEditor
+            lines={mission.script ?? []}
+            cast={cast}
+            clock={
+              mission.voiceover
+                ? () => voiceoverEl.current?.currentTime ?? 0
+                : undefined
+            }
+            onChange={(lines) => patch(scriptChange("script", lines))}
+            onEdit={(lines) => edit(scriptChange("script", lines))}
+            onCommit={persistTyped}
+            onImport={(lines, added) => importScript("script", lines, added)}
+          />
+        </div>
+
+        <div className="flex flex-col gap-2">
           <MissionAvField
             campaignId={campaignId}
             kind="video"
@@ -1125,6 +1222,9 @@ export function MissionEditorDrawer({
             label={t`Intro cutscene`}
             help={t`Optional video offered on the briefing screen.`}
             gameName={mission.snapshot.gameName}
+            mediaRef={(el) => {
+              cutsceneEl.current = el;
+            }}
           />
           {mission.cutscene && (
             <PlaybackTuning
@@ -1137,6 +1237,35 @@ export function MissionEditorDrawer({
             />
           )}
         </div>
+
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium">
+            <Trans>Cutscene script</Trans>
+          </span>
+          <ScriptEditor
+            lines={mission.cutsceneScript ?? []}
+            cast={cast}
+            clock={
+              mission.cutscene
+                ? () => cutsceneEl.current?.currentTime ?? 0
+                : undefined
+            }
+            onChange={(lines) => patch(scriptChange("cutsceneScript", lines))}
+            onEdit={(lines) => edit(scriptChange("cutsceneScript", lines))}
+            onCommit={persistTyped}
+            onImport={(lines, added) =>
+              importScript("cutsceneScript", lines, added)
+            }
+          />
+        </div>
+
+        <MissionBriefingSettings
+          mission={mission}
+          campaign={campaign}
+          onPatch={patch}
+          onEdit={edit}
+          onCommit={persistTyped}
+        />
       </Group>
 
       <Group

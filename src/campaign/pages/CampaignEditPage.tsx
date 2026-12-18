@@ -56,7 +56,7 @@ import {
   scenarioAttachment,
   snapshotPreset,
 } from "../missionScenario";
-import type { Campaign, CampaignMission } from "../model";
+import type { Campaign, CampaignMission, CastMember } from "../model";
 import { CampaignAccentField } from "./components/CampaignAccentField";
 import { CampaignBriefings } from "./components/CampaignBriefings";
 import { CampaignCast } from "./components/CampaignCast";
@@ -604,13 +604,27 @@ export default function CampaignEditPage() {
       missions: campaign.missions.filter((x) => x.id !== m.id),
     });
 
-  const applyMission = (updated: CampaignMission) =>
-    persistMedia({
-      ...campaign,
-      missions: campaign.missions.map((x) =>
-        x.id === updated.id ? updated : x,
-      ),
+  /** Store one mission, and add `added` to the cast if it is new there.
+   *
+   *  Built from the page's latest document, not the `campaign` this render
+   *  closed over. The mission drawer holds the handlers it was opened with, so
+   *  after a caption import has added to the cast, a write built from the
+   *  opened document would take the new members off disk again and leave lines
+   *  naming speakers the cast no longer has (issue #6273). Anything typed on
+   *  the page and not yet written goes out with it, which is also what keeps
+   *  the unsaved marker honest, as `persist` clears it. */
+  const applyMission = (updated: CampaignMission, added: CastMember[] = []) => {
+    const base = latest.current ?? campaign;
+    const cast = [
+      ...(base.cast ?? []),
+      ...added.filter((a) => !base.cast?.some((c) => c.id === a.id)),
+    ];
+    return persistMedia({
+      ...base,
+      ...(cast.length > 0 ? { cast } : {}),
+      missions: base.missions.map((x) => (x.id === updated.id ? updated : x)),
     });
+  };
 
   // The scenario list goes with the mission (issue #2392). The drawer's
   // Scenario group starts shut, and its summary cannot ask whether the attached
@@ -630,7 +644,8 @@ export default function CampaignEditPage() {
           scenarios={scenarios}
           builtUnits={campaign.units}
           campaign={campaign}
-          onSave={applyMission}
+          onSave={(mission) => applyMission(mission)}
+          onSaveCast={applyMission}
         />
       ),
     });

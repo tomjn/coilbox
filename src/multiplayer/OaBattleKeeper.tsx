@@ -15,7 +15,15 @@ import {
   oaMapArgument,
 } from "./oaHost";
 import { oaPasswordFor } from "./oaPassword";
-import { oaRunBattle, observeOaBattle, startOaRun } from "./oaRun";
+import {
+  type OaRunBattle,
+  type OaRunHandlers,
+  type OaRunRecord,
+  oaRunBattle,
+  observeOaBattle,
+  resumeOaRun,
+  startOaRun,
+} from "./oaRun";
 import { useOpenAnnihilation } from "./openAnnihilation";
 import { protocolForKey } from "./protocol";
 import { useMultiplayer, useProtocolServers } from "./store";
@@ -56,24 +64,16 @@ function joinedOaBattle(
 }
 
 /**
- * Start Open Annihilation for the battle, and leave the battle when OA is gone.
- *
- * Only what the lobby carries goes to OA, plus the battle's password if this
- * client holds it (issue #4955). OA's own room does the seating, the map, the
- * rules and readiness. The host's in game flag means its room is up and
- * taking joiners, so it is raised on the battle room screen and not when the
- * process starts. A joiner's means the match is on. Both drop when OA exits.
+ * What ends a player's part in `battle`: a notification saying why, when there
+ * is a reason, then a leave if the lobby still shows them in it.
  *
  * With the lobby connection down there is no battle to leave. The server took
  * the player out when the connection went, so nothing is sent.
  */
-async function openOa(
-  { serverKey, battle, username, hosting }: JoinedOaBattle,
-  program: OaProgram | null,
-  setIngame: (ingame: boolean) => void,
+function leaverOf(
+  { serverKey, battleId }: OaRunBattle,
   connections: () => Connections,
 ) {
-  const battleId = battle.id;
   const inBattle = () => {
     const c = connections()[serverKey];
     return (
@@ -100,9 +100,74 @@ async function openOa(
       });
     });
   };
+  return { inBattle, leave };
+}
 
+/**
+ * What a run does with OA's status stream, the same for one this page started
+ * and one it took on after a reload. The host's in game flag means its room is
+ * up and taking joiners, so it is raised on the battle room screen and not when
+ * the process starts. A joiner's means the match is on. Both drop when OA
+ * exits, and the battle is left.
+ */
+function oaRunHandlers(
+  { battle, hosting }: Pick<OaRunRecord, "battle" | "hosting">,
+  setIngame: (ingame: boolean) => void,
+  connections: () => Connections,
+): OaRunHandlers {
+  const { leave } = leaverOf(battle, connections);
+  let flagRaised = false;
+  // A refusal with no line of OA's own, which the run cannot put into words.
+  let refusal: string | null = null;
+  return {
+    onEvent: (event) => {
+      // A match that starts without the room screen having been seen still
+      // means the host is in game.
+      const inGame =
+        (event.kind === "match" && event.change === "started") ||
+        (hosting &&
+          event.kind === "screen" &&
+          event.name === OA_BATTLE_ROOM_SCREEN);
+      if (inGame && !flagRaised) {
+        flagRaised = true;
+        setIngame(true);
+      }
+      if (event.kind === "exit" && event.reason === "refused") {
+        refusal =
+          event.message ??
+          (hosting
+            ? t`Open Annihilation refused to open this battle.`
+            : t`Open Annihilation refused to join this battle.`);
+      }
+    },
+    onEnd: (error) => {
+      if (flagRaised) setIngame(false);
+      leave(refusal ?? error);
+    },
+  };
+}
+
+/**
+ * Start Open Annihilation for the battle, and leave the battle when OA is gone.
+ *
+ * Only what the lobby carries goes to OA, plus the battle's password if this
+ * client holds it (issue #4955). OA's own room does the seating, the map, the
+ * rules and readiness.
+ */
+async function openOa(
+  { serverKey, battle, username, hosting }: JoinedOaBattle,
+  program: OaProgram | null,
+  setIngame: (ingame: boolean) => void,
+  connections: () => Connections,
+) {
+  const battleId = battle.id;
+  const { inBattle, leave } = leaverOf({ serverKey, battleId }, connections);
+
+  // An OA this window started before the page reloaded is taken on, not
+  // started again (issue #6231).
+  await resumeOaRun((record) => oaRunHandlers(record, setIngame, connections));
   const running = oaRunBattle();
-  // Back in the battle OA already runs for, after a drop.
+  // Back in the battle OA already runs for, after a drop or a reload.
   if (running?.serverKey === serverKey && running.battleId === battleId) return;
   if (running) return leave(t`Open Annihilation is already running.`);
   if (!program) {
@@ -143,37 +208,12 @@ async function openOa(
     });
   }
 
-  let flagRaised = false;
-  // A refusal with no line of OA's own, which the run cannot put into words.
-  let refusal: string | null = null;
+  const run = { battle: { serverKey, battleId }, hosting };
   await startOaRun({
     executable: program.path,
     args,
-    battle: { serverKey, battleId },
-    onEvent: (event) => {
-      // A match that starts without the room screen having been seen still
-      // means the host is in game.
-      const inGame =
-        (event.kind === "match" && event.change === "started") ||
-        (hosting &&
-          event.kind === "screen" &&
-          event.name === OA_BATTLE_ROOM_SCREEN);
-      if (inGame && !flagRaised) {
-        flagRaised = true;
-        setIngame(true);
-      }
-      if (event.kind === "exit" && event.reason === "refused") {
-        refusal =
-          event.message ??
-          (hosting
-            ? t`Open Annihilation refused to open this battle.`
-            : t`Open Annihilation refused to join this battle.`);
-      }
-    },
-    onEnd: (error) => {
-      if (flagRaised) setIngame(false);
-      leave(refusal ?? error);
-    },
+    ...run,
+    ...oaRunHandlers(run, setIngame, connections),
   });
 }
 
@@ -195,6 +235,14 @@ export function OaBattleKeeper() {
   const [program] = useOpenAnnihilation();
   const latest = useRef(connections);
   const started = useRef<string | null>(null);
+
+  // The lobby mirror can take a while to show the battle again after a reload,
+  // and the run is taken on before then so a leave or a drop is seen.
+  useEffect(() => {
+    void resumeOaRun((record) =>
+      oaRunHandlers(record, setIngame, () => latest.current),
+    );
+  }, [setIngame]);
 
   useEffect(() => {
     latest.current = connections;
