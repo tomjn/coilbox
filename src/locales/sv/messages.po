@@ -13804,7 +13804,7 @@ msgid "back"
 msgstr "bak"
 
 #: src/campaign/pages/CampaignEditPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BackLink.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -14317,7 +14317,7 @@ msgstr "Stridsgrundare"
 msgid "Battle founder (optional)"
 msgstr "Stridsgrundare (valfritt)"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -26673,7 +26673,7 @@ msgstr "Spelet körs"
 msgid "Game running — settings are frozen until the engine exits."
 msgstr "Spelet körs — inställningarna är låsta tills motorn avslutas."
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Game running…"
@@ -26798,7 +26798,7 @@ msgid "Gameplay"
 msgstr "Spelupplägg"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
@@ -31456,7 +31456,7 @@ msgstr "Dra med vänster"
 msgid "Left out of the start positions:"
 msgstr "Utelämnade från startpositionerna:"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -31917,7 +31917,7 @@ msgstr "Läser in kanaler…"
 msgid "Loading colour…"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "Loading content…"
 msgstr "Läser in innehåll…"
@@ -33983,6 +33983,11 @@ msgstr "Uppdrag {position} har inget spel eller karta"
 msgid "Mission {position} has no map"
 msgstr "Uppdrag {position} har ingen karta"
 
+#. placeholder {0}: shown.length
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Mission {position} of {0}"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Mission builders"
@@ -35589,7 +35594,7 @@ msgstr "Inga arkiv hittades för den här motorn."
 msgid "No archives reported for this map."
 msgstr "Inga arkiv rapporterade för den här kartan."
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "No attempts recorded yet."
 msgstr "Inga försök registrerade än."
@@ -50779,7 +50784,7 @@ msgstr "Startspel och startkarta är inte kontrollerade mot paketet"
 msgid "Start here"
 msgstr "Börja här"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/home/continue.ts
 #, fuzzy
 msgid "Start mission"
