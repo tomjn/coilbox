@@ -33,6 +33,7 @@ export function BriefingFrame({
   run,
   onStart,
   kept,
+  skip,
   children,
 }: {
   campaign: Campaign;
@@ -42,6 +43,9 @@ export function BriefingFrame({
   onStart?: () => void;
   /** Stays mounted while the launching panel replaces `children`. */
   kept?: ReactNode;
+  /** A layout that delivers the briefing a piece at a time offers Skip briefing
+   * in the start bar. */
+  skip?: SkipBriefing;
   children: ReactNode;
 }) {
   const { t } = useLingui();
@@ -84,9 +88,17 @@ export function BriefingFrame({
         mission={mission}
         run={run}
         onStart={onStart}
+        skip={skip}
       />
     </div>
   );
+}
+
+/** What the start bar needs to offer Skip briefing. */
+export interface SkipBriefing {
+  onSkip: () => void;
+  /** True when there is nothing left to skip. */
+  disabled: boolean;
 }
 
 /**
@@ -140,11 +152,13 @@ function StartBar({
   mission,
   run,
   onStart,
+  skip,
 }: {
   campaign: Campaign;
   mission: CampaignMission;
   run: ReturnType<typeof useMissionRun>;
   onStart?: () => void;
+  skip?: SkipBriefing;
 }) {
   const { t } = useLingui();
   const { target } = usePreferredTarget();
@@ -161,6 +175,18 @@ function StartBar({
       bar.current?.querySelector<HTMLButtonElement>("[data-start]")?.focus();
     wasBusy.current = busy;
   }, [busy]);
+
+  // Skip briefing disables itself once it has been used, which would drop focus
+  // to the page body. Start is the next thing the player wants, or the battle
+  // history when Start is not available.
+  const skipBriefing = () => {
+    const enabled = (selector: string) => {
+      const button = bar.current?.querySelector<HTMLButtonElement>(selector);
+      return button && !button.disabled ? button : undefined;
+    };
+    (enabled("[data-start]") ?? enabled("[data-history]"))?.focus();
+    skip?.onSkip();
+  };
 
   return (
     <div
@@ -180,6 +206,7 @@ function StartBar({
         />
       )}
       <Button
+        data-history
         type="button"
         variant="ghost"
         onClick={() => setHistoryOpen(true)}
@@ -204,9 +231,20 @@ function StartBar({
           emptyLabel={t`No attempts recorded yet.`}
         />
       </Drawer>
+      {skip && (
+        <Button
+          type="button"
+          variant="ghost"
+          className="ml-auto"
+          onClick={skipBriefing}
+          disabled={busy || skip.disabled}
+        >
+          <Trans>Skip briefing</Trans>
+        </Button>
+      )}
       <Button
         data-start
-        className="ml-auto"
+        className={skip ? undefined : "ml-auto"}
         onClick={() => {
           onStart?.();
           run.start();

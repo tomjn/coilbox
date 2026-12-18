@@ -46,7 +46,9 @@ import { PanoramaScroller } from "./components/PanoramaScroller";
 import { PhaseCard } from "./components/PhaseCard";
 import { ProgressUnreadable } from "./components/ProgressUnreadable";
 import { TacticalBriefing } from "./components/TacticalBriefing";
+import { TransmissionPanel } from "./components/TransmissionPanel";
 import { useMissionUnit } from "./components/useMissionUnit";
+import { useTransmission } from "./components/useTransmission";
 import { useVoiceover, type Voiceover } from "./components/useVoiceover";
 import { VoiceoverAudio } from "./components/VoiceoverAudio";
 
@@ -373,6 +375,9 @@ function BriefingPhase({
   const url = useCampaignImage(campaign.id, mission.voiceover);
   const voiceover = useVoiceover(url, mission.voiceoverPlayback);
   const [captions, setCaptions] = useStoredCaptions();
+  const layout = missionBriefingLayout(campaign, mission);
+  // Held here because Skip briefing is in the frame's start bar.
+  const transmission = useTransmission(mission, url ? voiceover : undefined);
   // The launching panel takes the briefing's place, and the sound must not
   // play behind it. The audio element stays, so the player picks up where it
   // was if the launch fails.
@@ -388,8 +393,20 @@ function BriefingPhase({
       run={run}
       onStart={pause}
       kept={url ? <VoiceoverAudio voiceover={voiceover} src={url} /> : null}
+      skip={
+        layout === "transmission" && transmission
+          ? { onSkip: transmission.skip, disabled: !transmission.canSkip }
+          : undefined
+      }
     >
-      {missionBriefingLayout(campaign, mission) === "tactical" ? (
+      {layout === "transmission" && transmission ? (
+        <TransmissionPanel
+          campaign={campaign}
+          mission={mission}
+          voiceover={url ? voiceover : undefined}
+          transmission={transmission}
+        />
+      ) : layout === "tactical" ? (
         <TacticalBriefing
           campaign={campaign}
           gameOrigin={gameOrigin}
