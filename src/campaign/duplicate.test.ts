@@ -261,6 +261,37 @@ describe("a copy of a campaign", () => {
     expect(droppedMedia).toBe(0);
   });
 
+  it("writes a cast portrait under its own id, as an icon", async () => {
+    const source = campaignNamed({
+      cast: [
+        {
+          id: "hq",
+          name: "Control",
+          portrait: { kind: "file", file: "old-face.png" },
+        },
+        { id: "field", name: "Scout" },
+      ],
+    });
+
+    const { campaign, droppedMedia } = await duplicateCampaign(source, "Copy");
+
+    expect(campaignImageImportData).toHaveBeenCalledTimes(1);
+    expect(campaignImageImportData).toHaveBeenCalledWith({
+      campaignId: campaign.id,
+      dataUri: "data:image/png;base64,aaa",
+      kind: "icon",
+    });
+    expect(campaign.cast).toEqual([
+      {
+        id: "hq",
+        name: "Control",
+        portrait: { kind: "file", file: "new-image.jpg" },
+      },
+      { id: "field", name: "Scout" },
+    ]);
+    expect(droppedMedia).toBe(0);
+  });
+
   // The one the image round trip does not cover. Both passes in `images.ts` let
   // an audio/video `file` through untouched, so without a pass of its own the
   // copy would keep a name under `media/<source id>/`.
