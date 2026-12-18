@@ -1,5 +1,5 @@
 import { defineCommand } from "@picoframe/plugin-sdk";
-import type { Channel } from "@tauri-apps/api/core";
+import { Channel } from "@tauri-apps/api/core";
 import type { DownloadProgress } from "../downloads/bindings";
 import type { ArchiveFacts } from "../hub/archiveUploads";
 import type { LaunchEvent, LaunchOutcome } from "../play/bindings";
@@ -5151,24 +5151,27 @@ export const unitsyncMapTexture = defineCommand<
   MapTextureResult
 >("coilbox-unitsync", "unitsync_map_texture");
 
+/** One map's thumbnail, as the worker reports it when it is drawn. */
+export interface ThumbnailProgress {
+  name: string;
+  /** Cache file name, served over `coilbox://unitsyncthumb/`. */
+  file?: string;
+  /** PNG `data:` URL, only when the render never reached the cache. */
+  dataUrl?: string;
+  /** Metal infomap samples, whose ratio is the map's aspect ratio. */
+  width?: number;
+  height?: number;
+  /**
+   * The map's size in elmos, which is the space every overlay is in
+   * (issue #1629). Not the samples above, and not the "8 x 8" a player says,
+   * which is this over 512.
+   */
+  widthElmos?: number;
+  heightElmos?: number;
+}
+
 export interface ThumbnailsResult {
-  thumbnails: {
-    name: string;
-    /** Cache file name, served over `coilbox://unitsyncthumb/`. */
-    file?: string;
-    /** PNG `data:` URL, only when the render never reached the cache. */
-    dataUrl?: string;
-    /** Metal infomap samples, whose ratio is the map's aspect ratio. */
-    width?: number;
-    height?: number;
-    /**
-     * The map's size in elmos, which is the space every overlay is in
-     * (issue #1629). Not the samples above, and not the "8 x 8" a player says,
-     * which is this over 512.
-     */
-    widthElmos?: number;
-    heightElmos?: number;
-  }[];
+  thumbnails: ThumbnailProgress[];
   errors: string[];
 }
 
@@ -5243,13 +5246,25 @@ type ThumbnailsArgs = {
  * Maps grid). `mip` selects resolution: `1024 >> mip` px (default 3 = 128px).
  * `maps` lists every map of the last scan, filled in from it. The plugin answers
  * from the disk cache only when every listed map has a saved answer.
+ *
+ * `onThumbnail` takes each map's thumbnail as it is drawn, ahead of the whole
+ * answer, so a list can show a picture before the last map is drawn (issue
+ * #6293). It is never called when the plugin answers from the disk cache.
  */
-export const unitsyncThumbnails = (args: ThumbnailsArgs) =>
-  thumbnailsCommand(withMapRefs(args));
-const thumbnailsCommand = defineCommand<ThumbnailsArgs, ThumbnailsResult>(
-  "coilbox-unitsync",
-  "unitsync_thumbnails",
-);
+export const unitsyncThumbnails = (
+  args: ThumbnailsArgs & {
+    onThumbnail?: (thumbnail: ThumbnailProgress) => void;
+  },
+) => {
+  const { onThumbnail, ...rest } = args;
+  const onProgress = new Channel<ThumbnailProgress>();
+  if (onThumbnail) onProgress.onmessage = onThumbnail;
+  return thumbnailsCommand(withMapRefs({ ...rest, onProgress }));
+};
+const thumbnailsCommand = defineCommand<
+  ThumbnailsArgs & { onProgress: Channel<ThumbnailProgress> },
+  ThumbnailsResult
+>("coilbox-unitsync", "unitsync_thumbnails");
 
 /** One map's mapinfo metadata from the batch map-meta pass. */
 export interface MapMeta {
