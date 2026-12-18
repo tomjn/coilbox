@@ -4,7 +4,13 @@
  * unit, the panorama, the campaign's map on the mission's location, then the
  * gradient, in that order. The campaign's map is not drawn behind a gate.
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,6 +26,9 @@ function progressOf(campaigns: object) {
 
 const h = vi.hoisted(() => ({
   mission: {} as Record<string, unknown>,
+  /** Missions listed before and after the one opened. */
+  before: [] as Record<string, unknown>[],
+  after: [] as Record<string, unknown>[],
   map: { state: "none" } as unknown,
   run: {} as Record<string, unknown>,
   unitUnavailable: false,
@@ -52,7 +61,7 @@ vi.mock("../campaigns", () => ({
         campaign: {
           id: "c1",
           title: "The long road",
-          missions: [h.mission],
+          missions: [...h.before, h.mission, ...h.after],
           map: { source: { source: "handmade", id: "reach" } },
           requires: h.requires,
         },
@@ -110,7 +119,7 @@ vi.mock("./components/MissionMediaFields", () => ({
 vi.mock("../../content/pages/components/ReplayHistoryList", () => ({
   ReplayHistoryList: (props: { match: (p: ReplayProvenance) => boolean }) => {
     h.match = props.match;
-    return null;
+    return <div data-testid="history-list" />;
   },
 }));
 vi.mock("../../play/config", () => ({
@@ -170,6 +179,9 @@ const view = () => h.views.at(-1) as ComponentProps<typeof CampaignMapView>;
 
 beforeEach(() => {
   h.views.length = 0;
+  h.before = [];
+  h.after = [];
+  h.match = undefined;
   h.unitUnavailable = false;
   h.builderOn = false;
   h.progressError = null;
@@ -244,7 +256,7 @@ describe("the briefing's backdrop", () => {
 
 describe("leaving the briefing for its campaign", () => {
   it.each([
-    ["Back", "briefing"],
+    ["The long road", "briefing"],
     ["Back to campaign", "victory"],
     ["Back to campaign", "defeat"],
   ])("by %s after %s says which mission", (link, phase) => {
@@ -286,6 +298,7 @@ describe("a locked campaign's briefing", () => {
 describe("the briefing's battle history", () => {
   it("lists the active playthrough's attempts and those with no id", () => {
     open({}, { state: "none" });
+    fireEvent.click(screen.getByRole("button", { name: "Battle history" }));
     const attempt = { mode: "campaign", campaignId: "c1", missionId: "m1" };
     const listed = (playthroughId?: string) =>
       h.match?.({ ...attempt, playthroughId } as ReplayProvenance);
@@ -294,6 +307,110 @@ describe("the briefing's battle history", () => {
     expect(listed("c1")).toBe(true);
     expect(listed()).toBe(true);
     expect(listed("another")).toBe(false);
+  });
+
+  it("is in a drawer the start bar opens, and not on the card", () => {
+    open({}, { state: "none" });
+    expect(screen.queryByTestId("history-list")).toBeNull();
+
+    const link = screen.getByRole("button", { name: "Battle history" });
+    expect(screen.getByTestId("start-bar").contains(link)).toBe(true);
+    fireEvent.click(link);
+
+    const drawer = screen.getByRole("dialog");
+    expect(within(drawer).getByText("Battle history")).toBeTruthy();
+    expect(within(drawer).getByTestId("history-list")).toBeTruthy();
+  });
+});
+
+describe("the briefing's top line", () => {
+  const topic = (id: string, release?: object) => ({
+    id,
+    title: id,
+    objectives: [],
+    snapshot: {},
+    release,
+  });
+
+  it("names the campaign on the way back", () => {
+    open({}, { state: "none" });
+    expect(screen.getByRole("link", { name: "The long road" })).toBeTruthy();
+    expect(screen.queryByText("Back")).toBeNull();
+  });
+
+  it("counts the mission among those a player sees", () => {
+    h.before = [topic("m0")];
+    h.after = [topic("m2"), topic("hidden", { players: "hidden" })];
+    open({}, { state: "none" });
+    expect(screen.getByText("Mission 2 of 3")).toBeTruthy();
+    expect(screen.getByTestId("campaign-progress")).toBeTruthy();
+  });
+
+  it("leaves the count out for a hidden mission its author opened", () => {
+    h.builderOn = true;
+    h.before = [topic("m0")];
+    open(
+      { release: { status: "draft", players: "hidden" } },
+      { state: "none" },
+    );
+    expect(screen.getByRole("heading", { name: "Second" })).toBeTruthy();
+    expect(screen.queryByText(/Mission \d+ of/)).toBeNull();
+  });
+
+  it("has no small campaign title above the mission's", () => {
+    open({}, { state: "none" });
+    expect(screen.getAllByText("The long road")).toHaveLength(1);
+  });
+});
+
+describe("the briefing's start bar", () => {
+  const start = () => screen.getByRole("button", { name: "Start mission" });
+
+  it("holds Start and the difficulty, beside the battle history", () => {
+    h.run = { ...h.run, variesByDifficulty: true, canStart: true };
+    open({}, { state: "none" });
+    const bar = screen.getByTestId("start-bar");
+    expect(bar.contains(start())).toBe(true);
+    expect(bar.contains(screen.getByTestId("difficulty"))).toBe(true);
+  });
+
+  it("keeps Start out of the card when the briefing is long", () => {
+    open(
+      { briefing: "A very long briefing. ".repeat(500), objectives: ["Win"] },
+      { state: "none" },
+    );
+    const card = screen.getByRole("heading", { name: "Second" }).parentElement
+      ?.parentElement as HTMLElement;
+    expect(card.contains(screen.getByTestId("prose"))).toBe(true);
+    expect(card.contains(start())).toBe(false);
+    expect(screen.getByTestId("start-bar").contains(start())).toBe(true);
+    // The card scrolls on its own, and the text has no height of its own.
+    expect(card.className).toContain("overflow-y-auto");
+    expect(screen.getByTestId("prose").className).not.toContain("max-h");
+  });
+
+  it("heads the objectives in sentence case", () => {
+    open({ objectives: ["Win"] }, { state: "none" });
+    expect(screen.getByRole("heading", { name: "Objectives" })).toBeTruthy();
+  });
+});
+
+describe("what stops the briefing starting", () => {
+  /** Whether `node` comes before the start bar in the page. */
+  const aboveBar = (node: HTMLElement) =>
+    !!(
+      node.compareDocumentPosition(screen.getByTestId("start-bar")) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+
+  it("is drawn directly above the bar", () => {
+    h.run = { ...h.run, error: "The engine would not start", leftOut: ["Ace"] };
+    open({}, { state: "none" });
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("The engine would not start");
+    expect(aboveBar(error)).toBe(true);
+    expect(aboveBar(screen.getByText("Left out: Ace"))).toBe(true);
+    expect(screen.getByTestId("start-bar").contains(error)).toBe(false);
   });
 });
 

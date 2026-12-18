@@ -780,6 +780,8 @@ export async function launchScenario(
       gameType,
       compatBase: compat?.baseName,
       startPosType: scenario.setup.startPosType,
+      startRects: scenario.setup.startRects,
+      mapOptions: scenario.setup.mapOptionValues,
       disabledUnits: [
         ...(captured?.disabledUnits ?? []),
         ...(disabledUnits ?? []),

@@ -13803,7 +13803,7 @@ msgid "back"
 msgstr "後"
 
 #: src/campaign/pages/CampaignEditPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BackLink.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -14316,7 +14316,7 @@ msgstr "試合のホスト"
 msgid "Battle founder (optional)"
 msgstr "試合のホスト（任意）"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -26666,7 +26666,7 @@ msgstr "ゲーム実行中"
 msgid "Game running — settings are frozen until the engine exits."
 msgstr "ゲーム実行中のため、エンジンが終了するまで設定は変更できません。"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Game running…"
@@ -26790,7 +26790,7 @@ msgid "Gameplay"
 msgstr "ゲームプレイ"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
@@ -31446,7 +31446,7 @@ msgstr "左ドラッグ"
 msgid "Left out of the start positions:"
 msgstr "開始位置から除外："
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -31907,7 +31907,7 @@ msgstr "チャンネルを読み込み中…"
 msgid "Loading colour…"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "Loading content…"
 msgstr "コンテンツを読み込み中…"
@@ -33971,6 +33971,11 @@ msgstr "ミッション {position} にゲームまたはマップがありませ
 msgid "Mission {position} has no map"
 msgstr "ミッション {position} にマップがありません"
 
+#. placeholder {0}: shown.length
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Mission {position} of {0}"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Mission builders"
@@ -35577,7 +35582,7 @@ msgstr "このエンジンのアーカイブが見つかりません。"
 msgid "No archives reported for this map."
 msgstr "このマップについて報告されたアーカイブはありません。"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "No attempts recorded yet."
 msgstr "まだ挑戦の記録はありません。"
@@ -50750,7 +50755,7 @@ msgstr "開始ゲームとマップは同梱物と照合されていません"
 msgid "Start here"
 msgstr "ここから開始"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/home/continue.ts
 #, fuzzy
 msgid "Start mission"

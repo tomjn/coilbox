@@ -393,6 +393,35 @@ describe("a mission on a game with a missing dependency archive (issue #3489)", 
   });
 });
 
+// Issue #6249. A mission made from a preset plays with the preset's start boxes
+// and map options.
+describe("a preset mission with start boxes and map options", () => {
+  it("hands both to the battle config", async () => {
+    const startRects = { "0": { left: 0, top: 0, right: 100, bottom: 100 } };
+    const { campaign, mission } = campaignWith(flat());
+    const played: CampaignMission = {
+      ...mission,
+      scenario: undefined,
+      snapshot: {
+        ...mission.snapshot,
+        startRects,
+        mapOptionValues: { fog: "1" },
+      },
+    };
+    const { result } = renderHook(() =>
+      useMissionRun({ ...campaign, missions: [played] }, played),
+    );
+
+    await act(async () => {
+      await result.current.start();
+    });
+
+    const opts = vi.mocked(toBattleConfig).mock.calls[0][0];
+    expect(opts.startRects).toEqual(startRects);
+    expect(opts.mapOptions).toEqual({ fog: "1" });
+  });
+});
+
 // Issue #4516. The campaign's builder units reach the engine through a mutator
 // written at launch against the game the install gate resolved.
 describe("a campaign with units from the unit builder", () => {

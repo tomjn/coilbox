@@ -11387,7 +11387,7 @@ msgid "back"
 msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BackLink.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -11812,7 +11812,7 @@ msgstr ""
 msgid "Battle founder (optional)"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/pages/RunPage.tsx
 msgid "Battle history"
@@ -22052,7 +22052,7 @@ msgstr ""
 msgid "Game running — settings are frozen until the engine exits."
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/play/pages/SkirmishPage.tsx
 msgid "Game running…"
 msgstr ""
@@ -22154,7 +22154,7 @@ msgid "Gameplay"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
@@ -26016,7 +26016,7 @@ msgstr ""
 msgid "Left out of the start positions:"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 msgid "Left out: {line}"
@@ -26393,7 +26393,7 @@ msgstr ""
 msgid "Loading colour…"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 msgid "Loading content…"
 msgstr ""
 
@@ -28137,6 +28137,11 @@ msgstr ""
 msgid "Mission {position} has no map"
 msgstr ""
 
+#. placeholder {0}: shown.length
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Mission {position} of {0}"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 msgid "Mission builders"
 msgstr ""
@@ -29464,7 +29469,7 @@ msgstr ""
 msgid "No archives reported for this map."
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 msgid "No attempts recorded yet."
 msgstr ""
 
@@ -42013,7 +42018,7 @@ msgstr ""
 msgid "Start here"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/home/continue.ts
 msgid "Start mission"
 msgstr ""
