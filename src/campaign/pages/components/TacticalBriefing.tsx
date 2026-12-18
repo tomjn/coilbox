@@ -139,53 +139,59 @@ function TacticalMap({
       : undefined;
 
   return (
-    <div className="relative flex min-h-64 min-w-0 items-center justify-center overflow-hidden rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm lg:min-h-0 lg:flex-1 lg:[container-type:size]">
-      {url ? (
-        <div
-          data-testid="tactical-map"
-          className="relative w-full lg:w-[min(100cqw,calc(var(--map-ratio)*100cqh))]"
-          style={
-            {
-              "--map-ratio": ratio,
-              aspectRatio: `${ratio}`,
-            } as CSSProperties
-          }
-        >
-          <img
-            src={url}
-            alt=""
-            onError={hubUrl ? onError : undefined}
-            className={`absolute inset-0 size-full object-fill${
-              hubUrl ? ` ${NOT_INSTALLED_PICTURE_CLASS}` : ""
-            }`}
-          />
-          {hubUrl && <NotInstalledStripes large />}
-          {boxes && <StartBoxOverlay rects={boxes} />}
-        </div>
-      ) : minimap.loading ? (
-        <div
-          role="status"
-          aria-label={t`Loading minimap`}
-          className="flex items-center justify-center"
-        >
-          <Loader2
-            className="size-8 animate-spin text-muted-foreground motion-reduce:animate-none"
-            aria-hidden
-          />
-        </div>
-      ) : null}
-      {!minimap.loading && (
+    <div className="relative flex min-w-0 shrink-0 flex-col overflow-hidden rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm lg:min-h-0 lg:flex-1">
+      {/* Above the map, because a start area's label can be in any part of it. */}
+      {url && !minimap.loading && (
         <span
           data-testid="tactical-map-name"
-          className={
-            url
-              ? "absolute right-2 top-2 rounded bg-black/50 px-2 py-1 text-xs text-white backdrop-blur-sm"
-              : "px-4 text-center text-lg font-semibold"
-          }
+          className="self-end px-3 py-1.5 text-xs text-muted-foreground"
         >
           {mapName}
         </span>
       )}
+      <div className="flex min-h-64 items-center justify-center lg:min-h-0 lg:flex-1 lg:[container-type:size]">
+        {url ? (
+          <div
+            data-testid="tactical-map"
+            className="relative w-full lg:w-[min(100cqw,calc(var(--map-ratio)*100cqh))]"
+            style={
+              {
+                "--map-ratio": ratio,
+                aspectRatio: `${ratio}`,
+              } as CSSProperties
+            }
+          >
+            <img
+              src={url}
+              alt=""
+              onError={hubUrl ? onError : undefined}
+              className={`absolute inset-0 size-full object-fill${
+                hubUrl ? ` ${NOT_INSTALLED_PICTURE_CLASS}` : ""
+              }`}
+            />
+            {hubUrl && <NotInstalledStripes large />}
+            {boxes && <StartBoxOverlay rects={boxes} />}
+          </div>
+        ) : minimap.loading ? (
+          <div
+            role="status"
+            aria-label={t`Loading minimap`}
+            className="flex items-center justify-center"
+          >
+            <Loader2
+              className="size-8 animate-spin text-muted-foreground motion-reduce:animate-none"
+              aria-hidden
+            />
+          </div>
+        ) : (
+          <span
+            data-testid="tactical-map-name"
+            className="px-4 text-center text-lg font-semibold"
+          >
+            {mapName}
+          </span>
+        )}
+      </div>
       {caption && (
         <div
           data-testid="tactical-caption"
