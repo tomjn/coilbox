@@ -614,12 +614,14 @@ fn run_served_blocking(
 /// [`run_served_blocking`], handing each line of progress the read prints to
 /// `on_progress` as it arrives, as [`run_worker_streaming`] does, and answering
 /// with the last line that is not progress.
+#[allow(clippy::too_many_arguments)]
 fn run_served_streaming(
     bin: PathBuf,
     args: Vec<String>,
     envs: Vec<(String, String)>,
     timeout: Duration,
     what: String,
+    cancel: Option<Arc<AtomicBool>>,
     queue: (pool::Kind, Duration),
     mut on_progress: impl FnMut(serde_json::Value) + Send + 'static,
 ) -> Result<String, String> {
@@ -629,7 +631,7 @@ fn run_served_streaming(
         &envs,
         timeout,
         &what,
-        None,
+        cancel.as_ref(),
         queue,
         &mut |line| {
             split_progress(line, &mut on_progress);
@@ -637,7 +639,7 @@ fn run_served_streaming(
     )?;
     match served {
         Some(output) => Ok(split_progress(output.as_bytes(), |_| {})),
-        None => run_worker_streaming(bin, args, envs, timeout, what, None, on_progress),
+        None => run_worker_streaming(bin, args, envs, timeout, what, cancel, on_progress),
     }
 }
 
@@ -1061,6 +1063,12 @@ async fn unitsync_metalmap<R: Runtime>(
 /// when no list is given (issue #3736). A map in the library but not in the list
 /// is not in the plugin's answer, which is fine for a caller that draws the maps
 /// its scan lists.
+///
+/// The worker prints each thumbnail as it finishes it, and `on_progress` takes
+/// them as they arrive so a list can show a map's picture before the last one is
+/// drawn (issue #6293). The answer still holds all of them. The worker is read as
+/// a stream, because its output is those lines and then the answer, which the
+/// one-shot reader would fail to parse as one JSON value.
 #[tauri::command]
 async fn unitsync_thumbnails<R: Runtime>(
     app: AppHandle<R>,
@@ -1069,6 +1077,7 @@ async fn unitsync_thumbnails<R: Runtime>(
     mip: Option<i32>,
     op_id: Option<String>,
     maps: Option<Vec<cached::MapRef>>,
+    on_progress: tauri::ipc::Channel<serde_json::Value>,
 ) -> CliResult {
     if let Some(hit) = answered(
         "thumbnails",
@@ -1092,11 +1101,32 @@ async fn unitsync_thumbnails<R: Runtime>(
     );
     let envs = loader_envs(&engine_dir, &data_dir);
     let cancel = op_id.as_deref().map(register_cancel);
-    let res = run_library_worker(bin, args, envs, SCAN_TIMEOUT, "thumbnails", cancel).await;
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        run_served_streaming(
+            bin,
+            args,
+            envs,
+            SCAN_TIMEOUT,
+            "thumbnails".to_string(),
+            cancel,
+            (pool::Kind::Library, HELD_TOO_LONG),
+            move |value| {
+                let _ = on_progress.send(value);
+            },
+        )
+    })
+    .await;
     if let Some(id) = op_id.as_deref() {
         unregister_cancel(id);
     }
-    res
+    match result {
+        Ok(Ok(stdout)) => match serde_json::from_str::<serde_json::Value>(&stdout) {
+            Ok(value) => CliResult::ok(value),
+            Err(e) => CliResult::err(format!("could not parse unitsync output: {e}")),
+        },
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("thumbnails task failed: {e}")),
+    }
 }
 
 /// `unitsync_game_info` — load one game's archives to read its sides (with start
@@ -2693,6 +2723,7 @@ pub fn convert_3do_blocking(
         envs,
         CONVERT_TIMEOUT,
         "3do conversion".into(),
+        None,
         (pool::Kind::Page, HELD_TOO_LONG),
         on_progress,
     )
@@ -3340,6 +3371,56 @@ mod tests {
         );
         assert_eq!(result.unwrap().trim(), "{\"modelsFound\":2}");
         assert_eq!(rx.try_iter().collect::<Vec<_>>(), [1, 2]);
+    }
+
+    /// A stand-in for the thumbnails worker: one progress line per map, then the
+    /// answer holding all of them.
+    #[cfg(unix)]
+    const THUMBNAILS_SCRIPT: &str = "printf '%s\\n' \
+        '{\"progress\":{\"name\":\"Tumult\",\"file\":\"a.png\"}}' \
+        '{\"progress\":{\"name\":\"Persepolis\",\"file\":\"b.png\"}}' \
+        '{\"thumbnails\":[{\"name\":\"Tumult\",\"file\":\"a.png\"},{\"name\":\"Persepolis\",\"file\":\"b.png\"}],\"errors\":[]}'";
+
+    /// What `unitsync_thumbnails` runs: with no running worker to ask, the read
+    /// falls back to a worker of its own, and that has to split the progress lines
+    /// from the answer (issue #6293).
+    #[cfg(unix)]
+    #[test]
+    fn a_thumbnails_read_gives_each_map_to_the_callback_and_then_the_answer() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let result = run_served_streaming(
+            PathBuf::from("sh"),
+            vec!["-c".into(), THUMBNAILS_SCRIPT.into()],
+            Vec::new(),
+            Duration::from_secs(30),
+            "test".into(),
+            None,
+            (pool::Kind::Library, HELD_TOO_LONG),
+            move |p| {
+                let _ = tx.send(p["name"].as_str().unwrap().to_string());
+            },
+        )
+        .unwrap();
+        assert_eq!(rx.try_iter().collect::<Vec<_>>(), ["Tumult", "Persepolis"]);
+        let answer: serde_json::Value = serde_json::from_str(&result).expect("one JSON value");
+        assert_eq!(answer["thumbnails"].as_array().map(Vec::len), Some(2));
+    }
+
+    /// The reason `unitsync_thumbnails` cannot go through the blocking runners any
+    /// more: they parse the whole of stdout as the answer.
+    #[cfg(unix)]
+    #[test]
+    fn the_blocking_runner_cannot_read_a_worker_that_prints_progress() {
+        let out = run_worker_blocking(
+            PathBuf::from("sh"),
+            vec!["-c".into(), THUMBNAILS_SCRIPT.into()],
+            Vec::new(),
+            Duration::from_secs(30),
+            "test".into(),
+            None,
+        )
+        .unwrap();
+        assert!(serde_json::from_str::<serde_json::Value>(&out).is_err());
     }
 
     const SCAN: &str = r#"{"maps":[],"games":[
