@@ -15,6 +15,7 @@ import { cutsceneOpensByItself, markCutsceneOpened } from "../cutscene";
 import type { CampaignGameOrigin } from "../gameCampaigns";
 import { CampaignMapView } from "../map/CampaignMapView";
 import { useCampaignMap } from "../map/useCampaignMap";
+import { useCampaignMediaFailed } from "../mediaProbe";
 import type { MissionNeed } from "../missionNeeds";
 import type { Campaign, CampaignMission } from "../model";
 import { useCampaignImage } from "../panorama";
@@ -25,6 +26,11 @@ import { useMissionRun } from "../run";
 import { canBypassLock } from "../unlock";
 import { BackLink } from "./components/BackLink";
 import { BriefingProse } from "./components/Briefing";
+import {
+  BriefingFallbackBackdrop,
+  LIGHT_SCRIM,
+  PICTURE_SCRIM,
+} from "./components/BriefingFallbackBackdrop";
 import { BriefingFrame } from "./components/BriefingFrame";
 import { BriefingPanel } from "./components/BriefingPanel";
 import { CampaignImage } from "./components/CampaignImage";
@@ -55,8 +61,8 @@ import { useVoiceover, type Voiceover } from "./components/useVoiceover";
 import { VoiceoverAudio } from "./components/VoiceoverAudio";
 
 /**
- * The mission briefing and play flow. A full-bleed panorama (or a dark gradient
- * fallback) backs the page under a scrim; the overlaid content moves through the
+ * The mission briefing and play flow. A full-bleed panorama (or one of the
+ * fallbacks in `BriefingFallbackBackdrop`) backs the page under a scrim; the overlaid content moves through the
  * phases {@link useMissionRun} exposes — briefing → checking → result →
  * victory/defeat, with "checking" and "result" both skippable when the replay's
  * winner can be auto-detected — without ever leaving the page, so the launch
@@ -212,10 +218,13 @@ function MissionStage({
     () => missionStates(campaign, record),
     [campaign, record],
   );
+  // The panorama, unless its file cannot be read or loaded.
+  const panoramaFailed = useCampaignMediaFailed(campaign.id, mission.panorama);
+  const panorama = live3d || panoramaFailed ? undefined : mission.panorama;
   const mapDoc =
     !gated &&
     !live3d &&
-    !mission.panorama &&
+    !panorama &&
     map.state === "ready" &&
     map.doc.nodes.some((n) => n.id === mission.location)
       ? map.doc
@@ -231,7 +240,8 @@ function MissionStage({
     >
       {/* Background: the mission map or its chosen unit as a spinning backdrop,
           else a full-bleed panorama, else the campaign's map on the mission's
-          location, else a dark gradient. The 3D and campaign map backdrops are
+          location, else the fallbacks in BriefingFallbackBackdrop. The 3D and
+          campaign map backdrops are
           suppressed while the game or map is missing (the gate below shows
           instead, and there is nothing to render). The wrapper is NOT
           aria-hidden: a video panorama renders reachable pause/mute controls, so
@@ -252,11 +262,11 @@ function MissionStage({
               config={mission.panoramaUnit}
             />
           </div>
-        ) : mission.panorama ? (
+        ) : panorama ? (
           <PanoramaScroller
             fill
             campaignId={campaign.id}
-            panorama={mission.panorama}
+            panorama={panorama}
             playback={mission.panoramaPlayback}
             className="h-full w-full rounded-none"
           />
@@ -281,9 +291,9 @@ function MissionStage({
             />
           </div>
         ) : (
-          <div
-            className="h-full w-full bg-gradient-to-br from-slate-900 to-slate-950"
-            aria-hidden
+          <BriefingFallbackBackdrop
+            campaign={campaign}
+            mapName={mission.snapshot.mapName}
           />
         )}
       </div>
@@ -292,15 +302,15 @@ function MissionStage({
           much lighter scrim (the briefing card carries its own contrast) — the
           image-panorama design keeps the heavier one. `pointer-events-none` so it
           doesn't swallow clicks meant for the background video's controls beneath it. */}
-      <div
-        className={cn(
-          "pointer-events-none absolute inset-0 bg-gradient-to-t",
-          live3d || mapDoc
-            ? "from-background/70 via-background/10 to-transparent"
-            : "from-background via-background/85 to-background/40",
-        )}
-        aria-hidden
-      />
+      {(live3d || panorama || mapDoc) && (
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-0 bg-gradient-to-t",
+            live3d || mapDoc ? LIGHT_SCRIM : PICTURE_SCRIM,
+          )}
+          aria-hidden
+        />
+      )}
 
       <div className="relative z-10 flex h-full min-h-0 flex-col">
         {/* Two hard blocks, and they are not the same block. A mission that

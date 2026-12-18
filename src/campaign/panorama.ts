@@ -53,6 +53,17 @@ export function useCampaignPanorama(
   campaignId: string,
   panorama?: ImageRef,
 ): string | undefined {
+  return useCampaignMedia(campaignId, panorama).src;
+}
+
+/**
+ * {@link useCampaignPanorama}, and whether the read failed. A failed read and
+ * one still in flight both have no `src`, and only `failed` tells them apart.
+ */
+export function useCampaignMedia(
+  campaignId: string,
+  panorama?: ImageRef,
+): { src: string | undefined; failed: boolean } {
   // A game's campaign keeps its media in the game (issue #2161), so a `file`
   // ref there is read out of the archive rather than coilbox's media folder.
   const origin =
@@ -74,8 +85,10 @@ export function useCampaignPanorama(
       : undefined;
   const gameFile = origin && panorama?.kind === "file" ? panorama.file : "";
   const [src, setSrc] = useState<string | undefined>(syncSrc);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    setFailed(false);
     if (syncSrc) {
       setSrc(syncSrc);
       return;
@@ -88,7 +101,10 @@ export function useCampaignPanorama(
         })
         .catch((e) => {
           console.warn("could not read campaign media from its game", e);
-          if (!cancelled) setSrc(undefined);
+          if (!cancelled) {
+            setSrc(undefined);
+            setFailed(true);
+          }
         });
       return () => {
         cancelled = true;
@@ -106,14 +122,17 @@ export function useCampaignPanorama(
       .catch(() => {
         // A failed read shouldn't stick forever — drop it so a later render retries.
         panoramaCache.delete(cacheKey(campaignId, imageFile));
-        if (!cancelled) setSrc(undefined);
+        if (!cancelled) {
+          setSrc(undefined);
+          setFailed(true);
+        }
       });
     return () => {
       cancelled = true;
     };
   }, [campaignId, imageFile, syncSrc, origin, gameFile]);
 
-  return src;
+  return { src, failed };
 }
 
 /**
