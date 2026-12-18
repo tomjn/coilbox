@@ -399,7 +399,7 @@ export function BattleMembersTable({
     // AI row stay pinned below them, so nobody has to scroll past every player
     // to see who is watching. The `min-h-24` floor is the header plus two rows,
     // so it never collapses.
-    <div className="flex min-h-24 flex-col overflow-hidden rounded-lg border border-border/50 bg-card">
+    <div className="@container flex min-h-24 flex-col overflow-hidden rounded-lg border border-border/50 bg-card">
       {/* `data-scrolls` tells the room split to measure this by what it holds
           rather than by the height it is squeezed to. The table component's own
           `overflow-x-auto` wrapper is switched off, because it made itself the
@@ -409,8 +409,10 @@ export function BattleMembersTable({
         data-scrolls
         className="min-h-0 overflow-auto [&_[data-slot=table-container]]:overflow-visible"
       >
-        <Table className="border-collapse">
-          <TableHeader className="sticky top-0 z-10 bg-card">
+        <Table className="border-collapse @max-4xl:block">
+          {/* A list too narrow for one line a player drops the header and
+              wraps each row onto two, see `MemberRow`. */}
+          <TableHeader className="sticky top-0 z-10 bg-card @max-4xl:hidden">
             <TooltipProvider>
               <TableRow className="text-[11px] uppercase tracking-wide text-muted-foreground border-border/40 hover:bg-transparent">
                 <TableHead className="px-3 pb-2 pt-3 text-center font-medium text-muted-foreground">
@@ -481,7 +483,7 @@ export function BattleMembersTable({
               </TableRow>
             </TooltipProvider>
           </TableHeader>
-          <TableBody>
+          <TableBody className="@max-4xl:block">
             {displayOrder.map((row, index) => {
               // A seated row whose team is led by an earlier row: it shows the
               // branch glyph / Co-player badge instead of duplicated controls.
@@ -552,10 +554,10 @@ export function BattleMembersTable({
               );
             })}
             {players.length === 0 && (
-              <TableRow className="border-border/40 hover:bg-transparent">
+              <TableRow className="border-border/40 hover:bg-transparent @max-4xl:block">
                 <TableCell
                   colSpan={showActions ? 9 : 8}
-                  className="px-3 py-6 text-center text-sm text-muted-foreground"
+                  className="px-3 py-6 text-center text-sm text-muted-foreground @max-4xl:block"
                 >
                   <Trans>Waiting for players…</Trans>
                 </TableCell>
@@ -609,7 +611,7 @@ export function BattleMembersTable({
       )}
 
       {(canAddBot || botsRefused || removableBots.length > 0) && (
-        <div className="flex shrink-0 items-center gap-2 border-t border-border/40 bg-card p-2">
+        <div className="flex shrink-0 items-center gap-2 border-t border-border/40 bg-card p-2 @max-md:flex-wrap">
           {(canAddBot || botsRefused) && (
             <>
               <span className="text-xs font-medium text-muted-foreground">
