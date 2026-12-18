@@ -30,11 +30,14 @@ export function BriefingFrame({
   campaign,
   mission,
   run,
+  onStart,
   children,
 }: {
   campaign: Campaign;
   mission: CampaignMission;
   run: ReturnType<typeof useMissionRun>;
+  /** Called as Start is pressed, before the mission starts. */
+  onStart?: () => void;
   children: ReactNode;
 }) {
   const { t } = useLingui();
@@ -60,7 +63,12 @@ export function BriefingFrame({
           </p>
         ))}
       </div>
-      <StartBar campaign={campaign} mission={mission} run={run} />
+      <StartBar
+        campaign={campaign}
+        mission={mission}
+        run={run}
+        onStart={onStart}
+      />
     </div>
   );
 }
@@ -115,10 +123,12 @@ function StartBar({
   campaign,
   mission,
   run,
+  onStart,
 }: {
   campaign: Campaign;
   mission: CampaignMission;
   run: ReturnType<typeof useMissionRun>;
+  onStart?: () => void;
 }) {
   const { t } = useLingui();
   const { target } = usePreferredTarget();
@@ -165,7 +175,14 @@ function StartBar({
           emptyLabel={t`No attempts recorded yet.`}
         />
       </Drawer>
-      <Button className="ml-auto" onClick={run.start} disabled={!run.canStart}>
+      <Button
+        className="ml-auto"
+        onClick={() => {
+          onStart?.();
+          run.start();
+        }}
+        disabled={!run.canStart}
+      >
         <Play className="size-4 fill-current" />{" "}
         {run.running
           ? t`Game running…`
