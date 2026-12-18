@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 /**
  * What stands behind a mission's briefing (issue #5932): the battle map, the
- * unit, the panorama, the campaign's map on the mission's location, then the
- * gradient, in that order. The campaign's map is not drawn behind a gate.
+ * unit, the panorama, the campaign's map on the mission's location, the
+ * campaign's background, a picture of the mission's map, then the home page's
+ * drawing, in that order. The campaign's map is not drawn behind a gate, and a
+ * picture that fails to load gives way to the next.
  */
 import {
   cleanup,
@@ -38,6 +40,12 @@ const h = vi.hoisted(() => ({
   match: undefined as ((p: ReplayProvenance) => boolean) | undefined,
   requires: undefined as { id: string; title: string }[] | undefined,
   source: "local",
+  background: undefined as unknown,
+  /** The refs whose file cannot be read or loaded. */
+  failed: new Set<unknown>(),
+  mapArt: { art: undefined, missingMap: undefined } as Record<string, unknown>,
+  mapArtAsked: [] as (string | undefined)[],
+  mapArtError: vi.fn(),
 }));
 
 const stub =
@@ -64,6 +72,7 @@ vi.mock("../campaigns", () => ({
           missions: [...h.before, h.mission, ...h.after],
           map: { source: { source: "handmade", id: "reach" } },
           requires: h.requires,
+          background: h.background,
         },
         source: h.source,
       },
@@ -123,6 +132,21 @@ vi.mock("../../play/config", () => ({
   usePreferredTarget: () => ({ target: undefined }),
 }));
 vi.mock("../../content/config", () => ({ invalidateMapPreview: () => {} }));
+vi.mock("../mediaProbe", () => ({
+  useCampaignMediaFailed: (_id: string, ref: unknown) => h.failed.has(ref),
+}));
+vi.mock("../../scenario/useMapArt", () => ({
+  useMapArt: (name: string | undefined) => {
+    h.mapArtAsked.push(name);
+    return name === undefined
+      ? { art: undefined, missingMap: undefined, onError: h.mapArtError }
+      : { ...h.mapArt, onError: h.mapArtError };
+  },
+}));
+vi.mock("../../home/useHomeBackdropStyle", () => ({
+  useHomeBackdropStyle: () => ({ opacity: 0.15 }),
+}));
+vi.mock("./components/StageBackdrop", () => ({ SharpMap: stub("sharp-map") }));
 
 const { default: MissionBriefingPage } = await import("./MissionBriefingPage");
 const { cameFromMission } = await import("../returnState");
@@ -134,13 +158,20 @@ const ready: CampaignMapState = {
   } as Extract<CampaignMapState, { state: "ready" }>["doc"],
 };
 
-const BACKDROPS = ["battle-map", "unit", "panorama", "campaign-map"];
+const BACKDROPS = [
+  "battle-map",
+  "unit",
+  "panorama",
+  "campaign-map",
+  "campaign-backdrop",
+  "map-backdrop",
+];
 
 function CampaignProbe() {
   return <p data-testid="state">{JSON.stringify(useLocation().state)}</p>;
 }
 
-/** The backdrop drawn, or "gradient" when none of the others is. */
+/** The backdrop drawn, or "drawing" when only the home page's drawing is. */
 function open(
   mission: Record<string, unknown>,
   map: CampaignMapState,
@@ -166,12 +197,22 @@ function open(
     </MemoryRouter>,
   );
   const shown = BACKDROPS.filter((id) => screen.queryByTestId(id));
-  return shown.length > 0 ? shown.join(" ") : "gradient";
+  if (shown.length > 0) return shown.join(" ");
+  return screen.queryByTestId("generic-backdrop") ? "drawing" : "blank";
 }
 
 const panoramaMap = { spin: 1 };
 const panoramaUnit = { unitDef: "tank" };
 const panorama = "sky.png";
+const mapArt = {
+  from: "map",
+  url: "map.png",
+  video: false,
+  mapName: "Map",
+  width: 512,
+  height: 512,
+  notInstalled: false,
+};
 const view = () => h.views.at(-1) as ComponentProps<typeof CampaignMapView>;
 
 beforeEach(() => {
@@ -185,6 +226,11 @@ beforeEach(() => {
   h.requires = undefined;
   h.source = "local";
   h.run = { needs: [], unfinished: null, phase: "briefing", leftOut: [] };
+  h.background = undefined;
+  h.failed = new Set();
+  h.mapArt = { art: undefined, missingMap: undefined };
+  h.mapArtAsked = [];
+  h.mapArtError.mockClear();
 });
 afterEach(cleanup);
 
@@ -224,30 +270,104 @@ describe("the briefing's backdrop", () => {
     expect(view()).toMatchObject({ frameLeft: 336, focusBiasX: 0 });
   });
 
-  it("is the gradient last", () => {
-    expect(open({}, { state: "none" })).toBe("gradient");
+  it("is the home page's drawing last", () => {
+    expect(open({}, { state: "none" })).toBe("drawing");
   });
 
-  it("is the gradient for a mission placed nowhere on the map", () => {
-    expect(open({}, ready)).toBe("gradient");
+  it("is the drawing for a mission placed nowhere on the map", () => {
+    expect(open({}, ready)).toBe("drawing");
     cleanup();
-    expect(open({ location: "gone" }, ready)).toBe("gradient");
+    expect(open({ location: "gone" }, ready)).toBe("drawing");
   });
 
-  it("is the gradient while the map is loading", () => {
-    expect(open({ location: "a" }, { state: "loading" })).toBe("gradient");
+  it("is the drawing while the map is loading", () => {
+    expect(open({ location: "a" }, { state: "loading" })).toBe("drawing");
   });
 
   it("is not the campaign's map behind the install gate", () => {
     h.run = { ...h.run, needs: [{ kind: "map", name: "Map" }] };
-    expect(open({ location: "a" }, ready)).toBe("gradient");
+    expect(open({ location: "a" }, ready)).toBe("drawing");
     expect(screen.getByTestId("needs-gate")).toBeTruthy();
   });
 
   it("is not the campaign's map behind the unfinished gate", () => {
     h.run = { ...h.run, unfinished: "no game" };
-    expect(open({ location: "a" }, ready)).toBe("gradient");
+    expect(open({ location: "a" }, ready)).toBe("drawing");
     expect(screen.getByTestId("unfinished-gate")).toBeTruthy();
+  });
+
+  it("is the campaign's background fifth, over the drawing", () => {
+    h.background = { kind: "file", file: "bg.png" };
+    h.mapArt = { art: mapArt };
+    expect(open({}, ready)).toBe("campaign-backdrop");
+    expect(screen.getByTestId("generic-backdrop")).toBeTruthy();
+    // The map's picture is not even looked for.
+    expect(h.mapArtAsked.every((n) => n === undefined)).toBe(true);
+  });
+
+  it("is the campaign's background behind a gate", () => {
+    h.background = { kind: "file", file: "bg.png" };
+    h.run = { ...h.run, needs: [{ kind: "map", name: "Map" }] };
+    expect(open({ location: "a" }, ready)).toBe("campaign-backdrop");
+  });
+
+  it("is a picture of the mission's map sixth", () => {
+    h.mapArt = { art: mapArt };
+    expect(open({}, ready)).toBe("map-backdrop");
+    expect(h.mapArtAsked).toContain("Map");
+    expect(screen.getByTestId("sharp-map")).toBeTruthy();
+  });
+
+  it("stripes the hub's picture of a map that is not installed", () => {
+    h.mapArt = {
+      art: { ...mapArt, mapName: undefined, notInstalled: true },
+    };
+    h.run = { ...h.run, needs: [{ kind: "map", name: "Map" }] };
+    expect(open({}, ready)).toBe("map-backdrop");
+    const backdrop = screen.getByTestId("map-backdrop");
+    expect(backdrop.querySelector("[data-not-installed]")).toBeTruthy();
+    expect(screen.queryByTestId("sharp-map")).toBeNull();
+  });
+
+  it("is the drawing when nothing has a picture of the map", () => {
+    h.mapArt = { art: undefined, missingMap: { name: "Map" } };
+    expect(open({}, ready)).toBe("drawing");
+  });
+
+  it("asks for no map picture when the mission names no map", () => {
+    open({ snapshot: { gameName: "Game 1", mapName: "" } }, ready);
+    expect(h.mapArtAsked.every((n) => n === undefined)).toBe(true);
+  });
+});
+
+describe("a backdrop that fails to load", () => {
+  it("gives the panorama's place to the campaign's map", () => {
+    const sky = { kind: "file", file: "sky.png" };
+    h.failed.add(sky);
+    expect(open({ panorama: sky, location: "a" }, ready)).toBe("campaign-map");
+  });
+
+  it("gives the panorama's place to the fallbacks off the map", () => {
+    const sky = { kind: "file", file: "sky.png" };
+    h.failed.add(sky);
+    h.mapArt = { art: mapArt };
+    expect(open({ panorama: sky }, ready)).toBe("map-backdrop");
+  });
+
+  it("gives the campaign's background's place to the map's picture", () => {
+    h.background = { kind: "file", file: "bg.png" };
+    h.failed.add(h.background);
+    h.mapArt = { art: mapArt };
+    expect(open({}, ready)).toBe("map-backdrop");
+  });
+
+  it("asks for the map's next picture when one does not load", () => {
+    h.mapArt = { art: mapArt };
+    open({}, ready);
+    const img = screen.getByTestId("map-backdrop").querySelector("img");
+    if (!img) throw new Error("no map picture");
+    fireEvent.error(img);
+    expect(h.mapArtError).toHaveBeenCalled();
   });
 });
 

@@ -78,6 +78,12 @@ vi.mock("../panorama", () => ({
   useCampaignImage: (_id: string, ref?: { file?: string }) =>
     ref?.file ? `url:${ref.file}` : undefined,
 }));
+vi.mock("../mediaProbe", () => ({ useCampaignMediaFailed: () => false }));
+vi.mock("./components/BriefingFallbackBackdrop", () => ({
+  BriefingFallbackBackdrop: () => null,
+  LIGHT_SCRIM: "",
+  PICTURE_SCRIM: "",
+}));
 vi.mock("./components/Briefing", () => ({
   BriefingProse: ({ children }: { children?: React.ReactNode }) => (
     <div data-testid="prose">{children}</div>
