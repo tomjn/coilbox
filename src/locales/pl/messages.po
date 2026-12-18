@@ -13803,7 +13803,7 @@ msgid "back"
 msgstr "tył"
 
 #: src/campaign/pages/CampaignEditPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BackLink.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -14316,7 +14316,7 @@ msgstr "Host meczu"
 msgid "Battle founder (optional)"
 msgstr "Host meczu (opcjonalnie)"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -26666,7 +26666,7 @@ msgstr "Gra działa"
 msgid "Game running — settings are frozen until the engine exits."
 msgstr "Gra działa, ustawienia są zablokowane do czasu zakończenia pracy silnika."
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Game running…"
@@ -26790,7 +26790,7 @@ msgid "Gameplay"
 msgstr "Rozgrywka"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
@@ -31446,7 +31446,7 @@ msgstr "Przeciągnięcie lewym"
 msgid "Left out of the start positions:"
 msgstr "Pominięte w pozycjach startowych:"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -31907,7 +31907,7 @@ msgstr "Wczytywanie kanałów…"
 msgid "Loading colour…"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "Loading content…"
 msgstr "Wczytywanie zawartości…"
@@ -33971,6 +33971,11 @@ msgstr "Misja {position} nie ma gry ani mapy"
 msgid "Mission {position} has no map"
 msgstr "Misja {position} nie ma mapy"
 
+#. placeholder {0}: shown.length
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Mission {position} of {0}"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Mission builders"
@@ -35577,7 +35582,7 @@ msgstr "Nie znaleziono archiwów dla tego silnika."
 msgid "No archives reported for this map."
 msgstr "Brak zgłoszonych archiwów dla tej mapy."
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "No attempts recorded yet."
 msgstr "Nie zapisano jeszcze żadnych prób."
@@ -50750,7 +50755,7 @@ msgstr "Gra i mapa startowa nie zostały sprawdzone względem paczki"
 msgid "Start here"
 msgstr "Zacznij tutaj"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/home/continue.ts
 #, fuzzy
 msgid "Start mission"

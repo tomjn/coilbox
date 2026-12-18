@@ -13803,7 +13803,7 @@ msgid "back"
 msgstr "后"
 
 #: src/campaign/pages/CampaignEditPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BackLink.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/states.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -14316,7 +14316,7 @@ msgstr "房间房主"
 msgid "Battle founder (optional)"
 msgstr "房间房主（可选）"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -26666,7 +26666,7 @@ msgstr "游戏运行中"
 msgid "Game running — settings are frozen until the engine exits."
 msgstr "游戏运行中——引擎退出前设置会被锁定。"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Game running…"
@@ -26790,7 +26790,7 @@ msgid "Gameplay"
 msgstr "游戏玩法"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
@@ -31446,7 +31446,7 @@ msgstr "左键拖动"
 msgid "Left out of the start positions:"
 msgstr "出生点统计已排除："
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -31907,7 +31907,7 @@ msgstr "正在加载频道…"
 msgid "Loading colour…"
 msgstr ""
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "Loading content…"
 msgstr "正在加载内容…"
@@ -33971,6 +33971,11 @@ msgstr "任务 {position} 没有游戏或地图"
 msgid "Mission {position} has no map"
 msgstr "任务 {position} 没有地图"
 
+#. placeholder {0}: shown.length
+#: src/campaign/pages/components/BriefingFrame.tsx
+msgid "Mission {position} of {0}"
+msgstr ""
+
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Mission builders"
@@ -35577,7 +35582,7 @@ msgstr "未找到此引擎的归档。"
 msgid "No archives reported for this map."
 msgstr "此地图没有报告任何归档。"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
 msgid "No attempts recorded yet."
 msgstr "还没有挑战记录。"
@@ -50750,7 +50755,7 @@ msgstr "未对照捆绑内容检查启动游戏和地图"
 msgid "Start here"
 msgstr "从这里开始"
 
-#: src/campaign/pages/MissionBriefingPage.tsx
+#: src/campaign/pages/components/BriefingFrame.tsx
 #: src/home/continue.ts
 #, fuzzy
 msgid "Start mission"
