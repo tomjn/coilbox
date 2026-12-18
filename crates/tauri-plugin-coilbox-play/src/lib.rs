@@ -1294,6 +1294,7 @@ mod tests {
             let (requests, reg, starts) = (requests.clone(), reg.clone(), starts.clone());
             std::thread::spawn(move || a_launch_request(&requests, &reg, &starts, "a-run", || {}))
         };
+        requests.wait_for_a_copy("a-run");
         go_tx.send(()).unwrap();
 
         let first = first.join().expect("the first request");

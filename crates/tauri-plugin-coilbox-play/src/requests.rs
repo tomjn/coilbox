@@ -136,6 +136,27 @@ impl<T: Clone + Send + Sync + 'static> Requests<T> {
         pending.answer(answer.clone());
         Some(answer)
     }
+
+    /// Block until a copy has joined the first request for `run_id` and is
+    /// waiting on it. The map and the first request each hold the run's slot,
+    /// and a copy takes a third hold when it arrives. For a test to release
+    /// the first request only once a copy is waiting, with no sleep standing in
+    /// for the copy's thread being scheduled.
+    #[cfg(test)]
+    pub(crate) fn wait_for_a_copy(&self, run_id: &str) {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        loop {
+            let holds = self.0.lock().unwrap().get(run_id).map(Arc::strong_count);
+            if holds >= Some(3) {
+                return;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "no copy of {run_id} was waiting on the first request while it worked"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
 }
 
 #[cfg(test)]
@@ -187,6 +208,7 @@ mod tests {
                 )
             })
         };
+        requests.wait_for_a_copy("a");
         finish_tx.send(()).unwrap();
 
         assert_eq!(first.join().unwrap().as_deref(), Some("first"));
