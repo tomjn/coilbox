@@ -54,6 +54,7 @@ export function slotRefs(campaign: Campaign): (ImageRef | undefined)[] {
     campaign.icon,
     campaign.background,
     campaign.cover,
+    ...(campaign.cast ?? []).map((c) => c.portrait),
     ...campaign.missions.flatMap((m) => [
       m.panorama,
       m.sideGraphic,
@@ -87,6 +88,7 @@ export function missionMedia(mission: CampaignMission): StoredMedia[] {
 export function campaignMediaFiles(campaign: Campaign): Set<string> {
   const files = [
     ...CAMPAIGN_SLOTS.map(([slot]) => campaign[slot]),
+    ...(campaign.cast ?? []).map((c) => c.portrait),
     ...Object.values(campaign.briefingFiles ?? {}),
   ].flatMap((ref) => (ref?.kind === "file" ? [ref.file] : []));
   for (const mission of campaign.missions) {
