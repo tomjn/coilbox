@@ -193,7 +193,7 @@ function BackdropLayer({
  * The full size map picture, drawn over the 128px one the lists share, which is
  * too soft to fill a page.
  */
-function SharpMap({ art }: { art: CampaignArt }) {
+export function SharpMap({ art }: { art: CampaignArt }) {
   const { target } = usePreferredTarget();
   const { url } = useUnitsyncMinimap(
     target?.enginePath,

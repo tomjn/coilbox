@@ -60,6 +60,12 @@ vi.mock("../map/useCampaignMap", () => ({
   useCampaignMap: () => ({ state: "none" }),
 }));
 vi.mock("../panorama", () => ({ useCampaignImage: () => undefined }));
+vi.mock("../mediaProbe", () => ({ useCampaignMediaFailed: () => false }));
+vi.mock("./components/BriefingFallbackBackdrop", () => ({
+  BriefingFallbackBackdrop: () => null,
+  LIGHT_SCRIM: "",
+  PICTURE_SCRIM: "",
+}));
 vi.mock("./components/Briefing", () => ({
   BriefingProse: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
