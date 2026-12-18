@@ -32,6 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useUnitsyncThumbnails } from "@/content/config";
 import { describeError } from "@/i18n/uiError";
 import { refIsVideo } from "@/lib/assetUrl";
+import { onBeforeExit } from "@/lib/beforeExit";
 import { createDocumentSaver, type DocumentSaver } from "@/lib/documentSaver";
 import { usePreferredTarget } from "@/play/config";
 import { initialParticipants } from "@/play/participants";
@@ -242,6 +243,16 @@ export default function CampaignEditPage() {
   // started. `writeNow` leaves it alone, because the document it writes may be
   // older than the text.
   const typed = useRef(false);
+  // Quitting or reloading leaves the page mounted, so a document waiting for
+  // the pause registers for its own signal, and lets go once it is written.
+  const exitHold = useRef<() => void>(undefined);
+  const releaseOnceWritten = useCallback(() => {
+    saver.current?.settled().then(() => {
+      if (unwritten.current) return;
+      exitHold.current?.();
+      exitHold.current = undefined;
+    });
+  }, []);
   const writeNow = useCallback(() => {
     clearTimeout(pause.current);
     const document = unwritten.current;
@@ -249,7 +260,8 @@ export default function CampaignEditPage() {
     unwritten.current = null;
     setSave({ kind: "saving" });
     saver.current?.save(document);
-  }, []);
+    releaseOnceWritten();
+  }, [releaseOnceWritten]);
   // Leaving the page does not wait for the pause.
   useEffect(() => writeNow, [writeNow]);
 
@@ -363,17 +375,24 @@ export default function CampaignEditPage() {
    *  through here, because there is no save button to defer one to. Resolves
    *  once the queue has drained, which is what the mission drawer waits on
    *  before it closes. */
-  const persist = useCallback(async (next: Campaign) => {
-    const stamped: Campaign = { ...next, updatedAt: new Date().toISOString() };
-    // This write carries the whole document, so anything waiting goes with it.
-    clearTimeout(pause.current);
-    unwritten.current = null;
-    typed.current = false;
-    setCampaign(stamped);
-    setSave({ kind: "saving" });
-    saver.current?.save(stamped);
-    await saver.current?.settled();
-  }, []);
+  const persist = useCallback(
+    async (next: Campaign) => {
+      const stamped: Campaign = {
+        ...next,
+        updatedAt: new Date().toISOString(),
+      };
+      // This write carries the whole document, so anything waiting goes with it.
+      clearTimeout(pause.current);
+      unwritten.current = null;
+      typed.current = false;
+      setCampaign(stamped);
+      setSave({ kind: "saving" });
+      saver.current?.save(stamped);
+      releaseOnceWritten();
+      await saver.current?.settled();
+    },
+    [releaseOnceWritten],
+  );
 
   /** Show a document now and write it after a pause, for a control that reports
    *  every step of a drag, which the native colour picker does. */
@@ -384,6 +403,10 @@ export default function CampaignEditPage() {
     unwritten.current = stamped;
     clearTimeout(pause.current);
     pause.current = setTimeout(writeNow, COLOUR_PAUSE_MS);
+    exitHold.current ??= onBeforeExit(async () => {
+      writeNow();
+      await saver.current?.settled();
+    });
   };
 
   /** Take the mission at `from` out of the list and put it back at `to`.

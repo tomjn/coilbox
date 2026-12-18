@@ -1,6 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
 import { Map as MapIcon } from "lucide-react";
-import { useCallback, useState } from "react";
 import { Link } from "react-router";
 import { GameIcon } from "@/components/GameIcon";
 import {
@@ -8,6 +7,7 @@ import {
   useUnitsyncThumbnails,
 } from "@/content/config";
 import { MapThumb } from "@/content/pages/components/MapThumb";
+import { useTopbarWidth } from "@/lib/useTopbarWidth";
 import EndGameButton from "./EndGameButton";
 import { useShownGame } from "./useShownGame";
 
@@ -25,8 +25,11 @@ const BODY = "flex min-w-0 items-center gap-1.5 rounded-md pr-1.5";
 export default function GameIndicator() {
   const { t } = useLingui();
   const shown = useShownGame();
-  const [maxWidth, measure] = useThirdOfTopbar();
+  const [topbarWidth, measure] = useTopbarWidth();
   if (!shown) return null;
+  // At most a third of the topbar. A percentage would not do, because the slot
+  // the indicator sits in takes its width from what is in it.
+  const maxWidth = topbarWidth && topbarWidth / 3;
 
   const { text, href } = shown;
   const label =
@@ -70,24 +73,6 @@ export default function GameIndicator() {
       <EndGameButton />
     </div>
   );
-}
-
-/**
- * A third of the topbar's width, in pixels. A percentage would not do, because
- * the slot the indicator sits in takes its width from what is in it.
- */
-function useThirdOfTopbar() {
-  const [width, setWidth] = useState<number>();
-  const measure = useCallback((node: HTMLElement | null) => {
-    const topbar = node?.closest("header");
-    if (!topbar) return;
-    const update = () => setWidth(topbar.clientWidth / 3 || undefined);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(topbar);
-    return () => observer.disconnect();
-  }, []);
-  return [width, measure] as const;
 }
 
 /**

@@ -509,6 +509,12 @@ interface MultiplayerContextValue {
    * items so they appear on first connect and stay until the app is closed.
    */
   revealed: boolean;
+  /**
+   * `true` from the first render until the connections Rust kept open across a
+   * reload have been reattached, or found to be none. A page gated on
+   * {@link revealed} waits for this rather than leaving (issue #6262).
+   */
+  reattaching: boolean;
   /** Whether anything at all is busy: connecting, disconnecting, registering,
    * signing in or recovering, on any connection. For a caller that gates on
    * one specific account rather than the whole app, see {@link busyKeys}. */
@@ -885,10 +891,15 @@ export function MultiplayerProvider({
   // One-way "has ever connected this session" latch driving Chat/Battles sidebar
   // visibility. Set on any transition to connected (fresh connect or reload
   // reattach) and never reset, so those views stick across a logout until quit.
-  const [revealed, setRevealed] = useState(false);
+  // The key counts in the same render it arrives, before the latch's effect
+  // runs, so a gate that waited on `reattaching` never sees a render where the
+  // reattach is done and the latch is still down.
+  const [revealedLatch, setRevealed] = useState(false);
   useEffect(() => {
     if (activeKey != null) setRevealed(true);
   }, [activeKey]);
+  const revealed = revealedLatch || activeKey != null;
+  const [reattaching, setReattaching] = useState(true);
 
   // The protocol the live connection speaks. Read back from its key against the
   // built-in catalog plus the user's own servers rather than the profile-filtered
@@ -2637,8 +2648,10 @@ export function MultiplayerProvider({
           reattached.find((key) => key !== roomKeyRef.current) ??
           reattached[0];
         focusOn(focused);
+        setReattaching(false);
         return;
       }
+      setReattaching(false);
       // Fresh launch with nothing to reattach: if the user opted in, connect
       // every remembered login (every account flagged open at quit, or, for
       // someone upgrading from a version that tracked only one, that single
@@ -2682,6 +2695,7 @@ export function MultiplayerProvider({
         connected: hasLiveLogin(connections),
         protocol,
         revealed,
+        reattaching,
         busy,
         busyKeys,
         connect,
