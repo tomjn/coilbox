@@ -564,13 +564,26 @@ pub(crate) fn open_source(path: &Path) -> Result<image::DynamicImage, String> {
     }
 }
 
+/// Scale `img` to fit `max` by `max`, averaging the pixels.
+///
+/// `thumbnail` adds the source pixels behind each output pixel in a `u32`, which
+/// holds 65537 full scale 16 bit samples. Past 128 source pixels to one along an
+/// edge it can reach that, so `resize`, which works in floats, takes over (#6110).
+fn shrink(img: &image::DynamicImage, max: u32) -> image::DynamicImage {
+    if img.width().max(img.height()).div_ceil(max) <= 128 {
+        img.thumbnail(max, max)
+    } else {
+        img.resize(max, max, image::imageops::FilterType::Triangle)
+    }
+}
+
 /// Decode `path` into (width, height, thumbnail PNG bytes).
 fn generate_thumb(path: &str, max: u32) -> Result<(ThumbEntry, Vec<u8>), String> {
     let img = open_source(Path::new(path))?;
     let (width, height) = img.dimensions();
     let channels = img.color().channel_count();
     let eight_bit = Some(img.color().bytes_per_pixel() == channels);
-    let thumb = img.thumbnail(max, max);
+    let thumb = shrink(&img, max);
     let mut buf = std::io::Cursor::new(Vec::new());
     thumb
         .write_to(&mut buf, image::ImageFormat::Png)
@@ -601,7 +614,7 @@ fn generate_thumb(path: &str, max: u32) -> Result<(ThumbEntry, Vec<u8>), String>
 /// platform coilbox ships on.
 fn height_words(path: &str, max: u32) -> Result<(u32, u32, Vec<u8>), String> {
     let img = open_image(path).map_err(|e| format!("could not read image: {e}"))?;
-    let scaled = img.thumbnail(max, max);
+    let scaled = shrink(&img, max);
     let (width, height) = scaled.dimensions();
     let grey = scaled.to_luma16();
     let mut bytes = Vec::with_capacity(grey.as_raw().len() * 2);
@@ -2690,6 +2703,25 @@ mod tests {
         assert_eq!((w, h), (129, 129));
         let first: Vec<u8> = (0u16..4).flat_map(|i| (i * 3).to_le_bytes()).collect();
         assert_eq!(bytes[..8], first[..]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// 257 by 257 white 16 bit samples add up to more than a `u32` holds, which
+    /// is what `thumbnail` adds them in (#6110).
+    #[test]
+    fn a_one_pixel_preview_of_a_16_bit_heightmap_does_not_overflow() {
+        let dir = temp_dir("thumb-overflow");
+        let path = dir.join("height.png");
+        image::ImageBuffer::from_pixel(257, 257, image::Luma([u16::MAX]))
+            .save(&path)
+            .unwrap();
+        let path = path.to_string_lossy();
+
+        let (entry, png) = generate_thumb(&path, 1).unwrap();
+        assert_eq!((entry.width, entry.height), (257, 257));
+        let thumb = image::load_from_memory(&png).unwrap().to_luma16();
+        assert_eq!(thumb.into_raw(), [u16::MAX]);
+        assert_eq!(height_words(&path, 1).unwrap(), (1, 1, vec![0xff, 0xff]));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
