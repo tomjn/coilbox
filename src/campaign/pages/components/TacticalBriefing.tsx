@@ -139,7 +139,7 @@ function TacticalMap({
       : undefined;
 
   return (
-    <div className="relative flex min-h-64 min-w-0 items-center justify-center overflow-hidden rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm lg:min-h-0 lg:flex-1 lg:[container-type:size]">
+    <div className="relative flex min-h-64 min-w-0 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm lg:min-h-0 lg:flex-1 lg:[container-type:size]">
       {url ? (
         <div
           data-testid="tactical-map"
