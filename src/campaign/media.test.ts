@@ -21,6 +21,7 @@ import {
   campaignMediaFiles,
   deleteDroppedMedia,
   droppedMediaFiles,
+  mediaCount,
   missionMedia,
 } from "./media";
 import type { Campaign, CampaignMission } from "./model";
@@ -148,6 +149,65 @@ describe("what an edit leaves behind", () => {
     const b = mission({ id: "m2", panorama: { kind: "file", file: "b.jpg" } });
 
     expect(droppedMediaFiles(campaign([a, b]), campaign([b, a]))).toEqual([]);
+  });
+});
+
+describe("a cast member's portrait", () => {
+  const hq = { id: "hq", name: "Control" };
+  const field = { id: "field", name: "Scout" };
+
+  it("is a file the document names", () => {
+    const c = campaign([], {
+      cast: [{ ...hq, portrait: { kind: "file", file: "hq.png" } }, field],
+    });
+
+    expect(campaignMediaFiles(c)).toEqual(new Set(["hq.png"]));
+  });
+
+  it("is listed as dropped when its member is removed", () => {
+    const before = campaign([], {
+      cast: [{ ...hq, portrait: { kind: "file", file: "hq.png" } }, field],
+    });
+    const after = campaign([], { cast: [field] });
+
+    expect(droppedMediaFiles(before, after)).toEqual(["hq.png"]);
+  });
+
+  it("is listed as dropped when the portrait is replaced", () => {
+    const before = campaign([], {
+      cast: [{ ...hq, portrait: { kind: "file", file: "hq.png" } }],
+    });
+    const after = campaign([], {
+      cast: [{ ...hq, portrait: { kind: "file", file: "hq2.png" } }],
+    });
+
+    expect(droppedMediaFiles(before, after)).toEqual(["hq.png"]);
+  });
+
+  it("is not listed as dropped while another member still uses it", () => {
+    const shared = { kind: "file", file: "face.png" } as const;
+    const before = campaign([], {
+      cast: [
+        { ...hq, portrait: shared },
+        { ...field, portrait: shared },
+      ],
+    });
+    const after = campaign([], { cast: [{ ...field, portrait: shared }] });
+
+    expect(droppedMediaFiles(before, after)).toEqual([]);
+  });
+
+  it("counts toward the media a campaign holds", () => {
+    const c = campaign([], {
+      icon: { kind: "file", file: "badge.png" },
+      cast: [
+        { ...hq, portrait: { kind: "file", file: "hq.png" } },
+        field,
+        { id: "x", name: "X", portrait: { kind: "file", file: "x.png" } },
+      ],
+    });
+
+    expect(mediaCount(c)).toBe(3);
   });
 });
 

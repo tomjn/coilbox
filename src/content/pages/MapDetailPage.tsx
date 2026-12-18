@@ -64,6 +64,7 @@ import { type MapSize, sameMapFamily } from "../mapVersions";
 import { refightFilenames, useReplayUserState } from "../replayUserState";
 import { allPlayers, guessPrimaryPlayer, mapRecordFor } from "../stats";
 import { useMapCompatReport } from "../useMapCompatReport";
+import { useThumbsWithMap } from "../useMapThumbs";
 import { usePlayMap } from "../usePlayMap";
 import { useStartNames } from "../useStartNames";
 import { ArchiveRow } from "./components/ArchiveRow";
@@ -102,9 +103,12 @@ export default function MapDetailPage() {
     selected?.enginePath,
     selected?.rootPath,
   );
-  const { thumbs } = useUnitsyncThumbnails(
+  const batch = useUnitsyncThumbnails(selected?.enginePath, selected?.rootPath);
+  const thumbs = useThumbsWithMap(
+    batch.thumbs,
     selected?.enginePath,
     selected?.rootPath,
+    decoded,
   );
   const { meta } = useUnitsyncMapMeta(selected?.enginePath, selected?.rootPath);
   const minimap = useUnitsyncMinimap(

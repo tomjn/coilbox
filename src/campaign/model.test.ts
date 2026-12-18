@@ -542,3 +542,246 @@ describe("parseCampaignJson: a mission's release status", () => {
     expect(parseCampaignJson(JSON.stringify(first))).toEqual(first);
   });
 });
+
+describe("parseCampaignJson - briefings", () => {
+  const withFields = (
+    campaignFields: Record<string, unknown>,
+    missionFields: Record<string, unknown> = {},
+  ) =>
+    JSON.stringify({
+      ...JSON.parse(campaignJson(missionFields)),
+      ...campaignFields,
+    });
+  const line = (extra: Record<string, unknown> = {}) => ({
+    id: "l1",
+    text: "Commander, the ridge has fallen.",
+    ...extra,
+  });
+
+  it("keeps every new field through a round trip", () => {
+    const c = parseCampaignJson(
+      withFields(
+        {
+          cast: [
+            {
+              id: "hq",
+              name: "Control",
+              portrait: { kind: "file", file: "hq.png" },
+              colour: "210 60% 50%",
+            },
+          ],
+          briefingLayout: "tactical",
+          briefingFacts: ["side", "map"],
+        },
+        {
+          briefingLayout: "transmission",
+          briefingFacts: [],
+          script: [
+            line({ speaker: "hq", start: 1, end: 4 }),
+            line({ id: "l2", text: "Move out.", start: 5 }),
+          ],
+          cutsceneScript: [line({ start: 0 })],
+          debrief: "Well **done**.",
+        },
+      ),
+    );
+    expect(c!.cast).toHaveLength(1);
+    expect(c!.briefingLayout).toBe("tactical");
+    expect(c!.briefingFacts).toEqual(["side", "map"]);
+    const m = c!.missions[0];
+    expect(m.briefingLayout).toBe("transmission");
+    expect(m.briefingFacts).toEqual([]);
+    expect(m.script).toHaveLength(2);
+    expect(m.cutsceneScript).toHaveLength(1);
+    expect(m.debrief).toBe("Well **done**.");
+    expect(parseCampaignJson(JSON.stringify(c))).toEqual(c);
+  });
+
+  it("parses a campaign with none of them to the same document as before", () => {
+    const c = parseCampaignJson(campaignJson());
+    for (const key of ["cast", "briefingLayout", "briefingFacts"]) {
+      expect(c).not.toHaveProperty(key);
+    }
+    for (const key of [
+      "briefingLayout",
+      "briefingFacts",
+      "script",
+      "cutsceneScript",
+      "debrief",
+    ]) {
+      expect(c!.missions[0]).not.toHaveProperty(key);
+    }
+  });
+
+  it("drops an unknown layout, leaving a mission's field absent", () => {
+    const c = parseCampaignJson(
+      withFields({ briefingLayout: "holo" }, { briefingLayout: "holo" }),
+    );
+    expect(c).not.toHaveProperty("briefingLayout");
+    expect(c!.missions[0]).not.toHaveProperty("briefingLayout");
+  });
+
+  it("drops an unknown fact and a repeated one, keeping the order", () => {
+    const c = parseCampaignJson(
+      withFields({
+        briefingFacts: ["map", "weather", "side", "map", 7],
+      }),
+    );
+    expect(c!.briefingFacts).toEqual(["map", "side"]);
+  });
+
+  it("reads a mission list of only unknown facts as none, not absent", () => {
+    const c = parseCampaignJson(
+      withFields({}, { briefingFacts: ["weather", "tides"] }),
+    );
+    expect(c!.missions[0].briefingFacts).toEqual([]);
+  });
+
+  it("drops facts that are not a list", () => {
+    const c = parseCampaignJson(
+      withFields({ briefingFacts: "side" }, { briefingFacts: "side" }),
+    );
+    expect(c).not.toHaveProperty("briefingFacts");
+    expect(c!.missions[0]).not.toHaveProperty("briefingFacts");
+  });
+
+  it("keeps a line with empty text, and a line of spaces", () => {
+    const c = parseCampaignJson(
+      withFields(
+        {},
+        {
+          script: [line({ text: "" }), line({ id: "l2", text: "   " })],
+        },
+      ),
+    );
+    expect(c!.missions[0].script?.map((l) => l.text)).toEqual(["", "   "]);
+  });
+
+  it("drops a line with no text string or no id", () => {
+    const c = parseCampaignJson(
+      withFields(
+        {},
+        {
+          script: [
+            { id: "a" },
+            { id: "b", text: 4 },
+            { text: "no id" },
+            { id: "", text: "empty id" },
+            line({ id: "kept" }),
+          ],
+        },
+      ),
+    );
+    expect(c!.missions[0].script?.map((l) => l.id)).toEqual(["kept"]);
+  });
+
+  it("drops a script with no line left, and one that is not a list", () => {
+    const c = parseCampaignJson(
+      withFields({}, { script: [{ id: "a" }], cutsceneScript: "hello" }),
+    );
+    expect(c!.missions[0]).not.toHaveProperty("script");
+    expect(c!.missions[0]).not.toHaveProperty("cutsceneScript");
+  });
+
+  it("drops a bad time and keeps the line", () => {
+    const c = parseCampaignJson(
+      withFields(
+        {},
+        {
+          script: [
+            line({ id: "a", start: -1, end: 3 }),
+            line({ id: "b", start: "5", end: "6" }),
+            line({ id: "c", start: 4, end: 4 }),
+            line({ id: "d", start: 4, end: 2 }),
+            line({ id: "e", start: 4, end: 4.5 }),
+          ],
+        },
+      ),
+    );
+    expect(c!.missions[0].script).toEqual([
+      { id: "a", text: line().text, end: 3 },
+      { id: "b", text: line().text },
+      { id: "c", text: line().text, start: 4 },
+      { id: "d", text: line().text, start: 4 },
+      { id: "e", text: line().text, start: 4, end: 4.5 },
+    ]);
+  });
+
+  it("keeps a speaker that is text, whether or not it names a member", () => {
+    const c = parseCampaignJson(
+      withFields(
+        {},
+        {
+          script: [
+            line({ id: "a", speaker: "nobody" }),
+            line({ id: "b", speaker: 3 }),
+          ],
+        },
+      ),
+    );
+    expect(c!.missions[0].script?.map((l) => l.speaker)).toEqual([
+      "nobody",
+      undefined,
+    ]);
+    expect(c!.missions[0].script?.[1]).not.toHaveProperty("speaker");
+  });
+
+  it("keeps the first of two lines that share an id", () => {
+    const c = parseCampaignJson(
+      withFields(
+        {},
+        { script: [line({ text: "first" }), line({ text: "second" })] },
+      ),
+    );
+    expect(c!.missions[0].script?.map((l) => l.text)).toEqual(["first"]);
+  });
+
+  it("drops a cast member whose name is not text, and keeps an empty name", () => {
+    const c = parseCampaignJson(
+      withFields({
+        cast: [
+          { id: "a", name: 4 },
+          { id: "b" },
+          { name: "no id" },
+          { id: "c", name: "" },
+        ],
+      }),
+    );
+    expect(c!.cast).toEqual([{ id: "c", name: "" }]);
+  });
+
+  it("keeps the first of two cast members that share an id", () => {
+    const c = parseCampaignJson(
+      withFields({
+        cast: [
+          { id: "hq", name: "First" },
+          { id: "hq", name: "Second" },
+        ],
+      }),
+    );
+    expect(c!.cast).toEqual([{ id: "hq", name: "First" }]);
+  });
+
+  it("drops a bad portrait and colour but keeps the member", () => {
+    const c = parseCampaignJson(
+      withFields({
+        cast: [{ id: "hq", name: "Control", portrait: 4, colour: "" }],
+      }),
+    );
+    expect(c!.cast).toEqual([{ id: "hq", name: "Control" }]);
+  });
+
+  it("drops a cast that is empty or not a list", () => {
+    expect(parseCampaignJson(withFields({ cast: [] }))).not.toHaveProperty(
+      "cast",
+    );
+    expect(parseCampaignJson(withFields({ cast: "hq" }))).not.toHaveProperty(
+      "cast",
+    );
+  });
+
+  it("drops an empty debrief", () => {
+    const c = parseCampaignJson(withFields({}, { debrief: "" }));
+    expect(c!.missions[0]).not.toHaveProperty("debrief");
+  });
+});

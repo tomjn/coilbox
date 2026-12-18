@@ -117,6 +117,45 @@ export interface MapDownloadHint {
   searchUrl?: string;
 }
 
+/** How a mission's briefing screen is laid out. Absent means `dossier`. */
+export const BRIEFING_LAYOUTS = [
+  "dossier",
+  "tactical",
+  "transmission",
+] as const;
+export type BriefingLayout = (typeof BRIEFING_LAYOUTS)[number];
+
+/** A fact a briefing can list beside the text. Absent means none. */
+export const BRIEFING_FACTS = [
+  "side",
+  "opponents",
+  "map",
+  "restrictions",
+] as const;
+export type BriefingFact = (typeof BRIEFING_FACTS)[number];
+
+/** A character who speaks in a campaign's briefings. */
+export interface CastMember {
+  /** Stable id a {@link BriefingLine}'s `speaker` names. */
+  id: string;
+  name: string;
+  portrait?: ImageRef;
+  /** `H S% L%`, as {@link Campaign.accent} is stored. */
+  colour?: string;
+}
+
+/** One spoken line of a briefing voiceover or cutscene. */
+export interface BriefingLine {
+  id: string;
+  /** A {@link CastMember} id. Whether it names one is checked where the line is drawn. */
+  speaker?: string;
+  /** Plain text, not Markdown. */
+  text: string;
+  /** Seconds into the audio or video. */
+  start?: number;
+  end?: number;
+}
+
 export interface CampaignMission {
   /** UUID — a stable node id, so a future DAG progression can reference missions. */
   id: string;
@@ -178,6 +217,16 @@ export interface CampaignMission {
   location?: string;
   /** Absent when Ready. */
   release?: Release;
+  /** Replaces the campaign's layout for this mission. */
+  briefingLayout?: BriefingLayout;
+  /** Replaces the campaign's facts for this mission, and `[]` means none. */
+  briefingFacts?: BriefingFact[];
+  /** What the voiceover says. */
+  script?: BriefingLine[];
+  /** What the cutscene says. */
+  cutsceneScript?: BriefingLine[];
+  /** Markdown, shown on victory. */
+  debrief?: string;
 }
 
 /**
@@ -276,6 +325,12 @@ export interface Campaign {
   cover?: ImageRef;
   /** Campaigns the player must finish before this one opens. */
   requires?: CampaignRequirement[];
+  /** The characters who speak in the briefings. */
+  cast?: CastMember[];
+  /** Absent means `dossier`. */
+  briefingLayout?: BriefingLayout;
+  /** Absent means none. */
+  briefingFacts?: BriefingFact[];
   /** Array order IS the linear play order. */
   missions: CampaignMission[];
   /**
@@ -550,6 +605,94 @@ function parseRequires(value: unknown): CampaignRequirement[] | undefined {
   return requires.length > 0 ? requires : undefined;
 }
 
+/** A layout this version knows, or undefined, so a newer one falls back to the default. */
+function parseLayout(value: unknown): BriefingLayout | undefined {
+  return BRIEFING_LAYOUTS.find((layout) => layout === value);
+}
+
+/**
+ * The facts this version knows, once each and in the order they were written.
+ * Undefined only when the value is not a list. A list of nothing known is `[]`,
+ * because on a mission `[]` means none and replaces the campaign's list, and a
+ * newer coilbox wrote that list on purpose.
+ */
+function parseFacts(value: unknown): BriefingFact[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const facts: BriefingFact[] = [];
+  for (const raw of value) {
+    const fact = BRIEFING_FACTS.find((f) => f === raw);
+    if (fact && !facts.includes(fact)) facts.push(fact);
+  }
+  return facts;
+}
+
+/**
+ * Narrow an unknown to a campaign's cast, or undefined when nothing survives.
+ * A member needs a text id and a string name, and the name may be empty so a
+ * row being typed in is kept. A second member with an id already seen is
+ * dropped, because a line's `speaker` names one id.
+ */
+function parseCast(value: unknown): CastMember[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const cast: CastMember[] = [];
+  const seen = new Set<string>();
+  for (const raw of value) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const c = raw as Record<string, unknown>;
+    if (typeof c.id !== "string" || c.id === "") continue;
+    if (typeof c.name !== "string" || seen.has(c.id)) continue;
+    seen.add(c.id);
+    const portrait = parseImageRef(c.portrait);
+    cast.push({
+      id: c.id,
+      name: c.name,
+      ...(portrait ? { portrait } : {}),
+      ...(typeof c.colour === "string" && c.colour !== ""
+        ? { colour: c.colour }
+        : {}),
+    });
+  }
+  return cast.length > 0 ? cast : undefined;
+}
+
+/** A time in seconds: finite and not negative. */
+function parseSeconds(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? value
+    : undefined;
+}
+
+/**
+ * Narrow an unknown to a script, or undefined when nothing survives. A line
+ * needs a text id and a string `text`, which may be empty. A bad time is
+ * dropped and the line kept, and so is an `end` at or before its `start`. A
+ * second line with an id already seen is dropped.
+ */
+function parseScript(value: unknown): BriefingLine[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const script: BriefingLine[] = [];
+  const seen = new Set<string>();
+  for (const raw of value) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const l = raw as Record<string, unknown>;
+    if (typeof l.id !== "string" || l.id === "") continue;
+    if (typeof l.text !== "string" || seen.has(l.id)) continue;
+    seen.add(l.id);
+    const start = parseSeconds(l.start);
+    const end = parseSeconds(l.end);
+    script.push({
+      id: l.id,
+      text: l.text,
+      ...(typeof l.speaker === "string" ? { speaker: l.speaker } : {}),
+      ...(start !== undefined ? { start } : {}),
+      ...(end !== undefined && (start === undefined || end > start)
+        ? { end }
+        : {}),
+    });
+  }
+  return script.length > 0 ? script : undefined;
+}
+
 /** Coerce an unknown into a string array, dropping non-string members. */
 function stringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -650,6 +793,10 @@ export function parseCampaignJson(json: string): Campaign | null {
     const panoramaMap = parseMapPreview(m.panoramaMap);
     const sideGraphicMap = parseMapPreview(m.sideGraphicMap);
     const release = parseRelease(m.release);
+    const missionLayout = parseLayout(m.briefingLayout);
+    const missionFacts = parseFacts(m.briefingFacts);
+    const script = parseScript(m.script);
+    const cutsceneScript = parseScript(m.cutsceneScript);
     missions.push({
       id: m.id,
       title: m.title,
@@ -679,12 +826,22 @@ export function parseCampaignJson(json: string): Campaign | null {
         ? { location: m.location }
         : {}),
       ...(release ? { release } : {}),
+      ...(missionLayout ? { briefingLayout: missionLayout } : {}),
+      ...(missionFacts ? { briefingFacts: missionFacts } : {}),
+      ...(script ? { script } : {}),
+      ...(cutsceneScript ? { cutsceneScript } : {}),
+      ...(typeof m.debrief === "string" && m.debrief !== ""
+        ? { debrief: m.debrief }
+        : {}),
     });
   }
 
   const map = parseCampaignMap(d.map);
   const cover = parseImageRef(d.cover);
   const requires = parseRequires(d.requires);
+  const cast = parseCast(d.cast);
+  const briefingLayout = parseLayout(d.briefingLayout);
+  const briefingFacts = parseFacts(d.briefingFacts);
   const imported = parseImported(d.imported);
 
   return {
@@ -704,6 +861,9 @@ export function parseCampaignJson(json: string): Campaign | null {
     backgroundPlayback: parsePlayback(d.backgroundPlayback),
     ...(cover ? { cover } : {}),
     ...(requires ? { requires } : {}),
+    ...(cast ? { cast } : {}),
+    ...(briefingLayout ? { briefingLayout } : {}),
+    ...(briefingFacts ? { briefingFacts } : {}),
     missions,
     units: parseUnits(d.units),
     briefingFiles: parseBriefingFiles(d.briefingFiles),
