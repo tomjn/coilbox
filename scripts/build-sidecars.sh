@@ -88,7 +88,13 @@ TARGET_DIR="${CARGO_TARGET_DIR:-target}"
 cargo build "${CARGO_ARGS[@]}" "${CARGO_PROFILE_ARGS[@]}" "${TIMING_ARGS[@]}"
 mkdir -p src-tauri/binaries
 for CRATE in "$@"; do
-  cp "${TARGET_DIR}/${TARGET_SUBDIR}/${CRATE}${EXE}" \
-    "src-tauri/binaries/${CRATE}-${TRIPLE}${EXE}"
+  BUILT="${TARGET_DIR}/${TARGET_SUBDIR}/${CRATE}${EXE}"
+  PLACED="src-tauri/binaries/${CRATE}-${TRIPLE}${EXE}"
+  # Rewriting an unchanged file restarts a running `tauri dev` app, which
+  # watches this folder. The second test is for a debug build written over the
+  # copy tauri-build made, which only a rewrite here gets replaced.
+  cmp -s "$BUILT" "$PLACED" &&
+    cmp -s "$PLACED" "${TARGET_DIR}/debug/${CRATE}${EXE}" ||
+    cp "$BUILT" "$PLACED"
   echo "Built src-tauri/binaries/${CRATE}-${TRIPLE}${EXE}"
 done

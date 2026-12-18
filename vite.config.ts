@@ -9,9 +9,15 @@ import { defineConfig } from "vite";
 const linguiPlugin = () =>
   lingui({ macroTransform: true, failOnCompileError: true });
 
+// scripts/tauri.mjs sets this when another dev run holds 1430.
+const port = Number(process.env.COILBOX_DEV_PORT ?? 1430);
+
 // https://v2.tauri.app/start/frontend/vite/
 export default defineConfig({
   plugins: [react(), linguiPlugin(), tailwindcss()],
+  // Two dev servers from one checkout cannot share this folder. Vite refuses to
+  // start the second, and either one may rewrite the other's bundled deps.
+  cacheDir: port === 1430 ? "node_modules/.vite" : `node_modules/.vite-${port}`,
   // A production build bundles a worker with this list, not the one above.
   worker: { plugins: () => [linguiPlugin()] },
   clearScreen: false,
@@ -21,7 +27,7 @@ export default defineConfig({
     },
   },
   server: {
-    port: 1430,
+    port,
     strictPort: true,
   },
   optimizeDeps: { entries: ["index.html"] },

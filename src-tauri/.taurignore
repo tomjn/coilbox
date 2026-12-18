@@ -5,3 +5,7 @@
 # anim crate's test fixtures), the new `.cob` would otherwise trigger a dev
 # rebuild + app restart. Compiler output is never a build input, so ignore it.
 *.cob
+#
+# Assembled afresh by every `bun tauri dev`, so a second run would otherwise
+# restart the first one's app.
+prdownloader/
