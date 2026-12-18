@@ -16,8 +16,9 @@ import {
 /**
  * Map a profile's `layout` block onto a frame {@link LayoutConfig}. Popover is a
  * bare-value **lock** (no user toggle): `layout.popover` true forces popover mode,
- * otherwise a persistent sidebar. Breadcrumb-hide and history-buttons are likewise
- * bare-value locks. `menu.icon`/`iconOpen` resolve via the shared lucide-name map;
+ * otherwise a persistent sidebar, which a narrow window (below the frame's
+ * breakpoint) swaps for the popover menu. Breadcrumb-hide and history-buttons are
+ * likewise bare-value locks. `menu.icon`/`iconOpen` resolve via the shared lucide-name map;
  * `menuImage` is the pre-resolved logo data URI (or null) and becomes
  * `menuLabelContent`, defaulting `labelVisible` to true like a visible label.
  */
@@ -28,6 +29,7 @@ export function buildLayoutConfig(
   const layout = profile.layout;
   const sidebar: NonNullable<LayoutConfig["sidebar"]> = {
     popover: layout?.popover === true,
+    collapseWhenNarrow: true,
   };
   const cfg: LayoutConfig = { sidebar };
   if (!layout) return cfg;

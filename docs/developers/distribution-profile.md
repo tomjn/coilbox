@@ -1312,7 +1312,7 @@ Controls the app-frame chrome — the sidebar mode, the breadcrumb, the top-bar 
 
 | Field              | Type    | Meaning                                                                 |
 | ------------------ | ------- | ----------------------------------------------------------------------- |
-| `popover`          | boolean | `true` forces the sidebar into popover mode (a menu button opens it as an overlay); omitted/`false` is a persistent sidebar. A lock — the user has no toggle. |
+| `popover`          | boolean | `true` forces the sidebar into popover mode (a menu button opens it as an overlay); omitted/`false` is a persistent sidebar. A lock — the user has no toggle. In a window narrower than 640px the menu button replaces the sidebar either way. The menu lists the navigation only, so the sidebar footer's Settings link and [`quit`](#quit-boolean) button are not in it. |
 | `sidebarCollapsed` | boolean | **Seed** the sidebar to start collapsed. The user can still expand it, and their choice persists. Only meaningful when `popover` is off. |
 | `hideBreadcrumb`   | boolean | Hide the breadcrumb region in the top bar entirely.                     |
 | `historyButtons`   | boolean | Force the top-bar back/forward buttons on (`true`) or off (`false`).    |
@@ -1320,7 +1320,7 @@ Controls the app-frame chrome — the sidebar mode, the breadcrumb, the top-bar 
 | `menu`             | object  | Branding for the popover menu button (see below).                       |
 | `left` / `center` / `right` | object | A logo/text in the corresponding top-bar slot (see below).     |
 
-**`menu` (popover menu-button branding).** When the sidebar is in popover mode (`popover: true`) a menu button in the top bar opens it; this rebrands that button. It is **only visible in popover mode**.
+**`menu` (popover menu-button branding).** When the sidebar is in popover mode (`popover: true`) a menu button in the top bar opens it; this rebrands that button. It is **only visible in popover mode**, which includes a window narrower than 640px.
 
 | Field          | Type    | Meaning                                                                         |
 | -------------- | ------- | ------------------------------------------------------------------------------- |
