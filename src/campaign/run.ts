@@ -514,8 +514,9 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
         exitCode = result.exitCode;
       } else {
         // Build the engine config exactly as the skirmish launcher does, from
-        // the snapshot's five draft fields, plus the mission's disabled-unit
-        // list. The snapshot holds only the options the author set.
+        // the snapshot's draft fields (including a preset's start boxes and
+        // map options), plus the mission's disabled-unit list. The snapshot
+        // holds only the options the author set.
         launched = toBattleConfig({
           participants: snapshot.participants,
           mapName: map.name,
@@ -524,6 +525,8 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
             (compat.kind === "use" ? compat.gameType : game.name),
           compatBase: compat.kind === "use" ? compat.baseName : undefined,
           startPosType: snapshot.startPosType,
+          startRects: snapshot.startRects,
+          mapOptions: snapshot.mapOptionValues,
           modOptions: snapshot.modOptionValues,
           disabledUnits: mission.disabledUnits,
         });

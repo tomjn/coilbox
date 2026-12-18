@@ -8,6 +8,7 @@ import {
   type Rgb,
   uniqueParticipantIds,
 } from "../play/participants";
+import { isStringMap, parseStartRects } from "../play/presets";
 import { parseRelease, type Release } from "./release";
 import {
   ACTION_TYPES,
@@ -1392,6 +1393,14 @@ export function parseSetup(
     startPosType: num(value.startPosType) ?? 0,
     modOptionValues: parseModOptionValues(value.modOptionValues),
   };
+  // Start boxes and map options come from a preset (issue #6249). Both are
+  // read the way an imported preset reads them, so a malformed value is
+  // dropped rather than trusted.
+  const startRects = parseStartRects(value.startRects);
+  if (startRects) setup.startRects = startRects;
+  if (isStringMap(value.mapOptionValues)) {
+    setup.mapOptionValues = value.mapOptionValues;
+  }
   const restrictions = parseBattleRestrictions(value.restrictions);
   if (restrictions) setup.restrictions = restrictions;
   return setup;
