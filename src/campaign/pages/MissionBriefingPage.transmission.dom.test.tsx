@@ -429,6 +429,18 @@ describe("a briefing with no voiceover", () => {
     expect(fireEvent.keyDown(document.body, { key: " " })).toBe(false);
   });
 
+  it("scrolls a line too long for its box, from the top of each line", () => {
+    paced();
+    const scroller = () => line().firstElementChild as HTMLElement;
+    expect(line().className).toContain("flex-col");
+    expect(scroller().className).toContain("overflow-y-auto");
+    expect(scroller().className).toContain("min-h-0");
+    // A new element for each line, so the last one's scroll position is gone.
+    const first = scroller();
+    key(" ");
+    expect(scroller()).not.toBe(first);
+  });
+
   it("is read out politely as the player moves", () => {
     paced();
     expect(line().getAttribute("aria-live")).toBe("polite");
