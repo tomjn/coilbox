@@ -1,13 +1,16 @@
 /**
- * Telling the hub that a map or game finished downloading, so it can show how
- * many times each has been downloaded. Like the import count in `./importCount`,
- * it carries no account, no token and no identifier. The map route takes the
- * map's name as JSON, the game route takes nothing but the shortname in its
- * address, and nothing here reads the answer.
+ * Telling the hub that a map, game or hub engine build finished downloading, so
+ * it can show how many times each has been downloaded. Like the import count in
+ * `./importCount`, it carries no account, no token and no identifier. The map
+ * route takes the map's name as JSON, the engine route takes the build's SHA-256
+ * as JSON, the game route takes nothing but the shortname in its address, and
+ * nothing here reads the answer.
  *
  * It runs from the queue's success branch, so every download that finished
  * counts, whether a player clicked it or the lobby or onboarding started it.
- * Engines send nothing.
+ * An engine counts only when it is a hub build, installed or updated. The
+ * backend fails that download unless the copy has the request's SHA-256.
+ * Engines from any other source send nothing.
  *
  * The off switches are the import count's: no trusted hub (the base the queue
  * already reads, `getHubMapBase`, is null when the profile switched the hub off)
@@ -36,6 +39,11 @@ function trimBase(base: string): string {
 /** Where to report a map download. Same prefix handling as `importCountUrl`. */
 export function mapDownloadedUrl(base: string): string {
   return `${trimBase(base)}/api/v1/maps/downloaded`;
+}
+
+/** Where to report a hub engine build download. */
+export function engineDownloadedUrl(base: string): string {
+  return `${trimBase(base)}/api/v1/engines/downloaded`;
 }
 
 /** Where to report a game download. */
@@ -86,6 +94,15 @@ function mapNameFor(req: EnqueueInput): string | undefined {
   return name?.trim() ? name : undefined;
 }
 
+/** Send a JSON report and ignore how it goes. */
+function postJson(url: string, body: object): void {
+  void fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  }).catch(() => undefined);
+}
+
 /**
  * Report that `req` finished downloading, and forget about it. Returns before
  * anything is sent, never throws and never waits, so a hub that is slow or down
@@ -98,11 +115,14 @@ export function reportDownload(req: EnqueueInput): void {
 
     const mapName = mapNameFor(req);
     if (mapName) {
-      void fetch(mapDownloadedUrl(base), {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: mapName }),
-      }).catch(() => undefined);
+      postJson(mapDownloadedUrl(base), { name: mapName });
+      return;
+    }
+
+    if (req.kind === "engineHub") {
+      // The hub takes lower case hex only.
+      const sha256 = req.args.sha256.toLowerCase();
+      postJson(engineDownloadedUrl(base), { sha256 });
       return;
     }
 

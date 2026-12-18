@@ -28,6 +28,7 @@ vi.mock("./gameIcons", () => ({
 }));
 
 import {
+  engineDownloadedUrl,
   gameDownloadedUrl,
   mapDownloadedUrl,
   reportDownload,
@@ -65,6 +66,12 @@ describe("download URLs", () => {
   it("addresses the map route", () => {
     expect(mapDownloadedUrl(HUB)).toBe(
       "https://hub.test/api/v1/maps/downloaded",
+    );
+  });
+
+  it("addresses the engine route", () => {
+    expect(engineDownloadedUrl(`${HUB}/`)).toBe(
+      "https://hub.test/api/v1/engines/downloaded",
     );
   });
 
@@ -292,7 +299,58 @@ describe("reportDownload", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("sends nothing for an engine", async () => {
+  describe("an engine build from the hub", () => {
+    const sha256 = "ab".repeat(32);
+    const request = (hash: string): EnqueueInput => ({
+      kind: "engineHub",
+      label: "Engine",
+      args: {
+        version: "1",
+        sources: ["https://mirror.test/e.7z"],
+        sha256: hash,
+        writePath: "/d",
+      },
+    });
+
+    it("posts the build's SHA-256 once", async () => {
+      reportDownload(request(sha256));
+      await settle();
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe("https://hub.test/api/v1/engines/downloaded");
+      expect(init.method).toBe("POST");
+      expect(init.headers).toEqual({ "content-type": "application/json" });
+      expect(JSON.parse(init.body)).toEqual({ sha256 });
+    });
+
+    it("sends the hash in lower case, the only form the hub takes", async () => {
+      reportDownload(request(sha256.toUpperCase()));
+      await settle();
+
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ sha256 });
+    });
+
+    it("sends nothing when the distribution switched counting off", async () => {
+      counting.on = false;
+
+      reportDownload(request(sha256));
+      await settle();
+
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("sends it once and raises nothing when the hub cannot be reached", async () => {
+      fetchMock.mockRejectedValue(new Error("offline"));
+
+      expect(() => reportDownload(request(sha256))).not.toThrow();
+      await settle();
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("sends nothing for an engine from anywhere but the hub", async () => {
     const engines: EnqueueInput[] = [
       {
         kind: "engineRecoil",
