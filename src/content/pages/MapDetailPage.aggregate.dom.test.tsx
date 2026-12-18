@@ -53,6 +53,11 @@ vi.mock("../config", () => ({
   }),
   useUnitsyncArchiveTree: () => ({ tree: null, loading: false }),
   useUnitsyncThumbnails: () => ({ thumbs: new Map() }),
+  // Read by `useThumbsWithMap`, which renders no map of its own here.
+  THUMB_MINIMAP_MIP: 3,
+  currentScan: async () => ({ maps: [], games: [], errors: [] }),
+  loadUnitsyncMinimap: async () => ({}),
+  primeThumbnails: async () => new Map(),
   useUnitsyncMapMeta: () => ({ meta: new Map() }),
   useUnitsyncMinimap: () => ({ startPositions: STARTS }),
   useUnitsyncHeightmap: () => ({}),
