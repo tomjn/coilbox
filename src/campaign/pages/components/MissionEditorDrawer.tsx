@@ -1108,6 +1108,7 @@ export function MissionEditorDrawer({
             <PlaybackTuning
               playback={mission.voiceoverPlayback}
               defaults={CUE_DEFAULTS}
+              showAutoplay
               showLoop
               showMuted
               onChange={(voiceoverPlayback) => patch({ voiceoverPlayback })}

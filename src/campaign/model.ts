@@ -59,8 +59,9 @@ export type PanoramaRef = ImageRef;
  * (mirroring `panoramaMap`/`sideGraphicMap`), so it survives export/import untouched.
  *
  * - `autoplay` / `loop` / `muted` — video and audio. `muted` is the *initial*
- *   mute-button state; the viewer can toggle it. Unmuted autoplay is never attempted
- *   (browsers block it), so an autoplay decorative slot is always muted.
+ *   mute-button state, and the viewer can toggle it. A decorative slot that
+ *   autoplays is always muted. A voiceover that autoplays starts with sound, and
+ *   shows a Play button when the webview refuses.
  * - `scroll` — image panorama only: horizontally scroll the backdrop (true) or hold
  *   it static and full-bleed (false). A no-op for video or non-panorama slots.
  *
@@ -174,7 +175,7 @@ export interface CampaignMission {
   sideGraphicPlayback?: MediaPlayback;
   /** Optional briefing voiceover (audio) played on the briefing screen. */
   voiceover?: MediaRef;
-  /** Playback config for `voiceover` (loop/muted; autoplay is muted-only). */
+  /** Playback config for `voiceover` (autoplay/loop/muted). */
   voiceoverPlayback?: MediaPlayback;
   /** Optional intro cutscene (video) offered on the briefing screen. */
   cutscene?: MediaRef;

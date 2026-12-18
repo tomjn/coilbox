@@ -2884,6 +2884,10 @@ msgstr "{effects, plural, one {# εφέ έκρηξης} other {# εφέ έκρη
 msgid "{elapsed} elapsed"
 msgstr "Πέρασαν {elapsed}"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr ""
+
 #: src/lego/measure.ts
 #, fuzzy
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
@@ -15109,6 +15113,7 @@ msgstr "εκφώνηση ενημέρωσης αποστολής"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "Εκφώνηση ενημέρωσης αποστολής"
@@ -16214,6 +16219,10 @@ msgstr "Μόνο πρωτεύουσα"
 #, fuzzy
 msgid "Capital only (default)"
 msgstr "Μόνο πρωτεύουσα (προεπιλογή)"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -34632,6 +34641,7 @@ msgid "Mutators"
 msgstr "Mutators"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 #, fuzzy
 msgid "Mute {label}"
@@ -41045,6 +41055,7 @@ msgid "Pause"
 msgstr "Παύση"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Pause {label}"
 msgstr "Παύση: {label}"
@@ -41659,6 +41670,7 @@ msgid "Play"
 msgstr "Παιχνίδι"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Play {label}"
 msgstr "Αναπαραγωγή: {label}"
@@ -41775,6 +41787,10 @@ msgstr "Αναπαραγωγή αυτής της προρρύθμισης μόν
 #, fuzzy
 msgid "Play this project on your own machine"
 msgstr "Παίξτε αυτό το έργο στον δικό σας υπολογιστή"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
+msgstr ""
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -45611,6 +45627,10 @@ msgstr "Ανάπαυση και επισκευή"
 msgid "Restart"
 msgstr ""
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
+msgstr ""
+
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 #, fuzzy
@@ -47543,6 +47563,10 @@ msgstr "Προετοιμασία λογαριασμών πριν από τη χ�
 #, fuzzy
 msgid "Seed SQL"
 msgstr "SQL προετοιμασίας"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -58922,6 +58946,10 @@ msgstr "Εφέ ίχνους"
 msgid "Trajectory choice"
 msgstr "Επιλογή τροχιάς"
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Transform"
@@ -60350,6 +60378,7 @@ msgid "Unmute"
 msgstr "Κατάργηση σίγασης"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Unmute {label}"
 msgstr "Κατάργηση σίγασης: {label}"

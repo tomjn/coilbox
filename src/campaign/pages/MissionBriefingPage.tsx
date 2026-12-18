@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, buttonVariants, cn, useHideSidebar } from "@picoframe/frame";
 import {
   Loader2,
@@ -16,12 +16,15 @@ import { invalidateMapPreview } from "../../content/config";
 import { usePreferredTarget } from "../../play/config";
 import { isReady } from "../../scenario/release";
 import { accentProps } from "../accent";
+import { currentLine, scriptIsTimed } from "../briefing";
 import { useCampaignProgress, useCampaigns } from "../campaigns";
+import { useStoredCaptions } from "../captionsSetting";
 import type { CampaignGameOrigin } from "../gameCampaigns";
 import { CampaignMapView } from "../map/CampaignMapView";
 import { useCampaignMap } from "../map/useCampaignMap";
 import type { MissionNeed } from "../missionNeeds";
 import type { Campaign, CampaignMission } from "../model";
+import { useCampaignImage } from "../panorama";
 import { activePlaythrough, missionStates } from "../progress";
 import { shownMissions } from "../release";
 import { cameFromMission } from "../returnState";
@@ -50,7 +53,12 @@ import {
 import { PanoramaScroller } from "./components/PanoramaScroller";
 import { PhaseCard } from "./components/PhaseCard";
 import { ProgressUnreadable } from "./components/ProgressUnreadable";
+import { SpeakerLine } from "./components/SpeakerLine";
+import { linesWithText, TranscriptLink } from "./components/TranscriptDrawer";
 import { useMissionUnit } from "./components/useMissionUnit";
+import { useVoiceover, type Voiceover } from "./components/useVoiceover";
+import { VoiceoverAudio } from "./components/VoiceoverAudio";
+import { VoiceoverPlayer } from "./components/VoiceoverPlayer";
 
 /**
  * The mission briefing and play flow. A full-bleed panorama (or a dark gradient
@@ -334,13 +342,12 @@ function MissionStage({
             </div>
           </div>
         ) : (
-          <BriefingFrame campaign={campaign} mission={mission} run={run}>
-            <Briefing
-              campaign={campaign}
-              gameOrigin={gameOrigin}
-              mission={mission}
-            />
-          </BriefingFrame>
+          <BriefingPhase
+            campaign={campaign}
+            gameOrigin={gameOrigin}
+            mission={mission}
+            run={run}
+          />
         )}
       </div>
     </div>
@@ -351,15 +358,63 @@ function MissionStage({
  * Phases
  * -------------------------------------------------------------------------- */
 
-function Briefing({
+/**
+ * The briefing and its frame. The voiceover is owned here, above both, so the
+ * page has one audio element and one clock. Leaving the briefing for another
+ * phase unmounts it, which pauses it, and Start pauses it before the mission
+ * begins.
+ */
+function BriefingPhase({
   campaign,
   gameOrigin,
   mission,
+  run,
 }: {
   campaign: Campaign;
   gameOrigin?: CampaignGameOrigin;
   mission: CampaignMission;
+  run: ReturnType<typeof useMissionRun>;
 }) {
+  const url = useCampaignImage(campaign.id, mission.voiceover);
+  const voiceover = useVoiceover(url, mission.voiceoverPlayback);
+  const [captions, setCaptions] = useStoredCaptions();
+  return (
+    <BriefingFrame
+      campaign={campaign}
+      mission={mission}
+      run={run}
+      onStart={voiceover.pause}
+    >
+      {url && <VoiceoverAudio voiceover={voiceover} src={url} />}
+      <Briefing
+        campaign={campaign}
+        gameOrigin={gameOrigin}
+        mission={mission}
+        voiceover={url ? voiceover : undefined}
+        captions={captions}
+        onCaptionsChange={setCaptions}
+      />
+    </BriefingFrame>
+  );
+}
+
+function Briefing({
+  campaign,
+  gameOrigin,
+  mission,
+  voiceover,
+  captions,
+  onCaptionsChange,
+}: {
+  campaign: Campaign;
+  gameOrigin?: CampaignGameOrigin;
+  mission: CampaignMission;
+  /** Absent when the mission has no voiceover. */
+  voiceover?: Voiceover;
+  captions: boolean;
+  onCaptionsChange: (on: boolean) => void;
+}) {
+  const { t } = useLingui();
   // As for the panorama: a unit the player's install cannot draw falls back to
   // the slot's still image, or to no side graphic at all.
   const unit = useMissionUnit(
@@ -367,6 +422,13 @@ function Briefing({
     mission.sideGraphicUnit,
   );
   const unitGraphic = mission.sideGraphicUnit && !unit.unavailable;
+  const lines = linesWithText(mission.script);
+  const timed = scriptIsTimed(mission.script ?? []);
+  // Only while the voiceover plays: a line paused on screen would read as stuck.
+  const caption =
+    voiceover?.playing && timed && captions
+      ? currentLine(mission.script ?? [], voiceover.time)
+      : undefined;
   return (
     <div className="flex max-h-full min-h-0 w-full items-end gap-4">
       <div className="flex max-h-full min-h-0 w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-xl border border-border/50 bg-card/80 p-5 backdrop-blur-sm">
@@ -377,7 +439,7 @@ function Briefing({
           )}
         </div>
 
-        {mission.briefing && (
+        {mission.briefing?.trim() ? (
           <BriefingProse
             campaignId={campaign.id}
             gameOrigin={gameOrigin}
@@ -385,12 +447,62 @@ function Briefing({
           >
             {mission.briefing}
           </BriefingProse>
+        ) : (
+          // A script with no briefing text is the briefing: its lines stand
+          // where the text would be.
+          lines.length > 0 && (
+            <ol className="flex flex-col gap-3">
+              {lines.map((line) => (
+                <li key={line.id}>
+                  <SpeakerLine
+                    line={line}
+                    cast={campaign.cast}
+                    campaignId={campaign.id}
+                    size="transcript"
+                  />
+                </li>
+              ))}
+            </ol>
+          )
+        )}
+
+        {voiceover ? (
+          <VoiceoverPlayer
+            voiceover={voiceover}
+            label={t`Briefing voiceover`}
+            campaignId={campaign.id}
+            cast={campaign.cast}
+            script={mission.script}
+            captions={captions}
+            onCaptionsChange={onCaptionsChange}
+          />
+        ) : (
+          <div className="flex">
+            <TranscriptLink
+              campaignId={campaign.id}
+              cast={campaign.cast}
+              script={mission.script}
+            />
+          </div>
+        )}
+
+        {voiceover && timed && captions && (
+          // Held at the height of a portrait, so the card does not move as
+          // each line comes and goes.
+          <div className="min-h-10">
+            {caption && (
+              <SpeakerLine
+                line={caption}
+                cast={campaign.cast}
+                campaignId={campaign.id}
+                size="caption"
+              />
+            )}
+          </div>
         )}
 
         <MissionMediaPlayer
           campaignId={campaign.id}
-          voiceover={mission.voiceover}
-          voiceoverPlayback={mission.voiceoverPlayback}
           cutscene={mission.cutscene}
           cutscenePlayback={mission.cutscenePlayback}
         />

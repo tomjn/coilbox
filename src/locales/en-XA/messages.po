@@ -2402,6 +2402,10 @@ msgstr ""
 msgid "{elapsed} elapsed"
 msgstr ""
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr ""
+
 #: src/lego/measure.ts
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
 msgstr ""
@@ -12467,6 +12471,7 @@ msgstr ""
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 msgid "Briefing voiceover"
 msgstr ""
 
@@ -13383,6 +13388,10 @@ msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Capital only (default)"
+msgstr ""
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -28672,6 +28681,7 @@ msgid "Mutators"
 msgstr ""
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 msgid "Mute {label}"
 msgstr ""
@@ -33945,6 +33955,7 @@ msgid "Pause"
 msgstr ""
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Pause {label}"
 msgstr ""
 
@@ -34455,6 +34466,7 @@ msgid "Play"
 msgstr ""
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Play {label}"
 msgstr ""
 
@@ -34548,6 +34560,10 @@ msgstr ""
 
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 msgid "Play this project on your own machine"
+msgstr ""
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
 msgstr ""
 
 #: src/content/achievements.ts
@@ -37731,6 +37747,10 @@ msgstr ""
 msgid "Restart"
 msgstr ""
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
+msgstr ""
+
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 msgid "Restart now"
@@ -39320,6 +39340,10 @@ msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 msgid "Seed SQL"
+msgstr ""
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
 msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
@@ -48757,6 +48781,10 @@ msgstr ""
 msgid "Trajectory choice"
 msgstr ""
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 msgid "Transform"
 msgstr ""
@@ -49940,6 +49968,7 @@ msgid "Unmute"
 msgstr ""
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Unmute {label}"
 msgstr ""
 

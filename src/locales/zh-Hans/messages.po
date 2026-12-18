@@ -2883,6 +2883,10 @@ msgstr "{effects, plural, other {# 个爆炸效果}}"
 msgid "{elapsed} elapsed"
 msgstr "已用时间：{elapsed}"
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "{elapsed} of {total}"
+msgstr ""
+
 #: src/lego/measure.ts
 #, fuzzy
 msgid "{elmoCount, plural, one {{e} elmo, {stepCount, plural, one {{s} step} other {{s} steps}}} other {{e} elmos, {stepCount, plural, one {{s} step} other {{s} steps}}}}"
@@ -15108,6 +15112,7 @@ msgstr "简报旁白"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
 msgid "Briefing voiceover"
 msgstr "简报旁白"
@@ -16212,6 +16217,10 @@ msgstr "仅首都"
 #, fuzzy
 msgid "Capital only (default)"
 msgstr "仅首都（默认）"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Captions"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -34620,6 +34629,7 @@ msgid "Mutators"
 msgstr "变异器"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #: src/sound/LevelRow.tsx
 #, fuzzy
 msgid "Mute {label}"
@@ -41029,6 +41039,7 @@ msgid "Pause"
 msgstr "暂停"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Pause {label}"
 msgstr "暂停 {label}"
@@ -41643,6 +41654,7 @@ msgid "Play"
 msgstr "游玩"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Play {label}"
 msgstr "播放 {label}"
@@ -41759,6 +41771,10 @@ msgstr "单独播放此预设，不改变单位"
 #, fuzzy
 msgid "Play this project on your own machine"
 msgstr "在你自己的机器上游玩此项目"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Play voiceover"
+msgstr ""
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -45592,6 +45608,10 @@ msgstr "休整维修"
 msgid "Restart"
 msgstr ""
 
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Restart {label}"
+msgstr ""
+
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
 #, fuzzy
@@ -47521,6 +47541,10 @@ msgstr "在计时阶段前创建种子账号（register）"
 #, fuzzy
 msgid "Seed SQL"
 msgstr "种子 SQL"
+
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
+msgid "Seek {label}"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -58891,6 +58915,10 @@ msgstr "拖尾效果"
 msgid "Trajectory choice"
 msgstr "弹道选择"
 
+#: src/campaign/pages/components/TranscriptDrawer.tsx
+msgid "Transcript"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Transform"
@@ -60319,6 +60347,7 @@ msgid "Unmute"
 msgstr "取消静音"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
+#: src/campaign/pages/components/VoiceoverPlayer.tsx
 #, fuzzy
 msgid "Unmute {label}"
 msgstr "取消静音 {label}"
