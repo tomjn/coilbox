@@ -4285,6 +4285,10 @@ msgstr "{lineName} 未写入：{problem}"
 msgid "{lineName} written"
 msgstr "已写入 {lineName}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+msgstr ""
+
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
 msgid "{lines, plural, one {# line} other {# lines}}"
@@ -11437,6 +11441,10 @@ msgstr ""
 msgid "Add campaign"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Add cast member"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -15141,6 +15149,10 @@ msgstr "已写简报"
 msgid "Briefing written"
 msgstr "已写简报"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Briefings"
+msgstr ""
+
 #: src/content/mapImage.ts
 #, fuzzy
 msgid "Brightest spot: {legend}."
@@ -16270,6 +16282,10 @@ msgstr ""
 #, fuzzy
 msgid "Cartographer"
 msgstr "制图师"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Cast"
+msgstr ""
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -18671,6 +18687,7 @@ msgstr "碰撞体积尺寸（扁平写法）"
 msgid "colormap, held as one constant colour."
 msgstr "colormap，保持为一种固定颜色。"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -22326,6 +22343,10 @@ msgstr "门"
 msgid "Doors"
 msgstr "门"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Dossier"
+msgstr ""
+
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
 msgid "Double click to fill the view"
@@ -24810,6 +24831,10 @@ msgstr "工厂开始建造"
 #, fuzzy
 msgid "Factory, because {reason}."
 msgstr "{reason}，因此是工厂。"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Facts"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -31205,6 +31230,7 @@ msgstr "启动中…"
 msgid "Layer exported."
 msgstr "已导出图层。"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/hub/preview.ts
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -34715,6 +34741,7 @@ msgid "mysql program"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -42140,6 +42167,7 @@ msgstr "便携"
 msgid "Portable mode active — {portableRoot}"
 msgstr "便携模式已启用 — {portableRoot}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Portrait"
@@ -44504,6 +44532,7 @@ msgstr "已改编"
 msgid "Remixed from"
 msgstr "改编自"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -44600,6 +44629,7 @@ msgstr "移除 {mapTitle}"
 msgid "Remove {mapTitle}?"
 msgstr "移除 {mapTitle}？"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
@@ -44630,6 +44660,7 @@ msgstr "从项目中移除 {name}"
 msgid "Remove {name} from the comparison"
 msgstr "从比较中移除 {name}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -44905,6 +44936,7 @@ msgstr "移除中"
 msgid "Removing {name}…"
 msgstr "正在移除 {name}…"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -51744,6 +51776,10 @@ msgstr "表格"
 msgid "table of {0}"
 msgstr "含 {0} 项的表"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Tactical"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Tag"
@@ -54594,6 +54630,10 @@ msgstr "最低的脚或轮子离地 {height} elmo。"
 msgid "the map"
 msgstr "地图"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The map"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The map \"{savedTitle}\" is no longer installed."
@@ -55055,6 +55095,10 @@ msgstr "最后开始的那个生效。"
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr "场景“{scenarioName}”的唯一副本（已不在场景编辑器中）"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The opponents"
+msgstr ""
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -58956,6 +59000,10 @@ msgstr ""
 msgid "Transform"
 msgstr "变换"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Transmission"
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
 msgid "Transparent background"
@@ -60389,6 +60437,7 @@ msgstr "取消静音 {label}"
 msgid "Unmute {username}"
 msgstr "解除 {username} 的禁言"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
 msgid "Unnamed"
@@ -62990,6 +63039,10 @@ msgstr "与你同场：{lastTogether}"
 msgid "Withdraw the invitation to {name}"
 msgstr "撤回给 {name} 的邀请"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Withheld units"
+msgstr ""
+
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
@@ -64147,6 +64200,10 @@ msgstr "无法读取你的设置。旧文件保存在 {copy}"
 #, fuzzy
 msgid "Your ship gave out. The warpath is over."
 msgstr "你的舰船撑不住了。征途结束。"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Your side"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy

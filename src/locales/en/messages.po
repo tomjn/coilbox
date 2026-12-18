@@ -3549,6 +3549,10 @@ msgstr "{lineName} was not written: {problem}"
 msgid "{lineName} written"
 msgstr "{lineName} written"
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+msgstr "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+
 #: src/workshop/pages/components/LuaTableValue.tsx
 msgid "{lines, plural, one {# line} other {# lines}}"
 msgstr "{lines, plural, one {# line} other {# lines}}"
@@ -9430,6 +9434,10 @@ msgstr "Add box"
 msgid "Add campaign"
 msgstr "Add campaign"
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Add cast member"
+msgstr "Add cast member"
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 msgid "Add channel"
 msgstr "Add channel"
@@ -12498,6 +12506,10 @@ msgstr "briefing written"
 msgid "Briefing written"
 msgstr "Briefing written"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Briefings"
+msgstr "Briefings"
+
 #: src/content/mapImage.ts
 msgid "Brightest spot: {legend}."
 msgstr "Brightest spot: {legend}."
@@ -13437,6 +13449,10 @@ msgstr "Carry {name} to the next mission"
 #: src/content/achievements.ts
 msgid "Cartographer"
 msgstr "Cartographer"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Cast"
+msgstr "Cast"
 
 #: src/multiplayer/rating.ts
 msgid "Casual"
@@ -15438,6 +15454,7 @@ msgstr "Collision volume size (flat spelling)"
 msgid "colormap, held as one constant colour."
 msgstr "colormap, held as one constant colour."
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Colour"
@@ -18459,6 +18476,10 @@ msgstr "Door"
 msgid "Doors"
 msgstr "Doors"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Dossier"
+msgstr "Dossier"
+
 #: src/lego/pages/components/FourViews.tsx
 msgid "Double click to fill the view"
 msgstr "Double click to fill the view"
@@ -20524,6 +20545,10 @@ msgstr "Factory starts building"
 #: src/lego/pages/components/BuilderReport.tsx
 msgid "Factory, because {reason}."
 msgstr "Factory, because {reason}."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Facts"
+msgstr "Facts"
 
 #: src/workshop/explosionGenerators.ts
 msgid "Fades over"
@@ -25826,6 +25851,7 @@ msgstr "Launching…"
 msgid "Layer exported."
 msgstr "Layer exported."
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/hub/preview.ts
 #: src/i18n/frameStrings.ts
 msgid "Layout"
@@ -28756,6 +28782,7 @@ msgid "mysql program"
 msgstr "mysql program"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -34874,6 +34901,7 @@ msgstr "portable"
 msgid "Portable mode active — {portableRoot}"
 msgstr "Portable mode active — {portableRoot}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "Portrait"
 msgstr "Portrait"
@@ -36830,6 +36858,7 @@ msgstr "Remixed"
 msgid "Remixed from"
 msgstr "Remixed from"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -36913,6 +36942,7 @@ msgstr "Remove {mapTitle}"
 msgid "Remove {mapTitle}?"
 msgstr "Remove {mapTitle}?"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
@@ -36938,6 +36968,7 @@ msgstr "Remove {name} from projects"
 msgid "Remove {name} from the comparison"
 msgstr "Remove {name} from the comparison"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -37165,6 +37196,7 @@ msgstr "Removing"
 msgid "Removing {name}…"
 msgstr "Removing {name}…"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Removing…"
@@ -42844,6 +42876,10 @@ msgstr "Table"
 msgid "table of {0}"
 msgstr "table of {0}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Tactical"
+msgstr "Tactical"
+
 #: src/hub/pages/BrowsePage.tsx
 msgid "Tag"
 msgstr "Tag"
@@ -45224,6 +45260,10 @@ msgstr "The lowest foot or wheel is {height} elmos above the ground."
 msgid "the map"
 msgstr "the map"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The map"
+msgstr "The map"
+
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "The map \"{savedTitle}\" is no longer installed."
 msgstr "The map \"{savedTitle}\" is no longer installed."
@@ -45619,6 +45659,10 @@ msgstr "The one started last takes it."
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The opponents"
+msgstr "The opponents"
 
 #: src/play/PresetChanges.tsx
 msgid "The options for {subject} are not available, so this cannot be compared with its defaults. It may not be installed."
@@ -48822,6 +48866,10 @@ msgstr "Transcript"
 msgid "Transform"
 msgstr "Transform"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Transmission"
+msgstr "Transmission"
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Transparent background"
 msgstr "Transparent background"
@@ -50009,6 +50057,7 @@ msgstr "Unmute {label}"
 msgid "Unmute {username}"
 msgstr "Unmute {username}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 msgid "Unnamed"
 msgstr "Unnamed"
@@ -52177,6 +52226,10 @@ msgstr "with you: {lastTogether}"
 msgid "Withdraw the invitation to {name}"
 msgstr "Withdraw the invitation to {name}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Withheld units"
+msgstr "Withheld units"
+
 #: src/scenario/pages/components/RestrictionPanel.tsx
 msgid "Withhold"
 msgstr "Withhold"
@@ -53140,6 +53193,10 @@ msgstr "Your settings could not be read. The old file is kept at {copy}"
 #: src/runlite/pages/components/RunEndScreen.tsx
 msgid "Your ship gave out. The warpath is over."
 msgstr "Your ship gave out. The warpath is over."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Your side"
+msgstr "Your side"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 msgid "Your start unit and unlocked units are all in {gameName}."

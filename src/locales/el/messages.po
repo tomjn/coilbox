@@ -4286,6 +4286,10 @@ msgstr "Το {lineName} δεν γράφτηκε: {problem}"
 msgid "{lineName} written"
 msgstr "Το {lineName} γράφτηκε"
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
+msgstr ""
+
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
 msgid "{lines, plural, one {# line} other {# lines}}"
@@ -11438,6 +11442,10 @@ msgstr ""
 msgid "Add campaign"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Add cast member"
+msgstr ""
+
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
 msgid "Add channel"
@@ -15142,6 +15150,10 @@ msgstr "η ενημέρωση αποστολής γράφτηκε"
 msgid "Briefing written"
 msgstr "Η ενημέρωση αποστολής γράφτηκε"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Briefings"
+msgstr ""
+
 #: src/content/mapImage.ts
 #, fuzzy
 msgid "Brightest spot: {legend}."
@@ -16272,6 +16284,10 @@ msgstr ""
 #, fuzzy
 msgid "Cartographer"
 msgstr "Χαρτογράφος"
+
+#: src/campaign/pages/components/CampaignCast.tsx
+msgid "Cast"
+msgstr ""
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -18675,6 +18691,7 @@ msgstr "Μέγεθος όγκου σύγκρουσης (επίπεδη γραφ�
 msgid "colormap, held as one constant colour."
 msgstr "colormap, ως ένα σταθερό χρώμα."
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -22330,6 +22347,10 @@ msgstr "Πόρτα"
 msgid "Doors"
 msgstr "Πόρτες"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Dossier"
+msgstr ""
+
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
 msgid "Double click to fill the view"
@@ -24816,6 +24837,10 @@ msgstr "Το εργοστάσιο αρχίζει να κατασκευάζει"
 #, fuzzy
 msgid "Factory, because {reason}."
 msgstr "Εργοστάσιο, επειδή {reason}."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Facts"
+msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -31215,6 +31240,7 @@ msgstr "Εκκίνηση…"
 msgid "Layer exported."
 msgstr "Το επίπεδο εξήχθη."
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/hub/preview.ts
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -34727,6 +34753,7 @@ msgid "mysql program"
 msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -42156,6 +42183,7 @@ msgstr "φορητό"
 msgid "Portable mode active — {portableRoot}"
 msgstr "Ενεργή φορητή λειτουργία — {portableRoot}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "Portrait"
@@ -44523,6 +44551,7 @@ msgstr "Με remix"
 msgid "Remixed from"
 msgstr "Remix από"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -44619,6 +44648,7 @@ msgstr "Αφαίρεση: {mapTitle}"
 msgid "Remove {mapTitle}?"
 msgstr "Αφαίρεση του {mapTitle};"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
@@ -44649,6 +44679,7 @@ msgstr "Αφαίρεση του {name} από τα έργα"
 msgid "Remove {name} from the comparison"
 msgstr "Αφαίρεση του {name} από τη σύγκριση"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -44924,6 +44955,7 @@ msgstr "Αφαίρεση"
 msgid "Removing {name}…"
 msgstr "Αφαίρεση του {name}…"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
@@ -51774,6 +51806,10 @@ msgstr "Πίνακας"
 msgid "table of {0}"
 msgstr "πίνακας {0}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Tactical"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Tag"
@@ -54624,6 +54660,10 @@ msgstr "Το χαμηλότερο πόδι ή τροχός είναι {height} e
 msgid "the map"
 msgstr "ο χάρτης"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The map"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The map \"{savedTitle}\" is no longer installed."
@@ -55085,6 +55125,10 @@ msgstr "Επικρατεί αυτό που ξεκίνησε τελευταίο."
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr "το μοναδικό αντίγραφο του σεναρίου «{scenarioName}», που δεν υπάρχει πλέον στον Δημιουργό σεναρίων"
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "The opponents"
+msgstr ""
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -58987,6 +59031,10 @@ msgstr ""
 msgid "Transform"
 msgstr "Μετασχηματισμός"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Transmission"
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
 msgid "Transparent background"
@@ -60420,6 +60468,7 @@ msgstr "Κατάργηση σίγασης: {label}"
 msgid "Unmute {username}"
 msgstr "Κατάργηση σίγασης: {username}"
 
+#: src/campaign/pages/components/CampaignCast.tsx
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
 msgid "Unnamed"
@@ -63021,6 +63070,10 @@ msgstr "μαζί σας: {lastTogether}"
 msgid "Withdraw the invitation to {name}"
 msgstr "Ανάκληση της πρόσκλησης προς {name}"
 
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Withheld units"
+msgstr ""
+
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
@@ -64179,6 +64232,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεώ
 #, fuzzy
 msgid "Your ship gave out. The warpath is over."
 msgstr "Το σκάφος σας κατέρρευσε. Το Μονοπάτι Μάχης τελείωσε."
+
+#: src/campaign/pages/components/CampaignBriefings.tsx
+msgid "Your side"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
