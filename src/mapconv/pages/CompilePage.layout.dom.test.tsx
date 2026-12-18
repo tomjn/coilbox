@@ -231,6 +231,7 @@ describe("the Files section", () => {
     fireEvent.click(panel().getByRole("heading", { name: "Files" }));
     await waitFor(() => expect(m.list).toHaveBeenCalledTimes(1));
     m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    await compileReady();
     fireEvent.click(button(/^Compile$/));
     await waitFor(() => expect(m.list).toHaveBeenCalledTimes(2));
     expect(m.list).toHaveBeenLastCalledWith({ outDir: "/m", outSuffix: "m" });
