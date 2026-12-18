@@ -152,6 +152,10 @@ const panel = () => within(screen.getByRole("complementary"));
 const button = (name: RegExp) =>
   screen.getByRole("button", { name }) as HTMLButtonElement;
 
+/** Compile waits for the map document to be read. */
+const compileReady = () =>
+  waitFor(() => expect(button(/^Compile$/).disabled).toBe(false));
+
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
@@ -241,7 +245,7 @@ describe("the action bar", () => {
 
   it("keeps the actions on a compiled map off until there is one", async () => {
     setup();
-    expect(button(/^Compile$/).disabled).toBe(false);
+    await compileReady();
     for (const name of [/^Write$/, /^Package$/, /^Install$/, /Show in folder/])
       expect(button(name).disabled).toBe(true);
 
@@ -261,6 +265,7 @@ describe("the action bar", () => {
   it("opens the output drawer when a compile starts", async () => {
     m.compile.mockReturnValue(new Promise(() => {}));
     setup();
+    await compileReady();
     expect(document.getElementById("compile-output")).toBeNull();
     fireEvent.click(button(/^Compile$/));
     expect(document.getElementById("compile-output")).not.toBeNull();
@@ -270,6 +275,7 @@ describe("the action bar", () => {
     let fail: (e: Error) => void = () => {};
     m.compile.mockReturnValue(new Promise((_, reject) => (fail = reject)));
     setup();
+    await compileReady();
     fireEvent.click(button(/^Compile$/));
     // Shut it, so the failure is what opens it again.
     fireEvent.click(button(/Compiling/));

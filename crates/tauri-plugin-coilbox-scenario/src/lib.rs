@@ -134,13 +134,17 @@ async fn scenario_save<R: Runtime>(app: AppHandle<R>, id: String, json: String) 
         Ok(d) => d,
         Err(e) => return CliResult::err(e),
     };
-    if let Err(e) = std::fs::create_dir_all(&dir) {
-        return CliResult::err(format!("could not create scenario dir: {e}"));
-    }
-    match std::fs::write(dir.join(format!("{id}.json")), json) {
+    match write_scenario(&dir, &id, &json) {
         Ok(()) => CliResult::ok(json!({})),
-        Err(e) => CliResult::err(format!("could not write scenario: {e}")),
+        Err(e) => CliResult::err(e),
     }
+}
+
+/// Put a scenario document in `dir`, keeping the earlier one if the write fails.
+fn write_scenario(dir: &Path, id: &str, json: &str) -> Result<(), String> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("could not create scenario dir: {e}"))?;
+    coilbox_portable::write_replacing(&dir.join(format!("{id}.json")), json.as_bytes())
+        .map_err(|e| format!("could not write scenario: {e}"))
 }
 
 /// `scenario_delete`, removing a scenario document and its media folder.
@@ -1137,6 +1141,43 @@ mod tests {
         }
         assert!(result.is_err());
         assert_eq!(std::fs::read(dir.join("kesh.png")).unwrap(), b"earlier");
+    }
+
+    /// Same folder trick as the clip test above, for the scenario document.
+    #[cfg(unix)]
+    #[test]
+    fn a_scenario_save_that_fails_keeps_the_earlier_scenario() {
+        use std::os::unix::fs::PermissionsExt;
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("scenarios");
+        write_scenario(&dir, "s-1", "old").unwrap();
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let can_create_here = std::fs::write(dir.join("probe"), b"").is_ok();
+
+        let result = write_scenario(&dir, "s-1", "new");
+
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        if can_create_here {
+            return; // running as root
+        }
+        assert!(result.is_err());
+        assert_eq!(
+            std::fs::read_to_string(dir.join("s-1.json")).unwrap(),
+            "old"
+        );
+    }
+
+    #[test]
+    fn a_saved_scenario_leaves_no_temporary_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("scenarios");
+        write_scenario(&dir, "s-1", "first").unwrap();
+        write_scenario(&dir, "s-1", "second").unwrap();
+        assert_eq!(
+            std::fs::read_to_string(dir.join("s-1.json")).unwrap(),
+            "second"
+        );
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
     }
 
     #[test]

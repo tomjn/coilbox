@@ -607,23 +607,6 @@ export default function CompilePage() {
   const title = mapinfo.name.trim() || outSuffix.trim();
   useEffect(() => setCompileTitle(title), [title]);
 
-  const canRun =
-    !running &&
-    !writingMapinfo &&
-    !writingSky &&
-    !writingSplats &&
-    !writingPlacer &&
-    !writingBoxes &&
-    !writingOptions &&
-    !writingLayout &&
-    !packaging &&
-    !installing &&
-    !testing &&
-    !publishing &&
-    maintexture !== "" &&
-    outDir !== "" &&
-    outSuffix.trim() !== "";
-
   function buildOpts(): CompileOpts {
     const num = (s: string) => (s.trim() === "" ? undefined : Number(s));
     const str = (s: string) => (s.trim() === "" ? undefined : s.trim());
@@ -1445,6 +1428,27 @@ export default function CompilePage() {
     projects.find((p) => (p.outDir ?? p.folderPath) === outDir)?.folderPath ??
     outDir;
   const mapDoc = useMapDoc(docFolder || undefined);
+
+  // A compile started while the map document is still being read would leave
+  // out the placed features and metal spots. A document that failed to read is
+  // not loading, so it does not hold Compile back.
+  const canRun =
+    !mapDoc.loading &&
+    !running &&
+    !writingMapinfo &&
+    !writingSky &&
+    !writingSplats &&
+    !writingPlacer &&
+    !writingBoxes &&
+    !writingOptions &&
+    !writingLayout &&
+    !packaging &&
+    !installing &&
+    !testing &&
+    !publishing &&
+    maintexture !== "" &&
+    outDir !== "" &&
+    outSuffix.trim() !== "";
   const featureWay =
     mapDoc.ready && docFolder !== "" ? featuresOutput(mapDoc.doc) : undefined;
   // While the placed features are written, one way or the other, they stand in

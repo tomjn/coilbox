@@ -176,7 +176,12 @@ const pack = () =>
   screen.getByRole("button", { name: "Package" }) as HTMLButtonElement;
 
 async function compile() {
-  fireEvent.click(screen.getByRole("button", { name: "Compile" }));
+  const button = screen.getByRole("button", {
+    name: "Compile",
+  }) as HTMLButtonElement;
+  // Compile waits for the map document to be read.
+  await waitFor(() => expect(button.disabled).toBe(false));
+  fireEvent.click(button);
   await screen.findByRole("button", { name: /^Compiled at/ });
 }
 
