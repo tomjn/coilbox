@@ -61,17 +61,14 @@ export default function FoldersSection() {
     setRescanning(true);
     setActionError(null);
     try {
-      const { state } = await contentRescan({
-        withCounts: true,
-        includeZerok: prefs.probeZeroK,
-      });
+      const { state } = await contentRescan({ withCounts: true });
       setState(state);
     } catch (e) {
       setActionError(msg(e));
     } finally {
       setRescanning(false);
     }
-  }, [prefs.probeZeroK, setState]);
+  }, [setState]);
 
   // First-run detection: rescan once if there's no prior snapshot.
   const autoScanned = useRef(false);

@@ -6,7 +6,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { useSetting } from "@picoframe/frame";
 import { contentRescan } from "@/content/bindings";
-import { primeScan, useContentPrefs } from "@/content/config";
+import { primeScan } from "@/content/config";
 import {
   findInstalledMap,
   TestPlayStopped,
@@ -44,7 +44,6 @@ export function useInstallSteps<Compiled>() {
     "mapconv.testInstalls",
     [],
   );
-  const [contentPrefs] = useContentPrefs();
 
   return (
     stages: TestPlayStages<Compiled>,
@@ -98,11 +97,7 @@ export function useInstallSteps<Compiled>() {
         id: "scan",
         run: async () => {
           const installed = scanned.path;
-          // Without the Zero-K preference a rescan drops that folder.
-          await contentRescan({
-            withCounts: true,
-            includeZerok: contentPrefs.probeZeroK,
-          });
+          await contentRescan({ withCounts: true });
           const found = await primeScan(
             target.enginePath,
             target.dataDir,
