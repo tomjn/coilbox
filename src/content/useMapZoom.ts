@@ -8,6 +8,7 @@ import {
 import {
   clampZoom,
   KEY_ZOOM_STEP,
+  MAX_ZOOM,
   type MapZoom,
   panBy,
   WHOLE_MAP,
@@ -77,11 +78,13 @@ export function onMapButtons(target: EventTarget | null): boolean {
  * A press that panned the map is not a click, so it picks nothing.
  *
  * `ratio` is the map's width over its height. The box may have another shape
- * (#5721), which the view follows as the box is resized.
+ * (#5721), which the view follows as the box is resized. `maxZoom` is the
+ * closest zoom, {@link MAX_ZOOM} unless given.
  */
 export function useMapZoom(
   groundRef: RefObject<HTMLElement | null>,
   ratio: number,
+  { maxZoom = MAX_ZOOM }: { maxZoom?: number } = {},
 ): MapZoomControls {
   const [view, setViewState] = useState<MapZoom>(WHOLE_MAP);
   const viewRef = useRef(view);
@@ -99,7 +102,10 @@ export function useMapZoom(
       const { width, height } = ground.getBoundingClientRect();
       if (!(width > 0) || !(height > 0)) return;
       setView(
-        clampZoom({ ...viewRef.current, aspect: width / height / ratio }),
+        clampZoom(
+          { ...viewRef.current, aspect: width / height / ratio },
+          maxZoom,
+        ),
       );
     };
     measure();
@@ -107,7 +113,7 @@ export function useMapZoom(
     const resized = new ResizeObserver(measure);
     resized.observe(ground);
     return () => resized.disconnect();
-  }, [groundRef, ratio, setView]);
+  }, [groundRef, ratio, maxZoom, setView]);
 
   useEffect(() => {
     const ground = groundRef.current;
@@ -135,6 +141,7 @@ export function useMapZoom(
           at.x,
           at.y,
           Math.exp(-pixels * (event.ctrlKey ? PINCH_ZOOM : WHEEL_ZOOM)),
+          maxZoom,
         ),
       );
     };
@@ -150,7 +157,13 @@ export function useMapZoom(
       if (!(gesture.scale > 0)) return;
       const at = inBox(gesture.clientX, gesture.clientY);
       setView(
-        zoomAbout(viewRef.current, at.x, at.y, gesture.scale / gestureScale),
+        zoomAbout(
+          viewRef.current,
+          at.x,
+          at.y,
+          gesture.scale / gestureScale,
+          maxZoom,
+        ),
       );
       gestureScale = gesture.scale;
     };
@@ -202,7 +215,13 @@ export function useMapZoom(
         );
         next =
           start.gap > 0
-            ? zoomAbout(moved, end.mid.x, end.mid.y, end.gap / start.gap)
+            ? zoomAbout(
+                moved,
+                end.mid.x,
+                end.mid.y,
+                end.gap / start.gap,
+                maxZoom,
+              )
             : moved;
       }
       if (same(next, before)) return;
@@ -260,15 +279,16 @@ export function useMapZoom(
       ground.removeEventListener("click", onClick, { capture: true });
       ground.removeEventListener("dblclick", onDoubleClick);
     };
-  }, [groundRef, setView]);
+  }, [groundRef, maxZoom, setView]);
 
   const zoomIn = useCallback(
-    () => setView(zoomAbout(viewRef.current, 0.5, 0.5, KEY_ZOOM_STEP)),
-    [setView],
+    () => setView(zoomAbout(viewRef.current, 0.5, 0.5, KEY_ZOOM_STEP, maxZoom)),
+    [maxZoom, setView],
   );
   const zoomOut = useCallback(
-    () => setView(zoomAbout(viewRef.current, 0.5, 0.5, 1 / KEY_ZOOM_STEP)),
-    [setView],
+    () =>
+      setView(zoomAbout(viewRef.current, 0.5, 0.5, 1 / KEY_ZOOM_STEP, maxZoom)),
+    [maxZoom, setView],
   );
   const showWhole = useCallback(
     () => setView(wholeMap(viewRef.current.aspect)),
@@ -293,8 +313,8 @@ export function useMapZoom(
       : "touch-pan-x touch-pan-y";
   const zoomTo = useCallback(
     (place: (aspect: number) => MapZoom) =>
-      setView(clampZoom(place(viewRef.current.aspect ?? 1))),
-    [setView],
+      setView(clampZoom(place(viewRef.current.aspect ?? 1), maxZoom)),
+    [maxZoom, setView],
   );
   return { view, groundClass, onKey, zoomTo, zoomIn, zoomOut, showWhole };
 }
