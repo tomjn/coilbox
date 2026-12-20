@@ -18,7 +18,7 @@ import type { GalaxyDoc, GalaxyNode, NodeBattleSpec } from "../model";
  * - the scenario a location plays: its setup, teams, zones, units, triggers,
  *   objectives and the rest of what the scenario builder exported
  * - which locations are joined and how: borders from the province image,
- *   crossings and roads
+ *   crossings and roads, and the lanes of a starmap
  * - blocked borders
  * - the Warpath start and goal
  *
@@ -31,6 +31,7 @@ import type { GalaxyDoc, GalaxyNode, NodeBattleSpec } from "../model";
  * - the map picture, the heightmap and its scale, the map's size in map units
  *   and the placed models
  * - where a marker sits (`anchor` and `pos`)
+ * - a star's `spectral` list, which only changes how the star looks
  * - the colour a province is painted in
  * - a repaint of the province image that leaves every province touching the
  *   same neighbours

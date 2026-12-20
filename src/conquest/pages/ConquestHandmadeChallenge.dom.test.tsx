@@ -190,6 +190,7 @@ const TWO_SHORES: HandmadeMapSummary = {
   game: { shortname: "TG" },
   source: "imported",
   pictureUrl: "coilbox://localhost/conquestmap/two-shores/picture.png",
+  kind: "land",
   warpath: false,
 };
 

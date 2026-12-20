@@ -27,7 +27,9 @@ import { decodeRgba, imageSize } from "./decode";
 import type { HandmadeMapError } from "./errors";
 import { gltfSiblings } from "./gltf";
 import {
+  landFiles,
   MANIFEST_FILE,
+  type MapKind,
   type MapManifest,
   parseManifest,
   type ResolvedManifest,
@@ -69,6 +71,8 @@ export interface HandmadeMapSummary {
   source: HandmadeMapSource;
   /** The game whose archive carries the map, by name. Only for `game`. */
   carriedBy?: string;
+  /** `space` for a starmap, which has no picture. */
+  kind: MapKind;
   pictureUrl?: string;
   /** Whether the author marked a Warpath start and goal. Without them the map
    * is for Conquest only. */
@@ -170,9 +174,12 @@ async function carriedModelUrls(imageUrl: string): Promise<UrlFor | undefined> {
   if (!reader) return undefined;
   for (const carried of (await reader.list()).items) {
     const { manifest } = parseManifest(carried.manifest);
-    if (!manifest || !carried.files.includes(manifest.files.picture)) continue;
+    // A starmap has no picture to find it by.
+    const pictureFile = manifest?.files.picture;
+    if (!manifest || pictureFile === undefined) continue;
+    if (!carried.files.includes(pictureFile)) continue;
     const { game, folder } = carried;
-    const picture = await reader.read(game, folder, manifest.files.picture);
+    const picture = await reader.read(game, folder, pictureFile);
     if (!picture.ok || picture.url !== imageUrl) continue;
     const urls = new Map<string, string>();
     for (const placed of manifest.models) {
@@ -262,9 +269,12 @@ async function listFolders({
       ]);
       continue;
     }
+    const pictureFile = manifest.files.picture;
     const picture =
-      pictures && carried.files.includes(manifest.files.picture)
-        ? await reader?.read(game, folder, manifest.files.picture)
+      pictures &&
+      pictureFile !== undefined &&
+      carried.files.includes(pictureFile)
+        ? await reader?.read(game, folder, pictureFile)
         : undefined;
     keep({
       archive: carried,
@@ -276,6 +286,7 @@ async function listFolders({
         game: manifest.game,
         source: "game",
         carriedBy: game.name,
+        kind: manifest.kind,
         pictureUrl: picture?.ok ? picture.url : undefined,
         warpath: manifest.warpath !== undefined,
       },
@@ -314,7 +325,11 @@ async function listFolders({
         description: manifest.description,
         game: manifest.game,
         source,
-        pictureUrl: installedUrls(item)(manifest.files.picture),
+        kind: manifest.kind,
+        pictureUrl:
+          manifest.files.picture === undefined
+            ? undefined
+            : installedUrls(item)(manifest.files.picture),
         warpath: manifest.warpath !== undefined,
       },
     });
@@ -420,6 +435,8 @@ async function readFolder(
   const { manifest, errors } = parseManifest(manifestText);
   if (!manifest) return { ok: false, errors };
 
+  // A starmap has no images, so only a land map is read for them.
+  const land = manifest.kind === "space" ? undefined : landFiles(manifest);
   const missing: HandmadeMapError[] = [];
   const need = (
     what: "province image" | "picture",
@@ -435,9 +452,9 @@ async function readFolder(
     }
     return url;
   };
-  const provincesUrl = need("province image", manifest.files.provinces);
-  const pictureUrl = need("picture", manifest.files.picture);
-  if (provincesUrl === undefined || pictureUrl === undefined) {
+  const provincesUrl = land && need("province image", land.provinces);
+  const pictureUrl = land && need("picture", land.picture);
+  if (land && (provincesUrl === undefined || pictureUrl === undefined)) {
     return { ok: false, errors: missing };
   }
 
@@ -481,15 +498,23 @@ async function readFolder(
     surround && sizeIfImage(urlFor(surround.picture)),
     surround && sizeIfImage(urlFor(surround.heightmap)),
   ]);
-  const [provinces, picture, heights] = await Promise.all([
-    decode(manifest.files.provinces, () => decodeRgba(provincesUrl)),
-    decode(manifest.files.picture, () => imageSize(pictureUrl)),
-    heightmap === undefined || heightmapUrl === undefined
-      ? Promise.resolve(true)
-      : decode(heightmap, () => imageSize(heightmapUrl)),
-  ]);
-  if (!provinces || !picture || !heights) {
-    return { ok: false, errors: unreadable };
+  let provinces: Awaited<ReturnType<typeof decodeRgba>> | undefined;
+  let picture: Awaited<ReturnType<typeof imageSize>> | undefined;
+  let heights: Awaited<ReturnType<typeof imageSize>> | true = true;
+  if (land && provincesUrl !== undefined && pictureUrl !== undefined) {
+    const [decoded, size, heightSize] = await Promise.all([
+      decode(land.provinces, () => decodeRgba(provincesUrl)),
+      decode(land.picture, () => imageSize(pictureUrl)),
+      heightmap === undefined || heightmapUrl === undefined
+        ? Promise.resolve(true as const)
+        : decode(heightmap, () => imageSize(heightmapUrl)),
+    ]);
+    if (!decoded || !size || !heightSize) {
+      return { ok: false, errors: unreadable };
+    }
+    provinces = decoded;
+    picture = size;
+    heights = heightSize;
   }
 
   // A scenario file that is missing or would not read is left out, and the
@@ -575,8 +600,9 @@ async function readCarried(
   const { manifest, errors } = parseManifest(carried.manifest);
   if (!manifest || !reader) return { ok: false, errors };
   const wanted = new Set<string>([
-    manifest.files.provinces,
-    manifest.files.picture,
+    ...(manifest.kind === "space"
+      ? []
+      : [landFiles(manifest).provinces, landFiles(manifest).picture]),
     ...(manifest.files.heightmap === undefined
       ? []
       : [manifest.files.heightmap]),

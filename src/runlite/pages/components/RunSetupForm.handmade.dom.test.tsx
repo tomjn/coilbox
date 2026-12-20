@@ -154,6 +154,7 @@ const map = (change: Partial<HandmadeMapSummary>): HandmadeMapSummary => ({
   title: "Two Shores",
   game: { shortname: "TG" },
   source: "imported",
+  kind: "land",
   warpath: true,
   ...change,
 });
