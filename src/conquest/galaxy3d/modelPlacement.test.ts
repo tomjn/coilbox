@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PlacedModel } from "../placedModels";
+import { fitNodes, layoutNodes } from "./layout";
 import {
   createFailureLog,
   groupPlacedModels,
   instanceTransform,
   modelRefKey,
+  spaceSurface,
 } from "./modelPlacement";
 import { createTerrainSurface, type HeightGrid } from "./terrain";
 
@@ -22,6 +24,60 @@ const surface = createTerrainSurface(
   200,
   ramp,
 );
+
+describe("the space surface", () => {
+  const stars = [
+    { id: "a", pos: [10, 20] as [number, number] },
+    { id: "b", pos: [50, 30] as [number, number] },
+    { id: "c", pos: [30, 80] as [number, number] },
+  ];
+  const fit = fitNodes(stars, 120);
+  const space = spaceSurface(fit);
+  if (!space) throw new Error("the stars have a span");
+
+  it("puts a model at the middle of the stars at the world origin", () => {
+    const t = instanceTransform(space, {
+      model: { game: "hulk" },
+      pos: [30, 50],
+    });
+    expect(t.position).toEqual([0, 0, 0]);
+  });
+
+  it("puts a model at a star's pos on that star", () => {
+    const laid = layoutNodes(stars, 120);
+    const t = instanceTransform(space, {
+      model: { game: "hulk" },
+      pos: [50, 30],
+    });
+    expect(t.position[0]).toBeCloseTo(laid.get("b")?.[0] ?? Number.NaN);
+    expect(t.position[2]).toBeCloseTo(laid.get("b")?.[2] ?? Number.NaN);
+  });
+
+  it("scales a model's height by the layout's scale", () => {
+    const t = instanceTransform(space, {
+      model: { game: "hulk" },
+      pos: [30, 50],
+      height: 5,
+      scale: 2,
+    });
+    expect(t.position[1]).toBeCloseTo(5 * fit.scale);
+    expect(t.scale).toBeCloseTo(2 * fit.scale);
+  });
+
+  it("stands a model with no height on the plane", () => {
+    const t = instanceTransform(space, {
+      model: { game: "hulk" },
+      pos: [10, 20],
+    });
+    expect(t.position[1]).toBe(0);
+  });
+
+  it("has no surface when the stars span nothing, so no models are drawn", () => {
+    expect(spaceSurface(fitNodes([{ pos: [3, 3] }]))).toBeUndefined();
+    expect(() => spaceSurface(fitNodes([]))).not.toThrow();
+    expect(spaceSurface(fitNodes([]))).toBeUndefined();
+  });
+});
 
 describe("instanceTransform", () => {
   it("stands a model on the ground at its map position", () => {

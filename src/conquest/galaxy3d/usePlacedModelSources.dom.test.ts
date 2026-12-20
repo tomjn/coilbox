@@ -3,9 +3,10 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlacedModel } from "../placedModels";
 
-const hoisted = vi.hoisted(() => ({ fileUrls: vi.fn() }));
+const hoisted = vi.hoisted(() => ({ fileUrls: vi.fn(), byId: vi.fn() }));
 vi.mock("../handmade/library", () => ({
   handmadeMapFileUrls: hoisted.fileUrls,
+  handmadeMapFileUrlsById: hoisted.byId,
 }));
 
 const { usePlacedModelSources } = await import("./usePlacedModelSources");
@@ -18,6 +19,7 @@ const GAME = { enginePath: "/engine", dataDir: "/data", gameArchive: "tg.sdz" };
 
 beforeEach(() => {
   hoisted.fileUrls.mockReset();
+  hoisted.byId.mockReset();
 });
 
 describe("placed model sources", () => {
@@ -58,6 +60,32 @@ describe("placed model sources", () => {
       usePlacedModelSources({ terrain, models: [tree] }, { pending: true }),
     );
     expect(result.current).toEqual({ pending: true });
+  });
+
+  it("finds a starmap's folder by its map id, as it has no picture", async () => {
+    const fileUrl = (name: string) =>
+      `coilbox://localhost/conquestmap/x/${name}`;
+    hoisted.byId.mockResolvedValue(fileUrl);
+    const galaxy = { models: [cairn], handmade: { mapId: "wreck-field" } };
+    const { result } = renderHook(() => usePlacedModelSources(galaxy, {}));
+    expect(result.current).toEqual({ pending: true });
+    await waitFor(() => expect(result.current?.pending).toBeUndefined());
+    expect(hoisted.byId).toHaveBeenCalledWith("wreck-field");
+    expect(hoisted.fileUrls).not.toHaveBeenCalled();
+    expect(result.current).toEqual({ game: undefined, fileUrl });
+  });
+
+  it("keeps the picture lookup for a land map that also has a map id", async () => {
+    hoisted.fileUrls.mockResolvedValue((name: string) => name);
+    const galaxy = {
+      terrain,
+      models: [cairn],
+      handmade: { mapId: "two-shores" },
+    };
+    const { result } = renderHook(() => usePlacedModelSources(galaxy, {}));
+    await waitFor(() => expect(result.current?.pending).toBeUndefined());
+    expect(hoisted.fileUrls).toHaveBeenCalledWith(IMAGE);
+    expect(hoisted.byId).not.toHaveBeenCalled();
   });
 
   it("stops waiting when the folder cannot be listed", async () => {

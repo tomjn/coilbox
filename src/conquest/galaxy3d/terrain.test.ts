@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { createBend, globeRadius } from "./globe/bend";
-import { layoutNodes, playBounds, playExtentFor } from "./layout";
+import { fitNodes, layoutNodes, playBounds, playExtentFor } from "./layout";
 import {
   CAMERA_CLEARANCE,
   cameraFloorAt,
@@ -804,6 +804,20 @@ describe("layoutStrategicMap", () => {
     expect(summit?.[0]).toBeCloseTo(0);
     expect(summit?.[1]).toBeCloseTo((100 * extent) / 1000 + MARKER_LIFT);
     expect(summit?.[2]).toBeCloseTo(0);
+  });
+
+  it("returns the centre and scale of a map with no terrain, and none for land", () => {
+    const extent = playExtentFor(nodes.length);
+    expect(layoutStrategicMap({ nodes }).fit).toEqual(fitNodes(nodes, extent));
+    expect(
+      layoutStrategicMap({ nodes, theme: { skin: "theatre" } }).fit,
+    ).toEqual(fitNodes(nodes, extent));
+    expect(
+      layoutStrategicMap({
+        nodes,
+        terrain: { image: "a.png", width: 1000, height: 1000 },
+      }).fit,
+    ).toBeUndefined();
   });
 
   it("is flat on a terrain with no heights", () => {
