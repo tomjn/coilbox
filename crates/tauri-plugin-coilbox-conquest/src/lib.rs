@@ -269,6 +269,58 @@ async fn conquest_map_remove<R: Runtime>(app: AppHandle<R>, id: String) -> CliRe
     }
 }
 
+/// `conquest_map_create` makes a new imported map folder holding `json` as its
+/// manifest. An id an imported or bundled map has is refused.
+#[tauri::command]
+async fn conquest_map_create<R: Runtime>(app: AppHandle<R>, json: String) -> CliResult {
+    let bundled = bundled_maps_dir();
+    match maps_dir(&app).and_then(|dir| maps::create(&dir, bundled.as_deref(), &json)) {
+        Ok(id) => CliResult::ok(json!({ "id": id })),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `conquest_map_save` replaces the manifest of an imported map. It returns the
+/// text as written, which the caller carries on from.
+#[tauri::command]
+async fn conquest_map_save<R: Runtime>(app: AppHandle<R>, id: String, json: String) -> CliResult {
+    match maps_dir(&app).and_then(|dir| maps::save(&dir, &id, &json)) {
+        Ok(json) => CliResult::ok(json!({ "json": json })),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `conquest_map_file_import` copies a picked file into an imported map for
+/// `role` (`picture`, `heightmap` or `model`) and returns its name in the map.
+#[tauri::command]
+async fn conquest_map_file_import<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+    src_path: String,
+    role: String,
+) -> CliResult {
+    let result = maps::Role::parse(&role).and_then(|role| {
+        maps_dir(&app).and_then(|dir| maps::import_file(&dir, &id, Path::new(&src_path), role))
+    });
+    match result {
+        Ok(imported) => CliResult::ok(json!(imported)),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `conquest_map_file_remove` deletes one file from an imported map.
+#[tauri::command]
+async fn conquest_map_file_remove<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+    name: String,
+) -> CliResult {
+    match maps_dir(&app).and_then(|dir| maps::remove_file(&dir, &id, &name)) {
+        Ok(deleted) => CliResult::ok(json!({ "deleted": deleted })),
+        Err(e) => CliResult::err(e),
+    }
+}
+
 /// Build the plugin. Registered as `"coilbox-conquest"` (crate name minus the
 /// `tauri-plugin-` prefix); the frontend invokes `plugin:coilbox-conquest|<cmd>`.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
@@ -283,7 +335,11 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             conquest_map_stage,
             conquest_map_commit,
             conquest_map_discard,
-            conquest_map_remove
+            conquest_map_remove,
+            conquest_map_create,
+            conquest_map_save,
+            conquest_map_file_import,
+            conquest_map_file_remove
         ])
         .build()
 }

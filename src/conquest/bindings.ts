@@ -102,3 +102,41 @@ export const conquestMapRemove = defineCommand<
   { id: string },
   Record<string, never>
 >("coilbox-conquest", "conquest_map_remove");
+
+/**
+ * Make a new imported map folder with `json` as its `map.json`. Throws when the
+ * text has no usable id, or an imported or bundled map has that id. It does
+ * not check the maps games carry, which the caller must.
+ */
+export const conquestMapCreate = defineCommand<
+  { json: string },
+  { id: string }
+>("coilbox-conquest", "conquest_map_create");
+
+/**
+ * Replace the `map.json` of an imported map. The id in `json` must be `id`.
+ * Carry on from the text returned, which may differ from the text given.
+ */
+export const conquestMapSave = defineCommand<
+  { id: string; json: string },
+  { json: string }
+>("coilbox-conquest", "conquest_map_save");
+
+/** What a file picked for a hand-made map is for. */
+export type HandmadeMapFileRole = "picture" | "heightmap" | "model";
+
+/**
+ * Copy the file at `srcPath` into an imported map. `file` is the name to put
+ * in the manifest and `files` is every file written, a `.gltf` model's
+ * buffers and textures included.
+ */
+export const conquestMapFileImport = defineCommand<
+  { id: string; srcPath: string; role: HandmadeMapFileRole },
+  { file: string; files: string[] }
+>("coilbox-conquest", "conquest_map_file_import");
+
+/** Delete one file from an imported map. `deleted` is false when it was not there. */
+export const conquestMapFileRemove = defineCommand<
+  { id: string; name: string },
+  { deleted: boolean }
+>("coilbox-conquest", "conquest_map_file_remove");
