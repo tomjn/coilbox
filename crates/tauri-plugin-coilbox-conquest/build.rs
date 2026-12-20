@@ -13,6 +13,10 @@ const COMMANDS: &[&str] = &[
     "conquest_map_commit",
     "conquest_map_discard",
     "conquest_map_remove",
+    "conquest_map_create",
+    "conquest_map_save",
+    "conquest_map_file_import",
+    "conquest_map_file_remove",
 ];
 
 fn main() {

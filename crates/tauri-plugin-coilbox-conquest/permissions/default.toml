@@ -13,4 +13,8 @@ permissions = [
   "allow-conquest-map-commit",
   "allow-conquest-map-discard",
   "allow-conquest-map-remove",
+  "allow-conquest-map-create",
+  "allow-conquest-map-save",
+  "allow-conquest-map-file-import",
+  "allow-conquest-map-file-remove",
 ]
