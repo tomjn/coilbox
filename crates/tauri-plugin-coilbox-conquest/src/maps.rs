@@ -305,16 +305,248 @@ pub fn create(maps_dir: &Path, bundled_dir: Option<&Path>, json: &str) -> Result
     Ok(id)
 }
 
+/// One province's colour and where its region is painted around.
+struct Seed {
+    rgb: [u8; 3],
+    anchor: (f64, f64),
+}
+
+/// What painting a map's regions needs from its manifest.
+struct Regions {
+    /// The map picture, which the province image is the size of.
+    picture: String,
+    /// The farthest a region spreads from its anchor, in map units.
+    reach: Option<f64>,
+    /// The map's size in map units.
+    size: (f64, f64),
+    /// In the order the manifest lists them, which settles a tie.
+    seeds: Vec<Seed>,
+}
+
+/// `#rrggbb` as three bytes.
+fn parse_color(text: &str) -> Option<[u8; 3]> {
+    let hex = text.strip_prefix('#')?;
+    if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let byte = |at: usize| u8::from_str_radix(&hex[at..at + 2], 16).ok();
+    Some([byte(0)?, byte(2)?, byte(4)?])
+}
+
+/// A positive number from the manifest.
+fn positive(value: Option<&serde_json::Value>) -> Option<f64> {
+    value?.as_f64().filter(|n| n.is_finite() && *n > 0.0)
+}
+
+/// What to paint for `manifest`, or `None` when the map does not ask for
+/// automatic regions: a starmap, or a land map without `regions.mode` `auto`.
+/// A manifest that asks and cannot be painted from is an error.
+fn regions_of(manifest: &serde_json::Value) -> Result<Option<Regions>, String> {
+    use serde_json::Value;
+    let land = manifest
+        .get("kind")
+        .is_none_or(|kind| kind.as_str() == Some("land"));
+    let auto = manifest.pointer("/regions/mode").and_then(Value::as_str) == Some("auto");
+    if !land || !auto {
+        return Ok(None);
+    }
+    let picture = manifest
+        .pointer("/files/picture")
+        .and_then(Value::as_str)
+        .filter(|name| is_folder_file(name))
+        .ok_or("Automatic regions need files.picture to name a file in the map folder.")?
+        .to_string();
+    let reach = match manifest.pointer("/regions/reach") {
+        None => None,
+        Some(value) => {
+            Some(positive(Some(value)).ok_or("regions.reach must be a number above 0.")?)
+        }
+    };
+    let size = positive(manifest.pointer("/size/width"))
+        .zip(positive(manifest.pointer("/size/height")))
+        .ok_or("Automatic regions need size.width and size.height to be numbers above 0.")?;
+    let listed = match manifest.get("provinces") {
+        None => &[][..],
+        Some(Value::Array(list)) => list.as_slice(),
+        Some(_) => return Err("provinces must be a list.".to_string()),
+    };
+    let mut seeds = Vec::with_capacity(listed.len());
+    for (i, province) in listed.iter().enumerate() {
+        let name = province
+            .get("name")
+            .and_then(Value::as_str)
+            .map_or_else(|| format!("provinces[{i}]"), |n| format!("\"{n}\""));
+        let rgb = province
+            .get("color")
+            .and_then(Value::as_str)
+            .and_then(parse_color)
+            .ok_or_else(|| format!("{name} needs a colour such as #cc3333."))?;
+        let anchor = match province.get("anchor").and_then(Value::as_array) {
+            Some(point) if point.len() == 2 => point[0]
+                .as_f64()
+                .zip(point[1].as_f64())
+                .filter(|(x, y)| x.is_finite() && y.is_finite()),
+            _ => None,
+        }
+        .ok_or_else(|| format!("{name} needs an anchor such as [120, 340]."))?;
+        seeds.push(Seed { rgb, anchor });
+    }
+    Ok(Some(Regions {
+        picture,
+        reach,
+        size,
+        seeds,
+    }))
+}
+
+/// The province image as RGBA bytes, `width` by `height` pixels. Each pixel
+/// takes the colour of the province whose anchor is nearest to the pixel's
+/// centre, in map units, and the first listed wins a tie. A pixel farther from
+/// that anchor than `reach` stays transparent.
+fn paint(regions: &Regions, width: u32, height: u32) -> Result<Vec<u8>, String> {
+    let bytes = (width as usize)
+        .checked_mul(height as usize)
+        .and_then(|pixels| pixels.checked_mul(4))
+        .ok_or("The map picture is too large to paint regions on.")?;
+    let mut rgba = vec![0u8; bytes];
+    let (sx, sy) = (
+        regions.size.0 / f64::from(width),
+        regions.size.1 / f64::from(height),
+    );
+    let reach2 = regions.reach.map(|reach| reach * reach);
+    let xs: Vec<f64> = (0..width).map(|px| (f64::from(px) + 0.5) * sx).collect();
+    // The vertical part of each distance is the same along a row.
+    let mut dy2 = vec![0.0; regions.seeds.len()];
+    for (py, row) in rgba.chunks_exact_mut(width as usize * 4).enumerate() {
+        let y = (py as f64 + 0.5) * sy;
+        for (d, seed) in dy2.iter_mut().zip(&regions.seeds) {
+            let dy = seed.anchor.1 - y;
+            *d = dy * dy;
+        }
+        for (pixel, &x) in row.as_chunks_mut::<4>().0.iter_mut().zip(&xs) {
+            let mut nearest = f64::INFINITY;
+            let mut pick = None;
+            for (seed, dy2) in regions.seeds.iter().zip(&dy2) {
+                let dx = seed.anchor.0 - x;
+                let d2 = dx * dx + dy2;
+                // Strictly less, so an equal distance keeps the earlier one.
+                if d2 < nearest {
+                    nearest = d2;
+                    pick = Some(seed);
+                }
+            }
+            if let Some(seed) = pick.filter(|_| reach2.is_none_or(|reach2| nearest <= reach2)) {
+                pixel.copy_from_slice(&[seed.rgb[0], seed.rgb[1], seed.rgb[2], 255]);
+            }
+        }
+    }
+    Ok(rgba)
+}
+
+/// `rgba` as the bytes of a PNG file.
+fn encode_png(rgba: &[u8], width: u32, height: u32) -> Result<Vec<u8>, String> {
+    use image::ImageEncoder;
+    let mut out = Vec::new();
+    image::codecs::png::PngEncoder::new(&mut out)
+        .write_image(rgba, width, height, image::ExtendedColorType::Rgba8)
+        .map_err(|e| format!("Could not encode the province image: {e}"))?;
+    Ok(out)
+}
+
+/// Every file name under `files` in a manifest, the picture and the surround
+/// included.
+fn named_files(files: &serde_json::Value, out: &mut Vec<String>) {
+    match files {
+        serde_json::Value::String(name) => out.push(name.clone()),
+        serde_json::Value::Object(map) => map.values().for_each(|v| named_files(v, out)),
+        _ => {}
+    }
+}
+
 /// Replace the manifest of the imported map `id`, keeping the old one if the
 /// write fails. Returns the text as written.
+///
+/// A land map with `regions.mode` `auto` also gets its province image painted
+/// from the provinces' anchors, in a new file each save so a webview never
+/// shows an earlier one. The manifest is then written from the parsed JSON with
+/// `files.provinces` set to that file, and the image the old manifest named is
+/// deleted. If the manifest cannot be written the new image is deleted too.
 pub fn save(maps_dir: &Path, id: &str, json: &str) -> Result<String, String> {
+    save_with(maps_dir, id, json, coilbox_portable::write_replacing)
+}
+
+/// [`save`] with the manifest write handed in, so a test can fail it.
+fn save_with(
+    maps_dir: &Path,
+    id: &str,
+    json: &str,
+    write_manifest: impl Fn(&Path, &[u8]) -> std::io::Result<()>,
+) -> Result<String, String> {
     let folder = map_folder(maps_dir, id)?;
     if manifest_id(json).as_deref() != Some(id) {
         return Err(format!("The id in {MANIFEST_FILE} must stay \"{id}\"."));
     }
-    coilbox_portable::write_replacing(&folder.join(MANIFEST_FILE), json.as_bytes())
+    let manifest_path = folder.join(MANIFEST_FILE);
+    let write_error = |e: std::io::Error| format!("Could not write {MANIFEST_FILE}: {e}");
+
+    let mut manifest: serde_json::Value =
+        serde_json::from_str(json).map_err(|e| format!("{MANIFEST_FILE} is not JSON: {e}"))?;
+    let Some(regions) = regions_of(&manifest)? else {
+        write_manifest(&manifest_path, json.as_bytes()).map_err(write_error)?;
+        return Ok(json.to_string());
+    };
+
+    let picture = folder.join(&regions.picture);
+    if !std::fs::metadata(&picture).is_ok_and(|m| m.is_file()) {
+        return Err(format!(
+            "The map picture \"{}\" is not in the map folder.",
+            regions.picture
+        ));
+    }
+    let (width, height) = image::image_dimensions(&picture).map_err(|e| {
+        format!(
+            "Could not read the size of the map picture \"{}\": {e}",
+            regions.picture
+        )
+    })?;
+    if width == 0 || height == 0 {
+        return Err(format!("The map picture \"{}\" is empty.", regions.picture));
+    }
+    let png = encode_png(&paint(&regions, width, height)?, width, height)?;
+
+    // The image the manifest on disk names now, to delete once this one is in.
+    let old = std::fs::read_to_string(&manifest_path)
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .and_then(|old| {
+            old.pointer("/files/provinces")?
+                .as_str()
+                .map(str::to_string)
+        });
+
+    let name = format!("regions-{}.png", new_token());
+    let image_path = folder.join(&name);
+    coilbox_portable::write_replacing(&image_path, &png)
+        .map_err(|e| format!("Could not write the province image: {e}"))?;
+    manifest["files"]["provinces"] = serde_json::Value::String(name.clone());
+    let text = serde_json::to_string_pretty(&manifest)
+        .map(|text| text + "\n")
         .map_err(|e| format!("Could not write {MANIFEST_FILE}: {e}"))?;
-    Ok(json.to_string())
+    if let Err(e) = write_manifest(&manifest_path, text.as_bytes()) {
+        let _ = std::fs::remove_file(&image_path);
+        return Err(write_error(e));
+    }
+
+    // A failed delete leaves a stray file and costs the save nothing. The old
+    // image stays when the new manifest names it for something else.
+    if let Some(old) = old {
+        let mut kept = Vec::new();
+        named_files(&manifest["files"], &mut kept);
+        if !kept.contains(&old) {
+            let _ = remove_file(maps_dir, id, &old);
+        }
+    }
+    Ok(text)
 }
 
 /// What a file picked for a map is used for.
@@ -982,6 +1214,303 @@ mod tests {
         assert_eq!(
             std::fs::read_to_string(map.join("map.json")).unwrap(),
             MANIFEST
+        );
+    }
+
+    /// A land map `two-shores` with a `picture.png` of `px` by `py` pixels,
+    /// `size` in map units and `provinces` as `(colour, anchor)` pairs, asking
+    /// for automatic regions. Returns the folder and the manifest text.
+    fn auto_map(
+        d: &Dirs,
+        px: u32,
+        py: u32,
+        size: (f64, f64),
+        reach: Option<f64>,
+        provinces: &[(&str, [f64; 2])],
+    ) -> (PathBuf, String) {
+        let map = new_map(d);
+        image::RgbImage::new(px, py)
+            .save(map.join("picture.png"))
+            .unwrap();
+        let mut regions = serde_json::json!({ "mode": "auto" });
+        if let Some(reach) = reach {
+            regions["reach"] = reach.into();
+        }
+        let text = serde_json::json!({
+            "formatVersion": 1,
+            "id": "two-shores",
+            "title": "Two Shores",
+            "size": { "width": size.0, "height": size.1 },
+            "files": { "picture": "picture.png" },
+            "regions": regions,
+            "provinces": provinces.iter().enumerate().map(|(i, (color, anchor))| {
+                serde_json::json!({ "name": format!("P{i}"), "color": color, "anchor": anchor })
+            }).collect::<Vec<_>>(),
+        })
+        .to_string();
+        (map, text)
+    }
+
+    /// The province image a save wrote, read back, and the manifest it returned.
+    fn saved_image(map: &Path, returned: &str) -> image::RgbaImage {
+        let manifest: serde_json::Value = serde_json::from_str(returned).unwrap();
+        let name = manifest["files"]["provinces"].as_str().unwrap();
+        image::open(map.join(name)).unwrap().to_rgba8()
+    }
+
+    const RED: [u8; 4] = [255, 0, 0, 255];
+    const GREEN: [u8; 4] = [0, 255, 0, 255];
+    const CLEAR: [u8; 4] = [0, 0, 0, 0];
+
+    #[test]
+    fn two_anchors_split_the_map_halfway_between_them() {
+        let d = dirs();
+        let (map, text) = auto_map(
+            &d,
+            8,
+            4,
+            (8.0, 4.0),
+            None,
+            &[("#ff0000", [2.0, 2.0]), ("#00ff00", [6.0, 2.0])],
+        );
+        let returned = save(&d.maps, "two-shores", &text).unwrap();
+        let image = saved_image(&map, &returned);
+        assert_eq!(image.dimensions(), (8, 4));
+        for (x, y, pixel) in image.enumerate_pixels() {
+            // The line is at x = 4, between pixel columns 3 and 4.
+            let want = if x < 4 { RED } else { GREEN };
+            assert_eq!(pixel.0, want, "pixel {x},{y}");
+        }
+    }
+
+    #[test]
+    fn a_tie_goes_to_the_province_listed_first() {
+        let d = dirs();
+        // The middle pixel's centre, 1.5, is 1 from both anchors.
+        let (map, text) = auto_map(
+            &d,
+            3,
+            1,
+            (3.0, 1.0),
+            None,
+            &[("#ff0000", [0.5, 0.5]), ("#00ff00", [2.5, 0.5])],
+        );
+        let returned = save(&d.maps, "two-shores", &text).unwrap();
+        let image = saved_image(&map, &returned);
+        assert_eq!(image.get_pixel(1, 0).0, RED);
+
+        // The same two anchors the other way round, in a map of its own.
+        let d = dirs();
+        let (map, text) = auto_map(
+            &d,
+            3,
+            1,
+            (3.0, 1.0),
+            None,
+            &[("#00ff00", [2.5, 0.5]), ("#ff0000", [0.5, 0.5])],
+        );
+        let returned = save(&d.maps, "two-shores", &text).unwrap();
+        let image = saved_image(&map, &returned);
+        assert_eq!(image.get_pixel(1, 0).0, GREEN);
+    }
+
+    #[test]
+    fn a_size_that_is_not_the_pictures_shape_still_splits_on_map_distance() {
+        let d = dirs();
+        // A square picture on a map four times as wide as it is tall, so a
+        // pixel is 100 units across and 25 down. The anchors are on the
+        // diagonal, and the split between them is the line x + y = 100. A pixel
+        // at 50, 37.5 is on the first anchor's side, and one at 50, 62.5 is on
+        // the second's. Measured in pixels the split would fall elsewhere.
+        let (map, text) = auto_map(
+            &d,
+            4,
+            4,
+            (400.0, 100.0),
+            None,
+            &[("#ff0000", [0.0, 0.0]), ("#00ff00", [100.0, 100.0])],
+        );
+        let returned = save(&d.maps, "two-shores", &text).unwrap();
+        let image = saved_image(&map, &returned);
+        for (x, y, pixel) in image.enumerate_pixels() {
+            let want = if x == 0 && y < 2 { RED } else { GREEN };
+            assert_eq!(pixel.0, want, "pixel {x},{y}");
+        }
+    }
+
+    #[test]
+    fn reach_leaves_pixels_beyond_it_transparent() {
+        let d = dirs();
+        // Pixel centres are 0 to 7 from the anchor at 0.5.
+        let (map, text) = auto_map(&d, 8, 1, (8.0, 1.0), Some(2.0), &[("#ff0000", [0.5, 0.5])]);
+        let returned = save(&d.maps, "two-shores", &text).unwrap();
+        let image = saved_image(&map, &returned);
+        for x in 0..8 {
+            // A pixel exactly at the reach is within it.
+            let want = if x <= 2 { RED } else { CLEAR };
+            assert_eq!(image.get_pixel(x, 0).0, want, "pixel {x}");
+        }
+    }
+
+    #[test]
+    fn a_map_with_no_provinces_gets_a_transparent_image() {
+        let d = dirs();
+        let (map, text) = auto_map(&d, 4, 3, (4.0, 3.0), None, &[]);
+        let returned = save(&d.maps, "two-shores", &text).unwrap();
+        let image = saved_image(&map, &returned);
+        assert_eq!(image.dimensions(), (4, 3));
+        assert!(image.pixels().all(|p| p.0 == CLEAR));
+    }
+
+    #[test]
+    fn a_save_names_the_new_image_returns_the_manifest_and_removes_the_old_image() {
+        let d = dirs();
+        let (map, text) = auto_map(&d, 8, 4, (8.0, 4.0), None, &[("#ff0000", [2.0, 2.0])]);
+        put(&map, "old-provinces.png", b"old");
+        let mut manifest: serde_json::Value = serde_json::from_str(&text).unwrap();
+        manifest["files"]["provinces"] = "old-provinces.png".into();
+        let old_text = manifest.to_string();
+        std::fs::write(map.join("map.json"), &old_text).unwrap();
+
+        let returned = save(&d.maps, "two-shores", &text).unwrap();
+        let written = std::fs::read_to_string(map.join("map.json")).unwrap();
+        assert_eq!(returned, written);
+        let parsed: serde_json::Value = serde_json::from_str(&returned).unwrap();
+        let name = parsed["files"]["provinces"].as_str().unwrap();
+        assert!(name.starts_with("regions-"), "{name}");
+        assert!(name.ends_with(".png"), "{name}");
+        assert_eq!(parsed["files"]["picture"], "picture.png");
+        assert_eq!(list_files(&map), ["map.json", "picture.png", name]);
+    }
+
+    #[test]
+    fn a_second_save_gives_the_image_a_different_name() {
+        let d = dirs();
+        let (map, text) = auto_map(&d, 4, 4, (4.0, 4.0), None, &[("#ff0000", [2.0, 2.0])]);
+        let first = save(&d.maps, "two-shores", &text).unwrap();
+        let second = save(&d.maps, "two-shores", &text).unwrap();
+        let name = |json: &str| {
+            let manifest: serde_json::Value = serde_json::from_str(json).unwrap();
+            manifest["files"]["provinces"].as_str().unwrap().to_string()
+        };
+        assert_ne!(name(&first), name(&second));
+        // The first save's image went when the second replaced it.
+        assert_eq!(
+            list_files(&map),
+            ["map.json", "picture.png", name(&second).as_str()]
+        );
+    }
+
+    #[test]
+    fn the_old_image_stays_when_the_new_manifest_names_it_for_something_else() {
+        let d = dirs();
+        let (map, text) = auto_map(&d, 4, 4, (4.0, 4.0), None, &[("#ff0000", [2.0, 2.0])]);
+        let mut manifest: serde_json::Value = serde_json::from_str(&text).unwrap();
+        manifest["files"]["provinces"] = "picture.png".into();
+        std::fs::write(map.join("map.json"), manifest.to_string()).unwrap();
+        save(&d.maps, "two-shores", &text).unwrap();
+        assert!(map.join("picture.png").is_file());
+    }
+
+    #[test]
+    fn a_starmap_and_a_land_map_without_regions_are_saved_as_sent() {
+        let d = dirs();
+        let map = new_map(&d);
+        image::RgbImage::new(2, 2)
+            .save(map.join("picture.png"))
+            .unwrap();
+        let texts = [
+            // Spaced as no serializer would write it.
+            r#"{ "id":"two-shores", "kind":"space", "regions":{"mode":"auto"}, "files":{"picture":"picture.png"} }"#,
+            r#"{ "id":"two-shores", "files":{"picture":"picture.png"}, "provinces":[] }"#,
+            r#"{ "id":"two-shores", "kind":"land", "regions":{"mode":"manual"}, "files":{"picture":"picture.png"} }"#,
+        ];
+        for text in texts {
+            assert_eq!(save(&d.maps, "two-shores", text).unwrap(), text);
+            assert_eq!(std::fs::read_to_string(map.join("map.json")).unwrap(), text);
+            assert_eq!(list_files(&map), ["map.json", "picture.png"], "{text}");
+        }
+    }
+
+    #[test]
+    fn a_missing_or_unreadable_picture_fails_the_save_and_changes_nothing() {
+        let d = dirs();
+        let (map, text) = auto_map(&d, 4, 4, (4.0, 4.0), None, &[("#ff0000", [2.0, 2.0])]);
+        let mut manifest: serde_json::Value = serde_json::from_str(&text).unwrap();
+        manifest["files"]["provinces"] = "old-provinces.png".into();
+        let old_text = manifest.to_string();
+        std::fs::write(map.join("map.json"), &old_text).unwrap();
+        put(&map, "old-provinces.png", b"old");
+
+        std::fs::remove_file(map.join("picture.png")).unwrap();
+        let err = save(&d.maps, "two-shores", &text).unwrap_err();
+        assert!(err.contains("picture.png"), "{err}");
+
+        put(&map, "picture.png", b"not a picture");
+        let err = save(&d.maps, "two-shores", &text).unwrap_err();
+        assert!(err.contains("picture.png"), "{err}");
+
+        assert_eq!(
+            std::fs::read_to_string(map.join("map.json")).unwrap(),
+            old_text
+        );
+        assert_eq!(
+            list_files(&map),
+            ["map.json", "old-provinces.png", "picture.png"]
+        );
+    }
+
+    #[test]
+    fn a_province_without_an_anchor_or_a_colour_fails_the_save_and_changes_nothing() {
+        let d = dirs();
+        let (map, text) = auto_map(&d, 4, 4, (4.0, 4.0), None, &[("#ff0000", [2.0, 2.0])]);
+        for (key, value) in [
+            ("anchor", serde_json::Value::Null),
+            ("anchor", serde_json::json!([1])),
+            ("color", serde_json::json!("red")),
+            ("color", serde_json::json!("#ff00zz")),
+            ("color", serde_json::json!("#+f0000")),
+        ] {
+            let mut manifest: serde_json::Value = serde_json::from_str(&text).unwrap();
+            manifest["provinces"][0][key] = value;
+            let err = save(&d.maps, "two-shores", &manifest.to_string()).unwrap_err();
+            assert!(err.contains("\"P0\""), "{key}: {err}");
+        }
+        let mut manifest: serde_json::Value = serde_json::from_str(&text).unwrap();
+        manifest["provinces"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("anchor");
+        assert!(save(&d.maps, "two-shores", &manifest.to_string()).is_err());
+        assert_eq!(list_files(&map), ["map.json", "picture.png"]);
+        assert_eq!(
+            std::fs::read_to_string(map.join("map.json")).unwrap(),
+            MANIFEST
+        );
+    }
+
+    #[test]
+    fn a_failed_manifest_write_deletes_the_new_image_and_keeps_the_old_ones() {
+        let d = dirs();
+        let (map, text) = auto_map(&d, 4, 4, (4.0, 4.0), None, &[("#ff0000", [2.0, 2.0])]);
+        let mut manifest: serde_json::Value = serde_json::from_str(&text).unwrap();
+        manifest["files"]["provinces"] = "old-provinces.png".into();
+        let old_text = manifest.to_string();
+        std::fs::write(map.join("map.json"), &old_text).unwrap();
+        put(&map, "old-provinces.png", b"old");
+
+        let err = save_with(&d.maps, "two-shores", &text, |_, _| {
+            Err(std::io::Error::other("disk full"))
+        })
+        .unwrap_err();
+        assert!(err.contains("disk full"), "{err}");
+        assert_eq!(
+            std::fs::read_to_string(map.join("map.json")).unwrap(),
+            old_text
+        );
+        assert_eq!(
+            list_files(&map),
+            ["map.json", "old-provinces.png", "picture.png"]
         );
     }
 

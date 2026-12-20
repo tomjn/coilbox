@@ -19,6 +19,9 @@ picoframe-core = "0.6.0"
 coilbox-portable = { path = "../coilbox-portable" }
 # A hand-made map is imported from a zip file.
 coilbox-unzip = { path = "../coilbox-unzip" }
+# The province image of a map with automatic regions is painted here, and the
+# picture's size is read from its header. No WebP, which would add a crate.
+image = { workspace = true, features = ["png", "jpeg"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }
