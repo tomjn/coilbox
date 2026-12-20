@@ -57,6 +57,7 @@ import {
 import { hashString } from "./layout";
 import { layoutLevelledMap } from "./levelledMap";
 import { MapLoading, useMapLoadingFade } from "./MapLoading";
+import { type PlacementSurface, spaceSurface } from "./modelPlacement";
 import { createOwners } from "./owners";
 import { pickLocation } from "./picking";
 import {
@@ -1010,6 +1011,9 @@ export function GalaxyView({
     let landSky: THREE.Group | undefined;
     // The rest of a globe's planet, whose noise is drawn before its first frame.
     let planetSurface: PlanetSurface | undefined;
+    // What the placed models stand on: the terrain sheet, or the plane of the
+    // stars. Undefined when there is nothing to place them by.
+    let placeModelsOn: PlacementSurface | undefined;
     // A flat terrain map draws its sheet and nothing else, and a globe stars
     // and nebulae round it.
     if (surface && terrainSpec && map.plan) {
@@ -1110,31 +1114,7 @@ export function GalaxyView({
           performanceMode,
         );
       }
-      // Scenery. It loads in the background and never holds the map up.
-      const models = galaxy.models;
-      const attachModels = (sources: PlacedModelSources | undefined) => {
-        if (!models?.length || sources?.pending) return;
-        if (sources === attachedSources) return;
-        attachedSources = sources;
-        for (const d of placedDisposables) d.dispose();
-        placedDisposables = [];
-        const layer = buildPlacedModels(
-          scene,
-          placedDisposables,
-          terrain,
-          models,
-          placedModelLoaders(sources),
-          renderRef,
-          undefined,
-          globe.radius,
-        );
-        placedModels = layer;
-        void layer.settled.then(() => {
-          if (layer === placedModels) settlePlaced?.();
-        });
-      };
-      attachModelsRef.current = attachModels;
-      attachModels(modelSourcesRef.current);
+      placeModelsOn = terrain;
     } else {
       buildBackdrop(
         scene,
@@ -1149,7 +1129,36 @@ export function GalaxyView({
         depthMood,
         renderRef,
       );
+      // Among the stars, a model goes where the layout would put a star at
+      // its position. A map of one star has no scale, so draws none.
+      placeModelsOn = map.layout.fit && spaceSurface(map.layout.fit);
     }
+
+    // Scenery. It loads in the background and never holds the map up.
+    const models = galaxy.models;
+    const attachModels = (sources: PlacedModelSources | undefined) => {
+      if (!placeModelsOn || !models?.length || sources?.pending) return;
+      if (sources === attachedSources) return;
+      attachedSources = sources;
+      for (const d of placedDisposables) d.dispose();
+      placedDisposables = [];
+      const layer = buildPlacedModels(
+        scene,
+        placedDisposables,
+        placeModelsOn,
+        models,
+        placedModelLoaders(sources),
+        renderRef,
+        undefined,
+        globe.radius,
+      );
+      placedModels = layer;
+      void layer.settled.then(() => {
+        if (layer === placedModels) settlePlaced?.();
+      });
+    };
+    attachModelsRef.current = attachModels;
+    attachModels(modelSourcesRef.current);
 
     /* ----------------------------- play layer ------------------------------ */
 
