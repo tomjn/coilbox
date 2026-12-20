@@ -31,6 +31,7 @@ import {
   MANIFEST_FILE,
   parseManifest,
   type ResolvedManifest,
+  unpaintedRegionsMessage,
 } from "./manifest";
 import { type ProvincePixels, type TracedMap, traceProvinces } from "./trace";
 
@@ -129,11 +130,19 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
       landFiles(manifest);
     const missing: HandmadeMapError[] = [];
     if (!image) {
-      missing.push({
-        code: "file-missing",
-        file: provincesFile,
-        message: missingFileMessage("province image", provincesFile),
-      });
+      missing.push(
+        provincesFile === undefined
+          ? {
+              code: "file-missing",
+              file: MANIFEST_FILE,
+              message: unpaintedRegionsMessage(),
+            }
+          : {
+              code: "file-missing",
+              file: provincesFile,
+              message: missingFileMessage("province image", provincesFile),
+            },
+      );
     }
     if (!picture) {
       missing.push({
@@ -154,7 +163,8 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
       land.image.width !== land.picture.width ||
       land.image.height !== land.picture.height
     ) {
-      const { picture: pictureFile, provinces: provincesFile } =
+      // An image handed in for a manifest that names none has no name to show.
+      const { picture: pictureFile, provinces: provincesFile = "" } =
         landFiles(manifest);
       const provincesWidth = land.image.width;
       const provincesHeight = land.image.height;

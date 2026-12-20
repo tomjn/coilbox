@@ -33,6 +33,7 @@ import {
   type MapManifest,
   parseManifest,
   type ResolvedManifest,
+  unpaintedRegionsMessage,
 } from "./manifest";
 import {
   type HandmadeMapResult,
@@ -480,7 +481,18 @@ async function readFolder(
     }
     return url;
   };
-  const provincesUrl = land && need("province image", land.provinces);
+  // A map that asks for regions and names no province image has not had them
+  // painted yet.
+  let provincesUrl: string | undefined;
+  if (land?.provinces !== undefined) {
+    provincesUrl = need("province image", land.provinces);
+  } else if (land) {
+    missing.push({
+      code: "file-missing",
+      file: MANIFEST_FILE,
+      message: unpaintedRegionsMessage(),
+    });
+  }
   const pictureUrl = land && need("picture", land.picture);
   if (land && (provincesUrl === undefined || pictureUrl === undefined)) {
     return { ok: false, errors: missing };
@@ -529,9 +541,14 @@ async function readFolder(
   let provinces: Awaited<ReturnType<typeof decodeRgba>> | undefined;
   let picture: Awaited<ReturnType<typeof imageSize>> | undefined;
   let heights: Awaited<ReturnType<typeof imageSize>> | true = true;
-  if (land && provincesUrl !== undefined && pictureUrl !== undefined) {
+  if (
+    land?.provinces !== undefined &&
+    provincesUrl !== undefined &&
+    pictureUrl !== undefined
+  ) {
+    const provincesFile = land.provinces;
     const [decoded, size, heightSize] = await Promise.all([
-      decode(land.provinces, () => decodeRgba(provincesUrl)),
+      decode(provincesFile, () => decodeRgba(provincesUrl)),
       decode(land.picture, () => imageSize(pictureUrl)),
       heightmap === undefined || heightmapUrl === undefined
         ? Promise.resolve(true as const)
@@ -617,6 +634,12 @@ export async function loadHandmadeMap(id: string): Promise<HandmadeMapResult> {
   return readCarried(found.archive);
 }
 
+/** The names of the images a land map has in its folder. */
+function landImages(manifest: ResolvedManifest): string[] {
+  const { provinces, picture } = landFiles(manifest);
+  return provinces === undefined ? [picture] : [provinces, picture];
+}
+
 /**
  * Read a map a game carries. Its files are read out of the archive first, so
  * the reader gets URLs as it does for any other folder.
@@ -628,9 +651,7 @@ async function readCarried(
   const { manifest, errors } = parseManifest(carried.manifest);
   if (!manifest || !reader) return { ok: false, errors };
   const wanted = new Set<string>([
-    ...(manifest.kind === "space"
-      ? []
-      : [landFiles(manifest).provinces, landFiles(manifest).picture]),
+    ...(manifest.kind === "space" ? [] : landImages(manifest)),
     ...(manifest.files.heightmap === undefined
       ? []
       : [manifest.files.heightmap]),

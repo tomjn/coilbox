@@ -4355,6 +4355,10 @@ msgstr "{ly} έτη φωτός ({count, plural, one {# σύστημα} other {# 
 msgid "{m} metal, {e} energy"
 msgstr ""
 
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map."
+msgstr ""
+
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "{MANIFEST_FILE} blocks the border between {first} and {second}, but they do not touch on the province image."
@@ -4484,6 +4488,10 @@ msgid "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so rem
 msgstr ""
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} is needed, because \"regions\" is set and each region is painted around its anchor."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} is needed, because the name has no letters or digits to make one from."
 msgstr "{MANIFEST_FILE}: το {where} χρειάζεται, επειδή το όνομα δεν έχει γράμματα ή ψηφία από τα οποία να φτιαχτεί."
@@ -4512,6 +4520,10 @@ msgstr "{MANIFEST_FILE}: το {where} μπορεί να περιέχει μόν�
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
 msgstr "{MANIFEST_FILE}: το {where} μπορεί να περιέχει μόνο γράμματα, ψηφία, - και _."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be \"auto\"."
+msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
@@ -4634,6 +4646,10 @@ msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι αντικε�
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleModel}."
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι αντικείμενο όπως {exampleModel}."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleRegions}."
+msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
