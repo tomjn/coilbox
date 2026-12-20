@@ -216,6 +216,68 @@ describe("loading a hand-made map", () => {
     });
   });
 
+  /** The sample with automatic regions on, and an anchor on every province. */
+  const withRegions = (
+    change: (m: {
+      files: Record<string, unknown>;
+      provinces: { anchor?: number[] }[];
+    }) => void,
+  ) => {
+    const edited = JSON.parse(manifest);
+    edited.regions = { mode: "auto" };
+    edited.provinces.forEach((p: { anchor?: number[] }, i: number) => {
+      p.anchor = [100 + i, 100];
+    });
+    change(edited);
+    return JSON.stringify(edited);
+  };
+
+  it("says regions are not painted when they are asked for and no province image is named", async () => {
+    hoisted.list.mockResolvedValue({
+      items: [
+        item({
+          manifest: withRegions((m) => {
+            delete m.files.provinces;
+          }),
+          files: ["map.json", "picture.png"],
+        }),
+      ],
+    });
+    const result = await loadHandmadeMap("sample-two-shores");
+    expect(result).toEqual({
+      ok: false,
+      errors: [
+        {
+          code: "file-missing",
+          file: "map.json",
+          message:
+            "map.json asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map.",
+        },
+      ],
+    });
+  });
+
+  it("still names a province image that regions leave in the manifest and the folder lacks", async () => {
+    hoisted.list.mockResolvedValue({
+      items: [
+        item({
+          manifest: withRegions(() => {}),
+          files: ["map.json", "picture.png"],
+        }),
+      ],
+    });
+    const result = await loadHandmadeMap("sample-two-shores");
+    expect(result).toEqual({
+      ok: false,
+      errors: [
+        expect.objectContaining({
+          code: "file-missing",
+          file: "provinces.png",
+        }),
+      ],
+    });
+  });
+
   it("names an image that cannot be decoded", async () => {
     const edited = JSON.parse(manifest);
     edited.files.provinces = "broken.png";

@@ -3609,6 +3609,10 @@ msgstr "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgid "{m} metal, {e} energy"
 msgstr "{m} metal, {e} energy"
 
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map."
+msgstr "{MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map."
+
 #: src/conquest/handmade/read.ts
 msgid "{MANIFEST_FILE} blocks the border between {first} and {second}, but they do not touch on the province image."
 msgstr "{MANIFEST_FILE} blocks the border between {first} and {second}, but they do not touch on the province image."
@@ -3714,6 +3718,10 @@ msgid "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so rem
 msgstr "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so remove it, or set \"kind\" to \"space\"."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} is needed, because \"regions\" is set and each region is painted around its anchor."
+msgstr "{MANIFEST_FILE}: {where} is needed, because \"regions\" is set and each region is painted around its anchor."
+
+#: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} is needed, because the name has no letters or digits to make one from."
 msgstr "{MANIFEST_FILE}: {where} is needed, because the name has no letters or digits to make one from."
 
@@ -3736,6 +3744,10 @@ msgstr "{MANIFEST_FILE}: {where} may only use letters, digits and -."
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
 msgstr "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be \"auto\"."
+msgstr "{MANIFEST_FILE}: {where} must be \"auto\"."
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
@@ -3836,6 +3848,10 @@ msgstr "{MANIFEST_FILE}: {where} must be an object such as {exampleKind}."
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleModel}."
 msgstr "{MANIFEST_FILE}: {where} must be an object such as {exampleModel}."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleRegions}."
+msgstr "{MANIFEST_FILE}: {where} must be an object such as {exampleRegions}."
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleSize}."

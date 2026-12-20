@@ -39,6 +39,7 @@ const exampleWarpath = '{ "start": "kent", "goal": "calais" }';
 const exampleBattle = '{ "mapName": "Comet Catcher Redux" }';
 const exampleStar = '{ "spectral": ["G2 V"] }';
 const exampleSpectral = '["G2 V"]';
+const exampleRegions = '{ "mode": "auto" }';
 
 /** The manifest version this build reads. */
 export const MANIFEST_FORMAT_VERSION = 1;
@@ -171,7 +172,8 @@ export interface MapManifest {
     picture?: string;
     /**
      * The province image, the same size in pixels as the picture. Required for
-     * a land map.
+     * a land map, unless `regions` is set, when coilbox names the image itself
+     * as it paints it.
      */
     provinces?: string;
     /** A greyscale image, black lowest and white highest. */
@@ -203,6 +205,15 @@ export interface MapManifest {
    * map picture may already show towns. This only changes how the map looks.
    */
   towns?: boolean;
+  /**
+   * Have coilbox paint the province image from the points the author placed,
+   * instead of the author painting it. `mode` must be `auto`. `reach` is how
+   * far from a location its region may spread, in map units, a number above 0.
+   * Without it a region spreads until it meets another. Every province needs an
+   * `anchor`, the point its region is painted around, and `files.provinces` may
+   * be left out. Only for a land map.
+   */
+  regions?: { mode: "auto"; reach?: number };
   factions: ManifestFaction[];
   /** The faction picked by default. Defaults to the first playable one. */
   playerFaction?: string;
@@ -247,8 +258,9 @@ export interface MapManifest {
  * A manifest after checking: `kind` is set, every location has its id, colours
  * are lower case, the optional lists are present, the reserved keys are
  * dropped, and `warpath` is present only with both of its ends. A land map
- * names a `picture` and a `provinces` image in `files`. A starmap has
- * no provinces, and `crossings`, `blockedBorders` and `roads` are empty.
+ * names a `picture` in `files`, and a `provinces` image unless it has
+ * `regions`. A starmap has no provinces, and `crossings`, `blockedBorders` and
+ * `roads` are empty.
  */
 export interface ResolvedManifest
   extends Omit<
@@ -296,15 +308,24 @@ export function globeSurroundMessage(): string {
 }
 
 /**
+ * Why a map with `regions` set cannot be read while its province image is not
+ * in the folder, and does not name one.
+ */
+export function unpaintedRegionsMessage(): string {
+  return t`${MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map.`;
+}
+
+/**
  * The picture and the province image of a land map. The parser refuses a land
- * map without both, so this throws only for a starmap, which has neither.
+ * map without a picture, so this throws only for a starmap, which has none. The
+ * province image is absent for a map with `regions` that has not been painted.
  */
 export function landFiles(manifest: ResolvedManifest): {
   picture: string;
-  provinces: string;
+  provinces: string | undefined;
 } {
   const { picture, provinces } = manifest.files;
-  if (picture === undefined || provinces === undefined) {
+  if (picture === undefined) {
     throw new Error(`The map "${manifest.id}" is not a land map.`);
   }
   return { picture, provinces };
@@ -539,6 +560,35 @@ export function parseManifest(text: string): {
   }
   spaceOnly("lanes", d.lanes !== undefined);
 
+  // A starmap's `regions` is already refused above, so it is not read again.
+  let regions: ResolvedManifest["regions"];
+  if (land && d.regions !== undefined) {
+    if (!isObj(d.regions)) {
+      field(
+        "regions",
+        (where) =>
+          t`${MANIFEST_FILE}: ${where} must be an object such as ${exampleRegions}.`,
+      );
+    } else if (d.regions.mode !== "auto") {
+      field(
+        "regions.mode",
+        (where) => t`${MANIFEST_FILE}: ${where} must be "auto".`,
+      );
+    } else {
+      const before = errors.length;
+      const reach = optNumber(
+        d.regions,
+        "reach",
+        "regions.reach",
+        (n) => n > 0,
+        (where) => t`${MANIFEST_FILE}: ${where} must be a number above 0.`,
+      );
+      if (errors.length === before) {
+        regions = { mode: "auto", ...(reach === undefined ? {} : { reach }) };
+      }
+    }
+  }
+
   const fileName = (o: Obj, key: string, required: boolean) => {
     const v = o[key];
     if (v === undefined && !required) return undefined;
@@ -575,7 +625,9 @@ export function parseManifest(text: string): {
     }
   } else if (isObj(d.files)) {
     files.picture = fileName(d.files, "picture", true);
-    files.provinces = fileName(d.files, "provinces", true);
+    // With `regions` the image may be left out, and a regions setting that is
+    // itself wrong has said so already.
+    files.provinces = fileName(d.files, "provinces", d.regions === undefined);
     files.heightmap = fileName(d.files, "heightmap", false);
     const surround = d.files.surround;
     if (
@@ -949,6 +1001,13 @@ export function parseManifest(text: string): {
       } else {
         colors.set(color, base.name);
       }
+      if (regions && raw.anchor === undefined) {
+        field(
+          `${label}.anchor`,
+          (where) =>
+            t`${MANIFEST_FILE}: ${where} is needed, because "regions" is set and each region is painted around its anchor.`,
+        );
+      }
       provinces.push({
         ...base,
         color: color ?? "",
@@ -1311,6 +1370,7 @@ export function parseManifest(text: string): {
       projection,
       background,
       towns,
+      regions,
       factions,
       playerFaction,
       provinces,
@@ -1429,4 +1489,126 @@ function readBattle(
     }
   }
   return out;
+}
+
+/** The keys of `value` that hold something, in the order `order` lists them. */
+function inOrder<T extends object>(value: T, order: (keyof T)[]): Partial<T> {
+  const out: Partial<T> = {};
+  for (const key of order) {
+    if (value[key] !== undefined) out[key] = value[key];
+  }
+  return out;
+}
+
+/** A list, or nothing when it is empty, so the key is left out. */
+function listOrNothing<T>(list: T[]): T[] | undefined {
+  return list.length > 0 ? list : undefined;
+}
+
+function locationToJson(l: ManifestLocation & { id: string }) {
+  return {
+    id: l.id,
+    name: l.name,
+    owner: l.owner,
+    capital: l.capital ? true : undefined,
+    difficulty: l.difficulty,
+    battle: l.battle
+      ? inOrder(l.battle, [
+          "mapName",
+          "mapDownload",
+          "enemyAiCount",
+          "enemyAiKey",
+          "startPosType",
+          "modOptionValues",
+          "disabledUnits",
+          "handicap",
+        ])
+      : undefined,
+    blurb: l.blurb,
+    warpath: l.warpath,
+    scenario: l.scenario,
+  };
+}
+
+/**
+ * The text of a `map.json` for a manifest that {@link parseManifest} returned:
+ * JSON indented by two spaces, with its keys in the order `MapManifest` lists
+ * them, so an author can still read and edit the file by hand.
+ *
+ * Reading the text back gives an equal manifest, for every field the parser
+ * keeps. It cannot give back what the parser dropped: a key it does not know,
+ * a `warpath` with one end, and a `files.surround` it warned about.
+ */
+export function manifestToJson(manifest: ResolvedManifest): string {
+  const m = manifest;
+  const written = {
+    formatVersion: m.formatVersion,
+    id: m.id,
+    kind: m.kind,
+    title: m.title,
+    description: m.description,
+    game: inOrder(m.game, ["shortname", "pinnedName"]),
+    size: { width: m.size.width, height: m.size.height },
+    files: Object.keys(m.files).length === 0 ? undefined : filesToJson(m.files),
+    heightScale: m.heightScale,
+    projection: m.projection,
+    background: m.background,
+    towns: m.towns,
+    regions: m.regions && inOrder(m.regions, ["mode", "reach"]),
+    factions: m.factions.map((f) =>
+      inOrder(f, [
+        "id",
+        "name",
+        "color",
+        "aggression",
+        "aiKey",
+        "side",
+        "playable",
+      ]),
+    ),
+    playerFaction: m.playerFaction,
+    // A starmap has no provinces, and the parser accepts the key being absent.
+    provinces:
+      m.kind === "space"
+        ? undefined
+        : m.provinces.map((p) => ({
+            ...locationToJson(p),
+            color: p.color,
+            anchor: p.anchor,
+          })),
+    locations: listOrNothing(
+      m.locations.map((l) => ({
+        ...locationToJson(l),
+        pos: l.pos,
+        star: l.star,
+      })),
+    ),
+    lanes: listOrNothing(m.lanes),
+    crossings: listOrNothing(m.crossings),
+    blockedBorders: listOrNothing(m.blockedBorders),
+    roads: listOrNothing(m.roads),
+    warpath: m.warpath && { start: m.warpath.start, goal: m.warpath.goal },
+    models: listOrNothing(
+      m.models.map((p) => ({
+        model: p.model,
+        pos: p.pos,
+        height: p.height,
+        rotation: p.rotation,
+        scale: p.scale,
+      })),
+    ),
+  };
+  return `${JSON.stringify(written, null, 2)}\n`;
+}
+
+function filesToJson(files: ResolvedManifest["files"]) {
+  return {
+    picture: files.picture,
+    provinces: files.provinces,
+    heightmap: files.heightmap,
+    surround: files.surround && {
+      picture: files.surround.picture,
+      heightmap: files.surround.heightmap,
+    },
+  };
 }
