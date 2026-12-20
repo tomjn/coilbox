@@ -35,6 +35,13 @@ const h = vi.hoisted(() => ({
   /** The saved maps are known and the game archives are still being read. */
   searching: false,
   conquests: {} as Record<string, unknown>,
+  /** The ids the profile hides. */
+  hidden: [] as string[],
+}));
+
+vi.mock("../../profile/hidden", async (orig) => ({
+  ...(await orig<typeof import("../../profile/hidden")>()),
+  isProfileHidden: (id: string) => h.hidden.includes(id),
 }));
 
 vi.mock("@picoframe/frame", async (orig) => ({
@@ -180,6 +187,7 @@ beforeEach(() => {
   h.archiveError = undefined;
   h.searching = false;
   h.conquests = {};
+  h.hidden = [];
   for (const mock of [
     h.drawerClose,
     h.open,
@@ -207,7 +215,7 @@ describe("a hand-made map on the Conquest hub", () => {
       TWO_SHORES.pictureUrl,
     );
     expect(
-      screen.getByRole("link", { name: /Two Shores/ }).getAttribute("href"),
+      screen.getByRole("link", { name: /^Two Shores/ }).getAttribute("href"),
     ).toBe("/conquest/sample-two-shores");
   });
 
@@ -512,5 +520,39 @@ describe("while the installed games are still searched", () => {
     renderIn(<ConquestListPage />);
     expect(screen.getByText("Two Shores")).toBeTruthy();
     expect(screen.queryByText(/Searching your installed games/)).toBeNull();
+  });
+});
+
+describe("the map editor on the Conquest hub", () => {
+  it("offers Edit on an imported map only", () => {
+    h.maps = [
+      TWO_SHORES,
+      {
+        ...TWO_SHORES,
+        id: "bundled-one",
+        title: "Bundled One",
+        source: "bundled",
+      },
+      {
+        ...TWO_SHORES,
+        id: "carried-one",
+        title: "Carried One",
+        source: "game",
+        carriedBy: "Some Game 1.0",
+      },
+    ];
+    renderIn(<ConquestListPage />);
+    const edit = screen.getByRole("link", { name: "Edit Two Shores" });
+    expect(edit.getAttribute("href")).toBe("/map-editor/sample-two-shores");
+    expect(screen.queryByRole("link", { name: "Edit Bundled One" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Edit Carried One" })).toBeNull();
+    expect(screen.getByRole("button", { name: /New map/ })).toBeTruthy();
+  });
+
+  it("offers neither New map nor Edit when the profile hides the editor", () => {
+    h.hidden = ["conquest.mapEditor"];
+    renderIn(<ConquestListPage />);
+    expect(screen.queryByRole("link", { name: "Edit Two Shores" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /New map/ })).toBeNull();
   });
 });
