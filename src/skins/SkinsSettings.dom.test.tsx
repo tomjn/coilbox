@@ -93,6 +93,10 @@ vi.mock("../profile/profile", async (importOriginal) => ({
   getProfileSource: () => app.source,
 }));
 vi.mock("../profile/authoring", () => ({ reloadProfile: app.reload }));
+vi.mock("@/hub/config", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@/hub/config")),
+  useTrustedHubUrl: () => null,
+}));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open: app.open }));
 vi.mock("./github", () => ({ stageGithubSkin: app.github }));
 vi.mock("../game-updates/bindings", () => ({

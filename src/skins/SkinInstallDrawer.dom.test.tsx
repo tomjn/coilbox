@@ -11,7 +11,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { StagedSkin } from "./bindings";
+import type { SkinEntry, StagedSkin } from "./bindings";
 import type { SkinContents } from "./readSkin";
 
 const commit = vi.fn();
@@ -21,6 +21,17 @@ vi.mock("./bindings", () => ({
   skinCommit: (args: unknown) => commit(args),
   skinDiscard: (args: unknown) => discard(args),
 }));
+
+vi.mock("@/hub/config", () => ({
+  useTrustedHubUrl: () => "https://hub.example",
+}));
+
+const { counting } = vi.hoisted(() => ({ counting: { on: true } }));
+vi.mock("@/profile/profile", async () => {
+  const actual =
+    await vi.importActual<Record<string, unknown>>("@/profile/profile");
+  return { ...actual, isHubImportCountEnabled: () => counting.on };
+});
 
 const { SkinInstallDrawer } = await import("./SkinInstallDrawer");
 
@@ -70,12 +81,17 @@ function staged(
 const onClose = vi.fn();
 const onInstalled = vi.fn();
 
-const show = (skin: StagedSkin, agreed?: SkinContents) =>
+const show = (
+  skin: StagedSkin,
+  agreed?: SkinContents,
+  extra: { hubSkinId?: string; update?: SkinEntry } = {},
+) =>
   render(
     <SkinInstallDrawer
       staged={skin}
       from="/downloads/core-prime.zip"
       agreed={agreed}
+      {...extra}
       onClose={onClose}
       onInstalled={onInstalled}
     />,
@@ -93,12 +109,14 @@ const has = (text: string) => screen.queryByText(text) !== null;
 const install = () => screen.queryByRole("button", { name: "Install" });
 
 beforeEach(() => {
+  counting.on = true;
   onPlatform(MAC);
   commit.mockResolvedValue({ id: "abc", name: "Core Prime" });
   discard.mockResolvedValue({});
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
   vi.restoreAllMocks();
   vi.clearAllMocks();
@@ -224,6 +242,80 @@ describe("SkinInstallDrawer", () => {
     expect(onInstalled).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
     expect((install() as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  describe("telling the hub about an install", () => {
+    const INSTALLED = "https://hub.example/api/v1/skins/s1/installed";
+    const hub = () => {
+      const fetched = vi.fn(async () => new Response(null, { status: 204 }));
+      vi.stubGlobal("fetch", fetched);
+      return fetched;
+    };
+
+    it("sends one request with the listing id once the skin is installed", async () => {
+      const fetched = hub();
+      show(staged(), undefined, { hubSkinId: "s1" });
+      expect(fetched).not.toHaveBeenCalled();
+      fireEvent.click(install() as HTMLElement);
+      await waitFor(() => expect(onInstalled).toHaveBeenCalled());
+      expect(fetched.mock.calls).toEqual([[INSTALLED, { method: "POST" }]]);
+    });
+
+    it("sends nothing when the player cancels", async () => {
+      const fetched = hub();
+      show(staged(), undefined, { hubSkinId: "s1" });
+      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it("sends nothing when the install fails", async () => {
+      commit.mockRejectedValue(new Error("The disk is full."));
+      const fetched = hub();
+      show(staged(), undefined, { hubSkinId: "s1" });
+      fireEvent.click(install() as HTMLElement);
+      await screen.findByRole("alert");
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it("sends nothing for a skin that came from no listing", async () => {
+      const fetched = hub();
+      show(staged());
+      fireEvent.click(install() as HTMLElement);
+      await waitFor(() => expect(onInstalled).toHaveBeenCalled());
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it("sends nothing for an update of an installed skin", async () => {
+      const fetched = hub();
+      const installed = { id: "abc" } as SkinEntry;
+      show(staged(), undefined, { hubSkinId: "s1", update: installed });
+      fireEvent.click(screen.getByRole("button", { name: "Update" }));
+      await waitFor(() => expect(onInstalled).toHaveBeenCalled());
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it("sends nothing when the distribution switched counting off", async () => {
+      counting.on = false;
+      const fetched = hub();
+      show(staged(), undefined, { hubSkinId: "s1" });
+      fireEvent.click(install() as HTMLElement);
+      await waitFor(() => expect(onInstalled).toHaveBeenCalled());
+      expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it("still installs when the hub cannot be reached", async () => {
+      const fetched = vi.fn(async () => {
+        throw new Error("offline");
+      });
+      vi.stubGlobal("fetch", fetched);
+      show(staged(), undefined, { hubSkinId: "s1" });
+      fireEvent.click(install() as HTMLElement);
+      await waitFor(() => expect(onInstalled).toHaveBeenCalled());
+      expect(fetched).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalled();
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
   });
 
   it("marks what an update adds to the earlier agreement", () => {

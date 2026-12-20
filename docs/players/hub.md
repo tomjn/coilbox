@@ -141,6 +141,8 @@ When you import something from the hub, coilbox tells the hub that the item was 
 
 When coilbox finishes downloading a map, a game or a hub engine build, it tells the hub which one, so the hub can count downloads. This happens for every finished download, including ones coilbox starts for you, such as a map a lobby needs. It has no account and nothing that points back to you. Engines from anywhere else send nothing.
 
+When you add a widget or skin from its hub listing, coilbox tells the hub which listing it was once the install has finished, so the hub can count installs. Opening the listing or cancelling sends nothing. Neither does adding one from a pasted address or a file, or updating one you already have. The message has no account and nothing that points back to you.
+
 When you select Look for a track on the hub on a replay's page, coilbox sends the hub the replay's game id, a number that identifies the match. It has no account. Opening the page sends nothing. See [Download a recorded track](#download-a-recorded-track).
 
 Coilbox also asks the hub about a map by its name, to show facts about maps you have not installed. If a map file you download is not what the hub lists for it, coilbox sends the hub a report of the difference.

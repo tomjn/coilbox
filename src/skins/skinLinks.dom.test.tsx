@@ -143,6 +143,9 @@ const button = (name: string) => screen.findByRole("button", { name });
 const notice = () =>
   fake.notify.mock.calls.at(-1)?.[0] as { title: string; body?: string };
 const noticed = () => waitFor(() => expect(fake.notify).toHaveBeenCalled());
+/** The requests the app made to count an install. */
+const installPosts = () =>
+  fake.fetch.mock.calls.filter(([url]) => String(url).endsWith("/installed"));
 const untouched = () => {
   expect(fake.release).not.toHaveBeenCalled();
   expect(fake.download).not.toHaveBeenCalled();
@@ -207,6 +210,23 @@ describe("a hub skin link", () => {
         }),
       ),
     );
+    await waitFor(() =>
+      expect(installPosts()).toEqual([
+        [`${HUB}/api/v1/skins/abc/installed`, { method: "POST" }],
+      ]),
+    );
+  });
+
+  it("counts nothing until the install is confirmed", async () => {
+    draw();
+    arrive(HUB_LINK);
+    fireEvent.click(await button("Get from GitHub"));
+    await button("Install");
+    expect(installPosts()).toHaveLength(0);
+
+    press("Cancel");
+    await waitFor(() => expect(fake.discard).toHaveBeenCalled());
+    expect(installPosts()).toHaveLength(0);
   });
 
   it("offers an update, not a second copy, of an installed skin", async () => {
@@ -219,6 +239,7 @@ describe("a hub skin link", () => {
     fireEvent.click(await button("Update"));
     await waitFor(() => expect(fake.update).toHaveBeenCalled());
     expect(fake.commit).not.toHaveBeenCalled();
+    expect(installPosts()).toHaveLength(0);
   });
 
   it("says so when the installed skin has nothing newer", async () => {
@@ -231,6 +252,7 @@ describe("a hub skin link", () => {
       await screen.findByText("Core Prime is already installed."),
     ).toBeTruthy();
     expect(fake.discard).toHaveBeenCalledWith({ token: "t1" });
+    expect(installPosts()).toHaveLength(0);
   });
 });
 
@@ -246,6 +268,15 @@ describe("a GitHub repo address", () => {
     expect(fake.release).toHaveBeenCalledWith({ repo: REPO });
     expect(screen.getByText(`github.com/${REPO}, release v2`)).toBeTruthy();
     expect(fake.commit).not.toHaveBeenCalled();
+  });
+
+  it("counts nothing once installed, since it is not from a listing", async () => {
+    draw();
+    arrive(REPO_LINK);
+    press("Fetch and check");
+    fireEvent.click(await button("Install"));
+    await waitFor(() => expect(fake.commit).toHaveBeenCalled());
+    expect(installPosts()).toHaveLength(0);
   });
 
   it("is not a skin when the release has no skin.zip", async () => {
