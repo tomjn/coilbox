@@ -181,17 +181,45 @@ async function carriedModelUrls(imageUrl: string): Promise<UrlFor | undefined> {
     const { game, folder } = carried;
     const picture = await reader.read(game, folder, pictureFile);
     if (!picture.ok || picture.url !== imageUrl) continue;
-    const urls = new Map<string, string>();
-    for (const placed of manifest.models) {
-      if (!("file" in placed.model)) continue;
-      const { file } = placed.model;
-      if (!carried.files.includes(file)) continue;
-      const read = await reader.read(game, folder, file);
-      if (read.ok) urls.set(file, read.url);
-    }
-    return (file) => urls.get(file);
+    return carriedFileUrls(reader, carried, manifest);
   }
   return undefined;
+}
+
+/** The urls of the model files a carried map's `map.json` places. */
+async function carriedFileUrls(
+  reader: ArchiveReader,
+  carried: ArchiveMapItem,
+  manifest: ResolvedManifest,
+): Promise<UrlFor> {
+  const { game, folder } = carried;
+  const urls = new Map<string, string>();
+  for (const placed of manifest.models) {
+    if (!("file" in placed.model)) continue;
+    const { file } = placed.model;
+    if (!carried.files.includes(file)) continue;
+    const read = await reader.read(game, folder, file);
+    if (read.ok) urls.set(file, read.url);
+  }
+  return (file) => urls.get(file);
+}
+
+/**
+ * The same as {@link handmadeMapFileUrls}, found by the map's id, for a map
+ * with no picture to find it by. When more than one source has the id it
+ * answers for the one the list shows. `undefined` for an id no map has.
+ */
+export async function handmadeMapFileUrlsById(
+  mapId: string,
+): Promise<UrlFor | undefined> {
+  const { listed } = await listFolders({ pictures: false });
+  const found = listed.find((l) => l.summary.id === mapId);
+  if (!found) return undefined;
+  if (found.item) return installedUrls(found.item);
+  const reader = archiveReader;
+  const { manifest } = parseManifest(found.manifest);
+  if (!reader || !manifest) return undefined;
+  return carriedFileUrls(reader, found.archive, manifest);
 }
 
 type Listed = { summary: HandmadeMapSummary; manifest: string } & (

@@ -65,6 +65,7 @@ vi.stubGlobal("fetch", fetchFile);
 
 const {
   handmadeMapFileUrls,
+  handmadeMapFileUrlsById,
   importHandmadeMap,
   listHandmadeMaps,
   loadHandmadeMap,
@@ -398,6 +399,46 @@ describe("the files of a map folder", () => {
     expect(
       await handmadeMapFileUrls("coilbox://localhost/conquestmap/gone/a.png"),
     ).toBeUndefined();
+  });
+
+  describe("found by the map id", () => {
+    it("resolves inside an imported map's folder", async () => {
+      const fileUrl = await handmadeMapFileUrlsById("sample-two-shores");
+      expect(fileUrl?.("cairn.gltf")).toBe(
+        "coilbox://localhost/conquestmap/sample-two-shores/cairn.gltf",
+      );
+      expect(fileUrl?.("tower.glb")).toBeUndefined();
+    });
+
+    it("resolves inside a bundled map's folder", async () => {
+      hoisted.list.mockResolvedValue({
+        items: [item({ source: "bundled", folder: "Two Shores" })],
+      });
+      const fileUrl = await handmadeMapFileUrlsById("sample-two-shores");
+      expect(fileUrl?.("cairn.gltf")).toBe(
+        "coilbox://localhost/portable/galaxies/Two%20Shores/cairn.gltf",
+      );
+    });
+
+    it("answers for the source the list shows when two have the id", async () => {
+      hoisted.list.mockResolvedValue({
+        items: [
+          item({ source: "imported", files: ["map.json", "own.gltf"] }),
+          item({
+            source: "bundled",
+            folder: "Two Shores",
+            files: ["map.json", "bundled.gltf"],
+          }),
+        ],
+      });
+      const fileUrl = await handmadeMapFileUrlsById("sample-two-shores");
+      expect(fileUrl?.("bundled.gltf")).toBeDefined();
+      expect(fileUrl?.("own.gltf")).toBeUndefined();
+    });
+
+    it("answers nothing for an id no map has", async () => {
+      expect(await handmadeMapFileUrlsById("no-such-map")).toBeUndefined();
+    });
   });
 });
 
