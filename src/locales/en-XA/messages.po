@@ -3608,6 +3608,10 @@ msgstr ""
 msgid "{m} metal, {e} energy"
 msgstr ""
 
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map."
+msgstr ""
+
 #: src/conquest/handmade/read.ts
 msgid "{MANIFEST_FILE} blocks the border between {first} and {second}, but they do not touch on the province image."
 msgstr ""
@@ -3713,6 +3717,10 @@ msgid "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so rem
 msgstr ""
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} is needed, because \"regions\" is set and each region is painted around its anchor."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} is needed, because the name has no letters or digits to make one from."
 msgstr ""
 
@@ -3734,6 +3742,10 @@ msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be \"auto\"."
 msgstr ""
 
 #: src/conquest/handmade/manifest.ts
@@ -3834,6 +3846,10 @@ msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleModel}."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleRegions}."
 msgstr ""
 
 #: src/conquest/handmade/manifest.ts

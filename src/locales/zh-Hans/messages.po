@@ -4354,6 +4354,10 @@ msgstr "{ly} 光年（{count, plural, other {# 个星系}}）"
 msgid "{m} metal, {e} energy"
 msgstr ""
 
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map."
+msgstr ""
+
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "{MANIFEST_FILE} blocks the border between {first} and {second}, but they do not touch on the province image."
@@ -4483,6 +4487,10 @@ msgid "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so rem
 msgstr ""
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} is needed, because \"regions\" is set and each region is painted around its anchor."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} is needed, because the name has no letters or digits to make one from."
 msgstr "{MANIFEST_FILE}：需要 {where}，因为名称中没有可用于生成它的字母或数字。"
@@ -4511,6 +4519,10 @@ msgstr "{MANIFEST_FILE}：{where} 只能使用字母、数字和 -。"
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
 msgstr "{MANIFEST_FILE}：{where} 只能使用字母、数字、- 和 _。"
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be \"auto\"."
+msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
@@ -4633,6 +4645,10 @@ msgstr "{MANIFEST_FILE}：{where} 必须是对象，例如 {exampleKind}。"
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleModel}."
 msgstr "{MANIFEST_FILE}：{where} 必须是对象，例如 {exampleModel}。"
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleRegions}."
+msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
