@@ -21,6 +21,20 @@ export function memoryTraceCache(): TraceCache {
 }
 
 /**
+ * A cache that keeps only the last map traced. The map editor traces the map
+ * again after each change, and only the newest trace is any use to it.
+ */
+export function latestTraceCache(): TraceCache {
+  let last: { key: string; value: TracedMap } | undefined;
+  return {
+    get: (key) => (last?.key === key ? last.value : undefined),
+    set: (key, value) => {
+      last = { key, value };
+    },
+  };
+}
+
+/**
  * Bump when the tracer's output changes for the same input, so results kept
  * by an older build are not served.
  */
