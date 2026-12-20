@@ -393,6 +393,12 @@ fn percent_decode(text: &str) -> String {
     String::from_utf8(out).unwrap_or_else(|_| text.to_string())
 }
 
+/// True when Windows would read `step` as another name, because it drops a
+/// trailing dot or space. `map.json.` would reach `map.json` there.
+fn is_windows_alias(step: &str) -> bool {
+    step.ends_with('.') || step.ends_with(' ')
+}
+
 /// True when `text` starts with a uri scheme such as `data:` or `https:`.
 fn has_scheme(text: &str) -> bool {
     let Some((scheme, _)) = text.split_once(':') else {
@@ -426,8 +432,8 @@ fn gltf_uri_steps(uri: &str) -> Option<Result<Vec<String>, String>> {
                     return Some(outside());
                 }
             }
-            // A drive or stream name on Windows.
-            s if s.contains(':') => return Some(outside()),
+            // A drive or stream name on Windows, or a name it would shorten.
+            s if s.contains(':') || is_windows_alias(s) => return Some(outside()),
             s => steps.push(s.to_string()),
         }
     }
@@ -505,7 +511,9 @@ pub fn import_file(
     let name = src_path
         .file_name()
         .and_then(|n| n.to_str())
-        .filter(|n| !n.contains('\\') && !n.contains(':') && !n.starts_with('.'))
+        .filter(|n| {
+            !n.contains('\\') && !n.contains(':') && !n.starts_with('.') && !is_windows_alias(n)
+        })
         .ok_or_else(|| "The model's file name cannot be used in a map.".to_string())?
         .to_string();
     let siblings = if ext == "gltf" {
@@ -594,7 +602,9 @@ fn is_folder_file(name: &str) -> bool {
         || name.contains('\\')
         || name.contains('\0')
         || has_scheme(name)
-        || name.split('/').any(|s| s.is_empty() || s == ".."))
+        || name
+            .split('/')
+            .any(|s| s.is_empty() || s == "." || s == ".." || is_windows_alias(s)))
 }
 
 /// Delete the file `name` from the imported map `id`, and any folder in the
@@ -1196,6 +1206,10 @@ mod tests {
         assert!(gltf_uri_steps("https://example.com/x.bin").is_none());
         assert!(gltf_uri_steps("..").unwrap().is_err());
         assert!(gltf_uri_steps("a/%2e%2e/%2e%2e/x").unwrap().is_err());
+        // Names Windows would shorten to another file's.
+        assert!(gltf_uri_steps("tower.bin.").unwrap().is_err());
+        assert!(gltf_uri_steps("tower.bin%20").unwrap().is_err());
+        assert!(gltf_uri_steps("textures./wood.png").unwrap().is_err());
     }
 
     #[test]
@@ -1249,6 +1263,13 @@ mod tests {
         let names = [
             "map.json",
             "MAP.JSON",
+            "./map.json",
+            "map.json.",
+            "map.json ",
+            "models/./a/tower.glb",
+            "models/a./tower.glb",
+            "models/a /tower.glb",
+            "models/a/tower.glb.",
             "../outside.png",
             "models/../map.json",
             "models/a/../../../outside.png",
