@@ -1,5 +1,5 @@
 import type { ModelRef, PlacedModel } from "../placedModels";
-import type { WorldPos } from "./layout";
+import type { NodeFit, WorldPos } from "./layout";
 import type { TerrainSurface } from "./terrain";
 
 /**
@@ -26,6 +26,29 @@ export interface ModelGroup {
   /** The name as the document gives it, for reporting a failure. */
   name: string;
   instances: InstanceTransform[];
+}
+
+/** What placing a model needs from the surface it stands on. */
+export type PlacementSurface = Pick<
+  TerrainSurface,
+  "scale" | "mapToWorldXZ" | "groundHeightAt"
+>;
+
+/**
+ * The surface models stand on in a map with no terrain: the plane the stars
+ * sit on. A map point goes where `layoutNodes` puts a star at that point, a
+ * model's `height` is in map units above the plane, and one with no `height`
+ * stands on the plane at 0, the middle of the stars' height. `undefined` when
+ * the fit has no scale, because a map of one star has no span to place by.
+ */
+export function spaceSurface(fit: NodeFit): PlacementSurface | undefined {
+  const { scale, cx, cy } = fit;
+  if (!(scale > 0)) return undefined;
+  return {
+    scale,
+    mapToWorldXZ: (x, y) => [(x - cx) * scale, (y - cy) * scale],
+    groundHeightAt: () => 0,
+  };
 }
 
 /** The name a reference gives its model. */

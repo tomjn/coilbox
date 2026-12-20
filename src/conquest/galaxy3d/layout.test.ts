@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BASE_NODE_COUNT,
+  fitNodes,
   hashString,
   layoutNodes,
   PLAY_EXTENT,
@@ -126,6 +127,40 @@ describe("buildStarfield", () => {
       expect(colors[i * 3 + 1]).toBe(0);
       expect(colors[i * 3 + 2]).toBe(0);
     }
+  });
+});
+
+describe("fitNodes", () => {
+  const nodes = [
+    { id: "a", pos: [10, 20] as [number, number] },
+    { id: "b", pos: [50, 30] as [number, number] },
+    { id: "c", pos: [30, 80] as [number, number] },
+  ];
+
+  it("moves a point at a star's pos onto that star's world x and z", () => {
+    const { scale, cx, cy } = fitNodes(nodes, 120);
+    const laid = layoutNodes(nodes, 120);
+    for (const n of nodes) {
+      const star = laid.get(n.id);
+      expect(star?.[0]).toBeCloseTo((n.pos[0] - cx) * scale);
+      expect(star?.[2]).toBeCloseTo((n.pos[1] - cy) * scale);
+    }
+  });
+
+  it("centres the box round the nodes and fits its longest side to the extent", () => {
+    expect(fitNodes(nodes, 120)).toEqual({
+      scale: 120 / 60,
+      cx: 30,
+      cy: 50,
+      cz: 0,
+    });
+  });
+
+  it("has a scale of 0 when the nodes span nothing", () => {
+    expect(fitNodes([{ pos: [7, 7] }]).scale).toBe(0);
+    expect(
+      fitNodes([{ pos: [7, 7] }, { pos: [7, 7] }], PLAY_EXTENT).scale,
+    ).toBe(0);
   });
 });
 

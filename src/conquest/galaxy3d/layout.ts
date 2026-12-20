@@ -54,6 +54,41 @@ export function layoutNodes(
   nodes: Pick<GalaxyNode, "id" | "pos">[],
   extent: number = PLAY_EXTENT,
 ): Map<string, WorldPos> {
+  const { scale, cx, cy, cz } = fitNodes(nodes, extent);
+
+  // Real 3D positions replace the decorative jitter outright. Applying the
+  // same scale to all three axes is what keeps the vertical spread honest.
+  const hasDepth = nodes.some((n) => n.pos.length === 3);
+
+  const out = new Map<string, WorldPos>();
+  for (const n of nodes) {
+    const jitter = ((hashString(n.id) % 1000) / 1000 - 0.5) * 2 * Y_JITTER;
+    const y = hasDepth ? (posZ(n.pos) - cz) * scale : jitter;
+    out.set(n.id, [(n.pos[0] - cx) * scale, y, (n.pos[1] - cy) * scale]);
+  }
+  return out;
+}
+
+/** The move {@link layoutNodes} makes: the middle of the box round the nodes
+ * and the factor that fits its longest side to the extent. */
+export interface NodeFit {
+  /** World units per authored unit. 0 when there is no span to scale from. */
+  scale: number;
+  /** The middle of the box round the nodes, in authored units. */
+  cx: number;
+  cy: number;
+  cz: number;
+}
+
+/**
+ * Where {@link layoutNodes} centres the nodes and by what factor it scales
+ * them. Kept apart so a thing placed among the nodes, such as a model, can make
+ * the same move.
+ */
+export function fitNodes(
+  nodes: Pick<GalaxyNode, "pos">[],
+  extent: number = PLAY_EXTENT,
+): NodeFit {
   const xs = nodes.map((n) => n.pos[0]);
   const ys = nodes.map((n) => n.pos[1]);
   const zs = nodes.map((n) => posZ(n.pos));
@@ -70,18 +105,7 @@ export function layoutNodes(
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
   const cz = (minZ + maxZ) / 2;
-
-  // Real 3D positions replace the decorative jitter outright. Applying the
-  // same scale to all three axes is what keeps the vertical spread honest.
-  const hasDepth = nodes.some((n) => n.pos.length === 3);
-
-  const out = new Map<string, WorldPos>();
-  for (const n of nodes) {
-    const jitter = ((hashString(n.id) % 1000) / 1000 - 0.5) * 2 * Y_JITTER;
-    const y = hasDepth ? (posZ(n.pos) - cz) * scale : jitter;
-    out.set(n.id, [(n.pos[0] - cx) * scale, y, (n.pos[1] - cy) * scale]);
-  }
-  return out;
+  return { scale, cx, cy, cz };
 }
 
 export interface PlayBounds {

@@ -1,7 +1,9 @@
 import type { GalaxyDoc, GalaxyNode } from "../model";
 import { globeRadius } from "./globe/bend";
 import {
+  fitNodes,
   layoutNodes,
+  type NodeFit,
   type PlayBounds,
   playBounds,
   playExtentFor,
@@ -930,6 +932,11 @@ export interface StrategicLayout {
   bounds: PlayBounds;
   /** Present for a terrain map only. Absent means a galaxy or theatre map. */
   surface?: TerrainSurface;
+  /**
+   * Present for a document with no terrain: the centre and scale that placed
+   * the nodes, so a model among them can make the same move.
+   */
+  fit?: NodeFit;
 }
 
 /**
@@ -962,7 +969,13 @@ export function layoutStrategicMap(
     if (skin === "theatre") {
       for (const p of positions.values()) p[1] = 0;
     }
-    return { skin, extent, positions, bounds: playBounds(positions.values()) };
+    return {
+      skin,
+      extent,
+      positions,
+      bounds: playBounds(positions.values()),
+      fit: fitNodes(galaxy.nodes, extent),
+    };
   }
   const surface = createTerrainSurface(spec, extent, heights, maxSegments);
   const positions = new Map<string, WorldPos>();
