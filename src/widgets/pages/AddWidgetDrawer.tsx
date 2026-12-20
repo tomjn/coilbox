@@ -12,6 +12,7 @@ import {
   type WidgetConflict,
   type WidgetPlan,
 } from "@/content/bindings";
+import { useReportHubInstall } from "@/hub/installCount";
 import { describeError } from "@/i18n/uiError";
 import { destinationsFor, namesToSwitch, nestedWarning } from "../addWidget";
 import type { GameHandler } from "../widgetList";
@@ -27,6 +28,8 @@ interface Picked {
   /** The path planned and added. */
   source: string;
   from?: FetchedFrom;
+  /** The hub listing this came from, when the address is the one it gave. */
+  listing?: string;
 }
 
 /**
@@ -66,6 +69,7 @@ export function AddWidgetDrawer({
   onAdded: () => void;
 }) {
   const { t } = useLingui();
+  const reportInstall = useReportHubInstall("widgets");
   /** What the player picked or pasted. */
   const [shown, setShown] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -163,7 +167,13 @@ export function AddWidgetDrawer({
         return null;
       }
       const { source, sha256, etag } = answer;
-      return { source, from: { url: answer.url, sha256, etag } };
+      return {
+        source,
+        from: { url: answer.url, sha256, etag },
+        // Only the address the listing gave counts. One the player typed instead
+        // is not from the listing.
+        listing: hubWidget && url === listed ? hubWidget : undefined,
+      };
     });
 
   const add = async (replace: boolean) => {
@@ -190,6 +200,8 @@ export function AddWidgetDrawer({
       setConflicts(null);
       setAdded(outcome);
       onAdded();
+      // Replacing a widget of the same name is an update, which is not counted.
+      if (replaced.length === 0) reportInstall(picked.listing);
       setUnwritten(
         await switchAddedWidgets({
           widgetDir,

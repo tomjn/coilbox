@@ -93,7 +93,7 @@ function Listing({
     try {
       const linked = await stageLinkedSkin(repo);
       if ("installed" in linked) setInstalled(linked.installed.name);
-      else if (open.current) onPending(linked.pending);
+      else if (open.current) onPending({ ...linked.pending, hubSkinId: id });
       else if (linked.pending.staged) {
         await skinDiscard({ token: linked.pending.staged.token });
       }

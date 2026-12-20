@@ -3,6 +3,7 @@ import { Button } from "@picoframe/frame";
 import { useMemo, useState } from "react";
 import { SlideDrawer } from "@/components/SlideDrawer";
 import { Badge } from "@/components/ui/badge";
+import { useReportHubInstall } from "@/hub/installCount";
 import { errorText } from "@/lib/helpers";
 import {
   type SkinEntry,
@@ -27,6 +28,8 @@ interface Props {
   agreed?: SkinContents;
   /** The installed skin this is an update of. Install then replaces it. */
   update?: SkinEntry;
+  /** The hub listing the skin was found on, which is told once it installs. */
+  hubSkinId?: string;
   /** The drawer is done with: the player cancelled, or the skin is installed. */
   onClose: () => void;
   onInstalled: (entry: SkinEntry) => void;
@@ -35,7 +38,7 @@ interface Props {
 /** A staged skin, as the drawer takes it. */
 export type PendingSkin = Pick<
   Props,
-  "staged" | "from" | "source" | "unchecked" | "agreed" | "update"
+  "staged" | "from" | "source" | "unchecked" | "agreed" | "update" | "hubSkinId"
 >;
 
 /**
@@ -87,6 +90,7 @@ function Question({
   unchecked,
   agreed,
   update,
+  hubSkinId,
   onClose,
   onInstalled,
   busy,
@@ -99,6 +103,7 @@ function Question({
   onCancel: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const reportInstall = useReportHubInstall("skins");
   const { skin, dropped, refusals, contains } = useMemo(
     () => readSkin(staged),
     [staged],
@@ -118,6 +123,8 @@ function Question({
         update && source?.type === "github"
           ? await applySkinUpdate(update, staged.token, asks, source)
           : await skinCommit({ token: staged.token, agreed: asks, source });
+      // An update of an installed skin is not a new install.
+      if (!update) reportInstall(hubSkinId);
       onInstalled(entry);
       onClose();
     } catch (e) {

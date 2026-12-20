@@ -41,7 +41,15 @@ vi.mock("@/content/bindings", async () => {
 
 vi.mock("@/hub/config", () => ({
   useHubUrl: () => "https://hub.example",
+  useTrustedHubUrl: () => "https://hub.example",
 }));
+
+const { counting } = vi.hoisted(() => ({ counting: { on: true } }));
+vi.mock("@/profile/profile", async () => {
+  const actual =
+    await vi.importActual<Record<string, unknown>>("@/profile/profile");
+  return { ...actual, isHubImportCountEnabled: () => counting.on };
+});
 
 vi.mock("../widgetSync", () => ({
   switchAddedWidgets: (args: unknown) => switchAdded(args),
@@ -117,6 +125,7 @@ const added = (backup: string | null = null): WidgetAddOutcome => ({
 });
 
 beforeEach(() => {
+  counting.on = true;
   openDialog.mockResolvedValue("/downloads/gui_radar.lua");
   plan.mockResolvedValue(flat);
   add.mockResolvedValue(added());
@@ -420,6 +429,112 @@ describe("AddWidgetDrawer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
     await screen.findByText("Added to LuaUI/Widgets.");
     expect(readSources()).toMatchObject([{ url: address, autoUpdate: false }]);
+  });
+
+  describe("telling the hub about an install", () => {
+    const INSTALLED = "https://hub.example/api/v1/widgets/w1/installed";
+    const fetchedAddress = {
+      kind: "fetched",
+      url: address,
+      source: "/cache/widget-fetch/gui_radar.lua",
+      sha256: "aaa",
+      etag: null,
+    };
+    type Hub = { mock: { calls: unknown[][] } };
+    const installPosts = (hub: Hub) =>
+      hub.mock.calls.filter(([url]) => String(url).endsWith("/installed"));
+    const fromListing = async (hub: Hub) => {
+      render_({ hubWidget: "w1" });
+      await screen.findByText("Radar overlay");
+      fireEvent.click(screen.getByRole("button", { name: "Add from address" }));
+      await screen.findByText("Radar");
+      expect(installPosts(hub)).toHaveLength(0);
+    };
+
+    it("sends one request with the listing id once the widget is added", async () => {
+      const hub = hubAnswers(listing);
+      fetchWidget.mockResolvedValue(fetchedAddress);
+      await fromListing(hub);
+      fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+      await screen.findByText("Added to LuaUI/Widgets.");
+      expect(installPosts(hub)).toEqual([[INSTALLED, { method: "POST" }]]);
+    });
+
+    it("sends nothing when the player does not add it", async () => {
+      const hub = hubAnswers(listing);
+      fetchWidget.mockResolvedValue(fetchedAddress);
+      await fromListing(hub);
+      expect(add).not.toHaveBeenCalled();
+      expect(installPosts(hub)).toHaveLength(0);
+    });
+
+    it("sends nothing for a pasted address", async () => {
+      const hub = hubAnswers(listing);
+      fetchWidget.mockResolvedValue(fetchedAddress);
+      render_();
+      paste(address);
+      await screen.findByText("Radar");
+      fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+      await screen.findByText("Added to LuaUI/Widgets.");
+      expect(hub).not.toHaveBeenCalled();
+    });
+
+    it("sends nothing when the player swaps in another address", async () => {
+      const hub = hubAnswers(listing);
+      fetchWidget.mockResolvedValue(fetchedAddress);
+      render_({ hubWidget: "w1" });
+      await screen.findByText("Radar overlay");
+      paste("https://example.com/other.lua");
+      await screen.findByText("Radar");
+      fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+      await screen.findByText("Added to LuaUI/Widgets.");
+      expect(installPosts(hub)).toHaveLength(0);
+    });
+
+    it("sends nothing when it replaces a widget of the same name", async () => {
+      const hub = hubAnswers(listing);
+      fetchWidget.mockResolvedValue(fetchedAddress);
+      add.mockResolvedValueOnce({
+        kind: "conflicts",
+        conflicts: [
+          { path: "LuaUI/Widgets/old.lua", name: "Radar", reason: "name" },
+        ],
+      });
+      await fromListing(hub);
+      fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+      await screen.findByText("Replace what is already there?");
+      fireEvent.click(screen.getByRole("button", { name: "Replace" }));
+      await screen.findByText("Added to LuaUI/Widgets.");
+      expect(installPosts(hub)).toHaveLength(0);
+    });
+
+    it("sends nothing when the distribution switched counting off", async () => {
+      counting.on = false;
+      const hub = hubAnswers(listing);
+      fetchWidget.mockResolvedValue(fetchedAddress);
+      await fromListing(hub);
+      fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+      await screen.findByText("Added to LuaUI/Widgets.");
+      expect(installPosts(hub)).toHaveLength(0);
+    });
+
+    it("still adds the widget when the hub cannot be reached", async () => {
+      const hub = vi.fn(async (url: unknown) => {
+        if (String(url).endsWith("/installed")) throw new Error("offline");
+        return new Response(JSON.stringify(listing), { status: 200 });
+      });
+      vi.stubGlobal("fetch", hub);
+      fetchWidget.mockResolvedValue(fetchedAddress);
+      render_({ hubWidget: "w1" });
+      await screen.findByText("Radar overlay");
+      fireEvent.click(screen.getByRole("button", { name: "Add from address" }));
+      await screen.findByText("Radar");
+      fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+      await screen.findByText("Added to LuaUI/Widgets.");
+      expect(installPosts(hub)).toHaveLength(1);
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(switchAdded).toHaveBeenCalled();
+    });
   });
 
   it("says a listing that answers 404 is no longer on the hub", async () => {

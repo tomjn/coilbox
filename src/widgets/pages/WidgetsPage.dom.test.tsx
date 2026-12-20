@@ -162,6 +162,7 @@ vi.mock("@/notify/notify", () => ({
 vi.mock("@/hub/config", async () => ({
   ...(await vi.importActual<Record<string, unknown>>("@/hub/config")),
   useHubUrl: () => "https://hub.example",
+  useTrustedHubUrl: () => "https://hub.example",
 }));
 vi.mock("../useWidgetList", () => ({
   useWidgetList: () => {
