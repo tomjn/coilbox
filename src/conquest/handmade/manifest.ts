@@ -37,6 +37,8 @@ const exampleFile = '{ "file": "tower.glb" }';
 const exampleGameModel = '{ "game": "armcom" }';
 const exampleWarpath = '{ "start": "kent", "goal": "calais" }';
 const exampleBattle = '{ "mapName": "Comet Catcher Redux" }';
+const exampleStar = '{ "spectral": ["G2 V"] }';
+const exampleSpectral = '["G2 V"]';
 
 /** The manifest version this build reads. */
 export const MANIFEST_FORMAT_VERSION = 1;
@@ -113,29 +115,65 @@ export interface ManifestProvince extends ManifestLocation {
   anchor?: [number, number];
 }
 
-/** A location with a position and no painted area, such as a city. */
+/**
+ * The spectral classes a star's `spectral` entries may start with, in either
+ * case. They are the letters `starTypeForSpectral` in `GalaxyView.tsx` knows.
+ */
+export const SPECTRAL_LETTERS = "OBAFGKMLTYD";
+
+/** A location with a position and no painted area, such as a city or a star. */
 export interface ManifestPointLocation extends ManifestLocation {
   /** Where it is, as `[x, y]`. */
   pos: [number, number];
+  /**
+   * What the star looks like. Only for a starmap, where a point location is a
+   * star. `spectral` lists one spectral type for each star in the system,
+   * brightest first, such as `["G2 V"]` or `["A1 V", "DA2"]`. Each entry must
+   * start with one of the letters O, B, A, F, G, K, M, L, T, Y or D, in either
+   * case. It only changes how the star is drawn, so it never changes a
+   * fingerprint. Leave `star` out and the star is drawn from its id.
+   */
+  star?: { spectral: string[] };
 }
+
+/**
+ * What a map is. A `land` map is painted on a picture, with provinces cut out
+ * of a province image. A `space` map, a starmap, has no picture: its stars are
+ * point locations joined by `lanes`.
+ */
+export type MapKind = "land" | "space";
 
 export interface MapManifest {
   /** Always 1. */
   formatVersion: 1;
   /** Letters, digits and `-`. Saved games record it, so do not change it. */
   id: string;
+  /**
+   * `land` or `space`. Leave it out for `land`. A starmap lists its stars in
+   * `locations`, joins them with `lanes`, and has no `files` and no provinces.
+   * It cannot use the keys that belong to land: `crossings`, `roads`,
+   * `blockedBorders`, `heightScale`, `towns`, `background` and `regions`.
+   * Every other key works as it does on a land map.
+   */
+  kind?: MapKind;
   title: string;
   description?: string;
   /** The game this map is for, by the `shortname` in its modinfo. */
   game: { shortname: string; pinnedName?: string };
   /** The size of the map in map units. Every position is measured in these. */
   size: { width: number; height: number };
-  /** File names inside the folder. */
+  /**
+   * File names inside the folder. A land map needs `picture` and `provinces`.
+   * A starmap may leave `files` out, and cannot name any of these.
+   */
   files: {
-    /** The map picture shown to the player. */
-    picture: string;
-    /** The province image, the same size in pixels as the picture. */
-    provinces: string;
+    /** The map picture shown to the player. Required for a land map. */
+    picture?: string;
+    /**
+     * The province image, the same size in pixels as the picture. Required for
+     * a land map.
+     */
+    provinces?: string;
     /** A greyscale image, black lowest and white highest. */
     heightmap?: string;
     /**
@@ -168,9 +206,22 @@ export interface MapManifest {
   factions: ManifestFaction[];
   /** The faction picked by default. Defaults to the first playable one. */
   playerFaction?: string;
+  /**
+   * The painted provinces of a land map. A starmap has none: leave this out or
+   * empty.
+   */
   provinces: ManifestProvince[];
-  /** Point locations. They join the map through `roads` or `crossings`. */
+  /**
+   * Point locations. On a land map they join the map through `roads` or
+   * `crossings`. On a starmap they are the stars, and join through `lanes`.
+   */
   locations?: ManifestPointLocation[];
+  /**
+   * Pairs of star ids joined by a lane. Only for a starmap. Both ids must be
+   * stars, a lane cannot join a star to itself, and a pair listed twice is kept
+   * once.
+   */
+  lanes?: [string, string][];
   /** Pairs of location ids joined although they do not touch, such as a strait. */
   crossings?: [string, string][];
   /** Pairs of province ids that touch but cannot be moved between. */
@@ -193,15 +244,19 @@ export interface MapManifest {
 }
 
 /**
- * A manifest after checking: every location has its id, colours are lower
- * case, the optional lists are present, the reserved keys are dropped, and
- * `warpath` is present only with both of its ends.
+ * A manifest after checking: `kind` is set, every location has its id, colours
+ * are lower case, the optional lists are present, the reserved keys are
+ * dropped, and `warpath` is present only with both of its ends. A land map
+ * names a `picture` and a `provinces` image in `files`. A starmap has
+ * no provinces, and `crossings`, `blockedBorders` and `roads` are empty.
  */
 export interface ResolvedManifest
   extends Omit<
     MapManifest,
+    | "kind"
     | "provinces"
     | "locations"
+    | "lanes"
     | "crossings"
     | "blockedBorders"
     | "roads"
@@ -209,6 +264,8 @@ export interface ResolvedManifest
     | "models"
     | "projection"
   > {
+  kind: MapKind;
+  lanes: [string, string][];
   projection: "flat" | "globe";
   models: PlacedModel[];
   provinces: (ManifestProvince & { id: string })[];
@@ -236,6 +293,21 @@ export function normaliseHex(value: unknown): string | null {
 /** Why a globe map that names a surround is loaded without it. */
 export function globeSurroundMessage(): string {
   return t`${MANIFEST_FILE}: a globe map does not use a surround, so files.surround is ignored.`;
+}
+
+/**
+ * The picture and the province image of a land map. The parser refuses a land
+ * map without both, so this throws only for a starmap, which has neither.
+ */
+export function landFiles(manifest: ResolvedManifest): {
+  picture: string;
+  provinces: string;
+} {
+  const { picture, provinces } = manifest.files;
+  if (picture === undefined || provinces === undefined) {
+    throw new Error(`The map "${manifest.id}" is not a land map.`);
+  }
+  return { picture, provinces };
 }
 
 /** The default id for a location: its name, lower case, joined by `-`. */
@@ -423,6 +495,50 @@ export function parseManifest(text: string): {
   }
   const sized = size.width > 0 && size.height > 0;
 
+  // A kind that is not known is reported once, and the keys that belong to one
+  // kind are then not held against the map.
+  let kind: ResolvedManifest["kind"] = "land";
+  if (d.kind === "space") {
+    kind = "space";
+  } else if (d.kind !== undefined && d.kind !== "land") {
+    field(
+      "kind",
+      (where) => t`${MANIFEST_FILE}: ${where} must be "land" or "space".`,
+    );
+  }
+  const land = d.kind === undefined || d.kind === "land";
+  const space = kind === "space";
+  /** A key that a starmap cannot use. */
+  const landOnly = (o: Obj, key: string, path = key) => {
+    if (!space || o[key] === undefined) return;
+    field(
+      path,
+      (where) =>
+        t`${MANIFEST_FILE}: ${where} is for a land map. This map is a starmap, so remove it.`,
+    );
+  };
+  /** A key that a land map cannot use. */
+  const spaceOnly = (path: string, present: boolean) => {
+    if (!land || !present) return;
+    field(
+      path,
+      (where) =>
+        t`${MANIFEST_FILE}: ${where} is for a starmap. This map is a land map, so remove it, or set "kind" to "space".`,
+    );
+  };
+  for (const key of [
+    "crossings",
+    "roads",
+    "blockedBorders",
+    "heightScale",
+    "towns",
+    "background",
+    "regions",
+  ]) {
+    landOnly(d, key);
+  }
+  spaceOnly("lanes", d.lanes !== undefined);
+
   const fileName = (o: Obj, key: string, required: boolean) => {
     const v = o[key];
     if (v === undefined && !required) return undefined;
@@ -444,10 +560,22 @@ export function parseManifest(text: string): {
     );
   }
 
-  const files: MapManifest["files"] = { picture: "", provinces: "" };
-  if (isObj(d.files)) {
-    files.picture = fileName(d.files, "picture", true) ?? "";
-    files.provinces = fileName(d.files, "provinces", true) ?? "";
+  const files: MapManifest["files"] = {};
+  if (space) {
+    // A starmap needs no files, and has no use for the ones a land map names.
+    if (isObj(d.files)) {
+      for (const key of ["picture", "provinces", "heightmap", "surround"]) {
+        landOnly(d.files, key, `files.${key}`);
+      }
+    } else if (d.files !== undefined) {
+      field(
+        "files",
+        (where) => t`${MANIFEST_FILE}: ${where} must be an object.`,
+      );
+    }
+  } else if (isObj(d.files)) {
+    files.picture = fileName(d.files, "picture", true);
+    files.provinces = fileName(d.files, "provinces", true);
     files.heightmap = fileName(d.files, "heightmap", false);
     const surround = d.files.surround;
     if (
@@ -725,9 +853,67 @@ export function parseManifest(text: string): {
     return undefined;
   };
 
+  /** A star's `star` object: one spectral type for each star in the system. */
+  const readStar = (
+    value: unknown,
+    label: string,
+  ): { spectral: string[] } | undefined => {
+    if (value === undefined) return undefined;
+    const path = `${label}.star`;
+    if (land) {
+      spaceOnly(path, true);
+      return undefined;
+    }
+    if (!isObj(value)) {
+      field(
+        path,
+        (where) =>
+          t`${MANIFEST_FILE}: ${where} must be an object such as ${exampleStar}.`,
+      );
+      return undefined;
+    }
+    const { spectral } = value;
+    if (!Array.isArray(spectral) || spectral.length === 0) {
+      field(
+        `${path}.spectral`,
+        (where) =>
+          t`${MANIFEST_FILE}: ${where} must be a list of at least one spectral type such as ${exampleSpectral}.`,
+      );
+      return undefined;
+    }
+    const before = errors.length;
+    spectral.forEach((entry, i) => {
+      const first =
+        typeof entry === "string" ? entry.trim().charAt(0).toUpperCase() : "";
+      if (first !== "" && SPECTRAL_LETTERS.includes(first)) return;
+      const letters = SPECTRAL_LETTERS.split("").join(", ");
+      field(
+        `${path}.spectral[${i}]`,
+        (where) =>
+          t`${MANIFEST_FILE}: ${where} must be text that starts with one of the letters ${letters}.`,
+      );
+    });
+    return errors.length > before
+      ? undefined
+      : { spectral: spectral as string[] };
+  };
+
   const provinces: ResolvedManifest["provinces"] = [];
   const colors = new Map<string, string>();
-  if (Array.isArray(d.provinces)) {
+  if (space) {
+    if (!Array.isArray(d.provinces) && d.provinces !== undefined) {
+      field(
+        "provinces",
+        (where) => t`${MANIFEST_FILE}: ${where} must be a list of provinces.`,
+      );
+    } else if (Array.isArray(d.provinces) && d.provinces.length > 0) {
+      field(
+        "provinces",
+        (where) =>
+          t`${MANIFEST_FILE}: ${where} must be empty or left out. A starmap has no provinces, so list its stars in locations.`,
+      );
+    }
+  } else if (Array.isArray(d.provinces)) {
     d.provinces.forEach((raw, i) => {
       const path = `provinces[${i}]`;
       if (!isObj(raw)) {
@@ -793,7 +979,12 @@ export function parseManifest(text: string): {
       const base = readLocation(raw, path);
       const label = base.name === "" ? path : `${path} ("${base.name}")`;
       const pos = readPoint(raw.pos, `${label}.pos`);
-      locations.push({ ...base, pos: pos ?? [0, 0] });
+      const star = readStar(raw.star, label);
+      locations.push({
+        ...base,
+        pos: pos ?? [0, 0],
+        ...(star ? { star } : {}),
+      });
     });
   } else if (d.locations !== undefined) {
     field(
@@ -905,7 +1096,18 @@ export function parseManifest(text: string): {
     );
   }
 
-  if (provinces.length + locations.length === 0 && Array.isArray(d.provinces)) {
+  if (space) {
+    if (locations.length === 0 && Array.isArray(d.locations ?? [])) {
+      field(
+        "locations",
+        (where) =>
+          t`${MANIFEST_FILE}: ${where} must list at least one star. A starmap has no provinces.`,
+      );
+    }
+  } else if (
+    provinces.length + locations.length === 0 &&
+    Array.isArray(d.provinces)
+  ) {
     field(
       "provinces",
       (where) =>
@@ -940,7 +1142,12 @@ export function parseManifest(text: string): {
     });
   }
 
-  const readPairs = (key: "crossings" | "blockedBorders" | "roads") => {
+  const pairKey = (a: string, b: string) =>
+    a < b ? `${a}\0${b}` : `${b}\0${a}`;
+  const seenLanes = new Set<string>();
+  const readPairs = (
+    key: "crossings" | "blockedBorders" | "roads" | "lanes",
+  ) => {
     const out: [string, string][] = [];
     const raw = d[key];
     if (raw === undefined) return out;
@@ -987,6 +1194,12 @@ export function parseManifest(text: string): {
         );
         return;
       }
+      // A lane listed twice, in either order, is one lane.
+      if (key === "lanes") {
+        const pair = pairKey(a, b);
+        if (seenLanes.has(pair)) return;
+        seenLanes.add(pair);
+      }
       out.push([a, b]);
     });
     return out;
@@ -994,9 +1207,8 @@ export function parseManifest(text: string): {
   const crossings = readPairs("crossings");
   const blockedBorders = readPairs("blockedBorders");
   const roads = readPairs("roads");
+  const lanes = readPairs("lanes");
 
-  const pairKey = (a: string, b: string) =>
-    a < b ? `${a}\0${b}` : `${b}\0${a}`;
   const blocked = new Set(blockedBorders.map(([a, b]) => pairKey(a, b)));
   for (const [list, word] of [
     [crossings, "crossing"],
@@ -1088,6 +1300,7 @@ export function parseManifest(text: string): {
   return {
     manifest: {
       formatVersion: 1,
+      kind,
       id,
       title,
       description,
@@ -1105,6 +1318,7 @@ export function parseManifest(text: string): {
       crossings,
       blockedBorders,
       roads,
+      lanes,
       models,
       warpath,
     },

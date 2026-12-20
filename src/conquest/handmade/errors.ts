@@ -93,10 +93,10 @@ export type HandmadeMapError =
       capitals: string[];
       message: string;
     }
-  /** A crossing, blocked border or road names a location that does not exist. */
+  /** A crossing, blocked border, road or lane names a location that does not exist. */
   | {
       code: "unknown-location";
-      list: "crossings" | "blockedBorders" | "roads";
+      list: "crossings" | "blockedBorders" | "roads" | "lanes";
       id: string;
       message: string;
     }

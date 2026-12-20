@@ -1,0 +1,74 @@
+{
+  "formatVersion": 1,
+  "kind": "space",
+  "id": "sample-six-stars",
+  "title": "Six Stars",
+  "description": "A small sample starmap: six stars joined by lanes, and a faction at each end.",
+  "game": { "shortname": "SF" },
+  "size": { "width": 1600, "height": 960 },
+  "factions": [
+    { "id": "sol", "name": "Solar Union", "color": "#d9a441" },
+    {
+      "id": "rim",
+      "name": "Rim Pact",
+      "color": "#3fa374",
+      "aggression": 0.4
+    }
+  ],
+  "playerFaction": "sol",
+  "locations": [
+    {
+      "name": "Helios",
+      "pos": [200, 480],
+      "owner": "sol",
+      "capital": true,
+      "star": { "spectral": ["G2 V"] }
+    },
+    {
+      "name": "Cinder",
+      "pos": [520, 220],
+      "owner": "sol",
+      "star": { "spectral": ["K5 V"] }
+    },
+    {
+      "name": "Marrow",
+      "pos": [520, 740],
+      "difficulty": 2,
+      "blurb": "A dim red star with a ring of wrecks.",
+      "star": { "spectral": ["M2 V"] }
+    },
+    {
+      "name": "Twin Anvil",
+      "pos": [880, 480],
+      "difficulty": 3,
+      "blurb": "Two stars that circle each other, with a lane through the gap.",
+      "star": { "spectral": ["A1 V", "DA2"] },
+      "warpath": { "kind": "shop" }
+    },
+    {
+      "name": "Vesper",
+      "pos": [1240, 240],
+      "owner": "rim",
+      "difficulty": 4,
+      "star": { "spectral": ["F8 V"] }
+    },
+    {
+      "name": "Farhold",
+      "pos": [1400, 640],
+      "owner": "rim",
+      "capital": true,
+      "difficulty": 5,
+      "star": { "spectral": ["B3 III"] }
+    }
+  ],
+  "lanes": [
+    ["helios", "cinder"],
+    ["helios", "marrow"],
+    ["cinder", "twin-anvil"],
+    ["marrow", "twin-anvil"],
+    ["twin-anvil", "vesper"],
+    ["twin-anvil", "farhold"],
+    ["vesper", "farhold"]
+  ],
+  "warpath": { "start": "helios", "goal": "farhold" }
+}

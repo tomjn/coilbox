@@ -603,3 +603,69 @@ describe("a map with a scenario location", () => {
     expect(hoisted.discard).toHaveBeenCalledWith({ token: "tok-1" });
   });
 });
+
+describe("a starmap", () => {
+  const starmap = readFileSync(
+    fileURLToPath(
+      new URL(
+        "../../../docs/examples/handmade-starmap/map.json",
+        import.meta.url,
+      ),
+    ),
+    "utf8",
+  );
+  const starItem = () =>
+    item({
+      folder: "sample-six-stars",
+      manifest: starmap,
+      files: ["map.json"],
+    });
+
+  it("is listed as space, with no picture", async () => {
+    hoisted.list.mockResolvedValue({ items: [starItem(), item()] });
+    const { maps, unreadable } = await listHandmadeMaps();
+    expect(unreadable).toEqual([]);
+    expect(maps.map((m) => [m.id, m.kind])).toEqual([
+      ["sample-six-stars", "space"],
+      ["sample-two-shores", "land"],
+    ]);
+    expect(maps[0].pictureUrl).toBeUndefined();
+    expect(maps[1].pictureUrl).toBeDefined();
+  });
+
+  it("loads with no images decoded", async () => {
+    hoisted.list.mockResolvedValue({ items: [starItem()] });
+    const result = await loadHandmadeMap("sample-six-stars");
+    if (!result.ok) throw new Error(JSON.stringify(result.errors));
+    expect(result.doc.terrain).toBeUndefined();
+    expect(result.doc.nodes).toHaveLength(6);
+    expect(result.doc.links).toHaveLength(7);
+  });
+
+  it("imports from a zip that holds only its map.json", async () => {
+    hoisted.stage.mockResolvedValue(
+      staged({
+        id: "sample-six-stars",
+        manifest: starmap,
+        files: ["map.json"],
+      }),
+    );
+    hoisted.commit.mockResolvedValue({
+      status: "installed",
+      id: "sample-six-stars",
+    });
+    hoisted.list.mockResolvedValue({ items: [starItem()] });
+    const result = await importHandmadeMap("/tmp/stars.zip");
+    expect(result).toMatchObject({
+      status: "imported",
+      id: "sample-six-stars",
+    });
+  });
+
+  it("is not found by a picture when a model file is looked up", async () => {
+    hoisted.list.mockResolvedValue({ items: [starItem()] });
+    expect(await handmadeMapFileUrls("coilbox://localhost/none.png")).toBe(
+      undefined,
+    );
+  });
+});

@@ -3706,6 +3706,14 @@ msgid "{MANIFEST_FILE}: {where} is empty, and the map needs at least one locatio
 msgstr "{MANIFEST_FILE}: {where} is empty, and the map needs at least one location."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} is for a land map. This map is a starmap, so remove it."
+msgstr "{MANIFEST_FILE}: {where} is for a land map. This map is a starmap, so remove it."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so remove it, or set \"kind\" to \"space\"."
+msgstr "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so remove it, or set \"kind\" to \"space\"."
+
+#: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} is needed, because the name has no letters or digits to make one from."
 msgstr "{MANIFEST_FILE}: {where} is needed, because the name has no letters or digits to make one from."
 
@@ -3734,6 +3742,10 @@ msgid "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
 msgstr "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be \"land\" or \"space\"."
+msgstr "{MANIFEST_FILE}: {where} must be \"land\" or \"space\"."
+
+#: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be {MANIFEST_FORMAT_VERSION}."
 msgstr "{MANIFEST_FILE}: {where} must be {MANIFEST_FORMAT_VERSION}."
 
@@ -3744,6 +3756,10 @@ msgstr "{MANIFEST_FILE}: {where} must be a colour such as #cc3333."
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be a colour such as #ffffff."
 msgstr "{MANIFEST_FILE}: {where} must be a colour such as #ffffff."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be a list of at least one spectral type such as {exampleSpectral}."
+msgstr "{MANIFEST_FILE}: {where} must be a list of at least one spectral type such as {exampleSpectral}."
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be a list of models."
@@ -3826,6 +3842,10 @@ msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleSize}."
 msgstr "{MANIFEST_FILE}: {where} must be an object such as {exampleSize}."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleStar}."
+msgstr "{MANIFEST_FILE}: {where} must be an object such as {exampleStar}."
+
+#: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleWarpath}."
 msgstr "{MANIFEST_FILE}: {where} must be an object such as {exampleWarpath}."
 
@@ -3834,8 +3854,16 @@ msgid "{MANIFEST_FILE}: {where} must be an object."
 msgstr "{MANIFEST_FILE}: {where} must be an object."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no provinces, so list its stars in locations."
+msgstr "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no provinces, so list its stars in locations."
+
+#: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be text and cannot be empty."
 msgstr "{MANIFEST_FILE}: {where} must be text and cannot be empty."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be text that starts with one of the letters {letters}."
+msgstr "{MANIFEST_FILE}: {where} must be text that starts with one of the letters {letters}."
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be text."
@@ -3868,6 +3896,10 @@ msgstr "{MANIFEST_FILE}: {where} must have at least one faction the player can p
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must list at least one faction."
 msgstr "{MANIFEST_FILE}: {where} must list at least one faction."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must list at least one star. A starmap has no provinces."
+msgstr "{MANIFEST_FILE}: {where} must list at least one star. A starmap has no provinces."
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must map option names to text values."
@@ -8592,6 +8624,10 @@ msgstr "a Warpath run"
 #: src/conquest/handmade/read.ts
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with a crossing or a road in {MANIFEST_FILE}, or paint the land between them so it touches."
 msgstr "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with a crossing or a road in {MANIFEST_FILE}, or paint the land between them so it touches."
+
+#: src/conquest/handmade/read.ts
+msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
+msgstr "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 
 #: src/lego/animPresets.ts
 msgid "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
@@ -46405,6 +46441,14 @@ msgstr "the spool is not JSON: {detail}"
 #: src/blueprint/widget.ts
 msgid "the spool is version {found}, and this coilbox reads version {VERSION}"
 msgstr "the spool is version {found}, and this coilbox reads version {VERSION}"
+
+#: src/conquest/handmade/read.ts
+msgid "The star {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a lane in {MANIFEST_FILE}."
+msgstr "The star {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a lane in {MANIFEST_FILE}."
+
+#: src/conquest/handmade/read.ts
+msgid "The star {who} cannot be reached from the rest of the map. No lane joins it. Add a lane to it in {MANIFEST_FILE}."
+msgstr "The star {who} cannot be reached from the rest of the map. No lane joins it. Add a lane to it in {MANIFEST_FILE}."
 
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "The stars never change. The seed sets the factions, where your enemies start, and which maps each system is fought on."

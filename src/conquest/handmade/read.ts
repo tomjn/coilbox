@@ -27,6 +27,7 @@ import { handmadeMapFingerprint } from "./fingerprint";
 import {
   describeProvince,
   globeSurroundMessage,
+  landFiles,
   MANIFEST_FILE,
   parseManifest,
   type ResolvedManifest,
@@ -65,10 +66,13 @@ export function missingFileMessage(
 export interface HandmadeMapInput {
   /** The text of `map.json`, as read from the folder. */
   manifest: string;
-  /** The province image, decoded. */
-  provinces: ProvincePixels;
-  /** The size of the map picture in pixels. Its pixels are not needed. */
-  picture: { width: number; height: number };
+  /** The province image, decoded. A land map needs it, a starmap has none. */
+  provinces?: ProvincePixels;
+  /**
+   * The size of the map picture in pixels. Its pixels are not needed. A land
+   * map needs it, a starmap has none.
+   */
+  picture?: { width: number; height: number };
   /** The size of the heightmap in pixels, when the map has one. */
   heightmap?: ImageSize;
   /**
@@ -118,37 +122,68 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
   const { manifest, errors, warnings = [] } = parseManifest(input.manifest);
   if (!manifest) return { ok: false, errors };
 
+  const space = manifest.kind === "space";
   const { provinces: image, picture } = input;
-  if (image.width !== picture.width || image.height !== picture.height) {
-    const provincesFile = manifest.files.provinces;
-    const pictureFile = manifest.files.picture;
-    const provincesWidth = image.width;
-    const provincesHeight = image.height;
-    const pictureWidth = picture.width;
-    const pictureHeight = picture.height;
-    errors.push({
-      code: "size-mismatch",
-      provinces: { width: image.width, height: image.height },
-      picture: { width: picture.width, height: picture.height },
-      message: t`The province image "${provincesFile}" is ${provincesWidth} by ${provincesHeight} pixels and the map picture "${pictureFile}" is ${pictureWidth} by ${pictureHeight}. They must be the same size.`,
-    });
+  if (!space && !(image && picture)) {
+    const { picture: pictureFile, provinces: provincesFile } =
+      landFiles(manifest);
+    const missing: HandmadeMapError[] = [];
+    if (!image) {
+      missing.push({
+        code: "file-missing",
+        file: provincesFile,
+        message: missingFileMessage("province image", provincesFile),
+      });
+    }
+    if (!picture) {
+      missing.push({
+        code: "file-missing",
+        file: pictureFile,
+        message: missingFileMessage("picture", pictureFile),
+      });
+    }
+    return { ok: false, errors: missing };
   }
+  /** The images of a land map. A starmap has none, and ignores any it is given. */
+  const land = !space && image && picture ? { image, picture } : undefined;
 
-  const url = (what: "picture" | "heightmap", file: string): string => {
-    const found = input.urlFor(file);
-    if (found !== undefined) return found;
-    errors.push({
-      code: "file-missing",
-      file,
-      message: missingFileMessage(what, file),
-    });
-    return "";
-  };
-  const pictureUrl = url("picture", manifest.files.picture);
-  const heightmapUrl =
-    manifest.files.heightmap === undefined
-      ? undefined
-      : url("heightmap", manifest.files.heightmap);
+  let pictureUrl = "";
+  let heightmapUrl: string | undefined;
+  if (land) {
+    if (
+      land.image.width !== land.picture.width ||
+      land.image.height !== land.picture.height
+    ) {
+      const { picture: pictureFile, provinces: provincesFile } =
+        landFiles(manifest);
+      const provincesWidth = land.image.width;
+      const provincesHeight = land.image.height;
+      const pictureWidth = land.picture.width;
+      const pictureHeight = land.picture.height;
+      errors.push({
+        code: "size-mismatch",
+        provinces: { width: land.image.width, height: land.image.height },
+        picture: { width: land.picture.width, height: land.picture.height },
+        message: t`The province image "${provincesFile}" is ${provincesWidth} by ${provincesHeight} pixels and the map picture "${pictureFile}" is ${pictureWidth} by ${pictureHeight}. They must be the same size.`,
+      });
+    }
+
+    const url = (what: "picture" | "heightmap", file: string): string => {
+      const found = input.urlFor(file);
+      if (found !== undefined) return found;
+      errors.push({
+        code: "file-missing",
+        file,
+        message: missingFileMessage(what, file),
+      });
+      return "";
+    };
+    pictureUrl = url("picture", landFiles(manifest).picture);
+    heightmapUrl =
+      manifest.files.heightmap === undefined
+        ? undefined
+        : url("heightmap", manifest.files.heightmap);
+  }
 
   manifest.models.forEach((placed, i) => {
     if (!("file" in placed.model)) return;
@@ -161,43 +196,48 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
     });
   });
 
-  const key = input.cache ? traceCacheKey(input.manifest, image) : "";
-  let traced: TracedMap | undefined = input.cache?.get(key);
-  if (!traced) {
-    traced = traceProvinces({
-      image,
-      colors: manifest.provinces.map((p) => p.color),
-      background: manifest.background,
-    });
-    input.cache?.set(key, traced);
-  }
-
+  // A starmap has no province image to trace. Its lanes are trusted unless one
+  // names an unknown star.
   let traceTrusted = !errors.some((e) => e.code === "unknown-location");
-  for (const region of traced.unlisted) {
-    traceTrusted = false;
-    const { color, x, y } = region;
-    errors.push({
-      code: "color-not-listed",
-      ...region,
-      message: t`The province image has the colour ${color} at pixel ${x}, ${y} (counted from the top left), but ${MANIFEST_FILE} lists no province with that colour. Add a province for it, or repaint the area.`,
+  let traced: TracedMap | undefined;
+  if (land) {
+    const key = input.cache ? traceCacheKey(input.manifest, land.image) : "";
+    traced = input.cache?.get(key);
+    if (!traced) {
+      traced = traceProvinces({
+        image: land.image,
+        colors: manifest.provinces.map((p) => p.color),
+        background: manifest.background,
+      });
+      input.cache?.set(key, traced);
+    }
+    for (const region of traced.unlisted) {
+      traceTrusted = false;
+      const { color, x, y } = region;
+      errors.push({
+        code: "color-not-listed",
+        ...region,
+        message: t`The province image has the colour ${color} at pixel ${x}, ${y} (counted from the top left), but ${MANIFEST_FILE} lists no province with that colour. Add a province for it, or repaint the area.`,
+      });
+    }
+    const shapes = traced.provinces;
+    manifest.provinces.forEach((p, i) => {
+      if (shapes[i]) return;
+      traceTrusted = false;
+      const province = describeProvince(p.name, p.color);
+      errors.push({
+        code: "province-not-painted",
+        id: p.id,
+        name: p.name,
+        color: p.color,
+        message: t`The province ${province} is listed in ${MANIFEST_FILE}, but its colour is not painted anywhere on the province image. Check the colour matches exactly.`,
+      });
     });
   }
-  manifest.provinces.forEach((p, i) => {
-    if (traced.provinces[i]) return;
-    traceTrusted = false;
-    const province = describeProvince(p.name, p.color);
-    errors.push({
-      code: "province-not-painted",
-      id: p.id,
-      name: p.name,
-      color: p.color,
-      message: t`The province ${province} is listed in ${MANIFEST_FILE}, but its colour is not painted anywhere on the province image. Check the colour matches exactly.`,
-    });
-  });
 
   // Pixels to map units.
-  const sx = manifest.size.width / image.width;
-  const sy = manifest.size.height / image.height;
+  const sx = land ? manifest.size.width / land.image.width : 1;
+  const sy = land ? manifest.size.height / land.image.height : 1;
 
   const battleOf = (battle: NodeBattleSpec | undefined): NodeBattleSpec =>
     battle ?? { mapName: BLANK_BATTLE_MAP };
@@ -278,7 +318,7 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
   /** How each location is named in a message, by id. */
   const described = new Map<string, string>();
   manifest.provinces.forEach((p, i) => {
-    const shape = traced.provinces[i];
+    const shape = traced?.provinces[i];
     described.set(p.id, describeProvince(p.name, p.color));
     const scenario = scenarioOf(p);
     if (!shape) return;
@@ -313,45 +353,54 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
       blurb: l.blurb,
       battle: scenario ? scenarioBattle(scenario) : battleOf(l.battle),
       scenario,
+      ...(l.star ? { star: { spectral: [...l.star.spectral] } } : {}),
     });
   }
 
   // Neighbours from the paint, then the manifest's changes to them. A road or
-  // a crossing along an open border renames that link and does not add one.
-  const kinds = new Map<string, [string, string, LinkKind]>();
-  for (const [a, b] of traced.borders) {
-    const pa = manifest.provinces[a].id;
-    const pb = manifest.provinces[b].id;
-    kinds.set(pairKey(pa, pb), [pa, pb, "border"]);
-  }
+  // a crossing along an open border renames that link and does not add one. A
+  // starmap has only its lanes.
+  let linkKinds: [string, string, LinkKind][] | undefined;
   const blockedBorders: [string, string][] = [];
-  for (const [a, b] of manifest.blockedBorders) {
-    if (kinds.delete(pairKey(a, b))) {
-      blockedBorders.push([a, b]);
-      continue;
+  if (traced) {
+    const kinds = new Map<string, [string, string, LinkKind]>();
+    for (const [a, b] of traced.borders) {
+      const pa = manifest.provinces[a].id;
+      const pb = manifest.provinces[b].id;
+      kinds.set(pairKey(pa, pb), [pa, pb, "border"]);
     }
-    const painted = (id: string) => nodes.some((n) => n.id === id && n.outline);
-    // An unpainted province already has its own error.
-    if (!traceTrusted && !(painted(a) && painted(b))) continue;
-    const first = described.get(a) ?? a;
-    const second = described.get(b) ?? b;
-    errors.push({
-      code: "blocked-border-not-touching",
-      a,
-      b,
-      message: t`${MANIFEST_FILE} blocks the border between ${first} and ${second}, but they do not touch on the province image.`,
-    });
+    for (const [a, b] of manifest.blockedBorders) {
+      if (kinds.delete(pairKey(a, b))) {
+        blockedBorders.push([a, b]);
+        continue;
+      }
+      const painted = (id: string) =>
+        nodes.some((n) => n.id === id && n.outline);
+      // An unpainted province already has its own error.
+      if (!traceTrusted && !(painted(a) && painted(b))) continue;
+      const first = described.get(a) ?? a;
+      const second = described.get(b) ?? b;
+      errors.push({
+        code: "blocked-border-not-touching",
+        a,
+        b,
+        message: t`${MANIFEST_FILE} blocks the border between ${first} and ${second}, but they do not touch on the province image.`,
+      });
+    }
+    for (const [a, b] of manifest.crossings) {
+      kinds.set(pairKey(a, b), [a, b, "crossing"]);
+    }
+    for (const [a, b] of manifest.roads) {
+      kinds.set(pairKey(a, b), [a, b, "road"]);
+    }
+    linkKinds = [...kinds.values()];
   }
-  for (const [a, b] of manifest.crossings) {
-    kinds.set(pairKey(a, b), [a, b, "crossing"]);
-  }
-  for (const [a, b] of manifest.roads) {
-    kinds.set(pairKey(a, b), [a, b, "road"]);
-  }
-  const linkKinds = [...kinds.values()];
+  const links: [string, string][] = linkKinds
+    ? linkKinds.map(([a, b]): [string, string] => [a, b])
+    : manifest.lanes.map(([a, b]): [string, string] => [a, b]);
 
   if (traceTrusted) {
-    for (const stranded of findUnreachable(nodes, linkKinds)) {
+    for (const stranded of findUnreachable(nodes, links)) {
       const node = stranded.node;
       const who = described.get(node.id) ?? node.id;
       const painted = Boolean(node.outline);
@@ -360,7 +409,11 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
         .join(", ");
       const isolated = stranded.group.length === 0;
       let message: string;
-      if (painted) {
+      if (space) {
+        message = isolated
+          ? t`The star ${who} cannot be reached from the rest of the map. No lane joins it. Add a lane to it in ${MANIFEST_FILE}.`
+          : t`The star ${who} cannot be reached from the rest of the map. It is joined only to ${joined}. Add a lane in ${MANIFEST_FILE}.`;
+      } else if (painted) {
         message = isolated
           ? t`The province ${who} cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in ${MANIFEST_FILE}, or paint it so it touches a neighbour.`
           : t`The province ${who} cannot be reached from the rest of the map. It is joined only to ${joined}. Add a crossing or a road in ${MANIFEST_FILE}, or paint it so it touches a neighbour.`;
@@ -382,7 +435,6 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
   // The same route a run takes, so a map the reader accepts is one a run can
   // cross. It fails today only when the start or the goal is cut off from the
   // other, which is reported above as well.
-  const links = linkKinds.map(([a, b]): [string, string] => [a, b]);
   const { warpath } = manifest;
   if (warpath && traceTrusted) {
     try {
@@ -395,14 +447,18 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
         code: "warpath-route",
         startId: warpath.start,
         goalId: warpath.goal,
-        message: t`A Warpath run cannot get from the start ${start} to the goal ${goal}. Join them with a crossing or a road in ${MANIFEST_FILE}, or paint the land between them so it touches.`,
+        message: space
+          ? t`A Warpath run cannot get from the start ${start} to the goal ${goal}. Join them with lanes in ${MANIFEST_FILE}.`
+          : t`A Warpath run cannot get from the start ${start} to the goal ${goal}. Join them with a crossing or a road in ${MANIFEST_FILE}, or paint the land between them so it touches.`,
       });
     }
   }
 
   if (errors.length > 0) return { ok: false, errors };
 
-  const surround = readSurround(manifest, input);
+  const surround = land
+    ? readSurround(manifest, input, land.picture)
+    : { warnings: [] as HandmadeMapError[], urls: undefined };
   warnings.push(...surround.warnings);
 
   const warpathKinds: Record<string, MapRunKind> = {};
@@ -424,19 +480,24 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
     factions: manifest.factions.map(({ playable: _playable, ...f }) => f),
     nodes,
     links,
-    terrain: {
-      image: pictureUrl,
-      heightmap: heightmapUrl,
-      ...(surround.urls ? { surround: surround.urls } : {}),
-      width: manifest.size.width,
-      height: manifest.size.height,
-      heightScale: manifest.heightScale,
-      projection: manifest.projection,
-    },
-    linkKinds,
-    blockedBorders: blockedBorders.length > 0 ? blockedBorders : undefined,
+    ...(land
+      ? {
+          terrain: {
+            image: pictureUrl,
+            heightmap: heightmapUrl,
+            ...(surround.urls ? { surround: surround.urls } : {}),
+            width: manifest.size.width,
+            height: manifest.size.height,
+            heightScale: manifest.heightScale,
+            projection: manifest.projection,
+          },
+          linkKinds,
+          blockedBorders:
+            blockedBorders.length > 0 ? blockedBorders : undefined,
+        }
+      : {}),
     models: manifest.models.length > 0 ? manifest.models : undefined,
-    theme: { skin: "theatre" },
+    theme: { skin: space ? "galaxy" : "theatre" },
     ...(warpath
       ? {
           warpath: {
@@ -470,6 +531,7 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
 function readSurround(
   manifest: ResolvedManifest,
   input: HandmadeMapInput,
+  mapPicture: ImageSize,
 ): {
   urls?: { image: string; heightmap: string };
   warnings: HandmadeMapError[];
@@ -510,7 +572,7 @@ function readSurround(
   const heightmap = check(files.heightmap, input.surround?.heightmap);
   if (!picture || !heightmap || !input.heightmap) return { warnings };
   const fit = surroundFit(
-    { picture: input.picture, heightmap: input.heightmap },
+    { picture: mapPicture, heightmap: input.heightmap },
     { picture: picture.size, heightmap: heightmap.size },
   );
   if ("wrong" in fit) {
@@ -566,7 +628,7 @@ function readScenarioFile(
  */
 function findUnreachable(
   nodes: GalaxyNode[],
-  links: [string, string, LinkKind][],
+  links: [string, string][],
 ): { node: GalaxyNode; group: string[] }[] {
   const next = new Map<string, string[]>(nodes.map((n) => [n.id, []]));
   for (const [a, b] of links) {

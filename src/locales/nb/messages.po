@@ -4476,6 +4476,14 @@ msgid "{MANIFEST_FILE}: {where} is empty, and the map needs at least one locatio
 msgstr "{MANIFEST_FILE}: {where} er tom, og kartet trenger minst ett sted."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} is for a land map. This map is a starmap, so remove it."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so remove it, or set \"kind\" to \"space\"."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} is needed, because the name has no letters or digits to make one from."
 msgstr "{MANIFEST_FILE}: {where} trengs, fordi navnet ikke har bokstaver eller sifre å lage en av."
@@ -4510,6 +4518,10 @@ msgid "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
 msgstr ""
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be \"land\" or \"space\"."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be {MANIFEST_FORMAT_VERSION}."
 msgstr "{MANIFEST_FILE}: {where} må være {MANIFEST_FORMAT_VERSION}."
@@ -4523,6 +4535,10 @@ msgstr "{MANIFEST_FILE}: {where} må være en farge, for eksempel #cc3333."
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be a colour such as #ffffff."
 msgstr "{MANIFEST_FILE}: {where} må være en farge, for eksempel #ffffff."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be a list of at least one spectral type such as {exampleSpectral}."
+msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4625,6 +4641,10 @@ msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleSize}."
 msgstr "{MANIFEST_FILE}: {where} må være et objekt, for eksempel {exampleSize}."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleStar}."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleWarpath}."
 msgstr "{MANIFEST_FILE}: {where} må være et objekt, for eksempel {exampleWarpath}."
@@ -4635,9 +4655,17 @@ msgid "{MANIFEST_FILE}: {where} must be an object."
 msgstr "{MANIFEST_FILE}: {where} må være et objekt."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no provinces, so list its stars in locations."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be text and cannot be empty."
 msgstr "{MANIFEST_FILE}: {where} må være tekst og kan ikke være tom."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be text that starts with one of the letters {letters}."
+msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4678,6 +4706,10 @@ msgstr "{MANIFEST_FILE}: {where} må ha minst én fraksjon spilleren kan velge."
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must list at least one faction."
 msgstr "{MANIFEST_FILE}: {where} må oppgi minst én fraksjon."
+
+#: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must list at least one star. A starmap has no provinces."
+msgstr ""
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -10470,6 +10502,10 @@ msgstr "et Krigsstien-tokt"
 #, fuzzy
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with a crossing or a road in {MANIFEST_FILE}, or paint the land between them so it touches."
 msgstr "Et Krigsstien-tokt kan ikke komme fra starten {start} til målet {goal}. Koble dem sammen med en overgang eller en vei i {MANIFEST_FILE}, eller mal landet mellom dem så det henger sammen."
+
+#: src/conquest/handmade/read.ts
+msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -56005,6 +56041,14 @@ msgstr "spoolen er ikke JSON: {detail}"
 #, fuzzy
 msgid "the spool is version {found}, and this coilbox reads version {VERSION}"
 msgstr "spoolen er versjon {found}, og denne coilbox leser versjon {VERSION}"
+
+#: src/conquest/handmade/read.ts
+msgid "The star {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a lane in {MANIFEST_FILE}."
+msgstr ""
+
+#: src/conquest/handmade/read.ts
+msgid "The star {who} cannot be reached from the rest of the map. No lane joins it. Add a lane to it in {MANIFEST_FILE}."
+msgstr ""
 
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
