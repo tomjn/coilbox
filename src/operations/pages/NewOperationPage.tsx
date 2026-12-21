@@ -50,6 +50,30 @@ type Source = "generate" | "play" | "draw";
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
+ * How long Begin waits for the preview's picture to be saved before it opens
+ * the map. A choice, not a measurement: long enough for a normal save, short
+ * enough that a slow one never holds the player on the page. The map page
+ * takes a picture itself when it opens without one.
+ */
+const PICTURE_WAIT_MS = 2000;
+
+/** Wait for `saving`, but never for longer than `ms`. It never rejects. */
+async function waitUpTo(
+  saving: Promise<void> | undefined,
+  ms: number,
+): Promise<void> {
+  if (!saving) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    saving.catch(() => {}),
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, ms);
+    }),
+  ]);
+  clearTimeout(timer);
+}
+
+/**
  * New operation (issue #6369): every option of a conquest or a warpath on the
  * left and a 3D preview of the map they make filling the rest. Begin makes the
  * map, starts the conquest or run and opens it, in one step. The Generate a map
@@ -201,7 +225,8 @@ export default function NewOperationPage() {
     if (!game) return;
     setBusy(true);
     setError(null);
-    // Drawn now, while the preview is still on the page.
+    // Drawn now, while the preview is still on the page. Begin is off while the
+    // preview is stale, so this is a picture of the map being made.
     const keep = capture ? startOperationPicture(capture) : null;
     let doc: Awaited<ReturnType<typeof conquest.createMap>>;
     try {
@@ -225,7 +250,9 @@ export default function NewOperationPage() {
       setBusy(false);
       return;
     }
-    void keep?.(`conquest:${doc.id}`);
+    // Saved before the map page opens, so its own first-open read finds this
+    // picture and does not race the save.
+    await waitUpTo(keep?.(`conquest:${doc.id}`), PICTURE_WAIT_MS);
     navigate(`/operations/conquest/${encodeURIComponent(doc.id)}`);
   };
 
@@ -233,14 +260,17 @@ export default function NewOperationPage() {
     if (!game) return;
     setBusy(true);
     setError(null);
-    const keep = capture ? startOperationPicture(capture) : null;
+    // The run is made from the options, but the picture is the preview's, so a
+    // preview that is behind the options is not kept.
+    const keep =
+      capture && !warpath.previewStale ? startOperationPicture(capture) : null;
     const started = await warpath.startRun(runId);
     if (!started) {
       setBusy(false);
       return;
     }
     sg.remember(game);
-    void keep?.(`warpath:${runId}`);
+    await waitUpTo(keep?.(`warpath:${runId}`), PICTURE_WAIT_MS);
     navigate(`/operations/warpath/${encodeURIComponent(runId)}`);
   };
 
@@ -268,7 +298,13 @@ export default function NewOperationPage() {
   );
 
   const begin = mode === "conquest" ? beginConquest : beginWarpath;
-  const conquestReady = generating && conquest.ready;
+  // The faction and the picture both come from the preview, so Begin waits for
+  // one that matches the options, and is off when they cannot be built.
+  const conquestReady =
+    generating &&
+    conquest.ready &&
+    !conquest.previewStale &&
+    !conquest.previewFailed;
   const warpathReady = warpath.canGenerate && !warpath.gameLoading;
   const canBegin =
     !busy &&
@@ -413,11 +449,16 @@ export default function NewOperationPage() {
                     ? t`Starting…`
                     : mode === "warpath" && warpath.gameLoading
                       ? t`Loading game data…`
-                      : mode === "conquest"
-                        ? source === "play"
-                          ? t`Open map`
-                          : t`Begin conquest`
-                        : t`Begin warpath`}
+                      : mode === "conquest" &&
+                          generating &&
+                          conquest.canPreview &&
+                          conquest.previewStale
+                        ? t`Building the map…`
+                        : mode === "conquest"
+                          ? source === "play"
+                            ? t`Open map`
+                            : t`Begin conquest`
+                          : t`Begin warpath`}
                 </Button>
               </div>
             )}

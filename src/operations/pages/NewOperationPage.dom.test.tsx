@@ -179,7 +179,17 @@ vi.mock("./components/newOperation/ConquestPreview", () => ({
   },
 }));
 vi.mock("./components/newOperation/WarpathPreview", () => ({
-  WarpathPreview: () => null,
+  WarpathPreview: ({
+    captureRef,
+  }: {
+    captureRef: (c: { capture: typeof h.capture } | null) => void;
+  }) => {
+    useEffect(() => {
+      captureRef({ capture: h.capture });
+      return () => captureRef(null);
+    }, [captureRef]);
+    return null;
+  },
 }));
 
 import NewOperationPage from "./NewOperationPage";
@@ -452,9 +462,22 @@ describe("New operation: Begin a conquest", () => {
     await begin();
     await screen.findByText("The conquest opened");
     expect(h.capture).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(h.pictures).toHaveLength(1));
+    // Saved before the map page opens, so its first read finds it.
+    expect(h.pictures).toHaveLength(1);
     expect(h.pictures[0].key).toBe(`conquest:${h.saved[0].id}`);
   });
+
+  it("opens the map without waiting for ever on a picture that never arrives", async () => {
+    h.capture.mockImplementation(() => new Promise<Blob>(() => {}));
+    show("?mode=conquest");
+    press(/Generate a world/);
+    await begin();
+    await screen.findByText("The conquest opened", {}, { timeout: 5000 });
+    expect(h.pictures).toHaveLength(0);
+    h.capture.mockImplementation(
+      async () => new Blob(["x"], { type: "image/jpeg" }),
+    );
+  }, 10000);
 });
 
 describe("New operation: Begin a warpath", () => {
@@ -488,6 +511,40 @@ describe("New operation: Begin a warpath", () => {
       settings: { seed: number };
     };
     expect(run.settings.seed).toBe(4242);
+  });
+
+  it("saves the preview's picture as the run's, once the preview matches the options", async () => {
+    show("?mode=warpath");
+    press(/Generate a world/);
+    // The run preview is built a moment after the page has been still.
+    await new Promise((r) => setTimeout(r, 600));
+    await act(async () => {
+      press("Begin warpath");
+    });
+    await screen.findByText("The run opened");
+    expect(h.capture).toHaveBeenCalledTimes(1);
+    expect(h.pictures[0].key).toMatch(/^warpath:run-/);
+  });
+
+  it("does not keep the preview's picture while the preview is behind the options", async () => {
+    show("?mode=warpath");
+    press(/Generate a world/);
+    await new Promise((r) => setTimeout(r, 600));
+    fireEvent.change(screen.getByLabelText("Run seed"), {
+      target: { value: "777" },
+    });
+    // Pressed inside the wait before the next preview is built.
+    await act(async () => {
+      press("Begin warpath");
+    });
+    await screen.findByText("The run opened");
+    expect(h.capture).not.toHaveBeenCalled();
+    expect(h.pictures).toHaveLength(0);
+    // The run is still made from the options.
+    const run = h.saveRun.mock.calls[0][1] as unknown as {
+      settings: { seed: number };
+    };
+    expect(run.settings.seed).toBe(777);
   });
 
   it("keeps the player on the page with the reason when the run cannot be saved", async () => {

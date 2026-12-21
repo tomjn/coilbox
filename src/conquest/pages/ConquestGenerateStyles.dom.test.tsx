@@ -486,6 +486,31 @@ describe("New operation, generated conquest: the preview", () => {
   });
 });
 
+describe("New operation, generated conquest: Begin and a preview that is behind", () => {
+  it("is off until the land preview matches the options, so the faction and picture are the ones shown", async () => {
+    openForm();
+    choose(selectOffering("territories"), "cities");
+    await settle();
+    const begin = () =>
+      screen.getByRole("button", {
+        name: /Begin conquest|Building the map/,
+      }) as HTMLButtonElement;
+    expect(begin().textContent).toContain("Begin conquest");
+    expect(begin().disabled).toBe(false);
+
+    // A change leaves the old preview up for a moment. Begin waits for the new.
+    choose(selectOffering("3"), "3");
+    expect(begin().textContent).toContain("Building the map");
+    expect(begin().disabled).toBe(true);
+    fireEvent.click(begin());
+    expect(h.saved).toHaveLength(0);
+
+    await settle();
+    expect(begin().textContent).toContain("Begin conquest");
+    expect(begin().disabled).toBe(false);
+  });
+});
+
 describe("New operation, generated conquest: beginning", () => {
   for (const style of ["galaxy", "theatre", "cities", "territories"]) {
     it(`saves a ${style} map as the map the preview showed`, async () => {
@@ -520,6 +545,8 @@ describe("New operation, generated conquest: beginning", () => {
 describe("New operation, generated conquest: the world (issue #5950)", () => {
   const worldSelect = () => selectOffering("globe");
   const create = async () => {
+    // Begin waits for a preview that matches the options.
+    await settle();
     const before = builds().length;
     vi.useRealTimers();
     await act(async () => {

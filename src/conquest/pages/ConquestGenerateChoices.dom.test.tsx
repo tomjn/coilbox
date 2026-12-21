@@ -225,6 +225,17 @@ const fogOn = () =>
 /** Press Begin conquest and read the document it saved. */
 async function create() {
   vi.mocked(conquestSave).mockClear();
+  // Begin waits for a preview that matches the options, which a land style
+  // builds once the page has been still for a moment.
+  await waitFor(() =>
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Begin conquest",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(false),
+  );
   fireEvent.click(screen.getByRole("button", { name: "Begin conquest" }));
   await waitFor(() => expect(conquestSave).toHaveBeenCalled());
   const json = vi.mocked(conquestSave).mock.calls[0][0].json;
