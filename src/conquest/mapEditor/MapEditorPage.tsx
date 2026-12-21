@@ -66,6 +66,7 @@ import {
   moveModel,
   placeModel,
 } from "./models";
+import { PlaySetup } from "./PlaySetup";
 import { ProblemsButton } from "./ProblemsButton";
 import { editorWording } from "./problemWording";
 import { useMapEditing } from "./useMapEditing";
@@ -183,6 +184,8 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
   const editing = useMapEditing(id, initial);
   const { manifest, reading, undo, redo } = editing;
   const [selection, setSelection] = useState<StageSelection>(null);
+  // Closed until opened. Kept here so selecting a location does not close it.
+  const [playSetupOpen, setPlaySetupOpen] = useState(false);
   const [tool, setToolState] = useState<StageTool>("select");
   // The location the Link tool has chosen first, waiting for the second.
   const [linkFrom, setLinkFrom] = useState<string | null>(null);
@@ -585,7 +588,15 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
               onDelete={remove}
             />
           ) : (
-            <MapSettings id={id} editing={editing} />
+            <>
+              <MapSettings id={id} editing={editing} />
+              <PlaySetup
+                manifest={manifest}
+                editing={editing}
+                open={playSetupOpen}
+                onOpenChange={setPlaySetupOpen}
+              />
+            </>
           )}
         </aside>
       </div>

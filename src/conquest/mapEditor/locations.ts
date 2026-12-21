@@ -152,7 +152,7 @@ export function addLocation(
 }
 
 /** Change one location, wherever the manifest keeps it. */
-function update(
+export function update(
   manifest: ResolvedManifest,
   id: string,
   change: <L extends ManifestLocation>(location: L) => L,

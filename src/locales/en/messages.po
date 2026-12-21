@@ -9546,6 +9546,10 @@ msgstr "Add custom server"
 msgid "Add every replay in the list as filtered now"
 msgstr "Add every replay in the list as filtered now"
 
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Add faction"
+msgstr "Add faction"
+
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 msgid "Add feature"
 msgstr "Add feature"
@@ -9928,6 +9932,11 @@ msgstr "Against {named}"
 msgid "Against AI"
 msgstr "Against AI"
 
+#: src/conquest/mapEditor/FactionForm.tsx
+msgid "Aggression"
+msgstr "Aggression"
+
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/content/commandRates.ts
 #: src/content/pages/components/ReplayViewAs.tsx
 #: src/play/participantLabel.ts
@@ -11885,6 +11894,7 @@ msgstr "Basic"
 msgid "battle"
 msgstr "battle"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/chat/ConversationSidebar.tsx
@@ -13548,6 +13558,8 @@ msgstr "Cannot go"
 msgid "Cannot launch without unit data"
 msgstr "Cannot launch without unit data"
 
+#: src/conquest/mapEditor/FactionForm.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Capital"
 msgstr "Capital"
@@ -14247,6 +14259,10 @@ msgstr "Choose a glow map"
 msgid "Choose a grass map to see where grass grows."
 msgstr "Choose a grass map to see where grass grows."
 
+#: src/conquest/mapEditor/FactionForm.tsx
+msgid "Choose a location"
+msgstr "Choose a location"
+
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/placement/BlueprintOnMap.tsx
@@ -14399,6 +14415,14 @@ msgstr "Choose where to write the .sdd"
 #: src/onboarding/pages/registry.ts
 msgid "Choose your language"
 msgstr "Choose your language"
+
+#: src/conquest/mapEditor/FactionForm.tsx
+msgid "Chosen by difficulty"
+msgstr "Chosen by difficulty"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Chosen by the run"
+msgstr "Chosen by the run"
 
 #: src/scenario/pages/components/contents.ts
 #: src/scenario/pages/components/triggers.ts
@@ -15615,6 +15639,7 @@ msgid "colormap, held as one constant colour."
 msgstr "colormap, held as one constant colour."
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Colour"
@@ -17716,6 +17741,10 @@ msgstr "Default AI"
 msgid "Default damage"
 msgstr "Default damage"
 
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Default faction"
+msgstr "Default faction"
+
 #: src/home/config.ts
 msgid "Default layout"
 msgstr "Default layout"
@@ -18414,6 +18443,7 @@ msgid "Different weapon"
 msgstr "Different weapon"
 
 #: src/campaign/pages/components/RunDifficulty.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
@@ -19480,9 +19510,17 @@ msgstr "Edit {label} for {unitName}, now {nowShown}"
 msgid "Edit {mapTitle}"
 msgstr "Edit {mapTitle}"
 
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Edit {name}"
+msgstr "Edit {name}"
+
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Edit {ownedKey}"
 msgstr "Edit {ownedKey}"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Edit faction"
+msgstr "Edit faction"
 
 #: src/workshop/deliveryRoutes.ts
 msgid "Edit in place"
@@ -19580,6 +19618,7 @@ msgstr "Eight legs"
 msgid "Elapsed"
 msgstr "Elapsed"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -19935,6 +19974,7 @@ msgstr "Engine build"
 msgid "engine default"
 msgstr "engine default"
 
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/workshop/pages/components/UnitFieldRow.tsx
 msgid "Engine default"
 msgstr "Engine default"
@@ -20101,6 +20141,7 @@ msgstr "Even out"
 msgid "Evens out skill between teams."
 msgstr "Evens out skill between teams."
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 msgid "Event"
 msgstr "Event"
@@ -20209,6 +20250,10 @@ msgstr "Every line is unchecked in the roster."
 #: src/lego/pages/components/LoadoutPicker.tsx
 msgid "Every loadout"
 msgstr "Every loadout"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Every location {name} owns becomes neutral and stops being a capital."
+msgstr "Every location {name} owns becomes neutral and stops being a capital."
 
 #: src/content/pages/MapsPage.tsx
 msgid "Every map is installed."
@@ -20722,6 +20767,7 @@ msgstr "Faction logos"
 msgid "Faction logos were not sent. {0}"
 msgstr "Faction logos were not sent. {0}"
 
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/PlayerDossierPage.tsx
@@ -21241,6 +21287,10 @@ msgstr "First 5 minutes"
 #: src/content/achievements.ts
 msgid "First game"
 msgstr "First game"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "First in the list"
+msgstr "First in the list"
 
 #: src/content/achievements.ts
 msgid "First win"
@@ -29048,6 +29098,7 @@ msgstr "mysql program"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/MapRecords.tsx
@@ -29458,6 +29509,7 @@ msgstr "Nest the new collection under"
 msgid "Nest under"
 msgstr "Nest under"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/content/replayAnalysisEvents.ts
@@ -31481,6 +31533,7 @@ msgstr "none"
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/content/pages/components/ReplayStallsLane.tsx
 #: src/lego/builderFields.ts
 #: src/lego/pages/BuilderPage.tsx
@@ -33953,6 +34006,10 @@ msgstr "Own fall speed"
 msgid "Own file"
 msgstr "Own file"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Owner"
+msgstr "Owner"
+
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "Pack"
 msgstr "Pack"
@@ -34894,6 +34951,10 @@ msgstr "Play Open Annihilation"
 #: src/content/replayMapView/timelineKeys.ts
 msgid "Play or pause"
 msgstr "Play or pause"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Play setup"
+msgstr "Play setup"
 
 #: src/content/replayMapView/timelineKeys.ts
 msgid "Play the other way"
@@ -37278,6 +37339,7 @@ msgstr "Remove {mapTitle}?"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 #: src/skins/SkinsSettings.tsx
@@ -37302,6 +37364,7 @@ msgid "Remove {name} from the comparison"
 msgstr "Remove {name} from the comparison"
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -37338,6 +37401,10 @@ msgstr "Remove {unitLabel}"
 #: src/multiplayer/pages/HighlightsSettings.tsx
 msgid "Remove {w}"
 msgstr "Remove {w}"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Remove faction"
+msgstr "Remove faction"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Remove friend"
@@ -37535,6 +37602,7 @@ msgstr "Removing {name}…"
 
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Removing…"
 msgstr "Removing…"
@@ -38372,6 +38440,7 @@ msgstr "Revert {path} to the game's value"
 msgid "Review the disk diff"
 msgstr "Review the disk diff"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/runlite/pages/RunPage.tsx
 msgid "Reward"
@@ -38748,6 +38817,7 @@ msgid "Same name, different sizes"
 msgstr "Same name, different sizes"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #: src/content/pages/components/KeymapsPanel.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
@@ -40893,6 +40963,10 @@ msgstr "Shockwave propagation speed"
 msgid "Shoot at each piece"
 msgstr "Shoot at each piece"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Shop"
+msgstr "Shop"
+
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Shore"
 msgstr "Shore"
@@ -41277,6 +41351,7 @@ msgstr "Shrank {step}, now {size}."
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
 msgstr "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
 
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/pages/components/RunSetup.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/content/pages/components/ReplayBattles.tsx
@@ -46145,6 +46220,10 @@ msgstr "The playback still matched the recorded match exactly, so the events are
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "The playback took too long and was stopped."
 msgstr "The playback took too long and was stopped."
+
+#: src/conquest/mapEditor/FactionForm.tsx
+msgid "The player can pick this faction"
+msgstr "The player can pick this faction"
 
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "the players"
@@ -51537,9 +51616,17 @@ msgstr "Warpath complete"
 msgid "Warpath ended"
 msgstr "Warpath ended"
 
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Warpath goal"
+msgstr "Warpath goal"
+
 #: src/runlite/pages/RunListPage.tsx
 msgid "Warpath in progress"
 msgstr "Warpath in progress"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Warpath kind"
+msgstr "Warpath kind"
 
 #: src/career/pages/CareerPage.tsx
 msgid "warpath records"
@@ -51556,6 +51643,10 @@ msgstr "Warpath records could not be read. Warpath is not shown. {error}"
 #: src/home/continue.ts
 msgid "Warpath run"
 msgstr "Warpath run"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Warpath start"
+msgstr "Warpath start"
 
 #: src/content/pages/components/MapRecords.tsx
 msgid "was around {x}, {z}"

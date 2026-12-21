@@ -4,6 +4,8 @@
  * the editor, every change is checked and saved, undo puts a change back, a
  * failed save can be retried, and a problem picks its location.
  */
+
+import { DrawerHost, DrawerProvider } from "@picoframe/frame";
 import {
   act,
   cleanup,
@@ -136,12 +138,15 @@ function NewMapThenEditor() {
 
 function renderAt(path: string) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/new" element={<NewMapThenEditor />} />
-        <Route path="/map-editor/:id" element={<MapEditorPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <DrawerProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/new" element={<NewMapThenEditor />} />
+          <Route path="/map-editor/:id" element={<MapEditorPage />} />
+        </Routes>
+      </MemoryRouter>
+      <DrawerHost />
+    </DrawerProvider>,
   );
 }
 
@@ -1509,13 +1514,18 @@ describe("placed models", () => {
 describe("opened from a campaign", () => {
   const renderFromCampaign = (path: string) =>
     render(
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/map-editor/:id" element={<MapEditorPage />} />
-          <Route path="/campaign-builder/:id" element={<p>Campaign page</p>} />
-          <Route path="/conquest" element={<p>Conquest page</p>} />
-        </Routes>
-      </MemoryRouter>,
+      <DrawerProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/map-editor/:id" element={<MapEditorPage />} />
+            <Route
+              path="/campaign-builder/:id"
+              element={<p>Campaign page</p>}
+            />
+            <Route path="/conquest" element={<p>Conquest page</p>} />
+          </Routes>
+        </MemoryRouter>
+      </DrawerProvider>,
     );
 
   it("goes back to the campaign when the campaign parameter is present", async () => {
@@ -1532,6 +1542,23 @@ describe("opened from a campaign", () => {
       await screen.findByRole("link", { name: /Back to Conquest/ }),
     );
     expect(await screen.findByText("Conquest page")).toBeTruthy();
+  });
+
+  it("shows Play setup beside the map settings, and a location's play fields on a selection", async () => {
+    renderFromCampaign("/map-editor/deep");
+    const section = await screen.findByRole("button", { name: "Play setup" });
+    expect(section.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getByRole("heading", { name: "Map settings" })).toBeTruthy();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Location 1" }));
+    expect(
+      await screen.findByRole("heading", { name: "Location" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Play setup" })).toBeNull();
+    for (const name of ["Owner", "Difficulty", "Warpath kind"]) {
+      expect(screen.getByRole("combobox", { name })).toBeTruthy();
+    }
+    expect(screen.getByRole("checkbox", { name: "Capital" })).toBeTruthy();
   });
 
   it("starts the new map form on the game it is given", async () => {
