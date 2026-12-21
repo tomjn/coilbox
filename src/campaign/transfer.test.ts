@@ -531,7 +531,7 @@ describe("a campaign's hand-made map through export", () => {
     for (const value of bad) {
       for (const doc of [onMap(withMission()), onMap(withScenario())]) {
         const file = wrapCampaignForExport(doc, media);
-        (file.payload as Record<string, unknown>).mapFiles = value;
+        (file.payload as unknown as Record<string, unknown>).mapFiles = value;
         const parsed = parseCampaignExport(JSON.stringify(file));
         expect(parsed?.campaign.title, JSON.stringify(value)).toBe("Test");
         expect(parsed?.mapFiles, JSON.stringify(value)).toBeNull();
