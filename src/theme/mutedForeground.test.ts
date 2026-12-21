@@ -166,7 +166,7 @@ describe("secondary text on a plain surface, light scheme", () => {
 });
 
 describe("secondary text on a bg-primary/5 tint over a card, light scheme", () => {
-  // #1016: the treatment RunListPage gives the run you can resume. The tint moves
+  // #1016: the treatment the old Warpath list gave the run you can resume. The tint moves
   // with the accent, so every accent is a case, and the two animated accents make
   // every hue one.
   for (const [name, hue, sat, satText] of BASES) {

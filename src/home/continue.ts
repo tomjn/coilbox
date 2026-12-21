@@ -228,7 +228,7 @@ export type RunSummary = {
  *
  * One per source, not one per run. The rail shows at most three runners-up, and
  * three of your own Warpath runs is a worse answer than one of each thing you
- * were doing. `RunListPage` already badges exactly one run for the same reason.
+ * were doing. The Operations page already opens on exactly one operation for the same reason.
  *
  * Typed against {@link RunSummary}, the handful of fields it reads.
  */

@@ -59,6 +59,9 @@ const FORCED = [
   // the slate gradient it falls back to when it has none of those. All four are
   // dark, and the briefing card sits on top of them.
   "campaign/:id/:missionId: dark",
+  // The Operations page: the selected operation's picture fills it, under the
+  // same dark shading as Campaigns, with its text read against that.
+  "operations: dark",
   // The conquest galaxy: a starfield with a HUD over it, which has no light
   // version to draw.
   "conquest/:id: dark",

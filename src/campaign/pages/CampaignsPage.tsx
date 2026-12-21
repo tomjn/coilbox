@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { useLocation, useSearchParams } from "react-router";
+import { GameSwitcher } from "@/components/GameSwitcher";
 import { useImportParam } from "@/deeplink/useImportParam";
 import { useRecordHubImport } from "@/hub/imports";
 import { describeError } from "@/i18n/uiError";
@@ -48,11 +49,10 @@ import {
   selectionNotice,
   writeSelection,
 } from "../selection";
-import { campaignStatus } from "../status";
+import { campaignStatus, groupInProgress } from "../status";
 import { useCampaignArt } from "../useCampaignArt";
 import { CampaignShelf } from "./components/CampaignShelf";
 import { CampaignStage } from "./components/CampaignStage";
-import { GameSwitcher } from "./components/GameSwitcher";
 import { ProgressUnreadable } from "./components/ProgressUnreadable";
 import { ScenarioStage } from "./components/ScenarioStage";
 import { StageBackdrop } from "./components/StageBackdrop";
@@ -368,10 +368,15 @@ function Campaigns({
       {/* Lifted over the backdrop, which is drawn after it. */}
       <div className="relative z-10">
         <GameSwitcher
-          groups={groups}
-          selected={group}
-          progress={progress}
-          onSelect={(g) => {
+          chips={groups.map((g) => ({
+            key: g.game ?? "",
+            game: g.game,
+            inProgress: groupInProgress(g, progress),
+          }))}
+          selectedKey={group ? (group.game ?? "") : undefined}
+          onSelect={(key) => {
+            const g = groups.find((it) => (it.game ?? "") === key);
+            if (!g) return;
             const [first] = g.campaigns;
             if (first) selectCampaign(first.campaign.id);
             else selectScenarios(g);

@@ -85,6 +85,7 @@ import type { ConquestState, GalaxyDoc, GalaxyNode, TurnEvent } from "../model";
 import { NEUTRAL, newConquestState, playableFactions } from "../model";
 import { mergeConquestNames } from "../names";
 import { advanceTurn, attackableNodes, conquestTitle } from "../rules";
+import { territoryCounts } from "../territoryCounts";
 import { readThreatLevel } from "../threat";
 import { finishedConquest, unlockedLevel } from "../unlocks";
 import { useGeneratedTerrainPixels } from "../useGeneratedTerrainPixels";
@@ -1051,12 +1052,7 @@ function TerritoryTally({
   logos: Record<string, FactionLogoSrc>;
   onFocusFaction: (factionId: string) => void;
 }) {
-  const counts = new Map<string, number>();
-  for (const n of galaxy.nodes) {
-    if (visible && !visible.has(n.id)) continue;
-    const o = state.owners[n.id] ?? NEUTRAL;
-    counts.set(o, (counts.get(o) ?? 0) + 1);
-  }
+  const counts = territoryCounts(galaxy, state, visible);
   return (
     <>
       {galaxy.factions.map((f) => {

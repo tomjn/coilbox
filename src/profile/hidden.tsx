@@ -47,7 +47,7 @@ export const UNWIRED_ANALYTICS_IDS: string[] = [];
  *
  * KEEP IN SYNC with the `isProfileHidden(...)` call sites (see `content/index.ts`,
  * `downloads/index.ts`, `multiplayer/index.tsx`, `conquest/index.ts`,
- * `runlite/index.ts`, `career/index.ts`, `campaign/index.ts`, `hub/index.tsx` and
+ * `runlite/index.ts`, `operations/index.ts`, `career/index.ts`, `campaign/index.ts`, `hub/index.tsx` and
  * `hub/pages/BrowsePage.tsx`): add an id here whenever a nav item opts into
  * hiding.
  *
@@ -134,10 +134,26 @@ export function gateProfileHidden(
   };
 }
 
-function gatedPage(Page: ComponentType, id: string) {
+/**
+ * Like {@link gateProfileHidden}, for a page that stands for several ids. It
+ * redirects home only when the profile hides every one of them, so one id left
+ * visible keeps the page.
+ */
+export function gateProfileHiddenAll(
+  ids: readonly string[],
+  loader: () => Promise<{ default: ComponentType }>,
+): () => Promise<{ default: ComponentType }> {
+  return async () => {
+    const { default: Page } = await loader();
+    return { default: gatedPage(Page, ids) };
+  };
+}
+
+function gatedPage(Page: ComponentType, ids: string | readonly string[]) {
+  const all = typeof ids === "string" ? [ids] : ids;
   function GatedProfilePage() {
     return (
-      <NavGate use={() => !isProfileHidden(id)}>
+      <NavGate use={() => !all.every(isProfileHidden)}>
         <Page />
       </NavGate>
     );

@@ -61,7 +61,7 @@ export interface OperationSources {
   /**
    * Whether every list above has answered. A conquest whose map is gone is
    * `lost` only once the map lists are complete, or every conquest would look
-   * lost while they load. The caller says so, as `ConquestListPage` does today.
+   * lost while they load. The caller says so, as the Conquest list did.
    */
   mapsKnown?: boolean;
 }
@@ -164,9 +164,9 @@ export function buildOperations(sources: OperationSources): BuiltOperations {
 }
 
 /** Where an operation is in its life, which is what a group is ordered by. */
-type Phase = "active" | "unstarted" | "finished";
+export type Phase = "active" | "unstarted" | "finished";
 
-function phaseOf(op: Operation): Phase {
+export function phaseOf(op: Operation): Phase {
   switch (op.kind) {
     case "conquest":
       return !op.state
@@ -216,10 +216,10 @@ export function operationDate(op: Operation): number | undefined {
 }
 
 /**
- * The title the card is ordered by. A conquest is named as {@link conquestTitle}
- * says, so the order matches the name the card shows.
+ * The title a card shows, and the one it is ordered by. A conquest is named as
+ * {@link conquestTitle} says.
  */
-function titleOf(op: Operation): string {
+export function operationTitle(op: Operation): string {
   switch (op.kind) {
     case "conquest":
       return conquestTitle(op.galaxy, op.state);
@@ -233,13 +233,13 @@ function titleOf(op: Operation): string {
 }
 
 /** The game an operation is on, as far as the operation says. */
-interface GameName {
+export interface GameName {
   shortname?: string;
   /** A full name, which may carry a version. */
   name?: string;
 }
 
-function gameOf(op: Operation): GameName | null {
+export function gameOf(op: Operation): GameName | null {
   switch (op.kind) {
     case "conquest": {
       const { shortname, pinnedName } = op.galaxy.game;
@@ -292,7 +292,7 @@ function byDateThenTitle(a: Operation, b: Operation): number {
   if (da !== undefined && db !== undefined && da !== db) return db - da;
   if ((da === undefined) !== (db === undefined))
     return da === undefined ? 1 : -1;
-  return titleOf(a).localeCompare(titleOf(b));
+  return operationTitle(a).localeCompare(operationTitle(b));
 }
 
 /**

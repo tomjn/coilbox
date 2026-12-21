@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 /**
- * Challenge codes for a conquest on a hand-made map, on the Conquest hub
- * (issue #3512): a conquest on a hand-made map can be shared as a code that
- * names the map and its version, and importing one starts on the installed
- * map, or stops and says which map is needed, and never generates a map in
- * its place.
+ * Challenge codes for a conquest on a hand-made map, on the Operations page
+ * (issues #3512 and #6364): a conquest on a hand-made map can be shared as a
+ * code that names the map and its version, and importing one starts on the
+ * installed map, or stops and says which map is needed, and never generates a
+ * map in its place.
  */
 import {
   cleanup,
@@ -12,6 +12,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
@@ -20,16 +21,17 @@ import {
   decodeConquestImport,
   type HandmadeConquestChallengeSettings,
   isHandmadeChallenge,
-} from "../handmade/challenge";
+} from "../../conquest/handmade/challenge";
 import {
   heldHandmadeChallenge,
   releaseHandmadeChallenge,
-} from "../handmade/heldChallenge";
-import type { HandmadeMapSummary } from "../handmade/library";
-import type { HandmadeMapResult } from "../handmade/read";
-import type { ConquestState, GalaxyDoc } from "../model";
+} from "../../conquest/handmade/heldChallenge";
+import type { HandmadeMapSummary } from "../../conquest/handmade/library";
+import type { HandmadeMapResult } from "../../conquest/handmade/read";
+import type { ConquestState, GalaxyDoc } from "../../conquest/model";
 
 const h = vi.hoisted(() => ({
+  /** The last drawer the page opened. */
   drawerContent: null as unknown,
   drawerClose: vi.fn(),
   loadMap: vi.fn(),
@@ -140,20 +142,26 @@ vi.mock("../../play/config", () => {
     useSkirmishAis: () => ({ ais: [], loading: false, loaded: true }),
   };
 });
-vi.mock("../bindings", () => ({
+vi.mock("../../conquest/bindings", () => ({
   conquestDelete: vi.fn(),
   conquestSave: h.conquestSave,
 }));
-vi.mock("../conquests", () => ({
+vi.mock("../../conquest/conquests", () => ({
   refreshGalaxies: vi.fn(),
-  useGalaxies: () => ({ galaxies: h.galaxies, loading: false, error: null }),
+  useGalaxies: () => ({
+    galaxies: h.galaxies,
+    loading: false,
+    error: null,
+    refresh: vi.fn(),
+  }),
   useConquestState: () => ({
-    file: { conquests: h.conquests },
+    file: { schemaVersion: 1, conquests: h.conquests },
+    loading: false,
     error: null,
     saveFor: h.saveFor,
   }),
 }));
-vi.mock("../handmade/useHandmadeMaps", () => ({
+vi.mock("../../conquest/handmade/useHandmadeMaps", () => ({
   refreshHandmadeMaps: vi.fn(),
   useHandmadeMap: () => ({
     loading: false,
@@ -164,21 +172,57 @@ vi.mock("../handmade/useHandmadeMaps", () => ({
     maps: h.maps,
     unreadable: [],
     loading: false,
+    savedLoading: false,
     error: null,
   }),
 }));
-vi.mock("../handmade/library", () => ({
+vi.mock("../../conquest/handmade/library", () => ({
   importHandmadeMap: vi.fn(),
   removeHandmadeMap: vi.fn(),
   loadHandmadeMap: async () => h.loadMap(),
 }));
-vi.mock("@/factions/logos", () => ({ useFactionLogo: () => null }));
-vi.mock("../useUnlocks", () => ({
-  useConquestUnlocks: () => ({ unlocks: {}, award: vi.fn() }),
-  useAwardFinishedConquest: () => {},
+vi.mock("../../runlite/runs", () => ({
+  useRuns: () => ({
+    runs: {},
+    loading: false,
+    error: null,
+    unreadableCount: 0,
+    deleteRun: vi.fn(),
+  }),
+}));
+vi.mock("../../campaign/campaigns", () => ({
+  useCampaigns: () => ({ campaigns: [], loading: false, error: null }),
+}));
+vi.mock("../../runlite/useAwardFinishedRuns", () => ({
+  useAwardFinishedRuns: () => {},
+}));
+vi.mock("../../general/display", () => ({ useReduceMotion: () => true }));
+vi.mock("../useOperationArt", () => ({
+  useOperationArt: () => ({
+    from: "cover",
+    url: "a.png",
+    video: false,
+    onError: () => {},
+  }),
+}));
+vi.mock("../../campaign/pages/components/StageBackdrop", () => ({
+  StageBackdrop: () => null,
+}));
+// The forms behind New operation are not under test here.
+vi.mock("../../conquest/pages/components/GenerateGalaxyForm", () => ({
+  GenerateGalaxyForm: () => null,
+}));
+vi.mock("../../conquest/mapEditor/NewMapForm", () => ({
+  NewMapForm: () => null,
+}));
+vi.mock("../../runlite/pages/components/RunSetupForm", () => ({
+  RunSetupForm: () => null,
+}));
+vi.mock("../../runlite/pages/components/ImportChallengeForm", () => ({
+  ImportChallengeForm: () => null,
 }));
 
-import ConquestListPage from "./ConquestListPage";
+import OperationsPage from "./OperationsPage";
 
 const ID = "two-shores";
 const FINGERPRINT = "00000000000000aa";
@@ -288,12 +332,34 @@ function renderIn(node: ReactNode) {
   return render(<MemoryRouter>{node}</MemoryRouter>);
 }
 
-/** Open the import drawer and hand back what the page gave the shared form. */
-function openImport() {
-  renderIn(<ConquestListPage />);
-  fireEvent.click(screen.getByRole("button", { name: /Import challenge/ }));
+function show(at = "/operations") {
+  return render(
+    <MemoryRouter initialEntries={[at]}>
+      <OperationsPage />
+    </MemoryRouter>,
+  );
+}
+
+const stageEl = () =>
+  screen.getByRole("heading", { level: 2 }).closest("section") as HTMLElement;
+const stage = () => within(stageEl());
+
+function openMenu(name: string | RegExp) {
+  fireEvent.keyDown(screen.getByRole("button", { name }), { key: "Enter" });
+}
+
+/** Replace the page with the drawer it last opened, as the app shows it. */
+function showDrawer() {
   cleanup();
   renderIn(h.drawerContent as ReactNode);
+}
+
+/** Open the import drawer and hand back what the page gave the shared form. */
+function openImport() {
+  show();
+  openMenu("Import");
+  fireEvent.click(screen.getByRole("menuitem", { name: "Conquest challenge" }));
+  showDrawer();
   if (!h.form) throw new Error("the import form did not render");
   return h.form;
 }
@@ -327,22 +393,18 @@ afterEach(() => {
 
 describe("sharing a conquest on a hand-made map", () => {
   it("offers no code for a map with no conquest on it", () => {
-    renderIn(<ConquestListPage />);
-    expect(
-      screen.queryByRole("button", { name: /Share Two Shores/ }),
-    ).toBeNull();
+    show();
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+      "Two Shores",
+    );
+    expect(stage().queryByRole("button", { name: "Share" })).toBeNull();
   });
 
   it("makes a code that names the map, its version and the conquest's choices", () => {
     h.conquests = { [ID]: conquest() };
-    renderIn(<ConquestListPage />);
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Share Two Shores as a challenge code",
-      }),
-    );
-    cleanup();
-    renderIn(h.drawerContent as ReactNode);
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Share" }));
+    showDrawer();
 
     const decoded = decodeConquestImport(
       screen.getByTestId("code").textContent ?? "",
@@ -358,14 +420,9 @@ describe("sharing a conquest on a hand-made map", () => {
   it("says why when the map cannot be read", () => {
     h.conquests = { [ID]: conquest() };
     h.loadMap.mockReturnValue({ ok: false, errors: [] });
-    renderIn(<ConquestListPage />);
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Share Two Shores as a challenge code",
-      }),
-    );
-    cleanup();
-    renderIn(h.drawerContent as ReactNode);
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Share" }));
+    showDrawer();
     expect(screen.getByText(/No challenge code can be made/)).toBeTruthy();
     expect(screen.queryByTestId("code")).toBeNull();
   });
@@ -442,7 +499,9 @@ describe("importing a challenge made on a hand-made map", () => {
   });
 
   it("refuses when a stored map hides the hand-made one", async () => {
-    h.galaxies = [{ galaxy: { ...mapDoc(), handmade: undefined } }];
+    h.galaxies = [
+      { source: "local", galaxy: { ...mapDoc(), handmade: undefined } },
+    ];
 
     const message = await refusal();
 

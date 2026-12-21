@@ -14,11 +14,10 @@ import { t } from "@lingui/core/macro";
  * check for the confirm dialog, not a replacement for the importer's own gate.
  */
 
+import { challengeMode } from "../challenge/challengeMode";
 import {
-  asContainer,
   type Compatibility,
   type ContainerKind,
-  decodeContainerText,
   identify,
 } from "../container/container";
 import { type ContainerPhraseKey, containerKindName } from "../container/names";
@@ -46,17 +45,6 @@ export interface ImportPlan {
 export type PrepareImportResult =
   | { ok: true; plan: ImportPlan }
   | { ok: false; reason: string };
-
-/** Read a challenge container's game mode (`conquest` or `warpath`) so the code
- * routes to the right importer. Returns null when it is not a challenge. */
-function challengeMode(code: string): "conquest" | "warpath" | null {
-  const value = decodeContainerText(code);
-  const container = asContainer(value);
-  const payload = container?.payload as { mode?: unknown } | undefined;
-  if (payload?.mode === "conquest") return "conquest";
-  if (payload?.mode === "warpath") return "warpath";
-  return null;
-}
 
 /** Carry the code to an importer route as a query param, url-encoded. */
 function importRoute(base: string, code: string): string {

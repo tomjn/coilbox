@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 /**
- * Hand-made maps on the Conquest hub (issue #3509): a map is listed with its
- * title, description and picture, an imported one can be removed, a folder
- * that cannot be listed is shown with the reason, a conquest whose map is gone
- * is still shown, and "Import map" runs the import and says how it went.
+ * Hand-made maps on the Operations page (issues #3509 and #6364): a map is
+ * listed with its title, description and game, an imported one can be removed, a
+ * folder that cannot be listed is shown with the reason, a conquest whose map is
+ * gone is still shown, and "Import" then "Map zip" runs the import and says how
+ * it went.
  */
 import {
   cleanup,
@@ -11,6 +12,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
@@ -18,11 +20,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   HandmadeMapSummary,
   UnreadableHandmadeMap,
-} from "../handmade/library";
-import type { ConquestState } from "../model";
+} from "../../conquest/handmade/library";
+import type { ConquestState } from "../../conquest/model";
 
 const h = vi.hoisted(() => ({
-  drawerContent: null as unknown,
+  /** The last drawer the page opened. */
+  drawer: null as { title: string; content: unknown } | null,
   drawerClose: vi.fn(),
   open: vi.fn(),
   saveDialog: vi.fn(),
@@ -50,8 +53,8 @@ vi.mock("../../profile/hidden", async (orig) => ({
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
   useDrawer: () => ({
-    open: (o: { content: unknown }) => {
-      h.drawerContent = o.content;
+    open: (o: { title: string; content: unknown }) => {
+      h.drawer = o;
     },
     close: h.drawerClose,
   }),
@@ -106,16 +109,22 @@ vi.mock("../../play/config", () => {
     useSkirmishAis: () => ({ ais: [], loading: false, loaded: true }),
   };
 });
-vi.mock("../conquests", () => ({
+vi.mock("../../conquest/conquests", () => ({
   refreshGalaxies: vi.fn(),
-  useGalaxies: () => ({ galaxies: [], loading: false, error: null }),
+  useGalaxies: () => ({
+    galaxies: [],
+    loading: false,
+    error: null,
+    refresh: vi.fn(),
+  }),
   useConquestState: () => ({
-    file: { conquests: h.conquests },
+    file: { schemaVersion: 1, conquests: h.conquests },
+    loading: false,
     error: null,
     saveFor: h.saveFor,
   }),
 }));
-vi.mock("../handmade/useHandmadeMaps", () => ({
+vi.mock("../../conquest/handmade/useHandmadeMaps", () => ({
   refreshHandmadeMaps: h.refreshMaps,
   useHandmadeMaps: () => ({
     maps: h.maps,
@@ -132,19 +141,59 @@ vi.mock("../handmade/useHandmadeMaps", () => ({
     error: undefined,
   }),
 }));
-vi.mock("../handmade/library", () => ({
+vi.mock("../../conquest/handmade/library", () => ({
   importHandmadeMap: h.importMap,
   removeHandmadeMap: h.remove,
   loadImportedHandmadeMap: h.load,
   exportHandmadeMap: h.exportMap,
 }));
-vi.mock("@/factions/logos", () => ({ useFactionLogo: () => null }));
-vi.mock("../useUnlocks", () => ({
-  useConquestUnlocks: () => ({ unlocks: {}, award: vi.fn() }),
-  useAwardFinishedConquest: () => {},
+vi.mock("../../runlite/runs", () => ({
+  useRuns: () => ({
+    runs: {},
+    loading: false,
+    error: null,
+    unreadableCount: 0,
+    deleteRun: vi.fn(),
+  }),
+}));
+vi.mock("../../campaign/campaigns", () => ({
+  useCampaigns: () => ({ campaigns: [], loading: false, error: null }),
+}));
+vi.mock("../../runlite/useAwardFinishedRuns", () => ({
+  useAwardFinishedRuns: () => {},
+}));
+vi.mock("../../general/display", () => ({ useReduceMotion: () => true }));
+vi.mock("../useOperationArt", () => ({
+  useOperationArt: () => ({
+    from: "cover",
+    url: "a.png",
+    video: false,
+    onError: () => {},
+  }),
+}));
+vi.mock("../../campaign/pages/components/StageBackdrop", () => ({
+  StageBackdrop: () => null,
+}));
+vi.mock("@/components/GameIcon", () => ({
+  GameIcon: ({ name }: { name: string }) => (
+    <span data-testid="game-icon" data-name={name} />
+  ),
+}));
+// The forms behind New operation are not under test here.
+vi.mock("../../conquest/pages/components/GenerateGalaxyForm", () => ({
+  GenerateGalaxyForm: () => null,
+}));
+vi.mock("../../conquest/mapEditor/NewMapForm", () => ({
+  NewMapForm: () => null,
+}));
+vi.mock("../../runlite/pages/components/RunSetupForm", () => ({
+  RunSetupForm: () => null,
+}));
+vi.mock("../../runlite/pages/components/ImportChallengeForm", () => ({
+  ImportChallengeForm: () => null,
 }));
 
-import ConquestListPage from "./ConquestListPage";
+import OperationsPage from "./OperationsPage";
 
 const TWO_SHORES: HandmadeMapSummary = {
   id: "sample-two-shores",
@@ -177,20 +226,45 @@ function renderIn(node: ReactNode) {
   return render(<MemoryRouter>{node}</MemoryRouter>);
 }
 
-/** Press "Import map" with `zip` picked, then render the drawer it opened. */
+function show(at = "/operations") {
+  return render(
+    <MemoryRouter initialEntries={[at]}>
+      <OperationsPage />
+    </MemoryRouter>,
+  );
+}
+
+const stageEl = () =>
+  screen.getByRole("heading", { level: 2 }).closest("section") as HTMLElement;
+const stage = () => within(stageEl());
+const stageTitle = () => screen.getByRole("heading", { level: 2 }).textContent;
+const shelf = () => within(screen.getByRole("list", { name: "Operations" }));
+const card = (name: string | RegExp) => shelf().getByRole("button", { name });
+
+function openMenu(name: string | RegExp) {
+  fireEvent.keyDown(screen.getByRole("button", { name }), { key: "Enter" });
+}
+
+/** Replace the page with the drawer it last opened, as the app shows it. */
+function showDrawer() {
+  cleanup();
+  renderIn(h.drawer?.content as ReactNode);
+}
+
+/** Open Import, pick Map zip with `zip` chosen, then show the drawer it opened. */
 async function importZip(zip: string | null) {
   h.open.mockResolvedValue(zip);
-  renderIn(<ConquestListPage />);
-  fireEvent.click(screen.getByRole("button", { name: /Import map/ }));
+  show();
+  openMenu("Import");
+  fireEvent.click(screen.getByRole("menuitem", { name: "Map zip" }));
   await waitFor(() => expect(h.open).toHaveBeenCalled());
   await Promise.resolve();
-  if (!h.drawerContent) return;
-  cleanup();
-  renderIn(h.drawerContent as ReactNode);
+  if (!h.drawer) return;
+  showDrawer();
 }
 
 beforeEach(() => {
-  h.drawerContent = null;
+  h.drawer = null;
   h.maps = [TWO_SHORES];
   h.unreadable = [];
   h.archiveError = undefined;
@@ -217,30 +291,31 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("a hand-made map on the Conquest hub", () => {
-  it("is listed with its title, description, game and picture", () => {
-    const { container } = renderIn(<ConquestListPage />);
-    expect(screen.getByText("Two Shores")).toBeTruthy();
-    expect(
-      screen.getByText(/TG · Hand-made map · Two land masses and a strait\./),
-    ).toBeTruthy();
-    expect(screen.getByText("Not started")).toBeTruthy();
-    expect(container.querySelector("img")?.getAttribute("src")).toBe(
-      TWO_SHORES.pictureUrl,
+describe("a hand-made map on the Operations page", () => {
+  it("is shown with its title, description, game and a way to start", () => {
+    show();
+    expect(stageTitle()).toBe("Two Shores");
+    expect(stage().getByText("Two land masses and a strait.")).toBeTruthy();
+    expect(stage().getByText("Your map")).toBeTruthy();
+    expect(stage().getByTestId("game-icon").getAttribute("data-name")).toBe(
+      "TG",
     );
+    expect(card("Two Shores, Not started")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: /^Two Shores/ }).getAttribute("href"),
+      stage()
+        .getByRole("link", { name: "Start conquest" })
+        .getAttribute("href"),
     ).toBe("/conquest/sample-two-shores");
   });
 
   it("is not removed by one click, only by confirming", async () => {
-    renderIn(<ConquestListPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Remove Two Shores" }));
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Remove" }));
     expect(screen.getByText("Remove Two Shores?")).toBeTruthy();
     expect(h.remove).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(h.remove).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Remove Two Shores" }));
+    fireEvent.click(stage().getByRole("button", { name: "Remove" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove map" }));
     await waitFor(() => expect(h.refreshMaps).toHaveBeenCalled());
     expect(h.remove).toHaveBeenCalledWith("sample-two-shores");
@@ -248,8 +323,8 @@ describe("a hand-made map on the Conquest hub", () => {
 
   it("says why when the remove fails", async () => {
     h.remove.mockRejectedValue(new Error("the folder is in use"));
-    renderIn(<ConquestListPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Remove Two Shores" }));
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Remove" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove map" }));
     expect(
       await screen.findByText(
@@ -260,8 +335,8 @@ describe("a hand-made map on the Conquest hub", () => {
 
   it("exports the map to the zip the player picks", async () => {
     h.saveDialog.mockResolvedValue("/out/sample-two-shores.zip");
-    renderIn(<ConquestListPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Export Two Shores" }));
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Export" }));
     await waitFor(() => expect(h.exportMap).toHaveBeenCalled());
     expect(h.load).toHaveBeenCalledWith("sample-two-shores");
     expect(h.saveDialog).toHaveBeenCalledWith(
@@ -281,8 +356,8 @@ describe("a hand-made map on the Conquest hub", () => {
       ok: false,
       errors: [{ code: "file-missing", message: "provinces.png is missing." }],
     });
-    renderIn(<ConquestListPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Export Two Shores" }));
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Export" }));
     expect(await screen.findByText("provinces.png is missing.")).toBeTruthy();
     expect(
       screen.getByText(
@@ -295,21 +370,19 @@ describe("a hand-made map on the Conquest hub", () => {
 
   it("offers Export with a conquest in progress", () => {
     h.conquests = { "sample-two-shores": conquest() };
-    renderIn(<ConquestListPage />);
-    expect(
-      screen.getByRole("button", { name: "Export Two Shores" }),
-    ).toBeTruthy();
+    show();
+    expect(stage().getByRole("button", { name: "Export" })).toBeTruthy();
   });
 
   it("offers no remove for a bundled map", () => {
     h.maps = [{ ...TWO_SHORES, source: "bundled" }];
-    renderIn(<ConquestListPage />);
-    expect(screen.getByText("Bundled")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Export/ })).toBeNull();
+    show();
+    expect(stage().getByText("Bundled")).toBeTruthy();
+    expect(stage().queryByRole("button", { name: /Remove/ })).toBeNull();
+    expect(stage().queryByRole("button", { name: /Export/ })).toBeNull();
   });
 
-  it("shows a folder that cannot be listed, with the reason", () => {
+  it("lists a folder that cannot be listed, with the reason, in a drawer", () => {
     const broken: UnreadableHandmadeMap = {
       folder: "half-done",
       source: "imported",
@@ -321,7 +394,12 @@ describe("a hand-made map on the Conquest hub", () => {
       ],
     };
     h.unreadable = [broken];
-    renderIn(<ConquestListPage />);
+    show();
+    expect(screen.getByText("Some maps could not be listed.")).toBeTruthy();
+    expect(screen.queryByText(/folder\s+"half-done"/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show the list" }));
+    expect(h.drawer?.title).toBe("Maps that could not be listed");
+    showDrawer();
     expect(screen.getByText(/folder\s+"half-done"/)).toBeTruthy();
     expect(
       screen.getByText("map.json is not valid JSON: unexpected end of input."),
@@ -330,11 +408,11 @@ describe("a hand-made map on the Conquest hub", () => {
 
   it("shows a conquest in progress and abandons it without removing the map", async () => {
     h.conquests = { "sample-two-shores": conquest() };
-    renderIn(<ConquestListPage />);
-    expect(screen.getByText("In progress")).toBeTruthy();
-    expect(screen.getByText("Turn 3 · 50% held")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Abandon Two Shores" }));
+    show();
+    expect(stage().getByText("Turn 3")).toBeTruthy();
+    expect(stage().getByText("50% held")).toBeTruthy();
+    expect(stage().queryByRole("button", { name: /Remove/ })).toBeNull();
+    fireEvent.click(stage().getByRole("button", { name: "Abandon" }));
     expect(h.saveFor).not.toHaveBeenCalled();
     expect(
       screen.getByText("Abandon the conquest on Two Shores?"),
@@ -344,7 +422,7 @@ describe("a hand-made map on the Conquest hub", () => {
     ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(h.saveFor).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Abandon Two Shores" }));
+    fireEvent.click(stage().getByRole("button", { name: "Abandon" }));
     fireEvent.click(screen.getByRole("button", { name: "Abandon conquest" }));
     await waitFor(() =>
       expect(h.saveFor).toHaveBeenCalledWith("sample-two-shores", undefined),
@@ -355,19 +433,28 @@ describe("a hand-made map on the Conquest hub", () => {
   it("still shows a conquest whose map is no longer installed", async () => {
     h.maps = [];
     h.conquests = { "sample-two-shores": conquest() };
-    renderIn(<ConquestListPage />);
-    expect(screen.getByText("Two Shores")).toBeTruthy();
+    show();
+    expect(stageTitle()).toBe("Two Shores");
     expect(
-      screen.getByText(
+      stage().getByText(
         /The map this conquest is played on is no longer installed\./,
       ),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Abandon Two Shores" }));
+    expect(card("Two Shores, Map missing")).toBeTruthy();
+    fireEvent.click(stage().getByRole("button", { name: "Abandon" }));
     expect(h.saveFor).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Abandon conquest" }));
     await waitFor(() =>
       expect(h.saveFor).toHaveBeenCalledWith("sample-two-shores", undefined),
     );
+  });
+
+  it("opens a lost map's card from the address", () => {
+    h.maps = [];
+    h.conquests = { "sample-two-shores": conquest() };
+    show("/operations?op=lost%3Asample-two-shores");
+    expect(stageTitle()).toBe("Two Shores");
+    expect(stage().getByText(/no longer installed/)).toBeTruthy();
   });
 });
 
@@ -380,10 +467,10 @@ describe("a hand-made map a game carries", () => {
 
   it("is marked as the game's and cannot be removed", () => {
     h.maps = [CARRIED];
-    renderIn(<ConquestListPage />);
-    expect(screen.getByText("From the game")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Export/ })).toBeNull();
+    show();
+    expect(stage().getByText("From the game")).toBeTruthy();
+    expect(stage().queryByRole("button", { name: /Remove/ })).toBeNull();
+    expect(stage().queryByRole("button", { name: /Export/ })).toBeNull();
   });
 
   it("names the folder and the game when the folder cannot be listed", () => {
@@ -395,7 +482,9 @@ describe("a hand-made map a game carries", () => {
         errors: [{ code: "manifest-json", message: "map.json is not JSON." }],
       },
     ];
-    renderIn(<ConquestListPage />);
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Show the list" }));
+    showDrawer();
     expect(
       screen.getByText('"coilbox/maps/europe" in Test Game 1.0'),
     ).toBeTruthy();
@@ -413,9 +502,9 @@ describe("a hand-made map a game carries", () => {
         },
       }),
     };
-    renderIn(<ConquestListPage />);
+    show();
     expect(
-      screen.getByText(
+      stage().getByText(
         "The game Test Game 1.0 no longer carries the map this conquest is played on. A game update may have removed it. Your progress is saved (turn 3), and it carries on if a game carries the map again.",
       ),
     ).toBeTruthy();
@@ -425,18 +514,19 @@ describe("a hand-made map a game carries", () => {
     h.maps = [];
     h.archiveError = "Init failed";
     h.conquests = { "sample-two-shores": conquest() };
-    renderIn(<ConquestListPage />);
+    show();
     expect(
       screen.getByText(/installed games could not be searched.*Init failed/),
     ).toBeTruthy();
     expect(screen.queryByText(/no longer installed/)).toBeNull();
+    expect(screen.queryByRole("list", { name: "Operations" })).toBeNull();
   });
 });
 
-describe("Import map", () => {
+describe("Import, then Map zip", () => {
   it("does nothing when no zip is picked", async () => {
     await importZip(null);
-    expect(h.drawerContent).toBeNull();
+    expect(h.drawer).toBeNull();
     expect(h.importMap).not.toHaveBeenCalled();
   });
 
@@ -448,6 +538,7 @@ describe("Import map", () => {
       skipped: 2,
     });
     await importZip("/tmp/two-shores.zip");
+    expect(h.drawer?.title).toBe("Import map");
     expect(
       await screen.findByText(/"Two Shores" is imported and listed/),
     ).toBeTruthy();
@@ -546,10 +637,10 @@ describe("Import map", () => {
 });
 
 describe("while the installed games are still searched", () => {
-  it("lists the saved maps and says the search is still running", () => {
+  it("shows the saved maps and says the search is still running", () => {
     h.searching = true;
-    renderIn(<ConquestListPage />);
-    expect(screen.getByText("Two Shores")).toBeTruthy();
+    show();
+    expect(stageTitle()).toBe("Two Shores");
     expect(
       screen
         .getByRole("status")
@@ -563,27 +654,27 @@ describe("while the installed games are still searched", () => {
     h.searching = true;
     h.maps = [];
     h.conquests = { "sample-two-shores": conquest() };
-    renderIn(<ConquestListPage />);
+    show();
     expect(screen.queryByText(/no longer installed/)).toBeNull();
   });
 
-  it("says it is searching rather than that there are no maps", () => {
+  it("says it is searching, and offers New operation, when no map is listed yet", () => {
     h.searching = true;
     h.maps = [];
-    renderIn(<ConquestListPage />);
-    expect(screen.queryByText(/No conquest maps yet/)).toBeNull();
+    show();
     expect(screen.getByRole("status")).toBeTruthy();
+    expect(stage().getByRole("button", { name: "New operation" })).toBeTruthy();
   });
 
   it("drops the searching line once the search answers", () => {
-    renderIn(<ConquestListPage />);
-    expect(screen.getByText("Two Shores")).toBeTruthy();
+    show();
+    expect(stageTitle()).toBe("Two Shores");
     expect(screen.queryByText(/Searching your installed games/)).toBeNull();
   });
 });
 
-describe("the map editor on the Conquest hub", () => {
-  it("offers Edit on an imported map only", () => {
+describe("the map editor on the Operations page", () => {
+  it("offers Edit map on an imported map only, and Draw a map", () => {
     h.maps = [
       TWO_SHORES,
       {
@@ -600,18 +691,31 @@ describe("the map editor on the Conquest hub", () => {
         carriedBy: "Some Game 1.0",
       },
     ];
-    renderIn(<ConquestListPage />);
-    const edit = screen.getByRole("link", { name: "Edit Two Shores" });
-    expect(edit.getAttribute("href")).toBe("/map-editor/sample-two-shores");
-    expect(screen.queryByRole("link", { name: "Edit Bundled One" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Edit Carried One" })).toBeNull();
-    expect(screen.getByRole("button", { name: /Custom map/ })).toBeTruthy();
+    show();
+    fireEvent.click(card(/^Two Shores/));
+    expect(stageTitle()).toBe("Two Shores");
+    expect(
+      stage().getByRole("link", { name: "Edit map" }).getAttribute("href"),
+    ).toBe("/map-editor/sample-two-shores");
+
+    fireEvent.click(card(/^Bundled One/));
+    expect(stageTitle()).toBe("Bundled One");
+    expect(stage().queryByRole("link", { name: "Edit map" })).toBeNull();
+
+    fireEvent.click(card(/^Carried One/));
+    expect(stageTitle()).toBe("Carried One");
+    expect(stage().queryByRole("link", { name: "Edit map" })).toBeNull();
+
+    openMenu("New operation");
+    expect(screen.getByRole("menuitem", { name: "Draw a map" })).toBeTruthy();
   });
 
-  it("offers neither Custom map nor Edit when the profile hides the editor", () => {
+  it("offers neither Draw a map nor Edit map when the profile hides the editor", () => {
     h.hidden = ["conquest.mapEditor"];
-    renderIn(<ConquestListPage />);
-    expect(screen.queryByRole("link", { name: "Edit Two Shores" })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Custom map/ })).toBeNull();
+    show();
+    expect(stageTitle()).toBe("Two Shores");
+    expect(stage().queryByRole("link", { name: "Edit map" })).toBeNull();
+    openMenu("New operation");
+    expect(screen.queryByRole("menuitem", { name: "Draw a map" })).toBeNull();
   });
 });

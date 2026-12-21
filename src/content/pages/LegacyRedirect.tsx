@@ -19,6 +19,28 @@ export function legacyTarget(
 }
 
 /**
+ * A redirect target with the query string added to it. `add` is what the old
+ * path stands for, such as `mode=conquest`. A key the incoming query also has
+ * keeps the incoming value.
+ *
+ * With nothing to add, the incoming query is appended as it was written, so a
+ * code with unusual escapes reaches the new page unchanged.
+ */
+export function legacyQuery(
+  target: string,
+  search: string,
+  add?: Readonly<Record<string, string>>,
+): string {
+  if (!add) return `${target}${search}`;
+  const query = new URLSearchParams(search);
+  for (const [key, value] of Object.entries(add)) {
+    if (!query.has(key)) query.set(key, value);
+  }
+  const joined = query.toString();
+  return joined ? `${target}?${joined}` : target;
+}
+
+/**
  * Build a lazy-route component that redirects a retired path to its new home,
  * substituting every dynamic segment and preserving any query string (e.g. a map
  * detail's old `?map=` filter link).
@@ -29,18 +51,27 @@ export function legacyTarget(
  * kept so old bookmarks, and the provenance links already written into
  * `content.replayState`, still resolve.
  *
+ * `add` puts parameters into the query, for a path that stands for a filter on
+ * its new page. See {@link legacyQuery}.
+ *
  * Takes a template rather than a builder function because the Library rename
  * added paths with two dynamic segments (`content/games/:name/units/:unit`) and
  * a segment not called `name` (`content/blueprints/:id`), neither of which the
  * single-`name` builder could express.
  */
-export function makeLegacyRedirect(template: string) {
+export function makeLegacyRedirect(
+  template: string,
+  add?: Readonly<Record<string, string>>,
+) {
   // biome-ignore lint/correctness/noComponentHookFactories: called once per route when the plugin is declared, never during a render
   return function LegacyRedirect() {
     const params = useParams();
     const { search } = useLocation();
     return (
-      <Navigate to={`${legacyTarget(template, params)}${search}`} replace />
+      <Navigate
+        to={legacyQuery(legacyTarget(template, params), search, add)}
+        replace
+      />
     );
   };
 }
