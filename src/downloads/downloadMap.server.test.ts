@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   dlDownloadFileRaw,
@@ -34,11 +34,17 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 import { downloadMapAnySource } from "./downloadMap";
+import {
+  GENERATED_MAP_POLL_MS,
+  GENERATED_MAP_WAIT_MS,
+} from "./generatedMapWait";
 import { setHubMapBase } from "./hubMapBase";
 import { invalidateMirrorIndexes } from "./mirrorIndex";
 import { SourceWalkError } from "./sourceWalk";
 
 const MAP = "Eclipse_G3_0bc8f02daf0e22b4fdcae8af";
+/** A map the server does not build, so a miss on its service is not waited out. */
+const PLAIN = "Altair_Crossing_V4.1";
 const SERVICE = "http://eclipse.example:8090/find";
 
 const run = (extra: object = {}) => {
@@ -80,7 +86,10 @@ describe("downloadMapAnySource, the server's map service (issue #6339)", () => {
     dlDownloadMapRaw.mockRejectedValueOnce(new Error("not found"));
     dlDownloadMapRaw.mockResolvedValueOnce({ message: "ok" });
 
-    const { result, onSource } = run({ mapServiceUrl: SERVICE });
+    const { result, onSource } = run({
+      mapName: PLAIN,
+      mapServiceUrl: SERVICE,
+    });
 
     await expect(result).resolves.toBe("springfiles (pr-downloader)");
     expect(began(onSource)).toEqual([
@@ -94,7 +103,7 @@ describe("downloadMapAnySource, the server's map service (issue #6339)", () => {
     expect(dlDownloadMapRaw).toHaveBeenCalledTimes(2);
     expect(dlDownloadMapRaw.mock.calls[0][0]).toEqual(
       expect.objectContaining({
-        springName: MAP,
+        springName: PLAIN,
         searchUrl: SERVICE,
         writePath: "/data",
       }),
@@ -179,7 +188,10 @@ describe("downloadMapAnySource, the server's map service (issue #6339)", () => {
   it("names the service in the error when it and every other source fail", async () => {
     dlDownloadMapRaw.mockRejectedValue(new Error("no such map"));
 
-    const error = await run({ mapServiceUrl: SERVICE }).result.catch((e) => e);
+    const error = await run({
+      mapName: PLAIN,
+      mapServiceUrl: SERVICE,
+    }).result.catch((e) => e);
 
     expect(error).toBeInstanceOf(SourceWalkError);
     expect(error.message).toContain("map service (eclipse.example:8090)");
@@ -202,5 +214,119 @@ describe("downloadMapAnySource, the server's map service (issue #6339)", () => {
     await result;
 
     expect(began(onSource)).toEqual(["server"]);
+  });
+});
+
+describe("downloadMapAnySource, waiting for a map the server is building (issue #6341)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("asks again until the service has the map, and stops at once", async () => {
+    dlDownloadMapRaw.mockRejectedValueOnce(new Error("no entry"));
+    dlDownloadMapRaw.mockRejectedValueOnce(new Error("no entry"));
+    dlDownloadMapRaw.mockResolvedValueOnce({ message: "ok" });
+    const onWait = vi.fn();
+
+    const { result, onSource } = run({ mapServiceUrl: SERVICE, onWait });
+    await vi.advanceTimersByTimeAsync(GENERATED_MAP_POLL_MS * 2);
+
+    await expect(result).resolves.toBe("map service: eclipse.example:8090");
+    expect(dlDownloadMapRaw).toHaveBeenCalledTimes(3);
+    expect(dlDownloadMapRaw.mock.calls.every((c) => c[0].searchUrl)).toBe(true);
+    expect(began(onSource)).not.toContain("rapid");
+    expect(onWait.mock.calls.map((c) => c[0])).toEqual([true, true, false]);
+  });
+
+  it("gives up at the cap with the normal not-found, then tries rapid", async () => {
+    dlDownloadMapRaw.mockRejectedValue(new Error("no entry"));
+    const onWait = vi.fn();
+
+    const { result } = run({ mapServiceUrl: SERVICE, onWait });
+    const settled = result.catch((e) => e);
+    await vi.advanceTimersByTimeAsync(GENERATED_MAP_WAIT_MS + 1);
+    const error = await settled;
+
+    expect(error).toBeInstanceOf(SourceWalkError);
+    expect(error.message).toContain("No source could provide");
+    expect(error.message).toContain("map service (eclipse.example:8090)");
+    const withService = dlDownloadMapRaw.mock.calls.filter(
+      (c) => c[0].searchUrl,
+    );
+    expect(withService.length).toBeGreaterThan(1);
+    expect(withService.length).toBeLessThanOrEqual(
+      Math.ceil(GENERATED_MAP_WAIT_MS / GENERATED_MAP_POLL_MS) + 1,
+    );
+    expect(dlDownloadMapRaw.mock.calls.at(-1)?.[0].searchUrl).toBeUndefined();
+    expect(onWait).toHaveBeenLastCalledWith(false);
+  });
+
+  it("does not ask again for a map that is not an Eclipse one", async () => {
+    dlDownloadMapRaw.mockRejectedValue(new Error("no entry"));
+    const onWait = vi.fn();
+
+    const { result } = run({
+      mapName: "Altair_Crossing_V4.1",
+      mapServiceUrl: SERVICE,
+      onWait,
+    });
+    const error = await result.catch((e) => e);
+
+    expect(error).toBeInstanceOf(SourceWalkError);
+    expect(
+      dlDownloadMapRaw.mock.calls.filter((c) => c[0].searchUrl),
+    ).toHaveLength(1);
+    expect(onWait).not.toHaveBeenCalledWith(true);
+  });
+
+  it("does not ask the service for an Eclipse map on a server with no map service", async () => {
+    dlDownloadMapRaw.mockRejectedValue(new Error("no entry"));
+    const onWait = vi.fn();
+
+    const { result } = run({ onWait });
+    await result.catch(() => {});
+
+    expect(
+      dlDownloadMapRaw.mock.calls.filter((c) => c[0].searchUrl),
+    ).toHaveLength(0);
+    expect(dlDownloadMapRaw).toHaveBeenCalledTimes(1);
+    expect(onWait).not.toHaveBeenCalledWith(true);
+  });
+
+  it("does not ask again after a cancel", async () => {
+    dlDownloadMapRaw.mockRejectedValueOnce(new Error("download cancelled"));
+
+    const error = await run({ mapServiceUrl: SERVICE }).result.catch((e) => e);
+
+    expect(error.next).toEqual({ source: "rapid", mirror: null });
+    expect(
+      dlDownloadMapRaw.mock.calls.filter((c) => c[0].searchUrl),
+    ).toHaveLength(1);
+  });
+
+  it("ends the wait when the signal aborts", async () => {
+    dlDownloadMapRaw.mockRejectedValue(new Error("no entry"));
+    const controller = new AbortController();
+    const onWait = vi.fn();
+
+    const { result } = run({
+      mapServiceUrl: SERVICE,
+      onWait,
+      signal: controller.signal,
+    });
+    const settled = result.catch((e) => e);
+    await vi.advanceTimersByTimeAsync(GENERATED_MAP_POLL_MS / 2);
+    controller.abort();
+    const error = await settled;
+
+    expect(error).toBeInstanceOf(SourceWalkError);
+    expect(error.next).toEqual({ source: "rapid", mirror: null });
+    expect(
+      dlDownloadMapRaw.mock.calls.filter((c) => c[0].searchUrl),
+    ).toHaveLength(1);
+    expect(onWait).toHaveBeenLastCalledWith(false);
   });
 });
