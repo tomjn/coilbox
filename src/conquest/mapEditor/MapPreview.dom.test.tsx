@@ -5,6 +5,8 @@
  * the document reaches the view with every location inert, a starmap gets its
  * sky, a map with problems lists them, and Edit brings the tools back.
  */
+
+import { DrawerProvider } from "@picoframe/frame";
 import {
   act,
   cleanup,
@@ -117,11 +119,13 @@ function doc(over: Partial<GalaxyDoc> = {}): GalaxyDoc {
 
 function renderEditor() {
   return render(
-    <MemoryRouter initialEntries={["/map-editor/deep"]}>
-      <Routes>
-        <Route path="/map-editor/:id" element={<MapEditorPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <DrawerProvider>
+      <MemoryRouter initialEntries={["/map-editor/deep"]}>
+        <Routes>
+          <Route path="/map-editor/:id" element={<MapEditorPage />} />
+        </Routes>
+      </MemoryRouter>
+    </DrawerProvider>,
   );
 }
 
@@ -263,13 +267,15 @@ describe("the editor's preview", () => {
       expect(screen.queryByRole("radio", { name })).toBeNull();
     }
     expect(screen.queryByRole("button", { name: "Location 1" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Play setup" })).toBeNull();
   });
 
   it("unmounts the view on Edit and brings the tools back", async () => {
     await openEditor();
     fireEvent.click(radio("Preview"));
     await screen.findByTestId("galaxy-view");
-    expect(h.mounted).toBe(1);
+    // The count is kept by an effect, which can run after the view is found.
+    await waitFor(() => expect(h.mounted).toBe(1));
     fireEvent.click(radio("Edit"));
     expect(screen.queryByTestId("galaxy-view")).toBeNull();
     expect(h.mounted).toBe(0);

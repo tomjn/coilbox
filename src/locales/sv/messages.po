@@ -11571,6 +11571,10 @@ msgstr "Lägg till anpassad server"
 msgid "Add every replay in the list as filtered now"
 msgstr "Lägg till alla repriser i listan så som den är filtrerad nu"
 
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Add faction"
+msgstr ""
+
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 msgid "Add feature"
 msgstr ""
@@ -12014,6 +12018,11 @@ msgstr ""
 msgid "Against AI"
 msgstr "Mot AI"
 
+#: src/conquest/mapEditor/FactionForm.tsx
+msgid "Aggression"
+msgstr ""
+
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/content/commandRates.ts
 #: src/content/pages/components/ReplayViewAs.tsx
 #: src/play/participantLabel.ts
@@ -14390,6 +14399,7 @@ msgstr ""
 msgid "battle"
 msgstr "strid"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/chat/ConversationSidebar.tsx
@@ -16386,6 +16396,8 @@ msgstr ""
 msgid "Cannot launch without unit data"
 msgstr "Kan inte starta utan enhetsdata"
 
+#: src/conquest/mapEditor/FactionForm.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Capital"
@@ -17225,6 +17237,10 @@ msgstr "Välj en glödkarta"
 msgid "Choose a grass map to see where grass grows."
 msgstr ""
 
+#: src/conquest/mapEditor/FactionForm.tsx
+msgid "Choose a location"
+msgstr ""
+
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/placement/BlueprintOnMap.tsx
@@ -17409,6 +17425,14 @@ msgstr "Välj var .sdd-mappen ska skrivas"
 #, fuzzy
 msgid "Choose your language"
 msgstr "Välj ditt språk"
+
+#: src/conquest/mapEditor/FactionForm.tsx
+msgid "Chosen by difficulty"
+msgstr ""
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Chosen by the run"
+msgstr ""
 
 #: src/scenario/pages/components/contents.ts
 #: src/scenario/pages/components/triggers.ts
@@ -18864,6 +18888,7 @@ msgid "colormap, held as one constant colour."
 msgstr "colormap, hållen som en konstant färg."
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -21413,6 +21438,10 @@ msgstr "Standard-AI"
 msgid "Default damage"
 msgstr "Standardskada"
 
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Default faction"
+msgstr ""
+
 #: src/home/config.ts
 #, fuzzy
 msgid "Default layout"
@@ -22246,6 +22275,7 @@ msgid "Different weapon"
 msgstr "Annat vapen"
 
 #: src/campaign/pages/components/RunDifficulty.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/hub/preview.ts
@@ -23516,10 +23546,18 @@ msgstr "Redigera {label} för {unitName}, nu {nowShown}"
 msgid "Edit {mapTitle}"
 msgstr ""
 
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Edit {name}"
+msgstr ""
+
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Edit {ownedKey}"
 msgstr "Redigera {ownedKey}"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Edit faction"
+msgstr ""
 
 #: src/workshop/deliveryRoutes.ts
 #, fuzzy
@@ -23637,6 +23675,7 @@ msgstr "Åtta ben"
 msgid "Elapsed"
 msgstr "Förfluten tid"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -24063,6 +24102,7 @@ msgstr ""
 msgid "engine default"
 msgstr "motorns standard"
 
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "Engine default"
@@ -24263,6 +24303,7 @@ msgstr ""
 msgid "Evens out skill between teams."
 msgstr ""
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #, fuzzy
 msgid "Event"
@@ -24397,6 +24438,10 @@ msgstr "Alla linjer är urkryssade i listan."
 #, fuzzy
 msgid "Every loadout"
 msgstr "Alla utrustningar"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Every location {name} owns becomes neutral and stops being a capital."
+msgstr ""
 
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
@@ -25046,6 +25091,7 @@ msgstr ""
 msgid "Faction logos were not sent. {0}"
 msgstr "Fraktionslogotyper skickades inte. {0}"
 
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/PlayerDossierPage.tsx
@@ -25675,6 +25721,10 @@ msgstr "Första 5 minuterna"
 #, fuzzy
 msgid "First game"
 msgstr "Första matchen"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "First in the list"
+msgstr ""
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -35058,6 +35108,7 @@ msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/MapRecords.tsx
@@ -35549,6 +35600,7 @@ msgstr "Nästla den nya samlingen under"
 msgid "Nest under"
 msgstr "Nästla under"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/content/replayAnalysisEvents.ts
@@ -38017,6 +38069,7 @@ msgstr "ingen"
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/content/pages/components/ReplayStallsLane.tsx
 #: src/lego/builderFields.ts
 #: src/lego/pages/BuilderPage.tsx
@@ -41018,6 +41071,10 @@ msgstr "Egen fallhastighet"
 msgid "Own file"
 msgstr ""
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Owner"
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "Pack"
@@ -42156,6 +42213,10 @@ msgstr "Spela Open Annihilation"
 #, fuzzy
 msgid "Play or pause"
 msgstr "Spela upp eller pausa"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Play setup"
+msgstr ""
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -45029,6 +45090,7 @@ msgstr "Ta bort {mapTitle}?"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/StartingUnits.tsx
 #: src/campaign/pages/components/UnitRestrictions.tsx
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
 #: src/skins/SkinsSettings.tsx
@@ -45058,6 +45120,7 @@ msgid "Remove {name} from the comparison"
 msgstr "Ta bort {name} från jämförelsen"
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
@@ -45102,6 +45165,10 @@ msgstr "Ta bort {unitLabel}"
 #, fuzzy
 msgid "Remove {w}"
 msgstr "Ta bort {w}"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Remove faction"
+msgstr ""
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -45339,6 +45406,7 @@ msgstr "Tar bort {name}…"
 
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
+#: src/conquest/mapEditor/PlaySetup.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Removing…"
@@ -46347,6 +46415,7 @@ msgstr "Återställ {path} till spelets värde"
 msgid "Review the disk diff"
 msgstr "Granska diskskillnaden"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -46807,6 +46876,7 @@ msgid "Same name, different sizes"
 msgstr "Samma namn, olika storlekar"
 
 #: src/account/pages/SettingsSection.tsx
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #: src/content/pages/components/KeymapsPanel.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
@@ -49400,6 +49470,10 @@ msgstr "Chockvågens utbredningshastighet"
 msgid "Shoot at each piece"
 msgstr "Skjut på varje del"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Shop"
+msgstr ""
+
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Shore"
 msgstr ""
@@ -49862,6 +49936,7 @@ msgstr "Krympte {step}, nu {size}."
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
 msgstr "Stänger dörrarna när bygget slutar, och en åtgärd som spelas en gång går aldrig tillbaka till vila."
 
+#: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/pages/components/RunSetup.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/content/pages/components/ReplayBattles.tsx
@@ -55685,6 +55760,10 @@ msgstr "Uppspelningen stämde fortfarande exakt med den inspelade matchen, så h
 #, fuzzy
 msgid "The playback took too long and was stopped."
 msgstr "Uppspelningen tog för lång tid och stoppades."
+
+#: src/conquest/mapEditor/FactionForm.tsx
+msgid "The player can pick this faction"
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -62198,10 +62277,18 @@ msgstr "Krigsstigen fullbordad"
 msgid "Warpath ended"
 msgstr "Krigsstigen avslutad"
 
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Warpath goal"
+msgstr ""
+
 #: src/runlite/pages/RunListPage.tsx
 #, fuzzy
 msgid "Warpath in progress"
 msgstr "Krigsstigen-räd pågår"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Warpath kind"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -62222,6 +62309,10 @@ msgstr "Krigsstigen-resultaten kunde inte läsas. Krigsstigen visas inte. {error
 #, fuzzy
 msgid "Warpath run"
 msgstr "Krigsstigen-räd"
+
+#: src/conquest/mapEditor/PlaySetup.tsx
+msgid "Warpath start"
+msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

@@ -1,10 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { useEffect, useRef, useState } from "react";
-import { Field } from "@/components/Field";
+import { CheckField, Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Textarea } from "@/components/ui/textarea";
+import { MAP_RUN_KINDS, type MapRunKind } from "../../runlite/mapRun";
 import type { ResolvedManifest } from "../handmade/manifest";
+import { MAX_DIFFICULTY, MIN_DIFFICULTY, NEUTRAL } from "../model";
 import {
   findLocation,
   isPaintedProvince,
@@ -17,11 +19,28 @@ import {
   setStarClass,
   starClassOf,
 } from "./locations";
+import {
+  isWarpathEnd,
+  ownerOf,
+  setCapital,
+  setDifficulty,
+  setOwner,
+  setWarpathKind,
+} from "./playRules";
 import type { MapEditing } from "./useMapEditing";
 
 /** The select's value for a star with no `star`, whose look comes from its id.
  * An empty value is not allowed for a select item. */
 const FROM_ID = "from-id";
+
+/** The select's value for a location with no Warpath kind, which each run
+ * chooses from its seed. */
+const FROM_RUN = "from-run";
+
+const DIFFICULTIES = Array.from(
+  { length: MAX_DIFFICULTY - MIN_DIFFICULTY + 1 },
+  (_, i) => MIN_DIFFICULTY + i,
+);
 
 /**
  * A number. The map takes each value as it is typed and saves it when the field
@@ -96,6 +115,18 @@ function useStarClassLabels(): Record<string, string> {
   );
 }
 
+/** What each Warpath kind is called. */
+function useKindLabels(): Record<MapRunKind, string> {
+  const { t } = useLingui();
+  return {
+    battle: t`Battle`,
+    elite: t`Elite`,
+    shop: t`Shop`,
+    event: t`Event`,
+    reward: t`Reward`,
+  };
+}
+
 /**
  * The selected location's fields, in the editor's side panel in place of the
  * map's settings. A province painted into the regions image has only a name
@@ -118,6 +149,7 @@ export function LocationPanel({
 }) {
   const { t } = useLingui();
   const classLabels = useStarClassLabels();
+  const kindLabels = useKindLabels();
   const found = findLocation(manifest, id);
   if (!found) return null;
   const { item } = found;
@@ -191,6 +223,62 @@ export function LocationPanel({
           />
         </Field>
       )}
+      <Field label={t`Owner`}>
+        <OptionSelect
+          ariaLabel={t`Owner`}
+          value={ownerOf(item)}
+          disabled={item.capital === true}
+          options={[
+            { value: NEUTRAL, label: t`Neutral` },
+            ...manifest.factions.map((f) => ({ value: f.id, label: f.name })),
+          ]}
+          onValueChange={(value) =>
+            editing.change((m) => setOwner(m, id, value))
+          }
+        />
+      </Field>
+      <CheckField
+        label={t`Capital`}
+        checked={item.capital === true}
+        disabled={item.capital === true || ownerOf(item) === NEUTRAL}
+        onChange={(on) => on && editing.change((m) => setCapital(m, id))}
+      />
+      <Field label={t`Difficulty`}>
+        <OptionSelect
+          ariaLabel={t`Difficulty`}
+          value={String(item.difficulty ?? MIN_DIFFICULTY)}
+          options={DIFFICULTIES.map((n) => ({
+            value: String(n),
+            label: String(n),
+          }))}
+          onValueChange={(value) =>
+            editing.change((m) => setDifficulty(m, id, Number(value)))
+          }
+        />
+      </Field>
+      <Field label={t`Warpath kind`}>
+        <OptionSelect
+          ariaLabel={t`Warpath kind`}
+          value={item.warpath?.kind ?? FROM_RUN}
+          disabled={isWarpathEnd(manifest, id)}
+          options={[
+            { value: FROM_RUN, label: t`Chosen by the run` },
+            ...MAP_RUN_KINDS.map((kind) => ({
+              value: kind,
+              label: kindLabels[kind],
+            })),
+          ]}
+          onValueChange={(value) =>
+            editing.change((m) =>
+              setWarpathKind(
+                m,
+                id,
+                value === FROM_RUN ? undefined : (value as MapRunKind),
+              ),
+            )
+          }
+        />
+      </Field>
       {!painted && (
         <Button
           type="button"
