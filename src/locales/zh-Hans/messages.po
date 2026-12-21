@@ -13960,6 +13960,7 @@ msgstr "返回所有包"
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #, fuzzy
 msgid "Back to campaign"
 msgstr "返回战役"
@@ -21003,6 +21004,8 @@ msgstr "自定义"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "自定义爆炸效果：coilbox 无法渲染，但“测试”可以启动一场真实的遭遇战来展示它"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
@@ -23506,6 +23509,10 @@ msgstr "编辑关键帧"
 #, fuzzy
 msgid "Edit keys for {actionName}"
 msgstr "编辑 {actionName} 的关键帧"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
+msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
@@ -48539,6 +48546,10 @@ msgstr ""
 #, fuzzy
 msgid "Server friend"
 msgstr "服务器好友"
+
+#: src/downloads/activityRows.ts
+msgid "Server map service"
+msgstr ""
 
 #: src/multiplayer/ServerMessageBoxDialog.tsx
 #: src/multiplayer/store.tsx
