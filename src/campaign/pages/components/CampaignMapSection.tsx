@@ -1,8 +1,14 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, useDrawer } from "@picoframe/frame";
-import { ChevronRight, Dices, Map as MapIcon, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import {
+  ChevronRight,
+  Dices,
+  Map as MapIcon,
+  PencilRuler,
+  Trash2,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -13,13 +19,19 @@ import {
   PopoverAnchor,
   PopoverContent,
 } from "@/components/ui/popover";
+import { useHandmadeMaps } from "../../../conquest/handmade/useHandmadeMaps";
+import { NewMapForm } from "../../../conquest/mapEditor/NewMapForm";
 import { MapShapeFields } from "../../../conquest/pages/components/MapShapeFields";
 import {
   type MapShapeValue,
   offeredMapShape,
 } from "../../../conquest/pages/components/mapShapeOptions";
 import { MAX_THREAT_LEVEL } from "../../../conquest/threat";
+import { useUnitsyncScan } from "../../../content/config";
 import { nextDrawerKey } from "../../../general/drawerKey";
+import { usePreferredTarget } from "../../../play/config";
+import { isProfileHidden } from "../../../profile/hidden";
+import { campaignGame } from "../../map/campaignGame";
 import { placedCount, withMapSource } from "../../map/change";
 import type { CampaignMapSource, GeneratedMapSource } from "../../map/source";
 import type { CampaignMapState } from "../../map/useCampaignMap";
@@ -57,6 +69,17 @@ function generatedSource(
   };
 }
 
+/** Edit map, for a map in the library that the editor can change. */
+function EditMapButton({ id, onEdit }: { id: string; onEdit: () => void }) {
+  const { maps } = useHandmadeMaps();
+  if (maps.find((m) => m.id === id)?.source !== "imported") return null;
+  return (
+    <Button variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
+      <PencilRuler className="size-4" aria-hidden /> <Trans>Edit map</Trans>
+    </Button>
+  );
+}
+
 /**
  * The campaign builder's Map section: give the campaign a generated or a
  * hand-made map, change it, or take it away (issue #5929). A change that would
@@ -66,18 +89,30 @@ export function CampaignMapSection({
   campaign,
   map,
   onChange,
+  presetGame,
+  onOpenEditor,
 }: {
   campaign: Campaign;
   /** The page's read of `campaign.map`, which the mission cards name from. */
   map: CampaignMapState;
   onChange: (change: (c: Campaign) => Campaign) => Promise<void>;
+  /** The game the campaign was started from, for one with no missions yet. */
+  presetGame?: string;
+  /** Wait for the page's saver to settle, then open the map editor on `id`. */
+  onOpenEditor: (id: string) => Promise<void>;
 }) {
   const { t } = useLingui();
   const drawer = useDrawer();
+  const { target } = usePreferredTarget();
+  const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
+  // A distribution can hide the map editor, and with it both ways in.
+  const canEditMaps = !isProfileHidden("conquest.mapEditor");
   const [storedOpen, setStoredOpen] = useStoredMapOpen();
   /** The change waiting for the author to agree to losing placements. */
   const [pending, setPending] = useState<{
     source: CampaignMapSource | null;
+    /** What to do once the change is saved. */
+    then?: () => void;
   } | null>(null);
   // The drawer holds the `request` of the render it was opened in.
   const latest = useRef(campaign);
@@ -86,17 +121,41 @@ export function CampaignMapSection({
   const source = campaign.map?.source;
   const placements = placedCount(campaign);
 
-  const apply = (next: CampaignMapSource | null) => {
+  const apply = (next: CampaignMapSource | null, then?: () => void) => {
     setPending(null);
-    void onChange((c) => withMapSource(c, next));
+    void onChange((c) => withMapSource(c, next)).then(then);
   };
 
-  const request = (next: CampaignMapSource | null) => {
+  const request = (next: CampaignMapSource | null, then?: () => void) => {
     const current = latest.current.map?.source ?? null;
     if (JSON.stringify(next) === JSON.stringify(current)) return;
-    if (placedCount(latest.current) > 0) setPending({ source: next });
-    else apply(next);
+    if (placedCount(latest.current) > 0) setPending({ source: next, then });
+    else apply(next, then);
   };
+
+  // The reference names the map by its id alone. The author is about to change
+  // this map, so a fingerprint of this version would only go out of date.
+  const openCustomMap = () =>
+    drawer.open({
+      title: t`Custom map`,
+      width: "26rem",
+      content: (
+        <NewMapForm
+          key={nextDrawerKey()}
+          initialGame={campaignGame(
+            latest.current,
+            presetGame,
+            scan.data?.games ?? [],
+          )}
+          onCreated={(id, title) => {
+            drawer.close();
+            request({ source: "handmade", id, title }, () => {
+              void onOpenEditor(id);
+            });
+          }}
+        />
+      ),
+    });
 
   const openPicker = () =>
     drawer.open({
@@ -109,9 +168,32 @@ export function CampaignMapSection({
             drawer.close();
             request(map);
           }}
+          onCustomMap={canEditMaps ? openCustomMap : undefined}
         />
       ),
     });
+
+  // The title a player without the map is shown, so it follows the map.
+  const handmade = source?.source === "handmade" ? source : undefined;
+  const liveTitle =
+    map.state === "ready" &&
+    handmade &&
+    (map.doc.handmade?.mapId ?? map.doc.id) === handmade.id
+      ? map.doc.title
+      : undefined;
+  const handmadeId = handmade?.id;
+  const handmadeTitle = handmade?.title;
+  useEffect(() => {
+    if (!handmadeId || !liveTitle || liveTitle === handmadeTitle) return;
+    void onChange((c) =>
+      c.map?.source.source === "handmade" && c.map.source.id === handmadeId
+        ? {
+            ...c,
+            map: { ...c.map, source: { ...c.map.source, title: liveTitle } },
+          }
+        : c,
+    );
+  }, [handmadeId, handmadeTitle, liveTitle, onChange]);
 
   const summary = !source
     ? t`No map yet`
@@ -184,6 +266,17 @@ export function CampaignMapSection({
                     <MapIcon className="size-4" aria-hidden />{" "}
                     <Trans>Use a hand-made map</Trans>
                   </Button>
+                  {canEditMaps && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5"
+                      onClick={openCustomMap}
+                    >
+                      <PencilRuler className="size-4" aria-hidden />{" "}
+                      <Trans>Custom map</Trans>
+                    </Button>
+                  )}
                 </>
               )}
               {source?.source === "generated" && (
@@ -208,6 +301,12 @@ export function CampaignMapSection({
                   <MapIcon className="size-4" aria-hidden />{" "}
                   <Trans>Change</Trans>
                 </Button>
+              )}
+              {handmade && canEditMaps && (
+                <EditMapButton
+                  id={handmade.id}
+                  onEdit={() => void onOpenEditor(handmade.id)}
+                />
               )}
               {source && (
                 <Button
@@ -257,7 +356,7 @@ export function CampaignMapSection({
                 <Button
                   size="sm"
                   variant="destructive"
-                  onClick={() => apply(pending.source)}
+                  onClick={() => apply(pending.source, pending.then)}
                 >
                   {pending.source ? (
                     <Trans>Change map</Trans>

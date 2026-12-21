@@ -13953,6 +13953,7 @@ msgstr "Tillbaka till alla paket"
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #, fuzzy
 msgid "Back to campaign"
 msgstr "Tillbaka till kampanjen"
@@ -20987,6 +20988,11 @@ msgstr "Anpassad"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Anpassade explosionseffekter: coilbox kan inte rendera en, men Testa kan starta en riktig skärmytsling för att visa den"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "Custom map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -23487,6 +23493,10 @@ msgstr "Redigera nycklar"
 #, fuzzy
 msgid "Edit keys for {actionName}"
 msgstr "Redigera nycklar för {actionName}"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
+msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy

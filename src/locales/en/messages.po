@@ -11533,6 +11533,7 @@ msgstr "Back to all packs"
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "Back to campaign"
 msgstr "Back to campaign"
 
@@ -17367,6 +17368,11 @@ msgstr "Custom"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
+msgid "Custom map"
+msgstr "Custom map"
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -19459,6 +19465,10 @@ msgstr "Edit keys"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Edit keys for {actionName}"
 msgstr "Edit keys for {actionName}"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
+msgstr "Edit map"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Edit mission: {missionTitle}"
