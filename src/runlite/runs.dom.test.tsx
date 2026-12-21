@@ -9,6 +9,7 @@ const hoisted = vi.hoisted(() => ({
   metaLoad: vi.fn(),
   metaSave: vi.fn(),
   discardUnits: vi.fn(),
+  discardPictures: vi.fn(),
 }));
 
 vi.mock("./bindings", () => ({
@@ -18,6 +19,9 @@ vi.mock("./bindings", () => ({
   runliteMetaSave: hoisted.metaSave,
 }));
 vi.mock("../campaign/units", () => ({ discardUnits: hoisted.discardUnits }));
+vi.mock("../operations/pictures", () => ({
+  discardOperationPictures: hoisted.discardPictures,
+}));
 
 afterEach(cleanup);
 
@@ -95,6 +99,50 @@ beforeEach(() => {
   hoisted.metaLoad.mockReset();
   hoisted.metaSave.mockReset().mockResolvedValue(undefined);
   hoisted.discardUnits.mockReset().mockResolvedValue(undefined);
+  hoisted.discardPictures.mockReset().mockResolvedValue(undefined);
+});
+
+// Issue #6363. A run's picture goes with the run.
+describe("the picture of a warpath run", () => {
+  beforeEach(() => {
+    hoisted.stateLoad.mockResolvedValue({
+      json: JSON.stringify({
+        schemaVersion: 1,
+        runs: { a: run("a"), b: run("b") },
+      }),
+    });
+    hoisted.metaLoad.mockResolvedValue({ json: goodMeta });
+  });
+
+  it("is deleted after the run is removed, and only that run's", async () => {
+    const h = await load();
+    await waitFor(() => expect(h.runsApi().loading).toBe(false));
+    await act(async () => {
+      await h.runsApi().deleteRun("a");
+    });
+    expect(hoisted.discardPictures).toHaveBeenCalledTimes(1);
+    expect(hoisted.discardPictures).toHaveBeenCalledWith("warpath:a");
+    expect(hoisted.stateSave.mock.invocationCallOrder[0]).toBeLessThan(
+      hoisted.discardPictures.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("is kept when the run could not be removed", async () => {
+    hoisted.stateSave.mockRejectedValue(new Error("disk full"));
+    const h = await load();
+    await waitFor(() => expect(h.runsApi().loading).toBe(false));
+    await expect(h.runsApi().deleteRun("a")).rejects.toThrow("disk full");
+    expect(hoisted.discardPictures).not.toHaveBeenCalled();
+  });
+
+  it("is kept when a run is saved", async () => {
+    const h = await load();
+    await waitFor(() => expect(h.runsApi().loading).toBe(false));
+    await act(async () => {
+      await h.runsApi().saveRun("a", run("changed"));
+    });
+    expect(hoisted.discardPictures).not.toHaveBeenCalled();
+  });
 });
 
 // Issue #4518.

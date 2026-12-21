@@ -11,6 +11,7 @@ import {
   redoEdit,
   undoEdit,
 } from "@/lib/scenarioEditing/history";
+import { discardOperationPictures } from "../../operations/pictures";
 import {
   conquestMapFileImport,
   conquestMapFileRemove,
@@ -187,6 +188,8 @@ export function useMapEditing(
     void reread();
   }, [reread]);
 
+  // Whether any save has been written on this visit.
+  const wrote = useRef(false);
   const saverRef = useRef<ReturnType<
     typeof createDocumentSaver<ResolvedManifest>
   > | null>(null);
@@ -201,6 +204,7 @@ export function useMapEditing(
       },
       onQueued: () => setSave({ kind: "saving" }),
       onWritten: async (written) => {
+        wrote.current = true;
         setError(null);
         setSave(
           typedFrom.current
@@ -327,6 +331,9 @@ export function useMapEditing(
       commitRef.current();
       const files = imported.current;
       void saver.settled().then(async () => {
+        // The map's picture no longer shows the map. It is deleted once, after
+        // the last save, and a new one is taken when the map is next opened.
+        if (wrote.current) await discardOperationPictures(`map:${id}`);
         for (const name of await unusedImports(id, files, latest.current)) {
           await conquestMapFileRemove({ id, name }).catch((e) =>
             console.warn("map editor: could not remove an unused file", e),

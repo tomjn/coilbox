@@ -1,0 +1,98 @@
+/**
+ * Takes an operation's picture from its open map page (issue #6363): once when
+ * the map first opens without one, and again each time the operation's saved
+ * state changes. The page passes a `version` built from that saved state, so a
+ * picture is only taken after the save that changed it.
+ */
+
+import { useEffect, useRef } from "react";
+import { operationPictureRead } from "../conquest/bindings";
+import type { GalaxyCapture } from "../conquest/galaxy3d/GalaxyView";
+import { saveOperationPicture } from "./pictures";
+
+/**
+ * The size asked of the map view. A card shows the picture at a few hundred
+ * pixels wide, and this is twice what a card of that width needs on a screen
+ * with double pixel density. The store accepts up to 2560 by 1440 and a bigger
+ * picture only makes a bigger file.
+ */
+export const PICTURE_WIDTH = 1280;
+export const PICTURE_HEIGHT = 720;
+
+interface Job {
+  key: string;
+  capture: GalaxyCapture;
+  /** Take a picture only if the store has none. */
+  onlyIfMissing: boolean;
+}
+
+function toDataUri(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error("unreadable"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+/** Take and keep one picture. It never rejects. */
+async function take({ key, capture, onlyIfMissing }: Job): Promise<void> {
+  try {
+    if (onlyIfMissing) {
+      const { picture } = await operationPictureRead({ key });
+      if (picture) return;
+    }
+    const blob = await capture.capture(PICTURE_WIDTH, PICTURE_HEIGHT);
+    await saveOperationPicture(key, await toDataUri(blob));
+  } catch (e) {
+    console.warn(`operations: no picture for ${key}`, e);
+  }
+}
+
+/**
+ * Keep the picture for the operation `key` up to date from `capture`.
+ *
+ * The first `version` seen for a key takes a picture only when the store has
+ * none. Each later `version` takes one whatever the store has. Nothing is taken
+ * while `key` or `capture` is null, and a `capture` that arrives later is
+ * treated as the first sight of the key. One picture is taken at a time, and
+ * versions that arrive meanwhile leave one more picture for the latest of them.
+ * A failure is logged and never thrown.
+ */
+export function useOperationPictureCapture(
+  key: string | null,
+  capture: GalaxyCapture | null,
+  version: string,
+): void {
+  const seen = useRef<{ key: string; version: string } | null>(null);
+  const busy = useRef(false);
+  const next = useRef<Job | null>(null);
+
+  // Leaving the page drops a picture still waiting its turn.
+  useEffect(
+    () => () => {
+      next.current = null;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!key || !capture) return;
+    const previous = seen.current;
+    if (previous?.key === key && previous.version === version) return;
+    seen.current = { key, version };
+    next.current = { key, capture, onlyIfMissing: previous?.key !== key };
+    if (busy.current) return;
+    busy.current = true;
+    void (async () => {
+      try {
+        for (let job = next.current; job; job = next.current) {
+          next.current = null;
+          await take(job);
+        }
+      } finally {
+        busy.current = false;
+      }
+    })();
+  }, [key, capture, version]);
+}

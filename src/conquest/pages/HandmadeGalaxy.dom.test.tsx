@@ -6,6 +6,7 @@
  * that changed, and a map that is gone or unreadable is said plainly.
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -23,6 +24,10 @@ const h = vi.hoisted(() => ({
   conquests: {} as Record<string, unknown>,
   saveFor: vi.fn(),
   maps: [] as { name: string; width: number; height: number }[],
+  /** The stored picture the page finds when it looks. */
+  stored: null as string | null,
+  savePicture: vi.fn(),
+  capture: vi.fn(),
 }));
 
 vi.mock("@picoframe/frame", async (orig) => ({
@@ -112,9 +117,31 @@ vi.mock("@/factions/logos", () => ({
   useFactionLogos: () => ({}),
   useFactionLogo: () => null,
 }));
-vi.mock("../galaxy3d/GalaxyView", () => ({
-  GalaxyView: () => null,
-  nodeBodyLabel: () => "",
+// The map hands back its way to take a picture, as it does once it is drawn.
+vi.mock("../galaxy3d/GalaxyView", async () => {
+  const { useEffect } = await import("react");
+  return {
+    GalaxyView: ({
+      captureRef,
+    }: {
+      captureRef?: (handle: { capture: typeof h.capture } | null) => void;
+    }) => {
+      useEffect(() => {
+        captureRef?.({ capture: h.capture });
+        return () => captureRef?.(null);
+      }, [captureRef]);
+      return null;
+    },
+    nodeBodyLabel: () => "",
+  };
+});
+vi.mock("../bindings", async (orig) => ({
+  ...(await orig<typeof import("../bindings")>()),
+  operationPictureRead: async () => ({ picture: h.stored }),
+}));
+vi.mock("../../operations/pictures", () => ({
+  saveOperationPicture: h.savePicture,
+  discardOperationPictures: vi.fn(),
 }));
 vi.mock("../useUnlocks", () => ({
   useConquestUnlocks: () => ({ unlocks: {}, award: vi.fn() }),
@@ -233,6 +260,10 @@ beforeEach(() => {
   h.maps = [{ name: "OnlyMap", width: 8, height: 8 }];
   h.saveFor.mockReset();
   h.saveFor.mockResolvedValue(undefined);
+  // A picture is already stored, unless a test says there is none.
+  h.stored = "data:image/jpeg;base64,old";
+  h.savePicture.mockReset().mockResolvedValue(undefined);
+  h.capture.mockReset().mockResolvedValue(new Blob(["jpeg"]));
 });
 afterEach(cleanup);
 
@@ -520,5 +551,78 @@ describe("setting up a conquest from an imported challenge", () => {
     renderPage();
     expect(screen.queryByText("Imported challenge")).toBeNull();
     expect(screen.queryByText("Begin conquest")).toBeNull();
+  });
+});
+
+// Issue #6363. The map's picture is taken when the map opens without one, and
+// again after the conquest changes.
+describe("the picture of a conquest on a hand-made map", () => {
+  it("is taken on opening when there is none, under the map's key", async () => {
+    h.stored = null;
+    renderPage();
+    await waitFor(() => expect(h.savePicture).toHaveBeenCalledTimes(1));
+    expect(h.savePicture.mock.calls[0][0]).toBe(`map:${ID}`);
+    expect(h.savePicture.mock.calls[0][1]).toMatch(/^data:/);
+  });
+
+  it("is not taken on opening when there is one", async () => {
+    h.conquests = { [ID]: saved() };
+    const view = renderPage();
+    await act(async () => {});
+    expect(h.capture).not.toHaveBeenCalled();
+    // Drawn again with nothing changed: still none.
+    view.rerender(
+      <MemoryRouter initialEntries={[`/conquest/${ID}`]}>
+        <Routes>
+          <Route path="/conquest/:id" element={<GalaxyPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await act(async () => {});
+    expect(h.capture).not.toHaveBeenCalled();
+  });
+
+  it("is taken again after the conquest is saved, and not before", async () => {
+    h.conquests = { [ID]: saved() };
+    const view = renderPage();
+    await act(async () => {});
+    expect(h.capture).not.toHaveBeenCalled();
+    h.conquests = {
+      [ID]: saved({ turn: 5, updatedAt: "2026-10-02T00:00:00.000Z" }),
+    };
+    view.rerender(
+      <MemoryRouter initialEntries={[`/conquest/${ID}`]}>
+        <Routes>
+          <Route path="/conquest/:id" element={<GalaxyPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(h.savePicture).toHaveBeenCalledTimes(1));
+    expect(h.savePicture.mock.calls[0][0]).toBe(`map:${ID}`);
+  });
+
+  it("does not stop a turn when it cannot be saved", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    h.conquests = { [ID]: saved() };
+    h.savePicture.mockRejectedValue(new Error("disk full"));
+    const view = renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /Hold/ }));
+    await waitFor(() => expect(h.saveFor).toHaveBeenCalledTimes(1));
+    const [id, next] = h.saveFor.mock.calls[0] as [string, ConquestState];
+    expect(id).toBe(ID);
+    expect(next.turn).toBe(5);
+    // The saved turn arrives, and its picture fails.
+    h.conquests = { [ID]: next };
+    view.rerender(
+      <MemoryRouter initialEntries={[`/conquest/${ID}`]}>
+        <Routes>
+          <Route path="/conquest/:id" element={<GalaxyPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(warn.mock.calls[0][0]).toBe(`operations: no picture for map:${ID}`);
+    expect(screen.getByText("5")).toBeTruthy();
+    warn.mockRestore();
   });
 });

@@ -91,3 +91,20 @@ export async function deleteOperationPicture(key: string): Promise<void> {
   await operationPictureDelete({ key });
   publish(key, null);
 }
+
+/**
+ * Delete the pictures for `keys` for an action that must go on whatever
+ * happens to them. A failure is logged and never thrown, and a picture left
+ * behind is replaced the next time the map is opened and a turn is played.
+ */
+export async function discardOperationPictures(
+  ...keys: string[]
+): Promise<void> {
+  await Promise.all(
+    keys.map((key) =>
+      deleteOperationPicture(key).catch((e) =>
+        console.warn(`operations: could not delete the picture for ${key}`, e),
+      ),
+    ),
+  );
+}

@@ -7,14 +7,20 @@ const hoisted = vi.hoisted(() => ({
   stateLoad: vi.fn(),
   stateSave: vi.fn(),
   discardUnits: vi.fn(),
+  discardPictures: vi.fn(),
+  remove: vi.fn(),
 }));
 
 vi.mock("./bindings", () => ({
+  conquestDelete: hoisted.remove,
   conquestList: hoisted.list,
   conquestStateLoad: hoisted.stateLoad,
   conquestStateSave: hoisted.stateSave,
 }));
 vi.mock("../campaign/units", () => ({ discardUnits: hoisted.discardUnits }));
+vi.mock("../operations/pictures", () => ({
+  discardOperationPictures: hoisted.discardPictures,
+}));
 
 afterEach(cleanup);
 
@@ -22,6 +28,9 @@ beforeEach(() => {
   hoisted.stateLoad.mockReset();
   hoisted.stateSave.mockReset().mockResolvedValue(undefined);
   hoisted.discardUnits.mockReset().mockResolvedValue(undefined);
+  hoisted.discardPictures.mockReset().mockResolvedValue(undefined);
+  hoisted.remove.mockReset().mockResolvedValue(undefined);
+  hoisted.list.mockReset().mockResolvedValue({ items: [] });
 });
 
 function Probe({
@@ -135,6 +144,72 @@ describe("a conquest carrying units from the unit builder", () => {
     await waitFor(() => expect(get().loading).toBe(false));
     await expect(get().saveFor("g1", undefined)).rejects.toThrow("refused");
     expect(hoisted.stateSave).not.toHaveBeenCalled();
+  });
+});
+
+// Issue #6363. A picture shows the conquest it was taken of.
+describe("the picture of a conquest", () => {
+  beforeEach(() => {
+    hoisted.stateLoad.mockResolvedValue({
+      json: JSON.stringify({ schemaVersion: 1, conquests: {} }),
+    });
+  });
+
+  it("is deleted, under both of the id's keys, before the conquest is removed", async () => {
+    const get = await load();
+    await waitFor(() => expect(get().loading).toBe(false));
+    await act(async () => {
+      await get().saveFor("g1", undefined);
+    });
+    expect(hoisted.discardPictures).toHaveBeenCalledWith(
+      "conquest:g1",
+      "map:g1",
+    );
+    // An open map page takes a new picture of the bare map once the state
+    // changes, and that one must not be deleted.
+    expect(hoisted.discardPictures.mock.invocationCallOrder[0]).toBeLessThan(
+      hoisted.stateSave.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("is kept when a conquest is saved", async () => {
+    const get = await load();
+    await waitFor(() => expect(get().loading).toBe(false));
+    await act(async () => {
+      await get().saveFor("g1", {
+        seed: 1,
+        turn: 1,
+        playerFactionId: "player",
+        owners: {},
+        incursions: [],
+        status: "active",
+        history: [],
+        updatedAt: "t",
+      });
+    });
+    expect(hoisted.stateSave).toHaveBeenCalledTimes(1);
+    expect(hoisted.discardPictures).not.toHaveBeenCalled();
+  });
+
+  it("is deleted with a generated map, after the map", async () => {
+    vi.resetModules();
+    const mod = await import("./conquests");
+    await mod.deleteGalaxy("g1");
+    expect(hoisted.remove).toHaveBeenCalledWith({ id: "g1" });
+    expect(hoisted.discardPictures).toHaveBeenCalledWith("conquest:g1");
+    expect(hoisted.remove.mock.invocationCallOrder[0]).toBeLessThan(
+      hoisted.discardPictures.mock.invocationCallOrder[0],
+    );
+    // The list is read again once both are done.
+    expect(hoisted.list).toHaveBeenCalledTimes(1);
+  });
+
+  it("is not deleted when its map could not be", async () => {
+    hoisted.remove.mockRejectedValue(new Error("refused"));
+    vi.resetModules();
+    const mod = await import("./conquests");
+    await expect(mod.deleteGalaxy("g1")).rejects.toThrow("refused");
+    expect(hoisted.discardPictures).not.toHaveBeenCalled();
   });
 });
 

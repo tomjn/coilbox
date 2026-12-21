@@ -5,6 +5,7 @@ import {
   conquestMapStagingUrl,
   conquestMapUrl,
 } from "../../lib/assetUrl";
+import { discardOperationPictures } from "../../operations/pictures";
 import {
   conquestMapCommit,
   conquestMapDiscard,
@@ -996,6 +997,9 @@ async function installStaged(
       }
       return { status: "invalid", errors: installed.errors };
     }
+    // A map imported over the same id is a different map, so its old picture
+    // no longer shows it. A new one is taken when the map is next opened.
+    await discardOperationPictures(`map:${id}`);
     return {
       status: "imported",
       id,
@@ -1013,6 +1017,7 @@ async function installStaged(
 /** Remove an imported map. Throws for a bundled one, which cannot be removed. */
 export async function removeHandmadeMap(id: string): Promise<void> {
   await conquestMapRemove({ id });
+  await discardOperationPictures(`map:${id}`);
 }
 
 function messageOf(e: unknown): string {

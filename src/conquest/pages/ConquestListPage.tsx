@@ -77,13 +77,18 @@ import { GamePickerPanel } from "../../play/pages/components/GamePickerPanel";
 import { useGameCatalog } from "../../play/useGameCatalog";
 import { isProfileHidden } from "../../profile/hidden";
 import { getGameMatcher, getProfile } from "../../profile/profile";
-import { conquestDelete, conquestSave } from "../bindings";
+import { conquestSave } from "../bindings";
 import {
   encodeConquestChallenge,
   encodeConquestChallengeFile,
   substitutedMapCount,
 } from "../challenge";
-import { refreshGalaxies, useConquestState, useGalaxies } from "../conquests";
+import {
+  deleteGalaxy,
+  refreshGalaxies,
+  useConquestState,
+  useGalaxies,
+} from "../conquests";
 import { conquestGameChoices, gameChoiceKey } from "../gameChoices";
 import type { GenerateOptions } from "../generate";
 import {
@@ -1155,8 +1160,7 @@ function GalaxyCard({
             confirmLabel={t`Delete map`}
             busyLabel={t`Deleting…`}
             onConfirm={async () => {
-              await conquestDelete({ id: galaxy.id });
-              await refreshGalaxies();
+              await deleteGalaxy(galaxy.id);
               refresh();
             }}
           >

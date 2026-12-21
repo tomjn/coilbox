@@ -1,0 +1,251 @@
+// @vitest-environment happy-dom
+import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { GalaxyCapture } from "../conquest/galaxy3d/GalaxyView";
+
+const hoisted = vi.hoisted(() => ({
+  files: new Map<string, string>(),
+  save: vi.fn(),
+  read: vi.fn(),
+  remove: vi.fn(),
+}));
+
+vi.mock("../conquest/bindings", () => ({
+  operationPictureSave: hoisted.save,
+  operationPictureRead: hoisted.read,
+  operationPictureDelete: hoisted.remove,
+}));
+
+afterEach(cleanup);
+
+let warn: ReturnType<typeof vi.spyOn>;
+
+beforeEach(() => {
+  hoisted.files.clear();
+  hoisted.save
+    .mockReset()
+    .mockImplementation(async ({ key }: { key: string }) => {
+      hoisted.files.set(key, `data:image/jpeg;base64,stored-${key}`);
+      return {};
+    });
+  hoisted.read
+    .mockReset()
+    .mockImplementation(async ({ key }: { key: string }) => ({
+      picture: hoisted.files.get(key) ?? null,
+    }));
+  hoisted.remove.mockReset().mockResolvedValue({});
+  warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+});
+
+afterEach(() => warn.mockRestore());
+
+/** A map view whose pictures are a few bytes, and that can be held back. */
+function fakeCapture(): GalaxyCapture & { capture: ReturnType<typeof vi.fn> } {
+  return {
+    capture: vi.fn(async () => new Blob(["jpeg"], { type: "image/jpeg" })),
+  };
+}
+
+/** A map view whose pictures are taken when `release` is called. */
+function heldCapture() {
+  const waiting: (() => void)[] = [];
+  const capture = {
+    capture: vi.fn(
+      () =>
+        new Promise<Blob>((resolve) => {
+          waiting.push(() => resolve(new Blob(["jpeg"])));
+        }),
+    ),
+  };
+  return {
+    capture,
+    release: () => waiting.shift()?.(),
+  };
+}
+
+type Props = {
+  keyed: string | null;
+  capture: GalaxyCapture | null;
+  version: string;
+};
+
+async function mount(props: Props) {
+  const { useOperationPictureCapture } = await import(
+    "./useOperationPictureCapture"
+  );
+  return renderHook(
+    ({ keyed, capture, version }: Props) =>
+      useOperationPictureCapture(keyed, capture, version),
+    { initialProps: props },
+  );
+}
+
+describe("useOperationPictureCapture", () => {
+  it("takes a picture on mount when there is none", async () => {
+    const capture = fakeCapture();
+    await mount({ keyed: "conquest:g1", capture, version: "a" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1));
+    expect(capture.capture).toHaveBeenCalledTimes(1);
+    expect(hoisted.save.mock.calls[0][0]).toMatchObject({
+      key: "conquest:g1",
+      image: expect.stringMatching(/^data:/),
+    });
+  });
+
+  it("asks the map view for a picture the store accepts", async () => {
+    const { PICTURE_WIDTH, PICTURE_HEIGHT } = await import(
+      "./useOperationPictureCapture"
+    );
+    expect(PICTURE_WIDTH).toBeLessThanOrEqual(2560);
+    expect(PICTURE_HEIGHT).toBeLessThanOrEqual(1440);
+    const capture = fakeCapture();
+    await mount({ keyed: "conquest:g1", capture, version: "a" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1));
+    expect(capture.capture).toHaveBeenCalledWith(PICTURE_WIDTH, PICTURE_HEIGHT);
+  });
+
+  it("takes none on mount when the store has one", async () => {
+    hoisted.files.set("conquest:g1", "data:image/jpeg;base64,old");
+    const capture = fakeCapture();
+    await mount({ keyed: "conquest:g1", capture, version: "a" });
+    await waitFor(() => expect(hoisted.read).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(capture.capture).not.toHaveBeenCalled();
+    expect(hoisted.save).not.toHaveBeenCalled();
+  });
+
+  it("takes none for the same version on a re-render", async () => {
+    const capture = fakeCapture();
+    const view = await mount({ keyed: "conquest:g1", capture, version: "a" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1));
+    view.rerender({ keyed: "conquest:g1", capture, version: "a" });
+    // A map view that was drawn again hands over a new handle.
+    view.rerender({
+      keyed: "conquest:g1",
+      capture: fakeCapture(),
+      version: "a",
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(capture.capture).toHaveBeenCalledTimes(1);
+    expect(hoisted.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes one for a new version, whatever the store has", async () => {
+    const capture = fakeCapture();
+    const view = await mount({ keyed: "conquest:g1", capture, version: "a" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1));
+    expect(hoisted.files.has("conquest:g1")).toBe(true);
+    view.rerender({ keyed: "conquest:g1", capture, version: "b" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(2));
+    expect(capture.capture).toHaveBeenCalledTimes(2);
+  });
+
+  it("does the first-open check when the map view arrives after mount", async () => {
+    const capture = fakeCapture();
+    const view = await mount({
+      keyed: "conquest:g1",
+      capture: null,
+      version: "a",
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(hoisted.read).not.toHaveBeenCalled();
+    view.rerender({ keyed: "conquest:g1", capture, version: "a" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1));
+  });
+
+  it("waits while there is no key", async () => {
+    const capture = fakeCapture();
+    const view = await mount({ keyed: null, capture, version: "a" });
+    view.rerender({ keyed: null, capture, version: "b" });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(capture.capture).not.toHaveBeenCalled();
+    view.rerender({ keyed: "map:m1", capture, version: "b" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1));
+    expect(hoisted.save.mock.calls[0][0]).toMatchObject({ key: "map:m1" });
+  });
+
+  it("takes one more, not two, when versions change during a capture", async () => {
+    const held = heldCapture();
+    const view = await mount({
+      keyed: "conquest:g1",
+      capture: held.capture,
+      version: "a",
+    });
+    await waitFor(() => expect(held.capture.capture).toHaveBeenCalledTimes(1));
+    view.rerender({
+      keyed: "conquest:g1",
+      capture: held.capture,
+      version: "b",
+    });
+    view.rerender({
+      keyed: "conquest:g1",
+      capture: held.capture,
+      version: "c",
+    });
+    // Still on the first picture.
+    expect(held.capture.capture).toHaveBeenCalledTimes(1);
+    held.release();
+    await waitFor(() => expect(held.capture.capture).toHaveBeenCalledTimes(2));
+    held.release();
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(held.capture.capture).toHaveBeenCalledTimes(2);
+  });
+
+  it("logs a capture that rejects, and takes the next version's picture", async () => {
+    const capture = fakeCapture();
+    capture.capture.mockRejectedValueOnce(new Error("the map was closed"));
+    const view = await mount({ keyed: "conquest:g1", capture, version: "a" });
+    await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+    expect(warn.mock.calls[0][0]).toBe(
+      "operations: no picture for conquest:g1",
+    );
+    expect(hoisted.save).not.toHaveBeenCalled();
+    view.rerender({ keyed: "conquest:g1", capture, version: "b" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1));
+  });
+
+  it("logs a save that rejects, and takes the next version's picture", async () => {
+    const capture = fakeCapture();
+    hoisted.save.mockRejectedValueOnce(new Error("disk full"));
+    const view = await mount({ keyed: "warpath:r1", capture, version: "a" });
+    await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+    expect(warn.mock.calls[0][0]).toBe("operations: no picture for warpath:r1");
+    view.rerender({ keyed: "warpath:r1", capture, version: "b" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(2));
+    expect(hoisted.files.has("warpath:r1")).toBe(true);
+  });
+
+  it("takes nothing more after the page is left", async () => {
+    const held = heldCapture();
+    const view = await mount({
+      keyed: "conquest:g1",
+      capture: held.capture,
+      version: "a",
+    });
+    await waitFor(() => expect(held.capture.capture).toHaveBeenCalledTimes(1));
+    view.rerender({
+      keyed: "conquest:g1",
+      capture: held.capture,
+      version: "b",
+    });
+    view.unmount();
+    held.release();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(held.capture.capture).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("discardOperationPictures", () => {
+  it("deletes each key, and a delete that fails does not reject", async () => {
+    vi.resetModules();
+    const { discardOperationPictures } = await import("./pictures");
+    hoisted.remove.mockRejectedValueOnce(new Error("locked"));
+    await expect(
+      discardOperationPictures("conquest:g1", "map:g1"),
+    ).resolves.toBeUndefined();
+    expect(hoisted.remove).toHaveBeenCalledTimes(2);
+    expect(hoisted.remove).toHaveBeenCalledWith({ key: "map:g1" });
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+});

@@ -16,6 +16,7 @@ import { useFactionLogo } from "@/factions/logos";
 import { warpathRunResult } from "../../challenge/result";
 import { SubstitutedMapNote } from "../../challenge/SubstitutedMapNote";
 import { useRecordChallengeRun } from "../../challenge/useChallengeRecords";
+import type { GalaxyCapture } from "../../conquest/galaxy3d/GalaxyView";
 import {
   BracketFrame,
   HUD_CARD_CLASS,
@@ -31,6 +32,7 @@ import {
   ErrorBanner,
   SkeletonList,
 } from "../../content/pages/components/states";
+import { useOperationPictureCapture } from "../../operations/useOperationPictureCapture";
 import { usePreferredTarget } from "../../play/config";
 import { resolveGameDownload } from "../../play/gameOffer";
 import { resolveGameByShortname } from "../../play/installedGames";
@@ -196,6 +198,15 @@ export default function RunPage() {
   // A finished run counts toward its challenge's best result, once.
   useRecordChallengeRun(run && runId ? warpathRunResult(runId, run) : null);
 
+  // The run's picture: one when the map opens without one, and another each
+  // time a node's result is saved. Null until the map is shown.
+  const [mapPicture, setMapPicture] = useState<GalaxyCapture | null>(null);
+  useOperationPictureCapture(
+    runId && savedRun ? `warpath:${runId}` : null,
+    mapPicture,
+    savedRun?.updatedAt ?? "",
+  );
+
   if (loading) return <SkeletonList />;
   if (!run) {
     return (
@@ -276,6 +287,7 @@ export default function RunPage() {
     <div className="relative h-full overflow-hidden">
       <RunMapView
         run={run}
+        captureRef={setMapPicture}
         selectedId={selectedId}
         onSelect={onSelect}
         focusId={focusId}

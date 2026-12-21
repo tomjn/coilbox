@@ -10,7 +10,7 @@ import {
   Swords,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Switch } from "@/components/ui/switch";
 import { FactionLogo } from "@/factions/FactionLogo";
@@ -43,6 +43,8 @@ import {
 import type { LegoProject } from "../../lego/model";
 import { assetUrl } from "../../lib/assetUrl";
 import { playableMediaUrl } from "../../lib/mediaStream";
+import { discardOperationPictures } from "../../operations/pictures";
+import { useOperationPictureCapture } from "../../operations/useOperationPictureCapture";
 import { usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
 import { useYieldToGame } from "../../play/useYieldToGame";
@@ -536,7 +538,7 @@ function GalaxyScreen({
   const { t } = useLingui();
   const yieldToGame = useYieldToGame();
   // Null until the land is built and the map is shown.
-  const mapPicture = useRef<GalaxyCapture>(null);
+  const [mapPicture, setMapPicture] = useState<GalaxyCapture | null>(null);
   const {
     loading,
     error: stateError,
@@ -544,6 +546,15 @@ function GalaxyScreen({
     saveFor: writeState,
   } = useConquestState();
   const state = stateFor(galaxy);
+  // The operation's picture: one when the map opens without one, and another
+  // each time the conquest or the map changes. Nothing is taken until the saved
+  // conquest has loaded, or the first look would be at a conquest that is not
+  // there yet.
+  useOperationPictureCapture(
+    loading ? null : handmade ? `map:${galaxy.id}` : `conquest:${galaxy.id}`,
+    mapPicture,
+    `${galaxy.updatedAt}|${state?.updatedAt ?? ""}|${state?.status ?? ""}`,
+  );
   // A save the store refuses (the saved runs did not load) changes nothing, so
   // the player is told here instead of the press doing nothing.
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -754,7 +765,7 @@ function GalaxyScreen({
       ) : terrain.error ? null : (
         <GalaxyView
           galaxy={themedGalaxy}
-          captureRef={mapPicture}
+          captureRef={setMapPicture}
           owners={owners}
           playerFactionId={playerFactionId}
           selectedId={selectedId}
@@ -1367,6 +1378,9 @@ export function RunSetupPanel({
       );
       if (!doc) return;
       await conquestSave({ id: doc.id, json: JSON.stringify(doc) });
+      // A different map, so the old picture shows nothing. The map page takes a
+      // new one once the new map is shown.
+      await discardOperationPictures(`conquest:${doc.id}`);
       await refreshGalaxies();
     } finally {
       setRegenBusy(false);
