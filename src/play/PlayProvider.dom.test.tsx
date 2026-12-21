@@ -53,8 +53,10 @@ vi.mock("@/notify/notify", () => ({ notify: vi.fn(async () => {}) }));
 vi.mock("@/play/pages/components/CrashDrawer", () => ({
   CrashDrawer: () => null,
 }));
-vi.mock("@/play/useCrashTriage", () => ({
+vi.mock("@/play/engineVersion", () => ({
   installedEngineVersion: m.installedEngineVersion,
+}));
+vi.mock("@/play/useCrashTriage", () => ({
   useCrashTriage: () => ({
     triage: null,
     open: false,

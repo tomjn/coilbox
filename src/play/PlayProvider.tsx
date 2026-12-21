@@ -31,6 +31,7 @@ import {
   playStatus,
 } from "./bindings";
 import { COMPAT_BASE_OPTION } from "./compatTarget";
+import { installedEngineVersion } from "./engineVersion";
 import { LaunchContentProvider } from "./LaunchContentProvider";
 import { CrashDrawer } from "./pages/components/CrashDrawer";
 import { ASK_EVERY_MS } from "./relayCarrying";
@@ -40,11 +41,7 @@ import {
   type RunAbout,
   runRecordOf,
 } from "./runAbout";
-import {
-  type CrashContext,
-  installedEngineVersion,
-  useCrashTriage,
-} from "./useCrashTriage";
+import { type CrashContext, useCrashTriage } from "./useCrashTriage";
 
 /** Which kind of run is live, for labelling. A campaign mission launches through
  * the same skirmish path — the label only distinguishes it for the UI. */
@@ -442,9 +439,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
       // Asked for now, while the engine runs, so it has answered by the time the
       // game exits. A replay cannot save, so it never asks. It does not reject.
       const engineVersion =
-        runKind === "replay"
-          ? null
-          : installedEngineVersion(ctx.engine);
+        runKind === "replay" ? null : installedEngineVersion(ctx.engine);
       try {
         const outcome = await run(runId, onEvent);
         // Only triage the run that is still current. A run the user cancelled
