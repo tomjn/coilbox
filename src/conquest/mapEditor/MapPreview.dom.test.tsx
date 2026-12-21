@@ -274,7 +274,8 @@ describe("the editor's preview", () => {
     await openEditor();
     fireEvent.click(radio("Preview"));
     await screen.findByTestId("galaxy-view");
-    expect(h.mounted).toBe(1);
+    // The count is kept by an effect, which can run after the view is found.
+    await waitFor(() => expect(h.mounted).toBe(1));
     fireEvent.click(radio("Edit"));
     expect(screen.queryByTestId("galaxy-view")).toBeNull();
     expect(h.mounted).toBe(0);
