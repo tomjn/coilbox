@@ -259,7 +259,9 @@ describe("the editor's preview", () => {
         (screen.getByRole("button", { name }) as HTMLButtonElement).disabled,
       ).toBe(true);
     }
-    expect(screen.queryByRole("radio", { name: "Location" })).toBeNull();
+    for (const name of ["Location", "Link", "Model"]) {
+      expect(screen.queryByRole("radio", { name })).toBeNull();
+    }
     expect(screen.queryByRole("button", { name: "Location 1" })).toBeNull();
   });
 
