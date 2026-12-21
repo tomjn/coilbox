@@ -33,8 +33,11 @@ import type { Campaign, ProgressFile } from "../campaign/model";
 import { readProgressFile } from "../campaign/progress";
 import { listedHandmadeMaps } from "../conquest/handmade/conquest";
 import type { ConquestStateFile, GalaxyNode } from "../conquest/model";
+import type { SaveSide } from "../content/bindings";
+import type { PlayTarget } from "../play/config";
 import { defaultSkirmishDraft, type StoredSkirmishDraft } from "../play/drafts";
 import type { SkirmishPreset } from "../play/presets";
+import type { SaveResume } from "../play/saveResume";
 import type { RunStatus } from "../runlite/model";
 import type { Scenario } from "../scenario/model";
 import {
@@ -49,6 +52,7 @@ import {
   type ResumeSources,
   type RunSummary,
   rankCandidates,
+  saveCandidate,
   skirmishCandidate,
   startCandidate,
   startCopy,
@@ -912,6 +916,180 @@ describe("startCopy", () => {
   });
 });
 
+/** A save card with the fields `saveCandidate` reads. */
+function saveCard(
+  key: string,
+  over: {
+    modifiedMs?: number;
+    title?: string;
+    mapName?: string;
+    seconds?: number;
+    sides?: SaveSide[];
+    youTeam?: number;
+  } = {},
+) {
+  const {
+    modifiedMs = NOW,
+    title = "Tumult",
+    mapName = "Tumult",
+    seconds,
+    sides = [{ name: "Tom", ai: false, team: 0, allyTeam: 0, side: "Loz" }],
+    youTeam = 0,
+  } = over;
+  const entry = {
+    save: {
+      filename: `${key}.ssf`,
+      path: `/saves/${key}.ssf`,
+      sizeBytes: 10,
+      modifiedMs,
+      mapName,
+      sides,
+      youTeam,
+    },
+    folder: "/saves",
+    ...(seconds !== undefined && {
+      record: {
+        path: `/saves/${key}.ssf`,
+        sizeBytes: 10,
+        modifiedMs,
+        seconds,
+        matchId: key,
+        kind: "skirmish" as const,
+        screen: "/play/skirmish",
+        engineVersion: "2025.06.1",
+      },
+    }),
+  };
+  return { key, title, newest: entry, saves: [entry] };
+}
+
+/** What Resume does for each key: start it now. */
+function ready(...keys: string[]): ReadonlyMap<string, SaveResume> {
+  const engine = { executable: "/e", dataDir: "/saves" } as PlayTarget;
+  return new Map(keys.map((k) => [k, { kind: "ready", engine }]));
+}
+
+describe("saveCandidate", () => {
+  it("is nothing with no saves", () => {
+    expect(saveCandidate([], new Map())).toBeUndefined();
+  });
+
+  it("offers a lone save that can resume", () => {
+    const c = saveCandidate(
+      [
+        saveCard("a", {
+          modifiedMs: NOW - 5 * 60_000,
+          seconds: 2400,
+          mapName: "Tumult",
+        }),
+      ],
+      ready("a"),
+    );
+    expect(c).toMatchObject({
+      id: "save:a",
+      kind: "save",
+      title: "Tumult",
+      detail: "Loz · 40 min",
+      mapName: "Tumult",
+      touchedAt: NOW - 5 * 60_000,
+      to: "/play/savegames?save=a",
+    });
+  });
+
+  it("links to the save by its key, encoded", () => {
+    const c = saveCandidate([saveCard("match:abc 1")], ready("match:abc 1"));
+    expect(c?.to).toBe("/play/savegames?save=match%3Aabc+1");
+  });
+
+  it("takes the title a campaign save's card has", () => {
+    const c = saveCandidate(
+      [saveCard("a", { title: "Landfall", mapName: "Tumult" })],
+      ready("a"),
+    );
+    expect(c?.title).toBe("Landfall");
+    expect(c?.mapName).toBe("Tumult");
+  });
+
+  it("passes over a newest save that needs a download for the next newest", () => {
+    const resumes = new Map<string, SaveResume>([
+      ...ready("older"),
+      ["newest", { kind: "needs", needs: [], canDownload: true }],
+    ]);
+    const c = saveCandidate(
+      [
+        saveCard("newest", { modifiedMs: NOW }),
+        saveCard("older", { modifiedMs: NOW - 60_000 }),
+      ],
+      resumes,
+    );
+    expect(c?.id).toBe("save:older");
+  });
+
+  it("is nothing when every save needs a download", () => {
+    const resumes = new Map<string, SaveResume>([
+      ["a", { kind: "needs", needs: [], canDownload: true }],
+    ]);
+    expect(saveCandidate([saveCard("a")], resumes)).toBeUndefined();
+  });
+
+  it("is nothing for a save whose engine is still being checked", () => {
+    const resumes = new Map<string, SaveResume>([["a", { kind: "checking" }]]);
+    expect(saveCandidate([saveCard("a")], resumes)).toBeUndefined();
+  });
+
+  it("passes over a game the player only watched, which Resume cannot start", () => {
+    // `decideResume` answers `watched` for these, so Home follows it rather than
+    // offering a Resume that does nothing.
+    const watched = saveCard("w", {
+      youTeam: -1,
+      sides: [{ name: "Bot", ai: true, team: 0, allyTeam: 0 }],
+    });
+    const resumes = new Map<string, SaveResume>([["w", { kind: "watched" }]]);
+    expect(saveCandidate([watched], resumes)).toBeUndefined();
+  });
+
+  it("says Watching for a watched game, as the card on the page does", () => {
+    const watched = saveCard("w", {
+      youTeam: -1,
+      seconds: 600,
+      sides: [{ name: "Bot", ai: true, team: 0, allyTeam: 0 }],
+    });
+    expect(saveCandidate([watched], ready("w"))?.detail).toBe(
+      "Watching · 10 min",
+    );
+  });
+
+  it("skips a save whose file gives no time", () => {
+    expect(
+      saveCandidate([saveCard("a", { modifiedMs: 0 })], ready("a")),
+    ).toBeUndefined();
+  });
+
+  it("goes first only when newer than everything else", () => {
+    const sources = (savedMinutesAgo: number): ResumeSources => ({
+      ...emptySources,
+      campaigns: [campaign("c1", "Core War")],
+      progress: progressOf({
+        c1: {
+          completedMissionIds: [],
+          lastPlayedMissionId: "m1",
+          updatedAt: minutesAgo(30),
+        },
+      }),
+      saves: [saveCard("a", { modifiedMs: NOW - savedMinutesAgo * 60_000 })],
+      saveResumes: ready("a"),
+    });
+    const kinds = (m: number) =>
+      rankCandidates(collectCandidates(sources(m), NOW), NOW).map(
+        (c) => c.kind,
+      );
+    // Newer than the campaign mission, so first.
+    expect(kinds(5)).toEqual(["save", "campaign"]);
+    // Older, so after it.
+    expect(kinds(90)).toEqual(["campaign", "save"]);
+  });
+});
+
 describe("collectCandidates", () => {
   it("finds nothing on a fresh install, with every source absent", () => {
     expect(collectCandidates(emptySources, NOW)).toEqual([]);
@@ -945,6 +1123,8 @@ describe("collectCandidates", () => {
       lobby: lobby(),
       draft: draft({ touchedAt: NOW - 30 * 60_000 }),
       presets: [],
+      saves: [saveCard("a", { modifiedMs: NOW - 30 * 60_000 })],
+      saveResumes: ready("a"),
       update: { version: "1.12.0", date: minutesAgo(30) },
       installedVersion: "1.11.1",
     };
@@ -955,6 +1135,7 @@ describe("collectCandidates", () => {
       "warpath",
       "campaign",
       "skirmish",
+      "save",
       "update",
     ]);
   });

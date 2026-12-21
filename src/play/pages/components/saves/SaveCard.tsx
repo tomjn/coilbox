@@ -1,11 +1,9 @@
 import { plural } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react/macro";
 import { cn } from "@picoframe/frame";
-import { savedAt, saveFacts, sideColour, sideLabel } from "../../../saveFacts";
+import { savedAt, saveFacts, saveLine, sideColour } from "../../../saveFacts";
 import { cannotResume, needsLabel, type SaveResume } from "../../../saveResume";
 import type { SaveCard as Card } from "../../../saves";
 import { tagLabel } from "../../../saveTag";
-import { timeInShort } from "../../../saveTime";
 import { SideDot } from "./SideDot";
 import { useSavePicture } from "./useSavePicture";
 
@@ -30,16 +28,14 @@ export function SaveCard({
   resume: SaveResume;
   onSelect: () => void;
 }) {
-  const { t } = useLingui();
   const { save, record } = card.newest;
   const picture = useSavePicture(save.mapName);
   const facts = saveFacts(save);
-  const time = record?.seconds === undefined ? "" : timeInShort(record.seconds);
+  const line = saveLine(save, record?.seconds);
   const needs = needsLabel(resume);
   const saved = needs ?? savedAt(save.modifiedMs);
   const greyed = cannotResume(resume);
   const count = card.saves.length;
-  const watching = facts.kind === "watched";
   const countText = plural(count, { one: "# save", other: "# saves" });
   const strip =
     facts.kind === "played"
@@ -48,17 +44,7 @@ export function SaveCard({
         ? facts.teams.flat()
         : [];
 
-  const faction = facts.kind === "played" ? sideLabel(facts.you) : "";
-  const watchingText = t`Watching`;
-  const line = [watching ? watchingText : faction, time].filter(Boolean);
-  const name = [
-    card.title,
-    faction,
-    watching ? watchingText : "",
-    time,
-    count > 1 ? countText : "",
-    needs ?? "",
-  ]
+  const name = [card.title, ...line, count > 1 ? countText : "", needs ?? ""]
     .filter(Boolean)
     .join(", ");
 

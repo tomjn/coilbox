@@ -8,6 +8,7 @@ import {
   Milestone,
   Orbit,
   Rocket,
+  Save,
   Swords,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -25,6 +26,7 @@ import { listedHandmadeMaps } from "../conquest/handmade/conquest";
 import { useHandmadeMaps } from "../conquest/handmade/useHandmadeMaps";
 import type { ConquestStateFile } from "../conquest/model";
 import { conquestTitle, type TitledGalaxy } from "../conquest/rules";
+import type { SaveFile } from "../content/bindings";
 import { mostRecentOpen } from "../lib/recency";
 import { useInBattleKey } from "../multiplayer/battle/useBattleRoomKey";
 import type { Battle, LobbyState } from "../multiplayer/bindings";
@@ -34,6 +36,12 @@ import type { StoredSkirmishDraft } from "../play/drafts";
 import { useSkirmishDraft } from "../play/drafts";
 import type { SkirmishPreset } from "../play/presets";
 import { useSkirmishPresets } from "../play/presets";
+import { savedAt, saveLine } from "../play/saveFacts";
+import type { SaveResume } from "../play/saveResume";
+import { writeSaveKey } from "../play/saveSelection";
+import type { SaveCard, SaveListing } from "../play/saves";
+import { useSaveCards } from "../play/useSaveCards";
+import { useSaveResume } from "../play/useSaveResume";
 import { getGameMatcher, getProfile } from "../profile/profile";
 import {
   resolveStart,
@@ -54,6 +62,7 @@ export type ResumeKind =
   | "conquest"
   | "campaign"
   | "skirmish"
+  | "save"
   | "update"
   | "start";
 
@@ -99,8 +108,9 @@ export interface ResumeCandidate {
    */
   startScenario?: Scenario;
   /**
-   * The map a `skirmish` candidate plays on. The hero draws its minimap, since
-   * the card's title alone does not say whether it names a map (#5080).
+   * The map a `skirmish` or `save` candidate plays on. The hero draws its
+   * minimap, since the card's title alone does not say whether it names a map
+   * (#5080).
    */
   mapName?: string;
   /**
@@ -138,6 +148,9 @@ export const RESUME_KIND_COPY: Record<ResumeKind, ResumeKindCopy> = {
   conquest: { label: msg`Conquest`, action: msg`Resume conquest` },
   campaign: { label: msg`Campaign`, action: msg`Resume mission` },
   skirmish: { label: msg`Skirmish setup`, action: msg`Open setup` },
+  // The action opens the Save games page on the save, as the skirmish's opens
+  // its setup. Home never starts the engine.
+  save: { label: msg`Saved game`, action: msg`Resume` },
   // Not a thing you left, unlike everything above it, but it competes for the
   // same slots on the same rule. The action goes to the updates page rather
   // than installing from the card: an update is a restart, so it is not
@@ -163,6 +176,7 @@ export const RESUME_KIND_ICON: Record<ResumeKind, LucideIcon> = {
   conquest: Orbit,
   campaign: Milestone,
   skirmish: Swords,
+  save: Save,
   update: CircleArrowUp,
   start: Flag,
 };
@@ -480,7 +494,46 @@ export function skirmishCandidate(
   };
 }
 
-/** Everything {@link collectCandidates} reads, gathered by {@link useResume}. */
+/** What {@link saveCandidate} reads of a save: the listing and the sides. */
+type CandidateSave = SaveListing & Pick<SaveFile, "sides" | "youTeam">;
+
+/**
+ * The saved game to offer: the newest card whose save Resume can start now
+ * (issue #6383).
+ *
+ * `resumes` is what the Save games page decides for each card, from
+ * `decideResume`, so this card and that page cannot disagree about a save. Only
+ * a `ready` save counts. One that needs a download is passed over for the next
+ * newest, and so is one still being checked, one needing an engine, and a game
+ * the player only watched, none of which Resume can start. The card links to the
+ * Save games page on the save and never starts the engine from Home.
+ *
+ * A save whose file gives no time is skipped, as an unstamped skirmish draft is:
+ * it would rank as epoch zero and claim a recency it does not have.
+ */
+export function saveCandidate<S extends CandidateSave>(
+  cards: readonly SaveCard<S>[],
+  resumes: ReadonlyMap<string, SaveResume>,
+): ResumeCandidate | undefined {
+  const best = mostRecentOpen(
+    cards,
+    (c) => resumes.get(c.key)?.kind === "ready" && c.newest.save.modifiedMs > 0,
+    (c) => c.newest.save.modifiedMs,
+  );
+  if (!best) return undefined;
+  const { save, record } = best.newest;
+  return {
+    id: `save:${best.key}`,
+    kind: "save",
+    title: best.title,
+    detail:
+      saveLine(save, record?.seconds).join(" · ") || savedAt(save.modifiedMs),
+    to: `/play/savegames?${writeSaveKey(new URLSearchParams(), best.key)}`,
+    touchedAt: save.modifiedMs,
+    mapName: save.mapName || undefined,
+  };
+}
+
 /**
  * The fields of an available update {@link updateCandidate} reads. Tauri's
  * `Update` satisfies it, and a test writes two strings rather than a resource
@@ -679,6 +732,10 @@ export interface ResumeSources {
   lobby: LobbySnapshot | null;
   draft: StoredSkirmishDraft;
   presets: readonly SkirmishPreset[];
+  /** Every save on the Save games page, and what Resume does for each. Absent
+   *  until they are read. */
+  saves?: readonly SaveCard<CandidateSave>[];
+  saveResumes?: ReadonlyMap<string, SaveResume>;
   update: UpdateSummary | null;
   /** The running app version, for the update card's second line. */
   installedVersion: string | null;
@@ -708,6 +765,7 @@ export function collectCandidates(
     ),
     campaignCandidate(sources.campaigns, sources.progress),
     skirmishCandidate(sources.draft, sources.presets),
+    saveCandidate(sources.saves ?? [], sources.saveResumes ?? new Map()),
     // Last in the fixed order, so a tie on the timestamp goes to the thing you
     // were playing.
     updateCandidate(sources.update, sources.installedVersion),
@@ -725,9 +783,11 @@ export function collectCandidates(
  * `loading` is true until every source stored on disk has answered. A zone that
  * renders on the first frame would otherwise show an empty rail and then fill it.
  *
- * Three sources are deliberately not in that flag, which the audit in #1002
+ * Four sources are deliberately not in that flag, which the audit in #1002
  * asked about:
  *
+ * - The saved games. Reading every content folder's saves and what each needs
+ *   installed is slow, so the saved game joins the row once it is ready (#6383).
  * - The hand-made maps games carry in their archives. They are listed only once
  *   every installed game has been read, one unitsync run each, and waiting for
  *   them held the whole row back on every launch (#5080). The flag waits for the
@@ -755,6 +815,11 @@ export function useResume(): {
   const conquests = useConquestState();
   const { presets } = useSkirmishPresets();
   const [draft] = useSkirmishDraft();
+  // Not part of `loading` either: reading every content folder's saves and
+  // asking what each needs is slow, and the row shows its other cards while it
+  // runs. The saved game joins the row when it is ready (#6383).
+  const { cards: saves } = useSaveCards();
+  const saveResumes = useSaveResume(saves, undefined);
   // The connection the player is in a battle on, which need not be the focused
   // one (issue #2844). Its battle room opens from a bare `/battle`.
   const mirror = useConnection(useInBattleKey())?.mirror ?? initialMirror;
@@ -779,6 +844,8 @@ export function useResume(): {
         lobby: mirror.state,
         draft,
         presets,
+        saves,
+        saveResumes,
         update,
         installedVersion: version,
       },

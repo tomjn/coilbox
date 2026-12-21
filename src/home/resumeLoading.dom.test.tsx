@@ -57,6 +57,12 @@ vi.mock("../multiplayer/store", () => ({
 vi.mock("../updater/UpdaterProvider", () => ({
   useAvailableUpdate: () => ({ update: null, version: null }),
 }));
+const saves = vi.fn<() => { cards: unknown[]; loading: boolean }>();
+vi.mock("../play/useSaveCards", () => ({ useSaveCards: () => saves() }));
+vi.mock("../play/useSaveResume", () => ({
+  useSaveResume: (cards: { key: string }[]) =>
+    new Map(cards.map((c) => [c.key, { kind: "ready" }])),
+}));
 
 import { readProgressFile } from "../campaign/progress";
 import { useResume } from "./continue";
@@ -84,6 +90,7 @@ const ACTIVE: ConquestStateFile = {
 
 beforeEach(() => {
   conquests.mockReturnValue(ACTIVE);
+  saves.mockReturnValue({ cards: [], loading: false });
 });
 
 describe("what the resume row waits for", () => {
@@ -108,5 +115,32 @@ describe("what the resume row waits for", () => {
     const { result } = renderHook(() => useResume());
     expect(result.current.loading).toBe(false);
     expect(result.current.candidates).toEqual([]);
+  });
+
+  it("does not wait for the saved games, and adds one once they are read (#6383)", () => {
+    handmade.mockReturnValue({ loading: false, savedLoading: false });
+    conquests.mockReturnValue({ schemaVersion: 1, conquests: {} });
+    saves.mockReturnValue({ cards: [], loading: true });
+    const { result, rerender } = renderHook(() => useResume());
+    expect(result.current.loading).toBe(false);
+    expect(result.current.candidates).toEqual([]);
+
+    const entry = {
+      save: {
+        filename: "a.ssf",
+        path: "/saves/a.ssf",
+        sizeBytes: 1,
+        modifiedMs: Date.now() - 60_000,
+        mapName: "Tumult",
+        sides: [],
+      },
+      folder: "/saves",
+    };
+    saves.mockReturnValue({
+      cards: [{ key: "a", title: "Tumult", newest: entry, saves: [entry] }],
+      loading: false,
+    });
+    rerender();
+    expect(result.current.candidates.map((c) => c.kind)).toEqual(["save"]);
   });
 });

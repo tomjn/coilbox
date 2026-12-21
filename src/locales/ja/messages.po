@@ -46321,6 +46321,7 @@ msgstr "リプレイから結果を検出しました。"
 msgid "Results"
 msgstr ""
 
+#: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
@@ -47270,6 +47271,10 @@ msgstr "ゲーム内で coilbox ウィジェットを使い、エンジン {engi
 #, fuzzy
 msgid "Saved from the ground in game with the coilbox widget."
 msgstr "ゲーム内で coilbox ウィジェットを使って地面から保存しました。"
+
+#: src/home/continue.ts
+msgid "Saved game"
+msgstr ""
 
 #: src/play/pages/components/saves/SaveShelf.tsx
 msgid "Saved games"
@@ -62472,8 +62477,8 @@ msgstr "視聴済み"
 msgid "Watches how many units are standing in a zone against the count you set."
 msgstr "ゾーン内に立っているユニット数を、設定した数と比べて監視します。"
 
-#: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
+#: src/play/saveFacts.ts
 msgid "Watching"
 msgstr ""
 
