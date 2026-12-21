@@ -18081,7 +18081,7 @@ msgstr "Το Coilbox δεν μπορεί να καταλάβει αν το φο�
 msgid "Coilbox cannot write {label} into the game's own file"
 msgstr "Το Coilbox δεν μπορεί να γράψει το {label} στο αρχείο του ίδιου του παιχνιδιού"
 
-#: src/challenge/ImportChallengeForm.tsx
+#: src/challenge/pickChallengeFile.ts
 #: src/conquest/pages/components/ConquestShare.tsx
 #: src/runlite/pages/components/RunShare.tsx
 #, fuzzy
@@ -19466,10 +19466,6 @@ msgstr "Κατάκτηση"
 #, fuzzy
 msgid "Conquest battle"
 msgstr "Μάχη Κατάκτησης"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Conquest challenge"
-msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -27821,7 +27817,7 @@ msgstr "Παράδοση"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/components/MapExport.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 #, fuzzy
 msgid "Hand-made map"
 msgstr "Χειροποίητος χάρτης"
@@ -29361,7 +29357,7 @@ msgstr "Ένταση ήχου πρόσκρουσης (κάτω από το νε�
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
-#: src/operations/pages/components/ImportMenu.tsx
+#: src/operations/pages/OperationsPage.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ScenarioImportButton.tsx
@@ -29405,6 +29401,10 @@ msgstr "Εισαγωγή σχεδίου"
 #, fuzzy
 msgid "Import a clip"
 msgstr "Εισαγωγή αποσπάσματος"
+
+#: src/operations/pages/components/ImportForm.tsx
+msgid "Import a map zip…"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -29466,8 +29466,7 @@ msgid "Import captions"
 msgstr ""
 
 #: src/challenge/ChallengeCodeInput.tsx
-#: src/challenge/ImportChallengeForm.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/challenge/pickChallengeFile.ts
 #, fuzzy
 msgid "Import challenge"
 msgstr "Εισαγωγή πρόκλησης"
@@ -29503,7 +29502,7 @@ msgid "Import keymap"
 msgstr "Εισαγωγή διάταξης πλήκτρων"
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 #, fuzzy
 msgid "Import map"
 msgstr "Εισαγωγή χάρτη"
@@ -33365,10 +33364,6 @@ msgstr ""
 #, fuzzy
 msgid "Map view"
 msgstr "Προβολή χάρτη"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Map zip"
-msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -57395,12 +57390,12 @@ msgstr "Αυτός ο κωδικός πρόκλησης δημιουργήθηκ
 msgid "This challenge is a Warpath run on the hand-made map \"{mapTitle}\", and the copy installed here has no Warpath start and goal, so the challenge was not started."
 msgstr "Αυτή η πρόκληση είναι πορεία στο Μονοπάτι Μάχης στον χειροποίητο χάρτη «{mapTitle}», και το αντίγραφο που είναι εγκατεστημένο εδώ δεν έχει αφετηρία και προορισμό για το Μονοπάτι Μάχης, οπότε η πρόκληση δεν ξεκίνησε."
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Conquest, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Conquest, and this copy of coilbox does not offer Conquest."
 msgstr ""
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Warpath, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Warpath, and this copy of coilbox does not offer Warpath."
 msgstr ""
 
 #: src/runlite/challenge.ts
@@ -62270,10 +62265,6 @@ msgstr "Μονοπάτι Μάχης και Γαλαξιακή Κατάκτηση
 #, fuzzy
 msgid "Warpath battle"
 msgstr "Μάχη Μονοπατιού Μάχης"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Warpath challenge"
-msgstr ""
 
 #: src/operations/pages/components/OperationActions.tsx
 #: src/operations/pages/components/OperationStage.tsx

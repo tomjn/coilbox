@@ -1,6 +1,5 @@
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { open } from "@tauri-apps/plugin-dialog";
 import { useState } from "react";
 import { describeError } from "@/i18n/uiError";
 import { identify } from "../container/container";
@@ -10,7 +9,6 @@ import type { ContentRequirement } from "../content/resolveContent";
 import { notify } from "../notify/notify";
 import type { PlayTarget } from "../play/config";
 import { usePreferredTarget } from "../play/config";
-import { challengeImport } from "./bindings";
 import { ChallengeCodeInput } from "./ChallengeCodeInput";
 import {
   type ChallengeDecodeResult,
@@ -19,6 +17,7 @@ import {
 import { ImportedCodeRecord } from "./ImportedCodeRecord";
 import { ImportHoldDrawer } from "./ImportHoldDrawer";
 import { ImportHold } from "./importHold";
+import { pickChallengeFile } from "./pickChallengeFile";
 import { codeFromPaste } from "./record";
 
 /**
@@ -142,19 +141,6 @@ export function ImportChallengeForm<TSettings, TDoc>({
     // the shortname (issue #1383). One that pins none teaches nothing.
     rememberCarriedShortname(identify(code).game);
     setPending(result.settings);
-  };
-
-  // Open a challenge file exported alongside the code (#476), the rest of the
-  // import (decode, resolve, generate) is identical to a pasted code.
-  const pickChallengeFile = async (): Promise<string | null> => {
-    const src = await open({
-      title: t`Import challenge`,
-      multiple: false,
-      filters: [{ name: t`Coilbox challenge`, extensions: ["json"] }],
-    });
-    if (typeof src !== "string") return null;
-    const { text } = await challengeImport({ src });
-    return text;
   };
 
   return (
