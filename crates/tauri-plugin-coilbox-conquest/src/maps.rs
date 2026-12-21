@@ -1045,7 +1045,7 @@ fn base64_encode(input: &[u8]) -> String {
 /// number of groups, or padding before the end gives `None`.
 fn base64_decode(text: &str) -> Option<Vec<u8>> {
     let bytes = text.as_bytes();
-    if bytes.len() % 4 != 0 {
+    if !bytes.len().is_multiple_of(4) {
         return None;
     }
     let mut table = [u8::MAX; 256];
