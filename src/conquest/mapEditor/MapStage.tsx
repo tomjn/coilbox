@@ -3,6 +3,7 @@ import { Button, cn } from "@picoframe/frame";
 import { Maximize, ZoomIn, ZoomOut } from "lucide-react";
 import {
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type Ref,
   useImperativeHandle,
@@ -15,6 +16,7 @@ import { MAP_BUTTONS_ATTRIBUTE, useMapZoom } from "../../content/useMapZoom";
 import type { ResolvedManifest } from "../handmade/manifest";
 import type { HandmadeMapParts } from "../handmade/read";
 import { NEUTRAL } from "../model";
+import { type DrawnKind, drawnLinks, type Pair, pairKey } from "./links";
 import {
   clampPoint,
   isPaintedProvince,
@@ -39,11 +41,41 @@ const GRID_STEPS = 16;
  * a click. A starting value, to judge on screen. */
 const DRAG_SLOP = 3;
 
-/** What is picked on the stage. Later tools add more kinds. */
-export type StageSelection = { kind: "location"; id: string } | null;
+/** How wide in pixels the invisible target around a link's line is. A starting
+ * value, to judge on screen. */
+const LINE_HIT = 12;
+
+/** How each kind of link is drawn. A border is faint, a crossing is dashed, a
+ * road is solid and heavy, a blocked border is red and dotted, and a lane is
+ * a plain line on a starmap. */
+function lineStyle(kind: DrawnKind, space: boolean) {
+  switch (kind) {
+    case "border":
+      return { stroke: "#f8fafc", opacity: 0.45, width: 1, dash: undefined };
+    case "crossing":
+      return { stroke: "#f8fafc", opacity: 0.9, width: 2, dash: "6 4" };
+    case "road":
+      return { stroke: "#f8fafc", opacity: 0.9, width: 3, dash: undefined };
+    case "blocked":
+      return { stroke: "#f87171", opacity: 0.9, width: 2, dash: "2 5" };
+    case "lane":
+      return {
+        stroke: space ? "#64748b" : "#f8fafc",
+        opacity: 0.9,
+        width: 2,
+        dash: undefined,
+      };
+  }
+}
+
+/** What is picked on the stage: a location, or the link between two. */
+export type StageSelection =
+  | { kind: "location"; id: string }
+  | { kind: "link"; a: string; b: string }
+  | null;
 
 /** The tools on the rail. */
-export type StageTool = "select" | "location";
+export type StageTool = "select" | "location" | "link";
 
 /** A location shown away from where the map has it, while it is dragged or
  * moved with the arrow keys. */
@@ -94,7 +126,9 @@ export function MapStage({
   onSelect,
   tool,
   preview,
+  linkFrom,
   onPlace,
+  onPick,
   onPreview,
   onMove,
   stageRef,
@@ -107,8 +141,12 @@ export function MapStage({
   onSelect: (selection: StageSelection) => void;
   tool: StageTool;
   preview: StagePreview | null;
+  /** The location the Link tool has chosen first, if any. */
+  linkFrom: string | null;
   /** The Location tool was clicked at this map point. */
   onPlace: (at: Point) => void;
+  /** The Link tool was used on this location. */
+  onPick: (id: string) => void;
   /** A marker is being dragged, or null when the drag was cancelled. */
   onPreview: (next: StagePreview | null) => void;
   /** A drag of a marker ended here. */
@@ -141,6 +179,7 @@ export function MapStage({
     },
   }));
 
+  const borders = useMemo<Pair[]>(() => parts?.borders ?? [], [parts]);
   const drawn = useMemo(() => {
     const factionColor = new Map(manifest.factions.map((f) => [f.id, f.color]));
     const colorOf = (owner: string | undefined) =>
@@ -177,17 +216,13 @@ export function MapStage({
       if (preview?.id === m.id) [m.x, m.y] = preview.pos;
     }
     const at = new Map(markers.map((m) => [m.id, m]));
-    const kindOf = new Map<string, string>();
-    for (const [a, b, kind] of parts?.linkKinds ?? []) {
-      kindOf.set(`${a}\0${b}`, kind);
-    }
-    // A starmap's lanes come from the manifest, so they show before a read.
-    const links = space ? manifest.lanes : (parts?.links ?? []);
-    const lines = links.flatMap(([a, b]) => {
+    // Drawn from the manifest and the pairs that touch, so a change to a link
+    // shows before the map is read again.
+    const lines = drawnLinks(manifest, borders).flatMap(({ a, b, kind }) => {
       const from = at.get(a);
       const to = at.get(b);
       if (!from || !to) return [];
-      return [{ key: `${a}\0${b}`, from, to, kind: kindOf.get(`${a}\0${b}`) }];
+      return [{ key: pairKey(a, b), a, b, from, to, kind }];
     });
     const outlines = (parts?.nodes ?? []).flatMap((n) =>
       (n.outline ?? []).map((ring, i) => ({
@@ -198,7 +233,7 @@ export function MapStage({
       })),
     );
     return { markers, lines, outlines };
-  }, [manifest, parts, space, preview]);
+  }, [manifest, parts, borders, preview]);
 
   const grid = useMemo(() => {
     if (!space) return [];
@@ -294,6 +329,14 @@ export function MapStage({
   };
 
   const selectedId = selection?.kind === "location" ? selection.id : undefined;
+  const selectedLink =
+    selection?.kind === "link" ? pairKey(selection.a, selection.b) : undefined;
+  /** Select a link, unless the Location tool is on, which a click places. */
+  const pickLine = (event: MouseEvent, a: string, b: string) => {
+    if (tool === "location") return;
+    event.stopPropagation();
+    onSelect({ kind: "link", a, b });
+  };
 
   return (
     <div
@@ -303,13 +346,13 @@ export function MapStage({
       role="application"
       aria-label={t`Map`}
       onKeyDown={onKeyDown}
-      onClick={(event) =>
-        tool === "location"
-          ? onPlace(
-              clampPoint(manifest, mapPoint(event.clientX, event.clientY)),
-            )
-          : onSelect(null)
-      }
+      onClick={(event) => {
+        if (tool === "location") {
+          onPlace(clampPoint(manifest, mapPoint(event.clientX, event.clientY)));
+        } else if (tool === "select") {
+          onSelect(null);
+        }
+      }}
       className={cn(
         "relative min-h-0 flex-1 overflow-hidden rounded-md border border-border/50 bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring",
         zoom.groundClass,
@@ -361,23 +404,77 @@ export function MapStage({
               vectorEffect="non-scaling-stroke"
             />
           ))}
-          {drawn.lines.map((l) => (
-            <line
-              key={l.key}
-              x1={l.from.x}
-              y1={l.from.y}
-              x2={l.to.x}
-              y2={l.to.y}
-              stroke={space ? "#64748b" : "#f8fafc"}
-              strokeOpacity={l.kind === "border" ? 0.45 : 0.9}
-              strokeWidth={l.kind === "border" ? 1 : 2}
-              strokeDasharray={l.kind === "crossing" ? "6 4" : undefined}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
+          {drawn.lines.map((l) => {
+            const style = lineStyle(l.kind, space);
+            const picked = l.key === selectedLink;
+            return (
+              <g key={l.key}>
+                <line
+                  x1={l.from.x}
+                  y1={l.from.y}
+                  x2={l.to.x}
+                  y2={l.to.y}
+                  stroke={picked ? "#38bdf8" : style.stroke}
+                  strokeOpacity={picked ? 1 : style.opacity}
+                  strokeWidth={picked ? style.width + 1 : style.width}
+                  strokeDasharray={style.dash}
+                  vectorEffect="non-scaling-stroke"
+                />
+                {/* biome-ignore lint/a11y/noStaticElementInteractions: a click on the line selects the link, and the button at its middle is the keyboard route */}
+                <line
+                  x1={l.from.x}
+                  y1={l.from.y}
+                  x2={l.to.x}
+                  y2={l.to.y}
+                  stroke="transparent"
+                  strokeWidth={LINE_HIT}
+                  pointerEvents="stroke"
+                  vectorEffect="non-scaling-stroke"
+                  className="cursor-pointer"
+                  onClick={(event) => pickLine(event, l.a, l.b)}
+                />
+              </g>
+            );
+          })}
         </svg>
+        {drawn.lines.map((l) => {
+          const picked = l.key === selectedLink;
+          const first = l.from.name;
+          const second = l.to.name;
+          return (
+            <button
+              key={l.key}
+              type="button"
+              {...{ [MAP_BUTTONS_ATTRIBUTE]: "" }}
+              aria-label={t`Link between ${first} and ${second}`}
+              aria-pressed={picked}
+              onClick={(event) => {
+                event.stopPropagation();
+                onSelect({ kind: "link", a: l.a, b: l.b });
+              }}
+              className={cn(
+                "absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              )}
+              style={{
+                left: `${((l.from.x + l.to.x) / 2 / width) * 100}%`,
+                top: `${((l.from.y + l.to.y) / 2 / height) * 100}%`,
+              }}
+            >
+              <span
+                className={cn(
+                  "size-2.5 rounded-full border",
+                  picked
+                    ? "border-primary bg-primary"
+                    : "border-border bg-background/90",
+                )}
+                aria-hidden
+              />
+            </button>
+          );
+        })}
         {drawn.markers.map((m) => {
-          const selected = m.id === selectedId;
+          const selected =
+            tool === "link" ? m.id === linkFrom : m.id === selectedId;
           return (
             <button
               key={m.id}
@@ -390,7 +487,8 @@ export function MapStage({
               onPointerCancel={cancelDrag}
               onClick={(event) => {
                 event.stopPropagation();
-                onSelect({ kind: "location", id: m.id });
+                if (tool === "link") onPick(m.id);
+                else onSelect({ kind: "location", id: m.id });
               }}
               className={cn(
                 "absolute flex min-h-6 min-w-6 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
