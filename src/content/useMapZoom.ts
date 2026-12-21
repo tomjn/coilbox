@@ -51,6 +51,8 @@ export interface MapZoomControls {
   zoomOut(): void;
   /** Back to the whole map, which is the view the map opens on. */
   showWhole(): void;
+  /** Moves the map by `dx`, `dy` of the box, as a drag does. */
+  pan(dx: number, dy: number): void;
 }
 
 const same = (a: MapZoom, b: MapZoom) =>
@@ -316,5 +318,18 @@ export function useMapZoom(
       setView(clampZoom(place(viewRef.current.aspect ?? 1), maxZoom)),
     [maxZoom, setView],
   );
-  return { view, groundClass, onKey, zoomTo, zoomIn, zoomOut, showWhole };
+  const pan = useCallback(
+    (dx: number, dy: number) => setView(panBy(viewRef.current, dx, dy)),
+    [setView],
+  );
+  return {
+    view,
+    groundClass,
+    onKey,
+    zoomTo,
+    zoomIn,
+    zoomOut,
+    showWhole,
+    pan,
+  };
 }

@@ -3,7 +3,7 @@ import { Button, cn } from "@picoframe/frame";
 import { Maximize, ZoomIn, ZoomOut } from "lucide-react";
 import { type KeyboardEvent, useMemo, useRef } from "react";
 import { conquestMapUrl } from "@/lib/assetUrl";
-import { layerStyle, panBy } from "../../content/replayMapView/zoom";
+import { layerStyle } from "../../content/replayMapView/zoom";
 import { MAP_BUTTONS_ATTRIBUTE, useMapZoom } from "../../content/useMapZoom";
 import type { ResolvedManifest } from "../handmade/manifest";
 import type { HandmadeMapParts } from "../handmade/read";
@@ -145,7 +145,7 @@ export function MapStage({
     if (by && selection === null) {
       event.preventDefault();
       const [dx, dy] = by;
-      zoom.zoomTo(() => panBy(zoom.view, dx, dy));
+      zoom.pan(dx, dy);
       return;
     }
     if (zoom.onKey(event)) event.preventDefault();
