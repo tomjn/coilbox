@@ -1,17 +1,17 @@
 import { Trans } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { Milestone, Orbit, Rocket } from "lucide-react";
+import { Compass, Milestone } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useFeature } from "../../../general/features";
 import { isProfileHidden } from "../../../profile/hidden";
 
 /**
- * Game detail's cross-mode launch row (issue #372): "Start a conquest",
- * "Start a warpath run" and "New campaign" each navigate to that mode's setup
- * with this game preselected via a one-shot `?game=` query param (see
- * `useGamePresetParam`). Each action is hidden when the distribution profile
- * hides that mode's own nav item, matching the sidebar. Campaign creation is
- * also behind the mission builders toggle, like the Campaign builder nav item itself.
+ * Game detail's cross-mode launch row (issue #372): "Start an operation" opens
+ * the New operation page and "New campaign" the campaign builder, each with this
+ * game preselected through a `?game=` query param. Start an operation is hidden
+ * when the distribution profile hides both Conquest and Warpath, matching the
+ * Operations page. Campaign creation is also behind the mission builders toggle,
+ * like the Campaign builder nav item itself.
  */
 export function StartModeActions({ gameName }: { gameName: string }) {
   const navigate = useNavigate();
@@ -28,24 +28,14 @@ export function StartModeActions({ gameName }: { gameName: string }) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      {showConquest && (
+      {(showConquest || showWarpath) && (
         <Button
           variant="outline"
           size="sm"
           className="gap-1.5"
-          onClick={() => navigate(withGame("/conquest"))}
+          onClick={() => navigate(withGame("/operations/new"))}
         >
-          <Orbit className="size-4" /> <Trans>Start a conquest</Trans>
-        </Button>
-      )}
-      {showWarpath && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
-          onClick={() => navigate(withGame("/warpath"))}
-        >
-          <Rocket className="size-4" /> <Trans>Start a warpath run</Trans>
+          <Compass className="size-4" /> <Trans>Start an operation</Trans>
         </Button>
       )}
       {showCampaign && (

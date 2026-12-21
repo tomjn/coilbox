@@ -54,6 +54,17 @@ const operationsPlugin: FramePlugin = {
       ),
       crumb: lazyText(msg`Operations`),
     },
+    {
+      // Every option of a conquest or a warpath, with a 3D preview of the map
+      // (issue #6369). Gated as Operations is.
+      path: "operations/new",
+      appearance: "dark",
+      lazy: gateProfileHiddenAll(
+        ["conquest.list", "runlite.list"],
+        () => import("./pages/NewOperationPage"),
+      ),
+      crumb: lazyText(msg`New operation`),
+    },
   ],
 };
 

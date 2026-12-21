@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 /**
- * The Warpath setup form offers the loadouts and ascension tiers of the game
+ * New operation, on a warpath, offers the loadouts and ascension tiers of the game
  * selected in it: the legacy record's unlocks plus that game's own.
  */
 
@@ -18,14 +18,14 @@ import {
   installSettingsStorage,
   memorySettingsStorage,
   readStoredSetting,
-} from "../../../lib/storedSetting";
-import { LAND_RUN_SIZES, resolveRunMap } from "../../mapRun";
+} from "../../lib/storedSetting";
+import { LAND_RUN_SIZES, resolveRunMap } from "../mapRun";
 import {
   emptyMeta,
   emptyRecord,
   type RogueliteMeta,
   type RogueliteRun,
-} from "../../model";
+} from "../model";
 
 const hoisted = vi.hoisted(() => ({
   meta: null as unknown,
@@ -47,6 +47,7 @@ const hoisted = vi.hoisted(() => ({
 // written by one form is read by the next, as in the app.
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
+  useDrawer: () => ({ open: vi.fn(), close: vi.fn() }),
   useSetting: (key: string, fallback: unknown) => [
     readStoredSetting(key, fallback),
     (next: unknown) => storage.set(key, JSON.stringify(next)),
@@ -71,7 +72,7 @@ const GAMES: {
   },
 ];
 
-vi.mock("../../runs", () => ({
+vi.mock("../runs", () => ({
   useRunMeta: () => ({
     meta: hoisted.meta,
     loading: hoisted.loading,
@@ -104,13 +105,13 @@ vi.mock("@/components/OptionSelect", () => ({
     </select>
   ),
 }));
-vi.mock("../../../play/config", () => ({
+vi.mock("../../play/config", () => ({
   usePreferredTarget: () => ({
     target: { enginePath: "/engine", dataDir: "/data" },
   }),
   useSkirmishAis: () => ({ ais: [] }),
 }));
-vi.mock("../../../content/config", () => ({
+vi.mock("../../content/config", () => ({
   useUnitsyncScan: () => ({
     data: {
       games: GAMES.filter((g) => !hoisted.uninstalled.includes(g.name)),
@@ -129,19 +130,19 @@ vi.mock("../../../content/config", () => ({
     loading: false,
   }),
 }));
-vi.mock("../../../content/branding", () => ({
+vi.mock("../../content/branding", () => ({
   resolveBranding: () => null,
   useBrandingCatalog: () => [],
 }));
-vi.mock("../../../content/mapEligibility", () => ({
+vi.mock("../../content/mapEligibility", () => ({
   useMapEligibility: () => ({ eligible: (maps: unknown[]) => maps }),
 }));
-vi.mock("../../../profile/profile", () => ({
+vi.mock("../../profile/profile", () => ({
   getGameMatcher: () => hoisted.matcher,
   getProfile: () => ({}),
 }));
 vi.mock("@/factions/logos", () => ({ useFactionLogos: () => ({}) }));
-vi.mock("../../../conquest/handmade/useHandmadeMaps", () => ({
+vi.mock("../../conquest/handmade/useHandmadeMaps", () => ({
   useHandmadeMaps: () => ({ maps: [], unreadable: [], error: null }),
   useGameMapFacts: () => ({
     loading: false,
@@ -157,30 +158,55 @@ vi.mock("../../../conquest/handmade/useHandmadeMaps", () => ({
     error: undefined,
   }),
 }));
-// The real card reads the frame. A button per game stands in for its picker.
-vi.mock("../../../play/pages/components/GameSelectCard", () => ({
-  GameSelectCard: ({
-    games,
-    onSelectGame,
-  }: {
-    games: { name: string }[];
-    onSelectGame: (name: string) => void;
-  }) => (
-    <div>
-      {games.map((g) => (
-        <button key={g.name} type="button" onClick={() => onSelectGame(g.name)}>
-          Pick {g.name}
-        </button>
-      ))}
-    </div>
-  ),
+vi.mock("@/components/GameSwitcher", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).switcher(),
+);
+// The previews need WebGL, and the forms of other sources are not under test.
+vi.mock(
+  "../../operations/pages/components/newOperation/ConquestPreview",
+  () => ({
+    ConquestPreview: () => null,
+  }),
+);
+vi.mock(
+  "../../operations/pages/components/newOperation/WarpathPreview",
+  () => ({
+    WarpathPreview: () => null,
+  }),
+);
+vi.mock("../../conquest/mapEditor/NewMapForm", () => ({
+  NewMapForm: () => null,
+}));
+vi.mock("@/campaign/pages/components/StartingUnits", () => ({
+  StartingUnits: () => null,
+}));
+vi.mock("../../conquest/conquests", () => ({
+  refreshGalaxies: vi.fn(),
+  useConquestState: () => ({ saveFor: vi.fn(async () => {}) }),
+}));
+vi.mock("../../conquest/useUnlocks", () => ({
+  useConquestUnlocks: () => ({ unlocks: {}, award: vi.fn() }),
+  useAwardFinishedConquest: () => {},
 }));
 
-import { RunSetupForm } from "./RunSetupForm";
+import NewOperationPage from "../../operations/pages/NewOperationPage";
 
+/** The page on a warpath, on Generate a world with More options open. */
+const open = (url = "/operations/new?mode=warpath") => {
+  const shown = render(
+    <MemoryRouter initialEntries={[url]}>
+      <NewOperationPage />
+    </MemoryRouter>,
+  );
+  const generate = screen.queryByRole("button", { name: /Generate a world/ });
+  if (generate) fireEvent.click(generate);
+  const more = screen.queryByRole("button", { name: "More options" });
+  if (more) fireEvent.click(more);
+  return shown;
+};
 const show = (meta: RogueliteMeta) => {
   hoisted.meta = meta;
-  return render(<RunSetupForm onStarted={() => {}} />);
+  return open();
 };
 const pick = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name: `Pick ${name}` }));
@@ -207,7 +233,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("RunSetupForm unlocks", () => {
+describe("New operation, warpath unlocks", () => {
   it("offers different loadouts for two games with their own records", () => {
     show({
       ...emptyMeta,
@@ -278,7 +304,7 @@ describe("RunSetupForm unlocks", () => {
   });
 });
 
-describe("RunSetupForm and a missing dependency archive", () => {
+describe("New operation, warpath and a missing dependency archive", () => {
   const BA = "Balanced Annihilation V15.9.8";
   beforeEach(() => {
     hoisted.maps = [{ name: "Comet Catcher Remake", width: 16, height: 16 }];
@@ -286,11 +312,7 @@ describe("RunSetupForm and a missing dependency archive", () => {
   // The banner links to the game downloads, so it needs a router.
   const show = (meta: RogueliteMeta) => {
     hoisted.meta = meta;
-    return render(
-      <MemoryRouter>
-        <RunSetupForm onStarted={() => {}} />
-      </MemoryRouter>,
-    );
+    return open();
   };
   afterEach(() => {
     delete GAMES[0].missingDependencies;
@@ -323,7 +345,7 @@ describe("RunSetupForm and a missing dependency archive", () => {
   });
 });
 
-describe("RunSetupForm and a Warpath record that failed to load", () => {
+describe("New operation, warpath and a Warpath record that failed to load", () => {
   const NOTICE = /Warpath records could not be read/;
   const begin = () =>
     screen.getByRole("button", { name: /Begin warpath/ }) as HTMLButtonElement;
@@ -360,7 +382,7 @@ describe("RunSetupForm and a Warpath record that failed to load", () => {
   });
 });
 
-describe("RunSetupForm and the four map styles (issue #3507)", () => {
+describe("New operation, warpath and the four map styles (issue #3507)", () => {
   beforeEach(() => {
     hoisted.maps = [{ name: "Comet Catcher Remake", width: 16, height: 16 }];
   });
@@ -508,7 +530,7 @@ describe("RunSetupForm and the four map styles (issue #3507)", () => {
   }
 });
 
-describe("RunSetupForm and the last game (issue #3637)", () => {
+describe("New operation, warpath and the last game (issue #3637)", () => {
   const KEY = "warpath.setup.lastGame";
   const ZK = "Zero-K v1.14.10.1";
   const BA = "Balanced Annihilation V15.9.8";
@@ -554,14 +576,14 @@ describe("RunSetupForm and the last game (issue #3637)", () => {
   it("prefers a game named by the caller over the remembered one", () => {
     storage.set(KEY, JSON.stringify(ZK));
     hoisted.meta = meta;
-    render(<RunSetupForm onStarted={() => {}} initialGameName={BA} />);
+    open(`/operations/new?mode=warpath&game=${encodeURIComponent(BA)}`);
     expect(onGame()).toBe(BA);
   });
 
   it("remembers the game a run was begun in, even when it was never picked", async () => {
     hoisted.meta = meta;
     hoisted.maps = [{ name: "Comet Catcher Remake", width: 16, height: 16 }];
-    render(<RunSetupForm onStarted={() => {}} initialGameName={ZK} />);
+    open(`/operations/new?mode=warpath&game=${encodeURIComponent(ZK)}`);
     expect(storage.get(KEY)).toBeNull();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Begin warpath/ }));
@@ -571,7 +593,7 @@ describe("RunSetupForm and the last game (issue #3637)", () => {
   });
 });
 
-describe("RunSetupForm and the other choices (issue #3638)", () => {
+describe("New operation, warpath and the other choices (issue #3638)", () => {
   const KEY = "warpath.setup.choices";
   const ZK = "Zero-K v1.14.10.1";
   const meta = {
@@ -690,15 +712,13 @@ describe("RunSetupForm and the other choices (issue #3638)", () => {
     expect(ascensionSelect().value).toBe("2");
   });
 
-  it("goes back to the generated styles for a hand-made map the game does not have", () => {
+  it("does not start on a remembered hand-made map, since the map is chosen under Play a map", () => {
     storage.set(KEY, JSON.stringify({ mapId: "two-shores" }));
-    show(meta);
-    expect(styleSelect().value).toBe("galaxy");
     hoisted.handmadeMaps = [{ id: "two-shores", title: "Two Shores" }];
-    cleanup();
     show(meta);
     pick(ZK);
-    expect(styleSelect().value).toBe("handmade:two-shores");
+    expect(styleSelect().value).toBe("galaxy");
+    expect(screen.getByRole("button", { name: /Play a map/ })).toBeTruthy();
   });
 
   it("ignores a stored value that is not a set of choices", () => {

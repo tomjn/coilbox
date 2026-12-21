@@ -1,22 +1,12 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, buttonVariants, cn, useDrawer } from "@picoframe/frame";
-import { Download, Orbit, Plus } from "lucide-react";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Download, Orbit } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { GameSwitcher } from "@/components/GameSwitcher";
-import { BUTTON_CLASS } from "../../campaign/pages/components/CampaignStage";
 import { StageBackdrop } from "../../campaign/pages/components/StageBackdrop";
 import { heldHandmadeChallenge } from "../../conquest/handmade/heldChallenge";
-import { NewMapForm } from "../../conquest/mapEditor/NewMapForm";
-import { GenerateGalaxyForm } from "../../conquest/pages/components/GenerateGalaxyForm";
 import {
   MapExportFailureBanner,
   useMapExport,
@@ -27,7 +17,6 @@ import {
   ScanFailed,
   SkeletonList,
 } from "../../content/pages/components/states";
-import { useGamePresetParam } from "../../content/useGamePresetParam";
 import { useImportParam } from "../../deeplink/useImportParam";
 import { nextDrawerKey } from "../../general/drawerKey";
 import { useRecordHubImport } from "../../hub/imports";
@@ -36,7 +25,6 @@ import { offerableGames } from "../../play/gameOffer";
 import { DownloadGameButton } from "../../play/pages/components/DownloadGameButton";
 import { useGameCatalog } from "../../play/useGameCatalog";
 import { isProfileHidden } from "../../profile/hidden";
-import { RunSetupForm } from "../../runlite/pages/components/RunSetupForm";
 import { useAwardFinishedRuns } from "../../runlite/useAwardFinishedRuns";
 import type { ModeFilter } from "../filter";
 import { type Operation, type OperationGroup, phaseOf } from "../operations";
@@ -59,10 +47,10 @@ import {
   SearchingGames,
 } from "./components/MapsNotListed";
 import {
+  NewOperationButton,
   NewOperationCard,
-  type NewOperationChoices,
-  NewOperationMenu,
-} from "./components/NewOperationMenu";
+  newOperationPath,
+} from "./components/NewOperationCard";
 import { OperationShelf } from "./components/OperationShelf";
 import { EmptyStage, OperationStage } from "./components/OperationStage";
 
@@ -118,37 +106,6 @@ export default function OperationsPage() {
   const mapExport = useMapExport();
   const canEditMaps = !isProfileHidden("conquest.mapEditor");
 
-  // The drawers. Each succeeds by opening the map, as on the old pages.
-  const openGenerate = (initialGameName?: string) =>
-    drawer.open({
-      title: t`Generate a map`,
-      width: "30rem",
-      content: (
-        <GenerateGalaxyForm
-          initialGameName={initialGameName}
-          onCreated={(id) => {
-            drawer.close();
-            navigate(`/conquest/${encodeURIComponent(id)}`);
-          }}
-        />
-      ),
-    });
-
-  const openSetup = (initialGameName?: string) =>
-    drawer.open({
-      title: t`New warpath`,
-      width: "30rem",
-      content: (
-        <RunSetupForm
-          initialGameName={initialGameName}
-          onStarted={(id) => {
-            drawer.close();
-            navigate(`/warpath/${encodeURIComponent(id)}`);
-          }}
-        />
-      ),
-    });
-
   // The page with this card selected. It is there whichever mode is hidden.
   const selectCard = (key: string) =>
     navigate(`/operations?${writeOpKey(new URLSearchParams(), key)}`);
@@ -193,36 +150,18 @@ export default function OperationsPage() {
       ),
     });
 
-  const openNewMap = () =>
-    drawer.open({
-      title: t`Custom map`,
-      width: "26rem",
-      content: (
-        <NewMapForm
-          key={nextDrawerKey()}
-          onCreated={(id) => {
-            drawer.close();
-            navigate(`/map-editor/${encodeURIComponent(id)}`);
-          }}
-        />
-      ),
-    });
-
-  // The game a game page's Start button chose, kept for the New buttons.
-  const presetGame = useGamePresetParam();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const newChoices = {
-    onNewConquest: hidden.conquest ? undefined : () => openGenerate(presetGame),
-    onNewWarpath: hidden.warpath ? undefined : () => openSetup(presetGame),
-    onDrawMap: canEditMaps ? openNewMap : undefined,
-  };
-  const startMode = params.get("mode");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: run once when the game arrives, not on every drawer identity change
+  // An old `?game=` address, from a game page's Start button, goes on to the
+  // New operation page with the game and the mode kept.
+  const presetGame = params.get("game");
+  const presetMode = params.get("mode");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: run once when the game arrives
   useEffect(() => {
     if (!presetGame) return;
-    if (startMode === "conquest" && !hidden.conquest) openGenerate(presetGame);
-    else if (startMode === "warpath" && !hidden.warpath) openSetup(presetGame);
-    else setMenuOpen(true);
+    const next = new URLSearchParams({ game: presetGame });
+    if (presetMode === "conquest" || presetMode === "warpath") {
+      next.set("mode", presetMode);
+    }
+    navigate(`/operations/new?${next}`, { replace: true });
   }, [presetGame]);
 
   // A confirmed `coilbox://import` link lands here with the code in the
@@ -233,21 +172,8 @@ export default function OperationsPage() {
     if (importCode) openImport(importCode, hubItemId);
   }, [importCode]);
 
-  const newOperation = (
-    <NewOperationMenu
-      {...newChoices}
-      open={menuOpen}
-      onOpenChange={setMenuOpen}
-    >
-      <Button className={BUTTON_CLASS}>
-        <Plus className="mr-1.5 size-4" aria-hidden />
-        <Trans>New operation</Trans>
-      </Button>
-    </NewOperationMenu>
-  );
-
   const hasImportCode = !!params.get("import");
-  const keepAddress = hasImportCode || !!params.get("game");
+  const keepAddress = hasImportCode;
   const waiting = data.loading || state === "finding-engine";
 
   const stateError = data.conquests.error;
@@ -338,10 +264,6 @@ export default function OperationsPage() {
           hidden={hidden}
           keepAddress={keepAddress}
           searching={data.handmade.loading}
-          newChoices={newChoices}
-          newOperation={newOperation}
-          menuOpen={menuOpen}
-          onMenuOpen={setMenuOpen}
           services={{ report: setActionError, mapExport, canEditMaps, hidden }}
           onImport={
             hidden.conquest && hidden.warpath ? undefined : () => openImport()
@@ -433,10 +355,6 @@ function Operations({
   hidden,
   keepAddress,
   searching,
-  newChoices,
-  newOperation,
-  menuOpen,
-  onMenuOpen,
   services,
   onImport,
   setParams,
@@ -450,10 +368,6 @@ function Operations({
   hidden: { conquest: boolean; warpath: boolean };
   keepAddress: boolean;
   searching: boolean;
-  newChoices: NewOperationChoices;
-  newOperation: ReactNode;
-  menuOpen: boolean;
-  onMenuOpen: (open: boolean) => void;
   services: Parameters<typeof OperationStage>[0]["services"];
   onImport?: () => void;
   setParams: ReturnType<typeof useSearchParams>[1];
@@ -547,7 +461,11 @@ function Operations({
           conquest={!hidden.conquest}
           warpath={!hidden.warpath}
           // With cards on the shelf, New operation is its first card.
-          newOperation={all.length === 0 ? newOperation : null}
+          newOperation={
+            all.length === 0 ? (
+              <NewOperationButton to={newOperationPath(undefined)} />
+            ) : null
+          }
         />
       )}
       <div className="relative z-10 flex flex-wrap items-center gap-2 px-6 pb-2">
@@ -576,13 +494,7 @@ function Operations({
           operations={shelf}
           selectedKey={selectedKey ?? ""}
           onSelect={select}
-          newOperation={
-            <NewOperationCard
-              {...newChoices}
-              open={menuOpen}
-              onOpenChange={onMenuOpen}
-            />
-          }
+          newOperation={<NewOperationCard to={newOperationPath(group?.game)} />}
         />
       )}
     </div>

@@ -9,8 +9,8 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { HandmadeMapSummary } from "../../../conquest/handmade/library";
-import { emptyMeta } from "../../model";
+import type { HandmadeMapSummary } from "../../conquest/handmade/library";
+import { emptyMeta } from "../model";
 
 const hoisted = vi.hoisted(() => ({
   maps: [] as unknown[],
@@ -42,17 +42,17 @@ vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
   useSetting: (_key: string, fallback: unknown) => [fallback, () => {}],
 }));
-vi.mock("../../runs", () => ({
+vi.mock("../runs", () => ({
   useRunMeta: () => ({ meta: emptyMeta, loading: false, error: null }),
   useRuns: () => ({ saveRun: hoisted.saveRun }),
 }));
-vi.mock("../../../play/config", () => ({
+vi.mock("../../play/config", () => ({
   usePreferredTarget: () => ({
     target: { enginePath: "/engine", dataDir: "/data" },
   }),
   useSkirmishAis: () => ({ ais: [] }),
 }));
-vi.mock("../../../content/config", () => ({
+vi.mock("../../content/config", () => ({
   useUnitsyncScan: () => ({
     data: {
       games: GAMES,
@@ -68,19 +68,19 @@ vi.mock("../../../content/config", () => ({
     loading: false,
   }),
 }));
-vi.mock("../../../content/branding", () => ({
+vi.mock("../../content/branding", () => ({
   resolveBranding: () => null,
   useBrandingCatalog: () => [],
 }));
-vi.mock("../../../content/mapEligibility", () => ({
+vi.mock("../../content/mapEligibility", () => ({
   useMapEligibility: () => ({ eligible: (maps: unknown[]) => maps }),
 }));
-vi.mock("../../../profile/profile", () => ({
+vi.mock("../../profile/profile", () => ({
   getGameMatcher: () => null,
   getProfile: () => hoisted.profile,
 }));
 vi.mock("@/factions/logos", () => ({ useFactionLogos: () => ({}) }));
-vi.mock("../../../play/pages/components/GameSelectCard", () => ({
+vi.mock("../../play/pages/components/GameSelectCard", () => ({
   GameSelectCard: ({
     games,
     onSelectGame,
@@ -117,7 +117,7 @@ vi.mock("@/components/OptionSelect", () => ({
     </select>
   ),
 }));
-vi.mock("../../../conquest/handmade/useHandmadeMaps", () => ({
+vi.mock("../../conquest/handmade/useHandmadeMaps", () => ({
   useHandmadeMaps: () => ({
     maps: hoisted.maps,
     unreadable: [],
@@ -130,11 +130,11 @@ vi.mock("../../../conquest/handmade/useHandmadeMaps", () => ({
     error: hoisted.listError,
   }),
 }));
-vi.mock("../../handmadeMap", () => ({ loadHandmadeRunMap: hoisted.loadMap }));
+vi.mock("../handmadeMap", () => ({ loadHandmadeRunMap: hoisted.loadMap }));
 // A generated style goes through `generateStyledRun`, which is the column run
 // for Galaxy and Theatre.
-vi.mock("../../mapRun", async (orig) => ({
-  ...(await orig<typeof import("../../mapRun")>()),
+vi.mock("../mapRun", async (orig) => ({
+  ...(await orig<typeof import("../mapRun")>()),
   generateMapRun: hoisted.generateMapRun,
   generateStyledRun: hoisted.generateRun,
 }));

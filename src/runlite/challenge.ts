@@ -74,7 +74,7 @@ export function decodeWarpathChallenge(code: string) {
 /**
  * Resolve a decoded challenge's settings into full {@link GenerateRunOpts},
  * given the recipient's own installed content (maps/build graph/enemy AI — the
- * same shape `RunSetupForm` already assembles).
+ * same shape `useWarpathSetup` already assembles).
  *
  * SEAM FOR #387 (resolve missing content on import): as with conquest's
  * `optionsFromChallenge`, this is where a content-resolution step belongs —

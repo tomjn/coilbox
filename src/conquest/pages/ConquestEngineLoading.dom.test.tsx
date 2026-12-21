@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * While the installed engines are still being read, nobody knows whether there
- * is one. The Conquest Generate a map drawer must not tell the player to
+ * is one. The New operation page must not tell the player to
  * install an engine then (issue #3684). It says it only once the lookup has
  * finished and found none. The page's half is in OperationsReadiness.dom.test.
  */
@@ -15,12 +15,19 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
+  useDrawer: () => ({ open: vi.fn(), close: vi.fn() }),
   // The frame's settings need its provider. The form reads a last game from them.
   useSetting: (_key: string, fallback: unknown) => [fallback, () => {}],
 }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn() }));
 vi.mock("../../content/config", () => ({
   useUnitsyncGameHeaders: () => ({ headers: new Map() }),
+  useUnitsyncGameInfo: () => ({ info: null, loading: false }),
+  useUnitsyncUnitDataset: () => ({
+    dataset: null,
+    status: "ok",
+    loading: false,
+  }),
   useScanEpoch: () => 0,
   useUnitsyncScan: () => ({
     data: null,
@@ -58,8 +65,12 @@ vi.mock("../handmade/useHandmadeMaps", () => ({
 }));
 vi.mock("../conquests", () => ({
   refreshGalaxies: vi.fn(),
+  useConquestState: () => ({ saveFor: vi.fn(async () => {}) }),
 }));
-vi.mock("@/factions/logos", () => ({ useFactionLogo: () => null }));
+vi.mock("@/factions/logos", () => ({
+  useFactionLogo: () => null,
+  useFactionLogos: () => ({}),
+}));
 // The unlocks live in the frame's settings store, which this form is rendered
 // without. Nothing is unlocked, so the generate form offers threat level 0.
 vi.mock("../useUnlocks", () => ({
@@ -67,16 +78,41 @@ vi.mock("../useUnlocks", () => ({
   useAwardFinishedConquest: () => {},
 }));
 
-import { GenerateGalaxyForm } from "./components/GenerateGalaxyForm";
+vi.mock("@/components/GameSwitcher", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).switcher(),
+);
+// The previews need WebGL, and the forms of other sources are not under test.
+vi.mock(
+  "../../operations/pages/components/newOperation/ConquestPreview",
+  () => ({
+    ConquestPreview: () => null,
+  }),
+);
+vi.mock(
+  "../../operations/pages/components/newOperation/WarpathPreview",
+  () => ({
+    WarpathPreview: () => null,
+  }),
+);
+vi.mock("../mapEditor/NewMapForm", () => ({ NewMapForm: () => null }));
+vi.mock("@/campaign/pages/components/StartingUnits", () => ({
+  StartingUnits: () => null,
+}));
+vi.mock("../../runlite/runs", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).runsModule(),
+);
 
-/** The Generate a map form, as the drawer shows it. */
-function drawer() {
+import NewOperationPage from "../../operations/pages/NewOperationPage";
+
+/** The New operation page. */
+function page() {
   render(
-    <MemoryRouter>
-      <GenerateGalaxyForm
-        onCreated={() => {}}
-        initialGameName="Balanced Annihilation"
-      />
+    <MemoryRouter
+      initialEntries={[
+        "/operations/new?mode=conquest&game=Balanced%20Annihilation",
+      ]}
+    >
+      <NewOperationPage />
     </MemoryRouter>,
   );
 }
@@ -87,8 +123,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("Conquest while the engine is still being found", () => {
-  it("does not say to install an engine in the Generate a map drawer", () => {
-    drawer();
+  it("does not say to install an engine on the New operation page", () => {
+    page();
     expect(screen.queryByText(/Install an engine/)).toBeNull();
     expect(screen.getByText("Looking for an engine…")).toBeTruthy();
   });
@@ -99,8 +135,8 @@ describe("Conquest once the engine lookup found none", () => {
     h.targetLoading = false;
   });
 
-  it("tells the player to install an engine in the drawer", () => {
-    drawer();
+  it("tells the player to install an engine on the page", () => {
+    page();
     expect(screen.getByText(/Install an engine first/)).toBeTruthy();
   });
 });

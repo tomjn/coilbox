@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 /**
- * The Conquest "Generate a map" form opens on the game it was last used with,
- * as long as that game is still installed and still offered in the form.
- * Without one it opens on the first game in the list, as it always did.
+ * New operation, on a conquest, opens on the game it was last used with, as
+ * long as that game is still installed and still offered. Without one it opens
+ * on the first game in the list, as the Generate a map form always did.
  */
 import {
   cleanup,
@@ -34,6 +34,7 @@ const ALL_GAMES: Record<string, { shortname: string }> = {
 // value written by one form is read by the next, as in the app.
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
+  useDrawer: () => ({ open: vi.fn(), close: vi.fn() }),
   useSetting: (key: string, fallback: unknown) => [
     readStoredSetting(key, fallback),
     (next: unknown) => storage.set(key, JSON.stringify(next)),
@@ -58,50 +59,15 @@ vi.mock("@/components/OptionSelect", () => ({
     </select>
   ),
 }));
-// The shared game picker, as a button that names the game and a panel that lists
-// them. Its own layout is tested with it.
-vi.mock("../../play/pages/components/GamePickerButton", () => ({
-  GamePickerButton: ({
-    value,
-    onClick,
-  }: {
-    value: string;
-    onClick: () => void;
-  }) => (
-    <button type="button" data-testid="game-picker" onClick={onClick}>
-      {value}
-    </button>
-  ),
-}));
-vi.mock("../../play/pages/components/GamePickerPanel", () => ({
-  GamePickerPanel: ({
-    games,
-    onSelect,
-    onBack,
-  }: {
-    games: { name: string }[];
-    onSelect: (name: string) => void;
-    onBack: () => void;
-  }) => (
-    <div>
-      {games.map((g) => (
-        <button
-          key={g.name}
-          type="button"
-          onClick={() => {
-            onSelect(g.name);
-            onBack();
-          }}
-        >
-          Pick {g.name}
-        </button>
-      ))}
-    </div>
-  ),
-}));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn() }));
 vi.mock("../../content/config", () => ({
   useUnitsyncGameHeaders: () => ({ headers: new Map() }),
+  useUnitsyncGameInfo: () => ({ info: null, loading: false }),
+  useUnitsyncUnitDataset: () => ({
+    dataset: null,
+    status: "ok",
+    loading: false,
+  }),
   useUnitsyncScan: () => ({
     data: {
       games: h.installed.map((name) => ({
@@ -140,6 +106,7 @@ vi.mock("../../play/config", () => ({
 }));
 vi.mock("../conquests", () => ({
   refreshGalaxies: vi.fn(),
+  useConquestState: () => ({ saveFor: vi.fn(async () => {}) }),
 }));
 vi.mock("../../profile/profile", async (orig) => ({
   ...(await orig<typeof import("../../profile/profile")>()),
@@ -165,7 +132,10 @@ vi.mock("../bindings", () => ({
   conquestDelete: vi.fn(),
   conquestSave: vi.fn(async () => {}),
 }));
-vi.mock("@/factions/logos", () => ({ useFactionLogo: () => null }));
+vi.mock("@/factions/logos", () => ({
+  useFactionLogo: () => null,
+  useFactionLogos: () => ({}),
+}));
 vi.mock("../useUnlocks", () => {
   const unlocks = {};
   return {
@@ -179,27 +149,55 @@ import {
   memorySettingsStorage,
   readStoredSetting,
 } from "../../lib/storedSetting";
-import { GenerateGalaxyForm } from "./components/GenerateGalaxyForm";
+
+vi.mock("@/components/GameSwitcher", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).switcher(),
+);
+// The previews need WebGL, and the forms of other sources are not under test.
+vi.mock(
+  "../../operations/pages/components/newOperation/ConquestPreview",
+  () => ({
+    ConquestPreview: () => null,
+  }),
+);
+vi.mock(
+  "../../operations/pages/components/newOperation/WarpathPreview",
+  () => ({
+    WarpathPreview: () => null,
+  }),
+);
+vi.mock("../mapEditor/NewMapForm", () => ({ NewMapForm: () => null }));
+vi.mock("@/campaign/pages/components/StartingUnits", () => ({
+  StartingUnits: () => null,
+}));
+vi.mock("../../runlite/runs", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).runsModule(),
+);
+
+import NewOperationPage from "../../operations/pages/NewOperationPage";
 
 let storage = memorySettingsStorage();
 
 function openForm() {
   cleanup();
+  const game = h.preset ? `&game=${encodeURIComponent(h.preset)}` : "";
   render(
-    <MemoryRouter>
-      <GenerateGalaxyForm
-        onCreated={() => {}}
-        initialGameName={h.preset ?? undefined}
-      />
+    <MemoryRouter initialEntries={[`/operations/new?mode=conquest${game}`]}>
+      <NewOperationPage />
     </MemoryRouter>,
   );
 }
 
-const chosenGame = () => screen.getByTestId("game-picker").textContent;
+/** The game the switcher has pressed. */
+const chosenGame = () =>
+  screen
+    .getAllByRole("button", { pressed: true })
+    .map((b) => b.textContent ?? "")
+    .find((t) => t.startsWith("Pick "))
+    ?.slice("Pick ".length);
 
-/** Open the shared picker and pick a game from it. */
+/** Press a game's chip. */
 function pickGame(name: string) {
-  fireEvent.click(screen.getByTestId("game-picker"));
   fireEvent.click(screen.getByRole("button", { name: `Pick ${name}` }));
 }
 
@@ -214,7 +212,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("Conquest generate form: the last game", () => {
+describe("New operation: the last game of a conquest", () => {
   it("opens on the first game when nothing is remembered", () => {
     openForm();
     expect(chosenGame()).toBe("Alpha Game v1");
@@ -237,7 +235,7 @@ describe("Conquest generate form: the last game", () => {
     expect(chosenGame()).toBe("Alpha Game v1");
   });
 
-  it("shows the game picker, usable, before any game's maps are known", () => {
+  it("shows the game switcher, usable, before any game's maps are known", () => {
     h.factsLoading = true;
     openForm();
     expect(chosenGame()).toBe("Alpha Game v1");
@@ -248,22 +246,25 @@ describe("Conquest generate form: the last game", () => {
     ).toBeTruthy();
   });
 
-  it("opens on the remembered game even when it asks for its own maps only, and says so", () => {
+  it("opens on the remembered game even when it asks for its own maps only, and offers its maps instead of Generate a world", () => {
     openForm();
     pickGame("Cool Game v1");
     // Whether a game asks for its own maps only is read for the selected game
-    // alone, so it is offered and then explained rather than left out.
+    // alone, so the game is offered and its sources follow from it.
     h.onlyOwnMaps = ["Cool Game v1"];
     h.maps = [{ id: "cool-map", game: { shortname: "CG" } }];
     openForm();
     expect(chosenGame()).toBe("Cool Game v1");
-    expect(document.body.textContent).toContain(
-      "Cool Game v1 plays Conquest only on the maps the game carries.",
-    );
-    // Another game can still be picked.
+    expect(
+      screen.queryByRole("button", { name: /Generate a world/ }),
+    ).toBeNull();
+    expect(screen.getByRole("button", { name: /Play a map/ })).toBeTruthy();
+    // Another game can still be picked, and generates.
     pickGame("Alpha Game v1");
     expect(chosenGame()).toBe("Alpha Game v1");
-    expect(document.body.textContent).not.toContain("plays Conquest only");
+    expect(
+      screen.getByRole("button", { name: /Generate a world/ }),
+    ).toBeTruthy();
   });
 
   it("prefers a game named by the caller over the remembered one", () => {
@@ -278,7 +279,8 @@ describe("Conquest generate form: the last game", () => {
     h.preset = "Cool Game v1";
     openForm();
     expect(storage.get(KEY)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Create map" }));
+    fireEvent.click(screen.getByRole("button", { name: /Generate a world/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Begin conquest" }));
     await waitFor(() => expect(storage.get(KEY)).not.toBeNull());
     h.preset = null;
     openForm();

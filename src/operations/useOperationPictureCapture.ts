@@ -72,6 +72,32 @@ async function take({ key, capture, onlyIfMissing }: Job): Promise<boolean> {
 }
 
 /**
+ * Start drawing a picture of `capture` now, for an operation that is not saved
+ * yet. The returned function keeps it as the picture for the operation `key`
+ * once that is known, and waits for the drawing if it is still going. Neither
+ * ever rejects: a picture that cannot be had is logged, and the map page takes
+ * one when it opens without one.
+ */
+export function startOperationPicture(
+  capture: GalaxyCapture,
+): (key: string) => Promise<void> {
+  const drawn = capture
+    .capture(PICTURE_WIDTH, PICTURE_HEIGHT)
+    .then(toDataUri, (e) => {
+      console.warn("operations: no picture for the new operation", e);
+      return null;
+    });
+  return async (key) => {
+    try {
+      const image = await drawn;
+      if (image) await saveOperationPicture(key, image);
+    } catch (e) {
+      console.warn(`operations: no picture for ${key}`, e);
+    }
+  };
+}
+
+/**
  * Keep the picture for the operation `key` up to date from `capture`.
  *
  * The first `version` seen for a key takes a picture only when the store has

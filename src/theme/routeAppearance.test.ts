@@ -62,6 +62,8 @@ const FORCED = [
   // The Operations page: the selected operation's picture fills it, under the
   // same dark shading as Campaigns, with its text read against that.
   "operations: dark",
+  // New operation: the same dark page, with a 3D preview of the map beside it.
+  "operations/new: dark",
   // The conquest galaxy: a starfield with a HUD over it, which has no light
   // version to draw.
   "conquest/:id: dark",
