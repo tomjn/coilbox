@@ -1,6 +1,13 @@
 import { t } from "@lingui/core/macro";
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -21,6 +28,7 @@ import {
 } from "./adaptiveResolution";
 import { buildBackdrop, buildLandBackdrop } from "./backdrop";
 import { bodyLabel, type VoidBody } from "./bodies";
+import { encodePicture, isUniform, nextTask, uprightOpaque } from "./capture";
 import { buildCityLayer } from "./cityLayer";
 import { buildCueLayer } from "./cueLayer";
 import { buildEndMarkerLayer } from "./endMarkerLayer";
@@ -183,8 +191,27 @@ interface LabelIcon {
   Icon: LucideIcon;
 }
 
+/** What {@link GalaxyViewProps.captureRef} hands back. */
+export interface GalaxyCapture {
+  /**
+   * A picture of the map alone, `width` by `height` pixels, as a JPEG: no
+   * names, selection or attack cues, and the view the map opens on whatever
+   * the player has panned to. It waits for the map to be built and its ground
+   * painted, draws one frame of its own and reads it in the same task, so it
+   * works in a window nobody can see and changes nothing on screen. The sides
+   * are held to what the graphics card draws. It rejects when the view goes
+   * away first, or when everything drawn is one colour.
+   */
+  capture(width: number, height: number): Promise<Blob>;
+}
+
+/** Thrown inside a capture whose scene was replaced, to ask the next to retry. */
+const SCENE_REPLACED = new Error("the map was rebuilt");
+
 interface GalaxyViewProps {
   galaxy: GalaxyDoc;
+  /** Filled with a way to take a picture of the map. See {@link GalaxyCapture}. */
+  captureRef?: Ref<GalaxyCapture>;
   /** nodeId -> faction id / neutral (from run state; doc owners for preview). */
   owners: Record<string, string>;
   /** The faction the run is played as (frontier lanes highlight against it). */
@@ -637,6 +664,7 @@ export interface LanePair {
 
 export function GalaxyView({
   galaxy,
+  captureRef,
   owners,
   playerFactionId,
   selectedId,
@@ -710,6 +738,46 @@ export function GalaxyView({
   const renderRef = useRef<(() => void) | null>(null);
   const pausedRef = useRef(paused);
   const holdRef = useRef<(() => void) | null>(null);
+  // The built scene's way to draw a picture, which is there from when it is
+  // built until it goes. `sceneWaiters` are the pictures asked for in between.
+  const drawPictureRef = useRef<
+    ((width: number, height: number) => Promise<Blob>) | null
+  >(null);
+  const sceneWaiters = useRef<(() => void)[]>([]);
+  const closedRef = useRef(false);
+  useImperativeHandle(
+    captureRef,
+    () => ({
+      async capture(width, height) {
+        for (;;) {
+          if (closedRef.current) {
+            throw new Error("the map was closed before its picture was taken");
+          }
+          const draw = drawPictureRef.current;
+          if (!draw) {
+            await new Promise<void>((resolve) =>
+              sceneWaiters.current.push(resolve),
+            );
+            continue;
+          }
+          try {
+            return await draw(width, height);
+          } catch (error) {
+            // The scene went while it waited. The next one answers.
+            if (error !== SCENE_REPLACED) throw error;
+          }
+        }
+      },
+    }),
+    [],
+  );
+  useEffect(() => {
+    closedRef.current = false;
+    return () => {
+      closedRef.current = true;
+      for (const wake of sceneWaiters.current.splice(0)) wake();
+    };
+  }, []);
   // The faction played as. Nothing that is built depends on it, so picking
   // another restyles the scene that is there. See `applyPlayerRef`.
   const playerRef = useRef(playerFactionId);
@@ -1515,12 +1583,12 @@ export function GalaxyView({
     };
     // The steepest tilt a globe allows at the camera's distance, which falls
     // as the camera rises so the view ends looking straight down.
-    const globeMaxPolar = () =>
-      globeLimits && controls
-        ? globeMaxPolarAt(
-            globeLimits,
-            camera.position.distanceTo(controls.target),
-          )
+    const globeMaxPolar = (
+      from: THREE.Vector3 = camera.position,
+      aim: THREE.Vector3 | undefined = controls?.target,
+    ) =>
+      globeLimits && aim
+        ? globeMaxPolarAt(globeLimits, from.distanceTo(aim))
         : Math.PI;
     controls.zoomToCursor = globe.radius.value === 0;
 
@@ -1611,43 +1679,62 @@ export function GalaxyView({
       bakeReported = true;
       setDrawn({ stage: "ready", total });
     };
-    const render = () => {
-      if (!renderer || !labelRenderer) return;
-      if (cities && controls) {
-        const distance = camera.position.distanceTo(controls.target);
+    // What a draw from `from`, looking at `aim`, wants done to the scene first,
+    // short of the ground's bake. `pixelHeight` is the height of what is drawn.
+    const tendScene = (
+      gl: THREE.WebGLRenderer,
+      from: THREE.PerspectiveCamera,
+      aim: THREE.Vector3,
+      pixelHeight: number,
+    ) => {
+      if (cities) {
+        const distance = from.position.distanceTo(aim);
         cities.fitToCamera(distance);
         endMarkers?.fitToCamera(distance);
       }
-      // One tile of the ground's bake a frame, until it is done.
-      townModels?.prepare(renderer);
-      landmarks?.prepare(renderer);
-      planetSurface?.prepare(renderer);
-      forest?.update(camera, renderer.domElement.height);
-      if (terrainSheet?.prepare(renderer)) requestRender();
-      else baking = false;
-      reportBake();
-      camera.updateMatrixWorld();
+      townModels?.prepare(gl);
+      landmarks?.prepare(gl);
+      planetSurface?.prepare(gl);
+      forest?.update(from, pixelHeight);
+    };
+    // Set `drawing`, the camera the scene is drawn with, from `from`.
+    const aimDrawingCamera = (
+      drawing: THREE.PerspectiveCamera,
+      from: THREE.PerspectiveCamera,
+      aim: THREE.Vector3,
+    ) => {
+      from.updateMatrixWorld();
       syncDrawingCamera(
-        drawingCamera,
-        camera,
-        controls?.target ?? focus,
+        drawing,
+        from,
+        aim,
         globe.radius.value,
-        globeMaxPolar(),
+        globeMaxPolar(from.position, aim),
       );
       // The planet's far side lies at most this far off. The intro's start and
       // the furthest zoom in a tall narrow window can put it past the far plane.
       if (globe.radius.value !== 0) {
         const reach =
-          camera.position.distanceTo(controls?.target ?? focus) +
+          from.position.distanceTo(aim) +
           2 * (globe.radius.value + (surface?.maxHeight ?? 0));
-        if (reach > drawingCamera.far) {
-          drawingCamera.far = reach;
-          drawingCamera.updateProjectionMatrix();
+        if (reach > drawing.far) {
+          drawing.far = reach;
+          drawing.updateProjectionMatrix();
         }
       }
-      globe.eye.value.copy(camera.position);
+      globe.eye.value.copy(from.position);
+      landSky?.position.copy(drawing.position);
+    };
+    const render = () => {
+      if (!renderer || !labelRenderer) return;
+      const aim = controls?.target ?? focus;
+      tendScene(renderer, camera, aim, renderer.domElement.height);
+      // One tile of the ground's bake a frame, until it is done.
+      if (terrainSheet?.prepare(renderer)) requestRender();
+      else baking = false;
+      reportBake();
+      aimDrawingCamera(drawingCamera, camera, aim);
       bendMarks(cssMarks, globe.radius.value, drawingCamera.position);
-      landSky?.position.copy(drawingCamera.position);
       renderer.render(scene, drawingCamera);
       declutter?.();
       labelRenderer.render(scene, drawingCamera);
@@ -2139,6 +2226,127 @@ export function GalaxyView({
       camera.lookAt(framedTarget);
     };
 
+    /* ------------------------------ a picture ------------------------------ */
+
+    // A picture of the map alone from the view it opens on, drawn into a target
+    // of its own so the canvas on screen is never touched, and read back in the
+    // same task so the buffer is still there. It asks for no frame, so it works
+    // in a window nobody can see. Waits for what a first full draw waits for.
+    let shadersCompiled = () => {};
+    const compiledOnce = new Promise<void>((resolve) => {
+      shadersCompiled = resolve;
+    });
+    const gl = renderer;
+    const drawPicture = async (
+      askedWidth: number,
+      askedHeight: number,
+    ): Promise<Blob> => {
+      if (!(askedWidth >= 1 && askedHeight >= 1)) {
+        throw new RangeError("a picture of the map needs a width and a height");
+      }
+      const limit = gl.capabilities.maxTextureSize;
+      const width = Math.min(limit, Math.round(askedWidth));
+      const height = Math.min(limit, Math.round(askedHeight));
+      await compiledOnce;
+      // The ground's bake advances a tile a frame, and a window nobody can see
+      // draws no frames, so this does the frames' work.
+      while (!disposed && terrainSheet?.prepare(gl)) await nextTask();
+      if (disposed) throw SCENE_REPLACED;
+      baking = false;
+      reportBake();
+
+      const shot = new THREE.PerspectiveCamera(
+        VIEW_FOV_DEGREES,
+        width / height,
+        0.1,
+        2500,
+      );
+      shot.position.copy(framedPos);
+      shot.lookAt(framedTarget);
+      const shotDrawing = new THREE.PerspectiveCamera();
+
+      // What the picture leaves out is put away here and back in `finally`.
+      const hoveredBefore = hovered;
+      const hoveredId = hoveredNodeId;
+      const selectedBefore = selectedRef.current;
+      const incursionBefore = incursionRef.current;
+      const attackableBefore = attackableRef.current;
+      const choicesBefore = choiceIdsRef.current;
+      const introScales = introSprites.map((it) => it.sprite.scale.clone());
+      const introOpacities = introLaneMats.map(
+        (lm) => (lm.mat as THREE.Material & { opacity: number }).opacity,
+      );
+      const rgba = new Uint8Array(width * height * 4);
+      const target = new THREE.WebGLRenderTarget(width, height, { samples: 4 });
+      // Drawn into a target, three shades in linear colour and skips tone
+      // mapping, which blends the additive stars differently from the canvas.
+      // Marked as an XR target it matches the screen. The format is named so
+      // the multisample buffer is not encoded twice. See renderMinimap.
+      Object.assign(target, { isXRRenderTarget: true });
+      target.texture.colorSpace = THREE.SRGBColorSpace;
+      target.texture.internalFormat = "RGBA8";
+      const targetBefore = gl.getRenderTarget();
+      const clearBefore = gl.getClearColor(new THREE.Color());
+      const clearAlphaBefore = gl.getClearAlpha();
+      try {
+        // An intro that has not run, as in a hidden window, leaves every star
+        // at no size.
+        if (introActive) finishIntro();
+        if (hoveredBefore >= 0) {
+          setHoverStyle(hoveredBefore, false);
+          hoveredNodeId = null;
+          cities?.hover(null);
+          provinces?.hover(null);
+          applyOwners();
+        }
+        selectedRef.current = null;
+        incursionRef.current = undefined;
+        attackableRef.current = undefined;
+        choiceIdsRef.current = undefined;
+        applySelection();
+
+        tendScene(gl, shot, framedTarget, height);
+        aimDrawingCamera(shotDrawing, shot, framedTarget);
+        // The sky is clear on screen so the page shows through.
+        gl.setClearColor(0x000000, 1);
+        gl.setRenderTarget(target);
+        gl.render(scene, shotDrawing);
+        gl.readRenderTargetPixels(target, 0, 0, width, height, rgba);
+      } finally {
+        gl.setRenderTarget(targetBefore);
+        gl.setClearColor(clearBefore, clearAlphaBefore);
+        target.dispose();
+        selectedRef.current = selectedBefore;
+        incursionRef.current = incursionBefore;
+        attackableRef.current = attackableBefore;
+        choiceIdsRef.current = choicesBefore;
+        applySelection();
+        if (hoveredBefore >= 0) {
+          setHoverStyle(hoveredBefore, true);
+          hoveredNodeId = hoveredId;
+          cities?.hover(hoveredId);
+          provinces?.hover(hoveredId);
+          applyOwners();
+        }
+        if (introActive) {
+          introSprites.forEach((it, i) => {
+            it.sprite.scale.copy(introScales[i]);
+          });
+          introLaneMats.forEach((lm, i) => {
+            (lm.mat as THREE.Material & { opacity: number }).opacity =
+              introOpacities[i];
+          });
+        }
+        // Everything the picture touched is put right by the next frame.
+        requestRender();
+      }
+      uprightOpaque(rgba, width, height);
+      if (isUniform(rgba)) {
+        throw new Error("the map's picture is a single colour");
+      }
+      return encodePicture(rgba, width, height);
+    };
+
     // Another faction: its home ring, its colours on the lanes and the
     // frontier, and the view framed on its own territory.
     setHome(playerRef.current);
@@ -2385,6 +2593,7 @@ export function GalaxyView({
     resize();
     let disposed = false;
     const compiled = () => {
+      shadersCompiled();
       if (disposed) return;
       compiling = false;
       holdFrames();
@@ -2400,8 +2609,15 @@ export function GalaxyView({
       host: container,
     });
 
+    // A picture asked for before this scene was built is drawn from it now.
+    drawPictureRef.current = drawPicture;
+    for (const wake of sceneWaiters.current.splice(0)) wake();
+
     return () => {
       disposed = true;
+      // Pictures waiting on this scene's shaders go back to ask the next one.
+      shadersCompiled();
+      drawPictureRef.current = null;
       unregisterStats();
       frames.cancel();
       displayClock.cancel();
