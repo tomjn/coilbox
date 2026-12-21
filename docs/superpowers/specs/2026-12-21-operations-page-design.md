@@ -142,7 +142,7 @@ Most recent means the latest `updatedAt` of a `ConquestState` or a `RogueliteRun
 ### 4. Names
 
 - A new generated map's title is the name of the player's capital on it, such as "Wrenmoor". `GenerateGalaxyForm` builds the title before the map exists, so the title is set after generation, from `capitalOf(doc, doc.playerFactionId)`.
-- `operationTitle(operation)` is the one place a title is read. For a map with `generated` set it returns the capital's name, whatever the stored title is. That renames every existing "SF Conquest" without touching its file. The map page's breadcrumb uses it too.
+- `operationTitle(operation)` is the one place the page reads a title. For a conquest it calls `conquestTitle(galaxy, state)` in `src/conquest/`. For a map with `generated` set that returns the capital's name, whatever the stored title is. That renames every existing "SF Conquest" without touching its file. The map page's breadcrumb uses it too.
 - The capital is the one of the faction the player is playing: the conquest's `playerFactionId` once it has started, and the map's before then.
 - No stored title is lost by this. Nothing lets a player type a title for a generated map, so every one of them, an imported challenge included, holds the game's name.
 - Two maps can share a name. A Real stars map starts at Sol, so each is named Sol, and two generated maps can draw the same capital name. The picture and the line of facts under the title tell them apart, and no suffix is added.
