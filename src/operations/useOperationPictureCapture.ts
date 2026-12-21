@@ -72,6 +72,20 @@ async function take({ key, capture, onlyIfMissing }: Job): Promise<boolean> {
 }
 
 /**
+ * Take and keep the picture for the operation `key` from `capture`, unless the
+ * store already has one. The Operations page uses it for maps it draws off
+ * screen (issue #6367). It never rejects, and says whether the picture is as it
+ * should be: kept, or not needed. See `take` for what happens when the
+ * operation is deleted while its picture is drawn.
+ */
+export function takeMissingPicture(
+  key: string,
+  capture: GalaxyCapture,
+): Promise<boolean> {
+  return take({ key, version: "", capture, onlyIfMissing: true });
+}
+
+/**
  * How long {@link startOperationPicture}'s keep function waits for the drawing
  * of the picture, counted from the call. A limit, because the drawing is the one
  * step that can hang: the view waits for its scene to be built, and a view that

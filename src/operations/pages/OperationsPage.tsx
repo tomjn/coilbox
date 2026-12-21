@@ -28,6 +28,7 @@ import { isProfileHidden } from "../../profile/hidden";
 import { useAwardFinishedRuns } from "../../runlite/useAwardFinishedRuns";
 import type { ModeFilter } from "../filter";
 import { type Operation, type OperationGroup, phaseOf } from "../operations";
+import { pictureOrder } from "../pictureQueue";
 import { useReturningOperation } from "../returnTo";
 import {
   openingOperation,
@@ -36,6 +37,7 @@ import {
   writeMode,
   writeOpKey,
 } from "../selection";
+import { useMissingPictures } from "../useMissingPictures";
 import { useOperationArt } from "../useOperationArt";
 import {
   offeredModes,
@@ -52,6 +54,7 @@ import {
   NewOperationCard,
   newOperationPath,
 } from "./components/NewOperationCard";
+import { OffscreenPicture } from "./components/OffscreenPicture";
 import { OperationShelf } from "./components/OperationShelf";
 import { EmptyStage, OperationStage } from "./components/OperationStage";
 
@@ -390,6 +393,13 @@ function Operations({
     [setParams],
   );
   const selectedKey = selected?.key;
+  // The operations with no picture are drawn off screen one at a time, the
+  // selected card first (issue #6367).
+  const order = useMemo(
+    () => pictureOrder(groups, all, selectedKey),
+    [groups, all, selectedKey],
+  );
+  const missing = useMissingPictures(order);
   const named = readOpKey(params) === selectedKey;
   // The address names what the page opened on too, so coming back to it finds
   // the same one after a play has changed which was played last.
@@ -438,6 +448,13 @@ function Operations({
 
   return (
     <div ref={rootRef} className="flex flex-1 flex-col">
+      {missing.current && (
+        <OffscreenPicture
+          key={missing.current.key}
+          op={missing.current}
+          onDone={missing.done}
+        />
+      )}
       {/* Lifted over the backdrop, which is drawn after it. */}
       <div className="relative z-10">
         <GameSwitcher
