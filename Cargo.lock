@@ -6502,6 +6502,7 @@ version = "0.0.0"
 dependencies = [
  "coilbox-portable",
  "coilbox-unzip",
+ "image",
  "picoframe-core",
  "serde",
  "serde_json",
