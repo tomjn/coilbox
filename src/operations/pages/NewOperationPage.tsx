@@ -295,7 +295,7 @@ export default function NewOperationPage() {
     (mode === "warpath" && (generating || (source === "play" && !!chosenMap)));
 
   return (
-    <div className="relative isolate flex h-full min-h-0 flex-col bg-background">
+    <div className="relative isolate flex h-full min-h-0 flex-col overflow-hidden bg-background">
       <h1 className="sr-only">
         <Trans>New operation</Trans>
       </h1>
@@ -395,7 +395,7 @@ export default function NewOperationPage() {
           {!blocked &&
             (showOptions ||
               (mode === "conquest" && source === "play" && chosenMap)) && (
-              <div className="sticky bottom-0 -mx-6 -mb-6 mt-auto flex flex-col gap-2 bg-background px-6 py-3">
+              <div className="sticky -bottom-6 -mx-6 -mb-6 mt-auto flex flex-col gap-2 bg-background px-6 py-3">
                 <Button
                   onClick={pressBegin}
                   disabled={!canBegin}
@@ -419,16 +419,6 @@ export default function NewOperationPage() {
                           : t`Begin conquest`
                         : t`Begin warpath`}
                 </Button>
-                {mode === "warpath" && warpath.limitNote && (
-                  <p className="text-xs text-muted-foreground">
-                    {warpath.limitNote}
-                  </p>
-                )}
-                {mode === "warpath" && warpath.limitWarning && (
-                  <p className="text-xs text-muted-foreground">
-                    {warpath.limitWarning}
-                  </p>
-                )}
               </div>
             )}
         </div>

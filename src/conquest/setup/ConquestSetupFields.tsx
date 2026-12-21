@@ -8,7 +8,6 @@ import { OptionSelect } from "@/components/OptionSelect";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FactionLogo } from "@/factions/FactionLogo";
-import { BrandingLinks } from "../../content/pages/components/BrandingLinks";
 import { BrandingScreenshots } from "../../content/pages/components/BrandingScreenshots";
 import { DependencyBlocked } from "../../content/pages/components/states";
 import { factionSides } from "../galaxy3d/factionShape";
@@ -76,7 +75,6 @@ export function ConquestSetupFields({
     <div className="flex flex-col gap-4">
       {/* The same branding catalog art game detail shows (issue #372), so the
           setup feels like part of the game's world. */}
-      {brandingEntry && <BrandingLinks entry={brandingEntry} />}
       {brandingEntry?.screenshots?.length ? (
         <BrandingScreenshots shots={brandingEntry.screenshots} />
       ) : null}

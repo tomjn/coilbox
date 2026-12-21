@@ -31,7 +31,7 @@ import {
   SETUP_CHOICES_KEY,
   type SetupChoices,
 } from "../setupChoices";
-import { buildGraphFor, setupLimitNote, setupLimitWarning } from "../unitLimit";
+import { buildGraphFor } from "../unitLimit";
 
 /**
  * The game the player last picked or started a run in, by its unitsync name. A
@@ -141,11 +141,11 @@ export function useWarpathSetup({
     target?.dataDir,
     archive,
   );
-  const {
-    dataset,
-    status: datasetStatus,
-    loading: datasetLoading,
-  } = useUnitsyncUnitDataset(target?.enginePath, target?.dataDir, archive);
+  const { dataset, loading: datasetLoading } = useUnitsyncUnitDataset(
+    target?.enginePath,
+    target?.dataDir,
+    archive,
+  );
   const gameLoading = !!archive && (infoLoading || datasetLoading);
   const { ais } = useSkirmishAis(target?.enginePath, target?.dataDir, archive);
 
@@ -187,18 +187,6 @@ export function useWarpathSetup({
         : undefined,
     [dataset, side?.startUnit, units],
   );
-
-  // Said before the run starts, so the player knows when no unit limit applies.
-  const limitInput = {
-    gameName: game?.name ?? "",
-    sideName: sideName || t`this game`,
-    startUnit: side?.startUnit,
-    status: datasetStatus,
-    units: dataset?.units,
-  };
-  const limitWarning =
-    game && !gameLoading ? setupLimitWarning(limitInput) : null;
-  const limitNote = game && !gameLoading ? setupLimitNote(limitInput) : null;
 
   // Excluded maps never enter the pool, so a generated run cannot put the player
   // on one (see `content/mapEligibility`).
@@ -392,8 +380,6 @@ export function useWarpathSetup({
     metaLoading,
     metaError,
     dependencyBlock,
-    limitNote,
-    limitWarning,
     startError,
     // Begin.
     startRun,

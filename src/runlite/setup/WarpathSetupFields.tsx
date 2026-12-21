@@ -13,7 +13,6 @@ import { isMapWorld } from "../../conquest/generateChoices";
 import { locationNoun, MAP_STYLE_OPTIONS } from "../../conquest/mapStyle";
 import { WORLD_OPTIONS } from "../../conquest/pages/components/mapShapeOptions";
 import { PLANET_OPTIONS } from "../../conquest/pages/components/planetOptions";
-import { BrandingLinks } from "../../content/pages/components/BrandingLinks";
 import { BrandingScreenshots } from "../../content/pages/components/BrandingScreenshots";
 import {
   DependencyBlocked,
@@ -83,7 +82,6 @@ export function WarpathSetupFields({
   const landLocationNoun = landSizes ? locationNoun(skin).many : "";
   return (
     <div className="flex flex-col gap-4">
-      {brandingEntry && <BrandingLinks entry={brandingEntry} />}
       {brandingEntry?.screenshots?.length ? (
         <BrandingScreenshots shots={brandingEntry.screenshots} />
       ) : null}
