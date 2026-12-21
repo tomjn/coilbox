@@ -981,18 +981,23 @@ describe("the save key", () => {
   const keys = () =>
     [...stageEl().querySelectorAll("kbd")].map((k) => k.textContent);
 
-  it("offers Add the save key first on the empty page when the widget is missing", async () => {
+  it("offers Add save keybind Ctrl + Shift + F8 last on the empty page when the widget is missing", async () => {
     show();
     const add = await stage().findByRole("button", {
-      name: "Add the save key",
+      name: "Add save keybind Ctrl + Shift + F8",
     });
     expect(
       stage().getByText("Type /save and a name in a game's chat to save it."),
     ).toBeTruthy();
-    // Before the links, in the order a player reads them.
+    // After the links to Singleplayer and Campaigns.
     const links = stage().getAllByRole("link");
+    expect(links.map((l) => l.textContent)).toEqual([
+      "Singleplayer",
+      "Campaigns",
+    ]);
     expect(
-      add.compareDocumentPosition(links[0]) & Node.DOCUMENT_POSITION_FOLLOWING,
+      links[links.length - 1].compareDocumentPosition(add) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(keys()).toEqual([]);
   });
@@ -1000,7 +1005,9 @@ describe("the save key", () => {
   it("installs the widget into the preferred engine's content folder, then says to press the keys", async () => {
     show();
     fireEvent.click(
-      await stage().findByRole("button", { name: "Add the save key" }),
+      await stage().findByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
     );
     await waitFor(() =>
       expect(h.widgetInstall).toHaveBeenCalledWith({
@@ -1014,7 +1021,9 @@ describe("the save key", () => {
         ?.textContent,
     ).toContain("Press Ctrl Shift F8 in a game to save it.");
     expect(
-      stage().queryByRole("button", { name: "Add the save key" }),
+      stage().queryByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
     ).toBeNull();
     expect(
       stage().queryByText("Type /save and a name in a game's chat to save it."),
@@ -1026,7 +1035,9 @@ describe("the save key", () => {
     show();
     await waitFor(() => expect(keys()).toEqual(["Ctrl", "Shift", "F8"]));
     expect(
-      screen.queryByRole("button", { name: "Add the save key" }),
+      screen.queryByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
     ).toBeNull();
     expect(
       stage().queryByText("Type /save and a name in a game's chat to save it."),
@@ -1037,7 +1048,9 @@ describe("the save key", () => {
   it("puts the button beside Refresh when there are saves and the widget is missing", async () => {
     load("/d", [file("/d/Saves/a.ssf")]);
     show();
-    const add = await screen.findByRole("button", { name: "Add the save key" });
+    const add = await screen.findByRole("button", {
+      name: "Add save keybind Ctrl + Shift + F8",
+    });
     const refresh = screen.getByRole("button", { name: "Refresh" });
     expect(add.parentElement).toBe(refresh.parentElement);
     // Not on the stage, whose buttons stay Resume and Delete.
@@ -1048,11 +1061,15 @@ describe("the save key", () => {
     load("/d", [file("/d/Saves/a.ssf")]);
     show();
     fireEvent.click(
-      await screen.findByRole("button", { name: "Add the save key" }),
+      await screen.findByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
     );
     await waitFor(() =>
       expect(
-        screen.queryByRole("button", { name: "Add the save key" }),
+        screen.queryByRole("button", {
+          name: "Add save keybind Ctrl + Shift + F8",
+        }),
       ).toBeNull(),
     );
     expect(screen.getByRole("button", { name: "Refresh" })).toBeTruthy();
@@ -1065,7 +1082,9 @@ describe("the save key", () => {
     await waitFor(() => expect(h.widgetInstalled).toBe(true));
     await act(async () => {});
     expect(
-      screen.queryByRole("button", { name: "Add the save key" }),
+      screen.queryByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
     ).toBeNull();
   });
 
@@ -1073,13 +1092,15 @@ describe("the save key", () => {
     h.widgetInstall.mockRejectedValue(new Error("folder is read only"));
     show();
     fireEvent.click(
-      await stage().findByRole("button", { name: "Add the save key" }),
+      await stage().findByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
     );
     expect(await screen.findByText(/folder is read only/)).toBeTruthy();
     expect(
       (
         (await stage().findByRole("button", {
-          name: "Add the save key",
+          name: "Add save keybind Ctrl + Shift + F8",
         })) as HTMLButtonElement
       ).disabled,
     ).toBe(false);
@@ -1093,7 +1114,9 @@ describe("the save key", () => {
     show();
     await act(async () => {});
     expect(
-      screen.queryByRole("button", { name: "Add the save key" }),
+      screen.queryByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
     ).toBeNull();
     expect(
       stage().getByText("Type /save and a name in a game's chat to save it."),

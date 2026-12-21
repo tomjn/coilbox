@@ -866,10 +866,12 @@ mod tests {
         install(Widget::Save, &save, &root).unwrap();
         let removed = remove(Widget::Save, &root).unwrap();
         assert_eq!(removed.len(), 2);
-        assert!(!root.join("LuaUI/widgets/coilbox_save.lua").exists());
+        // The player's `Widgets` folder is already there, so both widgets went
+        // into it in its case. A case-sensitive filesystem tells `widgets` from it.
+        assert!(!root.join("LuaUI/Widgets/coilbox_save.lua").exists());
         assert!(!root.join("LuaUI/coilbox_save").exists());
         assert!(!status(Widget::Save, &save, &root).installed);
-        assert!(root.join("LuaUI/widgets/coilbox_blueprints.lua").is_file());
+        assert!(root.join("LuaUI/Widgets/coilbox_blueprints.lua").is_file());
         assert!(root.join("LuaUI/Widgets/gui_theirs.lua").is_file());
         assert_notice_current(&root);
         // The last one out takes the notice with it.

@@ -9705,6 +9705,10 @@ msgstr "Add repository"
 msgid "Add required campaign"
 msgstr "Add required campaign"
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Add save keybind Ctrl + Shift + F8"
+msgstr "Add save keybind Ctrl + Shift + F8"
+
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
 msgid "Add separately"
 msgstr "Add separately"
@@ -9746,10 +9750,6 @@ msgstr "Add the {0} shown"
 #: src/deeplink/replayFiles.ts
 msgid "Add the replay of {gameType} on {mapName} to your replay library?"
 msgstr "Add the replay of {gameType} on {mapName} to your replay library?"
-
-#: src/play/pages/SavegamesPage.tsx
-msgid "Add the save key"
-msgstr "Add the save key"
 
 #: src/multiplayer/invite/InviteLinkHost.tsx
 msgid "Add this server"

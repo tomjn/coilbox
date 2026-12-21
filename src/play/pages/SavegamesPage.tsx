@@ -231,7 +231,9 @@ export default function SavegamesPage() {
                   onClick={() => void widget.add()}
                   disabled={widget.adding}
                 >
-                  {widget.adding ? t`Adding…` : t`Add the save key`}
+                  {widget.adding
+                    ? t`Adding…`
+                    : t`Add save keybind Ctrl + Shift + F8`}
                 </Button>
               )}
               <Button
@@ -292,7 +294,7 @@ export default function SavegamesPage() {
 /**
  * The stage when nothing is saved: how to save, and where to start a game. With
  * the save widget in the content folder the key does it. Without, the chat
- * command does, and the first button adds the widget.
+ * command does, and the last button adds the widget.
  */
 function EmptyStage({
   keyAdded,
@@ -325,16 +327,6 @@ function EmptyStage({
         )}
       </p>
       <div className="flex min-h-11 flex-wrap gap-3">
-        {canAddKey && (
-          <Button
-            variant="secondary"
-            className={BUTTON_CLASS}
-            onClick={onAddKey}
-            disabled={adding}
-          >
-            {adding ? t`Adding…` : t`Add the save key`}
-          </Button>
-        )}
         <Link
           to="/play/skirmish"
           className={cn(buttonVariants({ variant: "secondary" }), BUTTON_CLASS)}
@@ -347,6 +339,16 @@ function EmptyStage({
         >
           <Trans>Campaigns</Trans>
         </Link>
+        {canAddKey && (
+          <Button
+            variant="secondary"
+            className={BUTTON_CLASS}
+            onClick={onAddKey}
+            disabled={adding}
+          >
+            {adding ? t`Adding…` : t`Add save keybind Ctrl + Shift + F8`}
+          </Button>
+        )}
       </div>
     </section>
   );
