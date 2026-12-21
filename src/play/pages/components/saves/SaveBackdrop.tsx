@@ -1,21 +1,22 @@
 import { cn } from "@picoframe/frame";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useReduceMotion } from "../../../../general/display";
 import type { SavePicture } from "./useSavePicture";
 
-/** One picture the page has shown. */
-interface Layer extends SavePicture {
-  id: number;
-}
+/** How long the last picture takes to fade out over the new one. */
+const FADE_MS = 500;
 
 /**
  * The selected save's map, filling the page. It is drawn twice: blurred and
  * darkened to cover the page, and sharp and tilted at the right. The bundled
  * drawing, for a map with no picture, only covers the page.
  *
- * Each new picture fades in over the last one, which stays until the new one has
- * loaded and finished fading. With reduced motion on it swaps as soon as it has
- * loaded. With no picture yet it keeps the last one.
+ * A new picture is loaded out of sight and replaces the current one as soon as
+ * it has loaded, so what shows is always the picture asked for. The last picture
+ * then fades out over it, and a timer removes it. Nothing here waits for an
+ * animation or a transition to end, because a window nobody can see runs none.
+ * With reduced motion on the swap is at once. With no picture yet the page keeps
+ * the last one.
  */
 export function SaveBackdrop({
   picture,
@@ -23,25 +24,39 @@ export function SaveBackdrop({
   picture: SavePicture | undefined;
 }) {
   const reduceMotion = useReduceMotion();
-  const [layers, setLayers] = useState<Layer[]>([]);
+  const [current, setCurrent] = useState<SavePicture>();
+  const [leaving, setLeaving] = useState<SavePicture>();
 
-  const top = layers[layers.length - 1];
-  if (picture && top?.url !== picture.url) {
-    setLayers([...layers, { ...picture, id: (top?.id ?? 0) + 1 }]);
-  }
+  const incoming =
+    picture && picture.url !== current?.url ? picture : undefined;
+  const loaded = (next: SavePicture) => {
+    setLeaving(reduceMotion ? undefined : current);
+    setCurrent(next);
+  };
+
+  useEffect(() => {
+    if (!leaving) return;
+    const id = setTimeout(() => setLeaving(undefined), FADE_MS);
+    return () => clearTimeout(id);
+  }, [leaving]);
 
   return (
     <div className="absolute inset-0 bg-background">
-      {layers.map((layer) => (
-        <BackdropLayer
-          key={layer.id}
-          layer={layer}
-          reduceMotion={reduceMotion}
-          onShown={() =>
-            setLayers((all) => all.filter((l) => l.id >= layer.id))
-          }
+      {incoming && (
+        <img
+          // A new loader for each picture, so a slow one never answers late.
+          key={incoming.url}
+          src={incoming.url}
+          alt=""
+          aria-hidden
+          data-testid="save-backdrop-loader"
+          onLoad={() => loaded(incoming)}
+          onError={() => loaded(incoming)}
+          className="hidden"
         />
-      ))}
+      )}
+      {current && <BackdropLayer picture={current} />}
+      {leaving && <BackdropLayer picture={leaving} leaving />}
       {/* The same shading the Campaigns page has, so the stage's text stays
           legible over a light map. */}
       <div
@@ -56,47 +71,49 @@ export function SaveBackdrop({
   );
 }
 
+/** One picture, opaque. A leaving one sits over the current and fades out. */
 function BackdropLayer({
-  layer,
-  reduceMotion,
-  onShown,
+  picture,
+  leaving,
 }: {
-  layer: Layer;
-  reduceMotion: boolean;
-  /** The layer covers everything under it. */
-  onShown: () => void;
+  picture: SavePicture;
+  leaving?: boolean;
 }) {
-  const [ready, setReady] = useState(false);
-  const show = () => {
-    setReady(true);
-    if (reduceMotion) onShown();
-  };
+  const [faded, setFaded] = useState(false);
+  useEffect(() => {
+    if (!leaving) return;
+    // Two frames, so the opaque start has been drawn before it fades.
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setFaded(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [leaving]);
   return (
     <div
       aria-hidden
       data-testid="save-backdrop"
-      onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget) onShown();
-      }}
+      data-leaving={leaving || undefined}
       className={cn(
         "absolute inset-0 overflow-hidden",
-        !ready && "opacity-0",
-        ready && !reduceMotion && "animate-[fadein_500ms_ease-out]",
+        leaving && "transition-opacity duration-500 ease-out",
+        faded && "opacity-0",
       )}
     >
       <img
-        src={layer.url}
+        src={picture.url}
         alt=""
-        onLoad={show}
-        onError={show}
         className={cn(
           "absolute inset-0 size-full object-cover",
-          layer.map && "scale-110 blur-2xl brightness-50",
+          picture.map && "scale-110 blur-2xl brightness-50",
         )}
       />
-      {layer.map && (
+      {picture.map && (
         <img
-          src={layer.url}
+          src={picture.url}
           alt=""
           className="absolute right-[6%] top-[14%] aspect-square h-[56%] rounded-lg object-cover shadow-2xl"
           style={{
