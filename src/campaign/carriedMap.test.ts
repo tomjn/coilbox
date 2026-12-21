@@ -185,4 +185,28 @@ describe("installing the map a campaign file carries", () => {
     expect(note).toContain('"Two Shores" was not installed');
     expect(note).toContain("no maps folder");
   });
+
+  it("reports a map it installed where none was, and not a replaced one", async () => {
+    const installed = vi.fn();
+    lib.importHandmadeMapFiles.mockResolvedValue({
+      status: "imported",
+      id: "two-shores",
+    });
+    await installCarriedMap(file(), ask, installed);
+    expect(installed).toHaveBeenCalledWith("two-shores");
+
+    installed.mockClear();
+    lib.importHandmadeMapFiles
+      .mockResolvedValueOnce({
+        status: "exists",
+        id: "two-shores",
+        title: "Two Shores",
+        fingerprint: "bbbb",
+      })
+      .mockResolvedValueOnce({ status: "imported", id: "two-shores" });
+    lib.loadHandmadeMap.mockResolvedValue(installedWith("aaaa"));
+    ask.mockResolvedValue(true);
+    await installCarriedMap(file(), ask, installed);
+    expect(installed).not.toHaveBeenCalled();
+  });
 });

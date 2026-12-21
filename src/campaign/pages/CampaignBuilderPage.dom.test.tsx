@@ -183,6 +183,7 @@ const maps = vi.hoisted(() => ({
   importHandmadeMapFiles: vi.fn(),
   listHandmadeMaps: vi.fn(),
   loadHandmadeMap: vi.fn(),
+  removeHandmadeMap: vi.fn(async (_id: string) => {}),
 }));
 vi.mock("../../conquest/handmade/library", async () => ({
   ...(await vi.importActual<Record<string, unknown>>(
@@ -1246,6 +1247,9 @@ describe("importing a newer copy of a campaign", () => {
  */
 describe("a campaign's hand-made map", () => {
   const FILES = { "map.json": "data:application/json;base64,e30=" };
+  // The import runs several steps before it navigates, which take longer
+  // than the default second when the whole suite shares the machine.
+  const SLOW = { timeout: 5000 };
   const onMap = campaignNamed("orig", "Beachhead", {
     map: {
       source: { source: "handmade", id: "two-shores", title: "Two Shores" },
@@ -1286,7 +1290,7 @@ describe("a campaign's hand-made map", () => {
     });
     await importIt();
 
-    await screen.findByText("Editing this campaign");
+    await screen.findByText("Editing this campaign", undefined, SLOW);
     expect(maps.importHandmadeMapFiles).toHaveBeenCalledWith(FILES);
     expect(
       maps.importHandmadeMapFiles.mock.invocationCallOrder[0],
@@ -1297,7 +1301,7 @@ describe("a campaign's hand-made map", () => {
     installed("carried");
     await importIt();
 
-    await screen.findByText("Editing this campaign");
+    await screen.findByText("Editing this campaign", undefined, SLOW);
     expect(screen.queryByText("Replace the map?")).toBeNull();
     expect(maps.importHandmadeMapFiles).toHaveBeenCalledTimes(1);
     expect(campaignSave).toHaveBeenCalledTimes(1);
@@ -1313,7 +1317,7 @@ describe("a campaign's hand-made map", () => {
       screen.getByRole("button", { name: "Keep the installed map" }),
     );
 
-    await screen.findByText("Editing this campaign");
+    await screen.findByText("Editing this campaign", undefined, SLOW);
     expect(maps.importHandmadeMapFiles).toHaveBeenCalledTimes(1);
     expect(campaignSave).toHaveBeenCalledTimes(1);
   });
@@ -1329,7 +1333,7 @@ describe("a campaign's hand-made map", () => {
     await screen.findByText("Replace the map?");
     fireEvent.click(screen.getByRole("button", { name: "Replace the map" }));
 
-    await screen.findByText("Editing this campaign");
+    await screen.findByText("Editing this campaign", undefined, SLOW);
     expect(maps.importHandmadeMapFiles).toHaveBeenLastCalledWith(FILES, {
       replace: true,
     });
@@ -1342,7 +1346,7 @@ describe("a campaign's hand-made map", () => {
     await screen.findByText("Replace the map?");
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
 
-    await screen.findByText("Editing this campaign");
+    await screen.findByText("Editing this campaign", undefined, SLOW);
     expect(maps.importHandmadeMapFiles).toHaveBeenCalledTimes(1);
   });
 
@@ -1396,5 +1400,85 @@ describe("a campaign's hand-made map", () => {
 
     expect(read?.mapFiles).toBeNull();
     expect(screen.queryByText(/without its map/)).toBeNull();
+  });
+
+  describe("when the campaign import is then abandoned", () => {
+    // A copy the file can update, so the import stops to ask about it.
+    const earlier: LoadedCampaign = {
+      source: "local",
+      campaign: campaignNamed("c1", "Beachhead", {
+        lineageId: "orig",
+        imported: {
+          at: "2026-03-01T00:00:00.000Z",
+          version: "2026-02-01T00:00:00.000Z",
+        },
+        updatedAt: "2026-03-01T00:00:00.000Z",
+      }),
+    };
+
+    async function importNewer(asks = "Update this campaign?") {
+      listed.current = [earlier];
+      open.mockResolvedValue("/tmp/orig.json");
+      campaignImport.mockResolvedValue({
+        json: JSON.stringify(
+          wrapCampaignForExport(
+            { ...onMap, updatedAt: "2026-04-01T00:00:00.000Z" },
+            undefined,
+            [],
+            { id: "two-shores", files: FILES },
+          ),
+        ),
+      });
+      show([earlier]);
+      fireEvent.click(screen.getByRole("button", { name: "Import" }));
+      await screen.findByText(asks);
+    }
+
+    it("takes out a map it installed where none was", async () => {
+      maps.importHandmadeMapFiles.mockResolvedValue({
+        status: "imported",
+        id: "two-shores",
+      });
+      await importNewer();
+
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+      await vi.waitFor(() =>
+        expect(maps.removeHandmadeMap).toHaveBeenCalledWith("two-shores"),
+      );
+      expect(campaignSave).not.toHaveBeenCalled();
+    });
+
+    it("keeps a map the player chose to replace", async () => {
+      installed("other");
+      maps.importHandmadeMapFiles.mockResolvedValueOnce({
+        status: "imported",
+        id: "two-shores",
+      });
+      await importNewer("Replace the map?");
+      fireEvent.click(screen.getByRole("button", { name: "Replace the map" }));
+      await screen.findByText("Update this campaign?");
+
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+      await vi.waitFor(() =>
+        expect(screen.queryByText("Update this campaign?")).toBeNull(),
+      );
+      expect(maps.removeHandmadeMap).not.toHaveBeenCalled();
+      expect(campaignSave).not.toHaveBeenCalled();
+    });
+
+    it("keeps the map once the campaign is imported", async () => {
+      maps.importHandmadeMapFiles.mockResolvedValue({
+        status: "imported",
+        id: "two-shores",
+      });
+      await importNewer();
+
+      fireEvent.click(screen.getByRole("button", { name: "Add separately" }));
+
+      await screen.findByText("Editing this campaign", undefined, SLOW);
+      expect(maps.removeHandmadeMap).not.toHaveBeenCalled();
+    });
   });
 });

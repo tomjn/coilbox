@@ -10,7 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { describeError } from "@/i18n/uiError";
 import { notify } from "@/notify/notify";
-import { carriedMapFiles } from "../../conquest/handmade/library";
+import {
+  carriedMapFiles,
+  removeHandmadeMap,
+} from "../../conquest/handmade/library";
+import { refreshHandmadeMaps } from "../../conquest/handmade/useHandmadeMaps";
 import { ReplaceMapQuestion } from "../../conquest/pages/components/ReplaceMapQuestion";
 import { useUnitsyncScan, useUnitsyncThumbnails } from "../../content/config";
 import { ResolveContentGate } from "../../content/pages/components/ResolveContentDrawer";
@@ -104,6 +108,18 @@ export default function CampaignBuilderPage() {
     title: string;
     answer: (replace: boolean) => void;
   } | null>(null);
+  // The map a file carried that this import installed where none was. It is
+  // taken out again if the campaign import is then abandoned.
+  const freshMap = useRef<string | null>(null);
+  const dropFreshMap = () => {
+    const id = freshMap.current;
+    freshMap.current = null;
+    if (id === null) return;
+    void removeHandmadeMap(id)
+      .catch(() => {})
+      .then(() => refreshHandmadeMaps())
+      .catch(() => {});
+  };
   // Leaving the page keeps the installed map, so the import can go on.
   const answerMap = useRef<((replace: boolean) => void) | null>(null);
   useEffect(() => {
@@ -191,6 +207,7 @@ export default function CampaignBuilderPage() {
         moveReplays: moveCampaign,
       },
     );
+    freshMap.current = null;
     const warning = [keptOld, mapNote].filter(Boolean).join(" ");
     if (!mounted.current) {
       const title = parsed.campaign.title;
@@ -243,7 +260,10 @@ export default function CampaignBuilderPage() {
   // The map the file carries is installed first, so the campaign opens on it,
   // and its question comes before the one about copies.
   const continueImport = async (parsed: CampaignExportContents) => {
-    const mapNote = await installCarriedMap(parsed, askReplaceMap);
+    freshMap.current = null;
+    const mapNote = await installCarriedMap(parsed, askReplaceMap, (id) => {
+      freshMap.current = id;
+    });
     const stored = await refreshCampaigns();
     const copies = replaceableCopies(stored, parsed.campaign, progress);
     if (copies.length === 0) {
@@ -597,7 +617,10 @@ export default function CampaignBuilderPage() {
           target={target ?? undefined}
           targetLoading={targetLoading}
           onContinue={() => continueImport(pendingCampaign)}
-          onCancel={() => setPendingCampaign(null)}
+          onCancel={() => {
+            dropFreshMap();
+            setPendingCampaign(null);
+          }}
         />
       )}
 
@@ -630,7 +653,10 @@ export default function CampaignBuilderPage() {
             answerImport(asking.parsed, asking.mapNote, { copy, launching })
           }
           onAdd={() => answerImport(asking.parsed, asking.mapNote)}
-          onClose={() => setAsking(null)}
+          onClose={() => {
+            dropFreshMap();
+            setAsking(null);
+          }}
           onCloseAutoFocus={(event) => {
             if (!importButton.current?.isConnected) return;
             event.preventDefault();

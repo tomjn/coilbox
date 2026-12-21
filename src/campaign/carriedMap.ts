@@ -17,10 +17,15 @@ import type { CampaignExportContents } from "./transfer";
  * Returns a sentence to show after the import when the map could not be
  * installed, or null. A map that cannot be installed never stops the campaign:
  * it then shows its missing map notice, as it would with no map carried.
+ *
+ * `installed` hears the id of a map this call installed where none was, so a
+ * caller whose campaign import is then abandoned can take it out again. A map
+ * the player chose to replace is not reported, because they asked for it.
  */
 export async function installCarriedMap(
   parsed: CampaignExportContents,
   ask: (title: string) => Promise<boolean>,
+  installed?: (id: string) => void,
 ): Promise<string | null> {
   const { mapFiles } = parsed;
   const source = parsed.campaign.map?.source;
@@ -36,6 +41,7 @@ export async function installCarriedMap(
     if (listed && listed.source !== "imported") return null;
 
     result = await importHandmadeMapFiles(mapFiles.files);
+    if (result.status === "imported") installed?.(result.id);
     if (result.status === "exists") {
       const installed = await loadHandmadeMap(mapFiles.id);
       const same =
