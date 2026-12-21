@@ -26,7 +26,6 @@ import { SubstitutedMapNote } from "../../challenge/SubstitutedMapNote";
 import { useRecordChallengeRun } from "../../challenge/useChallengeRecords";
 import { resolveBranding, useBrandingCatalog } from "../../content/branding";
 import { useUnitsyncGameInfo, useUnitsyncScan } from "../../content/config";
-import { useKnownSpaceMaps } from "../../content/mapAppearanceCache";
 import { useMapEligibility } from "../../content/mapEligibility";
 import { ReplayHistoryList } from "../../content/pages/components/ReplayHistoryList";
 import {
@@ -35,11 +34,6 @@ import {
   ScanFailed,
   SkeletonList,
 } from "../../content/pages/components/states";
-import {
-  useEffectsEnabled,
-  usePerformanceMode,
-  useReduceMotion,
-} from "../../general/display";
 import type { LegoProject } from "../../lego/model";
 import { assetUrl } from "../../lib/assetUrl";
 import { playableMediaUrl } from "../../lib/mediaStream";
@@ -53,7 +47,6 @@ import { getProfile } from "../../profile/profile";
 import { conquestSave } from "../bindings";
 import { refreshGalaxies, useConquestState, useGalaxies } from "../conquests";
 import { factionFocusNode } from "../focusTarget";
-import { FOG_RANGE, withinJumps } from "../fog";
 import { isVoidNode, type VoidBody, voidBodiesFor } from "../galaxy3d/bodies";
 import { factionSides } from "../galaxy3d/factionShape";
 import {
@@ -62,24 +55,18 @@ import {
   nodeBodyLabel,
 } from "../galaxy3d/GalaxyView";
 import { MapLoading } from "../galaxy3d/MapLoading";
-import { galaxyPalette } from "../galaxy3d/palette";
-import { usePlacedModelSources } from "../galaxy3d/usePlacedModelSources";
 import { restoreChallengeMap, substituteExcludedMaps } from "../generate";
 import type { HandmadeConquestChallengeSettings } from "../handmade/challenge";
 import {
   blankLocations,
-  challengeBattles,
   type HandmadeConquestOptions,
-  handmadeConquestDoc,
   newHandmadeConquest,
-  pickBlankBattles,
-  readHandmadeRun,
 } from "../handmade/conquest";
 import {
   heldHandmadeChallenge,
   releaseHandmadeChallenge,
 } from "../handmade/heldChallenge";
-import { useHandmadeMap, useHandmadeMaps } from "../handmade/useHandmadeMaps";
+import { useHandmadeMaps } from "../handmade/useHandmadeMaps";
 import { regenerateOffThread } from "../landJobs";
 import { drawsAsGalaxy } from "../mapStyle";
 import type { ConquestState, GalaxyDoc, GalaxyNode, TurnEvent } from "../model";
@@ -88,9 +75,8 @@ import { mergeConquestNames } from "../names";
 import { advanceTurn, attackableNodes, conquestTitle } from "../rules";
 import { territoryCounts } from "../territoryCounts";
 import { readThreatLevel } from "../threat";
-import { finishedConquest, unlockedLevel } from "../unlocks";
-import { useGeneratedTerrainPixels } from "../useGeneratedTerrainPixels";
-import { useAwardFinishedConquest, useConquestUnlocks } from "../useUnlocks";
+import { finishedConquest } from "../unlocks";
+import { useAwardFinishedConquest } from "../useUnlocks";
 import { BattleOverlay } from "./components/BattleOverlay";
 import {
   BracketFrame,
@@ -102,6 +88,11 @@ import {
 import { MapErrorList } from "./components/MapErrorList";
 import { FactionDot, SidePicker } from "./components/RunSetup";
 import { ThreatLevelSelect } from "./components/ThreatLevelSelect";
+import {
+  randomSeed,
+  useConquestViewProps,
+  useHandmadeConquestDoc,
+} from "./conquestView";
 
 /**
  * The strategic map page: the full-bleed 3D galaxy with HTML overlays — a
@@ -174,9 +165,6 @@ function PageLoading() {
   );
 }
 
-/** A seed for a new conquest. It drives the enemy turns. */
-const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
-
 /** What a hand-made map adds to the screen while a conquest is set up. */
 interface HandmadeSetup {
   /** The fog, threat level and seed fields for the setup panel. */
@@ -203,101 +191,37 @@ function HandmadeGalaxy({
   listError: string | null;
 }) {
   const { t } = useLingui();
-  const { loading, result, failure } = useHandmadeMap(id);
   const listed = useHandmadeMaps();
-  const { file, loading: stateLoading, saveFor } = useConquestState();
-  const saved = file.conquests[id];
-  const run = useMemo(() => (saved ? readHandmadeRun(saved) : null), [saved]);
-
-  const { target } = usePreferredTarget();
-  const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
-  const {
-    run: runScan,
-    data: scanData,
-    loading: scanLoading,
-    error: scanError,
-  } = scan;
-  useEffect(() => {
-    if (!scanData && !scanLoading && !scanError) runScan();
-  }, [scanData, scanLoading, scanError, runScan]);
-  const { eligible, isExcluded } = useMapEligibility();
-  const maps = useMemo(
-    () => eligible(scanData?.maps ?? []),
-    [scanData, eligible],
-  );
-
   const [options, setOptions] = useState<HandmadeConquestOptions>(() => ({
     seed: randomSeed(),
     fogOfWar: false,
     threatLevel: 0,
   }));
-  const map = result?.ok ? result.doc : undefined;
-  const { unlocks } = useConquestUnlocks();
-  const ceiling = map ? unlockedLevel(unlocks, map.game.shortname) : 0;
-
-  // A challenge imported for this map sets the choices in place of the player
-  // (see `../handmade/heldChallenge`). It applies only before a conquest
-  // exists, and only to the version of the map it was made on. The import
-  // checked that, and it is checked again here because the map can be replaced
-  // between the import and this visit.
   const [held, setHeld] = useState(() => heldHandmadeChallenge(id));
-  const heldFits =
-    !held?.map.fingerprint ||
-    held.map.fingerprint === map?.handmade?.fingerprint;
-  const challenge = held && !saved && map && heldFits ? held : undefined;
-  const staleChallenge = Boolean(held && !saved && map && !heldFits);
+  const {
+    loading,
+    result,
+    failure,
+    stateLoading,
+    saveFor,
+    saved,
+    run,
+    scanData,
+    scanError,
+    maps,
+    map,
+    ceiling,
+    challenge,
+    staleChallenge,
+    chosen,
+    battles,
+    galaxy,
+  } = useHandmadeConquestDoc(id, options, held);
+  const { target } = usePreferredTarget();
   const dropChallenge = () => {
     releaseHandmadeChallenge(id);
     setHeld(undefined);
   };
-  // A challenge plays at its own level whatever the player has unlocked, so
-  // two players with one code face the same thing.
-  const threatLevel = challenge
-    ? readThreatLevel(challenge.threatLevel)
-    : Math.min(options.threatLevel, ceiling);
-  const chosen: HandmadeConquestOptions = challenge
-    ? {
-        seed: options.seed,
-        fogOfWar: challenge.fogOfWar === true,
-        threatLevel,
-        named: challenge.nodeMaps,
-      }
-    : { ...options, threatLevel };
-
-  // A saved conquest keeps the battles it was given. Only a blank location it
-  // has no map for, one added to the map since, draws one now. Before a
-  // conquest exists, a challenge's named battles are kept the same way, and
-  // the ones this install lacks are marked as stand-ins.
-  const seed = saved?.seed ?? options.seed;
-  const named = challenge?.nodeMaps;
-  const fromChallenge = useMemo(
-    () => (map ? challengeBattles(map, maps, named) : undefined),
-    [map, maps, named],
-  );
-  const battles = useMemo(
-    () =>
-      map
-        ? pickBlankBattles(map, maps, seed, run?.battles ?? fromChallenge?.kept)
-        : {},
-    [map, maps, seed, run, fromChallenge],
-  );
-  const fogOfWar = saved ? run?.fogOfWar : chosen.fogOfWar;
-  const level = saved ? run?.threatLevel : threatLevel;
-  const substituted = saved ? run?.substituted : fromChallenge?.missing;
-  const allMaps = scanData?.maps;
-  const galaxy = useMemo(() => {
-    if (!map) return undefined;
-    return substituteExcludedMaps(
-      handmadeConquestDoc(map, {
-        fogOfWar,
-        threatLevel: level,
-        battles,
-        substituted,
-      }),
-      allMaps ?? [],
-      isExcluded,
-    );
-  }, [map, fogOfWar, level, battles, substituted, allMaps, isExcluded]);
 
   // Save a battle drawn on this visit, so the location keeps it.
   const drawn = run
@@ -593,17 +517,20 @@ function GalaxyScreen({
   );
   // Faction preview while setting up a run (before any state exists).
   const [setupFaction, setSetupFaction] = useState(galaxy.playerFactionId);
-  const reduceMotion = useReduceMotion();
-  const effects = useEffectsEnabled();
-  const performanceMode = usePerformanceMode();
-  // Space maps (voidwater) render as asteroid/comet nodes. This machine's own
-  // answer for the maps it has, and the hub's catalog for the rest, so a galaxy
-  // of maps nobody here has installed still draws asteroids (issue #1739).
-  const nodeMaps = useMemo(
-    () => galaxy.nodes.map((n) => n.battle.mapName).filter(Boolean),
-    [galaxy.nodes],
-  );
-  const spaceMaps = useKnownSpaceMaps(nodeMaps);
+  const {
+    target,
+    installedGame,
+    space,
+    spaceMaps,
+    playerFactionId,
+    owners,
+    visibleIds,
+    themedGalaxy,
+    terrain,
+    modelSources,
+    display,
+  } = useConquestViewProps(galaxy, state, setupFaction);
+  const { effects } = display;
   // Galaxy-wide void bodies (guarantees a comet when any node is a space map);
   // used for the selection-panel label so it matches the rendered body.
   const voidBodies = useMemo(
@@ -614,13 +541,6 @@ function GalaxyScreen({
     [galaxy, spaceMaps],
   );
 
-  const playerFactionId = state?.playerFactionId ?? setupFaction;
-  const owners = useMemo(
-    () =>
-      state?.owners ??
-      Object.fromEntries(galaxy.nodes.map((n) => [n.id, n.owner])),
-    [state, galaxy],
-  );
   const attackable = useMemo(() => {
     if (state?.status !== "active") return new Set<string>();
     return new Set(attackableNodes(galaxy, state).map((n) => n.id));
@@ -631,12 +551,6 @@ function GalaxyScreen({
   // faction so two factions on the same game side stay distinct. Served from
   // the shared scan cache, so this doesn't re-scan when the setup panel already
   // did (see useUnitsyncScan).
-  const { target } = usePreferredTarget();
-  const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
-  const installedGame = resolveGameByShortname(
-    galaxy.game,
-    scan.data?.games ?? [],
-  );
   const factionLogos = useFactionLogos({
     game: installedGame ?? undefined,
     enginePath: target?.enginePath,
@@ -661,49 +575,6 @@ function GalaxyScreen({
     await conquestSave({ id: doc.id, json: JSON.stringify(doc) });
     await refreshGalaxies();
   };
-
-  // Fog of war: the systems the player can see. Undefined = no fog (show all),
-  // which is also how a finished run reveals the whole map. During setup (no
-  // state) preview visibility around the faction being previewed.
-  const visibleIds = useMemo(() => {
-    if (!galaxy.rules?.fogOfWar) return undefined;
-    if (state) {
-      if (state.status !== "active") return undefined;
-      return new Set(state.revealed ?? []);
-    }
-    const owned = galaxy.nodes
-      .filter((n) => owners[n.id] === playerFactionId)
-      .map((n) => n.id);
-    return withinJumps(galaxy, owned, FOG_RANGE);
-  }, [galaxy, state, owners, playerFactionId]);
-
-  // Give each space galaxy its own backdrop palette (varied nebula + starfield
-  // tints) unless its theme already sets one — so a fresh galaxy reads as its
-  // own place instead of the single restrained default. Only the render doc is
-  // themed; all strategic logic keeps using `galaxy` (identical nodes/links).
-  const space = drawsAsGalaxy(galaxy);
-  const themedGalaxy = useMemo<GalaxyDoc>(() => {
-    if (!drawsAsGalaxy(galaxy)) return galaxy;
-    if (galaxy.theme?.starPalette || galaxy.theme?.nebulaColors) return galaxy;
-    const p = galaxyPalette(galaxy.id);
-    return {
-      ...galaxy,
-      theme: { ...galaxy.theme, starPalette: p.stars, nebulaColors: p.nebula },
-    };
-  }, [galaxy]);
-
-  // A generated land map stores no pixels, so its land is built again from the
-  // document here and handed to the view.
-  const terrain = useGeneratedTerrainPixels(galaxy);
-
-  // Where the map's placed models are read from: the installed game, and the
-  // map's own folder for a hand-made map.
-  const modelSources = usePlacedModelSources(galaxy, {
-    enginePath: target?.enginePath,
-    dataDir: target?.dataDir,
-    gameArchive: installedGame?.primaryArchive.name,
-    pending: Boolean(target) && !scan.data && !scan.error,
-  });
 
   const selected = galaxy.nodes.find((n) => n.id === selectedId);
 
@@ -791,7 +662,7 @@ function GalaxyScreen({
           paused={yieldToGame}
           modelSources={modelSources}
           terrainPixels={terrain.pixels}
-          display={{ reduceMotion, effects, performanceMode }}
+          display={display}
           className="absolute inset-0"
         />
       )}
