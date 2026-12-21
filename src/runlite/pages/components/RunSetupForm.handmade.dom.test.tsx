@@ -156,6 +156,7 @@ const map = (change: Partial<HandmadeMapSummary>): HandmadeMapSummary => ({
   source: "imported",
   kind: "land",
   warpath: true,
+  conquest: true,
   ...change,
 });
 

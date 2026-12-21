@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HandmadeMapItem } from "../bindings";
+import { startingManifest } from "../mapEditor/newMap";
+import { manifestToJson } from "./manifest";
 import { decodePng } from "./png.testhelper";
 
 const hoisted = vi.hoisted(() => ({
@@ -182,6 +184,34 @@ describe("listing hand-made maps", () => {
     });
     const { maps } = await listHandmadeMaps();
     expect(maps.map((m) => m.warpath)).toEqual([false]);
+  });
+
+  it("lists a map with an enemy capital as one Conquest can play", async () => {
+    const { maps } = await listHandmadeMaps();
+    expect(maps.map((m) => m.conquest)).toEqual([true]);
+  });
+
+  it("lists a new map, which has one faction, as one Conquest cannot play", async () => {
+    const starting = startingManifest({
+      id: "fresh",
+      name: "Fresh",
+      game: "SF",
+      kind: "space",
+      size: { width: 1000, height: 1000 },
+    });
+    hoisted.list.mockResolvedValue({
+      items: [
+        item({
+          folder: "fresh",
+          manifest: manifestToJson(starting),
+          files: [],
+        }),
+      ],
+    });
+    const { maps } = await listHandmadeMaps();
+    expect(maps.map((m) => [m.id, m.conquest, m.warpath])).toEqual([
+      ["fresh", false, false],
+    ]);
   });
 
   it("reports a folder whose manifest does not parse", async () => {
