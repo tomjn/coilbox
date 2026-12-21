@@ -7769,7 +7769,7 @@ msgstr "A compound part with this id is already installed: {installedName}."
 msgid "a Conquest"
 msgstr "a Conquest"
 
-#: src/conquest/pages/components/ImportMapForm.tsx
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
 msgid "A conquest in progress on it is kept and carries on with the new map."
 msgstr "A conquest in progress on it is kept and carries on with the new map."
 
@@ -8129,7 +8129,11 @@ msgstr "A login needs a username."
 msgid "A login to {where} as {who} is already opening. Wait for that one to finish."
 msgstr "A login to {where} as {who} is already opening. Wait for that one to finish."
 
-#: src/conquest/pages/components/ImportMapForm.tsx
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
+msgid "A map called \"{existingTitle}\" is already installed, and the campaign carries a different version of it. Replace it with the one in the campaign?"
+msgstr "A map called \"{existingTitle}\" is already installed, and the campaign carries a different version of it. Replace it with the one in the campaign?"
+
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
 msgid "A map called \"{existingTitle}\" is already installed. Replace it with the one in this zip?"
 msgstr "A map called \"{existingTitle}\" is already installed. Replace it with the one in this zip?"
 
@@ -20646,6 +20650,18 @@ msgstr "Exported \"{keymapName}\"."
 msgid "Exported {0, plural, one {# file} other {# files}} to <0>{1}</0>"
 msgstr "Exported {0, plural, one {# file} other {# files}} to <0>{1}</0>"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because a file of the map could not be read."
+msgstr "Exported {campaignTitle} without its map \"{mapTitle}\", because a file of the map could not be read."
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map has more files or is larger than Import map takes."
+msgstr "Exported {campaignTitle} without its map \"{mapTitle}\", because the map has more files or is larger than Import map takes."
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map reader refuses it. Open the map in the map editor to see why."
+msgstr "Exported {campaignTitle} without its map \"{mapTitle}\", because the map reader refuses it. Open the map in the map editor to see why."
+
 #: src/lego/footprint.ts
 msgid "Exported {writtenX}x{writtenZ}, now {nowX}x{nowZ}. The exported definition is not updated by a re-export."
 msgstr "Exported {writtenX}x{writtenZ}, now {nowX}x{nowZ}. The exported definition is not updated by a re-export."
@@ -25673,7 +25689,7 @@ msgstr "Keep playing"
 msgid "Keep the changes?"
 msgstr "Keep the changes?"
 
-#: src/conquest/pages/components/ImportMapForm.tsx
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
 msgid "Keep the installed map"
 msgstr "Keep the installed map"
 
@@ -37798,9 +37814,13 @@ msgstr "Replace setup"
 msgid "Replace textures already there"
 msgstr "Replace textures already there"
 
-#: src/conquest/pages/components/ImportMapForm.tsx
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
 msgid "Replace the map"
 msgstr "Replace the map"
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Replace the map?"
+msgstr "Replace the map?"
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 msgid "Replace this mission's setup with {presetName}?"
@@ -44235,6 +44255,14 @@ msgstr "The caches are already empty."
 #: src/campaign/units.ts
 msgid "The campaign's copy of {name} could not be stored: {reason}"
 msgstr "The campaign's copy of {name} could not be stored: {reason}"
+
+#: src/campaign/carriedMap.ts
+msgid "The campaign's map \"{title}\" was not installed, because the map reader refuses it: {reasons}"
+msgstr "The campaign's map \"{title}\" was not installed, because the map reader refuses it: {reasons}"
+
+#: src/campaign/carriedMap.ts
+msgid "The campaign's map \"{title}\" was not installed. {reason}"
+msgstr "The campaign's map \"{title}\" was not installed. {reason}"
 
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "The challenge code sets this conquest up: fog of war is off and the threat level is {level}. Pick a faction and start."

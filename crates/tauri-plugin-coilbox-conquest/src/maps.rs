@@ -827,12 +827,14 @@ fn copy_model(
 
 /// True when `name` is a path inside a map folder: relative, `/` separated,
 /// with no empty or `..` step. Mirrors `isFolderFile` in
-/// `src/conquest/handmade/manifest.ts`.
+/// `src/conquest/handmade/manifest.ts`, and also refuses a `:` in any step,
+/// which on Windows names a drive or a hidden stream of a file.
 fn is_folder_file(name: &str) -> bool {
     !(name.is_empty()
         || name.starts_with('/')
         || name.contains('\\')
         || name.contains('\0')
+        || name.contains(':')
         || has_scheme(name)
         || name
             .split('/')
@@ -996,6 +998,243 @@ fn write_zip(path: &Path, files: &[(String, PathBuf)]) -> Result<(), String> {
     let mut out = zip.finish().map_err(|e| fail(&e))?;
     out.flush().map_err(|e| fail(&e))?;
     out.get_ref().sync_all().map_err(|e| fail(&e))
+}
+
+/// The media type a map file of this name is carried as in a campaign export,
+/// for each type in [`ALLOWED_EXTENSIONS`].
+fn media_type(name: &str) -> Option<&'static str> {
+    Some(match extension(Path::new(name))?.as_str() {
+        "json" => "application/json",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "webp" => "image/webp",
+        "gltf" => "model/gltf+json",
+        "glb" => "model/gltf-binary",
+        "bin" => "application/octet-stream",
+        _ => return None,
+    })
+}
+
+const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/// Standard base64 with padding. The same as `base64_encode` in the campaign
+/// plugin's `images.rs`, copied so this crate needs no new dependency.
+fn base64_encode(input: &[u8]) -> String {
+    let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
+    for chunk in input.chunks(3) {
+        let b1 = *chunk.get(1).unwrap_or(&0) as u32;
+        let b2 = *chunk.get(2).unwrap_or(&0) as u32;
+        let n = ((chunk[0] as u32) << 16) | (b1 << 8) | b2;
+        out.push(BASE64[((n >> 18) & 63) as usize] as char);
+        out.push(BASE64[((n >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            BASE64[((n >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            BASE64[(n & 63) as usize] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
+/// Decode standard base64 with padding, as [`base64_encode`] writes it. Unlike
+/// the campaign plugin's decoder this one is strict, because the text comes
+/// from a stranger's file: any other character, a length that is not a whole
+/// number of groups, or padding before the end gives `None`.
+fn base64_decode(text: &str) -> Option<Vec<u8>> {
+    let bytes = text.as_bytes();
+    if !bytes.len().is_multiple_of(4) {
+        return None;
+    }
+    let mut table = [u8::MAX; 256];
+    for (i, &c) in BASE64.iter().enumerate() {
+        table[c as usize] = i as u8;
+    }
+    let pad = bytes.iter().rev().take_while(|&&c| c == b'=').count();
+    if pad > 2 {
+        return None;
+    }
+    let body = &bytes[..bytes.len() - pad];
+    let mut out = Vec::with_capacity(body.len() / 4 * 3 + 2);
+    let mut n: u32 = 0;
+    for (i, &c) in body.iter().enumerate() {
+        let v = table[c as usize];
+        if v == u8::MAX {
+            return None;
+        }
+        n = (n << 6) | v as u32;
+        if i % 4 == 3 {
+            out.extend_from_slice(&[(n >> 16) as u8, (n >> 8) as u8, n as u8]);
+            n = 0;
+        }
+    }
+    match body.len() % 4 {
+        0 => {}
+        2 => out.push((n >> 4) as u8),
+        3 => out.extend_from_slice(&[(n >> 10) as u8, (n >> 2) as u8]),
+        _ => return None,
+    }
+    Some(out)
+}
+
+/// Read the files an export of the imported map `id` names, as a campaign
+/// export carries them: each file's name in the map and its content as a
+/// `data:` URI. The names are checked by [`export_files`], so the campaign
+/// carries the same files as the zip, and `map.json` is always there.
+pub fn read_files(
+    maps_dir: &Path,
+    id: &str,
+    names: &[String],
+    limits: Limits,
+) -> Result<std::collections::BTreeMap<String, String>, String> {
+    let folder = map_folder(maps_dir, id)?;
+    let mut out = std::collections::BTreeMap::new();
+    // The sizes were checked from metadata. The bytes read are counted too, in
+    // case a file grew since.
+    let mut total: u64 = 0;
+    for (name, path) in export_files(&folder, names, limits)? {
+        let bytes = std::fs::read(&path).map_err(|e| format!("Could not read {name}: {e}"))?;
+        total = total.saturating_add(bytes.len() as u64);
+        if total > limits.max_bytes {
+            return Err(OVER_LIMITS.to_string());
+        }
+        let Some(media) = media_type(&name) else {
+            return Err(format!("Not a file in the map folder: {name}"));
+        };
+        let uri = format!("data:{media};base64,{}", base64_encode(&bytes));
+        out.insert(name, uri);
+    }
+    Ok(out)
+}
+
+/// The base64 text of `uri` when it is a base64 `data:` URI of the media type
+/// `media`.
+fn data_uri_payload<'a>(uri: &'a str, media: &str) -> Option<&'a str> {
+    uri.strip_prefix("data:")?
+        .strip_prefix(media)?
+        .strip_prefix(";base64,")
+}
+
+/// Write a map carried in a campaign export into a fresh folder under
+/// `staging_root`, as [`stage`] does for a zip. `files` maps each file's name
+/// in the map to a `data:` URI.
+///
+/// A hidden file or a file type a map does not use is skipped and counted, as
+/// the zip import skips it. A name that could leave the folder, a value that is
+/// not a base64 `data:` URI of the type its name says, or a set over `limits`
+/// is refused. On an error nothing is left behind.
+pub fn stage_files(
+    files: &std::collections::BTreeMap<String, String>,
+    staging_root: &Path,
+    limits: Limits,
+) -> Result<Staged, String> {
+    if staging_root.exists() {
+        std::fs::remove_dir_all(staging_root)
+            .map_err(|e| format!("Could not clear the import folder: {e}"))?;
+    }
+    let token = new_token();
+    let dest = staging_root.join(&token);
+    std::fs::create_dir_all(&dest)
+        .map_err(|e| format!("Could not create the import folder: {e}"))?;
+
+    let staged = write_staged(files, &dest, limits).and_then(|skipped| {
+        let manifest = std::fs::read_to_string(dest.join(MANIFEST_FILE))
+            .map_err(|e| format!("Could not read the map's {MANIFEST_FILE}: {e}"))?;
+        let id = match serde_json::from_str::<serde_json::Value>(&manifest) {
+            Ok(_) => manifest_id(&manifest).ok_or_else(no_id_message)?,
+            Err(_) => String::new(),
+        };
+        Ok(Staged {
+            token: token.clone(),
+            id,
+            manifest,
+            files: list_files(&dest),
+            skipped,
+        })
+    });
+    if staged.is_err() {
+        let _ = std::fs::remove_dir_all(staging_root);
+    }
+    staged
+}
+
+/// The writing half of [`stage_files`]. Every name is checked before anything
+/// is written. Returns how many files were skipped.
+fn write_staged(
+    files: &std::collections::BTreeMap<String, String>,
+    dest: &Path,
+    limits: Limits,
+) -> Result<usize, String> {
+    if files.len() > limits.max_entries {
+        return Err(format!(
+            "The map holds {} files, and a map may hold {} at most.",
+            files.len(),
+            limits.max_entries
+        ));
+    }
+    if !files.contains_key(MANIFEST_FILE) {
+        return Err(format!("The map has no {MANIFEST_FILE}."));
+    }
+    let mut kept = Vec::new();
+    let mut skipped = 0;
+    for (name, uri) in files {
+        if !is_folder_file(name) {
+            return Err(format!(
+                "The map holds \"{name}\", which points outside the map folder."
+            ));
+        }
+        let hidden = name
+            .split('/')
+            .any(|s| s.starts_with('.') || s == "__MACOSX");
+        match media_type(name) {
+            Some(media) if !hidden => kept.push((name, uri, media)),
+            _ => skipped += 1,
+        }
+    }
+
+    let mut remaining = limits.max_bytes;
+    for (name, uri, media) in kept {
+        let payload = data_uri_payload(uri, media).ok_or_else(|| {
+            format!("The map's \"{name}\" is not the kind of file its name says.")
+        })?;
+        // Four base64 characters make three bytes, less up to two of padding,
+        // so a value too big to fit is refused before it is decoded.
+        if (payload.len() / 4 * 3) as u64 > remaining.saturating_add(2) {
+            return Err(too_large(limits));
+        }
+        let bytes =
+            base64_decode(payload).ok_or_else(|| format!("The map's \"{name}\" is damaged."))?;
+        if bytes.len() as u64 > remaining {
+            return Err(too_large(limits));
+        }
+        remaining -= bytes.len() as u64;
+        let target = dest.join(name);
+        if let Some(parent) = target.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("Could not write \"{name}\": {e}"))?;
+        }
+        // `create_new` refuses a second file with the same name, such as two
+        // names a disk that ignores case cannot tell apart.
+        let mut out = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&target)
+            .map_err(|e| format!("Could not write \"{name}\": {e}"))?;
+        std::io::Write::write_all(&mut out, &bytes)
+            .map_err(|e| format!("Could not write \"{name}\": {e}"))?;
+    }
+    Ok(skipped)
+}
+
+fn too_large(limits: Limits) -> String {
+    format!(
+        "The map is more than {} MB, which is larger than a map may be.",
+        limits.max_bytes / (1024 * 1024)
+    )
 }
 
 #[cfg(test)]
@@ -2082,6 +2321,7 @@ mod tests {
             "__MACOSX/picture.png",
             "missing.png",
             "picture.png/",
+            "models/a:b.png",
         ] {
             let err = export_files(&map, &names(&[name]), SMALL).unwrap_err();
             assert_eq!(err, format!("Not a file in the map folder: {name}"));
@@ -2201,5 +2441,276 @@ mod tests {
         new_map(&d);
         let err = export(&d.maps, "two-shores", &[], Path::new("out.zip"), SMALL).unwrap_err();
         assert!(err.contains("Cannot save"), "{err}");
+    }
+
+    /// The map `two-shores` carried as data URIs, built from `(name, uri)`.
+    fn carried(entries: &[(&str, String)]) -> std::collections::BTreeMap<String, String> {
+        entries
+            .iter()
+            .map(|(n, u)| (n.to_string(), u.clone()))
+            .collect()
+    }
+
+    fn uri(media: &str, bytes: &[u8]) -> String {
+        format!("data:{media};base64,{}", base64_encode(bytes))
+    }
+
+    fn manifest_uri() -> String {
+        uri("application/json", MANIFEST.as_bytes())
+    }
+
+    #[test]
+    fn base64_round_trips_and_refuses_damaged_text() {
+        for len in 0..12 {
+            let bytes: Vec<u8> = (0..len).map(|i| (i * 37 + 200) as u8).collect();
+            assert_eq!(base64_decode(&base64_encode(&bytes)).unwrap(), bytes);
+        }
+        assert_eq!(base64_encode(b"Man"), "TWFu");
+        assert_eq!(base64_decode("TWE=").unwrap(), b"Ma");
+        for bad in [
+            "TWF",
+            "TW=u",
+            "TWFu=",
+            "TW==TWFu",
+            "T===",
+            "TW u",
+            "TWF\n",
+            "TWF*",
+            "TWFu\u{e9}",
+        ] {
+            assert!(base64_decode(bad).is_none(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn read_files_then_stage_files_gives_the_same_folder() {
+        let d = dirs();
+        let map = new_map(&d);
+        put(&map, "picture.png", &[0x89, b'P', b'N', b'G', 0, 255]);
+        put(
+            &map,
+            "model/tower.gltf",
+            br#"{"buffers":[{"uri":"tower.bin"}]}"#,
+        );
+        put(&map, "model/tower.bin", &[1, 2, 3, 4, 5]);
+        put(&map, "model/textures/skin.jpg", &[9; 7]);
+        let list = names(&[
+            "picture.png",
+            "model/tower.gltf",
+            "model/tower.bin",
+            "model/textures/skin.jpg",
+        ]);
+        let files = read_files(&d.maps, "two-shores", &list, SMALL).unwrap();
+        assert_eq!(files.len(), 5);
+        assert!(files["map.json"].starts_with("data:application/json;base64,"));
+        assert!(files["picture.png"].starts_with("data:image/png;base64,"));
+        assert!(files["model/tower.gltf"].starts_with("data:model/gltf+json;base64,"));
+        assert!(files["model/tower.bin"].starts_with("data:application/octet-stream;base64,"));
+        assert!(files["model/textures/skin.jpg"].starts_with("data:image/jpeg;base64,"));
+
+        let staged = stage_files(&files, &d.staging, SMALL).unwrap();
+        assert_eq!(staged.id, "two-shores");
+        assert_eq!(staged.skipped, 0);
+        assert_eq!(staged.manifest, MANIFEST);
+        let folder = d.staging.join(&staged.token);
+        assert_eq!(staged.files, list_files(&map));
+        for name in &staged.files {
+            assert_eq!(
+                std::fs::read(folder.join(name)).unwrap(),
+                std::fs::read(map.join(name)).unwrap(),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn staged_files_commit_like_a_zip() {
+        let d = dirs();
+        let files = carried(&[("map.json", manifest_uri())]);
+        let staged = stage_files(&files, &d.staging, SMALL).unwrap();
+        let (outcome, id) = commit(&d.staging, &d.maps, None, &staged.token, false).unwrap();
+        assert_eq!((outcome, id.as_str()), (Commit::Imported, "two-shores"));
+        assert!(d.maps.join("two-shores/map.json").is_file());
+    }
+
+    #[test]
+    fn stage_files_skips_hidden_files_and_unknown_types() {
+        let d = dirs();
+        let png = uri("image/png", b"png");
+        let files = carried(&[
+            ("map.json", manifest_uri()),
+            ("picture.png", png.clone()),
+            ("run.sh", uri("text/x-sh", b"rm -rf ~")),
+            ("page.html", uri("text/html", b"<p>")),
+            (".hidden/x.png", png.clone()),
+            (".x.png", png.clone()),
+            ("__MACOSX/picture.png", png),
+        ]);
+        let staged = stage_files(&files, &d.staging, SMALL).unwrap();
+        assert_eq!(staged.skipped, 5);
+        assert_eq!(staged.files, ["map.json", "picture.png"]);
+    }
+
+    #[test]
+    fn stage_files_refuses_names_that_leave_the_folder() {
+        let d = dirs();
+        let png = uri("image/png", b"png");
+        for name in [
+            "../x.png",
+            "../../outside/map.json",
+            "/abs.png",
+            "a/./b.png",
+            "a/../b.png",
+            "a\\b.png",
+            "a//b.png",
+            "",
+            "c:/x.png",
+            "a\0.png",
+            "models./b.png",
+            "models /b.png",
+            "models/a:b.png",
+            "models/b.png:hidden.png",
+        ] {
+            let files = carried(&[("map.json", manifest_uri()), (name, png.clone())]);
+            let err = stage_files(&files, &d.staging, SMALL).unwrap_err();
+            assert!(err.contains("outside the map folder"), "{name:?}: {err}");
+            assert!(!d.staging.exists(), "{name:?}");
+        }
+        assert!(!d.zips.parent().unwrap().join("outside").exists());
+    }
+
+    #[test]
+    fn stage_files_needs_a_manifest_with_a_good_id() {
+        let d = dirs();
+        let png = uri("image/png", b"png");
+        let missing = carried(&[("picture.png", png.clone())]);
+        assert!(stage_files(&missing, &d.staging, SMALL).is_err());
+        assert!(!d.staging.exists());
+
+        let upper = carried(&[("MAP.JSON", manifest_uri()), ("picture.png", png)]);
+        assert!(stage_files(&upper, &d.staging, SMALL).is_err());
+        assert!(!d.staging.exists());
+
+        for manifest in [r#"{"id":"../up"}"#, r#"{"title":"no id"}"#, r#"{"id":""}"#] {
+            let files = carried(&[("map.json", uri("application/json", manifest.as_bytes()))]);
+            let err = stage_files(&files, &d.staging, SMALL).unwrap_err();
+            assert_eq!(err, no_id_message(), "{manifest}");
+            assert!(!d.staging.exists(), "{manifest}");
+        }
+    }
+
+    #[test]
+    fn stage_files_refuses_values_that_are_not_base64_data_uris_of_their_type() {
+        let d = dirs();
+        for value in [
+            "https://example.com/picture.png".to_string(),
+            "/etc/passwd".to_string(),
+            "data:image/png,cG5n".to_string(),
+            "data:image/jpeg;base64,cG5n".to_string(),
+            "data:text/html;base64,cG5n".to_string(),
+            "data:image/png;base64,cG5n!".to_string(),
+            "data:image/png;base64,cG5".to_string(),
+            "data:image/png;charset=utf-8;base64,cG5n".to_string(),
+            "DATA:image/png;base64,cG5n".to_string(),
+            String::new(),
+        ] {
+            let files = carried(&[("map.json", manifest_uri()), ("picture.png", value.clone())]);
+            let err = stage_files(&files, &d.staging, SMALL).unwrap_err();
+            assert!(err.contains("picture.png"), "{value}: {err}");
+            assert!(!d.staging.exists(), "{value}");
+        }
+    }
+
+    #[test]
+    fn stage_files_refuses_a_set_over_the_limits() {
+        let d = dirs();
+        let manifest_len = MANIFEST.len() as u64;
+        let files = carried(&[
+            ("map.json", manifest_uri()),
+            ("a.png", uri("image/png", &[0; 10])),
+            ("b.png", uri("image/png", &[0; 10])),
+        ]);
+        let fits = Limits {
+            max_bytes: manifest_len + 20,
+            max_entries: 3,
+        };
+        assert!(stage_files(&files, &d.staging, fits).is_ok());
+
+        let few = Limits {
+            max_entries: 2,
+            ..fits
+        };
+        let small = Limits {
+            max_bytes: manifest_len + 19,
+            ..fits
+        };
+        for limits in [few, small] {
+            assert!(stage_files(&files, &d.staging, limits).is_err());
+            assert!(!d.staging.exists());
+        }
+
+        // Skipped files count towards the number of files, as in a zip.
+        let with_skipped = carried(&[
+            ("map.json", manifest_uri()),
+            ("a.sh", uri("text/x-sh", b"")),
+            ("b.sh", uri("text/x-sh", b"")),
+        ]);
+        assert!(stage_files(&with_skipped, &d.staging, few).is_err());
+
+        // A value far too big is refused before it is decoded.
+        let huge = carried(&[
+            ("map.json", manifest_uri()),
+            (
+                "big.png",
+                format!("data:image/png;base64,{}", "A".repeat(4096)),
+            ),
+        ]);
+        let err = stage_files(&huge, &d.staging, fits).unwrap_err();
+        assert!(err.contains("larger than a map may be"), "{err}");
+        assert!(!d.staging.exists());
+    }
+
+    #[test]
+    fn stage_files_clears_an_earlier_import() {
+        let d = dirs();
+        let files = carried(&[("map.json", manifest_uri())]);
+        let first = stage_files(&files, &d.staging, SMALL).unwrap();
+        let second = stage_files(&files, &d.staging, SMALL).unwrap();
+        assert!(!d.staging.join(&first.token).exists());
+        assert!(d.staging.join(&second.token).join("map.json").is_file());
+    }
+
+    #[test]
+    fn read_files_refuses_a_bundled_map_a_bad_id_and_a_missing_name() {
+        let d = dirs();
+        put(&d.bundled, "two-shores/map.json", MANIFEST.as_bytes());
+        let err = read_files(&d.maps, "two-shores", &[], SMALL).unwrap_err();
+        assert!(err.contains("no imported map"), "{err}");
+        assert!(read_files(&d.maps, "../bundled/two-shores", &[], SMALL).is_err());
+
+        let d = dirs();
+        new_map(&d);
+        for name in ["missing.png", "../two-shores/map.json", "notes.txt"] {
+            let err = read_files(&d.maps, "two-shores", &names(&[name]), SMALL).unwrap_err();
+            assert_eq!(err, format!("Not a file in the map folder: {name}"));
+        }
+        let tiny = Limits {
+            max_bytes: 1,
+            max_entries: 16,
+        };
+        assert_eq!(
+            read_files(&d.maps, "two-shores", &[], tiny).unwrap_err(),
+            OVER_LIMITS
+        );
+    }
+
+    #[test]
+    fn remove_file_refuses_a_colon_in_a_nested_step() {
+        let d = dirs();
+        let map = new_map(&d);
+        put(&map, "models/a.png", b"png");
+        let err = remove_file(&d.maps, "two-shores", "models/a.png:stream").unwrap_err();
+        assert!(err.contains("Not a file in the map folder"), "{err}");
+        assert!(map.join("models/a.png").is_file());
     }
 }

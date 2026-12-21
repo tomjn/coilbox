@@ -11,6 +11,8 @@ const hoisted = vi.hoisted(() => ({
   discard: vi.fn(),
   remove: vi.fn(),
   exportMap: vi.fn(),
+  stageFiles: vi.fn(),
+  filesRead: vi.fn(),
 }));
 
 vi.mock("../bindings", () => ({
@@ -20,6 +22,8 @@ vi.mock("../bindings", () => ({
   conquestMapDiscard: hoisted.discard,
   conquestMapRemove: hoisted.remove,
   conquestMapExport: hoisted.exportMap,
+  conquestMapStageFiles: hoisted.stageFiles,
+  conquestMapFilesRead: hoisted.filesRead,
 }));
 
 // A game's archive carries the maps in `carried`. Each file is read from the
@@ -92,10 +96,12 @@ const fetchFile = vi.fn(async (url: string) => {
 vi.stubGlobal("fetch", fetchFile);
 
 const {
+  carriedMapFiles,
   exportHandmadeMap,
   handmadeMapFileUrls,
   handmadeMapFileUrlsById,
   importHandmadeMap,
+  importHandmadeMapFiles,
   listHandmadeMaps,
   loadHandmadeMap,
   loadHandmadeMapForEditing,
@@ -665,6 +671,151 @@ describe("importing a hand-made map", () => {
       'The map was installed as "sample-two-shores"',
     );
     expect(result.message).toContain("folder is in use");
+  });
+});
+
+describe("importing a map a campaign carries", () => {
+  const FILES_IN = { "map.json": "data:application/json;base64,e30=" };
+
+  it("stages the files, then installs as a zip import does", async () => {
+    hoisted.stageFiles.mockResolvedValue(staged());
+    hoisted.commit.mockResolvedValue({
+      status: "imported",
+      id: "sample-two-shores",
+    });
+    const result = await importHandmadeMapFiles(FILES_IN);
+    expect(hoisted.stageFiles).toHaveBeenCalledWith({ files: FILES_IN });
+    expect(hoisted.commit).toHaveBeenCalledWith({
+      token: "tok-1",
+      replace: false,
+    });
+    expect(result).toMatchObject({
+      status: "imported",
+      id: "sample-two-shores",
+    });
+  });
+
+  it("answers exists with the carried map's fingerprint", async () => {
+    hoisted.stageFiles.mockResolvedValue(staged());
+    hoisted.commit.mockResolvedValue({
+      status: "exists",
+      id: "sample-two-shores",
+    });
+    const result = await importHandmadeMapFiles(FILES_IN);
+    expect(result.status).toBe("exists");
+    if (result.status !== "exists") return;
+    const installed = await loadHandmadeMap("sample-two-shores");
+    expect(result.fingerprint).toMatch(/^[0-9a-f]{16}$/);
+    expect(installed.ok && installed.doc.handmade?.fingerprint).toBe(
+      result.fingerprint,
+    );
+    expect(hoisted.discard).toHaveBeenCalledWith({ token: "tok-1" });
+
+    hoisted.commit.mockResolvedValue({
+      status: "imported",
+      id: "sample-two-shores",
+    });
+    await importHandmadeMapFiles(FILES_IN, { replace: true });
+    expect(hoisted.commit).toHaveBeenLastCalledWith({
+      token: "tok-1",
+      replace: true,
+    });
+  });
+
+  it("answers invalid for a map the reader refuses", async () => {
+    hoisted.stageFiles.mockResolvedValue(
+      staged({ files: ["map.json", "picture.png"] }),
+    );
+    const result = await importHandmadeMapFiles(FILES_IN);
+    expect(result.status).toBe("invalid");
+    expect(hoisted.commit).not.toHaveBeenCalled();
+    expect(hoisted.discard).toHaveBeenCalledWith({ token: "tok-1" });
+  });
+
+  it("answers refused with the plugin's reason", async () => {
+    hoisted.stageFiles.mockRejectedValue(
+      new Error('The map\'s "picture.png" is damaged.'),
+    );
+    expect(await importHandmadeMapFiles(FILES_IN)).toEqual({
+      status: "refused",
+      message: 'The map\'s "picture.png" is damaged.',
+    });
+  });
+});
+
+describe("the files a campaign export carries", () => {
+  it("reads the files the zip export would hold", async () => {
+    hoisted.list.mockResolvedValue({
+      items: [item({ files: [...FILES, "README.md"] })],
+    });
+    hoisted.filesRead.mockResolvedValue({
+      files: { "map.json": "data:application/json;base64,e30=" },
+    });
+    const carried = await carriedMapFiles("sample-two-shores");
+    expect(carried).toEqual({
+      ok: true,
+      map: {
+        id: "sample-two-shores",
+        files: { "map.json": "data:application/json;base64,e30=" },
+      },
+    });
+    const sent = hoisted.filesRead.mock.calls[0][0];
+    expect(sent.id).toBe("sample-two-shores");
+    expect([...sent.names].sort()).toEqual(
+      FILES.filter((f) => f !== "map.json"),
+    );
+  });
+
+  it("carries nothing for a bundled map or one not installed", async () => {
+    hoisted.list.mockResolvedValue({ items: [item({ source: "bundled" })] });
+    expect(await carriedMapFiles("sample-two-shores")).toEqual({
+      ok: false,
+      reason: "not-imported",
+    });
+    hoisted.list.mockResolvedValue({ items: [] });
+    expect(await carriedMapFiles("sample-two-shores")).toEqual({
+      ok: false,
+      reason: "not-imported",
+    });
+    // A bundled map with the id is the one the player sees.
+    hoisted.list.mockResolvedValue({
+      items: [item(), item({ source: "bundled", folder: "Two Shores" })],
+    });
+    expect(await carriedMapFiles("sample-two-shores")).toEqual({
+      ok: false,
+      reason: "not-imported",
+    });
+    expect(hoisted.filesRead).not.toHaveBeenCalled();
+  });
+
+  it("carries nothing for a map the reader refuses", async () => {
+    hoisted.list.mockResolvedValue({
+      items: [item({ files: ["map.json", "picture.png"] })],
+    });
+    expect(await carriedMapFiles("sample-two-shores")).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
+    expect(hoisted.filesRead).not.toHaveBeenCalled();
+  });
+
+  it("tells a map over the limits from one that cannot be read", async () => {
+    hoisted.filesRead.mockRejectedValue(
+      new Error(
+        "This map has too many files or is too large for Import map to take.",
+      ),
+    );
+    expect(await carriedMapFiles("sample-two-shores")).toEqual({
+      ok: false,
+      reason: "too-large",
+    });
+    hoisted.filesRead.mockRejectedValue(
+      new Error("Could not read picture.png"),
+    );
+    expect(await carriedMapFiles("sample-two-shores")).toEqual({
+      ok: false,
+      reason: "unreadable",
+    });
   });
 });
 
