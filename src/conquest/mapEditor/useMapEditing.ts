@@ -293,10 +293,9 @@ export function useMapEditing(
   const undo = useCallback(() => step(undoEdit), [step]);
   const redo = useCallback(() => step(redoEdit), [step]);
   const retry = useCallback(() => saver.save(latest.current), [saver]);
-
-  const settled = useCallback(async () => {
+  const settled = useCallback(() => {
     commitTyping();
-    await saver.settled();
+    return saver.settled();
   }, [commitTyping, saver]);
 
   const imported = useRef(new Set<string>());

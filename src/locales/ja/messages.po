@@ -23483,6 +23483,7 @@ msgstr ""
 #: src/campaign/index.ts
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -42744,6 +42745,7 @@ msgid "Press the new keys"
 msgstr "新しいキーを押してください"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
@@ -44037,6 +44039,7 @@ msgid "Reading the map."
 msgstr "マップを読み取り中。"
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#: src/conquest/mapEditor/MapPreview.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Reading the map…"
@@ -56128,6 +56131,10 @@ msgstr "サーバーが時間内に結果を報告しませんでした。変わ
 msgid "The server has not sent its queues yet."
 msgstr "サーバーはまだキューを送ってきていません。"
 
+#: src/multiplayer/battle/MissingMapBox.tsx
+msgid "The server is making this map."
+msgstr ""
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "The server no longer accepts your sign-in. Log in again from the topbar to sign in with your browser."
@@ -61784,6 +61791,7 @@ msgstr "動画"
 msgid "Video from game files"
 msgstr "ゲームファイルの動画"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/matchStatsImage.ts
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/runlite/pages/RunListPage.tsx
