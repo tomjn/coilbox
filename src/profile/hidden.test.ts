@@ -41,25 +41,37 @@ function sourceFiles(dir: string, found: string[] = []): string[] {
  * file itself. `gateProfileHiddenAll([...])` counts as a use of each id in its
  * array.
  */
+function idsIn(source: string, ids = new Set<string>()): Set<string> {
+  for (const m of source.matchAll(
+    /\b(?:isProfileHidden|gateProfileHidden)\(\s*"([^"]+)"/g,
+  )) {
+    ids.add(m[1]);
+  }
+  for (const m of source.matchAll(/\bgateProfileHiddenAll\(\s*\[([^\]]*)\]/g)) {
+    for (const id of m[1].matchAll(/"([^"]+)"/g)) ids.add(id[1]);
+  }
+  return ids;
+}
+
 function hideCallSiteIds(): Set<string> {
   const ids = new Set<string>();
   for (const file of sourceFiles(SRC)) {
     const rel = relative(REPO, file).split("\\").join("/");
     if (rel === DEFINITION_FILE) continue;
-    const source = readFileSync(file, "utf8");
-    for (const m of source.matchAll(
-      /\b(?:isProfileHidden|gateProfileHidden)\(\s*"([^"]+)"/g,
-    )) {
-      ids.add(m[1]);
-    }
-    for (const m of source.matchAll(
-      /\bgateProfileHiddenAll\(\s*\[([^\]]*)\]/g,
-    )) {
-      for (const id of m[1].matchAll(/"([^"]+)"/g)) ids.add(id[1]);
-    }
+    idsIn(readFileSync(file, "utf8"), ids);
   }
   return ids;
 }
+
+describe("the call site scan", () => {
+  it("counts a gate on several ids as a use of each one", () => {
+    const source = `lazy: gateProfileHiddenAll(
+      ["conquest.list", "runlite.list"],
+      () => import("./pages/OperationsPage"),
+    )`;
+    expect([...idsIn(source)]).toEqual(["conquest.list", "runlite.list"]);
+  });
+});
 
 describe("HIDEABLE_NAV_IDS", () => {
   it("found call sites to check against", () => {

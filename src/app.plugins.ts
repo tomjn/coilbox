@@ -17,6 +17,7 @@ import mapconvPlugin from "./mapconv";
 import multiplayerPlugin from "./multiplayer";
 import notifyPlugin from "./notify";
 import onboardingPlugin from "./onboarding";
+import operationsPlugin from "./operations";
 import playPlugin from "./play";
 import profilePlugin from "./profile";
 import runlitePlugin from "./runlite";
@@ -43,6 +44,7 @@ export const plugins: FramePlugin[] = [
   playPlugin,
   campaignPlugin,
   scenarioPlugin,
+  operationsPlugin,
   conquestPlugin,
   runlitePlugin,
   careerPlugin,

@@ -14,6 +14,7 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 | ------------- | ------------- | --------------------- | ------------------ | -------- |
 | Play          | Singleplayer  | `#/play/skirmish`    | `play.skirmish`    | no       |
 | Play          | Campaigns     | `#/campaign`         | `campaign.list`    | no¹      |
+| Play          | Operations    | `#/operations`       | `operations.list`  | no⁶      |
 | Play          | Conquest      | `#/conquest`         | `conquest.list`    | **yes**  |
 | Play          | Warpath       | `#/warpath`          | `runlite.list`     | **yes**  |
 | Play          | Save games    | `#/play/savegames`   | `play.savegames`   | no       |
@@ -38,6 +39,8 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 | Settings⁴     | All settings  | `#/settings`         | `settings.all`     | no       |
 
 ¹ **Campaigns** only appears in the sidebar once at least one campaign exists (bundled or created locally), or at least one released scenario names a game and a map. Until then the item is hidden automatically. `#/campaign?selected=<campaign id>` opens the page on one campaign, and `#/campaign?scenario=<scenario id>` on one scenario.
+
+⁶ **Operations** is every conquest, warpath run and playable hand-made map on one page. It is not on the `hide` list. Hide Conquest with `conquest.list` and Warpath with `runlite.list` as before, and the page drops that mode's cards, filter chip and menu entries. It disappears, with its sidebar item, only when both are hidden. `#/operations?op=<key>` opens the page on one card and `#/operations?mode=conquest`, `warpath` or `maps` filters it.
 
 ⁵ **Records** is the sidebar group for records of games already played, between Multiplayer and Library. Career, Player stats and Replays used to sit under Play and Multiplayer. Their nav ids and links did not change, so a profile `hide` entry or a saved link keeps working. The name Records is provisional (issue #3455). The group has no id of its own to hide: `hide` takes item ids only, and the sidebar drops a group when none of its items is visible.
 

@@ -85,6 +85,7 @@ const HANDMADE_PREFIX = "handmade:";
 export function RunSetupForm({
   onStarted,
   initialGameName,
+  initialMapId,
 }: {
   onStarted: (id: string) => void;
   /**
@@ -94,6 +95,11 @@ export function RunSetupForm({
    * been removed.
    */
   initialGameName?: string;
+  /**
+   * Start on this hand-made map, by its id, from a map's "Start warpath"
+   * button on the Operations page. The player can still pick another style.
+   */
+  initialMapId?: string;
 }) {
   const { t } = useLingui();
   const { target } = usePreferredTarget();
@@ -142,7 +148,11 @@ export function RunSetupForm({
   const world = choices.world ?? "flat";
   const sideTrips = choices.sideTrips ?? true;
   // The hand-made map picked in place of a generated style, by its id.
-  const pickedMapId = choices.mapId ?? null;
+  // A map the player picked here wins, then the one the form was opened for.
+  const pickedMapId =
+    picked.mapId !== undefined
+      ? picked.mapId
+      : (initialMapId ?? choices.mapId ?? null);
   const pickedLoadoutId = choices.loadout ?? "standard";
   const { headers: gameHeaders } = useUnitsyncGameHeaders(
     target?.enginePath,
