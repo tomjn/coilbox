@@ -575,7 +575,12 @@ describe("a mission on a game with compatibility mode", () => {
     expect(playLaunch).toHaveBeenCalledWith(
       "campaign",
       expect.objectContaining({
-        about: { screen: "/campaign/c1/m1", game: "BA", map: "Comet" },
+        about: {
+          screen: "/campaign/c1/m1",
+          game: "BA",
+          map: "Comet",
+          title: "Beachhead",
+        },
       }),
     );
   });

@@ -12,6 +12,8 @@ export interface RunAbout {
   /** The game to name, never a mutator coilbox wrote over it. */
   game?: string;
   map?: string;
+  /** The mission's title. Only a campaign launch sets it. */
+  title?: string;
   /**
    * The battle it was launched from. Absent for a matchmaking match. `hosted`
    * is set when this player runs the match, so their status says they are in a

@@ -27,6 +27,7 @@ import {
   playLaunch,
   playLaunchReplay,
   playLaunchSave,
+  playRecordSaves,
   playStatus,
 } from "./bindings";
 import { COMPAT_BASE_OPTION } from "./compatTarget";
@@ -39,7 +40,11 @@ import {
   type RunAbout,
   runRecordOf,
 } from "./runAbout";
-import { type CrashContext, useCrashTriage } from "./useCrashTriage";
+import {
+  type CrashContext,
+  installedEngineVersion,
+  useCrashTriage,
+} from "./useCrashTriage";
 
 /** Which kind of run is live, for labelling. A campaign mission launches through
  * the same skirmish path — the label only distinguishes it for the UI. */
@@ -64,6 +69,42 @@ const RUN_LABELS: Record<RunKind, MessageDescriptor> = {
   conquest: msg`Conquest battle`,
   runlite: msg`Warpath battle`,
 };
+
+/**
+ * Record the saves a run made, once its engine has exited (issue #6377). Does
+ * nothing when the engine's version is unknown, because a record with no engine
+ * is no use to the page. The version is the one crash triage reports, so an
+ * engine that has not reported a sync version is recorded by its folder name.
+ *
+ * Never throws: a failure here must not turn a finished game into an error.
+ */
+async function recordSaves(args: {
+  runId: string;
+  dataDir: string;
+  startedMs: number;
+  kind: RunKind;
+  about: RunAbout;
+  engine?: string;
+  /** The save a save run resumed. */
+  resumed?: string;
+}): Promise<void> {
+  try {
+    const engineVersion = await installedEngineVersion(args.engine);
+    if (!engineVersion) return;
+    await playRecordSaves({
+      runId: args.runId,
+      dataDir: args.dataDir,
+      startedMs: args.startedMs,
+      kind: args.kind,
+      screen: args.about.screen,
+      title: args.about.title,
+      engineVersion,
+      resumed: args.resumed,
+    });
+  } catch (e) {
+    console.warn("play: could not record saves", e);
+  }
+}
 
 interface LaunchOpts {
   config: BattleConfig;
@@ -405,6 +446,19 @@ export function PlayProvider({ children }: { children: ReactNode }) {
             outcome,
             startedAtMs,
           });
+          // A replay cannot save. Not awaited: recording the saves must never
+          // turn a finished game into an error, or hold up the next launch.
+          if (runKind !== "replay") {
+            void recordSaves({
+              runId,
+              dataDir: ctx.dataDir,
+              startedMs: startedAtMs,
+              kind: runKind,
+              about: runAbout,
+              engine: ctx.engine,
+              resumed: runKind === "save" ? ctx.file : undefined,
+            });
+          }
         }
         return outcome;
       } finally {

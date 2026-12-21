@@ -53,7 +53,7 @@ export interface CrashTriage extends CrashContext {
 }
 
 /** The version of the installed engine whose binary is `executable`. */
-async function installedEngineVersion(
+export async function installedEngineVersion(
   executable: string | undefined,
 ): Promise<string | null> {
   if (!executable) return null;
