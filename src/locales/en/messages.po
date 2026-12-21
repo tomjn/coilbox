@@ -17370,6 +17370,7 @@ msgstr "Custom explosion effects: coilbox cannot render one, but Test can launch
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr "Custom map"
 
@@ -29542,10 +29543,6 @@ msgstr "New line"
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "New login"
 msgstr "New login"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr "New map"
 
 #: src/content/libraryMaps.ts
 msgid "New maps"

@@ -20990,6 +20990,7 @@ msgstr "Egendefinerte eksplosjonseffekter: coilbox kan ikke tegne en, men Test k
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -35622,10 +35623,6 @@ msgstr "Ny replikk"
 #, fuzzy
 msgid "New login"
 msgstr "Ny innlogging"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

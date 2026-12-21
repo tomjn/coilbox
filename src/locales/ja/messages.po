@@ -20986,6 +20986,7 @@ msgstr "カスタムの爆発エフェクト：coilbox ではレンダリング�
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -35610,10 +35611,6 @@ msgstr "新規セリフ"
 #, fuzzy
 msgid "New login"
 msgstr "新規ログイン情報"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

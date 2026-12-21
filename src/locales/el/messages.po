@@ -20990,6 +20990,7 @@ msgstr "Προσαρμοσμένα εφέ έκρηξης: το coilbox δεν μ
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -35622,10 +35623,6 @@ msgstr "Νέα ατάκα"
 #, fuzzy
 msgid "New login"
 msgstr "Νέα στοιχεία σύνδεσης"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

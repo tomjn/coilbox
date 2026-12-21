@@ -20990,6 +20990,7 @@ msgstr "Eigen explosie-effecten: coilbox kan er geen weergeven, maar Testen kan 
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -35622,10 +35623,6 @@ msgstr "Nieuwe regel"
 #, fuzzy
 msgid "New login"
 msgstr "Nieuwe aanmeldgegevens"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

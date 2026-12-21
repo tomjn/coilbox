@@ -329,7 +329,7 @@ export default function ConquestListPage() {
   const canEditMaps = !isProfileHidden("conquest.mapEditor");
   const openNewMap = () =>
     drawer.open({
-      title: t`New map`,
+      title: t`Custom map`,
       width: "26rem",
       content: (
         <NewMapForm
@@ -369,7 +369,7 @@ export default function ConquestListPage() {
               {canEditMaps && (
                 <Button variant="outline" onClick={openNewMap}>
                   <PencilRuler className="mr-1.5 size-4" aria-hidden />{" "}
-                  <Trans>New map</Trans>
+                  <Trans>Custom map</Trans>
                 </Button>
               )}
               <Button variant="outline" onClick={importMap}>

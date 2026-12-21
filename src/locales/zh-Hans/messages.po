@@ -20986,6 +20986,7 @@ msgstr "自定义爆炸效果：coilbox 无法渲染，但“测试”可以启�
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -35610,10 +35611,6 @@ msgstr "新建台词"
 #, fuzzy
 msgid "New login"
 msgstr "新建登录信息"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

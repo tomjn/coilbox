@@ -20986,6 +20986,7 @@ msgstr "Efectos de explosión personalizados: coilbox no puede renderizar uno, p
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -35610,10 +35611,6 @@ msgstr "Nueva línea"
 #, fuzzy
 msgid "New login"
 msgstr "Nuevo inicio de sesión"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

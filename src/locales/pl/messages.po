@@ -20986,6 +20986,7 @@ msgstr "Własne efekty eksplozji: coilbox nie potrafi ich wyrenderować, ale Tes
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -35610,10 +35611,6 @@ msgstr "Nowa kwestia"
 #, fuzzy
 msgid "New login"
 msgstr "Nowe dane logowania"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

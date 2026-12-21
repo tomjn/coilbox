@@ -20986,6 +20986,7 @@ msgstr "Власні ефекти вибуху: coilbox не може їх ві�
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -35610,10 +35611,6 @@ msgstr "Нова репліка"
 #, fuzzy
 msgid "New login"
 msgstr "Нові дані входу"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy
