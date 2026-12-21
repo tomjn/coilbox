@@ -17,6 +17,7 @@ import { usePlay } from "../PlayProvider";
 import { engineForSave } from "../saveEngine";
 import { openingCard, readSaveKey, writeSaveKey } from "../saveSelection";
 import { useSaveCards } from "../useSaveCards";
+import { useSaveWidget } from "../useSaveWidget";
 import { SaveBackdrop } from "./components/saves/SaveBackdrop";
 import { SaveShelf } from "./components/saves/SaveShelf";
 import { SaveStage } from "./components/saves/SaveStage";
@@ -43,6 +44,11 @@ export default function SavegamesPage() {
 
   const [pending, setPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // The widget goes into the content folder the preferred engine reads, as the
+  // blueprint widget's does.
+  const widget = useSaveWidget(target?.dataDir);
+  // Offered once the folder has been read and the widget is not in it.
+  const canAddKey = widget.installed === false;
 
   const selected = openingCard(groups, params);
   const group = groups.find((g) => selected && g.cards.includes(selected));
@@ -169,6 +175,7 @@ export default function SavegamesPage() {
       <div className="relative z-10 flex flex-col gap-2 px-4 pt-4 empty:hidden">
         {error && <ErrorBanner message={error} />}
         {actionError && <ErrorBanner message={actionError} />}
+        {widget.error && <ErrorBanner message={widget.error} />}
       </div>
       {!ready ? (
         <div className="p-4">
@@ -193,22 +200,36 @@ export default function SavegamesPage() {
                 }}
               />
             </div>
-            <Button
-              variant="outline"
-              size="icon"
-              className="mr-6 bg-background/65"
-              onClick={() => void refresh()}
-              disabled={loading}
-              aria-label={t`Refresh`}
-            >
-              <RefreshCw
-                className={cn(
-                  "size-4",
-                  loading && "animate-spin motion-reduce:animate-none",
-                )}
-                aria-hidden
-              />
-            </Button>
+            <div className="mr-6 flex items-center gap-2">
+              {/* With no saves, the stage offers it instead. */}
+              {selected && canAddKey && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-background/65"
+                  onClick={() => void widget.add()}
+                  disabled={widget.adding}
+                >
+                  {widget.adding ? t`Adding…` : t`Add the save key`}
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="icon"
+                className="bg-background/65"
+                onClick={() => void refresh()}
+                disabled={loading}
+                aria-label={t`Refresh`}
+              >
+                <RefreshCw
+                  className={cn(
+                    "size-4",
+                    loading && "animate-spin motion-reduce:animate-none",
+                  )}
+                  aria-hidden
+                />
+              </Button>
+            </div>
           </div>
           <SaveBackdrop picture={picture} />
           {selected ? (
@@ -222,7 +243,12 @@ export default function SavegamesPage() {
               onDelete={remove}
             />
           ) : (
-            <EmptyStage />
+            <EmptyStage
+              keyAdded={widget.installed === true}
+              canAddKey={canAddKey}
+              adding={widget.adding}
+              onAddKey={() => void widget.add()}
+            />
           )}
           {selected && (
             <SaveShelf
@@ -240,8 +266,22 @@ export default function SavegamesPage() {
   );
 }
 
-/** The stage when nothing is saved: how to save, and where to start a game. */
-function EmptyStage() {
+/**
+ * The stage when nothing is saved: how to save, and where to start a game. With
+ * the save widget in the content folder the key does it. Without, the chat
+ * command does, and the first button adds the widget.
+ */
+function EmptyStage({
+  keyAdded,
+  canAddKey,
+  adding,
+  onAddKey,
+}: {
+  keyAdded: boolean;
+  canAddKey: boolean;
+  adding: boolean;
+  onAddKey: () => void;
+}) {
   const { t } = useLingui();
   return (
     <section
@@ -252,9 +292,26 @@ function EmptyStage() {
         <Trans>No saved games yet</Trans>
       </h2>
       <p className="text-base text-foreground/85">
-        <Trans>Type /save and a name in a game's chat to save it.</Trans>
+        {keyAdded ? (
+          <Trans>
+            Press <Key>Ctrl</Key> <Key>Shift</Key> <Key>F8</Key> in a game to
+            save it.
+          </Trans>
+        ) : (
+          <Trans>Type /save and a name in a game's chat to save it.</Trans>
+        )}
       </p>
       <div className="flex min-h-11 flex-wrap gap-3">
+        {canAddKey && (
+          <Button
+            variant="secondary"
+            className={BUTTON_CLASS}
+            onClick={onAddKey}
+            disabled={adding}
+          >
+            {adding ? t`Adding…` : t`Add the save key`}
+          </Button>
+        )}
         <Link
           to="/play/skirmish"
           className={cn(buttonVariants({ variant: "secondary" }), BUTTON_CLASS)}
@@ -269,5 +326,14 @@ function EmptyStage() {
         </Link>
       </div>
     </section>
+  );
+}
+
+/** A key as the engine names it, drawn as a key. */
+function Key({ children }: { children: string }) {
+  return (
+    <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-sm">
+      {children}
+    </kbd>
   );
 }

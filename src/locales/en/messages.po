@@ -9743,6 +9743,10 @@ msgstr "Add the {0} shown"
 msgid "Add the replay of {gameType} on {mapName} to your replay library?"
 msgstr "Add the replay of {gameType} on {mapName} to your replay library?"
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Add the save key"
+msgstr "Add the save key"
+
 #: src/multiplayer/invite/InviteLinkHost.tsx
 msgid "Add this server"
 msgstr "Add this server"
@@ -9887,6 +9891,10 @@ msgstr "Adding, moving, turning, converting or deleting a building here changes 
 #: src/scenario/pages/components/BaseControls.tsx
 msgid "Adding, moving, turning, converting or deleting a building here gives this base a copy of its own and leaves the rest where they stand."
 msgstr "Adding, moving, turning, converting or deleting a building here gives this base a copy of its own and leaves the rest where they stand."
+
+#: src/play/pages/SavegamesPage.tsx
+msgid "Adding…"
+msgstr "Adding…"
 
 #: src/hub/pages/components/HubAddressField.tsx
 #: src/uberstress/pages/RunPage.tsx
@@ -27473,6 +27481,10 @@ msgstr "Make symmetric"
 msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
 msgstr "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
 
+#: src/widgets/pages/CoilboxWidgets.tsx
+msgid "Makes Ctrl Shift F8 save the game, the key the engine already has for it."
+msgstr "Makes Ctrl Shift F8 save the game, the key the engine already has for it."
+
 #: src/multiplayer/admin/ServerAddressSection.tsx
 msgid "Makes the server look up its public IP address again. Battles opened afterwards advertise the new address. Battles already open must be rehosted."
 msgstr "Makes the server look up its public IP address again. Battles opened afterwards advertise the new address. Battles already open must be rehosted."
@@ -35560,6 +35572,10 @@ msgstr "Presets do not cover this. Take the script over and write {callinNames}.
 msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder compound parts and widgets"
 msgstr "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder compound parts and widgets"
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Press <0>Ctrl</0> <1>Shift</1> <2>F8</2> in a game to save it."
+msgstr "Press <0>Ctrl</0> <1>Shift</1> <2>F8</2> in a game to save it."
+
 #: src/content/pages/components/KeyBindingEditor.tsx
 msgid "Press a key"
 msgstr "Press a key"
@@ -39035,6 +39051,10 @@ msgstr "Save GLB…"
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 msgid "Save it in Coilbox, then replace it with one of your own in Settings, Account."
 msgstr "Save it in Coilbox, then replace it with one of your own in Settings, Account."
+
+#: src/widgets/pages/CoilboxWidgets.tsx
+msgid "Save key"
+msgstr "Save key"
 
 #: src/lego/pages/components/SaveModelPopover.tsx
 msgid "Save model"

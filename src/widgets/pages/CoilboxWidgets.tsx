@@ -59,6 +59,11 @@ function useEntries(): CoilboxWidgetEntry[] {
       name: t`X-Ray Unit Silhouettes`,
       description: t`Shows units behind buildings and other tall features as team coloured silhouettes.`,
     },
+    {
+      widget: "save",
+      name: t`Save key`,
+      description: t`Makes Ctrl Shift F8 save the game, the key the engine already has for it.`,
+    },
   ];
 }
 
