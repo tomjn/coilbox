@@ -20987,6 +20987,10 @@ msgstr "Anpassad"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Anpassade explosionseffekter: coilbox kan inte rendera en, men Testa kan starta en riktig skärmytsling för att visa den"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Custom map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -35613,10 +35617,6 @@ msgstr "Ny replik"
 msgid "New login"
 msgstr "Ny inloggning"
 
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
-
 #: src/content/libraryMaps.ts
 #, fuzzy
 msgid "New maps"
@@ -37120,6 +37120,7 @@ msgstr "Ingen förhandsvisning för den här filen ({fileSize})."
 msgid "No preview for this file type ({fileSize})."
 msgstr "Ingen förhandsvisning för den här filtypen ({fileSize})."
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/content/pages/components/states.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -37131,6 +37132,7 @@ msgstr "Inga problem"
 msgid "No problems found"
 msgstr "Inga problem hittades"
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "No problems."
@@ -42760,7 +42762,7 @@ msgstr "Privat anteckning"
 msgid "Private note, only visible to you…"
 msgstr "Privat anteckning, bara synlig för dig…"
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -42806,6 +42808,10 @@ msgstr "Problem med den här enheten: {shownCount}"
 #, fuzzy
 msgid "Problems with this unit's weapons"
 msgstr "Problem med den här enhetens vapen"
+
+#: src/conquest/mapEditor/ProblemsButton.tsx
+msgid "Problems: {count}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

@@ -20987,6 +20987,10 @@ msgstr "Aangepast"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Eigen explosie-effecten: coilbox kan er geen weergeven, maar Testen kan een echte schermutseling starten om het te tonen"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Custom map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -35613,10 +35617,6 @@ msgstr "Nieuwe regel"
 msgid "New login"
 msgstr "Nieuwe aanmeldgegevens"
 
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
-
 #: src/content/libraryMaps.ts
 #, fuzzy
 msgid "New maps"
@@ -37120,6 +37120,7 @@ msgstr "Geen voorbeeld voor dit bestand ({fileSize})."
 msgid "No preview for this file type ({fileSize})."
 msgstr "Geen voorbeeld voor dit bestandstype ({fileSize})."
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/content/pages/components/states.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -37131,6 +37132,7 @@ msgstr "Geen problemen"
 msgid "No problems found"
 msgstr "Geen problemen gevonden"
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "No problems."
@@ -42760,7 +42762,7 @@ msgstr "Privénotitie"
 msgid "Private note, only visible to you…"
 msgstr "Privénotitie, alleen zichtbaar voor jou…"
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -42806,6 +42808,10 @@ msgstr "Problemen met deze eenheid: {shownCount}"
 #, fuzzy
 msgid "Problems with this unit's weapons"
 msgstr "Problemen met de wapens van deze eenheid"
+
+#: src/conquest/mapEditor/ProblemsButton.tsx
+msgid "Problems: {count}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

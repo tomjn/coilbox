@@ -20987,6 +20987,10 @@ msgstr "Personalizzato"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Effetti di esplosione personalizzati: coilbox non può mostrarli, ma Prova può avviare una vera schermaglia per vederli"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Custom map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -35613,10 +35617,6 @@ msgstr "Nuova battuta"
 msgid "New login"
 msgstr "Nuove credenziali"
 
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
-
 #: src/content/libraryMaps.ts
 #, fuzzy
 msgid "New maps"
@@ -37120,6 +37120,7 @@ msgstr "Nessuna anteprima per questo file ({fileSize})."
 msgid "No preview for this file type ({fileSize})."
 msgstr "Nessuna anteprima per questo tipo di file ({fileSize})."
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/content/pages/components/states.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -37131,6 +37132,7 @@ msgstr "Nessun problema"
 msgid "No problems found"
 msgstr "Nessun problema trovato"
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "No problems."
@@ -42760,7 +42762,7 @@ msgstr "Nota privata"
 msgid "Private note, only visible to you…"
 msgstr "Nota privata, visibile solo a te…"
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -42806,6 +42808,10 @@ msgstr "Problemi con questa unità: {shownCount}"
 #, fuzzy
 msgid "Problems with this unit's weapons"
 msgstr "Problemi con le armi di questa unità"
+
+#: src/conquest/mapEditor/ProblemsButton.tsx
+msgid "Problems: {count}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
