@@ -52,7 +52,7 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 >
 > The `analytics.*` ids are on the same list too and also name no nav item. `analytics.matchStats` hides the match statistics on a replay's page, the Replays page figures and the player dossier's match figures. `analytics.run` hides the button that runs the engine analysis, the one part with a cost, and an analysis already stored still shows. `analytics.spatialLayers` hides the layers on a replay's map (start positions, buildings ordered, building density and order density) and their toggles, and leaves the start boxes. `analytics.mapInsight` hides the "How this map is played" section on a map's page, the picture of every match on that map. That section has no route of its own, and is reached from a map's page at `#/library/maps/:name`. See [Where a replay's numbers come from](replay-data-sources.md).
 
-> **Old paths**: `#/conquest` redirects to `#/operations?mode=conquest` and `#/warpath` to `#/operations?mode=warpath`, and any query string is kept, so a challenge link (`?import=`) or a game page's `?game=` still opens the right drawer. Conquest and Warpath no longer have sidebar items, and their nav ids `conquest.list` and `runlite.list` now hide that mode's cards and menu entries on Operations.
+> **Old paths**: `#/conquest` redirects to `#/operations?mode=conquest` and `#/warpath` to `#/operations?mode=warpath`. `#/conquest/:id` redirects to `#/operations/conquest/:id` and `#/warpath/:runId` to `#/operations/warpath/:runId`. Any query string is kept, so a challenge link (`?import=`) or a game page's `?game=` still opens the right drawer. Conquest and Warpath no longer have sidebar items, and their nav ids `conquest.list` and `runlite.list` now hide that mode's cards and menu entries on Operations.
 >
 > `#/content/replays(/:name)` and `#/content/stats(/:name)` redirect to `#/play/replays(/:name)` and `#/stats(/:name)` respectively, so existing bookmarks and links keep working (#467). `#/content/setup-packs` redirects to `#/library/maps`, since the Setup packs page is gone and sharing a pack now happens from the Coilbox hub screen instead.
 >
@@ -113,9 +113,9 @@ Reachable by clicking through the lists above. Not sidebar items, but you can de
 | `#/campaign/:id/:missionId`               | A mission briefing/result                      |
 | `#/campaign-builder/:id`                  | Editing a campaign (advanced)                  |
 | `#/scenario-builder/:id`                  | Editing a scenario (advanced)                  |
-| `#/conquest/:id`                          | A conquest in progress                         |
+| `#/operations/conquest/:id`               | A conquest in progress                         |
 | `#/map-editor/:id`                        | Editing an imported hand-made map. Hidden with `conquest.mapEditor` |
-| `#/warpath/:runId`                        | A Warpath run's node map                       |
+| `#/operations/warpath/:runId`             | A Warpath run's node map                       |
 | `#/lego/open`                             | Opens an archive member in the unit builder (advanced) |
 | `#/lego/:id`                              | Editing a unit in the builder (advanced)       |
 | `#/workshop/:id`                          | Editing one tweak project (advanced)           |

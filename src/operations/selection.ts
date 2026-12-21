@@ -57,16 +57,22 @@ export function writeMode(
  * after the filter. Else the operation in progress that was played most
  * recently. Else the first card of the first group. Undefined when there is no
  * card at all.
+ *
+ * `returning` is the card whose map the player has just left, which the address
+ * does not name when they come back through the top bar's Operations crumb. It
+ * comes before the one played last.
  */
 export function openingOperation(
   groups: readonly OperationGroup[],
   latest: Operation | undefined,
   params: URLSearchParams,
+  returning: string | null = null,
 ): Operation | undefined {
   const cards = groups.flatMap((g) => g.operations);
   const asked = readOpKey(params);
   return (
     cards.find((op) => op.key === asked) ??
+    cards.find((op) => op.key === returning) ??
     cards.find((op) => op.key === latest?.key) ??
     cards[0]
   );

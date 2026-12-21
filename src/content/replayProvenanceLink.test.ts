@@ -10,7 +10,7 @@ describe("provenanceLink", () => {
       nodeId: "n1",
     };
     expect(provenanceLink(p)).toEqual({
-      to: "/conquest/g1?node=n1",
+      to: "/operations/conquest/g1?node=n1",
       label: "Back to conquest map",
     });
   });
@@ -18,7 +18,7 @@ describe("provenanceLink", () => {
   it("links a conquest replay to just the galaxy when there is no node", () => {
     const p: ReplayProvenance = { mode: "conquest", galaxyId: "g1" };
     expect(provenanceLink(p)).toEqual({
-      to: "/conquest/g1",
+      to: "/operations/conquest/g1",
       label: "Back to conquest map",
     });
   });
@@ -26,7 +26,7 @@ describe("provenanceLink", () => {
   it("links a warpath replay to its run with the node preselected", () => {
     const p: ReplayProvenance = { mode: "warpath", runId: "r1", nodeId: "n2" };
     expect(provenanceLink(p)).toEqual({
-      to: "/warpath/r1?node=n2",
+      to: "/operations/warpath/r1?node=n2",
       label: "Back to warpath run",
     });
   });
@@ -34,7 +34,7 @@ describe("provenanceLink", () => {
   it("links a warpath replay to just the run when there is no node", () => {
     const p: ReplayProvenance = { mode: "warpath", runId: "r1" };
     expect(provenanceLink(p)).toEqual({
-      to: "/warpath/r1",
+      to: "/operations/warpath/r1",
       label: "Back to warpath run",
     });
   });
@@ -51,7 +51,7 @@ describe("provenanceLink", () => {
       nodeId: "n 2",
     };
     expect(provenanceLink(p)).toEqual({
-      to: "/warpath/r%201?node=n%202",
+      to: "/operations/warpath/r%201?node=n%202",
       label: "Back to warpath run",
     });
   });

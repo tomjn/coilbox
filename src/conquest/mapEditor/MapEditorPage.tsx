@@ -77,7 +77,9 @@ import { ProblemsButton } from "./ProblemsButton";
 import { editorWording } from "./problemWording";
 import { useMapEditing } from "./useMapEditing";
 
-const BACK = "/conquest";
+/** Back lands on the map's own card on Operations. */
+const operationsBack = (id: string) =>
+  `/operations?op=map:${encodeURIComponent(id)}`;
 
 /** How far an arrow key moves the selected location, in map units, and how far
  * with Shift. */
@@ -129,11 +131,11 @@ function useCampaignParam(): string | null {
 const campaignBack = (campaign: string) =>
   `/campaign-builder/${encodeURIComponent(campaign)}`;
 
-function BackLink() {
+function BackLink({ id }: { id: string }) {
   const campaign = useCampaignParam();
   return (
     <Link
-      to={campaign ? campaignBack(campaign) : BACK}
+      to={campaign ? campaignBack(campaign) : operationsBack(id)}
       className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:underline"
     >
       <ArrowLeft className="size-3.5" aria-hidden />{" "}
@@ -172,12 +174,19 @@ export default function MapEditorPage() {
   }, [id]);
 
   if (!loaded) {
-    return <DetailLoading backTo={campaign ? campaignBack(campaign) : BACK} />;
+    return (
+      <DetailLoading
+        backTo={campaign ? campaignBack(campaign) : operationsBack(id)}
+      />
+    );
   }
   if ("errors" in loaded) {
     return (
       <div className="flex flex-col gap-4 p-4">
-        <PageHeader back={<BackLink />} title={t`This map cannot be edited`} />
+        <PageHeader
+          back={<BackLink id={id} />}
+          title={t`This map cannot be edited`}
+        />
         <MapErrorList errors={loaded.errors} />
       </div>
     );
@@ -466,7 +475,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
   return (
     <div className="flex h-full flex-col gap-3 p-4">
       <PageHeader
-        back={<BackLink />}
+        back={<BackLink id={id} />}
         title={manifest.title}
         actions={
           <>

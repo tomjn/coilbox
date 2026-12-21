@@ -1174,7 +1174,10 @@ describe("no importer outside the two dark routes", () => {
     const forced = [...conquestPlugin.routes, ...runlitePlugin.routes]
       .filter((route) => route.appearance === "dark")
       .map((route) => route.path);
-    expect(forced.sort()).toEqual(["conquest/:id", "warpath/:runId"]);
+    expect(forced.sort()).toEqual([
+      "operations/conquest/:id",
+      "operations/warpath/:runId",
+    ]);
   });
 });
 

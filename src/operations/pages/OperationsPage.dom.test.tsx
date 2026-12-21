@@ -443,7 +443,7 @@ describe("the stage for a conquest", () => {
     expect(stage().getByText(/Reds/)).toBeTruthy();
     expect(stage().getByText(/Blues/)).toBeTruthy();
     expect(buttons()).toEqual(["Continue", "Share", "Abandon"]);
-    expect(href("Continue")).toBe("/conquest/gen-1");
+    expect(href("Continue")).toBe("/operations/conquest/gen-1");
   });
 
   it("reads a save that has no incursion list", () => {
@@ -562,7 +562,7 @@ describe("the stage for a warpath run", () => {
     expect(stage().getByText("Health 30 of 40")).toBeTruthy();
     expect(stage().getByText("Salvage 12")).toBeTruthy();
     expect(buttons()).toEqual(["Continue", "Share", "Abandon"]);
-    expect(href("Continue")).toBe("/warpath/r1");
+    expect(href("Continue")).toBe("/operations/warpath/r1");
   });
 
   it("names the planet of a run across generated land", () => {
@@ -606,7 +606,7 @@ describe("the stage for a hand-made map", () => {
       "Export",
       "Remove",
     ]);
-    expect(href("Start conquest")).toBe("/conquest/m1");
+    expect(href("Start conquest")).toBe("/operations/conquest/m1");
     expect(href("Edit map")).toBe("/map-editor/m1");
   });
 
@@ -743,7 +743,7 @@ describe("the shelf", () => {
     fireEvent.keyDown(document.body, { key: "ArrowRight" });
     fireEvent.keyDown(document.body, { key: "Enter" });
     // Enter pressed Start on the selected card, which opens its map.
-    expect(address()).toBe("/conquest/b");
+    expect(address()).toBe("/operations/conquest/b");
   });
 });
 
@@ -986,7 +986,11 @@ describe("the starts that land on the page", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: "Finish conquest" }),
     );
-    expect(h.recordHub).toHaveBeenCalledWith("item-1", ["g9"], "/conquest/g9");
+    expect(h.recordHub).toHaveBeenCalledWith(
+      "item-1",
+      ["g9"],
+      "/operations/conquest/g9",
+    );
     expect(address()).toBe("/operations?op=conquest%3Ag9");
   });
 });

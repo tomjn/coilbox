@@ -142,7 +142,10 @@ function ConquestSection({ conquest }: { conquest: ConquestSummary }) {
     <section>
       <SectionHeading
         icon={<Orbit className="size-4" />}
-        link={{ to: "/conquest", label: t`Open Conquest` }}
+        link={{
+          to: "/operations?mode=conquest",
+          label: t`Open Conquest`,
+        }}
       >
         <Trans>Conquest</Trans>
       </SectionHeading>
@@ -214,7 +217,10 @@ function WarpathSection({ warpath }: { warpath: WarpathSummary }) {
     <section>
       <SectionHeading
         icon={<Rocket className="size-4" />}
-        link={{ to: "/warpath", label: t`Open Warpath` }}
+        link={{
+          to: "/operations?mode=warpath",
+          label: t`Open Warpath`,
+        }}
       >
         <Trans>Warpath</Trans>
       </SectionHeading>
@@ -287,7 +293,7 @@ function LegacyWarpathCard({
         <Trans>Earlier Warpath runs</Trans>
         {showLink && (
           <Link
-            to="/warpath"
+            to="/operations?mode=warpath"
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
               "ml-auto",
@@ -575,8 +581,12 @@ function StartPoints({
   const links = [
     { to: "/play/skirmish", label: t`a skirmish against AI` },
     { to: "/campaign", label: t`a campaign` },
-    ...(hideConquest ? [] : [{ to: "/conquest", label: t`a Conquest` }]),
-    ...(hideWarpath ? [] : [{ to: "/warpath", label: t`a Warpath run` }]),
+    ...(hideConquest
+      ? []
+      : [{ to: "/operations?mode=conquest", label: t`a Conquest` }]),
+    ...(hideWarpath
+      ? []
+      : [{ to: "/operations?mode=warpath", label: t`a Warpath run` }]),
   ];
   const byLabel = new Map(links.map((l) => [l.label, l]));
   let offset = 0;

@@ -382,7 +382,7 @@ function MissingMapNotice({
           Import it on the{" "}
           <Link
             className="font-medium underline underline-offset-4"
-            to="/conquest"
+            to="/operations"
           >
             Conquest
           </Link>{" "}

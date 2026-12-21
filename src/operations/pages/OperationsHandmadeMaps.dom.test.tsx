@@ -303,7 +303,7 @@ describe("a hand-made map on the Operations page", () => {
       stage()
         .getByRole("link", { name: "Start conquest" })
         .getAttribute("href"),
-    ).toBe("/conquest/sample-two-shores");
+    ).toBe("/operations/conquest/sample-two-shores");
   });
 
   it("is not removed by one click, only by confirming", async () => {

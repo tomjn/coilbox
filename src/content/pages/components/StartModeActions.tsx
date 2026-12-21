@@ -25,6 +25,8 @@ export function StartModeActions({ gameName }: { gameName: string }) {
 
   const withGame = (path: string) =>
     `${path}?game=${encodeURIComponent(gameName)}`;
+  const toOperations = (mode: "conquest" | "warpath") =>
+    navigate(`/operations?game=${encodeURIComponent(gameName)}&mode=${mode}`);
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -33,7 +35,7 @@ export function StartModeActions({ gameName }: { gameName: string }) {
           variant="outline"
           size="sm"
           className="gap-1.5"
-          onClick={() => navigate(withGame("/conquest"))}
+          onClick={() => toOperations("conquest")}
         >
           <Orbit className="size-4" /> <Trans>Start a conquest</Trans>
         </Button>
@@ -43,7 +45,7 @@ export function StartModeActions({ gameName }: { gameName: string }) {
           variant="outline"
           size="sm"
           className="gap-1.5"
-          onClick={() => navigate(withGame("/warpath"))}
+          onClick={() => toOperations("warpath")}
         >
           <Rocket className="size-4" /> <Trans>Start a warpath run</Trans>
         </Button>

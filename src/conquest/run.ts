@@ -135,7 +135,7 @@ export function useConquestBattleRun(
 
   const battle = useBattleRun<ConquestState>({
     launchMode: "conquest",
-    screen: `/conquest/${encodeURIComponent(galaxy.id)}`,
+    screen: `/operations/conquest/${encodeURIComponent(galaxy.id)}`,
     gameRef: conquestGameRef(galaxy, state),
     declinedGameUpdate: state?.declinedGameUpdate,
     onGameChoice,

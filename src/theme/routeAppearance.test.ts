@@ -64,10 +64,10 @@ const FORCED = [
   "operations: dark",
   // The conquest galaxy: a starfield with a HUD over it, which has no light
   // version to draw.
-  "conquest/:id: dark",
+  "operations/conquest/:id: dark",
   // The warpath map: the same starfield through the same renderer, built from a
   // run rather than a galaxy document.
-  "warpath/:runId: dark",
+  "operations/warpath/:runId: dark",
 ];
 
 /** Every route the app declares, each carrying its parents' segments in front. */
