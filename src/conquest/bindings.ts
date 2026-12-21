@@ -162,6 +162,28 @@ export const conquestMapFileImport = defineCommand<
   { file: string; files: string[] }
 >("coilbox-conquest", "conquest_map_file_import");
 
+/**
+ * Keep `image`, a base64 `data:image/...` URI, as the picture for the
+ * operation `key` (`conquest:<id>`, `warpath:<id>` or `map:<id>`). It is
+ * scaled down to fit 2560 by 1440 and stored as JPEG. Throws for any other key.
+ */
+export const operationPictureSave = defineCommand<
+  { key: string; image: string },
+  Record<string, never>
+>("coilbox-conquest", "operation_picture_save");
+
+/** The picture for the operation `key` as a `data:image/jpeg` URI, or null. */
+export const operationPictureRead = defineCommand<
+  { key: string },
+  { picture: string | null }
+>("coilbox-conquest", "operation_picture_read");
+
+/** Delete the picture for the operation `key`. One that is not there is fine. */
+export const operationPictureDelete = defineCommand<
+  { key: string },
+  Record<string, never>
+>("coilbox-conquest", "operation_picture_delete");
+
 /** Delete one file from an imported map. `deleted` is false when it was not there. */
 export const conquestMapFileRemove = defineCommand<
   { id: string; name: string },

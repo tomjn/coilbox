@@ -10,6 +10,9 @@
 //!   - `maps/<id>/`          one folder per imported hand-made map (see `maps`)
 //!   - `map-staging/`        a zip being imported, until the frontend has read it
 //!
+//! The Operations page's pictures are kept in `<data_dir>/operations/pictures/`
+//! (see `pictures`).
+//!
 //! A distribution profile can additionally ship *read-only* galaxies as export
 //! files in the portable `.coilbox/galaxies/` folder; [`conquest_list`] merges
 //! those in as `"bundled"` so they show up without being copied into writable
@@ -19,6 +22,7 @@
 //! `plugin:coilbox-conquest|<cmd>`.
 
 mod maps;
+mod pictures;
 
 use coilbox_portable::valid_id;
 use picoframe_core::CliResult;
@@ -380,6 +384,47 @@ async fn conquest_map_stage_files<R: Runtime>(
     }
 }
 
+/// Operation pictures: `<data_dir>/operations/pictures/` (see `pictures`).
+fn pictures_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
+    Ok(coilbox_portable::data_dir(app)?
+        .join("operations")
+        .join("pictures"))
+}
+
+/// `operation_picture_save` keeps `image`, a base64 `data:` URI of a picture,
+/// as the picture for the operation `key`, scaled down to fit and as JPEG.
+#[tauri::command]
+async fn operation_picture_save<R: Runtime>(
+    app: AppHandle<R>,
+    key: String,
+    image: String,
+) -> CliResult {
+    match pictures_dir(&app).and_then(|dir| pictures::save(&dir, &key, &image)) {
+        Ok(()) => CliResult::ok(json!({})),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `operation_picture_read` gives the picture for the operation `key` as a
+/// `data:image/jpeg` URI, or null when it has none.
+#[tauri::command]
+async fn operation_picture_read<R: Runtime>(app: AppHandle<R>, key: String) -> CliResult {
+    match pictures_dir(&app).and_then(|dir| pictures::read(&dir, &key)) {
+        Ok(picture) => CliResult::ok(json!({ "picture": picture })),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `operation_picture_delete` removes the picture for the operation `key`. One
+/// that is not there is not an error.
+#[tauri::command]
+async fn operation_picture_delete<R: Runtime>(app: AppHandle<R>, key: String) -> CliResult {
+    match pictures_dir(&app).and_then(|dir| pictures::delete(&dir, &key)) {
+        Ok(()) => CliResult::ok(json!({})),
+        Err(e) => CliResult::err(e),
+    }
+}
+
 /// Build the plugin. Registered as `"coilbox-conquest"` (crate name minus the
 /// `tauri-plugin-` prefix); the frontend invokes `plugin:coilbox-conquest|<cmd>`.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
@@ -401,7 +446,10 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             conquest_map_file_remove,
             conquest_map_export,
             conquest_map_files_read,
-            conquest_map_stage_files
+            conquest_map_stage_files,
+            operation_picture_save,
+            operation_picture_read,
+            operation_picture_delete
         ])
         .build()
 }

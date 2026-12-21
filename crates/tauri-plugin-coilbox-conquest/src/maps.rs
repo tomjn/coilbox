@@ -1019,7 +1019,7 @@ const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
 
 /// Standard base64 with padding. The same as `base64_encode` in the campaign
 /// plugin's `images.rs`, copied so this crate needs no new dependency.
-fn base64_encode(input: &[u8]) -> String {
+pub(crate) fn base64_encode(input: &[u8]) -> String {
     let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
     for chunk in input.chunks(3) {
         let b1 = *chunk.get(1).unwrap_or(&0) as u32;
@@ -1045,7 +1045,7 @@ fn base64_encode(input: &[u8]) -> String {
 /// the campaign plugin's decoder this one is strict, because the text comes
 /// from a stranger's file: any other character, a length that is not a whole
 /// number of groups, or padding before the end gives `None`.
-fn base64_decode(text: &str) -> Option<Vec<u8>> {
+pub(crate) fn base64_decode(text: &str) -> Option<Vec<u8>> {
     let bytes = text.as_bytes();
     if !bytes.len().is_multiple_of(4) {
         return None;
