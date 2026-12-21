@@ -253,6 +253,16 @@ export function useContentCardArt(claimed: readonly ContentPick[] = []): void {
  * card art reads, which is the one the setup screen scans.
  */
 export function useMapMinimap(mapName: string | undefined): string | null {
+  return useMapMinimapState(mapName) ?? null;
+}
+
+/**
+ * {@link useMapMinimap}, but `undefined` while the picture is being read, so a
+ * page can tell that from a map that has none (`null`).
+ */
+export function useMapMinimapState(
+  mapName: string | undefined,
+): string | null | undefined {
   const { selected } = useScanTargetSelection();
   const enginePath = selected?.enginePath;
   const dataDir = selected?.rootPath;
@@ -274,5 +284,6 @@ export function useMapMinimap(mapName: string | undefined): string | null {
     };
   }, [key, enginePath, dataDir, mapName]);
 
-  return loaded && loaded.key === key ? loaded.url : null;
+  if (!key) return null;
+  return loaded && loaded.key === key ? loaded.url : undefined;
 }

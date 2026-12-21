@@ -62,6 +62,9 @@ const FORCED = [
   // The Operations page: the selected operation's picture fills it, under the
   // same dark shading as Campaigns, with its text read against that.
   "operations: dark",
+  // The Save games page: the selected save's map fills it, under the same dark
+  // shading as Campaigns, with its text read against that.
+  "play/savegames: dark",
   // The conquest galaxy: a starfield with a HUD over it, which has no light
   // version to draw.
   "conquest/:id: dark",
