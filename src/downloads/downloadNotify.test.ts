@@ -4,6 +4,7 @@ const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
 vi.mock("../notify/notify", () => ({ notify }));
 
 import { withDownloadNotify } from "./downloadNotify";
+import { SourceWalkError } from "./sourceWalk";
 
 describe("withDownloadNotify", () => {
   beforeEach(() => notify.mockClear());
@@ -29,9 +30,52 @@ describe("withDownloadNotify", () => {
     expect(notify).toHaveBeenCalledWith(
       expect.objectContaining({
         level: "error",
-        body: "byar:test",
+        body: "byar:test: disk full",
         to: "/library/downloads",
       }),
+    );
+  });
+
+  it("gives the first reason and the count when several sources failed", async () => {
+    const boom = new SourceWalkError("No source could provide it.", null, [
+      "rapid: not found",
+      "mirror: HTTP status 404",
+      "torrent: no peers",
+    ]);
+    const wrapped = withDownloadNotify(
+      vi.fn().mockRejectedValue(boom),
+      (a: { tag: string }) => a.tag,
+    );
+    await expect(wrapped({ tag: "byar:test" })).rejects.toBe(boom);
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: "byar:test: rapid: not found (3 sources failed)",
+      }),
+    );
+  });
+
+  it("gives the reason alone when one source failed", async () => {
+    const boom = new SourceWalkError("Every source failed.", null, [
+      "rapid: not found",
+    ]);
+    const wrapped = withDownloadNotify(
+      vi.fn().mockRejectedValue(boom),
+      (a: { tag: string }) => a.tag,
+    );
+    await expect(wrapped({ tag: "byar:test" })).rejects.toBe(boom);
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({ body: "byar:test: rapid: not found" }),
+    );
+  });
+
+  it("describes an error that is not an Error", async () => {
+    const wrapped = withDownloadNotify(
+      vi.fn().mockRejectedValue("disk full"),
+      (a: { tag: string }) => a.tag,
+    );
+    await expect(wrapped({ tag: "byar:test" })).rejects.toBe("disk full");
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({ body: "byar:test: disk full" }),
     );
   });
 

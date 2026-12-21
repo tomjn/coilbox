@@ -436,6 +436,10 @@ msgstr "“{trimmed}”——可在单人游戏 → 预设中再次游玩。"
 msgid "({0} of factory time)"
 msgstr ""
 
+#: src/downloads/downloadNotify.ts
+msgid "({count} sources failed)"
+msgstr ""
+
 #: src/workshop/inPlace.ts
 #, fuzzy
 msgid "({file}, line {line})"

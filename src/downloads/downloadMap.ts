@@ -334,6 +334,7 @@ async function downloadMapAnySourceImpl(opts: {
   throw new SourceWalkError(
     t`No source could provide "${mapName}". ${errors}`,
     null,
+    log.errors,
   );
 }
 
