@@ -20,6 +20,9 @@ const COMMANDS: &[&str] = &[
     "conquest_map_export",
     "conquest_map_files_read",
     "conquest_map_stage_files",
+    "operation_picture_save",
+    "operation_picture_read",
+    "operation_picture_delete",
 ];
 
 fn main() {

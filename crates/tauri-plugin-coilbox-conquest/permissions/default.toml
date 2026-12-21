@@ -1,7 +1,7 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Allows the conquest plugin's galaxy storage, run-state and hand-made map commands."
+description = "Allows the conquest plugin's galaxy storage, run-state, hand-made map and operation picture commands."
 permissions = [
   "allow-conquest-list",
   "allow-conquest-save",
@@ -20,4 +20,7 @@ permissions = [
   "allow-conquest-map-export",
   "allow-conquest-map-files-read",
   "allow-conquest-map-stage-files",
+  "allow-operation-picture-save",
+  "allow-operation-picture-read",
+  "allow-operation-picture-delete",
 ]
