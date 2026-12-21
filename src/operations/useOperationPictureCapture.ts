@@ -72,10 +72,29 @@ async function take({ key, capture, onlyIfMissing }: Job): Promise<boolean> {
 }
 
 /**
+ * How long {@link startOperationPicture}'s keep function waits for the drawing
+ * of the picture, counted from the call. A limit, because the drawing is the one
+ * step that can hang: the view waits for its scene to be built, and a view that
+ * never builds never answers. The save after it is two Tauri commands that
+ * settle, so it is waited for in full and carries no limit.
+ *
+ * Measured in a portable instance with the window hidden, over twelve Begins
+ * (three each on a globe Cities map, a flat Cities map, a Galaxy map and a
+ * warpath on Cities). The drawing, from pressing Begin to the picture in hand,
+ * took 53, 73 and 77 ms (globe), 46, 66 and 77 ms (flat), 26, 31 and 33 ms
+ * (Galaxy) and 295, 295 and 492 ms (warpath). The slowest was 492 ms. The save
+ * took 201 to 654 ms and the call is made after the map is saved, so the
+ * drawing has had a head start. 2000 ms is a little over four times the slowest
+ * drawing. The map page takes a picture itself when this one is not kept.
+ */
+export const PICTURE_DRAW_WAIT_MS = 2000;
+
+/**
  * Start drawing a picture of `capture` now, for an operation that is not saved
  * yet. The returned function keeps it as the picture for the operation `key`
- * once that is known, and waits for the drawing if it is still going. Neither
- * ever rejects: a picture that cannot be had is logged, and the map page takes
+ * once that is known. It waits for the drawing for up to
+ * {@link PICTURE_DRAW_WAIT_MS}, and for the save for as long as it takes. It
+ * never rejects: a picture that cannot be had is logged, and the map page takes
  * one when it opens without one.
  */
 export function startOperationPicture(
@@ -88,11 +107,19 @@ export function startOperationPicture(
       return null;
     });
   return async (key) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const image = await drawn;
+      const image = await Promise.race([
+        drawn,
+        new Promise<null>((resolve) => {
+          timer = setTimeout(() => resolve(null), PICTURE_DRAW_WAIT_MS);
+        }),
+      ]);
       if (image) await saveOperationPicture(key, image);
     } catch (e) {
       console.warn(`operations: no picture for ${key}`, e);
+    } finally {
+      clearTimeout(timer);
     }
   };
 }

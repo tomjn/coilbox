@@ -50,30 +50,6 @@ type Source = "generate" | "play" | "draw";
 const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 /**
- * How long Begin waits for the preview's picture to be saved before it opens
- * the map. A choice, not a measurement: long enough for a normal save, short
- * enough that a slow one never holds the player on the page. The map page
- * takes a picture itself when it opens without one.
- */
-const PICTURE_WAIT_MS = 2000;
-
-/** Wait for `saving`, but never for longer than `ms`. It never rejects. */
-async function waitUpTo(
-  saving: Promise<void> | undefined,
-  ms: number,
-): Promise<void> {
-  if (!saving) return;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  await Promise.race([
-    saving.catch(() => {}),
-    new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, ms);
-    }),
-  ]);
-  clearTimeout(timer);
-}
-
-/**
  * New operation (issue #6369): every option of a conquest or a warpath on the
  * left and a 3D preview of the map they make filling the rest. Begin makes the
  * map, starts the conquest or run and opens it, in one step. The Generate a map
@@ -252,7 +228,7 @@ export default function NewOperationPage() {
     }
     // Saved before the map page opens, so its own first-open read finds this
     // picture and does not race the save.
-    await waitUpTo(keep?.(`conquest:${doc.id}`), PICTURE_WAIT_MS);
+    await keep?.(`conquest:${doc.id}`);
     navigate(`/operations/conquest/${encodeURIComponent(doc.id)}`);
   };
 
@@ -270,7 +246,7 @@ export default function NewOperationPage() {
       return;
     }
     sg.remember(game);
-    await waitUpTo(keep?.(`warpath:${runId}`), PICTURE_WAIT_MS);
+    await keep?.(`warpath:${runId}`);
     navigate(`/operations/warpath/${encodeURIComponent(runId)}`);
   };
 
