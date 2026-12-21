@@ -14994,7 +14994,7 @@ msgstr "Coilbox cannot tell whether these games load it too: {0}"
 msgid "Coilbox cannot write {label} into the game's own file"
 msgstr "Coilbox cannot write {label} into the game's own file"
 
-#: src/challenge/ImportChallengeForm.tsx
+#: src/challenge/pickChallengeFile.ts
 #: src/conquest/pages/components/ConquestShare.tsx
 #: src/runlite/pages/components/RunShare.tsx
 msgid "Coilbox challenge"
@@ -16134,10 +16134,6 @@ msgstr "Conquest"
 #: src/play/PlayProvider.tsx
 msgid "Conquest battle"
 msgstr "Conquest battle"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Conquest challenge"
-msgstr "Conquest challenge"
 
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Conquest lost"
@@ -23090,7 +23086,7 @@ msgstr "Hand them over"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/components/MapExport.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 msgid "Hand-made map"
 msgstr "Hand-made map"
 
@@ -24372,7 +24368,7 @@ msgstr "Impact sound volume (underwater)"
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
-#: src/operations/pages/components/ImportMenu.tsx
+#: src/operations/pages/OperationsPage.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ScenarioImportButton.tsx
@@ -24408,6 +24404,10 @@ msgstr "Import a blueprint"
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "Import a clip"
 msgstr "Import a clip"
+
+#: src/operations/pages/components/ImportForm.tsx
+msgid "Import a map zip…"
+msgstr "Import a map zip…"
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Import a model file"
@@ -24458,8 +24458,7 @@ msgid "Import captions"
 msgstr "Import captions"
 
 #: src/challenge/ChallengeCodeInput.tsx
-#: src/challenge/ImportChallengeForm.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/challenge/pickChallengeFile.ts
 msgid "Import challenge"
 msgstr "Import challenge"
 
@@ -24489,7 +24488,7 @@ msgid "Import keymap"
 msgstr "Import keymap"
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 msgid "Import map"
 msgstr "Import map"
 
@@ -27691,10 +27690,6 @@ msgstr "Map thumbnails, game headers, unit icons and branding art. Coilbox makes
 #: src/content/pages/components/ReplayMapCard.tsx
 msgid "Map view"
 msgstr "Map view"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Map zip"
-msgstr "Map zip"
 
 #: src/content/pages/ReplaysPage.tsx
 msgid "Map: {mapFilter}"
@@ -47652,13 +47647,13 @@ msgstr "This challenge code was made by a newer version of coilbox."
 msgid "This challenge is a Warpath run on the hand-made map \"{mapTitle}\", and the copy installed here has no Warpath start and goal, so the challenge was not started."
 msgstr "This challenge is a Warpath run on the hand-made map \"{mapTitle}\", and the copy installed here has no Warpath start and goal, so the challenge was not started."
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Conquest, which is not available here."
-msgstr "This challenge is for Conquest, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Conquest, and this copy of coilbox does not offer Conquest."
+msgstr "This challenge is for Conquest, and this copy of coilbox does not offer Conquest."
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Warpath, which is not available here."
-msgstr "This challenge is for Warpath, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Warpath, and this copy of coilbox does not offer Warpath."
+msgstr "This challenge is for Warpath, and this copy of coilbox does not offer Warpath."
 
 #: src/runlite/challenge.ts
 msgid "This challenge is played on a map this install cannot find or rebuild."
@@ -51701,10 +51696,6 @@ msgstr "Warpath and Galactic Conquest"
 #: src/play/PlayProvider.tsx
 msgid "Warpath battle"
 msgstr "Warpath battle"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Warpath challenge"
-msgstr "Warpath challenge"
 
 #: src/operations/pages/components/OperationActions.tsx
 #: src/operations/pages/components/OperationStage.tsx

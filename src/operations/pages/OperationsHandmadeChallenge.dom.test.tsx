@@ -19,6 +19,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   decodeConquestImport,
+  encodeHandmadeChallenge,
   type HandmadeConquestChallengeSettings,
   isHandmadeChallenge,
 } from "../../conquest/handmade/challenge";
@@ -344,28 +345,32 @@ const stageEl = () =>
   screen.getByRole("heading", { level: 2 }).closest("section") as HTMLElement;
 const stage = () => within(stageEl());
 
-function openMenu(name: string | RegExp) {
-  fireEvent.keyDown(screen.getByRole("button", { name }), { key: "Enter" });
-}
-
 /** Replace the page with the drawer it last opened, as the app shows it. */
 function showDrawer() {
   cleanup();
   renderIn(h.drawerContent as ReactNode);
 }
 
-/** Open the import drawer and hand back what the page gave the shared form. */
-function openImport() {
+/**
+ * Open the Import drawer, paste a code for a conquest on the hand-made map, and
+ * hand back what the page gave the shared form once the drawer chose the
+ * conquest importer for it.
+ */
+async function openImport() {
   show();
-  openMenu("Import");
-  fireEvent.click(screen.getByRole("menuitem", { name: "Conquest challenge" }));
+  fireEvent.click(screen.getByRole("button", { name: "Import" }));
   showDrawer();
+  fireEvent.change(screen.getByRole("textbox"), {
+    target: { value: encodeHandmadeChallenge(mapDoc()) },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Import challenge" }));
+  await waitFor(() => expect(h.form).not.toBeNull());
   if (!h.form) throw new Error("the import form did not render");
   return h.form;
 }
 
 async function refusal(settings: unknown = CHALLENGE): Promise<string> {
-  const form = openImport();
+  const form = await openImport();
   try {
     await form.finish(settings);
   } catch (e) {
@@ -430,7 +435,7 @@ describe("sharing a conquest on a hand-made map", () => {
 
 describe("importing a challenge made on a hand-made map", () => {
   it("opens the installed map with the challenge waiting on it, and saves no map", async () => {
-    const form = openImport();
+    const form = await openImport();
     const { id, doc } = await form.finish(CHALLENGE);
 
     expect(id).toBe(ID);
@@ -440,13 +445,15 @@ describe("importing a challenge made on a hand-made map", () => {
 
     form.onImported(id);
     await waitFor(() =>
-      expect(h.navigate).toHaveBeenCalledWith("/conquest/two-shores"),
+      expect(h.navigate).toHaveBeenCalledWith(
+        "/operations?op=map%3Atwo-shores",
+      ),
     );
   });
 
   it("counts a named battle map this install lacks as substituted", async () => {
     h.installedMaps = [{ name: "Another", width: 8, height: 8 }];
-    const form = openImport();
+    const form = await openImport();
     const { doc } = await form.finish(CHALLENGE);
     expect(form.countSubstitutedMaps(doc)).toBe(1);
   });
@@ -509,8 +516,8 @@ describe("importing a challenge made on a hand-made map", () => {
     expect(heldHandmadeChallenge(ID)).toBeUndefined();
   });
 
-  it("reads a code that names a hand-made map as one", () => {
-    const form = openImport();
+  it("reads a code that names a hand-made map as one", async () => {
+    const form = await openImport();
     expect(form.decode("not a code")).toMatchObject({ ok: false });
     expect(form.decode).toBe(decodeConquestImport);
   });
