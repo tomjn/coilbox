@@ -42,3 +42,9 @@ Each widget that coilbox can update has an Auto-update switch in its row. It is 
 With it on, coilbox updates the widget as soon as it finds a new version. The row then says "Updated automatically on" with the date and time, until you next update it yourself. Coilbox still keeps a backup, but does not show a notice for it.
 
 Auto-update never replaces a widget you have edited, or takes a new version that starts giving orders to units. In those cases the widget waits with Update available until you press Update and agree.
+
+## Coilbox's save widget
+
+Coilbox has its own widget that makes Ctrl+Shift+F8 save the game. Most games do nothing when you press that key. With the widget, the key saves the game, named after the map, the date and the time. Typing /savegame in the game's chat does the same.
+
+Add it from Play > Save games with Add save keybind Ctrl + Shift + F8. It goes into the content folder of your preferred engine. A game that does not load widgets you add yourself will not load it either. See [Load a saved game](singleplayer.md#load-a-saved-game).
