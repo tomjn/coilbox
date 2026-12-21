@@ -1316,6 +1316,11 @@ msgstr ""
 msgid "{0, plural, other {# archives}}"
 msgstr ""
 
+#. placeholder {0}: skin ?? "galaxy"
+#: src/conquest/mapStyle.ts
+msgid "{0, select, galaxy {{count} systems} theatre {{count} locations} cities {{count} cities} territories {{count} provinces} other {{count} locations}}"
+msgstr ""
+
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
 msgid "{0, select, win {You won your last game against {aiName} {at}. Try {suggested}?} other {You lost your last game against {aiName} {at}. Try {suggested}?}}"
@@ -3650,6 +3655,10 @@ msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
+msgstr ""
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "{ly} ly"
 msgstr ""
 
 #: src/content/pages/components/ReplayArmies.tsx
@@ -14535,6 +14544,10 @@ msgstr ""
 msgid "Circling the unit"
 msgstr ""
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Cities"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 msgid "Cities (roads across generated land)"
 msgstr ""
@@ -15730,6 +15743,10 @@ msgstr ""
 
 #: src/workshop/explosionGenerators.ts
 msgid "colormap, held as one constant colour."
+msgstr ""
+
+#: src/conquest/unlocks.ts
+msgid "Colossal"
 msgstr ""
 
 #: src/campaign/pages/components/CampaignCast.tsx
@@ -22333,6 +22350,7 @@ msgid "Gain a field upgrade"
 msgstr ""
 
 #: src/conquest/index.ts
+#: src/conquest/pages/components/PictureFields.tsx
 msgid "Galaxy"
 msgstr ""
 
@@ -24421,6 +24439,10 @@ msgstr ""
 msgid "Images"
 msgstr ""
 
+#: src/conquest/unlocks.ts
+msgid "Immense"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "Impact effect"
@@ -26081,6 +26103,7 @@ msgstr ""
 msgid "Lap ends"
 msgstr ""
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 msgid "Large"
 msgstr ""
@@ -27759,6 +27782,7 @@ msgid "map side graphic"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/play/pages/components/MapCard.tsx
 msgid "Map size"
 msgstr ""
@@ -27768,6 +27792,8 @@ msgid "Map sizes"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/MapShapePictureFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 msgid "Map style"
 msgstr ""
@@ -28194,6 +28220,7 @@ msgstr ""
 msgid "median {median}"
 msgstr ""
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 msgid "Medium"
 msgstr ""
@@ -35023,8 +35050,8 @@ msgid "Plane colour"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 msgid "Planet"
 msgstr ""
 
@@ -36182,6 +36209,7 @@ msgid "radius {radius} elmos"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 msgid "Radius from Sol"
 msgstr ""
 
@@ -40900,6 +40928,7 @@ msgid "Shadows, water, particles and anti-aliasing."
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -42007,6 +42036,7 @@ msgstr ""
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr ""
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 msgid "Small"
 msgstr ""
@@ -42470,6 +42500,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "Spots, largest gap"
+msgstr ""
+
+#: src/conquest/unlocks.ts
+msgid "Sprawling"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -43420,6 +43454,7 @@ msgid "Supports {supportedConditions} of {conditionCount} conditions and {suppor
 msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/conquest/pages/components/planetOptions.tsx
 msgid "Surprise me"
 msgstr ""
@@ -43920,6 +43955,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "terrain-type index per pixel"
+msgstr ""
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Territories"
 msgstr ""
 
 #: src/conquest/mapStyle.ts
@@ -47430,6 +47469,10 @@ msgstr ""
 msgid "The wreck's feature file there has been changed since coilbox wrote it, or coilbox did not write it, so it has been left alone."
 msgstr ""
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Theatre"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 msgid "Theatre (flat chart)"
 msgstr ""
@@ -49340,6 +49383,10 @@ msgstr ""
 
 #: src/lego/animPresets.ts
 msgid "Tips the body a little away from the shot each time a weapon fires, and eases it level again."
+msgstr ""
+
+#: src/conquest/unlocks.ts
+msgid "Titanic"
 msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
@@ -51472,6 +51519,10 @@ msgstr ""
 msgid "Variety"
 msgstr ""
 
+#: src/conquest/unlocks.ts
+msgid "Vast"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Vegetation map (-v)"
 msgstr ""
@@ -53183,8 +53234,8 @@ msgid "workshop"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 msgid "World"
 msgstr ""
 
