@@ -46302,6 +46302,7 @@ msgstr "Résultat détecté depuis la rediffusion."
 msgid "Results"
 msgstr ""
 
+#: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
@@ -47255,6 +47256,10 @@ msgstr "Enregistré depuis le sol en jeu avec le widget Coilbox, sur le moteur {
 #, fuzzy
 msgid "Saved from the ground in game with the coilbox widget."
 msgstr "Enregistré depuis le sol en jeu avec le widget Coilbox."
+
+#: src/home/continue.ts
+msgid "Saved game"
+msgstr ""
 
 #: src/play/pages/components/saves/SaveShelf.tsx
 msgid "Saved games"
@@ -62465,8 +62470,8 @@ msgstr "Regardée"
 msgid "Watches how many units are standing in a zone against the count you set."
 msgstr "Surveille combien d’unités se trouvent dans une zone par rapport au nombre défini."
 
-#: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
+#: src/play/saveFacts.ts
 msgid "Watching"
 msgstr ""
 

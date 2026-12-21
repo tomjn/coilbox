@@ -3,8 +3,10 @@
  * script (issue #6379). Pure, so the stage and the cards read it the same way.
  */
 
+import { t } from "@lingui/core/macro";
 import type { SaveSide } from "../content/bindings";
 import { formatDateTime } from "../lib/format";
+import { timeInShort } from "./saveTime";
 
 /** The colour of a side the script gives none, which the reader fills in. */
 export const NO_SIDE_COLOUR = "rgb(128, 128, 128)";
@@ -90,6 +92,27 @@ export function capSides(
     shown.push(take);
   }
   return { shown, more };
+}
+
+/**
+ * The parts of the line under a card's title: the faction played, or Watching
+ * for a game the player only watched, then the time played. A part the save
+ * cannot give is left out, so a card has up to two.
+ */
+export function saveLine(
+  save: { sides: readonly SaveSide[]; youTeam?: number },
+  seconds: number | undefined,
+): string[] {
+  const facts = saveFacts(save);
+  const who =
+    facts.kind === "played"
+      ? sideLabel(facts.you)
+      : facts.kind === "watched"
+        ? t`Watching`
+        : "";
+  return [who, seconds === undefined ? "" : timeInShort(seconds)].filter(
+    Boolean,
+  );
 }
 
 /** When the save was written, or nothing when the file gives no time. */

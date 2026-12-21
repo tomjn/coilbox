@@ -38460,6 +38460,7 @@ msgstr ""
 msgid "Results"
 msgstr ""
 
+#: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "Resume"
@@ -39244,6 +39245,10 @@ msgstr ""
 
 #: src/blueprint/library.ts
 msgid "Saved from the ground in game with the coilbox widget."
+msgstr ""
+
+#: src/home/continue.ts
+msgid "Saved game"
 msgstr ""
 
 #: src/play/pages/components/saves/SaveShelf.tsx
@@ -51931,8 +51936,8 @@ msgstr ""
 msgid "Watches how many units are standing in a zone against the count you set."
 msgstr ""
 
-#: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
+#: src/play/saveFacts.ts
 msgid "Watching"
 msgstr ""
 
