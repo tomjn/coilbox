@@ -17367,6 +17367,10 @@ msgstr "Custom"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Custom map"
+msgstr "Custom map"
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -29532,10 +29536,6 @@ msgstr "New line"
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "New login"
 msgstr "New login"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr "New map"
 
 #: src/content/libraryMaps.ts
 msgid "New maps"
