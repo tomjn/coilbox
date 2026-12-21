@@ -338,21 +338,21 @@ Begin warpath creates the run and opens it, as `RunSetupForm` does today.
 
 ## Issues
 
-Each is one pull request against `main`. The order is the build order, and the app works after each one.
+Each is one pull request against `main`, in milestone 130. The order is the build order, and the app works after each one.
 
-1. Build the list of operations from maps, conquests, runs and hand-made maps, with groups by game and the rule that leaves a campaign's map off. Size M.
-2. Name a generated conquest after the player's capital. Size S.
-3. Let the map view hand back a picture of what it draws. Size M.
-4. Store a picture for each operation: save, read and delete. Size M.
-5. Take an operation's picture when its map opens and after each turn or node. Size M. Needs 3 and 4.
-6. The Operations page: stage, switcher, filters and shelf, the sidebar item, the two list routes redirected, and each mode hidden by its profile id. New operation opens today's two drawers. Size L. Needs 1, 2 and 4.
-7. Move the two map pages under `/operations`, redirect the old addresses, and point every link at the new ones. Size M. Needs 6.
-8. Home: one Operations card with the latest operation's picture, and one resume card. Size M. Needs 6.
-9. Take pictures for operations that have none, from the Operations page. Size M. Needs 5 and 6.
-10. One Import button for challenge codes of either mode and for map zips. Size S. Needs 6.
-11. The New operation page: the source, game and mode choices, every option from the two drawers, a 3D preview, and Begin starting a conquest directly. Size L. Needs 3 and 6.
-12. New operation: choose map style, planet, world, shape and size by picture. Size M. Needs 11.
-13. Docs and screenshots. Size S. Needs 7 to 12.
+1. #6359. Build the list of operations from maps, conquests, runs and hand-made maps, with groups by game and the rule that leaves a campaign's map off. Size M.
+2. #6360. Name a generated conquest after the player's capital. Size S.
+3. #6361. Let the map view hand back a picture of what it draws. Size M.
+4. #6362. Store a picture for each operation: save, read and delete. Size M.
+5. #6363. Take an operation's picture when its map opens and after each turn or node. Size M. Needs 3 and 4.
+6. #6364. The Operations page: stage, switcher, filters and shelf, the sidebar item, the two list routes redirected, and each mode hidden by its profile id. New operation opens today's two drawers. Size L. Needs 1, 2 and 4.
+7. #6365. Move the two map pages under `/operations`, redirect the old addresses, and point every link at the new ones. Size M. Needs 6.
+8. #6366. Home: one Operations card with the latest operation's picture, and one resume card. Size M. Needs 6.
+9. #6367. Take pictures for operations that have none, from the Operations page. Size M. Needs 5 and 6.
+10. #6368. One Import button for challenge codes of either mode and for map zips. Size S. Needs 6.
+11. #6369. The New operation page: the source, game and mode choices, every option from the two drawers, a 3D preview, and Begin starting a conquest directly. Size L. Needs 3 and 6.
+12. #6370. New operation: choose map style, planet, world, shape and size by picture. Size M. Needs 11.
+13. #6371. Docs and screenshots. Size S. Needs 7 to 12.
 
 ## Left to the builder
 
