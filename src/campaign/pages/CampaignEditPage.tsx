@@ -616,6 +616,17 @@ export default function CampaignEditPage() {
     navigate(missionId ? `${to}/${encodeURIComponent(missionId)}` : to);
   };
 
+  /** Open the map editor on a map once the campaign on disk names it. A
+   *  refused write stays put for the same reason as in `openPreview`. */
+  const openMapEditor = async (mapId: string) => {
+    writeNow();
+    await saver.current?.settled();
+    if (writeFailed.current) return;
+    navigate(
+      `/map-editor/${encodeURIComponent(mapId)}?campaign=${encodeURIComponent(campaign.id)}`,
+    );
+  };
+
   /** Apply a change to the document as it is now, then persist it. */
   const changeLatest = async (change: (c: Campaign) => Campaign) => {
     if (latest.current) await persist(change(latest.current));
@@ -959,6 +970,8 @@ export default function CampaignEditPage() {
         campaign={campaign}
         map={map}
         onChange={changeLatest}
+        presetGame={presetGame}
+        onOpenEditor={openMapEditor}
       />
 
       <section className="flex flex-col gap-2">

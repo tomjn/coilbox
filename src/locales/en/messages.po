@@ -2671,6 +2671,10 @@ msgstr "{first} and {second}"
 msgid "{first} or {last}"
 msgstr "{first} or {last}"
 
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "{first} to {second}"
+msgstr "{first} to {second}"
+
 #: src/blueprint/pack.ts
 msgid "{first}, and {second}"
 msgstr "{first}, and {second}"
@@ -8649,6 +8653,10 @@ msgstr "A vote names you"
 msgid "a Warpath run"
 msgstr "a Warpath run"
 
+#: src/conquest/mapEditor/problemWording.ts
+msgid "A Warpath run cannot get from the start \"{start}\" to the goal \"{goal}\". Join them with the Link tool."
+msgstr "A Warpath run cannot get from the start \"{start}\" to the goal \"{goal}\". Join them with the Link tool."
+
 #: src/conquest/handmade/read.ts
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with a crossing or a road in {MANIFEST_FILE}, or paint the land between them so it touches."
 msgstr "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with a crossing or a road in {MANIFEST_FILE}, or paint the land between them so it touches."
@@ -11533,6 +11541,7 @@ msgstr "Back to all packs"
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "Back to campaign"
 msgstr "Back to campaign"
 
@@ -12247,6 +12256,10 @@ msgstr "Block a domain…"
 msgid "Block domain"
 msgstr "Block domain"
 
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Blocked"
+msgstr "Blocked"
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 msgid "Blocker"
 msgstr "Blocker"
@@ -12391,6 +12404,10 @@ msgstr "Bonus"
 #: src/play/pages/components/ParticipantsTable.tsx
 msgid "Bonus for every AI"
 msgstr "Bonus for every AI"
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Border"
+msgstr "Border"
 
 #: src/content/engineSettingText.ts
 msgid "Borderless window"
@@ -17281,6 +17298,10 @@ msgstr "Critical"
 msgid "Cross a forward-only map once — fight, take rewards, grow your build, and reach the warlord before your health runs out. Win or die, then set out again."
 msgstr "Cross a forward-only map once — fight, take rewards, grow your build, and reach the warlord before your health runs out. Win or die, then set out again."
 
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Crossing"
+msgstr "Crossing"
+
 #: src/lego/targetMotion.ts
 msgid "Crossing in front"
 msgstr "Crossing in front"
@@ -17367,6 +17388,8 @@ msgstr "Custom"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr "Custom map"
@@ -19463,6 +19486,10 @@ msgstr "Edit keys"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Edit keys for {actionName}"
 msgstr "Edit keys for {actionName}"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
+msgstr "Edit map"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Edit mission: {missionTitle}"
@@ -25780,6 +25807,7 @@ msgstr "Killed for each metal"
 msgid "Kills"
 msgstr "Kills"
 
+#: src/conquest/mapEditor/LinkPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
@@ -26516,6 +26544,15 @@ msgstr "Line {line}, column {column}: {raw}"
 #: src/content/unitFieldNotes.ts
 msgid "Line of sight"
 msgstr "Line of sight"
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Link"
+msgstr "Link"
+
+#: src/conquest/mapEditor/MapStage.tsx
+msgid "Link between {first} and {second}"
+msgstr "Link between {first} and {second}"
 
 #: src/deeplink/copyLink.ts
 #: src/hub/pages/ItemPage.tsx
@@ -31601,6 +31638,10 @@ msgstr "not"
 #: src/campaign/pages/components/CampaignAccentField.tsx
 msgid "Not a colour: {accent}"
 msgstr "Not a colour: {accent}"
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Not a link"
+msgstr "Not a link"
 
 #: src/play/presetRecord.ts
 msgid "Not a new best on {name}. This win was {slower} slower than {best}."
@@ -37135,6 +37176,7 @@ msgstr "Remixed from"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
+#: src/conquest/mapEditor/LinkPanel.tsx
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/CompatMode.tsx
 #: src/content/pages/components/FolderRow.tsx
@@ -38363,6 +38405,10 @@ msgstr "Rings"
 #: src/lego/sphereShape.ts
 msgid "Rings must be a whole number, 2 or more."
 msgstr "Rings must be a whole number, 2 or more."
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Road"
+msgstr "Road"
 
 #: src/lego/vehiclePlans.ts
 msgid "Road wheels a side"
@@ -45555,6 +45601,10 @@ msgstr "The lobby says the host is at {ip}, which points back at your own machin
 msgid "The lobby would not issue another one. The game carries on, but if the relay has to reconnect everybody will be dropped. Host again when you can."
 msgstr "The lobby would not issue another one. The game carries on, but if the relay has to reconnect everybody will be dropped. Host again when you can."
 
+#: src/conquest/mapEditor/problemWording.ts
+msgid "The location \"{name}\" cannot be reached from the rest of the map. Join it to another location with the Link tool."
+msgstr "The location \"{name}\" cannot be reached from the rest of the map. Join it to another location with the Link tool."
+
 #: src/conquest/handmade/read.ts
 msgid "The location {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a road or a crossing to it in {MANIFEST_FILE}."
 msgstr "The location {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a road or a crossing to it in {MANIFEST_FILE}."
@@ -46606,6 +46656,10 @@ msgstr "the spool is not JSON: {detail}"
 #: src/blueprint/widget.ts
 msgid "the spool is version {found}, and this coilbox reads version {VERSION}"
 msgstr "the spool is version {found}, and this coilbox reads version {VERSION}"
+
+#: src/conquest/mapEditor/problemWording.ts
+msgid "The star \"{name}\" cannot be reached from the rest of the map. Join it to another star with the Link tool."
+msgstr "The star \"{name}\" cannot be reached from the rest of the map. Join it to another star with the Link tool."
 
 #: src/conquest/handmade/read.ts
 msgid "The star {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a lane in {MANIFEST_FILE}."

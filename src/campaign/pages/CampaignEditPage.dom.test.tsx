@@ -93,7 +93,10 @@ vi.mock("@/play/presets", () => ({
   useSkirmishPresets: () => ({ presets: [] }),
 }));
 vi.mock("@/play/config", () => ({ usePreferredTarget: () => ({}) }));
-vi.mock("@/content/config", () => ({ useUnitsyncThumbnails }));
+vi.mock("@/content/config", () => ({
+  useUnitsyncThumbnails,
+  useUnitsyncScan: () => ({ data: undefined }),
+}));
 // Both reach for stored media through the coilbox:// protocol, which a test has
 // no business standing up, and neither is part of removing a mission.
 // The field itself reaches for stored media through the coilbox:// protocol,

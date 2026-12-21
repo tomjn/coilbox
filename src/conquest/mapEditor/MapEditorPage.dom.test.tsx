@@ -31,6 +31,7 @@ const h = vi.hoisted(() => ({
   imageSize: vi.fn(),
   forEditing: vi.fn(),
   refreshMaps: vi.fn(),
+  otherGame: false,
 }));
 
 vi.mock("../bindings", () => ({
@@ -68,6 +69,15 @@ vi.mock("../../content/config", () => ({
           info: { shortname: "TG", version: "1.0" },
           primaryArchive: { name: "tg.sdz" },
         },
+        ...(h.otherGame
+          ? [
+              {
+                name: "Other Game 2.0",
+                info: { shortname: "OG", version: "2.0" },
+                primaryArchive: { name: "og.sdz" },
+              },
+            ]
+          : []),
       ],
     },
   }),
@@ -112,6 +122,7 @@ const lastSaved = () =>
 
 beforeEach(() => {
   h.calls = [];
+  h.otherGame = false;
   for (const mock of [
     h.list,
     h.create,
@@ -284,16 +295,18 @@ describe("editing a map", () => {
   });
 
   describe("the problems drawer", () => {
-    const UNREACHABLE = "The star Location 1 cannot be reached.";
+    // The editor words this problem for the Link tool, whatever the reader said.
+    const UNREACHABLE =
+      'The star "Location 1" cannot be reached from the rest of the map. Join it to another star with the Link tool.';
     const problemsReading = (messages: string[]) => ({
       parts: {
         nodes: [],
         links: [],
         blockedBorders: [],
-        errors: messages.map((message) => ({
+        errors: messages.map((message, i) => ({
           code: "unreachable",
-          id: "loc-1",
-          name: "Location 1",
+          id: `loc-${i + 1}`,
+          name: `Location ${i + 1}`,
           message,
         })),
         warnings: [],
@@ -309,7 +322,7 @@ describe("editing a map", () => {
     });
 
     it("shows the number of problems on the button", async () => {
-      h.forEditing.mockResolvedValue(problemsReading([UNREACHABLE, "Two."]));
+      h.forEditing.mockResolvedValue(problemsReading(["One.", "Two."]));
       await openStarmap();
       const button = (await screen.findByRole("button", {
         name: "Problems: 2",
@@ -609,5 +622,341 @@ describe("locations", () => {
       });
       expect(screen.getByRole("spinbutton", { name: "X" })).toBeTruthy();
     });
+  });
+
+  describe("links", () => {
+    type Pairs = [string, string][];
+    const linkButton = (a: string, b: string) =>
+      screen.getByRole("button", { name: `Link between ${a} and ${b}` });
+    const tool = (name: string) => screen.getByRole("radio", { name });
+    const saved = () => lastSaved() as Record<string, Pairs>;
+
+    /** North and south touch and form the only border. East and the island
+     * touch nothing. */
+    async function openLand(over: Partial<ResolvedManifest> = {}) {
+      const land = startingManifest({
+        id: "deep",
+        name: "Deep",
+        game: "TG",
+        kind: "land",
+        picture: "picture.png",
+        size: mapSize("land", { width: 2000, height: 1000 }),
+      });
+      const { regions: _regions, ...rest } = land;
+      const painted: ResolvedManifest = {
+        ...rest,
+        files: { picture: "picture.png", provinces: "provinces.png" },
+        provinces: [
+          {
+            id: "north",
+            name: "North",
+            color: "#ff0000",
+            owner: "player",
+            capital: true,
+          },
+          { id: "south", name: "South", color: "#00ff00" },
+          { id: "east", name: "East", color: "#0000ff" },
+        ],
+        locations: [{ id: "island", name: "Island", pos: [900, 400] }],
+        ...over,
+      };
+      h.items = [folder(manifestToJson(painted))];
+      const node = (id: string, name: string, pos: [number, number]) => ({
+        id,
+        pos,
+        name,
+        owner: "neutral",
+      });
+      h.forEditing.mockResolvedValue({
+        parts: {
+          nodes: [
+            node("north", "North", [300, 200]),
+            node("south", "South", [700, 300]),
+            node("east", "East", [500, 400]),
+          ],
+          links: [],
+          borders: [["north", "south"]],
+          blockedBorders: [],
+          errors: [],
+          warnings: [],
+        },
+      });
+      renderAt("/map-editor/deep");
+      await screen.findByRole("button", {
+        name: "Link between North and South",
+      });
+    }
+
+    /** Pick a Kind from the field's menu. */
+    function pickKind(option: string) {
+      fireEvent.click(screen.getByRole("combobox", { name: "Kind" }));
+      fireEvent.click(screen.getByRole("option", { name: option }));
+    }
+
+    it("selects a link from the button at its middle", async () => {
+      await openLand();
+      const button = linkButton("North", "South");
+      expect(button.getAttribute("aria-pressed")).toBe("false");
+      fireEvent.click(button);
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      expect(screen.getByRole("heading", { name: "Link" })).toBeTruthy();
+      expect(screen.getByText("North to South")).toBeTruthy();
+      expect(screen.getByRole("combobox", { name: "Kind" }).textContent).toBe(
+        "Border",
+      );
+    });
+
+    it("gives a link a size of at least 24 pixels", async () => {
+      await openLand();
+      expect(linkButton("North", "South").className).toContain("size-6");
+    });
+
+    it("changes a border to a road with the Kind field, and saves once", async () => {
+      await openLand();
+      fireEvent.click(linkButton("North", "South"));
+      pickKind("Road");
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(saved().roads).toEqual([["north", "south"]]);
+      expect(saved().crossings ?? []).toEqual([]);
+      expect(screen.getByRole("combobox", { name: "Kind" }).textContent).toBe(
+        "Road",
+      );
+    });
+
+    it("offers Crossing and Road for a pair that does not touch, with Remove", async () => {
+      await openLand({ crossings: [["east", "north"]] });
+      fireEvent.click(linkButton("East", "North"));
+      expect(screen.getByRole("button", { name: "Remove" })).toBeTruthy();
+      fireEvent.click(screen.getByRole("combobox", { name: "Kind" }));
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+        "Crossing",
+        "Road",
+      ]);
+      fireEvent.keyDown(document.body, { key: "Escape" });
+    });
+
+    it("unblocks a blocked border by setting it to Border", async () => {
+      await openLand({ blockedBorders: [["north", "south"]] });
+      fireEvent.click(linkButton("North", "South"));
+      expect(screen.getByRole("combobox", { name: "Kind" }).textContent).toBe(
+        "Blocked",
+      );
+      pickKind("Border");
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(saved().blockedBorders ?? []).toEqual([]);
+    });
+
+    it("joins two locations that do not touch with the Link tool", async () => {
+      await openLand();
+      fireEvent.click(tool("Link"));
+      fireEvent.click(marker("East"));
+      expect(marker("East").getAttribute("aria-pressed")).toBe("true");
+      fireEvent.click(marker("Island"));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(saved().crossings).toEqual([["east", "island"]]);
+      expect(linkButton("East", "Island").getAttribute("aria-pressed")).toBe(
+        "true",
+      );
+      expect(marker("East").getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("selects the link a pair already has with the Link tool", async () => {
+      await openLand();
+      fireEvent.click(tool("Link"));
+      fireEvent.click(marker("South"));
+      fireEvent.click(marker("North"));
+      expect(h.save).not.toHaveBeenCalled();
+      expect(linkButton("North", "South").getAttribute("aria-pressed")).toBe(
+        "true",
+      );
+    });
+
+    it("unblocks a blocked pair that touches with the Link tool", async () => {
+      await openLand({ blockedBorders: [["north", "south"]] });
+      fireEvent.click(tool("Link"));
+      fireEvent.click(marker("North"));
+      fireEvent.click(marker("South"));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(saved().blockedBorders ?? []).toEqual([]);
+      expect(linkButton("North", "South").getAttribute("aria-pressed")).toBe(
+        "true",
+      );
+    });
+
+    it("clears the first choice on Escape, and on a second click", async () => {
+      await openLand();
+      fireEvent.click(tool("Link"));
+      fireEvent.click(marker("East"));
+      expect(marker("East").getAttribute("aria-pressed")).toBe("true");
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(marker("East").getAttribute("aria-pressed")).toBe("false");
+      expect(tool("Link").getAttribute("aria-checked")).toBe("true");
+      fireEvent.click(marker("East"));
+      fireEvent.click(marker("East"));
+      expect(marker("East").getAttribute("aria-pressed")).toBe("false");
+      expect(h.save).not.toHaveBeenCalled();
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(tool("Select").getAttribute("aria-checked")).toBe("true");
+    });
+
+    it("blocks a link between regions that touch with Delete", async () => {
+      await openLand();
+      fireEvent.click(linkButton("North", "South"));
+      fireEvent.keyDown(document.body, { key: "Delete" });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(saved().blockedBorders).toEqual([["north", "south"]]);
+      // The blocked border can still be seen and selected.
+      expect(linkButton("North", "South").getAttribute("aria-pressed")).toBe(
+        "true",
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+      expect(saved().blockedBorders ?? []).toEqual([]);
+    });
+
+    it("removes a link between regions that do not touch with Delete", async () => {
+      await openLand({ roads: [["east", "island"]] });
+      fireEvent.click(linkButton("East", "Island"));
+      fireEvent.keyDown(document.body, { key: "Delete" });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(saved().roads ?? []).toEqual([]);
+      expect(
+        screen.queryByRole("button", { name: "Link between East and Island" }),
+      ).toBeNull();
+      expect(screen.queryByRole("heading", { name: "Link" })).toBeNull();
+    });
+
+    it("removes that link with the Remove button as well", async () => {
+      await openLand({ crossings: [["east", "island"]] });
+      fireEvent.click(linkButton("East", "Island"));
+      fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(saved().crossings ?? []).toEqual([]);
+    });
+
+    it("offers no Remove for a pair that touches", async () => {
+      await openLand();
+      fireEvent.click(linkButton("North", "South"));
+      expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+    });
+
+    it("adds a lane to a starmap with the Link tool, and removes it", async () => {
+      await openTwoStars();
+      fireEvent.click(tool("Link"));
+      fireEvent.click(marker("Location 2"));
+      fireEvent.click(marker("Location 1"));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(saved().lanes).toEqual([["loc-2", "loc-1"]]);
+      const lane = linkButton("Location 2", "Location 1");
+      expect(lane.getAttribute("aria-pressed")).toBe("true");
+      expect(screen.queryByRole("combobox", { name: "Kind" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+      expect(saved().lanes ?? []).toEqual([]);
+      expect(
+        screen.queryByRole("button", { name: /^Link between/ }),
+      ).toBeNull();
+    });
+
+    it("does not add a lane twice, whichever way round", async () => {
+      await openTwoStars();
+      fireEvent.click(tool("Link"));
+      fireEvent.click(marker("Location 1"));
+      fireEvent.click(marker("Location 2"));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      fireEvent.click(marker("Location 2"));
+      fireEvent.click(marker("Location 1"));
+      expect(h.save).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getAllByRole("button", { name: /^Link between/ }),
+      ).toHaveLength(1);
+    });
+
+    it("removes a lane with Delete, and undo brings it back", async () => {
+      await openTwoStars();
+      fireEvent.click(tool("Link"));
+      fireEvent.click(marker("Location 1"));
+      fireEvent.click(marker("Location 2"));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      fireEvent.keyDown(document.body, { key: "Delete" });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+      expect(saved().lanes ?? []).toEqual([]);
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(3));
+      expect(saved().lanes).toEqual([["loc-1", "loc-2"]]);
+    });
+
+    it("words an unreachable star for the editor, not for map.json", async () => {
+      h.forEditing.mockResolvedValue({
+        parts: {
+          nodes: [],
+          links: [],
+          borders: [],
+          blockedBorders: [],
+          errors: [
+            {
+              code: "unreachable",
+              id: "loc-2",
+              name: "Location 2",
+              message:
+                "The star Location 2 cannot be reached. Add a lane in map.json.",
+            },
+          ],
+          warnings: [],
+        },
+      });
+      await openTwoStars();
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Problems: 1" }),
+      );
+      expect(
+        await screen.findByText(
+          'The star "Location 2" cannot be reached from the rest of the map. Join it to another star with the Link tool.',
+        ),
+      ).toBeTruthy();
+      expect(screen.queryByText(/map\.json/)).toBeNull();
+    });
+  });
+});
+
+describe("opened from a campaign", () => {
+  const renderFromCampaign = (path: string) =>
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/map-editor/:id" element={<MapEditorPage />} />
+          <Route path="/campaign-builder/:id" element={<p>Campaign page</p>} />
+          <Route path="/conquest" element={<p>Conquest page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+  it("goes back to the campaign when the campaign parameter is present", async () => {
+    renderFromCampaign("/map-editor/deep?campaign=camp%201");
+    fireEvent.click(
+      await screen.findByRole("link", { name: /Back to campaign/ }),
+    );
+    expect(await screen.findByText("Campaign page")).toBeTruthy();
+  });
+
+  it("goes back to Conquest without it", async () => {
+    renderFromCampaign("/map-editor/deep");
+    fireEvent.click(
+      await screen.findByRole("link", { name: /Back to Conquest/ }),
+    );
+    expect(await screen.findByText("Conquest page")).toBeTruthy();
+  });
+
+  it("starts the new map form on the game it is given", async () => {
+    h.otherGame = true;
+    render(
+      <NewMapForm
+        initialGame={{ name: "Other Game 2.0", shortname: "OG" }}
+        onCreated={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Game" }).textContent,
+    ).toContain("Other Game 2.0");
   });
 });
