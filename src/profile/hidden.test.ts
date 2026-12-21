@@ -38,7 +38,8 @@ function sourceFiles(dir: string, found: string[] = []): string[] {
 /**
  * Every id passed as a string literal to `isProfileHidden(...)` or
  * `gateProfileHidden(...)` anywhere under `src`, excluding the definition
- * file itself.
+ * file itself. `gateProfileHiddenAll([...])` counts as a use of each id in its
+ * array.
  */
 function hideCallSiteIds(): Set<string> {
   const ids = new Set<string>();
@@ -50,6 +51,11 @@ function hideCallSiteIds(): Set<string> {
       /\b(?:isProfileHidden|gateProfileHidden)\(\s*"([^"]+)"/g,
     )) {
       ids.add(m[1]);
+    }
+    for (const m of source.matchAll(
+      /\bgateProfileHiddenAll\(\s*\[([^\]]*)\]/g,
+    )) {
+      for (const id of m[1].matchAll(/"([^"]+)"/g)) ids.add(id[1]);
     }
   }
   return ids;
