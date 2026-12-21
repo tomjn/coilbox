@@ -85,6 +85,23 @@ export interface HandmadeMapSummary {
   /** Whether the author marked a Warpath start and goal. Without them the map
    * is for Conquest only. */
   warpath: boolean;
+  /** Whether a faction other than the player's has a capital on the map. A
+   * conquest on a map without one can never be won. */
+  conquest: boolean;
+}
+
+/**
+ * Whether a faction other than the player's has a capital on the map. The
+ * player's faction is the one the map names, else the first the player can pick,
+ * as the reader chooses it.
+ */
+function hasEnemyCapital(manifest: ResolvedManifest): boolean {
+  const player =
+    manifest.playerFaction ??
+    manifest.factions.find((f) => f.playable !== false)?.id;
+  return [...manifest.provinces, ...manifest.locations].some(
+    (l) => l.capital === true && l.owner !== player,
+  );
 }
 
 /** A map folder whose manifest cannot be listed, with the reader's reasons. */
@@ -325,6 +342,7 @@ async function listFolders({
         kind: manifest.kind,
         pictureUrl: picture?.ok ? picture.url : undefined,
         warpath: manifest.warpath !== undefined,
+        conquest: hasEnemyCapital(manifest),
       },
     });
   }
@@ -367,6 +385,7 @@ async function listFolders({
             ? undefined
             : installedUrls(item)(manifest.files.picture),
         warpath: manifest.warpath !== undefined,
+        conquest: hasEnemyCapital(manifest),
       },
     });
   }

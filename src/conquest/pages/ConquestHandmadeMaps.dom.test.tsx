@@ -155,6 +155,7 @@ const TWO_SHORES: HandmadeMapSummary = {
   pictureUrl: "coilbox://localhost/conquestmap/sample-two-shores/picture.png",
   kind: "land",
   warpath: false,
+  conquest: true,
 };
 
 function conquest(change: Partial<ConquestState> = {}): ConquestState {

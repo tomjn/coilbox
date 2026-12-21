@@ -192,6 +192,7 @@ const TWO_SHORES: HandmadeMapSummary = {
   pictureUrl: "coilbox://localhost/conquestmap/two-shores/picture.png",
   kind: "land",
   warpath: false,
+  conquest: true,
 };
 
 /** The map as the reader gives it: Midvale's battle is left blank. */
