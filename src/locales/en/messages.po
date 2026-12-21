@@ -19870,6 +19870,10 @@ msgstr "End game"
 msgid "End it for everybody"
 msgstr "End it for everybody"
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr "End turn"
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -23669,10 +23673,6 @@ msgstr "Hit points divided by build time. Build time is already stated in second
 #: src/content/unitFieldNotes.ts
 msgid "Hit the model's pieces"
 msgstr "Hit the model's pieces"
-
-#: src/conquest/pages/GalaxyPage.tsx
-msgid "Hold"
-msgstr "Hold"
 
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Hold Alt to place freely"

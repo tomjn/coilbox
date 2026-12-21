@@ -23916,6 +23916,10 @@ msgstr "Spiel beenden"
 msgid "End it for everybody"
 msgstr "Für alle beenden"
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -28483,11 +28487,6 @@ msgstr "Lebenspunkte geteilt durch Bauzeit. Die Bauzeit ist bereits in Sekunden 
 #, fuzzy
 msgid "Hit the model's pieces"
 msgstr "Trifft die Modellteile"
-
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Hold"
-msgstr "Halten"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy

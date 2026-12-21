@@ -23921,6 +23921,10 @@ msgstr "Spel beëindigen"
 msgid "End it for everybody"
 msgstr "Voor iedereen beëindigen"
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -28491,11 +28495,6 @@ msgstr "Levenspunten gedeeld door bouwtijd. Bouwtijd staat al in seconden bij ee
 #, fuzzy
 msgid "Hit the model's pieces"
 msgstr "De delen van het model raken"
-
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Hold"
-msgstr "Vasthouden"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy

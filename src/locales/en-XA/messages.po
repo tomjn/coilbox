@@ -19869,6 +19869,10 @@ msgstr ""
 msgid "End it for everybody"
 msgstr ""
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -23667,10 +23671,6 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Hit the model's pieces"
-msgstr ""
-
-#: src/conquest/pages/GalaxyPage.tsx
-msgid "Hold"
 msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
