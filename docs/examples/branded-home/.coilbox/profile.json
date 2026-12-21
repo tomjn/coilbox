@@ -20,7 +20,7 @@
       {
         "zone": "cards",
         "art": {
-          "runlite.list": "@.coilbox/art/warpath.svg",
+          "operations.list": "@.coilbox/art/warpath.svg",
           "play.replays": false
         }
       },

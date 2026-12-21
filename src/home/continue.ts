@@ -341,6 +341,27 @@ export function conquestCandidate(
 }
 
 /**
+ * The operation to offer: the conquest or the Warpath run in progress that was
+ * played most recently (issue #6366).
+ *
+ * Conquest and Warpath are one source, so the row never shows one card of each.
+ * The card keeps the kind of the one it picked, so its label, icon and words do
+ * not change. A tie on the timestamp goes to the run, as it did when each had a
+ * candidate of its own.
+ */
+export function operationCandidate(
+  runs: Record<string, RunSummary>,
+  galaxies: readonly { galaxy: ListedGalaxy }[],
+  file: ConquestStateFile,
+  titlesPending = false,
+): ResumeCandidate | undefined {
+  const run = warpathCandidate(runs);
+  const conquest = conquestCandidate(galaxies, file, titlesPending);
+  if (!run || !conquest) return run ?? conquest;
+  return conquest.touchedAt > run.touchedAt ? conquest : run;
+}
+
+/**
  * The four fields of the lobby mirror {@link battleCandidate} reads. A real
  * `LobbyState` satisfies it, and a test writes four fields rather than forty.
  */
@@ -679,8 +700,8 @@ export function collectCandidates(
 ): ResumeCandidate[] {
   return [
     battleCandidate(sources.lobby, now),
-    warpathCandidate(sources.runs),
-    conquestCandidate(
+    operationCandidate(
+      sources.runs,
       sources.galaxies,
       sources.conquests,
       sources.galaxiesPending,

@@ -111,7 +111,7 @@ describe("the worked example distribution", () => {
   it("overrides one tool's art and takes it away from another", () => {
     const { entries } = resolveHome(exampleProfile().home);
     const overrides = resolveCardArtOverrides(entries);
-    expect(overrides.get("runlite.list")).toContain("art/warpath.svg");
+    expect(overrides.get("operations.list")).toContain("art/warpath.svg");
     expect(overrides.get("play.replays")).toBe(false);
     expect(warn).not.toHaveBeenCalled();
   });

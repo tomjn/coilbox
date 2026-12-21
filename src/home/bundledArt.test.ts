@@ -59,8 +59,8 @@ describe("bundledCardArtSvg", () => {
   });
 
   it("repaints itself in the theme colour", () => {
-    const blue = bundledCardArtSvg("conquest.list", THEME, DARK);
-    const red = bundledCardArtSvg("conquest.list", "hsl(8 78% 52%)", DARK);
+    const blue = bundledCardArtSvg("operations.list", THEME, DARK);
+    const red = bundledCardArtSvg("operations.list", "hsl(8 78% 52%)", DARK);
     expect(blue).not.toBe(red);
     // Same drawing, so the geometry is untouched and only the colours moved.
     expect(strip(blue)).toBe(strip(red));
@@ -79,7 +79,7 @@ describe("bundledCardArtSvg", () => {
     // The same drawing under a real accent does spread its hues.
     const themed = new Set(
       [
-        ...(bundledCardArtSvg("conquest.list", THEME, DARK) ?? "").matchAll(
+        ...(bundledCardArtSvg("operations.list", THEME, DARK) ?? "").matchAll(
           /hsl\(([\d.]+)/g,
         ),
       ].map((m) => m[1]),
@@ -127,12 +127,12 @@ describe("library.archives", () => {
 describe("bundledCardArt", () => {
   it("hands the chain a data url for a covered tool", () => {
     const url = bundledCardArt({
-      toolId: "conquest.list",
+      toolId: "operations.list",
       themeColor: THEME,
       scheme: DARK,
     });
     expect(url).toBe(
-      `data:image/svg+xml,${encodeURIComponent(bundledCardArtSvg("conquest.list", THEME, DARK) ?? "")}`,
+      `data:image/svg+xml,${encodeURIComponent(bundledCardArtSvg("operations.list", THEME, DARK) ?? "")}`,
     );
   });
 
@@ -147,10 +147,10 @@ describe("the chain with bundled art registered", () => {
   it("prefers a bundled illustration to the procedural field", () => {
     // Importing `./art` runs its registration, so this is the shipping wiring
     // and not a fixture.
-    expect(resolveCardArt("conquest.list", THEME, DARK)).toEqual({
+    expect(resolveCardArt("operations.list", THEME, DARK)).toEqual({
       kind: "art",
       url: bundledCardArt({
-        toolId: "conquest.list",
+        toolId: "operations.list",
         themeColor: THEME,
         scheme: DARK,
       }),
@@ -356,13 +356,13 @@ describe("bundledBackdropSvg", () => {
         toolId,
       ).not.toContain("linearGradient");
     }
-    expect(bundledCardArtSvg("conquest.list", THEME, DARK)).toContain(
+    expect(bundledCardArtSvg("operations.list", THEME, DARK)).toContain(
       "linearGradient",
     );
   });
 
   it("covers its container rather than letterboxing inside it", () => {
-    const svg = bundledBackdropSvg("conquest.list", THEME, DARK) ?? "";
+    const svg = bundledBackdropSvg("operations.list", THEME, DARK) ?? "";
     expect(svg).toContain('preserveAspectRatio="xMidYMax slice"');
     // A fixed width or height would stop CSS sizing it to the viewport.
     expect(svg).not.toMatch(/<svg[^>]*\swidth=/);
@@ -380,9 +380,10 @@ describe("bundledBackdropSvg", () => {
   });
 
   it("scales the subject by strength and leaves the pools alone", () => {
-    const full = bundledBackdropSvg("conquest.list", THEME, DARK) ?? "";
+    const full = bundledBackdropSvg("operations.list", THEME, DARK) ?? "";
     const faint =
-      bundledBackdropSvg("conquest.list", THEME, DARK, { strength: 0.4 }) ?? "";
+      bundledBackdropSvg("operations.list", THEME, DARK, { strength: 0.4 }) ??
+      "";
     expect(full).toContain('<g opacity="1">');
     expect(faint).toContain('<g opacity="0.4">');
     // Same drawing either way: only the group opacity moved.
@@ -395,9 +396,10 @@ describe("bundledBackdropSvg", () => {
 
   it("keeps strength inside the range an opacity can take", () => {
     const over =
-      bundledBackdropSvg("conquest.list", THEME, DARK, { strength: 4 }) ?? "";
+      bundledBackdropSvg("operations.list", THEME, DARK, { strength: 4 }) ?? "";
     const under =
-      bundledBackdropSvg("conquest.list", THEME, DARK, { strength: -2 }) ?? "";
+      bundledBackdropSvg("operations.list", THEME, DARK, { strength: -2 }) ??
+      "";
     expect(over).toContain('<g opacity="1">');
     expect(under).toContain('<g opacity="0">');
   });
@@ -417,16 +419,16 @@ describe("bundledBackdropSvg", () => {
   it("cannot collide with the card form's gradient ids", () => {
     // Both could render on one page. Same tool, same namespace, so the two
     // forms have to differ by prefix or one would capture the other's fill.
-    const card = bundledCardArtSvg("conquest.list", THEME, DARK) ?? "";
-    const backdrop = bundledBackdropSvg("conquest.list", THEME, DARK) ?? "";
+    const card = bundledCardArtSvg("operations.list", THEME, DARK) ?? "";
+    const backdrop = bundledBackdropSvg("operations.list", THEME, DARK) ?? "";
     const ids = (svg: string) =>
       new Set([...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
     for (const id of ids(backdrop)) expect(ids(card)).not.toContain(id);
   });
 
   it("takes both ramps, as the card form does", () => {
-    const dark = bundledBackdropSvg("conquest.list", THEME, DARK) ?? "";
-    const light = bundledBackdropSvg("conquest.list", THEME, LIGHT) ?? "";
+    const dark = bundledBackdropSvg("operations.list", THEME, DARK) ?? "";
+    const light = bundledBackdropSvg("operations.list", THEME, LIGHT) ?? "";
     expect(strip(light)).toBe(strip(dark));
     expect(light).not.toBe(dark);
   });

@@ -214,6 +214,67 @@ describe("the override step of the chain", () => {
   });
 });
 
+describe("the Operations card's art (#6366)", () => {
+  const OLD = "@.coilbox/art/old.png";
+  const NEW = "@.coilbox/art/new.png";
+  const url = (name: string) => `coilbox://localhost/portable/art/${name}.png`;
+
+  it("uses an entry for operations.list", () => {
+    const art = readArtMap({ "operations.list": NEW });
+    expect(art.get("operations.list")).toBe(url("new"));
+  });
+
+  it("uses an entry for conquest.list when it has none for operations.list", () => {
+    const art = readArtMap({ "conquest.list": OLD });
+    expect(art.get("operations.list")).toBe(url("old"));
+  });
+
+  it("uses an entry for runlite.list when it has none for either other", () => {
+    const art = readArtMap({ "runlite.list": OLD });
+    expect(art.get("operations.list")).toBe(url("old"));
+  });
+
+  it("prefers conquest.list to runlite.list", () => {
+    const art = readArtMap({
+      "conquest.list": "@.coilbox/art/conquest.png",
+      "runlite.list": "@.coilbox/art/warpath.png",
+    });
+    expect(art.get("operations.list")).toBe(url("conquest"));
+  });
+
+  it("prefers operations.list to both", () => {
+    const art = readArtMap({
+      "operations.list": NEW,
+      "conquest.list": "@.coilbox/art/conquest.png",
+      "runlite.list": "@.coilbox/art/warpath.png",
+    });
+    expect(art.get("operations.list")).toBe(url("new"));
+  });
+
+  it("carries false, the icon-only card, across as well", () => {
+    publishArtOverrides(readArtMap({ "conquest.list": false }));
+    expect(resolveCardArt("operations.list", THEME, "dark")).toEqual({
+      kind: "icon",
+      source: "override",
+    });
+  });
+
+  it("paints a profile's conquest.list art on the Operations card", () => {
+    publishArtOverrides(readArtMap({ "conquest.list": OLD }));
+    expect(resolveCardArt("operations.list", THEME, "dark")).toEqual({
+      kind: "art",
+      url: url("old"),
+      source: "override",
+    });
+  });
+
+  it("adds nothing for a profile with none of the three", () => {
+    expect(readArtMap({ "play.replays": false }).has("operations.list")).toBe(
+      false,
+    );
+  });
+});
+
 /**
  * The art half of what the profile health panel lists (issue #1080). The panel
  * passes a collector into the same call the page makes, so a dropped tool is
