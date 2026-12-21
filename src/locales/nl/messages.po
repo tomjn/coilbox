@@ -13973,6 +13973,7 @@ msgstr "Terug naar alle pakketten"
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #, fuzzy
 msgid "Back to campaign"
 msgstr "Terug naar campagne"
@@ -21019,6 +21020,8 @@ msgstr "Aangepast"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Eigen explosie-effecten: coilbox kan er geen weergeven, maar Testen kan een echte schermutseling starten om het te tonen"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
@@ -23524,6 +23527,10 @@ msgstr "Sleutels bewerken"
 #, fuzzy
 msgid "Edit keys for {actionName}"
 msgstr "Sleutels van {actionName} bewerken"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
+msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
@@ -48581,6 +48588,10 @@ msgstr ""
 #, fuzzy
 msgid "Server friend"
 msgstr "Servervriend"
+
+#: src/downloads/activityRows.ts
+msgid "Server map service"
+msgstr ""
 
 #: src/multiplayer/ServerMessageBoxDialog.tsx
 #: src/multiplayer/store.tsx

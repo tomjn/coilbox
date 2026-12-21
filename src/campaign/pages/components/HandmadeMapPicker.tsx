@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
-import { Loader2, MapPlus } from "lucide-react";
+import { Loader2, MapPlus, PencilRuler } from "lucide-react";
 import { useState } from "react";
 import { describeError } from "@/i18n/uiError";
 import {
@@ -33,8 +33,11 @@ interface Failure {
 /** The library's hand-made maps, to put a campaign on one, and a zip import. */
 export function HandmadeMapPicker({
   onPick,
+  onCustomMap,
 }: {
   onPick: (map: HandmadeMapRef) => void;
+  /** Make a map in the editor instead. Absent when the editor is hidden. */
+  onCustomMap?: () => void;
 }) {
   const { t } = useLingui();
   const { maps, loading, savedLoading, error, archiveError } =
@@ -87,13 +90,21 @@ export function HandmadeMapPicker({
 
   return (
     <div className="flex flex-col gap-3 p-4">
-      <Button
-        variant="outline"
-        className="gap-1.5 self-start"
-        onClick={() => void importZip()}
-      >
-        <MapPlus className="size-4" aria-hidden /> <Trans>Import map</Trans>
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          className="gap-1.5"
+          onClick={() => void importZip()}
+        >
+          <MapPlus className="size-4" aria-hidden /> <Trans>Import map</Trans>
+        </Button>
+        {onCustomMap && (
+          <Button variant="outline" className="gap-1.5" onClick={onCustomMap}>
+            <PencilRuler className="size-4" aria-hidden />{" "}
+            <Trans>Custom map</Trans>
+          </Button>
+        )}
+      </div>
       {error && (
         <ErrorBanner
           message={t`The hand-made maps could not be listed. ${error}`}

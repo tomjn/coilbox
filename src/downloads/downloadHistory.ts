@@ -28,6 +28,7 @@ export type DownloadSourceKind =
   | "springfiles"
   | "hakora"
   | "evolutionrts"
+  | "server"
   | "url"
   | "file";
 

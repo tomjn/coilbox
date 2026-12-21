@@ -18,6 +18,9 @@ import { MissingMapBox } from "./MissingMapBox";
 
 const downloadMapAnySource = vi.hoisted(() => vi.fn());
 const autoDownload = vi.hoisted(() => ({ enabled: false }));
+const mapService = vi.hoisted(() => ({
+  urls: {} as Record<string, string | null>,
+}));
 
 vi.mock("@/downloads/bindings", () => ({
   dlCancel: vi.fn(async () => ({})),
@@ -39,6 +42,10 @@ vi.mock("@/content/config", () => ({
 }));
 vi.mock("@/content/rapidPoolWarm", () => ({
   warmAllRoots: vi.fn(async () => {}),
+}));
+vi.mock("@/lobby-servers/mapService", () => ({
+  useMapServiceUrl: (key: string | null) =>
+    key == null ? null : (mapService.urls[key] ?? null),
 }));
 vi.mock("@/downloads/config", () => ({ useWriteRootPath: () => "/content" }));
 vi.mock("@/hub/assets/useMapPicture", () => ({
@@ -71,6 +78,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   autoDownload.enabled = false;
+  mapService.urls = {};
 });
 
 const stillMissing = async () => ({ game: false, map: false });
@@ -81,6 +89,7 @@ describe("the missing-map box", () => {
     render(
       <DownloadQueueProvider>
         <MissingMapBox
+          serverKey={null}
           battleId={1}
           mapName="Altair_Crossing_V4.1"
           onRescan={stillMissing}
@@ -105,6 +114,7 @@ describe("the missing-map box", () => {
     render(
       <DownloadQueueProvider>
         <MissingMapBox
+          serverKey={null}
           battleId={2}
           mapName="Altair_Crossing_V4.1"
           onRescan={stillMissing}
@@ -126,6 +136,7 @@ describe("the missing-map box", () => {
     render(
       <DownloadQueueProvider>
         <MissingMapBox
+          serverKey={null}
           battleId={3}
           mapName="Altair_Crossing_V4.1"
           onRescan={onRescan}
@@ -148,6 +159,7 @@ describe("the missing-map box", () => {
     render(
       <DownloadQueueProvider>
         <MissingMapBox
+          serverKey={null}
           battleId={4}
           mapName="Altair_Crossing_V4.1"
           onRescan={onRescan}
@@ -161,5 +173,58 @@ describe("the missing-map box", () => {
       expect(screen.getByText(/could not read what is installed/)).toBeTruthy(),
     );
     expect(downloadMapAnySource).not.toHaveBeenCalled();
+  });
+
+  it("hands the signed in server's map service to the download", async () => {
+    mapService.urls = { "tom@eclipse.test:8200": "http://eclipse.test/find" };
+    downloadMapAnySource.mockResolvedValueOnce("map service");
+    render(
+      <DownloadQueueProvider>
+        <MissingMapBox
+          battleId={5}
+          serverKey="tom@eclipse.test:8200"
+          mapName="Eclipse_G3_0bc8"
+          onRescan={stillMissing}
+          picture={[]}
+        />
+      </DownloadQueueProvider>,
+    );
+
+    act(() => {
+      screen.getByRole("button", { name: "Download" }).click();
+    });
+
+    await waitFor(() => expect(downloadMapAnySource).toHaveBeenCalled());
+    expect(downloadMapAnySource).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mapName: "Eclipse_G3_0bc8",
+        mapServiceUrl: "http://eclipse.test/find",
+      }),
+    );
+  });
+
+  it("names no map service for a room on a server that has none", async () => {
+    mapService.urls = { "tom@other.test:8200": null };
+    downloadMapAnySource.mockResolvedValueOnce("mirror");
+    render(
+      <DownloadQueueProvider>
+        <MissingMapBox
+          battleId={6}
+          serverKey="tom@other.test:8200"
+          mapName="Altair_Crossing_V4.1"
+          onRescan={stillMissing}
+          picture={[]}
+        />
+      </DownloadQueueProvider>,
+    );
+
+    act(() => {
+      screen.getByRole("button", { name: "Download" }).click();
+    });
+
+    await waitFor(() => expect(downloadMapAnySource).toHaveBeenCalled());
+    expect(downloadMapAnySource.mock.calls[0][0]).not.toHaveProperty(
+      "mapServiceUrl",
+    );
   });
 });

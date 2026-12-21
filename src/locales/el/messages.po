@@ -13973,6 +13973,7 @@ msgstr "Πίσω σε όλα τα πακέτα"
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #, fuzzy
 msgid "Back to campaign"
 msgstr "Πίσω στην εκστρατεία"
@@ -21019,6 +21020,8 @@ msgstr "Προσαρμοσμένο"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Προσαρμοσμένα εφέ έκρηξης: το coilbox δεν μπορεί να σχεδιάσει ένα, αλλά η Δοκιμή μπορεί να ξεκινήσει πραγματική αψιμαχία για να το δείξει"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
@@ -23524,6 +23527,10 @@ msgstr "Επεξεργασία κλειδιών"
 #, fuzzy
 msgid "Edit keys for {actionName}"
 msgstr "Επεξεργασία κλειδιών για {actionName}"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
+msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
@@ -48581,6 +48588,10 @@ msgstr ""
 #, fuzzy
 msgid "Server friend"
 msgstr "Φίλος στον διακομιστή"
+
+#: src/downloads/activityRows.ts
+msgid "Server map service"
+msgstr ""
 
 #: src/multiplayer/ServerMessageBoxDialog.tsx
 #: src/multiplayer/store.tsx
