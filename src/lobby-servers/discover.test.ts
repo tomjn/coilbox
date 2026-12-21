@@ -29,6 +29,7 @@ function hubServer(
     description: null,
     page: null,
     icon: null,
+    mapServiceUrl: null,
     addresses,
     games: [],
     ...over,

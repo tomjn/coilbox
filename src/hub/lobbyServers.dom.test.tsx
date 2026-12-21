@@ -45,6 +45,7 @@ function hubServer(name: string): HubLobbyServer {
     description: null,
     page: null,
     icon: ICON,
+    mapServiceUrl: null,
     addresses: [
       {
         host: "lobby.example.org",

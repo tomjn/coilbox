@@ -670,8 +670,30 @@ export interface HubLobbyServer {
   /** The server's page on the hub. */
   page: string | null;
   icon: string | null;
+  /**
+   * Where the server's maps can be downloaded: an API answering
+   * `find?category=map&springname=<name>` the way springfiles does (issue
+   * #6340). Null when the hub names none, or names something that is not an
+   * http or https address.
+   */
+  mapServiceUrl: string | null;
   addresses: HubLobbyAddress[];
   games: HubLobbyGame[];
+}
+
+/**
+ * A map service address as typed or sent: the trimmed text when it is an http or
+ * https URL, otherwise null. Pure.
+ */
+export function readMapServiceUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  try {
+    const { protocol } = new URL(text);
+    return protocol === "http:" || protocol === "https:" ? text : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Build the lobby servers listing URL. */
@@ -699,8 +721,16 @@ export function readLobbyServersBody(
   const value: HubLobbyServer[] = [];
   for (const entry of servers) {
     if (typeof entry !== "object" || entry === null) continue;
-    const { slug, name, description, page, icon, addresses, games } =
-      entry as Record<string, unknown>;
+    const {
+      slug,
+      name,
+      description,
+      page,
+      icon,
+      map_service_url,
+      addresses,
+      games,
+    } = entry as Record<string, unknown>;
     if (typeof slug !== "string" || typeof name !== "string") continue;
     value.push({
       slug,
@@ -708,6 +738,7 @@ export function readLobbyServersBody(
       description: typeof description === "string" ? description : null,
       page: typeof page === "string" ? page : null,
       icon: typeof icon === "string" ? icon : null,
+      mapServiceUrl: readMapServiceUrl(map_service_url),
       addresses: Array.isArray(addresses)
         ? addresses.flatMap((a): HubLobbyAddress[] => {
             const { host, port, protocol, tls, self_signed } = (a ??

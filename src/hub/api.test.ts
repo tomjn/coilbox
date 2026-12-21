@@ -673,6 +673,7 @@ describe("readLobbyServersBody", () => {
           description: null,
           page: null,
           icon: BAR.icon,
+          mapServiceUrl: null,
           addresses: [
             {
               host: "server4.beyondallreason.info",
@@ -739,6 +740,32 @@ describe("readLobbyServersBody", () => {
 
   it("reads an empty list as one", () => {
     expect(readLobbyServersBody(envelope([]))).toEqual({ ok: true, value: [] });
+  });
+
+  it("reads the map service URL when the hub names one", () => {
+    const result = readLobbyServersBody(
+      envelope([
+        { ...BAR, map_service_url: " http://51.81.81.166:8090/find " },
+      ]),
+    );
+    expect(result.ok && result.value[0].mapServiceUrl).toBe(
+      "http://51.81.81.166:8090/find",
+    );
+  });
+
+  it("reads a map service URL that is not http or https as none", () => {
+    for (const map_service_url of [
+      "ftp://maps.example.org/find",
+      "maps.example.org/find",
+      "",
+      42,
+      null,
+    ]) {
+      const result = readLobbyServersBody(
+        envelope([{ ...BAR, map_service_url }]),
+      );
+      expect(result.ok && result.value[0].mapServiceUrl).toBeNull();
+    }
   });
 
   it("reads a missing icon as null", () => {

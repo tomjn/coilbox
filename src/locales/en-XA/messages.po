@@ -27465,6 +27465,10 @@ msgstr ""
 msgid "Map seed"
 msgstr ""
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Map service URL"
+msgstr ""
+
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Map settings"
@@ -47672,6 +47676,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
+msgstr ""
+
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "This is not an http or https address."
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx

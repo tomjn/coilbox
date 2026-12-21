@@ -17,6 +17,7 @@ function hubServer(
     description: null,
     page: null,
     icon,
+    mapServiceUrl: null,
     addresses: addresses.map(([host, port]) => ({
       host,
       port,

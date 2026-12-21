@@ -22,7 +22,7 @@ import { Switch } from "@/components/ui/switch";
 import { describeError } from "@/i18n/uiError";
 import { identifierFieldProps } from "@/lib/identifierField";
 import { updateStoredSetting } from "@/lib/storedSetting";
-import type { HubLobbyServer } from "../../hub/api";
+import { type HubLobbyServer, readMapServiceUrl } from "../../hub/api";
 import { assetCdnBase } from "../../hub/assets/tier";
 import { isHubOrigin, useTrustedHubUrl } from "../../hub/config";
 import { hubIconUrl } from "../../hub/gameIcons";
@@ -1613,7 +1613,12 @@ function AddServerForm({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!ready) return;
-    onAdd({ ...draft, name: draft.name.trim(), host: draft.host.trim() });
+    onAdd({
+      ...draft,
+      name: draft.name.trim(),
+      host: draft.host.trim(),
+      mapServiceUrl: draft.mapServiceUrl?.trim() || undefined,
+    });
   };
 
   return (
@@ -1766,6 +1771,25 @@ function ServerFields({
           onChange={(v) => onChange({ allowSelfSigned: v })}
         />
       </div>
+      <Field
+        label={t`Map service URL`}
+        hint={
+          s.mapServiceUrl && !readMapServiceUrl(s.mapServiceUrl)
+            ? t`This is not an http or https address.`
+            : undefined
+        }
+      >
+        <Input
+          type="url"
+          value={s.mapServiceUrl ?? ""}
+          onChange={(e) =>
+            onChange({ mapServiceUrl: e.target.value || undefined })
+          }
+          placeholder="http://maps.example.org/find"
+          className="font-mono text-xs"
+          {...identifierFieldProps}
+        />
+      </Field>
     </>
   );
 }

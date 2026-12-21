@@ -74,6 +74,13 @@ export interface LobbyServer {
   notice?: string;
   /** The distribution's preferred server (profile `lobby.official`): badged + first. */
   official?: boolean;
+  /**
+   * Where this server's maps can be downloaded, as the player typed it: an API
+   * answering `find?category=map&springname=<name>` the way springfiles does
+   * (issue #6340). Absent when the player named none. Read it through
+   * `mapServiceUrlFor`, which checks it and falls back to the hub's.
+   */
+  mapServiceUrl?: string;
 }
 
 /**
