@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "conquest_map_save",
     "conquest_map_file_import",
     "conquest_map_file_remove",
+    "conquest_map_export",
 ];
 
 fn main() {

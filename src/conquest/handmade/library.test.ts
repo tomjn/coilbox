@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HandmadeMapItem } from "../bindings";
 import { decodePng } from "./png.testhelper";
 
@@ -10,6 +10,7 @@ const hoisted = vi.hoisted(() => ({
   commit: vi.fn(),
   discard: vi.fn(),
   remove: vi.fn(),
+  exportMap: vi.fn(),
 }));
 
 vi.mock("../bindings", () => ({
@@ -18,7 +19,34 @@ vi.mock("../bindings", () => ({
   conquestMapCommit: hoisted.commit,
   conquestMapDiscard: hoisted.discard,
   conquestMapRemove: hoisted.remove,
+  conquestMapExport: hoisted.exportMap,
 }));
+
+// A game's archive carries the maps in `carried`. Each file is read from the
+// sample folder, as the archive reader would hand it back.
+const carried = vi.hoisted(() => ({ items: [] as unknown[] }));
+vi.mock("./archive", async (orig) => {
+  const listing = async () => ({
+    items: carried.items,
+    unreadable: [],
+    onlyOwnMaps: [],
+  });
+  return {
+    ...(await orig<typeof import("./archive")>()),
+    createArchiveReader: () => ({
+      list: listing,
+      listGame: listing,
+      read: async (_game: unknown, _folder: string, file: string) => ({
+        ok: true,
+        url: `coilbox://game/${file}`,
+        ...(/\.(json|gltf)$/.test(file)
+          ? { text: readFileSync(`${SAMPLE}${file}`, "utf8") }
+          : {}),
+      }),
+      dispose: () => {},
+    }),
+  };
+});
 
 const SAMPLE = fileURLToPath(
   new URL("../../../docs/examples/handmade-map/", import.meta.url),
@@ -64,6 +92,7 @@ const fetchFile = vi.fn(async (url: string) => {
 vi.stubGlobal("fetch", fetchFile);
 
 const {
+  exportHandmadeMap,
   handmadeMapFileUrls,
   handmadeMapFileUrlsById,
   importHandmadeMap,
@@ -71,6 +100,8 @@ const {
   loadHandmadeMap,
   loadHandmadeMapForEditing,
   removeHandmadeMap,
+  loadImportedHandmadeMap,
+  setArchiveTarget,
 } = await import("./library");
 
 function item(change: Partial<HandmadeMapItem> = {}): HandmadeMapItem {
@@ -646,6 +677,76 @@ describe("removing a hand-made map", () => {
     await expect(removeHandmadeMap("shipped")).rejects.toThrow(
       "cannot be removed",
     );
+  });
+});
+
+describe("exporting a hand-made map", () => {
+  it("sends the files the map uses, read from its folder", async () => {
+    hoisted.exportMap.mockResolvedValue({});
+    hoisted.list.mockResolvedValue({
+      items: [item({ files: [...FILES, "README.md"] })],
+    });
+    await exportHandmadeMap("sample-two-shores", "/out/map.zip");
+    const sent = hoisted.exportMap.mock.calls[0][0];
+    expect(sent.id).toBe("sample-two-shores");
+    expect(sent.dest).toBe("/out/map.zip");
+    expect([...sent.names].sort()).toEqual(
+      FILES.filter((f) => f !== "map.json"),
+    );
+  });
+
+  it("refuses a map that is not imported", async () => {
+    hoisted.list.mockResolvedValue({ items: [item({ source: "bundled" })] });
+    await expect(
+      exportHandmadeMap("sample-two-shores", "/out/map.zip"),
+    ).rejects.toThrow(/No imported map/);
+    expect(hoisted.exportMap).not.toHaveBeenCalled();
+  });
+});
+
+describe("reading the imported copy of a map for export", () => {
+  const GAME = {
+    name: "Splinter Faction 1.0",
+    archive: "sf.sdz",
+    shortname: "SF",
+  };
+  const BROKEN_FILES = FILES.filter((f) => f !== "provinces.png");
+  const carry = (files: string[]) => {
+    carried.items = [
+      { game: GAME, folder: "sample-two-shores", files, manifest },
+    ];
+    setArchiveTarget({ enginePath: "/engine", dataDir: "/data" });
+  };
+  afterEach(() => {
+    carried.items = [];
+    setArchiveTarget(null);
+  });
+
+  it("reports the imported copy's errors when a good game copy has the id", async () => {
+    carry(FILES);
+    hoisted.list.mockResolvedValue({
+      items: [item({ files: BROKEN_FILES })],
+    });
+    // The listing shows the game's copy, which reads.
+    expect((await loadHandmadeMap("sample-two-shores")).ok).toBe(true);
+    const read = await loadImportedHandmadeMap("sample-two-shores");
+    expect(read.ok).toBe(false);
+    expect(
+      read.ok ? "" : read.errors.map((e) => e.message).join(" "),
+    ).toContain("provinces.png");
+  });
+
+  it("reads a good imported copy when a broken game copy has the id", async () => {
+    carry(BROKEN_FILES);
+    expect((await loadHandmadeMap("sample-two-shores")).ok).toBe(false);
+    expect((await loadImportedHandmadeMap("sample-two-shores")).ok).toBe(true);
+  });
+
+  it("refuses an id no imported map has", async () => {
+    hoisted.list.mockResolvedValue({ items: [] });
+    const read = await loadImportedHandmadeMap("sample-two-shores");
+    expect(read.ok).toBe(false);
+    expect(read.ok ? "" : read.errors[0]?.message).toMatch(/No imported map/);
   });
 });
 

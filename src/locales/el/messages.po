@@ -413,6 +413,14 @@ msgstr "Το «{stripName}» σχεδιάζεται ως λίστα τετραπ
 msgid "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever writes triangles. This model was made somewhere else."
 msgstr "Το «{stripName}» σχεδιάζεται ως λωρίδα τριγώνων, ενώ το coilbox γράφει πάντα μόνο μεμονωμένα τρίγωνα. Αυτό το μοντέλο φτιάχτηκε αλλού."
 
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" cannot be exported until these problems are fixed."
+msgstr ""
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" was not exported."
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "\"{title}\" was not removed. {reason}"
@@ -24692,6 +24700,7 @@ msgstr "Εκθέτης στο εσωτερικό γινόμενο ανάμεσα
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -24712,6 +24721,10 @@ msgstr "Εξαγωγή .sdz"
 msgid "Export {itemName}"
 msgstr "Εξαγωγή {itemName}"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export {mapTitle}"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Export {unitName}"
@@ -24726,6 +24739,10 @@ msgstr "Η εξαγωγή γράφει πάντα το <0>{collisionScript}</0>,
 #, fuzzy
 msgid "Export always writes <0>{unitName}.lua</0> to <1>units</1>, the definition the engine spawns from. There is no checkbox for it: without one, the engine has nothing to give a model to. A re-export updates only the fields the build decides, and never one you have changed."
 msgstr "Η εξαγωγή γράφει πάντα το <0>{unitName}.lua</0> στο <1>units</1>, τον ορισμό από τον οποίο εμφανίζει η μηχανή τη μονάδα. Δεν υπάρχει πλαίσιο επιλογής για αυτό: χωρίς αυτόν, η μηχανή δεν έχει σε τι να δώσει ένα μοντέλο. Μια νέα εξαγωγή ενημερώνει μόνο τα πεδία που αποφασίζει η κατασκευή, και ποτέ ένα που έχετε αλλάξει."
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export as a zip"
+msgstr ""
 
 #: src/blueprint/pages/components/ShareBlueprintForm.tsx
 #: src/challenge/ChallengeCodeView.tsx
@@ -24805,6 +24822,10 @@ msgstr "Εξαγωγή διάταξης πλήκτρων"
 #, fuzzy
 msgid "Export layer CSV"
 msgstr "Εξαγωγή επιπέδου CSV"
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "Export map"
+msgstr ""
 
 #: src/content/pages/components/MatchStatsExportButton.tsx
 #, fuzzy
@@ -27792,6 +27813,7 @@ msgstr "Παράδοση"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/components/MapExport.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Hand-made map"
@@ -36701,6 +36723,10 @@ msgstr "Κανένα αρχείο εικόνας δεν ταίριαξε στη�
 #: src/conquest/handmade/library.ts
 #: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
+msgstr ""
+
+#: src/conquest/handmade/library.ts
+msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
 msgstr ""
 
 #: src/widgets/pages/WidgetsPage.tsx

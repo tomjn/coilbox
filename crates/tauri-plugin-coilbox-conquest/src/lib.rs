@@ -321,6 +321,30 @@ async fn conquest_map_file_remove<R: Runtime>(
     }
 }
 
+/// `conquest_map_export` writes a zip of the imported map `id` to `dest`:
+/// `map.json` and the files `names` lists, which Import map takes back.
+#[tauri::command]
+async fn conquest_map_export<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+    dest: String,
+    names: Vec<String>,
+) -> CliResult {
+    let result = maps_dir(&app).and_then(|dir| {
+        maps::export(
+            &dir,
+            &id,
+            &names,
+            Path::new(&dest),
+            coilbox_unzip::Limits::DEFAULT,
+        )
+    });
+    match result {
+        Ok(()) => CliResult::ok(json!({})),
+        Err(e) => CliResult::err(e),
+    }
+}
+
 /// Build the plugin. Registered as `"coilbox-conquest"` (crate name minus the
 /// `tauri-plugin-` prefix); the frontend invokes `plugin:coilbox-conquest|<cmd>`.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
@@ -339,7 +363,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             conquest_map_create,
             conquest_map_save,
             conquest_map_file_import,
-            conquest_map_file_remove
+            conquest_map_file_remove,
+            conquest_map_export
         ])
         .build()
 }

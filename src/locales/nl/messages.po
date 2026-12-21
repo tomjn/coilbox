@@ -413,6 +413,14 @@ msgstr "“{stripName}” is getekend als quadlijst, en coilbox schrijft alleen 
 msgid "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever writes triangles. This model was made somewhere else."
 msgstr "“{stripName}” is getekend als driehoeksstrip, en coilbox schrijft alleen driehoeken. Dit model is ergens anders gemaakt."
 
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" cannot be exported until these problems are fixed."
+msgstr ""
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" was not exported."
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "\"{title}\" was not removed. {reason}"
@@ -24692,6 +24700,7 @@ msgstr "Exponent op het inproduct tussen de projectierichting van het litteken e
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -24712,6 +24721,10 @@ msgstr ".sdz exporteren"
 msgid "Export {itemName}"
 msgstr "{itemName} exporteren"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export {mapTitle}"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Export {unitName}"
@@ -24726,6 +24739,10 @@ msgstr "Exporteren schrijft altijd <0>{collisionScript}</0>, de Lua die de delen
 #, fuzzy
 msgid "Export always writes <0>{unitName}.lua</0> to <1>units</1>, the definition the engine spawns from. There is no checkbox for it: without one, the engine has nothing to give a model to. A re-export updates only the fields the build decides, and never one you have changed."
 msgstr "Exporteren schrijft altijd <0>{unitName}.lua</0> naar <1>units</1>, de definitie waaruit de engine spawnt. Er is geen selectievakje voor: zonder die definitie heeft de engine niets om een model aan te geven. Opnieuw exporteren werkt alleen de velden bij die de build bepaalt, en nooit een veld dat jij hebt gewijzigd."
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export as a zip"
+msgstr ""
 
 #: src/blueprint/pages/components/ShareBlueprintForm.tsx
 #: src/challenge/ChallengeCodeView.tsx
@@ -24805,6 +24822,10 @@ msgstr "Toetsenindeling exporteren"
 #, fuzzy
 msgid "Export layer CSV"
 msgstr "Laag als CSV exporteren"
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "Export map"
+msgstr ""
 
 #: src/content/pages/components/MatchStatsExportButton.tsx
 #, fuzzy
@@ -27792,6 +27813,7 @@ msgstr "Overdragen"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/components/MapExport.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Hand-made map"
@@ -36701,6 +36723,10 @@ msgstr "Geen afbeeldingsbestanden gevonden in het archief van dit spel."
 #: src/conquest/handmade/library.ts
 #: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
+msgstr ""
+
+#: src/conquest/handmade/library.ts
+msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
 msgstr ""
 
 #: src/widgets/pages/WidgetsPage.tsx

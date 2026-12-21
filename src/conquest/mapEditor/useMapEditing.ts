@@ -62,14 +62,14 @@ export interface MapEditing {
   redo(): void;
   /** Save the map as it stands again, after a save failed. */
   retry(): void;
+  /** Save what is being typed, then wait for every save asked for so far. */
+  settled(): Promise<void>;
   /**
    * Copy a picked file into the map's folder and answer its stored name. It
    * stays there through undo. Leaving the page removes it if the map no
    * longer names it.
    */
   importFile(role: HandmadeMapFileRole, srcPath: string): Promise<string>;
-  /** Save what was typed, then resolve once every save asked for has finished. */
-  settled(): Promise<void>;
 }
 
 /** The files the manifest names, which leaving the page must keep. */
@@ -351,7 +351,7 @@ export function useMapEditing(
     undo,
     redo,
     retry,
-    importFile,
     settled,
+    importFile,
   };
 }
