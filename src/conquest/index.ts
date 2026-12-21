@@ -85,6 +85,19 @@ const conquestPlugin: FramePlugin = {
         };
       },
     },
+    {
+      // The map editor keeps the player's theme. It is an ordinary page with
+      // the map drawn flat, not the galaxy view.
+      path: "map-editor/:id",
+      lazy: gateProfileHidden(
+        "conquest.mapEditor",
+        () => import("./mapEditor/MapEditorPage"),
+      ),
+      crumb: (c) =>
+        (c.params.id && getCachedHandmadeMap(c.params.id)?.title) ||
+        t`Map editor`,
+      crumbSubscribe: subscribeHandmadeMaps,
+    },
   ],
 };
 

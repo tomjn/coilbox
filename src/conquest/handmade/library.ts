@@ -22,7 +22,7 @@ import {
   createArchiveReader,
 } from "./archive";
 import { saveListings } from "./archiveCache";
-import { memoryTraceCache } from "./cache";
+import { latestTraceCache, memoryTraceCache } from "./cache";
 import { decodeRgba, imageSize } from "./decode";
 import type { HandmadeMapError } from "./errors";
 import { gltfSiblings } from "./gltf";
@@ -36,9 +36,12 @@ import {
   unpaintedRegionsMessage,
 } from "./manifest";
 import {
+  type HandmadeMapInput,
+  type HandmadeMapParts,
   type HandmadeMapResult,
   missingFileMessage,
   readHandmadeMap,
+  readHandmadeMapParts,
 } from "./read";
 
 /**
@@ -461,6 +464,28 @@ async function readFolder(
   manifestText: string,
   urlFor: UrlFor,
 ): Promise<HandmadeMapResult> {
+  const decoded = await decodeFolder(manifestText, urlFor);
+  if (!decoded.ok) return decoded;
+  const read = readHandmadeMap({ ...decoded.input, cache: traces });
+  const modelErrors = await missingModelFiles(decoded.manifest, urlFor);
+  if (modelErrors.length === 0) return read;
+  return {
+    ok: false,
+    errors: [...(read.ok ? [] : read.errors), ...modelErrors],
+  };
+}
+
+/**
+ * Decode a folder's images into what the reader takes, or say which image is
+ * missing or cannot be opened.
+ */
+async function decodeFolder(
+  manifestText: string,
+  urlFor: UrlFor,
+): Promise<
+  | { ok: true; manifest: ResolvedManifest; input: HandmadeMapInput }
+  | { ok: false; errors: HandmadeMapError[] }
+> {
   const { manifest, errors } = parseManifest(manifestText);
   if (!manifest) return { ok: false, errors };
 
@@ -570,21 +595,18 @@ async function readFolder(
   }
 
   const [surroundPicture, surroundHeightmap] = await surroundSizes;
-  const read = readHandmadeMap({
-    manifest: manifestText,
-    provinces,
-    picture,
-    heightmap: heights === true ? undefined : heights,
-    surround: { picture: surroundPicture, heightmap: surroundHeightmap },
-    urlFor,
-    scenarios,
-    cache: traces,
-  });
-  const modelErrors = await missingModelFiles(manifest, urlFor);
-  if (modelErrors.length === 0) return read;
   return {
-    ok: false,
-    errors: [...(read.ok ? [] : read.errors), ...modelErrors],
+    ok: true,
+    manifest,
+    input: {
+      manifest: manifestText,
+      provinces,
+      picture,
+      heightmap: heights === true ? undefined : heights,
+      surround: { picture: surroundPicture, heightmap: surroundHeightmap },
+      urlFor,
+      scenarios,
+    },
   };
 }
 
@@ -632,6 +654,51 @@ export async function loadHandmadeMap(id: string): Promise<HandmadeMapResult> {
   }
   if (found.item) return readFolder(found.manifest, installedUrls(found.item));
   return readCarried(found.archive);
+}
+
+/**
+ * The map editor's trace, apart from the session's, because each change to a
+ * map is a new manifest and the session's cache keeps every one it is given.
+ */
+const editingTraces = latestTraceCache();
+
+/**
+ * Read an imported map for the map editor, as far as the reader's parts, so a
+ * map with problems still has its regions and links to draw. When an image is
+ * missing or cannot be opened the answer is the errors alone, with the
+ * manifest's own problems beside them.
+ */
+export async function loadHandmadeMapForEditing(
+  id: string,
+): Promise<{ parts: HandmadeMapParts } | { errors: HandmadeMapError[] }> {
+  const { items } = await conquestMapList({});
+  const item = items.find((i) => i.source === "imported" && i.folder === id);
+  if (!item) {
+    return {
+      errors: [
+        {
+          code: "file-missing",
+          file: MANIFEST_FILE,
+          message: t`No imported map has the id "${id}". Only a map you made or imported can be edited.`,
+        },
+      ],
+    };
+  }
+  const urlFor = installedUrls(item);
+  const decoded = await decodeFolder(item.manifest, urlFor);
+  if (!decoded.ok) {
+    // A refused manifest is all the decode reports, so it is not listed twice.
+    const { manifest, errors } = parseManifest(item.manifest);
+    return {
+      errors: manifest ? [...errors, ...decoded.errors] : decoded.errors,
+    };
+  }
+  const parts = readHandmadeMapParts({
+    ...decoded.input,
+    cache: editingTraces,
+  });
+  parts.errors.push(...(await missingModelFiles(decoded.manifest, urlFor)));
+  return { parts };
 }
 
 /** The names of the images a land map has in its folder. */

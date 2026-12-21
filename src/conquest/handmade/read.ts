@@ -107,21 +107,56 @@ const pairKey = (a: string, b: string) => (a < b ? `${a}\0${b}` : `${b}\0${a}`);
 const round = (v: number) => Math.round(v * 1000) / 1000;
 
 /**
- * Read a hand-made map folder into a galaxy document, or list everything that
- * is wrong with it.
- *
- * Errors come in two passes at most. A `map.json` that is not JSON, or has a
- * missing or wrong key, is reported alone, because nothing else can be trusted
- * until it is fixed. After that, every remaining problem with the manifest and
- * the images is reported together. The one exception is the check that every
- * location can be reached: it is skipped while a colour is unlisted or
- * unpainted or a link names an unknown location, since each of those makes
- * provinces look cut off when they are not. The Warpath route from the start
- * to the goal is skipped then too, for the same reason.
+ * What the reader works out about a map before it decides whether the map can
+ * be played: the checked manifest, the locations and their links, and every
+ * problem found. The map editor draws from these, so it shows a map that has
+ * problems. `manifest` is undefined when the parser refuses `map.json`. A land
+ * map whose images are missing has no locations here, only the errors.
  */
-export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
+export interface HandmadeMapParts {
+  manifest?: ResolvedManifest;
+  nodes: GalaxyNode[];
+  links: [string, string][];
+  /** The kind of each link, for a land map. A starmap has only lanes. */
+  linkKinds?: [string, string, LinkKind][];
+  blockedBorders: [string, string][];
+  errors: HandmadeMapError[];
+  warnings: HandmadeMapError[];
+}
+
+/** The parts, as {@link readHandmadeMap} goes on from them. */
+interface ReadParts extends HandmadeMapParts {
+  land?: { image: ProvincePixels; picture: ImageSize };
+  pictureUrl: string;
+  heightmapUrl?: string;
+}
+
+/** Read a map as far as its parts. See {@link HandmadeMapParts}. */
+export function readHandmadeMapParts(
+  input: HandmadeMapInput,
+): HandmadeMapParts {
+  const {
+    land: _land,
+    pictureUrl: _url,
+    heightmapUrl: _h,
+    ...parts
+  } = readParts(input);
+  return parts;
+}
+
+/** The parts of a map read no further than its manifest. */
+const nothingRead = () => ({
+  nodes: [],
+  links: [],
+  blockedBorders: [],
+  pictureUrl: "",
+});
+
+function readParts(input: HandmadeMapInput): ReadParts {
   const { manifest, errors, warnings = [] } = parseManifest(input.manifest);
-  if (!manifest) return { ok: false, errors };
+  if (!manifest) {
+    return { errors, warnings, ...nothingRead() };
+  }
 
   const space = manifest.kind === "space";
   const { provinces: image, picture } = input;
@@ -151,7 +186,7 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
         message: missingFileMessage("picture", pictureFile),
       });
     }
-    return { ok: false, errors: missing };
+    return { manifest, errors: missing, warnings, ...nothingRead() };
   }
   /** The images of a land map. A starmap has none, and ignores any it is given. */
   const land = !space && image && picture ? { image, picture } : undefined;
@@ -464,7 +499,49 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
     }
   }
 
-  if (errors.length > 0) return { ok: false, errors };
+  return {
+    manifest,
+    nodes,
+    links,
+    linkKinds,
+    blockedBorders,
+    errors,
+    warnings,
+    land,
+    pictureUrl,
+    heightmapUrl,
+  };
+}
+
+/**
+ * Read a hand-made map folder into a galaxy document, or list everything that
+ * is wrong with it.
+ *
+ * Errors come in two passes at most. A `map.json` that is not JSON, or has a
+ * missing or wrong key, is reported alone, because nothing else can be trusted
+ * until it is fixed. After that, every remaining problem with the manifest and
+ * the images is reported together. The one exception is the check that every
+ * location can be reached: it is skipped while a colour is unlisted or
+ * unpainted or a link names an unknown location, since each of those makes
+ * provinces look cut off when they are not. The Warpath route from the start
+ * to the goal is skipped then too, for the same reason.
+ */
+export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
+  const {
+    manifest,
+    nodes,
+    links,
+    linkKinds,
+    blockedBorders,
+    errors,
+    warnings,
+    land,
+    pictureUrl,
+    heightmapUrl,
+  } = readParts(input);
+  if (!manifest || errors.length > 0) return { ok: false, errors };
+  const space = manifest.kind === "space";
+  const { warpath } = manifest;
 
   const surround = land
     ? readSurround(manifest, input, land.picture)

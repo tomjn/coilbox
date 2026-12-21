@@ -6,7 +6,12 @@ import { memoryTraceCache, type TraceCache, traceCacheKey } from "./cache";
 import type { HandmadeMapError, HandmadeMapErrorCode } from "./errors";
 import type { MapManifest } from "./manifest";
 import { decodePng } from "./png.testhelper";
-import { type HandmadeMapInput, hasBlankBattle, readHandmadeMap } from "./read";
+import {
+  type HandmadeMapInput,
+  hasBlankBattle,
+  readHandmadeMap,
+  readHandmadeMapParts,
+} from "./read";
 import { pointInRing } from "./trace";
 
 /** The sample folder, which the broken-folder tests copy and damage. */
@@ -1165,5 +1170,34 @@ describe("the projection", () => {
         ]);
       });
     }
+  });
+});
+
+describe("readHandmadeMapParts", () => {
+  it("keeps the locations and links of a map with an unreachable province", () => {
+    const parts = readHandmadeMapParts(
+      sample({
+        manifest: manifestWith((m) => {
+          m.crossings = [];
+        }),
+      }),
+    );
+    expect(
+      parts.errors.filter((e) => e.code === "unreachable").map((e) => e.code),
+    ).toHaveLength(4);
+    expect(parts.manifest?.id).toBe(JSON.parse(manifestText).id);
+    const read = readSample();
+    expect(parts.nodes.map((n) => n.id)).toEqual(read.nodes.map((n) => n.id));
+    expect(parts.nodes.every((n) => n.pos.length === 2)).toBe(true);
+    expect(parts.nodes.filter((n) => n.outline).length).toBeGreaterThan(0);
+    expect(parts.links.length).toBeGreaterThan(0);
+    expect(parts.linkKinds?.length).toBe(parts.links.length);
+  });
+
+  it("has no manifest for a map.json the parser refuses", () => {
+    const parts = readHandmadeMapParts(sample({ manifest: "{" }));
+    expect(parts.manifest).toBeUndefined();
+    expect(parts.nodes).toEqual([]);
+    expect(parts.errors[0].code).toBe("manifest-json");
   });
 });

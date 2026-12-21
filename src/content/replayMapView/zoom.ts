@@ -42,10 +42,10 @@ const within = (value: number, scale: number) => {
   return Math.min(Math.max(value, 0), 1 - span);
 };
 
-/** Keeps the zoom between the whole map and {@link MAX_ZOOM}, and the view
- *  inside the map's edge, with the map centred along a side it fits. */
-export function clampZoom(view: MapZoom): MapZoom {
-  const zoom = Math.min(Math.max(view.zoom, 1), MAX_ZOOM);
+/** Keeps the zoom between the whole map and `maxZoom`, and the view inside
+ *  the map's edge, with the map centred along a side it fits. */
+export function clampZoom(view: MapZoom, maxZoom = MAX_ZOOM): MapZoom {
+  const zoom = Math.min(Math.max(view.zoom, 1), maxZoom);
   const { across, down } = scales({ ...view, zoom });
   return { ...view, zoom, x: within(view.x, across), y: within(view.y, down) };
 }
@@ -62,22 +62,30 @@ export function zoomAbout(
   sx: number,
   sy: number,
   factor: number,
+  maxZoom = MAX_ZOOM,
 ): MapZoom {
-  const zoom = Math.min(Math.max(view.zoom * factor, 1), MAX_ZOOM);
+  const zoom = Math.min(Math.max(view.zoom * factor, 1), maxZoom);
   const at = toMap(view, sx, sy);
   const next = scales({ ...view, zoom });
-  return clampZoom({
-    ...view,
-    zoom,
-    x: at.x - sx / next.across,
-    y: at.y - sy / next.down,
-  });
+  return clampZoom(
+    {
+      ...view,
+      zoom,
+      x: at.x - sx / next.across,
+      y: at.y - sy / next.down,
+    },
+    maxZoom,
+  );
 }
 
-/** Moves the map by `dx`, `dy` of the box, as a drag does. */
+/** Moves the map by `dx`, `dy` of the box, as a drag does. The zoom is left
+ *  as it is. */
 export function panBy(view: MapZoom, dx: number, dy: number): MapZoom {
   const { across, down } = scales(view);
-  return clampZoom({ ...view, x: view.x - dx / across, y: view.y - dy / down });
+  return clampZoom(
+    { ...view, x: view.x - dx / across, y: view.y - dy / down },
+    Math.max(view.zoom, 1),
+  );
 }
 
 /** Where the map point `px`, `py` is in the box, as fractions of the box. */

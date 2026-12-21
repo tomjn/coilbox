@@ -64,6 +64,7 @@ export const HIDEABLE_NAV_IDS: string[] = [
   "multiplayer.stats",
   "multiplayer.admin",
   "conquest.list",
+  "conquest.mapEditor",
   "runlite.list",
   "career.overview",
   "campaign.builder",

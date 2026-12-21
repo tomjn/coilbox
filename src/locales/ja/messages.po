@@ -11310,6 +11310,7 @@ msgstr "アクター"
 msgid "Adaptive"
 msgstr ""
 
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/KeyBindingEditor.tsx
 #: src/lego/pages/components/BuildMenuSection.tsx
 #: src/lego/pages/components/DetailPanel.tsx
@@ -13947,6 +13948,7 @@ msgstr "キャンペーン一覧に戻る"
 msgid "Back to Campaigns"
 msgstr ""
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Back to Conquest"
@@ -14099,6 +14101,7 @@ msgstr "背景"
 msgid "Background"
 msgstr "背景"
 
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
 msgid "Background colour"
@@ -17036,12 +17039,17 @@ msgstr "Chobby ファイル"
 msgid "Chobby presets"
 msgstr "Chobby プリセット"
 
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/TexturePicker.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #, fuzzy
 msgid "Choose"
 msgstr "選択"
+
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "Choose {label}"
+msgstr ""
 
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -17103,6 +17111,7 @@ msgstr "変換したモデルの保存先フォルダーを選択"
 msgid "Choose a function"
 msgstr "関数を選択"
 
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/play/pages/components/GamePickerDrawer.tsx
 #: src/play/pages/components/GamePickerPanel.tsx
 #, fuzzy
@@ -17404,6 +17413,7 @@ msgstr "クリーンアップ…"
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #: src/blueprint/pages/components/EquivalentsPanel.tsx
 #: src/blueprint/pages/components/LeavingPack.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/DateFilter.tsx
 #: src/content/pages/components/ReclaimCachesButton.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
@@ -20640,6 +20650,7 @@ msgid "Crater strength multiplier"
 msgstr "クレーター強度の倍率"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/ReplaySetPicker.tsx
 #: src/profile/SettingsSection.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -20812,6 +20823,7 @@ msgid "Created, then told to move and left moving."
 msgstr "作成された後、移動を命じられて移動し続けます。"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Creating…"
@@ -21965,6 +21977,7 @@ msgid "Describe it instead"
 msgstr "代わりに説明する"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -23411,6 +23424,10 @@ msgstr ""
 msgid "Edit {label} for {unitName}, now {nowShown}"
 msgstr "{unitName} の {label} を編集（現在 {nowShown}）"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Edit {mapTitle}"
+msgstr ""
+
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Edit {ownedKey}"
@@ -23465,6 +23482,10 @@ msgstr "設計図を編集"
 #, fuzzy
 msgid "Edit the blueprint they all use"
 msgstr "すべてのベースが使う設計図を編集"
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Edit this map"
+msgstr ""
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
@@ -25546,6 +25567,7 @@ msgstr "初勝利"
 msgid "First win on {name}, in {time}."
 msgstr "{name} で初勝利（{time}）。"
 
+#: src/conquest/mapEditor/MapStage.tsx
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -26667,6 +26689,7 @@ msgstr "ゲーム"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/index.ts
@@ -27892,10 +27915,19 @@ msgstr "高低差の倍率"
 msgid "Height difference multiplier (case variant)"
 msgstr "高低差の倍率（大文字小文字違い）"
 
+#: src/conquest/mapEditor/MapSettings.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "Height image"
+msgstr ""
+
 #: src/lego/wedgeShape.ts
 #, fuzzy
 msgid "Height must be above 0."
 msgstr "高さは 0 より大きくしてください。"
+
+#: src/conquest/mapEditor/MapSettings.tsx
+msgid "Height scale"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -31039,6 +31071,7 @@ msgstr ""
 msgid "Kills"
 msgstr "撃破数"
 
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/hub/pages/BrowsePage.tsx
@@ -31085,6 +31118,10 @@ msgstr "陸地を構築しました"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
 msgid "Land layout"
+msgstr ""
+
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "Land map"
 msgstr ""
 
 #: src/lego/animPresets.ts
@@ -32891,6 +32928,7 @@ msgstr "マップ"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
+#: src/conquest/mapEditor/MapStage.tsx
 #: src/content/index.ts
 #: src/content/matchStatsImage.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
@@ -32957,6 +32995,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Map default"
+msgstr ""
+
+#: src/conquest/index.ts
+msgid "Map editor"
 msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx
@@ -33097,6 +33139,7 @@ msgstr "マップが必要"
 msgid "Map seed"
 msgstr "マップのシード"
 
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Map settings"
 msgstr ""
@@ -34869,6 +34912,7 @@ msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -35519,6 +35563,10 @@ msgstr "新規セリフ"
 #, fuzzy
 msgid "New login"
 msgstr "新規ログイン情報"
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "New map"
+msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy
@@ -36492,6 +36540,11 @@ msgstr ""
 #, fuzzy
 msgid "No image files matched in this game's archive."
 msgstr "このゲームのアーカイブに一致する画像ファイルはありません。"
+
+#: src/conquest/handmade/library.ts
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
+msgstr ""
 
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -37813,6 +37866,8 @@ msgid "none"
 msgstr "なし"
 
 #: src/animation/pages/Bos2LuaPage.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/ReplayStallsLane.tsx
 #: src/lego/builderFields.ts
 #: src/lego/pages/BuilderPage.tsx
@@ -41555,6 +41610,8 @@ msgstr "建設スプレーの発生位置を選び、ピースは動かしませ
 msgid "picture"
 msgstr "画像"
 
+#: src/conquest/mapEditor/MapSettings.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/assetKinds.ts
 #, fuzzy
 msgid "Picture"
@@ -42645,6 +42702,7 @@ msgstr "プライベートメモ"
 msgid "Private note, only visible to you…"
 msgstr "自分だけに表示されるプライベートメモ…"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -44304,6 +44362,7 @@ msgstr "赤色巨星"
 msgid "Red, green and blue from 0 to 1."
 msgstr "赤、緑、青を 0 から 1 で指定。"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/shortcuts.ts
 #: src/placement/SurfaceBars.tsx
@@ -44318,6 +44377,10 @@ msgstr "やり直す"
 #, fuzzy
 msgid "Redo ({mod} Shift Z)"
 msgstr "やり直す（{mod} Shift Z）"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Redo ({mod}+Shift+Z)"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -44438,6 +44501,10 @@ msgstr "再生成中…"
 #, fuzzy
 msgid "regex /{filterRegex}/i"
 msgstr "regex /{filterRegex}/i"
+
+#: src/conquest/mapEditor/MapSettings.tsx
+msgid "Region reach"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/lobby-servers/RegisterForm.tsx
@@ -44687,6 +44754,7 @@ msgstr "リミックス元"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/CompatMode.tsx
 #: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -45245,6 +45313,7 @@ msgstr "繰り返し · {cooldown} 秒"
 
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #: src/lego/moduleFileIo.ts
 #: src/lego/pages/components/ScriptTab.tsx
@@ -47781,6 +47850,7 @@ msgstr "地震センサーの範囲"
 msgid "Seismic signature"
 msgstr "地震シグネチャ"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
@@ -50857,6 +50927,10 @@ msgstr "GitHub でスターを付ける"
 msgid "Star twinkle, nebulae and other decorative touches. Sound has its own settings page."
 msgstr ""
 
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "Starmap"
+msgstr ""
+
 #: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
@@ -52727,6 +52801,10 @@ msgstr "そのリンクは有効な coilbox のプリセットではありませ
 #, fuzzy
 msgid "That one is a change to the unit's own definition rather than to this menu, so it lands in the field list and counts as a field change. Leave it off if that is what you meant, for a unit whose menu is there for something else to turn on."
 msgstr "これはこのメニューではなくユニット自体の定義の変更なので、フィールド一覧に入り、フィールドの変更として数えられます。メニューが別の何かでオンになるユニットの場合など、それが意図どおりならオフのままにしてください。"
+
+#: src/conquest/mapEditor/MapSettings.tsx
+msgid "That picture is {width} by {height} pixels. A picture {width} pixels wide must be {wanted} pixels high to have this map's shape."
+msgstr ""
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 msgid "That point is outside the box."
@@ -54926,6 +55004,10 @@ msgstr "マップはインポートされませんでした。{refusal}"
 #, fuzzy
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "マップはインポートされませんでした。マップのフォルダーで次の点を修正し、もう一度 zip にして新しい zip をインポートしてください。"
+
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "The map was not made. {reason}"
+msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
@@ -57553,6 +57635,10 @@ msgstr ""
 msgid "This map belongs to another account on the hub, so its name must change."
 msgstr ""
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "This map cannot be edited"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "This map could not be opened."
@@ -58850,6 +58936,7 @@ msgstr "武器の発射ごとに本体を射撃方向と反対に少し傾け、
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/PublishSection.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -58955,6 +59042,7 @@ msgstr "\"{def}\" を建設可能リストから外しました。"
 msgid "Took \"{name}\" off the withheld list."
 msgstr "\"{name}\" を保留リストから外しました。"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/general/pages/SettingsSection.tsx
 #: src/mapconv/pages/SettingsSection.tsx
 #: src/profile/SettingsSection.tsx
@@ -59084,6 +59172,10 @@ msgstr ""
 #, fuzzy
 msgid "Tourney"
 msgstr "トーナメント"
+
+#: src/conquest/mapEditor/MapSettings.tsx
+msgid "Towns"
+msgstr ""
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 #: src/workshop/pages/components/ProjectChecks.tsx
@@ -59960,6 +60052,7 @@ msgstr "支配下。"
 msgid "Underwater"
 msgstr "水中"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/shortcuts.ts
@@ -59980,6 +60073,10 @@ msgstr "元に戻す"
 #, fuzzy
 msgid "Undo ({mod} Z)"
 msgstr "元に戻す（{mod} Z）"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Undo ({mod}+Z)"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -64579,10 +64676,12 @@ msgstr "ゾーン"
 msgid "Zoom"
 msgstr "ズーム"
 
+#: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
 msgid "Zoom in"
 msgstr ""
 
+#: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
 msgid "Zoom out"
 msgstr ""
