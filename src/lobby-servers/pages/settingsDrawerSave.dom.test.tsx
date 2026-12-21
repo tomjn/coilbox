@@ -570,6 +570,32 @@ describe("adding a server", () => {
     expect(drawer("Mine").getByText("Server added")).toBeTruthy();
   });
 
+  it("saves the map service URL with the server", () => {
+    show({ servers: [] });
+    fireEvent.click(screen.getByRole("button", { name: "Add custom server" }));
+    const d = drawer("New server");
+    type(d.getByLabelText("Host"), "51.81.81.166");
+    type(
+      d.getByLabelText("Map service URL"),
+      " http://51.81.81.166:8090/find ",
+    );
+    fireEvent.click(d.getByRole("button", { name: "Add server" }));
+
+    expect(storedServers()[0].mapServiceUrl).toBe(
+      "http://51.81.81.166:8090/find",
+    );
+  });
+
+  it("saves no map service URL when the field is left empty", () => {
+    show({ servers: [] });
+    fireEvent.click(screen.getByRole("button", { name: "Add custom server" }));
+    const d = drawer("New server");
+    type(d.getByLabelText("Host"), "lobby.example.org");
+    fireEvent.click(d.getByRole("button", { name: "Add server" }));
+
+    expect(storedServers()[0]).not.toHaveProperty("mapServiceUrl");
+  });
+
   it("leaves nothing behind on Cancel", () => {
     show({ servers: [] });
     fireEvent.click(screen.getByRole("button", { name: "Add custom server" }));
@@ -596,6 +622,35 @@ describe("editing a server", () => {
     expect(d.getByText("Saved")).toBeTruthy();
     fireEvent.click(d.getByRole("button", { name: "Done" }));
     expect(openDrawer("Test Server")).toBeUndefined();
+  });
+
+  it("shows the saved map service URL and saves a change to it", () => {
+    show({
+      servers: [{ ...SRV1, mapServiceUrl: "http://test.example:8090/find" }],
+    });
+    openRow("Test Server");
+    const field = drawer("Test Server").getByLabelText(
+      "Map service URL",
+    ) as HTMLInputElement;
+    expect(field.value).toBe("http://test.example:8090/find");
+
+    type(field, "https://maps.example.org/find");
+    expect(storedServers()[0].mapServiceUrl).toBe(
+      "https://maps.example.org/find",
+    );
+    type(field, "");
+    expect(storedServers()[0]).not.toHaveProperty("mapServiceUrl");
+  });
+
+  it("says when the map service URL is not an http or https address", () => {
+    show();
+    openRow("Test Server");
+    const d = drawer("Test Server");
+    const field = d.getByLabelText("Map service URL");
+    type(field, "maps.example.org");
+    expect(d.getByText("This is not an http or https address.")).toBeTruthy();
+    type(field, "http://maps.example.org/find");
+    expect(d.queryByText("This is not an http or https address.")).toBeNull();
   });
 
   it("moves server-key data for every login on the server when its port changes", () => {
