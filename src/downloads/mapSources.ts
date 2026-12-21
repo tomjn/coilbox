@@ -16,6 +16,7 @@ export type MapSource =
   | "springfiles"
   | "hakora"
   | "evolutionrts"
+  | "server"
   | "rapid";
 
 /**
@@ -32,16 +33,22 @@ export type MapSource =
  * - `springfiles`: the springfiles catalog mirror (direct download). Needs a
  *   write root.
  * - `hakora`: the hakora.xyz maps mirror (direct download). Needs a write root.
+ * - `server`: pr-downloader on the map service of the lobby server the map was
+ *   asked for in (issue #6339). Last before `rapid`, so a map any other source
+ *   has is never asked of one server's service. Only present when the download
+ *   names that service, and works without a write root, as `rapid` does.
  * - `rapid`: pr-downloader on its default (springfiles) search. Always the final
  *   fallback, and the only step that works without a write root.
  */
 export function mapSourceOrder(opts: {
   hasWritePath: boolean;
   hasHubSources?: boolean;
+  hasServerService?: boolean;
 }): MapSource[] {
   const order: MapSource[] = [];
   if (opts.hasWritePath && opts.hasHubSources) order.push("hub");
   if (opts.hasWritePath) order.push("evolutionrts", "springfiles", "hakora");
+  if (opts.hasServerService) order.push("server");
   order.push("rapid");
   return order;
 }

@@ -40,6 +40,7 @@ import { useMapChangeQueue } from "./useMapChangeQueue";
  */
 export function BattleMapCard({
   battle,
+  serverKey,
   rows,
   enginePath,
   dataDir,
@@ -59,6 +60,8 @@ export function BattleMapCard({
   onRescan,
 }: {
   battle: Battle;
+  /** The connection the battle is on, for the server's own map service. */
+  serverKey: string | null;
   rows: MemberRow[];
   enginePath: string | undefined;
   dataDir: string | undefined;
@@ -266,6 +269,7 @@ export function BattleMapCard({
           mapMissing ? (
             <MissingMapBox
               battleId={battle.id}
+              serverKey={serverKey}
               mapName={battle.map}
               onRescan={onRescan}
               picture={remoteLadder}

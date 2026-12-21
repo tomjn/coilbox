@@ -48450,6 +48450,10 @@ msgstr ""
 msgid "Server friend"
 msgstr "Amigo del servidor"
 
+#: src/downloads/activityRows.ts
+msgid "Server map service"
+msgstr ""
+
 #: src/multiplayer/ServerMessageBoxDialog.tsx
 #: src/multiplayer/store.tsx
 #, fuzzy

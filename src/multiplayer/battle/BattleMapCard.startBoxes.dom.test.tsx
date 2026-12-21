@@ -97,6 +97,7 @@ const battle = (
 function draw(b: Battle, extra: { canEditBoxes?: boolean } = {}) {
   return render(
     <BattleMapCard
+      serverKey={null}
       battle={b}
       rows={ROWS}
       enginePath="/engine"

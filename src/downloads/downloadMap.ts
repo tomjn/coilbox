@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import type { HubFileDownload } from "../hub/api";
+import { type HubFileDownload, readMapServiceUrl } from "../hub/api";
 import { knownMap } from "../hub/maps/knownMaps";
 import { dlDownloadMapRaw } from "./bindings";
 import { type DownloadAttempt, hostOf } from "./downloadHistory";
@@ -88,9 +88,14 @@ function hubStartIndex(
  * 2. springfiles catalog mirror. Match by springname/name, then fetch each of
  *    its mirrors in turn until one delivers (issue #4577).
  * 3. the hakora.xyz mirror. Match by filename, like evolutionrts.
- * 4. rapid via pr-downloader, on its own default search, which is springfiles.
+ * 4. the map service of the lobby server the map was asked for in, through
+ *    pr-downloader with that service as its search (issue #6339). Present only
+ *    when `mapServiceUrl` is given, and last before rapid so a map any other
+ *    source has is never asked of one server's service.
+ * 5. rapid via pr-downloader, on its own default search, which is springfiles.
  *
- * Steps 0-3 need a write root. Without one only rapid is attempted. Throws with
+ * Steps 0-3 need a write root. Without one only the server's service and rapid
+ * are attempted. Throws with
  * every attempted source's error when all fail.
  *
  * There was another step: retrying rapid against Beyond All Reason's
@@ -122,8 +127,14 @@ async function downloadMapAnySourceImpl(opts: {
   startAt?: SourceStep;
   /** Told which source each attempt is on as it starts (issue #4583). */
   onSource?: (step: SourceStep) => void;
+  /**
+   * The map service of the lobby server this map is wanted for, when it has
+   * one (issue #6339). It is only asked about this download, never kept.
+   */
+  mapServiceUrl?: string;
 }): Promise<string> {
   const { mapName, writePath, opId, onProgress, startAt } = opts;
+  const mapServiceUrl = readMapServiceUrl(opts.mapServiceUrl);
   if (!mapName.trim()) throw new Error(t`There is no map name to download.`);
   const askedAt = opts.askedAt ?? indexTick();
   const target = norm(mapName);
@@ -132,6 +143,7 @@ async function downloadMapAnySourceImpl(opts: {
   const order = mapSourceOrder({
     hasWritePath: !!writePath,
     hasHubSources: hubSources.length > 0,
+    hasServerService: mapServiceUrl !== null,
   });
 
   /** Fetch a file from its mirrors, and say which kind of source it was. */
@@ -231,6 +243,23 @@ async function downloadMapAnySourceImpl(opts: {
           hit.filename,
           "evolutionrts mirror",
         );
+      }
+      case "server": {
+        if (!mapServiceUrl) return null;
+        const host = hostOf(mapServiceUrl);
+        log.begin(
+          source,
+          { reference: mapName, mirror: host },
+          { label: `map service (${host ?? mapServiceUrl})` },
+        );
+        await dlDownloadMapRaw({
+          springName: mapName,
+          searchUrl: mapServiceUrl,
+          writePath,
+          opId,
+          onProgress: progressChannel(onProgress),
+        });
+        return `map service: ${host ?? mapServiceUrl}`;
       }
       case "rapid": {
         // The pr-downloader step fetches from springfiles too.
