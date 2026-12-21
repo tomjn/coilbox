@@ -16,8 +16,8 @@ import {
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HandmadeMapItem } from "../bindings";
-import type { HandmadeMapResult } from "../handmade/read";
 import { manifestToJson } from "../handmade/manifest";
+import type { HandmadeMapResult } from "../handmade/read";
 import type { GalaxyDoc } from "../model";
 import { mapSize, startingManifest } from "./newMap";
 
@@ -141,7 +141,13 @@ beforeEach(() => {
     return { json };
   });
   h.forEditing.mockResolvedValue({
-    parts: { nodes: [], links: [], blockedBorders: [], errors: [], warnings: [] },
+    parts: {
+      nodes: [],
+      links: [],
+      blockedBorders: [],
+      errors: [],
+      warnings: [],
+    },
   });
   h.load.mockImplementation(async (id: string): Promise<HandmadeMapResult> => {
     h.calls.push(`load ${id}`);
