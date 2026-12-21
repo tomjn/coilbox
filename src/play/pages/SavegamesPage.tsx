@@ -1,110 +1,135 @@
-import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@picoframe/frame";
-import { Play, Trash2, TriangleAlert } from "lucide-react";
-import { useMemo, useState } from "react";
-import { contentDeleteSave } from "@/content/bindings";
+import { Button, buttonVariants, cn } from "@picoframe/frame";
+import { RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import { GameSwitcher } from "@/components/GameSwitcher";
+import { BUTTON_CLASS } from "../../campaign/pages/components/CampaignStage";
+import { contentDeleteSave } from "../../content/bindings";
+import { useContentState } from "../../content/contentState";
 import {
-  useContentState,
-  useSaves,
-  useScanTargetSelection,
-} from "@/content/config";
-import { BrowserToolbar } from "@/content/pages/components/BrowserToolbar";
-import { FilterBar } from "@/content/pages/components/FilterBar";
-import {
-  EmptyState,
   ErrorBanner,
   SkeletonList,
-} from "@/content/pages/components/states";
-import { describeError } from "@/i18n/uiError";
-import { formatBytes, formatDateTime } from "@/lib/format";
+} from "../../content/pages/components/states";
+import { describeError } from "../../i18n/uiError";
+import { usePreferredTarget } from "../config";
 import { usePlay } from "../PlayProvider";
-
-type SortKey = "date-desc" | "date-asc" | "name-asc" | "name-desc";
-
-const SORT_OPTIONS = [
-  { value: "date-desc", label: msg`Newest` },
-  { value: "date-asc", label: msg`Oldest` },
-  { value: "name-asc", label: msg`Name A–Z` },
-  { value: "name-desc", label: msg`Name Z–A` },
-];
-
-function savedAt(ms: number): string {
-  if (!ms) return "";
-  return formatDateTime(new Date(ms), {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
+import { engineForSave } from "../saveEngine";
+import { openingCard, readSaveKey, writeSaveKey } from "../saveSelection";
+import { useSaveCards } from "../useSaveCards";
+import { SaveBackdrop } from "./components/saves/SaveBackdrop";
+import { SaveShelf } from "./components/saves/SaveShelf";
+import { SaveStage } from "./components/saves/SaveStage";
+import { useSavePicture } from "./components/saves/useSavePicture";
 
 /**
- * Local singleplayer savegames in the selected content root's `Saves/` folder.
- * Each save lists its map/game/date; Resume launches the engine into it (passing
- * the save as the positional arg, like a replay), and Delete removes the file.
- * A save must resume with the root it was saved in, so `dataDir` is the selected
- * root and the engine is that root's selected engine.
+ * The Save games page (issue #6379): the newest save fills the page with its
+ * map, and the other saves of its game are a shelf of cards along the foot, one
+ * for each match. Resume starts the save on show.
+ *
+ * `save` in the address is the selected card, so a refresh keeps it and another
+ * page can link to one. The list is read when the page opens, when Refresh is
+ * pressed and when a game ends.
+ *
+ * Until issue #6380, a save resumes on an engine from its own content folder.
  */
 export default function SavegamesPage() {
-  const { t, i18n } = useLingui();
-  const { targets, selected, selectedKey } = useScanTargetSelection();
+  const { t } = useLingui();
+  const { groups, loading, error, refresh, ready } = useSaveCards();
   const { state } = useContentState();
-  const { saves, loading, error, refresh, ready } = useSaves(
-    selected?.rootPath,
-  );
+  const { target } = usePreferredTarget();
   const { running, launchSave } = usePlay();
+  const [params, setParams] = useSearchParams();
 
-  const [filter, setFilter] = useState("");
-  const [sort, setSort] = useState<SortKey>("date-desc");
   const [pending, setPending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
-  // The save must launch with an engine + the root it lives in. Resolve the
-  // selected target's engine executable from content state.
-  const executable = useMemo(() => {
-    if (!selected) return undefined;
-    const root = state?.roots.find((r) => r.path === selected.rootPath);
-    return root?.engines.find((e) => e.path === selected.enginePath)
-      ?.executable;
-  }, [state, selected]);
+  const selected = openingCard(groups, params);
+  const group = groups.find((g) => selected && g.cards.includes(selected));
+  const shelf = group?.cards ?? [];
+  const selectedKey = selected?.key;
 
-  const filtered = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    if (!q) return saves;
-    return saves.filter(
-      (s) =>
-        s.filename.toLowerCase().includes(q) ||
-        (s.mapName?.toLowerCase().includes(q) ?? false),
-    );
-  }, [saves, filter]);
+  // The address replaces itself, so Back leaves the page rather than stepping
+  // through everything looked at.
+  const select = useCallback(
+    (key: string) =>
+      setParams((prev) => writeSaveKey(prev, key), { replace: true }),
+    [setParams],
+  );
+  // The address names what the page opened on too, so a refresh finds it.
+  const named = readSaveKey(params) === selectedKey;
+  useEffect(() => {
+    if (selectedKey && !named) select(selectedKey);
+  }, [selectedKey, named, select]);
 
-  const sorted = useMemo(() => {
-    const arr = [...filtered];
-    arr.sort((a, b) => {
-      switch (sort) {
-        case "date-asc":
-          return a.modifiedMs - b.modifiedMs;
-        case "name-asc":
-          return a.filename.localeCompare(b.filename);
-        case "name-desc":
-          return b.filename.localeCompare(a.filename);
-        default:
-          return b.modifiedMs - a.modifiedMs;
-      }
-    });
-    return arr;
-  }, [filtered, sort]);
+  // The list is read again when a game ends, because it may have saved.
+  const wasRunning = useRef(running);
+  useEffect(() => {
+    if (wasRunning.current && !running) void refresh();
+    wasRunning.current = running;
+  }, [running, refresh]);
 
-  const resume = async (savePath: string, map?: string) => {
-    if (!executable || !selected) return;
+  const stageRef = useRef<HTMLElement>(null);
+  const shelfRef = useRef<HTMLDivElement>(null);
+
+  /** Press the stage's first button, which is Resume. */
+  const pressStage = () => stageRef.current?.querySelector("button")?.click();
+
+  // On the window, because nothing has focus when the page opens. Any other
+  // control that has focus keeps its own keys.
+  const onKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
+      return;
+    const from = e.target as Node;
+    if (from !== document.body && !shelfRef.current?.contains(from)) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      pressStage();
+      return;
+    }
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step || !selected) return;
+    e.preventDefault();
+    const at = shelf.indexOf(selected) + step;
+    const next = shelf[at];
+    if (!next) return;
+    select(next.key);
+    shelfRef.current
+      ?.querySelectorAll<HTMLElement>("li[data-card] > button")
+      [at]?.focus({ preventScroll: true });
+  };
+  const latestKey = useRef(onKey);
+  latestKey.current = onKey;
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => latestKey.current(e);
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, []);
+
+  const engine = selected
+    ? engineForSave(
+        selected.newest.folder,
+        target
+          ? { executable: target.executable, dataDir: target.dataDir }
+          : null,
+        state?.roots ?? [],
+      )
+    : null;
+
+  const resume = async () => {
+    if (!selected || !engine) return;
+    const { save } = selected.newest;
     setPending(true);
     setActionError(null);
     try {
       const res = await launchSave({
-        savePath,
-        executable,
-        dataDir: selected.rootPath,
-        about: { screen: "/play/savegames", map },
+        savePath: save.path,
+        executable: engine.executable,
+        dataDir: engine.dataDir,
+        about: {
+          screen: `/play/savegames?${writeSaveKey(new URLSearchParams(), selected.key)}`,
+          map: save.mapName,
+        },
       });
       if (res.exitCode && res.exitCode !== 0) {
         const exitCode = res.exitCode;
@@ -117,158 +142,132 @@ export default function SavegamesPage() {
     }
   };
 
-  const remove = async (savePath: string) => {
+  const remove = async () => {
+    if (!selected) return;
     setActionError(null);
+    // A card holding one save goes with it, and the next card on the shelf
+    // takes its place. A card holding several shows its next newest.
+    const at = shelf.indexOf(selected);
+    const next =
+      selected.saves.length > 1 ? undefined : (shelf[at + 1] ?? shelf[at - 1]);
     try {
-      await contentDeleteSave({ path: savePath });
-      setConfirmDelete(null);
+      await contentDeleteSave({ path: selected.newest.save.path });
+      if (next) select(next.key);
       await refresh();
     } catch (e) {
       setActionError(describeError(e));
     }
   };
 
-  const busy = loading || (!!selected && !ready);
-  const trimmedFilter = filter.trim();
+  const picture = useSavePicture(selected?.newest.save.mapName);
 
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-lg font-semibold">
-          <Trans>Save games</Trans>
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          <Trans>
-            Singleplayer saves in your content folder. Resume one to launch the
-            engine into it.
-          </Trans>
-        </p>
-      </header>
-
-      <BrowserToolbar
-        targets={targets}
-        selectedKey={selectedKey}
-        onRescan={refresh}
-        scanning={loading}
-      />
-
-      {!busy && saves.length > 0 && (
-        <FilterBar
-          search={filter}
-          onSearch={setFilter}
-          searchPlaceholder={t`Filter savegames…`}
-          searchLabel={t`Filter savegames`}
-          sort={sort}
-          onSort={(v) => setSort(v as SortKey)}
-          sortOptions={SORT_OPTIONS.map((o) => ({
-            value: o.value,
-            label: i18n._(o.label),
-          }))}
-          total={saves.length}
-          shown={sorted.length}
-          noun={t`savegames`}
-        />
-      )}
-
-      {error && <ErrorBanner message={error} />}
-      {actionError && <ErrorBanner message={actionError} />}
-
-      {targets.length === 0 ? null : busy ? (
-        <SkeletonList />
-      ) : saves.length === 0 ? (
-        <EmptyState
-          label={t`No savegames found. Saves you make in-game appear here.`}
-        />
-      ) : sorted.length === 0 ? (
-        <EmptyState label={t`No savegames match “${trimmedFilter}”.`} />
+    <div className="relative isolate flex min-h-full flex-col">
+      <h1 className="sr-only">
+        <Trans>Save games</Trans>
+      </h1>
+      <div className="relative z-10 flex flex-col gap-2 px-4 pt-4 empty:hidden">
+        {error && <ErrorBanner message={error} />}
+        {actionError && <ErrorBanner message={actionError} />}
+      </div>
+      {!ready ? (
+        <div className="p-4">
+          <SkeletonList />
+        </div>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {sorted.map((s) => {
-            const meta = [
-              savedAt(s.modifiedMs),
-              formatBytes(s.sizeBytes),
-            ].filter(Boolean);
-            const confirming = confirmDelete === s.path;
-            const saveFilename = s.filename;
-            return (
-              <li
-                key={s.path}
-                className="rounded-lg border border-border/50 bg-card p-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
-                    <span
-                      className="truncate text-sm font-medium"
-                      title={s.filename}
-                    >
-                      {s.mapName ?? s.filename}
-                    </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {meta.join(" · ")}
-                    </span>
-                    {s.gameType && (
-                      <span className="truncate text-xs text-muted-foreground">
-                        {s.gameType}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <Button
-                      size="sm"
-                      onClick={() => resume(s.path, s.mapName ?? undefined)}
-                      disabled={running || !executable}
-                      title={
-                        !executable
-                          ? t`Install an engine to resume savegames.`
-                          : running && !pending
-                            ? t`A game is already running.`
-                            : undefined
-                      }
-                      className="gap-1.5"
-                    >
-                      <Play className="size-4 fill-current" />
-                      {pending ? t`Resuming…` : t`Resume`}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setConfirmDelete(s.path)}
-                      disabled={running}
-                      aria-label={t`Delete savegame ${saveFilename}`}
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
-                </div>
-                {confirming && (
-                  <div className="mt-2 flex items-center justify-between gap-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
-                    <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
-                      <TriangleAlert className="size-4 shrink-0" />
-                      <Trans>Delete this savegame? This can't be undone.</Trans>
-                    </span>
-                    <div className="flex shrink-0 gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setConfirmDelete(null)}
-                      >
-                        <Trans>Cancel</Trans>
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => remove(s.path)}
-                      >
-                        <Trans>Delete</Trans>
-                      </Button>
-                    </div>
-                  </div>
+        <div className="relative flex flex-1 flex-col">
+          {/* Lifted over the backdrop, which is drawn after it. */}
+          <div className="relative z-10 flex items-center">
+            <div className="min-w-0 flex-1">
+              <GameSwitcher
+                chips={groups.map((g) => ({
+                  key: g.game ?? "",
+                  game: g.game,
+                  inProgress: false,
+                }))}
+                selectedKey={group ? (group.game ?? "") : undefined}
+                onSelect={(key) => {
+                  const first = groups.find((g) => (g.game ?? "") === key)
+                    ?.cards[0];
+                  if (first) select(first.key);
+                }}
+              />
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              className="mr-6 bg-background/65"
+              onClick={() => void refresh()}
+              disabled={loading}
+              aria-label={t`Refresh`}
+            >
+              <RefreshCw
+                className={cn(
+                  "size-4",
+                  loading && "animate-spin motion-reduce:animate-none",
                 )}
-              </li>
-            );
-          })}
-        </ul>
+                aria-hidden
+              />
+            </Button>
+          </div>
+          <SaveBackdrop picture={picture} />
+          {selected ? (
+            <SaveStage
+              ref={stageRef}
+              card={selected}
+              noEngine={!engine}
+              running={running}
+              pending={pending}
+              onResume={() => void resume()}
+              onDelete={remove}
+            />
+          ) : (
+            <EmptyStage />
+          )}
+          {selected && (
+            <SaveShelf
+              // A new row per game, so it does not slide between two games' cards.
+              key={`shelf:${group?.game ?? ""}`}
+              ref={shelfRef}
+              cards={shelf}
+              selectedKey={selected.key}
+              onSelect={select}
+            />
+          )}
+        </div>
       )}
     </div>
+  );
+}
+
+/** The stage when nothing is saved: how to save, and where to start a game. */
+function EmptyStage() {
+  const { t } = useLingui();
+  return (
+    <section
+      aria-label={t`No saved games yet`}
+      className="relative flex max-w-lg flex-1 flex-col justify-end gap-4 px-6 py-4"
+    >
+      <h2 className="font-display text-4xl font-semibold leading-tight">
+        <Trans>No saved games yet</Trans>
+      </h2>
+      <p className="text-base text-foreground/85">
+        <Trans>Type /save and a name in a game's chat to save it.</Trans>
+      </p>
+      <div className="flex min-h-11 flex-wrap gap-3">
+        <Link
+          to="/play/skirmish"
+          className={cn(buttonVariants({ variant: "secondary" }), BUTTON_CLASS)}
+        >
+          <Trans>Singleplayer</Trans>
+        </Link>
+        <Link
+          to="/campaign"
+          className={cn(buttonVariants({ variant: "secondary" }), BUTTON_CLASS)}
+        >
+          <Trans>Campaigns</Trans>
+        </Link>
+      </div>
+    </section>
   );
 }

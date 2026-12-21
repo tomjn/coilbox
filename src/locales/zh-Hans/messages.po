@@ -2533,6 +2533,11 @@ msgstr "{count, plural, other {# 个问题导致此任务无法运行：}}"
 msgid "{count, plural, one {# problem with {unit}.} other {# problems with {unit}.}}"
 msgstr "{count, plural, other {{unit} 有 # 个问题。}}"
 
+#: src/play/pages/components/saves/SaveCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "{count, plural, one {# save} other {# saves}}"
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "{count, plural, one {# second} other {# seconds}}"
@@ -3785,12 +3790,18 @@ msgstr "敌对 × {hostileCount}"
 msgid "{hostileCount} × hostile (+{hostileHandicap}%)"
 msgstr "敌对 × {hostileCount}（+{hostileHandicap}%）"
 
+#: src/play/saveTime.ts
+msgid "{hours, plural, one {# hour in} other {# hours in}}"
+msgstr ""
+
 #: src/content/replayMatchFigures.ts
+#: src/play/saveTime.ts
 #, fuzzy
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, other {# 小时}}"
 
 #: src/content/pages/components/GameSourcesTab.tsx
+#: src/play/saveTime.ts
 #, fuzzy
 msgid "{hours} h"
 msgstr "{hours} 小时"
@@ -3799,6 +3810,10 @@ msgstr "{hours} 小时"
 #, fuzzy
 msgid "{hours} h {m} min"
 msgstr "{hours} 小时 {m} 分钟"
+
+#: src/play/saveTime.ts
+msgid "{hours} h {minutes} min"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -3815,6 +3830,10 @@ msgstr "{hours} 小时"
 #, fuzzy
 msgid "{hours}h {mins}m"
 msgstr "{hours} 小时 {mins} 分钟"
+
+#: src/play/saveTime.ts
+msgid "{hoursText} {minutesText} in"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -5085,6 +5104,18 @@ msgstr "{mins} 分钟"
 #, fuzzy
 msgid "{mins}m {rest}s"
 msgstr "{mins} 分 {rest} 秒"
+
+#: src/play/saveTime.ts
+msgid "{minutes, plural, one {# minute in} other {# minutes in}}"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{minutes} min"
+msgstr ""
 
 #: src/content/replayMatchFigures.ts
 #, fuzzy
@@ -9671,7 +9702,7 @@ msgstr "已有游戏正在运行，因此接受此对局会开始第二局游戏
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -11991,6 +12022,10 @@ msgstr "在局域网中公开"
 msgid "After the unit has stood still without aiming or firing for a while, each turret slowly looks around inside its range. It stops when the unit moves or a weapon aims."
 msgstr "单位静止一段时间且没有瞄准或开火后，每个炮塔会在其范围内缓慢环顾四周。单位移动或武器瞄准时停止。"
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "against"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
@@ -12883,6 +12918,10 @@ msgstr "和"
 #, fuzzy
 msgid "and {hidden} more"
 msgstr "还有 {hidden} 个"
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "and {more} more"
+msgstr ""
 
 #: src/lego/overlap.ts
 #, fuzzy
@@ -14041,15 +14080,31 @@ msgstr "返回预设"
 msgid "Back to scenarios"
 msgstr "返回场景列表"
 
+#: src/play/saveTag.ts
+msgid "Back to Singleplayer"
+msgstr ""
+
 #: src/lego/pages/OpenFromArchivePage.tsx
 #, fuzzy
 msgid "Back to the archive"
 msgstr "返回归档"
 
+#: src/play/saveTag.ts
+msgid "Back to the battle"
+msgstr ""
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Back to the battle form"
 msgstr "返回对局表单"
+
+#: src/play/saveTag.ts
+msgid "Back to the campaign"
+msgstr ""
+
+#: src/play/saveTag.ts
+msgid "Back to the conquest"
+msgstr ""
 
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
@@ -14101,6 +14156,10 @@ msgstr "返回测试设置"
 msgid "Back to the units grid"
 msgstr "返回单位网格"
 
+#: src/play/saveTag.ts
+msgid "Back to the warpath"
+msgstr ""
+
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "Back to warpath"
@@ -14116,6 +14175,10 @@ msgstr "返回征途中心"
 #, fuzzy
 msgid "Back to warpath run"
 msgstr "返回本局征途"
+
+#: src/play/saveTag.ts
+msgid "Back to where it started"
+msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "Back up before restoring"
@@ -16000,6 +16063,7 @@ msgstr "战役"
 #: src/campaign/index.ts
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/continue.ts
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Campaign"
 msgstr "战役"
@@ -16046,6 +16110,7 @@ msgstr "战役"
 #: src/campaign/pages/CampaignsPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/career/pages/CareerPage.tsx
+#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Campaigns"
 msgstr "战役"
@@ -16240,7 +16305,6 @@ msgstr "不会伤害自己的单位"
 #: src/placement/TerrainControls.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/pages/components/GameOptionsPanel.tsx
-#: src/play/pages/SavegamesPage.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ReclaimClipsForm.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -19454,6 +19518,7 @@ msgstr "征服"
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Conquest"
 msgstr "征服"
@@ -21570,7 +21635,7 @@ msgstr "连射中每发之间的间隔"
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -21795,7 +21860,7 @@ msgstr ""
 msgid "Delete saved layout {number}"
 msgstr "删除已保存的布局 {number}"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete savegame {saveFilename}"
 msgstr "删除存档 {saveFilename}"
@@ -21907,7 +21972,7 @@ msgstr ""
 msgid "Delete this replay?"
 msgstr "删除此回放？"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete this savegame? This can't be undone."
 msgstr "删除此存档？此操作无法撤销。"
@@ -21987,6 +22052,7 @@ msgstr "删除场景后无法撤销。"
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 #, fuzzy
 msgid "Deleting…"
@@ -25435,16 +25501,6 @@ msgstr "筛选仓库"
 #, fuzzy
 msgid "Filter repositories…"
 msgstr "筛选仓库…"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "Filter savegames"
-msgstr "筛选存档"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "Filter savegames…"
-msgstr "筛选存档…"
 
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -29894,7 +29950,7 @@ msgstr "请先安装引擎。"
 msgid "Install an engine to preview this map."
 msgstr "安装引擎后即可预览此地图。"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Install an engine to resume savegames."
 msgstr "安装引擎后即可继续存档。"
@@ -34889,6 +34945,7 @@ msgstr "移动、旋转或缩放此组时，每个部件都围绕组的中心变
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/zones/ResumeRail.tsx
 #: src/multiplayer/index.tsx
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Multiplayer"
 msgstr "多人游戏"
@@ -35126,7 +35183,6 @@ msgstr "指定游戏：{embedToken}"
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Name A–Z"
@@ -35227,7 +35283,6 @@ msgstr "为此地点命名"
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Name Z–A"
 msgstr "名称（Z–A）"
@@ -35882,7 +35937,6 @@ msgid "Newer engine available: {newerEngine}"
 msgstr "有更新的引擎可用：{newerEngine}"
 
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Newest"
 msgstr "最新优先"
@@ -37484,6 +37538,10 @@ msgstr "没有可包含的已保存蓝图。"
 msgid "No saved copies for this content folder yet."
 msgstr ""
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "No saved games yet"
+msgstr ""
+
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
 msgid "No saved keymaps for this content folder yet."
@@ -37503,16 +37561,6 @@ msgstr "没有已保存的单位带有骨架。"
 #, fuzzy
 msgid "No saved units yet. Build one in the <0>unit builder</0>."
 msgstr "还没有已保存的单位。请在<0>单位构建器</0>中构建一个。"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "No savegames found. Saves you make in-game appear here."
-msgstr "未找到存档。你在游戏中保存的存档会显示在这里。"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "No savegames match “{trimmedFilter}”."
-msgstr "没有与“{trimmedFilter}”匹配的存档。"
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #, fuzzy
@@ -39614,7 +39662,6 @@ msgid "Older tracks will be removed to stay within the {limit} limit."
 msgstr "将移除较旧的录制轨道，以保持在 {limit} 的上限内。"
 
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Oldest"
 msgstr "最早优先"
@@ -44679,6 +44726,7 @@ msgstr "反射率（灰度，可选）"
 #: src/lego/pages/components/TexturePicker.tsx
 #: src/multiplayer/chat/ChannelBrowser.tsx
 #: src/play/FollowedPacksView.tsx
+#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Refresh"
 msgstr "刷新"
@@ -46221,7 +46269,7 @@ msgid "Results"
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resume"
 msgstr "继续"
@@ -46241,7 +46289,7 @@ msgstr "继续任务"
 msgid "Resume run"
 msgstr "继续本局"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resuming…"
 msgstr "继续中…"
@@ -47123,6 +47171,10 @@ msgstr "已保存 {dest}。"
 msgid "Saved {name}"
 msgstr "已保存 {name}"
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Saved {saved}"
+msgstr ""
+
 #: src/components/SaveStatus.tsx
 #, fuzzy
 msgid "Saved {savedAt}"
@@ -47161,6 +47213,10 @@ msgstr "在游戏中用 coilbox 小部件从地面保存，引擎 {engine}。"
 #, fuzzy
 msgid "Saved from the ground in game with the coilbox widget."
 msgstr "在游戏中用 coilbox 小部件从地面保存。"
+
+#: src/play/pages/components/saves/SaveShelf.tsx
+msgid "Saved games"
+msgstr ""
 
 #: src/lego/pages/components/BuildMenuSection.tsx
 #, fuzzy
@@ -47239,11 +47295,6 @@ msgstr "已保存。原来的文件位于 {saved}。"
 #: src/play/PlayProvider.tsx
 #, fuzzy
 msgid "Savegame"
-msgstr "存档"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "savegames"
 msgstr "存档"
 
 #: src/content/storageLabels.ts
@@ -50133,15 +50184,11 @@ msgid "Single HTML"
 msgstr "单个 HTML"
 
 #: src/play/index.ts
+#: src/play/pages/SavegamesPage.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Singleplayer"
 msgstr "单人游戏"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "Singleplayer saves in your content folder. Resume one to launch the engine into it."
-msgstr "内容文件夹中的单人游戏存档。继续其中一个即可启动引擎进入。"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -50324,6 +50371,7 @@ msgstr "跳过所有这些都不是实数的单位。"
 
 #: src/content/pages/ReplaysPage.tsx
 #: src/play/PlayProvider.tsx
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Skirmish"
 msgstr "遭遇战"
@@ -60117,6 +60165,10 @@ msgstr ""
 msgid "Type {username} to confirm"
 msgstr "输入 {username} 以确认"
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Type /save and a name in a game's chat to save it."
+msgstr ""
+
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
 msgid "Type a position and press Enter"
@@ -60315,6 +60367,14 @@ msgstr "未声明的变量 \"{name}\"。"
 #, fuzzy
 msgid "Under {shortSeconds} seconds"
 msgstr "不足 {shortSeconds} 秒"
+
+#: src/play/saveTime.ts
+msgid "Under 1 min"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "Under a minute in"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -62223,6 +62283,7 @@ msgstr "征途"
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
+#: src/play/saveTag.ts
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/index.ts
 #, fuzzy
@@ -62337,6 +62398,11 @@ msgstr "已观看"
 #, fuzzy
 msgid "Watches how many units are standing in a zone against the count you set."
 msgstr "将站在区域内的单位数量与你设定的数量进行比较。"
+
+#: src/play/pages/components/saves/SaveCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Watching"
+msgstr ""
 
 #: src/content/pages/components/WatchButton.tsx
 #, fuzzy
@@ -63596,6 +63662,10 @@ msgstr "胜场"
 #, fuzzy
 msgid "Wireframe"
 msgstr "线框"
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "with"
+msgstr ""
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
