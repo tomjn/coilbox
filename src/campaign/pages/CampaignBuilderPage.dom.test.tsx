@@ -177,6 +177,26 @@ vi.mock("./components/CampaignImage", () => ({
   CampaignIconBox: () => <div data-testid="icon" />,
 }));
 
+// The hand-made map library, which a campaign's carried map goes through.
+const maps = vi.hoisted(() => ({
+  carriedMapFiles: vi.fn(),
+  importHandmadeMapFiles: vi.fn(),
+  listHandmadeMaps: vi.fn(),
+  loadHandmadeMap: vi.fn(),
+}));
+vi.mock("../../conquest/handmade/library", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>(
+    "../../conquest/handmade/library",
+  )),
+  ...maps,
+}));
+vi.mock("../../conquest/handmade/useHandmadeMaps", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>(
+    "../../conquest/handmade/useHandmadeMaps",
+  )),
+  refreshHandmadeMaps: vi.fn(async () => {}),
+}));
+
 import type { LoadedCampaign } from "../campaigns";
 import type { Campaign, CampaignMission } from "../model";
 import { parseCampaignExport, wrapCampaignForExport } from "../transfer";
@@ -273,6 +293,8 @@ function openMenuByKeyboard(name: string) {
 }
 
 beforeEach(() => {
+  maps.carriedMapFiles.mockResolvedValue({ ok: false, reason: "not-imported" });
+  maps.listHandmadeMaps.mockResolvedValue({ maps: [] });
   updateProgress.mockImplementation(async (change) => {
     progressNow.current = change(progressNow.current);
   });
@@ -1213,5 +1235,166 @@ describe("importing a newer copy of a campaign", () => {
     );
     expect(screen.queryByText("Editing this campaign")).toBeNull();
     expect(screen.queryByText("Update this campaign?")).toBeNull();
+  });
+});
+
+/**
+ * A campaign on a hand-made map carries the map in its export, and installs it
+ * on import (issue #5981). What the library does with the files is
+ * `library.test.ts` and `carriedMap.test.ts`. What is pinned here is what the
+ * player is asked and told.
+ */
+describe("a campaign's hand-made map", () => {
+  const FILES = { "map.json": "data:application/json;base64,e30=" };
+  const onMap = campaignNamed("orig", "Beachhead", {
+    map: {
+      source: { source: "handmade", id: "two-shores", title: "Two Shores" },
+    },
+  });
+
+  async function importIt() {
+    open.mockResolvedValue("/tmp/orig.json");
+    campaignImport.mockResolvedValue({
+      json: JSON.stringify(
+        wrapCampaignForExport(onMap, undefined, [], {
+          id: "two-shores",
+          files: FILES,
+        }),
+      ),
+    });
+    show([]);
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+  }
+
+  const installed = (fingerprint: string) => {
+    maps.importHandmadeMapFiles.mockResolvedValueOnce({
+      status: "exists",
+      id: "two-shores",
+      title: "Two Shores",
+      fingerprint: "carried",
+    });
+    maps.loadHandmadeMap.mockResolvedValue({
+      ok: true,
+      doc: { handmade: { fingerprint } },
+    });
+  };
+
+  it("installs the map before the campaign is saved", async () => {
+    maps.importHandmadeMapFiles.mockResolvedValue({
+      status: "imported",
+      id: "two-shores",
+    });
+    await importIt();
+
+    await screen.findByText("Editing this campaign");
+    expect(maps.importHandmadeMapFiles).toHaveBeenCalledWith(FILES);
+    expect(
+      maps.importHandmadeMapFiles.mock.invocationCallOrder[0],
+    ).toBeLessThan(campaignSave.mock.invocationCallOrder[0]);
+  });
+
+  it("asks nothing when the installed map is the same map", async () => {
+    installed("carried");
+    await importIt();
+
+    await screen.findByText("Editing this campaign");
+    expect(screen.queryByText("Replace the map?")).toBeNull();
+    expect(maps.importHandmadeMapFiles).toHaveBeenCalledTimes(1);
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks when the installed map differs, and Keep leaves it", async () => {
+    installed("other");
+    await importIt();
+
+    await screen.findByText("Replace the map?");
+    expect(campaignSave).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Keep the installed map" }),
+    );
+
+    await screen.findByText("Editing this campaign");
+    expect(maps.importHandmadeMapFiles).toHaveBeenCalledTimes(1);
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+  });
+
+  it("replaces the installed map when asked to", async () => {
+    installed("other");
+    maps.importHandmadeMapFiles.mockResolvedValueOnce({
+      status: "imported",
+      id: "two-shores",
+    });
+    await importIt();
+
+    await screen.findByText("Replace the map?");
+    fireEvent.click(screen.getByRole("button", { name: "Replace the map" }));
+
+    await screen.findByText("Editing this campaign");
+    expect(maps.importHandmadeMapFiles).toHaveBeenLastCalledWith(FILES, {
+      replace: true,
+    });
+  });
+
+  it("keeps the installed map when the question is closed", async () => {
+    installed("other");
+    await importIt();
+
+    await screen.findByText("Replace the map?");
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+    await screen.findByText("Editing this campaign");
+    expect(maps.importHandmadeMapFiles).toHaveBeenCalledTimes(1);
+  });
+
+  it("still imports the campaign when the map is refused, and says why", async () => {
+    maps.importHandmadeMapFiles.mockResolvedValue({
+      status: "invalid",
+      errors: [{ code: "file-missing", message: "picture.png is missing." }],
+    });
+    await importIt();
+
+    await screen.findByText(/"Two Shores" was not installed/);
+    expect(screen.getByText(/picture\.png is missing\./)).toBeTruthy();
+    expect(campaignSave).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Editing this campaign")).toBeNull();
+  });
+
+  const exportIt = async () => {
+    show([{ campaign: onMap, source: "local" }]);
+    openMenuByKeyboard("Beachhead");
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: /Export/ }), {
+      key: "Enter",
+    });
+    await vi.waitFor(() => expect(campaignExport).toHaveBeenCalled());
+    return parseCampaignExport(campaignExport.mock.calls[0][0].json);
+  };
+
+  it("carries an imported map in the export", async () => {
+    maps.carriedMapFiles.mockResolvedValue({
+      ok: true,
+      map: { id: "two-shores", files: FILES },
+    });
+    const read = await exportIt();
+
+    expect(maps.carriedMapFiles).toHaveBeenCalledWith("two-shores");
+    expect(read?.mapFiles).toEqual({ id: "two-shores", files: FILES });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("exports without the map, and names it, when it cannot be carried", async () => {
+    maps.carriedMapFiles.mockResolvedValue({ ok: false, reason: "too-large" });
+    const read = await exportIt();
+
+    expect(read?.mapFiles).toBeNull();
+    await screen.findByText(
+      'Exported Beachhead without its map "Two Shores", because the map has more files or is larger than Import map takes.',
+    );
+  });
+
+  it("says nothing about a map that reaches the player another way", async () => {
+    const read = await exportIt();
+
+    expect(read?.mapFiles).toBeNull();
+    expect(screen.queryByText(/without its map/)).toBeNull();
   });
 });

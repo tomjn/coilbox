@@ -86,16 +86,35 @@ export const EXPORT_FORMAT_VERSION = 1;
  */
 export type CampaignScenarioMedia = Record<string, Record<string, string>>;
 
+/**
+ * The campaign's hand-made map, carried so a player who lacks it gets it
+ * (issue #5981): the map's id, and each file's name in the map folder with
+ * its content as a `data:` URI. `files` always has `map.json`.
+ *
+ * It sits beside the document in both payload shapes and is not called `map`,
+ * because at `kindVersion: 1` the payload is the document and `map` is its own
+ * field. It needs no version change: an older coilbox reads only the fields
+ * it knows, so it imports the campaign and shows the missing map notice.
+ */
+export interface CarriedMap {
+  id: string;
+  files: Record<string, string>;
+}
+
 /** A `kindVersion: 2` payload: the document beside its scenarios' clips. */
 export interface CampaignExport {
   campaign: Campaign;
   media: CampaignScenarioMedia;
   game?: GameIdentity;
+  mapFiles?: CarriedMap;
 }
 
 /** A `kindVersion: 1` payload: the document itself, with the game it targets
  * named alongside. */
-export type CampaignExportPlain = Campaign & { game?: GameIdentity };
+export type CampaignExportPlain = Campaign & {
+  game?: GameIdentity;
+  mapFiles?: CarriedMap;
+};
 
 /**
  * The game a campaign targets, in the shape every container kind uses (issue
@@ -119,6 +138,8 @@ function campaignGameIdentity(
 export interface CampaignExportContents {
   campaign: Campaign;
   media: CampaignScenarioMedia | null;
+  /** The hand-made map the file carries, or `null` for none or a bad one. */
+  mapFiles: CarriedMap | null;
 }
 
 /** True when any mission carries a scenario, which is what decides the payload
@@ -129,27 +150,53 @@ export function campaignCarriesScenarios(campaign: Campaign): boolean {
 
 /**
  * Wrap a campaign (panoramas already inlined as data URIs) as an export file,
- * carrying `media` when the campaign has scenarios to carry it for, and naming
- * the game its missions target the way every container kind does.
+ * carrying `media` when the campaign has scenarios to carry it for, naming
+ * the game its missions target the way every container kind does, and
+ * carrying its hand-made map when `mapFiles` is given.
  */
 export function wrapCampaignForExport(
   campaign: Campaign,
   media: CampaignScenarioMedia = {},
   installed: readonly InstalledGameInfo[] = [],
+  mapFiles?: CarriedMap,
 ): Container<CampaignExportPlain | CampaignExport> {
   const identity = campaignGameIdentity(campaign, installed);
   const game = identity ? { game: identity } : {};
+  const map = mapFiles ? { mapFiles } : {};
   if (!campaignCarriesScenarios(campaign)) {
     return makeContainer("campaign", CAMPAIGN_KIND_VERSION_PLAIN, {
       ...campaign,
       ...game,
+      ...map,
     });
   }
   return makeContainer("campaign", CAMPAIGN_KIND_VERSION, {
     campaign,
     media,
     ...game,
+    ...map,
   });
+}
+
+/**
+ * Narrow an untrusted `mapFiles` value as {@link parseScenarioMedia} narrows
+ * `media`: an entry that is not a `data:` string is dropped, and anything
+ * malformed gives `null`, so a bad map never stops the campaign importing.
+ * The conquest plugin checks the names and the contents again when it writes
+ * them.
+ */
+function parseCarriedMap(value: unknown): CarriedMap | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { id, files } = value as Record<string, unknown>;
+  if (typeof id !== "string" || id === "") return null;
+  if (typeof files !== "object" || files === null || Array.isArray(files)) {
+    return null;
+  }
+  const kept: Record<string, string> = {};
+  for (const [file, uri] of Object.entries(files)) {
+    if (typeof uri === "string" && uri.startsWith("data:")) kept[file] = uri;
+  }
+  return Object.hasOwn(kept, "map.json") ? { id, files: kept } : null;
 }
 
 /**
@@ -201,6 +248,7 @@ export function parseCampaignExport(
     return {
       campaign,
       media: carriesMedia ? parseScenarioMedia(payload.media) : null,
+      mapFiles: parseCarriedMap(payload.mapFiles),
     };
   }
 
@@ -211,5 +259,5 @@ export function parseCampaignExport(
   }
   if (typeof d.campaign !== "object" || d.campaign === null) return null;
   const campaign = parseCampaignJson(JSON.stringify(d.campaign));
-  return campaign ? { campaign, media: null } : null;
+  return campaign ? { campaign, media: null, mapFiles: null } : null;
 }

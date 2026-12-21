@@ -15,6 +15,7 @@ import {
 } from "../../handmade/library";
 import { refreshHandmadeMaps } from "../../handmade/useHandmadeMaps";
 import { MapErrorList } from "./MapErrorList";
+import { ReplaceMapQuestion } from "./ReplaceMapQuestion";
 
 /**
  * Import a hand-made map from a zip and say how it went. The import starts as
@@ -96,28 +97,12 @@ export function ImportMapForm({
         </>
       )}
       {result?.status === "exists" && (
-        <>
-          <p className="text-sm">
-            <Trans>
-              A map called "{existingTitle}" is already installed. Replace it
-              with the one in this zip?
-            </Trans>
-          </p>
-          <p className="text-sm text-muted-foreground">
-            <Trans>
-              A conquest in progress on it is kept and carries on with the new
-              map.
-            </Trans>
-          </p>
-          <div className="flex gap-2">
-            <Button onClick={() => run(true)}>
-              <Trans>Replace the map</Trans>
-            </Button>
-            <Button variant="outline" onClick={onClose}>
-              <Trans>Keep the installed map</Trans>
-            </Button>
-          </div>
-        </>
+        <ReplaceMapQuestion
+          title={existingTitle}
+          from="zip"
+          onReplace={() => run(true)}
+          onKeep={onClose}
+        />
       )}
       {result?.status === "invalid" && (
         <>

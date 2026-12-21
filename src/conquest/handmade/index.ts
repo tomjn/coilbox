@@ -16,6 +16,7 @@ export {
 export type { HandmadeMapError, HandmadeMapErrorCode } from "./errors";
 export { mapExportNames, type ReadMapFile } from "./exportNames";
 export {
+  carriedMapFiles,
   exportHandmadeMap,
   type HandmadeImportResult,
   type HandmadeMapList,
@@ -23,10 +24,12 @@ export {
   type HandmadeMapSummary,
   handmadeMapFileUrls,
   importHandmadeMap,
+  importHandmadeMapFiles,
   listHandmadeMaps,
   loadHandmadeMap,
   loadImportedHandmadeMap,
   removeHandmadeMap,
+  type UncarriedMapReason,
   type UnreadableHandmadeMap,
 } from "./library";
 export {
