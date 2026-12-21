@@ -128,17 +128,11 @@ vi.mock("../../conquest/pages/components/ConquestShare", () => ({
 vi.mock("../../runlite/pages/components/RunShare", () => ({
   RunChallengeShare: () => <div data-testid="share-run" />,
 }));
-vi.mock("../../conquest/pages/components/GenerateGalaxyForm", () => ({
-  GenerateGalaxyForm: () => null,
-}));
 vi.mock("../../conquest/pages/components/ConquestImportChallengeForm", () => ({
   ConquestImportChallengeForm: () => null,
 }));
 vi.mock("../../runlite/pages/components/ImportChallengeForm", () => ({
   ImportChallengeForm: () => null,
-}));
-vi.mock("../../runlite/pages/components/RunSetupForm", () => ({
-  RunSetupForm: () => null,
 }));
 vi.mock("../../conquest/pages/components/ImportMapForm", () => ({
   ImportMapForm: () => null,

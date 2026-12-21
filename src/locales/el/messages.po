@@ -4936,11 +4936,6 @@ msgstr "Ο χάρτης {mapName} δεν είναι εγκατεστημένος
 msgid "{mapName} is not installed. Install it from Content, or set the scenario up on a map you have."
 msgstr "Ο χάρτης {mapName} δεν είναι εγκατεστημένος. Εγκαταστήστε τον από το Περιεχόμενο ή ρυθμίστε το σενάριο σε έναν χάρτη που έχετε."
 
-#: src/runlite/pages/components/RunSetupForm.tsx
-#, fuzzy
-msgid "{mapTitle} (hand-made map)"
-msgstr "{mapTitle} (χειροποίητος χάρτης)"
-
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #, fuzzy
 msgid "{mapx} × {mapy} squares"
@@ -6857,11 +6852,6 @@ msgstr "{selectedCount, plural, one {# τμήμα επιλεγμένο} other {#
 msgid "{selectedCount} of {totalCount} {selectedWord}"
 msgstr "{selectedCount} από {totalCount} {selectedWord}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "{selectedName} plays Conquest only on the maps the game carries. Pick one from the Conquest list."
-msgstr "Το {selectedName} παίζει Κατάκτηση μόνο στους χάρτες που περιέχει το παιχνίδι. Επιλέξτε έναν από τη λίστα Κατάκτησης."
-
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
 msgid "{sent, plural, =0 {Nothing had been sent, so nothing was added to the hub.} one {One picture had already gone, and it stays on the hub.} other {# pictures had already gone, and they stay on the hub.}}"
@@ -7309,22 +7299,22 @@ msgstr "{streak, plural, one {# νίκη} other {# νίκες}}"
 msgid "{style, select, galaxy {{count, plural, one {# system} other {# systems}}} theatre {{count, plural, one {# location} other {# locations}}} cities {{count, plural, one {# city} other {# cities}}} territories {{count, plural, one {# province} other {# provinces}}} other {{count, plural, one {# location} other {# locations}}}}"
 msgstr "{style, select, galaxy {{count, plural, one {# σύστημα} other {# συστήματα}}} theatre {{count, plural, one {# τοποθεσία} other {# τοποθεσίες}}} cities {{count, plural, one {# πόλη} other {# πόλεις}}} territories {{count, plural, one {# επαρχία} other {# επαρχίες}}} other {{count, plural, one {# τοποθεσία} other {# τοποθεσίες}}}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {{count, plural, one {Capped at # named system.} other {Capped at # named systems.}}} theatre {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}} cities {{count, plural, one {Capped at # named city.} other {Capped at # named cities.}}} territories {{count, plural, one {Capped at # named province.} other {Capped at # named provinces.}}} other {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}}}"
 msgstr "{style, select, galaxy {{count, plural, one {Όριο # ονομασμένο σύστημα.} other {Όριο # ονομασμένα συστήματα.}}} theatre {{count, plural, one {Όριο # ονομασμένη τοποθεσία.} other {Όριο # ονομασμένες τοποθεσίες.}}} cities {{count, plural, one {Όριο # ονομασμένη πόλη.} other {Όριο # ονομασμένες πόλεις.}}} territories {{count, plural, one {Όριο # ονομασμένη επαρχία.} other {Όριο # ονομασμένες επαρχίες.}}} other {{count, plural, one {Όριο # ονομασμένη τοποθεσία.} other {Όριο # ονομασμένες τοποθεσίες.}}}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Capital + 1 system} theatre {Capital + 1 location} cities {Capital + 1 city} territories {Capital + 1 province} other {Capital + 1 location}}"
 msgstr "{style, select, galaxy {Πρωτεύουσα + 1 σύστημα} theatre {Πρωτεύουσα + 1 τοποθεσία} cities {Πρωτεύουσα + 1 πόλη} territories {Πρωτεύουσα + 1 επαρχία} other {Πρωτεύουσα + 1 τοποθεσία}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Capital + 2 systems} theatre {Capital + 2 locations} cities {Capital + 2 cities} territories {Capital + 2 provinces} other {Capital + 2 locations}}"
 msgstr "{style, select, galaxy {Πρωτεύουσα + 2 συστήματα} theatre {Πρωτεύουσα + 2 τοποθεσίες} cities {Πρωτεύουσα + 2 πόλεις} territories {Πρωτεύουσα + 2 επαρχίες} other {Πρωτεύουσα + 2 τοποθεσίες}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Capital + 3 systems} theatre {Capital + 3 locations} cities {Capital + 3 cities} territories {Capital + 3 provinces} other {Capital + 3 locations}}"
 msgstr "{style, select, galaxy {Πρωτεύουσα + 3 συστήματα} theatre {Πρωτεύουσα + 3 τοποθεσίες} cities {Πρωτεύουσα + 3 πόλεις} territories {Πρωτεύουσα + 3 επαρχίες} other {Πρωτεύουσα + 3 τοποθεσίες}}"
@@ -7333,7 +7323,7 @@ msgstr "{style, select, galaxy {Πρωτεύουσα + 3 συστήματα} the
 msgid "{style, select, galaxy {Galaxy} theatre {Theatre} cities {Cities} territories {Territories} other {Map}}"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Hide systems more than two jumps from your territory.} theatre {Hide locations more than two moves from your territory.} cities {Hide cities more than two moves from your territory.} territories {Hide provinces more than two moves from your territory.} other {Hide locations more than two moves from your territory.}}"
 msgstr "{style, select, galaxy {Απόκρυψη συστημάτων σε απόσταση πάνω από δύο άλματα από την επικράτειά σας.} theatre {Απόκρυψη τοποθεσιών σε απόσταση πάνω από δύο κινήσεις από την επικράτειά σας.} cities {Απόκρυψη πόλεων σε απόσταση πάνω από δύο κινήσεις από την επικράτειά σας.} territories {Απόκρυψη επαρχιών σε απόσταση πάνω από δύο κινήσεις από την επικράτειά σας.} other {Απόκρυψη τοποθεσιών σε απόσταση πάνω από δύο κινήσεις από την επικράτειά σας.}}"
@@ -13570,7 +13560,7 @@ msgid "As the job rolls them"
 msgstr "Όπως τα επιλέγει ο ρόλος"
 
 #: src/hub/preview.ts
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Ascension"
 msgstr "Ανέλιξη"
@@ -14116,11 +14106,6 @@ msgstr "Πίσω στο αποκωδικοποιημένο περιεχόμεν�
 #, fuzzy
 msgid "Back to the games"
 msgstr "Πίσω στα παιχνίδια"
-
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Back to the map form"
-msgstr "Πίσω στη φόρμα χάρτη"
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -14742,11 +14727,12 @@ msgid "Before this project's edits: {gameValue} ({change})"
 msgstr "Πριν από τις αλλαγές αυτού του έργου: {gameValue} ({change})"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Begin conquest"
 msgstr "Έναρξη Κατάκτησης"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Begin warpath"
 msgstr "Έναρξη Μονοπατιού Μάχης"
@@ -15756,10 +15742,10 @@ msgstr "Ήχος κατασκευής"
 msgid "Building the land…"
 msgstr "Δημιουργία της ξηράς…"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Building the preview…"
-msgstr "Δημιουργία της προεπισκόπησης…"
+#: src/operations/pages/components/newOperation/ConquestPreview.tsx
+#: src/operations/pages/components/newOperation/WarpathPreview.tsx
+msgid "Building the map…"
+msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -16458,12 +16444,12 @@ msgstr "Δεν είναι δυνατή η εκκίνηση χωρίς δεδομ
 msgid "Capital"
 msgstr "Πρωτεύουσα"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Capital only"
 msgstr "Μόνο πρωτεύουσα"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Capital only (default)"
 msgstr "Μόνο πρωτεύουσα (προεπιλογή)"
@@ -17092,8 +17078,9 @@ msgstr ""
 msgid "Checking whether you are signed in."
 msgstr "Έλεγχος αν έχετε συνδεθεί."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
+#: src/operations/pages/NewOperationPage.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Checking which maps this game carries…"
 msgstr "Έλεγχος ποιους χάρτες περιέχει αυτό το παιχνίδι…"
@@ -19520,6 +19507,7 @@ msgstr "Κατάκτηση"
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/continue.ts
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
 #: src/play/saveTag.ts
@@ -20900,11 +20888,6 @@ msgstr "Δημιουργία από επανάληψη"
 msgid "Create lobby"
 msgstr "Δημιουργία λόμπι"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Create map"
-msgstr "Δημιουργία χάρτη"
-
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
 msgid "Create pack code"
@@ -20995,6 +20978,7 @@ msgid "Critical"
 msgstr "Κρίσιμο"
 
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Cross it once. No way back."
 msgstr ""
 
@@ -21109,7 +21093,7 @@ msgstr "Προσαρμοσμένα εφέ έκρηξης: το coilbox δεν μ
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -22339,7 +22323,7 @@ msgstr "Διαφορετικό όπλο"
 msgid "Difficulty"
 msgstr "Δυσκολία"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Difficulty — level {difficulty}"
 msgstr "Δυσκολία — επίπεδο {difficulty}"
@@ -23104,7 +23088,7 @@ msgstr "Το σύρσιμο μιας στρογγυλής πλευράς ορί�
 msgid "Draw"
 msgstr "Σχεδίαση"
 
-#: src/operations/pages/components/NewOperationMenu.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Draw a map"
 msgstr ""
 
@@ -24548,7 +24532,7 @@ msgstr "Κάθε παίκτης το βλέπει ως ειδοποίηση αν
 msgid "Every player's deaths are counted, whoever is highlighted."
 msgstr "Μετρώνται οι απώλειες κάθε παίκτη, όποιος κι αν είναι επισημασμένος."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Every real system within the radius, at its true position. You start at Sol, in the middle."
 msgstr "Κάθε πραγματικό σύστημα μέσα στην ακτίνα, στην πραγματική του θέση. Ξεκινάτε από τον Ήλιο, στη μέση."
@@ -25119,7 +25103,7 @@ msgstr "Κατεύθυνση, μοίρες δεξιά"
 msgid "Faction"
 msgstr "Φατρία"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Faction / side"
 msgstr "Φατρία / πλευρά"
@@ -26067,8 +26051,8 @@ msgstr "Χρώμα ομίχλης"
 msgid "Fog end"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Fog of war"
 msgstr "Ομίχλη πολέμου"
@@ -26809,7 +26793,7 @@ msgstr "Φούξια"
 msgid "Full"
 msgstr "Πλήρες"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Full frontier (default)"
 msgstr "Πλήρες μέτωπο (προεπιλογή)"
@@ -26884,11 +26868,6 @@ msgstr "Γαλαξίας (αστρικό πεδίο)"
 msgid "Galaxy conquered"
 msgstr "Ο γαλαξίας κατακτήθηκε"
 
-#: src/conquest/pages/components/GalaxyPreview2D.tsx
-#, fuzzy
-msgid "Galaxy layout preview"
-msgstr "Προεπισκόπηση διάταξης γαλαξία"
-
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -26903,7 +26882,6 @@ msgstr "παιχνίδι"
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/conquest/pages/components/BattleOverlay.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/content/index.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
@@ -26925,7 +26903,6 @@ msgstr "παιχνίδι"
 #: src/play/pages/components/CrashDrawer.tsx
 #: src/play/presetParts.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
 #: src/sound/MusicSource.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
@@ -27179,11 +27156,6 @@ msgstr "Παιχνίδι: {resultText}"
 msgid "Game: {title}"
 msgstr "Παιχνίδι: {title}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Game: <0>{onlyGameName}</0>"
-msgstr "Παιχνίδι: <0>{onlyGameName}</0>"
-
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
@@ -27298,7 +27270,6 @@ msgid "Generate"
 msgstr "Δημιουργία"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
-#: src/operations/pages/OperationsPage.tsx
 #, fuzzy
 msgid "Generate a map"
 msgstr "Δημιουργία χάρτη"
@@ -27307,6 +27278,10 @@ msgstr "Δημιουργία χάρτη"
 #, fuzzy
 msgid "Generate a roster"
 msgstr "Δημιουργία σύνθεσης"
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Generate a world"
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -27355,7 +27330,6 @@ msgstr "δημιουργία προεπισκόπησης…"
 msgid "Generating the land"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #, fuzzy
 msgid "Generating…"
@@ -28500,6 +28474,7 @@ msgid "Hold the landing pad for two minutes"
 msgstr "Κρατήστε την πλατφόρμα προσγείωσης για δύο λεπτά"
 
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Hold the map. Take every capital."
 msgstr ""
 
@@ -29921,7 +29896,7 @@ msgstr "Εγκατάσταση {mapTitle}"
 msgid "Install a game"
 msgstr "Εγκατάσταση παιχνιδιού"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Install a game first (<0>Content → Games</0>)."
 msgstr "Εγκαταστήστε πρώτα ένα παιχνίδι (<0>Περιεχόμενο → Παιχνίδια</0>)."
@@ -29944,7 +29919,7 @@ msgid "Install an engine and at least one game, then return here to generate a m
 msgstr "Εγκαταστήστε μια μηχανή και τουλάχιστον ένα παιχνίδι, και μετά επιστρέψτε εδώ για να δημιουργήσετε χάρτη για αυτό."
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Install an engine first (<0>Settings → Engines</0>)."
 msgstr "Εγκαταστήστε πρώτα μια μηχανή (<0>Ρυθμίσεις → Μηχανές</0>)."
@@ -29969,7 +29944,7 @@ msgstr "Εγκαταστήστε μια μηχανή για να συνεχίσ�
 msgid "Install an engine to watch replays."
 msgstr "Εγκαταστήστε μια μηχανή για να παρακολουθείτε επαναλήψεις."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Install at least one map first (<0>Content → Maps</0>)."
 msgstr "Εγκαταστήστε πρώτα τουλάχιστον έναν χάρτη (<0>Περιεχόμενο → Χάρτες</0>)."
@@ -31945,7 +31920,7 @@ msgstr "μήκος"
 
 #: src/hub/preview.ts
 #: src/lego/pages/components/ShapeFields.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Length"
 msgstr "Μήκος"
@@ -32360,10 +32335,9 @@ msgstr "Φόρτωση περιεχομένου…"
 msgid "Loading engines…"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
-#, fuzzy
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Loading game data…"
-msgstr "Φόρτωση δεδομένων παιχνιδιού…"
+msgstr ""
 
 #: src/play/pages/components/GameSelectCard.tsx
 #, fuzzy
@@ -32415,7 +32389,7 @@ msgstr ""
 msgid "Loading test builds…"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Loading the game's factions…"
 msgstr "Φόρτωση των φατριών του παιχνιδιού…"
@@ -32435,7 +32409,7 @@ msgstr "Φόρτωση του hub…"
 msgid "Loading the match"
 msgstr "Φόρτωση του αγώνα"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Loading this game's skirmish AIs."
 msgstr "Φόρτωση των AI αψιμαχίας αυτού του παιχνιδιού."
@@ -32477,7 +32451,7 @@ msgid "loadout"
 msgstr "εξοπλισμός"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Loadout"
 msgstr "Εξοπλισμός"
@@ -32715,7 +32689,7 @@ msgstr "Η σύνδεση απορρίφθηκε"
 msgid "Logs out {replacedName}"
 msgstr "Αποσυνδέει τον {replacedName}"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "long"
 msgstr "μακρύ"
@@ -32769,7 +32743,7 @@ msgstr "Αναζήτηση στη Διαχείριση διακομιστή"
 msgid "Looked up by the server"
 msgstr "Αναζητήθηκε από τον διακομιστή"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Looking for an engine…"
 msgstr "Αναζήτηση μηχανής…"
@@ -33357,11 +33331,6 @@ msgstr "Εικόνα χάρτη"
 msgid "Map point"
 msgstr ""
 
-#: src/conquest/pages/components/GalaxyPreview2D.tsx
-#, fuzzy
-msgid "Map preview"
-msgstr "Προεπισκόπηση χάρτη"
-
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Map projects, compiling and decompiling maps"
@@ -33372,7 +33341,7 @@ msgstr "Έργα χαρτών, μεταγλώττιση και αποσυμπί�
 msgid "Map required"
 msgstr "Απαιτείται χάρτης"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Map seed"
 msgstr "Seed χάρτη"
@@ -33403,7 +33372,7 @@ msgid "Map sizes"
 msgstr "Μεγέθη χάρτη"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Map style"
 msgstr "Στυλ χάρτη"
@@ -33499,6 +33468,7 @@ msgstr "χάρτες"
 #: src/content/pages/MapDetailPage.tsx
 #: src/content/pages/MapsPage.tsx
 #: src/content/storageLabels.ts
+#: src/operations/pages/NewOperationPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
 msgid "Maps"
@@ -34511,6 +34481,7 @@ msgid "Mod options"
 msgstr "Επιλογές mod"
 
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Mode"
 msgstr "Λειτουργία"
@@ -34600,6 +34571,10 @@ msgstr "Περισσότερα"
 #, fuzzy
 msgid "More about this"
 msgstr "Περισσότερα για αυτό"
+
+#: src/components/MoreOptions.tsx
+msgid "More options"
+msgstr ""
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -35761,10 +35736,6 @@ msgstr "Νέο σημείο ελέγχου"
 msgid "New collection"
 msgstr "Νέα συλλογή"
 
-#: src/operations/pages/components/NewOperationMenu.tsx
-msgid "New conquest"
-msgstr ""
-
 #: src/content/pages/FoldersSection.tsx
 #, fuzzy
 msgid "new content goes here"
@@ -35842,8 +35813,9 @@ msgstr "Νέο μοντέλο"
 msgid "New objective"
 msgstr "Νέος στόχος"
 
-#: src/operations/pages/components/NewOperationMenu.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/index.ts
+#: src/operations/pages/components/NewOperationCard.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "New operation"
 msgstr ""
 
@@ -35935,13 +35907,6 @@ msgstr "Νέα μονάδα"
 #, fuzzy
 msgid "New variable"
 msgstr "Νέα μεταβλητή"
-
-#: src/operations/pages/components/NewOperationMenu.tsx
-#: src/operations/pages/components/OperationActions.tsx
-#: src/operations/pages/OperationsPage.tsx
-#, fuzzy
-msgid "New warpath"
-msgstr "Νέο Μονοπάτι Μάχης"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -39859,7 +39824,7 @@ msgstr "Μία ήπειρος"
 msgid "One empty piece to build from."
 msgstr "Ένα κενό τμήμα για αρχή."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "One enemy faction"
 msgstr "Μία εχθρική φατρία"
@@ -40387,6 +40352,10 @@ msgstr "Ανοιχτό την τελευταία φορά"
 msgid "Open link"
 msgstr "Άνοιγμα συνδέσμου"
 
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Open map"
+msgstr ""
+
 #: src/deeplink/actions.ts
 msgid "Open Operations."
 msgstr ""
@@ -40682,7 +40651,7 @@ msgid "Opponents treat your territory like any other target, so incursions come 
 msgstr "Οι αντίπαλοι αντιμετωπίζουν την επικράτειά σας όπως κάθε άλλο στόχο, οπότε οι εισβολές έρχονται πολύ πιο συχνά."
 
 #: src/conquest/pages/components/BattleOverlay.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -42140,7 +42109,7 @@ msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Planet"
 msgstr "Πλανήτης"
@@ -42216,6 +42185,10 @@ msgstr "Παίξτε με 3 διαφορετικές φατρίες."
 msgid "Play 50 games."
 msgstr "Παίξτε 50 παιχνίδια."
 
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Play a map"
+msgstr ""
+
 #: src/campaign/pages/components/ScenarioStage.tsx
 msgid "Play again"
 msgstr ""
@@ -42226,6 +42199,7 @@ msgid "Play all"
 msgstr "Αναπαραγωγή όλων"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Play as"
 msgstr "Παιχνίδι ως"
@@ -42899,7 +42873,6 @@ msgstr "Πατήστε τα νέα πλήκτρα"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/conquest/mapEditor/MapEditorPage.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -43460,7 +43433,7 @@ msgstr "Σε ουρά. Ξεκινά όταν τελειώσει το παιχν�
 msgid "Queued…"
 msgstr "Σε ουρά…"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "quick"
 msgstr "γρήγορη"
@@ -45906,8 +45879,9 @@ msgstr "Νέα δημιουργία σύνθετου εξαρτήματος"
 msgid "Reroll part"
 msgstr "Νέα δημιουργία τμήματος"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Reroll seed"
 msgstr "Νέο τυχαίο seed"
@@ -46755,6 +46729,10 @@ msgstr "Εκτέλεση Lua μέσω του {archiveName} με το unitsync."
 msgid "Run output streams here."
 msgstr "Η έξοδος της εκτέλεσης εμφανίζεται εδώ."
 
+#: src/runlite/setup/WarpathSetupFields.tsx
+msgid "Run seed"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Run setup again"
@@ -47502,7 +47480,6 @@ msgstr "Σάρωση χαρτών…"
 msgid "Scanning the pool for orphaned data..."
 msgstr "Σάρωση του pool για ορφανά δεδομένα..."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -48122,12 +48099,13 @@ msgstr "Προβολή της αναμέτρησης ανά χάρτη, φατρ
 msgid "See them all on Player stats"
 msgstr "Προβολή όλων στα Στατιστικά"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "Seed"
@@ -48239,7 +48217,6 @@ msgstr "Επιλέξτε ένα αρχείο για προεπισκόπηση."
 msgid "Select a folder of maps"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
@@ -49985,6 +49962,7 @@ msgstr "Κλείνει τις πόρτες όταν σταματά η κατασ
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/pages/components/RunSetup.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -50033,7 +50011,7 @@ msgstr "Πλαϊνό πάνελ"
 msgid "Side to keep"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Side trips to every town"
 msgstr "Παράπλευρες διαδρομές προς κάθε πόλη"
@@ -51203,7 +51181,7 @@ msgstr "Μονάδα αντικατάστασης"
 msgid "Standalone scenarios"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "standard"
 msgstr "τυπική"
@@ -51279,11 +51257,6 @@ msgstr "Έναρξη"
 msgid "start {number}"
 msgstr "εκκίνηση {number}"
 
-#: src/content/pages/components/StartModeActions.tsx
-#, fuzzy
-msgid "Start a conquest"
-msgstr "Έναρξη Κατάκτησης"
-
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/ProjectsPage.tsx
 msgid "Start a new project"
@@ -51314,15 +51287,14 @@ msgstr "Ξεκινήστε μια αψιμαχία, παίξτε μια εκστ
 msgid "Start a warpath"
 msgstr "Έναρξη Μονοπατιού Μάχης"
 
-#: src/content/pages/components/StartModeActions.tsx
-#, fuzzy
-msgid "Start a warpath run"
-msgstr "Έναρξη πορείας στο Μονοπάτι Μάχης"
-
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Start again"
 msgstr "Νέα αρχή"
+
+#: src/content/pages/components/StartModeActions.tsx
+msgid "Start an operation"
+msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #, fuzzy
@@ -51629,7 +51601,7 @@ msgstr "Αρχική κατάσταση κίνησης"
 msgid "Starting speed"
 msgstr "Αρχική ταχύτητα"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Starting territory"
 msgstr "Αρχική επικράτεια"
@@ -51667,6 +51639,7 @@ msgstr "Αρχική τιμή: {name}"
 #: src/direct/room.ts
 #: src/downloads/DownloadQueueBadge.tsx
 #: src/downloads/pages/components/ProgressBar.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Starting…"
 msgstr "Έναρξη…"
@@ -53561,7 +53534,7 @@ msgid "The content scan failed, so {gameName} could not be found to check typed 
 msgstr "Η σάρωση περιεχομένου απέτυχε, οπότε δεν βρέθηκε το {gameName} για έλεγχο των τιμών που πληκτρολογήθηκαν ({initFailure}). Γράφονται όπως πληκτρολογήθηκαν και το παιχνίδι μπορεί να φορτώσει κάποιες από αυτές ως κάτι άλλο."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "The content scan failed, so installed games are not listed: {reason}"
 msgstr "Η σάρωση περιεχομένου απέτυχε, οπότε τα εγκατεστημένα παιχνίδια δεν εμφανίζονται: {reason}"
@@ -54503,10 +54476,9 @@ msgstr "Ο χειροποίητος χάρτης «{mapTitle}» δεν έχει 
 msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
 msgstr "Ο χειροποίητος χάρτης «{mapTitle}» έχει id «{mapId}», που χρησιμοποιεί ήδη άλλος χάρτης στη λίστα σας, οπότε δεν μπορεί να ανοίξει. Διαγράψτε εκείνον τον χάρτη στη σελίδα Κατάκτηση και εισαγάγετε ξανά αυτόν τον κωδικό."
 
-#: src/runlite/pages/components/RunSetupForm.tsx
-#, fuzzy
+#: src/operations/pages/NewOperationPage.tsx
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
-msgstr "Δεν ήταν δυνατή η καταγραφή των χειροποίητων χαρτών, οπότε κανένας δεν προσφέρεται εδώ. {handmadeError}"
+msgstr ""
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "The hand-made maps could not be listed. {error}"
@@ -55269,7 +55241,7 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του χάρτη, οπ
 msgid "The map could not be read."
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
 msgstr "Ο χάρτης καθορίζει τη διάρκεια αυτού του Μονοπατιού Μάχης. Αυτό το μήκος διασχίζει χάρτη με {landLocationCount} {landLocationNoun}."
@@ -55353,6 +55325,10 @@ msgstr "Ο χάρτης δεν εισήχθη. Διορθώστε τα παρα�
 
 #: src/conquest/mapEditor/NewMapForm.tsx
 msgid "The map was not made. {reason}"
+msgstr ""
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -56122,10 +56098,14 @@ msgstr "Η ίδια ιδέα για το ραντάρ. Από προεπιλογ
 msgid "The same predicate language the unit search box takes, e.g. \"cost < 500\"."
 msgstr "Η ίδια γλώσσα συνθηκών που δέχεται το πεδίο αναζήτησης μονάδων, π.χ. «cost < 500»."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "The same seed always builds the same map."
 msgstr "Το ίδιο seed δημιουργεί πάντα τον ίδιο χάρτη."
+
+#: src/runlite/setup/WarpathSetupFields.tsx
+msgid "The same seed and options always build the same warpath."
+msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -56414,7 +56394,7 @@ msgstr "Η επικάλυψη σκελετού δεν μπόρεσε να στη
 msgid "The skin you picked could not be used, so Coilbox started with its standard look."
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "The skirmish AIs for this game could not be listed."
 msgstr "Δεν ήταν δυνατή η καταγραφή των AI αψιμαχίας για αυτό το παιχνίδι."
@@ -56476,7 +56456,7 @@ msgstr ""
 msgid "The star {who} cannot be reached from the rest of the map. No lane joins it. Add a lane to it in {MANIFEST_FILE}."
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "The stars never change. The seed sets the factions, where your enemies start, and which maps each system is fought on."
 msgstr "Τα αστέρια δεν αλλάζουν ποτέ. Το seed ορίζει τις φατρίες, πού ξεκινούν οι εχθροί σας και σε ποιους χάρτες διεξάγονται οι μάχες κάθε συστήματος."
@@ -56906,7 +56886,7 @@ msgstr "Η αναμονή πριν μπορέσει η μονάδα να ρίξ�
 msgid "The warpath was not abandoned. {reason}"
 msgstr "Το Μονοπάτι Μάχης δεν εγκαταλείφθηκε. {reason}"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/useWarpathSetup.tsx
 #, fuzzy
 msgid "The warpath was not started. {reason}"
 msgstr "Το Μονοπάτι Μάχης δεν ξεκίνησε. {reason}"
@@ -57129,10 +57109,14 @@ msgstr "Αυτές οι περιοχές σχεδιάστηκαν για {preset
 msgid "These buildings are in the order they were clicked, which is not an opening. Turn this on to say what gets built first, and the blueprint becomes a build order that can be followed, watched and shared."
 msgstr "Αυτά τα κτίρια είναι με τη σειρά που έγινε κλικ, που δεν είναι άνοιγμα. Ενεργοποιήστε το για να ορίσετε τι κατασκευάζεται πρώτο, και το σχέδιο γίνεται σειρά κατασκευής που μπορεί να ακολουθηθεί, να παρακολουθηθεί και να κοινοποιηθεί."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/operations/pages/components/newOperation/ConquestPreview.tsx
 #, fuzzy
 msgid "These choices could not be built into a map. Try another seed."
 msgstr "Αυτές οι επιλογές δεν μπόρεσαν να γίνουν χάρτης. Δοκιμάστε άλλο seed."
+
+#: src/operations/pages/components/newOperation/WarpathPreview.tsx
+msgid "These choices could not be built into a warpath. Try another seed."
+msgstr ""
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
@@ -57660,7 +57644,7 @@ msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "Το savedBlueprints αυτού του αρχείου δεν είναι λίστα σχεδίων."
 
 #: src/runlite/pages/components/ImportChallengeForm.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/useWarpathSetup.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
 msgid "this game"
@@ -57726,7 +57710,7 @@ msgstr "Αυτό το παιχνίδι έχει δείκτη περιβάλλο�
 msgid "This game has no options."
 msgstr "Αυτό το παιχνίδι δεν έχει επιλογές."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "This game has no skirmish AIs to fight against."
 msgstr "Αυτό το παιχνίδι δεν έχει AI αψιμαχίας για αντιπάλους."
@@ -59129,7 +59113,7 @@ msgstr ""
 msgid "Threat level"
 msgstr "Επίπεδο απειλής"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Three enemy factions"
 msgstr "Τρεις εχθρικές φατρίες"
@@ -59199,7 +59183,7 @@ msgstr "Ισχύς παλίρροιας"
 msgid "Tidy rapid pool"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Tier {i}"
 msgstr "Βαθμίδα {i}"
@@ -60156,7 +60140,7 @@ msgstr "Συστροφή"
 msgid "Two continents"
 msgstr "Δύο ήπειροι"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Two enemy factions"
 msgstr "Δύο εχθρικές φατρίες"
@@ -60835,7 +60819,8 @@ msgid "Units each faction's commander can build, directly or indirectly."
 msgstr "Μονάδες που μπορεί να κατασκευάσει ο διοικητής κάθε φατρίας, άμεσα ή έμμεσα."
 
 #: src/conquest/pages/GalaxyPage.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Units from the builder"
 msgstr "Μονάδες από τον συναρμολογητή"
@@ -62312,6 +62297,7 @@ msgstr "Μονοπάτι Μάχης"
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/ReplaysPage.tsx
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
 #: src/play/saveTag.ts
@@ -62363,7 +62349,7 @@ msgstr ""
 msgid "warpath records"
 msgstr "καταγραφές Μονοπατιού Μάχης"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Warpath records could not be read. Only the standard options are offered. The file has not been changed. {metaError}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση των καταγραφών Μονοπατιού Μάχης. Προσφέρονται μόνο οι τυπικές επιλογές. Το αρχείο δεν άλλαξε. {metaError}"
@@ -63131,6 +63117,10 @@ msgstr "πού γράφονται τα .smf/.smt"
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "Πού έγραψε τελευταία η μηχανή το αρχείο καταγραφής της και σε ποιο σύστημα εκτελέστηκε."
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Where the map comes from"
+msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -63902,7 +63892,7 @@ msgstr "εργαστήριο"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "World"
 msgstr "Κόσμος"

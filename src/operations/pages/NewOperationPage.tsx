@@ -89,6 +89,7 @@ export default function NewOperationPage() {
   const game = sg.selected;
 
   const facts = useGameMapFacts(game);
+  const handmadeError = facts.error;
   const gameMaps = game ? mapsForGame(game, facts.facts.maps) : [];
   const playMaps =
     mode === "warpath" ? gameMaps.filter((m) => m.warpath) : gameMaps;
@@ -285,6 +286,11 @@ export default function NewOperationPage() {
               onChoose={setModeChoice}
             />
           )}
+          {!blocked && facts.error && (
+            <ErrorBanner
+              message={t`The hand-made maps could not be listed, so none is offered here. ${handmadeError}`}
+            />
+          )}
           {!blocked && mode && game && facts.loading && (
             <div
               className="flex items-center gap-2 text-sm text-muted-foreground"
@@ -329,14 +335,7 @@ export default function NewOperationPage() {
             <ConquestSetupFields setup={conquest} busy={busy} />
           )}
           {!blocked && mode === "warpath" && showOptions && (
-            <>
-              {facts.error && (
-                <ErrorBanner
-                  message={t`The hand-made maps could not be listed, so none is offered here. ${facts.error}`}
-                />
-              )}
-              <WarpathSetupFields setup={warpath} busy={busy} />
-            </>
+            <WarpathSetupFields setup={warpath} busy={busy} />
           )}
           {error && <ErrorBanner message={error} />}
           {warpath.startError && mode === "warpath" && (
@@ -361,11 +360,13 @@ export default function NewOperationPage() {
                   )}
                   {busy
                     ? t`Starting…`
-                    : mode === "conquest"
-                      ? source === "play"
-                        ? t`Open map`
-                        : t`Begin conquest`
-                      : t`Begin warpath`}
+                    : mode === "warpath" && warpath.gameLoading
+                      ? t`Loading game data…`
+                      : mode === "conquest"
+                        ? source === "play"
+                          ? t`Open map`
+                          : t`Begin conquest`
+                        : t`Begin warpath`}
                 </Button>
                 {mode === "warpath" && warpath.limitNote && (
                   <p className="text-xs text-muted-foreground">

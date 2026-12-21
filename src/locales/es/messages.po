@@ -4935,11 +4935,6 @@ msgstr "{mapName} no está instalado. Instálalo desde Contenido para jugar este
 msgid "{mapName} is not installed. Install it from Content, or set the scenario up on a map you have."
 msgstr "{mapName} no está instalado. Instálalo desde Contenido o prepara el escenario en un mapa que tengas."
 
-#: src/runlite/pages/components/RunSetupForm.tsx
-#, fuzzy
-msgid "{mapTitle} (hand-made map)"
-msgstr "{mapTitle} (mapa hecho a mano)"
-
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #, fuzzy
 msgid "{mapx} × {mapy} squares"
@@ -6856,11 +6851,6 @@ msgstr "{selectedCount, plural, one {# parte seleccionada} other {# partes selec
 msgid "{selectedCount} of {totalCount} {selectedWord}"
 msgstr "{selectedCount} de {totalCount} {selectedWord}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "{selectedName} plays Conquest only on the maps the game carries. Pick one from the Conquest list."
-msgstr "{selectedName} solo juega a Conquista en los mapas que incluye el juego. Elige uno de la lista de Conquista."
-
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
 msgid "{sent, plural, =0 {Nothing had been sent, so nothing was added to the hub.} one {One picture had already gone, and it stays on the hub.} other {# pictures had already gone, and they stay on the hub.}}"
@@ -7308,22 +7298,22 @@ msgstr "{streak, plural, one {# victoria} other {# victorias}}"
 msgid "{style, select, galaxy {{count, plural, one {# system} other {# systems}}} theatre {{count, plural, one {# location} other {# locations}}} cities {{count, plural, one {# city} other {# cities}}} territories {{count, plural, one {# province} other {# provinces}}} other {{count, plural, one {# location} other {# locations}}}}"
 msgstr "{style, select, galaxy {{count, plural, one {# sistema} other {# sistemas}}} theatre {{count, plural, one {# ubicación} other {# ubicaciones}}} cities {{count, plural, one {# ciudad} other {# ciudades}}} territories {{count, plural, one {# provincia} other {# provincias}}} other {{count, plural, one {# ubicación} other {# ubicaciones}}}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {{count, plural, one {Capped at # named system.} other {Capped at # named systems.}}} theatre {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}} cities {{count, plural, one {Capped at # named city.} other {Capped at # named cities.}}} territories {{count, plural, one {Capped at # named province.} other {Capped at # named provinces.}}} other {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}}}"
 msgstr "{style, select, galaxy {{count, plural, one {Limitado a # sistema con nombre.} other {Limitado a # sistemas con nombre.}}} theatre {{count, plural, one {Limitado a # ubicación con nombre.} other {Limitado a # ubicaciones con nombre.}}} cities {{count, plural, one {Limitado a # ciudad con nombre.} other {Limitado a # ciudades con nombre.}}} territories {{count, plural, one {Limitado a # provincia con nombre.} other {Limitado a # provincias con nombre.}}} other {{count, plural, one {Limitado a # ubicación con nombre.} other {Limitado a # ubicaciones con nombre.}}}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Capital + 1 system} theatre {Capital + 1 location} cities {Capital + 1 city} territories {Capital + 1 province} other {Capital + 1 location}}"
 msgstr "{style, select, galaxy {Capital + 1 sistema} theatre {Capital + 1 ubicación} cities {Capital + 1 ciudad} territories {Capital + 1 provincia} other {Capital + 1 ubicación}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Capital + 2 systems} theatre {Capital + 2 locations} cities {Capital + 2 cities} territories {Capital + 2 provinces} other {Capital + 2 locations}}"
 msgstr "{style, select, galaxy {Capital + 2 sistemas} theatre {Capital + 2 ubicaciones} cities {Capital + 2 ciudades} territories {Capital + 2 provincias} other {Capital + 2 ubicaciones}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Capital + 3 systems} theatre {Capital + 3 locations} cities {Capital + 3 cities} territories {Capital + 3 provinces} other {Capital + 3 locations}}"
 msgstr "{style, select, galaxy {Capital + 3 sistemas} theatre {Capital + 3 ubicaciones} cities {Capital + 3 ciudades} territories {Capital + 3 provincias} other {Capital + 3 ubicaciones}}"
@@ -7332,7 +7322,7 @@ msgstr "{style, select, galaxy {Capital + 3 sistemas} theatre {Capital + 3 ubica
 msgid "{style, select, galaxy {Galaxy} theatre {Theatre} cities {Cities} territories {Territories} other {Map}}"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Hide systems more than two jumps from your territory.} theatre {Hide locations more than two moves from your territory.} cities {Hide cities more than two moves from your territory.} territories {Hide provinces more than two moves from your territory.} other {Hide locations more than two moves from your territory.}}"
 msgstr "{style, select, galaxy {Ocultar los sistemas a más de dos saltos de tu territorio.} theatre {Ocultar las ubicaciones a más de dos movimientos de tu territorio.} cities {Ocultar las ciudades a más de dos movimientos de tu territorio.} territories {Ocultar las provincias a más de dos movimientos de tu territorio.} other {Ocultar las ubicaciones a más de dos movimientos de tu territorio.}}"
@@ -13569,7 +13559,7 @@ msgid "As the job rolls them"
 msgstr "Como los sortea el trabajo"
 
 #: src/hub/preview.ts
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Ascension"
 msgstr "Ascensión"
@@ -14115,11 +14105,6 @@ msgstr "Volver al payload decodificado"
 #, fuzzy
 msgid "Back to the games"
 msgstr "Volver a los juegos"
-
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Back to the map form"
-msgstr "Volver al formulario del mapa"
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -14741,11 +14726,12 @@ msgid "Before this project's edits: {gameValue} ({change})"
 msgstr "Antes de los cambios de este proyecto: {gameValue} ({change})"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Begin conquest"
 msgstr "Empezar conquista"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Begin warpath"
 msgstr "Empezar Senda de guerra"
@@ -15755,10 +15741,10 @@ msgstr "Sonido de construcción"
 msgid "Building the land…"
 msgstr "Creando el terreno…"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Building the preview…"
-msgstr "Creando la vista previa…"
+#: src/operations/pages/components/newOperation/ConquestPreview.tsx
+#: src/operations/pages/components/newOperation/WarpathPreview.tsx
+msgid "Building the map…"
+msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -16456,12 +16442,12 @@ msgstr "No se puede iniciar sin datos de unidades"
 msgid "Capital"
 msgstr "Capital"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Capital only"
 msgstr "Solo la capital"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Capital only (default)"
 msgstr "Solo la capital (predeterminado)"
@@ -17090,8 +17076,9 @@ msgstr ""
 msgid "Checking whether you are signed in."
 msgstr "Comprobando si has iniciado sesión."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
+#: src/operations/pages/NewOperationPage.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Checking which maps this game carries…"
 msgstr "Comprobando qué mapas incluye este juego…"
@@ -19516,6 +19503,7 @@ msgstr "conquista"
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/continue.ts
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
 #: src/play/saveTag.ts
@@ -20896,11 +20884,6 @@ msgstr "Crear a partir de una repetición"
 msgid "Create lobby"
 msgstr "Crear lobby"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Create map"
-msgstr "Crear mapa"
-
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
 msgid "Create pack code"
@@ -20991,6 +20974,7 @@ msgid "Critical"
 msgstr "Crítico"
 
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Cross it once. No way back."
 msgstr ""
 
@@ -21105,7 +21089,7 @@ msgstr "Efectos de explosión personalizados: coilbox no puede renderizar uno, p
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -22335,7 +22319,7 @@ msgstr "Arma distinta"
 msgid "Difficulty"
 msgstr "Dificultad"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Difficulty — level {difficulty}"
 msgstr "Dificultad: nivel {difficulty}"
@@ -23099,7 +23083,7 @@ msgstr "Arrastrar un lado redondo fija el radio."
 msgid "Draw"
 msgstr "Dibujar"
 
-#: src/operations/pages/components/NewOperationMenu.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Draw a map"
 msgstr ""
 
@@ -24542,7 +24526,7 @@ msgstr "Todos los jugadores lo ven como un aviso emergente del equipo del servid
 msgid "Every player's deaths are counted, whoever is highlighted."
 msgstr "Se cuentan las bajas de todos los jugadores, sea quien sea el resaltado."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Every real system within the radius, at its true position. You start at Sol, in the middle."
 msgstr "Todos los sistemas reales dentro del radio, en su posición real. Empiezas en Sol, en el centro."
@@ -25113,7 +25097,7 @@ msgstr "Orientación, grados a la derecha"
 msgid "Faction"
 msgstr "Facción"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Faction / side"
 msgstr "Facción / bando"
@@ -26060,8 +26044,8 @@ msgstr "Color de la niebla"
 msgid "Fog end"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Fog of war"
 msgstr "Niebla de guerra"
@@ -26802,7 +26786,7 @@ msgstr "Fucsia"
 msgid "Full"
 msgstr "Llena"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Full frontier (default)"
 msgstr "Frontera completa (predeterminado)"
@@ -26877,11 +26861,6 @@ msgstr "Galaxia (campo de estrellas)"
 msgid "Galaxy conquered"
 msgstr "Galaxia conquistada"
 
-#: src/conquest/pages/components/GalaxyPreview2D.tsx
-#, fuzzy
-msgid "Galaxy layout preview"
-msgstr "Vista previa de la disposición de la galaxia"
-
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -26896,7 +26875,6 @@ msgstr "juego"
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/conquest/pages/components/BattleOverlay.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/content/index.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
@@ -26918,7 +26896,6 @@ msgstr "juego"
 #: src/play/pages/components/CrashDrawer.tsx
 #: src/play/presetParts.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
 #: src/sound/MusicSource.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
@@ -27171,11 +27148,6 @@ msgstr "Juego: {resultText}"
 msgid "Game: {title}"
 msgstr "Juego: {title}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Game: <0>{onlyGameName}</0>"
-msgstr "Juego: <0>{onlyGameName}</0>"
-
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
@@ -27290,7 +27262,6 @@ msgid "Generate"
 msgstr "Generar"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
-#: src/operations/pages/OperationsPage.tsx
 #, fuzzy
 msgid "Generate a map"
 msgstr "Generar un mapa"
@@ -27299,6 +27270,10 @@ msgstr "Generar un mapa"
 #, fuzzy
 msgid "Generate a roster"
 msgstr "Generar una plantilla de unidades"
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Generate a world"
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -27347,7 +27322,6 @@ msgstr "generando vista previa…"
 msgid "Generating the land"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #, fuzzy
 msgid "Generating…"
@@ -28492,6 +28466,7 @@ msgid "Hold the landing pad for two minutes"
 msgstr "Mantén la plataforma de aterrizaje durante dos minutos"
 
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Hold the map. Take every capital."
 msgstr ""
 
@@ -29912,7 +29887,7 @@ msgstr "Instalar {mapTitle}"
 msgid "Install a game"
 msgstr "Instalar un juego"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Install a game first (<0>Content → Games</0>)."
 msgstr "Instala antes un juego (<0>Contenido → Juegos</0>)."
@@ -29935,7 +29910,7 @@ msgid "Install an engine and at least one game, then return here to generate a m
 msgstr "Instala un motor y al menos un juego, y vuelve aquí para generar un mapa para él."
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Install an engine first (<0>Settings → Engines</0>)."
 msgstr "Instala antes un motor (<0>Ajustes → Motores</0>)."
@@ -29960,7 +29935,7 @@ msgstr "Instala un motor para reanudar partidas guardadas."
 msgid "Install an engine to watch replays."
 msgstr "Instala un motor para ver repeticiones."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Install at least one map first (<0>Content → Maps</0>)."
 msgstr "Instala antes al menos un mapa (<0>Contenido → Mapas</0>)."
@@ -31935,7 +31910,7 @@ msgstr "longitud"
 
 #: src/hub/preview.ts
 #: src/lego/pages/components/ShapeFields.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Length"
 msgstr "Duración"
@@ -32350,10 +32325,9 @@ msgstr "Cargando contenido…"
 msgid "Loading engines…"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
-#, fuzzy
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Loading game data…"
-msgstr "Cargando datos del juego…"
+msgstr ""
 
 #: src/play/pages/components/GameSelectCard.tsx
 #, fuzzy
@@ -32405,7 +32379,7 @@ msgstr ""
 msgid "Loading test builds…"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Loading the game's factions…"
 msgstr "Cargando las facciones del juego…"
@@ -32425,7 +32399,7 @@ msgstr "Cargando el hub…"
 msgid "Loading the match"
 msgstr "Cargando la partida"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Loading this game's skirmish AIs."
 msgstr "Cargando las IA de escaramuza de este juego."
@@ -32467,7 +32441,7 @@ msgid "loadout"
 msgstr "equipamiento"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Loadout"
 msgstr "Equipamiento"
@@ -32704,7 +32678,7 @@ msgstr "Inicio de sesión rechazado"
 msgid "Logs out {replacedName}"
 msgstr "Cierra la sesión de {replacedName}"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "long"
 msgstr "larga"
@@ -32758,7 +32732,7 @@ msgstr "Buscar en Administración del servidor"
 msgid "Looked up by the server"
 msgstr "Consultado por el servidor"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Looking for an engine…"
 msgstr "Buscando un motor…"
@@ -33346,11 +33320,6 @@ msgstr "Imagen del mapa"
 msgid "Map point"
 msgstr ""
 
-#: src/conquest/pages/components/GalaxyPreview2D.tsx
-#, fuzzy
-msgid "Map preview"
-msgstr "Vista previa del mapa"
-
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Map projects, compiling and decompiling maps"
@@ -33361,7 +33330,7 @@ msgstr "Proyectos de mapas, compilar y descompilar mapas"
 msgid "Map required"
 msgstr "Hace falta un mapa"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Map seed"
 msgstr "Semilla del mapa"
@@ -33392,7 +33361,7 @@ msgid "Map sizes"
 msgstr "Tamaños del mapa"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Map style"
 msgstr "Estilo del mapa"
@@ -33488,6 +33457,7 @@ msgstr "mapas"
 #: src/content/pages/MapDetailPage.tsx
 #: src/content/pages/MapsPage.tsx
 #: src/content/storageLabels.ts
+#: src/operations/pages/NewOperationPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
 msgid "Maps"
@@ -34499,6 +34469,7 @@ msgid "Mod options"
 msgstr "Opciones del mod"
 
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Mode"
 msgstr "Modo"
@@ -34588,6 +34559,10 @@ msgstr "Más"
 #, fuzzy
 msgid "More about this"
 msgstr "Más información"
+
+#: src/components/MoreOptions.tsx
+msgid "More options"
+msgstr ""
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -35749,10 +35724,6 @@ msgstr "Nuevo punto de control"
 msgid "New collection"
 msgstr "Nueva colección"
 
-#: src/operations/pages/components/NewOperationMenu.tsx
-msgid "New conquest"
-msgstr ""
-
 #: src/content/pages/FoldersSection.tsx
 #, fuzzy
 msgid "new content goes here"
@@ -35830,8 +35801,9 @@ msgstr "Nuevo modelo"
 msgid "New objective"
 msgstr "Nuevo objetivo"
 
-#: src/operations/pages/components/NewOperationMenu.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/index.ts
+#: src/operations/pages/components/NewOperationCard.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "New operation"
 msgstr ""
 
@@ -35923,13 +35895,6 @@ msgstr "Nueva unidad"
 #, fuzzy
 msgid "New variable"
 msgstr "Nueva variable"
-
-#: src/operations/pages/components/NewOperationMenu.tsx
-#: src/operations/pages/components/OperationActions.tsx
-#: src/operations/pages/OperationsPage.tsx
-#, fuzzy
-msgid "New warpath"
-msgstr "Nueva senda de guerra"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -39845,7 +39810,7 @@ msgstr "Un continente"
 msgid "One empty piece to build from."
 msgstr "Una parte vacía desde la que construir."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "One enemy faction"
 msgstr "Una facción enemiga"
@@ -40373,6 +40338,10 @@ msgstr "Abierto la última vez"
 msgid "Open link"
 msgstr "Abrir enlace"
 
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Open map"
+msgstr ""
+
 #: src/deeplink/actions.ts
 msgid "Open Operations."
 msgstr ""
@@ -40667,7 +40636,7 @@ msgid "Opponents treat your territory like any other target, so incursions come 
 msgstr "Los rivales tratan tu territorio como cualquier otro objetivo, así que las incursiones llegan mucho más a menudo."
 
 #: src/conquest/pages/components/BattleOverlay.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -42124,7 +42093,7 @@ msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Planet"
 msgstr "Planeta"
@@ -42200,6 +42169,10 @@ msgstr "Juega con 3 facciones distintas."
 msgid "Play 50 games."
 msgstr "Juega 50 partidas."
 
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Play a map"
+msgstr ""
+
 #: src/campaign/pages/components/ScenarioStage.tsx
 msgid "Play again"
 msgstr ""
@@ -42210,6 +42183,7 @@ msgid "Play all"
 msgstr "Reproducir todo"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Play as"
 msgstr "Jugar como"
@@ -42882,7 +42856,6 @@ msgstr "Pulsa las teclas nuevas"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/conquest/mapEditor/MapEditorPage.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -43442,7 +43415,7 @@ msgstr "En cola. Empieza cuando termine la partida que estás jugando."
 msgid "Queued…"
 msgstr "En cola…"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "quick"
 msgstr "rápida"
@@ -45887,8 +45860,9 @@ msgstr "Volver a sortear pieza compuesta"
 msgid "Reroll part"
 msgstr "Volver a sortear parte"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Reroll seed"
 msgstr "Nueva semilla aleatoria"
@@ -46735,6 +46709,10 @@ msgstr "Ejecuta Lua sobre {archiveName} mediante unitsync."
 msgid "Run output streams here."
 msgstr "La salida de la ejecución aparece aquí."
 
+#: src/runlite/setup/WarpathSetupFields.tsx
+msgid "Run seed"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 msgid "Run setup again"
 msgstr "Volver a ejecutar la configuración"
@@ -47480,7 +47458,6 @@ msgstr "Analizando mapas…"
 msgid "Scanning the pool for orphaned data..."
 msgstr "Buscando datos huérfanos en el pool..."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -48100,12 +48077,13 @@ msgstr "Ver el enfrentamiento por mapa, facción y duración de la partida"
 msgid "See them all on Player stats"
 msgstr "Verlos todos en Estadísticas de jugador"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "Seed"
@@ -48217,7 +48195,6 @@ msgstr "Selecciona un archivo para ver una vista previa."
 msgid "Select a folder of maps"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
@@ -49962,6 +49939,7 @@ msgstr "Cierra las puertas cuando se detiene la construcción, y una acción que
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/pages/components/RunSetup.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -50010,7 +49988,7 @@ msgstr "Panel lateral"
 msgid "Side to keep"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Side trips to every town"
 msgstr "Desvíos a cada pueblo"
@@ -51174,7 +51152,7 @@ msgstr "Unidad sustituta"
 msgid "Standalone scenarios"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "standard"
 msgstr "estándar"
@@ -51250,11 +51228,6 @@ msgstr "Iniciar"
 msgid "start {number}"
 msgstr "inicio {number}"
 
-#: src/content/pages/components/StartModeActions.tsx
-#, fuzzy
-msgid "Start a conquest"
-msgstr "Empezar una conquista"
-
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/ProjectsPage.tsx
 msgid "Start a new project"
@@ -51285,15 +51258,14 @@ msgstr "Empieza una escaramuza, juega una campaña o retoma una operación."
 msgid "Start a warpath"
 msgstr "Empezar una senda de guerra"
 
-#: src/content/pages/components/StartModeActions.tsx
-#, fuzzy
-msgid "Start a warpath run"
-msgstr "Empezar una expedición de Senda de guerra"
-
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Start again"
 msgstr "Empezar de nuevo"
+
+#: src/content/pages/components/StartModeActions.tsx
+msgid "Start an operation"
+msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #, fuzzy
@@ -51599,7 +51571,7 @@ msgstr "Estado de movimiento inicial"
 msgid "Starting speed"
 msgstr "Velocidad inicial"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Starting territory"
 msgstr "Territorio inicial"
@@ -51637,6 +51609,7 @@ msgstr "Valor inicial de {name}"
 #: src/direct/room.ts
 #: src/downloads/DownloadQueueBadge.tsx
 #: src/downloads/pages/components/ProgressBar.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Starting…"
 msgstr "Empezando…"
@@ -53531,7 +53504,7 @@ msgid "The content scan failed, so {gameName} could not be found to check typed 
 msgstr "El análisis de contenido falló, así que no se encontró {gameName} para comprobar los valores escritos ({initFailure}). Se escriben tal cual y puede que el juego cargue algunos como otra cosa."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "The content scan failed, so installed games are not listed: {reason}"
 msgstr "El análisis de contenido falló, así que no aparecen los juegos instalados: {reason}"
@@ -54473,10 +54446,9 @@ msgstr "El mapa hecho a mano \"{mapTitle}\" no tiene inicio ni objetivo de Senda
 msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
 msgstr "El mapa hecho a mano \"{mapTitle}\" tiene el id \"{mapId}\", que ya usa otro mapa de tu lista, así que no se puede abrir. Elimina ese mapa en la página Conquista y vuelve a importar este código."
 
-#: src/runlite/pages/components/RunSetupForm.tsx
-#, fuzzy
+#: src/operations/pages/NewOperationPage.tsx
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
-msgstr "No se pudieron listar los mapas hechos a mano, así que aquí no se ofrece ninguno. {handmadeError}"
+msgstr ""
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "The hand-made maps could not be listed. {error}"
@@ -55239,7 +55211,7 @@ msgstr "No se pudo leer el mapa, así que no se pueden colocar sus inicios."
 msgid "The map could not be read."
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
 msgstr "El mapa decide lo larga que es esta senda de guerra. Esta longitud cruza un mapa de {landLocationCount} {landLocationNoun}."
@@ -55323,6 +55295,10 @@ msgstr "No se importó el mapa. Corrige lo siguiente en la carpeta del mapa, vue
 
 #: src/conquest/mapEditor/NewMapForm.tsx
 msgid "The map was not made. {reason}"
+msgstr ""
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -56092,10 +56068,14 @@ msgstr "Lo mismo para el radar. Por defecto, la altura de visión."
 msgid "The same predicate language the unit search box takes, e.g. \"cost < 500\"."
 msgstr "El mismo lenguaje de condiciones que acepta la búsqueda de unidades, p. ej., \"cost < 500\"."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "The same seed always builds the same map."
 msgstr "La misma semilla siempre crea el mismo mapa."
+
+#: src/runlite/setup/WarpathSetupFields.tsx
+msgid "The same seed and options always build the same warpath."
+msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -56384,7 +56364,7 @@ msgstr "No se pudo configurar la superposición del esqueleto, así que la parti
 msgid "The skin you picked could not be used, so Coilbox started with its standard look."
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "The skirmish AIs for this game could not be listed."
 msgstr "No se pudieron listar las IA de escaramuza de este juego."
@@ -56446,7 +56426,7 @@ msgstr ""
 msgid "The star {who} cannot be reached from the rest of the map. No lane joins it. Add a lane to it in {MANIFEST_FILE}."
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "The stars never change. The seed sets the factions, where your enemies start, and which maps each system is fought on."
 msgstr "Las estrellas nunca cambian. La semilla fija las facciones, dónde empiezan tus enemigos y en qué mapas se lucha en cada sistema."
@@ -56876,7 +56856,7 @@ msgstr "La espera antes de que la unidad pueda lanzar otro señuelo."
 msgid "The warpath was not abandoned. {reason}"
 msgstr "No se abandonó la senda de guerra. {reason}"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/useWarpathSetup.tsx
 #, fuzzy
 msgid "The warpath was not started. {reason}"
 msgstr "No se empezó la senda de guerra. {reason}"
@@ -57099,10 +57079,14 @@ msgstr "Estas zonas se dibujaron para {presetMap}, no para el mapa en el que est
 msgid "These buildings are in the order they were clicked, which is not an opening. Turn this on to say what gets built first, and the blueprint becomes a build order that can be followed, watched and shared."
 msgstr "Estos edificios están en el orden en que se hizo clic, que no es una apertura. Activa esto para indicar qué se construye primero, y el plano se convierte en una orden de construcción que se puede seguir, ver y compartir."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/operations/pages/components/newOperation/ConquestPreview.tsx
 #, fuzzy
 msgid "These choices could not be built into a map. Try another seed."
 msgstr "No se pudo crear un mapa con estas opciones. Prueba otra semilla."
+
+#: src/operations/pages/components/newOperation/WarpathPreview.tsx
+msgid "These choices could not be built into a warpath. Try another seed."
+msgstr ""
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
@@ -57630,7 +57614,7 @@ msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "El savedBlueprints de este archivo no es una lista de planos."
 
 #: src/runlite/pages/components/ImportChallengeForm.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/useWarpathSetup.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
 msgid "this game"
@@ -57696,7 +57680,7 @@ msgstr "Este juego tiene un marcador de runtime, pero no se carga: {loadError}. 
 msgid "This game has no options."
 msgstr "Este juego no tiene opciones."
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "This game has no skirmish AIs to fight against."
 msgstr "Este juego no tiene IA de escaramuza contra las que luchar."
@@ -59098,7 +59082,7 @@ msgstr ""
 msgid "Threat level"
 msgstr "Nivel de amenaza"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Three enemy factions"
 msgstr "Tres facciones enemigas"
@@ -59168,7 +59152,7 @@ msgstr "Fuerza de la marea"
 msgid "Tidy rapid pool"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Tier {i}"
 msgstr "Nivel {i}"
@@ -60125,7 +60109,7 @@ msgstr "Torsión"
 msgid "Two continents"
 msgstr "Dos continentes"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Two enemy factions"
 msgstr "Dos facciones enemigas"
@@ -60804,7 +60788,8 @@ msgid "Units each faction's commander can build, directly or indirectly."
 msgstr "Unidades que puede construir el comandante de cada facción, directa o indirectamente."
 
 #: src/conquest/pages/GalaxyPage.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Units from the builder"
 msgstr "Unidades del constructor"
@@ -62281,6 +62266,7 @@ msgstr "senda de guerra"
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/ReplaysPage.tsx
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
 #: src/play/saveTag.ts
@@ -62332,7 +62318,7 @@ msgstr ""
 msgid "warpath records"
 msgstr "registros de Senda de guerra"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Warpath records could not be read. Only the standard options are offered. The file has not been changed. {metaError}"
 msgstr "No se pudieron leer los registros de Senda de guerra. Solo se ofrecen las opciones estándar. No se ha cambiado el archivo. {metaError}"
@@ -63100,6 +63086,10 @@ msgstr "dónde se escriben los .smf/.smt"
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "Dónde escribió el motor su último registro, y el sistema en el que se ejecutó."
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Where the map comes from"
+msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -63871,7 +63861,7 @@ msgstr "taller"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "World"
 msgstr "Mundo"

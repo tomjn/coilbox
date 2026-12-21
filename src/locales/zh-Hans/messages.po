@@ -4935,11 +4935,6 @@ msgstr "{mapName} 未安装。请从“内容”安装后再运行此场景。"
 msgid "{mapName} is not installed. Install it from Content, or set the scenario up on a map you have."
 msgstr "{mapName} 未安装。请从“内容”安装，或在你已有的地图上设置此场景。"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
-#, fuzzy
-msgid "{mapTitle} (hand-made map)"
-msgstr "{mapTitle}（手工地图）"
-
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #, fuzzy
 msgid "{mapx} × {mapy} squares"
@@ -6856,11 +6851,6 @@ msgstr "{selectedCount, plural, other {已选择 # 个部件}}"
 msgid "{selectedCount} of {totalCount} {selectedWord}"
 msgstr "{selectedCount} / {totalCount} {selectedWord}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "{selectedName} plays Conquest only on the maps the game carries. Pick one from the Conquest list."
-msgstr "{selectedName} 只在游戏自带的地图上进行征服。请从征服列表中选择一张。"
-
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
 msgid "{sent, plural, =0 {Nothing had been sent, so nothing was added to the hub.} one {One picture had already gone, and it stays on the hub.} other {# pictures had already gone, and they stay on the hub.}}"
@@ -7308,22 +7298,22 @@ msgstr "{streak, plural, other {# 胜}}"
 msgid "{style, select, galaxy {{count, plural, one {# system} other {# systems}}} theatre {{count, plural, one {# location} other {# locations}}} cities {{count, plural, one {# city} other {# cities}}} territories {{count, plural, one {# province} other {# provinces}}} other {{count, plural, one {# location} other {# locations}}}}"
 msgstr "{style, select, galaxy {{count, plural, other {# 个星系}}} theatre {{count, plural, other {# 个地点}}} cities {{count, plural, other {# 座城市}}} territories {{count, plural, other {# 个省}}} other {{count, plural, other {# 个地点}}}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {{count, plural, one {Capped at # named system.} other {Capped at # named systems.}}} theatre {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}} cities {{count, plural, one {Capped at # named city.} other {Capped at # named cities.}}} territories {{count, plural, one {Capped at # named province.} other {Capped at # named provinces.}}} other {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}}}"
 msgstr "{style, select, galaxy {{count, plural, other {上限为 # 个命名星系。}}} theatre {{count, plural, other {上限为 # 个命名地点。}}} cities {{count, plural, other {上限为 # 座命名城市。}}} territories {{count, plural, other {上限为 # 个命名省。}}} other {{count, plural, other {上限为 # 个命名地点。}}}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Capital + 1 system} theatre {Capital + 1 location} cities {Capital + 1 city} territories {Capital + 1 province} other {Capital + 1 location}}"
 msgstr "{style, select, galaxy {首都 + 1 个星系} theatre {首都 + 1 个地点} cities {首都 + 1 座城市} territories {首都 + 1 个省} other {首都 + 1 个地点}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Capital + 2 systems} theatre {Capital + 2 locations} cities {Capital + 2 cities} territories {Capital + 2 provinces} other {Capital + 2 locations}}"
 msgstr "{style, select, galaxy {首都 + 2 个星系} theatre {首都 + 2 个地点} cities {首都 + 2 座城市} territories {首都 + 2 个省} other {首都 + 2 个地点}}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Capital + 3 systems} theatre {Capital + 3 locations} cities {Capital + 3 cities} territories {Capital + 3 provinces} other {Capital + 3 locations}}"
 msgstr "{style, select, galaxy {首都 + 3 个星系} theatre {首都 + 3 个地点} cities {首都 + 3 座城市} territories {首都 + 3 个省} other {首都 + 3 个地点}}"
@@ -7332,7 +7322,7 @@ msgstr "{style, select, galaxy {首都 + 3 个星系} theatre {首都 + 3 个地
 msgid "{style, select, galaxy {Galaxy} theatre {Theatre} cities {Cities} territories {Territories} other {Map}}"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "{style, select, galaxy {Hide systems more than two jumps from your territory.} theatre {Hide locations more than two moves from your territory.} cities {Hide cities more than two moves from your territory.} territories {Hide provinces more than two moves from your territory.} other {Hide locations more than two moves from your territory.}}"
 msgstr "{style, select, galaxy {隐藏距你的领土超过两次跃迁的星系。} theatre {隐藏距你的领土超过两步的地点。} cities {隐藏距你的领土超过两步的城市。} territories {隐藏距你的领土超过两步的省。} other {隐藏距你的领土超过两步的地点。}}"
@@ -13569,7 +13559,7 @@ msgid "As the job rolls them"
 msgstr "按任务随机的结果"
 
 #: src/hub/preview.ts
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Ascension"
 msgstr "进阶"
@@ -14115,11 +14105,6 @@ msgstr "返回已解码的载荷"
 #, fuzzy
 msgid "Back to the games"
 msgstr "返回游戏列表"
-
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Back to the map form"
-msgstr "返回地图表单"
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -14741,11 +14726,12 @@ msgid "Before this project's edits: {gameValue} ({change})"
 msgstr "本项目编辑之前：{gameValue}（{change}）"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Begin conquest"
 msgstr "开始征服"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Begin warpath"
 msgstr "开始征途"
@@ -15755,10 +15741,10 @@ msgstr "建造音效"
 msgid "Building the land…"
 msgstr "正在生成陆地…"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Building the preview…"
-msgstr "正在生成预览…"
+#: src/operations/pages/components/newOperation/ConquestPreview.tsx
+#: src/operations/pages/components/newOperation/WarpathPreview.tsx
+msgid "Building the map…"
+msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -16456,12 +16442,12 @@ msgstr "没有单位数据，无法启动"
 msgid "Capital"
 msgstr "首都"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Capital only"
 msgstr "仅首都"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Capital only (default)"
 msgstr "仅首都（默认）"
@@ -17090,8 +17076,9 @@ msgstr ""
 msgid "Checking whether you are signed in."
 msgstr "正在检查你是否已登录。"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
+#: src/operations/pages/NewOperationPage.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Checking which maps this game carries…"
 msgstr "正在检查此游戏附带哪些地图…"
@@ -19516,6 +19503,7 @@ msgstr "征服"
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/continue.ts
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
 #: src/play/saveTag.ts
@@ -20896,11 +20884,6 @@ msgstr "从回放创建"
 msgid "Create lobby"
 msgstr "创建大厅"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Create map"
-msgstr "创建地图"
-
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
 msgid "Create pack code"
@@ -20991,6 +20974,7 @@ msgid "Critical"
 msgstr "危急"
 
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Cross it once. No way back."
 msgstr ""
 
@@ -21105,7 +21089,7 @@ msgstr "自定义爆炸效果：coilbox 无法渲染，但“测试”可以启�
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Custom map"
 msgstr ""
 
@@ -22335,7 +22319,7 @@ msgstr "不同武器"
 msgid "Difficulty"
 msgstr "难度"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Difficulty — level {difficulty}"
 msgstr "难度——等级 {difficulty}"
@@ -23099,7 +23083,7 @@ msgstr "拖动圆形边可设置半径。"
 msgid "Draw"
 msgstr "绘制"
 
-#: src/operations/pages/components/NewOperationMenu.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Draw a map"
 msgstr ""
 
@@ -24542,7 +24526,7 @@ msgstr "所有玩家都会看到一条运营团队公告提示。"
 msgid "Every player's deaths are counted, whoever is highlighted."
 msgstr "无论高亮的是谁，所有玩家的损失都会计入。"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Every real system within the radius, at its true position. You start at Sol, in the middle."
 msgstr "半径范围内的所有真实星系，位于其真实位置。你从中间的太阳系出发。"
@@ -25113,7 +25097,7 @@ msgstr "朝向，向右的度数"
 msgid "Faction"
 msgstr "阵营"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Faction / side"
 msgstr "阵营"
@@ -26060,8 +26044,8 @@ msgstr "雾色"
 msgid "Fog end"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Fog of war"
 msgstr "战争迷雾"
@@ -26802,7 +26786,7 @@ msgstr "紫红"
 msgid "Full"
 msgstr "已满"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Full frontier (default)"
 msgstr "整条前线（默认）"
@@ -26877,11 +26861,6 @@ msgstr "银河（星空）"
 msgid "Galaxy conquered"
 msgstr "已征服银河"
 
-#: src/conquest/pages/components/GalaxyPreview2D.tsx
-#, fuzzy
-msgid "Galaxy layout preview"
-msgstr "银河布局预览"
-
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -26896,7 +26875,6 @@ msgstr "游戏"
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/conquest/pages/components/BattleOverlay.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/content/index.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
@@ -26918,7 +26896,6 @@ msgstr "游戏"
 #: src/play/pages/components/CrashDrawer.tsx
 #: src/play/presetParts.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
 #: src/sound/MusicSource.tsx
 #: src/widgets/pages/WidgetsPage.tsx
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
@@ -27171,11 +27148,6 @@ msgstr "游戏：{resultText}"
 msgid "Game: {title}"
 msgstr "游戏：{title}"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
-#, fuzzy
-msgid "Game: <0>{onlyGameName}</0>"
-msgstr "游戏：<0>{onlyGameName}</0>"
-
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
@@ -27290,7 +27262,6 @@ msgid "Generate"
 msgstr "生成"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
-#: src/operations/pages/OperationsPage.tsx
 #, fuzzy
 msgid "Generate a map"
 msgstr "生成地图"
@@ -27299,6 +27270,10 @@ msgstr "生成地图"
 #, fuzzy
 msgid "Generate a roster"
 msgstr "生成编队"
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Generate a world"
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -27347,7 +27322,6 @@ msgstr "正在生成预览…"
 msgid "Generating the land"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #, fuzzy
 msgid "Generating…"
@@ -28492,6 +28466,7 @@ msgid "Hold the landing pad for two minutes"
 msgstr "守住着陆台两分钟"
 
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Hold the map. Take every capital."
 msgstr ""
 
@@ -29912,7 +29887,7 @@ msgstr "安装 {mapTitle}"
 msgid "Install a game"
 msgstr "安装游戏"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Install a game first (<0>Content → Games</0>)."
 msgstr "请先安装一款游戏（<0>内容 → 游戏</0>）。"
@@ -29935,7 +29910,7 @@ msgid "Install an engine and at least one game, then return here to generate a m
 msgstr "请先安装一个引擎和至少一款游戏，然后回到这里为其生成地图。"
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Install an engine first (<0>Settings → Engines</0>)."
 msgstr "请先安装引擎（<0>设置 → 引擎</0>）。"
@@ -29960,7 +29935,7 @@ msgstr "安装引擎后即可继续存档。"
 msgid "Install an engine to watch replays."
 msgstr "安装引擎后即可观看回放。"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Install at least one map first (<0>Content → Maps</0>)."
 msgstr "请先安装至少一张地图（<0>内容 → 地图</0>）。"
@@ -31935,7 +31910,7 @@ msgstr "长度"
 
 #: src/hub/preview.ts
 #: src/lego/pages/components/ShapeFields.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Length"
 msgstr "长度"
@@ -32350,10 +32325,9 @@ msgstr "正在加载内容…"
 msgid "Loading engines…"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
-#, fuzzy
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Loading game data…"
-msgstr "正在加载游戏数据…"
+msgstr ""
 
 #: src/play/pages/components/GameSelectCard.tsx
 #, fuzzy
@@ -32405,7 +32379,7 @@ msgstr ""
 msgid "Loading test builds…"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Loading the game's factions…"
 msgstr "正在加载游戏的阵营…"
@@ -32425,7 +32399,7 @@ msgstr "正在加载中心…"
 msgid "Loading the match"
 msgstr "正在加载对局"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Loading this game's skirmish AIs."
 msgstr "正在加载此游戏的遭遇战 AI。"
@@ -32467,7 +32441,7 @@ msgid "loadout"
 msgstr "配装"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Loadout"
 msgstr "配装"
@@ -32704,7 +32678,7 @@ msgstr "登录被拒绝"
 msgid "Logs out {replacedName}"
 msgstr "将使 {replacedName} 退出登录"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "long"
 msgstr "长"
@@ -32758,7 +32732,7 @@ msgstr "在服务器管理中查询"
 msgid "Looked up by the server"
 msgstr "由服务器查询"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Looking for an engine…"
 msgstr "正在查找引擎…"
@@ -33346,11 +33320,6 @@ msgstr "地图图片"
 msgid "Map point"
 msgstr ""
 
-#: src/conquest/pages/components/GalaxyPreview2D.tsx
-#, fuzzy
-msgid "Map preview"
-msgstr "地图预览"
-
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Map projects, compiling and decompiling maps"
@@ -33361,7 +33330,7 @@ msgstr "地图项目、地图编译与反编译"
 msgid "Map required"
 msgstr "需要地图"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Map seed"
 msgstr "地图种子"
@@ -33392,7 +33361,7 @@ msgid "Map sizes"
 msgstr "地图尺寸"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Map style"
 msgstr "地图风格"
@@ -33488,6 +33457,7 @@ msgstr "地图"
 #: src/content/pages/MapDetailPage.tsx
 #: src/content/pages/MapsPage.tsx
 #: src/content/storageLabels.ts
+#: src/operations/pages/NewOperationPage.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
 msgid "Maps"
@@ -34499,6 +34469,7 @@ msgid "Mod options"
 msgstr "模组选项"
 
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Mode"
 msgstr "模式"
@@ -34588,6 +34559,10 @@ msgstr "更多"
 #, fuzzy
 msgid "More about this"
 msgstr "详细了解"
+
+#: src/components/MoreOptions.tsx
+msgid "More options"
+msgstr ""
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -35749,10 +35724,6 @@ msgstr "新建检查点"
 msgid "New collection"
 msgstr "新建合集"
 
-#: src/operations/pages/components/NewOperationMenu.tsx
-msgid "New conquest"
-msgstr ""
-
 #: src/content/pages/FoldersSection.tsx
 #, fuzzy
 msgid "new content goes here"
@@ -35830,8 +35801,9 @@ msgstr "新建模型"
 msgid "New objective"
 msgstr "新建目标"
 
-#: src/operations/pages/components/NewOperationMenu.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/index.ts
+#: src/operations/pages/components/NewOperationCard.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "New operation"
 msgstr ""
 
@@ -35923,13 +35895,6 @@ msgstr "新建单位"
 #, fuzzy
 msgid "New variable"
 msgstr "新建变量"
-
-#: src/operations/pages/components/NewOperationMenu.tsx
-#: src/operations/pages/components/OperationActions.tsx
-#: src/operations/pages/OperationsPage.tsx
-#, fuzzy
-msgid "New warpath"
-msgstr "新建征途"
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -39845,7 +39810,7 @@ msgstr "一块大陆"
 msgid "One empty piece to build from."
 msgstr "一个空部件，用于开始构建。"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "One enemy faction"
 msgstr "一个敌方阵营"
@@ -40373,6 +40338,10 @@ msgstr "上次打开的"
 msgid "Open link"
 msgstr "打开链接"
 
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Open map"
+msgstr ""
+
 #: src/deeplink/actions.ts
 msgid "Open Operations."
 msgstr ""
@@ -40667,7 +40636,7 @@ msgid "Opponents treat your territory like any other target, so incursions come 
 msgstr "对手把你的领土视为与其他目标一样，所以入侵会频繁得多。"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -42124,7 +42093,7 @@ msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Planet"
 msgstr "行星"
@@ -42200,6 +42169,10 @@ msgstr "使用 3 个不同的阵营游玩。"
 msgid "Play 50 games."
 msgstr "游玩 50 场。"
 
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Play a map"
+msgstr ""
+
 #: src/campaign/pages/components/ScenarioStage.tsx
 msgid "Play again"
 msgstr ""
@@ -42210,6 +42183,7 @@ msgid "Play all"
 msgstr "全部播放"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Play as"
 msgstr "使用阵营"
@@ -42882,7 +42856,6 @@ msgstr "请按下新的按键"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/conquest/mapEditor/MapEditorPage.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -43442,7 +43415,7 @@ msgstr "已加入队列。你正在玩的游戏结束后开始。"
 msgid "Queued…"
 msgstr "排队中…"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "quick"
 msgstr "快速"
@@ -45887,8 +45860,9 @@ msgstr "重新随机组合零件"
 msgid "Reroll part"
 msgstr "重新随机部件"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Reroll seed"
 msgstr "重新随机种子"
@@ -46735,6 +46709,10 @@ msgstr "通过 unitsync 在 {archiveName} 中运行 Lua。"
 msgid "Run output streams here."
 msgstr "运行输出会显示在这里。"
 
+#: src/runlite/setup/WarpathSetupFields.tsx
+msgid "Run seed"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 msgid "Run setup again"
 msgstr "重新运行设置向导"
@@ -47480,7 +47458,6 @@ msgstr "正在扫描地图…"
 msgid "Scanning the pool for orphaned data..."
 msgstr "正在扫描池中的孤立数据…"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -48100,12 +48077,13 @@ msgstr "按地图、阵营和对局时长查看对阵"
 msgid "See them all on Player stats"
 msgstr "在玩家统计中查看全部"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "Seed"
@@ -48217,7 +48195,6 @@ msgstr "选择一个文件即可预览。"
 msgid "Select a folder of maps"
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
@@ -49962,6 +49939,7 @@ msgstr "建造停止时关闭舱门，只播放一次的动作不会再回到静
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/conquest/pages/components/RunSetup.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -50010,7 +49988,7 @@ msgstr "侧面板"
 msgid "Side to keep"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Side trips to every town"
 msgstr "前往每座城镇的支线"
@@ -51174,7 +51152,7 @@ msgstr "替身单位"
 msgid "Standalone scenarios"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "standard"
 msgstr "标准"
@@ -51250,11 +51228,6 @@ msgstr "开始"
 msgid "start {number}"
 msgstr "出生点 {number}"
 
-#: src/content/pages/components/StartModeActions.tsx
-#, fuzzy
-msgid "Start a conquest"
-msgstr "开始征服"
-
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/ProjectsPage.tsx
 msgid "Start a new project"
@@ -51285,15 +51258,14 @@ msgstr "开始遭遇战、进行战役，或继续一项操作。"
 msgid "Start a warpath"
 msgstr "开始征途"
 
-#: src/content/pages/components/StartModeActions.tsx
-#, fuzzy
-msgid "Start a warpath run"
-msgstr "开始一局征途"
-
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Start again"
 msgstr "重新开始"
+
+#: src/content/pages/components/StartModeActions.tsx
+msgid "Start an operation"
+msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #, fuzzy
@@ -51599,7 +51571,7 @@ msgstr "初始移动状态"
 msgid "Starting speed"
 msgstr "初始速度"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "Starting territory"
 msgstr "初始领土"
@@ -51637,6 +51609,7 @@ msgstr "{name} 的初始值"
 #: src/direct/room.ts
 #: src/downloads/DownloadQueueBadge.tsx
 #: src/downloads/pages/components/ProgressBar.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Starting…"
 msgstr "开始中…"
@@ -53531,7 +53504,7 @@ msgid "The content scan failed, so {gameName} could not be found to check typed 
 msgstr "内容扫描失败，所以找不到 {gameName} 来检查类型化的值（{initFailure}）。它们会按输入写出，游戏加载时可能会把其中一些读成其他值。"
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "The content scan failed, so installed games are not listed: {reason}"
 msgstr "内容扫描失败，所以不会列出已安装的游戏：{reason}"
@@ -54473,10 +54446,9 @@ msgstr "手工地图“{mapTitle}”没有征途的起点和终点，所以只�
 msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
 msgstr "手工地图“{mapTitle}”的 id 为 \"{mapId}\"，你列表中的另一张地图已使用该 id，所以无法打开。请在征服页面删除那张地图，然后重新导入此代码。"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
-#, fuzzy
+#: src/operations/pages/NewOperationPage.tsx
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
-msgstr "无法列出手工地图，所以这里不提供任何手工地图。{handmadeError}"
+msgstr ""
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "The hand-made maps could not be listed. {error}"
@@ -55239,7 +55211,7 @@ msgstr "无法读取地图，因此无法放置其出生点。"
 msgid "The map could not be read."
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
 msgstr "地图决定此征途的长度。此长度可横跨一张有 {landLocationCount} {landLocationNoun} 的地图。"
@@ -55323,6 +55295,10 @@ msgstr "地图未导入。请在地图文件夹中修复以下问题，重新压
 
 #: src/conquest/mapEditor/NewMapForm.tsx
 msgid "The map was not made. {reason}"
+msgstr ""
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -56092,10 +56068,14 @@ msgstr "雷达的相同设定。默认为视野高度。"
 msgid "The same predicate language the unit search box takes, e.g. \"cost < 500\"."
 msgstr "与单位搜索框相同的谓词语言，例如 \"cost < 500\"。"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "The same seed always builds the same map."
 msgstr "相同的种子总是生成相同的地图。"
+
+#: src/runlite/setup/WarpathSetupFields.tsx
+msgid "The same seed and options always build the same warpath."
+msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -56384,7 +56364,7 @@ msgstr "无法设置骨架叠加层，因此对局将在没有它的情况下开
 msgid "The skin you picked could not be used, so Coilbox started with its standard look."
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "The skirmish AIs for this game could not be listed."
 msgstr "无法列出此游戏的遭遇战 AI。"
@@ -56446,7 +56426,7 @@ msgstr ""
 msgid "The star {who} cannot be reached from the rest of the map. No lane joins it. Add a lane to it in {MANIFEST_FILE}."
 msgstr ""
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
 msgid "The stars never change. The seed sets the factions, where your enemies start, and which maps each system is fought on."
 msgstr "星图永远不会改变。种子决定阵营、敌人的起始位置，以及每个星系在哪些地图上交战。"
@@ -56876,7 +56856,7 @@ msgstr "单位再次投放诱饵弹前的等待时间。"
 msgid "The warpath was not abandoned. {reason}"
 msgstr "未放弃征途。{reason}"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/useWarpathSetup.tsx
 #, fuzzy
 msgid "The warpath was not started. {reason}"
 msgstr "未开始征途。{reason}"
@@ -57099,10 +57079,14 @@ msgstr "这些出生区域是为 {presetMap} 绘制的，而不是你当前的�
 msgid "These buildings are in the order they were clicked, which is not an opening. Turn this on to say what gets built first, and the blueprint becomes a build order that can be followed, watched and shared."
 msgstr "这些建筑按点击顺序排列，这并不是开局。开启此项即可指定先建造什么，蓝图就会变成可以跟随、观看和分享的建造顺序。"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/operations/pages/components/newOperation/ConquestPreview.tsx
 #, fuzzy
 msgid "These choices could not be built into a map. Try another seed."
 msgstr "这些选项无法生成地图。请尝试其他种子。"
+
+#: src/operations/pages/components/newOperation/WarpathPreview.tsx
+msgid "These choices could not be built into a warpath. Try another seed."
+msgstr ""
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
@@ -57630,7 +57614,7 @@ msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "此文件的 savedBlueprints 不是蓝图列表。"
 
 #: src/runlite/pages/components/ImportChallengeForm.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/useWarpathSetup.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
 msgid "this game"
@@ -57696,7 +57680,7 @@ msgstr "此游戏有运行时标记，但无法加载：{loadError}。在修复�
 msgid "This game has no options."
 msgstr "此游戏没有选项。"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "This game has no skirmish AIs to fight against."
 msgstr "此游戏没有可对战的遭遇战 AI。"
@@ -59098,7 +59082,7 @@ msgstr ""
 msgid "Threat level"
 msgstr "威胁等级"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Three enemy factions"
 msgstr "三个敌方阵营"
@@ -59168,7 +59152,7 @@ msgstr "潮汐强度"
 msgid "Tidy rapid pool"
 msgstr ""
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Tier {i}"
 msgstr "级别 {i}"
@@ -60125,7 +60109,7 @@ msgstr "扭转"
 msgid "Two continents"
 msgstr "两块大陆"
 
-#: src/conquest/pages/components/GenerateGalaxyForm.tsx
+#: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
 msgid "Two enemy factions"
 msgstr "两个敌方阵营"
@@ -60804,7 +60788,8 @@ msgid "Units each faction's commander can build, directly or indirectly."
 msgstr "每个阵营的指挥官能直接或间接建造的单位。"
 
 #: src/conquest/pages/GalaxyPage.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/conquest/setup/ConquestSetupFields.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Units from the builder"
 msgstr "来自构建器的单位"
@@ -62281,6 +62266,7 @@ msgstr "征途"
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/ReplaysPage.tsx
 #: src/operations/pages/components/OperationStage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
 #: src/play/saveTag.ts
@@ -62332,7 +62318,7 @@ msgstr ""
 msgid "warpath records"
 msgstr "征途记录"
 
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Warpath records could not be read. Only the standard options are offered. The file has not been changed. {metaError}"
 msgstr "无法读取征途记录。只提供标准选项。文件没有被更改。{metaError}"
@@ -63100,6 +63086,10 @@ msgstr ".smf 和 .smt 的写入位置"
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "引擎上次写入日志的位置，以及它运行时所在的系统。"
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Where the map comes from"
+msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -63871,7 +63861,7 @@ msgstr "工坊"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
-#: src/runlite/pages/components/RunSetupForm.tsx
+#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "World"
 msgstr "世界"

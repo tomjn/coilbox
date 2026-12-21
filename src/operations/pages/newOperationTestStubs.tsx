@@ -6,33 +6,33 @@
  */
 import { vi } from "vitest";
 
-/** A button per game in place of the switcher, whose icons read the frame. */
-export function switcher() {
-  return {
-    GameSwitcher: ({
-      chips,
-      selectedKey,
-      onSelect,
-    }: {
-      chips: { key: string; game: string }[];
-      selectedKey: string | undefined;
-      onSelect: (key: string) => void;
-    }) => (
-      <div>
-        {chips.map((c) => (
-          <button
-            key={c.key}
-            type="button"
-            aria-pressed={c.key === selectedKey}
-            onClick={() => onSelect(c.key)}
-          >
-            Pick {c.game}
-          </button>
-        ))}
-      </div>
-    ),
-  };
+function GameSwitcherStub({
+  chips,
+  selectedKey,
+  onSelect,
+}: {
+  chips: { key: string; game: string }[];
+  selectedKey: string | undefined;
+  onSelect: (key: string) => void;
+}) {
+  return (
+    <div>
+      {chips.map((c) => (
+        <button
+          key={c.key}
+          type="button"
+          aria-pressed={c.key === selectedKey}
+          onClick={() => onSelect(c.key)}
+        >
+          Pick {c.game}
+        </button>
+      ))}
+    </div>
+  );
 }
+
+/** A button per game in place of the switcher, whose icons read the frame. */
+export const switcher = () => ({ GameSwitcher: GameSwitcherStub });
 
 /** The Warpath records, which the page reads for both modes. */
 export async function runsModule(saved: unknown[] = []) {
