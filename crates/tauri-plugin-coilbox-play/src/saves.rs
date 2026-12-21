@@ -158,16 +158,38 @@ fn resumed_record(path: &str, existing: &[SaveRecord], started_ms: u64) -> Optio
         .then(|| record.clone())
 }
 
-/// Read the records file. A missing file or one that is not a records file has
-/// no records, and the next write replaces it.
-fn read_file(file: &Path) -> Result<Vec<SaveRecord>, String> {
+/// Read the records file. A missing file has no records. `None` means the file
+/// is there but is not a records file, which a hand edit can cause, or a later
+/// build that changed a field.
+fn read_file(file: &Path) -> Result<Option<Vec<SaveRecord>>, String> {
     match std::fs::read(file) {
         Ok(bytes) => Ok(serde_json::from_slice::<SavesFile>(&bytes)
-            .map(|f| f.records)
-            .unwrap_or_default()),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+            .ok()
+            .map(|f| f.records)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Some(Vec::new())),
         Err(e) => Err(format!("could not read {}: {e}", file.display())),
     }
+}
+
+/// Move a file that is not a records file to `saves.json.bad`, replacing an
+/// older one there, before a write replaces it. Writing over it would lose every
+/// earlier record without a word. Fails, and leaves the file where it is, when it
+/// cannot be moved.
+fn set_aside(file: &Path) -> Result<(), String> {
+    let aside = file.with_extension("json.bad");
+    std::fs::rename(file, &aside).map_err(|e| {
+        format!(
+            "could not move the unreadable {} aside to {}: {e}",
+            file.display(),
+            aside.display()
+        )
+    })?;
+    eprintln!(
+        "play: {} is not a records file, kept as {} and started again",
+        file.display(),
+        aside.display()
+    );
+    Ok(())
 }
 
 /// Work out the records for the saves in `log` and add them to `file`. Answers
@@ -192,7 +214,9 @@ pub fn record_run(
     lines.sort_by_key(|(frame, _)| *frame);
 
     let _guard = FILE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let mut records = read_file(file)?;
+    let existing = read_file(file)?;
+    let unreadable = existing.is_none();
+    let mut records = existing.unwrap_or_default();
 
     let resumed = launch.resumed.as_ref().map(|path| Resumed {
         path: path.clone(),
@@ -245,6 +269,9 @@ pub fn record_run(
     records.retain(|old| !made.iter().any(|new| new.path == old.path));
     let count = made.len();
     records.extend(made);
+    if unreadable {
+        set_aside(file)?;
+    }
     write_file(file, records)?;
     Ok(count)
 }
@@ -267,7 +294,9 @@ fn write_file(file: &Path, records: Vec<SaveRecord>) -> Result<(), String> {
 /// read could still use if the change was a copy that kept the times.
 pub fn load_records(file: &Path) -> Result<Vec<SaveRecord>, String> {
     let _guard = FILE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let mut records = read_file(file)?;
+    // A file that is not a records file has none to give. Only a write moves it
+    // aside, so reading never changes what is on disk.
+    let mut records = read_file(file)?.unwrap_or_default();
     records.retain(|r| Path::new(&r.path).is_file());
     Ok(records)
 }
@@ -737,6 +766,57 @@ mod tests {
         fs::create_dir_all(file.parent().unwrap()).unwrap();
         fs::write(&file, "not json").unwrap();
         assert!(load_records(&file).unwrap().is_empty());
+        // Reading leaves it where it is.
+        assert_eq!(fs::read_to_string(&file).unwrap(), "not json");
+    }
+
+    #[test]
+    fn an_unreadable_file_is_kept_aside_and_the_new_records_are_written() {
+        let root = tmp("set_aside");
+        save(&root, "a.ssf", 1_000);
+        let file = records_path(&root);
+        let aside = file.with_extension("json.bad");
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        // An older file already aside is replaced.
+        fs::write(&aside, "older").unwrap();
+        fs::write(&file, "{ \"records\": [ { \"future\": true } ] }").unwrap();
+
+        let n = record_run(
+            &file,
+            &line(3_000, "Saves/a.ssf"),
+            std::slice::from_ref(&root),
+            &launch(now_ms() - RUN_AGE),
+        )
+        .unwrap();
+
+        assert_eq!(n, 1);
+        assert_eq!(
+            fs::read_to_string(&aside).unwrap(),
+            "{ \"records\": [ { \"future\": true } ] }"
+        );
+        let records = load_records(&file).unwrap();
+        assert_eq!(records.len(), 1);
+        assert_eq!(records[0].seconds, Some(100.0));
+    }
+
+    #[test]
+    fn a_run_with_no_saves_leaves_an_unreadable_file_where_it_is() {
+        let root = tmp("no_saves_unreadable");
+        let file = records_path(&root);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(&file, "not json").unwrap();
+
+        let n = record_run(
+            &file,
+            "nothing saved\n",
+            std::slice::from_ref(&root),
+            &launch(now_ms() - RUN_AGE),
+        )
+        .unwrap();
+
+        assert_eq!(n, 0);
+        assert_eq!(fs::read_to_string(&file).unwrap(), "not json");
+        assert!(!file.with_extension("json.bad").exists());
     }
 
     #[test]
