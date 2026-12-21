@@ -1619,13 +1619,13 @@ describe("placed models", () => {
   });
 });
 
-describe("opened from a campaign", () => {
-  // The address Back arrives at, query string included.
-  function LandedOn() {
-    const { pathname, search } = useLocation();
-    return <p>{`Landed on ${pathname}${search}`}</p>;
-  }
+// The address Back arrives at, query string included.
+function LandedOn() {
+  const { pathname, search } = useLocation();
+  return <p>{`Landed on ${pathname}${search}`}</p>;
+}
 
+describe("opened from a campaign", () => {
   const renderFromCampaign = (path: string) =>
     render(
       <DrawerProvider>
