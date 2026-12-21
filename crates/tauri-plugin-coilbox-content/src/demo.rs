@@ -1127,17 +1127,12 @@ fn build_demo_info(
     winners: Option<Vec<u32>>,
     player_stats: Option<Vec<PlayerStats>>,
 ) -> DemoInfo {
-    // teamN -> its [team] section, by index, so a player can resolve its side /
-    // ally-team / colour.
-    let mut teams: HashMap<i32, &Section> = HashMap::new();
-    let mut num_ally_teams = 0u32;
-    for (name, sec) in &game.children {
-        if let Some(idx) = index_suffix(name, "team") {
-            teams.insert(idx, sec);
-        } else if index_suffix(name, "allyteam").is_some() {
-            num_ally_teams += 1;
-        }
-    }
+    let teams = team_sections(game);
+    let num_ally_teams = game
+        .children
+        .iter()
+        .filter(|(name, _)| index_suffix(name, "allyteam").is_some())
+        .count() as u32;
 
     // Ally teams: start boxes (normalized 0..1) + a representative team colour.
     let mut ally_teams: Vec<AllyTeamInfo> = Vec::new();
@@ -1170,14 +1165,13 @@ fn build_demo_info(
             continue;
         };
         let spectator = p.get("spectator") == Some("1");
-        let team = p.get("team").and_then(|v| v.parse::<i32>().ok());
-        let team_sec = team.and_then(|t| teams.get(&t).copied());
-        let ally_team = team_sec.and_then(|t| t.get("allyteam").and_then(|v| v.parse().ok()));
-        let side = team_sec
-            .and_then(|t| t.get("side"))
-            .filter(|s| !s.is_empty())
-            .map(str::to_string);
-        let rgb_color = team.zip(team_sec).and_then(|(t, s)| team_color(t, s));
+        let SeatTeam {
+            team,
+            ally_team,
+            side,
+            rgb_color,
+            ..
+        } = seat_team(p, &teams);
         let won = if spectator {
             None
         } else if winners_known {
@@ -1220,9 +1214,13 @@ fn build_demo_info(
         if index_suffix(name, "ai").is_none() {
             continue;
         }
-        let team = a.get("team").and_then(|v| v.parse::<i32>().ok());
-        let team_sec = team.and_then(|t| teams.get(&t).copied());
-        let ally_team = team_sec.and_then(|t| t.get("allyteam").and_then(|v| v.parse().ok()));
+        let SeatTeam {
+            team,
+            team_sec,
+            ally_team,
+            side,
+            rgb_color,
+        } = seat_team(a, &teams);
         ais.push(AiInfo {
             name: a.get("name").unwrap_or("").to_string(),
             short_name: a.get("shortname").unwrap_or("").to_string(),
@@ -1233,11 +1231,8 @@ fn build_demo_info(
             team,
             ally_team,
             host: a.get("host").and_then(|v| v.parse().ok()),
-            side: team_sec
-                .and_then(|t| t.get("side"))
-                .filter(|s| !s.is_empty())
-                .map(str::to_string),
-            rgb_color: team.zip(team_sec).and_then(|(t, s)| team_color(t, s)),
+            side,
+            rgb_color,
             advantage: team_sec
                 .and_then(|t| t.get("advantage"))
                 .and_then(|v| v.trim().parse().ok()),
@@ -1285,6 +1280,43 @@ fn build_demo_info(
         map_options,
         match_setup: match_setup::match_setup(game),
         start_positions: Vec::new(),
+    }
+}
+
+/// teamN -> its `[teamN]` section, by index, so a seat can resolve its side,
+/// ally team and colour.
+pub(crate) fn team_sections(game: &Section) -> HashMap<i32, &Section> {
+    game.children
+        .iter()
+        .filter_map(|(name, sec)| Some((index_suffix(name, "team")?, sec)))
+        .collect()
+}
+
+/// What a seat's team gives it. A seat is a `[playerN]` or `[aiN]` section.
+pub(crate) struct SeatTeam<'a> {
+    pub team: Option<i32>,
+    /// The seat's `[teamN]` section, absent when the script has none.
+    pub team_sec: Option<&'a Section>,
+    pub ally_team: Option<i32>,
+    /// The faction name the script gives, unrenamed. Absent when empty.
+    pub side: Option<String>,
+    pub rgb_color: Option<[f32; 3]>,
+}
+
+/// Resolve a seat's team, ally team, faction and colour. The colour is the
+/// team's `rgbcolor`, or the engine's default for the team's number.
+pub(crate) fn seat_team<'a>(seat: &Section, teams: &HashMap<i32, &'a Section>) -> SeatTeam<'a> {
+    let team = seat.get("team").and_then(|v| v.parse::<i32>().ok());
+    let team_sec = team.and_then(|t| teams.get(&t).copied());
+    SeatTeam {
+        team,
+        team_sec,
+        ally_team: team_sec.and_then(|t| t.get("allyteam").and_then(|v| v.parse().ok())),
+        side: team_sec
+            .and_then(|t| t.get("side"))
+            .filter(|s| !s.is_empty())
+            .map(str::to_string),
+        rgb_color: team.zip(team_sec).and_then(|(t, s)| team_color(t, s)),
     }
 }
 

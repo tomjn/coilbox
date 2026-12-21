@@ -2848,6 +2848,18 @@ export const contentAddReplayFile = defineCommand<
  * metadata plus a best-effort map/game read from the save's embedded start-script.
  * -------------------------------------------------------------------------- */
 
+/** One player or AI in a save, with the team it plays on. */
+export interface SaveSide {
+  name: string;
+  ai: boolean;
+  team: number;
+  allyTeam: number;
+  /** The faction name the start script gives, unrenamed. */
+  side?: string;
+  /** Normalised 0..1, as the replay roster gives it. */
+  rgbColor?: [number, number, number];
+}
+
 /** A savegame on disk (`.ssf`/`.slsf`). `modifiedMs` (file mtime) is the save date. */
 export interface SaveFile {
   filename: string;
@@ -2856,6 +2868,13 @@ export interface SaveFile {
   modifiedMs: number;
   mapName?: string;
   gameType?: string;
+  format: "ssf" | "slsf";
+  /** The first string of a `.ssf`. Absent for a `.slsf`. */
+  engineVersion?: string;
+  /** Every player and AI that has a team. Empty when the script can't be read. */
+  sides: SaveSide[];
+  /** The team of the player the script names in `MyPlayerName`. Absent when they are a spectator. */
+  youTeam?: number;
 }
 
 /** List savegames under a content root's `Saves/` folder (newest first). */
