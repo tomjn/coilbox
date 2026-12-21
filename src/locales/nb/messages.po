@@ -9457,7 +9457,7 @@ msgstr "En sammensatt komponent med denne id-en er allerede installert: {install
 msgid "a Conquest"
 msgstr "en erobring"
 
-#: src/conquest/pages/components/ImportMapForm.tsx
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
 msgid "A conquest in progress on it is kept and carries on with the new map."
 msgstr "En pågående erobring på det beholdes og fortsetter med det nye kartet."
@@ -9894,7 +9894,11 @@ msgstr "En innlogging trenger et brukernavn."
 msgid "A login to {where} as {who} is already opening. Wait for that one to finish."
 msgstr "En innlogging til {where} som {who} åpnes allerede. Vent til den er ferdig."
 
-#: src/conquest/pages/components/ImportMapForm.tsx
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
+msgid "A map called \"{existingTitle}\" is already installed, and the campaign carries a different version of it. Replace it with the one in the campaign?"
+msgstr ""
+
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
 msgid "A map called \"{existingTitle}\" is already installed. Replace it with the one in this zip?"
 msgstr "Et kart som heter «{existingTitle}», er allerede installert. Erstatte det med det i denne zip-filen?"
@@ -24859,6 +24863,18 @@ msgstr "Eksporterte «{keymapName}»."
 msgid "Exported {0, plural, one {# file} other {# files}} to <0>{1}</0>"
 msgstr "Eksporterte {0, plural, one {# fil} other {# filer}} til <0>{1}</0>"
 
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because a file of the map could not be read."
+msgstr ""
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map has more files or is larger than Import map takes."
+msgstr ""
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map reader refuses it. Open the map in the map editor to see why."
+msgstr ""
+
 #: src/lego/footprint.ts
 #, fuzzy
 msgid "Exported {writtenX}x{writtenZ}, now {nowX}x{nowZ}. The exported definition is not updated by a re-export."
@@ -30909,7 +30925,7 @@ msgstr "Fortsett å spille"
 msgid "Keep the changes?"
 msgstr "Beholde endringene?"
 
-#: src/conquest/pages/components/ImportMapForm.tsx
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
 msgid "Keep the installed map"
 msgstr "Behold det installerte kartet"
@@ -45525,10 +45541,14 @@ msgstr ""
 msgid "Replace textures already there"
 msgstr "Erstatt teksturer som allerede finnes"
 
-#: src/conquest/pages/components/ImportMapForm.tsx
+#: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
 msgid "Replace the map"
 msgstr "Erstatt kartet"
+
+#: src/campaign/pages/CampaignBuilderPage.tsx
+msgid "Replace the map?"
+msgstr ""
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 msgid "Replace this mission's setup with {presetName}?"
@@ -53262,6 +53282,14 @@ msgstr ""
 
 #: src/campaign/units.ts
 msgid "The campaign's copy of {name} could not be stored: {reason}"
+msgstr ""
+
+#: src/campaign/carriedMap.ts
+msgid "The campaign's map \"{title}\" was not installed, because the map reader refuses it: {reasons}"
+msgstr ""
+
+#: src/campaign/carriedMap.ts
+msgid "The campaign's map \"{title}\" was not installed. {reason}"
 msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx

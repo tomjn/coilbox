@@ -9,10 +9,13 @@ import {
   conquestMapCommit,
   conquestMapDiscard,
   conquestMapExport,
+  conquestMapFilesRead,
   conquestMapList,
   conquestMapRemove,
   conquestMapStage,
+  conquestMapStageFiles,
   type HandmadeMapItem,
+  type StagedHandmadeMap,
 } from "../bindings";
 import type { GalaxyDoc } from "../model";
 import {
@@ -721,6 +724,58 @@ async function importedFolder(
 const notImportedMessage = (id: string) =>
   t`No imported map has the id "${id}". Only a map you made or imported can be exported.`;
 
+/** Why a campaign export does not carry its hand-made map. */
+export type UncarriedMapReason =
+  /** The map is bundled, carried by a game, or not installed at all. These
+   * reach a player another way, so nothing is said. */
+  | "not-imported"
+  /** The map has more files or more bytes than Import map takes. */
+  | "too-large"
+  /** The reader refuses the map, so the zip export would refuse it too. */
+  | "invalid"
+  /** A file could not be read. */
+  | "unreadable";
+
+/**
+ * The files of the hand-made map `id` that a campaign export carries, as
+ * `data:` URIs: the same files the map's zip export holds. Only a map the
+ * player sees as their own imported one is carried, and only when the reader
+ * accepts it, as the zip export asks.
+ */
+export async function carriedMapFiles(
+  id: string,
+): Promise<
+  | { ok: true; map: { id: string; files: Record<string, string> } }
+  | { ok: false; reason: UncarriedMapReason }
+> {
+  try {
+    const { listed } = await listFolders({ pictures: false });
+    const item = listed.find((l) => l.summary.id === id)?.item;
+    if (item?.source !== "imported") {
+      return { ok: false, reason: "not-imported" };
+    }
+    const read = await loadImportedHandmadeMap(id);
+    if (!read.ok) return { ok: false, reason: "invalid" };
+    const { manifest } = parseManifest(item.manifest);
+    if (!manifest) return { ok: false, reason: "invalid" };
+    const urlFor = installedUrls(item);
+    const names = await mapExportNames(manifest, item.files, (file) =>
+      fileText(urlFor(file)),
+    );
+    const { files } = await conquestMapFilesRead({ id, names });
+    return { ok: true, map: { id, files } };
+  } catch (e) {
+    return {
+      ok: false,
+      reason: messageOf(e) === OVER_LIMITS ? "too-large" : "unreadable",
+    };
+  }
+}
+
+/** `maps::OVER_LIMITS` in the conquest plugin, which refuses with it. */
+const OVER_LIMITS =
+  "This map has too many files or is too large for Import map to take.";
+
 /**
  * Read the imported map `id` as Import map reads a zip of it. A bundled map or
  * a game's map with the same id is listed in its place, so
@@ -818,8 +873,11 @@ export type HandmadeImportResult =
       skipped: number;
       warnings?: HandmadeMapError[];
     }
-  /** A map with this id is installed. Ask, then import again with `replace`. */
-  | { status: "exists"; id: string; title: string }
+  /**
+   * A map with this id is installed. Ask, then import again with `replace`.
+   * `fingerprint` is the one the reader gave the map being imported.
+   */
+  | { status: "exists"; id: string; title: string; fingerprint?: string }
   /** The zip unpacked but the reader refused the map. Nothing was installed. */
   | { status: "invalid"; errors: HandmadeMapError[] }
   /** The zip itself was refused. `message` is a sentence for the player. */
@@ -835,12 +893,37 @@ export async function importHandmadeMap(
   zipPath: string,
   options: { replace?: boolean } = {},
 ): Promise<HandmadeImportResult> {
-  let staged: Awaited<ReturnType<typeof conquestMapStage>>;
+  let staged: StagedHandmadeMap;
   try {
     staged = await conquestMapStage({ path: zipPath });
   } catch (e) {
     return { status: "refused", message: messageOf(e) };
   }
+  return installStaged(staged, options);
+}
+
+/**
+ * Import a map a campaign export carries. `files` maps each file's name in the
+ * map to a `data:` URI. Otherwise the same as {@link importHandmadeMap}.
+ */
+export async function importHandmadeMapFiles(
+  files: Record<string, string>,
+  options: { replace?: boolean } = {},
+): Promise<HandmadeImportResult> {
+  let staged: StagedHandmadeMap;
+  try {
+    staged = await conquestMapStageFiles({ files });
+  } catch (e) {
+    return { status: "refused", message: messageOf(e) };
+  }
+  return installStaged(staged, options);
+}
+
+/** Read a staged map, and install it when the reader accepts it. */
+async function installStaged(
+  staged: StagedHandmadeMap,
+  options: { replace?: boolean },
+): Promise<HandmadeImportResult> {
   const { token } = staged;
   let committed = false;
   try {
@@ -869,7 +952,12 @@ export async function importHandmadeMap(
       replace: options.replace ?? false,
     });
     if (status === "exists") {
-      return { status: "exists", id, title: read.doc.title };
+      return {
+        status: "exists",
+        id,
+        title: read.doc.title,
+        fingerprint: read.doc.handmade?.fingerprint,
+      };
     }
     committed = true;
     // The document read above points at the staging folder, which is gone

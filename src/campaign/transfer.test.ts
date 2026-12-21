@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { encodeContainerJson, identify } from "../container/container";
+import {
+  asContainer,
+  CONTAINER_VERSION,
+  decodeContainerText,
+  encodeContainerJson,
+  identify,
+} from "../container/container";
 import type { Scenario } from "../scenario/model";
 import { type Campaign, parseCampaignJson } from "./model";
 import {
   asImported,
   CAMPAIGN_KIND_VERSION,
   type CampaignScenarioMedia,
+  type CarriedMap,
   EXPORT_FORMAT,
   EXPORT_FORMAT_VERSION,
   parseCampaignExport,
@@ -154,6 +161,7 @@ describe("wrapCampaignForExport", () => {
     expect(parseCampaignExport(legacy)).toEqual({
       campaign: withMissions,
       media: null,
+      mapFiles: null,
     });
   });
 });
@@ -421,5 +429,126 @@ describe("release status through export", () => {
     const json = JSON.stringify(wrapCampaignForExport(withMission()));
     const mission = parseCampaignExport(json)?.campaign.missions[0];
     expect(mission && "release" in mission).toBe(false);
+  });
+});
+
+describe("a campaign's hand-made map through export", () => {
+  const mapFiles: CarriedMap = {
+    id: "two-shores",
+    files: {
+      "map.json": "data:application/json;base64,e30=",
+      "picture.png": PORTRAIT,
+    },
+  };
+  const onMap = (c: Campaign): Campaign => ({
+    ...c,
+    map: { source: { source: "handmade", id: "two-shores" } },
+  });
+
+  it("round-trips the map at kindVersion 1 and at kindVersion 2", () => {
+    for (const doc of [onMap(withMission()), onMap(withScenario())]) {
+      const file = wrapCampaignForExport(doc, media, [], mapFiles);
+      const parsed = parseCampaignExport(JSON.stringify(file));
+      expect(parsed?.mapFiles).toEqual(mapFiles);
+      expect(parsed?.campaign.map).toEqual(doc.map);
+    }
+  });
+
+  it("puts the map beside the document, not in it", () => {
+    const plain = wrapCampaignForExport(onMap(withMission()), {}, [], mapFiles);
+    expect(plain.payload).toMatchObject({ mapFiles });
+    const parsed = parseCampaignExport(JSON.stringify(plain));
+    expect(parsed?.campaign).not.toHaveProperty("mapFiles");
+  });
+
+  it("writes the same kindVersion with and without the map", () => {
+    for (const doc of [withMission(), withScenario()]) {
+      expect(wrapCampaignForExport(doc, media, [], mapFiles).kindVersion).toBe(
+        wrapCampaignForExport(doc, media).kindVersion,
+      );
+    }
+  });
+
+  it("reads no map from a file without one, or from a legacy file", () => {
+    const json = JSON.stringify(wrapCampaignForExport(withScenario(), media));
+    expect(parseCampaignExport(json)?.mapFiles).toBeNull();
+    const legacy = JSON.stringify({
+      format: EXPORT_FORMAT,
+      formatVersion: EXPORT_FORMAT_VERSION,
+      campaign,
+      mapFiles,
+    });
+    expect(parseCampaignExport(legacy)?.mapFiles).toBeNull();
+  });
+
+  /** `parseCampaignExport` as it was before the map was carried, which is
+   * what an older coilbox runs on a file with one. */
+  function readerBeforeTheMap(json: string) {
+    const data = decodeContainerText(json);
+    if (typeof data !== "object" || data === null) return null;
+    const container = asContainer(data);
+    if (!container) return null;
+    if (container.kind !== "campaign") return null;
+    if (container.container > CONTAINER_VERSION) return null;
+    if (container.kindVersion > 2) return null;
+    if (typeof container.payload !== "object" || container.payload === null) {
+      return null;
+    }
+    const payload = container.payload as Record<string, unknown>;
+    const carriesMedia = container.kindVersion >= 2;
+    const document = carriesMedia ? payload.campaign : payload;
+    const parsed = parseCampaignJson(JSON.stringify(document ?? null));
+    return parsed ? { campaign: parsed } : null;
+  }
+
+  it("still imports in the reader an older coilbox has", () => {
+    for (const doc of [onMap(withMission()), onMap(withScenario())]) {
+      const json = JSON.stringify(
+        wrapCampaignForExport(doc, media, [], mapFiles),
+      );
+      const parsed = readerBeforeTheMap(json);
+      expect(parsed?.campaign.title).toBe("Test");
+      expect(parsed?.campaign.map).toEqual(doc.map);
+      expect(parsed?.campaign).not.toHaveProperty("mapFiles");
+    }
+  });
+
+  it("drops a malformed map and keeps the campaign", () => {
+    const bad: unknown[] = [
+      "two-shores",
+      null,
+      [],
+      { files: mapFiles.files },
+      { id: "", files: mapFiles.files },
+      { id: 7, files: mapFiles.files },
+      { id: "two-shores" },
+      { id: "two-shores", files: "map.json" },
+      { id: "two-shores", files: [mapFiles.files] },
+      { id: "two-shores", files: { "picture.png": PORTRAIT } },
+      { id: "two-shores", files: { "map.json": "/etc/passwd" } },
+      { id: "two-shores", files: { "map.json": 5 } },
+    ];
+    for (const value of bad) {
+      for (const doc of [onMap(withMission()), onMap(withScenario())]) {
+        const file = wrapCampaignForExport(doc, media);
+        (file.payload as unknown as Record<string, unknown>).mapFiles = value;
+        const parsed = parseCampaignExport(JSON.stringify(file));
+        expect(parsed?.campaign.title, JSON.stringify(value)).toBe("Test");
+        expect(parsed?.mapFiles, JSON.stringify(value)).toBeNull();
+      }
+    }
+  });
+
+  it("drops an entry that is not a data URI and keeps the rest", () => {
+    const file = wrapCampaignForExport(onMap(withMission()), {}, [], {
+      id: "two-shores",
+      files: {
+        ...mapFiles.files,
+        "run.sh": "file:///etc/passwd",
+      },
+    });
+    expect(parseCampaignExport(JSON.stringify(file))?.mapFiles).toEqual(
+      mapFiles,
+    );
   });
 });

@@ -83,6 +83,24 @@ export const conquestMapStage = defineCommand<
 >("coilbox-conquest", "conquest_map_stage");
 
 /**
+ * Write a map a campaign export carries into staging. `files` maps each
+ * file's name in the map to a `data:` URI. Answers as `conquestMapStage`.
+ */
+export const conquestMapStageFiles = defineCommand<
+  { files: Record<string, string> },
+  StagedHandmadeMap
+>("coilbox-conquest", "conquest_map_stage_files");
+
+/**
+ * Read the files of the imported map `id` that a campaign export carries:
+ * `map.json` and the files `names` lists, each as a `data:` URI.
+ */
+export const conquestMapFilesRead = defineCommand<
+  { id: string; names: string[] },
+  { files: Record<string, string> }
+>("coilbox-conquest", "conquest_map_files_read");
+
+/**
  * Write a zip of the imported map `id` to `dest`: `map.json` and the files
  * `names` lists, as paths in the map folder.
  */

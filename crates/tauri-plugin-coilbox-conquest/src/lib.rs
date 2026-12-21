@@ -345,6 +345,41 @@ async fn conquest_map_export<R: Runtime>(
     }
 }
 
+/// `conquest_map_files_read` reads the files of the imported map `id` that a
+/// campaign export carries: `map.json` and the files `names` lists, each as a
+/// `data:` URI. The names are checked as `conquest_map_export` checks them.
+#[tauri::command]
+async fn conquest_map_files_read<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+    names: Vec<String>,
+) -> CliResult {
+    let result = maps_dir(&app)
+        .and_then(|dir| maps::read_files(&dir, &id, &names, coilbox_unzip::Limits::DEFAULT));
+    match result {
+        Ok(files) => CliResult::ok(json!({ "files": files })),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `conquest_map_stage_files` writes a map a campaign export carries into
+/// staging and answers as `conquest_map_stage` does. `files` maps each file's
+/// name in the map to a `data:` URI.
+#[tauri::command]
+async fn conquest_map_stage_files<R: Runtime>(
+    app: AppHandle<R>,
+    files: std::collections::BTreeMap<String, String>,
+) -> CliResult {
+    let staging = match map_staging_dir(&app) {
+        Ok(d) => d,
+        Err(e) => return CliResult::err(e),
+    };
+    match maps::stage_files(&files, &staging, coilbox_unzip::Limits::DEFAULT) {
+        Ok(staged) => CliResult::ok(json!(staged)),
+        Err(e) => CliResult::err(e),
+    }
+}
+
 /// Build the plugin. Registered as `"coilbox-conquest"` (crate name minus the
 /// `tauri-plugin-` prefix); the frontend invokes `plugin:coilbox-conquest|<cmd>`.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
@@ -364,7 +399,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             conquest_map_save,
             conquest_map_file_import,
             conquest_map_file_remove,
-            conquest_map_export
+            conquest_map_export,
+            conquest_map_files_read,
+            conquest_map_stage_files
         ])
         .build()
 }

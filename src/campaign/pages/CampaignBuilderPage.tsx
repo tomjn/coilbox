@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button, Input, useDrawer } from "@picoframe/frame";
+import { Button, Drawer, Input, useDrawer } from "@picoframe/frame";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { Download, Loader2, Lock, Plus, RefreshCw, Upload } from "lucide-react";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
@@ -10,6 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { describeError } from "@/i18n/uiError";
 import { notify } from "@/notify/notify";
+import {
+  carriedMapFiles,
+  removeHandmadeMap,
+} from "../../conquest/handmade/library";
+import { refreshHandmadeMaps } from "../../conquest/handmade/useHandmadeMaps";
+import { ReplaceMapQuestion } from "../../conquest/pages/components/ReplaceMapQuestion";
 import { useUnitsyncScan, useUnitsyncThumbnails } from "../../content/config";
 import { ResolveContentGate } from "../../content/pages/components/ResolveContentDrawer";
 import {
@@ -35,6 +41,7 @@ import {
   useCampaignProgress,
   useCampaigns,
 } from "../campaigns";
+import { installCarriedMap } from "../carriedMap";
 import { copyTitle, duplicateCampaign } from "../duplicate";
 import { inlineCampaignForExport } from "../images";
 import { importCampaign as importFile } from "../importCampaign";
@@ -49,6 +56,7 @@ import { replaceableCopies } from "../replace";
 import { collectCampaignScenarioMedia } from "../scenarioMedia";
 import {
   type CampaignExportContents,
+  type CarriedMap,
   parseCampaignExport,
   wrapCampaignForExport,
 } from "../transfer";
@@ -95,10 +103,30 @@ export default function CampaignBuilderPage() {
   // button for one. What it ends with is then said in a notification, because
   // this page is not there to show it, and it must not move the player.
   const mounted = useRef(true);
+  // The question about the map a campaign file carries, while it is asked.
+  const [replacingMap, setReplacingMap] = useState<{
+    title: string;
+    answer: (replace: boolean) => void;
+  } | null>(null);
+  // The map a file carried that this import installed where none was. It is
+  // taken out again if the campaign import is then abandoned.
+  const freshMap = useRef<string | null>(null);
+  const dropFreshMap = () => {
+    const id = freshMap.current;
+    freshMap.current = null;
+    if (id === null) return;
+    void removeHandmadeMap(id)
+      .catch(() => {})
+      .then(() => refreshHandmadeMaps())
+      .catch(() => {});
+  };
+  // Leaving the page keeps the installed map, so the import can go on.
+  const answerMap = useRef<((replace: boolean) => void) | null>(null);
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      answerMap.current?.(false);
     };
   }, []);
 
@@ -156,6 +184,7 @@ export default function CampaignBuilderPage() {
   const [asking, setAsking] = useState<{
     parsed: CampaignExportContents;
     copies: Campaign[];
+    mapNote: string | null;
   } | null>(null);
 
   // `importFile` mints a fresh id so importing never collides with an
@@ -163,9 +192,11 @@ export default function CampaignBuilderPage() {
   // saves. Only runs once every mission's game+map clears the resolve gate
   // (#387), so nothing is written to disk before that. With `replace` it also
   // gives the new copy the old one's progress and removes the old one (#6216).
+  // `mapNote` says why the map the file carries was not installed.
   const finishImport = async (
     parsed: CampaignExportContents,
     replace?: { copy: Campaign; launching: () => boolean },
+    mapNote?: string | null,
   ) => {
     const { id, keptOld } = await importFile(
       parsed,
@@ -176,11 +207,13 @@ export default function CampaignBuilderPage() {
         moveReplays: moveCampaign,
       },
     );
+    freshMap.current = null;
+    const warning = [keptOld, mapNote].filter(Boolean).join(" ");
     if (!mounted.current) {
       const title = parsed.campaign.title;
       void notify(
-        keptOld
-          ? { title: t`Imported ${title}`, body: keptOld, level: "warning" }
+        warning
+          ? { title: t`Imported ${title}`, body: warning, level: "warning" }
           : {
               title: t`Imported ${title}`,
               level: "success",
@@ -189,10 +222,10 @@ export default function CampaignBuilderPage() {
       );
       return;
     }
-    if (keptOld) {
-      // Both copies are in the list now. Opening the editor would hide why.
+    if (warning) {
+      // The campaign is in the list now. Opening the editor would hide why.
       await refreshCampaigns().catch(() => {});
-      setActionError(keptOld);
+      setActionError(warning);
       return;
     }
     navigate(`/campaign-builder/${id}`);
@@ -202,10 +235,11 @@ export default function CampaignBuilderPage() {
   // stays open for another try, unless the page has gone and the drawer with it.
   const answerImport = async (
     parsed: CampaignExportContents,
+    mapNote: string | null,
     replace?: { copy: Campaign; launching: () => boolean },
   ) => {
     try {
-      await finishImport(parsed, replace);
+      await finishImport(parsed, replace, mapNote);
     } catch (e) {
       if (mounted.current) throw e;
       const title = parsed.campaign.title;
@@ -223,17 +257,39 @@ export default function CampaignBuilderPage() {
   // and the answer would be about the list as it was when they started. The
   // list is read again here rather than taken from the screen, because the
   // Import button works while the page is still loading it.
+  // The map the file carries is installed first, so the campaign opens on it,
+  // and its question comes before the one about copies.
   const continueImport = async (parsed: CampaignExportContents) => {
+    freshMap.current = null;
+    const mapNote = await installCarriedMap(parsed, askReplaceMap, (id) => {
+      freshMap.current = id;
+    });
     const stored = await refreshCampaigns();
     const copies = replaceableCopies(stored, parsed.campaign, progress);
     if (copies.length === 0) {
-      await finishImport(parsed);
+      await finishImport(parsed, undefined, mapNote);
       setPendingCampaign(null);
       return;
     }
-    setAsking({ parsed, copies });
+    setAsking({ parsed, copies, mapNote });
     setPendingCampaign(null);
   };
+
+  const askReplaceMap = (title: string) =>
+    new Promise<boolean>((resolve) => {
+      if (!mounted.current) {
+        resolve(false);
+        return;
+      }
+      const answer = (replace: boolean) => {
+        if (answerMap.current !== answer) return;
+        answerMap.current = null;
+        setReplacingMap(null);
+        resolve(replace);
+      };
+      answerMap.current = answer;
+      setReplacingMap({ title, answer });
+    });
 
   // Where focus goes when the drawer closes. The install check opens and closes
   // between the button and the drawer, so the drawer finds nothing to hand it
@@ -330,14 +386,24 @@ export default function CampaignBuilderPage() {
       // clips out of the media store, so the export is one self-contained file
       // that still plays its radio messages elsewhere (#769). The campaign's
       // unit copies travel in it too (#4517).
-      const [{ campaign: inlined, leftOut }, media] = await Promise.all([
-        inlineCampaignForExport(campaign),
-        collectCampaignScenarioMedia(campaign),
-      ]);
+      // An imported hand-made map travels in the file too (#5981). A bundled
+      // map or a game's map reaches the player another way.
+      const mapSource = campaign.map?.source;
+      const handmade = mapSource?.source === "handmade" ? mapSource : undefined;
+      const [{ campaign: inlined, leftOut }, media, carried] =
+        await Promise.all([
+          inlineCampaignForExport(campaign),
+          collectCampaignScenarioMedia(campaign),
+          handmade ? carriedMapFiles(handmade.id) : undefined,
+        ]);
+      const mapFiles: CarriedMap | undefined = carried?.ok
+        ? carried.map
+        : undefined;
       const file = wrapCampaignForExport(
         inlined,
         media,
         scan.data?.games ?? [],
+        mapFiles,
       );
       const dest = await save({
         title: t`Export campaign`,
@@ -346,16 +412,33 @@ export default function CampaignBuilderPage() {
       });
       if (!dest) return;
       await campaignExport({ json: JSON.stringify(file, null, 2), dest });
+      const campaignTitle = campaign.title;
+      const notes: string[] = [];
       if (leftOut.length > 0) {
-        const campaignTitle = campaign.title;
         const files = leftOut.join(", ");
-        setActionError(
+        notes.push(
           plural(leftOut.length, {
             one: `Exported ${campaignTitle}, but # media file is not in the export: ${files}. An export cannot carry audio, video or a file that cannot be read.`,
             other: `Exported ${campaignTitle}, but # media files are not in the export: ${files}. An export cannot carry audio, video or a file that cannot be read.`,
           }),
         );
       }
+      if (
+        handmade &&
+        carried &&
+        !carried.ok &&
+        carried.reason !== "not-imported"
+      ) {
+        const mapTitle = handmade.title || handmade.id;
+        notes.push(
+          carried.reason === "too-large"
+            ? t`Exported ${campaignTitle} without its map "${mapTitle}", because the map has more files or is larger than Import map takes.`
+            : carried.reason === "invalid"
+              ? t`Exported ${campaignTitle} without its map "${mapTitle}", because the map reader refuses it. Open the map in the map editor to see why.`
+              : t`Exported ${campaignTitle} without its map "${mapTitle}", because a file of the map could not be read.`,
+        );
+      }
+      if (notes.length > 0) setActionError(notes.join(" "));
     } catch (e) {
       setActionError(describeError(e));
     }
@@ -534,8 +617,31 @@ export default function CampaignBuilderPage() {
           target={target ?? undefined}
           targetLoading={targetLoading}
           onContinue={() => continueImport(pendingCampaign)}
-          onCancel={() => setPendingCampaign(null)}
+          onCancel={() => {
+            dropFreshMap();
+            setPendingCampaign(null);
+          }}
         />
+      )}
+
+      {replacingMap && (
+        <Drawer
+          open
+          onOpenChange={(open) => {
+            if (!open) replacingMap.answer(false);
+          }}
+          title={t`Replace the map?`}
+          width="24rem"
+        >
+          <div className="flex flex-col gap-3">
+            <ReplaceMapQuestion
+              title={replacingMap.title}
+              from="campaign"
+              onReplace={() => replacingMap.answer(true)}
+              onKeep={() => replacingMap.answer(false)}
+            />
+          </div>
+        </Drawer>
       )}
 
       {asking && (
@@ -544,10 +650,13 @@ export default function CampaignBuilderPage() {
           copies={asking.copies}
           progress={progress}
           onUpdate={(copy, launching) =>
-            answerImport(asking.parsed, { copy, launching })
+            answerImport(asking.parsed, asking.mapNote, { copy, launching })
           }
-          onAdd={() => answerImport(asking.parsed)}
-          onClose={() => setAsking(null)}
+          onAdd={() => answerImport(asking.parsed, asking.mapNote)}
+          onClose={() => {
+            dropFreshMap();
+            setAsking(null);
+          }}
           onCloseAutoFocus={(event) => {
             if (!importButton.current?.isConnected) return;
             event.preventDefault();

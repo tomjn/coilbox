@@ -254,6 +254,7 @@ function theFile(
       updatedAt: "2026-12-10T00:00:00.000Z",
     },
     media: { s1: { "a.png": over.clip ?? PORTRAIT, "a.ogg": VOICE } },
+    mapFiles: null,
   };
 }
 
