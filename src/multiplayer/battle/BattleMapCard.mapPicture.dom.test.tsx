@@ -80,6 +80,7 @@ describe("the battle room's map card before every map's thumbnail has been drawn
   it("hands the map card the room's map's own picture", async () => {
     render(
       <BattleMapCard
+        serverKey={null}
         battle={
           {
             id: 1,

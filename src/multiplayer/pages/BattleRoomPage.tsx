@@ -767,6 +767,7 @@ function BattleRoomPage() {
           <BattleMapCard
             key={room.contentNonce}
             battle={battle}
+            serverKey={room.serverKey}
             rows={room.rows}
             enginePath={room.enginePath}
             dataDir={room.dataDir}

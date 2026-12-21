@@ -40206,6 +40206,10 @@ msgstr "Server default"
 msgid "Server friend"
 msgstr "Server friend"
 
+#: src/downloads/activityRows.ts
+msgid "Server map service"
+msgstr "Server map service"
+
 #: src/multiplayer/ServerMessageBoxDialog.tsx
 #: src/multiplayer/store.tsx
 msgid "Server message"
