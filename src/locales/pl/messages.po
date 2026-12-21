@@ -46347,6 +46347,7 @@ msgstr "Wynik wykryty z powtórki."
 msgid "Results"
 msgstr ""
 
+#: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
@@ -47298,6 +47299,10 @@ msgstr "Zapisano z ziemi w grze widżetem coilbox, na silniku {engine}."
 #, fuzzy
 msgid "Saved from the ground in game with the coilbox widget."
 msgstr "Zapisano z ziemi w grze widżetem coilbox."
+
+#: src/home/continue.ts
+msgid "Saved game"
+msgstr ""
 
 #: src/play/pages/components/saves/SaveShelf.tsx
 msgid "Saved games"
@@ -62501,8 +62506,8 @@ msgstr "Obejrzane"
 msgid "Watches how many units are standing in a zone against the count you set."
 msgstr "Porównuje liczbę jednostek w strefie z ustawioną liczbą."
 
-#: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
+#: src/play/saveFacts.ts
 msgid "Watching"
 msgstr ""
 

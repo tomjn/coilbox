@@ -146,7 +146,7 @@ export default function Continue({ className }: { className?: string }) {
     action: i18n._(copy.action),
     detail: top.detail,
     art:
-      top.kind === "skirmish" && top.mapName ? (
+      (top.kind === "skirmish" || top.kind === "save") && top.mapName ? (
         <MapArt mapName={top.mapName} />
       ) : (
         <KindIcon kind={top.kind} />
