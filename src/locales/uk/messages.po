@@ -37108,6 +37108,7 @@ msgstr "Немає перегляду для цього файлу ({fileSize}).
 msgid "No preview for this file type ({fileSize})."
 msgstr "Немає перегляду для цього типу файлів ({fileSize})."
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/content/pages/components/states.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -37119,6 +37120,7 @@ msgstr "Проблем немає"
 msgid "No problems found"
 msgstr "Проблем не знайдено"
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "No problems."
@@ -42743,7 +42745,7 @@ msgstr "Особиста примітка"
 msgid "Private note, only visible to you…"
 msgstr "Особиста примітка, видима лише вам…"
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -42789,6 +42791,10 @@ msgstr "Проблеми з цим юнітом: {shownCount}"
 #, fuzzy
 msgid "Problems with this unit's weapons"
 msgstr "Проблеми зі зброєю цього юніта"
+
+#: src/conquest/mapEditor/ProblemsButton.tsx
+msgid "Problems: {count}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
