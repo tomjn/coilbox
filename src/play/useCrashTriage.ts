@@ -1,6 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { useCallback, useState } from "react";
-import { loadContentState } from "@/content/contentState";
 import {
   type InfologTail,
   type LaunchOutcome,
@@ -10,6 +9,7 @@ import {
   type SystemInfo,
 } from "./bindings";
 import { isAbnormal } from "./crash";
+import { installedEngineVersion } from "./engineVersion";
 
 /**
  * Post-crash triage (issue #379): after an abnormal exit, fetch the engine log
@@ -50,23 +50,6 @@ export interface CrashTriage extends CrashContext {
   /** When the run was looked at, milliseconds since the unix epoch. The
    * engine's output file was last written no later than this. */
   triagedAt: number;
-}
-
-/** The version of the installed engine whose binary is `executable`. */
-async function installedEngineVersion(
-  executable: string | undefined,
-): Promise<string | null> {
-  if (!executable) return null;
-  try {
-    const state = await loadContentState();
-    for (const root of state.roots) {
-      const e = root.engines.find((e) => e.executable === executable);
-      if (e) return e.syncVersion ?? e.version;
-    }
-  } catch {
-    // The report says the version is unknown.
-  }
-  return null;
 }
 
 export function useCrashTriage() {

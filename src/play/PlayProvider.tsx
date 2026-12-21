@@ -27,9 +27,11 @@ import {
   playLaunch,
   playLaunchReplay,
   playLaunchSave,
+  playRecordSaves,
   playStatus,
 } from "./bindings";
 import { COMPAT_BASE_OPTION } from "./compatTarget";
+import { installedEngineVersion } from "./engineVersion";
 import { LaunchContentProvider } from "./LaunchContentProvider";
 import { CrashDrawer } from "./pages/components/CrashDrawer";
 import { ASK_EVERY_MS } from "./relayCarrying";
@@ -64,6 +66,46 @@ const RUN_LABELS: Record<RunKind, MessageDescriptor> = {
   conquest: msg`Conquest battle`,
   runlite: msg`Warpath battle`,
 };
+
+/**
+ * Record the saves a run made, once its engine has exited (issue #6377). Does
+ * nothing when the engine's version is unknown, because a record with no engine
+ * is no use to the page. The version is the one crash triage reports, so an
+ * engine that has not reported a sync version is recorded by its folder name.
+ *
+ * `engineVersion` is looked up by the caller before the engine starts. Rust
+ * reads the engine's logs when it is called, and the next launch overwrites
+ * them, so nothing slow may sit between the exit and that call.
+ *
+ * Never throws: a failure here must not turn a finished game into an error.
+ */
+async function recordSaves(args: {
+  runId: string;
+  dataDir: string;
+  startedMs: number;
+  kind: RunKind;
+  about: RunAbout;
+  engineVersion: Promise<string | null>;
+  /** The save a save run resumed. */
+  resumed?: string;
+}): Promise<void> {
+  try {
+    const engineVersion = await args.engineVersion;
+    if (!engineVersion) return;
+    await playRecordSaves({
+      runId: args.runId,
+      dataDir: args.dataDir,
+      startedMs: args.startedMs,
+      kind: args.kind,
+      screen: args.about.screen,
+      title: args.about.title,
+      engineVersion,
+      resumed: args.resumed,
+    });
+  } catch (e) {
+    console.warn("play: could not record saves", e);
+  }
+}
 
 interface LaunchOpts {
   config: BattleConfig;
@@ -394,6 +436,10 @@ export function PlayProvider({ children }: { children: ReactNode }) {
       // Recorded before the engine starts, so crash triage can tell this run's
       // log from the one an earlier session left behind (#379).
       const startedAtMs = Date.now();
+      // Asked for now, while the engine runs, so it has answered by the time the
+      // game exits. A replay cannot save, so it never asks. It does not reject.
+      const engineVersion =
+        runKind === "replay" ? null : installedEngineVersion(ctx.engine);
       try {
         const outcome = await run(runId, onEvent);
         // Only triage the run that is still current. A run the user cancelled
@@ -405,6 +451,19 @@ export function PlayProvider({ children }: { children: ReactNode }) {
             outcome,
             startedAtMs,
           });
+          // Not awaited: recording the saves must never turn a finished game
+          // into an error, or hold up the next launch.
+          if (engineVersion) {
+            void recordSaves({
+              runId,
+              dataDir: ctx.dataDir,
+              startedMs: startedAtMs,
+              kind: runKind,
+              about: runAbout,
+              engineVersion,
+              resumed: runKind === "save" ? ctx.file : undefined,
+            });
+          }
         }
         return outcome;
       } finally {

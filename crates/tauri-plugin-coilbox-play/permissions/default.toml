@@ -19,6 +19,8 @@ permissions = [
   "allow-play-focus",
   "allow-play-infolog",
   "allow-play-engine-output",
+  "allow-play-record-saves",
+  "allow-play-save-records",
   "allow-play-system-info",
   "allow-play-oa-find",
   "allow-play-oa-check",

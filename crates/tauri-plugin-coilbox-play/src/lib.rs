@@ -16,6 +16,7 @@ mod launch_settings;
 pub mod oa;
 mod oa_launch;
 mod requests;
+mod saves;
 pub mod script;
 mod sysinfo;
 
@@ -882,6 +883,35 @@ async fn play_focus(reg: State<'_, RunRegistry>, run_id: String) -> Result<CliRe
     })
 }
 
+/// Every folder the engine launched with content root `data_dir` could have
+/// written its `infolog.txt` to.
+fn infolog_dirs<R: Runtime>(app: &AppHandle<R>, data_dir: &str) -> Vec<PathBuf> {
+    let documents = app.path().document_dir().ok();
+    let base = infolog::LogBaseDirs::from_env(documents);
+    let mut dirs = infolog::candidate_dirs(infolog::current_os(), &base, data_dir);
+    // Where the engine was told to write when `data_dir` is read only.
+    dirs.extend(coilbox_proc::save_dir(Path::new(data_dir)));
+    // The other content folders the engine was launched with. It writes to the
+    // first folder it can, which is one of these when `data_dir` is read-only.
+    let mut roots = vec![std::path::PathBuf::from(data_dir)];
+    for extra in coilbox_proc::extra_datadirs(data_dir).split(coilbox_proc::DATADIR_SEP) {
+        let extra = std::path::PathBuf::from(extra);
+        if !extra.as_os_str().is_empty() && !dirs.contains(&extra) {
+            dirs.push(extra.clone());
+        }
+        roots.push(extra);
+    }
+    // An engine can write to its own folder instead, and a portable coilbox
+    // makes every engine do so.
+    roots.retain(|r| !r.as_os_str().is_empty());
+    for dir in roots.iter().flat_map(|r| infolog::engine_dirs(r)) {
+        if !dirs.contains(&dir) {
+            dirs.push(dir);
+        }
+    }
+    dirs
+}
+
 /// `play_infolog` — read the tail of the engine's most recent `infolog.txt`, for
 /// crash triage and for the engine log page in settings (issue #379). With no
 /// `max_lines` it reads the whole file, which is what a crash report copies.
@@ -900,29 +930,7 @@ async fn play_infolog<R: Runtime>(
     data_dir: String,
     max_lines: Option<usize>,
 ) -> CliResult {
-    let documents = app.path().document_dir().ok();
-    let base = infolog::LogBaseDirs::from_env(documents);
-    let mut dirs = infolog::candidate_dirs(infolog::current_os(), &base, &data_dir);
-    // Where the engine was told to write when `data_dir` is read only.
-    dirs.extend(coilbox_proc::save_dir(Path::new(&data_dir)));
-    // The other content folders the engine was launched with. It writes to the
-    // first folder it can, which is one of these when `data_dir` is read-only.
-    let mut roots = vec![std::path::PathBuf::from(&data_dir)];
-    for extra in coilbox_proc::extra_datadirs(&data_dir).split(coilbox_proc::DATADIR_SEP) {
-        let extra = std::path::PathBuf::from(extra);
-        if !extra.as_os_str().is_empty() && !dirs.contains(&extra) {
-            dirs.push(extra.clone());
-        }
-        roots.push(extra);
-    }
-    // An engine can write to its own folder instead, and a portable coilbox
-    // makes every engine do so.
-    roots.retain(|r| !r.as_os_str().is_empty());
-    for dir in roots.iter().flat_map(|r| infolog::engine_dirs(r)) {
-        if !dirs.contains(&dir) {
-            dirs.push(dir);
-        }
-    }
+    let dirs = infolog_dirs(&app, &data_dir);
     let Some(path) = infolog::newest_log(&dirs) else {
         return CliResult::err("no engine log was found");
     };
@@ -944,6 +952,83 @@ async fn play_engine_output() -> CliResult {
     match infolog::read_tail(path, usize::MAX) {
         Ok(log) => CliResult::ok(json!({ "log": log })),
         Err(e) => CliResult::err(e),
+    }
+}
+
+/// The text of every engine log that this run wrote: the file its output went to
+/// and the engine's own `infolog.txt`. The engine sends each log line to both, so
+/// either holds the save lines. A log last written before the run started is an
+/// earlier run's, and is left out.
+fn logs_written_since<R: Runtime>(app: &AppHandle<R>, data_dir: &str, started_ms: u64) -> String {
+    let newest_infolog = infolog::newest_log(&infolog_dirs(app, data_dir));
+    let mut text = String::new();
+    for path in OUTPUT_LOG.get().into_iter().cloned().chain(newest_infolog) {
+        if let Ok(log) = infolog::read_tail(&path, usize::MAX) {
+            if log.modified_ms >= started_ms {
+                text.push_str(&log.lines.join("\n"));
+                text.push('\n');
+            }
+        }
+    }
+    text
+}
+
+/// `play_record_saves` records each save a game made once it has exited, with the
+/// game time it was made at and the launch it belongs to (issue #6377). Answers
+/// how many records it wrote.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn play_record_saves<R: Runtime>(
+    app: AppHandle<R>,
+    run_id: String,
+    data_dir: String,
+    started_ms: u64,
+    kind: String,
+    screen: String,
+    title: Option<String>,
+    engine_version: String,
+    resumed: Option<String>,
+) -> CliResult {
+    let file = match coilbox_portable::data_dir(&app) {
+        Ok(dir) => saves::records_path(&dir),
+        Err(e) => return CliResult::err(e),
+    };
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let log = logs_written_since(&app, &data_dir, started_ms);
+        // The folders `list_saves` reads, so a record's path is the page's.
+        let mut roots = vec![PathBuf::from(&data_dir)];
+        roots.extend(coilbox_proc::save_dir(Path::new(&data_dir)));
+        let launch = saves::Launch {
+            run_id,
+            started_ms,
+            kind,
+            screen,
+            title,
+            engine_version,
+            resumed,
+        };
+        saves::record_run(&file, &log, &roots, &launch)
+    })
+    .await;
+    match result {
+        Ok(Ok(recorded)) => CliResult::ok(json!({ "recorded": recorded })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("recording saves failed: {e}")),
+    }
+}
+
+/// `play_save_records` answers the records `play_record_saves` has written, less
+/// those whose save file is gone.
+#[tauri::command]
+async fn play_save_records<R: Runtime>(app: AppHandle<R>) -> CliResult {
+    let file = match coilbox_portable::data_dir(&app) {
+        Ok(dir) => saves::records_path(&dir),
+        Err(e) => return CliResult::err(e),
+    };
+    match tauri::async_runtime::spawn_blocking(move || saves::load_records(&file)).await {
+        Ok(Ok(records)) => CliResult::ok(json!({ "records": records })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("reading the save records failed: {e}")),
     }
 }
 
@@ -1035,6 +1120,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             play_focus,
             play_infolog,
             play_engine_output,
+            play_record_saves,
+            play_save_records,
             play_system_info,
             play_oa_find,
             play_oa_check,

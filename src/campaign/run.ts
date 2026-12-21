@@ -419,6 +419,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
           screen: `/campaign/${encodeURIComponent(campaign.id)}/${encodeURIComponent(mission.id)}`,
           game: snapshot.gameName,
           map: snapshot.mapName,
+          title: mission.title,
         },
       });
       // Not announced: `usePlay` renders next with `starting` set, and telling
@@ -615,6 +616,7 @@ export function useMissionRun(campaign: Campaign, mission: CampaignMission) {
     applyResult,
     campaign,
     mission.id,
+    mission.title,
     setProvenance,
     variesByDifficulty,
     difficulty,
