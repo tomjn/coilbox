@@ -18142,7 +18142,7 @@ msgstr "Coilbox no puede saber si estos juegos también lo cargan: {0}"
 msgid "Coilbox cannot write {label} into the game's own file"
 msgstr "Coilbox no puede escribir {label} en el archivo propio del juego"
 
-#: src/challenge/ImportChallengeForm.tsx
+#: src/challenge/pickChallengeFile.ts
 #: src/conquest/pages/components/ConquestShare.tsx
 #: src/runlite/pages/components/RunShare.tsx
 #, fuzzy
@@ -19527,10 +19527,6 @@ msgstr "Conquista"
 #, fuzzy
 msgid "Conquest battle"
 msgstr "Batalla de conquista"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Conquest challenge"
-msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -27869,7 +27865,7 @@ msgstr "Entregarlos"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/components/MapExport.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 #, fuzzy
 msgid "Hand-made map"
 msgstr "Mapa hecho a mano"
@@ -29409,7 +29405,7 @@ msgstr "Volumen del sonido de impacto (bajo el agua)"
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
-#: src/operations/pages/components/ImportMenu.tsx
+#: src/operations/pages/OperationsPage.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ScenarioImportButton.tsx
@@ -29453,6 +29449,10 @@ msgstr "Importar un plano"
 #, fuzzy
 msgid "Import a clip"
 msgstr "Importar un clip"
+
+#: src/operations/pages/components/ImportForm.tsx
+msgid "Import a map zip…"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -29513,8 +29513,7 @@ msgid "Import captions"
 msgstr ""
 
 #: src/challenge/ChallengeCodeInput.tsx
-#: src/challenge/ImportChallengeForm.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/challenge/pickChallengeFile.ts
 #, fuzzy
 msgid "Import challenge"
 msgstr "Importar desafío"
@@ -29550,7 +29549,7 @@ msgid "Import keymap"
 msgstr "Importar asignación de teclas"
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 #, fuzzy
 msgid "Import map"
 msgstr "Importar mapa"
@@ -33410,10 +33409,6 @@ msgstr ""
 #, fuzzy
 msgid "Map view"
 msgstr "Vista del mapa"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Map zip"
-msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -57413,12 +57408,12 @@ msgstr "Este código de desafío se creó con una versión más nueva de coilbox
 msgid "This challenge is a Warpath run on the hand-made map \"{mapTitle}\", and the copy installed here has no Warpath start and goal, so the challenge was not started."
 msgstr "Este desafío es una expedición de Senda de guerra en el mapa hecho a mano \"{mapTitle}\", y la copia instalada aquí no tiene inicio ni objetivo de Senda de guerra, así que el desafío no se empezó."
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Conquest, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Conquest, and this copy of coilbox does not offer Conquest."
 msgstr ""
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Warpath, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Warpath, and this copy of coilbox does not offer Warpath."
 msgstr ""
 
 #: src/runlite/challenge.ts
@@ -62300,10 +62295,6 @@ msgstr "Senda de guerra y Conquista galáctica"
 #, fuzzy
 msgid "Warpath battle"
 msgstr "Batalla de Senda de guerra"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Warpath challenge"
-msgstr ""
 
 #: src/operations/pages/components/OperationActions.tsx
 #: src/operations/pages/components/OperationStage.tsx

@@ -18142,7 +18142,7 @@ msgstr "Coilbox не може визначити, чи завантажують 
 msgid "Coilbox cannot write {label} into the game's own file"
 msgstr "Coilbox не може записати {label} у власний файл гри"
 
-#: src/challenge/ImportChallengeForm.tsx
+#: src/challenge/pickChallengeFile.ts
 #: src/conquest/pages/components/ConquestShare.tsx
 #: src/runlite/pages/components/RunShare.tsx
 #, fuzzy
@@ -19527,10 +19527,6 @@ msgstr "Завоювання"
 #, fuzzy
 msgid "Conquest battle"
 msgstr "Битва завоювання"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Conquest challenge"
-msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -27869,7 +27865,7 @@ msgstr "Передати їх"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/components/MapExport.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 #, fuzzy
 msgid "Hand-made map"
 msgstr "Мапа, зроблена вручну"
@@ -29409,7 +29405,7 @@ msgstr "Гучність звуку влучання (під водою)"
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
-#: src/operations/pages/components/ImportMenu.tsx
+#: src/operations/pages/OperationsPage.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ScenarioImportButton.tsx
@@ -29453,6 +29449,10 @@ msgstr "Імпортувати креслення"
 #, fuzzy
 msgid "Import a clip"
 msgstr "Імпортувати кліп"
+
+#: src/operations/pages/components/ImportForm.tsx
+msgid "Import a map zip…"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -29513,8 +29513,7 @@ msgid "Import captions"
 msgstr ""
 
 #: src/challenge/ChallengeCodeInput.tsx
-#: src/challenge/ImportChallengeForm.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/challenge/pickChallengeFile.ts
 #, fuzzy
 msgid "Import challenge"
 msgstr "Імпортувати виклик"
@@ -29550,7 +29549,7 @@ msgid "Import keymap"
 msgstr "Імпортувати розкладку клавіш"
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 #, fuzzy
 msgid "Import map"
 msgstr "Імпортувати мапу"
@@ -33410,10 +33409,6 @@ msgstr ""
 #, fuzzy
 msgid "Map view"
 msgstr "Вигляд мапи"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Map zip"
-msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -57413,12 +57408,12 @@ msgstr "Цей код виклику створено новішою версі�
 msgid "This challenge is a Warpath run on the hand-made map \"{mapTitle}\", and the copy installed here has no Warpath start and goal, so the challenge was not started."
 msgstr "Цей виклик – похід Шляхом війни на мапі, зробленій вручну, «{mapTitle}», а встановлена тут копія не має старту й фінішу для Шляху війни, тож виклик не почато."
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Conquest, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Conquest, and this copy of coilbox does not offer Conquest."
 msgstr ""
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Warpath, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Warpath, and this copy of coilbox does not offer Warpath."
 msgstr ""
 
 #: src/runlite/challenge.ts
@@ -62300,10 +62295,6 @@ msgstr "Шлях війни й галактичне завоювання"
 #, fuzzy
 msgid "Warpath battle"
 msgstr "Битва Шляху війни"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Warpath challenge"
-msgstr ""
 
 #: src/operations/pages/components/OperationActions.tsx
 #: src/operations/pages/components/OperationStage.tsx

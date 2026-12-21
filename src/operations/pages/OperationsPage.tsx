@@ -1,8 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, buttonVariants, cn, useDrawer } from "@picoframe/frame";
-import { open } from "@tauri-apps/plugin-dialog";
-import { Orbit, Plus } from "lucide-react";
+import { Download, Orbit, Plus } from "lucide-react";
 import {
   type ReactNode,
   useCallback,
@@ -13,14 +12,11 @@ import {
 } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { GameSwitcher } from "@/components/GameSwitcher";
-import { notify } from "@/notify/notify";
 import { BUTTON_CLASS } from "../../campaign/pages/components/CampaignStage";
 import { StageBackdrop } from "../../campaign/pages/components/StageBackdrop";
-import { challengeMode } from "../../challenge/challengeMode";
+import { heldHandmadeChallenge } from "../../conquest/handmade/heldChallenge";
 import { NewMapForm } from "../../conquest/mapEditor/NewMapForm";
-import { ConquestImportChallengeForm } from "../../conquest/pages/components/ConquestImportChallengeForm";
 import { GenerateGalaxyForm } from "../../conquest/pages/components/GenerateGalaxyForm";
-import { ImportMapForm } from "../../conquest/pages/components/ImportMapForm";
 import {
   MapExportFailureBanner,
   useMapExport,
@@ -40,7 +36,6 @@ import { offerableGames } from "../../play/gameOffer";
 import { DownloadGameButton } from "../../play/pages/components/DownloadGameButton";
 import { useGameCatalog } from "../../play/useGameCatalog";
 import { isProfileHidden } from "../../profile/hidden";
-import { ImportChallengeForm as WarpathImportChallengeForm } from "../../runlite/pages/components/ImportChallengeForm";
 import { RunSetupForm } from "../../runlite/pages/components/RunSetupForm";
 import { useAwardFinishedRuns } from "../../runlite/useAwardFinishedRuns";
 import type { ModeFilter } from "../filter";
@@ -58,7 +53,7 @@ import {
   useOperationSources,
   useShownOperations,
 } from "../useOperations";
-import { ImportMenu } from "./components/ImportMenu";
+import { ImportForm } from "./components/ImportForm";
 import {
   MapsNotListedNotice,
   SearchingGames,
@@ -154,69 +149,49 @@ export default function OperationsPage() {
       ),
     });
 
-  const openImportChallenge = (
-    kind: "conquest" | "warpath",
-    initialCode?: string,
-    hubItemId?: string,
-  ) =>
-    drawer.open({
-      title: t`Import challenge`,
-      width: "26rem",
-      content:
-        // A fresh form every time, because the last one may still be mounted
-        // and would keep the code it already ran (issue #1395).
-        kind === "conquest" ? (
-          <ConquestImportChallengeForm
-            key={nextDrawerKey()}
-            initialCode={initialCode}
-            onImported={(id) => {
-              const route = `/conquest/${encodeURIComponent(id)}`;
-              recordHubImport(hubItemId, [id], route);
-              drawer.close();
-              navigate(route);
-            }}
-          />
-        ) : (
-          <WarpathImportChallengeForm
-            key={nextDrawerKey()}
-            initialCode={initialCode}
-            onImported={(id) => {
-              const route = `/warpath/${encodeURIComponent(id)}`;
-              recordHubImport(hubItemId, [id], route);
-              drawer.close();
-              navigate(route);
-            }}
-          />
-        ),
-    });
+  // The page with this card selected. It is there whichever mode is hidden.
+  const selectCard = (key: string) =>
+    navigate(`/operations?${writeOpKey(new URLSearchParams(), key)}`);
 
-  // Pick a zip, then run the import in a drawer that shows how it went.
-  const importMap = async () => {
-    const zipPath = await open({
-      title: t`Import map`,
-      multiple: false,
-      filters: [{ name: t`Hand-made map`, extensions: ["zip"] }],
-    });
-    if (typeof zipPath !== "string") return;
+  // One drawer for a challenge of either mode and for a map zip. It succeeds by
+  // selecting the new card.
+  const openImport = (initialCode?: string, hubItemId?: string) =>
     drawer.open({
-      title: t`Import map`,
+      title: t`Import`,
       width: "26rem",
+      // A fresh form every time, because the last one may still be mounted and
+      // would keep the code it already ran (issue #1395).
       content: (
-        <ImportMapForm
+        <ImportForm
           key={nextDrawerKey()}
-          zipPath={zipPath}
-          onClose={() => drawer.close()}
-          onOpenMap={(id) => {
+          hidden={hidden}
+          initialCode={initialCode}
+          onImported={(mode, id) => {
+            // The hub keeps the page the import opened, as it did before this
+            // drawer, and those pages still answer.
+            recordHubImport(
+              hubItemId,
+              [id],
+              `/${mode}/${encodeURIComponent(id)}`,
+            );
             drawer.close();
-            // Opened on this page, which is there whichever mode is hidden.
-            navigate(
-              `/operations?${writeOpKey(new URLSearchParams(), `map:${id}`)}`,
+            // A challenge on a hand-made map starts on that map's own card.
+            selectCard(
+              mode === "warpath"
+                ? `warpath:${id}`
+                : heldHandmadeChallenge(id)
+                  ? `map:${id}`
+                  : `conquest:${id}`,
             );
           }}
+          onOpenMap={(id) => {
+            drawer.close();
+            selectCard(`map:${id}`);
+          }}
+          onClose={() => drawer.close()}
         />
       ),
     });
-  };
 
   const openNewMap = () =>
     drawer.open({
@@ -255,22 +230,7 @@ export default function OperationsPage() {
   const { code: importCode, hubItemId } = useImportParam();
   // biome-ignore lint/correctness/useExhaustiveDependencies: run once when the code arrives, not on every drawer identity change
   useEffect(() => {
-    if (!importCode) return;
-    const kind = challengeMode(importCode);
-    // A code that names no mode goes to an importer that says why it cannot
-    // read it. A code for a mode this distribution hides is refused here.
-    if (kind && hidden[kind]) {
-      void notify({
-        title:
-          kind === "conquest"
-            ? t`This challenge is for Conquest, which is not available here.`
-            : t`This challenge is for Warpath, which is not available here.`,
-        level: "warning",
-      });
-      return;
-    }
-    const importer = kind ?? (hidden.conquest ? "warpath" : "conquest");
-    openImportChallenge(importer, importCode, hubItemId);
+    if (importCode) openImport(importCode, hubItemId);
   }, [importCode]);
 
   const newOperation = (
@@ -383,16 +343,8 @@ export default function OperationsPage() {
           menuOpen={menuOpen}
           onMenuOpen={setMenuOpen}
           services={{ report: setActionError, mapExport, canEditMaps, hidden }}
-          onImportConquest={
-            hidden.conquest ? undefined : () => openImportChallenge("conquest")
-          }
-          onImportWarpath={
-            hidden.warpath ? undefined : () => openImportChallenge("warpath")
-          }
-          onImportMap={
-            hidden.conquest && hidden.warpath
-              ? undefined
-              : () => void importMap()
+          onImport={
+            hidden.conquest && hidden.warpath ? undefined : () => openImport()
           }
           setParams={setParams}
           params={params}
@@ -486,9 +438,7 @@ function Operations({
   menuOpen,
   onMenuOpen,
   services,
-  onImportConquest,
-  onImportWarpath,
-  onImportMap,
+  onImport,
   setParams,
   params,
 }: {
@@ -505,9 +455,7 @@ function Operations({
   menuOpen: boolean;
   onMenuOpen: (open: boolean) => void;
   services: Parameters<typeof OperationStage>[0]["services"];
-  onImportConquest?: () => void;
-  onImportWarpath?: () => void;
-  onImportMap?: () => void;
+  onImport?: () => void;
   setParams: ReturnType<typeof useSearchParams>[1];
   params: URLSearchParams;
 }) {
@@ -604,13 +552,16 @@ function Operations({
       )}
       <div className="relative z-10 flex flex-wrap items-center gap-2 px-6 pb-2">
         <FilterChips mode={mode} offered={offered} setParams={setParams} />
-        <div className="ml-auto">
-          <ImportMenu
-            onConquestChallenge={onImportConquest}
-            onWarpathChallenge={onImportWarpath}
-            onMap={onImportMap}
-          />
-        </div>
+        {onImport && (
+          <Button
+            variant="outline"
+            className="h-9 rounded-full bg-background/65 px-4"
+            onClick={onImport}
+          >
+            <Download className="mr-1.5 size-4" aria-hidden />
+            <Trans>Import</Trans>
+          </Button>
+        )}
       </div>
       {searching && (
         <div className="relative z-10 px-6 pb-2">

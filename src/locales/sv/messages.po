@@ -18145,7 +18145,7 @@ msgstr "Coilbox kan inte avgöra om de här spelen också läser in den: {0}"
 msgid "Coilbox cannot write {label} into the game's own file"
 msgstr "Coilbox kan inte skriva {label} till spelets egen fil"
 
-#: src/challenge/ImportChallengeForm.tsx
+#: src/challenge/pickChallengeFile.ts
 #: src/conquest/pages/components/ConquestShare.tsx
 #: src/runlite/pages/components/RunShare.tsx
 #, fuzzy
@@ -19531,10 +19531,6 @@ msgstr "Erövring"
 #, fuzzy
 msgid "Conquest battle"
 msgstr "Erövringsstrid"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Conquest challenge"
-msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -27877,7 +27873,7 @@ msgstr "Lämna över dem"
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/components/MapExport.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 #, fuzzy
 msgid "Hand-made map"
 msgstr "Handgjord karta"
@@ -29417,7 +29413,7 @@ msgstr "Volym för träffljud (under vatten)"
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
-#: src/operations/pages/components/ImportMenu.tsx
+#: src/operations/pages/OperationsPage.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ScenarioImportButton.tsx
@@ -29461,6 +29457,10 @@ msgstr "Importera en ritning"
 #, fuzzy
 msgid "Import a clip"
 msgstr "Importera ett klipp"
+
+#: src/operations/pages/components/ImportForm.tsx
+msgid "Import a map zip…"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -29522,8 +29522,7 @@ msgid "Import captions"
 msgstr ""
 
 #: src/challenge/ChallengeCodeInput.tsx
-#: src/challenge/ImportChallengeForm.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/challenge/pickChallengeFile.ts
 #, fuzzy
 msgid "Import challenge"
 msgstr "Importera utmaning"
@@ -29559,7 +29558,7 @@ msgid "Import keymap"
 msgstr "Importera tangentuppsättning"
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 #, fuzzy
 msgid "Import map"
 msgstr "Importera karta"
@@ -33421,10 +33420,6 @@ msgstr ""
 #, fuzzy
 msgid "Map view"
 msgstr "Kartvy"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Map zip"
-msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -57443,12 +57438,12 @@ msgstr "Den här utmaningskoden skapades av en nyare version av coilbox."
 msgid "This challenge is a Warpath run on the hand-made map \"{mapTitle}\", and the copy installed here has no Warpath start and goal, so the challenge was not started."
 msgstr "Den här utmaningen är en Krigsstigen-räd på den handgjorda kartan ”{mapTitle}”, och kopian som är installerad här har ingen start och inget mål för Krigsstigen, så utmaningen startades inte."
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Conquest, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Conquest, and this copy of coilbox does not offer Conquest."
 msgstr ""
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Warpath, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Warpath, and this copy of coilbox does not offer Warpath."
 msgstr ""
 
 #: src/runlite/challenge.ts
@@ -62331,10 +62326,6 @@ msgstr "Krigsstigen och galaktisk erövring"
 #, fuzzy
 msgid "Warpath battle"
 msgstr "Krigsstigen-strid"
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Warpath challenge"
-msgstr ""
 
 #: src/operations/pages/components/OperationActions.tsx
 #: src/operations/pages/components/OperationStage.tsx

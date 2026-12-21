@@ -15057,7 +15057,7 @@ msgstr ""
 msgid "Coilbox cannot write {label} into the game's own file"
 msgstr ""
 
-#: src/challenge/ImportChallengeForm.tsx
+#: src/challenge/pickChallengeFile.ts
 #: src/conquest/pages/components/ConquestShare.tsx
 #: src/runlite/pages/components/RunShare.tsx
 msgid "Coilbox challenge"
@@ -16197,10 +16197,6 @@ msgstr ""
 
 #: src/play/PlayProvider.tsx
 msgid "Conquest battle"
-msgstr ""
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Conquest challenge"
 msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
@@ -23147,7 +23143,7 @@ msgstr ""
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/components/MapExport.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 msgid "Hand-made map"
 msgstr ""
 
@@ -24429,7 +24425,7 @@ msgstr ""
 #: src/hub/pages/ItemPage.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
-#: src/operations/pages/components/ImportMenu.tsx
+#: src/operations/pages/OperationsPage.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ScenarioImportButton.tsx
@@ -24464,6 +24460,10 @@ msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "Import a clip"
+msgstr ""
+
+#: src/operations/pages/components/ImportForm.tsx
+msgid "Import a map zip…"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -24515,8 +24515,7 @@ msgid "Import captions"
 msgstr ""
 
 #: src/challenge/ChallengeCodeInput.tsx
-#: src/challenge/ImportChallengeForm.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/challenge/pickChallengeFile.ts
 msgid "Import challenge"
 msgstr ""
 
@@ -24546,7 +24545,7 @@ msgid "Import keymap"
 msgstr ""
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
-#: src/operations/pages/OperationsPage.tsx
+#: src/operations/pages/components/ImportForm.tsx
 msgid "Import map"
 msgstr ""
 
@@ -27747,10 +27746,6 @@ msgstr ""
 
 #: src/content/pages/components/ReplayMapCard.tsx
 msgid "Map view"
-msgstr ""
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Map zip"
 msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
@@ -47705,12 +47700,12 @@ msgstr ""
 msgid "This challenge is a Warpath run on the hand-made map \"{mapTitle}\", and the copy installed here has no Warpath start and goal, so the challenge was not started."
 msgstr ""
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Conquest, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Conquest, and this copy of coilbox does not offer Conquest."
 msgstr ""
 
-#: src/operations/pages/OperationsPage.tsx
-msgid "This challenge is for Warpath, which is not available here."
+#: src/operations/pages/components/ImportForm.tsx
+msgid "This challenge is for Warpath, and this copy of coilbox does not offer Warpath."
 msgstr ""
 
 #: src/runlite/challenge.ts
@@ -51766,10 +51761,6 @@ msgstr ""
 
 #: src/play/PlayProvider.tsx
 msgid "Warpath battle"
-msgstr ""
-
-#: src/operations/pages/components/ImportMenu.tsx
-msgid "Warpath challenge"
 msgstr ""
 
 #: src/operations/pages/components/OperationActions.tsx
