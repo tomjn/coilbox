@@ -546,13 +546,13 @@ describe("the map editor on the Conquest hub", () => {
     expect(edit.getAttribute("href")).toBe("/map-editor/sample-two-shores");
     expect(screen.queryByRole("link", { name: "Edit Bundled One" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Edit Carried One" })).toBeNull();
-    expect(screen.getByRole("button", { name: /New map/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Custom map/ })).toBeTruthy();
   });
 
-  it("offers neither New map nor Edit when the profile hides the editor", () => {
+  it("offers neither Custom map nor Edit when the profile hides the editor", () => {
     h.hidden = ["conquest.mapEditor"];
     renderIn(<ConquestListPage />);
     expect(screen.queryByRole("link", { name: "Edit Two Shores" })).toBeNull();
-    expect(screen.queryByRole("button", { name: /New map/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Custom map/ })).toBeNull();
   });
 });
