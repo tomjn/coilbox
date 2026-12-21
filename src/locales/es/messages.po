@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Juego: <0>{onlyGameName}</0>"
+msgstr ""
 "POT-Creation-Date: 2026-10-18 22:10+0100\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"

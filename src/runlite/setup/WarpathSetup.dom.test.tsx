@@ -707,7 +707,7 @@ describe("New operation, warpath and the other choices (issue #3638)", () => {
       KEY,
       JSON.stringify({ loadout: "air", ascension: 2, side: "Core" }),
     );
-    hoisted.sides = [{ name: "Arm" }];
+    hoisted.sides = [{ name: "Arm" }, { name: "Bot" }];
     // Balanced Annihilation has no unlocks, and no side called Core.
     show(meta);
     expect(screen.queryByText("Loadout")).toBeNull();
@@ -740,5 +740,19 @@ describe("New operation, warpath and the other choices (issue #3638)", () => {
       expect(styleSelect().value).toBe("galaxy");
       expect(isOn("standard")).toBe(true);
     }
+  });
+});
+
+describe("New operation, warpath and the faction choice", () => {
+  it("offers no faction choice when the game has one side, and a choice when it has two", () => {
+    hoisted.maps = [{ name: "Comet Catcher Remake", width: 16, height: 16 }];
+    hoisted.sides = [{ name: "Robots" }];
+    show(emptyMeta);
+    expect(screen.queryByText("Faction / side")).toBeNull();
+    cleanup();
+    hoisted.sides = [{ name: "Arm" }, { name: "Core" }];
+    show(emptyMeta);
+    expect(screen.getByText("Faction / side")).toBeTruthy();
+    hoisted.maps = [];
   });
 });

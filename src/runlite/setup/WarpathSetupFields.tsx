@@ -86,7 +86,9 @@ export function WarpathSetupFields({
         <BrandingScreenshots shots={brandingEntry.screenshots} />
       ) : null}
 
-      {(sides.length > 0 || gameLoading) && (
+      {/* With one side there is nothing to choose, and it is still the side the
+          run is made for. */}
+      {(sides.length > 1 || gameLoading) && (
         <Field label={t`Faction / side`}>
           {gameLoading ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
