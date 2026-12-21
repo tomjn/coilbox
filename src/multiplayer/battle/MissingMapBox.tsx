@@ -155,6 +155,11 @@ export function MissingMapBox({
             </Trans>
           </span>
         )}
+        {mapDl.waitingForServer && (
+          <span className="text-xs">
+            <Trans>The server is making this map.</Trans>
+          </span>
+        )}
         {mapDl.status === "active" ? (
           progress ? (
             <QueueProgress item={mapDl} className="w-full" />

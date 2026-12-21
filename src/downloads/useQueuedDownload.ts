@@ -42,6 +42,8 @@ export interface QueuedDownload {
   completed: boolean;
   /** Waiting for a slot, or downloading right now. */
   busy: boolean;
+  /** Waiting for the lobby server to build the map (issue #6341). */
+  waitingForServer: boolean;
 }
 
 /**
@@ -99,5 +101,6 @@ export function useQueuedDownload(input?: EnqueueInput | null): QueuedDownload {
     error: item?.error ?? (identity ? failureFor(identity) : null),
     completed: identity ? completedFor(identity) : false,
     busy: item?.status === "queued" || item?.status === "active",
+    waitingForServer: item?.status === "active" && item.waiting === true,
   };
 }

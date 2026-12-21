@@ -56102,6 +56102,10 @@ msgstr "Сервер не повідомив результат вчасно. П
 msgid "The server has not sent its queues yet."
 msgstr "Сервер ще не надіслав свої черги."
 
+#: src/multiplayer/battle/MissingMapBox.tsx
+msgid "The server is making this map."
+msgstr ""
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "The server no longer accepts your sign-in. Log in again from the topbar to sign in with your browser."
