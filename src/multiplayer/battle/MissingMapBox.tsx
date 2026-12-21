@@ -15,6 +15,7 @@ import {
 } from "@/hub/assets/NotInstalledStripes";
 import type { MapPicture } from "@/hub/assets/picture";
 import { useMapPictureRung } from "@/hub/assets/useMapPicture";
+import { useMapServiceUrl } from "@/lobby-servers/mapService";
 import { AUTO_DOWNLOAD_ON_JOIN_KEY, useAutoDownload } from "./autoDownload";
 import type { ContentPresence } from "./useBattleRoom";
 
@@ -26,12 +27,19 @@ import type { ContentPresence } from "./useBattleRoom";
  */
 export function MissingMapBox({
   battleId,
+  serverKey,
   mapName,
   onRescan,
   picture,
 }: {
   /** The joined battle's id, to key the auto-download once per (battle, map). */
   battleId: number;
+  /**
+   * The connection the battle is on. Its server's map service, when it has
+   * one, is tried for the map after the other sources (issue #6339). A map in a
+   * room on another server never reaches this server's service.
+   */
+  serverKey: string | null;
   mapName: string;
   onRescan: () => Promise<ContentPresence>;
   /**
@@ -51,10 +59,15 @@ export function MissingMapBox({
   const writePath = useWriteRootPath("maps");
   const { active, queued } = useDownloadQueue();
   const [autoEnabled] = useSetting<boolean>(AUTO_DOWNLOAD_ON_JOIN_KEY, true);
+  const mapServiceUrl = useMapServiceUrl(serverKey);
   const mapDl = useQueuedDownload({
     kind: "mapAnySource",
     label: t`Map: ${mapName}`,
-    args: { mapName, writePath },
+    args: {
+      mapName,
+      writePath,
+      ...(mapServiceUrl ? { mapServiceUrl } : {}),
+    },
   });
   const [rescanning, setRescanning] = useState(false);
   const [rescanFailure, setRescanFailure] = useState<string | null>(null);

@@ -30778,6 +30778,7 @@ msgstr ""
 msgid "No preview for this file type ({fileSize})."
 msgstr ""
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/content/pages/components/states.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 msgid "No problems"
@@ -30787,6 +30788,7 @@ msgstr ""
 msgid "No problems found"
 msgstr ""
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 msgid "No problems."
 msgstr ""
@@ -35424,7 +35426,7 @@ msgstr ""
 msgid "Private note, only visible to you…"
 msgstr ""
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 msgid "Problems"
@@ -35460,6 +35462,10 @@ msgstr ""
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "Problems with this unit's weapons"
+msgstr ""
+
+#: src/conquest/mapEditor/ProblemsButton.tsx
+msgid "Problems: {count}"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -40201,6 +40207,10 @@ msgstr ""
 
 #: src/multiplayer/chat/FriendRow.tsx
 msgid "Server friend"
+msgstr ""
+
+#: src/downloads/activityRows.ts
+msgid "Server map service"
 msgstr ""
 
 #: src/multiplayer/ServerMessageBoxDialog.tsx

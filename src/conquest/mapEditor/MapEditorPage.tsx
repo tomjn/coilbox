@@ -44,6 +44,7 @@ import {
   type StageSelection,
   type StageTool,
 } from "./MapStage";
+import { ProblemsButton } from "./ProblemsButton";
 import { useMapEditing } from "./useMapEditing";
 
 const BACK = "/conquest";
@@ -306,6 +307,13 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
         actions={
           <>
             <SaveStatus state={editing.save} onRetry={editing.retry} />
+            <ProblemsButton
+              problems={problems}
+              locations={locationIds}
+              onSelect={(location) =>
+                setSelection({ kind: "location", id: location })
+              }
+            />
             <Button
               type="button"
               size="icon"
@@ -397,23 +405,6 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
             />
           ) : (
             <MapSettings id={id} editing={editing} />
-          )}
-          {problems.length > 0 && (
-            <section
-              className="flex flex-col gap-2"
-              aria-labelledby="map-problems"
-            >
-              <h2 id="map-problems" className="text-sm font-semibold">
-                <Trans>Problems</Trans>
-              </h2>
-              <MapErrorList
-                errors={problems}
-                locations={locationIds}
-                onSelect={(location) =>
-                  setSelection({ kind: "location", id: location })
-                }
-              />
-            </section>
           )}
         </aside>
       </div>

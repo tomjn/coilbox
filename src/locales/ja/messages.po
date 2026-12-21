@@ -37115,6 +37115,7 @@ msgstr "このファイルのプレビューはありません（{fileSize}）�
 msgid "No preview for this file type ({fileSize})."
 msgstr "このファイル形式のプレビューはありません（{fileSize}）。"
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/content/pages/components/states.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -37126,6 +37127,7 @@ msgstr "問題なし"
 msgid "No problems found"
 msgstr "問題は見つかりませんでした"
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "No problems."
@@ -42750,7 +42752,7 @@ msgstr "プライベートメモ"
 msgid "Private note, only visible to you…"
 msgstr "自分だけに表示されるプライベートメモ…"
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -42796,6 +42798,10 @@ msgstr "このユニットの問題：{shownCount}"
 #, fuzzy
 msgid "Problems with this unit's weapons"
 msgstr "このユニットの武器の問題"
+
+#: src/conquest/mapEditor/ProblemsButton.tsx
+msgid "Problems: {count}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -48501,6 +48507,10 @@ msgstr ""
 #, fuzzy
 msgid "Server friend"
 msgstr "サーバーのフレンド"
+
+#: src/downloads/activityRows.ts
+msgid "Server map service"
+msgstr ""
 
 #: src/multiplayer/ServerMessageBoxDialog.tsx
 #: src/multiplayer/store.tsx

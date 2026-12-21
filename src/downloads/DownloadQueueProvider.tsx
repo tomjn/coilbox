@@ -76,7 +76,13 @@ export type EnqueueInput = (
       // browse page or a curated pack).
       kind: "mapAnySource";
       label: string;
-      args: { mapName: string; writePath?: string; startAt?: SourceStep };
+      args: {
+        mapName: string;
+        writePath?: string;
+        startAt?: SourceStep;
+        /** The signed in server's map service, tried before rapid (issue #6339). */
+        mapServiceUrl?: string;
+      };
     }
   | {
       kind: "file";

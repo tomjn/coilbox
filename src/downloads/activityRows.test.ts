@@ -120,6 +120,39 @@ describe("retry", () => {
     expect(retryInput(file, { source: "url", mirror: null })).toBeNull();
   });
 
+  it("keeps the server's map service on a map retried from the next source", () => {
+    const next = { source: "rapid", mirror: null } as const;
+    const withService: QueueItem = {
+      ...QUEUED,
+      kind: "mapAnySource",
+      args: {
+        mapName: "Eclipse_G3_0bc8",
+        writePath: "/data",
+        mapServiceUrl: "http://eclipse.test/find",
+      },
+    };
+    expect(retryInput(withService, next)?.args).toEqual({
+      mapName: "Eclipse_G3_0bc8",
+      writePath: "/data",
+      mapServiceUrl: "http://eclipse.test/find",
+      startAt: next,
+    });
+  });
+
+  it("still reads a queued map saved before the service was kept", () => {
+    const next = { source: "rapid", mirror: null } as const;
+    const old: QueueItem = {
+      ...QUEUED,
+      kind: "mapAnySource",
+      args: { mapName: "Isis", writePath: "/data" },
+    };
+    expect(retryInput(old, next)?.args).toEqual({
+      mapName: "Isis",
+      writePath: "/data",
+      startAt: next,
+    });
+  });
+
   it("labels the button by the source it would try", () => {
     expect(retryLabel({ source: "github", mirror: null }, "game")).toBe(
       "Try GitHub",
@@ -131,5 +164,14 @@ describe("retry", () => {
       "Try pr-downloader",
     );
     expect(sourceText({ source: "url", mirror: null })).toBe("Direct");
+    expect(
+      retryLabel({ source: "server", mirror: "eclipse.test" }, "map"),
+    ).toBe("Try next mirror");
+    expect(retryLabel({ source: "server", mirror: null }, "map")).toBe(
+      "Try Server map service",
+    );
+    expect(sourceText({ source: "server", mirror: "eclipse.test" })).toBe(
+      "Server map service · eclipse.test",
+    );
   });
 });

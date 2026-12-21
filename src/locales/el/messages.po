@@ -37127,6 +37127,7 @@ msgstr "Χωρίς προεπισκόπηση για αυτό το αρχείο 
 msgid "No preview for this file type ({fileSize})."
 msgstr "Χωρίς προεπισκόπηση για αυτόν τον τύπο αρχείου ({fileSize})."
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/content/pages/components/states.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -37138,6 +37139,7 @@ msgstr "Κανένα πρόβλημα"
 msgid "No problems found"
 msgstr "Δεν βρέθηκαν προβλήματα"
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "No problems."
@@ -42767,7 +42769,7 @@ msgstr "Ιδιωτική σημείωση"
 msgid "Private note, only visible to you…"
 msgstr "Ιδιωτική σημείωση, ορατή μόνο σε εσάς…"
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -42813,6 +42815,10 @@ msgstr "Προβλήματα με αυτή τη μονάδα: {shownCount}"
 #, fuzzy
 msgid "Problems with this unit's weapons"
 msgstr "Προβλήματα με τα όπλα αυτής της μονάδας"
+
+#: src/conquest/mapEditor/ProblemsButton.tsx
+msgid "Problems: {count}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -48523,6 +48529,10 @@ msgstr ""
 #, fuzzy
 msgid "Server friend"
 msgstr "Φίλος στον διακομιστή"
+
+#: src/downloads/activityRows.ts
+msgid "Server map service"
+msgstr ""
 
 #: src/multiplayer/ServerMessageBoxDialog.tsx
 #: src/multiplayer/store.tsx

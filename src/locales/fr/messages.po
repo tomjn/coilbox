@@ -37115,6 +37115,7 @@ msgstr "Aucun aperçu pour ce fichier ({fileSize})."
 msgid "No preview for this file type ({fileSize})."
 msgstr "Aucun aperçu pour ce type de fichier ({fileSize})."
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/content/pages/components/states.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -37126,6 +37127,7 @@ msgstr "Aucun problème"
 msgid "No problems found"
 msgstr "Aucun problème trouvé"
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "No problems."
@@ -42750,7 +42752,7 @@ msgstr "Note privée"
 msgid "Private note, only visible to you…"
 msgstr "Note privée, visible uniquement par vous…"
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -42796,6 +42798,10 @@ msgstr "Problèmes avec cette unité : {shownCount}"
 #, fuzzy
 msgid "Problems with this unit's weapons"
 msgstr "Problèmes avec les armes de cette unité"
+
+#: src/conquest/mapEditor/ProblemsButton.tsx
+msgid "Problems: {count}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -48501,6 +48507,10 @@ msgstr ""
 #, fuzzy
 msgid "Server friend"
 msgstr "Ami du serveur"
+
+#: src/downloads/activityRows.ts
+msgid "Server map service"
+msgstr ""
 
 #: src/multiplayer/ServerMessageBoxDialog.tsx
 #: src/multiplayer/store.tsx
