@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useCallback } from "react";
 import { discardUnits } from "../campaign/units";
 import { createDocumentStore } from "../lib/documentStore";
+import { discardOperationPictures } from "../operations/pictures";
 import {
   runliteMetaLoad,
   runliteMetaSave,
@@ -89,6 +90,7 @@ export function useRuns() {
     if (next[id]?.units) await discardUnits({ scope: "warpath", id });
     delete next[id];
     await persist(next);
+    await discardOperationPictures(`warpath:${id}`);
   }, []);
 
   return {

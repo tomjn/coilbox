@@ -55,6 +55,10 @@ vi.mock("../../conquest/conquests", () => ({
     saveFor: h.saveFor,
   }),
   refreshGalaxies: async () => {},
+  deleteGalaxy: async (id: string) => {
+    h.calls.push(`delete-map:${id}`);
+    await h.conquestDelete();
+  },
 }));
 vi.mock("../../runlite/runs", () => ({
   useRuns: () => ({

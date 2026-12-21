@@ -17,6 +17,8 @@ import {
 const pictures = new Map<string, string | null>();
 /** How many times each key has been set, so a slow read never lands on a newer value. */
 const versions = new Map<string, number>();
+/** How many deletes each key has had, so a picture taken before one is not kept after it. */
+const deletes = new Map<string, number>();
 const listeners = new Map<string, Set<() => void>>();
 const reading = new Set<string>();
 
@@ -86,8 +88,35 @@ export async function saveOperationPicture(
   publish(key, picture);
 }
 
+/**
+ * How many times a delete for `key` has started. A picture takes this before it
+ * draws and checks it before it saves, so one taken for an operation that was
+ * deleted meanwhile is not kept.
+ */
+export function deletesOf(key: string): number {
+  return deletes.get(key) ?? 0;
+}
+
 /** Delete the picture for `key`, and show none in mounted components. */
 export async function deleteOperationPicture(key: string): Promise<void> {
+  deletes.set(key, deletesOf(key) + 1);
   await operationPictureDelete({ key });
   publish(key, null);
+}
+
+/**
+ * Delete the pictures for `keys` for an action that must go on whatever
+ * happens to them. A failure is logged and never thrown, and a picture left
+ * behind is replaced the next time the map is opened and a turn is played.
+ */
+export async function discardOperationPictures(
+  ...keys: string[]
+): Promise<void> {
+  await Promise.all(
+    keys.map((key) =>
+      deleteOperationPicture(key).catch((e) =>
+        console.warn(`operations: could not delete the picture for ${key}`, e),
+      ),
+    ),
+  );
 }

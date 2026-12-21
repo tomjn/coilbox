@@ -4,10 +4,9 @@ import { Link, useNavigate } from "react-router";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { describeError } from "@/i18n/uiError";
 import { BUTTON_CLASS } from "../../../campaign/pages/components/CampaignStage";
-import { conquestDelete } from "../../../conquest/bindings";
 import { encodeConquestChallenge } from "../../../conquest/challenge";
 import {
-  refreshGalaxies,
+  deleteGalaxy,
   useConquestState,
   useGalaxies,
 } from "../../../conquest/conquests";
@@ -136,8 +135,7 @@ function ConquestActions({
       // The conquest first, so a map that cannot be deleted leaves a map to
       // start again on and not a save with no map.
       if (state) await saveFor(galaxy.id, undefined);
-      await conquestDelete({ id: galaxy.id });
-      await refreshGalaxies();
+      await deleteGalaxy(galaxy.id);
       refresh();
     } catch (e) {
       const reason = describeError(e);

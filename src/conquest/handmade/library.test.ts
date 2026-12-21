@@ -15,6 +15,11 @@ const hoisted = vi.hoisted(() => ({
   exportMap: vi.fn(),
   stageFiles: vi.fn(),
   filesRead: vi.fn(),
+  discardPictures: vi.fn(),
+}));
+
+vi.mock("../../operations/pictures", () => ({
+  discardOperationPictures: hoisted.discardPictures,
 }));
 
 vi.mock("../bindings", () => ({
@@ -643,6 +648,36 @@ describe("importing a hand-made map", () => {
     expect(again.status).toBe("imported");
   });
 
+  // Issue #6363. A picture shows the map it was taken of, not the one that
+  // replaced it.
+  it("deletes the map's picture once it is installed", async () => {
+    hoisted.stage.mockResolvedValue(staged());
+    hoisted.commit.mockResolvedValue({
+      status: "imported",
+      id: "sample-two-shores",
+    });
+    await importHandmadeMap("/tmp/map.zip", { replace: true });
+    expect(hoisted.discardPictures).toHaveBeenCalledWith(
+      "map:sample-two-shores",
+    );
+  });
+
+  it("keeps the map's picture when nothing was installed", async () => {
+    hoisted.stage.mockResolvedValue(staged());
+    hoisted.commit.mockResolvedValue({
+      status: "exists",
+      id: "sample-two-shores",
+    });
+    await importHandmadeMap("/tmp/map.zip");
+    expect(hoisted.discardPictures).not.toHaveBeenCalled();
+
+    hoisted.stage.mockResolvedValue(
+      staged({ files: ["map.json", "picture.png"] }),
+    );
+    await importHandmadeMap("/tmp/map.zip");
+    expect(hoisted.discardPictures).not.toHaveBeenCalled();
+  });
+
   it("passes on the plugin's reason when the zip is refused", async () => {
     hoisted.stage.mockRejectedValue(
       new Error('The zip holds "../x", which points outside the map folder.'),
@@ -858,6 +893,18 @@ describe("removing a hand-made map", () => {
     await expect(removeHandmadeMap("shipped")).rejects.toThrow(
       "cannot be removed",
     );
+  });
+
+  it("deletes the map's picture, and only when the map is gone", async () => {
+    await removeHandmadeMap("sample-two-shores");
+    expect(hoisted.discardPictures).toHaveBeenCalledWith(
+      "map:sample-two-shores",
+    );
+
+    hoisted.discardPictures.mockClear();
+    hoisted.remove.mockRejectedValue(new Error("cannot be removed"));
+    await expect(removeHandmadeMap("shipped")).rejects.toThrow();
+    expect(hoisted.discardPictures).not.toHaveBeenCalled();
   });
 });
 

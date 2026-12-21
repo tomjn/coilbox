@@ -5,13 +5,15 @@
  * the run were gone.
  */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   error: null as string | null,
   run: null as import("../model").RogueliteRun | null,
   units: null as unknown[] | null,
+  picture: vi.fn(),
+  handle: { capture: vi.fn() },
 }));
 
 vi.mock("@picoframe/frame", async (orig) => ({
@@ -50,7 +52,26 @@ vi.mock("../../play/gameOffer", async (orig) => ({
   ...(await orig<typeof import("../../play/gameOffer")>()),
   resolveGameDownload: () => null,
 }));
-vi.mock("../RunMapView", () => ({ RunMapView: () => null }));
+// The map hands back its way to take a picture, as it does once it is drawn.
+vi.mock("../RunMapView", async () => {
+  const { useEffect } = await import("react");
+  return {
+    RunMapView: ({
+      captureRef,
+    }: {
+      captureRef?: (handle: typeof h.handle | null) => void;
+    }) => {
+      useEffect(() => {
+        captureRef?.(h.handle);
+        return () => captureRef?.(null);
+      }, [captureRef]);
+      return null;
+    },
+  };
+});
+vi.mock("../../operations/useOperationPictureCapture", () => ({
+  useOperationPictureCapture: h.picture,
+}));
 vi.mock("./components/RunContentNotice", () => ({
   RunContentNotice: () => null,
 }));
@@ -123,6 +144,54 @@ describe("RunPage with an active run", () => {
     expect(screen.getByText("Veteran")).toBeTruthy();
     expect(screen.getByText("A2")).toBeTruthy();
     expect(screen.getByRole("img", { name: "Difficulty 3 of 5" })).toBeTruthy();
+  });
+});
+
+// Issue #6363. The run's picture is taken from the map once it is drawn, and
+// again each time the run is saved.
+describe("RunPage picture", () => {
+  const page = () => (
+    <MemoryRouter initialEntries={["/warpath/r1"]}>
+      <Routes>
+        <Route path="/warpath/:runId" element={<RunPage />} />
+      </Routes>
+    </MemoryRouter>
+  );
+  const run = (updatedAt: string) =>
+    generateRun({
+      seed: 777,
+      length: "standard",
+      difficulty: 3,
+      ascension: 0,
+      game: { shortname: "ba" },
+      factionId: "player",
+      side: "ARM",
+      skin: "galaxy",
+      maps: [{ name: "Small", size: 64 }],
+      now: updatedAt,
+    });
+
+  it("is asked for under the run's key, from the map, with the run's save time", () => {
+    h.picture.mockClear();
+    h.run = run("2026-07-18T00:00:00.000Z");
+    render(page());
+    const last = h.picture.mock.calls.at(-1);
+    expect(last).toEqual(["warpath:r1", h.handle, "2026-07-18T00:00:00.000Z"]);
+  });
+
+  it("is asked for again with a new version when a node's result is saved", () => {
+    h.picture.mockClear();
+    h.run = run("2026-07-18T00:00:00.000Z");
+    const view = render(page());
+    h.run = { ...h.run, updatedAt: "2026-07-18T00:05:00.000Z" };
+    view.rerender(page());
+    expect(h.picture.mock.calls.at(-1)?.[2]).toBe("2026-07-18T00:05:00.000Z");
+  });
+
+  it("is not asked for without a run", () => {
+    h.picture.mockClear();
+    render(page());
+    expect(h.picture.mock.calls.every(([key]) => key === null)).toBe(true);
   });
 });
 

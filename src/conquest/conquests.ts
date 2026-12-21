@@ -1,7 +1,13 @@
 import { useCallback } from "react";
 import { discardUnits } from "../campaign/units";
 import { createDocumentStore } from "../lib/documentStore";
-import { conquestList, conquestStateLoad, conquestStateSave } from "./bindings";
+import { discardOperationPictures } from "../operations/pictures";
+import {
+  conquestDelete,
+  conquestList,
+  conquestStateLoad,
+  conquestStateSave,
+} from "./bindings";
 import {
   type ConquestState,
   type ConquestStateFile,
@@ -66,6 +72,16 @@ export function getCachedGalaxy(id: string): LoadedGalaxy | undefined {
 /** Call `onChange` whenever the galaxies change. Returns the unsubscribe. */
 export const subscribeGalaxies = galaxyStore.subscribe;
 
+/**
+ * Delete a stored galaxy document and the picture of its map, then refresh the
+ * list. A picture that cannot be deleted does not fail the delete.
+ */
+export async function deleteGalaxy(id: string): Promise<void> {
+  await conquestDelete({ id });
+  await discardOperationPictures(`conquest:${id}`);
+  await refreshGalaxies();
+}
+
 /** The empty state document, matching the plugin's default. */
 const emptyStateFile: ConquestStateFile = { schemaVersion: 1, conquests: {} };
 
@@ -118,6 +134,12 @@ async function saveConquestState(
   // removed leaves the conquest to try again (issue #4518).
   if (!state && conquests[galaxyId]?.units) {
     await discardUnits({ scope: "conquest", id: galaxyId });
+  }
+  // Before the state changes, because an open map page takes a new picture of
+  // the bare map when it does, and that one must not be deleted. The id may be
+  // a generated galaxy's or a hand-made map's.
+  if (!state) {
+    await discardOperationPictures(`conquest:${galaxyId}`, `map:${galaxyId}`);
   }
   if (state) {
     conquests[galaxyId] = state;
