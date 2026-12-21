@@ -11720,6 +11720,10 @@ msgstr "Dodaj repozytorium"
 msgid "Add required campaign"
 msgstr ""
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Add save keybind Ctrl + Shift + F8"
+msgstr ""
+
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
 msgid "Add separately"
 msgstr ""
@@ -11938,6 +11942,10 @@ msgstr "Dodanie, przesunięcie, obrócenie, przełożenie lub usunięcie budynku
 #, fuzzy
 msgid "Adding, moving, turning, converting or deleting a building here gives this base a copy of its own and leaves the rest where they stand."
 msgstr "Dodanie, przesunięcie, obrócenie, przełożenie lub usunięcie budynku tutaj daje tej bazie własną kopię, a reszta zostaje bez zmian."
+
+#: src/play/pages/SavegamesPage.tsx
+msgid "Adding…"
+msgstr ""
 
 #: src/hub/pages/components/HubAddressField.tsx
 #: src/uberstress/pages/RunPage.tsx
@@ -33101,6 +33109,10 @@ msgstr ""
 msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
 msgstr "Sprawia, że BeamLaser strzela dalej podczas zmiany celu, przesuwając się po terenie zamiast się urywać."
 
+#: src/widgets/pages/CoilboxWidgets.tsx
+msgid "Makes Ctrl Shift F8 save the game, the key the engine already has for it."
+msgstr ""
+
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
 msgid "Makes the server look up its public IP address again. Battles opened afterwards advertise the new address. Battles already open must be rehosted."
@@ -42877,6 +42889,10 @@ msgstr "Szablony tego nie obejmują. Przejmij skrypt i napisz {callinNames}."
 msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder compound parts and widgets"
 msgstr "Szablony, wyzwania, paczki konfiguracyjne, scenariusze, plany budowy, projekty poprawek jednostek, części złożone kreatora jednostek i widżety"
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Press <0>Ctrl</0> <1>Shift</1> <2>F8</2> in a game to save it."
+msgstr ""
+
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
 msgid "Press a key"
@@ -47055,6 +47071,10 @@ msgstr "Zapisz GLB…"
 #, fuzzy
 msgid "Save it in Coilbox, then replace it with one of your own in Settings, Account."
 msgstr "Zapisz je w Coilbox, a potem zastąp własnym w Ustawienia, Konto."
+
+#: src/widgets/pages/CoilboxWidgets.tsx
+msgid "Save key"
+msgstr ""
 
 #: src/lego/pages/components/SaveModelPopover.tsx
 #, fuzzy

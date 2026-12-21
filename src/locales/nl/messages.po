@@ -11721,6 +11721,10 @@ msgstr "Repository toevoegen"
 msgid "Add required campaign"
 msgstr ""
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Add save keybind Ctrl + Shift + F8"
+msgstr ""
+
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
 msgid "Add separately"
 msgstr ""
@@ -11939,6 +11943,10 @@ msgstr "Een gebouw hier toevoegen, verplaatsen, draaien, omzetten of verwijderen
 #, fuzzy
 msgid "Adding, moving, turning, converting or deleting a building here gives this base a copy of its own and leaves the rest where they stand."
 msgstr "Een gebouw hier toevoegen, verplaatsen, draaien, omzetten of verwijderen, geeft deze basis een eigen kopie en laat de rest staan waar ze staan."
+
+#: src/play/pages/SavegamesPage.tsx
+msgid "Adding…"
+msgstr ""
 
 #: src/hub/pages/components/HubAddressField.tsx
 #: src/uberstress/pages/RunPage.tsx
@@ -33112,6 +33120,10 @@ msgstr ""
 msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
 msgstr "Laat een BeamLaser doorvuren tijdens het wisselen van doel, zodat hij over het terrein veegt in plaats van af te breken."
 
+#: src/widgets/pages/CoilboxWidgets.tsx
+msgid "Makes Ctrl Shift F8 save the game, the key the engine already has for it."
+msgstr ""
+
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
 msgid "Makes the server look up its public IP address again. Battles opened afterwards advertise the new address. Battles already open must be rehosted."
@@ -42893,6 +42905,10 @@ msgstr "Voorinstellingen dekken dit niet. Neem het script over en schrijf {calli
 msgid "Presets, challenges, setup packs, scenarios, blueprints, unit tweak projects, unit builder compound parts and widgets"
 msgstr "Voorinstellingen, uitdagingen, opzetpakketten, scenario’s, blauwdrukken, aanpassingsprojecten voor eenheden, samengestelde onderdelen van de eenhedenbouwer en widgets"
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Press <0>Ctrl</0> <1>Shift</1> <2>F8</2> in a game to save it."
+msgstr ""
+
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
 msgid "Press a key"
@@ -47076,6 +47092,10 @@ msgstr "GLB opslaan…"
 #, fuzzy
 msgid "Save it in Coilbox, then replace it with one of your own in Settings, Account."
 msgstr "Bewaar het in Coilbox en vervang het daarna door een eigen wachtwoord in Instellingen, Account."
+
+#: src/widgets/pages/CoilboxWidgets.tsx
+msgid "Save key"
+msgstr ""
 
 #: src/lego/pages/components/SaveModelPopover.tsx
 #, fuzzy

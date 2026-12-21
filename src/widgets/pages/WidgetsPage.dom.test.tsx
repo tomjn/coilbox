@@ -394,7 +394,7 @@ describe("WidgetsPage", () => {
     page();
     // The closed section says updates are waiting, here for every widget.
     const trigger = screen.getByRole("button", { name: /Coilbox widgets/ });
-    await waitFor(() => expect(trigger.textContent).toContain("3 updates"));
+    await waitFor(() => expect(trigger.textContent).toContain("4 updates"));
     expect(screen.queryByRole("listitem", { name: "Skeleton" })).toBeNull();
     openCoilbox();
     const row = within(

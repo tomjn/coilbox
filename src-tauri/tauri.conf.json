@@ -41,6 +41,7 @@
       "../lua/blueprint-widget": "blueprint-widget",
       "../lua/skeleton-widget": "skeleton-widget",
       "../lua/xray-widget": "xray-widget",
+      "../lua/save-widget": "save-widget",
       "../lua/GAME-NOTICE.md": "coilbox-licence/NOTICE.md",
       "../LICENSE": "coilbox-licence/LICENSE-MIT",
       "../lua/COPYING": "coilbox-licence/COPYING"
