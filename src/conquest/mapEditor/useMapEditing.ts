@@ -204,6 +204,10 @@ export function useMapEditing(
       },
       onQueued: () => setSave({ kind: "saving" }),
       onWritten: async (written) => {
+        // The first save of a visit deletes the picture at once, so a map page
+        // opened straight after leaving does not find a picture of the old map.
+        // Leaving deletes it once more, after the last save.
+        if (!wrote.current) void discardOperationPictures(`map:${id}`);
         wrote.current = true;
         setError(null);
         setSave(

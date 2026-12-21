@@ -8,7 +8,11 @@
 import { useEffect, useRef } from "react";
 import { operationPictureRead } from "../conquest/bindings";
 import type { GalaxyCapture } from "../conquest/galaxy3d/GalaxyView";
-import { saveOperationPicture } from "./pictures";
+import {
+  deleteOperationPicture,
+  deletesOf,
+  saveOperationPicture,
+} from "./pictures";
 
 /**
  * The size asked of the map view. A card shows the picture at a few hundred
@@ -39,6 +43,11 @@ function toDataUri(blob: Blob): Promise<string> {
 /**
  * Take and keep one picture. It never rejects, and says whether the picture is
  * as it should be: kept, or not needed.
+ *
+ * Taking one takes time, and the operation can be deleted in the meantime,
+ * for example a finished run cleared while its last picture is drawn. A picture
+ * saved after that delete would stay for good, so it is not saved, or is
+ * deleted again if the delete came while it was saving.
  */
 async function take({ key, capture, onlyIfMissing }: Job): Promise<boolean> {
   try {
@@ -46,8 +55,15 @@ async function take({ key, capture, onlyIfMissing }: Job): Promise<boolean> {
       const { picture } = await operationPictureRead({ key });
       if (picture) return true;
     }
+    const deletes = deletesOf(key);
     const blob = await capture.capture(PICTURE_WIDTH, PICTURE_HEIGHT);
-    await saveOperationPicture(key, await toDataUri(blob));
+    const image = await toDataUri(blob);
+    if (deletesOf(key) !== deletes) return false;
+    await saveOperationPicture(key, image);
+    if (deletesOf(key) !== deletes) {
+      await deleteOperationPicture(key);
+      return false;
+    }
     return true;
   } catch (e) {
     console.warn(`operations: no picture for ${key}`, e);

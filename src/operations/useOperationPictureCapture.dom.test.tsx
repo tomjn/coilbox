@@ -261,6 +261,68 @@ describe("useOperationPictureCapture", () => {
   });
 });
 
+describe("an operation deleted while its picture is taken", () => {
+  beforeEach(() => {
+    hoisted.remove.mockImplementation(async ({ key }: { key: string }) => {
+      hoisted.files.delete(key);
+      return {};
+    });
+  });
+
+  it("is not given the picture when the delete came before the save", async () => {
+    const { discardOperationPictures } = await import("./pictures");
+    const held = heldCapture();
+    await mount({ keyed: "warpath:r9", capture: held.capture, version: "a" });
+    await waitFor(() => expect(held.capture.capture).toHaveBeenCalledTimes(1));
+    await discardOperationPictures("warpath:r9");
+    held.release();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    const saved = hoisted.save.mock.calls.filter(
+      ([call]) => call.key === "warpath:r9",
+    );
+    expect(saved).toHaveLength(0);
+    expect(hoisted.files.has("warpath:r9")).toBe(false);
+  });
+
+  it("is not left with the picture when the delete came during the save", async () => {
+    const { discardOperationPictures } = await import("./pictures");
+    let finishSave: () => void = () => {};
+    const stored = hoisted.save.getMockImplementation();
+    hoisted.save.mockImplementation(async (call: { key: string }) => {
+      if (call.key !== "warpath:r8") return stored?.(call);
+      await new Promise<void>((resolve) => {
+        finishSave = resolve;
+      });
+      hoisted.files.set(call.key, "data:image/jpeg;base64,late");
+      return {};
+    });
+    await mount({
+      keyed: "warpath:r8",
+      capture: fakeCapture(),
+      version: "a",
+    });
+    await waitFor(() =>
+      expect(
+        hoisted.save.mock.calls.some(([call]) => call.key === "warpath:r8"),
+      ).toBe(true),
+    );
+    await discardOperationPictures("warpath:r8");
+    finishSave();
+    const removes = () =>
+      hoisted.remove.mock.calls.filter(([call]) => call.key === "warpath:r8");
+    await waitFor(() => expect(removes()).toHaveLength(2));
+    expect(hoisted.files.has("warpath:r8")).toBe(false);
+  });
+
+  it("keeps a picture taken for an operation nobody deleted", async () => {
+    const { discardOperationPictures } = await import("./pictures");
+    await discardOperationPictures("warpath:other");
+    await mount({ keyed: "warpath:r7", capture: fakeCapture(), version: "a" });
+    await waitFor(() => expect(hoisted.files.has("warpath:r7")).toBe(true));
+  });
+});
+
 describe("discardOperationPictures", () => {
   it("deletes each key, and a delete that fails does not reject", async () => {
     vi.resetModules();

@@ -141,6 +141,8 @@ vi.mock("../bindings", async (orig) => ({
 }));
 vi.mock("../../operations/pictures", () => ({
   saveOperationPicture: h.savePicture,
+  deleteOperationPicture: vi.fn(),
+  deletesOf: () => 0,
   discardOperationPictures: vi.fn(),
 }));
 vi.mock("../useUnlocks", () => ({
