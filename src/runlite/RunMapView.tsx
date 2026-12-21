@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { type Ref, useMemo } from "react";
+import { type Ref, useEffect, useMemo } from "react";
 import {
   type GalaxyCapture,
   GalaxyView,
@@ -73,6 +73,8 @@ export function RunMapView({
   handmadeMap,
   captureRef,
   inert,
+  paused,
+  onLandError,
   className,
 }: {
   run: RogueliteRun;
@@ -90,6 +92,10 @@ export function RunMapView({
   captureRef?: Ref<GalaxyCapture>;
   /** Nothing on the map can be hovered or picked, as in a preview. */
   inert?: boolean;
+  /** Draws no frames of its own. A picture asked of `captureRef` still draws. */
+  paused?: boolean;
+  /** Called with why when the land of a map run could not be built. */
+  onLandError?: (message: string) => void;
   className?: string;
 }) {
   // The map a land run crosses, built again from the run's settings, and which
@@ -228,6 +234,9 @@ export function RunMapView({
   const yieldToGame = useYieldToGame();
 
   const landError = terrain.error;
+  useEffect(() => {
+    if (landError) onLandError?.(landError);
+  }, [landError, onLandError]);
   if (handmadeMap?.loading) return <div className={className} />;
   if (terrain.pending) {
     return <MapLoading label={t`Building the land…`} className={className} />;
@@ -260,7 +269,7 @@ export function RunMapView({
       selectedId={toView(selectedId)}
       onSelect={onViewSelect}
       focusNodeId={toView(focusId)}
-      paused={yieldToGame}
+      paused={paused || yieldToGame}
       terrainPixels={terrain.pixels}
       spaceMaps={spaceMaps}
       modelSources={modelSources}

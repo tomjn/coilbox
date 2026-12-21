@@ -131,6 +131,10 @@ vi.mock("../../runlite/useAwardFinishedRuns", () => ({
 }));
 vi.mock("../../hub/imports", () => ({ useRecordHubImport: () => h.recordHub }));
 vi.mock("../../general/display", () => ({ useReduceMotion: () => true }));
+// These tests are about the page, not the pictures it takes (issue #6367).
+vi.mock("../useMissingPictures", () => ({
+  useMissingPictures: () => ({ current: null, done: () => {} }),
+}));
 vi.mock("../useOperationArt", () => ({
   useOperationArt: () => ({
     from: "cover",
