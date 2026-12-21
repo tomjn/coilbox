@@ -827,12 +827,14 @@ fn copy_model(
 
 /// True when `name` is a path inside a map folder: relative, `/` separated,
 /// with no empty or `..` step. Mirrors `isFolderFile` in
-/// `src/conquest/handmade/manifest.ts`.
+/// `src/conquest/handmade/manifest.ts`, and also refuses a `:` in any step,
+/// which on Windows names a drive or a hidden stream of a file.
 fn is_folder_file(name: &str) -> bool {
     !(name.is_empty()
         || name.starts_with('/')
         || name.contains('\\')
         || name.contains('\0')
+        || name.contains(':')
         || has_scheme(name)
         || name
             .split('/')
@@ -2319,6 +2321,7 @@ mod tests {
             "__MACOSX/picture.png",
             "missing.png",
             "picture.png/",
+            "models/a:b.png",
         ] {
             let err = export_files(&map, &names(&[name]), SMALL).unwrap_err();
             assert_eq!(err, format!("Not a file in the map folder: {name}"));
@@ -2565,6 +2568,8 @@ mod tests {
             "a\0.png",
             "models./b.png",
             "models /b.png",
+            "models/a:b.png",
+            "models/b.png:hidden.png",
         ] {
             let files = carried(&[("map.json", manifest_uri()), (name, png.clone())]);
             let err = stage_files(&files, &d.staging, SMALL).unwrap_err();
@@ -2697,5 +2702,15 @@ mod tests {
             read_files(&d.maps, "two-shores", &[], tiny).unwrap_err(),
             OVER_LIMITS
         );
+    }
+
+    #[test]
+    fn remove_file_refuses_a_colon_in_a_nested_step() {
+        let d = dirs();
+        let map = new_map(&d);
+        put(&map, "models/a.png", b"png");
+        let err = remove_file(&d.maps, "two-shores", "models/a.png:stream").unwrap_err();
+        assert!(err.contains("Not a file in the map folder"), "{err}");
+        assert!(map.join("models/a.png").is_file());
     }
 }
