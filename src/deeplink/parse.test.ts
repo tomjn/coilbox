@@ -558,6 +558,20 @@ describe("openScreenRoute", () => {
   it("returns the static route for an idless screen", () => {
     expect(openScreenRoute({ screen: "battles" })).toBe("/battles");
   });
+
+  // Issue #6365. Conquest and Warpath are filters on Operations now, and the
+  // two names are still read.
+  it("opens Operations for screen=operations, with a filter for conquest and warpath", () => {
+    const route = (screen: string) => {
+      const parsed = parseDeepLink(`coilbox://open?screen=${screen}`);
+      if (parsed.kind !== "open")
+        throw new Error(`not an open link: ${screen}`);
+      return openScreenRoute(parsed);
+    };
+    expect(route("operations")).toBe("/operations");
+    expect(route("conquest")).toBe("/operations?mode=conquest");
+    expect(route("warpath")).toBe("/operations?mode=warpath");
+  });
 });
 
 describe("battlePasswordProblem", () => {

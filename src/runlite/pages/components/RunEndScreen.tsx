@@ -56,7 +56,7 @@ export function RunEndScreen({
             </div>
           ))}
         </dl>
-        <Link to="/warpath" className="w-full">
+        <Link to="/operations" className="w-full">
           <Button onClick={onClear} className="w-full">
             <Trans>Back to warpath hub</Trans>
           </Button>

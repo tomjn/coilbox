@@ -40410,6 +40410,10 @@ msgstr "前回開いていたもの"
 msgid "Open link"
 msgstr "リンクを開く"
 
+#: src/deeplink/actions.ts
+msgid "Open Operations."
+msgstr ""
+
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
 msgid "Open or drop a .bos to compile, or a .cob to read back."
@@ -40663,6 +40667,7 @@ msgstr "{bots} で開始します。"
 msgid "Operation"
 msgstr "操作"
 
+#: src/conquest/index.ts
 #: src/operations/index.ts
 #: src/operations/pages/components/OperationShelf.tsx
 #: src/operations/pages/components/OperationStage.tsx

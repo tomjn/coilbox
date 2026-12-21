@@ -44,6 +44,7 @@ import type { LegoProject } from "../../lego/model";
 import { assetUrl } from "../../lib/assetUrl";
 import { playableMediaUrl } from "../../lib/mediaStream";
 import { discardOperationPictures } from "../../operations/pictures";
+import { useRememberOpenedOperation } from "../../operations/returnTo";
 import { useOperationPictureCapture } from "../../operations/useOperationPictureCapture";
 import { usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
@@ -158,7 +159,7 @@ function NotOpened({
       {error && <ErrorBanner message={error} />}
       <EmptyState label={label} />
       {children}
-      <Link to="/conquest" className="text-sm text-primary hover:underline">
+      <Link to="/operations" className="text-sm text-primary hover:underline">
         <Trans>Back to Conquest</Trans>
       </Link>
     </div>
@@ -551,8 +552,15 @@ function GalaxyScreen({
   // each time the conquest or the map changes. Nothing is taken until the saved
   // conquest has loaded, or the first look would be at a conquest that is not
   // there yet.
+  const operationKey = loading
+    ? null
+    : handmade
+      ? `map:${galaxy.id}`
+      : `conquest:${galaxy.id}`;
+  // The Operations crumb above this page lands on this card.
+  useRememberOpenedOperation(operationKey);
   useOperationPictureCapture(
-    loading ? null : handmade ? `map:${galaxy.id}` : `conquest:${galaxy.id}`,
+    operationKey,
     mapPicture,
     `${galaxy.updatedAt}|${state?.updatedAt ?? ""}|${state?.status ?? ""}`,
   );
@@ -801,7 +809,7 @@ function GalaxyScreen({
           {/* Back to Conquest — arrow only, its own card. */}
           <BracketFrame className="pointer-events-auto flex items-stretch">
             <Link
-              to="/conquest"
+              to="/operations"
               aria-label={t`Conquest`}
               className="flex items-center justify-center px-3 text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -1589,7 +1597,7 @@ function EndScreen({
           <Button onClick={onRestart}>
             <Trans>Start again</Trans>
           </Button>
-          <Link to="/conquest">
+          <Link to="/operations">
             <Button variant="outline">
               <Trans>Back to Conquest</Trans>
             </Button>

@@ -29,12 +29,23 @@ const runlitePlugin: FramePlugin = {
       }),
     },
     {
+      // The map moved under Operations (#6365). A bookmark or a link already
+      // shared keeps its query string, such as the `?node=` a replay link adds.
       path: "warpath/:runId",
+      lazy: async () => ({
+        default: makeLegacyRedirect("/operations/warpath/:runId"),
+      }),
+    },
+    {
+      path: "operations/warpath/:runId",
       // The node map is drawn over the same starfield the conquest galaxy uses,
       // so it holds the dark ramp whatever theme the player picked (#1809). The
       // list route above is an ordinary page and keeps their theme.
       appearance: "dark",
       lazy: gateProfileHidden("runlite.list", () => import("./pages/RunPage")),
+      // The `warpath` segment has no page of its own, so the crumb covers it
+      // and the trail reads Operations, then the run's name (#6395).
+      crumbSpan: 2,
       crumb: (c) =>
         (c.params.runId && getCachedRun(c.params.runId)?.name) || t`Warpath`,
       // The run loads after the bar first draws, and its name is the crumb.

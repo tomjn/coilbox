@@ -4,7 +4,13 @@
  * The rest of the backdrop is tested through the Campaigns page.
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ reduceMotion: false }));
@@ -54,6 +60,36 @@ describe("a map with no picture", () => {
     view.rerender(<StageBackdrop picture={missing} />);
     expect(layers()).toHaveLength(1);
     expect(layers()[0].querySelector("svg")).toBeTruthy();
+  });
+});
+
+describe("a window where no animation ends", () => {
+  it("leaves one layer showing the selected picture", () => {
+    vi.useFakeTimers();
+    try {
+      const view = render(<StageBackdrop picture={art} />);
+      view.rerender(<StageBackdrop picture={missing} />);
+      view.rerender(
+        <StageBackdrop
+          picture={{
+            key: "d",
+            art: { from: "cover", url: "d.png", video: false },
+          }}
+        />,
+      );
+      fireEvent.load(
+        layers()[layers().length - 1].querySelector("img") as Element,
+      );
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(layers()).toHaveLength(1);
+      expect(layers()[0].querySelector("img")?.getAttribute("src")).toBe(
+        "d.png",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

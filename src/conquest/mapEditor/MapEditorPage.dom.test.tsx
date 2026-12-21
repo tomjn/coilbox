@@ -16,7 +16,13 @@ import {
   within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HandmadeMapItem } from "../bindings";
 import { manifestToJson, type ResolvedManifest } from "../handmade/manifest";
@@ -1613,6 +1619,12 @@ describe("placed models", () => {
   });
 });
 
+// The address Back arrives at, query string included.
+function LandedOn() {
+  const { pathname, search } = useLocation();
+  return <p>{`Landed on ${pathname}${search}`}</p>;
+}
+
 describe("opened from a campaign", () => {
   const renderFromCampaign = (path: string) =>
     render(
@@ -1624,7 +1636,7 @@ describe("opened from a campaign", () => {
               path="/campaign-builder/:id"
               element={<p>Campaign page</p>}
             />
-            <Route path="/conquest" element={<p>Conquest page</p>} />
+            <Route path="/operations" element={<LandedOn />} />
           </Routes>
         </MemoryRouter>
       </DrawerProvider>,
@@ -1638,12 +1650,14 @@ describe("opened from a campaign", () => {
     expect(await screen.findByText("Campaign page")).toBeTruthy();
   });
 
-  it("goes back to Conquest without it", async () => {
+  it("goes back to the map's card on Operations without it", async () => {
     renderFromCampaign("/map-editor/deep");
     fireEvent.click(
       await screen.findByRole("link", { name: /Back to Conquest/ }),
     );
-    expect(await screen.findByText("Conquest page")).toBeTruthy();
+    expect(
+      await screen.findByText("Landed on /operations?op=map:deep"),
+    ).toBeTruthy();
   });
 
   it("shows Play setup beside the map settings, and a location's play fields on a selection", async () => {

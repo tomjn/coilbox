@@ -318,7 +318,7 @@ describe("a warpath run on the page", () => {
     show();
     expect(
       stage().getByRole("link", { name: "Continue" }).getAttribute("href"),
-    ).toBe("/warpath/run-1");
+    ).toBe("/operations/warpath/run-1");
     cleanup();
     h.runs = {
       "run-1": { ...RUN, progress: { ...RUN.progress, status: "won" } },
@@ -326,7 +326,7 @@ describe("a warpath run on the page", () => {
     show();
     expect(
       stage().getByRole("link", { name: "View" }).getAttribute("href"),
-    ).toBe("/warpath/run-1");
+    ).toBe("/operations/warpath/run-1");
   });
 
   it("Share opens the challenge drawer for the run", () => {

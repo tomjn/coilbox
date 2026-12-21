@@ -40,9 +40,17 @@ const conquestPlugin: FramePlugin = {
       }),
     },
     {
+      // The map moved under Operations (#6365). A bookmark or a link already
+      // shared keeps its query string, such as the `?node=` a replay link adds.
+      path: "conquest/:id",
+      lazy: async () => ({
+        default: makeLegacyRedirect("/operations/conquest/:id"),
+      }),
+    },
+    {
       // The battle briefing lives on this page as an overlay (camera zooms to
       // the contested node). There is no separate battle route.
-      path: "conquest/:id",
+      path: "operations/conquest/:id",
       // The galaxy is a starfield with a HUD over it and has no light version,
       // so the map holds the dark ramp whatever theme the player picked (#1809).
       // The list route above is an ordinary page and keeps their theme.
@@ -51,6 +59,9 @@ const conquestPlugin: FramePlugin = {
         "conquest.list",
         () => import("./pages/GalaxyPage"),
       ),
+      // The `conquest` segment has no page of its own, so the crumb covers it
+      // and the trail reads Operations, then the map's name (#6395).
+      crumbSpan: 2,
       crumb: (c) => {
         const id = c.params.id;
         const galaxy = id ? getCachedGalaxy(id)?.galaxy : undefined;
@@ -77,15 +88,20 @@ const conquestPlugin: FramePlugin = {
     },
     {
       // The map editor keeps the player's theme. It is an ordinary page with
-      // the map drawn flat, not the galaxy view.
+      // the map drawn flat, not the galaxy view. Its trail starts at
+      // Operations, the page it came from (#6395). The path has no segment of
+      // that name, so the crumb names it and covers the `map-editor` segment.
       path: "map-editor/:id",
+      crumbSpan: 2,
       lazy: gateProfileHidden(
         "conquest.mapEditor",
         () => import("./mapEditor/MapEditorPage"),
       ),
-      crumb: (c) =>
+      crumb: (c) => [
+        t`Operations`,
         (c.params.id && getCachedHandmadeMap(c.params.id)?.title) ||
-        t`Map editor`,
+          t`Map editor`,
+      ],
       crumbSubscribe: subscribeHandmadeMaps,
     },
   ],

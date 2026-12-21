@@ -40410,6 +40410,10 @@ msgstr "上次打开的"
 msgid "Open link"
 msgstr "打开链接"
 
+#: src/deeplink/actions.ts
+msgid "Open Operations."
+msgstr ""
+
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
 msgid "Open or drop a .bos to compile, or a .cob to read back."
@@ -40663,6 +40667,7 @@ msgstr "以 {bots} 开始。"
 msgid "Operation"
 msgstr "操作"
 
+#: src/conquest/index.ts
 #: src/operations/index.ts
 #: src/operations/pages/components/OperationShelf.tsx
 #: src/operations/pages/components/OperationStage.tsx
