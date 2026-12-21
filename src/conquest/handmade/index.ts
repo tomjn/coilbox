@@ -25,6 +25,7 @@ export {
   importHandmadeMap,
   listHandmadeMaps,
   loadHandmadeMap,
+  loadImportedHandmadeMap,
   removeHandmadeMap,
   type UnreadableHandmadeMap,
 } from "./library";

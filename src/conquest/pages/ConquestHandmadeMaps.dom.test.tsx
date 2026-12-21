@@ -135,7 +135,7 @@ vi.mock("../handmade/useHandmadeMaps", () => ({
 vi.mock("../handmade/library", () => ({
   importHandmadeMap: h.importMap,
   removeHandmadeMap: h.remove,
-  loadHandmadeMap: h.load,
+  loadImportedHandmadeMap: h.load,
   exportHandmadeMap: h.exportMap,
 }));
 vi.mock("@/factions/logos", () => ({ useFactionLogo: () => null }));

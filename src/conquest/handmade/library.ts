@@ -699,13 +699,8 @@ export async function exportHandmadeMap(
   id: string,
   dest: string,
 ): Promise<void> {
-  const { items } = await conquestMapList({});
-  const item = items.find((i) => i.source === "imported" && i.folder === id);
-  if (!item) {
-    throw new Error(
-      t`No imported map has the id "${id}". Only a map you made or imported can be exported.`,
-    );
-  }
+  const item = await importedFolder(id);
+  if (!item) throw new Error(notImportedMessage(id));
   const { manifest, errors } = parseManifest(item.manifest);
   if (!manifest) throw new Error(errors.map((e) => e.message).join(" "));
   const urlFor = installedUrls(item);
@@ -713,6 +708,41 @@ export async function exportHandmadeMap(
     fileText(urlFor(file)),
   );
   await conquestMapExport({ id, dest, names });
+}
+
+/** The folder of the imported map `id`, whatever other map has that id. */
+async function importedFolder(
+  id: string,
+): Promise<HandmadeMapItem | undefined> {
+  const { items } = await conquestMapList({});
+  return items.find((i) => i.source === "imported" && i.folder === id);
+}
+
+const notImportedMessage = (id: string) =>
+  t`No imported map has the id "${id}". Only a map you made or imported can be exported.`;
+
+/**
+ * Read the imported map `id` as Import map reads a zip of it. A bundled map or
+ * a game's map with the same id is listed in its place, so
+ * {@link loadHandmadeMap} would read that one instead.
+ */
+export async function loadImportedHandmadeMap(
+  id: string,
+): Promise<HandmadeMapResult> {
+  const item = await importedFolder(id);
+  if (!item) {
+    return {
+      ok: false,
+      errors: [
+        {
+          code: "file-missing",
+          file: MANIFEST_FILE,
+          message: notImportedMessage(id),
+        },
+      ],
+    };
+  }
+  return readFolder(item.manifest, installedUrls(item));
 }
 
 /** The names of the images a land map has in its folder. */

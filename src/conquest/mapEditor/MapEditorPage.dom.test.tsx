@@ -56,7 +56,7 @@ vi.mock("@tauri-apps/plugin-dialog", () => ({
 vi.mock("../handmade/decode", () => ({ imageSize: h.imageSize }));
 vi.mock("../handmade/library", () => ({
   loadHandmadeMapForEditing: h.forEditing,
-  loadHandmadeMap: h.load,
+  loadImportedHandmadeMap: h.load,
   exportHandmadeMap: h.exportMap,
 }));
 vi.mock("../handmade/useHandmadeMaps", () => ({

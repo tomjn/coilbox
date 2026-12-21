@@ -5,7 +5,10 @@ import { useCallback, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { describeError } from "@/i18n/uiError";
 import type { HandmadeMapError } from "../../handmade/errors";
-import { exportHandmadeMap, loadHandmadeMap } from "../../handmade/library";
+import {
+  exportHandmadeMap,
+  loadImportedHandmadeMap,
+} from "../../handmade/library";
 import { MapErrorList } from "./MapErrorList";
 
 /** Why an export did not happen: the reader's errors, or a failed write. */
@@ -15,9 +18,9 @@ export type MapExportFailure = { title: string } & (
 );
 
 /**
- * Export a hand-made map as a zip. The map is read first, because Import map
- * refuses a map the reader refuses, and only then is the player asked where to
- * save it. `before` runs first, so the editor can finish its last save.
+ * Export a hand-made map as a zip. The imported folder is read first, because
+ * Import map refuses a map the reader refuses, and only then is the player
+ * asked where to save it. `before` runs first, so the editor can finish its last save.
  */
 export function useMapExport() {
   const [failure, setFailure] = useState<MapExportFailure | null>(null);
@@ -32,7 +35,7 @@ export function useMapExport() {
       setBusy(true);
       try {
         await before?.();
-        const read = await loadHandmadeMap(id);
+        const read = await loadImportedHandmadeMap(id);
         if (!read.ok) {
           setFailure({
             title: t`"${title}" cannot be exported until these problems are fixed.`,
