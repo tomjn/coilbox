@@ -121,7 +121,7 @@ function ConquestActions({
   const { galaxy, state } = op;
   const galaxyTitle = operationTitle(op);
   const title = galaxyTitle;
-  const route = `/conquest/${encodeURIComponent(galaxy.id)}`;
+  const route = `/operations/conquest/${encodeURIComponent(galaxy.id)}`;
   const active = state?.status === "active";
   // Only a generated map carries the seed a challenge code needs.
   const shareable = encodeConquestChallenge(galaxy) !== null;
@@ -243,7 +243,7 @@ function WarpathActions({
 
   return (
     <>
-      <LinkButton to={`/warpath/${encodeURIComponent(id)}`} primary>
+      <LinkButton to={`/operations/warpath/${encodeURIComponent(id)}`} primary>
         {status === "active" ? <Trans>Continue</Trans> : <Trans>View</Trans>}
       </LinkButton>
       <Button
@@ -288,7 +288,7 @@ function MapActions({
   const { map, state } = op;
   const mapTitle = map.title;
   const imported = map.source === "imported";
-  const route = `/conquest/${encodeURIComponent(map.id)}`;
+  const route = `/operations/conquest/${encodeURIComponent(map.id)}`;
   const active = state?.status === "active";
   const percent = state ? heldPercent(state) : 0;
 
@@ -316,7 +316,7 @@ function MapActions({
           initialMapId={map.id}
           onStarted={(id) => {
             drawer.close();
-            navigate(`/warpath/${encodeURIComponent(id)}`);
+            navigate(`/operations/warpath/${encodeURIComponent(id)}`);
           }}
         />
       ),

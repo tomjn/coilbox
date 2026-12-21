@@ -45,14 +45,14 @@ describe("prepareImport", () => {
     });
     const r = prepareImport(code);
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.plan.route).toContain("/conquest?import=");
+    if (r.ok) expect(r.plan.route).toContain("/operations?import=");
   });
 
   it("routes a warpath challenge to the warpath importer", () => {
     const code = encodeChallenge("warpath", { seed: 2 });
     const r = prepareImport(code);
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.plan.route).toContain("/warpath?import=");
+    if (r.ok) expect(r.plan.route).toContain("/operations?import=");
   });
 
   it("routes a setup pack to the setup-packs importer", () => {

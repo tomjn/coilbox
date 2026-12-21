@@ -32,7 +32,7 @@ describe("readImport: the four things somebody can hand it", () => {
     expect(r.outcome).toBe("confirm");
     if (r.outcome !== "confirm") return;
     expect(r.phrase).toBe("a warpath challenge for BA");
-    expect(r.plan.route).toContain("/warpath?import=");
+    expect(r.plan.route).toContain("/operations?import=");
   });
 
   it("takes the raw text of an exported .json file", () => {
@@ -40,7 +40,7 @@ describe("readImport: the four things somebody can hand it", () => {
     expect(r.outcome).toBe("confirm");
     if (r.outcome !== "confirm") return;
     expect(r.phrase).toBe("a conquest challenge for BA");
-    expect(r.plan.route).toContain("/conquest?import=");
+    expect(r.plan.route).toContain("/operations?import=");
   });
 
   it("takes a file's contents for a kind that only exports as a file", () => {

@@ -48,8 +48,11 @@ export const OPEN_SCREENS = {
   map: { route: "/library/maps/:id", needsId: true },
   game: { route: "/library/games/:id", needsId: true },
   replay: { route: "/play/replays/:id", needsId: true },
-  conquest: { route: "/conquest", needsId: false },
-  warpath: { route: "/warpath", needsId: false },
+  // Conquest and Warpath are filters on the Operations page now (#6365). The
+  // two names are still read, so a link already shared keeps working.
+  operations: { route: "/operations", needsId: false },
+  conquest: { route: "/operations?mode=conquest", needsId: false },
+  warpath: { route: "/operations?mode=warpath", needsId: false },
   battles: { route: "/battles", needsId: false },
   chat: { route: "/chat", needsId: false },
 } as const;

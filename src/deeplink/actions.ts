@@ -96,10 +96,7 @@ export function prepareImport(code: string): PrepareImportResult {
           ok: true,
           plan: {
             ...(base as ImportPlan),
-            route: importRoute(
-              mode === "conquest" ? "/conquest" : "/warpath",
-              code,
-            ),
+            route: importRoute("/operations", code),
             // The mode in front of the kind's own name: the difference between
             // a galactic conquest and a warpath run is the whole of what a
             // reader wants from this sentence.
@@ -223,6 +220,8 @@ export function describeOpen(action: {
       return t`Open the game "${id}".`;
     case "replay":
       return t`Open the replay "${id}".`;
+    case "operations":
+      return t`Open Operations.`;
     case "conquest":
       return t`Open Conquest.`;
     case "warpath":

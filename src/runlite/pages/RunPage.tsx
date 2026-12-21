@@ -32,6 +32,7 @@ import {
   ErrorBanner,
   SkeletonList,
 } from "../../content/pages/components/states";
+import { useRememberOpenedOperation } from "../../operations/returnTo";
 import { useOperationPictureCapture } from "../../operations/useOperationPictureCapture";
 import { usePreferredTarget } from "../../play/config";
 import { resolveGameDownload } from "../../play/gameOffer";
@@ -201,8 +202,11 @@ export default function RunPage() {
   // The run's picture: one when the map opens without one, and another each
   // time a node's result is saved. Null until the map is shown.
   const [mapPicture, setMapPicture] = useState<GalaxyCapture | null>(null);
+  const operationKey = runId && savedRun ? `warpath:${runId}` : null;
+  // The Operations crumb above this page lands on this card.
+  useRememberOpenedOperation(operationKey);
   useOperationPictureCapture(
-    runId && savedRun ? `warpath:${runId}` : null,
+    operationKey,
     mapPicture,
     savedRun?.updatedAt ?? "",
   );
@@ -219,7 +223,7 @@ export default function RunPage() {
           <EmptyState label={t`No active warpath.`} />
         )}
         <div className="mt-4">
-          <Link to="/warpath">
+          <Link to="/operations">
             <Button>
               {loadError ? t`Back to warpath` : t`Start a warpath`}
             </Button>
@@ -326,7 +330,7 @@ export default function RunPage() {
             </button>
           ) : (
             <Link
-              to="/warpath"
+              to="/operations"
               aria-label={t`Back to warpath hub`}
               className={`pointer-events-auto flex items-center justify-center px-3 text-muted-foreground transition-colors hover:text-foreground ${HUD_CARD_CLASS}`}
             >

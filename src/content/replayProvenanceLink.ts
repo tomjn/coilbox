@@ -18,16 +18,16 @@ export function provenanceLink(
       if (!p.galaxyId) return null;
       return {
         to: p.nodeId
-          ? `/conquest/${encodeURIComponent(p.galaxyId)}?node=${encodeURIComponent(p.nodeId)}`
-          : `/conquest/${encodeURIComponent(p.galaxyId)}`,
+          ? `/operations/conquest/${encodeURIComponent(p.galaxyId)}?node=${encodeURIComponent(p.nodeId)}`
+          : `/operations/conquest/${encodeURIComponent(p.galaxyId)}`,
         label: t`Back to conquest map`,
       };
     case "warpath":
       if (!p.runId) return null;
       return {
         to: p.nodeId
-          ? `/warpath/${encodeURIComponent(p.runId)}?node=${encodeURIComponent(p.nodeId)}`
-          : `/warpath/${encodeURIComponent(p.runId)}`,
+          ? `/operations/warpath/${encodeURIComponent(p.runId)}?node=${encodeURIComponent(p.nodeId)}`
+          : `/operations/warpath/${encodeURIComponent(p.runId)}`,
         label: t`Back to warpath run`,
       };
     case "campaign":

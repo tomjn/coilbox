@@ -69,6 +69,24 @@ describe("openingOperation", () => {
     expect(openingOperation(groups, undefined, params(""))?.key).toBe("a");
   });
 
+  // The Operations crumb on a map page has no query, so the page opens on the
+  // card whose map the player has just left (issue #6395).
+  it("opens the card the player returns from over the latest in progress", () => {
+    expect(openingOperation(groups, op("a"), params(""), "c")?.key).toBe("c");
+  });
+
+  it("prefers the card the address names to the one returned from", () => {
+    expect(openingOperation(groups, op("a"), params("op=b"), "c")?.key).toBe(
+      "b",
+    );
+  });
+
+  it("ignores a returned-from card the filter removed", () => {
+    expect(openingOperation(groups, op("b"), params(""), "gone")?.key).toBe(
+      "b",
+    );
+  });
+
   it("opens nothing when there is no card", () => {
     expect(openingOperation([], undefined, params(""))).toBeUndefined();
   });

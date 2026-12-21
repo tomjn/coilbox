@@ -141,8 +141,8 @@ describe("CareerPage", () => {
     expect(screen.getByText(/Nothing to show yet/)).toBeTruthy();
     expect(href("a skirmish against AI")).toBe("/play/skirmish");
     expect(href("a campaign")).toBe("/campaign");
-    expect(href("a Conquest")).toBe("/conquest");
-    expect(href("a Warpath run")).toBe("/warpath");
+    expect(href("a Conquest")).toBe("/operations?mode=conquest");
+    expect(href("a Warpath run")).toBe("/operations?mode=warpath");
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
   });
 
@@ -213,7 +213,7 @@ describe("CareerPage", () => {
       name: /Earlier Warpath runs/,
     });
     expect(earlier.textContent).toContain("2 runs · 1 win");
-    expect(href("Open Warpath")).toBe("/warpath");
+    expect(href("Open Warpath")).toBe("/operations?mode=warpath");
   });
 
   it("shows no earlier block when there are none", () => {
@@ -233,8 +233,8 @@ describe("CareerPage", () => {
   it("links each section to the screen that owns it", () => {
     show({ career: FULL, sources: allReady });
     expect(href("Ridge")).toBe("/campaign/c%201");
-    expect(href("Open Conquest")).toBe("/conquest");
-    expect(href("Open Warpath")).toBe("/warpath");
+    expect(href("Open Conquest")).toBe("/operations?mode=conquest");
+    expect(href("Open Warpath")).toBe("/operations?mode=warpath");
     expect(href("Open Player stats")).toBe("/stats");
   });
 

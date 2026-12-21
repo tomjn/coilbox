@@ -40373,6 +40373,10 @@ msgstr "Ostatnio otwarte"
 msgid "Open link"
 msgstr "Otwórz link"
 
+#: src/deeplink/actions.ts
+msgid "Open Operations."
+msgstr ""
+
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
 msgid "Open or drop a .bos to compile, or a .cob to read back."
@@ -40626,6 +40630,7 @@ msgstr "Na start: {bots}."
 msgid "Operation"
 msgstr "Operacja"
 
+#: src/conquest/index.ts
 #: src/operations/index.ts
 #: src/operations/pages/components/OperationShelf.tsx
 #: src/operations/pages/components/OperationStage.tsx
