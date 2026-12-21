@@ -1,7 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, useDrawer } from "@picoframe/frame";
-import { save } from "@tauri-apps/plugin-dialog";
 import {
   Astroid,
   Download,
@@ -13,9 +12,6 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { challengeExport } from "@/challenge/bindings";
-import { ChallengeShare } from "@/challenge/ChallengeShare";
-import { runIdentity } from "@/challenge/identity";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { ContinueBadge } from "@/components/ContinueBadge";
 import { PageHeader } from "@/components/PageHeader";
@@ -38,15 +34,12 @@ import { nextDrawerKey } from "../../general/drawerKey";
 import { useRecordHubImport } from "../../hub/imports";
 import { usePlayReadiness, usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
-import {
-  encodeWarpathChallenge,
-  encodeWarpathChallengeFile,
-} from "../challenge";
 import type { RogueliteRun } from "../model";
 import { useRuns } from "../runs";
 import { useAwardFinishedRuns } from "../useAwardFinishedRuns";
 import { ImportChallengeForm } from "./components/ImportChallengeForm";
 import { RunSetupForm } from "./components/RunSetupForm";
+import { RunChallengeShare } from "./components/RunShare";
 
 /**
  * The Warpath hub: every run in flight (resume/abandon), plus a "New warpath"
@@ -297,28 +290,11 @@ function RunCard({
 }) {
   const { t } = useLingui();
   const drawer = useDrawer();
-  const exportChallengeFile = async () => {
-    const dest = await save({
-      title: t`Export challenge`,
-      defaultPath: `${run.settings.game.shortname || "warpath"}-challenge.json`,
-      filters: [{ name: t`Coilbox challenge`, extensions: ["json"] }],
-    });
-    if (!dest) return;
-    await challengeExport({ text: encodeWarpathChallengeFile(run), dest });
-  };
   const openShareChallenge = () =>
     drawer.open({
       title: t`Share challenge`,
       width: "26rem",
-      content: (
-        <ChallengeShare
-          identity={runIdentity(run)}
-          code={encodeWarpathChallenge(run)}
-          title={run.name}
-          helpText={t`Anyone who pastes this code into Import challenge (needs the same game installed) plays the identical warpath, so results are directly comparable.`}
-          onExportFile={exportChallengeFile}
-        />
-      ),
+      content: <RunChallengeShare run={run} />,
     });
   const { target } = usePreferredTarget();
   const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
