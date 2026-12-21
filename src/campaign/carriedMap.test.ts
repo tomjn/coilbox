@@ -178,4 +178,11 @@ describe("installing the map a campaign file carries", () => {
     expect(note).toContain('"Two Shores" was not installed');
     expect(note).toContain("points outside the map folder");
   });
+
+  it("still imports the campaign when the library fails", async () => {
+    lib.listHandmadeMaps.mockRejectedValue(new Error("no maps folder"));
+    const note = await installCarriedMap(file(), ask);
+    expect(note).toContain('"Two Shores" was not installed');
+    expect(note).toContain("no maps folder");
+  });
 });

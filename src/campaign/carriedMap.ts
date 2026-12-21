@@ -1,5 +1,7 @@
 import { t } from "@lingui/core/macro";
+import { describeError } from "@/i18n/uiError";
 import {
+  type HandmadeImportResult,
   importHandmadeMapFiles,
   listHandmadeMaps,
   loadHandmadeMap,
@@ -25,22 +27,28 @@ export async function installCarriedMap(
   if (!mapFiles || source?.source !== "handmade" || source.id !== mapFiles.id) {
     return null;
   }
-  // A bundled map or a game's map cannot be replaced, and it is the copy that
-  // came with the distribution or the game.
-  const { maps } = await listHandmadeMaps();
-  const listed = maps.find((m) => m.id === mapFiles.id);
-  if (listed && listed.source !== "imported") return null;
+  let result: HandmadeImportResult;
+  try {
+    // A bundled map or a game's map cannot be replaced, and it is the copy
+    // that came with the distribution or the game.
+    const { maps } = await listHandmadeMaps();
+    const listed = maps.find((m) => m.id === mapFiles.id);
+    if (listed && listed.source !== "imported") return null;
 
-  let result = await importHandmadeMapFiles(mapFiles.files);
-  if (result.status === "exists") {
-    const installed = await loadHandmadeMap(mapFiles.id);
-    const same =
-      installed.ok &&
-      result.fingerprint !== undefined &&
-      installed.doc.handmade?.fingerprint === result.fingerprint;
-    if (same) return null;
-    if (!(await ask(result.title))) return null;
-    result = await importHandmadeMapFiles(mapFiles.files, { replace: true });
+    result = await importHandmadeMapFiles(mapFiles.files);
+    if (result.status === "exists") {
+      const installed = await loadHandmadeMap(mapFiles.id);
+      const same =
+        installed.ok &&
+        result.fingerprint !== undefined &&
+        installed.doc.handmade?.fingerprint === result.fingerprint;
+      if (same) return null;
+      if (!(await ask(result.title))) return null;
+      result = await importHandmadeMapFiles(mapFiles.files, { replace: true });
+    }
+  } catch (e) {
+    // The map is never worth losing the campaign over.
+    result = { status: "refused", message: describeError(e) };
   }
   // The list changes on an install, and on a failed read after one.
   await refreshHandmadeMaps().catch(() => {});
