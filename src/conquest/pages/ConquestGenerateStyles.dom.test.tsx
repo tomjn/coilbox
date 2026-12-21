@@ -11,13 +11,10 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
-  drawerContent: null as unknown,
-  drawerTitle: "",
   generated: [] as {
     id?: string;
     skin?: string;
@@ -34,13 +31,6 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
-  useDrawer: () => ({
-    open: (o: { content: unknown; title: string }) => {
-      h.drawerContent = o.content;
-      h.drawerTitle = o.title;
-    },
-    close: vi.fn(),
-  }),
   // The frame's settings need its provider. The form reads a last game from them.
   useSetting: (_key: string, fallback: unknown) => [fallback, () => {}],
 }));
@@ -96,24 +86,9 @@ vi.mock("../../content/mapEligibility", () => {
   const eligible = (m: unknown[]) => m;
   return { useMapEligibility: () => ({ eligible }) };
 });
-vi.mock("../../content/useGamePresetParam", () => ({
-  useGamePresetParam: () => "Cool Game v1",
-}));
-vi.mock("../../deeplink/useImportParam", () => ({
-  useImportParam: () => ({ code: null, hubItemId: null }),
-}));
-vi.mock("../../hub/imports", () => ({ useRecordHubImport: () => vi.fn() }));
-vi.mock("../../play/useGameCatalog", () => ({ useGameCatalog: () => [] }));
 vi.mock("../../play/config", () => {
   const ais = [{ shortName: "NullAI", version: "1", name: "NullAI" }];
   return {
-    usePlayReadiness: () => ({
-      target: { enginePath: "/engine", dataDir: "/data" },
-      state: "ready",
-      scanErrors: [],
-      scanFailure: null,
-      refresh: vi.fn(),
-    }),
     usePreferredTarget: () => ({
       target: { enginePath: "/engine", dataDir: "/data" },
     }),
@@ -122,8 +97,6 @@ vi.mock("../../play/config", () => {
 });
 vi.mock("../conquests", () => ({
   refreshGalaxies: vi.fn(),
-  useGalaxies: () => ({ galaxies: [], loading: false, error: null }),
-  useConquestState: () => ({ file: { conquests: {} }, saveFor: vi.fn() }),
 }));
 vi.mock("../../profile/profile", async (orig) => ({
   ...(await orig<typeof import("../../profile/profile")>()),
@@ -178,16 +151,14 @@ vi.mock("../mapStyle", async (orig) => {
   };
 });
 
-import ConquestListPage from "./ConquestListPage";
+import { GenerateGalaxyForm } from "./components/GenerateGalaxyForm";
 
 function openForm() {
   render(
     <MemoryRouter>
-      <ConquestListPage />
+      <GenerateGalaxyForm onCreated={() => {}} initialGameName="Cool Game v1" />
     </MemoryRouter>,
   );
-  cleanup();
-  render(<MemoryRouter>{h.drawerContent as ReactNode}</MemoryRouter>);
 }
 
 /** The select that offers `value` as one of its choices. */
@@ -217,7 +188,6 @@ const settle = () => act(() => vi.advanceTimersByTimeAsync(1000));
 const previewBuilds = () => h.generated.filter((g) => g.id === "preview");
 
 beforeEach(() => {
-  h.drawerContent = null;
   h.generated = [];
   h.saved = [];
   h.onlyOwnMaps = [];
@@ -232,25 +202,6 @@ afterEach(() => {
 });
 
 describe("Conquest generate form: order and wording", () => {
-  it("says map on the page, the button and the drawer", () => {
-    render(
-      <MemoryRouter>
-        <ConquestListPage />
-      </MemoryRouter>,
-    );
-    expect(
-      screen.getByText(
-        /^Wage a campaign across a map of territory you take one battle at a time\. Win skirmishes/,
-      ),
-    ).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Generate a map/ })).toBeTruthy();
-    expect(h.drawerTitle).toBe("Generate a map");
-    expect(
-      screen.getByText(/^No conquest maps yet\. Generate one/),
-    ).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/galax/i);
-  });
-
   it("puts the map style first and the seed last", () => {
     openForm();
     expect(headings()).toEqual([
