@@ -3,6 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import {
   ArrowLeft,
+  Box,
   Link2,
   MapPin,
   MousePointer2,
@@ -33,6 +34,7 @@ import {
   type ResolvedManifest,
 } from "../handmade/manifest";
 import { MapErrorList } from "../pages/components/MapErrorList";
+import type { ModelRef } from "../placedModels";
 import { LinkPanel } from "./LinkPanel";
 import { LocationPanel } from "./LocationPanel";
 import { deleteLink, joinLocations, linkExists, type Pair } from "./links";
@@ -51,8 +53,19 @@ import {
   type StageHandle,
   type StagePreview,
   type StageSelection,
+  type StageTarget,
   type StageTool,
+  sameTarget,
 } from "./MapStage";
+import { ModelPanel } from "./ModelPanel";
+import { ModelTool } from "./ModelTool";
+import {
+  deleteModel,
+  modelKey,
+  modelList,
+  moveModel,
+  placeModel,
+} from "./models";
 import { ProblemsButton } from "./ProblemsButton";
 import { editorWording } from "./problemWording";
 import { useMapEditing } from "./useMapEditing";
@@ -217,9 +230,46 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
         ]),
       true,
     );
-  const commitMove = (id: string, at: Point) => {
+  // The models added during this visit, and the one a click places.
+  const [added, setAdded] = useState<ModelRef[]>([]);
+  const [chosenKey, setChosenKey] = useState<string>();
+  const models = useMemo(() => modelList(manifest, added), [manifest, added]);
+  const chosen = models.find((m) => modelKey(m) === chosenKey) ?? null;
+  const addModel = (model: ModelRef) => {
+    setAdded((list) => [...list, model]);
+    setChosenKey(modelKey(model));
+  };
+  const placeChosen = (at: Point) => {
+    if (!chosen) return;
+    const placed: { index?: number } = {};
+    const kept = editing.change((m) => {
+      const result = placeModel(m, chosen, at);
+      placed.index = result?.index;
+      return result?.manifest ?? m;
+    });
+    if (kept && placed.index !== undefined) {
+      setSelection({ kind: "model", index: placed.index });
+    }
+  };
+  const placeChosenAtCentre = () =>
+    placeChosen(
+      stage.current?.center() ??
+        clampPoint(manifest, [
+          manifest.size.width / 2,
+          manifest.size.height / 2,
+        ]),
+    );
+  const removeModel = (index: number) => {
+    setSelection(null);
+    editing.change((m) => deleteModel(m, index));
+  };
+  const commitMove = (target: StageTarget, at: Point) => {
     setPreview(null);
-    editing.change((m) => moveLocation(m, id, at));
+    editing.change((m) =>
+      target.kind === "location"
+        ? moveLocation(m, target.id, at)
+        : moveModel(m, target.index, at),
+    );
   };
   const remove = (id: string) => {
     const result = deleteLocation(manifest, id);
@@ -265,6 +315,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
     tool,
     linkFrom,
     remove,
+    removeModel,
     removeSelectedLink,
     commitMove,
   });
@@ -274,6 +325,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
     tool,
     linkFrom,
     remove,
+    removeModel,
     removeSelectedLink,
     commitMove,
   };
@@ -286,6 +338,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
         tool,
         linkFrom,
         remove,
+        removeModel,
         removeSelectedLink,
       } = live.current;
       if (event.key === "Escape") {
@@ -297,23 +350,26 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
       if (event.key === "Delete" || event.key === "Backspace") {
         event.preventDefault();
         if (selection.kind === "link") removeSelectedLink();
+        else if (selection.kind === "model") removeModel(selection.index);
         else remove(selection.id);
         return;
       }
-      if (selection.kind !== "location") return;
+      if (selection.kind === "link") return;
       const arrow = ARROWS[event.key];
       if (!arrow || event.ctrlKey || event.metaKey || event.altKey) return;
       const shown = previewRef.current;
       const from =
-        shown?.id === selection.id
+        shown && sameTarget(shown.target, selection)
           ? shown.pos
-          : locationPoint(manifest, selection.id);
+          : selection.kind === "model"
+            ? manifest.models[selection.index]?.pos
+            : locationPoint(manifest, selection.id);
       // A painted province has no point to move.
       if (!from) return;
       event.preventDefault();
       const step = event.shiftKey ? NUDGE_SHIFT : NUDGE;
       setPreview({
-        id: selection.id,
+        target: selection,
         pos: clampPoint(manifest, [
           from[0] + arrow[0] * step,
           from[1] + arrow[1] * step,
@@ -323,7 +379,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
     const up = (event: KeyboardEvent) => {
       const shown = previewRef.current;
       if (!ARROWS[event.key] || !shown) return;
-      live.current.commitMove(shown.id, shown.pos);
+      live.current.commitMove(shown.target, shown.pos);
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -363,10 +419,12 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
     const gone =
       selection.kind === "location"
         ? !locationIds.has(selection.id)
-        : !locationIds.has(selection.a) ||
-          !locationIds.has(selection.b) ||
-          (parts !== undefined &&
-            !linkExists(manifest, borders, selection.a, selection.b));
+        : selection.kind === "model"
+          ? selection.index >= manifest.models.length
+          : !locationIds.has(selection.a) ||
+            !locationIds.has(selection.b) ||
+            (parts !== undefined &&
+              !linkExists(manifest, borders, selection.a, selection.b));
     if (gone) setSelection(null);
   }, [selection, locationIds, manifest, borders, parts]);
   // A location the Link tool chose cannot stay chosen once it is gone.
@@ -453,6 +511,9 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
           <ToggleGroupItem value="link" aria-label={t`Link`} title={t`Link`}>
             <Link2 className="size-4" aria-hidden />
           </ToggleGroupItem>
+          <ToggleGroupItem value="model" aria-label={t`Model`} title={t`Model`}>
+            <Box className="size-4" aria-hidden />
+          </ToggleGroupItem>
         </ToggleGroup>
         <MapStage
           id={id}
@@ -463,7 +524,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
           tool={tool}
           preview={preview}
           linkFrom={linkFrom}
-          onPlace={place}
+          onPlace={tool === "model" ? placeChosen : place}
           onPick={pick}
           onPreview={setPreview}
           onMove={commitMove}
@@ -480,6 +541,17 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
               {t`Add location`}
             </Button>
           )}
+          {tool === "model" && (
+            <ModelTool
+              manifest={manifest}
+              editing={editing}
+              models={models}
+              chosen={chosen}
+              onChoose={(model) => setChosenKey(modelKey(model))}
+              onAdd={addModel}
+              onPlaceAtCentre={placeChosenAtCentre}
+            />
+          )}
           {selection?.kind === "link" ? (
             <LinkPanel
               manifest={manifest}
@@ -488,12 +560,24 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
               b={selection.b}
               editing={editing}
             />
+          ) : selection?.kind === "model" ? (
+            <ModelPanel
+              manifest={manifest}
+              index={selection.index}
+              point={
+                preview && sameTarget(preview.target, selection)
+                  ? preview.pos
+                  : undefined
+              }
+              editing={editing}
+              onDelete={removeModel}
+            />
           ) : selection ? (
             <LocationPanel
               manifest={manifest}
               id={selection.id}
               point={
-                preview?.id === selection.id
+                preview && sameTarget(preview.target, selection)
                   ? preview.pos
                   : locationPoint(manifest, selection.id)
               }

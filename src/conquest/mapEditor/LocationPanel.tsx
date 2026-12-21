@@ -24,22 +24,27 @@ import type { MapEditing } from "./useMapEditing";
 const FROM_ID = "from-id";
 
 /**
- * A number of map units. The map takes each value as it is typed and saves it
- * when the field loses focus. A field left blank or not a number gives way to
- * the position the map has.
+ * A number. The map takes each value as it is typed and saves it when the field
+ * loses focus. A field not a number gives way to the value the map has, and so
+ * does a blank one, unless `onClear` says what a blank field means.
  */
-function CoordinateField({
+export function CoordinateField({
   label,
   value,
+  placeholder,
   onType,
+  onClear,
   onBlur,
 }: {
   label: string;
-  value: number;
+  /** Undefined shows a blank field, for a value the map leaves out. */
+  value: number | undefined;
+  placeholder?: string;
   onType: (value: number) => void;
+  onClear?: () => void;
   onBlur: () => void;
 }) {
-  const shown = String(value);
+  const shown = value === undefined ? "" : String(value);
   const [draft, setDraft] = useState(shown);
   const focused = useRef(false);
   // An undo, a drag or an arrow key puts another value in the map. What the
@@ -53,15 +58,15 @@ function CoordinateField({
         type="number"
         step="any"
         value={draft}
+        placeholder={placeholder}
         onFocus={() => {
           focused.current = true;
         }}
         onChange={(e) => {
           setDraft(e.target.value);
           const text = e.target.value.trim();
-          if (text !== "" && Number.isFinite(Number(text))) {
-            onType(Number(text));
-          }
+          if (text === "") onClear?.();
+          else if (Number.isFinite(Number(text))) onType(Number(text));
         }}
         onBlur={() => {
           focused.current = false;
