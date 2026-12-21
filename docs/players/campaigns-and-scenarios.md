@@ -97,7 +97,7 @@ To open a mission, select its place on the map or its row in the list. The camer
 
 Two missions can share a place. Selecting it opens the first released one there you have not completed. A mission the author has not put on the map is only in the list.
 
-If the campaign uses a map you do not have, the page shows the list as usual, with a note naming the map. Import the map on the Conquest page and it appears. You can play the campaign without it.
+If the campaign uses a map you do not have, the page shows the list as usual, with a note naming the map. Import the map on [Operations](operations.md#import) and it appears. You can play the campaign without it.
 
 ## Read the briefing
 

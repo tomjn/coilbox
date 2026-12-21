@@ -28,7 +28,7 @@ Each game's card has a section for each kind of play you have done in that game:
 - Warpath shows your runs and wins, the deepest column you reached, your ascension tier, and the loadouts and event pools you have unlocked.
 - Against AI shows your games, wins and losses against AI in that game, and the AI you have played most.
 
-Open Conquest, Open Warpath and Open Player stats take you to the page each section comes from. A game you have since removed carries a Not installed badge.
+Open Player stats takes you to Player stats. Open Conquest and Open Warpath take you to [Operations](operations.md), showing only that mode's cards. A game you have since removed carries a Not installed badge.
 
 Earlier Warpath runs, at the bottom, holds runs from before Warpath kept a record per game. What they unlocked is offered in every game.
 

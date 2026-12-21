@@ -58,8 +58,8 @@ Coilbox opens the page where that kind of thing lives, with the item ready to ad
 | Kind | Where it opens |
 | --- | --- |
 | Singleplayer preset | Play > Singleplayer |
-| Conquest challenge | Play > Conquest |
-| Warpath challenge | Play > Warpath |
+| Conquest challenge | Play > Operations |
+| Warpath challenge | Play > Operations |
 | Setup pack | Library > Maps |
 | Scenario | Play > Campaigns |
 | Base blueprint | Library > Blueprints |
@@ -100,8 +100,8 @@ Where the Share button is for each kind:
 
 | Kind | Where to find Share |
 | --- | --- |
-| Conquest challenge | The share button on a conquest's card on the Conquest page |
-| Warpath challenge | The share button on a run's card on the Warpath page |
+| Conquest challenge | Share, when you select a conquest's card on Operations |
+| Warpath challenge | Share, when you select a run's card on Operations |
 | Scenario | Share in a scenario's menu in Campaign builder > Scenarios, or in the menu at the top of the scenario editor |
 | Base blueprint | Share on a blueprint's page. See [Publish to the hub](blueprints.md#publish-to-the-hub) |
 | Unit tweak project | Share in a project's menu on the Unit tweaks page |
