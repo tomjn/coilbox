@@ -10,7 +10,7 @@ import {
   Swords,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Switch } from "@/components/ui/switch";
 import { FactionLogo } from "@/factions/FactionLogo";
@@ -53,7 +53,11 @@ import { factionFocusNode } from "../focusTarget";
 import { FOG_RANGE, withinJumps } from "../fog";
 import { isVoidNode, type VoidBody, voidBodiesFor } from "../galaxy3d/bodies";
 import { factionSides } from "../galaxy3d/factionShape";
-import { GalaxyView, nodeBodyLabel } from "../galaxy3d/GalaxyView";
+import {
+  type GalaxyCapture,
+  GalaxyView,
+  nodeBodyLabel,
+} from "../galaxy3d/GalaxyView";
 import { MapLoading } from "../galaxy3d/MapLoading";
 import { galaxyPalette } from "../galaxy3d/palette";
 import { usePlacedModelSources } from "../galaxy3d/usePlacedModelSources";
@@ -79,6 +83,7 @@ import type { ConquestState, GalaxyDoc, GalaxyNode, TurnEvent } from "../model";
 import { NEUTRAL, newConquestState, playableFactions } from "../model";
 import { mergeConquestNames } from "../names";
 import { advanceTurn, attackableNodes, conquestTitle } from "../rules";
+import { territoryCounts } from "../territoryCounts";
 import { readThreatLevel } from "../threat";
 import { finishedConquest, unlockedLevel } from "../unlocks";
 import { useGeneratedTerrainPixels } from "../useGeneratedTerrainPixels";
@@ -531,6 +536,8 @@ function GalaxyScreen({
 }) {
   const { t } = useLingui();
   const yieldToGame = useYieldToGame();
+  // Null until the land is built and the map is shown.
+  const mapPicture = useRef<GalaxyCapture>(null);
   const {
     loading,
     error: stateError,
@@ -748,6 +755,7 @@ function GalaxyScreen({
       ) : terrain.error ? null : (
         <GalaxyView
           galaxy={themedGalaxy}
+          captureRef={mapPicture}
           owners={owners}
           playerFactionId={playerFactionId}
           selectedId={selectedId}
@@ -1033,12 +1041,7 @@ function TerritoryTally({
   logos: Record<string, FactionLogoSrc>;
   onFocusFaction: (factionId: string) => void;
 }) {
-  const counts = new Map<string, number>();
-  for (const n of galaxy.nodes) {
-    if (visible && !visible.has(n.id)) continue;
-    const o = state.owners[n.id] ?? NEUTRAL;
-    counts.set(o, (counts.get(o) ?? 0) + 1);
-  }
+  const counts = territoryCounts(galaxy, state, visible);
   return (
     <>
       {galaxy.factions.map((f) => {

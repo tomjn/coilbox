@@ -20,6 +20,10 @@ export interface WinBurst {
   tick: (now: number) => void;
   /** Whether a burst is playing, so the loop keeps drawing until it ends. */
   isPlaying: () => boolean;
+  /** Takes the flare and ring out of the scene for a picture of the map. */
+  hide: () => void;
+  /** Puts them back as `hide` found them. */
+  restore: () => void;
 }
 
 export function createWinBurst(
@@ -97,5 +101,15 @@ export function createWinBurst(
     }
   };
 
-  return { apply, tick, isPlaying: () => burstAnim !== null };
+  let shown: [boolean, boolean] = [false, false];
+  const hide = () => {
+    shown = [burstFlare.visible, burstRing.visible];
+    burstFlare.visible = false;
+    burstRing.visible = false;
+  };
+  const restore = () => {
+    [burstFlare.visible, burstRing.visible] = shown;
+  };
+
+  return { apply, tick, isPlaying: () => burstAnim !== null, hide, restore };
 }

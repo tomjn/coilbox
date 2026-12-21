@@ -6,9 +6,18 @@
  * (issue #3992).
  */
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { Color, type PerspectiveCamera, Vector3 } from "three";
+import { type ComponentProps, createRef, type RefObject } from "react";
+import {
+  AdditiveBlending,
+  Color,
+  type PerspectiveCamera,
+  type Scene,
+  Sprite,
+  Vector3,
+} from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxyDoc } from "../model";
+import type { GalaxyCapture } from "./GalaxyView";
 import type { PlacedModelSources } from "./placedModelLoaders";
 import type { TerrainSurface } from "./terrain";
 
@@ -24,6 +33,24 @@ const h = vi.hoisted(() => ({
   camera: undefined as unknown,
   /** Where the camera stood for each picture drawn. */
   cameras: [] as { x: number; y: number; z: number }[],
+  /** Each draw, with the render target it went into and where the camera stood. */
+  draws: [] as {
+    target: { width: number; height: number } | null;
+    at: { x: number; y: number; z: number };
+    selected: unknown;
+  }[],
+  /** Holds the shaders' compile until it is let go. */
+  compiling: undefined as Promise<void> | undefined,
+  /** The selection the scene was given, read at each draw. */
+  selectedRef: undefined as { current: unknown } | undefined,
+  /** Sets the pixels a read back returns. */
+  fill: undefined as ((rgba: Uint8Array) => void) | undefined,
+  sizes: 0,
+  labelRenders: 0,
+  /** Sees the scene at each draw, with the render target it goes into. */
+  onRender: undefined as
+    | ((target: { width: number } | null, scene: unknown) => void)
+    | undefined,
 }));
 
 vi.mock("three", async (orig) => {
@@ -45,16 +72,52 @@ vi.mock("three", async (orig) => {
     setPixelRatio(ratio: number) {
       this.pixelRatio = ratio;
     }
-    setSize() {}
-    render(_scene: unknown, camera?: { position: { clone(): never } }) {
+    setSize() {
+      h.sizes++;
+    }
+    capabilities = { maxTextureSize: 2048 };
+    getClearColor(into: unknown) {
+      return into;
+    }
+    getClearAlpha() {
+      return 0;
+    }
+    target: { width: number; height: number } | null = null;
+    render(
+      scene: unknown,
+      camera?: { position: { clone(): { x: number; y: number; z: number } } },
+    ) {
+      h.onRender?.(this.target, scene);
       h.camera = camera;
       if (camera) h.cameras.push(camera.position.clone());
+      if (camera) {
+        h.draws.push({
+          target: this.target,
+          at: camera.position.clone(),
+          selected: h.selectedRef?.current,
+        });
+      }
     }
-    async compileAsync() {}
+    compileAsync() {
+      return h.compiling ?? Promise.resolve();
+    }
     getRenderTarget() {
-      return null;
+      return this.target;
     }
-    setRenderTarget() {}
+    setRenderTarget(target: { width: number; height: number } | null) {
+      this.target = target;
+    }
+    readRenderTargetPixels(
+      _target: unknown,
+      _x: number,
+      _y: number,
+      _width: number,
+      _height: number,
+      rgba: Uint8Array,
+    ) {
+      if (h.fill) h.fill(rgba);
+      else for (let i = 0; i < rgba.length; i++) rgba[i] = (i * 7) % 251;
+    }
     dispose() {}
     clear() {}
     forceContextLoss() {
@@ -67,13 +130,32 @@ vi.mock("three/addons/renderers/CSS2DRenderer.js", async (orig) => {
   class FakeLabelRenderer {
     domElement = document.createElement("div");
     setSize() {}
-    render() {}
+    render() {
+      h.labelRenders++;
+    }
   }
   return {
     ...(await orig<typeof import("three/addons/renderers/CSS2DRenderer.js")>()),
     CSS2DRenderer: FakeLabelRenderer,
   };
 });
+vi.mock("./selection", async (orig) => {
+  const actual = await orig<typeof import("./selection")>();
+  return {
+    ...actual,
+    createSelection: (...args: Parameters<typeof actual.createSelection>) => {
+      h.selectedRef = args[2];
+      return actual.createSelection(...args);
+    },
+  };
+});
+vi.mock("./capture", async (orig) => ({
+  ...(await orig<typeof import("./capture")>()),
+  encodePicture: vi.fn(
+    async (_rgba: Uint8Array, width: number, height: number) =>
+      new Blob([`${width}x${height}`]),
+  ),
+}));
 vi.mock("./terrainMesh", () => ({
   buildTerrainMesh: (...args: unknown[]) => h.terrainBuilds(...args),
 }));
@@ -91,6 +173,7 @@ vi.mock("./placedModelLoaders", () => ({
 
 const { GalaxyView } = await import("./GalaxyView");
 const { releaseKeptRenderers } = await import("../../lib/keptRenderer");
+const { encodePicture } = await import("./capture");
 
 class FakeResizeObserver {
   observe() {}
@@ -105,6 +188,14 @@ beforeEach(() => {
   h.taken.clear();
   h.made = 0;
   h.cameras.length = 0;
+  h.draws.length = 0;
+  h.compiling = undefined;
+  h.selectedRef = undefined;
+  h.fill = undefined;
+  h.sizes = 0;
+  h.labelRenders = 0;
+  h.onRender = undefined;
+  vi.mocked(encodePicture).mockClear();
   h.lost.mockReset();
   vi.stubGlobal("ResizeObserver", FakeResizeObserver);
   window.matchMedia = (() => ({ matches: true })) as never;
@@ -676,5 +767,238 @@ describe("GalaxyView opening on a node", () => {
     expect(h.cameras.at(-1)).not.toEqual(held);
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+});
+
+describe("GalaxyView handing back a picture", () => {
+  const bare = { ...galaxy, models: undefined };
+
+  function setUp(props: Partial<ComponentProps<typeof GalaxyView>> = {}) {
+    h.terrainBuilds.mockReturnValue({ prepare: () => false });
+    const picture = createRef<GalaxyCapture>();
+    const view = (more: Partial<ComponentProps<typeof GalaxyView>> = {}) => (
+      <GalaxyView
+        galaxy={bare}
+        captureRef={picture}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={terrainPixels}
+        display={{ reduceMotion: true, effects: false }}
+        {...props}
+        {...more}
+      />
+    );
+    return { picture, view };
+  }
+
+  /** Asks for a picture and lets everything it waits for happen. */
+  async function take(picture: RefObject<GalaxyCapture | null>, w = 640) {
+    let taken: Blob | undefined;
+    await act(async () => {
+      taken = await picture.current?.capture(w, 360);
+    });
+    return taken;
+  }
+
+  it("draws through a render target of the size asked for", async () => {
+    const { picture, view } = setUp();
+    render(view());
+    const taken = await take(picture);
+    expect(await taken?.text()).toBe("640x360");
+    expect(h.draws).toHaveLength(1);
+    expect(h.draws[0].target).toMatchObject({ width: 640, height: 360 });
+    expect(encodePicture).toHaveBeenCalledWith(
+      expect.any(Uint8Array),
+      640,
+      360,
+    );
+  });
+
+  it("holds the size to what the graphics card draws", async () => {
+    const { picture, view } = setUp();
+    render(view());
+    expect(await (await take(picture, 5000))?.text()).toBe("2048x360");
+  });
+
+  it("changes nothing on the canvas on screen", async () => {
+    const { picture, view } = setUp();
+    const { container } = render(view());
+    await act(async () => {});
+    const canvas = container.querySelector("canvas");
+    const sizes = h.sizes;
+    await take(picture);
+    expect(h.sizes).toBe(sizes);
+    expect(container.querySelector("canvas")).toBe(canvas);
+    // Nothing was drawn to the canvas itself.
+    expect(h.draws.every((d) => d.target)).toBe(true);
+  });
+
+  it("does not draw the names", async () => {
+    const { picture, view } = setUp();
+    render(view());
+    await act(async () => {});
+    const before = h.labelRenders;
+    await take(picture);
+    expect(h.labelRenders).toBe(before);
+  });
+
+  it("draws from the view the map opens on", async () => {
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push(cb);
+      return queued.length;
+    });
+    const { picture, view } = setUp();
+    render(view());
+    await act(async () => {});
+    act(() => {
+      for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
+    });
+    const live = h.draws[0];
+    expect(live.target).toBeNull();
+    await take(picture);
+    const shot = h.draws.find((d) => d.target);
+    expect(shot?.at.x).toBeCloseTo(live.at.x);
+    expect(shot?.at.y).toBeCloseTo(live.at.y);
+    expect(shot?.at.z).toBeCloseTo(live.at.z);
+  });
+
+  it("waits for the shaders to compile", async () => {
+    let release = () => {};
+    h.compiling = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { picture, view } = setUp();
+    render(view());
+    let taken: Blob | undefined;
+    const asked = picture.current?.capture(640, 360).then((b) => {
+      taken = b;
+    });
+    await act(async () => {});
+    expect(h.draws).toHaveLength(0);
+    expect(taken).toBeUndefined();
+    await act(async () => {
+      release();
+      await asked;
+    });
+    expect(h.draws).toHaveLength(1);
+    expect(taken).toBeDefined();
+  });
+
+  it("paints the ground itself when no frame will", async () => {
+    let tiles = 0;
+    const prepare = vi.fn(() => ++tiles < 4);
+    h.terrainBuilds.mockReturnValue({
+      prepare,
+      bake: { progress: () => ({ done: tiles, total: 4 }) },
+    });
+    const picture = createRef<GalaxyCapture>();
+    render(
+      <GalaxyView
+        galaxy={bare}
+        captureRef={picture}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={terrainPixels}
+        display={{ reduceMotion: true, effects: false }}
+      />,
+    );
+    await take(picture);
+    // Every frame the view asks for is dropped, as in a hidden window.
+    expect(prepare).toHaveBeenCalledTimes(4);
+    expect(h.draws).toHaveLength(1);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("draws a selected location with nothing selected, then selects it again", async () => {
+    const { picture, view } = setUp({ selectedId: "n1" });
+    render(view());
+    await take(picture);
+    expect(h.draws[0].selected).toBeNull();
+    expect(h.selectedRef?.current).toBe("n1");
+  });
+
+  it("draws with a win burst hidden, then lets it play on", async () => {
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push(cb);
+      return queued.length;
+    });
+    // The burst's flare and ring are the additive sprites drawn last.
+    const bursting = (scene: unknown) =>
+      (scene as Scene).children.filter(
+        (it): it is Sprite =>
+          it instanceof Sprite &&
+          it.renderOrder === 6 &&
+          it.material.blending === AdditiveBlending &&
+          it.visible,
+      ).length;
+    const seen: { target: boolean; bursts: number }[] = [];
+    h.onRender = (target, scene) =>
+      seen.push({ target: target !== null, bursts: bursting(scene) });
+    const { picture, view } = setUp({
+      burstNodeId: "n1",
+      display: { reduceMotion: false, effects: false },
+    });
+    render(view());
+    await act(async () => {});
+    act(() => {
+      for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
+    });
+    const playing = seen.findLast((it) => !it.target)?.bursts ?? 0;
+    expect(playing).toBeGreaterThanOrEqual(2);
+
+    seen.length = 0;
+    await take(picture);
+    expect(seen).toEqual([{ target: true, bursts: playing - 2 }]);
+
+    // The next frame draws it again, as it was.
+    act(() => {
+      for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
+    });
+    expect(seen.findLast((it) => !it.target)?.bursts).toBe(playing);
+  });
+
+  it("refuses a picture that is one colour, and can take another", async () => {
+    const { picture, view } = setUp();
+    render(view());
+    h.fill = (rgba) => rgba.fill(0);
+    await act(async () => {
+      await expect(picture.current?.capture(64, 64)).rejects.toThrow(
+        /single colour/,
+      );
+    });
+    expect(encodePicture).not.toHaveBeenCalled();
+    h.fill = undefined;
+    expect(await take(picture)).toBeDefined();
+  });
+
+  it("answers from the scene that replaces the one it waited on", async () => {
+    let release = () => {};
+    h.compiling = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { picture, view } = setUp();
+    const { rerender } = render(view());
+    const asked = picture.current?.capture(640, 360);
+    await act(async () => {
+      rerender(view({ galaxy: { ...bare, title: "Elsewhere" } }));
+    });
+    await act(async () => {
+      release();
+      await asked;
+    });
+    expect(h.terrainBuilds).toHaveBeenCalledTimes(2);
+    expect(h.draws).toHaveLength(1);
+  });
+
+  it("rejects a picture still waiting when the view goes", async () => {
+    h.compiling = new Promise<void>(() => {});
+    const { picture, view } = setUp();
+    const { unmount } = render(view());
+    const asked = picture.current?.capture(640, 360);
+    const outcome = expect(asked).rejects.toThrow(/closed/);
+    unmount();
+    await outcome;
   });
 });

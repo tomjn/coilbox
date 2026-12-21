@@ -138,7 +138,7 @@ export function usePreferredTarget(wantVersion?: string): {
  * have what they need to run: a preferred engine, and at least one installed
  * game (a unitsync question, not a file count — rapid installs live in
  * packages/pool rather than as an archive in games/). This is the single
- * source of truth `ConquestListPage`, `RunListPage` and the sidebar nav badge
+ * source of truth the Operations page and the sidebar nav badge
  * (issue #419) all read, so the empty-state guidance and the nav marker never
  * disagree.
  *

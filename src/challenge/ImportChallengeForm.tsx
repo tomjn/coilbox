@@ -25,7 +25,7 @@ import { codeFromPaste } from "./record";
  * Paste a challenge code, resolve it against the recipient's own install, and
  * generate the identical thing locally (issue #376), offering to download the
  * challenge's game first if it isn't installed (issue #387). Shared by
- * conquest's `ConquestListPage.tsx` and warpath's `ImportChallengeForm.tsx`
+ * conquest's `ConquestImportChallengeForm.tsx` and warpath's `ImportChallengeForm.tsx`
  * (issue #2441): both wrap this with their own `decode` and `finish`, which is
  * where a galaxy and a run genuinely stop looking alike (branding and map
  * names for one, a commander build graph and a skirmish AI pick for the

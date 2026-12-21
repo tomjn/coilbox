@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import contentPlugin, { RENAMED_TO_LIBRARY } from "./index";
-import { legacyTarget } from "./pages/LegacyRedirect";
+import { legacyQuery, legacyTarget } from "./pages/LegacyRedirect";
 
 /**
  * The `content/` to `library/` move is only safe if every live page kept a
@@ -43,6 +43,36 @@ describe("legacyTarget", () => {
 
   it("empties a token with no matching param rather than leaving the colon", () => {
     expect(legacyTarget("/library/maps/:name", {})).toBe("/library/maps/");
+  });
+});
+
+describe("legacyQuery", () => {
+  it("adds the parameter an old path stands for", () => {
+    expect(legacyQuery("/operations", "", { mode: "conquest" })).toBe(
+      "/operations?mode=conquest",
+    );
+  });
+
+  it("keeps the incoming query beside it", () => {
+    expect(legacyQuery("/operations", "?game=BAR", { mode: "warpath" })).toBe(
+      "/operations?game=BAR&mode=warpath",
+    );
+    expect(
+      legacyQuery("/operations", "?import=abc&hub=1", { mode: "conquest" }),
+    ).toBe("/operations?import=abc&hub=1&mode=conquest");
+  });
+
+  it("lets the incoming query win for the same key", () => {
+    expect(legacyQuery("/operations", "?mode=maps", { mode: "conquest" })).toBe(
+      "/operations?mode=maps",
+    );
+  });
+
+  it("appends the query as written when there is nothing to add", () => {
+    expect(legacyQuery("/library/maps/x", "?map=a+b%20c")).toBe(
+      "/library/maps/x?map=a+b%20c",
+    );
+    expect(legacyQuery("/library/maps/x", "")).toBe("/library/maps/x");
   });
 });
 
