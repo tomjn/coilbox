@@ -13952,6 +13952,7 @@ msgstr "すべてのパックに戻る"
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #, fuzzy
 msgid "Back to campaign"
 msgstr "キャンペーンに戻る"
@@ -20983,6 +20984,8 @@ msgstr "カスタム"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "カスタムの爆発エフェクト：coilbox ではレンダリングできませんが、「テスト」で実際のスカーミッシュを起動して確認できます"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
@@ -23486,6 +23489,10 @@ msgstr "キーを編集"
 #, fuzzy
 msgid "Edit keys for {actionName}"
 msgstr "{actionName} のキーを編集"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
+msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy

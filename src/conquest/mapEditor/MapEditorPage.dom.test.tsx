@@ -31,6 +31,7 @@ const h = vi.hoisted(() => ({
   imageSize: vi.fn(),
   forEditing: vi.fn(),
   refreshMaps: vi.fn(),
+  otherGame: false,
 }));
 
 vi.mock("../bindings", () => ({
@@ -68,6 +69,15 @@ vi.mock("../../content/config", () => ({
           info: { shortname: "TG", version: "1.0" },
           primaryArchive: { name: "tg.sdz" },
         },
+        ...(h.otherGame
+          ? [
+              {
+                name: "Other Game 2.0",
+                info: { shortname: "OG", version: "2.0" },
+                primaryArchive: { name: "og.sdz" },
+              },
+            ]
+          : []),
       ],
     },
   }),
@@ -112,6 +122,7 @@ const lastSaved = () =>
 
 beforeEach(() => {
   h.calls = [];
+  h.otherGame = false;
   for (const mock of [
     h.list,
     h.create,
@@ -609,5 +620,47 @@ describe("locations", () => {
       });
       expect(screen.getByRole("spinbutton", { name: "X" })).toBeTruthy();
     });
+  });
+});
+
+describe("opened from a campaign", () => {
+  const renderFromCampaign = (path: string) =>
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/map-editor/:id" element={<MapEditorPage />} />
+          <Route path="/campaign-builder/:id" element={<p>Campaign page</p>} />
+          <Route path="/conquest" element={<p>Conquest page</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+  it("goes back to the campaign when the campaign parameter is present", async () => {
+    renderFromCampaign("/map-editor/deep?campaign=camp%201");
+    fireEvent.click(
+      await screen.findByRole("link", { name: /Back to campaign/ }),
+    );
+    expect(await screen.findByText("Campaign page")).toBeTruthy();
+  });
+
+  it("goes back to Conquest without it", async () => {
+    renderFromCampaign("/map-editor/deep");
+    fireEvent.click(
+      await screen.findByRole("link", { name: /Back to Conquest/ }),
+    );
+    expect(await screen.findByText("Conquest page")).toBeTruthy();
+  });
+
+  it("starts the new map form on the game it is given", async () => {
+    h.otherGame = true;
+    render(
+      <NewMapForm
+        initialGame={{ name: "Other Game 2.0", shortname: "OG" }}
+        onCreated={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Game" }).textContent,
+    ).toContain("Other Game 2.0");
   });
 });

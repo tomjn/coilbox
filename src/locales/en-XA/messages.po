@@ -11532,6 +11532,7 @@ msgstr ""
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "Back to campaign"
 msgstr ""
 
@@ -17366,6 +17367,8 @@ msgstr ""
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr ""
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
@@ -19461,6 +19464,10 @@ msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Edit keys for {actionName}"
+msgstr ""
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
 msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx

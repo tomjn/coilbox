@@ -13952,6 +13952,7 @@ msgstr "Volver a todos los paquetes"
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #, fuzzy
 msgid "Back to campaign"
 msgstr "Volver a la campaña"
@@ -20983,6 +20984,8 @@ msgstr "Personalizado"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Efectos de explosión personalizados: coilbox no puede renderizar uno, pero Probar puede iniciar una escaramuza real para mostrarlo"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
@@ -23486,6 +23489,10 @@ msgstr "Editar fotogramas clave"
 #, fuzzy
 msgid "Edit keys for {actionName}"
 msgstr "Editar fotogramas clave de {actionName}"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
+msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
