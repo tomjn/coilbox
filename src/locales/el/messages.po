@@ -238,9 +238,8 @@ msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on t
 msgstr "Το «{importedName}» βρίσκεται σε αυτό το σενάριο και δεν έχει τοποθετηθεί ακόμη. Τοποθετήστε το στον χάρτη με τα Σχέδια στη στήλη λειτουργιών ή με την καρφίτσα δίπλα του στα Περιεχόμενα."
 
 #: src/conquest/pages/components/ImportMapForm.tsx
-#, fuzzy
-msgid "\"{importedTitle}\" is imported and listed on the Conquest page."
-msgstr "Το «{importedTitle}» εισήχθη και εμφανίζεται στη σελίδα Κατάκτηση."
+msgid "\"{importedTitle}\" is imported and listed on Operations."
+msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
@@ -14060,12 +14059,6 @@ msgstr "Πίσω στις εκστρατείες"
 msgid "Back to Campaigns"
 msgstr ""
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Back to Conquest"
-msgstr "Πίσω στην Κατάκτηση"
-
 #: src/content/replayProvenanceLink.ts
 #, fuzzy
 msgid "Back to conquest map"
@@ -14085,6 +14078,11 @@ msgstr "Πίσω στον χάρτη"
 #, fuzzy
 msgid "Back to mission"
 msgstr "Πίσω στην αποστολή"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "Back to Operations"
+msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/replayProvenanceLink.ts
@@ -29629,9 +29627,8 @@ msgid "Import setup pack"
 msgstr "Εισαγωγή πακέτου ρύθμισης"
 
 #: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Import the map again from the Conquest page to carry on."
-msgstr "Εισαγάγετε ξανά τον χάρτη από τη σελίδα Κατάκτηση για να συνεχίσετε."
+msgid "Import the map again on Operations to carry on."
+msgstr ""
 
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -54625,9 +54622,8 @@ msgid "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can
 msgstr "Ο χειροποίητος χάρτης «{mapTitle}» δεν έχει αφετηρία και προορισμό για το Μονοπάτι Μάχης, οπότε μπορεί να παιχτεί μόνο στην Κατάκτηση."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
-msgstr "Ο χειροποίητος χάρτης «{mapTitle}» έχει id «{mapId}», που χρησιμοποιεί ήδη άλλος χάρτης στη λίστα σας, οπότε δεν μπορεί να ανοίξει. Διαγράψτε εκείνον τον χάρτη στη σελίδα Κατάκτηση και εισαγάγετε ξανά αυτόν τον κωδικό."
+msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
+msgstr ""
 
 #: src/operations/pages/NewOperationPage.tsx
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
@@ -55462,9 +55458,8 @@ msgid "The map uses a short fading edge instead."
 msgstr "Ο χάρτης χρησιμοποιεί αντί για αυτό μια κοντή άκρη που ξεθωριάζει."
 
 #: src/conquest/handmade/library.ts
-#, fuzzy
-msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
-msgstr "Ο χάρτης εγκαταστάθηκε ως «{id}» αλλά δεν ήταν δυνατή η ανάγνωσή του, και η αφαίρεσή του απέτυχε. Αφαιρέστε τον από τη σελίδα Κατάκτηση. {detail}"
+msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
+msgstr ""
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
@@ -57536,7 +57531,7 @@ msgid "This campaign isn't installed."
 msgstr "Αυτή η εκστρατεία δεν είναι εγκατεστημένη."
 
 #: src/campaign/pages/CampaignDetailPage.tsx
-msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on <1>Operations</1> to see it here."
 msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
@@ -57602,9 +57597,8 @@ msgid "This challenge is played on the hand-made map {mapName}, and the hand-mad
 msgstr "Αυτή η πρόκληση παίζεται στον χειροποίητο χάρτη {mapName}, και δεν ήταν δυνατή η καταγραφή των χειροποίητων χαρτών, οπότε η πρόκληση δεν ξεκίνησε. {cause}"
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on the Conquest page, then import this code again."
-msgstr "Αυτή η πρόκληση παίζεται στον χειροποίητο χάρτη {mapName}, που είναι φτιαγμένος για {gameName}. Αυτός ο χάρτης δεν είναι εγκατεστημένος εδώ, και ένας κωδικός πρόκλησης δεν μπορεί να τον μεταφέρει. Πάρτε τον χάρτη από αυτόν που κοινοποίησε τον κωδικό, εισαγάγετέ τον στη σελίδα Κατάκτηση και εισαγάγετε ξανά αυτόν τον κωδικό."
+msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/challenge/mapCheck.ts
 #, fuzzy
@@ -57632,9 +57626,8 @@ msgid "This challenge was made on a different version of its hand-made map than 
 msgstr "Αυτή η πρόκληση δημιουργήθηκε σε άλλη έκδοση του χειροποίητου χάρτη της από αυτή που είναι εγκατεστημένη εδώ."
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on the Conquest page, then import this code again."
-msgstr "Αυτή η πρόκληση δημιουργήθηκε σε άλλη έκδοση του χειροποίητου χάρτη {mapName}, που είναι φτιαγμένος για {gameName}. Η έκδοση που είναι εγκατεστημένη εδώ δεν ταιριάζει, οπότε η πρόκληση δεν ξεκίνησε. Πάρτε την έκδοση στην οποία δημιουργήθηκε ο κωδικός από αυτόν που τον κοινοποίησε, εισαγάγετέ την στη σελίδα Κατάκτηση και εισαγάγετε ξανά αυτόν τον κωδικό."
+msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
@@ -64517,9 +64510,8 @@ msgid "You already follow that pack."
 msgstr "Ακολουθείτε ήδη αυτό το πακέτο."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on the Conquest page, then import this code again."
-msgstr "Έχετε ήδη μια Κατάκτηση στον χειροποίητο χάρτη «{mapTitle}», και ένας χάρτης έχει μία Κατάκτηση τη φορά. Εγκαταλείψτε εκείνη την Κατάκτηση στη σελίδα Κατάκτηση και εισαγάγετε ξανά αυτόν τον κωδικό."
+msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
+msgstr ""
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx

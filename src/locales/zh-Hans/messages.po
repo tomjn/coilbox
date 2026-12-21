@@ -238,9 +238,8 @@ msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on t
 msgstr "“{importedName}”已在此场景中，但尚未放置。请使用模式栏上的“蓝图”，或“内容”下其旁边的图钉将其放到地图上。"
 
 #: src/conquest/pages/components/ImportMapForm.tsx
-#, fuzzy
-msgid "\"{importedTitle}\" is imported and listed on the Conquest page."
-msgstr "“{importedTitle}”已导入，并列在“征服”页面上。"
+msgid "\"{importedTitle}\" is imported and listed on Operations."
+msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
@@ -14059,12 +14058,6 @@ msgstr "返回战役列表"
 msgid "Back to Campaigns"
 msgstr ""
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Back to Conquest"
-msgstr "返回征服"
-
 #: src/content/replayProvenanceLink.ts
 #, fuzzy
 msgid "Back to conquest map"
@@ -14084,6 +14077,11 @@ msgstr "返回地图"
 #, fuzzy
 msgid "Back to mission"
 msgstr "返回任务"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "Back to Operations"
+msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/replayProvenanceLink.ts
@@ -29620,9 +29618,8 @@ msgid "Import setup pack"
 msgstr "导入设置包"
 
 #: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Import the map again from the Conquest page to carry on."
-msgstr "从征服页面重新导入地图即可继续。"
+msgid "Import the map again on Operations to carry on."
+msgstr ""
 
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -54595,9 +54592,8 @@ msgid "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can
 msgstr "手工地图“{mapTitle}”没有征途的起点和终点，所以只能在征服中游玩。"
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
-msgstr "手工地图“{mapTitle}”的 id 为 \"{mapId}\"，你列表中的另一张地图已使用该 id，所以无法打开。请在征服页面删除那张地图，然后重新导入此代码。"
+msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
+msgstr ""
 
 #: src/operations/pages/NewOperationPage.tsx
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
@@ -55432,9 +55428,8 @@ msgid "The map uses a short fading edge instead."
 msgstr "地图改用一圈短的渐隐边缘。"
 
 #: src/conquest/handmade/library.ts
-#, fuzzy
-msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
-msgstr "地图已安装为 \"{id}\"，但无法读回，再次取出也失败了。请在征服页面将其移除。{detail}"
+msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
+msgstr ""
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
@@ -57506,7 +57501,7 @@ msgid "This campaign isn't installed."
 msgstr "此战役未安装。"
 
 #: src/campaign/pages/CampaignDetailPage.tsx
-msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on <1>Operations</1> to see it here."
 msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
@@ -57572,9 +57567,8 @@ msgid "This challenge is played on the hand-made map {mapName}, and the hand-mad
 msgstr "此挑战在手工地图 {mapName} 上进行，而手工地图无法列出，所以挑战没有开始。{cause}"
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on the Conquest page, then import this code again."
-msgstr "此挑战在为 {gameName} 制作的手工地图 {mapName} 上进行。此处没有安装该地图，挑战码也无法携带它。请向分享代码的人索取该地图，在征服页面导入，然后重新导入此代码。"
+msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/challenge/mapCheck.ts
 #, fuzzy
@@ -57602,9 +57596,8 @@ msgid "This challenge was made on a different version of its hand-made map than 
 msgstr "此挑战基于其手工地图的另一个版本，与这里安装的版本不同。"
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on the Conquest page, then import this code again."
-msgstr "此挑战基于为 {gameName} 制作的手工地图 {mapName} 的另一个版本。此处安装的版本与之不符，所以挑战没有开始。请向分享代码的人索取制作该代码时所用的版本，在征服页面导入，然后重新导入此代码。"
+msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
@@ -64486,9 +64479,8 @@ msgid "You already follow that pack."
 msgstr "你已经关注了该包。"
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on the Conquest page, then import this code again."
-msgstr "你已在手工地图“{mapTitle}”上有一场征服，而一张地图同一时间只能有一场征服。请在征服页面放弃那场征服，然后重新导入此代码。"
+msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
+msgstr ""
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx

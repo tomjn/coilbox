@@ -238,9 +238,8 @@ msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on t
 msgstr "„{importedName}” jest w tym scenariuszu, ale nie stoi jeszcze na mapie. Umieść ten plan na mapie przyciskiem Plany na pasku trybów lub pinezką obok niego w sekcji Zawartość."
 
 #: src/conquest/pages/components/ImportMapForm.tsx
-#, fuzzy
-msgid "\"{importedTitle}\" is imported and listed on the Conquest page."
-msgstr "„{importedTitle}” zaimportowano i jest na liście na stronie Podbój."
+msgid "\"{importedTitle}\" is imported and listed on Operations."
+msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
@@ -14059,12 +14058,6 @@ msgstr "Wróć do listy kampanii"
 msgid "Back to Campaigns"
 msgstr ""
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Back to Conquest"
-msgstr "Wróć do podboju"
-
 #: src/content/replayProvenanceLink.ts
 #, fuzzy
 msgid "Back to conquest map"
@@ -14084,6 +14077,11 @@ msgstr "Wróć do mapy"
 #, fuzzy
 msgid "Back to mission"
 msgstr "Wróć do misji"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "Back to Operations"
+msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/replayProvenanceLink.ts
@@ -29620,9 +29618,8 @@ msgid "Import setup pack"
 msgstr "Importuj paczkę konfiguracyjną"
 
 #: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Import the map again from the Conquest page to carry on."
-msgstr "Aby kontynuować, ponownie zaimportuj mapę ze strony Podbój."
+msgid "Import the map again on Operations to carry on."
+msgstr ""
 
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -54595,9 +54592,8 @@ msgid "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can
 msgstr "Ręcznie wykonana mapa „{mapTitle}” nie ma startu ani mety Ścieżki wojennej, więc można na niej grać tylko w podboju."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
-msgstr "Ręcznie wykonana mapa „{mapTitle}” ma id \"{mapId}\", którego używa już inna mapa na liście, więc nie można jej otworzyć. Usuń tamtą mapę na stronie podboju i zaimportuj ten kod ponownie."
+msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
+msgstr ""
 
 #: src/operations/pages/NewOperationPage.tsx
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
@@ -55432,9 +55428,8 @@ msgid "The map uses a short fading edge instead."
 msgstr "Mapa używa zamiast tego krótkiej, zanikającej krawędzi."
 
 #: src/conquest/handmade/library.ts
-#, fuzzy
-msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
-msgstr "Mapa została zainstalowana jako \"{id}\", ale nie udało się jej odczytać, a jej usunięcie też się nie powiodło. Usuń ją na stronie podboju. {detail}"
+msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
+msgstr ""
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
@@ -57506,7 +57501,7 @@ msgid "This campaign isn't installed."
 msgstr "Ta kampania nie jest zainstalowana."
 
 #: src/campaign/pages/CampaignDetailPage.tsx
-msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on <1>Operations</1> to see it here."
 msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
@@ -57572,9 +57567,8 @@ msgid "This challenge is played on the hand-made map {mapName}, and the hand-mad
 msgstr "To wyzwanie toczy się na ręcznie wykonanej mapie {mapName}, a nie udało się wyświetlić ręcznie wykonanych map, więc wyzwania nie rozpoczęto. {cause}"
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on the Conquest page, then import this code again."
-msgstr "To wyzwanie toczy się na ręcznie wykonanej mapie {mapName}, przeznaczonej dla {gameName}. Ta mapa nie jest tu zainstalowana, a kod wyzwania nie może jej przenieść. Zdobądź mapę od osoby, która udostępniła kod, zaimportuj ją na stronie podboju, a potem zaimportuj ten kod ponownie."
+msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/challenge/mapCheck.ts
 #, fuzzy
@@ -57602,9 +57596,8 @@ msgid "This challenge was made on a different version of its hand-made map than 
 msgstr "To wyzwanie utworzono na innej wersji jego ręcznie wykonanej mapy niż zainstalowana tutaj."
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on the Conquest page, then import this code again."
-msgstr "To wyzwanie utworzono na innej wersji ręcznie wykonanej mapy {mapName}, przeznaczonej dla {gameName}. Zainstalowana tu wersja do niego nie pasuje, więc wyzwania nie rozpoczęto. Zdobądź wersję, na której utworzono kod, od osoby, która go udostępniła, zaimportuj ją na stronie podboju, a potem zaimportuj ten kod ponownie."
+msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
@@ -64486,9 +64479,8 @@ msgid "You already follow that pack."
 msgstr "Już obserwujesz tę paczkę."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on the Conquest page, then import this code again."
-msgstr "Masz już podbój na ręcznie wykonanej mapie „{mapTitle}”, a na jednej mapie może być naraz jeden podbój. Porzuć tamten podbój na stronie podboju, a potem zaimportuj ten kod ponownie."
+msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
+msgstr ""
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx

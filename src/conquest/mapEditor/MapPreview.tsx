@@ -73,7 +73,7 @@ export function MapPreview({
 }
 
 function PreviewView({ doc }: { doc: GalaxyDoc }) {
-  // A starmap gets the sky the Conquest page gives it.
+  // A starmap gets the sky Operations gives it.
   const galaxy = useMemo<GalaxyDoc>(() => {
     if (!drawsAsGalaxy(doc)) return doc;
     if (doc.theme?.starPalette || doc.theme?.nebulaColors) return doc;

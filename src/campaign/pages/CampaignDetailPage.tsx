@@ -379,14 +379,14 @@ function MissingMapNotice({
         <Trans>
           This campaign needs the map{" "}
           <span className="font-medium">{name}</span>, which is not installed.
-          Import it on the{" "}
+          Import it on{" "}
           <Link
             className="font-medium underline underline-offset-4"
             to="/operations"
           >
-            Conquest
+            Operations
           </Link>{" "}
-          page to see it here.
+          to see it here.
         </Trans>
       ) : (
         <Trans>This version of Coilbox cannot draw this campaign's map.</Trans>

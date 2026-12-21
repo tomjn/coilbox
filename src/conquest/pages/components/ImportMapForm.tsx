@@ -73,7 +73,7 @@ export function ImportMapForm({
         <>
           <p className="text-sm">
             <Trans>
-              "{importedTitle}" is imported and listed on the Conquest page.
+              "{importedTitle}" is imported and listed on Operations.
             </Trans>
           </p>
           {result.skipped > 0 && (

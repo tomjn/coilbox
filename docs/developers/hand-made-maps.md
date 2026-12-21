@@ -839,7 +839,7 @@ These come from Operations, the import and the game archive reader.
 | `No hand-made map with the id "ID" is installed, and no installed game carries one. A game update may have removed it.` | Coilbox was asked for a map it does not have. | Bundle or import the map, or update the game. |
 | `The game "GAME" carries a map with the id "ID", and a map a game carries cannot be replaced. Change the id in map.json and import it again.` | You imported a zip whose id a game archive already uses. | Give your map another `id`. |
 | `A map with the id "ID" ships with this copy of coilbox and cannot be replaced.` | You imported a zip whose id a bundled map uses. | Give your map another `id`. |
-| `The map was installed as "ID" but could not be read back, and taking it out again failed. Remove it from the Conquest page. DETAIL` | The import copied the map and could not read it. | Select the map's card on Operations and select Remove, then import it again. |
+| `The map was installed as "ID" but could not be read back, and taking it out again failed. Remove it on Operations. DETAIL` | The import copied the map and could not read it. | Select the map's card on Operations and select Remove, then import it again. |
 | `map.json: the game shortname "NAME" is not "NAME", the shortname of the game that carries the map.` | A map in a game archive names another game. | Set `game.shortname` to the game's own shortname. |
 | `"FILE" is in the game archive, but WHY` | The reader could not read a file from the game archive. See [Inside a game archive](#inside-a-game-archive). | Follow WHY. |
 | `coilbox/maps/index.json is not valid JSON, so its settings are not used.` | The game archive's settings file is not JSON. | Fix the JSON. |

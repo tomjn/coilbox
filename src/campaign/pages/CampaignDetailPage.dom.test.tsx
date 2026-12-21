@@ -334,7 +334,7 @@ describe("a campaign whose map is not there yet", () => {
     open({ state: "missing", title: "Iron Reach" });
     expect(screen.queryByTestId("map")).toBeNull();
     expect(screen.getByText("Iron Reach")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Conquest" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Operations" })).toBeTruthy();
     clickRow("Second");
     expect(briefing()).toBe("Briefing m1");
   });

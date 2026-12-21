@@ -39,7 +39,7 @@ export function checkChallengeMap(
     if (notInstalled || !first) {
       return {
         ok: false,
-        message: t`This challenge is played on the hand-made map ${mapName}, which is made for ${gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on the Conquest page, then import this code again.`,
+        message: t`This challenge is played on the hand-made map ${mapName}, which is made for ${gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on Operations, then import this code again.`,
       };
     }
     const readError = first.message;
@@ -53,7 +53,7 @@ export function checkChallengeMap(
   if (ref.fingerprint && map.handmade?.fingerprint !== ref.fingerprint) {
     return {
       ok: false,
-      message: t`This challenge was made on a different version of the hand-made map ${mapName}, which is made for ${gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on the Conquest page, then import this code again.`,
+      message: t`This challenge was made on a different version of the hand-made map ${mapName}, which is made for ${gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on Operations, then import this code again.`,
     };
   }
   return { ok: true, map };

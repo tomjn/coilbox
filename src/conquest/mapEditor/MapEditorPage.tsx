@@ -142,7 +142,7 @@ function BackLink({ id }: { id: string }) {
       {campaign ? (
         <Trans>Back to campaign</Trans>
       ) : (
-        <Trans>Back to Conquest</Trans>
+        <Trans>Back to Operations</Trans>
       )}
     </Link>
   );

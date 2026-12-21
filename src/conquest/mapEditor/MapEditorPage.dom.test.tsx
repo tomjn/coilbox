@@ -1653,7 +1653,7 @@ describe("opened from a campaign", () => {
   it("goes back to the map's card on Operations without it", async () => {
     renderFromCampaign("/map-editor/deep");
     fireEvent.click(
-      await screen.findByRole("link", { name: /Back to Conquest/ }),
+      await screen.findByRole("link", { name: /Back to Operations/ }),
     );
     expect(
       await screen.findByText("Landed on /operations?op=map:deep"),
