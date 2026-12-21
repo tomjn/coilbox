@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Dices,
   Download,
+  FolderArchive,
   Loader2,
   Map as MapIcon,
   MapPlus,
@@ -143,6 +144,7 @@ import { useConquestUnlocks } from "../useUnlocks";
 import { GalaxyPreview2D } from "./components/GalaxyPreview2D";
 import { ImportMapForm } from "./components/ImportMapForm";
 import { MapErrorList } from "./components/MapErrorList";
+import { MapExportFailureBanner, useMapExport } from "./components/MapExport";
 import { MapShapeFields } from "./components/MapShapeFields";
 import {
   type MapShapeValue,
@@ -243,6 +245,9 @@ export default function ConquestListPage() {
       setMapError(t`"${title}" was not removed. ${reason}`);
     }
   };
+  const mapExport = useMapExport();
+  const exportMap = (map: HandmadeMapSummary) =>
+    map.source === "imported" ? () => mapExport.run(map) : undefined;
   const nothingListed =
     galaxies.length === 0 &&
     handmade.maps.length === 0 &&
@@ -407,6 +412,9 @@ export default function ConquestListPage() {
         />
       )}
       {mapError && <ErrorBanner message={mapError} />}
+      {mapExport.failure && (
+        <MapExportFailureBanner failure={mapExport.failure} />
+      )}
 
       {needsGame ? (
         <div className="flex flex-col gap-3">
@@ -504,6 +512,8 @@ export default function ConquestListPage() {
                       state={file.conquests[map.id]}
                       resume={map.id === resumeGalaxyId}
                       onAbandon={() => abandon(map.id)}
+                      onExport={exportMap(map)}
+                      exporting={mapExport.busy}
                     />
                   </li>
                 ))}
@@ -540,6 +550,8 @@ export default function ConquestListPage() {
                     <HandmadeMapCard
                       map={map}
                       state={undefined}
+                      onExport={exportMap(map)}
+                      exporting={mapExport.busy}
                       onRemove={
                         map.source === "imported"
                           ? () => removeMap(map)
@@ -724,6 +736,8 @@ function HandmadeMapCard({
   state,
   resume,
   onAbandon,
+  onExport,
+  exporting,
   onRemove,
 }: {
   map: HandmadeMapSummary;
@@ -731,6 +745,10 @@ function HandmadeMapCard({
   resume?: boolean;
   /** Present for a conquest in progress: clears it, keeping the map. */
   onAbandon?: () => void | Promise<void>;
+  /** Present for an imported map. */
+  onExport?: () => void;
+  /** An export is running, so another cannot start. */
+  exporting?: boolean;
   /** Present for an imported map with no conquest on it. */
   onRemove?: () => void | Promise<void>;
 }) {
@@ -802,6 +820,18 @@ function HandmadeMapCard({
         >
           <PencilRuler className="size-4 text-muted-foreground" aria-hidden />
         </Link>
+      )}
+      {onExport && (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t`Export ${mapTitle}`}
+          title={t`Export as a zip`}
+          disabled={exporting}
+          onClick={onExport}
+        >
+          <FolderArchive className="size-4 text-muted-foreground" aria-hidden />
+        </Button>
       )}
       {state && (
         <Button

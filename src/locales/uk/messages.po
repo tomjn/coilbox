@@ -413,6 +413,14 @@ msgstr "\"{stripName}\" намальовано як список чотирик�
 msgid "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever writes triangles. This model was made somewhere else."
 msgstr "\"{stripName}\" намальовано як смугу трикутників, а coilbox завжди записує лише окремі трикутники. Цю модель створено деінде."
 
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" cannot be exported until these problems are fixed."
+msgstr ""
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" was not exported."
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "\"{title}\" was not removed. {reason}"
@@ -24641,6 +24649,7 @@ msgstr "Показник степеня для скалярного добутк
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -24661,6 +24670,10 @@ msgstr "Експортувати .sdz"
 msgid "Export {itemName}"
 msgstr "Експортувати {itemName}"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export {mapTitle}"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Export {unitName}"
@@ -24675,6 +24688,10 @@ msgstr "Експорт завжди записує <0>{collisionScript}</0> – 
 #, fuzzy
 msgid "Export always writes <0>{unitName}.lua</0> to <1>units</1>, the definition the engine spawns from. There is no checkbox for it: without one, the engine has nothing to give a model to. A re-export updates only the fields the build decides, and never one you have changed."
 msgstr "Експорт завжди записує <0>{unitName}.lua</0> у <1>units</1> – визначення, з якого рушій створює юніт. Прапорця для цього немає: без нього рушію нема чому дати модель. Повторний експорт оновлює лише поля, які визначає збірка, і ніколи – змінені вами."
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export as a zip"
+msgstr ""
 
 #: src/blueprint/pages/components/ShareBlueprintForm.tsx
 #: src/challenge/ChallengeCodeView.tsx
@@ -24754,6 +24771,10 @@ msgstr "Експортувати розкладку клавіш"
 #, fuzzy
 msgid "Export layer CSV"
 msgstr "Експортувати шар у CSV"
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "Export map"
+msgstr ""
 
 #: src/content/pages/components/MatchStatsExportButton.tsx
 #, fuzzy
@@ -27734,6 +27755,7 @@ msgstr "Передати їх"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/components/MapExport.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Hand-made map"
@@ -36637,6 +36659,10 @@ msgstr "В архіві цієї гри не знайдено відповідн
 #: src/conquest/handmade/library.ts
 #: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
+msgstr ""
+
+#: src/conquest/handmade/library.ts
+msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
 msgstr ""
 
 #: src/widgets/pages/WidgetsPage.tsx

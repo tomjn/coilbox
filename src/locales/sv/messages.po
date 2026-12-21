@@ -413,6 +413,14 @@ msgstr "”{stripName}” ritas som en lista med fyrhörningar, och coilbox skri
 msgid "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever writes triangles. This model was made somewhere else."
 msgstr "”{stripName}” ritas som en triangelremsa, och coilbox skriver bara trianglar. Den här modellen gjordes någon annanstans."
 
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" cannot be exported until these problems are fixed."
+msgstr ""
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" was not exported."
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "\"{title}\" was not removed. {reason}"
@@ -24647,6 +24655,7 @@ msgstr "Exponent på skalärprodukten mellan ärrets projektionsriktning och ter
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -24667,6 +24676,10 @@ msgstr "Exportera .sdz"
 msgid "Export {itemName}"
 msgstr "Exportera {itemName}"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export {mapTitle}"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Export {unitName}"
@@ -24681,6 +24694,10 @@ msgstr "Exporten skriver alltid <0>{collisionScript}</0>, den Lua-kod som ger en
 #, fuzzy
 msgid "Export always writes <0>{unitName}.lua</0> to <1>units</1>, the definition the engine spawns from. There is no checkbox for it: without one, the engine has nothing to give a model to. A re-export updates only the fields the build decides, and never one you have changed."
 msgstr "Exporten skriver alltid <0>{unitName}.lua</0> till <1>units</1>, definitionen som motorn skapar enheten från. Det finns ingen kryssruta för den: utan den har motorn inget att ge en modell till. En ny export uppdaterar bara de fält som bygget bestämmer, och aldrig ett som du har ändrat."
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export as a zip"
+msgstr ""
 
 #: src/blueprint/pages/components/ShareBlueprintForm.tsx
 #: src/challenge/ChallengeCodeView.tsx
@@ -24760,6 +24777,10 @@ msgstr "Exportera tangentuppsättning"
 #, fuzzy
 msgid "Export layer CSV"
 msgstr "Exportera lagret som CSV"
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "Export map"
+msgstr ""
 
 #: src/content/pages/components/MatchStatsExportButton.tsx
 #, fuzzy
@@ -27742,6 +27763,7 @@ msgstr "Lämna över dem"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/components/MapExport.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Hand-made map"
@@ -36649,6 +36671,10 @@ msgstr "Inga bildfiler matchade i spelets arkiv."
 #: src/conquest/handmade/library.ts
 #: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
+msgstr ""
+
+#: src/conquest/handmade/library.ts
+msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
 msgstr ""
 
 #: src/widgets/pages/WidgetsPage.tsx

@@ -883,6 +883,121 @@ pub fn remove_file(maps_dir: &Path, id: &str, name: &str) -> Result<bool, String
     Ok(true)
 }
 
+/// The refusal for an export the import would refuse by its size or its file
+/// count. A fixed sentence, so a caller can tell it from the other refusals.
+pub const OVER_LIMITS: &str = "This map has too many files or is too large for Import map to take.";
+
+/// Check the files an export of the map `folder` names, and return each as its
+/// name in the zip and its path on disk, `map.json` first. `folder` is a real
+/// folder from [`map_folder`].
+///
+/// A name is refused when it could point outside the folder, when Import map
+/// would skip it (a hidden step or a file type a map does not use), or when it
+/// is not a regular file reached through real folders, so a link is refused.
+/// The whole set is refused with [`OVER_LIMITS`] when Import map would refuse
+/// it by count or by size. `map.json` among the names is left out, since it is
+/// always first.
+pub fn export_files(
+    folder: &Path,
+    names: &[String],
+    limits: Limits,
+) -> Result<Vec<(String, PathBuf)>, String> {
+    let manifest = folder.join(MANIFEST_FILE);
+    let mut files = vec![(MANIFEST_FILE.to_string(), manifest)];
+    let mut seen = std::collections::BTreeSet::new();
+    for name in names {
+        if name.eq_ignore_ascii_case(MANIFEST_FILE) || !seen.insert(name.as_str()) {
+            continue;
+        }
+        let refused = || format!("Not a file in the map folder: {name}");
+        if !is_folder_file(name)
+            || name
+                .split('/')
+                .any(|s| s.starts_with('.') || s == "__MACOSX")
+            || !extension(Path::new(name)).is_some_and(|e| ALLOWED_EXTENSIONS.contains(&e.as_str()))
+        {
+            return Err(refused());
+        }
+        let steps: Vec<&str> = name.split('/').collect();
+        let mut path = folder.to_path_buf();
+        for (i, step) in steps.iter().enumerate() {
+            path.push(step);
+            let last = i == steps.len() - 1;
+            match std::fs::symlink_metadata(&path) {
+                Ok(m) if last && m.is_file() => {}
+                Ok(m) if !last && m.is_dir() => {}
+                _ => return Err(refused()),
+            }
+        }
+        files.push((name.clone(), path));
+    }
+    if files.len() > limits.max_entries {
+        return Err(OVER_LIMITS.to_string());
+    }
+    let mut total: u64 = 0;
+    for (name, path) in &files {
+        let len = std::fs::symlink_metadata(path)
+            .map_err(|e| format!("Could not read {name}: {e}"))?
+            .len();
+        total = total.saturating_add(len);
+        if total > limits.max_bytes {
+            return Err(OVER_LIMITS.to_string());
+        }
+    }
+    Ok(files)
+}
+
+/// Write a zip of the imported map `id` to `dest`: `map.json` and the files
+/// `names` lists, at the top level with their paths kept, as [`stage`] takes
+/// them. The zip is written beside `dest` and renamed over it, so a failed
+/// export leaves `dest` as it was.
+pub fn export(
+    maps_dir: &Path,
+    id: &str,
+    names: &[String],
+    dest: &Path,
+    limits: Limits,
+) -> Result<(), String> {
+    let folder = map_folder(maps_dir, id)?;
+    let files = export_files(&folder, names, limits)?;
+    let (Some(parent), Some(file_name)) = (dest.parent(), dest.file_name()) else {
+        return Err(format!("Cannot save a zip at {}", dest.display()));
+    };
+    if !dest.is_absolute() {
+        return Err(format!("Cannot save a zip at {}", dest.display()));
+    }
+    let partial = parent.join(format!(
+        ".{}.{}.partial",
+        file_name.to_string_lossy(),
+        new_token()
+    ));
+    let written = write_zip(&partial, &files).and_then(|()| {
+        std::fs::rename(&partial, dest).map_err(|e| format!("Could not save the zip: {e}"))
+    });
+    if written.is_err() {
+        let _ = std::fs::remove_file(&partial);
+    }
+    written
+}
+
+fn write_zip(path: &Path, files: &[(String, PathBuf)]) -> Result<(), String> {
+    use std::io::Write;
+    let fail = |e: &dyn std::fmt::Display| format!("Could not write the zip: {e}");
+    let out = std::fs::File::create(path).map_err(|e| fail(&e))?;
+    let mut zip = zip::ZipWriter::new(std::io::BufWriter::new(out));
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    for (name, source) in files {
+        let bytes = std::fs::read(source).map_err(|e| format!("Could not read {name}: {e}"))?;
+        zip.start_file(name.as_str(), options)
+            .map_err(|e| fail(&e))?;
+        zip.write_all(&bytes).map_err(|e| fail(&e))?;
+    }
+    let mut out = zip.finish().map_err(|e| fail(&e))?;
+    out.flush().map_err(|e| fail(&e))?;
+    out.get_ref().sync_all().map_err(|e| fail(&e))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1860,5 +1975,231 @@ mod tests {
         assert_eq!(items[0].folder, "two-shores");
         assert_eq!(items[0].manifest, saved);
         assert_eq!(items[0].files, expected);
+    }
+
+    fn names(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    /// Export the map `two-shores` to `zips/out.zip`.
+    fn export_to(d: &Dirs, list: &[&str], limits: Limits) -> Result<PathBuf, String> {
+        let dest = d.zips.join("out.zip");
+        export(&d.maps, "two-shores", &names(list), &dest, limits).map(|()| dest)
+    }
+
+    /// The files in `zips`, so a test can show a refused export left nothing.
+    fn zips_left(d: &Dirs) -> Vec<String> {
+        list_files(&d.zips)
+    }
+
+    #[test]
+    fn an_exported_map_stages_with_the_files_named() {
+        let d = dirs();
+        let map = new_map(&d);
+        put(&map, "picture.png", b"png");
+        put(&map, "models/tower.glb", b"glb");
+        put(&map, "unused.png", b"left behind");
+        let zip = export_to(&d, &["picture.png", "models/tower.glb"], SMALL).unwrap();
+        let staged = stage(&zip, &d.staging, SMALL).unwrap();
+        assert_eq!(staged.id, "two-shores");
+        assert_eq!(staged.skipped, 0);
+        assert_eq!(
+            staged.files,
+            ["map.json", "models/tower.glb", "picture.png"]
+        );
+        assert_eq!(staged.manifest, MANIFEST);
+    }
+
+    #[test]
+    fn a_gltf_keeps_its_buffer_and_texture_paths() {
+        let d = dirs();
+        let map = new_map(&d);
+        put(&map, "model/tower.gltf", b"{}");
+        put(&map, "model/tower.bin", b"bin");
+        put(&map, "model/textures/skin.png", b"png");
+        let list = [
+            "model/tower.gltf",
+            "model/tower.bin",
+            "model/textures/skin.png",
+        ];
+        let zip = export_to(&d, &list, SMALL).unwrap();
+        let staged = stage(&zip, &d.staging, SMALL).unwrap();
+        assert_eq!(
+            staged.files,
+            [
+                "map.json",
+                "model/textures/skin.png",
+                "model/tower.bin",
+                "model/tower.gltf"
+            ]
+        );
+        let unpacked = d.staging.join(&staged.token);
+        assert_eq!(
+            std::fs::read(unpacked.join("model/textures/skin.png")).unwrap(),
+            b"png"
+        );
+    }
+
+    #[test]
+    fn export_files_lists_the_manifest_first_and_each_name_once() {
+        let d = dirs();
+        let map = new_map(&d);
+        put(&map, "picture.png", b"png");
+        let files = export_files(
+            &map,
+            &names(&["picture.png", "map.json", "MAP.JSON", "picture.png"]),
+            SMALL,
+        )
+        .unwrap();
+        assert_eq!(
+            files,
+            [
+                ("map.json".to_string(), map.join("map.json")),
+                ("picture.png".to_string(), map.join("picture.png")),
+            ]
+        );
+    }
+
+    #[test]
+    fn export_files_refuses_names_that_leave_the_folder_or_import_would_skip() {
+        let d = dirs();
+        let map = new_map(&d);
+        put(&map, "picture.png", b"png");
+        put(&map, "notes.txt", b"txt");
+        put(&map, ".hidden.png", b"png");
+        put(&map, "__MACOSX/picture.png", b"png");
+        put(&d.maps, "other/picture.png", b"png");
+        for name in [
+            "../other/picture.png",
+            "models/../picture.png",
+            "./picture.png",
+            "/etc/picture.png",
+            "models\\picture.png",
+            "models//picture.png",
+            "",
+            "notes.txt",
+            ".hidden.png",
+            "__MACOSX/picture.png",
+            "missing.png",
+            "picture.png/",
+        ] {
+            let err = export_files(&map, &names(&[name]), SMALL).unwrap_err();
+            assert_eq!(err, format!("Not a file in the map folder: {name}"));
+        }
+    }
+
+    #[test]
+    fn export_files_refuses_a_folder_named_as_a_file() {
+        let d = dirs();
+        let map = new_map(&d);
+        put(&map, "models.png/tower.glb", b"glb");
+        assert!(export_files(&map, &names(&["models.png"]), SMALL).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn export_files_refuses_a_linked_file_or_folder() {
+        let d = dirs();
+        let map = new_map(&d);
+        let secret = put(&d.zips, "elsewhere/secret.png", b"secret");
+        std::os::unix::fs::symlink(&secret, map.join("linked.png")).unwrap();
+        std::os::unix::fs::symlink(d.zips.join("elsewhere"), map.join("linked")).unwrap();
+        for name in ["linked.png", "linked/secret.png"] {
+            assert!(
+                export_files(&map, &names(&[name]), SMALL).is_err(),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn export_files_refuses_a_set_over_the_limits() {
+        let d = dirs();
+        let map = new_map(&d);
+        let manifest_len = MANIFEST.len() as u64;
+        put(&map, "a.png", &[0; 10]);
+        put(&map, "b.png", &[0; 10]);
+        let both = names(&["a.png", "b.png"]);
+
+        let fits = Limits {
+            max_bytes: manifest_len + 20,
+            max_entries: 3,
+        };
+        assert_eq!(export_files(&map, &both, fits).unwrap().len(), 3);
+
+        let few = Limits {
+            max_entries: 2,
+            ..fits
+        };
+        assert_eq!(export_files(&map, &both, few).unwrap_err(), OVER_LIMITS);
+
+        let small = Limits {
+            max_bytes: manifest_len + 19,
+            ..fits
+        };
+        assert_eq!(export_files(&map, &both, small).unwrap_err(), OVER_LIMITS);
+    }
+
+    #[test]
+    fn the_default_limits_are_the_imports() {
+        assert_eq!(Limits::DEFAULT.max_entries, 1024);
+        assert_eq!(Limits::DEFAULT.max_bytes, 256 * 1024 * 1024);
+    }
+
+    #[test]
+    fn a_refused_export_leaves_no_file_at_dest() {
+        let d = dirs();
+        let map = new_map(&d);
+        put(&map, "picture.png", b"png");
+        let tiny = Limits {
+            max_bytes: 1,
+            max_entries: 16,
+        };
+        for (name, limits) in [
+            ("../escape.png", SMALL),
+            ("missing.png", SMALL),
+            ("picture.png", tiny),
+        ] {
+            assert!(export_to(&d, &[name], limits).is_err());
+            assert!(zips_left(&d).is_empty(), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_failed_export_keeps_the_file_already_at_dest() {
+        let d = dirs();
+        new_map(&d);
+        let dest = put(&d.zips, "out.zip", b"earlier");
+        let missing = d.zips.join("no-folder/out.zip");
+        assert!(export(&d.maps, "two-shores", &[], &missing, SMALL).is_err());
+        assert!(export(
+            &d.maps,
+            "two-shores",
+            &names(&["missing.png"]),
+            &dest,
+            SMALL
+        )
+        .is_err());
+        assert_eq!(std::fs::read(&dest).unwrap(), b"earlier");
+        assert_eq!(zips_left(&d), ["out.zip"]);
+    }
+
+    #[test]
+    fn export_refuses_a_bundled_map_and_a_bad_id() {
+        let d = dirs();
+        put(&d.bundled, "two-shores/map.json", MANIFEST.as_bytes());
+        let err = export_to(&d, &[], SMALL).unwrap_err();
+        assert!(err.contains("no imported map"), "{err}");
+        let dest = d.zips.join("out.zip");
+        assert!(export(&d.maps, "../bundled/two-shores", &[], &dest, SMALL).is_err());
+        assert!(zips_left(&d).is_empty());
+    }
+
+    #[test]
+    fn export_refuses_a_relative_dest() {
+        let d = dirs();
+        new_map(&d);
+        let err = export(&d.maps, "two-shores", &[], Path::new("out.zip"), SMALL).unwrap_err();
+        assert!(err.contains("Cannot save"), "{err}");
     }
 }
