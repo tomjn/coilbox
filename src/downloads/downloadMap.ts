@@ -6,6 +6,12 @@ import { type DownloadAttempt, hostOf } from "./downloadHistory";
 import { downloadFromMirrors } from "./downloadMirrors";
 import { withDownloadNotify } from "./downloadNotify";
 import { norm } from "./gameRepos";
+import {
+  GENERATED_MAP_POLL_MS,
+  GENERATED_MAP_WAIT_MS,
+  isGeneratedMap,
+  pause,
+} from "./generatedMapWait";
 import { fetchHubFile } from "./hubFileDownload";
 import { getHubMapBase } from "./hubMapBase";
 import { type MapSource, mapSourceOrder } from "./mapSources";
@@ -91,7 +97,10 @@ function hubStartIndex(
  * 4. the map service of the lobby server the map was asked for in, through
  *    pr-downloader with that service as its search (issue #6339). Present only
  *    when `mapServiceUrl` is given, and last before rapid so a map any other
- *    source has is never asked of one server's service.
+ *    source has is never asked of one server's service. An `Eclipse_` map the
+ *    service has no entry for is asked for again until it has one or
+ *    `GENERATED_MAP_WAIT_MS` passes, because the server builds those on request
+ *    (issue #6341).
  * 5. rapid via pr-downloader, on its own default search, which is springfiles.
  *
  * Steps 0-3 need a write root. Without one only the server's service and rapid
@@ -132,6 +141,14 @@ async function downloadMapAnySourceImpl(opts: {
    * one (issue #6339). It is only asked about this download, never kept.
    */
   mapServiceUrl?: string;
+  /**
+   * Told when the walk starts and stops waiting for the server to build the map
+   * (issue #6341). Only an `Eclipse_` map on a server with a map service waits.
+   * It is told `false` when the wait ends, however it ends.
+   */
+  onWait?: (waiting: boolean) => void;
+  /** Ends the wait early. The running pr-downloader is stopped by `opId`. */
+  signal?: AbortSignal;
 }): Promise<string> {
   const { mapName, writePath, opId, onProgress, startAt } = opts;
   const mapServiceUrl = readMapServiceUrl(opts.mapServiceUrl);
@@ -252,13 +269,30 @@ async function downloadMapAnySourceImpl(opts: {
           { reference: mapName, mirror: host },
           { label: `map service (${host ?? mapServiceUrl})` },
         );
-        await dlDownloadMapRaw({
-          springName: mapName,
-          searchUrl: mapServiceUrl,
-          writePath,
-          opId,
-          onProgress: progressChannel(onProgress),
-        });
+        const generated = isGeneratedMap(mapName, mapServiceUrl);
+        const giveUpAt = Date.now() + GENERATED_MAP_WAIT_MS;
+        try {
+          for (;;) {
+            try {
+              await dlDownloadMapRaw({
+                springName: mapName,
+                searchUrl: mapServiceUrl,
+                writePath,
+                opId,
+                onProgress: progressChannel(onProgress),
+              });
+              break;
+            } catch (e) {
+              // Only a map the server builds on request is asked for again. A
+              // cancel, or the wait running out, fails as any source does.
+              if (!generated || isCancel(e) || Date.now() >= giveUpAt) throw e;
+              opts.onWait?.(true);
+              await pause(GENERATED_MAP_POLL_MS, opts.signal);
+            }
+          }
+        } finally {
+          opts.onWait?.(false);
+        }
         return `map service: ${host ?? mapServiceUrl}`;
       }
       case "rapid": {

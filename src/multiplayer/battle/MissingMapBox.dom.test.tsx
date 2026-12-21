@@ -203,6 +203,69 @@ describe("the missing-map box", () => {
     );
   });
 
+  it("says the server is making the map while the download waits for it, and stops saying so after", async () => {
+    mapService.urls = { "tom@eclipse.test:8200": "http://eclipse.test/find" };
+    let finish: (value: string) => void = () => {};
+    downloadMapAnySource.mockImplementationOnce(
+      (opts: { onWait?: (waiting: boolean) => void }) =>
+        new Promise<string>((resolve) => {
+          opts.onWait?.(true);
+          finish = (value) => {
+            opts.onWait?.(false);
+            resolve(value);
+          };
+        }),
+    );
+    render(
+      <DownloadQueueProvider>
+        <MissingMapBox
+          battleId={7}
+          serverKey="tom@eclipse.test:8200"
+          mapName="Eclipse_G3_0bc8"
+          onRescan={stillMissing}
+          picture={[]}
+        />
+      </DownloadQueueProvider>,
+    );
+
+    act(() => {
+      screen.getByRole("button", { name: "Download" }).click();
+    });
+
+    await waitFor(() =>
+      expect(screen.getByText("The server is making this map.")).toBeTruthy(),
+    );
+    expect(screen.queryByText(/Download failed|No source/)).toBeNull();
+
+    act(() => finish("map service"));
+
+    await waitFor(() =>
+      expect(screen.queryByText("The server is making this map.")).toBeNull(),
+    );
+  });
+
+  it("does not say the server is making a map it is not waiting for", async () => {
+    downloadMapAnySource.mockReturnValueOnce(new Promise(() => {}));
+    render(
+      <DownloadQueueProvider>
+        <MissingMapBox
+          battleId={8}
+          serverKey={null}
+          mapName="Altair_Crossing_V4.1"
+          onRescan={stillMissing}
+          picture={[]}
+        />
+      </DownloadQueueProvider>,
+    );
+
+    act(() => {
+      screen.getByRole("button", { name: "Download" }).click();
+    });
+
+    await waitFor(() => expect(screen.getByText("Starting…")).toBeTruthy());
+    expect(screen.queryByText("The server is making this map.")).toBeNull();
+  });
+
   it("names no map service for a room on a server that has none", async () => {
     mapService.urls = { "tom@other.test:8200": null };
     downloadMapAnySource.mockResolvedValueOnce("mirror");

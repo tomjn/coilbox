@@ -56032,6 +56032,10 @@ msgstr "サーバーが時間内に結果を報告しませんでした。変わ
 msgid "The server has not sent its queues yet."
 msgstr "サーバーはまだキューを送ってきていません。"
 
+#: src/multiplayer/battle/MissingMapBox.tsx
+msgid "The server is making this map."
+msgstr ""
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "The server no longer accepts your sign-in. Log in again from the topbar to sign in with your browser."
