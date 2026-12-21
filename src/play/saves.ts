@@ -122,7 +122,7 @@ function entriesOf<S extends SaveListing>(
 }
 
 /** The file's name without its extension, for a save that names no map. */
-function fileTitle(filename: string): string {
+export function fileTitle(filename: string): string {
   const dot = filename.lastIndexOf(".");
   return dot > 0 ? filename.slice(0, dot) : filename;
 }

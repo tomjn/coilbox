@@ -46,6 +46,7 @@ const h = vi.hoisted(() => ({
   deleteSave: vi.fn(),
   widgetInstalled: false,
   widgetInstall: vi.fn(),
+  revealItemInDir: vi.fn(async (_path: string) => {}),
 }));
 
 vi.mock("../useSaveCards", () => ({
@@ -129,6 +130,9 @@ vi.mock("../../content/bindings", async (importActual) => ({
   }),
   contentWidgetInstall: (a: { rootPath: string; widget: string }) =>
     h.widgetInstall(a),
+}));
+vi.mock("@tauri-apps/plugin-opener", () => ({
+  revealItemInDir: (path: string) => h.revealItemInDir(path),
 }));
 vi.mock("../../factions/logos", () => ({ useFactionLogo: () => h.logo }));
 vi.mock("../../general/display", () => ({ useReduceMotion: () => true }));
@@ -304,6 +308,8 @@ beforeEach(() => {
     h.widgetInstalled = true;
     return { written: [] };
   });
+  h.revealItemInDir.mockReset();
+  h.revealItemInDir.mockResolvedValue(undefined);
   h.deleteSave.mockReset();
   h.deleteSave.mockImplementation(async ({ path }: { path: string }) => {
     for (const f of h.folders) {
@@ -923,6 +929,300 @@ describe("Delete", () => {
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(true);
+  });
+});
+
+describe("Earlier saves", () => {
+  /** One match saved three times, 50, 40 and 10 minutes in, newest first. */
+  function three(over: Partial<SaveFile> = {}) {
+    const newest = file("/d/Saves/c.ssf", { modifiedMs: 3000 });
+    const middle = file("/d/Saves/b.ssf", { modifiedMs: 2000 });
+    const oldest = file("/d/Saves/a.ssf", { modifiedMs: 1000, ...over });
+    const saves = [newest, middle, oldest];
+    load(
+      "/d",
+      saves,
+      saves.map((s, i) =>
+        record(s, { matchId: "one", seconds: [3000, 2400, 600][i] }),
+      ),
+    );
+    return { newest, middle, oldest };
+  }
+  const opener = () =>
+    stage().getByRole("button", { name: /^Earlier saves/ }) as HTMLElement;
+  const open = () => fireEvent.click(opener());
+  const drawer = () => within(screen.getByRole("dialog"));
+  const rows = () => drawer().getAllByRole("listitem");
+
+  async function confirm(trigger: HTMLElement, label: string) {
+    fireEvent.click(trigger);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: label }));
+    });
+  }
+
+  it("is hidden on a card with one save", () => {
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    expect(
+      stage().queryByRole("button", { name: /^Earlier saves/ }),
+    ).toBeNull();
+  });
+
+  it("sits between Resume and Delete with the count of the other saves", () => {
+    three();
+    show();
+    expect(stageButtons()).toEqual(["Resume", "Earlier saves2", "Delete"]);
+    expect(within(opener()).getByText("2")).toBeTruthy();
+  });
+
+  it("opens a drawer titled with the card's title, saying how many saves it has", () => {
+    three();
+    show();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    open();
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Tumult")).toBeTruthy();
+    expect(within(dialog).getByText("3 saves")).toBeTruthy();
+  });
+
+  it("lists the saves newest first, each with its time, date and file name", () => {
+    three();
+    show();
+    open();
+    expect(rows().map((r) => r.textContent?.split("Resume")[0])).toEqual([
+      `50 minutes in${savedAt(3000)} · c`,
+      `40 minutes in${savedAt(2000)} · b`,
+      `10 minutes in${savedAt(1000)} · a`,
+    ]);
+  });
+
+  it("leads a row with no recorded time with when it was saved", () => {
+    const { oldest } = three();
+    const at = h.records.findIndex(
+      (r) => (r as SaveRecord).path === oldest.path,
+    );
+    h.records[at] = record(oldest, { matchId: "one" });
+    delete (h.records[at] as { seconds?: number }).seconds;
+    show();
+    open();
+    const last = rows()[2];
+    expect(last.textContent).toContain(`${savedAt(1000)}a`);
+    expect(within(last).queryByText(/minutes? in/)).toBeNull();
+    expect(within(last).queryByText("Needs an engine")).toBeNull();
+  });
+
+  it("says what a row needs in place of Resume, and keeps Resume on the others", () => {
+    three({ engineVersion: "2025.04.11" });
+    show();
+    open();
+    expect(
+      within(rows()[2]).queryByRole("button", { name: "Resume" }),
+    ).toBeNull();
+    expect(within(rows()[2]).getByText("Needs an engine")).toBeTruthy();
+    expect(
+      within(rows()[0]).getByRole("button", { name: "Resume" }),
+    ).toBeTruthy();
+    expect(
+      within(rows()[1]).getByRole("button", { name: "Resume" }),
+    ).toBeTruthy();
+  });
+
+  it("makes the newest row's Resume the primary button", () => {
+    three();
+    show();
+    open();
+    const primary = (i: number) =>
+      within(rows()[i])
+        .getByRole("button", { name: "Resume" })
+        .className.includes("bg-primary");
+    expect(primary(0)).toBe(true);
+    expect(primary(1)).toBe(false);
+    expect(primary(2)).toBe(false);
+  });
+
+  it("resumes the save of the row it is pressed on", async () => {
+    three();
+    show();
+    open();
+    fireEvent.click(within(rows()[1]).getByRole("button", { name: "Resume" }));
+    await waitFor(() => expect(h.launchSave).toHaveBeenCalled());
+    expect(h.launchSave.mock.calls[0][0]).toMatchObject({
+      savePath: "/d/Saves/b.ssf",
+      executable: "/d/e/spring",
+      dataDir: "/d",
+    });
+  });
+
+  it("turns Resume off on every row while a game runs", () => {
+    h.running = true;
+    three();
+    show();
+    open();
+    for (const row of rows()) {
+      expect(
+        (
+          within(row).getByRole("button", {
+            name: "Resume",
+          }) as HTMLButtonElement
+        ).disabled,
+      ).toBe(true);
+    }
+  });
+
+  it("deletes one row after asking, and keeps the drawer open on the rest", async () => {
+    three();
+    show();
+    open();
+    fireEvent.click(
+      within(rows()[1]).getByRole("button", { name: "Delete savegame b.ssf" }),
+    );
+    expect(h.deleteSave).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    });
+    expect(h.deleteSave).toHaveBeenCalledTimes(1);
+    expect(h.deleteSave).toHaveBeenCalledWith({ path: "/d/Saves/b.ssf" });
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(drawer().getByText("2 saves")).toBeTruthy();
+    expect(h.refreshed).toBe(1);
+  });
+
+  it("puts the next newest save on the stage when the newest is deleted", async () => {
+    three();
+    show();
+    open();
+    await confirm(
+      within(rows()[0]).getByRole("button", { name: "Delete savegame c.ssf" }),
+      "Delete",
+    );
+    expect(h.deleteSave).toHaveBeenCalledWith({ path: "/d/Saves/c.ssf" });
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    expect(rows()[0].textContent).toContain("40 minutes in");
+    // The open drawer hides the stage from the accessibility tree.
+    const behind = within(
+      screen.getByRole("region", { name: "Tumult", hidden: true }),
+    );
+    expect(behind.getByText(`Saved ${savedAt(2000)}`)).toBeTruthy();
+    expect(behind.getByText("2 saves")).toBeTruthy();
+  });
+
+  it("deletes every save of the card behind a confirm that gives the count", async () => {
+    three();
+    load("/d", [
+      file("/d/Saves/z.ssf", { modifiedMs: 500, mapName: "Isthmus" }),
+    ]);
+    show();
+    open();
+    fireEvent.click(drawer().getByRole("button", { name: "Delete all" }));
+    expect(
+      screen.getByText("Delete all 3 saves? This can't be undone."),
+    ).toBeTruthy();
+    expect(h.deleteSave).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Delete 3 saves" }));
+    });
+    expect(h.deleteSave.mock.calls.map((c) => c[0].path)).toEqual([
+      "/d/Saves/c.ssf",
+      "/d/Saves/b.ssf",
+      "/d/Saves/a.ssf",
+    ]);
+    // The drawer closes with the card, and the next card is on the stage.
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(address()).toContain("z.ssf");
+    expect(stage().getByRole("heading", { level: 2 }).textContent).toBe(
+      "Isthmus",
+    );
+  });
+
+  it("closes the drawer and shows the empty page when the last save goes", async () => {
+    three();
+    show();
+    open();
+    await confirm(
+      drawer().getByRole("button", { name: "Delete all" }),
+      "Delete 3 saves",
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getAllByText("No saved games yet").length).toBeGreaterThan(0);
+  });
+
+  it("closes the drawer when the last of its saves is deleted one at a time", async () => {
+    const only = file("/d/Saves/a.ssf");
+    load("/d", [only], [record(only, { matchId: "one" })]);
+    const second = file("/d/Saves/b.ssf", { modifiedMs: 500 });
+    h.folders[0].saves.push(second);
+    h.records.push(record(second, { matchId: "one" }));
+    show();
+    open();
+    await confirm(
+      within(rows()[0]).getByRole("button", { name: "Delete savegame a.ssf" }),
+      "Delete",
+    );
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    await confirm(
+      within(rows()[0]).getByRole("button", { name: "Delete savegame b.ssf" }),
+      "Delete",
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("keeps what is left and says why when a delete of several fails part way", async () => {
+    h.deleteSave.mockImplementation(async ({ path }: { path: string }) => {
+      if (path.endsWith("b.ssf")) throw new Error("file is locked");
+      for (const f of h.folders) {
+        f.saves = f.saves.filter((s) => (s as SaveFile).path !== path);
+      }
+    });
+    three();
+    show();
+    open();
+    await confirm(
+      drawer().getByRole("button", { name: "Delete all" }),
+      "Delete 3 saves",
+    );
+    expect(await screen.findByText(/file is locked/)).toBeTruthy();
+    // c.ssf went before the failure, so the list was read again without it.
+    await waitFor(() => expect(h.refreshed).toBe(1));
+    await waitFor(() => expect(rows()).toHaveLength(2));
+  });
+
+  it("is turned off while a game runs, for Delete all and each row", () => {
+    h.running = true;
+    three();
+    show();
+    open();
+    expect(
+      (
+        drawer().getByRole("button", {
+          name: "Delete all",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+    expect(
+      (
+        within(rows()[0]).getByRole("button", {
+          name: "Delete savegame c.ssf",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+  });
+
+  it("shows the newest save's file in its folder", () => {
+    three();
+    show();
+    open();
+    fireEvent.click(drawer().getByRole("button", { name: "Show in folder" }));
+    expect(h.revealItemInDir).toHaveBeenCalledWith("/d/Saves/c.ssf");
+  });
+
+  it("says why showing the folder failed", async () => {
+    h.revealItemInDir.mockRejectedValue(new Error("no file manager"));
+    three();
+    show();
+    open();
+    fireEvent.click(drawer().getByRole("button", { name: "Show in folder" }));
+    expect(await screen.findByText(/no file manager/)).toBeTruthy();
   });
 });
 

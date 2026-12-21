@@ -2533,6 +2533,7 @@ msgstr "{count, plural, other {# 个问题导致此任务无法运行：}}"
 msgid "{count, plural, one {# problem with {unit}.} other {# problems with {unit}.}}"
 msgstr "{count, plural, other {{unit} 有 # 个问题。}}"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "{count, plural, one {# save} other {# saves}}"
@@ -2601,6 +2602,14 @@ msgstr "{count, plural, other {内置 · # 个部件}}"
 #, fuzzy
 msgid "{count, plural, one {coilbox could not read {game}'s units, so the # unit type this mission names was not checked against it.} other {coilbox could not read {game}'s units, so the # unit types this mission names were not checked against it.}}"
 msgstr "{count, plural, other {coilbox 无法读取 {game} 的单位，因此未核对此任务引用的 # 种单位。}}"
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "{count, plural, one {Delete # save} other {Delete # saves}}"
+msgstr ""
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "{count, plural, one {Delete this save? This can't be undone.} other {Delete all # saves? This can't be undone.}}"
+msgstr ""
 
 #: src/multiplayer/battles/BattleRow.tsx
 #, fuzzy
@@ -9702,6 +9711,7 @@ msgstr "已有游戏正在运行，因此接受此对局会开始第二局游戏
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -10597,6 +10607,7 @@ msgstr "征途无法从起点 {start} 到达终点 {goal}。请在 {MANIFEST_FIL
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 msgstr ""
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "A watched game cannot be resumed."
 msgstr ""
@@ -21651,6 +21662,7 @@ msgstr "连射中每发之间的间隔"
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -21802,6 +21814,10 @@ msgstr "删除账号"
 msgid "Delete account…"
 msgstr "删除账号…"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "Delete all"
+msgstr ""
+
 #: src/placement/SurfaceBars.tsx
 #, fuzzy
 msgid "Delete all {count} of them"
@@ -21875,6 +21891,10 @@ msgstr ""
 #, fuzzy
 msgid "Delete saved layout {number}"
 msgstr "删除已保存的布局 {number}"
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "Delete savegame {filename}"
+msgstr ""
 
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
@@ -21988,6 +22008,7 @@ msgstr ""
 msgid "Delete this replay?"
 msgstr "删除此回放？"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete this savegame? This can't be undone."
@@ -22068,6 +22089,7 @@ msgstr "删除场景后无法撤销。"
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 #, fuzzy
@@ -23523,6 +23545,10 @@ msgstr "每个方块代表一场对局，最早的在前。实心为胜利，红
 #, fuzzy
 msgid "Each team spawns at its numbered map position. Pick a team in the player list to choose yours."
 msgstr "每支队伍在其编号对应的地图位置出生。在玩家列表中选择一支队伍即可选定你的位置。"
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Earlier saves"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -46323,6 +46349,7 @@ msgstr ""
 
 #: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resume"
@@ -46343,6 +46370,7 @@ msgstr "继续任务"
 msgid "Resume run"
 msgstr "继续本局"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resuming…"
@@ -49713,6 +49741,7 @@ msgstr "显示空闲的面"
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/play/pages/components/EngineLogFile.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/EngineLogSection.tsx
 #, fuzzy
 msgid "Show in folder"
