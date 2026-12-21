@@ -56105,6 +56105,10 @@ msgstr "El servidor no informó del resultado a tiempo. Muestra la IP del servid
 msgid "The server has not sent its queues yet."
 msgstr "El servidor todavía no ha enviado sus colas."
 
+#: src/multiplayer/battle/MissingMapBox.tsx
+msgid "The server is making this map."
+msgstr ""
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "The server no longer accepts your sign-in. Log in again from the topbar to sign in with your browser."

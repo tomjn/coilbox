@@ -186,6 +186,11 @@ interface QueueItemMeta {
    * Null or absent before the first attempt starts, and for the other kinds.
    */
   trying?: SourceStep | null;
+  /**
+   * True while a map download waits for the lobby server to build the map
+   * (issue #6341). Absent or false otherwise.
+   */
+  waiting?: boolean;
   /** When the item finished, failed or was cancelled. Absent until then. */
   settledAt?: number;
 }
@@ -401,6 +406,9 @@ export function DownloadQueueProvider({ children }: { children: ReactNode }) {
   // to state.
   const busyLanesRef = useRef(new Map<QueueLane, string>());
 
+  // One controller per running item, aborted by `cancel`.
+  const abortersRef = useRef(new Map<string, AbortController>());
+
   // The progress samples behind each running download's rate estimate, queued
   // and reported alike, keyed by id. Kept out of React state because they change
   // far faster than anything drawn from them, and dropped as soon as the
@@ -481,6 +489,8 @@ export function DownloadQueueProvider({ children }: { children: ReactNode }) {
       onProgress: ProgressSink,
       onAttempt: (attempt: DownloadAttempt) => void,
       onSource: (step: SourceStep) => void,
+      onWait: (waiting: boolean) => void,
+      signal: AbortSignal,
     ) => {
       switch (item.kind) {
         case "rapid":
@@ -537,6 +547,8 @@ export function DownloadQueueProvider({ children }: { children: ReactNode }) {
             onProgress,
             onAttempt,
             onSource,
+            onWait,
+            signal,
           });
           libraryChanged(item);
           return;
@@ -643,6 +655,8 @@ export function DownloadQueueProvider({ children }: { children: ReactNode }) {
           console.error("downloads: could not record where it came from", e);
         }
       };
+      const controller = new AbortController();
+      abortersRef.current.set(item.id, controller);
       try {
         await start(
           item,
@@ -652,6 +666,8 @@ export function DownloadQueueProvider({ children }: { children: ReactNode }) {
             trying = step;
             patch(item.id, { trying: step });
           },
+          (waiting) => patch(item.id, { waiting }),
+          controller.signal,
         );
         remember(null);
         // Never throws, so a hub that is down cannot fail a finished download.
@@ -680,6 +696,7 @@ export function DownloadQueueProvider({ children }: { children: ReactNode }) {
         }
         settled = { ...item, ...meta } as QueueItem;
       } finally {
+        abortersRef.current.delete(item.id);
         busyLanesRef.current.delete(laneOf(item));
         // Whether this one finished or not, it may be the last of a run whose
         // earlier downloads did.
@@ -796,6 +813,9 @@ export function DownloadQueueProvider({ children }: { children: ReactNode }) {
       const item = itemsRef.current.find((i) => i.id === id);
       if (!item) return;
       if (item.status === "active") {
+        // Ends a wait between two attempts, when no backend call is running
+        // for `dlCancel` to stop.
+        abortersRef.current.get(id)?.abort();
         // Best-effort backend stop, and `run`'s catch marks it canceled. A
         // bundled engine copy runs in the content plugin, not the downloads
         // one, so it is stopped there.
