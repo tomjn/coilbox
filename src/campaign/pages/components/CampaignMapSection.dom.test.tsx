@@ -135,13 +135,13 @@ function renderSection(
   return seen;
 }
 
-/** Open the drawer the last button press asked for and show its content. */
-function showDrawer() {
-  const { content } = h.open.mock.calls.at(-1)?.[0] as {
-    content: ReactElement;
-  };
-  return render(content);
+/** The drawer the last button press asked for. */
+function lastDrawer(): { title: string; content: ReactElement } {
+  return h.open.mock.calls[h.open.mock.calls.length - 1][0];
 }
+
+/** Show the content of the drawer the last button press asked for. */
+const showDrawer = () => render(lastDrawer().content);
 
 describe("CampaignMapSection", () => {
   it("offers a land map its planet and no world", () => {
@@ -172,9 +172,7 @@ describe("CampaignMapSection", () => {
     it("writes the reference without a fingerprint, then opens the editor", async () => {
       const seen = renderSection({ id: "c1", missions: [] });
       fireEvent.click(screen.getByRole("button", { name: "Custom map" }));
-      expect((h.open.mock.calls[0][0] as { title: string }).title).toBe(
-        "Custom map",
-      );
+      expect(lastDrawer().title).toBe("Custom map");
       showDrawer();
       fireEvent.click(screen.getByRole("button", { name: "Make it" }));
       await waitFor(() =>
@@ -196,9 +194,7 @@ describe("CampaignMapSection", () => {
       fireEvent.click(
         screen.getByRole("button", { name: "Picker custom map" }),
       );
-      expect((h.open.mock.calls.at(-1)?.[0] as { title: string }).title).toBe(
-        "Custom map",
-      );
+      expect(lastDrawer().title).toBe("Custom map");
     });
 
     /** A campaign on another map with a mission placed, which a new map would
