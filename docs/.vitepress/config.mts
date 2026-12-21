@@ -116,6 +116,7 @@ export default defineConfig({
               link: "/players/career-and-stats",
             },
             { text: "Battle presets", link: "/players/presets" },
+            { text: "Operations", link: "/players/operations" },
             { text: "Galactic conquest", link: "/players/conquest" },
             { text: "Warpath", link: "/players/warpath" },
             { text: "Replay rewind", link: "/players/replay-rewind" },
