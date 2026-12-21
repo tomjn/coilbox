@@ -252,21 +252,20 @@ const campaigns: Drawing = {
 };
 
 /**
- * A galaxy: a lit core, orbital sweeps, a starfield.
+ * A route of nodes winding across a galaxy to its lit core.
  *
- * Conquest is the one tool whose whole subject is a picture of a galaxy, so a
- * pattern here is a missed opportunity. The star positions come from a fixed
- * seed, which keeps the source short while the drawing stays one fixed picture
- * rather than a per-tool pattern.
+ * Operations holds both modes: a conquest is a galaxy to take and a warpath run
+ * is a route of encounters. One drawing carries both, a starfield and an orbit
+ * round a bright core with a chain of diamond nodes leading in to it.
  */
-const conquest: Drawing = {
+const operations: Drawing = {
   pools: [
-    [206, 88, 62, 0.3],
-    [206, 88, 150, 0.12],
+    [214, 84, 62, 0.3],
+    [214, 84, 150, 0.12],
   ],
   paint: (p) => {
     const rand = mulberry32(0x5ca1ab1e);
-    const stars = Array.from({ length: 46 }, () => {
+    const stars = Array.from({ length: 40 }, () => {
       const x = round(rand() * WIDTH);
       const y = round(rand() * HEIGHT);
       const r = round(0.6 + rand() * 1.3);
@@ -274,82 +273,36 @@ const conquest: Drawing = {
       return `<circle cx="${x}" cy="${y}" r="${r}" fill-opacity="${o}"/>`;
     }).join("");
     const arms = [
-      [128, 46],
-      [96, 34],
-      [62, 22],
+      [120, 42],
+      [78, 26],
     ]
       .map(
         ([rx, ry], i) =>
-          `<ellipse cx="206" cy="88" rx="${rx}" ry="${ry}" transform="rotate(-19 206 88)" stroke-opacity="${0.16 + i * 0.09}"/>`,
+          `<ellipse cx="214" cy="84" rx="${rx}" ry="${ry}" transform="rotate(-19 214 84)" stroke-opacity="${0.16 + i * 0.12}"/>`,
       )
       .join("");
-    const flare = [
-      "M206 66 L206 110",
-      "M184 88 L228 88",
-      "M190 72 L222 104",
-      "M222 72 L190 104",
-    ]
-      .map((d) => `<path d="${d}"/>`)
+    // The route climbs from the lower left to the core.
+    const route: readonly (readonly [number, number])[] = [
+      [44, 164],
+      [88, 138],
+      [128, 148],
+      [158, 112],
+      [186, 98],
+    ];
+    const legs = [...route, [214, 84] as const]
+      .slice(1)
+      .map(
+        ([x, y], i) => `<path d="M${route[i][0]} ${route[i][1]} L${x} ${y}"/>`,
+      )
       .join("");
+    const nodes = route.map(([x, y]) => diamond(x, y, 6)).join("");
     return (
       `<g fill="${p.line}">${stars}</g>` +
       `<g fill="none" stroke="${p.line}" stroke-width="1.5">${arms}</g>` +
-      `<g fill="none" stroke="${p.spark}" stroke-width="1" stroke-opacity="0.3">${flare}</g>` +
-      `<circle cx="206" cy="88" r="7" fill="${p.spark}" fill-opacity="0.9"/>` +
-      `<circle cx="86" cy="150" r="3.5" fill="${p.spark}" fill-opacity="0.55"/>` +
-      `<circle cx="46" cy="62" r="2.5" fill="${p.spark}" fill-opacity="0.45"/>`
-    );
-  },
-};
-
-/**
- * A run laid out as tiers of nodes with branching routes, climbing to one lit
- * node at the top.
- *
- * Warpath is a roguelite: you pick a route up through encounters and the shape
- * of the choice is the mode. Drawn as a graph so it cannot be mistaken for the
- * campaign card's single road.
- */
-const warpath: Drawing = {
-  pools: [
-    [160, 74, 96, 0.22],
-    [160, 200, 150, 0.1],
-  ],
-  paint: (p) => {
-    const tiers: readonly (readonly number[])[] = [
-      [160],
-      [92, 160, 228],
-      [66, 124, 196, 254],
-      [160],
-    ];
-    // Four ranks rather than five, and the lit node lands at y 74 rather than
-    // near the top edge, so the payoff survives the crop a card applies.
-    const y = (t: number) => 170 - t * 32;
-    const edges = tiers
-      .slice(0, -1)
-      .flatMap((row, t) =>
-        row.flatMap((x) =>
-          tiers[t + 1]
-            .filter((nx) => Math.abs(nx - x) < 78)
-            .map(
-              (nx) => `<path d="M${x} ${y(t) - 7} L${nx} ${y(t + 1) + 7}"/>`,
-            ),
-        ),
-      )
-      .join("");
-    const nodes = tiers
-      .slice(0, -1)
-      .flatMap((row, t) => row.map((x) => diamond(x, y(t), 6)))
-      .join("");
-    return (
-      `<g fill="none" stroke="${p.faint}" stroke-width="1.5" stroke-opacity="0.3">` +
-      edges +
-      "</g>" +
-      `<g fill="${p.line}" fill-opacity="0.42">${nodes}</g>` +
-      `<g fill="none" stroke="${p.spark}" stroke-width="1.5" stroke-opacity="0.4">` +
-      `${diamond(160, 74, 17)}` +
-      "</g>" +
-      `<g fill="${p.spark}" fill-opacity="0.85">${diamond(160, 74, 9)}</g>`
+      `<g fill="none" stroke="${p.faint}" stroke-width="1.5" stroke-opacity="0.45">${legs}</g>` +
+      `<g fill="${p.line}" fill-opacity="0.5">${nodes}</g>` +
+      `<g fill="none" stroke="${p.spark}" stroke-width="1.5" stroke-opacity="0.4">${diamond(214, 84, 17)}</g>` +
+      `<g fill="${p.spark}" fill-opacity="0.9">${diamond(214, 84, 9)}</g>`
     );
   },
 };
@@ -1852,8 +1805,7 @@ const DRAWINGS: Record<string, Drawing> = {
   "campaign.list": campaigns,
   "campaign.builder": campaignBuilder,
   "scenario.builder": scenarioBuilder,
-  "conquest.list": conquest,
-  "runlite.list": warpath,
+  "operations.list": operations,
   "multiplayer.lobby": lobbyLogin,
   "multiplayer.chat": chat,
   "multiplayer.battles": battles,

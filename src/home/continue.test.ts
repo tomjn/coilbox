@@ -44,6 +44,7 @@ import {
   conquestCandidate,
   type LobbySnapshot,
   namesStartScenario,
+  operationCandidate,
   type ResumeCandidate,
   type ResumeSources,
   type RunSummary,
@@ -429,6 +430,70 @@ describe("conquestCandidate", () => {
     const galaxies = [{ galaxy: { id: "g1", title: "The Rim" } }];
     expect(conquestCandidate(galaxies, file)?.title).toBe("The Rim");
     expect(conquestCandidate(galaxies, file, true)?.titlePending).toBe(true);
+  });
+});
+
+describe("operationCandidate", () => {
+  const galaxies = [{ galaxy: { id: "g1", title: "The Rim" } }];
+
+  it("finds nothing with no conquest and no run", () => {
+    expect(operationCandidate({}, galaxies, noConquests)).toBeUndefined();
+  });
+
+  it("offers the run alone, as a warpath card", () => {
+    const c = operationCandidate(
+      run("Kappa Reach", minutesAgo(5)),
+      galaxies,
+      noConquests,
+    );
+    expect(c?.kind).toBe("warpath");
+    expect(c?.to).toBe("/warpath/Kappa%20Reach");
+  });
+
+  it("offers the conquest alone, as a conquest card with its capital's name", () => {
+    const c = operationCandidate(
+      {},
+      galaxies,
+      conquestFile("g1", minutesAgo(5)),
+    );
+    expect(c?.kind).toBe("conquest");
+    expect(c?.title).toBe("The Rim");
+  });
+
+  it("offers the conquest when it was played after the run", () => {
+    const c = operationCandidate(
+      run("Kappa Reach", minutesAgo(60)),
+      galaxies,
+      conquestFile("g1", minutesAgo(5)),
+    );
+    expect(c?.kind).toBe("conquest");
+  });
+
+  it("offers the run when it was played after the conquest", () => {
+    const c = operationCandidate(
+      run("Kappa Reach", minutesAgo(5)),
+      galaxies,
+      conquestFile("g1", minutesAgo(60)),
+    );
+    expect(c?.kind).toBe("warpath");
+  });
+
+  it("offers the run on a tie", () => {
+    const c = operationCandidate(
+      run("Kappa Reach", minutesAgo(5)),
+      galaxies,
+      conquestFile("g1", minutesAgo(5)),
+    );
+    expect(c?.kind).toBe("warpath");
+  });
+
+  it("leaves out a finished conquest, so a run in progress is offered", () => {
+    const c = operationCandidate(
+      run("Kappa Reach", minutesAgo(60)),
+      galaxies,
+      conquestFile("g1", minutesAgo(5), "won"),
+    );
+    expect(c?.kind).toBe("warpath");
   });
 });
 
@@ -888,11 +953,22 @@ describe("collectCandidates", () => {
     expect(collectCandidates(sources, NOW).map((c) => c.kind)).toEqual([
       "battle",
       "warpath",
-      "conquest",
       "campaign",
       "skirmish",
       "update",
     ]);
+  });
+
+  it("offers one card for a conquest and a run both in progress (#6366)", () => {
+    const sources: ResumeSources = {
+      ...emptySources,
+      runs: run("Kappa Reach", minutesAgo(60)),
+      galaxies: [{ galaxy: { id: "g1", title: "The Rim" } }],
+      conquests: conquestFile("g1", minutesAgo(5)),
+    };
+    const candidates = collectCandidates(sources, NOW);
+    expect(candidates.map((c) => c.kind)).toEqual(["conquest"]);
+    expect(candidates[0].title).toBe("The Rim");
   });
 
   it("lets a fresh release outrank a run you have not touched in a while", () => {

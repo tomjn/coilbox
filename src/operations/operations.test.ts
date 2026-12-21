@@ -6,6 +6,7 @@ import type { RogueliteRun } from "../runlite/model";
 import {
   buildOperations,
   groupOperations,
+  homeOperation,
   latestOperation,
   type Operation,
   type OperationSources,
@@ -550,5 +551,37 @@ describe("the latest operation", () => {
       },
     });
     expect(latestOperation(operations)?.key).toBe("warpath:good");
+  });
+});
+
+describe("the operation Home pictures", () => {
+  it("is the latest operation in progress", () => {
+    const { operations } = build({
+      runs: {
+        r: run("r", "active", "2026-03-01T00:00:00Z"),
+        done: run("done", "won", "2026-11-01T00:00:00Z"),
+      },
+    });
+    expect(homeOperation(operations)?.key).toBe("warpath:r");
+  });
+
+  it("is the newest operation when none is in progress", () => {
+    const { operations } = build({
+      galaxies: [galaxy("g", { updatedAt: "2026-02-01T00:00:00Z" })],
+      runs: {
+        old: run("old", "won", "2026-01-01T00:00:00Z"),
+        done: run("done", "lost", "2026-11-01T00:00:00Z"),
+      },
+    });
+    expect(homeOperation(operations)?.key).toBe("warpath:done");
+  });
+
+  it("is nothing for a player with no operation", () => {
+    expect(homeOperation(build().operations)).toBeUndefined();
+  });
+
+  it("is nothing when no operation has a date", () => {
+    const { operations } = build({ maps: [map("m")] });
+    expect(homeOperation(operations)).toBeUndefined();
   });
 });

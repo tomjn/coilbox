@@ -595,7 +595,7 @@ A profile with both gets the welcome, and `home` is ignored: a page that has bee
     "zones": [
       { "zone": "greeting", "title": "Ironhold", "tagline": "Hold the line." },
       { "zone": "continue" },
-      { "zone": "cards", "art": { "runlite.list": "@.coilbox/art/warpath.png" } },
+      { "zone": "cards", "art": { "operations.list": "@.coilbox/art/warpath.png" } },
       { "html": "@.coilbox/home/community.html" }
     ]
   }
@@ -727,7 +727,7 @@ The `cards` entry takes an `art` map from tool id to a picture:
 {
   "zone": "cards",
   "art": {
-    "runlite.list": "@.coilbox/art/warpath.png",
+    "operations.list": "@.coilbox/art/warpath.png",
     "play.replays": false
   }
 }
@@ -737,7 +737,7 @@ The `cards` entry takes an `art` map from tool id to a picture:
 - `false` gives the icon-only card, an icon beside a label with no picture.
 - A tool you do not list is untouched and walks the rest of the resolution chain: art from the player's own install (a last-played minimap, a campaign panorama, a game's loading art), then a bundled illustration, then a pattern generated from the tool id and your accent colour. The last of those always succeeds, so no card is ever blank and you never have to fill the map in.
 
-Tool ids are the nav ids in [routes.md](../reference/routes.md), the same ids [`hide`](#hide-string) uses. Warpath is `runlite.list` and Singleplayer is `play.skirmish`, so check the table rather than guessing from the label.
+Tool ids are the nav ids in [routes.md](../reference/routes.md), the same ids [`hide`](#hide-string) uses. Operations is `operations.list` and Singleplayer is `play.skirmish`, so check the table rather than guessing from the label. A profile that set art for `conquest.list` or `runlite.list` keeps it on the Operations card, unless it also sets `operations.list`. The Conquest entry is used before the Warpath one.
 
 Any image is safe to put under a card: the label sits in a band measured to stay legible over a pure black picture and a pure white one, in both colour schemes.
 
@@ -836,7 +836,7 @@ branded-home/
       {
         "zone": "cards",
         "art": {
-          "runlite.list": "@.coilbox/art/warpath.svg",
+          "operations.list": "@.coilbox/art/warpath.svg",
           "play.replays": false
         }
       },

@@ -61,14 +61,14 @@ function subscribe(key: string, listener: () => void) {
 /**
  * The picture for the operation `key` as a `data:` URI, or null while it is
  * read and when it has none. It changes when a picture is saved or deleted
- * for that key.
+ * for that key. With no key, nothing is read and the answer is null.
  */
-export function useOperationPicture(key: string): string | null {
+export function useOperationPicture(key: string | undefined): string | null {
   const picture = useSyncExternalStore(
-    (listener) => subscribe(key, listener),
-    () => pictures.get(key) ?? null,
+    (listener) => (key === undefined ? () => {} : subscribe(key, listener)),
+    () => (key === undefined ? null : (pictures.get(key) ?? null)),
   );
-  useEffect(() => load(key), [key]);
+  useEffect(() => (key === undefined ? undefined : load(key)), [key]);
   return picture;
 }
 
