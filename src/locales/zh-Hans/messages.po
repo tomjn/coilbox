@@ -23931,6 +23931,10 @@ msgstr "结束游戏"
 msgid "End it for everybody"
 msgstr "为所有人结束"
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -28499,11 +28503,6 @@ msgstr "生命值除以建造时间。建造时间已按建造力 1 以秒为单
 #, fuzzy
 msgid "Hit the model's pieces"
 msgstr "命中模型的部件"
-
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Hold"
-msgstr "驻守"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy

@@ -2,19 +2,19 @@
 
 **Galactic Conquest** is a single-player campaign across a map of territory you take one battle at a time. The map can be a galaxy of star systems, a flat theatre chart, cities joined by roads, or provinces on land masses. This page says "system" for one location on the map, which is a city on a Cities map and a province on a Territories map. You start holding a capital and a little territory; you win skirmishes to capture adjacent systems, defend against enemy incursions, and take every enemy capital to conquer the map. Each system is a full skirmish (map, game, AI opponents scaled to that system's difficulty); playing one launches it like any other skirmish, and on exit Coilbox works out win/loss and advances the map.
 
-Conquests live under **Conquest** in the sidebar. You can generate one for any installed game, or play a map that came with your copy of coilbox or with the game.
+Each conquest is a card on [Operations](operations.md), which you open from Play > Operations in the sidebar. You can generate a map for any installed game, or play a map that came with your copy of coilbox or with the game.
 
 If you make a game, [Set up conquest for your game](../developers/conquest-for-your-game.md) covers the names, factions and maps a game can supply.
 
 ![The strategic map: named star systems joined by lanes over a 3D starfield, with attackable systems marked.](/screenshots/conquest-starfield.png)
 
-## Generate a map
+## Start a conquest
 
-**Conquest > Generate a map** opens a wizard. Every option below is deterministic from the **seed**. The same seed and settings always build the same map, so a good one can be rerolled or shared by its seed. The options come in this order, with the map style first because it decides which of the others apply.
+On Operations, select New operation, choose **Conquest**, then choose **Generate a world**. Every option below is deterministic from the **seed**. The same seed and settings always build the same map, so a good one can be rerolled or shared by its seed. The map style comes first, because it decides which of the others apply. Map style, planet, world, shape and size are chosen by picture.
 
 | Option | What it does |
 | --- | --- |
-| **Game** | Which installed game the battles use. Auto-selected when only one qualifies. |
+| **Game** | Which installed game the battles use. Not asked when only one qualifies. |
 | **Map style** | **Galaxy** (stars in space), **Theatre** (a flat tactical chart), **Cities** (cities on generated land, joined by roads) or **Territories** (provinces on generated land masses). See [Map styles](#map-styles). |
 | **Shape** | How the map is laid out. Galaxy and Theatre offer **Scattered**, **Spiral**, **Clusters** and **Ring**. The Galaxy style calls the first two **Scattered disc** and **Spiral arms**, and also offers **Real stars**, the real systems around Sol at their true positions. Cities and Territories shape the land instead: **One continent** that runs off one to three sides of the map, a **Coast** with land on one side of a long shoreline, **Two continents** across a strait, an **Archipelago** of islands, an **Inland sea** with land all round it, or **Landlocked** land with lakes and no sea. Land may run off the edge of the map, and the strategic map draws a darker mirror image of the map beyond its edge. **Surprise me** picks one from the seed. Every shape stays fully connected. |
 | **Planet** | Cities and Territories only. Which world the land is on. See [Planets](#planets). **Surprise me** picks one from the seed. |
@@ -25,11 +25,16 @@ If you make a game, [Set up conquest for your game](../developers/conquest-for-y
 | **Start position** | **Edge**, with your rivals far across the map, or **Centre**, with them all around you. Centre unlocks by winning. Not offered with Real stars, where you start at Sol. |
 | **Starting territory** | How much each faction begins with: **Full frontier** (the capital plus all its neighbours, the classic start) or a lean **Capital only**, **+1**, **+2** or **+3** nearest locations. A lean start still leaves something to attack on turn one. |
 | **Fog of war** | Hides distant locations. See [Fog of war](#fog-of-war). |
-| **Seed** | The number every other option is rolled from. Reroll for a new map. |
+| **Seed** | The number every other option is rolled from. **Reroll seed** for a new map. |
+| **Play as** | Which of the map's factions is yours, when there is more than one to choose. |
+| **Side** | The in-game side your commander plays. |
+| **Units from the builder** | Units you made in the unit builder for this game that the conquest begins with. Shows only when you have some. |
 
-A **preview** under the seed shows the map you will get. A Cities or Territories preview is drawn on the same land the strategic map uses, and appears a moment after you stop changing options. The preview is flat even with **World** set to **Globe**.
+**Start position**, **Starting territory** and **Units from the builder** are under **More options**.
 
-![The Generate a map drawer with Map style set to Territories, Planet to Temperate and World to Globe.](/screenshots/conquest-globe-wizard.png)
+The map beside the options is the map you will get, drawn in 3D, on a globe when you chose one. It redraws a moment after you stop changing options. **Begin conquest** stays off until it matches them. Select it to build the map, start the conquest and open the map.
+
+A generated conquest is named after your capital on it. [Names and pictures](operations.md#names-and-pictures) says how its card gets its picture.
 
 Naming (system and faction names) comes from the game's branding and any distribution profile — see [Names and factions](../developers/conquest-for-your-game.md#names-and-factions).
 
@@ -44,6 +49,8 @@ Attacking or defending zooms the camera to that system and opens the briefing ov
 
 Take every enemy capital to win. **Start again** resets the map with a new seed.
 
+Back on [Operations](operations.md), the conquest's card shows the map as you left it, with a bar of who holds what.
+
 ### Fog of war
 
 With fog on, systems more than two jumps from your territory are hidden — dim, unnamed and unclickable, with lanes fading into the dark. Enemy starting positions are hidden too. Fog is **explored, not line-of-sight**: once a system comes into range it stays revealed for the rest of the run, even if you later lose ground. The territory tally counts only what you can see, so it never leaks enemy positions.
@@ -57,7 +64,7 @@ The style changes how the strategic map looks and what its locations are. The ru
 - **Cities** draws the locations as cities on generated land. The land is made first and divided into one region per city. Each city stands on the best ground in its region, which is low, away from the region's edge and near the coast where it can be. Neighbouring cities are joined by roads that keep off high mountains, and cities with sea between them by a crossing.
 - **Territories** makes the land first and then divides all of it into provinces of different sizes, with borders that wander as real ones do. Provinces that share a border are neighbours, and sea crossings join the land masses.
 
-Choose the style as **Map style** when generating. An authored map sets it through the document's theme. **Regenerate map** on a generated map builds a new one in the same style.
+Choose the style as **Map style** on New operation. An authored map sets it through the document's theme. **Regenerate map** on a generated map builds a new one in the same style.
 
 Theatre changes only how the map looks. Cities and Territories also change the shape of the map, because the locations sit on land and are joined by roads, borders and sea crossings. The rules for taking a location are the same in all four.
 
@@ -111,24 +118,24 @@ The planet also names the places on it:
 
 A game that supplies its own place names gets them on every planet (see [Names and factions](../developers/conquest-for-your-game.md#names-and-factions)).
 
-The Conquest list shows the planet under each Cities or Territories map.
+When you select a Cities or Territories conquest on Operations, its planet shows under the title.
 
 A map made before planets existed is Temperate. A challenge code carries the planet. A Coilbox from before planets ignores it and builds the Temperate map of the same seed, which for Volcanic and Acid can be a different land.
 
 ### Play a hand-made map
 
-A game maker can ship a map drawn by hand instead of a generated one. A hand-made map is listed on the **Conquest** page with its picture and title. A label shows where it came from: **Bundled** for a map a distribution ships, **From the game** for a map the game archive carries, or no label for a map you imported.
+A game maker can ship a map drawn by hand instead of a generated one. A hand-made map is a card on [Operations](operations.md) with its title and a label saying where it came from: **Bundled** for a map a distribution ships, **From the game** for a map the game archive carries, or **Your map** for a map you imported or drew. To start a conquest on one, select its card and then **Start conquest**, or choose **Play a map** on New operation.
 
-To import one, choose **Import map** on the Conquest page and pick the zip. If a map with the same id is installed, Coilbox asks whether to replace it. A conquest in progress on it carries on with the new map. A map the reader refuses is not installed, and the drawer lists every reason. The [hand-made maps guide](../developers/hand-made-maps.md#error-messages) explains each message.
+To import one, select **Import** on Operations, then **Import a map zip**, and pick the zip. If a map with the same id is installed, Coilbox asks whether to replace it. A conquest in progress on it carries on with the new map. A map the reader refuses is not installed, and the drawer lists every reason. The [hand-made maps guide](../developers/hand-made-maps.md#error-messages) explains each message.
 
-You can make a map of your own too. Choose **Custom map** on the Conquest page to open the map editor. A map you made or imported has an edit button and an **Export as a zip** button on its card. The [map editor guide](../developers/map-editor.md) explains how it works.
+You can make a map of your own too. On New operation, choose **Draw a map** to open the map editor. When you select a map you made or imported on Operations, it has **Edit map** and **Export** buttons. The [map editor guide](../developers/map-editor.md) explains how it works.
 
 A hand-made map has one conquest at a time. Its setup panel offers fog of war, a threat level and a seed. The size, shape and style are the map's own, and so is whether it is drawn on a globe. Its author decides that. The seed sets how enemies move and which battlefield each location with no set battle is fought on. The map itself never changes.
 
 Some locations on a hand-made map play a scenario in place of a skirmish. You play it once, when you first attack there. After that, attacks on that location are skirmishes on the scenario's map.
 
-A conquest saves the map's id and not the map. Coilbox reads the map from its folder each time, so an update to the map takes effect on a conquest in progress. A conquest cannot be opened while its map is missing. The Conquest page keeps the save and says why, and the conquest carries on once the map is back. **Remove** deletes an imported map. A map with a conquest on it offers **Abandon** instead.
+A conquest saves the map's id and not the map. Coilbox reads the map from its folder each time, so an update to the map takes effect on a conquest in progress. A conquest cannot be opened while its map is missing. Operations keeps the save as a card and says why, and the conquest carries on once the map is back. **Remove** deletes an imported map. A map with a conquest on it offers **Abandon** instead.
 
-Once a conquest exists on a hand-made map, its card has a share button. The challenge code names the map and its version. The other player needs the same version installed, and a player without it is told which map and game to get. See [Versions and challenge codes](../developers/hand-made-maps.md#versions-and-challenge-codes) for what makes a new version.
+Once a conquest exists on a hand-made map, its card has a **Share** button. The challenge code names the map and its version. The other player needs the same version installed, and a player without it is told which map and game to get. See [Versions and challenge codes](../developers/hand-made-maps.md#versions-and-challenge-codes) for what makes a new version.
 
-A game can ask for its own maps only. Then **Generate a map** does not offer that game, so a World War 2 game is never played across a galaxy. See [Hide the generated styles](../developers/hand-made-maps.md#hide-the-generated-styles).
+A game can ask for its own maps only. Then New operation does not offer **Generate a world** for that game, so a World War 2 game is never played across a galaxy. See [Hide the generated styles](../developers/hand-made-maps.md#hide-the-generated-styles).

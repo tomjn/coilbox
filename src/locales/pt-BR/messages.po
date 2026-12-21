@@ -23936,6 +23936,10 @@ msgstr "Encerrar jogo"
 msgid "End it for everybody"
 msgstr "Encerrar para todos"
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -28507,11 +28511,6 @@ msgstr "Pontos de vida divididos pelo tempo de construção. O tempo de constru�
 #, fuzzy
 msgid "Hit the model's pieces"
 msgstr "Atingir as partes do modelo"
-
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Hold"
-msgstr "Manter"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy

@@ -23936,6 +23936,10 @@ msgstr "Avsluta spelet"
 msgid "End it for everybody"
 msgstr "Avsluta för alla"
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -28507,11 +28511,6 @@ msgstr "Träffpoäng delat med byggtid. Byggtiden anges redan i sekunder vid en 
 #, fuzzy
 msgid "Hit the model's pieces"
 msgstr "Träffa modellens delar"
-
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Hold"
-msgstr "Håll"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy

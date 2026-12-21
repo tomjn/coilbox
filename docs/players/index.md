@@ -11,6 +11,7 @@ Guides for people who play games through coilbox. To install it, see [Install](.
 - [Replays](replays.md). Find a replay, watch it, read its players, chart, build orders, map and chat, and analyse it.
 - [Career and player stats](career-and-stats.md). See your progress in each game, your record and achievements, and your record against another player.
 - [Battle presets](presets.md). Save a battle setup, from singleplayer, a multiplayer room, a conquest or a Warpath fight, and play it again.
+- [Operations](operations.md). Find your conquests, warpath runs and hand-made maps on one page, start a new one beside a 3D preview of its map, and import a challenge or a map.
 - [Galactic conquest](conquest.md). Take a map one battle at a time, on a galaxy of stars, a theatre chart, cities or provinces.
 - [Warpath](warpath.md). Cross a map once, unlocking units and perks as you go, until you beat the boss or run out of health.
 - [Replay rewind](replay-rewind.md). Watch a replay in the engine and seek, play backward and change speed, and what recording costs in time and disk.

@@ -23936,6 +23936,10 @@ msgstr "Τέλος παιχνιδιού"
 msgid "End it for everybody"
 msgstr "Τερματισμός για όλους"
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -28507,11 +28511,6 @@ msgstr "Πόντοι ζωής διά χρόνος κατασκευής. Ο χρ�
 #, fuzzy
 msgid "Hit the model's pieces"
 msgstr "Χτύπημα στα τμήματα του μοντέλου"
-
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Hold"
-msgstr "Κράτηση"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
