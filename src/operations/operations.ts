@@ -361,3 +361,20 @@ export function latestOperation(
     (op) => operationDate(op) ?? Number.NEGATIVE_INFINITY,
   );
 }
+
+/**
+ * The operation Home's card pictures: {@link latestOperation}, and with none in
+ * progress, the newest operation that has a date.
+ */
+export function homeOperation(
+  operations: readonly Operation[],
+): Operation | undefined {
+  return (
+    latestOperation(operations) ??
+    mostRecentOpen(
+      operations,
+      (op) => operationDate(op) !== undefined,
+      (op) => operationDate(op) ?? Number.NEGATIVE_INFINITY,
+    )
+  );
+}

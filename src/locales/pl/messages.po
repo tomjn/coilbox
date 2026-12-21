@@ -51272,9 +51272,8 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "Rozpocznij projekt w sekcji Poprawki jednostek, aby edytować jednostki gry."
 
 #: src/home/groupDescription.ts
-#, fuzzy
-msgid "Start a skirmish, run a campaign, or pick up a Warpath run."
-msgstr "Rozpocznij potyczkę, prowadź kampanię albo kontynuuj wyprawę Ścieżki wojennej."
+msgid "Start a skirmish, run a campaign, or pick up an operation."
+msgstr "Rozpocznij potyczkę, prowadź kampanię albo kontynuuj operację."
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy

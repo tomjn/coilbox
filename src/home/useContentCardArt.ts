@@ -16,7 +16,6 @@ import { useTheme } from "@picoframe/frame";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCampaignProgress, useCampaigns } from "../campaign/campaigns";
 import { useCampaignArtList } from "../campaign/useCampaignArt";
-import { useConquestState, useGalaxies } from "../conquest/conquests";
 import type { MinimapResult } from "../content/bindings";
 import {
   currentScan,
@@ -28,24 +27,27 @@ import {
 } from "../content/config";
 import { mapInScan } from "../content/scanHints";
 import { unitsyncThumbUrl } from "../lib/assetUrl";
+import { homeOperation } from "../operations/operations";
+import { useOperationPicture } from "../operations/pictures";
+import { useOperationSources } from "../operations/useOperations";
 import { useSkirmishDraft } from "../play/drafts";
-import { useRuns } from "../runlite/runs";
 import { overriddenTools } from "./artOverride";
 import {
   brokenContentArt,
   type ContentPick,
   contentArtVersion,
   contentPicks,
-  GALAXY_ART_TOOLS,
   lastPlayedCampaign,
+  OPERATIONS_ART_TOOL,
   picksKey,
   publishContentArt,
   publishGalaxyArt,
+  publishOperationPicture,
   subscribeContentArt,
   validateRememberedArt,
 } from "./contentArt";
 import type { GalaxyChart } from "./galaxyArt";
-import { conquestCardChart, warpathCardChart } from "./galaxyCardCharts";
+import { operationCardChart } from "./galaxyCardCharts";
 
 /** The mip the maps grid renders at, so both share one disk-cache entry. */
 const CARD_MIP = 3;
@@ -209,21 +211,28 @@ export function useContentCardArt(claimed: readonly ContentPick[] = []): void {
   const enginePath = selected?.enginePath;
   const dataDir = selected?.rootPath;
 
-  // The player's own galaxies, for the Conquest and Warpath cards (issue #1023).
-  // The Continue row already mounts these stores, so reading them costs the home
-  // page nothing new. Drawn from data, so no resolve step: published as soon as
-  // the stores answer.
-  const { runs } = useRuns();
-  const { galaxies } = useGalaxies();
-  const { file: conquests } = useConquestState();
+  // The player's own operations, for the Operations card (issues #1023 and
+  // #6366). The Continue row already mounts these stores, so reading them costs
+  // the home page nothing new. The chart is drawn from data, so it has no resolve
+  // step and is published as soon as the stores answer. The picture is the
+  // operations store's own, published as it is read. A mode the distribution
+  // hides has no operations, so it has no chart either.
+  const { all, hidden, galaxies, conquests, runs } = useOperationSources();
+  const shown = homeOperation(all);
+  const picture = useOperationPicture(shown?.key);
   useEffect(() => {
     const next = new Map<string, GalaxyChart>();
-    const conquest = conquestCardChart(galaxies, conquests);
-    if (conquest) next.set(GALAXY_ART_TOOLS[0], conquest);
-    const run = warpathCardChart(runs);
-    if (run) next.set(GALAXY_ART_TOOLS[1], run);
+    const chart = operationCardChart(
+      hidden.conquest ? [] : galaxies.galaxies,
+      conquests.file,
+      hidden.warpath ? {} : runs.runs,
+    );
+    if (chart) next.set(OPERATIONS_ART_TOOL, chart);
     publishGalaxyArt(next);
-  }, [galaxies, conquests, runs]);
+  }, [hidden, galaxies.galaxies, conquests.file, runs.runs]);
+  useEffect(() => {
+    publishOperationPicture(picture ?? undefined);
+  }, [picture]);
 
   useEffect(() => {
     if (!key) return;

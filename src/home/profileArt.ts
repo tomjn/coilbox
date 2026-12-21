@@ -51,6 +51,7 @@ import {
 import { canonicalProfileId } from "../profile/renamedIds";
 import type { ArtOverrides } from "./artOverride";
 import { type HomeEntry, noteHomeIssue, showHomeValue } from "./config";
+import { OPERATIONS_ART_TOOL } from "./contentArt";
 
 /** No overrides, which is what every distribution without an `art` map has. */
 const NONE: ArtOverrides = new Map();
@@ -103,7 +104,24 @@ export function readArtMap(
     // Same map the `hide` list is read through.
     if (art !== undefined) overrides.set(canonicalProfileId(toolId), art);
   }
+  carryOperationsArt(overrides);
   return overrides;
+}
+
+/**
+ * Conquest and Warpath became one Operations card (issue #6366). A distribution
+ * that set art for either old id keeps it on that card, the Conquest entry
+ * before the Warpath one, unless it has set art for the new id.
+ */
+function carryOperationsArt(overrides: Map<string, string | false>): void {
+  if (overrides.has(OPERATIONS_ART_TOOL)) return;
+  for (const old of ["conquest.list", "runlite.list"]) {
+    const art = overrides.get(old);
+    if (art !== undefined) {
+      overrides.set(OPERATIONS_ART_TOOL, art);
+      return;
+    }
+  }
 }
 
 /**
