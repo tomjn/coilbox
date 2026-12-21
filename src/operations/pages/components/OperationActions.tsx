@@ -40,6 +40,8 @@ export interface ActionServices {
   mapExport: ReturnType<typeof useMapExport>;
   /** The map editor is not hidden by the profile. */
   canEditMaps: boolean;
+  /** The modes the profile hides. Their routes are gated, so no button goes there. */
+  hidden: { conquest: boolean; warpath: boolean };
 }
 
 function LinkButton({
@@ -325,22 +327,23 @@ function MapActions({
 
   return (
     <>
-      {state || map.conquest ? (
-        <LinkButton to={route} primary>
-          {!state ? (
+      {!services.hidden.conquest &&
+        (state || map.conquest ? (
+          <LinkButton to={route} primary>
+            {!state ? (
+              <Trans>Start conquest</Trans>
+            ) : active ? (
+              <Trans>Continue</Trans>
+            ) : (
+              <Trans>View</Trans>
+            )}
+          </LinkButton>
+        ) : (
+          <Button disabled className={BUTTON_CLASS}>
             <Trans>Start conquest</Trans>
-          ) : active ? (
-            <Trans>Continue</Trans>
-          ) : (
-            <Trans>View</Trans>
-          )}
-        </LinkButton>
-      ) : (
-        <Button disabled className={BUTTON_CLASS}>
-          <Trans>Start conquest</Trans>
-        </Button>
-      )}
-      {map.warpath && (
+          </Button>
+        ))}
+      {map.warpath && !services.hidden.warpath && (
         <Button {...SECONDARY} onClick={startWarpath}>
           <Trans>Start warpath</Trans>
         </Button>

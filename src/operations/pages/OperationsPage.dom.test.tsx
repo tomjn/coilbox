@@ -5,6 +5,7 @@
  * hides and the starts that land on the page.
  */
 
+import { open } from "@tauri-apps/plugin-dialog";
 import {
   act,
   cleanup,
@@ -200,7 +201,11 @@ vi.mock("../../runlite/pages/components/RunSetupForm", () => ({
   ),
 }));
 vi.mock("../../conquest/pages/components/ImportMapForm", () => ({
-  ImportMapForm: () => null,
+  ImportMapForm: ({ onOpenMap }: { onOpenMap: (id: string) => void }) => (
+    <button type="button" onClick={() => onOpenMap("m9")}>
+      Open map
+    </button>
+  ),
 }));
 vi.mock("../../conquest/mapEditor/NewMapForm", () => ({
   NewMapForm: () => <div data-testid="new-map" />,
@@ -827,6 +832,55 @@ describe("a mode a distribution hides", () => {
     openMenu("New operation");
     expect(screen.getByRole("menuitem", { name: "New conquest" })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "New warpath" })).toBeNull();
+  });
+
+  it("Conquest hidden: a hand-made map offers no Start conquest and no second faction line", () => {
+    h.hidden = new Set(["conquest.list"]);
+    h.galaxies = [];
+    h.runs = {};
+    h.maps = [
+      handmade("m1", "Two Shores", { conquest: true, warpath: true }),
+      handmade("m2", "No Capital", { conquest: false, warpath: true }),
+    ];
+    show("/operations?op=map%3Am1");
+    expect(buttons()).not.toContain("Start conquest");
+    expect(buttons()).toContain("Start warpath");
+    fireEvent.click(card(/No Capital/));
+    expect(buttons()).not.toContain("Start conquest");
+    expect(
+      stage().queryByText(/Start conquest needs a second faction/),
+    ).toBeNull();
+  });
+
+  it("Warpath hidden: a hand-made map offers no Start warpath", () => {
+    h.hidden = new Set(["runlite.list"]);
+    h.galaxies = [];
+    h.runs = {};
+    h.maps = [handmade("m1", "Two Shores", { conquest: true, warpath: true })];
+    show();
+    expect(buttons()).toContain("Start conquest");
+    expect(buttons()).not.toContain("Start warpath");
+  });
+
+  it("Conquest hidden: Open map after a map import opens the map on this page", async () => {
+    h.hidden = new Set(["conquest.list"]);
+    h.maps = [handmade("m9", "Two Shores", { warpath: true })];
+    vi.mocked(open).mockResolvedValue("/maps/two-shores.zip");
+    show();
+    openMenu(/Import/);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("menuitem", { name: "Map zip" }));
+    });
+    render(<>{h.drawers.at(-1)?.content}</>);
+    fireEvent.click(screen.getByRole("button", { name: "Open map" }));
+    expect(address()).toBe("/operations?op=map%3Am9");
+  });
+
+  it("both modes hidden: Import offers no map zip", () => {
+    h.hidden = new Set(["conquest.list", "runlite.list"]);
+    show();
+    openMenu(/Import/);
+    expect(screen.queryByRole("menuitem", { name: "Map zip" })).toBeNull();
   });
 
   it("a hidden mode's explanation is left off the empty page", () => {

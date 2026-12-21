@@ -208,7 +208,10 @@ export default function OperationsPage() {
           onClose={() => drawer.close()}
           onOpenMap={(id) => {
             drawer.close();
-            navigate(`/conquest/${encodeURIComponent(id)}`);
+            // Opened on this page, which is there whichever mode is hidden.
+            navigate(
+              `/operations?${writeOpKey(new URLSearchParams(), `map:${id}`)}`,
+            );
           }}
         />
       ),
@@ -379,14 +382,18 @@ export default function OperationsPage() {
           newOperation={newOperation}
           menuOpen={menuOpen}
           onMenuOpen={setMenuOpen}
-          services={{ report: setActionError, mapExport, canEditMaps }}
+          services={{ report: setActionError, mapExport, canEditMaps, hidden }}
           onImportConquest={
             hidden.conquest ? undefined : () => openImportChallenge("conquest")
           }
           onImportWarpath={
             hidden.warpath ? undefined : () => openImportChallenge("warpath")
           }
-          onImportMap={() => void importMap()}
+          onImportMap={
+            hidden.conquest && hidden.warpath
+              ? undefined
+              : () => void importMap()
+          }
           setParams={setParams}
           params={params}
         />
@@ -500,7 +507,7 @@ function Operations({
   services: Parameters<typeof OperationStage>[0]["services"];
   onImportConquest?: () => void;
   onImportWarpath?: () => void;
-  onImportMap: () => void;
+  onImportMap?: () => void;
   setParams: ReturnType<typeof useSearchParams>[1];
   params: URLSearchParams;
 }) {

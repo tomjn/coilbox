@@ -240,10 +240,16 @@ function WarpathFacts({ op }: { op: Extract<Operation, { kind: "warpath" }> }) {
   );
 }
 
-function MapFacts({ op }: { op: Extract<Operation, { kind: "map" }> }) {
+function MapFacts({
+  op,
+  conquestHidden,
+}: {
+  op: Extract<Operation, { kind: "map" }>;
+  conquestHidden: boolean;
+}) {
   const { map, state } = op;
   const progress = operationProgress(op);
-  const needsSecondFaction = !map.conquest && !state;
+  const needsSecondFaction = !conquestHidden && !map.conquest && !state;
   return (
     <>
       {map.description && (
@@ -280,14 +286,20 @@ function LostFacts({ op }: { op: Extract<Operation, { kind: "lost" }> }) {
   );
 }
 
-function Facts({ op }: { op: Operation }) {
+function Facts({
+  op,
+  conquestHidden,
+}: {
+  op: Operation;
+  conquestHidden: boolean;
+}) {
   switch (op.kind) {
     case "conquest":
       return <ConquestFacts op={op} />;
     case "warpath":
       return <WarpathFacts op={op} />;
     case "map":
-      return <MapFacts op={op} />;
+      return <MapFacts op={op} conquestHidden={conquestHidden} />;
     case "lost":
       return <LostFacts op={op} />;
   }
@@ -327,7 +339,7 @@ export function OperationStage({
           </span>
         </div>
       </div>
-      <Facts op={op} />
+      <Facts op={op} conquestHidden={services.hidden.conquest} />
       {/* Kept at its height when there is nothing to press, so the title does
           not jump as the selection moves along the shelf. */}
       <div className="flex min-h-11 flex-wrap gap-3">
