@@ -47,3 +47,34 @@ describe("mapSourceOrder, the hub's sources (issue #5251)", () => {
     ).toEqual(["rapid"]);
   });
 });
+
+describe("mapSourceOrder, the server's map service (issue #6339)", () => {
+  it("puts the server just before rapid, after every known mirror", () => {
+    expect(
+      mapSourceOrder({
+        hasWritePath: true,
+        hasHubSources: true,
+        hasServerService: true,
+      }),
+    ).toEqual([
+      "hub",
+      "evolutionrts",
+      "springfiles",
+      "hakora",
+      "server",
+      "rapid",
+    ]);
+  });
+
+  it("leaves the order as it was with no server service", () => {
+    expect(
+      mapSourceOrder({ hasWritePath: true, hasServerService: false }),
+    ).toEqual(mapSourceOrder({ hasWritePath: true }));
+  });
+
+  it("keeps the server step without a write root, since pr-downloader needs none", () => {
+    expect(
+      mapSourceOrder({ hasWritePath: false, hasServerService: true }),
+    ).toEqual(["server", "rapid"]);
+  });
+});

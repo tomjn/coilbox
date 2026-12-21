@@ -55,6 +55,8 @@ function sourceLabel(source: DownloadSourceKind): string {
       return "Hakora";
     case "evolutionrts":
       return "EvolutionRTS";
+    case "server":
+      return t`Server map service`;
     case "url":
       return t`Direct`;
     case "file":
