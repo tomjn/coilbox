@@ -119,6 +119,13 @@ export interface HandmadeMapParts {
   links: [string, string][];
   /** The kind of each link, for a land map. A starmap has only lanes. */
   linkKinds?: [string, string, LinkKind][];
+  /**
+   * Every pair of provinces that touch on the regions image, before the
+   * manifest's `blockedBorders`, `crossings` and `roads` are applied. A road
+   * along a border has replaced the border in `linkKinds` and is still here.
+   * Empty for a starmap.
+   */
+  borders: [string, string][];
   blockedBorders: [string, string][];
   errors: HandmadeMapError[];
   warnings: HandmadeMapError[];
@@ -148,6 +155,7 @@ export function readHandmadeMapParts(
 const nothingRead = () => ({
   nodes: [],
   links: [],
+  borders: [],
   blockedBorders: [],
   pictureUrl: "",
 });
@@ -407,12 +415,14 @@ function readParts(input: HandmadeMapInput): ReadParts {
   // starmap has only its lanes.
   let linkKinds: [string, string, LinkKind][] | undefined;
   const blockedBorders: [string, string][] = [];
+  const borders: [string, string][] = [];
   if (traced) {
     const kinds = new Map<string, [string, string, LinkKind]>();
     for (const [a, b] of traced.borders) {
       const pa = manifest.provinces[a].id;
       const pb = manifest.provinces[b].id;
       kinds.set(pairKey(pa, pb), [pa, pb, "border"]);
+      borders.push([pa, pb]);
     }
     for (const [a, b] of manifest.blockedBorders) {
       if (kinds.delete(pairKey(a, b))) {
@@ -504,6 +514,7 @@ function readParts(input: HandmadeMapInput): ReadParts {
     nodes,
     links,
     linkKinds,
+    borders,
     blockedBorders,
     errors,
     warnings,
