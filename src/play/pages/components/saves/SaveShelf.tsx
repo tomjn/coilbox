@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { type Ref, useEffect, useRef } from "react";
 import { useReduceMotion } from "../../../../general/display";
+import type { SaveResume } from "../../../saveResume";
 import type { SaveCard as Card } from "../../../saves";
 import { SaveCard } from "./SaveCard";
 
@@ -14,11 +15,14 @@ const CARD_CLASS = "aspect-[3/4] h-[clamp(10rem,28vh,17rem)] shrink-0";
 export function SaveShelf({
   cards,
   selectedKey,
+  resumes,
   onSelect,
   ref,
 }: {
   cards: readonly Card[];
   selectedKey: string;
+  /** What Resume does for each card, by card key. */
+  resumes: ReadonlyMap<string, SaveResume>;
   onSelect: (key: string) => void;
   ref: Ref<HTMLDivElement>;
 }) {
@@ -51,6 +55,7 @@ export function SaveShelf({
             <SaveCard
               card={card}
               selected={card.key === selectedKey}
+              resume={resumes.get(card.key) ?? { kind: "checking" }}
               onSelect={() => onSelect(card.key)}
             />
           </li>

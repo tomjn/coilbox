@@ -8724,6 +8724,10 @@ msgstr "A Warpath run cannot get from the start {start} to the goal {goal}. Join
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 msgstr "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "A watched game cannot be resumed."
+msgstr "A watched game cannot be resumed."
+
 #: src/lego/animPresets.ts
 msgid "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
 msgstr "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
@@ -14156,6 +14160,10 @@ msgstr "Checking typed values against the game"
 msgid "Checking what can be deleted..."
 msgstr "Checking what can be deleted..."
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Checking what this save needs."
+msgstr "Checking what this save needs."
+
 #: src/hub/pages/components/AccountControl.tsx
 msgid "Checking whether you are signed in"
 msgstr "Checking whether you are signed in"
@@ -18802,6 +18810,7 @@ msgstr "Double-click time"
 #: src/multiplayer/battle/MissingContentCard.tsx
 #: src/multiplayer/battle/MissingMapBox.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 msgid "Download"
 msgstr "Download"
 
@@ -18980,6 +18989,10 @@ msgstr "Download what {name} needs"
 #: src/play/LaunchContentProvider.tsx
 msgid "Download what this game needs"
 msgstr "Download what this game needs"
+
+#: src/play/pages/SavegamesPage.tsx
+msgid "Download what this save needs"
+msgstr "Download what this save needs"
 
 #: src/profile/health.ts
 msgid "Download write root is inside the package"
@@ -29535,6 +29548,10 @@ msgstr "Needs a zone"
 msgid "Needs an actor or a base"
 msgstr "Needs an actor or a base"
 
+#: src/play/saveResume.ts
+msgid "Needs an engine"
+msgstr "Needs an engine"
+
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs an objective"
 msgstr "Needs an objective"
@@ -29555,6 +29572,10 @@ msgstr "Needs attention"
 msgid "Needs cob_vars.lua"
 msgstr "Needs cob_vars.lua"
 
+#: src/play/saveResume.ts
+msgid "Needs downloads"
+msgstr "Needs downloads"
+
 #: src/scenario/validate.ts
 msgid "needs one of {list}"
 msgstr "needs one of {list}"
@@ -29563,9 +29584,25 @@ msgstr "needs one of {list}"
 msgid "Needs runtime {version}"
 msgstr "Needs runtime {version}"
 
+#: src/play/saveResume.ts
+msgid "Needs the game"
+msgstr "Needs the game"
+
+#: src/play/saveResume.ts
+msgid "Needs the game {name}."
+msgstr "Needs the game {name}."
+
 #: src/scenario/pages/components/triggers.ts
 msgid "Needs the game's units"
 msgstr "Needs the game's units"
+
+#: src/play/saveResume.ts
+msgid "Needs the map"
+msgstr "Needs the map"
+
+#: src/play/saveResume.ts
+msgid "Needs the map {name}."
+msgstr "Needs the map {name}."
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Needs the map in the 3D view."
@@ -39248,6 +39285,18 @@ msgstr "Saved to Presets"
 msgid "Saved to your presets to replay later."
 msgstr "Saved to your presets to replay later."
 
+#: src/play/saveResume.ts
+msgid "Saved with engine {version}, which is installed in another content folder."
+msgstr "Saved with engine {version}, which is installed in another content folder."
+
+#: src/play/saveResume.ts
+msgid "Saved with engine {version}, which is not installed and cannot be downloaded here."
+msgstr "Saved with engine {version}, which is not installed and cannot be downloaded here."
+
+#: src/play/saveResume.ts
+msgid "Saved with engine {version}, which is not installed."
+msgstr "Saved with engine {version}, which is not installed."
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
@@ -44733,6 +44782,10 @@ msgstr "The engine stopped with an error. It exited with code {exitCode}."
 #: src/lego/unitCheck.ts
 msgid "The engine stopped with code {code} before the check finished."
 msgstr "The engine stopped with code {code} before the check finished."
+
+#: src/play/pages/SavegamesPage.tsx
+msgid "The engine this save needs is not installed in the folder the save is in."
+msgstr "The engine this save needs is not installed in the folder the save is in."
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 msgid "The engine tries these in order and runs the first one that applies, which is how one key can mean two things."

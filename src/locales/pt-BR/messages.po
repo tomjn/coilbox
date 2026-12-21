@@ -10598,6 +10598,10 @@ msgstr "Uma expedição de Trilha de guerra não consegue ir do início {start} 
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 msgstr ""
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "A watched game cannot be resumed."
+msgstr ""
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
@@ -17081,6 +17085,10 @@ msgstr "Verificando os valores digitados com o jogo"
 msgid "Checking what can be deleted..."
 msgstr "Verificando o que pode ser excluído..."
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Checking what this save needs."
+msgstr ""
+
 #: src/hub/pages/components/AccountControl.tsx
 msgid "Checking whether you are signed in"
 msgstr ""
@@ -22659,6 +22667,7 @@ msgstr ""
 #: src/multiplayer/battle/MissingContentCard.tsx
 #: src/multiplayer/battle/MissingMapBox.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Download"
 msgstr "Baixar"
@@ -22873,6 +22882,10 @@ msgstr "Baixar o que {name} precisa"
 #, fuzzy
 msgid "Download what this game needs"
 msgstr "Baixar o que este jogo precisa"
+
+#: src/play/pages/SavegamesPage.tsx
+msgid "Download what this save needs"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -35555,6 +35568,10 @@ msgstr "Requer uma zona"
 msgid "Needs an actor or a base"
 msgstr "Requer um ator ou uma base"
 
+#: src/play/saveResume.ts
+msgid "Needs an engine"
+msgstr ""
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "Needs an objective"
@@ -35580,6 +35597,10 @@ msgstr "Requer atenção"
 msgid "Needs cob_vars.lua"
 msgstr "Requer cob_vars.lua"
 
+#: src/play/saveResume.ts
+msgid "Needs downloads"
+msgstr ""
+
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "needs one of {list}"
@@ -35590,10 +35611,26 @@ msgstr "precisa de um entre {list}"
 msgid "Needs runtime {version}"
 msgstr "Requer runtime {version}"
 
+#: src/play/saveResume.ts
+msgid "Needs the game"
+msgstr ""
+
+#: src/play/saveResume.ts
+msgid "Needs the game {name}."
+msgstr ""
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "Needs the game's units"
 msgstr "Requer as unidades do jogo"
+
+#: src/play/saveResume.ts
+msgid "Needs the map"
+msgstr ""
+
+#: src/play/saveResume.ts
+msgid "Needs the map {name}."
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Needs the map in the 3D view."
@@ -47300,6 +47337,18 @@ msgstr "Salvo nas predefinições"
 msgid "Saved to your presets to replay later."
 msgstr "Salvo nas suas predefinições para jogar de novo depois."
 
+#: src/play/saveResume.ts
+msgid "Saved with engine {version}, which is installed in another content folder."
+msgstr ""
+
+#: src/play/saveResume.ts
+msgid "Saved with engine {version}, which is not installed and cannot be downloaded here."
+msgstr ""
+
+#: src/play/saveResume.ts
+msgid "Saved with engine {version}, which is not installed."
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "Salva com a unidade. A exportação a grava no jogo como {pictureFile}, a imagem do menu de construção."
@@ -53889,6 +53938,10 @@ msgstr "A engine parou com um erro. Ela encerrou com o código {exitCode}."
 #, fuzzy
 msgid "The engine stopped with code {code} before the check finished."
 msgstr "A engine parou com o código {code} antes de a verificação terminar."
+
+#: src/play/pages/SavegamesPage.tsx
+msgid "The engine this save needs is not installed in the folder the save is in."
+msgstr ""
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
