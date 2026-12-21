@@ -52,6 +52,7 @@ vi.mock("@/play/presets", () => ({
 vi.mock("@/play/config", () => ({ usePreferredTarget: () => ({}) }));
 vi.mock("@/content/config", () => ({
   useUnitsyncThumbnails: () => ({ thumbs: new Map() }),
+  useUnitsyncScan: () => ({ data: undefined }),
 }));
 vi.mock("./components/CampaignImage", () => ({
   CampaignImage: () => null,

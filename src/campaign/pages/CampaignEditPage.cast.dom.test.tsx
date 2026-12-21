@@ -51,6 +51,7 @@ vi.mock("@/play/presets", () => ({
 vi.mock("@/play/config", () => ({ usePreferredTarget: () => ({}) }));
 vi.mock("@/content/config", () => ({
   useUnitsyncThumbnails: () => ({ thumbs: new Map() }),
+  useUnitsyncScan: () => ({ data: undefined }),
 }));
 // Picking a file is the dialog's and the plugin's. Here a click on the field's
 // button stands in for a picked portrait, so what is asserted is what the page
