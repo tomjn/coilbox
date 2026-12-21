@@ -24,11 +24,11 @@
  * #1025). Which picture that is follows the card order in `campaign/art.ts`, the
  * same one the Campaigns page draws, so a campaign looks the same in both places.
  *
- * Warpath earns nothing at any priority, so it offers no content: a run is a
+ * Operations earns nothing at any priority, so it offers no content: a run is a
  * journey across a galaxy and one battle's map is a fact about a fight the card
- * does not stand for. What it shows instead is the run itself, drawn as a chart
- * of its nodes, and Conquest shows the player's galaxy the same way (issue
- * #1023). See {@link GALAXY_ART_TOOLS}.
+ * does not stand for. What it shows instead is the stored picture of the
+ * operation played last, and with none, that operation drawn as a chart of its
+ * nodes (issues #1023 and #6366). See {@link OPERATIONS_ART_TOOL}.
  *
  * A card standing for a collection is the opposite case: the collection is
  * nothing but its members, so any member is a fair picture of it. Maps and Games
@@ -470,9 +470,15 @@ let remembered: ReadonlyMap<string, RememberedArt> = new Map();
 
 /**
  * Tool id to the chart of the player's galaxy its card draws. Declared up here
- * for the same reason as {@link remembered}. See {@link GALAXY_ART_TOOLS}.
+ * for the same reason as {@link remembered}. See {@link OPERATIONS_ART_TOOL}.
  */
 let charts: ReadonlyMap<string, GalaxyChart> = new Map();
+
+/**
+ * The stored picture of the operation the Operations card shows, as a `data:`
+ * URI. Declared up here for the same reason as {@link remembered}.
+ */
+let operationPicture: string | undefined;
 
 /** The chart markup last drawn for each tool, for the theme it was drawn in. */
 const drawn = new Map<string, { key: string; url: string }>();
@@ -510,22 +516,25 @@ const listeners = new Set<() => void>();
 export const contentCardArt: CardArtSource = ({ toolId, themeColor, scheme }) =>
   urls.get(toolId) ??
   remembered.get(toolId)?.url ??
+  (toolId === OPERATIONS_ART_TOOL ? operationPicture : undefined) ??
   galaxyArtUrl(toolId, themeColor, scheme);
 
 /* -------------------------------------------------------------------------- *
- * The player's own galaxies, for the Conquest and Warpath cards.
+ * The player's own operations, for the Operations card.
  * -------------------------------------------------------------------------- */
 
 /**
- * The tools whose card shows the player's galaxy (issue #1023).
+ * The tool whose card shows the player's operation: the stored picture of the
+ * one played last, else the chart of its galaxy (issues #1023 and #6366).
  *
- * Kept out of {@link PICK_PRIORITY}, because no other card could show a galaxy,
- * so there is nothing for them to collide over. And kept out of the snapshot,
- * because a chart is drawn here from data rather than rendered elsewhere, so
- * there is no render to wait for and nothing a launch would gain by remembering
- * it.
+ * Kept out of {@link PICK_PRIORITY}, because no other card could show an
+ * operation, so there is nothing for them to collide over. And kept out of the
+ * snapshot, because a chart is drawn here from data rather than rendered
+ * elsewhere, and a picture is a `data:` URI the operations store already holds,
+ * so there is no render to wait for and nothing a launch would gain by
+ * remembering either.
  */
-export const GALAXY_ART_TOOLS = ["conquest.list", "runlite.list"] as const;
+export const OPERATIONS_ART_TOOL = "operations.list";
 
 /**
  * A tool's galaxy as a data URL, drawn for the card's theme and scheme.
@@ -552,6 +561,16 @@ function galaxyArtUrl(
   const url = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   drawn.set(toolId, { key, url });
   return url;
+}
+
+/**
+ * Set the stored picture the Operations card shows, or `undefined` for none, and
+ * wake the subscribers if it changed.
+ */
+export function publishOperationPicture(next: string | undefined): void {
+  if (next === operationPicture) return;
+  operationPicture = next;
+  wake();
 }
 
 /**
@@ -609,6 +628,7 @@ export function resetContentArt(): void {
   urls = new Map();
   remembered = new Map();
   charts = new Map();
+  operationPicture = undefined;
   drawn.clear();
   written = undefined;
   broken.clear();

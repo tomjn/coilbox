@@ -26,7 +26,7 @@ import { msg } from "@lingui/core/macro";
 
 /** Keyed by nav group id. See {@link groupDescription}. */
 const GROUP_DESCRIPTIONS: Readonly<Record<string, MessageDescriptor>> = {
-  play: msg`Start a skirmish, run a campaign, or pick up a Warpath run.`,
+  play: msg`Start a skirmish, run a campaign, or pick up an operation.`,
   multiplayer: msg`Log in to a lobby server, chat, and join battles.`,
   records: msg`Your career, player stats and replays of games already played.`,
   library: msg`Your maps, games and blueprints, what other players have shared, and what is downloading.`,
