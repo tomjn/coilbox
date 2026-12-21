@@ -4580,12 +4580,24 @@ msgstr ""
 msgid "{name} is online"
 msgstr ""
 
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is painted into the regions image, so it cannot be deleted here."
+msgstr ""
+
 #: src/campaign/selection.ts
 msgid "{name} is part of {campaign}, so it is played there."
 msgstr ""
 
 #: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} is ready to play."
+msgstr ""
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the capital of {faction}. Move the capital to another location first."
+msgstr ""
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the last location on the map, and a map needs at least one."
 msgstr ""
 
 #: src/campaign/units.ts
@@ -9577,6 +9589,10 @@ msgstr ""
 msgid "Add line"
 msgstr ""
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Add location"
+msgstr ""
+
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "Add login"
@@ -11402,6 +11418,7 @@ msgstr ""
 msgid "Autohost vote"
 msgstr ""
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Automatic"
@@ -12270,6 +12287,10 @@ msgstr ""
 msgid "blue giant"
 msgstr ""
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blue giant"
+msgstr ""
+
 #: src/container/names.ts
 msgid "blueprint"
 msgstr ""
@@ -12315,6 +12336,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Blur the main texture before compiling."
+msgstr ""
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blurb"
 msgstr ""
 
 #: src/lego/animPresets.ts
@@ -12623,6 +12648,10 @@ msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "brown dwarf"
+msgstr ""
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Brown dwarf"
 msgstr ""
 
 #: src/mapconv/pages/components/PathField.tsx
@@ -17749,6 +17778,7 @@ msgstr ""
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -26754,6 +26784,8 @@ msgid "Local tweak-slot mod option"
 msgstr ""
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
@@ -28960,6 +28992,7 @@ msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -33577,6 +33610,10 @@ msgstr ""
 msgid "orange dwarf"
 msgstr ""
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Orange dwarf"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 msgid "Orbit"
 msgstr ""
@@ -36748,8 +36785,16 @@ msgstr ""
 msgid "red dwarf"
 msgstr ""
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red dwarf"
+msgstr ""
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "red giant"
+msgstr ""
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red giant"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -42209,6 +42254,10 @@ msgstr ""
 
 #: src/challenge/SubstitutedMapNote.tsx
 msgid "Stands in for {original}, which you now have."
+msgstr ""
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Star class"
 msgstr ""
 
 #: src/general/pages/AboutCoilbox.tsx
@@ -52228,12 +52277,20 @@ msgstr ""
 msgid "white dwarf"
 msgstr ""
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White dwarf"
+msgstr ""
+
 #: src/lego/scriptMarks.ts
 msgid "white smoke"
 msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "white star"
+msgstr ""
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White star"
 msgstr ""
 
 #: src/multiplayer/battles/OaPorts.tsx
@@ -52950,6 +53007,7 @@ msgstr ""
 msgid "x"
 msgstr ""
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
@@ -52987,6 +53045,10 @@ msgstr ""
 msgid "x{income} income"
 msgstr ""
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Y"
+msgstr ""
+
 #: src/workshop/pages/components/UnitScatterPlot.tsx
 msgid "Y axis"
 msgstr ""
@@ -53009,6 +53071,10 @@ msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "yellow star"
+msgstr ""
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Yellow star"
 msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx

@@ -5545,6 +5545,10 @@ msgstr "Το {name} δεν είναι συνδεδεμένο."
 msgid "{name} is online"
 msgstr "Ο παίκτης {name} είναι συνδεδεμένος"
 
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is painted into the regions image, so it cannot be deleted here."
+msgstr ""
+
 #: src/campaign/selection.ts
 msgid "{name} is part of {campaign}, so it is played there."
 msgstr ""
@@ -5553,6 +5557,14 @@ msgstr ""
 #, fuzzy
 msgid "{name} is ready to play."
 msgstr "Το {name} είναι έτοιμο για παιχνίδι."
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the capital of {faction}. Move the capital to another location first."
+msgstr ""
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the last location on the map, and a map needs at least one."
+msgstr ""
 
 #: src/campaign/units.ts
 #, fuzzy
@@ -11595,6 +11607,10 @@ msgstr ""
 msgid "Add line"
 msgstr ""
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Add location"
+msgstr ""
+
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -13802,6 +13818,7 @@ msgstr ""
 msgid "Autohost vote"
 msgstr "Ψηφοφορία autohost"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -14848,6 +14865,10 @@ msgstr ""
 msgid "blue giant"
 msgstr "μπλε γίγαντας"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blue giant"
+msgstr ""
+
 #: src/container/names.ts
 #, fuzzy
 msgid "blueprint"
@@ -14903,6 +14924,10 @@ msgstr "Σχέδια κτιρίων που μπορείτε να τοποθετ�
 #, fuzzy
 msgid "Blur the main texture before compiling."
 msgstr "Θόλωμα της κύριας υφής πριν από τη μεταγλώττιση."
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blurb"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -15277,6 +15302,10 @@ msgstr "Ενημερώθηκε στον ορισμό μονάδας:"
 #, fuzzy
 msgid "brown dwarf"
 msgstr "καφέ νάνος"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Brown dwarf"
+msgstr ""
 
 #: src/mapconv/pages/components/PathField.tsx
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -21456,6 +21485,7 @@ msgstr "Καθυστέρηση ανάμεσα στις βολές μιας ρι�
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -32308,6 +32338,8 @@ msgid "Local tweak-slot mod option"
 msgstr "Τοπική επιλογή mod θέσης τροποποίησης"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
@@ -34932,6 +34964,7 @@ msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -40539,6 +40572,10 @@ msgstr "Πορτοκαλί"
 msgid "orange dwarf"
 msgstr "πορτοκαλί νάνος"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Orange dwarf"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Orbit"
@@ -44374,10 +44411,18 @@ msgstr "το κόκκινο κανάλι σημειώνει κοιτάσματα
 msgid "red dwarf"
 msgstr "κόκκινος νάνος"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red dwarf"
+msgstr ""
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "red giant"
 msgstr "κόκκινος γίγαντας"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red giant"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50950,6 +50995,10 @@ msgstr "Αντικαθιστά το {original}, που δεν είναι δια�
 #, fuzzy
 msgid "Stands in for {original}, which you now have."
 msgstr "Αντικαθιστά το {original}, που έχετε πλέον."
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Star class"
+msgstr ""
 
 #: src/general/pages/AboutCoilbox.tsx
 #, fuzzy
@@ -63002,6 +63051,10 @@ msgstr "Οι λευκές κουκκίδες είναι εκεί που ορίσ
 msgid "white dwarf"
 msgstr "λευκός νάνος"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White dwarf"
+msgstr ""
+
 #: src/lego/scriptMarks.ts
 #, fuzzy
 msgid "white smoke"
@@ -63011,6 +63064,10 @@ msgstr "λευκός καπνός"
 #, fuzzy
 msgid "white star"
 msgstr "λευκός αστέρας"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White star"
+msgstr ""
 
 #: src/multiplayer/battles/OaPorts.tsx
 #, fuzzy
@@ -63867,6 +63924,7 @@ msgstr "Η έκδοση {writtenVersion} γράφτηκε στο:"
 msgid "x"
 msgstr "x"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
@@ -63910,6 +63968,10 @@ msgstr "X: κοίτα την πλευρά χωρίς προοπτική ({side})
 msgid "x{income} income"
 msgstr "x{income} εισόδημα"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Y"
+msgstr ""
+
 #: src/workshop/pages/components/UnitScatterPlot.tsx
 #, fuzzy
 msgid "Y axis"
@@ -63939,6 +64001,10 @@ msgstr "Κίτρινο"
 #, fuzzy
 msgid "yellow star"
 msgstr "κίτρινος αστέρας"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Yellow star"
+msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
