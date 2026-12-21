@@ -21,6 +21,7 @@ export const PICTURE_HEIGHT = 720;
 
 interface Job {
   key: string;
+  version: string;
   capture: GalaxyCapture;
   /** Take a picture only if the store has none. */
   onlyIfMissing: boolean;
@@ -35,17 +36,22 @@ function toDataUri(blob: Blob): Promise<string> {
   });
 }
 
-/** Take and keep one picture. It never rejects. */
-async function take({ key, capture, onlyIfMissing }: Job): Promise<void> {
+/**
+ * Take and keep one picture. It never rejects, and says whether the picture is
+ * as it should be: kept, or not needed.
+ */
+async function take({ key, capture, onlyIfMissing }: Job): Promise<boolean> {
   try {
     if (onlyIfMissing) {
       const { picture } = await operationPictureRead({ key });
-      if (picture) return;
+      if (picture) return true;
     }
     const blob = await capture.capture(PICTURE_WIDTH, PICTURE_HEIGHT);
     await saveOperationPicture(key, await toDataUri(blob));
+    return true;
   } catch (e) {
     console.warn(`operations: no picture for ${key}`, e);
+    return false;
   }
 }
 
@@ -57,14 +63,17 @@ async function take({ key, capture, onlyIfMissing }: Job): Promise<void> {
  * while `key` or `capture` is null, and a `capture` that arrives later is
  * treated as the first sight of the key. One picture is taken at a time, and
  * versions that arrive meanwhile leave one more picture for the latest of them.
- * A failure is logged and never thrown.
+ * A failure is logged and never thrown. A version whose picture failed is taken
+ * again when a new `capture` arrives, because the usual failure is a map view
+ * that was replaced (Regenerate map builds the land again) before it answered.
  */
 export function useOperationPictureCapture(
   key: string | null,
   capture: GalaxyCapture | null,
   version: string,
 ): void {
-  const seen = useRef<{ key: string; version: string } | null>(null);
+  // `version` is null for a key whose latest picture failed.
+  const seen = useRef<{ key: string; version: string | null } | null>(null);
   const busy = useRef(false);
   const next = useRef<Job | null>(null);
 
@@ -81,14 +90,23 @@ export function useOperationPictureCapture(
     const previous = seen.current;
     if (previous?.key === key && previous.version === version) return;
     seen.current = { key, version };
-    next.current = { key, capture, onlyIfMissing: previous?.key !== key };
+    next.current = {
+      key,
+      version,
+      capture,
+      onlyIfMissing: previous?.key !== key,
+    };
     if (busy.current) return;
     busy.current = true;
     void (async () => {
       try {
         for (let job = next.current; job; job = next.current) {
           next.current = null;
-          await take(job);
+          const kept = await take(job);
+          const now = seen.current;
+          if (!kept && now?.key === job.key && now.version === job.version) {
+            seen.current = { key: job.key, version: null };
+          }
         }
       } finally {
         busy.current = false;

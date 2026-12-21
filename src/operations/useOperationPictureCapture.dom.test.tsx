@@ -205,6 +205,31 @@ describe("useOperationPictureCapture", () => {
     await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1));
   });
 
+  it("takes the same version's picture again from a new map view after the old one closed", async () => {
+    const closed = fakeCapture();
+    closed.capture.mockRejectedValueOnce(new Error("the map was closed"));
+    const view = await mount({
+      keyed: "conquest:g1",
+      capture: closed,
+      version: "a",
+    });
+    await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+    // Regenerate map: the view is replaced and the new one has the same version.
+    view.rerender({ keyed: "conquest:g1", capture: null, version: "a" });
+    const replaced = fakeCapture();
+    view.rerender({ keyed: "conquest:g1", capture: replaced, version: "a" });
+    await waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1));
+    expect(replaced.capture).toHaveBeenCalledTimes(1);
+    // And a new handle after a good picture takes nothing.
+    view.rerender({
+      keyed: "conquest:g1",
+      capture: fakeCapture(),
+      version: "a",
+    });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(hoisted.save).toHaveBeenCalledTimes(1);
+  });
+
   it("logs a save that rejects, and takes the next version's picture", async () => {
     const capture = fakeCapture();
     hoisted.save.mockRejectedValueOnce(new Error("disk full"));
