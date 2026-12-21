@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SaveState } from "@/components/SaveStatus";
 import { describeError } from "@/i18n/uiError";
+import { conquestMapUrl } from "@/lib/assetUrl";
 import { onBeforeExit } from "@/lib/beforeExit";
 import { createDocumentSaver } from "@/lib/documentSaver";
 import {
@@ -17,6 +18,7 @@ import {
   type HandmadeMapFileRole,
 } from "../bindings";
 import type { HandmadeMapError } from "../handmade/errors";
+import { gltfSiblings } from "../handmade/gltf";
 import { loadHandmadeMapForEditing } from "../handmade/library";
 import {
   manifestToJson,
@@ -82,6 +84,53 @@ function namedFiles(manifest: ResolvedManifest): Set<string> {
     if ("file" in placed.model) named.push(placed.model.file);
   }
   return new Set(named.filter((f): f is string => f !== undefined));
+}
+
+const isGltf = (file: string) => file.toLowerCase().endsWith(".gltf");
+
+/** A map file's text, or undefined when it cannot be read. */
+async function readMapText(id: string, file: string) {
+  try {
+    const response = await fetch(conquestMapUrl(id, file));
+    return response.ok ? await response.text() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The files a `.gltf` names beside itself, inside the map folder. */
+const siblingsOf = (text: string, file: string) =>
+  gltfSiblings(text, file).flatMap((s) => (s.outside ? [] : [s.path]));
+
+/**
+ * The files imported during a visit that the map no longer uses: those it does
+ * not name, and the other files of a `.gltf` it does not name, except the ones
+ * a `.gltf` it still places lists too. Answers none when a placed `.gltf`
+ * cannot be read, because its files are then not known.
+ */
+export async function unusedImports(
+  id: string,
+  imported: Set<string>,
+  manifest: ResolvedManifest,
+): Promise<string[]> {
+  const keep = namedFiles(manifest);
+  for (const file of [...keep].filter(isGltf)) {
+    const text = await readMapText(id, file);
+    if (text === undefined) return [];
+    for (const path of siblingsOf(text, file)) keep.add(path);
+  }
+  const unused = new Set<string>();
+  for (const file of imported) {
+    if (keep.has(file)) continue;
+    unused.add(file);
+    if (!isGltf(file)) continue;
+    // Read before the file goes, because its text is the only list of the rest.
+    const text = await readMapText(id, file);
+    for (const path of text === undefined ? [] : siblingsOf(text, file)) {
+      if (!keep.has(path)) unused.add(path);
+    }
+  }
+  return [...unused];
 }
 
 /** The reasons the parser gives for refusing a manifest, as one line. */
@@ -272,9 +321,7 @@ export function useMapEditing(
       commitRef.current();
       const files = imported.current;
       void saver.settled().then(async () => {
-        const keep = namedFiles(latest.current);
-        for (const name of files) {
-          if (keep.has(name)) continue;
+        for (const name of await unusedImports(id, files, latest.current)) {
           await conquestMapFileRemove({ id, name }).catch((e) =>
             console.warn("map editor: could not remove an unused file", e),
           );

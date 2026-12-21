@@ -11562,6 +11562,10 @@ msgstr "添加当前筛选列表中的所有回放"
 msgid "Add feature"
 msgstr ""
 
+#: src/conquest/mapEditor/ModelTool.tsx
+msgid "Add file"
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Add files"
 msgstr ""
@@ -11588,6 +11592,10 @@ msgstr ""
 #, fuzzy
 msgid "Add from another project"
 msgstr "从其他项目添加"
+
+#: src/conquest/mapEditor/ModelTool.tsx
+msgid "Add from game"
+msgstr ""
 
 #: src/skins/SkinsSettings.tsx
 msgid "Add from GitHub"
@@ -11638,6 +11646,10 @@ msgstr "从预设添加任务"
 #, fuzzy
 msgid "Add mission from scenario"
 msgstr "从场景添加任务"
+
+#: src/conquest/mapEditor/ModelTool.tsx
+msgid "Add model"
+msgstr ""
 
 #: src/multiplayer/NoteButton.tsx
 #, fuzzy
@@ -21505,6 +21517,7 @@ msgstr "连射中每发之间的间隔"
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -27943,6 +27956,7 @@ msgstr "较重"
 msgid "height"
 msgstr "高度"
 
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
@@ -34354,6 +34368,9 @@ msgstr "模式"
 msgid "model"
 msgstr "模型"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ModelPanel.tsx
+#: src/conquest/mapEditor/ModelTool.tsx
 #: src/content/assetKinds.ts
 #: src/content/pages/components/UnitModelPanel.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -34381,6 +34398,7 @@ msgstr "模型文件"
 msgid "Model saved"
 msgstr "已保存模型"
 
+#: src/conquest/mapEditor/ModelTool.tsx
 #: src/content/mapCompatReport.ts
 #: src/lego/index.ts
 #: src/lego/pages/ProjectsPage.tsx
@@ -46442,6 +46460,7 @@ msgstr "旋转"
 msgid "Rotate the selection"
 msgstr "旋转所选内容"
 
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
 msgid "Rotation"
@@ -47174,6 +47193,7 @@ msgstr "用于表示此蓝图的阵营"
 msgid "Say which side it is, so {def} is remembered"
 msgstr "说明它属于哪个阵营，以便记住 {def}"
 
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -63962,6 +63982,7 @@ msgid "x"
 msgstr "x"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
@@ -64006,6 +64027,7 @@ msgid "x{income} income"
 msgstr "收入 x{income}"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/ModelPanel.tsx
 msgid "Y"
 msgstr ""
 

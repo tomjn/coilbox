@@ -9550,6 +9550,10 @@ msgstr "Add every replay in the list as filtered now"
 msgid "Add feature"
 msgstr "Add feature"
 
+#: src/conquest/mapEditor/ModelTool.tsx
+msgid "Add file"
+msgstr "Add file"
+
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Add files"
 msgstr "Add files"
@@ -9573,6 +9577,10 @@ msgstr "Add from address"
 #: src/workshop/pages/components/CollectionsPanel.tsx
 msgid "Add from another project"
 msgstr "Add from another project"
+
+#: src/conquest/mapEditor/ModelTool.tsx
+msgid "Add from game"
+msgstr "Add from game"
 
 #: src/skins/SkinsSettings.tsx
 msgid "Add from GitHub"
@@ -9618,6 +9626,10 @@ msgstr "Add mission from preset"
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Add mission from scenario"
 msgstr "Add mission from scenario"
+
+#: src/conquest/mapEditor/ModelTool.tsx
+msgid "Add model"
+msgstr "Add model"
 
 #: src/multiplayer/NoteButton.tsx
 msgid "Add note for {name}"
@@ -17803,6 +17815,7 @@ msgstr "Delay between shots in a burst"
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -23167,6 +23180,7 @@ msgstr "Heavier"
 msgid "height"
 msgstr "height"
 
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
@@ -28507,6 +28521,9 @@ msgstr "Mode"
 msgid "model"
 msgstr "model"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ModelPanel.tsx
+#: src/conquest/mapEditor/ModelTool.tsx
 #: src/content/assetKinds.ts
 #: src/content/pages/components/UnitModelPanel.tsx
 #: src/content/pages/GameUnitPage.tsx
@@ -28530,6 +28547,7 @@ msgstr "Model file"
 msgid "Model saved"
 msgstr "Model saved"
 
+#: src/conquest/mapEditor/ModelTool.tsx
 #: src/content/mapCompatReport.ts
 #: src/lego/index.ts
 #: src/lego/pages/ProjectsPage.tsx
@@ -38503,6 +38521,7 @@ msgstr "Rotate"
 msgid "Rotate the selection"
 msgstr "Rotate the selection"
 
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/lego/pages/components/TransformFields.tsx
 msgid "Rotation"
 msgstr "Rotation"
@@ -39106,6 +39125,7 @@ msgstr "Say this blueprint in"
 msgid "Say which side it is, so {def} is remembered"
 msgstr "Say which side it is, so {def} is remembered"
 
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 msgid "Scale"
@@ -53077,6 +53097,7 @@ msgid "x"
 msgstr "x"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
@@ -53115,6 +53136,7 @@ msgid "x{income} income"
 msgstr "x{income} income"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/ModelPanel.tsx
 msgid "Y"
 msgstr "Y"
 

@@ -23,6 +23,7 @@ import {
   locationPoint,
   type Point,
 } from "./locations";
+import { modelLabel, tickAngle } from "./models";
 
 /** The closest the stage zooms, as times the whole map. A starting value, to
  * judge on screen. */
@@ -68,19 +69,32 @@ function lineStyle(kind: DrawnKind, space: boolean) {
   }
 }
 
-/** What is picked on the stage: a location, or the link between two. */
-export type StageSelection =
+/** Something with a point of its own that can be dragged: a location, or a
+ * placed model by its index in the manifest's `models`. */
+export type StageTarget =
   | { kind: "location"; id: string }
+  | { kind: "model"; index: number };
+
+/** What is picked on the stage: a location, a placed model, or the link between
+ * two locations. */
+export type StageSelection =
+  | StageTarget
   | { kind: "link"; a: string; b: string }
   | null;
 
 /** The tools on the rail. */
-export type StageTool = "select" | "location" | "link";
+export type StageTool = "select" | "location" | "link" | "model";
 
-/** A location shown away from where the map has it, while it is dragged or
- * moved with the arrow keys. */
+/** Whether two targets are the same location or the same model. */
+export const sameTarget = (a: StageTarget, b: StageTarget): boolean =>
+  a.kind === "location"
+    ? b.kind === "location" && a.id === b.id
+    : b.kind === "model" && a.index === b.index;
+
+/** A location or model shown away from where the map has it, while it is
+ * dragged or moved with the arrow keys. */
 export interface StagePreview {
-  id: string;
+  target: StageTarget;
   pos: Point;
 }
 
@@ -100,11 +114,20 @@ interface Marker {
   movable: boolean;
 }
 
+/** A placed model's marker. */
+interface ModelMarker {
+  index: number;
+  name: string;
+  x: number;
+  y: number;
+  rotation: number | undefined;
+}
+
 /** What a press on a marker has done so far. */
 interface Drag {
-  id: string;
+  target: StageTarget;
   pointerId: number;
-  /** The location's point and the pointer's, in map units, when it began. */
+  /** The target's point and the pointer's, in map units, when it began. */
   from: Point;
   origin: Point;
   startClient: Point;
@@ -143,14 +166,14 @@ export function MapStage({
   preview: StagePreview | null;
   /** The location the Link tool has chosen first, if any. */
   linkFrom: string | null;
-  /** The Location tool was clicked at this map point. */
+  /** The Location tool or the Model tool was clicked at this map point. */
   onPlace: (at: Point) => void;
   /** The Link tool was used on this location. */
   onPick: (id: string) => void;
   /** A marker is being dragged, or null when the drag was cancelled. */
   onPreview: (next: StagePreview | null) => void;
   /** A drag of a marker ended here. */
-  onMove: (id: string, at: Point) => void;
+  onMove: (target: StageTarget, at: Point) => void;
   stageRef?: Ref<StageHandle>;
 }) {
   const { t } = useLingui();
@@ -213,8 +236,23 @@ export function MapStage({
       });
     }
     for (const m of markers) {
-      if (preview?.id === m.id) [m.x, m.y] = preview.pos;
+      if (preview?.target.kind === "location" && preview.target.id === m.id) {
+        [m.x, m.y] = preview.pos;
+      }
     }
+    const models: ModelMarker[] = manifest.models.map((placed, index) => {
+      const shown =
+        preview?.target.kind === "model" && preview.target.index === index
+          ? preview.pos
+          : placed.pos;
+      return {
+        index,
+        name: modelLabel(placed.model),
+        x: shown[0],
+        y: shown[1],
+        rotation: placed.rotation,
+      };
+    });
     const at = new Map(markers.map((m) => [m.id, m]));
     // Drawn from the manifest and the pairs that touch, so a change to a link
     // shows before the map is read again.
@@ -232,7 +270,7 @@ export function MapStage({
         owned: n.owner !== NEUTRAL,
       })),
     );
-    return { markers, lines, outlines };
+    return { markers, models, lines, outlines };
   }, [manifest, parts, borders, preview]);
 
   const grid = useMemo(() => {
@@ -254,13 +292,16 @@ export function MapStage({
     return lines;
   }, [space, width, height]);
 
-  const beginDrag = (event: PointerEvent<HTMLButtonElement>, m: Marker) => {
+  const beginDrag = (
+    event: PointerEvent<HTMLButtonElement>,
+    target: StageTarget,
+    from: Point | undefined,
+  ) => {
     if (event.button !== 0 || tool !== "select") return;
-    onSelect({ kind: "location", id: m.id });
-    const from = locationPoint(manifest, m.id);
-    if (!m.movable || !from) return;
+    onSelect(target);
+    if (!from) return;
     drag.current = {
-      id: m.id,
+      target,
       pointerId: event.pointerId,
       from,
       origin: mapPoint(event.clientX, event.clientY),
@@ -293,14 +334,14 @@ export function MapStage({
       d.from[0] + now[0] - d.origin[0],
       d.from[1] + now[1] - d.origin[1],
     ]);
-    onPreview({ id: d.id, pos: d.last });
+    onPreview({ target: d.target, pos: d.last });
   };
 
   const endDrag = (event: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
     if (!d || event.pointerId !== d.pointerId) return;
     drag.current = null;
-    if (d.moved) onMove(d.id, d.last);
+    if (d.moved) onMove(d.target, d.last);
   };
 
   const cancelDrag = (event: PointerEvent<HTMLButtonElement>) => {
@@ -331,9 +372,13 @@ export function MapStage({
   const selectedId = selection?.kind === "location" ? selection.id : undefined;
   const selectedLink =
     selection?.kind === "link" ? pairKey(selection.a, selection.b) : undefined;
-  /** Select a link, unless the Location tool is on, which a click places. */
+  const selectedModel =
+    selection?.kind === "model" ? selection.index : undefined;
+  /** Whether a click on the stage places something with the tool on. */
+  const places = tool === "location" || tool === "model";
+  /** Select a link, unless a tool is on that a click places with. */
   const pickLine = (event: MouseEvent, a: string, b: string) => {
-    if (tool === "location") return;
+    if (places) return;
     event.stopPropagation();
     onSelect({ kind: "link", a, b });
   };
@@ -347,7 +392,7 @@ export function MapStage({
       aria-label={t`Map`}
       onKeyDown={onKeyDown}
       onClick={(event) => {
-        if (tool === "location") {
+        if (places) {
           onPlace(clampPoint(manifest, mapPoint(event.clientX, event.clientY)));
         } else if (tool === "select") {
           onSelect(null);
@@ -356,7 +401,7 @@ export function MapStage({
       className={cn(
         "relative min-h-0 flex-1 overflow-hidden rounded-md border border-border/50 bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring",
         zoom.groundClass,
-        tool === "location" && "cursor-crosshair",
+        places && "cursor-crosshair",
       )}
     >
       <div className="absolute" style={layerStyle(zoom.view)}>
@@ -481,7 +526,13 @@ export function MapStage({
               type="button"
               {...{ [MAP_BUTTONS_ATTRIBUTE]: "" }}
               aria-pressed={selected}
-              onPointerDown={(event) => beginDrag(event, m)}
+              onPointerDown={(event) =>
+                beginDrag(
+                  event,
+                  { kind: "location", id: m.id },
+                  m.movable ? locationPoint(manifest, m.id) : undefined,
+                )
+              }
               onPointerMove={moveDrag}
               onPointerUp={endDrag}
               onPointerCancel={cancelDrag}
@@ -507,6 +558,63 @@ export function MapStage({
                 aria-hidden
               />
               {m.name}
+            </button>
+          );
+        })}
+        {drawn.models.map((m) => {
+          const selected = m.index === selectedModel;
+          return (
+            <button
+              key={m.index}
+              type="button"
+              {...{ [MAP_BUTTONS_ATTRIBUTE]: "" }}
+              aria-label={m.name}
+              aria-pressed={selected}
+              onPointerDown={(event) =>
+                beginDrag(
+                  event,
+                  { kind: "model", index: m.index },
+                  manifest.models[m.index]?.pos,
+                )
+              }
+              onPointerMove={moveDrag}
+              onPointerUp={endDrag}
+              onPointerCancel={cancelDrag}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (tool !== "link") {
+                  onSelect({ kind: "model", index: m.index });
+                }
+              }}
+              className={cn(
+                "absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                selected
+                  ? "border-primary bg-amber-300 ring-2 ring-primary/50"
+                  : "border-amber-600 bg-amber-200/90 hover:bg-amber-200",
+              )}
+              style={{
+                left: `${(m.x / width) * 100}%`,
+                top: `${(m.y / height) * 100}%`,
+              }}
+            >
+              {/* The tick points to the bottom of the map at a rotation of 0. */}
+              <svg
+                viewBox="-12 -12 24 24"
+                className="pointer-events-none size-full"
+                style={{ transform: `rotate(${tickAngle(m.rotation)}deg)` }}
+                aria-hidden
+              >
+                <circle r={3} fill="#78350f" />
+                <line
+                  x1={0}
+                  y1={0}
+                  x2={0}
+                  y2={10}
+                  stroke="#78350f"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
           );
         })}
