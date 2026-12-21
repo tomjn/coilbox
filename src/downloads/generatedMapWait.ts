@@ -12,13 +12,11 @@ const GENERATED_MAP_PREFIX = "Eclipse_";
  * before it reports the map as not found.
  *
  * The source is Eclipse's own launcher text, version 2026.12.19: "The server is
- * building the map (about a minute), then it downloads...". This is twice that
- * minute, to cover a slow build. Nobody has measured a real Mapgen 2.5 build, so
- * the figure is a margin on the launcher's, not a measurement. Replace it with
- * one once there is a timed build. A longer cap only delays the failure message
- * for a map that does not exist.
+ * building the map (about a minute), then it downloads...". The figure is that
+ * text, not a measurement. A figure measured from a real Mapgen 2.5 build should
+ * replace it.
  */
-export const GENERATED_MAP_WAIT_MS = 120_000;
+export const GENERATED_MAP_WAIT_MS = 60_000;
 
 /**
  * The gap between two asks. Each ask is one search request to the server's map
