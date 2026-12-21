@@ -666,7 +666,7 @@ describe("contentCardArt", () => {
     ).toBe("coilbox://localhost/unitsyncthumb/a-3.png");
     expect(
       contentCardArt({
-        toolId: "conquest.list",
+        toolId: "operations.list",
         themeColor: "#fff",
         scheme: "dark",
       }),
