@@ -24,7 +24,7 @@ export function MapErrorList({
             {onSelect && id !== undefined && locations?.has(id) ? (
               <button
                 type="button"
-                className="inline text-left underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                className="align-top text-left underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                 onClick={() => onSelect(id)}
               >
                 {e.message}
