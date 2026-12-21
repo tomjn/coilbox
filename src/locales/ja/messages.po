@@ -23933,6 +23933,10 @@ msgstr "ゲームを終了"
 msgid "End it for everybody"
 msgstr "全員のゲームを終了"
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -28501,11 +28505,6 @@ msgstr "HP を建設時間で割った値。建設時間はすでに建設力 1 
 #, fuzzy
 msgid "Hit the model's pieces"
 msgstr "モデルのピースに当たる"
-
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Hold"
-msgstr "守備"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy

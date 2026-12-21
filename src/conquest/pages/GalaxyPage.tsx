@@ -731,7 +731,7 @@ function GalaxyScreen({
                 className="flex items-center gap-1.5 px-2.5 py-2 font-display text-[11px] uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
               >
                 <Hourglass className="size-3.5" aria-hidden />{" "}
-                <Trans>Hold</Trans>
+                <Trans>End turn</Trans>
               </button>
             </BracketFrame>
           )}

@@ -608,7 +608,7 @@ describe("the picture of a conquest on a hand-made map", () => {
     h.conquests = { [ID]: saved() };
     h.savePicture.mockRejectedValue(new Error("disk full"));
     const view = renderPage();
-    fireEvent.click(screen.getByRole("button", { name: /Hold/ }));
+    fireEvent.click(screen.getByRole("button", { name: /End turn/ }));
     await waitFor(() => expect(h.saveFor).toHaveBeenCalledTimes(1));
     const [id, next] = h.saveFor.mock.calls[0] as [string, ConquestState];
     expect(id).toBe(ID);

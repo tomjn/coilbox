@@ -23933,6 +23933,10 @@ msgstr "Завершити гру"
 msgid "End it for everybody"
 msgstr "Завершити для всіх"
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "End turn"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
 msgid "Ended at sector {reached} of {of}"
@@ -28501,11 +28505,6 @@ msgstr "Очки здоров’я, поділені на час будівни�
 #, fuzzy
 msgid "Hit the model's pieces"
 msgstr "Влучати в елементи моделі"
-
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Hold"
-msgstr "Утримувати"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
