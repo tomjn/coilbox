@@ -6,11 +6,12 @@
  */
 
 import type { GalaxyDoc } from "../model";
-import type { PlanetId } from "../planets";
+import { type PlanetId, planetOf } from "../planets";
 import { type CrossingPlan, planCrossings } from "./crossingPlan";
 import {
   type FerryPier,
   ferryPiers,
+  hasFerries,
   onApron,
   TERMINAL_LEVEL,
   terminalSite,
@@ -84,12 +85,18 @@ export function layoutLevelledMap(
 
   const crossingPlan = planCrossings(galaxy, surface);
   // Levelling leaves the sea where it was, so the terminals stand where the
-  // first layout puts them.
-  const piers = ferryPiers(
-    crossingPlan.crossings.values(),
-    (x, y) => surface.mapToWorldXZ(x, y),
-    (x, z) => surface.groundHeightAtWorld(x, z),
-  );
+  // first layout puts them. Only a sea of water with open towns has any, so
+  // the town plan keeps no land clear for a terminal that is never drawn.
+  const piers = hasFerries(
+    planetOf(opts.planet ?? "temperate").sea.look,
+    grid === undefined,
+  )
+    ? ferryPiers(
+        crossingPlan.crossings.values(),
+        (x, y) => surface.mapToWorldXZ(x, y),
+        (x, z) => surface.groundHeightAtWorld(x, z),
+      )
+    : [];
   const planned: { towns?: Town[] } = {};
   const plan = planGround(
     galaxy,

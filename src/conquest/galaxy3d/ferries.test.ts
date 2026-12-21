@@ -5,6 +5,7 @@ import {
   APRON,
   FERRY_MIN_SEA,
   ferryPiers,
+  hasFerries,
   onApron,
   PIER_REACH,
   pierEnd,
@@ -38,6 +39,21 @@ const crossing = (span: number): PlannedCrossing => {
 
 /** How far a terminal stands out from its landing: half its apron. */
 const OUT = APRON[0] / 2;
+
+describe("hasFerries", () => {
+  it("has terminals on a water sea with open towns", () => {
+    expect(hasFerries("water", false)).toBe(true);
+  });
+
+  it("has none on a water sea with sealed towns", () => {
+    expect(hasFerries("water", true)).toBe(false);
+  });
+
+  it("has none on any other sea", () => {
+    for (const look of ["acid", "lava", "ice", "basin", "maria"] as const)
+      expect(hasFerries(look, false)).toBe(false);
+  });
+});
 
 describe("ferryPiers", () => {
   it("puts a pier at both landings of a long crossing, facing out to sea", () => {
