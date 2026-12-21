@@ -305,9 +305,7 @@ describe("New operation, warpath and hand-made maps", () => {
     hoisted.maps = [map({})];
     show();
     source(/Generate a world/);
-    fireEvent.change(screen.getAllByRole("combobox")[0], {
-      target: { value: "territories" },
-    });
+    fireEvent.click(screen.getByRole("radio", { name: "Territories" }));
     expect(screen.queryByText("World")).toBeTruthy();
     source(/Play a map/);
     pickMap();

@@ -103,6 +103,24 @@ export function locationNoun(skin: MapSkin | undefined): LocationNoun {
 }
 
 /**
+ * A number of a style's locations, as a phrase: "18 systems", "28 provinces".
+ * The style picks the whole phrase, so each language can word the noun and the
+ * number together.
+ */
+export function locationCount(
+  skin: MapSkin | undefined,
+  count: number,
+): string {
+  return select(skin ?? "galaxy", {
+    galaxy: `${count} systems`,
+    theatre: `${count} locations`,
+    cities: `${count} cities`,
+    territories: `${count} provinces`,
+    other: `${count} locations`,
+  });
+}
+
+/**
  * The style a set of options builds. Real stars are a galaxy whatever style
  * was asked for alongside them, because the catalogue has no land to draw.
  * `generateGalaxy` has always built a Theatre map of real stars when handed
