@@ -283,32 +283,71 @@ describe("editing a map", () => {
     );
   });
 
-  it("picks a location from a problem that names it", async () => {
-    h.forEditing.mockResolvedValue({
+  describe("the problems drawer", () => {
+    const UNREACHABLE = "The star Location 1 cannot be reached.";
+    const problemsReading = (messages: string[]) => ({
       parts: {
         nodes: [],
         links: [],
         blockedBorders: [],
-        errors: [
-          {
-            code: "unreachable",
-            id: "loc-1",
-            name: "Location 1",
-            message: "The star Location 1 cannot be reached.",
-          },
-        ],
+        errors: messages.map((message) => ({
+          code: "unreachable",
+          id: "loc-1",
+          name: "Location 1",
+          message,
+        })),
         warnings: [],
       },
     });
-    await openStarmap();
-    const marker = screen.getByRole("button", { name: "Location 1" });
-    expect(marker.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "The star Location 1 cannot be reached.",
-      }),
-    );
-    expect(marker.getAttribute("aria-pressed")).toBe("true");
+
+    it("has a disabled button that says so when the map has no problems", async () => {
+      await openStarmap();
+      const button = screen.getByRole("button", {
+        name: "No problems",
+      }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+    });
+
+    it("shows the number of problems on the button", async () => {
+      h.forEditing.mockResolvedValue(problemsReading([UNREACHABLE, "Two."]));
+      await openStarmap();
+      const button = (await screen.findByRole("button", {
+        name: "Problems: 2",
+      })) as HTMLButtonElement;
+      expect(button.disabled).toBe(false);
+    });
+
+    it("keeps the list out of the side panel", async () => {
+      h.forEditing.mockResolvedValue(problemsReading([UNREACHABLE]));
+      await openStarmap();
+      await screen.findByRole("button", { name: "Problems: 1" });
+      expect(screen.queryByText(UNREACHABLE)).toBeNull();
+      expect(screen.queryByRole("heading", { name: "Problems" })).toBeNull();
+    });
+
+    it("opens the list in full in a drawer", async () => {
+      h.forEditing.mockResolvedValue(problemsReading([UNREACHABLE]));
+      await openStarmap();
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Problems: 1" }),
+      );
+      expect(await screen.findByRole("dialog")).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "Problems" })).toBeTruthy();
+      expect(screen.getByText(UNREACHABLE)).toBeTruthy();
+    });
+
+    it("picks a location from a problem that names it, and closes", async () => {
+      h.forEditing.mockResolvedValue(problemsReading([UNREACHABLE]));
+      await openStarmap();
+      const marker = screen.getByRole("button", { name: "Location 1" });
+      expect(marker.getAttribute("aria-pressed")).toBe("false");
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Problems: 1" }),
+      );
+      fireEvent.click(await screen.findByRole("button", { name: UNREACHABLE }));
+      expect(marker.getAttribute("aria-pressed")).toBe("true");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    });
   });
 
   it("removes a file picked during the visit that the map no longer names", async () => {

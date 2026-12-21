@@ -37120,6 +37120,7 @@ msgstr "Ingen forhåndsvisning for denne filen ({fileSize})."
 msgid "No preview for this file type ({fileSize})."
 msgstr "Ingen forhåndsvisning for denne filtypen ({fileSize})."
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/content/pages/components/states.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -37131,6 +37132,7 @@ msgstr "Ingen problemer"
 msgid "No problems found"
 msgstr "Fant ingen problemer"
 
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "No problems."
@@ -42760,7 +42762,7 @@ msgstr "Privat notat"
 msgid "Private note, only visible to you…"
 msgstr "Privat notat, bare synlig for deg…"
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/mapEditor/ProblemsButton.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -42806,6 +42808,10 @@ msgstr "Problemer med denne enheten: {shownCount}"
 #, fuzzy
 msgid "Problems with this unit's weapons"
 msgstr "Problemer med våpnene til denne enheten"
+
+#: src/conquest/mapEditor/ProblemsButton.tsx
+msgid "Problems: {count}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
