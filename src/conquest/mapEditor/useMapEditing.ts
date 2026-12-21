@@ -68,6 +68,8 @@ export interface MapEditing {
    * longer names it.
    */
   importFile(role: HandmadeMapFileRole, srcPath: string): Promise<string>;
+  /** Save what was typed, then resolve once every save asked for has finished. */
+  settled(): Promise<void>;
 }
 
 /** The files the manifest names, which leaving the page must keep. */
@@ -291,6 +293,10 @@ export function useMapEditing(
   const undo = useCallback(() => step(undoEdit), [step]);
   const redo = useCallback(() => step(redoEdit), [step]);
   const retry = useCallback(() => saver.save(latest.current), [saver]);
+  const settled = useCallback(() => {
+    commitTyping();
+    return saver.settled();
+  }, [commitTyping, saver]);
 
   const imported = useRef(new Set<string>());
   const importFile = useCallback(
@@ -346,5 +352,6 @@ export function useMapEditing(
     redo,
     retry,
     importFile,
+    settled,
   };
 }

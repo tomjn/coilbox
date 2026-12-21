@@ -23475,6 +23475,7 @@ msgstr ""
 #: src/campaign/index.ts
 #: src/campaign/pages/CampaignEditPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/ReplaySetsManager.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -42718,6 +42719,7 @@ msgid "Press the new keys"
 msgstr "Pulsa las teclas nuevas"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/pages/MapDetailPage.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
@@ -44011,6 +44013,7 @@ msgid "Reading the map."
 msgstr "Leyendo el mapa."
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#: src/conquest/mapEditor/MapPreview.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Reading the map…"
@@ -61762,6 +61765,7 @@ msgstr "Vídeo"
 msgid "Video from game files"
 msgstr "Vídeo de los archivos del juego"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/matchStatsImage.ts
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/runlite/pages/RunListPage.tsx
