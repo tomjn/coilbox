@@ -2125,6 +2125,11 @@ msgstr ""
 msgid "{count, plural, one {# problem with {unit}.} other {# problems with {unit}.}}"
 msgstr ""
 
+#: src/play/pages/components/saves/SaveCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "{count, plural, one {# save} other {# saves}}"
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr ""
@@ -3149,16 +3154,26 @@ msgstr ""
 msgid "{hostileCount} × hostile (+{hostileHandicap}%)"
 msgstr ""
 
+#: src/play/saveTime.ts
+msgid "{hours, plural, one {# hour in} other {# hours in}}"
+msgstr ""
+
 #: src/content/replayMatchFigures.ts
+#: src/play/saveTime.ts
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr ""
 
 #: src/content/pages/components/GameSourcesTab.tsx
+#: src/play/saveTime.ts
 msgid "{hours} h"
 msgstr ""
 
 #: src/content/pages/components/GameSourcesTab.tsx
 msgid "{hours} h {m} min"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{hours} h {minutes} min"
 msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
@@ -3172,6 +3187,10 @@ msgstr ""
 
 #: src/downloads/downloadRate.ts
 msgid "{hours}h {mins}m"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{hoursText} {minutesText} in"
 msgstr ""
 
 #: src/profile/health.ts
@@ -4212,6 +4231,18 @@ msgstr ""
 
 #: src/downloads/downloadRate.ts
 msgid "{mins}m {rest}s"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{minutes, plural, one {# minute in} other {# minutes in}}"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{minutes} min"
 msgstr ""
 
 #: src/content/replayMatchFigures.ts
@@ -7953,7 +7984,7 @@ msgstr ""
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 msgid "A game is already running."
@@ -9928,6 +9959,10 @@ msgstr ""
 msgid "After the unit has stood still without aiming or firing for a while, each turret slowly looks around inside its range. It stops when the unit moves or a weapon aims."
 msgstr ""
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "against"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "Against"
@@ -10663,6 +10698,10 @@ msgstr ""
 #: src/content/pages/components/MatchStatsChart.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "and {hidden} more"
+msgstr ""
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "and {more} more"
 msgstr ""
 
 #: src/lego/overlap.ts
@@ -11621,12 +11660,28 @@ msgstr ""
 msgid "Back to scenarios"
 msgstr ""
 
+#: src/play/saveTag.ts
+msgid "Back to Singleplayer"
+msgstr ""
+
 #: src/lego/pages/OpenFromArchivePage.tsx
 msgid "Back to the archive"
 msgstr ""
 
+#: src/play/saveTag.ts
+msgid "Back to the battle"
+msgstr ""
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 msgid "Back to the battle form"
+msgstr ""
+
+#: src/play/saveTag.ts
+msgid "Back to the campaign"
+msgstr ""
+
+#: src/play/saveTag.ts
+msgid "Back to the conquest"
 msgstr ""
 
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
@@ -11669,6 +11724,10 @@ msgstr ""
 msgid "Back to the units grid"
 msgstr ""
 
+#: src/play/saveTag.ts
+msgid "Back to the warpath"
+msgstr ""
+
 #: src/runlite/pages/RunPage.tsx
 msgid "Back to warpath"
 msgstr ""
@@ -11680,6 +11739,10 @@ msgstr ""
 
 #: src/content/replayProvenanceLink.ts
 msgid "Back to warpath run"
+msgstr ""
+
+#: src/play/saveTag.ts
+msgid "Back to where it started"
 msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -13241,6 +13304,7 @@ msgstr ""
 #: src/campaign/index.ts
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/continue.ts
+#: src/play/saveTag.ts
 msgid "Campaign"
 msgstr ""
 
@@ -13280,6 +13344,7 @@ msgstr ""
 #: src/campaign/pages/CampaignsPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/career/pages/CareerPage.tsx
+#: src/play/pages/SavegamesPage.tsx
 msgid "Campaigns"
 msgstr ""
 
@@ -13448,7 +13513,6 @@ msgstr ""
 #: src/placement/TerrainControls.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/pages/components/GameOptionsPanel.tsx
-#: src/play/pages/SavegamesPage.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ReclaimClipsForm.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -16127,6 +16191,7 @@ msgstr ""
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
+#: src/play/saveTag.ts
 msgid "Conquest"
 msgstr ""
 
@@ -17884,7 +17949,7 @@ msgstr ""
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -18074,7 +18139,7 @@ msgstr ""
 msgid "Delete saved layout {number}"
 msgstr ""
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 msgid "Delete savegame {saveFilename}"
 msgstr ""
 
@@ -18167,7 +18232,7 @@ msgstr ""
 msgid "Delete this replay?"
 msgstr ""
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 msgid "Delete this savegame? This can't be undone."
 msgstr ""
 
@@ -18232,6 +18297,7 @@ msgstr ""
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 msgid "Deleting…"
 msgstr ""
@@ -21113,14 +21179,6 @@ msgstr ""
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 msgid "Filter repositories…"
-msgstr ""
-
-#: src/play/pages/SavegamesPage.tsx
-msgid "Filter savegames"
-msgstr ""
-
-#: src/play/pages/SavegamesPage.tsx
-msgid "Filter savegames…"
 msgstr ""
 
 #: src/workshop/pages/UnitPage.tsx
@@ -24821,7 +24879,7 @@ msgstr ""
 msgid "Install an engine to preview this map."
 msgstr ""
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 msgid "Install an engine to resume savegames."
 msgstr ""
 
@@ -28986,6 +29044,7 @@ msgstr ""
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/zones/ResumeRail.tsx
 #: src/multiplayer/index.tsx
+#: src/play/saveTag.ts
 msgid "Multiplayer"
 msgstr ""
 
@@ -29184,7 +29243,6 @@ msgstr ""
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "Name A–Z"
 msgstr ""
@@ -29269,7 +29327,6 @@ msgstr ""
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 msgid "Name Z–A"
 msgstr ""
 
@@ -29812,7 +29869,6 @@ msgid "Newer engine available: {newerEngine}"
 msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 msgid "Newest"
 msgstr ""
 
@@ -31127,6 +31183,10 @@ msgstr ""
 msgid "No saved copies for this content folder yet."
 msgstr ""
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "No saved games yet"
+msgstr ""
+
 #: src/content/pages/components/KeymapsPanel.tsx
 msgid "No saved keymaps for this content folder yet."
 msgstr ""
@@ -31141,14 +31201,6 @@ msgstr ""
 
 #: src/campaign/pages/components/CampaignUnits.tsx
 msgid "No saved units yet. Build one in the <0>unit builder</0>."
-msgstr ""
-
-#: src/play/pages/SavegamesPage.tsx
-msgid "No savegames found. Saves you make in-game appear here."
-msgstr ""
-
-#: src/play/pages/SavegamesPage.tsx
-msgid "No savegames match “{trimmedFilter}”."
 msgstr ""
 
 #: src/campaign/pages/components/missionEditorGroups.ts
@@ -32879,7 +32931,6 @@ msgid "Older tracks will be removed to stay within the {limit} limit."
 msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 msgid "Oldest"
 msgstr ""
 
@@ -37076,6 +37127,7 @@ msgstr ""
 #: src/lego/pages/components/TexturePicker.tsx
 #: src/multiplayer/chat/ChannelBrowser.tsx
 #: src/play/FollowedPacksView.tsx
+#: src/play/pages/SavegamesPage.tsx
 msgid "Refresh"
 msgstr ""
 
@@ -38365,7 +38417,7 @@ msgid "Results"
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 msgid "Resume"
 msgstr ""
 
@@ -38381,7 +38433,7 @@ msgstr ""
 msgid "Resume run"
 msgstr ""
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 msgid "Resuming…"
 msgstr ""
 
@@ -39106,6 +39158,10 @@ msgstr ""
 msgid "Saved {name}"
 msgstr ""
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Saved {saved}"
+msgstr ""
+
 #: src/components/SaveStatus.tsx
 msgid "Saved {savedAt}"
 msgstr ""
@@ -39136,6 +39192,10 @@ msgstr ""
 
 #: src/blueprint/library.ts
 msgid "Saved from the ground in game with the coilbox widget."
+msgstr ""
+
+#: src/play/pages/components/saves/SaveShelf.tsx
+msgid "Saved games"
 msgstr ""
 
 #: src/lego/pages/components/BuildMenuSection.tsx
@@ -39202,10 +39262,6 @@ msgstr ""
 
 #: src/play/PlayProvider.tsx
 msgid "Savegame"
-msgstr ""
-
-#: src/play/pages/SavegamesPage.tsx
-msgid "savegames"
 msgstr ""
 
 #: src/content/storageLabels.ts
@@ -41608,12 +41664,9 @@ msgid "Single HTML"
 msgstr ""
 
 #: src/play/index.ts
+#: src/play/pages/SavegamesPage.tsx
 #: src/play/pages/SkirmishPage.tsx
 msgid "Singleplayer"
-msgstr ""
-
-#: src/play/pages/SavegamesPage.tsx
-msgid "Singleplayer saves in your content folder. Resume one to launch the engine into it."
 msgstr ""
 
 #: src/lego/animPresets.ts
@@ -41775,6 +41828,7 @@ msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #: src/play/PlayProvider.tsx
+#: src/play/saveTag.ts
 msgid "Skirmish"
 msgstr ""
 
@@ -49912,6 +49966,10 @@ msgstr ""
 msgid "Type {username} to confirm"
 msgstr ""
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Type /save and a name in a game's chat to save it."
+msgstr ""
+
 #: src/campaign/pages/components/MissionPositionField.tsx
 msgid "Type a position and press Enter"
 msgstr ""
@@ -50077,6 +50135,14 @@ msgstr ""
 
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 msgid "Under {shortSeconds} seconds"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "Under 1 min"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "Under a minute in"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -51688,6 +51754,7 @@ msgstr ""
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
+#: src/play/saveTag.ts
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/index.ts
 msgid "Warpath"
@@ -51787,6 +51854,11 @@ msgstr ""
 
 #: src/scenario/triggerTypes.ts
 msgid "Watches how many units are standing in a zone against the count you set."
+msgstr ""
+
+#: src/play/pages/components/saves/SaveCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Watching"
 msgstr ""
 
 #: src/content/pages/components/WatchButton.tsx
@@ -52826,6 +52898,10 @@ msgstr ""
 #: src/lego/pages/components/DrawModeMenu.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 msgid "Wireframe"
+msgstr ""
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "with"
 msgstr ""
 
 #: src/hub/maps/pictureSweep.ts

@@ -2533,6 +2533,11 @@ msgstr "{count, plural, one {# проблема не дає зіграти цю 
 msgid "{count, plural, one {# problem with {unit}.} other {# problems with {unit}.}}"
 msgstr "{count, plural, one {{unit}: # проблема.} few {{unit}: # проблеми.} many {{unit}: # проблем.} other {{unit}: # проблеми.}}"
 
+#: src/play/pages/components/saves/SaveCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "{count, plural, one {# save} other {# saves}}"
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "{count, plural, one {# second} other {# seconds}}"
@@ -3785,12 +3790,18 @@ msgstr "{hostileCount} × ворог"
 msgid "{hostileCount} × hostile (+{hostileHandicap}%)"
 msgstr "{hostileCount} × ворог (+{hostileHandicap}%)"
 
+#: src/play/saveTime.ts
+msgid "{hours, plural, one {# hour in} other {# hours in}}"
+msgstr ""
+
 #: src/content/replayMatchFigures.ts
+#: src/play/saveTime.ts
 #, fuzzy
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, one {# година} few {# години} many {# годин} other {# години}}"
 
 #: src/content/pages/components/GameSourcesTab.tsx
+#: src/play/saveTime.ts
 #, fuzzy
 msgid "{hours} h"
 msgstr "{hours} год"
@@ -3799,6 +3810,10 @@ msgstr "{hours} год"
 #, fuzzy
 msgid "{hours} h {m} min"
 msgstr "{hours} год {m} хв"
+
+#: src/play/saveTime.ts
+msgid "{hours} h {minutes} min"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -3815,6 +3830,10 @@ msgstr "{hours} год"
 #, fuzzy
 msgid "{hours}h {mins}m"
 msgstr "{hours} год {mins} хв"
+
+#: src/play/saveTime.ts
+msgid "{hoursText} {minutesText} in"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -5085,6 +5104,18 @@ msgstr "{mins} хв"
 #, fuzzy
 msgid "{mins}m {rest}s"
 msgstr "{mins} хв {rest} с"
+
+#: src/play/saveTime.ts
+msgid "{minutes, plural, one {# minute in} other {# minutes in}}"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{minutes} min"
+msgstr ""
 
 #: src/content/replayMatchFigures.ts
 #, fuzzy
@@ -9671,7 +9702,7 @@ msgstr "Гра вже запущена, тому прийняття цього �
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -11991,6 +12022,10 @@ msgstr "Оголошувати в локальній мережі"
 msgid "After the unit has stood still without aiming or firing for a while, each turret slowly looks around inside its range. It stops when the unit moves or a weapon aims."
 msgstr "Коли юніт деякий час стоїть, не цілячись і не стріляючи, кожна башта повільно оглядається в межах своєї дальності. Вона зупиняється, коли юніт рухається або зброя цілиться."
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "against"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
@@ -12883,6 +12918,10 @@ msgstr "і"
 #, fuzzy
 msgid "and {hidden} more"
 msgstr "і ще {hidden}"
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "and {more} more"
+msgstr ""
 
 #: src/lego/overlap.ts
 #, fuzzy
@@ -14041,15 +14080,31 @@ msgstr "Назад до шаблонів"
 msgid "Back to scenarios"
 msgstr "Назад до сценаріїв"
 
+#: src/play/saveTag.ts
+msgid "Back to Singleplayer"
+msgstr ""
+
 #: src/lego/pages/OpenFromArchivePage.tsx
 #, fuzzy
 msgid "Back to the archive"
 msgstr "Назад до архіву"
 
+#: src/play/saveTag.ts
+msgid "Back to the battle"
+msgstr ""
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Back to the battle form"
 msgstr "Назад до форми матчу"
+
+#: src/play/saveTag.ts
+msgid "Back to the campaign"
+msgstr ""
+
+#: src/play/saveTag.ts
+msgid "Back to the conquest"
+msgstr ""
 
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
@@ -14101,6 +14156,10 @@ msgstr "Назад до налаштувань тесту"
 msgid "Back to the units grid"
 msgstr "Назад до сітки юнітів"
 
+#: src/play/saveTag.ts
+msgid "Back to the warpath"
+msgstr ""
+
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "Back to warpath"
@@ -14116,6 +14175,10 @@ msgstr "Назад до головної Шляху війни"
 #, fuzzy
 msgid "Back to warpath run"
 msgstr "Назад до походу Шляху війни"
+
+#: src/play/saveTag.ts
+msgid "Back to where it started"
+msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "Back up before restoring"
@@ -16000,6 +16063,7 @@ msgstr "кампанія"
 #: src/campaign/index.ts
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/continue.ts
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Campaign"
 msgstr "Кампанія"
@@ -16046,6 +16110,7 @@ msgstr "кампанії"
 #: src/campaign/pages/CampaignsPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/career/pages/CareerPage.tsx
+#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Campaigns"
 msgstr "Кампанії"
@@ -16240,7 +16305,6 @@ msgstr "Не може пошкодити власний юніт"
 #: src/placement/TerrainControls.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/pages/components/GameOptionsPanel.tsx
-#: src/play/pages/SavegamesPage.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ReclaimClipsForm.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -19454,6 +19518,7 @@ msgstr "завоювання"
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Conquest"
 msgstr "Завоювання"
@@ -21574,7 +21639,7 @@ msgstr "Затримка між пострілами в черзі"
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -21799,7 +21864,7 @@ msgstr ""
 msgid "Delete saved layout {number}"
 msgstr "Видалити збережене розташування {number}"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete savegame {saveFilename}"
 msgstr "Видалити збереження {saveFilename}"
@@ -21911,7 +21976,7 @@ msgstr ""
 msgid "Delete this replay?"
 msgstr "Видалити цей повтор?"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete this savegame? This can't be undone."
 msgstr "Видалити це збереження? Цю дію не можна скасувати."
@@ -21991,6 +22056,7 @@ msgstr "Видалення сценарію не можна скасувати."
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 #, fuzzy
 msgid "Deleting…"
@@ -25439,16 +25505,6 @@ msgstr "Фільтрувати репозиторії"
 #, fuzzy
 msgid "Filter repositories…"
 msgstr "Фільтрувати репозиторії…"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "Filter savegames"
-msgstr "Фільтрувати збереження"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "Filter savegames…"
-msgstr "Фільтрувати збереження…"
 
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -29895,7 +29951,7 @@ msgstr "Спочатку встановіть рушій."
 msgid "Install an engine to preview this map."
 msgstr "Встановіть рушій, щоб переглянути цю мапу."
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Install an engine to resume savegames."
 msgstr "Встановіть рушій, щоб продовжувати збереження."
@@ -34894,6 +34950,7 @@ msgstr "Переміщення, поворот чи масштабування �
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/zones/ResumeRail.tsx
 #: src/multiplayer/index.tsx
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Multiplayer"
 msgstr "Мережева гра"
@@ -35131,7 +35188,6 @@ msgstr "Назвіть гру: {embedToken}"
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Name A–Z"
@@ -35232,7 +35288,6 @@ msgstr "Назвіть це місце"
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Name Z–A"
 msgstr "Назва Я–А"
@@ -35887,7 +35942,6 @@ msgid "Newer engine available: {newerEngine}"
 msgstr "Доступний новіший рушій: {newerEngine}"
 
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Newest"
 msgstr "Найновіші"
@@ -37489,6 +37543,10 @@ msgstr "Немає збережених креслень для додаванн
 msgid "No saved copies for this content folder yet."
 msgstr ""
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "No saved games yet"
+msgstr ""
+
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
 msgid "No saved keymaps for this content folder yet."
@@ -37508,16 +37566,6 @@ msgstr "Жоден збережений юніт не має скелета."
 #, fuzzy
 msgid "No saved units yet. Build one in the <0>unit builder</0>."
 msgstr "Ще немає збережених юнітів. Створіть юніт у <0>конструкторі юнітів</0>."
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "No savegames found. Saves you make in-game appear here."
-msgstr "Збережень не знайдено. Тут з’являються збереження, зроблені в грі."
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "No savegames match “{trimmedFilter}”."
-msgstr "Жодне збереження не відповідає «{trimmedFilter}»."
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #, fuzzy
@@ -39619,7 +39667,6 @@ msgid "Older tracks will be removed to stay within the {limit} limit."
 msgstr "Старіші доріжки буде видалено, щоб не перевищити ліміт {limit}."
 
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Oldest"
 msgstr "Найстаріші"
@@ -44679,6 +44726,7 @@ msgstr "Відбивна здатність (відтінки сірого, не
 #: src/lego/pages/components/TexturePicker.tsx
 #: src/multiplayer/chat/ChannelBrowser.tsx
 #: src/play/FollowedPacksView.tsx
+#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Refresh"
 msgstr "Оновити"
@@ -46221,7 +46269,7 @@ msgid "Results"
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resume"
 msgstr "Продовжити"
@@ -46241,7 +46289,7 @@ msgstr "Продовжити місію"
 msgid "Resume run"
 msgstr "Продовжити похід"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resuming…"
 msgstr "Продовження…"
@@ -47123,6 +47171,10 @@ msgstr "Збережено {dest}."
 msgid "Saved {name}"
 msgstr "Збережено {name}"
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Saved {saved}"
+msgstr ""
+
 #: src/components/SaveStatus.tsx
 #, fuzzy
 msgid "Saved {savedAt}"
@@ -47161,6 +47213,10 @@ msgstr "Збережено із землі в грі віджетом coilbox н
 #, fuzzy
 msgid "Saved from the ground in game with the coilbox widget."
 msgstr "Збережено із землі в грі віджетом coilbox."
+
+#: src/play/pages/components/saves/SaveShelf.tsx
+msgid "Saved games"
+msgstr ""
 
 #: src/lego/pages/components/BuildMenuSection.tsx
 #, fuzzy
@@ -47240,11 +47296,6 @@ msgstr "Збережено. Файл у попередньому вигляді 
 #, fuzzy
 msgid "Savegame"
 msgstr "Збереження"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "savegames"
-msgstr "збереження"
 
 #: src/content/storageLabels.ts
 msgid "Saves"
@@ -50133,15 +50184,11 @@ msgid "Single HTML"
 msgstr "Один HTML"
 
 #: src/play/index.ts
+#: src/play/pages/SavegamesPage.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Singleplayer"
 msgstr "Одиночна гра"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "Singleplayer saves in your content folder. Resume one to launch the engine into it."
-msgstr "Збереження одиночної гри у вашій папці вмісту. Продовжте одне з них, щоб запустити в ньому рушій."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -50324,6 +50371,7 @@ msgstr "Пропускає юніт, у якого жодне з цих знач
 
 #: src/content/pages/ReplaysPage.tsx
 #: src/play/PlayProvider.tsx
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Skirmish"
 msgstr "Сутичка"
@@ -60118,6 +60166,10 @@ msgstr ""
 msgid "Type {username} to confirm"
 msgstr "Введіть {username} для підтвердження"
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Type /save and a name in a game's chat to save it."
+msgstr ""
+
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
 msgid "Type a position and press Enter"
@@ -60316,6 +60368,14 @@ msgstr "Неоголошена змінна \"{name}\"."
 #, fuzzy
 msgid "Under {shortSeconds} seconds"
 msgstr "Коротші за {shortSeconds} с"
+
+#: src/play/saveTime.ts
+msgid "Under 1 min"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "Under a minute in"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -62224,6 +62284,7 @@ msgstr "похід Шляхом війни"
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
+#: src/play/saveTag.ts
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/index.ts
 #, fuzzy
@@ -62342,6 +62403,11 @@ msgstr "Переглянуто"
 #, fuzzy
 msgid "Watches how many units are standing in a zone against the count you set."
 msgstr "Стежить, скільки юнітів стоїть у зоні, порівняно із заданою кількістю."
+
+#: src/play/pages/components/saves/SaveCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Watching"
+msgstr ""
 
 #: src/content/pages/components/WatchButton.tsx
 #, fuzzy
@@ -63601,6 +63667,10 @@ msgstr "Перемоги"
 #, fuzzy
 msgid "Wireframe"
 msgstr "Каркас"
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "with"
+msgstr ""
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
