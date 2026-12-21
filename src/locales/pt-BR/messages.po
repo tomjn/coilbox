@@ -3202,6 +3202,10 @@ msgstr "{first} e {second}"
 msgid "{first} or {last}"
 msgstr "{first} ou {last}"
 
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "{first} to {second}"
+msgstr ""
+
 #: src/blueprint/pack.ts
 #, fuzzy
 msgid "{first}, and {second}"
@@ -10526,6 +10530,10 @@ msgstr "Uma votação cita você"
 msgid "a Warpath run"
 msgstr "uma expedição de Trilha de guerra"
 
+#: src/conquest/mapEditor/problemWording.ts
+msgid "A Warpath run cannot get from the start \"{start}\" to the goal \"{goal}\". Join them with the Link tool."
+msgstr ""
+
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with a crossing or a road in {MANIFEST_FILE}, or paint the land between them so it touches."
@@ -13953,6 +13961,7 @@ msgstr "Voltar a todos os pacotes"
 
 #: src/campaign/pages/components/MissionUnfinishedGate.tsx
 #: src/campaign/pages/MissionBriefingPage.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #, fuzzy
 msgid "Back to campaign"
 msgstr "Voltar à campanha"
@@ -14817,6 +14826,10 @@ msgstr "Bloquear um domínio…"
 msgid "Block domain"
 msgstr "Bloquear domínio"
 
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Blocked"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "Blocker"
@@ -14989,6 +15002,10 @@ msgstr "Bônus"
 #, fuzzy
 msgid "Bonus for every AI"
 msgstr "Bônus para cada IA"
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Border"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Borderless window"
@@ -20882,6 +20899,10 @@ msgstr "Crítico"
 msgid "Cross a forward-only map once — fight, take rewards, grow your build, and reach the warlord before your health runs out. Win or die, then set out again."
 msgstr "Atravesse um mapa só de ida — lute, colete recompensas, fortaleça seu exército e chegue ao covil do senhor da guerra antes que sua vida acabe. Vença ou morra, depois parta de novo."
 
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Crossing"
+msgstr ""
+
 #: src/lego/targetMotion.ts
 #, fuzzy
 msgid "Crossing in front"
@@ -20987,6 +21008,8 @@ msgstr "Personalizado"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Efeitos de explosão personalizados: o coilbox não consegue renderizá-los, mas Testar pode iniciar uma escaramuça real para mostrá-los"
 
+#: src/campaign/pages/components/CampaignMapSection.tsx
+#: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Custom map"
 msgstr ""
@@ -23492,6 +23515,10 @@ msgstr "Editar quadros-chave"
 #, fuzzy
 msgid "Edit keys for {actionName}"
 msgstr "Editar quadros-chave de {actionName}"
+
+#: src/campaign/pages/components/CampaignMapSection.tsx
+msgid "Edit map"
+msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
@@ -31116,6 +31143,7 @@ msgstr ""
 msgid "Kills"
 msgstr "Abates"
 
+#: src/conquest/mapEditor/LinkPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
@@ -32014,6 +32042,15 @@ msgstr "Linha {line}, coluna {column}: {raw}"
 #, fuzzy
 msgid "Line of sight"
 msgstr "Linha de visão"
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Link"
+msgstr ""
+
+#: src/conquest/mapEditor/MapStage.tsx
+msgid "Link between {first} and {second}"
+msgstr ""
 
 #: src/deeplink/copyLink.ts
 #: src/hub/pages/ItemPage.tsx
@@ -38127,6 +38164,10 @@ msgstr "não"
 
 #: src/campaign/pages/components/CampaignAccentField.tsx
 msgid "Not a colour: {accent}"
+msgstr ""
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Not a link"
 msgstr ""
 
 #: src/play/presetRecord.ts
@@ -44831,6 +44872,7 @@ msgstr "Remixado de"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
+#: src/conquest/mapEditor/LinkPanel.tsx
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/CompatMode.tsx
 #: src/content/pages/components/FolderRow.tsx
@@ -46304,6 +46346,10 @@ msgstr "Anéis"
 #, fuzzy
 msgid "Rings must be a whole number, 2 or more."
 msgstr "Os anéis devem ser um número inteiro, 2 ou mais."
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Road"
+msgstr ""
 
 #: src/lego/vehiclePlans.ts
 #, fuzzy
@@ -54951,6 +54997,10 @@ msgstr "O lobby diz que o anfitrião está em {ip}, que aponta de volta para a s
 msgid "The lobby would not issue another one. The game carries on, but if the relay has to reconnect everybody will be dropped. Host again when you can."
 msgstr "O lobby não emitiu outro. O jogo continua, mas se a retransmissão tiver que reconectar, todos vão cair. Hospede de novo quando puder."
 
+#: src/conquest/mapEditor/problemWording.ts
+msgid "The location \"{name}\" cannot be reached from the rest of the map. Join it to another location with the Link tool."
+msgstr ""
+
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The location {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a road or a crossing to it in {MANIFEST_FILE}."
@@ -56205,6 +56255,10 @@ msgstr "o spool não é JSON: {detail}"
 #, fuzzy
 msgid "the spool is version {found}, and this coilbox reads version {VERSION}"
 msgstr "o spool está na versão {found}, e este coilbox lê a versão {VERSION}"
+
+#: src/conquest/mapEditor/problemWording.ts
+msgid "The star \"{name}\" cannot be reached from the rest of the map. Join it to another star with the Link tool."
+msgstr ""
 
 #: src/conquest/handmade/read.ts
 msgid "The star {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a lane in {MANIFEST_FILE}."

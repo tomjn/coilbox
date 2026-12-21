@@ -1194,6 +1194,68 @@ describe("readHandmadeMapParts", () => {
     expect(parts.linkKinds?.length).toBe(parts.links.length);
   });
 
+  describe("borders", () => {
+    const key = (a: string, b: string) => [a, b].sort().join("+");
+
+    it("lists the pairs that touch, before the manifest's lists apply", () => {
+      const parts = readHandmadeMapParts(sample());
+      const touching = parts.borders.map(([a, b]) => key(a, b));
+      expect(new Set(touching).size).toBe(touching.length);
+      // The blocked border touches, and has left linkKinds.
+      expect(touching).toContain(key("northmarch", "midvale"));
+      expect(
+        parts.linkKinds?.some(([a, b]) => key(a, b) === "midvale+northmarch"),
+      ).toBe(false);
+      // Every pair in linkKinds is a border, a crossing or a road, and a pair
+      // of kind border is one that touches.
+      for (const [a, b, kind] of parts.linkKinds ?? []) {
+        if (kind === "border") expect(touching).toContain(key(a, b));
+      }
+    });
+
+    it("still lists a road along a border", () => {
+      const open = readHandmadeMapParts(sample());
+      const [a, b] = open.borders.find(
+        ([x, y]) => key(x, y) !== "midvale+northmarch",
+      ) ?? ["", ""];
+      expect(a).not.toBe("");
+      const parts = readHandmadeMapParts(
+        sample({
+          manifest: manifestWith((m) => {
+            m.roads = [...(m.roads ?? []), [a, b]];
+          }),
+        }),
+      );
+      const kind = parts.linkKinds?.find(([x, y]) => key(x, y) === key(a, b));
+      expect(kind?.[2]).toBe("road");
+      expect(parts.borders.map(([x, y]) => key(x, y))).toContain(key(a, b));
+    });
+
+    it("lists no crossing that does not touch", () => {
+      const parts = readHandmadeMapParts(sample());
+      expect(parts.borders.map(([a, b]) => key(a, b))).not.toContain(
+        key("eastcliff", "ironcoast"),
+      );
+    });
+
+    it("is empty for a starmap, which has no regions image", () => {
+      const parts = readHandmadeMapParts({
+        manifest: readFileSync(
+          fileURLToPath(
+            new URL(
+              "../../../docs/examples/handmade-starmap/map.json",
+              import.meta.url,
+            ),
+          ),
+          "utf8",
+        ),
+        urlFor: () => undefined,
+      });
+      expect(parts.manifest?.kind).toBe("space");
+      expect(parts.borders).toEqual([]);
+    });
+  });
+
   it("has no manifest for a map.json the parser refuses", () => {
     const parts = readHandmadeMapParts(sample({ manifest: "{" }));
     expect(parts.manifest).toBeUndefined();

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { describeError } from "@/i18n/uiError";
 import { conquestMapUrl } from "@/lib/assetUrl";
+import type { GameIdentity } from "../../container/gameIdentity";
 import { useUnitsyncScan } from "../../content/config";
 import { usePreferredTarget } from "../../play/config";
 import {
@@ -31,7 +32,9 @@ import { mapSize, newMapId, startingManifest } from "./newMap";
 const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
 
 /**
- * Make a new map, then call `onCreated` with its id.
+ * Make a new map, then call `onCreated` with its id and title. `initialGame`
+ * starts the game field on that game when it is installed, and leaves it empty
+ * when it is not or has no shortname.
  *
  * A starmap is made in one step. A land map takes four, because the picture's
  * stored name and its size are not known until it is in the folder: make the
@@ -39,7 +42,13 @@ const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path;
  * finished manifest. If a step after the first fails, the folder is removed so
  * no half-made map is left.
  */
-export function NewMapForm({ onCreated }: { onCreated: (id: string) => void }) {
+export function NewMapForm({
+  onCreated,
+  initialGame,
+}: {
+  onCreated: (id: string, title: string) => void;
+  initialGame?: GameIdentity;
+}) {
   const { t } = useLingui();
   const { target } = usePreferredTarget();
   const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
@@ -51,7 +60,14 @@ export function NewMapForm({ onCreated }: { onCreated: (id: string) => void }) {
   const { galaxies } = useGalaxies();
 
   const [name, setName] = useState("");
-  const [gameKey, setGameKey] = useState("");
+  const [gameKey, setGameKey] = useState(() =>
+    initialGame?.name && initialGame.shortname
+      ? gameChoiceKey({
+          name: initialGame.name,
+          info: { shortname: initialGame.shortname },
+        })
+      : "",
+  );
   const [kind, setKind] = useState<MapKind>("land");
   const [picture, setPicture] = useState<string>();
   const [heightmap, setHeightmap] = useState<string>();
@@ -136,7 +152,7 @@ export function NewMapForm({ onCreated }: { onCreated: (id: string) => void }) {
         }
       }
       await refreshHandmadeMaps().catch(() => {});
-      onCreated(id);
+      onCreated(id, title);
     } catch (e) {
       const reason = describeError(e);
       setError(t`The map was not made. ${reason}`);

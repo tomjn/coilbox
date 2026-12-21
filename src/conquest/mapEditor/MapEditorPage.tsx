@@ -1,9 +1,16 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { ArrowLeft, MapPin, MousePointer2, Redo2, Undo2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Link2,
+  MapPin,
+  MousePointer2,
+  Redo2,
+  Undo2,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { SaveStatus } from "@/components/SaveStatus";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -26,7 +33,9 @@ import {
   type ResolvedManifest,
 } from "../handmade/manifest";
 import { MapErrorList } from "../pages/components/MapErrorList";
+import { LinkPanel } from "./LinkPanel";
 import { LocationPanel } from "./LocationPanel";
+import { deleteLink, joinLocations, linkExists, type Pair } from "./links";
 import {
   addLocation,
   clampPoint,
@@ -46,6 +55,7 @@ import {
   type StageTool,
 } from "./MapStage";
 import { ProblemsButton } from "./ProblemsButton";
+import { editorWording } from "./problemWording";
 import { useMapEditing } from "./useMapEditing";
 
 const BACK = "/conquest";
@@ -92,14 +102,27 @@ async function loadManifest(id: string): Promise<Loaded> {
   return manifest ? { manifest } : { errors };
 }
 
+/** The campaign the editor was opened from, whose builder Back returns to. */
+function useCampaignParam(): string | null {
+  return useSearchParams()[0].get("campaign") || null;
+}
+
+const campaignBack = (campaign: string) =>
+  `/campaign-builder/${encodeURIComponent(campaign)}`;
+
 function BackLink() {
+  const campaign = useCampaignParam();
   return (
     <Link
-      to={BACK}
+      to={campaign ? campaignBack(campaign) : BACK}
       className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:underline"
     >
       <ArrowLeft className="size-3.5" aria-hidden />{" "}
-      <Trans>Back to Conquest</Trans>
+      {campaign ? (
+        <Trans>Back to campaign</Trans>
+      ) : (
+        <Trans>Back to Conquest</Trans>
+      )}
     </Link>
   );
 }
@@ -111,6 +134,7 @@ function BackLink() {
 export default function MapEditorPage() {
   const { t } = useLingui();
   const id = useParams().id ?? "";
+  const campaign = useCampaignParam();
   const [loaded, setLoaded] = useState<Loaded>();
   useEffect(() => {
     let live = true;
@@ -128,7 +152,9 @@ export default function MapEditorPage() {
     };
   }, [id]);
 
-  if (!loaded) return <DetailLoading backTo={BACK} />;
+  if (!loaded) {
+    return <DetailLoading backTo={campaign ? campaignBack(campaign) : BACK} />;
+  }
   if ("errors" in loaded) {
     return (
       <div className="flex flex-col gap-4 p-4">
@@ -145,7 +171,13 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
   const editing = useMapEditing(id, initial);
   const { manifest, reading, undo, redo } = editing;
   const [selection, setSelection] = useState<StageSelection>(null);
-  const [tool, setTool] = useState<StageTool>("select");
+  const [tool, setToolState] = useState<StageTool>("select");
+  // The location the Link tool has chosen first, waiting for the second.
+  const [linkFrom, setLinkFrom] = useState<string | null>(null);
+  const setTool = useCallback((next: StageTool) => {
+    setToolState(next);
+    setLinkFrom(null);
+  }, []);
   // Preview swaps the tools for the 3D view, and nothing can change under it.
   const [view, setView] = useState<"edit" | "preview">("edit");
   const previewing = view === "preview";
@@ -202,30 +234,79 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
     editing.change(result.manifest);
   };
 
+  const parts = reading && "parts" in reading ? reading.parts : undefined;
+  const borders = useMemo<Pair[]>(() => parts?.borders ?? [], [parts]);
+
+  /** The Link tool was used on a location: choose it, or join it to the one
+   * chosen first. */
+  const pick = (id: string) => {
+    if (linkFrom === null) {
+      setLinkFrom(id);
+      return;
+    }
+    if (linkFrom === id) {
+      setLinkFrom(null);
+      return;
+    }
+    const joined = joinLocations(manifest, borders, linkFrom, id);
+    if (!joined) return;
+    if (joined.manifest !== manifest && !editing.change(joined.manifest)) {
+      return;
+    }
+    setLinkFrom(null);
+    setSelection({ kind: "link", a: joined.link[0], b: joined.link[1] });
+  };
+  const removeSelectedLink = () => {
+    if (selection?.kind !== "link") return;
+    const next = deleteLink(manifest, borders, selection.a, selection.b);
+    if (next !== manifest) editing.change(next);
+  };
+
   // The keys the map reads, which the key handler below reaches through this.
   const live = useRef({
     manifest,
     selection,
     tool,
+    linkFrom,
     remove,
+    removeSelectedLink,
     commitMove,
     previewing,
   });
-  live.current = { manifest, selection, tool, remove, commitMove, previewing };
+  live.current = {
+    manifest,
+    selection,
+    tool,
+    linkFrom,
+    remove,
+    removeSelectedLink,
+    commitMove,
+    previewing,
+  };
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (forControl(event.target) || live.current.previewing) return;
-      const { manifest, selection, tool, remove } = live.current;
+      const {
+        manifest,
+        selection,
+        tool,
+        linkFrom,
+        remove,
+        removeSelectedLink,
+      } = live.current;
       if (event.key === "Escape") {
-        if (tool === "location") setTool("select");
+        if (linkFrom !== null) setLinkFrom(null);
+        else if (tool !== "select") setTool("select");
         return;
       }
       if (!selection) return;
       if (event.key === "Delete" || event.key === "Backspace") {
         event.preventDefault();
-        remove(selection.id);
+        if (selection.kind === "link") removeSelectedLink();
+        else remove(selection.id);
         return;
       }
+      if (selection.kind !== "location") return;
       const arrow = ARROWS[event.key];
       if (!arrow || event.ctrlKey || event.metaKey || event.altKey) return;
       const shown = previewRef.current;
@@ -256,7 +337,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
-  }, [setPreview]);
+  }, [setPreview, setTool]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -282,17 +363,31 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
       ]),
     [manifest],
   );
-  // A location an undo took away cannot stay picked.
+  // A location or a link an undo took away cannot stay picked. A link is kept
+  // until the map has been read, because the pairs that touch come from there.
   useEffect(() => {
-    if (selection && !locationIds.has(selection.id)) setSelection(null);
-  }, [selection, locationIds]);
+    if (!selection) return;
+    const gone =
+      selection.kind === "location"
+        ? !locationIds.has(selection.id)
+        : !locationIds.has(selection.a) ||
+          !locationIds.has(selection.b) ||
+          (parts !== undefined &&
+            !linkExists(manifest, borders, selection.a, selection.b));
+    if (gone) setSelection(null);
+  }, [selection, locationIds, manifest, borders, parts]);
+  // A location the Link tool chose cannot stay chosen once it is gone.
+  useEffect(() => {
+    if (linkFrom !== null && !locationIds.has(linkFrom)) setLinkFrom(null);
+  }, [linkFrom, locationIds]);
 
-  const parts = reading && "parts" in reading ? reading.parts : undefined;
-  const problems = !reading
-    ? []
-    : "parts" in reading
-      ? [...reading.parts.errors, ...reading.parts.warnings]
-      : reading.errors;
+  const problems = (
+    !reading
+      ? []
+      : "parts" in reading
+        ? [...reading.parts.errors, ...reading.parts.warnings]
+        : reading.errors
+  ).map((problem) => editorWording(problem, manifest));
   const mod = modKeyLabel();
 
   return (
@@ -308,7 +403,10 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
               value={view}
               onValueChange={(next) => {
                 if (next !== "edit" && next !== "preview") return;
-                if (next === "preview") setPreview(null);
+                if (next === "preview") {
+                  setPreview(null);
+                  setLinkFrom(null);
+                }
                 setView(next);
               }}
               aria-label={t`View`}
@@ -380,6 +478,9 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
             >
               <MapPin className="size-4" aria-hidden />
             </ToggleGroupItem>
+            <ToggleGroupItem value="link" aria-label={t`Link`} title={t`Link`}>
+              <Link2 className="size-4" aria-hidden />
+            </ToggleGroupItem>
           </ToggleGroup>
           <MapStage
             id={id}
@@ -389,7 +490,9 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
             onSelect={setSelection}
             tool={tool}
             preview={preview}
+            linkFrom={linkFrom}
             onPlace={place}
+            onPick={pick}
             onPreview={setPreview}
             onMove={commitMove}
             stageRef={stage}
@@ -405,7 +508,15 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
                 {t`Add location`}
               </Button>
             )}
-            {selection ? (
+            {selection?.kind === "link" ? (
+              <LinkPanel
+                manifest={manifest}
+                borders={borders}
+                a={selection.a}
+                b={selection.b}
+                editing={editing}
+              />
+            ) : selection ? (
               <LocationPanel
                 manifest={manifest}
                 id={selection.id}
