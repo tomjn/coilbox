@@ -62,6 +62,9 @@
   RMDir /r "$INSTDIR\.coilbox\resources\skeleton-widget"
   Rename "$INSTDIR\skeleton-widget" "$INSTDIR\.coilbox\resources\skeleton-widget"
 
+  RMDir /r "$INSTDIR\.coilbox\resources\save-widget"
+  Rename "$INSTDIR\save-widget" "$INSTDIR\.coilbox\resources\save-widget"
+
   ; The licence notice and texts for the Lua above travel beside it.
   RMDir /r "$INSTDIR\.coilbox\resources\coilbox-licence"
   Rename "$INSTDIR\coilbox-licence" "$INSTDIR\.coilbox\resources\coilbox-licence"
