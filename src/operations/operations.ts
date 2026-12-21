@@ -61,7 +61,7 @@ export interface OperationSources {
   /**
    * Whether every list above has answered. A conquest whose map is gone is
    * `lost` only once the map lists are complete, or every conquest would look
-   * lost while they load. The caller says so, as `ConquestListPage` does today.
+   * lost while they load. The caller says so, as the Conquest list did.
    */
   mapsKnown?: boolean;
 }

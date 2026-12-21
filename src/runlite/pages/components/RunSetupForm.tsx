@@ -67,7 +67,7 @@ import {
 } from "../../unitLimit";
 
 /**
- * The run-setup form, shown in a drawer (see RunListPage). Assembles a
+ * The run-setup form, shown in a drawer (see the Operations page). Assembles a
  * {@link GenerateRunOpts} from the installed game's maps, sides and build graph,
  * bakes a self-contained run and saves it, then calls `onStarted`. A Cities or
  * Territories run also generates the land map it crosses.

@@ -118,7 +118,8 @@ function ConquestActions({
   const { saveFor } = useConquestState();
   const abandon = useAbandonConquest(services.report);
   const { galaxy, state } = op;
-  const title = operationTitle(op);
+  const galaxyTitle = operationTitle(op);
+  const title = galaxyTitle;
   const route = `/conquest/${encodeURIComponent(galaxy.id)}`;
   const active = state?.status === "active";
   // Only a generated map carries the seed a challenge code needs.
@@ -170,7 +171,7 @@ function ConquestActions({
       {state && active && (
         <ConfirmPopover
           triggerProps={SECONDARY}
-          heading={t`Abandon the conquest on ${title}?`}
+          heading={t`Abandon the conquest on ${galaxyTitle}?`}
           description={abandonDescription(state, percent)}
           confirmLabel={t`Abandon conquest`}
           busyLabel={t`Abandoning…`}
@@ -182,7 +183,7 @@ function ConquestActions({
       {deletable && (
         <ConfirmPopover
           triggerProps={SECONDARY}
-          heading={t`Delete ${title}?`}
+          heading={t`Delete ${galaxyTitle}?`}
           description={t`This deletes the map from your computer. It cannot be undone.`}
           confirmLabel={t`Delete map`}
           busyLabel={t`Deleting…`}
@@ -196,7 +197,7 @@ function ConquestActions({
       {state && !active && !local && (
         <ConfirmPopover
           triggerProps={SECONDARY}
-          heading={t`Abandon the conquest on ${title}?`}
+          heading={t`Abandon the conquest on ${galaxyTitle}?`}
           description={abandonDescription(state, percent)}
           confirmLabel={t`Abandon conquest`}
           busyLabel={t`Abandoning…`}
@@ -297,8 +298,9 @@ function MapActions({
       await removeHandmadeMap(map.id);
       await refreshHandmadeMaps();
     } catch (e) {
+      const title = mapTitle;
       const reason = describeError(e);
-      services.report(t`"${mapTitle}" was not removed. ${reason}`);
+      services.report(t`"${title}" was not removed. ${reason}`);
     }
   };
 

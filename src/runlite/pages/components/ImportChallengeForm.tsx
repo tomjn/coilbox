@@ -66,7 +66,7 @@ async function readUnitData(
  * against the recipient's own install (issue #376), offering to download the
  * challenge's game first if it isn't installed (issue #387). Wraps the shared
  * `ImportChallengeForm` (issue #2441) with warpath's own decode and finish.
- * Conquest's counterpart is `ImportChallengeForm` in `ConquestListPage.tsx`.
+ * Conquest's counterpart is `ConquestImportChallengeForm`.
  */
 export function ImportChallengeForm({
   onImported,

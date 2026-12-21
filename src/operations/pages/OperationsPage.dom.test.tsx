@@ -401,6 +401,16 @@ describe("the stage for a conquest", () => {
     expect(href("Continue")).toBe("/conquest/gen-1");
   });
 
+  it("reads a save that has no incursion list", () => {
+    h.galaxies = [galaxy("gen-1", "Wrenmoor")];
+    h.conquests = {
+      "gen-1": conquest("active", { incursions: undefined } as never),
+    };
+    show();
+    expect(stageTitle()).toBe("Wrenmoor");
+    expect(stage().queryByText(/Under attack/)).toBeNull();
+  });
+
   it("not started: Start, Share and Delete", () => {
     h.galaxies = [galaxy("gen-1", "Wrenmoor")];
     show();
@@ -508,6 +518,17 @@ describe("the stage for a warpath run", () => {
     expect(stage().getByText("Salvage 12")).toBeTruthy();
     expect(buttons()).toEqual(["Continue", "Share", "Abandon"]);
     expect(href("Continue")).toBe("/warpath/r1");
+  });
+
+  it("names the planet of a run across generated land", () => {
+    const land = run("Kestrel Reach", "active");
+    (land.settings as unknown as { map: object }).map = {
+      source: "generated",
+      planet: "volcanic",
+    };
+    h.runs = { r1: land };
+    show();
+    expect(stage().getByText("Volcanic")).toBeTruthy();
   });
 
   it("finished: the result and View, Share, Abandon", () => {

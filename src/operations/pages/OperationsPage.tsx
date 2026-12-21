@@ -287,6 +287,12 @@ export default function OperationsPage() {
   const keepAddress = hasImportCode || !!params.get("game");
   const waiting = data.loading || state === "finding-engine";
 
+  const stateError = data.conquests.error;
+  const runsError = data.runs.error;
+  const unreadableCount = data.runs.unreadableCount;
+  const handmadeError = data.handmade.error;
+  const archiveError = data.handmade.archiveError;
+
   const banners = (
     <>
       {!hidden.conquest && data.galaxies.error && (
@@ -294,33 +300,31 @@ export default function OperationsPage() {
       )}
       {!hidden.conquest && data.conquests.error && (
         <ErrorBanner
-          message={t`Your conquest progress could not be read. Nothing has been changed. ${data.conquests.error}`}
+          message={t`Your conquest progress could not be read. Nothing has been changed. ${stateError}`}
         />
       )}
       {!hidden.warpath && !data.runs.loading && data.runs.error && (
         <ErrorBanner
-          message={t`Your warpath runs could not be read. Nothing has been changed. ${data.runs.error}`}
+          message={t`Your warpath runs could not be read. Nothing has been changed. ${runsError}`}
         />
       )}
-      {!hidden.warpath &&
-        !data.runs.loading &&
-        data.runs.unreadableCount > 0 && (
-          <ErrorBanner
-            message={plural(data.runs.unreadableCount, {
-              one: "# warpath run could not be read. It is kept in the file and has not been changed.",
-              other:
-                "# warpath runs could not be read. They are kept in the file and have not been changed.",
-            })}
-          />
-        )}
+      {!hidden.warpath && !data.runs.loading && unreadableCount > 0 && (
+        <ErrorBanner
+          message={plural(unreadableCount, {
+            one: "# warpath run could not be read. It is kept in the file and has not been changed.",
+            other:
+              "# warpath runs could not be read. They are kept in the file and have not been changed.",
+          })}
+        />
+      )}
       {data.handmade.error && (
         <ErrorBanner
-          message={t`The hand-made maps could not be listed. ${data.handmade.error}`}
+          message={t`The hand-made maps could not be listed. ${handmadeError}`}
         />
       )}
       {data.handmade.archiveError && (
         <ErrorBanner
-          message={t`The installed games could not be searched for maps they carry, so none is listed. ${data.handmade.archiveError}`}
+          message={t`The installed games could not be searched for maps they carry, so none is listed. ${archiveError}`}
         />
       )}
       {actionError && <ErrorBanner message={actionError} />}

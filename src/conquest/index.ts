@@ -1,9 +1,7 @@
-import { msg, t } from "@lingui/core/macro";
+import { t } from "@lingui/core/macro";
 import type { FramePlugin } from "@picoframe/plugin-sdk";
-import { Orbit } from "lucide-react";
-import { lazyText } from "../i18n/pluginText";
-import { NeedsGameNavBadge } from "../play/navBadges";
-import { gateProfileHidden, isProfileHidden } from "../profile/hidden";
+import { makeLegacyRedirect } from "../content/pages/LegacyRedirect";
+import { gateProfileHidden } from "../profile/hidden";
 import {
   getCachedConquestState,
   getCachedGalaxy,
@@ -23,46 +21,23 @@ import { conquestTitle } from "./rules";
  * `tauri-plugin-coilbox-conquest` crate (ACL id `coilbox-conquest`); the
  * schema lives in `model.ts`, the pure rules in `rules.ts`.
  *
- * The Conquest item joins the existing **Play** group (nav groups merge by
- * id). It is always visible: the procedural generator means conquest works for
- * any game with skirmish AIs, and whether a game is actually available is a
- * unitsync question the page answers itself (with guidance when none is found).
- * A file-count nav gate would wrongly hide it for rapid installs, which land in
- * `packages/`+`pool/` rather than as an archive in `games/`. Per #419, it does
- * carry a "Needs a game" badge in that state — visible but not gated — via
- * `NeedsGameNavBadge`.
+ * Conquest has no sidebar item of its own. Its conquests are cards on the
+ * Operations page (`../operations`), and `conquest.list` in a distribution's
+ * `hide` list still removes them, with the page's Conquest entries. The
+ * `conquest` path redirects to Operations with its filter on.
  */
 
 const conquestPlugin: FramePlugin = {
   id: "conquest",
   version: "0.0.0",
-  nav: [
-    {
-      id: "play",
-      label: lazyText(msg`Play`),
-      order: 5,
-      items: [
-        {
-          id: "conquest.list",
-          label: lazyText(msg`Conquest`),
-          to: "/conquest",
-          order: 2,
-          icon: Orbit,
-          badge: NeedsGameNavBadge,
-          // A distribution can hide Conquest entirely (issue #372).
-          useVisible: () => !isProfileHidden("conquest.list"),
-        },
-      ],
-    },
-  ],
   routes: [
     {
+      // The Conquest list is a filter on the Operations page now. A bookmark
+      // or a challenge link keeps its query string.
       path: "conquest",
-      lazy: gateProfileHidden(
-        "conquest.list",
-        () => import("./pages/ConquestListPage"),
-      ),
-      crumb: lazyText(msg`Conquest`),
+      lazy: async () => ({
+        default: makeLegacyRedirect("/operations", { mode: "conquest" }),
+      }),
     },
     {
       // The battle briefing lives on this page as an overlay (camera zooms to

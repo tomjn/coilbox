@@ -136,10 +136,12 @@ function TerritoryBar({
 function turnsToAnswer(
   state: Extract<Operation, { kind: "conquest" }>["state"],
 ): number | null {
-  if (state?.status !== "active" || state.incursions.length === 0) {
+  // A save from before incursions existed has no list.
+  const incursions = state?.incursions ?? [];
+  if (!state || state.status !== "active" || incursions.length === 0) {
     return null;
   }
-  const soonest = Math.min(...state.incursions.map((i) => i.expiresOnTurn));
+  const soonest = Math.min(...incursions.map((i) => i.expiresOnTurn));
   return Math.max(0, soonest - state.turn);
 }
 
@@ -151,7 +153,7 @@ function ConquestFacts({
   const { galaxy, state } = op;
   const planet = generatedPlanet(galaxy);
   const style = galaxy.theme?.skin ?? "galaxy";
-  const factions = galaxy.factions.length;
+  const factionCount = galaxy.factions.length;
   const turns = turnsToAnswer(state);
   const turn = state?.turn;
   const progress = operationProgress(op);
@@ -174,7 +176,9 @@ function ConquestFacts({
         )}
         <li>{locationCount(style, galaxy.nodes.length)}</li>
         {!state && (
-          <li>{plural(factions, { one: "# faction", other: "# factions" })}</li>
+          <li>
+            {plural(factionCount, { one: "# faction", other: "# factions" })}
+          </li>
         )}
         <li>{planet ? planetOf(planet).label : styleLabel(style)}</li>
       </ul>
@@ -196,6 +200,11 @@ function WarpathFacts({ op }: { op: Extract<Operation, { kind: "warpath" }> }) {
   const { status, hull, maxHull, salvage } = run.progress;
   const { reached, of } = sectorsOf(run);
   const progress = operationProgress(op);
+  // A run across a generated land map is on a planet. One made before planets
+  // existed is on Temperate.
+  const map = run.settings.map;
+  const planet =
+    map?.source === "generated" ? (map.planet ?? "temperate") : null;
   return (
     <>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/85">
@@ -217,6 +226,7 @@ function WarpathFacts({ op }: { op: Extract<Operation, { kind: "warpath" }> }) {
             <Trans>Salvage {salvage}</Trans>
           </li>
         )}
+        {planet && <li>{planetOf(planet).label}</li>}
       </ul>
       {progress && <Bar percent={progress.percent} label={progress.label} />}
       {status !== "active" && (

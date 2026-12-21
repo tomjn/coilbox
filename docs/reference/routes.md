@@ -15,8 +15,6 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 | Play          | Singleplayer  | `#/play/skirmish`    | `play.skirmish`    | no       |
 | Play          | Campaigns     | `#/campaign`         | `campaign.list`    | no¹      |
 | Play          | Operations    | `#/operations`       | `operations.list`  | no⁶      |
-| Play          | Conquest      | `#/conquest`         | `conquest.list`    | **yes**  |
-| Play          | Warpath       | `#/warpath`          | `runlite.list`     | **yes**  |
 | Play          | Save games    | `#/play/savegames`   | `play.savegames`   | no       |
 | Multiplayer   | Login         | `#/lobby`            | `multiplayer.lobby`| no²      |
 | Multiplayer   | Chat          | `#/chat`             | `multiplayer.chat` | no²      |
@@ -54,7 +52,9 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 >
 > The `analytics.*` ids are on the same list too and also name no nav item. `analytics.matchStats` hides the match statistics on a replay's page, the Replays page figures and the player dossier's match figures. `analytics.run` hides the button that runs the engine analysis, the one part with a cost, and an analysis already stored still shows. `analytics.spatialLayers` hides the layers on a replay's map (start positions, buildings ordered, building density and order density) and their toggles, and leaves the start boxes. `analytics.mapInsight` hides the "How this map is played" section on a map's page, the picture of every match on that map. That section has no route of its own, and is reached from a map's page at `#/library/maps/:name`. See [Where a replay's numbers come from](replay-data-sources.md).
 
-> **Old paths**: `#/content/replays(/:name)` and `#/content/stats(/:name)` redirect to `#/play/replays(/:name)` and `#/stats(/:name)` respectively, so existing bookmarks and links keep working (#467). `#/content/setup-packs` redirects to `#/library/maps`, since the Setup packs page is gone and sharing a pack now happens from the Coilbox hub screen instead.
+> **Old paths**: `#/conquest` redirects to `#/operations?mode=conquest` and `#/warpath` to `#/operations?mode=warpath`, and any query string is kept, so a challenge link (`?import=`) or a game page's `?game=` still opens the right drawer. Conquest and Warpath no longer have sidebar items, and their nav ids `conquest.list` and `runlite.list` now hide that mode's cards and menu entries on Operations.
+>
+> `#/content/replays(/:name)` and `#/content/stats(/:name)` redirect to `#/play/replays(/:name)` and `#/stats(/:name)` respectively, so existing bookmarks and links keep working (#467). `#/content/setup-packs` redirects to `#/library/maps`, since the Setup packs page is gone and sharing a pack now happens from the Coilbox hub screen instead.
 >
 > The Downloads group went into the Library. `#/downloads` redirects to `#/library/downloads`, `#/downloads/maps` to `#/library/maps` and `#/downloads/games` to `#/library/games`, and any query string is kept, so a `coilbox://import` link for a setup pack still opens the import drawer on the Maps page. Rapid repositories moved to `#/library/rapid` (behind Archives and Rapid).
 >
