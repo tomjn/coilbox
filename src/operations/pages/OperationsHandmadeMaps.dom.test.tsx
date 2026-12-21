@@ -3,7 +3,7 @@
  * Hand-made maps on the Operations page (issues #3509 and #6364): a map is
  * listed with its title, description and game, an imported one can be removed, a
  * folder that cannot be listed is shown with the reason, a conquest whose map is
- * gone is still shown, and "Import" then "Map zip" runs the import and says how
+ * gone is still shown, and "Import" then a map zip runs the import and says how
  * it went.
  */
 import {
@@ -251,16 +251,14 @@ function showDrawer() {
   renderIn(h.drawer?.content as ReactNode);
 }
 
-/** Open Import, pick Map zip with `zip` chosen, then show the drawer it opened. */
+/** Open Import, then ask for a map zip with `zip` chosen in the dialog. */
 async function importZip(zip: string | null) {
   h.open.mockResolvedValue(zip);
   show();
-  openMenu("Import");
-  fireEvent.click(screen.getByRole("menuitem", { name: "Map zip" }));
-  await waitFor(() => expect(h.open).toHaveBeenCalled());
-  await Promise.resolve();
-  if (!h.drawer) return;
+  fireEvent.click(screen.getByRole("button", { name: "Import" }));
   showDrawer();
+  fireEvent.click(screen.getByRole("button", { name: "Import a map zip…" }));
+  await waitFor(() => expect(h.open).toHaveBeenCalled());
 }
 
 beforeEach(() => {
@@ -523,11 +521,13 @@ describe("a hand-made map a game carries", () => {
   });
 });
 
-describe("Import, then Map zip", () => {
+describe("Import, then a map zip", () => {
   it("does nothing when no zip is picked", async () => {
     await importZip(null);
-    expect(h.drawer).toBeNull();
     expect(h.importMap).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Import a map zip…" }),
+    ).toBeTruthy();
   });
 
   it("imports the picked zip and offers to open the map", async () => {
@@ -538,7 +538,7 @@ describe("Import, then Map zip", () => {
       skipped: 2,
     });
     await importZip("/tmp/two-shores.zip");
-    expect(h.drawer?.title).toBe("Import map");
+    expect(h.drawer?.title).toBe("Import");
     expect(
       await screen.findByText(/"Two Shores" is imported and listed/),
     ).toBeTruthy();

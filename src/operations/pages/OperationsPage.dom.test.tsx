@@ -38,6 +38,7 @@ const h = vi.hoisted(() => ({
   calls: [] as string[],
   kind: null as "conquest" | "warpath" | null,
   notified: [] as string[],
+  recordHub: vi.fn(),
 }));
 
 vi.mock("../../conquest/conquests", () => ({
@@ -128,7 +129,7 @@ vi.mock("../../play/pages/components/DownloadGameButton", () => ({
 vi.mock("../../runlite/useAwardFinishedRuns", () => ({
   useAwardFinishedRuns: () => {},
 }));
-vi.mock("../../hub/imports", () => ({ useRecordHubImport: () => () => {} }));
+vi.mock("../../hub/imports", () => ({ useRecordHubImport: () => h.recordHub }));
 vi.mock("../../general/display", () => ({ useReduceMotion: () => true }));
 vi.mock("../useOperationArt", () => ({
   useOperationArt: () => ({
@@ -180,13 +181,33 @@ vi.mock("../../conquest/pages/components/GenerateGalaxyForm", () => ({
   ),
 }));
 vi.mock("../../conquest/pages/components/ConquestImportChallengeForm", () => ({
-  ConquestImportChallengeForm: ({ initialCode }: { initialCode?: string }) => (
-    <div data-testid="import-conquest" data-code={initialCode} />
+  ConquestImportChallengeForm: ({
+    initialCode,
+    onImported,
+  }: {
+    initialCode?: string;
+    onImported: (id: string) => void;
+  }) => (
+    <div data-testid="import-conquest" data-code={initialCode}>
+      <button type="button" onClick={() => onImported("g9")}>
+        Finish conquest
+      </button>
+    </div>
   ),
 }));
 vi.mock("../../runlite/pages/components/ImportChallengeForm", () => ({
-  ImportChallengeForm: ({ initialCode }: { initialCode?: string }) => (
-    <div data-testid="import-warpath" data-code={initialCode} />
+  ImportChallengeForm: ({
+    initialCode,
+    onImported,
+  }: {
+    initialCode?: string;
+    onImported: (id: string) => void;
+  }) => (
+    <div data-testid="import-warpath" data-code={initialCode}>
+      <button type="button" onClick={() => onImported("r9")}>
+        Finish warpath
+      </button>
+    </div>
   ),
 }));
 vi.mock("../../runlite/pages/components/RunSetupForm", () => ({
@@ -332,6 +353,20 @@ function openMenu(name: string | RegExp) {
   fireEvent.keyDown(screen.getByRole("button", { name }), { key: "Enter" });
 }
 
+/** Press Import, then show the drawer it opened beside the page. */
+function openImport() {
+  fireEvent.click(screen.getByRole("button", { name: "Import" }));
+  return render(<>{h.drawers.at(-1)?.content}</>);
+}
+
+/** Paste `code` into the open Import drawer and press its Import challenge. */
+async function pasteCode(code: string) {
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: code } });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Import challenge" }));
+  });
+}
+
 beforeEach(() => {
   h.galaxies = [];
   h.conquests = {};
@@ -342,6 +377,7 @@ beforeEach(() => {
   h.drawers = [];
   h.kind = null;
   h.notified = [];
+  h.recordHub.mockClear();
   h.calls = [];
   h.saveFor.mockClear();
   h.deleteRun.mockClear();
@@ -806,7 +842,7 @@ describe("a mode a distribution hides", () => {
       .getAllByRole("button")
       .map((b) => b.textContent);
 
-  it("Conquest hidden: no conquest cards, no chip, no New conquest, no conquest challenge", () => {
+  it("Conquest hidden: no conquest cards, no chip, no New conquest", () => {
     h.hidden = new Set(["conquest.list"]);
     show("/operations?mode=conquest");
     expect(stageTitle()).toBe("Kestrel Reach");
@@ -815,16 +851,6 @@ describe("a mode a distribution hides", () => {
     openMenu("New operation");
     expect(screen.queryByRole("menuitem", { name: "New conquest" })).toBeNull();
     expect(screen.getByRole("menuitem", { name: "New warpath" })).toBeTruthy();
-    fireEvent.keyDown(document.activeElement ?? document.body, {
-      key: "Escape",
-    });
-    openMenu(/Import/);
-    expect(
-      screen.queryByRole("menuitem", { name: "Conquest challenge" }),
-    ).toBeNull();
-    expect(
-      screen.getByRole("menuitem", { name: "Warpath challenge" }),
-    ).toBeTruthy();
   });
 
   it("Warpath hidden: the same for warpath", () => {
@@ -871,20 +897,20 @@ describe("a mode a distribution hides", () => {
     h.maps = [handmade("m9", "Two Shores", { warpath: true })];
     vi.mocked(open).mockResolvedValue("/maps/two-shores.zip");
     show();
-    openMenu(/Import/);
+    openImport();
     await act(async () => {
-      fireEvent.click(screen.getByRole("menuitem", { name: "Map zip" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Import a map zip…" }),
+      );
     });
-    render(<>{h.drawers.at(-1)?.content}</>);
-    fireEvent.click(screen.getByRole("button", { name: "Open map" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open map" }));
     expect(address()).toBe("/operations?op=map%3Am9");
   });
 
-  it("both modes hidden: Import offers no map zip", () => {
+  it("both modes hidden: there is no Import button", () => {
     h.hidden = new Set(["conquest.list", "runlite.list"]);
     show();
-    openMenu(/Import/);
-    expect(screen.queryByRole("menuitem", { name: "Map zip" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Import" })).toBeNull();
   });
 
   it("a hidden mode's explanation is left off the empty page", () => {
@@ -922,32 +948,136 @@ describe("the starts that land on the page", () => {
     expect(screen.getByRole("menuitem", { name: "New conquest" })).toBeTruthy();
   });
 
-  it("?import with a conquest code opens the conquest importer with the code", () => {
+  it("?import opens the Import drawer with the code filled in and read", async () => {
     h.kind = "conquest";
     show("/operations?import=abc");
-    expect(h.drawers.at(-1)?.title).toBe("Import challenge");
+    expect(h.drawers.at(-1)?.title).toBe("Import");
     render(<>{h.drawers.at(-1)?.content}</>);
     expect(
-      screen.getByTestId("import-conquest").getAttribute("data-code"),
+      (await screen.findByTestId("import-conquest")).getAttribute("data-code"),
+    ).toBe("abc");
+    // The code is spent, so a reload does not import it again.
+    expect(address()).toBe("/operations");
+  });
+
+  it("?import with a warpath code opens the warpath importer", async () => {
+    h.kind = "warpath";
+    show("/operations?import=abc");
+    render(<>{h.drawers.at(-1)?.content}</>);
+    expect(
+      (await screen.findByTestId("import-warpath")).getAttribute("data-code"),
     ).toBe("abc");
   });
 
-  it("?import with a warpath code opens the warpath importer", () => {
-    h.kind = "warpath";
-    show("/operations?import=abc");
-    render(<>{h.drawers.at(-1)?.content}</>);
-    expect(screen.getByTestId("import-warpath").getAttribute("data-code")).toBe(
-      "abc",
-    );
-  });
-
-  it("?import for a hidden mode opens nothing and says so", async () => {
+  it("?import for a hidden mode opens the drawer and refuses the code there", async () => {
     h.kind = "warpath";
     h.hidden = new Set(["runlite.list"]);
     show("/operations?import=abc");
-    expect(h.drawers).toHaveLength(0);
-    await act(async () => {});
-    expect(h.notified[0]).toMatch(/not available here/);
+    render(<>{h.drawers.at(-1)?.content}</>);
+    expect(await screen.findByText(/does not offer Warpath/)).toBeTruthy();
+    expect(screen.queryByTestId("import-warpath")).toBeNull();
+  });
+
+  it("?import with ?hub records the hub item against the import, then selects the card", async () => {
+    h.kind = "conquest";
+    h.galaxies = [galaxy("g9", "Nine")];
+    show("/operations?import=abc&hub=item-1");
+    render(<>{h.drawers.at(-1)?.content}</>);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Finish conquest" }),
+    );
+    expect(h.recordHub).toHaveBeenCalledWith("item-1", ["g9"], "/conquest/g9");
+    expect(address()).toBe("/operations?op=conquest%3Ag9");
+  });
+});
+
+describe("the Import drawer", () => {
+  beforeEach(() => {
+    h.galaxies = [galaxy("g9", "Nine")];
+    h.runs = { r9: run("Kestrel Reach", "active") };
+  });
+
+  it("imports a conquest code and selects its card", async () => {
+    h.kind = "conquest";
+    show();
+    openImport();
+    await pasteCode("conquest-code");
+    expect(
+      screen.getByTestId("import-conquest").getAttribute("data-code"),
+    ).toBe("conquest-code");
+    fireEvent.click(screen.getByRole("button", { name: "Finish conquest" }));
+    expect(address()).toBe("/operations?op=conquest%3Ag9");
+    expect(stageTitle()).toBe("Nine");
+  });
+
+  it("imports a warpath code and selects its card", async () => {
+    h.kind = "warpath";
+    show();
+    openImport();
+    await pasteCode("warpath-code");
+    expect(screen.getByTestId("import-warpath").getAttribute("data-code")).toBe(
+      "warpath-code",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Finish warpath" }));
+    expect(address()).toBe("/operations?op=warpath%3Ar9");
+    expect(stageTitle()).toBe("Kestrel Reach");
+  });
+
+  it("cuts a line of text off the end of a shared code", async () => {
+    h.kind = "conquest";
+    show();
+    openImport();
+    await pasteCode("cbz1.abc\nShared from coilbox");
+    expect(
+      screen.getByTestId("import-conquest").getAttribute("data-code"),
+    ).toBe("cbz1.abc");
+  });
+
+  it.each([
+    ["conquest", "conquest.list", /does not offer Conquest/],
+    ["warpath", "runlite.list", /does not offer Warpath/],
+  ] as const)(
+    "refuses a %s code when that mode is hidden",
+    async (kind, hiddenId, message) => {
+      h.kind = kind;
+      h.hidden = new Set([hiddenId]);
+      show();
+      openImport();
+      await pasteCode("code");
+      expect(screen.getByText(message)).toBeTruthy();
+      expect(screen.queryByTestId(`import-${kind}`)).toBeNull();
+    },
+  );
+
+  it("refuses text that is not a code with the message it always had", async () => {
+    h.kind = null;
+    show();
+    openImport();
+    await pasteCode("hello");
+    expect(
+      screen.getByText("That challenge code is corrupted or incomplete."),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("import-conquest")).toBeNull();
+    expect(screen.queryByTestId("import-warpath")).toBeNull();
+  });
+
+  it("offers a challenge file and a map zip beside the code", () => {
+    show();
+    openImport();
+    expect(
+      screen.getByRole("button", { name: "Import from file…" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Import a map zip…" }),
+    ).toBeTruthy();
+  });
+
+  it("is one button, not a menu", () => {
+    show();
+    expect(screen.queryByRole("menuitem")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    expect(screen.queryByRole("menuitem")).toBeNull();
+    expect(h.drawers).toHaveLength(1);
   });
 });
 

@@ -1,5 +1,6 @@
 import { defineCommand } from "@picoframe/plugin-sdk";
 import type { Channel } from "@tauri-apps/api/core";
+import type { RunKind } from "./PlayProvider";
 
 /**
  * Typed bindings to the `coilbox-play` plugin: generate a Recoil/Spring start
@@ -315,6 +316,50 @@ export const playEngineOutput = defineCommand<
   Record<string, never>,
   { log: InfologTail | null }
 >("coilbox-play", "play_engine_output");
+
+/** One save a launched game made (issue #6377). */
+export interface SaveRecord {
+  path: string;
+  /** The file as it was when recorded. A record whose file has since changed is
+   * ignored. */
+  sizeBytes: number;
+  modifiedMs: number;
+  /** Game time at the save, in seconds. Absent when it cannot be worked out. */
+  seconds?: number;
+  /** The run id of the launch the match began with. */
+  matchId: string;
+  /** Of the launch the match began with. */
+  kind: RunKind;
+  screen: string;
+  title?: string;
+  /** The engine that wrote the save. */
+  engineVersion: string;
+}
+
+/**
+ * Record the saves a game made, from the log of the run that just exited. Rust
+ * reads the log and finds the files. Answers how many records it wrote.
+ */
+export const playRecordSaves = defineCommand<
+  {
+    runId: string;
+    dataDir: string;
+    startedMs: number;
+    kind: RunKind;
+    screen: string;
+    title?: string;
+    engineVersion: string;
+    /** The save a save run resumed. */
+    resumed?: string;
+  },
+  { recorded: number }
+>("coilbox-play", "play_record_saves");
+
+/** The recorded saves, less those whose file is gone. */
+export const playSaveRecords = defineCommand<
+  Record<string, never>,
+  { records: SaveRecord[] }
+>("coilbox-play", "play_save_records");
 
 /** The machine coilbox runs on, as far as the OS will say. */
 export interface SystemInfo {

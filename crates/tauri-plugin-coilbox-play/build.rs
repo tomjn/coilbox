@@ -19,6 +19,8 @@ const COMMANDS: &[&str] = &[
     "play_focus",
     "play_infolog",
     "play_engine_output",
+    "play_record_saves",
+    "play_save_records",
     "play_system_info",
     "play_oa_find",
     "play_oa_check",
