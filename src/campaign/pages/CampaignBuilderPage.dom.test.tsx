@@ -1344,7 +1344,14 @@ describe("a campaign's hand-made map", () => {
     await importIt();
 
     await screen.findByText("Replace the map?");
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    // The drawer listens for Escape from an effect that runs a render after
+    // its text appears, so a key pressed the moment the text shows can be lost.
+    // Press it until the drawer answers.
+    await vi.waitFor(() => {
+      const drawer = screen.queryByRole("dialog");
+      if (drawer) fireEvent.keyDown(drawer, { key: "Escape" });
+      expect(screen.queryByText("Replace the map?")).toBeNull();
+    });
 
     await screen.findByText("Editing this campaign", undefined, SLOW);
     expect(maps.importHandmadeMapFiles).toHaveBeenCalledTimes(1);
