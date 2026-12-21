@@ -20958,6 +20958,10 @@ msgstr "Προσαρμοσμένο"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Προσαρμοσμένα εφέ έκρηξης: το coilbox δεν μπορεί να σχεδιάσει ένα, αλλά η Δοκιμή μπορεί να ξεκινήσει πραγματική αψιμαχία για να το δείξει"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Custom map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -35579,10 +35583,6 @@ msgstr "Νέα ατάκα"
 #, fuzzy
 msgid "New login"
 msgstr "Νέα στοιχεία σύνδεσης"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

@@ -20958,6 +20958,10 @@ msgstr "Egendefinert"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Egendefinerte eksplosjonseffekter: coilbox kan ikke tegne en, men Test kan starte en ekte trefning for å vise den"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Custom map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -35579,10 +35583,6 @@ msgstr "Ny replikk"
 #, fuzzy
 msgid "New login"
 msgstr "Ny innlogging"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

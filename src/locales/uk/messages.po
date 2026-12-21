@@ -20954,6 +20954,10 @@ msgstr "Власний"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Власні ефекти вибуху: coilbox не може їх відрендерити, але «Тест» може запустити справжню сутичку, щоб показати їх"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Custom map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -35567,10 +35571,6 @@ msgstr "Нова репліка"
 #, fuzzy
 msgid "New login"
 msgstr "Нові дані входу"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy

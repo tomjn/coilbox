@@ -20954,6 +20954,10 @@ msgstr "Eigene"
 msgid "Custom explosion effects: coilbox cannot render one, but Test can launch a real skirmish to show it"
 msgstr "Eigene Explosionseffekte: coilbox kann sie nicht rendern, aber „Testen“ kann ein echtes Gefecht starten, um sie zu zeigen"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Custom map"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
 #: src/workshop/weaponSlots.ts
@@ -35567,10 +35571,6 @@ msgstr "Neue Zeile"
 #, fuzzy
 msgid "New login"
 msgstr "Neue Anmeldung"
-
-#: src/conquest/pages/ConquestListPage.tsx
-msgid "New map"
-msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy
