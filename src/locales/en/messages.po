@@ -4581,6 +4581,10 @@ msgstr "{name} is not attached."
 msgid "{name} is online"
 msgstr "{name} is online"
 
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is painted into the regions image, so it cannot be deleted here."
+msgstr "{name} is painted into the regions image, so it cannot be deleted here."
+
 #: src/campaign/selection.ts
 msgid "{name} is part of {campaign}, so it is played there."
 msgstr "{name} is part of {campaign}, so it is played there."
@@ -4588,6 +4592,14 @@ msgstr "{name} is part of {campaign}, so it is played there."
 #: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} is ready to play."
 msgstr "{name} is ready to play."
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the capital of {faction}. Move the capital to another location first."
+msgstr "{name} is the capital of {faction}. Move the capital to another location first."
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the last location on the map, and a map needs at least one."
+msgstr "{name} is the last location on the map, and a map needs at least one."
 
 #: src/campaign/units.ts
 msgid "{name} launches as a building: {gameName} has no movement class that suits it."
@@ -9578,6 +9590,10 @@ msgstr "Add its zip file again to get it back."
 msgid "Add line"
 msgstr "Add line"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Add location"
+msgstr "Add location"
+
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "Add login"
@@ -11403,6 +11419,7 @@ msgstr "Auto-update {name}"
 msgid "Autohost vote"
 msgstr "Autohost vote"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Automatic"
@@ -12271,6 +12288,10 @@ msgstr "Blue channel"
 msgid "blue giant"
 msgstr "blue giant"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blue giant"
+msgstr "Blue giant"
+
 #: src/container/names.ts
 msgid "blueprint"
 msgstr "blueprint"
@@ -12317,6 +12338,10 @@ msgstr "Blueprints of buildings you can put down anywhere. A blueprint has no ma
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Blur the main texture before compiling."
 msgstr "Blur the main texture before compiling."
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blurb"
+msgstr "Blurb"
 
 #: src/lego/animPresets.ts
 msgid "Bob height"
@@ -12625,6 +12650,10 @@ msgstr "Brought up to date in the unit definition:"
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "brown dwarf"
 msgstr "brown dwarf"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Brown dwarf"
+msgstr "Brown dwarf"
 
 #: src/mapconv/pages/components/PathField.tsx
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -17746,6 +17775,7 @@ msgstr "Delay between shots in a burst"
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -26751,6 +26781,8 @@ msgid "Local tweak-slot mod option"
 msgstr "Local tweak-slot mod option"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
@@ -28957,6 +28989,7 @@ msgstr "mysql program"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -33578,6 +33611,10 @@ msgstr "Orange"
 msgid "orange dwarf"
 msgstr "orange dwarf"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Orange dwarf"
+msgstr "Orange dwarf"
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 msgid "Orbit"
 msgstr "Orbit"
@@ -36749,9 +36786,17 @@ msgstr "red channel marks metal deposits"
 msgid "red dwarf"
 msgstr "red dwarf"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red dwarf"
+msgstr "Red dwarf"
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "red giant"
 msgstr "red giant"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red giant"
+msgstr "Red giant"
 
 #: src/content/unitFieldNotes.ts
 msgid "Red, green and blue from 0 to 1."
@@ -42211,6 +42256,10 @@ msgstr "Stands in for {original}, which is not available here."
 #: src/challenge/SubstitutedMapNote.tsx
 msgid "Stands in for {original}, which you now have."
 msgstr "Stands in for {original}, which you now have."
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Star class"
+msgstr "Star class"
 
 #: src/general/pages/AboutCoilbox.tsx
 msgid "Star on GitHub"
@@ -52229,6 +52278,10 @@ msgstr "White dots are where one team's start was set before one match. Numbered
 msgid "white dwarf"
 msgstr "white dwarf"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White dwarf"
+msgstr "White dwarf"
+
 #: src/lego/scriptMarks.ts
 msgid "white smoke"
 msgstr "white smoke"
@@ -52236,6 +52289,10 @@ msgstr "white smoke"
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "white star"
 msgstr "white star"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White star"
+msgstr "White star"
 
 #: src/multiplayer/battles/OaPorts.tsx
 msgid "Who needs to forward these ports"
@@ -52951,6 +53008,7 @@ msgstr "Wrote version {writtenVersion} to:"
 msgid "x"
 msgstr "x"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
@@ -52988,6 +53046,10 @@ msgstr "X: look at the side with no perspective ({side})"
 msgid "x{income} income"
 msgstr "x{income} income"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Y"
+msgstr "Y"
+
 #: src/workshop/pages/components/UnitScatterPlot.tsx
 msgid "Y axis"
 msgstr "Y axis"
@@ -53011,6 +53073,10 @@ msgstr "Yellow"
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "yellow star"
 msgstr "yellow star"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Yellow star"
+msgstr "Yellow star"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx

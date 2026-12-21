@@ -1,13 +1,26 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import { Maximize, ZoomIn, ZoomOut } from "lucide-react";
-import { type KeyboardEvent, useMemo, useRef } from "react";
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type Ref,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+} from "react";
 import { conquestMapUrl } from "@/lib/assetUrl";
-import { layerStyle } from "../../content/replayMapView/zoom";
+import { layerStyle, toMap } from "../../content/replayMapView/zoom";
 import { MAP_BUTTONS_ATTRIBUTE, useMapZoom } from "../../content/useMapZoom";
 import type { ResolvedManifest } from "../handmade/manifest";
 import type { HandmadeMapParts } from "../handmade/read";
 import { NEUTRAL } from "../model";
+import {
+  clampPoint,
+  isPaintedProvince,
+  locationPoint,
+  type Point,
+} from "./locations";
 
 /** The closest the stage zooms, as times the whole map. A starting value, to
  * judge on screen. */
@@ -22,8 +35,28 @@ const ARROW_PAN = 0.1;
 /** How many grid squares a starmap's plane has along its longer side. */
 const GRID_STEPS = 16;
 
+/** How far in pixels a press on a marker must move before it is a drag and not
+ * a click. A starting value, to judge on screen. */
+const DRAG_SLOP = 3;
+
 /** What is picked on the stage. Later tools add more kinds. */
 export type StageSelection = { kind: "location"; id: string } | null;
+
+/** The tools on the rail. */
+export type StageTool = "select" | "location";
+
+/** A location shown away from where the map has it, while it is dragged or
+ * moved with the arrow keys. */
+export interface StagePreview {
+  id: string;
+  pos: Point;
+}
+
+/** What the page can ask of the stage. */
+export interface StageHandle {
+  /** The map point in the middle of what the stage shows. */
+  center(): Point;
+}
 
 interface Marker {
   id: string;
@@ -31,6 +64,20 @@ interface Marker {
   x: number;
   y: number;
   color: string;
+  /** False for a province the paint fixes. */
+  movable: boolean;
+}
+
+/** What a press on a marker has done so far. */
+interface Drag {
+  id: string;
+  pointerId: number;
+  /** The location's point and the pointer's, in map units, when it began. */
+  from: Point;
+  origin: Point;
+  startClient: Point;
+  moved: boolean;
+  last: Point;
 }
 
 /**
@@ -45,6 +92,12 @@ export function MapStage({
   parts,
   selection,
   onSelect,
+  tool,
+  preview,
+  onPlace,
+  onPreview,
+  onMove,
+  stageRef,
 }: {
   id: string;
   manifest: ResolvedManifest;
@@ -52,6 +105,15 @@ export function MapStage({
   parts?: HandmadeMapParts;
   selection: StageSelection;
   onSelect: (selection: StageSelection) => void;
+  tool: StageTool;
+  preview: StagePreview | null;
+  /** The Location tool was clicked at this map point. */
+  onPlace: (at: Point) => void;
+  /** A marker is being dragged, or null when the drag was cancelled. */
+  onPreview: (next: StagePreview | null) => void;
+  /** A drag of a marker ended here. */
+  onMove: (id: string, at: Point) => void;
+  stageRef?: Ref<StageHandle>;
 }) {
   const { t } = useLingui();
   const { width, height } = manifest.size;
@@ -59,6 +121,25 @@ export function MapStage({
   const zoom = useMapZoom(ground, width / height, { maxZoom: STAGE_MAX_ZOOM });
   const space = manifest.kind === "space";
   const picture = manifest.files.picture;
+  const drag = useRef<Drag | null>(null);
+
+  /** The map point under a point on the screen. */
+  const mapPoint = (clientX: number, clientY: number): Point => {
+    const box = ground.current?.getBoundingClientRect();
+    const at = toMap(
+      zoom.view,
+      (clientX - (box?.left ?? 0)) / (box?.width || 1),
+      (clientY - (box?.top ?? 0)) / (box?.height || 1),
+    );
+    return [at.x * width, at.y * height];
+  };
+
+  useImperativeHandle(stageRef, () => ({
+    center: () => {
+      const at = toMap(zoom.view, 0.5, 0.5);
+      return clampPoint(manifest, [at.x * width, at.y * height]);
+    },
+  }));
 
   const drawn = useMemo(() => {
     const factionColor = new Map(manifest.factions.map((f) => [f.id, f.color]));
@@ -79,6 +160,7 @@ export function MapStage({
         x: pos[0],
         y: pos[1],
         color: colorOf(p.owner),
+        movable: !isPaintedProvince(manifest, p.id),
       });
     }
     for (const l of manifest.locations) {
@@ -88,7 +170,11 @@ export function MapStage({
         x: l.pos[0],
         y: l.pos[1],
         color: colorOf(l.owner),
+        movable: true,
       });
+    }
+    for (const m of markers) {
+      if (preview?.id === m.id) [m.x, m.y] = preview.pos;
     }
     const at = new Map(markers.map((m) => [m.id, m]));
     const kindOf = new Map<string, string>();
@@ -112,7 +198,7 @@ export function MapStage({
       })),
     );
     return { markers, lines, outlines };
-  }, [manifest, parts, space]);
+  }, [manifest, parts, space, preview]);
 
   const grid = useMemo(() => {
     if (!space) return [];
@@ -132,6 +218,62 @@ export function MapStage({
     }
     return lines;
   }, [space, width, height]);
+
+  const beginDrag = (event: PointerEvent<HTMLButtonElement>, m: Marker) => {
+    if (event.button !== 0 || tool !== "select") return;
+    onSelect({ kind: "location", id: m.id });
+    const from = locationPoint(manifest, m.id);
+    if (!m.movable || !from) return;
+    drag.current = {
+      id: m.id,
+      pointerId: event.pointerId,
+      from,
+      origin: mapPoint(event.clientX, event.clientY),
+      startClient: [event.clientX, event.clientY],
+      moved: false,
+      last: from,
+    };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // The drag still works while the pointer stays over the marker.
+    }
+  };
+
+  const moveDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || event.pointerId !== d.pointerId) return;
+    if (
+      !d.moved &&
+      Math.hypot(
+        event.clientX - d.startClient[0],
+        event.clientY - d.startClient[1],
+      ) < DRAG_SLOP
+    ) {
+      return;
+    }
+    d.moved = true;
+    const now = mapPoint(event.clientX, event.clientY);
+    d.last = clampPoint(manifest, [
+      d.from[0] + now[0] - d.origin[0],
+      d.from[1] + now[1] - d.origin[1],
+    ]);
+    onPreview({ id: d.id, pos: d.last });
+  };
+
+  const endDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || event.pointerId !== d.pointerId) return;
+    drag.current = null;
+    if (d.moved) onMove(d.id, d.last);
+  };
+
+  const cancelDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || event.pointerId !== d.pointerId) return;
+    drag.current = null;
+    if (d.moved) onPreview(null);
+  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -161,10 +303,17 @@ export function MapStage({
       role="application"
       aria-label={t`Map`}
       onKeyDown={onKeyDown}
-      onClick={() => onSelect(null)}
+      onClick={(event) =>
+        tool === "location"
+          ? onPlace(
+              clampPoint(manifest, mapPoint(event.clientX, event.clientY)),
+            )
+          : onSelect(null)
+      }
       className={cn(
         "relative min-h-0 flex-1 overflow-hidden rounded-md border border-border/50 bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring",
         zoom.groundClass,
+        tool === "location" && "cursor-crosshair",
       )}
     >
       <div className="absolute" style={layerStyle(zoom.view)}>
@@ -235,6 +384,10 @@ export function MapStage({
               type="button"
               {...{ [MAP_BUTTONS_ATTRIBUTE]: "" }}
               aria-pressed={selected}
+              onPointerDown={(event) => beginDrag(event, m)}
+              onPointerMove={moveDrag}
+              onPointerUp={endDrag}
+              onPointerCancel={cancelDrag}
               onClick={(event) => {
                 event.stopPropagation();
                 onSelect({ kind: "location", id: m.id });

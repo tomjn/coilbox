@@ -15,7 +15,7 @@ import {
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HandmadeMapItem } from "../bindings";
-import { manifestToJson } from "../handmade/manifest";
+import { manifestToJson, type ResolvedManifest } from "../handmade/manifest";
 import { mapSize, startingManifest } from "./newMap";
 
 const h = vi.hoisted(() => ({
@@ -336,5 +336,239 @@ describe("editing a map", () => {
       }),
     );
     expect(h.refreshMaps).toHaveBeenCalled();
+  });
+});
+
+describe("locations", () => {
+  /** The stage fills a 1000 by 1000 box, so a pixel is 1.024 map units on a
+   * starmap, which is 1024 units across. */
+  const PIXEL = 1.024;
+  let box: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    box = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 1000,
+      bottom: 1000,
+      width: 1000,
+      height: 1000,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+  });
+  afterEach(() => box.mockRestore());
+
+  /** A starmap with its capital and one more star, opened in the editor. */
+  async function openTwoStars() {
+    const two: ResolvedManifest = {
+      ...STARMAP,
+      locations: [
+        ...STARMAP.locations,
+        { id: "loc-2", name: "Location 2", pos: [200, 200] },
+      ],
+    };
+    h.items = [folder(manifestToJson(two))];
+    renderAt("/map-editor/deep");
+    await screen.findByRole("button", { name: "Location 2" });
+  }
+  const stage = () => screen.getByRole("application", { name: "Map" });
+  const marker = (name: string) => screen.getByRole("button", { name });
+  const savedStars = () => lastSaved().locations as Location[];
+  type Location = { id: string; name: string; pos: [number, number] };
+
+  it("places locations with the tool, which stays on until Escape", async () => {
+    renderAt("/map-editor/deep");
+    await screen.findByRole("button", { name: "Location 1" });
+    fireEvent.click(screen.getByRole("radio", { name: "Location" }));
+    fireEvent.click(stage(), { clientX: 250, clientY: 500 });
+    fireEvent.click(stage(), { clientX: 500, clientY: 250 });
+    await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+    expect(savedStars().map((l) => [l.id, l.name, l.pos])).toEqual([
+      ["loc-1", "Location 1", [512, 512]],
+      ["loc-2", "Location 2", [256, 512]],
+      ["loc-3", "Location 3", [512, 256]],
+    ]);
+    expect(marker("Location 3").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(
+      screen
+        .getByRole("radio", { name: "Select" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+  });
+
+  it("moves a marker with the pointer and saves once on release", async () => {
+    await openTwoStars();
+    const star = marker("Location 2");
+    const press = { pointerId: 1, button: 0 };
+    fireEvent.pointerDown(star, { ...press, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(star, { ...press, clientX: 150, clientY: 100 });
+    fireEvent.pointerMove(star, { ...press, clientX: 200, clientY: 150 });
+    expect(star.style.left).toBe(`${((200 + 100 * PIXEL) / 1024) * 100}%`);
+    expect(h.save).not.toHaveBeenCalled();
+    fireEvent.pointerUp(star, { ...press, clientX: 200, clientY: 150 });
+    await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+    expect(savedStars().find((l) => l.id === "loc-2")?.pos).toEqual([
+      302.4, 251.2,
+    ]);
+  });
+
+  it("moves the selected location with the arrow keys and saves on key up", async () => {
+    await openTwoStars();
+    fireEvent.click(marker("Location 2"));
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    fireEvent.keyDown(document.body, { key: "ArrowDown", shiftKey: true });
+    expect(h.save).not.toHaveBeenCalled();
+    fireEvent.keyUp(document.body, { key: "ArrowDown" });
+    await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+    expect(savedStars().find((l) => l.id === "loc-2")?.pos).toEqual([202, 210]);
+  });
+
+  it("renames a location on blur and keeps its id", async () => {
+    await openTwoStars();
+    fireEvent.click(marker("Location 2"));
+    const name = screen.getByRole("textbox", { name: "Name" });
+    fireEvent.change(name, { target: { value: "Sirius" } });
+    expect(h.save).not.toHaveBeenCalled();
+    fireEvent.blur(name);
+    await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+    expect(savedStars().find((l) => l.id === "loc-2")?.name).toBe("Sirius");
+    expect(marker("Sirius")).toBeTruthy();
+  });
+
+  it("puts the old name back when the new one is empty", async () => {
+    await openTwoStars();
+    fireEvent.click(marker("Location 2"));
+    const name = screen.getByRole("textbox", {
+      name: "Name",
+    }) as HTMLInputElement;
+    fireEvent.change(name, { target: { value: "" } });
+    fireEvent.blur(name);
+    await waitFor(() => expect(name.value).toBe("Location 2"));
+    expect(h.save).not.toHaveBeenCalled();
+  });
+
+  it("deletes a location with the Delete key, and undo brings it back", async () => {
+    await openTwoStars();
+    fireEvent.click(marker("Location 2"));
+    fireEvent.keyDown(document.body, { key: "Delete" });
+    expect(screen.queryByRole("button", { name: "Location 2" })).toBeNull();
+    await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+    expect(savedStars().map((l) => l.id)).toEqual(["loc-1"]);
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(marker("Location 2")).toBeTruthy();
+    await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+  });
+
+  it("deletes a location with the Delete button", async () => {
+    await openTwoStars();
+    fireEvent.click(marker("Location 2"));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(screen.queryByRole("button", { name: "Location 2" })).toBeNull();
+  });
+
+  it("refuses to delete a capital and says which faction it leads", async () => {
+    await openTwoStars();
+    fireEvent.click(marker("Location 1"));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(
+      await screen.findByText(
+        /Location 1 is the capital of Player\. Move the capital/,
+      ),
+    ).toBeTruthy();
+    expect(marker("Location 1")).toBeTruthy();
+    expect(h.save).not.toHaveBeenCalled();
+  });
+
+  describe("on a land map with painted regions", () => {
+    async function openPainted() {
+      const land = startingManifest({
+        id: "deep",
+        name: "Deep",
+        game: "TG",
+        kind: "land",
+        picture: "picture.png",
+        size: mapSize("land", { width: 2000, height: 1000 }),
+      });
+      const { regions: _regions, ...rest } = land;
+      const painted: ResolvedManifest = {
+        ...rest,
+        files: { picture: "picture.png", provinces: "provinces.png" },
+        provinces: [
+          {
+            id: "north",
+            name: "North",
+            color: "#ff0000",
+            owner: "player",
+            capital: true,
+          },
+          { id: "south", name: "South", color: "#00ff00" },
+        ],
+      };
+      h.items = [folder(manifestToJson(painted))];
+      const node = (id: string, pos: [number, number]) => ({
+        id,
+        pos,
+        name: id,
+        owner: "neutral",
+      });
+      h.forEditing.mockResolvedValue({
+        parts: {
+          nodes: [node("north", [300, 200]), node("south", [700, 300])],
+          links: [],
+          blockedBorders: [],
+          errors: [],
+          warnings: [],
+        },
+      });
+      renderAt("/map-editor/deep");
+      await screen.findByRole("button", { name: "South" });
+    }
+
+    it("offers a painted province only a name and a blurb", async () => {
+      await openPainted();
+      fireEvent.click(marker("South"));
+      expect(screen.getByRole("textbox", { name: "Name" })).toBeTruthy();
+      expect(screen.getByRole("textbox", { name: "Blurb" })).toBeTruthy();
+      expect(screen.queryByRole("spinbutton")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+      const press = { pointerId: 1, button: 0 };
+      fireEvent.pointerDown(marker("South"), {
+        ...press,
+        clientX: 10,
+        clientY: 10,
+      });
+      fireEvent.pointerMove(marker("South"), {
+        ...press,
+        clientX: 90,
+        clientY: 90,
+      });
+      fireEvent.pointerUp(marker("South"), {
+        ...press,
+        clientX: 90,
+        clientY: 90,
+      });
+      fireEvent.keyDown(document.body, { key: "Delete" });
+      expect(h.save).not.toHaveBeenCalled();
+      expect(marker("South")).toBeTruthy();
+    });
+
+    it("adds a point location with the tool", async () => {
+      await openPainted();
+      fireEvent.click(screen.getByRole("radio", { name: "Location" }));
+      fireEvent.click(stage(), { clientX: 500, clientY: 500 });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      const saved = lastSaved();
+      expect(saved.provinces).toHaveLength(2);
+      expect(saved.locations).toHaveLength(1);
+      expect(saved.locations[0]).toMatchObject({
+        id: "loc-1",
+        name: "Location 1",
+        pos: [512, 256],
+      });
+      expect(screen.getByRole("spinbutton", { name: "X" })).toBeTruthy();
+    });
   });
 });

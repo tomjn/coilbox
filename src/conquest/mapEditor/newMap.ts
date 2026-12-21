@@ -23,7 +23,7 @@ export function newMapId(name: string, taken: Iterable<string>): string {
 
 /** Map units are arbitrary, so three decimals is finer than any picture. The
  * reader rounds positions the same way. */
-const round = (v: number) => Math.round(v * 1000) / 1000;
+export const round = (v: number) => Math.round(v * 1000) / 1000;
 
 /**
  * The size of a map in map units. A starmap is square. A land map's longer
