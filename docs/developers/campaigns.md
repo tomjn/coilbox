@@ -351,7 +351,7 @@ The map is either generated from a few settings, or a [hand-made map](hand-made-
 3. Change the fields until you like the map. Each change draws it again.
 4. Select **Reroll** for another map with the same settings.
 
-The fields are the ones the Conquest wizard has.
+The fields are the ones New operation has for a conquest.
 
 | Field | What it does |
 | --- | --- |
@@ -464,9 +464,9 @@ A bundled map or a map a game carries is not in the export. Ship it beside the c
 
 - In the same game archive, under `coilbox/maps/`. See [Inside a game archive](hand-made-maps.md#inside-a-game-archive). The map's `game.shortname` must be that game's.
 - In the same distribution, under `.coilbox/galaxies/`. See [Bundled with a distribution](hand-made-maps.md#bundled-with-a-distribution).
-- As a zip the player imports with Import map on the Conquest page. See [As a zip](hand-made-maps.md#as-a-zip).
+- As a zip the player imports on Operations, with Import and then Import a map zip. See [As a zip](hand-made-maps.md#as-a-zip).
 
-A player without the map gets the campaign as a list. A notice above the missions names the map and says to import it on the Conquest page. The campaign plays as normal, and the map appears once the player has it.
+A player without the map gets the campaign as a list. A notice above the missions names the map and links to Operations, where the player imports it. The campaign plays as normal, and the map appears once the player has it.
 
 A generated map with a style the player's coilbox cannot build is shown the same way, with a notice that this version of coilbox cannot draw the map.
 
@@ -585,7 +585,7 @@ An import records when it happened and which version the file held, in the campa
 
 A [campaign inside a game](#ship-a-campaign-inside-your-game) can name files in its Markdown briefings. Export puts those pictures into the file under `briefingFiles`, keyed by the name the briefing uses. It names the files it left out, including the campaign's audio and video. Duplicate copies all of them, audio and video included.
 
-A campaign on a [hand-made map](#use-a-hand-made-map) you made or imported carries that map. Export puts the map's `map.json` and every file it uses into the file under `mapFiles`. A bundled map or a map a game carries is not put in, because it reaches the player with the distribution or the game. A map the reader reports an error on, or one larger than Import map takes, is left out, and the export says so.
+A campaign on a [hand-made map](#use-a-hand-made-map) you made or imported carries that map. Export puts the map's `map.json` and every file it uses into the file under `mapFiles`. A bundled map or a map a game carries is not put in, because it reaches the player with the distribution or the game. A map the reader reports an error on, or one larger than a map zip import takes, is left out, and the export says so.
 
 Import installs the carried map before it adds the campaign. If the player already has a map with the same id:
 

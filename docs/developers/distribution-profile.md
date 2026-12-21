@@ -345,9 +345,9 @@ Hides top-level navigation items (sidebar + welcome launcher) by id, and makes t
 | `library.games`      | Library > Games       |
 | `content.setupPacks` | Coilbox hub's "Share a pack" button |
 | `multiplayer.stats`  | Records > Player stats |
-| `conquest.list`      | Play > Conquest       |
-| `conquest.mapEditor` | The map editor, with the Conquest page's Custom map and edit buttons, and the campaign builder's Custom map and Edit map buttons |
-| `runlite.list`       | Play > Warpath        |
+| `conquest.list`      | Conquest inside Play > Operations. See [Hide a mode](#hide-a-mode) |
+| `conquest.mapEditor` | The map editor, with Draw a map on New operation, Edit map on a map's card on Operations, and the campaign builder's Custom map and Edit map buttons |
+| `runlite.list`       | Warpath inside Play > Operations. See [Hide a mode](#hide-a-mode) |
 | `career.overview`    | Records > Career      |
 | `campaign.builder`   | Campaign builder > Builder |
 | `analytics.matchStats` | The match statistics on a replay's page (the chart, build orders and recorded events, and the roster's totals and APM), the Replays page figures and the player dossier's match figures |
@@ -358,6 +358,17 @@ Hides top-level navigation items (sidebar + welcome launcher) by id, and makes t
 ```json
 { "version": 1, "hide": ["library.games", "library.rapid"] }
 ```
+
+#### Hide a mode
+
+Conquest and Warpath share one page, Operations, so each id hides its mode inside that page rather than a sidebar item.
+
+- `conquest.list` takes away every conquest card, the Conquest filter, and Conquest on New operation. A hand-made map that cannot be played in Warpath has no card, and the other maps' cards have no Start conquest. A conquest's own page at `#/operations/conquest/:id` sends the player to Home.
+- `runlite.list` does the same for Warpath: no run cards, no Warpath filter, no Warpath on New operation and no Start warpath on a map's card. `#/operations/warpath/:runId` sends the player to Home.
+- With one of the two hidden, New operation does not ask for a mode. An Import code for the hidden mode is refused with a message.
+- With both hidden, Play > Operations leaves the sidebar, Home has no Operations card, and `#/operations` and `#/operations/new` send the player to Home.
+
+`operations.list` is not on the list. Hide both modes to hide the page.
 
 > The four `analytics.*` ids hide parts of a page, not nav items, so a distribution can switch the replay analytics off piece by piece. `analytics.run` is separate from the rest because it is the only part that costs anything: it spends CPU time running the engine over a replay. All four work today. [Where a replay's numbers come from](../reference/replay-data-sources.md) says what each part of the replay analytics shows.
 
@@ -735,7 +746,7 @@ The `cards` entry takes an `art` map from tool id to a picture:
 
 - A [file reference](#file-references) wins that card outright. Only `@.coilbox/` names a file, so a bare `art/warpath.png` is rejected.
 - `false` gives the icon-only card, an icon beside a label with no picture.
-- A tool you do not list is untouched and walks the rest of the resolution chain: art from the player's own install (a last-played minimap, a campaign panorama, a game's loading art), then a bundled illustration, then a pattern generated from the tool id and your accent colour. The last of those always succeeds, so no card is ever blank and you never have to fill the map in.
+- A tool you do not list is untouched and walks the rest of the resolution chain: art from the player's own install (a last-played minimap, a campaign panorama, the picture of the operation played most recently, a game's loading art), then a bundled illustration, then a pattern generated from the tool id and your accent colour. The last of those always succeeds, so no card is ever blank and you never have to fill the map in.
 
 Tool ids are the nav ids in [routes.md](../reference/routes.md), the same ids [`hide`](#hide-string) uses. Operations is `operations.list` and Singleplayer is `play.skirmish`, so check the table rather than guessing from the label. A profile that set art for `conquest.list` or `runlite.list` keeps it on the Operations card, unless it also sets `operations.list`. The Conquest entry is used before the Warpath one.
 
@@ -1393,7 +1404,7 @@ Hides the four generated map styles (Galaxy, Theatre, Cities and Territories), s
 { "version": 1, "onlyOwnMaps": true }
 ```
 
-With the key set to `true`, the Generate a map drawer in Conquest does not offer a game that has a hand-made map, and the Warpath setup offers only the hand-made maps for the game picked. The key applies to every game the distribution offers. Use [`gameFilter`](#gamefilter-object) to narrow the games.
+With the key set to `true`, New operation does not offer Generate a world for a game that has a hand-made map, in Conquest or in Warpath. The player picks one of the game's maps under Play a map. The key applies to every game the distribution offers. Use [`gameFilter`](#gamefilter-object) to narrow the games.
 
 The generated styles stay for a game with no hand-made map to offer, whether the map is bundled, carried in the game archive or imported by the player. In Warpath only a map with a start and a goal counts. A player is never left with nothing to pick.
 
@@ -1422,7 +1433,7 @@ A distribution can bundle a [hand-made map](hand-made-maps.md). Put the map fold
 - Any folder directly inside `galaxies/` that holds a `map.json` is a map. The folder can have any name.
 - A bundled map is read-only. A player cannot replace it or remove it, and cannot import a map with the same id.
 - If a player already imported a map with the same id, the bundled map is the one coilbox lists.
-- The Conquest page lists it with a Bundled label, and Warpath offers it when its manifest has a `warpath` start and goal.
+- Operations shows it as a card with a Bundled label. It can be played in Warpath when its manifest has a `warpath` start and goal.
 
 A game can also carry maps in its game archive, under `coilbox/maps/`. See [Ship a map](hand-made-maps.md#ship-a-map).
 

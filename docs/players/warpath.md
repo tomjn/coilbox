@@ -2,24 +2,26 @@
 
 **Warpath** is a single-player mode built on the same battles as [Galactic conquest](conquest.md). You cross a map once and cannot go back. Along the way you fight AI skirmishes, take events, pick rewards and shop, and what you unlock lasts for that run only. A run ends when you beat the boss or your health runs out, and then you start a fresh one. Winning or dying unlocks options for future runs. A run and a conquest share no save.
 
-Runs are under **Warpath** in the Play group of the sidebar. You can start one for any installed game with skirmish AIs.
+Each run is a card on [Operations](operations.md), which you open from Play > Operations in the sidebar. You can start one for any installed game with skirmish AIs.
 
 ## Start a run
 
-**Warpath > New warpath** opens the setup form, and **Begin warpath** starts the run. Everything the run contains is deterministic from the **seed**, so a good run can be rerolled or replayed by its seed.
+On Operations, select New operation and choose **Warpath**. Choose **Generate a world** for a generated map, or **Play a map** for one of the game's hand-made maps. The map you will cross shows beside the options, and **Begin warpath** starts the run and opens it. Everything the run contains is deterministic from the **seed**, so a good run can be rerolled or replayed by its seed.
 
 | Option | What it does |
 | --- | --- |
-| **Game** | Which installed game the battles use. |
+| **Game** | Which installed game the battles use. Not asked when only one qualifies. |
 | **Faction / side** | The in-game side your commander plays (also the build tree the run unlocks). |
 | **Loadout** | A starting doctrine that pre-unlocks one of your commander's build branches. Only the default is available until you unlock more (see [Meta-progression](#what-carries-over-between-runs)). |
 | **Length** | Quick / Standard / Long — how many columns the map has. On a Cities or Territories run the map decides the length, so this sets how many locations the generated map has. |
 | **Difficulty** | 1–5. Scales enemy count and handicap and lowers your starting health. |
 | **Map style** | **Galaxy** (a 3D starfield) and **Theatre** (a flat tactical chart) draw the run in columns. **Cities** and **Territories** generate a land map and the run crosses it from one side to the other, location by location. The seed picks the shape of the land: one continent, a coast, two continents, an archipelago, an inland sea or landlocked land with lakes. Pick one of the last three for a terrestrial game where a galaxy of stars makes no sense. |
-| **Planet** | Cities and Territories only. Which world the land is on: Temperate, Desert, Ice, Red, Moon, Volcanic or Acid. It decides the ground, the sea, the settlements and the place names, as it does in [Conquest](conquest.md#planets). **Surprise me** picks one from the seed. The Warpath list shows the planet under the run. |
+| **Planet** | Cities and Territories only. Which world the land is on: Temperate, Desert, Ice, Red, Moon, Volcanic or Acid. It decides the ground, the sea, the settlements and the place names, as it does in [Conquest](conquest.md#planets). **Surprise me** picks one from the seed. When you select the run on Operations, its planet shows under the title. |
 | **World** | Cities and Territories only. **Flat map** or **Globe**, which draws the same land as one region of a planet. See [Warpath on a land map](#warpath-on-a-land-map). |
 | **Ascension** | An extra difficulty tier on top, unlocked by winning (hidden until you have one). |
-| **Seed** | The number the whole run is rolled from. Reroll for a new run. |
+| **Seed** | The number the whole run is rolled from. **Reroll seed** for a new run. |
+| **Side trips to every town** | Cities, Territories and hand-made maps only, under **More options**. On, every location you can reach is part of the run, and you may step along any road to one you have not visited, so long as you can still reach the goal. Off, only the locations on a route forward are part of it. |
+| **Units from the builder** | Under **More options**. Units you made in the unit builder for this game that the run begins with. Shows only when you have some. |
 
 ## How a run plays
 
@@ -30,7 +32,7 @@ A run is a forward-only graph of columns. You occupy one node; once it's resolve
 - **Event** — a text card with choices that mutate run state (gain a perk, trade health, take salvage). No battle.
 - **Shop** — spend Salvage on unlocks and perks, and rest to repair health.
 
-Coilbox reads the replay to detect each battle's result (or asks, if it can't). The health pool also buffers that ambiguity — a mis-read result costs some health, not the whole run. The run saves after every node, so you can leave and resume from **Warpath**.
+Coilbox reads the replay to detect each battle's result (or asks, if it can't). The health pool also buffers that ambiguity — a mis-read result costs some health, not the whole run. The run saves after every node, so you can leave and carry on from its card on [Operations](operations.md) with **Continue**.
 
 ## Unlocks and perks
 
@@ -60,7 +62,7 @@ On a Cities or Territories map the run crosses land from a start location to a g
 
 A generated map always offers a choice of route. The seed picks the start and goal among the furthest pairs, takes the pair that gives the most choice, and builds the next map from the seed if a map has none.
 
-A hand-made map shows in **Map style** as "Title (hand-made map)" when its author marked a start and a goal for Warpath. Its author also sets where the run starts and ends and what some locations are. A hand-made run is drawn in the Theatre style and has no **Length** choice, because the map decides both.
+A hand-made map is offered under **Play a map** on New operation when its author marked a start and a goal for Warpath. Its card on Operations then has a **Start warpath** button too. Its author also sets where the run starts and ends and what some locations are. A hand-made run is drawn in the Theatre style and has no **Length** or **Map style** choice, because the map decides both.
 
 A location the author gave a battle fights that battle. Its map, enemy count, AI, handicap, start positions, mod options and disabled units replace the generated ones where the author set them. A location with a scenario plays it as its author set it up, without your unit limit or perks. See [Warpath markings](../developers/hand-made-maps.md#warpath-markings) for the author's side.
 

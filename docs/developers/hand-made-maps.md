@@ -831,7 +831,7 @@ These are warnings. The map still loads. On a flat map it uses a short fading ed
 
 ### Problems with an installed map
 
-These come from the Conquest page, the import and the game archive reader.
+These come from Operations, the import and the game archive reader.
 
 | Message | What it means | What to do |
 | --- | --- | --- |
@@ -839,7 +839,7 @@ These come from the Conquest page, the import and the game archive reader.
 | `No hand-made map with the id "ID" is installed, and no installed game carries one. A game update may have removed it.` | Coilbox was asked for a map it does not have. | Bundle or import the map, or update the game. |
 | `The game "GAME" carries a map with the id "ID", and a map a game carries cannot be replaced. Change the id in map.json and import it again.` | You imported a zip whose id a game archive already uses. | Give your map another `id`. |
 | `A map with the id "ID" ships with this copy of coilbox and cannot be replaced.` | You imported a zip whose id a bundled map uses. | Give your map another `id`. |
-| `The map was installed as "ID" but could not be read back, and taking it out again failed. Remove it from the Conquest page. DETAIL` | The import copied the map and could not read it. | Remove the map from the Conquest page, then import it again. |
+| `The map was installed as "ID" but could not be read back, and taking it out again failed. Remove it from the Conquest page. DETAIL` | The import copied the map and could not read it. | Select the map's card on Operations and select Remove, then import it again. |
 | `map.json: the game shortname "NAME" is not "NAME", the shortname of the game that carries the map.` | A map in a game archive names another game. | Set `game.shortname` to the game's own shortname. |
 | `"FILE" is in the game archive, but WHY` | The reader could not read a file from the game archive. See [Inside a game archive](#inside-a-game-archive). | Follow WHY. |
 | `coilbox/maps/index.json is not valid JSON, so its settings are not used.` | The game archive's settings file is not JSON. | Fix the JSON. |
@@ -884,7 +884,7 @@ Put the map folder inside `.coilbox/galaxies/` beside the app. See [Distribution
 ```
 
 - Any folder directly inside `galaxies/` that holds a `map.json` is a map.
-- The Conquest page lists it with a Bundled label. In Warpath it is offered when it has a `warpath` start and goal.
+- Operations shows it as a card with a Bundled label. It can be played in Warpath when it has a `warpath` start and goal.
 - A bundled map is read-only. A player cannot replace it or remove it.
 - A player cannot import a zip whose map has the same id as a bundled map.
 
@@ -892,9 +892,9 @@ Put the map folder inside `.coilbox/galaxies/` beside the app. See [Distribution
 
 Zip the map folder. `map.json` must be at the top level of the zip, or every file must be inside one folder that holds `map.json`.
 
-Coilbox can write the zip for an imported map, or one made in the [map editor](map-editor.md#share-a-map). Use Export in the editor's header, or the Export as a zip button on the map's card on the Conquest page. The zip holds `map.json` and the files it names, with the extra files of each `.gltf` model. A map the reader reports an error on is not exported.
+Coilbox can write the zip for an imported map, or one made in the [map editor](map-editor.md#share-a-map). Use Export in the editor's header, or select the map's card on Operations and select Export. The zip holds `map.json` and the files it names, with the extra files of each `.gltf` model. A map the reader reports an error on is not exported.
 
-A player imports it with Import map on the Conquest page. Coilbox unpacks the zip to a temporary folder and runs the reader on it. It installs the map only when the reader accepts it. A refused zip leaves nothing behind and does not change a map that is already installed. If a map with the same id is installed, the player is asked whether to replace it. A conquest in progress on it is kept.
+A player imports it on Operations: Import, then Import a map zip. Coilbox unpacks the zip to a temporary folder and runs the reader on it. It installs the map only when the reader accepts it. A refused zip leaves nothing behind and does not change a map that is already installed. If a map with the same id is installed, the player is asked whether to replace it. A conquest in progress on it is kept.
 
 The import keeps files of these types: `.json`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.gltf`, `.glb` and `.bin`.
 
@@ -952,6 +952,6 @@ A game that wants only its own maps can say so in `coilbox/maps/index.json`.
 { "onlyOwnMaps": true }
 ```
 
-With the flag set, the Generate a map drawer does not offer that game, and the Warpath setup offers only its maps. If the game carries no map that can be listed, or in Warpath no map with a start and a goal, the generated styles stay, so a broken archive never leaves a player with nothing.
+With the flag set, New operation does not offer Generate a world for that game, in Conquest or in Warpath. The player picks one of the game's maps under Play a map. If the game carries no map that can be listed, or in Warpath no map with a start and a goal, the generated styles stay, so a broken archive never leaves a player with nothing.
 
 A distribution profile has the same switch, `onlyOwnMaps` in `profile.json`. It applies to every game the distribution offers, so a distribution built for one game needs nothing more. Either the profile or the game archive is enough to hide the styles. The same fallback applies. A game with no hand-made map to offer, whether bundled, from its archive or imported, keeps the generated styles. See [`onlyOwnMaps`](distribution-profile.md#onlyownmaps-boolean).

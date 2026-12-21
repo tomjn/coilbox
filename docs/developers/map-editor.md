@@ -6,13 +6,17 @@ What the editor makes is a [hand-made map](hand-made-maps.md): a folder with a `
 
 ## Make a map
 
-1. Open the Conquest page and select Custom map.
-2. Type a Name. The map's id is made from it, with a number added if another map already has that id.
-3. Choose the Game the map is for.
-4. Choose the Kind: Land map or Starmap.
-5. For a land map, choose a Picture. It can be a PNG or a JPEG.
-6. For a land map, you can also choose a Height image, which gives the map 3D terrain. It can be a PNG, a JPEG or a WebP. Without one the land is flat.
-7. Select Create. The editor opens on the new map.
+1. Open Play > Operations in the sidebar and select New operation.
+2. If you are asked, choose the game and the mode, Conquest or Warpath.
+3. Under Map, select Draw a map. A drawer opens.
+4. Type a Name. The map's id is made from it, with a number added if another map already has that id.
+5. Choose the Game the map is for.
+6. Choose the Kind: Land map or Starmap.
+7. For a land map, choose a Picture. It can be a PNG or a JPEG.
+8. For a land map, you can also choose a Height image, which gives the map 3D terrain. It can be a PNG, a JPEG or a WebP. Without one the land is flat.
+9. Select Create. The editor opens on the new map.
+
+The back link at the top of the editor takes you to Operations with your map's card selected. A map opened from the campaign builder goes back to the builder.
 
 A starmap needs no picture. Its stars sit on a dark plane.
 
@@ -203,13 +207,13 @@ A map with a problem cannot be played or exported until it is fixed. Export in t
 
 ## Share a map
 
-Export in the editor's header writes the map as a zip. An imported map's card on the Conquest page has an Export as a zip button too. On a map with a problem, that button lists the problems in place of exporting.
+Export in the editor's header writes the map as a zip. On Operations, a map you made or imported has an Export button when you select its card. On a map with a problem, that button lists the problems in place of exporting.
 
-The zip holds `map.json` and every file the map uses. It is the zip Import map on the Conquest page takes.
+The zip holds `map.json` and every file the map uses. It is the zip that Import on Operations takes, through Import a map zip.
 
 A map reaches players in three ways:
 
-- as the zip, which a player imports with Import map
+- as the zip, which a player imports from Import on Operations
 - bundled with a distribution
 - inside a game archive
 
@@ -219,9 +223,9 @@ A campaign export carries its map, so a campaign on a map you made needs nothing
 
 ## Open a map again
 
-A map you made or imported has an Edit this map button on its card on the Conquest page. In the campaign builder's Map section, Edit map opens the campaign's map.
+On Operations, select the card of a map you made or imported. Edit map opens it in the editor. Your maps narrows the cards to these maps. In the campaign builder's Map section, Edit map opens the campaign's map.
 
-A bundled map and a map a game carries have no edit button. They come from a distribution or a game and cannot be changed in coilbox.
+A bundled map and a map a game carries have no Edit map button. They come from a distribution or a game and cannot be changed in coilbox.
 
 If coilbox cannot read the map's `map.json` at all, the editor lists why and has nothing to edit. Fix the file by hand, using [Error messages](hand-made-maps.md#error-messages).
 
