@@ -113,15 +113,60 @@ The page remembers your setup, so it is still there next time you open coilbox. 
 
 ## Load a saved game
 
-You save a game from inside the game, not from coilbox. Type /save and a name into the game's chat box, for example /save mybase.
+You save a game from inside the game, not from coilbox. There are two ways:
 
-To carry on from a save:
+- Press Ctrl+Shift+F8 in the game. This works once you have added the save key, see below. Each save is named after the map, the date and the time, so a new save never replaces an old one.
+- Type /save and a name into the game's chat box, for example /save mybase. This works in any game.
+
+### Add the save key
+
+Most games do nothing when you press Ctrl+Shift+F8. Coilbox has a small widget that makes the key save the game.
 
 1. Open Play > Save games in the sidebar.
-2. The page lists the saves of your preferred engine. If you played on another engine, make that one your preferred engine in Settings, then Library > Engines. See [Engines](library.md#engines).
-3. Find the save. Each one shows the map, the date it was saved and the game. Use the filter box and the sort list to find it in a long list.
-4. Select Resume.
+2. Select Add save keybind Ctrl + Shift + F8. It is at the top of the page, or under the other buttons when you have no saves yet.
 
-The game opens where you left it. If you just saved a game and it is not in the list, select Rescan.
+The widget goes into the content folder of your preferred engine. A game that does not load widgets you add yourself will not load it either. In that game, use /save.
 
-To delete a save, select the bin beside it, then Delete. A deleted save cannot be brought back.
+![The Save games page with no saves. It says "No saved games yet" and "Type /save and a name in a game's chat to save it", with buttons for Singleplayer, Campaigns and Add save keybind Ctrl + Shift + F8.](/screenshots/savegames-empty.jpg)
+
+### Carry on from a save
+
+1. Open Play > Save games in the sidebar.
+2. The newest save fills the page, with its map behind it. Your other saves are cards along the bottom. If you have saves from more than one game, pick the game from the buttons at the top.
+3. Select a card, or use the left and right arrow keys.
+4. Select Resume, or press Enter.
+
+The game opens where you left it.
+
+![The Save games page with a Tumult save selected and the map's picture on the right. On the left are the map's name, Skirmish, 3 saves, the player's faction on a square in their colour, 32 minutes in, who they played with and against, when it was saved, and the Resume, Earlier saves and Delete buttons. Three cards run along the bottom, and Add save keybind Ctrl + Shift + F8 and Refresh are at the top right.](/screenshots/savegames-page.jpg)
+
+The page shows saves from every content folder, not only the one your preferred engine uses. Each card shows:
+
+- the map
+- the faction you played and your colour, and the other players
+- how long the game had been played when you saved it
+- when it was saved
+
+If you only watched the game, the card says Watching in place of your faction. A watched game cannot be resumed.
+
+Time played only shows for saves made in a game you started from coilbox, in this version of coilbox or later. A save made outside coilbox, or with an earlier version, shows the rest without the time.
+
+Coilbox checks for new saves when you open the page and when a game you started from it ends. If a save you made is not there, select Refresh, the round arrow at the top right.
+
+### Saves from one game
+
+All the saves you make in one game share a card. The card shows the newest, and says how many saves it has. To go back to an earlier point, select Earlier saves. A panel opens with every save of that game, newest first, each with its own Resume. Show in folder opens the folder the saves are in.
+
+![The Earlier saves panel for a Tumult game with three saves, 32, 24 and 12 minutes in. Each row shows how long the game had been played, when it was saved and the file name, with a Resume button and a bin. Show in folder and Delete all are underneath.](/screenshots/savegames-earlier.jpg)
+
+### When a save needs a download
+
+A save only opens on the engine version that wrote it. Coilbox picks that engine for you. If that version is not installed, the page says which version the save needs and offers Download. Download installs it, then starts the save. The same goes for a game or map the save needs that you do not have. Some engine versions cannot be downloaded for your computer, and the page then says so.
+
+The engine must be in the same content folder as the save. If it is only installed in another content folder, the page says so and the save cannot be resumed from here.
+
+![A save on the map Persepolis v1.8 that needs a download. It says "Needs the map Persepolis v1.8." The Download button is first, and Resume is greyed out beside it. Its card on the shelf says Needs the map.](/screenshots/savegames-needs-download.jpg)
+
+### Delete saves
+
+To delete the save on show, select Delete, then Delete again to confirm. To delete one earlier save, open Earlier saves and select the bin beside it. To delete every save of that game, open Earlier saves and select Delete all. A deleted save cannot be brought back.
