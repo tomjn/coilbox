@@ -10587,6 +10587,10 @@ msgstr "征途无法从起点 {start} 到达终点 {goal}。请在 {MANIFEST_FIL
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 msgstr ""
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "A watched game cannot be resumed."
+msgstr ""
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
@@ -17065,6 +17069,10 @@ msgstr "正在根据游戏检查输入的值"
 msgid "Checking what can be deleted..."
 msgstr "正在检查可删除的内容…"
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Checking what this save needs."
+msgstr ""
+
 #: src/hub/pages/components/AccountControl.tsx
 msgid "Checking whether you are signed in"
 msgstr ""
@@ -22639,6 +22647,7 @@ msgstr ""
 #: src/multiplayer/battle/MissingContentCard.tsx
 #: src/multiplayer/battle/MissingMapBox.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Download"
 msgstr "下载"
@@ -22852,6 +22861,10 @@ msgstr "下载 {name} 所需的内容"
 #, fuzzy
 msgid "Download what this game needs"
 msgstr "下载此游戏所需的内容"
+
+#: src/play/pages/SavegamesPage.tsx
+msgid "Download what this save needs"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -35518,6 +35531,10 @@ msgstr "需要区域"
 msgid "Needs an actor or a base"
 msgstr "需要参与者或基地"
 
+#: src/play/saveResume.ts
+msgid "Needs an engine"
+msgstr ""
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "Needs an objective"
@@ -35543,6 +35560,10 @@ msgstr "需要处理"
 msgid "Needs cob_vars.lua"
 msgstr "需要 cob_vars.lua"
 
+#: src/play/saveResume.ts
+msgid "Needs downloads"
+msgstr ""
+
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "needs one of {list}"
@@ -35553,10 +35574,26 @@ msgstr "需要 {list} 之一"
 msgid "Needs runtime {version}"
 msgstr "需要运行时 {version}"
 
+#: src/play/saveResume.ts
+msgid "Needs the game"
+msgstr ""
+
+#: src/play/saveResume.ts
+msgid "Needs the game {name}."
+msgstr ""
+
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
 msgid "Needs the game's units"
 msgstr "需要游戏的单位"
+
+#: src/play/saveResume.ts
+msgid "Needs the map"
+msgstr ""
+
+#: src/play/saveResume.ts
+msgid "Needs the map {name}."
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Needs the map in the 3D view."
@@ -47261,6 +47298,18 @@ msgstr "已保存到预设"
 msgid "Saved to your presets to replay later."
 msgstr "已保存到你的预设，可稍后再玩。"
 
+#: src/play/saveResume.ts
+msgid "Saved with engine {version}, which is installed in another content folder."
+msgstr ""
+
+#: src/play/saveResume.ts
+msgid "Saved with engine {version}, which is not installed and cannot be downloaded here."
+msgstr ""
+
+#: src/play/saveResume.ts
+msgid "Saved with engine {version}, which is not installed."
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "已随单位保存。导出时会以 {pictureFile} 写入游戏，作为它在建造菜单中的图片。"
@@ -53837,6 +53886,10 @@ msgstr "引擎因错误停止，退出代码为 {exitCode}。"
 #, fuzzy
 msgid "The engine stopped with code {code} before the check finished."
 msgstr "检查完成前引擎以代码 {code} 停止。"
+
+#: src/play/pages/SavegamesPage.tsx
+msgid "The engine this save needs is not installed in the folder the save is in."
+msgstr ""
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
