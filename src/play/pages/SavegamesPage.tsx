@@ -6,17 +6,18 @@ import { Link, useSearchParams } from "react-router";
 import { GameSwitcher } from "@/components/GameSwitcher";
 import { BUTTON_CLASS } from "../../campaign/pages/components/CampaignStage";
 import { contentDeleteSave } from "../../content/bindings";
-import { useContentState } from "../../content/contentState";
 import {
   ErrorBanner,
   SkeletonList,
 } from "../../content/pages/components/states";
 import { describeError } from "../../i18n/uiError";
 import { usePreferredTarget } from "../config";
+import { useLaunchContent } from "../LaunchContentProvider";
 import { usePlay } from "../PlayProvider";
-import { engineForSave } from "../saveEngine";
+import { type SaveEngine, saveRequirements } from "../saveResume";
 import { openingCard, readSaveKey, writeSaveKey } from "../saveSelection";
 import { useSaveCards } from "../useSaveCards";
+import { useSaveResume } from "../useSaveResume";
 import { useSaveWidget } from "../useSaveWidget";
 import { SaveBackdrop } from "./components/saves/SaveBackdrop";
 import { SaveShelf } from "./components/saves/SaveShelf";
@@ -32,14 +33,15 @@ import { useSavePicture } from "./components/saves/useSavePicture";
  * page can link to one. The list is read when the page opens, when Refresh is
  * pressed and when a game ends.
  *
- * Until issue #6380, a save resumes on an engine from its own content folder.
+ * A `.ssf` save resumes on the engine that wrote it, and the stage says what a
+ * save needs, and offers the download, before Resume is pressed.
  */
 export default function SavegamesPage() {
   const { t } = useLingui();
   const { groups, loading, error, refresh, ready } = useSaveCards();
-  const { state } = useContentState();
   const { target } = usePreferredTarget();
   const { running, launchSave } = usePlay();
+  const { ensureContent } = useLaunchContent();
   const [params, setParams] = useSearchParams();
 
   const [pending, setPending] = useState(false);
@@ -112,18 +114,12 @@ export default function SavegamesPage() {
     return () => window.removeEventListener("keydown", listen);
   }, []);
 
-  const engine = selected
-    ? engineForSave(
-        selected.newest.folder,
-        target
-          ? { executable: target.executable, dataDir: target.dataDir }
-          : null,
-        state?.roots ?? [],
-      )
-    : null;
+  const resumes = useSaveResume(shelf, selected);
+  const resumeState = selected ? resumes.get(selected.key) : undefined;
 
-  const resume = async () => {
-    if (!selected || !engine) return;
+  /** Start the selected save on this engine. */
+  const resumeOn = async (engine: SaveEngine) => {
+    if (!selected) return;
     const { save } = selected.newest;
     setPending(true);
     setActionError(null);
@@ -146,6 +142,31 @@ export default function SavegamesPage() {
     } finally {
       setPending(false);
     }
+  };
+
+  const resume = async () => {
+    if (resumeState?.kind === "ready") await resumeOn(resumeState.engine);
+  };
+
+  const download = async () => {
+    if (!selected || resumeState?.kind !== "needs") return;
+    const { folder } = selected.newest;
+    setActionError(null);
+    const check = await ensureContent({
+      requirements: saveRequirements(resumeState.needs),
+      target: resumeState.engine ?? null,
+      title: t`Download what this save needs`,
+    });
+    if (!check.ready) return;
+    // The engine the check hands back may live in another content folder, such
+    // as one the download went to. A save never runs on an engine from another.
+    if (check.target.dataDir !== folder) {
+      setActionError(
+        t`The engine this save needs is not installed in the folder the save is in.`,
+      );
+      return;
+    }
+    await resumeOn(check.target);
   };
 
   const remove = async () => {
@@ -236,10 +257,11 @@ export default function SavegamesPage() {
             <SaveStage
               ref={stageRef}
               card={selected}
-              noEngine={!engine}
+              resume={resumeState ?? { kind: "checking" }}
               running={running}
               pending={pending}
               onResume={() => void resume()}
+              onDownload={() => void download()}
               onDelete={remove}
             />
           ) : (
@@ -257,6 +279,7 @@ export default function SavegamesPage() {
               ref={shelfRef}
               cards={shelf}
               selectedKey={selected.key}
+              resumes={resumes}
               onSelect={select}
             />
           )}

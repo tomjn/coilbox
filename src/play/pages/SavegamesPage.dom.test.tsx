@@ -28,8 +28,19 @@ const h = vi.hoisted(() => ({
   error: null as string | null,
   running: false,
   logo: undefined as unknown,
-  roots: [] as unknown[],
+  roots: [] as {
+    path: string;
+    engines: {
+      executable: string;
+      version: string;
+      syncVersion?: string;
+    }[];
+  }[],
   preferred: null as unknown,
+  scan: { games: [] as string[], maps: [] as string[] },
+  conclusion: null as unknown,
+  canDownload: true,
+  ensureContent: vi.fn(),
   refreshed: 0,
   launchSave: vi.fn(),
   deleteSave: vi.fn(),
@@ -58,18 +69,52 @@ vi.mock("../PlayProvider", () => ({
   usePlay: () => ({ running: h.running, launchSave: h.launchSave }),
 }));
 vi.mock("../config", () => ({
-  usePreferredTarget: () => ({ target: h.preferred }),
+  usePreferredTarget: () => ({
+    target: h.preferred,
+    targets: h.roots.flatMap((r) =>
+      r.engines.map((e) => ({
+        enginePath: e.executable.replace(/\/spring$/, ""),
+        executable: e.executable,
+        dataDir: r.path,
+        engineVersion: e.syncVersion ?? e.version,
+        syncVersion: e.syncVersion,
+      })),
+    ),
+    loading: false,
+    refresh: async () => {},
+  }),
 }));
-vi.mock("../../content/contentState", () => ({
-  useContentState: () => ({ state: { roots: h.roots } }),
+vi.mock("../LaunchContentProvider", () => ({
+  useLaunchContent: () => ({ ensureContent: h.ensureContent }),
+}));
+vi.mock("../useEngineConfirmation", () => ({
+  useEngineConfirmation: (_requirements: unknown, targets: unknown) => ({
+    conclusion: h.conclusion,
+    confirming: false,
+    targets,
+    reading: undefined,
+  }),
+}));
+vi.mock("../../content/useResolveContent", () => ({
+  useResolveContent: () => ({
+    loading: false,
+    canDownload: () => h.canDownload,
+  }),
+}));
+vi.mock("../../downloads/config", () => ({
+  useWriteRoot: () => ({ loading: false, path: "/w" }),
+}));
+vi.mock("../../downloads/DownloadQueueProvider", () => ({
+  useDownloadComplete: () => {},
 }));
 vi.mock("../../content/config", () => ({
   useUnitsyncScan: () => ({
     data: {
-      games: [
-        { name: "Metal Factions v2.58", primaryArchive: { name: "mf" } },
-        { name: "Splinter Faction 0.2.08", primaryArchive: { name: "sf" } },
-      ],
+      games: h.scan.games.map((name) => ({
+        name,
+        primaryArchive: { name: "archive" },
+      })),
+      maps: h.scan.maps.map((name) => ({ name })),
     },
   }),
 }));
@@ -213,17 +258,44 @@ beforeEach(() => {
   h.roots = [
     {
       path: "/d",
-      engines: [{ executable: "/d/e/spring", version: "2026.11.08" }],
+      engines: [
+        {
+          executable: "/d/e/spring",
+          version: "2026.11.08",
+          syncVersion: "2026.11.08",
+        },
+      ],
     },
     {
       path: "/b",
       engines: [
-        { executable: "/b/old/spring", version: "2025.01.01" },
-        { executable: "/b/new/spring", version: "2026.11.08" },
+        {
+          executable: "/b/old/spring",
+          version: "2025.01.01",
+          syncVersion: "2025.01.01",
+        },
+        {
+          executable: "/b/new/spring",
+          version: "2026.11.08",
+          syncVersion: "2026.11.08",
+        },
       ],
     },
   ];
-  h.preferred = { executable: "/d/e/spring", dataDir: "/d" };
+  h.preferred = {
+    enginePath: "/d/e",
+    executable: "/d/e/spring",
+    dataDir: "/d",
+    engineVersion: "2026.11.08",
+    syncVersion: "2026.11.08",
+  };
+  h.scan = {
+    games: [MF, SF],
+    maps: ["Tumult", "Comet Catcher", "Isthmus", "Other"],
+  };
+  h.conclusion = null;
+  h.canDownload = true;
+  h.ensureContent.mockReset();
   h.launchSave.mockReset();
   h.launchSave.mockResolvedValue({ exitCode: 0 });
   h.widgetInstalled = false;
@@ -520,7 +592,7 @@ describe("Resume", () => {
     });
   });
 
-  it("starts a save from another folder on that folder's newest engine", async () => {
+  it("starts a save on the engine in its own folder that wrote it", async () => {
     load("/b", [file("/b/Saves/a.ssf")]);
     show();
     fireEvent.click(stage().getByRole("button", { name: "Resume" }));
@@ -540,10 +612,10 @@ describe("Resume", () => {
     expect(resume.getAttribute("title")).toBe("A game is already running.");
   });
 
-  it("is turned off when the save's folder has no engine", () => {
+  it("is turned off with a reason when a save that names no engine has no engine in its folder", () => {
     h.roots = [{ path: "/d", engines: [] }];
     h.preferred = null;
-    load("/d", [file("/d/Saves/a.ssf")]);
+    load("/d", [file("/d/Saves/a.ssf", { engineVersion: undefined })]);
     show();
     const resume = stage().getByRole("button", { name: "Resume" });
     expect((resume as HTMLButtonElement).disabled).toBe(true);
@@ -566,6 +638,207 @@ describe("Resume", () => {
     show();
     fireEvent.click(stage().getByRole("button", { name: "Resume" }));
     expect(await screen.findByText(/no engine here/)).toBeTruthy();
+  });
+});
+
+describe("what a save needs", () => {
+  const resumeButton = () =>
+    stage().getByRole("button", { name: "Resume" }) as HTMLButtonElement;
+  const old = (over: Partial<SaveFile> = {}) =>
+    file("/d/Saves/a.ssf", { engineVersion: "2025.04.11", ...over });
+
+  it("names an engine that is not installed, offers the download and turns Resume off", () => {
+    load("/d", [old()]);
+    show();
+    expect(
+      stage().getByText(
+        "Saved with engine 2025.04.11, which is not installed.",
+      ),
+    ).toBeTruthy();
+    expect(stageButtons()).toEqual(["Download", "Resume", "Delete"]);
+    expect(resumeButton().disabled).toBe(true);
+  });
+
+  it("says so when the engine cannot be downloaded, and offers no download", () => {
+    h.canDownload = false;
+    load("/d", [old()]);
+    show();
+    expect(
+      stage().getByText(
+        "Saved with engine 2025.04.11, which is not installed and cannot be downloaded here.",
+      ),
+    ).toBeTruthy();
+    expect(stageButtons()).toEqual(["Resume", "Delete"]);
+    expect(resumeButton().disabled).toBe(true);
+  });
+
+  it("does not use an engine of the right version from another folder", () => {
+    load("/d", [old({ engineVersion: "2025.01.01" })]);
+    show();
+    expect(
+      stage().getByText(
+        "Saved with engine 2025.01.01, which is installed in another content folder.",
+      ),
+    ).toBeTruthy();
+    expect(stageButtons()).toEqual(["Resume", "Delete"]);
+    expect(resumeButton().disabled).toBe(true);
+  });
+
+  it("names a missing game and a missing map", () => {
+    h.scan = { games: [SF], maps: ["Tumult"] };
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    expect(stage().getByText(`Needs the game ${MF}.`)).toBeTruthy();
+    cleanup();
+    h.folders = [];
+    h.records = [];
+    h.scan = { games: [MF], maps: [] };
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    expect(stage().getByText("Needs the map Tumult.")).toBeTruthy();
+    expect(stageButtons()).toEqual(["Download", "Resume", "Delete"]);
+  });
+
+  it("names everything that is missing", () => {
+    h.scan = { games: [], maps: [] };
+    load("/d", [old()]);
+    show();
+    expect(stageEl().textContent).toContain(
+      `Saved with engine 2025.04.11, which is not installed. Needs the game ${MF}. Needs the map Tumult.`,
+    );
+  });
+
+  it("says a watched game cannot be resumed", () => {
+    load("/d", [file("/d/Saves/a.ssf", { youTeam: undefined })]);
+    show();
+    expect(stage().getByText("A watched game cannot be resumed.")).toBeTruthy();
+    expect(stageButtons()).toEqual(["Resume", "Delete"]);
+    expect(resumeButton().disabled).toBe(true);
+  });
+
+  it("says it is checking while an engine has not reported its version", () => {
+    h.conclusion = { kind: "verify", executable: "/d/e/spring" };
+    load("/d", [old()]);
+    show();
+    expect(stage().getByText("Checking what this save needs.")).toBeTruthy();
+    expect(stageButtons()).toEqual(["Resume", "Delete"]);
+    expect(resumeButton().disabled).toBe(true);
+  });
+
+  it("greys a card that cannot be resumed and says what it needs in place of its date", () => {
+    const a = old({ modifiedMs: 3000 });
+    const b = file("/d/Saves/b.ssf", {
+      modifiedMs: 2000,
+      mapName: "Comet Catcher",
+      gameType: "Metal Factions v2.60",
+    });
+    const c = file("/d/Saves/c.ssf", { modifiedMs: 1000, mapName: "Isthmus" });
+    const d = file("/d/Saves/d.ssf", {
+      modifiedMs: 900,
+      mapName: "Nowhere",
+      gameType: "Metal Factions v2.60",
+    });
+    h.scan = { games: [MF], maps: ["Tumult", "Comet Catcher", "Isthmus"] };
+    load("/d", [a, b, c, d]);
+    show();
+    const grey = (name: string) => card(name).className.includes("grayscale");
+    expect(grey("Tumult, Loz, 40 min, Needs an engine")).toBe(true);
+    expect(grey("Comet Catcher, Loz, 40 min, Needs the game")).toBe(true);
+    expect(grey("Nowhere, Loz, 40 min, Needs downloads")).toBe(true);
+    expect(grey("Isthmus, Loz, 40 min")).toBe(false);
+    expect(
+      within(card("Isthmus, Loz, 40 min")).getByText(savedAt(1000)),
+    ).toBeTruthy();
+    expect(
+      within(card("Tumult, Loz, 40 min, Needs an engine")).getByText(
+        "Needs an engine",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("says a card needs the map", () => {
+    h.scan = { games: [MF], maps: [] };
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    expect(card("Tumult, Loz, 40 min, Needs the map")).toBeTruthy();
+  });
+
+  describe("Download", () => {
+    const target = {
+      enginePath: "/d/new",
+      executable: "/d/new/spring",
+      dataDir: "/d",
+      engineVersion: "2025.04.11",
+      syncVersion: "2025.04.11",
+    };
+
+    it("asks for the engine with the title, then resumes the save on what it returns", async () => {
+      h.ensureContent.mockResolvedValue({ ready: true, target });
+      load("/d", [old()]);
+      show();
+      fireEvent.click(stage().getByRole("button", { name: "Download" }));
+      await waitFor(() => expect(h.launchSave).toHaveBeenCalled());
+      const request = h.ensureContent.mock.calls[0][0];
+      expect(request.title).toBe("Download what this save needs");
+      expect(
+        request.requirements.map((r: { kind: string; label: string }) => [
+          r.kind,
+          r.label,
+        ]),
+      ).toEqual([["engine", "2025.04.11"]]);
+      expect(h.launchSave.mock.calls[0][0]).toMatchObject({
+        savePath: "/d/Saves/a.ssf",
+        executable: "/d/new/spring",
+        dataDir: "/d",
+      });
+    });
+
+    it("keeps the engine already in the save's folder when only a game is missing", async () => {
+      h.scan = { games: [], maps: ["Tumult"] };
+      h.ensureContent.mockImplementation(
+        async (request: { target: unknown }) => ({
+          ready: true,
+          target: request.target,
+        }),
+      );
+      load("/d", [file("/d/Saves/a.ssf")]);
+      show();
+      fireEvent.click(stage().getByRole("button", { name: "Download" }));
+      await waitFor(() => expect(h.launchSave).toHaveBeenCalled());
+      const request = h.ensureContent.mock.calls[0][0];
+      expect(request.requirements.map((r: { kind: string }) => r.kind)).toEqual(
+        ["game"],
+      );
+      expect(h.launchSave.mock.calls[0][0]).toMatchObject({
+        executable: "/d/e/spring",
+        dataDir: "/d",
+      });
+    });
+
+    it("starts nothing when the drawer is closed", async () => {
+      h.ensureContent.mockResolvedValue({ ready: false, reason: "cancelled" });
+      load("/d", [old()]);
+      show();
+      fireEvent.click(stage().getByRole("button", { name: "Download" }));
+      await waitFor(() => expect(h.ensureContent).toHaveBeenCalled());
+      expect(h.launchSave).not.toHaveBeenCalled();
+    });
+
+    it("never resumes on an engine of another content folder", async () => {
+      h.ensureContent.mockResolvedValue({
+        ready: true,
+        target: { ...target, executable: "/b/new/spring", dataDir: "/b" },
+      });
+      load("/d", [old()]);
+      show();
+      fireEvent.click(stage().getByRole("button", { name: "Download" }));
+      expect(
+        await screen.findByText(
+          "The engine this save needs is not installed in the folder the save is in.",
+        ),
+      ).toBeTruthy();
+      expect(h.launchSave).not.toHaveBeenCalled();
+    });
   });
 });
 

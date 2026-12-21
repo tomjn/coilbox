@@ -1,7 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { Play } from "lucide-react";
+import { Download, Play } from "lucide-react";
 import type { Ref } from "react";
 import { Link } from "react-router";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
@@ -19,6 +19,7 @@ import {
   sideColour,
   sideLabel,
 } from "../../../saveFacts";
+import { needLine, type SaveResume } from "../../../saveResume";
 import type { SaveCard } from "../../../saves";
 import { backLabel, tagLabel } from "../../../saveTag";
 import { timeInLong } from "../../../saveTime";
@@ -73,27 +74,38 @@ function YouSquare({ you, gameType }: { you: SaveSide; gameType?: string }) {
  */
 export function SaveStage({
   card,
-  noEngine,
+  resume,
   running,
   pending,
   onResume,
+  onDownload,
   onDelete,
   ref,
 }: {
   card: SaveCard;
-  /** The save's content folder has no engine, so nothing can resume it. */
-  noEngine: boolean;
+  /** What Resume does for this save, and what it needs first. */
+  resume: SaveResume;
   /** A game is running. */
   running: boolean;
   /** A resume is under way. */
   pending: boolean;
   onResume: () => void;
+  /** Download what the save needs, then resume it. */
+  onDownload: () => void;
   onDelete: () => Promise<void>;
   /** The text and buttons, which the page looks in for the first button. */
   ref: Ref<HTMLElement>;
 }) {
   const { t } = useLingui();
   const { save, record } = card.newest;
+  const line =
+    resume.kind === "needs"
+      ? needLine(resume)
+      : resume.kind === "watched"
+        ? t`A watched game cannot be resumed.`
+        : resume.kind === "checking"
+          ? t`Checking what this save needs.`
+          : "";
   const facts = saveFacts(save);
   const saved = savedAt(save.modifiedMs);
   const time = record?.seconds === undefined ? "" : timeInLong(record.seconds);
@@ -202,13 +214,29 @@ export function SaveStage({
           {backLabel(card.tag)}
         </Link>
       )}
+      {line && <p className="text-base text-foreground/90">{line}</p>}
       <div className="flex min-h-11 flex-wrap gap-3">
+        {resume.kind === "needs" && resume.canDownload && (
+          <Button
+            className={`${BUTTON_CLASS} gap-1.5`}
+            onClick={onDownload}
+            disabled={running || pending}
+          >
+            <Download className="size-4" aria-hidden />
+            <Trans>Download</Trans>
+          </Button>
+        )}
         <Button
+          variant={
+            resume.kind === "needs" && resume.canDownload
+              ? "secondary"
+              : "default"
+          }
           className={`${BUTTON_CLASS} gap-1.5`}
           onClick={onResume}
-          disabled={running || noEngine}
+          disabled={running || resume.kind !== "ready"}
           title={
-            noEngine
+            resume.kind === "noEngine"
               ? t`Install an engine to resume savegames.`
               : running && !pending
                 ? t`A game is already running.`
