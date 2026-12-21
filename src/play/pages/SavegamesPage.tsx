@@ -19,6 +19,10 @@ import { openingCard, readSaveKey, writeSaveKey } from "../saveSelection";
 import { useSaveCards } from "../useSaveCards";
 import { useSaveResume } from "../useSaveResume";
 import { useSaveWidget } from "../useSaveWidget";
+import {
+  EarlierSavesDrawer,
+  rowCards,
+} from "./components/saves/EarlierSavesDrawer";
 import { SaveBackdrop } from "./components/saves/SaveBackdrop";
 import { SaveShelf } from "./components/saves/SaveShelf";
 import { SaveStage } from "./components/saves/SaveStage";
@@ -44,7 +48,11 @@ export default function SavegamesPage() {
   const { ensureContent } = useLaunchContent();
   const [params, setParams] = useSearchParams();
 
-  const [pending, setPending] = useState(false);
+  // The file of the save being resumed, while a resume is under way.
+  const [pending, setPending] = useState<string | null>(null);
+  // The card whose earlier saves are open. Another card on show closes it, as
+  // does the card going when its last save is deleted.
+  const [earlierFor, setEarlierFor] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   // The widget goes into the content folder the preferred engine reads, as the
   // blueprint widget's does.
@@ -114,14 +122,17 @@ export default function SavegamesPage() {
     return () => window.removeEventListener("keydown", listen);
   }, []);
 
-  const resumes = useSaveResume(shelf, selected);
+  // The earlier saves of the selected card are decided as the shelf's are. The
+  // first row is the card, which the shelf already has.
+  const rows = selected ? rowCards(selected) : [];
+  const resumes = useSaveResume([...shelf, ...rows.slice(1)], selected);
   const resumeState = selected ? resumes.get(selected.key) : undefined;
 
-  /** Start the selected save on this engine. */
-  const resumeOn = async (engine: SaveEngine) => {
-    if (!selected) return;
-    const { save } = selected.newest;
-    setPending(true);
+  /** Start this save of the selected card on this engine. */
+  const resumeOn = async (engine: SaveEngine, entry = selected?.newest) => {
+    if (!selected || !entry) return;
+    const { save } = entry;
+    setPending(save.path);
     setActionError(null);
     try {
       const res = await launchSave({
@@ -140,7 +151,7 @@ export default function SavegamesPage() {
     } catch (e) {
       setActionError(describeError(e));
     } finally {
-      setPending(false);
+      setPending(null);
     }
   };
 
@@ -169,21 +180,29 @@ export default function SavegamesPage() {
     await resumeOn(check.target);
   };
 
-  const remove = async () => {
+  /** Delete these saves of the selected card. */
+  const remove = async (paths: string[]) => {
     if (!selected) return;
     setActionError(null);
-    // A card holding one save goes with it, and the next card on the shelf
-    // takes its place. A card holding several shows its next newest.
+    // A card left with no save goes, and the next card on the shelf takes its
+    // place. A card left with some shows its next newest.
     const at = shelf.indexOf(selected);
     const next =
-      selected.saves.length > 1 ? undefined : (shelf[at + 1] ?? shelf[at - 1]);
+      paths.length < selected.saves.length
+        ? undefined
+        : (shelf[at + 1] ?? shelf[at - 1]);
+    let deleted = 0;
     try {
-      await contentDeleteSave({ path: selected.newest.save.path });
-      if (next) select(next.key);
-      await refresh();
+      for (const path of paths) {
+        await contentDeleteSave({ path });
+        deleted += 1;
+      }
     } catch (e) {
       setActionError(describeError(e));
     }
+    if (deleted === paths.length && next) select(next.key);
+    // What was deleted before a failure is gone, so the list is read again.
+    if (deleted > 0) await refresh();
   };
 
   const picture = useSavePicture(selected?.newest.save.mapName);
@@ -261,10 +280,11 @@ export default function SavegamesPage() {
               card={selected}
               resume={resumeState ?? { kind: "checking" }}
               running={running}
-              pending={pending}
+              pending={pending !== null}
               onResume={() => void resume()}
               onDownload={() => void download()}
-              onDelete={remove}
+              onEarlier={() => setEarlierFor(selected.key)}
+              onDelete={() => remove([selected.newest.save.path])}
             />
           ) : (
             <EmptyStage
@@ -272,6 +292,21 @@ export default function SavegamesPage() {
               canAddKey={canAddKey}
               adding={widget.adding}
               onAddKey={() => void widget.add()}
+            />
+          )}
+          {selected && (
+            <EarlierSavesDrawer
+              open={earlierFor === selected.key}
+              onOpenChange={(open) => !open && setEarlierFor(null)}
+              card={selected}
+              rows={rows.map((r) => ({
+                entry: r.newest,
+                resume: resumes.get(r.key) ?? { kind: "checking" },
+              }))}
+              running={running}
+              pending={pending}
+              onResume={(entry, engine) => void resumeOn(engine, entry)}
+              onDelete={remove}
             />
           )}
           {selected && (

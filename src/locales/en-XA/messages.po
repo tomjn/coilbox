@@ -2125,6 +2125,7 @@ msgstr ""
 msgid "{count, plural, one {# problem with {unit}.} other {# problems with {unit}.}}"
 msgstr ""
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "{count, plural, one {# save} other {# saves}}"
@@ -2181,6 +2182,14 @@ msgstr ""
 
 #: src/scenario/validate.ts
 msgid "{count, plural, one {coilbox could not read {game}'s units, so the # unit type this mission names was not checked against it.} other {coilbox could not read {game}'s units, so the # unit types this mission names were not checked against it.}}"
+msgstr ""
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "{count, plural, one {Delete # save} other {Delete # saves}}"
+msgstr ""
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "{count, plural, one {Delete this save? This can't be undone.} other {Delete all # saves? This can't be undone.}}"
 msgstr ""
 
 #: src/multiplayer/battles/BattleRow.tsx
@@ -7976,6 +7985,7 @@ msgstr ""
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -8715,6 +8725,7 @@ msgstr ""
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 msgstr ""
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "A watched game cannot be resumed."
 msgstr ""
@@ -17951,6 +17962,7 @@ msgstr ""
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -18077,6 +18089,10 @@ msgstr ""
 msgid "Delete account…"
 msgstr ""
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "Delete all"
+msgstr ""
+
 #: src/placement/SurfaceBars.tsx
 msgid "Delete all {count} of them"
 msgstr ""
@@ -18139,6 +18155,10 @@ msgstr ""
 
 #: src/startbox/StartBoxPresetsPopover.tsx
 msgid "Delete saved layout {number}"
+msgstr ""
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "Delete savegame {filename}"
 msgstr ""
 
 #: src/play/pages/components/saves/SaveStage.tsx
@@ -18234,6 +18254,7 @@ msgstr ""
 msgid "Delete this replay?"
 msgstr ""
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "Delete this savegame? This can't be undone."
 msgstr ""
@@ -18299,6 +18320,7 @@ msgstr ""
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 msgid "Deleting…"
@@ -19519,6 +19541,10 @@ msgstr ""
 
 #: src/startbox/mode.ts
 msgid "Each team spawns at its numbered map position. Pick a team in the player list to choose yours."
+msgstr ""
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Earlier saves"
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
@@ -38462,6 +38488,7 @@ msgstr ""
 
 #: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "Resume"
 msgstr ""
@@ -38478,6 +38505,7 @@ msgstr ""
 msgid "Resume run"
 msgstr ""
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "Resuming…"
 msgstr ""
@@ -41278,6 +41306,7 @@ msgstr ""
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/play/pages/components/EngineLogFile.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/EngineLogSection.tsx
 msgid "Show in folder"
 msgstr ""
