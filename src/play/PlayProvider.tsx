@@ -217,6 +217,13 @@ interface PlayContextValue {
    * Resolves once the engine process is gone.
    */
   cancel: () => Promise<void>;
+  /**
+   * How many times the record of a finished game's saves has been settled,
+   * written or failed (issue #6402). The Save games page reads again on each, so
+   * a save made in the game that just ended shows its time played. Counted apart
+   * from `running`, because the record is written after the run clears.
+   */
+  savesRecorded: number;
 }
 
 const PlayContext = createContext<PlayContextValue | null>(null);
@@ -288,6 +295,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
   // as a flag, so the X that warns about it is naming a game rather than
   // reading that a relay exists somewhere (#2097).
   const [relayedRunId, setRelayedRunId] = useState<string | null>(null);
+  const [savesRecorded, setSavesRecorded] = useState(0);
   // Synchronous guard: state lags a render behind, so gate on a ref to reject a
   // second launch without disturbing the in-flight run.
   const phaseRef = useRef<"idle" | "starting" | "running">("idle");
@@ -452,7 +460,8 @@ export function PlayProvider({ children }: { children: ReactNode }) {
             startedAtMs,
           });
           // Not awaited: recording the saves must never turn a finished game
-          // into an error, or hold up the next launch.
+          // into an error, or hold up the next launch. `savesRecorded` says when
+          // it has settled, for what reads the saves back (#6402).
           if (engineVersion) {
             void recordSaves({
               runId,
@@ -462,7 +471,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
               about: runAbout,
               engineVersion,
               resumed: runKind === "save" ? ctx.file : undefined,
-            });
+            }).then(() => setSavesRecorded((n) => n + 1));
           }
         }
         return outcome;
@@ -656,6 +665,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
         launchReplayPlayback,
         launchSave,
         cancel,
+        savesRecorded,
       }}
     >
       {/* The content check every launch path runs before it calls `launch`

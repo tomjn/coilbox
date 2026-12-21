@@ -44,7 +44,7 @@ export default function SavegamesPage() {
   const { t } = useLingui();
   const { groups, loading, error, refresh, ready } = useSaveCards();
   const { target } = usePreferredTarget();
-  const { running, launchSave } = usePlay();
+  const { running, launchSave, savesRecorded } = usePlay();
   const { ensureContent } = useLaunchContent();
   const [params, setParams] = useSearchParams();
 
@@ -84,6 +84,14 @@ export default function SavegamesPage() {
     if (wasRunning.current && !running) void refresh();
     wasRunning.current = running;
   }, [running, refresh]);
+
+  // And again when the record of what that game saved has been written, because
+  // the first read may come before it and show no time played (#6402).
+  const recordedBefore = useRef(savesRecorded);
+  useEffect(() => {
+    if (recordedBefore.current !== savesRecorded) void refresh();
+    recordedBefore.current = savesRecorded;
+  }, [savesRecorded, refresh]);
 
   const stageRef = useRef<HTMLElement>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
