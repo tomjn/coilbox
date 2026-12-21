@@ -64,12 +64,15 @@ const FORCED = [
   "operations: dark",
   // New operation: the same dark page, with a 3D preview of the map beside it.
   "operations/new: dark",
+  // The Save games page: the selected save's map fills it, under the same dark
+  // shading as Campaigns, with its text read against that.
+  "play/savegames: dark",
   // The conquest galaxy: a starfield with a HUD over it, which has no light
   // version to draw.
-  "conquest/:id: dark",
+  "operations/conquest/:id: dark",
   // The warpath map: the same starfield through the same renderer, built from a
   // run rather than a galaxy document.
-  "warpath/:runId: dark",
+  "operations/warpath/:runId: dark",
 ];
 
 /** Every route the app declares, each carrying its parents' segments in front. */

@@ -200,7 +200,7 @@ describe("warpathCandidate", () => {
     };
     const c = warpathCandidate(runs);
     expect(c?.title).toBe("new");
-    expect(c?.to).toBe("/warpath/new");
+    expect(c?.to).toBe("/operations/warpath/new");
     expect(c?.detail).toBe("BAR · health 8/10");
     expect(c?.touchedAt).toBe(Date.parse(minutesAgo(1)));
     expect(c?.expiresAt).toBeUndefined();
@@ -341,7 +341,7 @@ describe("conquestCandidate", () => {
     const c = conquestCandidate(galaxies, conquestFile("g1", minutesAgo(2)));
     expect(c?.title).toBe("The Rim");
     expect(c?.detail).toBe("Turn 7");
-    expect(c?.to).toBe("/conquest/g1");
+    expect(c?.to).toBe("/operations/conquest/g1");
   });
 
   it("titles a generated map with the capital of the faction being played", () => {
@@ -386,7 +386,7 @@ describe("conquestCandidate", () => {
     const file = conquestFile("two-shores", minutesAgo(2));
     const c = conquestCandidate(listedHandmadeMaps(maps), file);
     expect(c?.title).toBe("Two Shores");
-    expect(c?.to).toBe("/conquest/two-shores");
+    expect(c?.to).toBe("/operations/conquest/two-shores");
   });
 
   it("does not offer a conquest whose hand-made map has been removed", () => {
@@ -402,7 +402,7 @@ describe("conquestCandidate", () => {
     expect(c?.titlePending).toBe(true);
     expect(c?.title).toBe("");
     expect(c?.detail).toBe("Turn 7");
-    expect(c?.to).toBe("/conquest/two-shores");
+    expect(c?.to).toBe("/operations/conquest/two-shores");
     expect(c?.touchedAt).toBe(Date.parse(minutesAgo(2)));
   });
 
@@ -447,7 +447,7 @@ describe("operationCandidate", () => {
       noConquests,
     );
     expect(c?.kind).toBe("warpath");
-    expect(c?.to).toBe("/warpath/Kappa%20Reach");
+    expect(c?.to).toBe("/operations/warpath/Kappa%20Reach");
   });
 
   it("offers the conquest alone, as a conquest card with its capital's name", () => {

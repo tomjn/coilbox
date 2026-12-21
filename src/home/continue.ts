@@ -251,7 +251,7 @@ export function warpathCandidate(
     // Matches the run card's own subtitle, so the same run reads the same on
     // both screens.
     detail: t`${shortname} · health ${hull}/${maxHull}`,
-    to: `/warpath/${encodeURIComponent(id)}`,
+    to: `/operations/warpath/${encodeURIComponent(id)}`,
     touchedAt: Date.parse(run.updatedAt),
   };
 }
@@ -335,7 +335,7 @@ export function conquestCandidate(
     title: title ?? "",
     ...(title === undefined && { titlePending: true }),
     detail: t`Turn ${turn}`,
-    to: `/conquest/${encodeURIComponent(id)}`,
+    to: `/operations/conquest/${encodeURIComponent(id)}`,
     touchedAt: Date.parse(state.updatedAt),
   };
 }

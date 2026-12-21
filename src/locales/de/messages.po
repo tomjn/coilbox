@@ -2533,6 +2533,11 @@ msgstr "{count, plural, one {# Problem verhindert, dass diese Mission läuft:} o
 msgid "{count, plural, one {# problem with {unit}.} other {# problems with {unit}.}}"
 msgstr "{count, plural, one {# Problem mit {unit}.} other {# Probleme mit {unit}.}}"
 
+#: src/play/pages/components/saves/SaveCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "{count, plural, one {# save} other {# saves}}"
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "{count, plural, one {# second} other {# seconds}}"
@@ -3785,12 +3790,18 @@ msgstr "{hostileCount} × feindlich"
 msgid "{hostileCount} × hostile (+{hostileHandicap}%)"
 msgstr "{hostileCount} × feindlich (+{hostileHandicap} %)"
 
+#: src/play/saveTime.ts
+msgid "{hours, plural, one {# hour in} other {# hours in}}"
+msgstr ""
+
 #: src/content/replayMatchFigures.ts
+#: src/play/saveTime.ts
 #, fuzzy
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, one {# Stunde} other {# Stunden}}"
 
 #: src/content/pages/components/GameSourcesTab.tsx
+#: src/play/saveTime.ts
 #, fuzzy
 msgid "{hours} h"
 msgstr "{hours} h"
@@ -3799,6 +3810,10 @@ msgstr "{hours} h"
 #, fuzzy
 msgid "{hours} h {m} min"
 msgstr "{hours} h {m} min"
+
+#: src/play/saveTime.ts
+msgid "{hours} h {minutes} min"
+msgstr ""
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -3815,6 +3830,10 @@ msgstr "{hours} h"
 #, fuzzy
 msgid "{hours}h {mins}m"
 msgstr "{hours} h {mins} min"
+
+#: src/play/saveTime.ts
+msgid "{hoursText} {minutesText} in"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -5085,6 +5104,18 @@ msgstr "{mins} min"
 #, fuzzy
 msgid "{mins}m {rest}s"
 msgstr "{mins} min {rest} s"
+
+#: src/play/saveTime.ts
+msgid "{minutes, plural, one {# minute in} other {# minutes in}}"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "{minutes} min"
+msgstr ""
 
 #: src/content/replayMatchFigures.ts
 #, fuzzy
@@ -9671,7 +9702,7 @@ msgstr "Es läuft bereits ein Spiel, daher würde das Annehmen dieser Partie ein
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -11991,6 +12022,10 @@ msgstr "Im lokalen Netzwerk anzeigen"
 msgid "After the unit has stood still without aiming or firing for a while, each turret slowly looks around inside its range. It stops when the unit moves or a weapon aims."
 msgstr "Nachdem die Einheit eine Weile stillstand, ohne zu zielen oder zu feuern, schaut sich jeder Turm langsam innerhalb seines Bereichs um. Er hört auf, wenn die Einheit sich bewegt oder eine Waffe zielt."
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "against"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
@@ -12883,6 +12918,10 @@ msgstr "und"
 #, fuzzy
 msgid "and {hidden} more"
 msgstr "und {hidden} weitere"
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "and {more} more"
+msgstr ""
 
 #: src/lego/overlap.ts
 #, fuzzy
@@ -14041,15 +14080,31 @@ msgstr "Zurück zu den Vorlagen"
 msgid "Back to scenarios"
 msgstr "Zurück zu den Szenarien"
 
+#: src/play/saveTag.ts
+msgid "Back to Singleplayer"
+msgstr ""
+
 #: src/lego/pages/OpenFromArchivePage.tsx
 #, fuzzy
 msgid "Back to the archive"
 msgstr "Zurück zum Archiv"
 
+#: src/play/saveTag.ts
+msgid "Back to the battle"
+msgstr ""
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Back to the battle form"
 msgstr "Zurück zum Partie-Formular"
+
+#: src/play/saveTag.ts
+msgid "Back to the campaign"
+msgstr ""
+
+#: src/play/saveTag.ts
+msgid "Back to the conquest"
+msgstr ""
 
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
@@ -14101,6 +14156,10 @@ msgstr "Zurück zu den Testeinstellungen"
 msgid "Back to the units grid"
 msgstr "Zurück zum Einheitenraster"
 
+#: src/play/saveTag.ts
+msgid "Back to the warpath"
+msgstr ""
+
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "Back to warpath"
@@ -14116,6 +14175,10 @@ msgstr "Zurück zur Kriegspfad-Übersicht"
 #, fuzzy
 msgid "Back to warpath run"
 msgstr "Zurück zum Kriegspfad-Durchgang"
+
+#: src/play/saveTag.ts
+msgid "Back to where it started"
+msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "Back up before restoring"
@@ -16000,6 +16063,7 @@ msgstr "Kampagne"
 #: src/campaign/index.ts
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/continue.ts
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Campaign"
 msgstr "Kampagne"
@@ -16046,6 +16110,7 @@ msgstr "Kampagnen"
 #: src/campaign/pages/CampaignsPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/career/pages/CareerPage.tsx
+#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Campaigns"
 msgstr "Kampagnen"
@@ -16240,7 +16305,6 @@ msgstr "Kann der eigenen Einheit nicht schaden"
 #: src/placement/TerrainControls.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/play/pages/components/GameOptionsPanel.tsx
-#: src/play/pages/SavegamesPage.tsx
 #: src/play/PresetLibraryToolbar.tsx
 #: src/scenario/pages/components/ReclaimClipsForm.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -19454,6 +19518,7 @@ msgstr "Eroberung"
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Conquest"
 msgstr "Eroberung"
@@ -21570,7 +21635,7 @@ msgstr "Verzögerung zwischen Schüssen einer Salve"
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
@@ -21795,7 +21860,7 @@ msgstr ""
 msgid "Delete saved layout {number}"
 msgstr "Gespeichertes Layout {number} löschen"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete savegame {saveFilename}"
 msgstr "Spielstand {saveFilename} löschen"
@@ -21907,7 +21972,7 @@ msgstr ""
 msgid "Delete this replay?"
 msgstr "Diese Wiederholung löschen?"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete this savegame? This can't be undone."
 msgstr "Diesen Spielstand löschen? Dies lässt sich nicht rückgängig machen."
@@ -21987,6 +22052,7 @@ msgstr "Das Löschen eines Szenarios lässt sich nicht rückgängig machen."
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 #, fuzzy
 msgid "Deleting…"
@@ -25435,16 +25501,6 @@ msgstr "Repositories filtern"
 #, fuzzy
 msgid "Filter repositories…"
 msgstr "Repositories filtern…"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "Filter savegames"
-msgstr "Spielstände filtern"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "Filter savegames…"
-msgstr "Spielstände filtern…"
 
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
@@ -29894,7 +29950,7 @@ msgstr "Installieren Sie zuerst eine Engine."
 msgid "Install an engine to preview this map."
 msgstr "Installieren Sie eine Engine, um eine Vorschau dieser Karte zu sehen."
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Install an engine to resume savegames."
 msgstr "Installieren Sie eine Engine, um Spielstände fortzusetzen."
@@ -34889,6 +34945,7 @@ msgstr "Verschieben, Drehen oder Skalieren dieses Satzes wirkt auf jedes Teil um
 #: src/content/pages/ReplaysPage.tsx
 #: src/home/zones/ResumeRail.tsx
 #: src/multiplayer/index.tsx
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Multiplayer"
 msgstr "Mehrspieler"
@@ -35126,7 +35183,6 @@ msgstr "Spiel angeben: {embedToken}"
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Name A–Z"
@@ -35227,7 +35283,6 @@ msgstr "Ort benennen"
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Name Z–A"
 msgstr "Name Z–A"
@@ -35882,7 +35937,6 @@ msgid "Newer engine available: {newerEngine}"
 msgstr "Neuere Engine verfügbar: {newerEngine}"
 
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Newest"
 msgstr "Neueste"
@@ -37484,6 +37538,10 @@ msgstr "Keine gespeicherten Baupläne zum Einschließen."
 msgid "No saved copies for this content folder yet."
 msgstr ""
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "No saved games yet"
+msgstr ""
+
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
 msgid "No saved keymaps for this content folder yet."
@@ -37503,16 +37561,6 @@ msgstr "Keine gespeicherte Einheit hat ein Skelett."
 #, fuzzy
 msgid "No saved units yet. Build one in the <0>unit builder</0>."
 msgstr "Noch keine gespeicherten Einheiten. Bauen Sie eine im <0>Einheiten-Baukasten</0>."
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "No savegames found. Saves you make in-game appear here."
-msgstr "Keine Spielstände gefunden. Spielstände, die Sie im Spiel anlegen, erscheinen hier."
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "No savegames match “{trimmedFilter}”."
-msgstr "Keine Spielstände passen zu „{trimmedFilter}“."
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #, fuzzy
@@ -39614,7 +39662,6 @@ msgid "Older tracks will be removed to stay within the {limit} limit."
 msgstr "Ältere Spuren werden entfernt, um unter der Grenze von {limit} zu bleiben."
 
 #: src/content/pages/ReplaysPage.tsx
-#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Oldest"
 msgstr "Älteste"
@@ -40326,6 +40373,10 @@ msgstr "Zuletzt offen"
 msgid "Open link"
 msgstr "Link öffnen"
 
+#: src/deeplink/actions.ts
+msgid "Open Operations."
+msgstr ""
+
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
 msgid "Open or drop a .bos to compile, or a .cob to read back."
@@ -40579,6 +40630,7 @@ msgstr "Beginnt mit {bots}."
 msgid "Operation"
 msgstr "Operation"
 
+#: src/conquest/index.ts
 #: src/operations/index.ts
 #: src/operations/pages/components/OperationShelf.tsx
 #: src/operations/pages/components/OperationStage.tsx
@@ -44674,6 +44726,7 @@ msgstr "Reflexion (Graustufen, optional)"
 #: src/lego/pages/components/TexturePicker.tsx
 #: src/multiplayer/chat/ChannelBrowser.tsx
 #: src/play/FollowedPacksView.tsx
+#: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Refresh"
 msgstr "Aktualisieren"
@@ -46216,7 +46269,7 @@ msgid "Results"
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resume"
 msgstr "Fortsetzen"
@@ -46236,7 +46289,7 @@ msgstr "Mission fortsetzen"
 msgid "Resume run"
 msgstr "Durchgang fortsetzen"
 
-#: src/play/pages/SavegamesPage.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resuming…"
 msgstr "Wird fortgesetzt…"
@@ -47118,6 +47171,10 @@ msgstr "{dest} gespeichert."
 msgid "Saved {name}"
 msgstr "{name} gespeichert"
 
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Saved {saved}"
+msgstr ""
+
 #: src/components/SaveStatus.tsx
 #, fuzzy
 msgid "Saved {savedAt}"
@@ -47156,6 +47213,10 @@ msgstr "Im Spiel mit dem Coilbox-Widget vom Boden gespeichert, mit Engine {engin
 #, fuzzy
 msgid "Saved from the ground in game with the coilbox widget."
 msgstr "Im Spiel mit dem Coilbox-Widget vom Boden gespeichert."
+
+#: src/play/pages/components/saves/SaveShelf.tsx
+msgid "Saved games"
+msgstr ""
 
 #: src/lego/pages/components/BuildMenuSection.tsx
 #, fuzzy
@@ -47235,11 +47296,6 @@ msgstr "Gespeichert. Die Datei in ihrem früheren Zustand liegt unter {saved}."
 #, fuzzy
 msgid "Savegame"
 msgstr "Spielstand"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "savegames"
-msgstr "Spielstände"
 
 #: src/content/storageLabels.ts
 msgid "Saves"
@@ -50128,15 +50184,11 @@ msgid "Single HTML"
 msgstr "Einzelne HTML-Datei"
 
 #: src/play/index.ts
+#: src/play/pages/SavegamesPage.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Singleplayer"
 msgstr "Einzelspieler"
-
-#: src/play/pages/SavegamesPage.tsx
-#, fuzzy
-msgid "Singleplayer saves in your content folder. Resume one to launch the engine into it."
-msgstr "Einzelspieler-Spielstände in Ihrem Inhalte-Ordner. Setzen Sie einen fort, um die Engine damit zu starten."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -50319,6 +50371,7 @@ msgstr "Überspringt eine Einheit, die keinen dieser Werte als echte Zahl hat."
 
 #: src/content/pages/ReplaysPage.tsx
 #: src/play/PlayProvider.tsx
+#: src/play/saveTag.ts
 #, fuzzy
 msgid "Skirmish"
 msgstr "Gefecht"
@@ -60112,6 +60165,10 @@ msgstr ""
 msgid "Type {username} to confirm"
 msgstr "Geben Sie {username} zur Bestätigung ein"
 
+#: src/play/pages/SavegamesPage.tsx
+msgid "Type /save and a name in a game's chat to save it."
+msgstr ""
+
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
 msgid "Type a position and press Enter"
@@ -60310,6 +60367,14 @@ msgstr "Nicht deklarierte Variable \"{name}\"."
 #, fuzzy
 msgid "Under {shortSeconds} seconds"
 msgstr "Unter {shortSeconds} Sekunden"
+
+#: src/play/saveTime.ts
+msgid "Under 1 min"
+msgstr ""
+
+#: src/play/saveTime.ts
+msgid "Under a minute in"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -62218,6 +62283,7 @@ msgstr "Kriegspfad"
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/operations/summary.ts
+#: src/play/saveTag.ts
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/index.ts
 #, fuzzy
@@ -62332,6 +62398,11 @@ msgstr "Angesehen"
 #, fuzzy
 msgid "Watches how many units are standing in a zone against the count you set."
 msgstr "Beobachtet, wie viele Einheiten in einer Zone stehen, verglichen mit der eingestellten Anzahl."
+
+#: src/play/pages/components/saves/SaveCard.tsx
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Watching"
+msgstr ""
 
 #: src/content/pages/components/WatchButton.tsx
 #, fuzzy
@@ -63591,6 +63662,10 @@ msgstr "Siege"
 #, fuzzy
 msgid "Wireframe"
 msgstr "Drahtgitter"
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "with"
+msgstr ""
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy

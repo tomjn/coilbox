@@ -82,6 +82,9 @@ const playPlugin: FramePlugin = {
     },
     {
       path: "play/savegames",
+      // The page is a stage over a map's picture, with no light version, so it
+      // holds the dark ramp whatever theme the player picked, as Campaigns does.
+      appearance: "dark",
       lazy: () => import("./pages/SavegamesPage"),
       crumb: lazyText(msg`Save games`),
     },

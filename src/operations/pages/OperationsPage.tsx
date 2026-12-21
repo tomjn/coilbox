@@ -28,6 +28,7 @@ import { isProfileHidden } from "../../profile/hidden";
 import { useAwardFinishedRuns } from "../../runlite/useAwardFinishedRuns";
 import type { ModeFilter } from "../filter";
 import { type Operation, type OperationGroup, phaseOf } from "../operations";
+import { useReturningOperation } from "../returnTo";
 import {
   openingOperation,
   readMode,
@@ -71,6 +72,7 @@ export default function OperationsPage() {
   const navigate = useNavigate();
   const drawer = useDrawer();
   const recordHubImport = useRecordHubImport();
+  const returning = useReturningOperation();
 
   const offered = offeredModes(hidden);
   const mode = readMode(params, offered);
@@ -124,12 +126,12 @@ export default function OperationsPage() {
           hidden={hidden}
           initialCode={initialCode}
           onImported={(mode, id) => {
-            // The hub keeps the page the import opened, as it did before this
-            // drawer, and those pages still answer.
+            // The hub keeps the map page the import opened. A record made
+            // before the maps moved holds the old address, which redirects.
             recordHubImport(
               hubItemId,
               [id],
-              `/${mode}/${encodeURIComponent(id)}`,
+              `/operations/${mode}/${encodeURIComponent(id)}`,
             );
             drawer.close();
             // A challenge on a hand-made map starts on that map's own card.
@@ -270,6 +272,7 @@ export default function OperationsPage() {
           }
           setParams={setParams}
           params={params}
+          returning={returning}
         />
       )}
     </div>
@@ -359,6 +362,7 @@ function Operations({
   onImport,
   setParams,
   params,
+  returning,
 }: {
   all: readonly Operation[];
   groups: readonly OperationGroup[];
@@ -372,8 +376,9 @@ function Operations({
   onImport?: () => void;
   setParams: ReturnType<typeof useSearchParams>[1];
   params: URLSearchParams;
+  returning: string | null;
 }) {
-  const selected = openingOperation(groups, latest, params);
+  const selected = openingOperation(groups, latest, params, returning);
   const group = groups.find((g) => selected && g.operations.includes(selected));
   const shelf = group?.operations ?? [];
 

@@ -192,7 +192,7 @@ export default function NewOperationPage() {
       return;
     }
     void keep?.(`conquest:${doc.id}`);
-    navigate(`/conquest/${encodeURIComponent(doc.id)}`);
+    navigate(`/operations/conquest/${encodeURIComponent(doc.id)}`);
   };
 
   const beginWarpath = async () => {
@@ -207,7 +207,7 @@ export default function NewOperationPage() {
     }
     sg.remember(game);
     void keep?.(`warpath:${runId}`);
-    navigate(`/warpath/${encodeURIComponent(runId)}`);
+    navigate(`/operations/warpath/${encodeURIComponent(runId)}`);
   };
 
   const modeTiles: Tile<SetupMode>[] = modes.map((m) =>
@@ -246,7 +246,7 @@ export default function NewOperationPage() {
 
   const pressBegin = () => {
     if (mode === "conquest" && source === "play" && chosenMap) {
-      navigate(`/conquest/${encodeURIComponent(chosenMap.id)}`);
+      navigate(`/operations/conquest/${encodeURIComponent(chosenMap.id)}`);
       return;
     }
     void begin();

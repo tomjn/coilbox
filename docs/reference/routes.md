@@ -15,7 +15,7 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 | Play          | Singleplayer  | `#/play/skirmish`    | `play.skirmish`    | no       |
 | Play          | Campaigns     | `#/campaign`         | `campaign.list`    | no¹      |
 | Play          | Operations    | `#/operations`       | `operations.list`  | no⁶      |
-| Play          | Save games    | `#/play/savegames`   | `play.savegames`   | no       |
+| Play          | Save games    | `#/play/savegames`   | `play.savegames`   | no⁷      |
 | Multiplayer   | Login         | `#/lobby`            | `multiplayer.lobby`| no²      |
 | Multiplayer   | Chat          | `#/chat`             | `multiplayer.chat` | no²      |
 | Multiplayer   | Battles       | `#/battles`          | `multiplayer.battles` | **yes** |
@@ -40,6 +40,8 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 
 ⁶ **Operations** is every conquest, warpath run and playable hand-made map on one page. It is not on the `hide` list. Hide Conquest with `conquest.list` and Warpath with `runlite.list` as before, and the page drops that mode's cards and filter chip, and New operation drops its tile. It disappears, with its sidebar item, only when both are hidden. `#/operations?op=<key>` opens the page on one card and `#/operations?mode=conquest`, `warpath` or `maps` filters it. `#/operations/new` is the New operation page: every option of a conquest or a warpath beside a 3D preview of the map. It takes `game` (a game's name), `mode` (`conquest` or `warpath`) and `map` (a hand-made map's id), and it is gated as Operations is.
 
+⁷ **Save games** is a stage and a shelf of cards, one card for each match the player saved. `#/play/savegames?save=<key>` opens the page on one card. The key comes from the page and is meant to be copied from the address, not made up. A key that names no card opens the page on the newest save.
+
 ⁵ **Records** is the sidebar group for records of games already played, between Multiplayer and Library. Career, Player stats and Replays used to sit under Play and Multiplayer. Their nav ids and links did not change, so a profile `hide` entry or a saved link keeps working. The name Records is provisional (issue #3455). The group has no id of its own to hide: `hide` takes item ids only, and the sidebar drops a group when none of its items is visible.
 
 ⁴ **Settings** items appear on the welcome page only, not in the sidebar. The sidebar's way in is the footer gear, which also carries the settings badge. Four Settings rows above a row already saying Settings was two answers to one question.
@@ -52,7 +54,7 @@ These appear in the sidebar for every user (unless hidden). The **nav id** colum
 >
 > The `analytics.*` ids are on the same list too and also name no nav item. `analytics.matchStats` hides the match statistics on a replay's page, the Replays page figures and the player dossier's match figures. `analytics.run` hides the button that runs the engine analysis, the one part with a cost, and an analysis already stored still shows. `analytics.spatialLayers` hides the layers on a replay's map (start positions, buildings ordered, building density and order density) and their toggles, and leaves the start boxes. `analytics.mapInsight` hides the "How this map is played" section on a map's page, the picture of every match on that map. That section has no route of its own, and is reached from a map's page at `#/library/maps/:name`. See [Where a replay's numbers come from](replay-data-sources.md).
 
-> **Old paths**: `#/conquest` redirects to `#/operations?mode=conquest` and `#/warpath` to `#/operations?mode=warpath`, and any query string is kept, so a challenge link (`?import=`) or a game page's `?game=` still opens New operation with that game. Conquest and Warpath no longer have sidebar items, and their nav ids `conquest.list` and `runlite.list` now hide that mode's cards and its choice on New operation.
+> **Old paths**: `#/conquest` redirects to `#/operations?mode=conquest` and `#/warpath` to `#/operations?mode=warpath`. `#/conquest/:id` redirects to `#/operations/conquest/:id` and `#/warpath/:runId` to `#/operations/warpath/:runId`. Any query string is kept, so a challenge link (`?import=`) still opens the import drawer and a game page's `?game=` still opens New operation with that game. Conquest and Warpath no longer have sidebar items, and their nav ids `conquest.list` and `runlite.list` now hide that mode's cards and its choice on New operation.
 >
 > `#/content/replays(/:name)` and `#/content/stats(/:name)` redirect to `#/play/replays(/:name)` and `#/stats(/:name)` respectively, so existing bookmarks and links keep working (#467). `#/content/setup-packs` redirects to `#/library/maps`, since the Setup packs page is gone and sharing a pack now happens from the Coilbox hub screen instead.
 >
@@ -113,9 +115,9 @@ Reachable by clicking through the lists above. Not sidebar items, but you can de
 | `#/campaign/:id/:missionId`               | A mission briefing/result                      |
 | `#/campaign-builder/:id`                  | Editing a campaign (advanced)                  |
 | `#/scenario-builder/:id`                  | Editing a scenario (advanced)                  |
-| `#/conquest/:id`                          | A conquest in progress                         |
+| `#/operations/conquest/:id`               | A conquest in progress                         |
 | `#/map-editor/:id`                        | Editing an imported hand-made map. Hidden with `conquest.mapEditor` |
-| `#/warpath/:runId`                        | A Warpath run's node map                       |
+| `#/operations/warpath/:runId`             | A Warpath run's node map                       |
 | `#/lego/open`                             | Opens an archive member in the unit builder (advanced) |
 | `#/lego/:id`                              | Editing a unit in the builder (advanced)       |
 | `#/workshop/:id`                          | Editing one tweak project (advanced)           |

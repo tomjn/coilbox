@@ -223,7 +223,7 @@ describe("a Warpath run carrying units from the unit builder", () => {
       "Coilbox run units",
     );
     expect(engineLaunch.mock.calls[0][1].about).toMatchObject({
-      screen: "/warpath/run-1",
+      screen: "/operations/warpath/run-1",
       game: "SplinterFaction 2.0",
     });
   });

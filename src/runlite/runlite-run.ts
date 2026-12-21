@@ -177,7 +177,9 @@ export function useRunEncounter(
 
   const battle = useBattleRun<RogueliteRun>({
     launchMode: "runlite",
-    screen: runId ? `/warpath/${encodeURIComponent(runId)}` : undefined,
+    screen: runId
+      ? `/operations/warpath/${encodeURIComponent(runId)}`
+      : undefined,
     gameRef: run.settings.game,
     declinedGameUpdate: run.declinedGameUpdate,
     onGameChoice,
