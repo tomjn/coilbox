@@ -5545,6 +5545,10 @@ msgstr "{name} non è collegato."
 msgid "{name} is online"
 msgstr "{name} è in linea"
 
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is painted into the regions image, so it cannot be deleted here."
+msgstr ""
+
 #: src/campaign/selection.ts
 msgid "{name} is part of {campaign}, so it is played there."
 msgstr ""
@@ -5553,6 +5557,14 @@ msgstr ""
 #, fuzzy
 msgid "{name} is ready to play."
 msgstr "Puoi giocare {name}."
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the capital of {faction}. Move the capital to another location first."
+msgstr ""
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the last location on the map, and a map needs at least one."
+msgstr ""
 
 #: src/campaign/units.ts
 #, fuzzy
@@ -11595,6 +11607,10 @@ msgstr ""
 msgid "Add line"
 msgstr ""
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Add location"
+msgstr ""
+
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -13802,6 +13818,7 @@ msgstr ""
 msgid "Autohost vote"
 msgstr "Votazione dell’autohost"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -14848,6 +14865,10 @@ msgstr ""
 msgid "blue giant"
 msgstr "gigante blu"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blue giant"
+msgstr ""
+
 #: src/container/names.ts
 #, fuzzy
 msgid "blueprint"
@@ -14903,6 +14924,10 @@ msgstr "Schemi di edifici che puoi piazzare ovunque. Uno schema non ha mappa né
 #, fuzzy
 msgid "Blur the main texture before compiling."
 msgstr "Sfoca la texture principale prima della compilazione."
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blurb"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -15277,6 +15302,10 @@ msgstr "Aggiornato nella definizione dell’unità:"
 #, fuzzy
 msgid "brown dwarf"
 msgstr "nana bruna"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Brown dwarf"
+msgstr ""
 
 #: src/mapconv/pages/components/PathField.tsx
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -21452,6 +21481,7 @@ msgstr "Ritardo tra i colpi di una raffica"
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -32304,6 +32334,8 @@ msgid "Local tweak-slot mod option"
 msgstr "Opzione mod locale dello slot di ritocco"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
@@ -34928,6 +34960,7 @@ msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -40539,6 +40572,10 @@ msgstr "Arancione"
 msgid "orange dwarf"
 msgstr "nana arancione"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Orange dwarf"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Orbit"
@@ -44374,10 +44411,18 @@ msgstr "il canale rosso segna i giacimenti di metallo"
 msgid "red dwarf"
 msgstr "nana rossa"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red dwarf"
+msgstr ""
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "red giant"
 msgstr "gigante rossa"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red giant"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50954,6 +50999,10 @@ msgstr "Sostituisce {original}, che qui non è disponibile."
 #, fuzzy
 msgid "Stands in for {original}, which you now have."
 msgstr "Sostituisce {original}, che ora hai."
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Star class"
+msgstr ""
 
 #: src/general/pages/AboutCoilbox.tsx
 #, fuzzy
@@ -63006,6 +63055,10 @@ msgstr "I punti bianchi indicano dove è stata fissata la partenza di una squadr
 msgid "white dwarf"
 msgstr "nana bianca"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White dwarf"
+msgstr ""
+
 #: src/lego/scriptMarks.ts
 #, fuzzy
 msgid "white smoke"
@@ -63015,6 +63068,10 @@ msgstr "fumo bianco"
 #, fuzzy
 msgid "white star"
 msgstr "stella bianca"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White star"
+msgstr ""
 
 #: src/multiplayer/battles/OaPorts.tsx
 #, fuzzy
@@ -63871,6 +63928,7 @@ msgstr "Versione {writtenVersion} scritta in:"
 msgid "x"
 msgstr "x"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
@@ -63914,6 +63972,10 @@ msgstr "X: guarda il lato senza prospettiva ({side})"
 msgid "x{income} income"
 msgstr "reddito x{income}"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Y"
+msgstr ""
+
 #: src/workshop/pages/components/UnitScatterPlot.tsx
 #, fuzzy
 msgid "Y axis"
@@ -63943,6 +64005,10 @@ msgstr "Giallo"
 #, fuzzy
 msgid "yellow star"
 msgstr "stella gialla"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Yellow star"
+msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx

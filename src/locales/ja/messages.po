@@ -5544,6 +5544,10 @@ msgstr "{name} は添付されていません。"
 msgid "{name} is online"
 msgstr "{name} がオンラインになりました"
 
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is painted into the regions image, so it cannot be deleted here."
+msgstr ""
+
 #: src/campaign/selection.ts
 msgid "{name} is part of {campaign}, so it is played there."
 msgstr ""
@@ -5552,6 +5556,14 @@ msgstr ""
 #, fuzzy
 msgid "{name} is ready to play."
 msgstr "{name} はプレイの準備ができています。"
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the capital of {faction}. Move the capital to another location first."
+msgstr ""
+
+#: src/conquest/mapEditor/locations.ts
+msgid "{name} is the last location on the map, and a map needs at least one."
+msgstr ""
 
 #: src/campaign/units.ts
 #, fuzzy
@@ -11594,6 +11606,10 @@ msgstr ""
 msgid "Add line"
 msgstr ""
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Add location"
+msgstr ""
+
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -13801,6 +13817,7 @@ msgstr ""
 msgid "Autohost vote"
 msgstr "オートホストの投票"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -14847,6 +14864,10 @@ msgstr ""
 msgid "blue giant"
 msgstr "青色巨星"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blue giant"
+msgstr ""
+
 #: src/container/names.ts
 #, fuzzy
 msgid "blueprint"
@@ -14902,6 +14923,10 @@ msgstr "どこにでも置ける建物の設計図です。設計図にはマッ
 #, fuzzy
 msgid "Blur the main texture before compiling."
 msgstr "コンパイル前にメインテクスチャをぼかします。"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Blurb"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -15276,6 +15301,10 @@ msgstr "ユニット定義で最新に更新した項目："
 #, fuzzy
 msgid "brown dwarf"
 msgstr "褐色矮星"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Brown dwarf"
+msgstr ""
 
 #: src/mapconv/pages/components/PathField.tsx
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -21448,6 +21477,7 @@ msgstr "バースト内の射撃間隔"
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #: src/content/pages/components/ClearUnfinishedButton.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -32294,6 +32324,8 @@ msgid "Local tweak-slot mod option"
 msgstr "ローカルの調整スロット MOD オプション"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
@@ -34916,6 +34948,7 @@ msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -40523,6 +40556,10 @@ msgstr "オレンジ"
 msgid "orange dwarf"
 msgstr "オレンジ矮星"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Orange dwarf"
+msgstr ""
+
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Orbit"
@@ -44356,10 +44393,18 @@ msgstr "赤チャンネルがメタル鉱床を示す"
 msgid "red dwarf"
 msgstr "赤色矮星"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red dwarf"
+msgstr ""
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "red giant"
 msgstr "赤色巨星"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Red giant"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50925,6 +50970,10 @@ msgstr "ここでは利用できない {original} の代わりに使っていま
 #, fuzzy
 msgid "Stands in for {original}, which you now have."
 msgstr "今は手元にある {original} の代わりに使っています。"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Star class"
+msgstr ""
 
 #: src/general/pages/AboutCoilbox.tsx
 #, fuzzy
@@ -62975,6 +63024,10 @@ msgstr "白い点は、ある試合の前にあるチームの開始位置が設
 msgid "white dwarf"
 msgstr "白色矮星"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White dwarf"
+msgstr ""
+
 #: src/lego/scriptMarks.ts
 #, fuzzy
 msgid "white smoke"
@@ -62984,6 +63037,10 @@ msgstr "白煙"
 #, fuzzy
 msgid "white star"
 msgstr "白色星"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "White star"
+msgstr ""
 
 #: src/multiplayer/battles/OaPorts.tsx
 #, fuzzy
@@ -63840,6 +63897,7 @@ msgstr "バージョン {writtenVersion} を書き出しました："
 msgid "x"
 msgstr "x"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "X"
@@ -63883,6 +63941,10 @@ msgstr "X: 遠近感なしで側面を見る ({side})"
 msgid "x{income} income"
 msgstr "収入 x{income}"
 
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Y"
+msgstr ""
+
 #: src/workshop/pages/components/UnitScatterPlot.tsx
 #, fuzzy
 msgid "Y axis"
@@ -63912,6 +63974,10 @@ msgstr "イエロー"
 #, fuzzy
 msgid "yellow star"
 msgstr "黄色星"
+
+#: src/conquest/mapEditor/LocationPanel.tsx
+msgid "Yellow star"
+msgstr ""
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
