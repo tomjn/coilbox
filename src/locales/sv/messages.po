@@ -46340,6 +46340,7 @@ msgstr "Resultatet hittades i reprisen."
 msgid "Results"
 msgstr ""
 
+#: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
@@ -47291,6 +47292,10 @@ msgstr "Sparad från marken i spelet med coilbox-widgeten, på motorn {engine}."
 #, fuzzy
 msgid "Saved from the ground in game with the coilbox widget."
 msgstr "Sparad från marken i spelet med coilbox-widgeten."
+
+#: src/home/continue.ts
+msgid "Saved game"
+msgstr ""
 
 #: src/play/pages/components/saves/SaveShelf.tsx
 msgid "Saved games"
@@ -62503,8 +62508,8 @@ msgstr "Sedd"
 msgid "Watches how many units are standing in a zone against the count you set."
 msgstr "Bevakar hur många enheter som står i en zon jämfört med antalet som du anger."
 
-#: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
+#: src/play/saveFacts.ts
 msgid "Watching"
 msgstr ""
 

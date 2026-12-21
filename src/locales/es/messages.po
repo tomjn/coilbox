@@ -46321,6 +46321,7 @@ msgstr "Resultado detectado a partir de la repetición."
 msgid "Results"
 msgstr ""
 
+#: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
@@ -47270,6 +47271,10 @@ msgstr "Guardado desde el suelo en el juego con el widget de coilbox, en el moto
 #, fuzzy
 msgid "Saved from the ground in game with the coilbox widget."
 msgstr "Guardado desde el suelo en el juego con el widget de coilbox."
+
+#: src/home/continue.ts
+msgid "Saved game"
+msgstr ""
 
 #: src/play/pages/components/saves/SaveShelf.tsx
 msgid "Saved games"
@@ -62472,8 +62477,8 @@ msgstr "Vista"
 msgid "Watches how many units are standing in a zone against the count you set."
 msgstr "Vigila cuántas unidades hay en una zona frente a la cantidad que indiques."
 
-#: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
+#: src/play/saveFacts.ts
 msgid "Watching"
 msgstr ""
 
