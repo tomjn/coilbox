@@ -25,6 +25,7 @@ import {
 } from "./model";
 import type { FactionPreset } from "./names";
 import { isPlanetId, type PlanetId } from "./planets";
+import { conquestTitle } from "./rules";
 import { MAX_NODE_COUNT } from "./size";
 import { readStartPosition, type StartPosition } from "./startPosition";
 import { LAND_LAYOUTS, type LandLayout } from "./terrainGen";
@@ -147,7 +148,7 @@ export function challengeSettingsFromGalaxy(
   return {
     seed: g.seed,
     game: galaxy.game,
-    title: galaxy.title,
+    title: conquestTitle(galaxy),
     nodeCount: g.nodeCount,
     factionCount: g.factionCount,
     layout: g.layout ?? "scatter",

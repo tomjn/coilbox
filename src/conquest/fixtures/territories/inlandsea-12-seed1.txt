@@ -1,5 +1,5 @@
 id generated-1
-title TG Conquest
+title Redbarrow
 description A generated map of 12 provinces.
 terrain image=generated:territories heightmap=generated:territories size=1024x1024 heightScale=64 projection=flat
 generated {"seed":1,"nodeCount":12,"factionCount":2,"layout":"inlandsea","skin":"territories"}

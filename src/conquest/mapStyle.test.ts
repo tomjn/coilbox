@@ -139,8 +139,9 @@ describe("regenerateGalaxy and the map style", () => {
     it(`rerolls a ${skin} map as a ${skin} map`, () => {
       const doc = generateMap({ ...base, skin }, NOW);
       const re = regenerateGalaxy(doc, { maps }, 999, "t1");
+      // The title is not carried over: it follows the new player capital.
       expect(re).toEqual({
-        ...generateMap({ ...base, skin, seed: 999 }, "t1"),
+        ...generateMap({ ...base, title: undefined, skin, seed: 999 }, "t1"),
         createdAt: NOW,
       });
       expect(re?.generated?.skin).toBe(skin);

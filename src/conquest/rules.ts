@@ -74,12 +74,35 @@ export function frontierNodes(
 
 /** The capital node of a faction (authored owner), or undefined. */
 export function capitalOf(
-  galaxy: GalaxyDoc,
+  galaxy: Pick<GalaxyDoc, "nodes">,
   factionId: string,
 ): GalaxyNode | undefined {
   return galaxy.nodes.find(
     (n) => n.kind === "capital" && n.owner === factionId,
   );
+}
+
+/** The fields {@link conquestTitle} reads, so a list entry can pass fewer. */
+export type TitledGalaxy = Pick<GalaxyDoc, "title"> &
+  Partial<Pick<GalaxyDoc, "generated" | "nodes" | "playerFactionId">>;
+
+/**
+ * The name a conquest shows, and the one place to read it. A generated map is
+ * named after the capital of the faction the player plays: that of `state` once
+ * the conquest has started, else the map's default faction. This holds
+ * whatever title the file stores, so a map saved as "<game> Conquest" shows its
+ * capital too. Any other map, such as a bundled or hand-made one, shows its
+ * stored title, as does a generated map with no capital for that faction.
+ */
+export function conquestTitle(
+  galaxy: TitledGalaxy,
+  state?: Pick<ConquestState, "playerFactionId">,
+): string {
+  if (!galaxy.generated || !galaxy.nodes) return galaxy.title;
+  const factionId = state?.playerFactionId ?? galaxy.playerFactionId;
+  if (factionId === undefined) return galaxy.title;
+  const capital = capitalOf({ nodes: galaxy.nodes }, factionId);
+  return capital?.name || galaxy.title;
 }
 
 /** Enemy AI count for a node difficulty: 1-2 -> one, 3-4 -> two, 5 -> three. */

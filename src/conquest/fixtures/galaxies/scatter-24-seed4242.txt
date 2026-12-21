@@ -1,5 +1,5 @@
 id generated-4242
-title TG Conquest
+title Altair
 description A procedurally generated conquest of 24 systems.
 game TG
 playerFaction player

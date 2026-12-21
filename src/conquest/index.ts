@@ -4,7 +4,13 @@ import { Orbit } from "lucide-react";
 import { lazyText } from "../i18n/pluginText";
 import { NeedsGameNavBadge } from "../play/navBadges";
 import { gateProfileHidden, isProfileHidden } from "../profile/hidden";
-import { getCachedGalaxy, subscribeGalaxies } from "./conquests";
+import {
+  getCachedConquestState,
+  getCachedGalaxy,
+  subscribeConquestState,
+  subscribeGalaxies,
+} from "./conquests";
+import { conquestTitle } from "./rules";
 import {
   getCachedHandmadeMap,
   subscribeHandmadeMaps,
@@ -70,18 +76,27 @@ const conquestPlugin: FramePlugin = {
         "conquest.list",
         () => import("./pages/GalaxyPage"),
       ),
-      crumb: (c) =>
-        (c.params.id &&
-          (getCachedGalaxy(c.params.id)?.galaxy.title ??
-            getCachedHandmadeMap(c.params.id)?.title)) ||
-        t`Galaxy`,
-      // Either list can be the one that names the map.
+      crumb: (c) => {
+        const id = c.params.id;
+        const galaxy = id ? getCachedGalaxy(id)?.galaxy : undefined;
+        return (
+          (id &&
+            (galaxy
+              ? conquestTitle(galaxy, getCachedConquestState(id))
+              : getCachedHandmadeMap(id)?.title)) ||
+          t`Galaxy`
+        );
+      },
+      // Either list can be the one that names the map, and the run says which
+      // faction's capital names a generated one.
       crumbSubscribe: (onChange) => {
         const galaxies = subscribeGalaxies(onChange);
         const maps = subscribeHandmadeMaps(onChange);
+        const runs = subscribeConquestState(onChange);
         return () => {
           galaxies();
           maps();
+          runs();
         };
       },
     },

@@ -78,7 +78,7 @@ import { drawsAsGalaxy } from "../mapStyle";
 import type { ConquestState, GalaxyDoc, GalaxyNode, TurnEvent } from "../model";
 import { NEUTRAL, newConquestState, playableFactions } from "../model";
 import { mergeConquestNames } from "../names";
-import { advanceTurn, attackableNodes } from "../rules";
+import { advanceTurn, attackableNodes, conquestTitle } from "../rules";
 import { readThreatLevel } from "../threat";
 import { finishedConquest, unlockedLevel } from "../unlocks";
 import { useGeneratedTerrainPixels } from "../useGeneratedTerrainPixels";
@@ -1538,7 +1538,7 @@ function EndScreen({
   const battles = state.history.length;
   const victories = state.history.filter((h) => h.outcome === "victory").length;
   const turns = state.turn;
-  const galaxyTitle = galaxy.title;
+  const galaxyTitle = conquestTitle(galaxy, state);
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/60 backdrop-blur-sm">
       <BracketFrame className="flex w-[26rem] max-w-[90%] flex-col items-center gap-3 p-6 text-center">

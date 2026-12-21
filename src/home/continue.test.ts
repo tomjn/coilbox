@@ -32,7 +32,7 @@ vi.mock("../profile/profile", async (importOriginal) => ({
 import type { Campaign, ProgressFile } from "../campaign/model";
 import { readProgressFile } from "../campaign/progress";
 import { listedHandmadeMaps } from "../conquest/handmade/conquest";
-import type { ConquestStateFile } from "../conquest/model";
+import type { ConquestStateFile, GalaxyNode } from "../conquest/model";
 import { defaultSkirmishDraft, type StoredSkirmishDraft } from "../play/drafts";
 import type { SkirmishPreset } from "../play/presets";
 import type { RunStatus } from "../runlite/model";
@@ -341,6 +341,32 @@ describe("conquestCandidate", () => {
     expect(c?.title).toBe("The Rim");
     expect(c?.detail).toBe("Turn 7");
     expect(c?.to).toBe("/conquest/g1");
+  });
+
+  it("titles a generated map with the capital of the faction being played", () => {
+    const capital = (id: string, name: string, owner: string): GalaxyNode => ({
+      id,
+      name,
+      pos: [0, 0],
+      owner,
+      kind: "capital",
+      difficulty: 1,
+      battle: { mapName: "Map" },
+    });
+    const galaxies = [
+      {
+        galaxy: {
+          id: "g1",
+          title: "TG Conquest",
+          generated: { seed: 1 },
+          playerFactionId: "core",
+          nodes: [capital("n0", "Vega", "core"), capital("n1", "Altair", "arm")],
+        },
+      },
+    ];
+    // The run plays "arm", not the map's default "core".
+    const c = conquestCandidate(galaxies, conquestFile("g1", minutesAgo(2)));
+    expect(c?.title).toBe("Altair");
   });
 
   it("ignores a run that is already won", () => {

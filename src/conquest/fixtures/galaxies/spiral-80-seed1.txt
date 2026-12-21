@@ -1,5 +1,5 @@
 id generated-1
-title TG Conquest
+title Adhara
 description A procedurally generated conquest of 80 systems.
 game TG
 playerFaction player

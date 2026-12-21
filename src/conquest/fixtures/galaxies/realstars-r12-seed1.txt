@@ -1,5 +1,5 @@
 id generated-1
-title TG Conquest
+title Sol
 description The 23 real star systems within 12 light years of Sol.
 game TG
 playerFaction player

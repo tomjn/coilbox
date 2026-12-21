@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { decodeConquestChallenge, galaxyFromChallenge } from "./challenge";
 import { type GenerateOptions, generateGalaxy } from "./generate";
 import type { GalaxyDoc } from "./model";
+import { conquestTitle } from "./rules";
 
 /**
  * Golden galaxies (issue #2167). `generate.ts` says it is "fully deterministic
@@ -164,7 +165,9 @@ describe("conquest golden galaxies", () => {
         );
         expect(rebuilt.theme?.skin).toBe(theatre ? "theatre" : undefined);
         expect(rebuilt.terrain).toBeUndefined();
-        expect(render(rebuilt)).toBe(
+        // These codes carry the title the map was stored under then, "TG
+        // Conquest". The name a map shows is its capital's, so compare that.
+        expect(render({ ...rebuilt, title: conquestTitle(rebuilt) })).toBe(
           readFileSync(
             join(GOLDEN_DIR, name.replace("theatre-of-", "")),
             "utf8",

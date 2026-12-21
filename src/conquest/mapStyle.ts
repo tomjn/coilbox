@@ -238,8 +238,9 @@ export interface RegenerateEnv {
 }
 
 /**
- * Reroll a generated map in place: same id, title, style and generation
- * knobs, new seed, content environment re-resolved by the caller. Returns null
+ * Reroll a generated map in place: same id, style and generation knobs, new
+ * seed, content environment re-resolved by the caller. The title follows the
+ * new player capital, as it does for a new map. Returns null
  * for docs without persisted knobs (authored maps, or generated ones saved
  * before the knobs existed).
  */
@@ -271,7 +272,6 @@ export function regenerateGalaxy(
       projection: g.projection,
       names: env.names,
       id: galaxy.id,
-      title: galaxy.title,
     },
     now,
   );

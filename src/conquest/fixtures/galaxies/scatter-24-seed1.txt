@@ -1,5 +1,5 @@
 id generated-1
-title TG Conquest
+title Suhail
 description A procedurally generated conquest of 24 systems.
 game TG
 playerFaction player

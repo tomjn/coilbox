@@ -138,6 +138,7 @@ import {
 } from "../model";
 import { mergeConquestNames } from "../names";
 import { isPlanetId, planetOf } from "../planets";
+import { conquestTitle } from "../rules";
 import { generatedPlanet } from "../territories";
 import { startPositionUnlocked, unlockedLevel } from "../unlocks";
 import { useConquestUnlocks } from "../useUnlocks";
@@ -1006,6 +1007,7 @@ function GalaxyCard({
   const { t } = useLingui();
   const { refresh } = useGalaxies();
   const drawer = useDrawer();
+  const galaxyTitle = conquestTitle(galaxy, state);
   // Only a procedurally generated galaxy carries the seed a challenge code
   // needs (issue #376), so nothing to share for an authored/bundled one.
   const challengeCode = encodeConquestChallenge(galaxy);
@@ -1014,7 +1016,7 @@ function GalaxyCard({
     if (!fileText) return;
     const dest = await save({
       title: t`Export challenge`,
-      defaultPath: `${galaxy.title || "challenge"}.json`,
+      defaultPath: `${galaxyTitle || "challenge"}.json`,
       filters: [{ name: t`Coilbox challenge`, extensions: ["json"] }],
     });
     if (!dest) return;
@@ -1028,7 +1030,7 @@ function GalaxyCard({
         <ChallengeShare
           identity={galaxyIdentity(galaxy)}
           code={challengeCode ?? ""}
-          title={galaxy.title}
+          title={galaxyTitle}
           helpText={t`Anyone who pastes this code into Import challenge (needs the same game installed) plays the identical map, so results are directly comparable.`}
           onExportFile={exportChallengeFile}
         />
@@ -1043,7 +1045,6 @@ function GalaxyCard({
   );
   const percent = state ? territoryPercent(galaxy, state) : 0;
   const statusLabel = statusLabelFor(state, percent);
-  const galaxyTitle = galaxy.title;
   // Set for a generated Cities or Territories map, which is the only kind
   // built on a planet.
   const planet = generatedPlanet(galaxy);
@@ -1071,7 +1072,7 @@ function GalaxyCard({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
-            <span className="truncate text-sm font-medium">{galaxy.title}</span>
+            <span className="truncate text-sm font-medium">{galaxyTitle}</span>
             {bundled && (
               <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
                 <Trans>Bundled</Trans>
@@ -1428,7 +1429,6 @@ function GenerateGalaxyForm({
       startPosition: realStars ? undefined : startPosition,
       names,
       id,
-      title: `${effectiveShort} Conquest`,
     }),
     [
       seed,

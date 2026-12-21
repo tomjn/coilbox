@@ -172,6 +172,7 @@ export interface GenerateOptions {
   names?: ConquestNames;
   /** Document id; defaults to `generated-<seed>`. */
   id?: string;
+  /** Omitted names the map after the player's capital. */
   title?: string;
 }
 
@@ -732,7 +733,7 @@ export function assembleGalaxy(
     schemaVersion: 1,
     id: opts.id ?? `generated-${opts.seed >>> 0}`,
     type: "conquest-galaxy",
-    title: opts.title ?? `${opts.game.shortname} Conquest`,
+    title: opts.title ?? nodes[playerCapital].name,
     description: realStars
       ? `The ${nodeCount} real star systems within ${radiusLy} light years of Sol.`
       : `A procedurally generated conquest of ${nodeCount} systems.`,

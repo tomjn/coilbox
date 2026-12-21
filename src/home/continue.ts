@@ -23,7 +23,8 @@ import { stripVersion } from "../career/games";
 import { useConquestState, useGalaxies } from "../conquest/conquests";
 import { listedHandmadeMaps } from "../conquest/handmade/conquest";
 import { useHandmadeMaps } from "../conquest/handmade/useHandmadeMaps";
-import type { ConquestStateFile, GalaxyDoc } from "../conquest/model";
+import type { ConquestStateFile } from "../conquest/model";
+import { conquestTitle, type TitledGalaxy } from "../conquest/rules";
 import { mostRecentOpen } from "../lib/recency";
 import { useInBattleKey } from "../multiplayer/battle/useBattleRoomKey";
 import type { Battle, LobbyState } from "../multiplayer/bindings";
@@ -287,12 +288,15 @@ export function campaignCandidate(
   };
 }
 
+/** A galaxy as the resume list sees it: a hand-made map lists only its title. */
+type ListedGalaxy = { id: string } & TitledGalaxy;
+
 /**
  * The conquest to offer: the most recently updated active conquest whose galaxy
  * is listed.
  *
- * Only the galaxy's name is read, so this takes the two fields it needs and a
- * real `LoadedGalaxy[]` still satisfies it.
+ * Only the galaxy's name is read, so this takes the fields {@link conquestTitle}
+ * needs and a real `LoadedGalaxy[]` still satisfies it.
  *
  * `titlesPending` says the galaxy list is not complete yet. The maps a game
  * carries in its archive are listed only once every installed game has been
@@ -304,11 +308,16 @@ export function campaignCandidate(
  * for the next one, as a galaxy that was removed always was.
  */
 export function conquestCandidate(
-  galaxies: readonly { galaxy: Pick<GalaxyDoc, "id" | "title"> }[],
+  galaxies: readonly { galaxy: ListedGalaxy }[],
   file: ConquestStateFile,
   titlesPending = false,
 ): ResumeCandidate | undefined {
-  const titles = new Map(galaxies.map((g) => [g.galaxy.id, g.galaxy.title]));
+  const titles = new Map(
+    galaxies.map((g) => [
+      g.galaxy.id,
+      conquestTitle(g.galaxy, file.conquests[g.galaxy.id]),
+    ]),
+  );
   const best = mostRecentOpen(
     Object.entries(file.conquests),
     ([id, state]) =>
@@ -642,7 +651,7 @@ export interface ResumeSources {
   runs: Record<string, RunSummary>;
   campaigns: readonly { campaign: Campaign }[];
   progress: ProgressFile;
-  galaxies: readonly { galaxy: Pick<GalaxyDoc, "id" | "title"> }[];
+  galaxies: readonly { galaxy: ListedGalaxy }[];
   conquests: ConquestStateFile;
   /** Whether `galaxies` may still be missing some, see {@link conquestCandidate}. */
   galaxiesPending?: boolean;
