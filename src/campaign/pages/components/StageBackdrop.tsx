@@ -26,6 +26,9 @@ export interface BackdropPicture {
   onError?: () => void;
 }
 
+/** How long a new picture takes to fade in over the last one. */
+const FADE_MS = 500;
+
 /** One picture the stage has shown, or a blank while the next is being read. */
 interface Layer
   extends Pick<BackdropPicture, "art" | "missingMap" | "playback"> {
@@ -105,6 +108,16 @@ function BackdropLayer({
     setReady(true);
     if (reduceMotion) onShown();
   };
+
+  // Clear the layers below once this one is showing. The animation's end is not
+  // waited for, because a window nobody can see runs none.
+  const shown = useRef(onShown);
+  shown.current = onShown;
+  useEffect(() => {
+    if (!ready || reduceMotion) return;
+    const id = setTimeout(() => shown.current(), FADE_MS);
+    return () => clearTimeout(id);
+  }, [ready, reduceMotion]);
 
   // React does not reliably set `muted` on a first mount, and a browser refuses
   // to start a video that has sound.
