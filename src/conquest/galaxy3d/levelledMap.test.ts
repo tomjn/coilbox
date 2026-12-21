@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GalaxyDoc, GalaxyNode } from "../model";
+import type { PlanetId } from "../planets";
 import { layoutLevelledMap } from "./levelledMap";
 import { type HeightGrid, layoutStrategicMap } from "./terrain";
 
@@ -109,6 +110,50 @@ describe("layoutLevelledMap", () => {
 
   it("levels a map with no extension and does not throw", () => {
     expect(() => layoutLevelledMap(doc, slope, undefined, opts)).not.toThrow();
+  });
+
+  describe("ferry terminals", () => {
+    // Land either side of a wide channel of sea, with a crossing over it.
+    const channelDoc = {
+      id: "map-2",
+      factions: [],
+      nodes: [node("a", [10, 50], { kind: "capital" }), node("b", [90, 50])],
+      links: [["a", "b"]],
+      linkKinds: [["a", "b", "crossing"]],
+      terrain: {
+        width: 100,
+        height: 100,
+        heightScale: 10,
+        heightmap: "generated:test",
+      },
+    } as unknown as GalaxyDoc;
+    const channel: HeightGrid = {
+      data: Float32Array.from({ length: SIDE * SIDE }, (_, k) => {
+        const x = (k % SIDE) / (SIDE - 1);
+        return x > 0.25 && x < 0.75 ? 0 : 0.5;
+      }),
+      width: SIDE,
+      height: SIDE,
+    };
+    const piersOn = (planet: PlanetId) =>
+      layoutLevelledMap(channelDoc, channel, undefined, { ...opts, planet })
+        .piers;
+
+    it("puts a pair at the ends of a long crossing on a planet with a water sea", () => {
+      expect(piersOn("temperate")).toHaveLength(2);
+    });
+
+    it("puts none on Mars, which has no water", () => {
+      expect(piersOn("red")).toEqual([]);
+    });
+
+    it("puts none on an acid sea", () => {
+      expect(piersOn("acid")).toEqual([]);
+    });
+
+    it("puts none on a lava sea", () => {
+      expect(piersOn("volcanic")).toEqual([]);
+    });
   });
 
   it("lays a map with no terrain out as before", () => {

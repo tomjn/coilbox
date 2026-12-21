@@ -6,6 +6,7 @@
  * not be the route's way. A short hop over a strait has none. Pure, so it is
  * tested without a scene.
  */
+import type { SeaLook } from "../planets";
 import type { PlannedCrossing } from "./crossingPlan";
 import type { MapPoint } from "./provinces";
 import { CITY_RADIUS, type Town } from "./towns";
@@ -29,6 +30,14 @@ export const APRON: [number, number] = [0.7, 1.0];
 const OUT = APRON[0] / 2;
 /** How far either side of a landing the shore's slope is read, in world units. */
 const SLOPE_REACH = 0.3;
+
+/**
+ * Whether a planet's long sea crossings have ferry terminals: only where the
+ * sea is water and the towns are open. A basin, maria, lava, ice or acid sea
+ * has none, and nor does a planet of sealed outposts.
+ */
+export const hasFerries = (look: SeaLook, sealedTowns: boolean): boolean =>
+  look === "water" && !sealedTowns;
 
 export interface FerryPier {
   /** Where the apron meets the pier, in world x and z. */
