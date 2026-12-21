@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { GameSwitcher } from "@/components/GameSwitcher";
 import { describeError } from "@/i18n/uiError";
+import { StageBackdrop } from "../../campaign/pages/components/StageBackdrop";
 import { useConquestState } from "../../conquest/conquests";
 import type { GalaxyCapture } from "../../conquest/galaxy3d/GalaxyView";
 import {
@@ -27,15 +27,17 @@ import {
 import { NewMapForm } from "../../conquest/mapEditor/NewMapForm";
 import { ConquestSetupFields } from "../../conquest/setup/ConquestSetupFields";
 import { useConquestSetup } from "../../conquest/setup/useConquestSetup";
-import { useUnitsyncScan } from "../../content/config";
+import { useUnitsyncGameHeaders, useUnitsyncScan } from "../../content/config";
 import { ErrorBanner } from "../../content/pages/components/states";
 import { nextDrawerKey } from "../../general/drawerKey";
 import { usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
+import { GamePickerField } from "../../play/pages/components/GamePickerButton";
 import { isProfileHidden } from "../../profile/hidden";
 import { useWarpathSetup } from "../../runlite/setup/useWarpathSetup";
 import { WarpathSetupFields } from "../../runlite/setup/WarpathSetupFields";
 import type { SetupEnv } from "../setupEnv";
+import { useGameArt } from "../useOperationArt";
 import { startOperationPicture } from "../useOperationPictureCapture";
 import { type SetupMode, useSetupGames } from "../useSetupGames";
 import { ChoiceTiles, type Tile } from "./components/newOperation/ChoiceTiles";
@@ -59,7 +61,7 @@ const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
  */
 export default function NewOperationPage() {
   const { t } = useLingui();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const drawer = useDrawer();
   const { saveFor } = useConquestState();
@@ -101,6 +103,23 @@ export default function NewOperationPage() {
     params.get("game") ?? gameOfMap,
   );
   const game = sg.selected;
+  const { headers: gameHeaders } = useUnitsyncGameHeaders(
+    target?.enginePath,
+    target?.dataDir,
+  );
+  // The address names the game, so a reload or a shared link opens on it.
+  const chooseGame = (name: string) => {
+    sg.choose(name);
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("game", name);
+        return next;
+      },
+      { replace: true },
+    );
+  };
+  const onlyGameName = sg.games.length === 1 ? sg.games[0].name : undefined;
 
   const facts = useGameMapFacts(game);
   const handmadeError = facts.error;
@@ -118,7 +137,7 @@ export default function NewOperationPage() {
   const [conquestId] = useState(() => `generated-${crypto.randomUUID()}`);
   const [runId] = useState(() => `run-${crypto.randomUUID()}`);
 
-  // Where the map comes from. With one source left there is nothing to ask.
+  // Map. With one source left there is nothing to ask.
   const sources: Source[] = [
     ...(mode && game && !facts.loading && !hidesStyles
       ? (["generate"] as const)
@@ -276,21 +295,39 @@ export default function NewOperationPage() {
     (mode === "warpath" && (generating || (source === "play" && !!chosenMap)));
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
+    <div className="relative isolate flex h-full min-h-0 flex-col bg-background">
       <h1 className="sr-only">
         <Trans>New operation</Trans>
       </h1>
-      <GameSwitcher
-        chips={sg.chips}
-        selectedKey={
-          game ? sg.chips.find((c) => c.game === game.name)?.key : undefined
-        }
-        onSelect={sg.choose}
-      />
-      <div className="flex min-h-0 flex-1">
-        <div className="flex w-[28rem] max-w-[45%] shrink-0 flex-col gap-5 overflow-y-auto px-6 pb-6">
+      {/* The game's picture fills the page until a preview covers its half. */}
+      <GameBackdrop game={game?.name} />
+      <div className="relative z-10 flex min-h-0 flex-1">
+        <div className="flex w-[28rem] max-w-[45%] shrink-0 flex-col gap-5 overflow-y-auto px-6 pb-6 pt-4">
           {blocked && (
             <p className="text-sm text-muted-foreground">{blocked}</p>
+          )}
+          {!blocked && game && sg.games.length > 1 && (
+            <div className="flex flex-col gap-1.5 text-sm">
+              <span className="font-medium">
+                <Trans>Game</Trans>
+              </span>
+              <GamePickerField
+                value={game.name}
+                onValueChange={chooseGame}
+                games={sg.games}
+                headers={gameHeaders}
+                placeholder={t`Select a game`}
+                gamesLoading={scan.loading}
+                scanError={scan.error}
+              />
+            </div>
+          )}
+          {!blocked && onlyGameName && (
+            <p className="text-sm text-muted-foreground">
+              <Trans>
+                Game: <span className="text-foreground">{onlyGameName}</span>
+              </Trans>
+            </p>
           )}
           {!blocked && modes.length > 1 && (
             <ChoiceTiles
@@ -316,7 +353,7 @@ export default function NewOperationPage() {
           )}
           {!blocked && mode && sources.length > 1 && (
             <ChoiceTiles
-              legend={t`Where the map comes from`}
+              legend={t`Map`}
               tiles={sourceTiles}
               value={source}
               onChoose={(s) => {
@@ -330,7 +367,7 @@ export default function NewOperationPage() {
             sources.length === 1 &&
             sources[0] === "draw" && (
               <ChoiceTiles
-                legend={t`Where the map comes from`}
+                legend={t`Map`}
                 tiles={sourceTiles}
                 value={null}
                 onChoose={openNewMap}
@@ -358,7 +395,7 @@ export default function NewOperationPage() {
           {!blocked &&
             (showOptions ||
               (mode === "conquest" && source === "play" && chosenMap)) && (
-              <div className="sticky bottom-0 -mx-6 mt-auto flex flex-col gap-2 bg-background/90 px-6 py-3 backdrop-blur">
+              <div className="sticky bottom-0 -mx-6 -mb-6 mt-auto flex flex-col gap-2 bg-background px-6 py-3">
                 <Button
                   onClick={pressBegin}
                   disabled={!canBegin}
@@ -414,5 +451,15 @@ export default function NewOperationPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** The picture behind the page, the chosen game's own. */
+function GameBackdrop({ game }: { game: string | undefined }) {
+  const art = useGameArt(game ?? "");
+  return (
+    <StageBackdrop
+      picture={{ key: game ?? "none", art, onError: art?.onError }}
+    />
   );
 }

@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { cn } from "@picoframe/frame";
 import { Loader2 } from "lucide-react";
 import type { Ref } from "react";
 import type { GalaxyCapture } from "../../../../conquest/galaxy3d/GalaxyView";
@@ -23,7 +24,7 @@ export function WarpathPreview({
   const handmadeMap = useRunHandmadeMap(run?.settings.map);
   const { target, scan } = env;
   return (
-    <div className="absolute inset-0 bg-[#05070f]">
+    <div className={cn("absolute inset-0", run && "bg-[#05070f]")}>
       {run && (
         <RunMapView
           run={run}

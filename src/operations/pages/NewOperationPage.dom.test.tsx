@@ -51,9 +51,16 @@ vi.mock("@/components/OptionSelect", () => ({
     </select>
   ),
 }));
-vi.mock("@/components/GameSwitcher", async () =>
-  (await import("./newOperationTestStubs")).switcher(),
+vi.mock("@/play/pages/components/GamePickerButton", async () =>
+  (await import("./newOperationTestStubs")).gamePicker(),
 );
+// The backdrop reads the game's banner, which these tests are not about.
+vi.mock("@/campaign/pages/components/StageBackdrop", () => ({
+  StageBackdrop: () => null,
+}));
+vi.mock("@/operations/useOperationArt", () => ({
+  useGameArt: () => undefined,
+}));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn() }));
 vi.mock("../../content/config", () => ({
   useUnitsyncGameHeaders: () => ({ headers: new Map() }),

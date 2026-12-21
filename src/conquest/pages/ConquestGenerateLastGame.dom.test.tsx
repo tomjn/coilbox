@@ -11,7 +11,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const KEY = "conquest.generate.lastGame";
@@ -150,9 +150,16 @@ import {
   readStoredSetting,
 } from "../../lib/storedSetting";
 
-vi.mock("@/components/GameSwitcher", async () =>
-  (await import("../../operations/pages/newOperationTestStubs")).switcher(),
+vi.mock("@/play/pages/components/GamePickerButton", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).gamePicker(),
 );
+// The backdrop reads the game's banner, which these tests are not about.
+vi.mock("@/campaign/pages/components/StageBackdrop", () => ({
+  StageBackdrop: () => null,
+}));
+vi.mock("@/operations/useOperationArt", () => ({
+  useGameArt: () => undefined,
+}));
 // The previews need WebGL, and the forms of other sources are not under test.
 vi.mock(
   "../../operations/pages/components/newOperation/ConquestPreview",
@@ -183,9 +190,15 @@ function openForm() {
   const game = h.preset ? `&game=${encodeURIComponent(h.preset)}` : "";
   render(
     <MemoryRouter initialEntries={[`/operations/new?mode=conquest${game}`]}>
+      <Address />
       <NewOperationPage />
     </MemoryRouter>,
   );
+}
+
+function Address() {
+  const { search } = useLocation();
+  return <output data-testid="search">{search}</output>;
 }
 
 /** The game the switcher has pressed. */
@@ -265,6 +278,14 @@ describe("New operation: the last game of a conquest", () => {
     expect(
       screen.getByRole("button", { name: /Generate a world/ }),
     ).toBeTruthy();
+  });
+
+  it("writes the chosen game into the address, so a reload opens on it", () => {
+    openForm();
+    pickGame("Cool Game v1");
+    expect(screen.getByTestId("search").textContent).toContain(
+      "game=Cool+Game+v1",
+    );
   });
 
   it("prefers a game named by the caller over the remembered one", () => {

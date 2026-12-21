@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { cn } from "@picoframe/frame";
 import { Loader2 } from "lucide-react";
 import { type Ref, useEffect, useMemo, useState } from "react";
 import {
@@ -92,7 +93,7 @@ export function ConquestPreview({
   const yieldToGame = useYieldToGame();
 
   return (
-    <div className="absolute inset-0 bg-[#05070f]">
+    <div className={cn("absolute inset-0", themed && "bg-[#05070f]")}>
       {themed && (
         <GalaxyView
           galaxy={themed}

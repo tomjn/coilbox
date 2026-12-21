@@ -22,7 +22,7 @@ const rgb = ([r, g, b]: Rgb) => `rgb(${r}, ${g}, ${b})`;
  * branding catalog, then the game's own loading screen. Null when it has none,
  * undefined while that is being read.
  */
-function useGameBanner(game: string): string | null | undefined {
+export function useGameBanner(game: string): string | null | undefined {
   const { target, loading: targetLoading } = usePreferredTarget();
   const enginePath = target?.enginePath;
   const dataDir = target?.dataDir;
@@ -93,5 +93,31 @@ export function useOperationArt(
   const onError = useCallback(() => {
     if (url) setBroken((prev) => new Set(prev).add(url));
   }, [url]);
+  return art && { ...art, onError };
+}
+
+/**
+ * The picture behind a page that is about one game and no operation: the game's
+ * banner, or a generated picture in the theme's colour when it has none. Undefined
+ * while the banner is being read.
+ */
+export function useGameArt(
+  game: string,
+): (CampaignArt & { onError: () => void }) | undefined {
+  const banner = useGameBanner(game);
+  const themeColor = useThemeColor();
+  const [broken, setBroken] = useState(false);
+  const generated = {
+    from: "generated" as const,
+    url: proceduralCardArt(`game:${game}`, themeColor, "dark"),
+    video: false,
+  };
+  const useBanner = banner && !broken;
+  const art = useBanner
+    ? { from: "banner" as const, url: banner, video: false }
+    : banner === undefined
+      ? undefined
+      : generated;
+  const onError = useCallback(() => setBroken(true), []);
   return art && { ...art, onError };
 }

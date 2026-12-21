@@ -163,9 +163,16 @@ vi.mock("../mapStyle", async (orig) => {
   };
 });
 
-vi.mock("@/components/GameSwitcher", async () =>
-  (await import("../../operations/pages/newOperationTestStubs")).switcher(),
+vi.mock("@/play/pages/components/GamePickerButton", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).gamePicker(),
 );
+// The backdrop reads the game's banner, which these tests are not about.
+vi.mock("@/campaign/pages/components/StageBackdrop", () => ({
+  StageBackdrop: () => null,
+}));
+vi.mock("@/operations/useOperationArt", () => ({
+  useGameArt: () => undefined,
+}));
 // The previews need WebGL, and the forms of other sources are not under test.
 vi.mock(
   "../../operations/pages/components/newOperation/ConquestPreview",

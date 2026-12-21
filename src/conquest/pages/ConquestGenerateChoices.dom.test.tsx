@@ -61,23 +61,15 @@ vi.mock("@/components/OptionSelect", () => ({
   ),
 }));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn() }));
-// A button per game stands in for the switcher, whose icons read the frame.
-vi.mock("@/components/GameSwitcher", () => ({
-  GameSwitcher: ({
-    chips,
-    onSelect,
-  }: {
-    chips: { key: string; game: string }[];
-    onSelect: (key: string) => void;
-  }) => (
-    <div>
-      {chips.map((c) => (
-        <button key={c.key} type="button" onClick={() => onSelect(c.key)}>
-          Pick {c.game}
-        </button>
-      ))}
-    </div>
-  ),
+vi.mock("@/play/pages/components/GamePickerButton", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).gamePicker(),
+);
+// The backdrop reads the game's banner, which these tests are not about.
+vi.mock("@/campaign/pages/components/StageBackdrop", () => ({
+  StageBackdrop: () => null,
+}));
+vi.mock("@/operations/useOperationArt", () => ({
+  useGameArt: () => undefined,
 }));
 // The previews need WebGL, and the map editor form is not under test here.
 vi.mock(

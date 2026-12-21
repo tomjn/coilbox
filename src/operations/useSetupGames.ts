@@ -78,13 +78,9 @@ export function useSetupGames(
   return {
     games,
     selected,
-    chips: games.map((g) => ({
-      key: keyOf(g),
-      game: g.name,
-      inProgress: false,
-    })),
-    choose: (key: string) => {
-      const game = games.find((g) => keyOf(g) === key);
+    /** Choose the game with this full name. */
+    choose: (name: string) => {
+      const game = games.find((g) => g.name === name);
       if (!game) return;
       setChosenName(game.name);
       remember(game);
