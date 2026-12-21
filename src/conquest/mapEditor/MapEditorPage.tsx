@@ -36,6 +36,7 @@ import {
   moveLocation,
   type Point,
 } from "./locations";
+import { MapPreview } from "./MapPreview";
 import { MapSettings } from "./MapSettings";
 import {
   MapStage,
@@ -145,6 +146,9 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
   const { manifest, reading, undo, redo } = editing;
   const [selection, setSelection] = useState<StageSelection>(null);
   const [tool, setTool] = useState<StageTool>("select");
+  // Preview swaps the tools for the 3D view, and nothing can change under it.
+  const [view, setView] = useState<"edit" | "preview">("edit");
+  const previewing = view === "preview";
   // Why a delete was refused. It shows until the map or the selection changes.
   const [refusal, setRefusal] = useState<{
     text: string;
@@ -199,11 +203,18 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
   };
 
   // The keys the map reads, which the key handler below reaches through this.
-  const live = useRef({ manifest, selection, tool, remove, commitMove });
-  live.current = { manifest, selection, tool, remove, commitMove };
+  const live = useRef({
+    manifest,
+    selection,
+    tool,
+    remove,
+    commitMove,
+    previewing,
+  });
+  live.current = { manifest, selection, tool, remove, commitMove, previewing };
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (forControl(event.target)) return;
+      if (forControl(event.target) || live.current.previewing) return;
       const { manifest, selection, tool, remove } = live.current;
       if (event.key === "Escape") {
         if (tool === "location") setTool("select");
@@ -250,6 +261,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target as HTMLElement | null)) return;
+      if (live.current.previewing) return;
       if (isUndoKey(event)) {
         event.preventDefault();
         undo();
@@ -290,13 +302,28 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
         title={manifest.title}
         actions={
           <>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              value={view}
+              onValueChange={(next) => {
+                if (next !== "edit" && next !== "preview") return;
+                if (next === "preview") setPreview(null);
+                setView(next);
+              }}
+              aria-label={t`View`}
+            >
+              <ToggleGroupItem value="edit">{t`Edit`}</ToggleGroupItem>
+              <ToggleGroupItem value="preview">{t`Preview`}</ToggleGroupItem>
+            </ToggleGroup>
             <SaveStatus state={editing.save} onRetry={editing.retry} />
             <ProblemsButton
               problems={problems}
               locations={locationIds}
-              onSelect={(location) =>
-                setSelection({ kind: "location", id: location })
-              }
+              onSelect={(location) => {
+                setSelection({ kind: "location", id: location });
+                setView("edit");
+              }}
             />
             <Button
               type="button"
@@ -304,7 +331,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
               variant="outline"
               aria-label={t`Undo`}
               title={t`Undo (${mod}+Z)`}
-              disabled={!editing.canUndo}
+              disabled={previewing || !editing.canUndo}
               onClick={undo}
             >
               <Undo2 className="size-4" aria-hidden />
@@ -315,7 +342,7 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
               variant="outline"
               aria-label={t`Redo`}
               title={t`Redo (${mod}+Shift+Z)`}
-              disabled={!editing.canRedo}
+              disabled={previewing || !editing.canRedo}
               onClick={redo}
             >
               <Redo2 className="size-4" aria-hidden />
@@ -326,72 +353,76 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
       {(notice ?? editing.error) && (
         <ErrorBanner message={notice ?? editing.error ?? ""} />
       )}
-      <div className="flex min-h-0 flex-1 gap-3">
-        <ToggleGroup
-          type="single"
-          orientation="vertical"
-          variant="outline"
-          value={tool}
-          onValueChange={(next) => next && setTool(next as StageTool)}
-          aria-label={t`Tools`}
-          className="flex-col self-start"
-        >
-          <ToggleGroupItem
-            value="select"
-            aria-label={t`Select`}
-            title={t`Select`}
+      {previewing ? (
+        <MapPreview id={id} settled={editing.settled} />
+      ) : (
+        <div className="flex min-h-0 flex-1 gap-3">
+          <ToggleGroup
+            type="single"
+            orientation="vertical"
+            variant="outline"
+            value={tool}
+            onValueChange={(next) => next && setTool(next as StageTool)}
+            aria-label={t`Tools`}
+            className="flex-col self-start"
           >
-            <MousePointer2 className="size-4" aria-hidden />
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="location"
-            aria-label={t`Location`}
-            title={t`Location`}
-          >
-            <MapPin className="size-4" aria-hidden />
-          </ToggleGroupItem>
-        </ToggleGroup>
-        <MapStage
-          id={id}
-          manifest={manifest}
-          parts={parts}
-          selection={selection}
-          onSelect={setSelection}
-          tool={tool}
-          preview={preview}
-          onPlace={place}
-          onPreview={setPreview}
-          onMove={commitMove}
-          stageRef={stage}
-        />
-        <aside className="flex w-72 shrink-0 flex-col gap-6 overflow-y-auto pr-1">
-          {tool === "location" && (
-            <Button
-              type="button"
-              variant="outline"
-              className="self-start"
-              onClick={addAtCentre}
+            <ToggleGroupItem
+              value="select"
+              aria-label={t`Select`}
+              title={t`Select`}
             >
-              {t`Add location`}
-            </Button>
-          )}
-          {selection ? (
-            <LocationPanel
-              manifest={manifest}
-              id={selection.id}
-              point={
-                preview?.id === selection.id
-                  ? preview.pos
-                  : locationPoint(manifest, selection.id)
-              }
-              editing={editing}
-              onDelete={remove}
-            />
-          ) : (
-            <MapSettings id={id} editing={editing} />
-          )}
-        </aside>
-      </div>
+              <MousePointer2 className="size-4" aria-hidden />
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value="location"
+              aria-label={t`Location`}
+              title={t`Location`}
+            >
+              <MapPin className="size-4" aria-hidden />
+            </ToggleGroupItem>
+          </ToggleGroup>
+          <MapStage
+            id={id}
+            manifest={manifest}
+            parts={parts}
+            selection={selection}
+            onSelect={setSelection}
+            tool={tool}
+            preview={preview}
+            onPlace={place}
+            onPreview={setPreview}
+            onMove={commitMove}
+            stageRef={stage}
+          />
+          <aside className="flex w-72 shrink-0 flex-col gap-6 overflow-y-auto pr-1">
+            {tool === "location" && (
+              <Button
+                type="button"
+                variant="outline"
+                className="self-start"
+                onClick={addAtCentre}
+              >
+                {t`Add location`}
+              </Button>
+            )}
+            {selection ? (
+              <LocationPanel
+                manifest={manifest}
+                id={selection.id}
+                point={
+                  preview?.id === selection.id
+                    ? preview.pos
+                    : locationPoint(manifest, selection.id)
+                }
+                editing={editing}
+                onDelete={remove}
+              />
+            ) : (
+              <MapSettings id={id} editing={editing} />
+            )}
+          </aside>
+        </div>
+      )}
     </div>
   );
 }
