@@ -44,6 +44,8 @@ const h = vi.hoisted(() => ({
   refreshed: 0,
   launchSave: vi.fn(),
   deleteSave: vi.fn(),
+  widgetInstalled: false,
+  widgetInstall: vi.fn(),
 }));
 
 vi.mock("../useSaveCards", () => ({
@@ -119,6 +121,14 @@ vi.mock("../../content/config", () => ({
 vi.mock("../../content/bindings", async (importActual) => ({
   ...(await importActual<object>()),
   contentDeleteSave: (a: { path: string }) => h.deleteSave(a),
+  contentWidgetStatus: async () => ({
+    installed: h.widgetInstalled,
+    current: h.widgetInstalled,
+    files: [],
+    stale: [],
+  }),
+  contentWidgetInstall: (a: { rootPath: string; widget: string }) =>
+    h.widgetInstall(a),
 }));
 vi.mock("../../factions/logos", () => ({ useFactionLogo: () => h.logo }));
 vi.mock("../../general/display", () => ({ useReduceMotion: () => true }));
@@ -288,6 +298,12 @@ beforeEach(() => {
   h.ensureContent.mockReset();
   h.launchSave.mockReset();
   h.launchSave.mockResolvedValue({ exitCode: 0 });
+  h.widgetInstalled = false;
+  h.widgetInstall.mockReset();
+  h.widgetInstall.mockImplementation(async () => {
+    h.widgetInstalled = true;
+    return { written: [] };
+  });
   h.deleteSave.mockReset();
   h.deleteSave.mockImplementation(async ({ path }: { path: string }) => {
     for (const f of h.folders) {
@@ -958,5 +974,153 @@ describe("with no saves", () => {
       stage().getByRole("link", { name: "Campaigns" }).getAttribute("href"),
     ).toBe("/campaign");
     expect(screen.queryByRole("list", { name: "Saved games" })).toBeNull();
+  });
+});
+
+describe("the save key", () => {
+  const keys = () =>
+    [...stageEl().querySelectorAll("kbd")].map((k) => k.textContent);
+
+  it("offers Add save keybind Ctrl + Shift + F8 last on the empty page when the widget is missing", async () => {
+    show();
+    const add = await stage().findByRole("button", {
+      name: "Add save keybind Ctrl + Shift + F8",
+    });
+    expect(
+      stage().getByText("Type /save and a name in a game's chat to save it."),
+    ).toBeTruthy();
+    // After the links to Singleplayer and Campaigns.
+    const links = stage().getAllByRole("link");
+    expect(links.map((l) => l.textContent)).toEqual([
+      "Singleplayer",
+      "Campaigns",
+    ]);
+    expect(
+      links[links.length - 1].compareDocumentPosition(add) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(keys()).toEqual([]);
+  });
+
+  it("installs the widget into the preferred engine's content folder, then says to press the keys", async () => {
+    show();
+    fireEvent.click(
+      await stage().findByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
+    );
+    await waitFor(() =>
+      expect(h.widgetInstall).toHaveBeenCalledWith({
+        rootPath: "/d",
+        widget: "save",
+      }),
+    );
+    await waitFor(() => expect(keys()).toEqual(["Ctrl", "Shift", "F8"]));
+    expect(
+      stage().getByRole("heading", { level: 2 }).closest("section")
+        ?.textContent,
+    ).toContain("Press Ctrl Shift F8 in a game to save it.");
+    expect(
+      stage().queryByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
+    ).toBeNull();
+    expect(
+      stage().queryByText("Type /save and a name in a game's chat to save it."),
+    ).toBeNull();
+  });
+
+  it("says to press the keys, drawn as keys, and offers no button when the widget is installed", async () => {
+    h.widgetInstalled = true;
+    show();
+    await waitFor(() => expect(keys()).toEqual(["Ctrl", "Shift", "F8"]));
+    expect(
+      screen.queryByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
+    ).toBeNull();
+    expect(
+      stage().queryByText("Type /save and a name in a game's chat to save it."),
+    ).toBeNull();
+    expect(stage().getByRole("link", { name: "Singleplayer" })).toBeTruthy();
+  });
+
+  it("puts the button beside Refresh when there are saves and the widget is missing", async () => {
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    const add = await screen.findByRole("button", {
+      name: "Add save keybind Ctrl + Shift + F8",
+    });
+    const refresh = screen.getByRole("button", { name: "Refresh" });
+    expect(add.parentElement).toBe(refresh.parentElement);
+    // Not on the stage, whose buttons stay Resume and Delete.
+    expect(stageButtons()).toEqual(["Resume", "Delete"]);
+  });
+
+  it("hides the button once it has been pressed and the widget is in", async () => {
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", {
+          name: "Add save keybind Ctrl + Shift + F8",
+        }),
+      ).toBeNull(),
+    );
+    expect(screen.getByRole("button", { name: "Refresh" })).toBeTruthy();
+  });
+
+  it("shows no button with saves on the page when the widget is installed", async () => {
+    h.widgetInstalled = true;
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    await waitFor(() => expect(h.widgetInstalled).toBe(true));
+    await act(async () => {});
+    expect(
+      screen.queryByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
+    ).toBeNull();
+  });
+
+  it("shows why an install failed, and keeps the button", async () => {
+    h.widgetInstall.mockRejectedValue(new Error("folder is read only"));
+    show();
+    fireEvent.click(
+      await stage().findByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
+    );
+    expect(await screen.findByText(/folder is read only/)).toBeTruthy();
+    expect(
+      (
+        (await stage().findByRole("button", {
+          name: "Add save keybind Ctrl + Shift + F8",
+        })) as HTMLButtonElement
+      ).disabled,
+    ).toBe(false);
+    expect(
+      stage().getByText("Type /save and a name in a game's chat to save it."),
+    ).toBeTruthy();
+  });
+
+  it("offers no button when there is no engine folder to put it in", async () => {
+    h.preferred = null;
+    show();
+    await act(async () => {});
+    expect(
+      screen.queryByRole("button", {
+        name: "Add save keybind Ctrl + Shift + F8",
+      }),
+    ).toBeNull();
+    expect(
+      stage().getByText("Type /save and a name in a game's chat to save it."),
+    ).toBeTruthy();
+    expect(h.widgetInstall).not.toHaveBeenCalled();
   });
 });

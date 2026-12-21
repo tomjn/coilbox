@@ -222,6 +222,7 @@ const COILBOX_WIDGETS: readonly CoilboxWidget[] = [
   "blueprints",
   "skeleton",
   "xray",
+  "save",
 ];
 
 /** Which of coilbox's widgets a row's file is, going by the `coilbox_<id>` its

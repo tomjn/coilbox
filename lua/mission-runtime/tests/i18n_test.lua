@@ -150,6 +150,7 @@ for _, copy in ipairs({
 	LUA .. "/rewind-player/luaui/rewind_timeline/coilbox_i18n.lua",
 	LUA .. "/blueprint-widget/luaui/coilbox_blueprints/coilbox_i18n.lua",
 	LUA .. "/skeleton-widget/luaui/coilbox_skeleton/coilbox_i18n.lua",
+	LUA .. "/save-widget/luaui/coilbox_save/coilbox_i18n.lua",
 }) do
 	check(copy:match("lua/.*$") .. " is the same as the mission runtime's", read(copy) == read(CANON))
 end
@@ -169,6 +170,7 @@ for _, path in ipairs({
 	LUA .. "/rewind-player/luaui/rewind_timeline/strings.lua",
 	LUA .. "/blueprint-widget/luaui/coilbox_blueprints/strings.lua",
 	LUA .. "/skeleton-widget/luaui/coilbox_skeleton/strings.lua",
+	LUA .. "/save-widget/luaui/coilbox_save/strings.lua",
 }) do
 	local name = path:match("lua/.*$")
 	local loaded = dofile(path)

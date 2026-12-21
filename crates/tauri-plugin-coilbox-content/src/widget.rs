@@ -51,10 +51,17 @@ pub enum Widget {
     Skeleton,
     /// Draws units hidden behind tall features as team coloured silhouettes.
     Xray,
+    /// Makes the engine's save key, Ctrl+Shift+F8, work (issue #6382).
+    Save,
 }
 
 /// Every widget coilbox ships.
-const WIDGETS: [Widget; 3] = [Widget::Blueprints, Widget::Skeleton, Widget::Xray];
+const WIDGETS: [Widget; 4] = [
+    Widget::Blueprints,
+    Widget::Skeleton,
+    Widget::Xray,
+    Widget::Save,
+];
 
 impl Widget {
     /// The name the commands take.
@@ -63,6 +70,7 @@ impl Widget {
             "blueprints" => Ok(Self::Blueprints),
             "skeleton" => Ok(Self::Skeleton),
             "xray" => Ok(Self::Xray),
+            "save" => Ok(Self::Save),
             other => Err(format!("coilbox has no widget called \"{other}\"")),
         }
     }
@@ -73,6 +81,7 @@ impl Widget {
             Self::Blueprints => "blueprint-widget",
             Self::Skeleton => "skeleton-widget",
             Self::Xray => "xray-widget",
+            Self::Save => "save-widget",
         }
     }
 
@@ -83,6 +92,7 @@ impl Widget {
             Self::Blueprints => "coilbox_blueprints",
             Self::Skeleton => "coilbox_skeleton",
             Self::Xray => "coilbox_xray",
+            Self::Save => "coilbox_save",
         }
     }
 
@@ -107,6 +117,7 @@ impl Widget {
             Self::Blueprints => "blueprint widget",
             Self::Skeleton => "skeleton widget",
             Self::Xray => "x-ray widget",
+            Self::Save => "save widget",
         }
     }
 }
@@ -377,7 +388,7 @@ fn widget_dir<R: Runtime>(app: &AppHandle<R>, widget: Widget) -> Result<PathBuf,
 
 /// `content_widget_status`, what is installed under a content root against
 /// what coilbox ships. `rootPath` is a `ContentRoot.path`, and `widget` is
-/// `blueprints`, `skeleton` or `xray`.
+/// `blueprints`, `skeleton`, `xray` or `save`.
 #[tauri::command]
 pub(crate) async fn content_widget_status<R: Runtime>(
     app: AppHandle<R>,
@@ -783,6 +794,9 @@ mod tests {
         assert!(widget_owned("coilbox_blueprints/store.lua"));
         assert!(widget_owned("Widgets/coilbox_blueprints.lua"));
         assert!(widget_owned("Widgets/coilbox_xray.lua"));
+        assert!(widget_owned("Widgets/coilbox_save.lua"));
+        assert!(widget_owned("coilbox_save/save.lua"));
+        assert!(!widget_owned("Widgets/gui_save.lua"));
         assert!(!widget_owned("Widgets/map_persepolis_xray.lua"));
         assert!(!widget_owned("Widgets/gui_skeleton.lua"));
         assert!(!widget_owned("Config/coilbox_skeleton.json"));
@@ -793,7 +807,103 @@ mod tests {
         assert_eq!(Widget::parse("blueprints"), Ok(Widget::Blueprints));
         assert_eq!(Widget::parse("skeleton"), Ok(Widget::Skeleton));
         assert_eq!(Widget::parse("xray"), Ok(Widget::Xray));
+        assert_eq!(Widget::parse("save"), Ok(Widget::Save));
         assert!(Widget::parse("mission").is_err());
+    }
+
+    /// A save widget source tree: the widget file and its module.
+    fn save_source(tag: &str) -> PathBuf {
+        let src = tmp(&format!("src-save-{tag}"));
+        write(&src.join("luaui/widgets/coilbox_save.lua"), "save");
+        write(&src.join("luaui/coilbox_save/save.lua"), "module");
+        write(&src.join("tests/save_test.lua"), "test");
+        src
+    }
+
+    #[test]
+    fn the_save_widget_installs_under_luaui_and_status_is_current() {
+        let src = save_source("install");
+        let root = tmp("root-save-install");
+        let before = status(Widget::Save, &src, &root);
+        assert!(!before.installed && !before.current);
+        // The two widget files and the three notice files.
+        assert_eq!(before.stale.len(), 5);
+        let written = install(Widget::Save, &src, &root).unwrap();
+        assert_eq!(
+            written,
+            vec!["coilbox_save/save.lua", "widgets/coilbox_save.lua"]
+        );
+        assert_eq!(
+            std::fs::read_to_string(root.join("LuaUI/widgets/coilbox_save.lua")).unwrap(),
+            "save"
+        );
+        assert!(!root.join("LuaUI/tests").exists());
+        assert_notice_current(&root);
+        let after = status(Widget::Save, &src, &root);
+        assert!(after.installed && after.current);
+    }
+
+    #[test]
+    fn a_changed_save_widget_file_makes_the_install_stale_until_reinstalled() {
+        let src = save_source("stale");
+        let root = tmp("root-save-stale");
+        install(Widget::Save, &src, &root).unwrap();
+        write(&src.join("luaui/coilbox_save/save.lua"), "module v2");
+        let s = status(Widget::Save, &src, &root);
+        assert!(s.installed && !s.current);
+        assert_eq!(s.stale, vec!["coilbox_save/save.lua"]);
+        install(Widget::Save, &src, &root).unwrap();
+        assert!(status(Widget::Save, &src, &root).current);
+    }
+
+    #[test]
+    fn removing_the_save_widget_leaves_the_other_widgets_and_the_players_files() {
+        let blueprints = source("save-rm-b");
+        let save = save_source("rm");
+        let root = tmp("root-save-rm");
+        write(&root.join("LuaUI/Widgets/gui_theirs.lua"), "theirs");
+        install(Widget::Blueprints, &blueprints, &root).unwrap();
+        install(Widget::Save, &save, &root).unwrap();
+        let removed = remove(Widget::Save, &root).unwrap();
+        assert_eq!(removed.len(), 2);
+        // The player's `Widgets` folder is already there, so both widgets went
+        // into it in its case. A case-sensitive filesystem tells `widgets` from it.
+        assert!(!root.join("LuaUI/Widgets/coilbox_save.lua").exists());
+        assert!(!root.join("LuaUI/coilbox_save").exists());
+        assert!(!status(Widget::Save, &save, &root).installed);
+        assert!(root.join("LuaUI/Widgets/coilbox_blueprints.lua").is_file());
+        assert!(root.join("LuaUI/Widgets/gui_theirs.lua").is_file());
+        assert_notice_current(&root);
+        // The last one out takes the notice with it.
+        remove(Widget::Blueprints, &root).unwrap();
+        assert!(!root.join("LuaUI/coilbox-licence").exists());
+    }
+
+    #[test]
+    fn removing_the_only_save_widget_takes_the_notice_too() {
+        let save = save_source("rm-only");
+        let root = tmp("root-save-rm-only");
+        install(Widget::Save, &save, &root).unwrap();
+        remove(Widget::Save, &root).unwrap();
+        assert!(!root.join("LuaUI/coilbox-licence").exists());
+        assert!(!status(Widget::Save, &save, &root).installed);
+    }
+
+    #[test]
+    fn the_save_widget_in_the_repo_is_what_an_install_ships() {
+        let dir = source_tree_widget_dir(Widget::Save).expect("lua/save-widget is in the repo");
+        assert_eq!(
+            shipped_files(&dir),
+            vec![
+                "coilbox_save/coilbox_i18n.lua",
+                "coilbox_save/save.lua",
+                "coilbox_save/strings.lua",
+                "widgets/coilbox_save.lua",
+            ]
+        );
+        let root = tmp("root-save-repo");
+        install(Widget::Save, &dir, &root).unwrap();
+        assert!(status(Widget::Save, &dir, &root).current);
     }
 
     #[test]

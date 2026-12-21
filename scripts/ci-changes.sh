@@ -36,7 +36,7 @@ while IFS= read -r file; do
   # are the lua job's, and vitest, which reads two of their files, always
   # runs.
   case "$file" in
-    lua/blueprint-widget/* | lua/skeleton-widget/* | lua/xray-widget/*)
+    lua/blueprint-widget/* | lua/skeleton-widget/* | lua/xray-widget/* | lua/save-widget/*)
       lua=true
       continue
       ;;
