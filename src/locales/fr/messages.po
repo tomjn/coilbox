@@ -11310,6 +11310,7 @@ msgstr "Acteurs"
 msgid "Adaptive"
 msgstr ""
 
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/KeyBindingEditor.tsx
 #: src/lego/pages/components/BuildMenuSection.tsx
 #: src/lego/pages/components/DetailPanel.tsx
@@ -13947,6 +13948,7 @@ msgstr "Retour aux campagnes"
 msgid "Back to Campaigns"
 msgstr ""
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Back to Conquest"
@@ -14099,6 +14101,7 @@ msgstr "arrière-plan"
 msgid "Background"
 msgstr "Arrière-plan"
 
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
 msgid "Background colour"
@@ -17036,12 +17039,17 @@ msgstr "Fichier Chobby"
 msgid "Chobby presets"
 msgstr "Préréglages Chobby"
 
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/TexturePicker.tsx
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 #, fuzzy
 msgid "Choose"
 msgstr "Choisir"
+
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "Choose {label}"
+msgstr ""
 
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -17103,6 +17111,7 @@ msgstr "Choisir un dossier pour les modèles convertis"
 msgid "Choose a function"
 msgstr "Choisir une fonction"
 
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/play/pages/components/GamePickerDrawer.tsx
 #: src/play/pages/components/GamePickerPanel.tsx
 #, fuzzy
@@ -17404,6 +17413,7 @@ msgstr "Nettoyage…"
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #: src/blueprint/pages/components/EquivalentsPanel.tsx
 #: src/blueprint/pages/components/LeavingPack.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/DateFilter.tsx
 #: src/content/pages/components/ReclaimCachesButton.tsx
 #: src/lego/pages/components/AnimationPanel.tsx
@@ -20640,6 +20650,7 @@ msgid "Crater strength multiplier"
 msgstr "Multiplicateur de force du cratère"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/ReplaySetPicker.tsx
 #: src/profile/SettingsSection.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -20812,6 +20823,7 @@ msgid "Created, then told to move and left moving."
 msgstr "Créé, puis envoyé en mouvement et laissé en mouvement."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
 msgid "Creating…"
@@ -21965,6 +21977,7 @@ msgid "Describe it instead"
 msgstr "La décrire plutôt"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/hub/PublishSection.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -23411,6 +23424,10 @@ msgstr ""
 msgid "Edit {label} for {unitName}, now {nowShown}"
 msgstr "Modifier {label} pour {unitName}, actuellement {nowShown}"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Edit {mapTitle}"
+msgstr ""
+
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Edit {ownedKey}"
@@ -23465,6 +23482,10 @@ msgstr "Modifier le plan"
 #, fuzzy
 msgid "Edit the blueprint they all use"
 msgstr "Modifier le plan qu’elles utilisent toutes"
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Edit this map"
+msgstr ""
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
@@ -25546,6 +25567,7 @@ msgstr "Première victoire"
 msgid "First win on {name}, in {time}."
 msgstr "Première victoire sur {name}, en {time}."
 
+#: src/conquest/mapEditor/MapStage.tsx
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -26667,6 +26689,7 @@ msgstr "jeu"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #: src/content/index.ts
@@ -27892,10 +27915,19 @@ msgstr "Multiplicateur de différence de hauteur"
 msgid "Height difference multiplier (case variant)"
 msgstr "Multiplicateur de différence de hauteur (variante de casse)"
 
+#: src/conquest/mapEditor/MapSettings.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "Height image"
+msgstr ""
+
 #: src/lego/wedgeShape.ts
 #, fuzzy
 msgid "Height must be above 0."
 msgstr "La hauteur doit être supérieure à 0."
+
+#: src/conquest/mapEditor/MapSettings.tsx
+msgid "Height scale"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -31039,6 +31071,7 @@ msgstr ""
 msgid "Kills"
 msgstr "Éliminations"
 
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/hub/pages/BrowsePage.tsx
@@ -31085,6 +31118,10 @@ msgstr "Terre construite"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
 msgid "Land layout"
+msgstr ""
+
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "Land map"
 msgstr ""
 
 #: src/lego/animPresets.ts
@@ -32891,6 +32928,7 @@ msgstr "carte"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
+#: src/conquest/mapEditor/MapStage.tsx
 #: src/content/index.ts
 #: src/content/matchStatsImage.ts
 #: src/content/pages/components/ArchiveTypeBadge.tsx
@@ -32957,6 +32995,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Map default"
+msgstr ""
+
+#: src/conquest/index.ts
+msgid "Map editor"
 msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx
@@ -33101,6 +33143,7 @@ msgstr "Graine de la carte"
 msgid "Map service URL"
 msgstr ""
 
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Map settings"
 msgstr ""
@@ -34873,6 +34916,7 @@ msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/MapRecords.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/downloads/pages/SettingsSection.tsx
@@ -35523,6 +35567,10 @@ msgstr "Nouvelle ligne"
 #, fuzzy
 msgid "New login"
 msgstr "Nouvel identifiant"
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "New map"
+msgstr ""
 
 #: src/content/libraryMaps.ts
 #, fuzzy
@@ -36496,6 +36544,11 @@ msgstr ""
 #, fuzzy
 msgid "No image files matched in this game's archive."
 msgstr "Aucun fichier image correspondant dans l’archive de ce jeu."
+
+#: src/conquest/handmade/library.ts
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
+msgstr ""
 
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -37817,6 +37870,8 @@ msgid "none"
 msgstr "aucun"
 
 #: src/animation/pages/Bos2LuaPage.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/ReplayStallsLane.tsx
 #: src/lego/builderFields.ts
 #: src/lego/pages/BuilderPage.tsx
@@ -41559,6 +41614,8 @@ msgstr "Choisit d’où vient le jet de construction et ne déplace aucune pièc
 msgid "picture"
 msgstr "image"
 
+#: src/conquest/mapEditor/MapSettings.tsx
+#: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/assetKinds.ts
 #, fuzzy
 msgid "Picture"
@@ -42649,6 +42706,7 @@ msgstr "Note privée"
 msgid "Private note, only visible to you…"
 msgstr "Note privée, visible uniquement par vous…"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -44308,6 +44366,7 @@ msgstr "géante rouge"
 msgid "Red, green and blue from 0 to 1."
 msgstr "Rouge, vert et bleu de 0 à 1."
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/shortcuts.ts
 #: src/placement/SurfaceBars.tsx
@@ -44322,6 +44381,10 @@ msgstr "Rétablir"
 #, fuzzy
 msgid "Redo ({mod} Shift Z)"
 msgstr "Rétablir ({mod} Shift Z)"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Redo ({mod}+Shift+Z)"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -44442,6 +44505,10 @@ msgstr "Régénération…"
 #, fuzzy
 msgid "regex /{filterRegex}/i"
 msgstr "regex /{filterRegex}/i"
+
+#: src/conquest/mapEditor/MapSettings.tsx
+msgid "Region reach"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/lobby-servers/RegisterForm.tsx
@@ -44691,6 +44758,7 @@ msgstr "Remixée depuis"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/CompatMode.tsx
 #: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -45249,6 +45317,7 @@ msgstr "se répète · {cooldown} s"
 
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #: src/lego/moduleFileIo.ts
 #: src/lego/pages/components/ScriptTab.tsx
@@ -47785,6 +47854,7 @@ msgstr "Portée sismique"
 msgid "Seismic signature"
 msgstr "Signature sismique"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
@@ -50861,6 +50931,10 @@ msgstr "Mettre une étoile sur GitHub"
 msgid "Star twinkle, nebulae and other decorative touches. Sound has its own settings page."
 msgstr ""
 
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "Starmap"
+msgstr ""
+
 #: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
@@ -52731,6 +52805,10 @@ msgstr "Ce lien n’est pas un préréglage coilbox valide."
 #, fuzzy
 msgid "That one is a change to the unit's own definition rather than to this menu, so it lands in the field list and counts as a field change. Leave it off if that is what you meant, for a unit whose menu is there for something else to turn on."
 msgstr "Celle-ci modifie la définition de l’unité elle-même plutôt que ce menu, elle va donc dans la liste des champs et compte comme une modification de champ. Laissez-la désactivée si c’est ce que vous vouliez, pour une unité dont le menu attend d’être activé par autre chose."
+
+#: src/conquest/mapEditor/MapSettings.tsx
+msgid "That picture is {width} by {height} pixels. A picture {width} pixels wide must be {wanted} pixels high to have this map's shape."
+msgstr ""
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 msgid "That point is outside the box."
@@ -54930,6 +55008,10 @@ msgstr "La carte n’a pas été importée. {refusal}"
 #, fuzzy
 msgid "The map was not imported. Fix the following in the map folder, zip it again and import the new zip."
 msgstr "La carte n’a pas été importée. Corrigez ce qui suit dans le dossier de la carte, recompressez-le et importez le nouveau zip."
+
+#: src/conquest/mapEditor/NewMapForm.tsx
+msgid "The map was not made. {reason}"
+msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
@@ -57561,6 +57643,10 @@ msgstr ""
 msgid "This map belongs to another account on the hub, so its name must change."
 msgstr ""
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "This map cannot be edited"
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "This map could not be opened."
@@ -58858,6 +58944,7 @@ msgstr "Incline légèrement le corps à l’opposé du tir à chaque fois qu’
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#: src/conquest/mapEditor/MapSettings.tsx
 #: src/hub/pages/BrowsePage.tsx
 #: src/hub/PublishSection.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -58963,6 +59050,7 @@ msgstr "« {def} » retiré de la liste des unités constructibles."
 msgid "Took \"{name}\" off the withheld list."
 msgstr "« {name} » retiré de la liste des unités retenues."
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/general/pages/SettingsSection.tsx
 #: src/mapconv/pages/SettingsSection.tsx
 #: src/profile/SettingsSection.tsx
@@ -59092,6 +59180,10 @@ msgstr ""
 #, fuzzy
 msgid "Tourney"
 msgstr "Tournoi"
+
+#: src/conquest/mapEditor/MapSettings.tsx
+msgid "Towns"
+msgstr ""
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 #: src/workshop/pages/components/ProjectChecks.tsx
@@ -59968,6 +60060,7 @@ msgstr "Sous votre contrôle."
 msgid "Underwater"
 msgstr "Sous l’eau"
 
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/shortcuts.ts
@@ -59988,6 +60081,10 @@ msgstr "Annuler"
 #, fuzzy
 msgid "Undo ({mod} Z)"
 msgstr "Annuler ({mod} Z)"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Undo ({mod}+Z)"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -64587,10 +64684,12 @@ msgstr "Zones"
 msgid "Zoom"
 msgstr "Zoom"
 
+#: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
 msgid "Zoom in"
 msgstr ""
 
+#: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
 msgid "Zoom out"
 msgstr ""

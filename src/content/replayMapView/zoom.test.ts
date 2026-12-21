@@ -34,6 +34,13 @@ describe("zoomAbout", () => {
     expect(zoomAbout(WHOLE_MAP, 0.5, 0.5, 1000).zoom).toBe(MAX_ZOOM);
   });
 
+  it("stops at a closer limit when given one", () => {
+    expect(zoomAbout(WHOLE_MAP, 0.5, 0.5, 1000, 8).zoom).toBe(8);
+    expect(clampZoom({ zoom: 12, x: 0, y: 0 }, 8).zoom).toBe(8);
+    // Panning leaves a zoom inside the limit where it is.
+    expect(panBy({ zoom: 6, x: 0.2, y: 0.2 }, 0.1, 0).zoom).toBe(6);
+  });
+
   it("lets the edge stop the point when zooming out near it", () => {
     const view = zoomAbout({ zoom: 4, x: 0, y: 0 }, 0.9, 0.9, 0.5);
     expect(view.x).toBe(0);

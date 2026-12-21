@@ -69,6 +69,7 @@ const {
   importHandmadeMap,
   listHandmadeMaps,
   loadHandmadeMap,
+  loadHandmadeMapForEditing,
   removeHandmadeMap,
 } = await import("./library");
 
@@ -770,5 +771,45 @@ describe("a starmap", () => {
     expect(await handmadeMapFileUrls("coilbox://localhost/none.png")).toBe(
       undefined,
     );
+  });
+});
+
+describe("loadHandmadeMapForEditing", () => {
+  it("reads an imported map as far as its parts", async () => {
+    const answer = await loadHandmadeMapForEditing("sample-two-shores");
+    if (!("parts" in answer)) throw new Error("expected the map's parts");
+    expect(answer.parts.errors).toEqual([]);
+    expect(answer.parts.manifest?.id).toBe("sample-two-shores");
+    expect(answer.parts.nodes.some((n) => n.outline)).toBe(true);
+    expect(answer.parts.links.length).toBeGreaterThan(0);
+  });
+
+  it("keeps the regions of a map with a problem", async () => {
+    const cutOff = JSON.parse(manifest);
+    cutOff.crossings = [];
+    hoisted.list.mockResolvedValue({
+      items: [item({ manifest: JSON.stringify(cutOff) })],
+    });
+    const answer = await loadHandmadeMapForEditing("sample-two-shores");
+    if (!("parts" in answer)) throw new Error("expected the map's parts");
+    expect(answer.parts.errors.some((e) => e.code === "unreachable")).toBe(
+      true,
+    );
+    expect(answer.parts.nodes.some((n) => n.outline)).toBe(true);
+  });
+
+  it("refuses an id that only a bundled map has", async () => {
+    hoisted.list.mockResolvedValue({ items: [item({ source: "bundled" })] });
+    const answer = await loadHandmadeMapForEditing("sample-two-shores");
+    expect("errors" in answer && answer.errors[0].code).toBe("file-missing");
+  });
+
+  it("answers only the errors when an image is missing", async () => {
+    hoisted.list.mockResolvedValue({
+      items: [item({ files: FILES.filter((f) => f !== "provinces.png") })],
+    });
+    const answer = await loadHandmadeMapForEditing("sample-two-shores");
+    if (!("errors" in answer)) throw new Error("expected errors");
+    expect(answer.errors.map((e) => e.code)).toEqual(["file-missing"]);
   });
 });

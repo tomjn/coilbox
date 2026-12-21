@@ -18,6 +18,7 @@ import {
   Map as MapIcon,
   MapPlus,
   Orbit,
+  PencilRuler,
   Share2,
   Trash2,
 } from "lucide-react";
@@ -32,7 +33,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { describeError } from "@/i18n/uiError";
-import { withoutGeneratedGames } from "@/lib/generatedGames";
 import { mostRecentOpen } from "@/lib/recency";
 import { challengeExport } from "../../challenge/bindings";
 import { ChallengeShare } from "../../challenge/ChallengeShare";
@@ -55,10 +55,6 @@ import {
   ScanFailed,
   SkeletonList,
 } from "../../content/pages/components/states";
-import {
-  normalizeGameIdentity,
-  stripVersionSuffix,
-} from "../../content/resolveContent";
 import { useGamePresetParam } from "../../content/useGamePresetParam";
 import { useImportParam } from "../../deeplink/useImportParam";
 import { nextDrawerKey } from "../../general/drawerKey";
@@ -71,7 +67,6 @@ import {
 import { challengeGameRequirement, offerableGames } from "../../play/gameOffer";
 import {
   candidateGames,
-  compareGameVersions,
   resolveGameByShortname,
 } from "../../play/installedGames";
 import { missingLaunchDependency } from "../../play/launchContent";
@@ -79,6 +74,7 @@ import { DownloadGameButton } from "../../play/pages/components/DownloadGameButt
 import { GamePickerButton } from "../../play/pages/components/GamePickerButton";
 import { GamePickerPanel } from "../../play/pages/components/GamePickerPanel";
 import { useGameCatalog } from "../../play/useGameCatalog";
+import { isProfileHidden } from "../../profile/hidden";
 import { getGameMatcher, getProfile } from "../../profile/profile";
 import { conquestDelete, conquestSave } from "../bindings";
 import {
@@ -87,6 +83,7 @@ import {
   substitutedMapCount,
 } from "../challenge";
 import { refreshGalaxies, useConquestState, useGalaxies } from "../conquests";
+import { conquestGameChoices, gameChoiceKey } from "../gameChoices";
 import type { GenerateOptions } from "../generate";
 import {
   GENERATE_CHOICES_KEY,
@@ -130,6 +127,7 @@ import {
   generateMapOffThread,
   landPreviewOffThread,
 } from "../landJobs";
+import { NewMapForm } from "../mapEditor/NewMapForm";
 import { generateMap } from "../mapStyle";
 import {
   type ConquestState,
@@ -327,6 +325,23 @@ export default function ConquestListPage() {
     });
   };
 
+  // A distribution can hide the map editor, and with it both ways in.
+  const canEditMaps = !isProfileHidden("conquest.mapEditor");
+  const openNewMap = () =>
+    drawer.open({
+      title: t`New map`,
+      width: "26rem",
+      content: (
+        <NewMapForm
+          key={nextDrawerKey()}
+          onCreated={(id) => {
+            drawer.close();
+            navigate(`/map-editor/${encodeURIComponent(id)}`);
+          }}
+        />
+      ),
+    });
+
   // Open the import drawer with the deep link's code prefilled, so the same
   // decode plus content-resolution flow runs as a manual paste.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run once when the deep-link code arrives, not on every drawer identity change
@@ -351,6 +366,12 @@ export default function ConquestListPage() {
         actions={
           !needsGame && (
             <>
+              {canEditMaps && (
+                <Button variant="outline" onClick={openNewMap}>
+                  <PencilRuler className="mr-1.5 size-4" aria-hidden />{" "}
+                  <Trans>New map</Trans>
+                </Button>
+              )}
               <Button variant="outline" onClick={importMap}>
                 <MapPlus className="mr-1.5 size-4" aria-hidden />{" "}
                 <Trans>Import map</Trans>
@@ -772,6 +793,16 @@ function HandmadeMapCard({
           aria-hidden
         />
       </Link>
+      {map.source === "imported" && !isProfileHidden("conquest.mapEditor") && (
+        <Link
+          to={`/map-editor/${encodeURIComponent(map.id)}`}
+          aria-label={t`Edit ${mapTitle}`}
+          title={t`Edit this map`}
+          className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+        >
+          <PencilRuler className="size-4 text-muted-foreground" aria-hidden />
+        </Link>
+      )}
       {state && (
         <Button
           variant="ghost"
@@ -1168,15 +1199,6 @@ interface KeyedLandPreview {
 /** Where the wizard keeps the game it was last used with. */
 const LAST_GAME_KEY = "conquest.generate.lastGame";
 
-/** What makes two installed archives the same game in the wizard: the modinfo
- * shortname and the name without its version. */
-function gameChoiceKey(g: {
-  name: string;
-  info: Record<string, string>;
-}): string {
-  return `${(g.info.shortname ?? g.name).trim().toLowerCase()}|${normalizeGameIdentity(stripVersionSuffix(g.name))}`;
-}
-
 /**
  * The procedural wizard: pick a game (one entry per game, newest
  * installed version, narrowed by the profile's game filter — auto-selected
@@ -1203,35 +1225,15 @@ function GenerateGalaxyForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // One wizard entry per game: the newest installed version represents it. A
-  // game is its shortname and its name without the version, so an archive that
-  // only shares the shortname (Zero-K Benchmark v3 beside Zero-K) is its own
-  // entry (issue #3465). The entry's full name is saved on the galaxy.
+  // One wizard entry per game, see `conquestGameChoices`. The entry's full
+  // name is saved on the galaxy.
   // Every game is offered. Whether a game asks for its own maps only is read
   // for the selected game alone (issue #3674), since finding it out for every
   // game takes one archive read each.
-  const gameChoices = useMemo(() => {
-    const matcher = getGameMatcher();
-    // Never coilbox's own generated games: a campaign fought in the unit
-    // builder's scratch game is not a campaign.
-    const games = withoutGeneratedGames(scan.data?.games ?? []);
-    const byShort = new Map<string, (typeof games)[number]>();
-    for (const g of games) {
-      if (matcher && !matcher(g.name)) continue;
-      const short = (g.info.shortname ?? g.name).trim();
-      if (!short) continue;
-      const key = gameChoiceKey(g);
-      const existing = byShort.get(key);
-      if (
-        !existing ||
-        compareGameVersions(g.info.version ?? "", existing.info.version ?? "") >
-          0
-      ) {
-        byShort.set(key, g);
-      }
-    }
-    return [...byShort.values()].sort((a, b) => a.name.localeCompare(b.name));
-  }, [scan.data]);
+  const gameChoices = useMemo(
+    () => conquestGameChoices(scan.data?.games ?? []),
+    [scan.data],
+  );
 
   const [gameShort, setGameShort] = useState("");
   // The game this form was last used with, as a `gameChoiceKey`. A frame
