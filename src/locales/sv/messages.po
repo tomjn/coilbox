@@ -238,9 +238,8 @@ msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on t
 msgstr "”{importedName}” finns i det här scenariot och är inte placerad än. Lägg den på kartan med Ritningar i lägesraden, eller med nålen bredvid den under Innehåll."
 
 #: src/conquest/pages/components/ImportMapForm.tsx
-#, fuzzy
-msgid "\"{importedTitle}\" is imported and listed on the Conquest page."
-msgstr "”{importedTitle}” är importerad och listad på Erövringssidan."
+msgid "\"{importedTitle}\" is imported and listed on Operations."
+msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
@@ -14060,12 +14059,6 @@ msgstr "Tillbaka till kampanjer"
 msgid "Back to Campaigns"
 msgstr ""
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Back to Conquest"
-msgstr "Tillbaka till Erövring"
-
 #: src/content/replayProvenanceLink.ts
 #, fuzzy
 msgid "Back to conquest map"
@@ -14085,6 +14078,11 @@ msgstr "Tillbaka till kartan"
 #, fuzzy
 msgid "Back to mission"
 msgstr "Tillbaka till uppdraget"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "Back to Operations"
+msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/replayProvenanceLink.ts
@@ -29630,9 +29628,8 @@ msgid "Import setup pack"
 msgstr "Importera installationspaket"
 
 #: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Import the map again from the Conquest page to carry on."
-msgstr "Importera kartan igen från Erövringssidan för att fortsätta."
+msgid "Import the map again on Operations to carry on."
+msgstr ""
 
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -54626,9 +54623,8 @@ msgid "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can
 msgstr "Den handgjorda kartan ”{mapTitle}” har ingen start och inget mål för Krigsstigen, så den kan bara spelas i Erövring."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
-msgstr "Den handgjorda kartan ”{mapTitle}” har id:t ”{mapId}”, som en annan karta i din lista redan använder, så den kan inte öppnas. Ta bort den kartan på Erövringssidan och importera sedan den här koden igen."
+msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
+msgstr ""
 
 #: src/operations/pages/NewOperationPage.tsx
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
@@ -55463,9 +55459,8 @@ msgid "The map uses a short fading edge instead."
 msgstr "Kartan använder en kort tonad kant i stället."
 
 #: src/conquest/handmade/library.ts
-#, fuzzy
-msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
-msgstr "Kartan installerades som ”{id}” men kunde inte läsas tillbaka, och det misslyckades att ta bort den igen. Ta bort den från Erövringssidan. {detail}"
+msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
+msgstr ""
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
@@ -57537,7 +57532,7 @@ msgid "This campaign isn't installed."
 msgstr "Den här kampanjen är inte installerad."
 
 #: src/campaign/pages/CampaignDetailPage.tsx
-msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on <1>Operations</1> to see it here."
 msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
@@ -57603,9 +57598,8 @@ msgid "This challenge is played on the hand-made map {mapName}, and the hand-mad
 msgstr "Den här utmaningen spelas på den handgjorda kartan {mapName}, och de handgjorda kartorna kunde inte listas, så utmaningen startades inte. {cause}"
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on the Conquest page, then import this code again."
-msgstr "Den här utmaningen spelas på den handgjorda kartan {mapName}, som är gjord för {gameName}. Kartan är inte installerad här, och en utmaningskod kan inte bära den. Skaffa kartan från den som delade koden, importera den på Erövringssidan och importera sedan den här koden igen."
+msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/challenge/mapCheck.ts
 #, fuzzy
@@ -57633,9 +57627,8 @@ msgid "This challenge was made on a different version of its hand-made map than 
 msgstr "Den här utmaningen gjordes på en annan version av sin handgjorda karta än den som är installerad här."
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on the Conquest page, then import this code again."
-msgstr "Den här utmaningen gjordes på en annan version av den handgjorda kartan {mapName}, som är gjord för {gameName}. Versionen som är installerad här stämmer inte, så utmaningen startades inte. Skaffa versionen som koden gjordes på från den som delade den, importera den på Erövringssidan och importera sedan den här koden igen."
+msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
@@ -64518,9 +64511,8 @@ msgid "You already follow that pack."
 msgstr "Du följer redan det paketet."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on the Conquest page, then import this code again."
-msgstr "Du har redan en erövring på den handgjorda kartan ”{mapTitle}”, och en karta rymmer en erövring i taget. Överge den erövringen på Erövringssidan och importera sedan den här koden igen."
+msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
+msgstr ""
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx

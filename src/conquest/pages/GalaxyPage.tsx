@@ -151,7 +151,7 @@ function NotOpened({
       <EmptyState label={label} />
       {children}
       <Link to="/operations" className="text-sm text-primary hover:underline">
-        <Trans>Back to Conquest</Trans>
+        <Trans>Back to Operations</Trans>
       </Link>
     </div>
   );
@@ -273,7 +273,7 @@ function HandmadeGalaxy({
               ? t`It carries on once the map can be read again.`
               : run.carriedBy
                 ? t`It carries on if a game carries the map again.`
-                : t`Import the map again from the Conquest page to carry on.`}
+                : t`Import the map again on Operations to carry on.`}
           </p>
         )}
       </NotOpened>
@@ -677,7 +677,7 @@ function GalaxyScreen({
       {/* Top status bar: a row of separate console cards. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-4 p-3">
         <div className="flex flex-wrap items-stretch gap-2">
-          {/* Back to Conquest — arrow only, its own card. */}
+          {/* Back to Operations — arrow only, its own card. */}
           <BracketFrame className="pointer-events-auto flex items-stretch">
             <Link
               to="/operations"
@@ -1470,7 +1470,7 @@ function EndScreen({
           </Button>
           <Link to="/operations">
             <Button variant="outline">
-              <Trans>Back to Conquest</Trans>
+              <Trans>Back to Operations</Trans>
             </Button>
           </Link>
         </div>

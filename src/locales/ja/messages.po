@@ -238,9 +238,8 @@ msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on t
 msgstr "「{importedName}」はこのシナリオにありますが、まだ配置されていません。モードレールの「設計図」か、「内容」の下にある横のピンでマップに配置してください。"
 
 #: src/conquest/pages/components/ImportMapForm.tsx
-#, fuzzy
-msgid "\"{importedTitle}\" is imported and listed on the Conquest page."
-msgstr "「{importedTitle}」をインポートしました。コンクエストページに表示されています。"
+msgid "\"{importedTitle}\" is imported and listed on Operations."
+msgstr ""
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
@@ -14059,12 +14058,6 @@ msgstr "キャンペーン一覧に戻る"
 msgid "Back to Campaigns"
 msgstr ""
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
-#: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Back to Conquest"
-msgstr "コンクエストに戻る"
-
 #: src/content/replayProvenanceLink.ts
 #, fuzzy
 msgid "Back to conquest map"
@@ -14084,6 +14077,11 @@ msgstr "マップに戻る"
 #, fuzzy
 msgid "Back to mission"
 msgstr "ミッションに戻る"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "Back to Operations"
+msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/replayProvenanceLink.ts
@@ -29621,9 +29619,8 @@ msgid "Import setup pack"
 msgstr "セットアップパックをインポート"
 
 #: src/conquest/pages/GalaxyPage.tsx
-#, fuzzy
-msgid "Import the map again from the Conquest page to carry on."
-msgstr "続けるには、コンクエストのページからもう一度マップをインポートしてください。"
+msgid "Import the map again on Operations to carry on."
+msgstr ""
 
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -54596,9 +54593,8 @@ msgid "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can
 msgstr "手作りのマップ「{mapTitle}」にはウォーパスのスタートとゴールがないため、コンクエストでのみプレイできます。"
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
-msgstr "手作りのマップ「{mapTitle}」の ID \"{mapId}\" はリスト内の別のマップですでに使われているため、開けません。コンクエストのページでそのマップを削除してから、このコードをもう一度インポートしてください。"
+msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
+msgstr ""
 
 #: src/operations/pages/NewOperationPage.tsx
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
@@ -55433,9 +55429,8 @@ msgid "The map uses a short fading edge instead."
 msgstr "マップは代わりに短いフェードする縁を使います。"
 
 #: src/conquest/handmade/library.ts
-#, fuzzy
-msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
-msgstr "マップは \"{id}\" としてインストールされましたが読み戻せず、取り出しにも失敗しました。コンクエストのページから削除してください。{detail}"
+msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
+msgstr ""
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
@@ -57507,7 +57502,7 @@ msgid "This campaign isn't installed."
 msgstr "このキャンペーンはインストールされていません。"
 
 #: src/campaign/pages/CampaignDetailPage.tsx
-msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on <1>Operations</1> to see it here."
 msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
@@ -57573,9 +57568,8 @@ msgid "This challenge is played on the hand-made map {mapName}, and the hand-mad
 msgstr "このチャレンジは手作りのマップ {mapName} でプレイされますが、手作りのマップを一覧表示できなかったため、開始されませんでした。{cause}"
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on the Conquest page, then import this code again."
-msgstr "このチャレンジは {gameName} 用の手作りのマップ {mapName} でプレイされます。そのマップはここにインストールされておらず、チャレンジコードには含められません。コードを共有した人からマップを入手し、コンクエストのページでインポートしてから、もう一度このコードをインポートしてください。"
+msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/challenge/mapCheck.ts
 #, fuzzy
@@ -57603,9 +57597,8 @@ msgid "This challenge was made on a different version of its hand-made map than 
 msgstr "このチャレンジは、ここにインストールされたものとは別のバージョンの手作りマップで作成されています。"
 
 #: src/challenge/mapCheck.ts
-#, fuzzy
-msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on the Conquest page, then import this code again."
-msgstr "このチャレンジは、{gameName} 用の手作りのマップ {mapName} の別のバージョンで作成されています。ここにインストールされたバージョンは一致しないため、開始されませんでした。コードを共有した人から、コードを作成したバージョンを入手し、コンクエストのページでインポートしてから、もう一度このコードをインポートしてください。"
+msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on Operations, then import this code again."
+msgstr ""
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
@@ -64487,9 +64480,8 @@ msgid "You already follow that pack."
 msgstr "そのパックはすでにフォローしています。"
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on the Conquest page, then import this code again."
-msgstr "手作りのマップ「{mapTitle}」ではすでにコンクエストを進めており、1 つのマップで同時に進められるコンクエストは 1 つです。コンクエストのページでそのコンクエストを放棄してから、もう一度このコードをインポートしてください。"
+msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
+msgstr ""
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx

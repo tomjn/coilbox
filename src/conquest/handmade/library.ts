@@ -992,7 +992,7 @@ async function installStaged(
         const detail = messageOf(e);
         return {
           status: "refused",
-          message: t`The map was installed as "${id}" but could not be read back, and taking it out again failed. Remove it from the Conquest page. ${detail}`,
+          message: t`The map was installed as "${id}" but could not be read back, and taking it out again failed. Remove it on Operations. ${detail}`,
         };
       }
       return { status: "invalid", errors: installed.errors };

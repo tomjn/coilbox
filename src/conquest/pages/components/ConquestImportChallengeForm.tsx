@@ -111,12 +111,12 @@ export function ConquestImportChallengeForm({
       const mapId = map.id;
       if (galaxies.some((g) => g.galaxy.id === map.id)) {
         throw new Error(
-          t`The hand-made map "${mapTitle}" has the id "${mapId}", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again.`,
+          t`The hand-made map "${mapTitle}" has the id "${mapId}", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again.`,
         );
       }
       if (file.conquests[map.id]) {
         throw new Error(
-          t`You already have a conquest on the hand-made map "${mapTitle}", and a map holds one conquest at a time. Abandon that conquest on the Conquest page, then import this code again.`,
+          t`You already have a conquest on the hand-made map "${mapTitle}", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again.`,
         );
       }
       // The conquest starts on the map's own page, once the player has picked

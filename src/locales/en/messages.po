@@ -194,8 +194,8 @@ msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on t
 msgstr "\"{importedName}\" is in this scenario and is not placed yet. Put it on the map with Blueprints on the mode rail, or with the pin beside it under Contents."
 
 #: src/conquest/pages/components/ImportMapForm.tsx
-msgid "\"{importedTitle}\" is imported and listed on the Conquest page."
-msgstr "\"{importedTitle}\" is imported and listed on the Conquest page."
+msgid "\"{importedTitle}\" is imported and listed on Operations."
+msgstr "\"{importedTitle}\" is imported and listed on Operations."
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 msgid "\"{keptName}\" is in your library."
@@ -11649,11 +11649,6 @@ msgstr "Back to campaigns"
 msgid "Back to Campaigns"
 msgstr "Back to Campaigns"
 
-#: src/conquest/mapEditor/MapEditorPage.tsx
-#: src/conquest/pages/GalaxyPage.tsx
-msgid "Back to Conquest"
-msgstr "Back to Conquest"
-
 #: src/content/replayProvenanceLink.ts
 msgid "Back to conquest map"
 msgstr "Back to conquest map"
@@ -11670,6 +11665,11 @@ msgstr "Back to map"
 #: src/content/replayProvenanceLink.ts
 msgid "Back to mission"
 msgstr "Back to mission"
+
+#: src/conquest/mapEditor/MapEditorPage.tsx
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "Back to Operations"
+msgstr "Back to Operations"
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/replayProvenanceLink.ts
@@ -24621,8 +24621,8 @@ msgid "Import setup pack"
 msgstr "Import setup pack"
 
 #: src/conquest/pages/GalaxyPage.tsx
-msgid "Import the map again from the Conquest page to carry on."
-msgstr "Import the map again from the Conquest page to carry on."
+msgid "Import the map again on Operations to carry on."
+msgstr "Import the map again on Operations to carry on."
 
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "Import tweak project"
@@ -45376,8 +45376,8 @@ msgid "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can
 msgstr "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can only be played in Conquest."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
-msgstr "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on the Conquest page, then import this code again."
+msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
+msgstr "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
 
 #: src/operations/pages/NewOperationPage.tsx
 msgid "The hand-made maps could not be listed, so none is offered here. {handmadeError}"
@@ -46095,8 +46095,8 @@ msgid "The map uses a short fading edge instead."
 msgstr "The map uses a short fading edge instead."
 
 #: src/conquest/handmade/library.ts
-msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
-msgstr "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it from the Conquest page. {detail}"
+msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
+msgstr "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 msgid "The map was not imported. {refusal}"
@@ -47822,8 +47822,8 @@ msgid "This campaign isn't installed."
 msgstr "This campaign isn't installed."
 
 #: src/campaign/pages/CampaignDetailPage.tsx
-msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
-msgstr "This campaign needs the map <0>{name}</0>, which is not installed. Import it on the <1>Conquest</1> page to see it here."
+msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on <1>Operations</1> to see it here."
+msgstr "This campaign needs the map <0>{name}</0>, which is not installed. Import it on <1>Operations</1> to see it here."
 
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "This campaign ships inside {game} and is read-only. Duplicate it to edit a copy."
@@ -47878,8 +47878,8 @@ msgid "This challenge is played on the hand-made map {mapName}, and the hand-mad
 msgstr "This challenge is played on the hand-made map {mapName}, and the hand-made maps could not be listed, so the challenge was not started. {cause}"
 
 #: src/challenge/mapCheck.ts
-msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on the Conquest page, then import this code again."
-msgstr "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on the Conquest page, then import this code again."
+msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on Operations, then import this code again."
+msgstr "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. That map is not installed here, and a challenge code cannot carry it. Get the map from whoever shared the code, import it on Operations, then import this code again."
 
 #: src/challenge/mapCheck.ts
 msgid "This challenge is played on the hand-made map {mapName}, which is made for {gameName}. The copy installed here could not be read, so the challenge was not started. {readError}"
@@ -47902,8 +47902,8 @@ msgid "This challenge was made on a different version of its hand-made map than 
 msgstr "This challenge was made on a different version of its hand-made map than the one installed here."
 
 #: src/challenge/mapCheck.ts
-msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on the Conquest page, then import this code again."
-msgstr "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on the Conquest page, then import this code again."
+msgid "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on Operations, then import this code again."
+msgstr "This challenge was made on a different version of the hand-made map {mapName}, which is made for {gameName}. The version installed here does not match it, so the challenge was not started. Get the version the code was made on from whoever shared it, import it on Operations, then import this code again."
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 msgid "This clip is too large to import from the archive. Use the file picker instead."
@@ -53633,8 +53633,8 @@ msgid "You already follow that pack."
 msgstr "You already follow that pack."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on the Conquest page, then import this code again."
-msgstr "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on the Conquest page, then import this code again."
+msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
+msgstr "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
