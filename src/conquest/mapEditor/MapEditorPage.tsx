@@ -4,6 +4,7 @@ import { Button } from "@picoframe/frame";
 import {
   ArrowLeft,
   Box,
+  FolderArchive,
   Link2,
   MapPin,
   MousePointer2,
@@ -34,6 +35,10 @@ import {
   type ResolvedManifest,
 } from "../handmade/manifest";
 import { MapErrorList } from "../pages/components/MapErrorList";
+import {
+  MapExportFailureBanner,
+  useMapExport,
+} from "../pages/components/MapExport";
 import type { ModelRef } from "../placedModels";
 import { LinkPanel } from "./LinkPanel";
 import { LocationPanel } from "./LocationPanel";
@@ -440,6 +445,13 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
         : reading.errors
   ).map((problem) => editorWording(problem, manifest));
   const mod = modKeyLabel();
+  // Import map refuses a map with an error, so such a map is not exported.
+  const hasError =
+    reading !== undefined &&
+    ("parts" in reading
+      ? reading.parts.errors.length > 0
+      : reading.errors.length > 0);
+  const mapExport = useMapExport();
 
   return (
     <div className="flex h-full flex-col gap-3 p-4">
@@ -478,11 +490,25 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
             >
               <Redo2 className="size-4" aria-hidden />
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={hasError || mapExport.busy}
+              onClick={() =>
+                mapExport.run({ id, title: manifest.title }, editing.settled)
+              }
+            >
+              <FolderArchive className="mr-1.5 size-4" aria-hidden />{" "}
+              <Trans>Export</Trans>
+            </Button>
           </>
         }
       />
       {(notice ?? editing.error) && (
         <ErrorBanner message={notice ?? editing.error ?? ""} />
+      )}
+      {mapExport.failure && (
+        <MapExportFailureBanner failure={mapExport.failure} />
       )}
       <div className="flex min-h-0 flex-1 gap-3">
         <ToggleGroup

@@ -30,6 +30,9 @@ const h = vi.hoisted(() => ({
   fileRemove: vi.fn(),
   remove: vi.fn(),
   open: vi.fn(),
+  saveDialog: vi.fn(),
+  load: vi.fn(),
+  exportMap: vi.fn(),
   imageSize: vi.fn(),
   forEditing: vi.fn(),
   refreshMaps: vi.fn(),
@@ -46,10 +49,15 @@ vi.mock("../bindings", () => ({
   conquestMapFileRemove: h.fileRemove,
   conquestMapRemove: h.remove,
 }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ open: h.open }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({
+  open: h.open,
+  save: h.saveDialog,
+}));
 vi.mock("../handmade/decode", () => ({ imageSize: h.imageSize }));
 vi.mock("../handmade/library", () => ({
   loadHandmadeMapForEditing: h.forEditing,
+  loadHandmadeMap: h.load,
+  exportHandmadeMap: h.exportMap,
 }));
 vi.mock("../handmade/useHandmadeMaps", () => ({
   refreshHandmadeMaps: h.refreshMaps,
@@ -175,6 +183,9 @@ beforeEach(() => {
     h.fileRemove,
     h.remove,
     h.open,
+    h.saveDialog,
+    h.load,
+    h.exportMap,
     h.imageSize,
     h.forEditing,
     h.refreshMaps,
@@ -205,6 +216,8 @@ beforeEach(() => {
   h.remove.mockResolvedValue({});
   h.fileRemove.mockResolvedValue({ deleted: true });
   h.refreshMaps.mockResolvedValue(undefined);
+  h.load.mockResolvedValue({ ok: true });
+  h.exportMap.mockResolvedValue(undefined);
   h.forEditing.mockResolvedValue({
     parts: {
       nodes: [],
@@ -324,6 +337,71 @@ describe("editing a map", () => {
     ).toBe(true);
   });
 
+  describe("Export", () => {
+    it("saves the last edit, asks where, then writes the zip", async () => {
+      h.saveDialog.mockImplementation(async () => {
+        h.calls.push("dialog");
+        return "/out/deep.zip";
+      });
+      h.load.mockImplementation(async () => {
+        h.calls.push("load");
+        return { ok: true };
+      });
+      h.exportMap.mockImplementation(async () => {
+        h.calls.push("export");
+      });
+      const title = await openStarmap();
+      fireEvent.change(title, { target: { value: "Deeper" } });
+      fireEvent.click(screen.getByRole("button", { name: "Export" }));
+      await waitFor(() => expect(h.exportMap).toHaveBeenCalled());
+      expect(h.calls).toEqual(["save", "load", "dialog", "export"]);
+      expect(lastSaved().title).toBe("Deeper");
+      expect(h.load).toHaveBeenCalledWith("deep");
+      expect(h.saveDialog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          defaultPath: "deep.zip",
+          filters: [{ name: "Hand-made map", extensions: ["zip"] }],
+        }),
+      );
+      expect(h.exportMap).toHaveBeenCalledWith("deep", "/out/deep.zip");
+    });
+
+    it("writes nothing when the save dialog is cancelled", async () => {
+      h.saveDialog.mockResolvedValue(null);
+      await openStarmap();
+      fireEvent.click(screen.getByRole("button", { name: "Export" }));
+      await waitFor(() => expect(h.saveDialog).toHaveBeenCalled());
+      expect(h.exportMap).not.toHaveBeenCalled();
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("shows the reader's errors and does not ask where to save", async () => {
+      h.load.mockResolvedValue({
+        ok: false,
+        errors: [{ code: "file-missing", message: "picture.png is missing." }],
+      });
+      await openStarmap();
+      fireEvent.click(screen.getByRole("button", { name: "Export" }));
+      expect(await screen.findByText("picture.png is missing.")).toBeTruthy();
+      expect(screen.getByRole("alert").textContent).toContain(
+        "cannot be exported",
+      );
+      expect(h.saveDialog).not.toHaveBeenCalled();
+      expect(h.exportMap).not.toHaveBeenCalled();
+    });
+
+    it("shows a failed write in a banner", async () => {
+      h.saveDialog.mockResolvedValue("/out/deep.zip");
+      h.exportMap.mockRejectedValue(new Error("The disk is full."));
+      await openStarmap();
+      fireEvent.click(screen.getByRole("button", { name: "Export" }));
+      expect(await screen.findByText("The disk is full.")).toBeTruthy();
+      expect(screen.getByRole("alert").textContent).toContain(
+        "was not exported",
+      );
+    });
+  });
+
   it("offers Retry when a save fails, and saves again", async () => {
     h.save.mockRejectedValueOnce(new Error("The disk is full."));
     const title = await openStarmap();
@@ -391,6 +469,30 @@ describe("editing a map", () => {
       expect(await screen.findByRole("dialog")).toBeTruthy();
       expect(screen.getByRole("heading", { name: "Problems" })).toBeTruthy();
       expect(screen.getByText(UNREACHABLE)).toBeTruthy();
+    });
+
+    it("disables Export while the map has an error, but not a warning", async () => {
+      h.forEditing.mockResolvedValue(problemsReading([UNREACHABLE]));
+      await openStarmap();
+      await screen.findByRole("button", { name: "Problems: 1" });
+      const exportButton = screen.getByRole("button", {
+        name: "Export",
+      }) as HTMLButtonElement;
+      expect(exportButton.disabled).toBe(true);
+
+      cleanup();
+      h.forEditing.mockResolvedValue({
+        parts: {
+          ...problemsReading([]).parts,
+          warnings: [{ code: "surround-unusable", message: "A warning." }],
+        },
+      });
+      await openStarmap();
+      await screen.findByRole("button", { name: "Problems: 1" });
+      expect(
+        (screen.getByRole("button", { name: "Export" }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(false);
     });
 
     it("picks a location from a problem that names it, and closes", async () => {

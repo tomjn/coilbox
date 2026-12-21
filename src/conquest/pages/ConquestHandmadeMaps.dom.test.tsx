@@ -25,6 +25,9 @@ const h = vi.hoisted(() => ({
   drawerContent: null as unknown,
   drawerClose: vi.fn(),
   open: vi.fn(),
+  saveDialog: vi.fn(),
+  load: vi.fn(),
+  exportMap: vi.fn(),
   importMap: vi.fn(),
   remove: vi.fn(),
   refreshMaps: vi.fn(),
@@ -53,7 +56,10 @@ vi.mock("@picoframe/frame", async (orig) => ({
     close: h.drawerClose,
   }),
 }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn(), open: h.open }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({
+  save: h.saveDialog,
+  open: h.open,
+}));
 vi.mock("../../content/config", () => ({
   useUnitsyncGameHeaders: () => ({ headers: new Map() }),
   useUnitsyncScan: () => ({
@@ -129,6 +135,8 @@ vi.mock("../handmade/useHandmadeMaps", () => ({
 vi.mock("../handmade/library", () => ({
   importHandmadeMap: h.importMap,
   removeHandmadeMap: h.remove,
+  loadHandmadeMap: h.load,
+  exportHandmadeMap: h.exportMap,
 }));
 vi.mock("@/factions/logos", () => ({ useFactionLogo: () => null }));
 vi.mock("../useUnlocks", () => ({
@@ -191,6 +199,9 @@ beforeEach(() => {
   for (const mock of [
     h.drawerClose,
     h.open,
+    h.saveDialog,
+    h.load,
+    h.exportMap,
     h.importMap,
     h.remove,
     h.refreshMaps,
@@ -200,6 +211,8 @@ beforeEach(() => {
   }
   h.refreshMaps.mockResolvedValue({ maps: [], unreadable: [] });
   h.remove.mockResolvedValue(undefined);
+  h.load.mockResolvedValue({ ok: true });
+  h.exportMap.mockResolvedValue(undefined);
 });
 afterEach(cleanup);
 
@@ -244,11 +257,55 @@ describe("a hand-made map on the Conquest hub", () => {
     ).toBeTruthy();
   });
 
+  it("exports the map to the zip the player picks", async () => {
+    h.saveDialog.mockResolvedValue("/out/sample-two-shores.zip");
+    renderIn(<ConquestListPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Export Two Shores" }));
+    await waitFor(() => expect(h.exportMap).toHaveBeenCalled());
+    expect(h.load).toHaveBeenCalledWith("sample-two-shores");
+    expect(h.saveDialog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        defaultPath: "sample-two-shores.zip",
+        filters: [{ name: "Hand-made map", extensions: ["zip"] }],
+      }),
+    );
+    expect(h.exportMap).toHaveBeenCalledWith(
+      "sample-two-shores",
+      "/out/sample-two-shores.zip",
+    );
+  });
+
+  it("shows the reader's errors instead of exporting a map it refuses", async () => {
+    h.load.mockResolvedValue({
+      ok: false,
+      errors: [{ code: "file-missing", message: "provinces.png is missing." }],
+    });
+    renderIn(<ConquestListPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Export Two Shores" }));
+    expect(await screen.findByText("provinces.png is missing.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        '"Two Shores" cannot be exported until these problems are fixed.',
+      ),
+    ).toBeTruthy();
+    expect(h.saveDialog).not.toHaveBeenCalled();
+    expect(h.exportMap).not.toHaveBeenCalled();
+  });
+
+  it("offers Export with a conquest in progress", () => {
+    h.conquests = { "sample-two-shores": conquest() };
+    renderIn(<ConquestListPage />);
+    expect(
+      screen.getByRole("button", { name: "Export Two Shores" }),
+    ).toBeTruthy();
+  });
+
   it("offers no remove for a bundled map", () => {
     h.maps = [{ ...TWO_SHORES, source: "bundled" }];
     renderIn(<ConquestListPage />);
     expect(screen.getByText("Bundled")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Export/ })).toBeNull();
   });
 
   it("shows a folder that cannot be listed, with the reason", () => {
@@ -325,6 +382,7 @@ describe("a hand-made map a game carries", () => {
     renderIn(<ConquestListPage />);
     expect(screen.getByText("From the game")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Export/ })).toBeNull();
   });
 
   it("names the folder and the game when the folder cannot be listed", () => {

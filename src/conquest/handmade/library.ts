@@ -8,6 +8,7 @@ import {
 import {
   conquestMapCommit,
   conquestMapDiscard,
+  conquestMapExport,
   conquestMapList,
   conquestMapRemove,
   conquestMapStage,
@@ -25,7 +26,7 @@ import { saveListings } from "./archiveCache";
 import { latestTraceCache, memoryTraceCache } from "./cache";
 import { decodeRgba, imageSize } from "./decode";
 import type { HandmadeMapError } from "./errors";
-import { gltfSiblings } from "./gltf";
+import { gltfModels, mapExportNames } from "./exportNames";
 import {
   landFiles,
   MANIFEST_FILE,
@@ -429,20 +430,9 @@ async function missingModelFiles(
 ): Promise<HandmadeMapError[]> {
   const errors: HandmadeMapError[] = [];
   const seen = new Set<string>();
-  for (const [i, placed] of manifest.models.entries()) {
-    if (!("file" in placed.model)) continue;
-    const { file } = placed.model;
-    const url = urlFor(file);
-    if (url === undefined || !/\.gltf$/i.test(file)) continue;
-    let text: string;
-    try {
-      const response = await fetch(url);
-      if (!response.ok) continue;
-      text = await response.text();
-    } catch {
-      continue;
-    }
-    for (const { path, outside } of gltfSiblings(text, file)) {
+  const models = await gltfModels(manifest, (file) => fileText(urlFor(file)));
+  for (const { index: i, file, siblings } of models) {
+    for (const { path, outside } of siblings) {
       if (!outside && urlFor(path) !== undefined) continue;
       const key = `${file}\0${path}`;
       if (seen.has(key)) continue;
@@ -699,6 +689,30 @@ export async function loadHandmadeMapForEditing(
   });
   parts.errors.push(...(await missingModelFiles(decoded.manifest, urlFor)));
   return { parts };
+}
+
+/**
+ * Write a zip of the imported map `id` to `dest`, holding `map.json` and the
+ * files it uses, which Import map takes back.
+ */
+export async function exportHandmadeMap(
+  id: string,
+  dest: string,
+): Promise<void> {
+  const { items } = await conquestMapList({});
+  const item = items.find((i) => i.source === "imported" && i.folder === id);
+  if (!item) {
+    throw new Error(
+      t`No imported map has the id "${id}". Only a map you made or imported can be exported.`,
+    );
+  }
+  const { manifest, errors } = parseManifest(item.manifest);
+  if (!manifest) throw new Error(errors.map((e) => e.message).join(" "));
+  const urlFor = installedUrls(item);
+  const names = await mapExportNames(manifest, item.files, (file) =>
+    fileText(urlFor(file)),
+  );
+  await conquestMapExport({ id, dest, names });
 }
 
 /** The names of the images a land map has in its folder. */

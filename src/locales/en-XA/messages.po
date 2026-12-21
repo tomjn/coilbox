@@ -334,6 +334,14 @@ msgstr ""
 msgid "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever writes triangles. This model was made somewhere else."
 msgstr ""
 
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" cannot be exported until these problems are fixed."
+msgstr ""
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" was not exported."
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "\"{title}\" was not removed. {reason}"
 msgstr ""
@@ -20422,6 +20430,7 @@ msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -20439,6 +20448,10 @@ msgstr ""
 msgid "Export {itemName}"
 msgstr ""
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export {mapTitle}"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Export {unitName}"
 msgstr ""
@@ -20449,6 +20462,10 @@ msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Export always writes <0>{unitName}.lua</0> to <1>units</1>, the definition the engine spawns from. There is no checkbox for it: without one, the engine has nothing to give a model to. A re-export updates only the fields the build decides, and never one you have changed."
+msgstr ""
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export as a zip"
 msgstr ""
 
 #: src/blueprint/pages/components/ShareBlueprintForm.tsx
@@ -20514,6 +20531,10 @@ msgstr ""
 
 #: src/content/pages/components/MapExportButtons.tsx
 msgid "Export layer CSV"
+msgstr ""
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "Export map"
 msgstr ""
 
 #: src/content/pages/components/MatchStatsExportButton.tsx
@@ -22994,6 +23015,7 @@ msgstr ""
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/components/MapExport.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Hand-made map"
 msgstr ""
@@ -30396,6 +30418,10 @@ msgstr ""
 #: src/conquest/handmade/library.ts
 #: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
+msgstr ""
+
+#: src/conquest/handmade/library.ts
+msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
 msgstr ""
 
 #: src/widgets/pages/WidgetsPage.tsx

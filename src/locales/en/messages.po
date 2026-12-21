@@ -334,6 +334,14 @@ msgstr "\"{stripName}\" is drawn as a quad list, and coilbox only ever writes tr
 msgid "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever writes triangles. This model was made somewhere else."
 msgstr "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever writes triangles. This model was made somewhere else."
 
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" cannot be exported until these problems are fixed."
+msgstr "\"{title}\" cannot be exported until these problems are fixed."
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" was not exported."
+msgstr "\"{title}\" was not exported."
+
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "\"{title}\" was not removed. {reason}"
 msgstr "\"{title}\" was not removed. {reason}"
@@ -20423,6 +20431,7 @@ msgstr "Exponent on the dot product between the scar's projection direction and 
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -20440,6 +20449,10 @@ msgstr "Export .sdz"
 msgid "Export {itemName}"
 msgstr "Export {itemName}"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export {mapTitle}"
+msgstr "Export {mapTitle}"
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Export {unitName}"
 msgstr "Export {unitName}"
@@ -20451,6 +20464,10 @@ msgstr "Export always writes <0>{collisionScript}</0>, the Lua that gives this u
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Export always writes <0>{unitName}.lua</0> to <1>units</1>, the definition the engine spawns from. There is no checkbox for it: without one, the engine has nothing to give a model to. A re-export updates only the fields the build decides, and never one you have changed."
 msgstr "Export always writes <0>{unitName}.lua</0> to <1>units</1>, the definition the engine spawns from. There is no checkbox for it: without one, the engine has nothing to give a model to. A re-export updates only the fields the build decides, and never one you have changed."
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export as a zip"
+msgstr "Export as a zip"
 
 #: src/blueprint/pages/components/ShareBlueprintForm.tsx
 #: src/challenge/ChallengeCodeView.tsx
@@ -20516,6 +20533,10 @@ msgstr "Export keymap"
 #: src/content/pages/components/MapExportButtons.tsx
 msgid "Export layer CSV"
 msgstr "Export layer CSV"
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "Export map"
+msgstr "Export map"
 
 #: src/content/pages/components/MatchStatsExportButton.tsx
 msgid "Export match statistics"
@@ -22995,6 +23016,7 @@ msgstr "Hand them over"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/components/MapExport.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 msgid "Hand-made map"
 msgstr "Hand-made map"
@@ -30398,6 +30420,10 @@ msgstr "No image files matched in this game's archive."
 #: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
 msgstr "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
+
+#: src/conquest/handmade/library.ts
+msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
+msgstr "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
 
 #: src/widgets/pages/WidgetsPage.tsx
 msgid "No installed game loads this."

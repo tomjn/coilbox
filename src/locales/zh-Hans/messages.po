@@ -413,6 +413,14 @@ msgstr "\"{stripName}\" 以四边形列表绘制，而 coilbox 只会写入三�
 msgid "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever writes triangles. This model was made somewhere else."
 msgstr "\"{stripName}\" 以三角形带绘制，而 coilbox 只会写入三角形。此模型是在其他地方制作的。"
 
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" cannot be exported until these problems are fixed."
+msgstr ""
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "\"{title}\" was not exported."
+msgstr ""
+
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "\"{title}\" was not removed. {reason}"
@@ -24640,6 +24648,7 @@ msgstr "弹痕投射方向与地形法线点积的指数，用于防止贴花出
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/CampaignRowMenu.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/pages/components/BuildTreeExportButton.tsx
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -24660,6 +24669,10 @@ msgstr "导出 .sdz"
 msgid "Export {itemName}"
 msgstr "导出 {itemName}"
 
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export {mapTitle}"
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Export {unitName}"
@@ -24674,6 +24687,10 @@ msgstr "导出时总会写入 <0>{collisionScript}</0>，这是为此单位部�
 #, fuzzy
 msgid "Export always writes <0>{unitName}.lua</0> to <1>units</1>, the definition the engine spawns from. There is no checkbox for it: without one, the engine has nothing to give a model to. A re-export updates only the fields the build decides, and never one you have changed."
 msgstr "导出时总会将 <0>{unitName}.lua</0> 写入 <1>units</1>，这是引擎生成单位所依据的定义。它没有复选框：没有它，引擎就没有可以附加模型的对象。重新导出只会更新由构建决定的字段，绝不会更改你修改过的字段。"
+
+#: src/conquest/pages/ConquestListPage.tsx
+msgid "Export as a zip"
+msgstr ""
 
 #: src/blueprint/pages/components/ShareBlueprintForm.tsx
 #: src/challenge/ChallengeCodeView.tsx
@@ -24753,6 +24770,10 @@ msgstr "导出键位方案"
 #, fuzzy
 msgid "Export layer CSV"
 msgstr "导出图层 CSV"
+
+#: src/conquest/pages/components/MapExport.tsx
+msgid "Export map"
+msgstr ""
 
 #: src/content/pages/components/MatchStatsExportButton.tsx
 #, fuzzy
@@ -27733,6 +27754,7 @@ msgstr "移交"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#: src/conquest/pages/components/MapExport.tsx
 #: src/conquest/pages/ConquestListPage.tsx
 #, fuzzy
 msgid "Hand-made map"
@@ -36636,6 +36658,10 @@ msgstr "此游戏的归档中没有匹配的图片文件。"
 #: src/conquest/handmade/library.ts
 #: src/conquest/mapEditor/MapEditorPage.tsx
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
+msgstr ""
+
+#: src/conquest/handmade/library.ts
+msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
 msgstr ""
 
 #: src/widgets/pages/WidgetsPage.tsx

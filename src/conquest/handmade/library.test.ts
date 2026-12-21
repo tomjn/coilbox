@@ -10,6 +10,7 @@ const hoisted = vi.hoisted(() => ({
   commit: vi.fn(),
   discard: vi.fn(),
   remove: vi.fn(),
+  exportMap: vi.fn(),
 }));
 
 vi.mock("../bindings", () => ({
@@ -18,6 +19,7 @@ vi.mock("../bindings", () => ({
   conquestMapCommit: hoisted.commit,
   conquestMapDiscard: hoisted.discard,
   conquestMapRemove: hoisted.remove,
+  conquestMapExport: hoisted.exportMap,
 }));
 
 const SAMPLE = fileURLToPath(
@@ -64,6 +66,7 @@ const fetchFile = vi.fn(async (url: string) => {
 vi.stubGlobal("fetch", fetchFile);
 
 const {
+  exportHandmadeMap,
   handmadeMapFileUrls,
   handmadeMapFileUrlsById,
   importHandmadeMap,
@@ -646,6 +649,30 @@ describe("removing a hand-made map", () => {
     await expect(removeHandmadeMap("shipped")).rejects.toThrow(
       "cannot be removed",
     );
+  });
+});
+
+describe("exporting a hand-made map", () => {
+  it("sends the files the map uses, read from its folder", async () => {
+    hoisted.exportMap.mockResolvedValue({});
+    hoisted.list.mockResolvedValue({
+      items: [item({ files: [...FILES, "README.md"] })],
+    });
+    await exportHandmadeMap("sample-two-shores", "/out/map.zip");
+    const sent = hoisted.exportMap.mock.calls[0][0];
+    expect(sent.id).toBe("sample-two-shores");
+    expect(sent.dest).toBe("/out/map.zip");
+    expect([...sent.names].sort()).toEqual(
+      FILES.filter((f) => f !== "map.json"),
+    );
+  });
+
+  it("refuses a map that is not imported", async () => {
+    hoisted.list.mockResolvedValue({ items: [item({ source: "bundled" })] });
+    await expect(
+      exportHandmadeMap("sample-two-shores", "/out/map.zip"),
+    ).rejects.toThrow(/No imported map/);
+    expect(hoisted.exportMap).not.toHaveBeenCalled();
   });
 });
 

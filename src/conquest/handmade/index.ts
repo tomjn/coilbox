@@ -14,7 +14,9 @@ export {
   readHandmadeRun,
 } from "./conquest";
 export type { HandmadeMapError, HandmadeMapErrorCode } from "./errors";
+export { mapExportNames, type ReadMapFile } from "./exportNames";
 export {
+  exportHandmadeMap,
   type HandmadeImportResult,
   type HandmadeMapList,
   type HandmadeMapSource,

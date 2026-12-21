@@ -62,6 +62,8 @@ export interface MapEditing {
   redo(): void;
   /** Save the map as it stands again, after a save failed. */
   retry(): void;
+  /** Save what is being typed, then wait for every save asked for so far. */
+  settled(): Promise<void>;
   /**
    * Copy a picked file into the map's folder and answer its stored name. It
    * stays there through undo. Leaving the page removes it if the map no
@@ -292,6 +294,11 @@ export function useMapEditing(
   const redo = useCallback(() => step(redoEdit), [step]);
   const retry = useCallback(() => saver.save(latest.current), [saver]);
 
+  const settled = useCallback(async () => {
+    commitTyping();
+    await saver.settled();
+  }, [commitTyping, saver]);
+
   const imported = useRef(new Set<string>());
   const importFile = useCallback(
     async (role: HandmadeMapFileRole, srcPath: string) => {
@@ -345,6 +352,7 @@ export function useMapEditing(
     undo,
     redo,
     retry,
+    settled,
     importFile,
   };
 }

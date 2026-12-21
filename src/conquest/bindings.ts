@@ -83,6 +83,15 @@ export const conquestMapStage = defineCommand<
 >("coilbox-conquest", "conquest_map_stage");
 
 /**
+ * Write a zip of the imported map `id` to `dest`: `map.json` and the files
+ * `names` lists, as paths in the map folder.
+ */
+export const conquestMapExport = defineCommand<
+  { id: string; dest: string; names: string[] },
+  Record<string, never>
+>("coilbox-conquest", "conquest_map_export");
+
+/**
  * Install a staged map. `exists` means a map with that id is installed and
  * `replace` was not set. The staged copy is kept in that case.
  */
