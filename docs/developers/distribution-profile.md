@@ -346,7 +346,7 @@ Hides top-level navigation items (sidebar + welcome launcher) by id, and makes t
 | `content.setupPacks` | Coilbox hub's "Share a pack" button |
 | `multiplayer.stats`  | Records > Player stats |
 | `conquest.list`      | Play > Conquest       |
-| `conquest.mapEditor` | The map editor, with the Conquest page's New map and Edit buttons |
+| `conquest.mapEditor` | The map editor, with the Conquest page's Custom map and edit buttons, and the campaign builder's Custom map and Edit map buttons |
 | `runlite.list`       | Play > Warpath        |
 | `career.overview`    | Records > Career      |
 | `campaign.builder`   | Campaign builder > Builder |

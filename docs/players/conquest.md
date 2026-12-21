@@ -121,6 +121,8 @@ A game maker can ship a map drawn by hand instead of a generated one. A hand-mad
 
 To import one, choose **Import map** on the Conquest page and pick the zip. If a map with the same id is installed, Coilbox asks whether to replace it. A conquest in progress on it carries on with the new map. A map the reader refuses is not installed, and the drawer lists every reason. The [hand-made maps guide](../developers/hand-made-maps.md#error-messages) explains each message.
 
+You can make a map of your own too. Choose **Custom map** on the Conquest page to open the map editor. A map you made or imported has an edit button and an **Export as a zip** button on its card. The [map editor guide](../developers/map-editor.md) explains how it works.
+
 A hand-made map has one conquest at a time. Its setup panel offers fog of war, a threat level and a seed. The size, shape and style are the map's own, and so is whether it is drawn on a globe. Its author decides that. The seed sets how enemies move and which battlefield each location with no set battle is fought on. The map itself never changes.
 
 Some locations on a hand-made map play a scenario in place of a skirmish. You play it once, when you first attack there. After that, attacks on that location are skirmishes on the scenario's map.

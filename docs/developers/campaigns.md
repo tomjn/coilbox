@@ -386,6 +386,15 @@ The campaign names the map by its `id`, with `"source": "handmade"`. It also kee
 
 A campaign uses only the map's land and locations. It ignores the map's factions, owners, battles, scenarios and Warpath markings. Each mission decides what is played there, and the route colours come from the campaign. So one map can serve Conquest, Warpath and a campaign.
 
+### Make a map for a campaign
+
+The Map section can make a map in the [map editor](map-editor.md).
+
+- **Custom map** makes a new map. It shows when the campaign has no map yet, and in the **Use a hand-made map** drawer. It asks for a name, the game, the kind and, for a land map, a picture. The game starts on the campaign's game. Once the map is made, it becomes the campaign's map and the editor opens on it. If missions are placed on the old map, coilbox asks first, as it does for **Change**.
+- **Edit map** opens the campaign's map in the editor. It shows when the map is one you made or imported. A bundled map or a map a game carries cannot be edited.
+
+In the editor, **Back to campaign** returns to the campaign builder.
+
 ### Place missions
 
 Below the fields, the Map section shows the map with **Missions to place** beside it. Each mission shows its location, or Not placed.
@@ -449,7 +458,9 @@ The briefing does not draw the map while it is asking the player to install some
 
 A generated map is part of the campaign file. Export, import, Duplicate, a bundled campaign and a campaign inside a game all carry it with nothing extra to do.
 
-A hand-made map is not in the campaign file. Ship it beside the campaign in one of these ways:
+A hand-made map you made in the [map editor](map-editor.md) or imported travels in the campaign's export. See [Export and import](#export-and-import). Duplicate keeps the same map and copies nothing.
+
+A bundled map or a map a game carries is not in the export. Ship it beside the campaign in one of these ways:
 
 - In the same game archive, under `coilbox/maps/`. See [Inside a game archive](hand-made-maps.md#inside-a-game-archive). The map's `game.shortname` must be that game's.
 - In the same distribution, under `.coilbox/galaxies/`. See [Bundled with a distribution](hand-made-maps.md#bundled-with-a-distribution).
@@ -573,6 +584,16 @@ Any campaign **images** are inlined as base64 `data:` URIs, so the file is self-
 An import records when it happened and which version the file held, in the campaign's `imported` field, and keeps the file's `lineageId`. A later import of the same campaign uses them to offer an update. Coilbox compares the copy's `updatedAt` with `imported.at` to tell whether the player edited it, and the file's `updatedAt` (or its `imported.version`, if it was itself imported and not edited) with the copy's version to tell whether the file is newer. Updating stores the file under a new `id`, gives it the old copy's progress and replay links, then removes the old copy. If anything fails before the new copy is saved, the old copy is untouched. A copy imported before coilbox recorded this reads as possibly edited.
 
 A [campaign inside a game](#ship-a-campaign-inside-your-game) can name files in its Markdown briefings. Export puts those pictures into the file under `briefingFiles`, keyed by the name the briefing uses. It names the files it left out, including the campaign's audio and video. Duplicate copies all of them, audio and video included.
+
+A campaign on a [hand-made map](#use-a-hand-made-map) you made or imported carries that map. Export puts the map's `map.json` and every file it uses into the file under `mapFiles`. A bundled map or a map a game carries is not put in, because it reaches the player with the distribution or the game. A map the reader reports an error on, or one larger than Import map takes, is left out, and the export says so.
+
+Import installs the carried map before it adds the campaign. If the player already has a map with the same id:
+
+- When it is the same version, the installed map is kept and nothing is asked.
+- When it is a different version, the player is asked "Replace the map?", with **Replace the map** and **Keep the installed map**. A conquest in progress on the map is kept and carries on with the new map.
+- When it is a bundled map or a map a game carries, the installed map is kept and nothing is asked.
+
+A map that cannot be installed never stops the campaign. The campaign is imported and shows its missing map notice, and a message says why the map was not installed. An older coilbox ignores `mapFiles`, so it imports the campaign without its map.
 
 **Audio and video are not inlined** (they'd be far too large, and can't be streamed from a data URI). A single-file export of a campaign that uses imported audio/video therefore keeps references that only resolve on the machine that authored it. To distribute a campaign with audio/video, bundle it (below) and ship the media files alongside it, referenced by relative path.
 

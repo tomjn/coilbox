@@ -26,6 +26,7 @@ Most of the tools here are hidden until you turn them on under Tools in Settings
 
 - [Set up conquest for your game](conquest-for-your-game.md). Supply system names, factions and AI rankings, or bundle a galaxy.
 - [Hand-made maps](hand-made-maps.md). Paint provinces in an image editor, describe them in `map.json`, and ship the map for Conquest and Warpath.
+- [Map editor](map-editor.md). Make a land map or a starmap inside coilbox, for Conquest, Warpath or a campaign.
 
 ## Maps
 

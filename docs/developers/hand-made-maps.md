@@ -1,6 +1,8 @@
 # Hand-made maps
 
-A hand-made map is a folder that holds a text file and two or three images. You paint the provinces in an image editor and describe them in `map.json`. Coilbox reads the folder into a map of land for [Conquest](../players/conquest.md) and [Warpath](../players/warpath.md), with provinces, cities, borders and roads. There is no map editor.
+A hand-made map is a folder that holds a text file and two or three images. You paint the provinces in an image editor and describe them in `map.json`. Coilbox reads the folder into a map of land for [Conquest](../players/conquest.md) and [Warpath](../players/warpath.md), with provinces, cities, borders and roads.
+
+The [map editor](map-editor.md) makes this folder for you, and draws the provinces from points you place. This guide is the reference for the files it writes, and for authors who work by hand. A map can also be a [starmap](#starmaps): stars joined by lanes, with no picture.
 
 A [campaign](campaigns.md#put-a-campaign-on-a-map) can use a hand-made map too. It places its missions on the map's locations and ignores the map's factions, owners, battles, scenarios and Warpath markings.
 
@@ -189,6 +191,7 @@ This is the sample's `map.json`.
 | --- | --- | --- | --- |
 | `formatVersion` | number | Yes | Always `1`. |
 | `id` | text | Yes | Letters, digits and `-`. Saved games record it, so do not change it once players have the map. |
+| `kind` | text | No | `land` or `space`. Defaults to `land`. `space` makes a [starmap](#starmaps). |
 | `title` | text | Yes | The map's name. |
 | `description` | text | No | A sentence or two about the map. |
 | `game` | object | Yes | The game the map is for. See [Game](#game). |
@@ -198,17 +201,19 @@ This is the sample's `map.json`.
 | `background` | colour | No | `#rrggbb` of a colour that belongs to no province. No default. |
 | `towns` | true or false | No | Whether coilbox paints towns on the map. Defaults to false. See [Towns](#towns). |
 | `projection` | text | No | `flat` or `globe`. Defaults to `flat`. See [Make a map for a globe](#make-a-map-for-a-globe). |
+| `regions` | object | No | Has coilbox paint the province image from the provinces' anchors. Land maps only. See [Automatic regions](#automatic-regions). |
 | `factions` | list | Yes | At least one faction. See [Factions](#factions). |
 | `playerFaction` | text | No | The id of the faction picked by default. It must be a faction the player can pick. Defaults to the first one the player can pick. |
 | `provinces` | list | Yes | The painted provinces. See [Provinces and locations](#provinces-and-locations). |
-| `locations` | list | No | Point locations, such as cities. |
+| `locations` | list | No | Point locations, such as cities. On a starmap, the stars. |
+| `lanes` | list of pairs | No | The links between stars. Starmaps only. See [Starmaps](#starmaps). |
 | `crossings` | list of pairs | No | See [Crossings, blocked borders and roads](#crossings-blocked-borders-and-roads). |
 | `blockedBorders` | list of pairs | No | See the same section. |
 | `roads` | list of pairs | No | See the same section. |
 | `warpath` | object | No | The start and the goal of a Warpath run, as `start` and `goal`. See [Warpath markings](#warpath-markings). |
 | `models` | list | No | Models stood on the land. See [Placing models](#placing-models). |
 
-The map needs at least one location. `provinces` must be present, and `provinces` and `locations` cannot both be empty.
+The map needs at least one location. On a land map `provinces` must be present, and `provinces` and `locations` cannot both be empty. A starmap's rules are in [Starmaps](#starmaps).
 
 ### Game
 
@@ -223,10 +228,12 @@ Each value is the name of a file inside the map folder. It can be a path into a 
 
 | Key | Required | What it is |
 | --- | --- | --- |
-| `picture` | Yes | The map picture shown to the player. |
-| `provinces` | Yes | The province image. It must be the same size in pixels as the picture. |
+| `picture` | Yes, on a land map | The map picture shown to the player. |
+| `provinces` | Yes, on a land map without `regions` | The province image. It must be the same size in pixels as the picture. With [automatic regions](#automatic-regions) coilbox writes it and names it here. |
 | `heightmap` | No | A greyscale image, black lowest and white highest. |
 | `surround` | No | An object naming a wider `picture` and a wider `heightmap`, so the land carries on past the frame. See [The surround](#the-surround). |
+
+A starmap needs no picture and no province image. It cannot name any of these files, and it can leave `files` out.
 
 ### Factions
 
@@ -267,11 +274,12 @@ A province also takes these.
 | `color` | colour | Yes | `#rrggbb`, the one flat colour the province is painted in. It cannot be the `background` colour, and two provinces cannot share one. Upper and lower case letters read the same. |
 | `anchor` | position | No | Where the province's marker sits, as `[x, y]`. Defaults to a point well inside the painted area. |
 
-A point location also takes this.
+A point location also takes these.
 
 | Key | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `pos` | position | Yes | Where it is, as `[x, y]`. |
+| `star` | object | No | How a star looks, as `{ "spectral": ["G2 V"] }`. Starmaps only. See [Starmaps](#starmaps). |
 
 The default `id` is the name in lower case, with every run of other characters turned into one `-`. "Lower Saxony" becomes `lower-saxony`. Two rules follow from that.
 
@@ -318,11 +326,133 @@ A point location has no painted area, so it has no neighbours of its own. Give i
 
 ### Every location must be reachable
 
-The reader joins locations through open borders, crossings and roads. It takes the largest group of joined locations as the main body of the map. It reports every location outside that group.
+The reader joins locations through open borders, crossings and roads, or on a starmap through lanes. It takes the largest group of joined locations as the main body of the map. It reports every location outside that group.
 
 To fix a location that cannot be reached, add a crossing or a road to it. For a province you can also repaint it so it touches a neighbour.
 
 The reader skips this check while a colour is painted but not listed, a province is listed but not painted, or a pair names an unknown location. Each of those makes provinces look cut off when they are not. So fixing one of them can bring out a "cannot be reached" message on the next read. The Warpath route check is skipped in the same cases.
+
+## Automatic regions
+
+Coilbox can paint the province image for you. This is what the [map editor](map-editor.md#regions) does for every land map it makes. Set `regions` on a land map.
+
+```json
+"files": { "picture": "picture.png" },
+"regions": { "mode": "auto", "reach": 150 },
+"provinces": [
+  { "name": "Northmarch", "color": "#d94040", "anchor": [400, 240] },
+  { "name": "Midvale", "color": "#40a0d9", "anchor": [700, 520] }
+]
+```
+
+| Key | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `mode` | text | Yes | Always `auto`. |
+| `reach` | number | No | How far a region spreads from its anchor, in map units. A number above 0. Without it a region spreads until it meets another. |
+
+With `regions` set:
+
+- Every province needs an `anchor`, the point its region is painted around.
+- Each pixel of the image goes to the province whose anchor is nearest. When two are equally near, the one listed first wins.
+- A pixel further than `reach` from every anchor belongs to no province. Use `reach` to keep regions off open sea.
+- The image is the same size in pixels as the picture.
+- Each province still needs its own `color`. Nobody sees these colours. They only tell the regions apart in the image.
+
+Coilbox paints the image when the map editor saves the map, every time it saves. Each paint is written to a new file whose name starts `regions-` and ends `.png`, with a new token between, and `files.provinces` is set to it. The old image is deleted. So `files.provinces` can be left out of a map that has not been saved in the editor yet. Such a map cannot be read until it has been, and the reader says so.
+
+When the editor saves a map with `regions`, it writes `map.json` again with its keys in alphabetical order.
+
+A large picture is slow to save, because the whole image is painted and read again on every save. On a picture of 4096 by 4096 pixels with 160 provinces this took about 4.4 seconds when it was measured for [issue #6337](https://github.com/tomjn/coilbox/issues/6337). On a picture the size of the sample map it is instant.
+
+A map without `regions` keeps its painted province image. The editor never paints over it.
+
+## Starmaps
+
+A starmap is a map of stars joined by lanes, drawn in space like a generated Galaxy map. It has no picture. Set `kind` to `space`.
+
+This is a complete starmap.
+
+```json
+{
+  "formatVersion": 1,
+  "id": "sample-four-stars",
+  "kind": "space",
+  "title": "Four Stars",
+  "game": { "shortname": "SF" },
+  "size": { "width": 1000, "height": 1000 },
+  "factions": [
+    { "id": "home", "name": "Home Fleet", "color": "#3f7fd0" },
+    {
+      "id": "raiders",
+      "name": "Raiders",
+      "color": "#c04a3a",
+      "playable": false
+    }
+  ],
+  "provinces": [],
+  "locations": [
+    {
+      "id": "sol",
+      "name": "Sol",
+      "pos": [200, 500],
+      "owner": "home",
+      "capital": true,
+      "star": { "spectral": ["G2 V"] }
+    },
+    {
+      "id": "vega",
+      "name": "Vega",
+      "pos": [500, 300],
+      "difficulty": 2,
+      "star": { "spectral": ["A0 V"] }
+    },
+    { "name": "Waypoint", "pos": [480, 700], "difficulty": 2 },
+    {
+      "id": "antares",
+      "name": "Antares",
+      "pos": [800, 600],
+      "owner": "raiders",
+      "capital": true,
+      "difficulty": 4,
+      "star": { "spectral": ["M1 Ib", "B2.5 V"] }
+    }
+  ],
+  "lanes": [
+    ["sol", "vega"],
+    ["vega", "antares"],
+    ["sol", "waypoint"],
+    ["waypoint", "antares"]
+  ],
+  "warpath": { "start": "sol", "goal": "antares" },
+  "models": [
+    {
+      "model": { "game": "ammobox" },
+      "pos": [500, 500],
+      "height": 40,
+      "scale": 2
+    }
+  ]
+}
+```
+
+A starmap follows these rules.
+
+- Its stars are the entries in `locations`, each with a `pos` inside `size`. It needs at least one.
+- `provinces` must be empty or left out.
+- `files` can be left out. It cannot name a `picture`, `provinces`, `heightmap` or `surround`.
+- `lanes` lists the links, as pairs of star ids. Both ids must be stars, and a lane cannot join a star to itself. A pair listed twice, either way round, is one lane.
+- Every star must be reachable through lanes. See [Every location must be reachable](#every-location-must-be-reachable).
+- It cannot have `crossings`, `roads`, `blockedBorders`, `heightScale`, `towns`, `background` or `regions`.
+
+Everything else works as it does on a land map: factions, owners, capitals, difficulty, battles, scenarios, Warpath markings and models.
+
+A land map cannot have `lanes`, or a `star` on a location.
+
+### How a star looks
+
+A star's `star` sets how it is drawn. `spectral` lists a spectral type for each star in the system, brightest first, such as `["G2 V"]` or `["A1 V", "DA2"]`. Each entry must start with one of the letters O, B, A, F, G, K, M, L, T, Y or D, in upper or lower case. These are `SPECTRAL_LETTERS` in `src/conquest/handmade/manifest.ts`.
+
+Leave `star` out and coilbox picks a look from the star's id, as it does on a generated map. `star` changes only how the map looks, so it never changes the fingerprint.
 
 ## The heightmap
 
@@ -443,6 +573,13 @@ The `models` list stands models on the land as scenery. A model is not a locatio
 
 Coilbox cannot know how big a model should be against your map, so set `scale` to suit it.
 
+Models work on a starmap too. A starmap has no ground, so they stand on the plane the stars sit on.
+
+- `pos` goes where a star at that point would be drawn.
+- `height` is in map units above the plane. Without it the model stands on the plane.
+- `scale` works as on land. At 1, one unit of the model is one map unit, at the same scale as the distances between stars.
+- A starmap with only one star has no distances to measure by, so it draws no models.
+
 A `file` model is a `.gltf` or `.glb` file in the map folder, with a path written with `/`. A `.gltf` can keep its `.bin` and texture files beside it, in the folder or a folder inside it. Coilbox reports a `.gltf` whose `.bin` or texture is missing, or points outside the folder, when it reads the map. A model with its data inside the file, as `cairn.gltf` has, needs nothing else.
 
 A `game` model is one the game ships. The name can be a whole path inside the game archive, such as `features/pinetree.s3o`, a model file name with or without its extension, a unit name or a feature name, tried in that order. A model the game does not ship is looked for in the archives the game depends on, in the engine's order, and then in the engine's base content, as the engine does. So a game built on another game draws that game's models, and the engine's default trees `treetype0` to `treetype15` draw. A file the game ships wins over a dependency's file of the same name, and a dependency's wins over base content. The sample places Splinter Faction's `ammobox` feature as a `game` model.
@@ -524,7 +661,7 @@ The fingerprint is 16 hex digits made from what changes how the map plays. When 
 - Each faction's `id`, `aggression`, `aiKey` and `side`, whether the player may pick it, and the order of the factions.
 - Each location's `id`, `owner`, `capital`, `difficulty`, `battle` and Warpath `kind`, and the order of the locations.
 - The scenario a location plays, by its content.
-- Which locations are joined and how: painted borders, crossings and roads.
+- Which locations are joined and how: painted borders, crossings and roads, and on a starmap its lanes.
 - The blocked borders.
 - The Warpath `start` and `goal`.
 
@@ -533,7 +670,8 @@ These do not change it.
 - The map's `title` and `description`, and a location's `name` and `blurb`.
 - A faction's `name` and `color`, and `playerFaction`.
 - The picture, the heightmap, the surround, `heightScale`, `size`, `towns`, `projection` and the placed models.
-- Where a marker sits, from `anchor` or `pos`.
+- Where a marker sits, from `anchor` or `pos`. With [automatic regions](#automatic-regions) an anchor also shapes the regions, so moving one changes the version when it changes which regions touch.
+- A star's `star`.
 - The colour a province is painted in, and how the images are compressed.
 - A repaint that leaves every province touching the same neighbours.
 - A scenario's file name, its own name, description and dates, and its dialogue clips.
@@ -564,7 +702,7 @@ The reader reports problems in stages. Fix what it reports, then read again. In 
 | `map.json: "NAME" has a scenario and a battle. A location plays one or the other, so remove one of them.` | A location has both `scenario` and `battle`. | Remove one. |
 | `The faction "NAME" has no capital. Set "capital": true on one location it owns.` | A faction owns no capital. | Set `"capital": true` on one location that faction owns. |
 | `The faction "NAME" has N capitals: NAMES. Keep "capital": true on one of them.` | A faction owns more than one capital. | Remove `capital` from all but one. |
-| `map.json: LIST[N] names "ID", which is not the id of any location.` | A crossing, blocked border or road names a location that does not exist. LIST is `crossings`, `blockedBorders` or `roads`. N counts from 0. | Check the spelling. The default id is the name in lower case with `-` between words. |
+| `map.json: LIST[N] names "ID", which is not the id of any location.` | A crossing, blocked border, road or lane names a location that does not exist. LIST is `crossings`, `blockedBorders`, `roads` or `lanes`. N counts from 0. | Check the spelling. The default id is the name in lower case with `-` between words. |
 | `"NAME" and "NAME" have a blocked border and a crossing. Remove one of the two.` | The same pair is blocked and joined by a crossing. | Remove the pair from one list. |
 | `"NAME" and "NAME" have a blocked border and a road. Remove one of the two.` | The same pair is blocked and joined by a road. | Remove the pair from one list. |
 | `map.json: "NAME" has the Warpath kind "KIND", which Warpath does not know. Use one of: battle, elite, shop, event, reward.` | A location's `warpath.kind` is not one of the five. | Use one of the kinds the message lists. |
@@ -623,9 +761,9 @@ Each of these follows `map.json:` and the key. A province or point location is n
 | A battle's `mapDownload` | `must have a springName or a searchUrl.` | Add one of the two, as text. |
 | A battle's `modOptionValues` | `must map option names to text values.` | Put every value in quotes. |
 | A battle's `disabledUnits` | `must be a list of unit names.` | Write a list of unit names in quotes. |
-| `crossings`, `blockedBorders`, `roads` | `must be a list of pairs of location ids.` | Write the key as a list of pairs. |
-| An entry in `crossings`, `blockedBorders` or `roads` | `must be a pair of location ids such as ["kent", "calais"].` | Write two ids in quotes inside `[` and `]`. |
-| An entry in `crossings`, `blockedBorders` or `roads` | `joins "NAME" to itself.` | Name two different locations. |
+| `crossings`, `blockedBorders`, `roads`, `lanes` | `must be a list of pairs of location ids.` | Write the key as a list of pairs. |
+| An entry in `crossings`, `blockedBorders`, `roads` or `lanes` | `must be a pair of location ids such as ["kent", "calais"].` | Write two ids in quotes inside `[` and `]`. |
+| An entry in `crossings`, `blockedBorders`, `roads` or `lanes` | `joins "NAME" to itself.` | Name two different locations. |
 | `models` | `must be a list of models.` | Write `models` as a list. |
 | An entry in `models` | `must be an object such as { "model": { "file": "tower.glb" }, "pos": [120, 340] }.` | Write the entry as an object. |
 | A model's `model` | `must name one model: { "file": "tower.glb" } for a file in the map folder, or { "game": "armcom" } for a model the game has.` | Give `file` or `game`, not both and not neither. |
@@ -635,6 +773,19 @@ Each of these follows `map.json:` and the key. A province or point location is n
 | A model's `height`, `rotation` | `must be a number.` | Give a number without quotes. |
 | A model's `scale` | `must be a number above 0.` | Give a number above 0. |
 | An entry in `models` | `is not a model the map can place.` | Check each key of the entry. |
+| `kind` | `must be "land" or "space".` | Write `"land"` or `"space"`, or remove the key. |
+| On a starmap: `crossings`, `roads`, `blockedBorders`, `heightScale`, `towns`, `background`, `regions`, `files.picture`, `files.provinces`, `files.heightmap`, `files.surround` | `is for a land map. This map is a starmap, so remove it.` | Remove the key. Join stars with `lanes`. |
+| On a land map: `lanes`, a location's `star` | `is for a starmap. This map is a land map, so remove it, or set "kind" to "space".` | Remove the key, or make the map a starmap. |
+| `files`, on a starmap | `must be an object.` | Write `files` as an object, or remove it. |
+| `provinces`, on a starmap | `must be empty or left out. A starmap has no provinces, so list its stars in locations.` | Move each entry to `locations` with a `pos`. |
+| `locations`, on a starmap | `must list at least one star. A starmap has no provinces.` | Add a star. |
+| A location's `star` | `must be an object such as { "spectral": ["G2 V"] }.` | Write `star` as an object with `spectral`. |
+| A location's `star.spectral` | `must be a list of at least one spectral type such as ["G2 V"].` | Give a list of one or more types in quotes. |
+| A location's `star.spectral[N]` | `must be text that starts with one of the letters O, B, A, F, G, K, M, L, T, Y, D.` | Start the type with one of those letters. |
+| `regions` | `must be an object such as { "mode": "auto" }.` | Write `regions` as an object. |
+| `regions.mode` | `must be "auto".` | Write `"auto"`. |
+| `regions.reach` | `must be a number above 0.` | Give a number above 0, or remove `reach`. |
+| A province's `anchor`, when `regions` is set | `is needed, because "regions" is set and each region is painted around its anchor.` | Give the province an `anchor`. |
 
 ### Problems with the files, the paint and the Warpath route
 
@@ -651,7 +802,10 @@ Each of these follows `map.json:` and the key. A province or point location is n
 | `The province "NAME" (COLOUR) cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in map.json, or paint it so it touches a neighbour.` | The province has no link to any other location. | Add a crossing or a road, or repaint it. |
 | `The province "NAME" (COLOUR) cannot be reached from the rest of the map. It is joined only to NAMES. Add a crossing or a road in map.json, or paint it so it touches a neighbour.` | The province is in a small group that is cut off from the main body of the map. | Add a crossing or a road from the group to the main body. |
 | `The location "NAME" cannot be reached from the rest of the map.` followed by `No road or crossing joins it.` or `It is joined only to NAMES.`, then `Add a road or a crossing to it in map.json.` | The same, for a point location. | Add a road or a crossing to it. A point location cannot be painted. |
+| `The star NAME cannot be reached from the rest of the map.` followed by `No lane joins it. Add a lane to it in map.json.` or `It is joined only to NAMES. Add a lane in map.json.` | The same, for a star on a starmap. | Add a lane from it to the main body of the map. |
 | `A Warpath run cannot get from the start NAME to the goal NAME. Join them with a crossing or a road in map.json, or paint the land between them so it touches.` | The goal cannot be reached from the start. | Join the two with links, or remove `warpath`. |
+| `A Warpath run cannot get from the start NAME to the goal NAME. Join them with lanes in map.json.` | The same, on a starmap. | Join the two with lanes, or remove `warpath`. |
+| `map.json asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map.` | The map has `regions` and no province image yet. | Open the map in the map editor, which paints the image when it saves. |
 | `map.json: "NAME" names the scenario file "FILE", but the folder has no file with that name.` | The scenario file is not in the folder. | Check the file name. |
 | `The scenario file "FILE" for "NAME" cannot be used. WHY` | The file is there but is not a scenario coilbox can play. WHY is one of the two sentences below, or the scenario importer's own reason. | Export the scenario again from the scenario builder. |
 | WHY: `The file could not be read.` | The file is in the folder but its text could not be fetched. | Check the file is a valid text file. |
@@ -737,6 +891,8 @@ Put the map folder inside `.coilbox/galaxies/` beside the app. See [Distribution
 ### As a zip
 
 Zip the map folder. `map.json` must be at the top level of the zip, or every file must be inside one folder that holds `map.json`.
+
+Coilbox can write the zip for an imported map, or one made in the [map editor](map-editor.md#share-a-map). Use Export in the editor's header, or the Export as a zip button on the map's card on the Conquest page. The zip holds `map.json` and the files it names, with the extra files of each `.gltf` model. A map the reader reports an error on is not exported.
 
 A player imports it with Import map on the Conquest page. Coilbox unpacks the zip to a temporary folder and runs the reader on it. It installs the map only when the reader accepts it. A refused zip leaves nothing behind and does not change a map that is already installed. If a map with the same id is installed, the player is asked whether to replace it. A conquest in progress on it is kept.
 

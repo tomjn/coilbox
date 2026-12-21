@@ -193,6 +193,7 @@ export default defineConfig({
               link: "/developers/conquest-for-your-game",
             },
             { text: "Hand-made maps", link: "/developers/hand-made-maps" },
+            { text: "Map editor", link: "/developers/map-editor" },
           ],
         },
         {
