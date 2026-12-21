@@ -3202,6 +3202,10 @@ msgstr "{first} och {second}"
 msgid "{first} or {last}"
 msgstr "{first} eller {last}"
 
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "{first} to {second}"
+msgstr ""
+
 #: src/blueprint/pack.ts
 #, fuzzy
 msgid "{first}, and {second}"
@@ -10526,6 +10530,10 @@ msgstr "En omröstning nämner dig"
 msgid "a Warpath run"
 msgstr "en Krigsstigen-räd"
 
+#: src/conquest/mapEditor/problemWording.ts
+msgid "A Warpath run cannot get from the start \"{start}\" to the goal \"{goal}\". Join them with the Link tool."
+msgstr ""
+
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with a crossing or a road in {MANIFEST_FILE}, or paint the land between them so it touches."
@@ -14818,6 +14826,10 @@ msgstr "Blockera en domän…"
 msgid "Block domain"
 msgstr "Blockera domän"
 
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Blocked"
+msgstr ""
+
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "Blocker"
@@ -14990,6 +15002,10 @@ msgstr "Bonus"
 #, fuzzy
 msgid "Bonus for every AI"
 msgstr "Bonus för varje AI"
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Border"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Borderless window"
@@ -20882,6 +20898,10 @@ msgstr "Kritiskt"
 #, fuzzy
 msgid "Cross a forward-only map once — fight, take rewards, grow your build, and reach the warlord before your health runs out. Win or die, then set out again."
 msgstr "Korsa en karta som bara går framåt en gång — strid, ta belöningar, bygg upp din styrka och nå krigsherren innan din hälsa tar slut. Vinn eller dö, och ge dig sedan iväg igen."
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Crossing"
+msgstr ""
 
 #: src/lego/targetMotion.ts
 #, fuzzy
@@ -31122,6 +31142,7 @@ msgstr ""
 msgid "Kills"
 msgstr "Dödade"
 
+#: src/conquest/mapEditor/LinkPanel.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/pages/components/GameVersionsTab.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
@@ -32020,6 +32041,15 @@ msgstr "Rad {line}, kolumn {column}: {raw}"
 #, fuzzy
 msgid "Line of sight"
 msgstr "Siktlinje"
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+#: src/conquest/mapEditor/MapEditorPage.tsx
+msgid "Link"
+msgstr ""
+
+#: src/conquest/mapEditor/MapStage.tsx
+msgid "Link between {first} and {second}"
+msgstr ""
 
 #: src/deeplink/copyLink.ts
 #: src/hub/pages/ItemPage.tsx
@@ -38133,6 +38163,10 @@ msgstr "inte"
 
 #: src/campaign/pages/components/CampaignAccentField.tsx
 msgid "Not a colour: {accent}"
+msgstr ""
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Not a link"
 msgstr ""
 
 #: src/play/presetRecord.ts
@@ -44835,6 +44869,7 @@ msgstr "Remixad från"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
+#: src/conquest/mapEditor/LinkPanel.tsx
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/CompatMode.tsx
 #: src/content/pages/components/FolderRow.tsx
@@ -46308,6 +46343,10 @@ msgstr "Ringar"
 #, fuzzy
 msgid "Rings must be a whole number, 2 or more."
 msgstr "Antalet ringar måste vara ett heltal, 2 eller fler."
+
+#: src/conquest/mapEditor/LinkPanel.tsx
+msgid "Road"
+msgstr ""
 
 #: src/lego/vehiclePlans.ts
 #, fuzzy
@@ -54955,6 +54994,10 @@ msgstr "Lobbyn säger att värden finns på {ip}, vilket pekar tillbaka på din 
 msgid "The lobby would not issue another one. The game carries on, but if the relay has to reconnect everybody will be dropped. Host again when you can."
 msgstr "Lobbyn ville inte utfärda ett nytt. Spelet fortsätter, men om reläet måste återansluta kopplas alla bort. Var värd igen när du kan."
 
+#: src/conquest/mapEditor/problemWording.ts
+msgid "The location \"{name}\" cannot be reached from the rest of the map. Join it to another location with the Link tool."
+msgstr ""
+
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The location {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a road or a crossing to it in {MANIFEST_FILE}."
@@ -56209,6 +56252,10 @@ msgstr "spoolen är inte JSON: {detail}"
 #, fuzzy
 msgid "the spool is version {found}, and this coilbox reads version {VERSION}"
 msgstr "spoolen har version {found}, och den här coilbox läser version {VERSION}"
+
+#: src/conquest/mapEditor/problemWording.ts
+msgid "The star \"{name}\" cannot be reached from the rest of the map. Join it to another star with the Link tool."
+msgstr ""
 
 #: src/conquest/handmade/read.ts
 msgid "The star {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a lane in {MANIFEST_FILE}."
