@@ -14,6 +14,13 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  choose,
+  chosenValueOf,
+  controlOffering,
+  headingsOf,
+  labelsOf,
+} from "@/components/pictureChoiceTestkit";
 
 const h = vi.hoisted(() => ({
   generated: [] as {
@@ -211,26 +218,9 @@ function openForm() {
   if (more) fireEvent.click(more);
 }
 
-/** The select that offers `value` as one of its choices. */
-function selectOffering(value: string): HTMLSelectElement {
-  const found = [...document.querySelectorAll("select")].find((s) =>
-    [...s.options].some((o) => o.value === value),
-  );
-  if (!found) throw new Error(`no select offers ${value}`);
-  return found;
-}
-
-const choose = (select: HTMLSelectElement, value: string) =>
-  fireEvent.change(select, { target: { value } });
-
-const optionLabels = (select: HTMLSelectElement) =>
-  [...select.options].map((o) => o.textContent);
-
-/** The form's field headings, top to bottom. */
-const headings = () =>
-  [...document.querySelectorAll("span.font-medium")].map((e) =>
-    e.textContent?.trim(),
-  );
+const selectOffering = controlOffering;
+const optionLabels = labelsOf;
+const headings = headingsOf;
 
 /** Let the wait before a land preview run out, and the preview arrive. */
 const settle = () => act(() => vi.advanceTimersByTimeAsync(1000));
@@ -249,6 +239,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const STYLES = ["Galaxy", "Theatre", "Cities", "Territories"];
+
 describe("New operation, generated conquest: order and wording", () => {
   it("puts the map style first, then the seed, who you play as and More options", () => {
     openForm();
@@ -265,10 +257,10 @@ describe("New operation, generated conquest: order and wording", () => {
       "Starting territory",
     ]);
     expect(optionLabels(selectOffering("territories"))).toEqual([
-      "Galaxy (starfield)",
-      "Theatre (flat chart)",
-      "Cities (roads across generated land)",
-      "Territories (provinces on generated land)",
+      "Galaxy",
+      "Theatre",
+      "Cities",
+      "Territories",
     ]);
     expect(screen.getByLabelText("Map seed")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Begin conquest" })).toBeTruthy();
@@ -288,7 +280,7 @@ describe("New operation, generated conquest: order and wording", () => {
         "Real stars (the solar neighbourhood)",
       );
       // Leaving Galaxy with real stars chosen puts the shape back.
-      expect(shape.value).toBe("random");
+      expect(chosenValueOf(shape)).toBe("random");
       expect(headings()).toContain("Map size");
       expect(headings()).not.toContain("Radius from Sol");
 
@@ -313,14 +305,14 @@ describe("New operation, generated conquest: order and wording", () => {
       "Landlocked",
     ]);
     // Spiral is not a land shape, so the shape goes back to the default.
-    expect(shape.value).toBe("random");
+    expect(chosenValueOf(shape)).toBe("random");
     // A land shape carries over between the two land styles.
     choose(shape, "archipelago");
     choose(selectOffering("territories"), "territories");
-    expect(selectOffering("archipelago").value).toBe("archipelago");
+    expect(chosenValueOf(selectOffering("archipelago"))).toBe("archipelago");
     // And a land shape is not a Theatre shape.
     choose(selectOffering("territories"), "theatre");
-    expect(selectOffering("random").value).toBe("random");
+    expect(chosenValueOf(selectOffering("random"))).toBe("random");
     expect(optionLabels(selectOffering("random"))).toContain("Spiral");
   });
 
@@ -334,9 +326,7 @@ describe("New operation, generated conquest: order and wording", () => {
     ];
     for (const [style, many, one, step] of cases) {
       choose(selectOffering("territories"), style);
-      expect(optionLabels(selectOffering("18"))).toContain(
-        `Medium (18 ${many})`,
-      );
+      expect(optionLabels(selectOffering("18"))).toContain(`Medium 18 ${many}`);
       expect(optionLabels(selectOffering("auto"))).toEqual([
         "Full frontier (default)",
         "Capital only",
@@ -372,12 +362,7 @@ describe("New operation, generated conquest: a game that wants its own maps", ()
   it("leaves the styles alone when another game asks for it", () => {
     h.onlyOwnMaps = ["Some Other Game v3"];
     openForm();
-    expect(optionLabels(selectOffering("galaxy"))).toEqual([
-      "Galaxy (starfield)",
-      "Theatre (flat chart)",
-      "Cities (roads across generated land)",
-      "Territories (provinces on generated land)",
-    ]);
+    expect(optionLabels(selectOffering("galaxy"))).toEqual(STYLES);
   });
 });
 
@@ -397,13 +382,6 @@ describe("New operation, generated conquest: before the selected game's maps are
 });
 
 describe("New operation, generated conquest: a profile that wants hand-made maps only", () => {
-  const STYLES = [
-    "Galaxy (starfield)",
-    "Theatre (flat chart)",
-    "Cities (roads across generated land)",
-    "Territories (provinces on generated land)",
-  ];
-
   it("offers no generated style once the game has a hand-made map", () => {
     h.profile = { onlyOwnMaps: true };
     h.maps = [{ id: "m", game: { shortname: "CG" } }];
@@ -568,7 +546,7 @@ describe("New operation, generated conquest: the world (issue #5950)", () => {
     for (const style of ["cities", "territories"]) {
       choose(selectOffering("territories"), style);
       expect(headings()).toContain("World");
-      expect(worldSelect().value).toBe("flat");
+      expect(chosenValueOf(worldSelect())).toBe("flat");
       expect(optionLabels(worldSelect())).toEqual(["Flat map", "Globe"]);
     }
   });

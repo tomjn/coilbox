@@ -14,6 +14,14 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  choose as chooseIn,
+  chosenLabelOf,
+  chosenValueOf,
+  controlOffering,
+  labelsOf,
+  valuesOf,
+} from "@/components/pictureChoiceTestkit";
 
 const KEY = "conquest.generate.choices";
 
@@ -205,18 +213,12 @@ function openForm() {
   fireEvent.click(screen.getByRole("button", { name: "More options" }));
 }
 
-/** The select that offers a value, the form's own way of naming a field. */
-function selectOffering(value: string): HTMLSelectElement {
-  const found = [...document.querySelectorAll("select")].find((s) =>
-    [...s.options].some((o) => o.value === value),
-  );
-  if (!found) throw new Error(`no select offers ${value}`);
-  return found;
-}
+/** The control that offers a value, the form's own way of naming a field. */
+const selectOffering = controlOffering;
 
 const choose = (offering: string, value: string) =>
-  fireEvent.change(selectOffering(offering), { target: { value } });
-const shown = (offering: string) => selectOffering(offering).value;
+  chooseIn(controlOffering(offering), value);
+const shown = (offering: string) => chosenValueOf(controlOffering(offering));
 const pressed = (name: RegExp) =>
   screen.getByRole("radio", { name }).getAttribute("aria-checked") === "true";
 const fogOn = () =>
@@ -388,8 +390,8 @@ describe("Conquest generate form: the other choices", () => {
     expect(() => selectOffering("volcanic")).toThrow();
     choose("territories", "territories");
     expect(screen.getByText("Planet")).toBeTruthy();
-    const planets = [...selectOffering("volcanic").options];
-    expect(planets.map((o) => o.value)).toEqual([
+    const planets = valuesOf(selectOffering("volcanic"));
+    expect(planets).toEqual([
       "random",
       "temperate",
       "desert",
@@ -406,8 +408,8 @@ describe("Conquest generate form: the other choices", () => {
     openForm();
     choose("territories", "territories");
     choose("volcanic", "volcanic");
-    const shapes = [...selectOffering("landlocked").options];
-    expect(shapes.map((o) => o.textContent)).toEqual([
+    const shapes = labelsOf(selectOffering("landlocked"));
+    expect(shapes).toEqual([
       "Surprise me",
       "One continent",
       "Coast",
@@ -427,8 +429,8 @@ describe("Conquest generate form: the other choices", () => {
     );
     openForm();
     const shape = selectOffering("landlocked");
-    expect(shape.value).toBe("random");
-    expect(shape.selectedOptions[0].textContent).toBe("Surprise me");
+    expect(chosenValueOf(shape)).toBe("random");
+    expect(chosenLabelOf(shape)).toBe("Surprise me");
     vi.mocked(generateMap).mockClear();
     await create();
     expect(vi.mocked(generateMap)).toHaveBeenCalledWith(
@@ -440,8 +442,8 @@ describe("Conquest generate form: the other choices", () => {
     storage.set(KEY, JSON.stringify({ style: "territories", planet: "pluto" }));
     openForm();
     const planet = selectOffering("volcanic");
-    expect(planet.value).toBe("random");
-    expect(planet.selectedOptions[0].textContent).toBe("Surprise me");
+    expect(chosenValueOf(planet)).toBe("random");
+    expect(chosenLabelOf(planet)).toBe("Surprise me");
   });
 
   it("ignores a stored value that is not a set of choices", () => {

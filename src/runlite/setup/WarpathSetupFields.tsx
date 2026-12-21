@@ -6,19 +6,22 @@ import { StartingUnits } from "@/campaign/pages/components/StartingUnits";
 import { CheckField } from "@/components/Field";
 import { MoreOptions } from "@/components/MoreOptions";
 import { OptionSelect } from "@/components/OptionSelect";
+import { PictureChoice } from "@/components/PictureChoice";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FactionLogo } from "@/factions/FactionLogo";
-import { isMapWorld } from "../../conquest/generateChoices";
-import { locationNoun, MAP_STYLE_OPTIONS } from "../../conquest/mapStyle";
-import { WORLD_OPTIONS } from "../../conquest/pages/components/mapShapeOptions";
-import { PLANET_OPTIONS } from "../../conquest/pages/components/planetOptions";
+import { locationCount, locationNoun } from "../../conquest/mapStyle";
+import {
+  PlanetChoice,
+  StyleChoice,
+  WorldChoice,
+} from "../../conquest/pages/components/PictureFields";
+import { isPlanetId } from "../../conquest/planets";
 import { BrandingScreenshots } from "../../content/pages/components/BrandingScreenshots";
 import {
   DependencyBlocked,
   ErrorBanner,
 } from "../../content/pages/components/states";
-import type { RunLength, RunSkin } from "../model";
 import type { WarpathSetup } from "./useWarpathSetup";
 
 const toggleItem =
@@ -154,27 +157,22 @@ export function WarpathSetupFields({
 
       {/* A hand-made map decides how long its run is. */}
       {!handmadeMap && (
-        <Field label={t`Length`}>
-          <ToggleGroup
-            type="single"
+        <div className="flex flex-col gap-1.5">
+          <PictureChoice
+            legend={t`Length`}
+            aside={
+              landSizes ? locationCount(skin, landSizes[length]) : undefined
+            }
             value={length}
-            onValueChange={(v) => v && choose({ length: v as RunLength })}
-            className="justify-start gap-2"
-          >
-            {(["quick", "standard", "long"] as const).map((l) => (
-              <ToggleGroupItem
-                key={l}
-                value={l}
-                className={`${toggleItem} capitalize`}
-              >
-                {l === "quick"
-                  ? t`quick`
-                  : l === "standard"
-                    ? t`standard`
-                    : t`long`}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            onValueChange={(length) => choose({ length })}
+            options={[
+              { value: "quick", label: t`quick` },
+              { value: "standard", label: t`standard` },
+              { value: "long", label: t`long` },
+            ]}
+            compact
+            quietLegend
+          />
           {landSizes && (
             <span className="text-xs text-muted-foreground">
               <Trans>
@@ -183,7 +181,7 @@ export function WarpathSetupFields({
               </Trans>
             </span>
           )}
-        </Field>
+        </div>
       )}
 
       <Field label={t`Difficulty — level ${difficulty}`}>
@@ -197,48 +195,40 @@ export function WarpathSetupFields({
         />
       </Field>
 
-      <div className="grid grid-cols-2 gap-4">
-        {!handmadeMap && (
+      {!handmadeMap &&
+        (stylesLoading ? (
           <Field label={t`Map style`}>
-            {stylesLoading ? (
-              <div
-                className="flex items-center gap-2 text-sm text-muted-foreground"
-                role="status"
-              >
-                <Loader2 className="size-4 animate-spin" aria-hidden />
-                <Trans>Checking which maps this game carries…</Trans>
-              </div>
-            ) : (
-              <OptionSelect
-                value={skin}
-                onValueChange={(v) =>
-                  choose({ mapId: null, skin: v as RunSkin })
-                }
-                options={MAP_STYLE_OPTIONS}
-              />
-            )}
+            <div
+              className="flex items-center gap-2 text-sm text-muted-foreground"
+              role="status"
+            >
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+              <Trans>Checking which maps this game carries…</Trans>
+            </div>
           </Field>
-        )}
-        {landSizes && (
-          <Field label={t`Planet`}>
-            <OptionSelect
-              value={planet}
-              onValueChange={(v) => choose({ planet: v })}
-              options={PLANET_OPTIONS}
-            />
-          </Field>
-        )}
-        {landSizes && (
-          <Field label={t`World`}>
-            <OptionSelect
-              value={world}
-              onValueChange={(v) => {
-                if (isMapWorld(v)) choose({ world: v });
-              }}
-              options={WORLD_OPTIONS}
-            />
-          </Field>
-        )}
+        ) : (
+          <StyleChoice
+            quietLegend
+            value={skin}
+            onChange={(skin) => choose({ mapId: null, skin })}
+          />
+        ))}
+      {landSizes && (
+        <PlanetChoice
+          quietLegend
+          value={isPlanetId(planet) ? planet : undefined}
+          onChange={(planet) => choose({ planet: planet ?? "random" })}
+        />
+      )}
+      {landSizes && (
+        <WorldChoice
+          quietLegend
+          value={world}
+          onChange={(world) => choose({ world })}
+        />
+      )}
+
+      <div className="grid grid-cols-2 gap-4">
         {ascensionTier > 0 && (
           <Field label={t`Ascension`}>
             <OptionSelect

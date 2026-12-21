@@ -11,7 +11,7 @@ import { FactionLogo } from "@/factions/FactionLogo";
 import { BrandingScreenshots } from "../../content/pages/components/BrandingScreenshots";
 import { DependencyBlocked } from "../../content/pages/components/states";
 import { factionSides } from "../galaxy3d/factionShape";
-import { MapShapeFields } from "../pages/components/MapShapeFields";
+import { MapShapePictureFields } from "../pages/components/MapShapePictureFields";
 import { FactionDot, SidePicker } from "../pages/components/RunSetup";
 import { StartPositionSelect } from "../pages/components/StartPositionSelect";
 import { ThreatLevelSelect } from "../pages/components/ThreatLevelSelect";
@@ -78,7 +78,7 @@ export function ConquestSetupFields({
       {brandingEntry?.screenshots?.length ? (
         <BrandingScreenshots shots={brandingEntry.screenshots} />
       ) : null}
-      <MapShapeFields
+      <MapShapePictureFields
         value={shape}
         onChange={setup.chooseShape}
         ceiling={ceiling}

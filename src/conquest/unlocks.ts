@@ -174,6 +174,33 @@ export interface SizeOption {
 }
 
 /**
+ * The name of one size on its own, as a row of steps shows it. A size with no
+ * name is its number.
+ */
+export function sizeName(count: number): string {
+  switch (count) {
+    case 12:
+      return t`Small`;
+    case 18:
+      return t`Medium`;
+    case 28:
+      return t`Large`;
+    case 40:
+      return t`Sprawling`;
+    case 56:
+      return t`Vast`;
+    case 80:
+      return t`Immense`;
+    case 120:
+      return t`Colossal`;
+    case 160:
+      return t`Titanic`;
+    default:
+      return String(count);
+  }
+}
+
+/**
  * The size list's wording for one size. `many` is the English plural of what the
  * map style calls its locations ("systems", "provinces"), which picks the whole
  * sentence so each language can word the noun and the number together.
