@@ -1,7 +1,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { Download, Play } from "lucide-react";
+import { Download, History, Play } from "lucide-react";
 import type { Ref } from "react";
 import { Link } from "react-router";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
@@ -79,6 +79,7 @@ export function SaveStage({
   pending,
   onResume,
   onDownload,
+  onEarlier,
   onDelete,
   ref,
 }: {
@@ -92,6 +93,8 @@ export function SaveStage({
   onResume: () => void;
   /** Download what the save needs, then resume it. */
   onDownload: () => void;
+  /** Open the drawer of every save on this card. */
+  onEarlier: () => void;
   onDelete: () => Promise<void>;
   /** The text and buttons, which the page looks in for the first button. */
   ref: Ref<HTMLElement>;
@@ -246,6 +249,17 @@ export function SaveStage({
           <Play className="size-4 fill-current" aria-hidden />
           {pending ? t`Resuming…` : t`Resume`}
         </Button>
+        {count > 1 && (
+          <Button
+            variant="secondary"
+            className={`${BUTTON_CLASS} gap-1.5`}
+            onClick={onEarlier}
+          >
+            <History className="size-4" aria-hidden />
+            <Trans>Earlier saves</Trans>
+            <span className="tabular-nums">{count - 1}</span>
+          </Button>
+        )}
         <ConfirmPopover
           // A new popover for each save, so no confirm stays open on the next.
           key={save.path}
