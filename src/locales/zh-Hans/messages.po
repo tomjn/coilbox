@@ -51224,9 +51224,8 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "请在“单位调整”下新建项目以编辑游戏的单位。"
 
 #: src/home/groupDescription.ts
-#, fuzzy
-msgid "Start a skirmish, run a campaign, or pick up a Warpath run."
-msgstr "开始遭遇战、进行战役，或继续一局征途。"
+msgid "Start a skirmish, run a campaign, or pick up an operation."
+msgstr "开始遭遇战、进行战役，或继续一项操作。"
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
