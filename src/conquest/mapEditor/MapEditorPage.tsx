@@ -1,8 +1,8 @@
 import { t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { ArrowLeft, MousePointer2, Redo2, Undo2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, MapPin, MousePointer2, Redo2, Undo2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { SaveStatus } from "@/components/SaveStatus";
@@ -26,11 +26,48 @@ import {
   type ResolvedManifest,
 } from "../handmade/manifest";
 import { MapErrorList } from "../pages/components/MapErrorList";
+import { LocationPanel } from "./LocationPanel";
+import {
+  addLocation,
+  clampPoint,
+  deleteLocation,
+  freePoint,
+  locationPoint,
+  moveLocation,
+  type Point,
+} from "./locations";
 import { MapSettings } from "./MapSettings";
-import { MapStage, type StageSelection } from "./MapStage";
+import {
+  MapStage,
+  type StageHandle,
+  type StagePreview,
+  type StageSelection,
+  type StageTool,
+} from "./MapStage";
 import { useMapEditing } from "./useMapEditing";
 
 const BACK = "/conquest";
+
+/** How far an arrow key moves the selected location, in map units, and how far
+ * with Shift. */
+const NUDGE = 1;
+const NUDGE_SHIFT = 10;
+
+const ARROWS: Record<string, Point> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/** Controls that read the arrow, Delete and Escape keys themselves. */
+const OWN_KEYS =
+  "input, textarea, select, [contenteditable], [role=combobox], [role=listbox], [role=radiogroup], [role=menu], [role=slider]";
+
+/** Whether the key press is for a control and not for the map. */
+const forControl = (target: EventTarget | null) =>
+  isTypingTarget(target as HTMLElement | null) ||
+  (target instanceof Element && target.closest(OWN_KEYS) !== null);
 
 type Loaded = { manifest: ResolvedManifest } | { errors: HandmadeMapError[] };
 
@@ -106,6 +143,108 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
   const editing = useMapEditing(id, initial);
   const { manifest, reading, undo, redo } = editing;
   const [selection, setSelection] = useState<StageSelection>(null);
+  const [tool, setTool] = useState<StageTool>("select");
+  // Why a delete was refused. It shows until the map or the selection changes.
+  const [refusal, setRefusal] = useState<{
+    text: string;
+    manifest: ResolvedManifest;
+    selection: StageSelection;
+  } | null>(null);
+  const notice =
+    refusal?.manifest === manifest && refusal.selection === selection
+      ? refusal.text
+      : null;
+  const stage = useRef<StageHandle>(null);
+  // A location shown away from the map, while it is dragged or moved with the
+  // keys. The change is made, once, when the drag or the key is let go.
+  const [preview, setPreviewState] = useState<StagePreview | null>(null);
+  const previewRef = useRef<StagePreview | null>(null);
+  const setPreview = useCallback((next: StagePreview | null) => {
+    previewRef.current = next;
+    setPreviewState(next);
+  }, []);
+
+  const place = (at: Point, avoidTaken = false) => {
+    const placed: { id?: string } = {};
+    const kept = editing.change((m) => {
+      const added = addLocation(m, avoidTaken ? freePoint(m, at) : at);
+      placed.id = added.id;
+      return added.manifest;
+    });
+    if (kept && placed.id) {
+      setSelection({ kind: "location", id: placed.id });
+    }
+  };
+  const addAtCentre = () =>
+    place(
+      stage.current?.center() ??
+        clampPoint(manifest, [
+          manifest.size.width / 2,
+          manifest.size.height / 2,
+        ]),
+      true,
+    );
+  const commitMove = (id: string, at: Point) => {
+    setPreview(null);
+    editing.change((m) => moveLocation(m, id, at));
+  };
+  const remove = (id: string) => {
+    const result = deleteLocation(manifest, id);
+    if ("refused" in result) {
+      setRefusal({ text: result.refused, manifest, selection });
+      return;
+    }
+    editing.change(result.manifest);
+  };
+
+  // The keys the map reads, which the key handler below reaches through this.
+  const live = useRef({ manifest, selection, tool, remove, commitMove });
+  live.current = { manifest, selection, tool, remove, commitMove };
+  useEffect(() => {
+    const down = (event: KeyboardEvent) => {
+      if (forControl(event.target)) return;
+      const { manifest, selection, tool, remove } = live.current;
+      if (event.key === "Escape") {
+        if (tool === "location") setTool("select");
+        return;
+      }
+      if (!selection) return;
+      if (event.key === "Delete" || event.key === "Backspace") {
+        event.preventDefault();
+        remove(selection.id);
+        return;
+      }
+      const arrow = ARROWS[event.key];
+      if (!arrow || event.ctrlKey || event.metaKey || event.altKey) return;
+      const shown = previewRef.current;
+      const from =
+        shown?.id === selection.id
+          ? shown.pos
+          : locationPoint(manifest, selection.id);
+      // A painted province has no point to move.
+      if (!from) return;
+      event.preventDefault();
+      const step = event.shiftKey ? NUDGE_SHIFT : NUDGE;
+      setPreview({
+        id: selection.id,
+        pos: clampPoint(manifest, [
+          from[0] + arrow[0] * step,
+          from[1] + arrow[1] * step,
+        ]),
+      });
+    };
+    const up = (event: KeyboardEvent) => {
+      const shown = previewRef.current;
+      if (!ARROWS[event.key] || !shown) return;
+      live.current.commitMove(shown.id, shown.pos);
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, [setPreview]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -176,13 +315,16 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
           </>
         }
       />
-      {editing.error && <ErrorBanner message={editing.error} />}
+      {(notice ?? editing.error) && (
+        <ErrorBanner message={notice ?? editing.error ?? ""} />
+      )}
       <div className="flex min-h-0 flex-1 gap-3">
         <ToggleGroup
           type="single"
           orientation="vertical"
           variant="outline"
-          value="select"
+          value={tool}
+          onValueChange={(next) => next && setTool(next as StageTool)}
           aria-label={t`Tools`}
           className="flex-col self-start"
         >
@@ -193,6 +335,13 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
           >
             <MousePointer2 className="size-4" aria-hidden />
           </ToggleGroupItem>
+          <ToggleGroupItem
+            value="location"
+            aria-label={t`Location`}
+            title={t`Location`}
+          >
+            <MapPin className="size-4" aria-hidden />
+          </ToggleGroupItem>
         </ToggleGroup>
         <MapStage
           id={id}
@@ -200,9 +349,39 @@ function MapEditor({ id, initial }: { id: string; initial: ResolvedManifest }) {
           parts={parts}
           selection={selection}
           onSelect={setSelection}
+          tool={tool}
+          preview={preview}
+          onPlace={place}
+          onPreview={setPreview}
+          onMove={commitMove}
+          stageRef={stage}
         />
         <aside className="flex w-72 shrink-0 flex-col gap-6 overflow-y-auto pr-1">
-          <MapSettings id={id} editing={editing} />
+          {tool === "location" && (
+            <Button
+              type="button"
+              variant="outline"
+              className="self-start"
+              onClick={addAtCentre}
+            >
+              {t`Add location`}
+            </Button>
+          )}
+          {selection ? (
+            <LocationPanel
+              manifest={manifest}
+              id={selection.id}
+              point={
+                preview?.id === selection.id
+                  ? preview.pos
+                  : locationPoint(manifest, selection.id)
+              }
+              editing={editing}
+              onDelete={remove}
+            />
+          ) : (
+            <MapSettings id={id} editing={editing} />
+          )}
           {problems.length > 0 && (
             <section
               className="flex flex-col gap-2"
