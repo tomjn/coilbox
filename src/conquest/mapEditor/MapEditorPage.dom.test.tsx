@@ -11,7 +11,9 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HandmadeMapItem } from "../bindings";
@@ -31,6 +33,8 @@ const h = vi.hoisted(() => ({
   imageSize: vi.fn(),
   forEditing: vi.fn(),
   refreshMaps: vi.fn(),
+  units: [] as { name: string }[],
+  unitsLoading: false,
   otherGame: false,
 }));
 
@@ -83,6 +87,44 @@ vi.mock("../../content/config", () => ({
   }),
 }));
 
+// The picker reads the game's units from an engine, which a test has none of.
+vi.mock("@/content/useGameUnits", () => ({
+  useGameUnits: () => ({
+    units: h.units,
+    loading: h.unitsLoading,
+    resolved: "Test Game 1.0",
+  }),
+}));
+vi.mock("@/content/pages/components/UnitPicker", () => ({
+  UnitGameProvider: ({ children }: { children: ReactNode }) => children,
+  UnitPickerButton: ({
+    units,
+    loading,
+    placeholder,
+    onValueChange,
+  }: {
+    units: { name: string }[];
+    loading?: boolean;
+    placeholder?: string;
+    onValueChange: (unit: string) => void;
+  }) => (
+    <div>
+      <button type="button" disabled={units.length === 0}>
+        {loading ? "Reading units" : placeholder}
+      </button>
+      {units.map((u) => (
+        <button
+          key={u.name}
+          type="button"
+          onClick={() => onValueChange(u.name)}
+        >
+          {`Pick ${u.name}`}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+
 import MapEditorPage from "./MapEditorPage";
 import { NewMapForm } from "./NewMapForm";
 
@@ -122,6 +164,8 @@ const lastSaved = () =>
 
 beforeEach(() => {
   h.calls = [];
+  h.units = [];
+  h.unitsLoading = false;
   h.otherGame = false;
   for (const mock of [
     h.list,
@@ -915,6 +959,549 @@ describe("locations", () => {
         ),
       ).toBeTruthy();
       expect(screen.queryByText(/map\.json/)).toBeNull();
+    });
+  });
+});
+
+describe("placed models", () => {
+  /** The stage fills a 1000 by 1000 box, so a pixel is 1.024 map units on a
+   * starmap, which is 1024 units across. */
+  const PIXEL = 1.024;
+  let box: ReturnType<typeof vi.spyOn>;
+  /** The text of each `.gltf` file the editor fetches, by file name. */
+  let texts: Record<string, string>;
+  beforeEach(() => {
+    box = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 1000,
+      bottom: 1000,
+      width: 1000,
+      height: 1000,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    texts = {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const text =
+          texts[decodeURIComponent(String(url)).split("/").at(-1) ?? ""];
+        return text === undefined
+          ? { ok: false }
+          : { ok: true, text: async () => text };
+      }),
+    );
+  });
+  afterEach(() => {
+    box.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  const CAIRN = { file: "cairn.gltf" };
+  const AMMOBOX = { game: "ammobox" };
+  type Placed = {
+    model: { file?: string; game?: string };
+    pos: [number, number];
+    height?: number;
+    rotation?: number;
+    scale?: number;
+  };
+  const savedModels = () => lastSaved().models as Placed[];
+  const stage = () => screen.getByRole("application", { name: "Map" });
+  /** A model's marker on the stage, which the list in the panel shares a name with. */
+  const marker = (name: string, nth = 0) =>
+    within(stage()).getAllByRole("button", { name })[nth];
+  const listed = () =>
+    within(screen.getByRole("list", { name: "Models" }))
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+  const listItem = (name: string) =>
+    within(screen.getByRole("list", { name: "Models" })).getByRole("button", {
+      name,
+    });
+  const tool = (name: string) => screen.getByRole("radio", { name });
+  const field = (name: string) =>
+    screen.getByRole("spinbutton", { name }) as HTMLInputElement;
+  const gltf = (uris: string[]) =>
+    JSON.stringify({
+      buffers: [{ uri: uris[0] }],
+      images: uris.slice(1).map((uri) => ({ uri })),
+    });
+
+  /** A starmap that places a cairn at 100,100 and a game model at 300,300. */
+  async function openWithModels(models: Placed[] = []) {
+    const starmap = {
+      ...STARMAP,
+      models: [
+        { model: CAIRN, pos: [100, 100] },
+        { model: AMMOBOX, pos: [300, 300] },
+        ...models,
+      ],
+    } as ResolvedManifest;
+    h.items = [folder(manifestToJson(starmap))];
+    const rendered = renderAt("/map-editor/deep");
+    await screen.findAllByRole("button", { name: "cairn.gltf" });
+    return rendered;
+  }
+
+  it("shows each placed model as a marker, and lists the different ones", async () => {
+    await openWithModels([{ model: CAIRN, pos: [500, 500] }]);
+    expect(
+      within(stage()).getAllByRole("button", { name: "cairn.gltf" }),
+    ).toHaveLength(2);
+    expect(marker("ammobox")).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Models" })).toBeNull();
+    fireEvent.click(tool("Model"));
+    expect(listed()).toEqual(["cairn.gltf", "ammobox"]);
+  });
+
+  it("turns a marker's tick with the rotation, at 90 towards the right", async () => {
+    await openWithModels([{ model: CAIRN, pos: [500, 500], rotation: 90 }]);
+    const tick = (name: string, nth: number) =>
+      marker(name, nth).querySelector("svg") as SVGElement;
+    expect(tick("ammobox", 0).style.transform).toBe("rotate(0deg)");
+    expect(tick("cairn.gltf", 1).style.transform).toBe("rotate(-90deg)");
+  });
+
+  it("selects a model by its marker, and gives it its own panel", async () => {
+    await openWithModels();
+    fireEvent.click(marker("ammobox"));
+    expect(marker("ammobox").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("heading", { name: "Model" })).toBeTruthy();
+    expect(field("X").value).toBe("300");
+    expect(field("Y").value).toBe("300");
+    fireEvent.click(stage());
+    expect(marker("ammobox").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  describe("the Model tool", () => {
+    it("chooses the model in the list", async () => {
+      await openWithModels();
+      fireEvent.click(tool("Model"));
+      expect(listItem("cairn.gltf").getAttribute("aria-pressed")).toBe("false");
+      fireEvent.click(listItem("ammobox"));
+      expect(listItem("ammobox").getAttribute("aria-pressed")).toBe("true");
+      expect(listItem("cairn.gltf").getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("imports a picked file with Add file, adds it to the list and chooses it", async () => {
+      await openWithModels();
+      h.open.mockResolvedValueOnce("/models/rock.glb");
+      h.fileImport.mockResolvedValueOnce({
+        file: "rock-tok.glb",
+        files: ["rock-tok.glb"],
+      });
+      fireEvent.click(tool("Model"));
+      fireEvent.click(screen.getByRole("button", { name: "Add file" }));
+      await waitFor(() =>
+        expect(listItem("rock-tok.glb").getAttribute("aria-pressed")).toBe(
+          "true",
+        ),
+      );
+      expect(h.open).toHaveBeenCalledWith(
+        expect.objectContaining({
+          multiple: false,
+          filters: [expect.objectContaining({ extensions: ["gltf", "glb"] })],
+        }),
+      );
+      expect(h.fileImport).toHaveBeenCalledWith({
+        id: "deep",
+        srcPath: "/models/rock.glb",
+        role: "model",
+      });
+      expect(listed()).toEqual(["cairn.gltf", "ammobox", "rock-tok.glb"]);
+      // Choosing it is not placing it.
+      expect(h.save).not.toHaveBeenCalled();
+    });
+
+    it("says why when the file is refused, and adds nothing", async () => {
+      await openWithModels();
+      h.open.mockResolvedValueOnce("/models/rock.obj");
+      h.fileImport.mockRejectedValueOnce(new Error("A model must be a glTF."));
+      fireEvent.click(tool("Model"));
+      fireEvent.click(screen.getByRole("button", { name: "Add file" }));
+      expect(await screen.findByRole("alert")).toHaveProperty(
+        "textContent",
+        expect.stringContaining("A model must be a glTF."),
+      );
+      expect(listed()).toEqual(["cairn.gltf", "ammobox"]);
+    });
+
+    it("does nothing when the file dialog is cancelled", async () => {
+      await openWithModels();
+      h.open.mockResolvedValueOnce(null);
+      fireEvent.click(tool("Model"));
+      fireEvent.click(screen.getByRole("button", { name: "Add file" }));
+      await waitFor(() => expect(h.open).toHaveBeenCalled());
+      expect(h.fileImport).not.toHaveBeenCalled();
+    });
+
+    it("adds a unit from the game with Add from game, and chooses it", async () => {
+      h.units = [{ name: "armcom" }];
+      await openWithModels();
+      fireEvent.click(tool("Model"));
+      fireEvent.click(screen.getByRole("button", { name: "Pick armcom" }));
+      expect(listed()).toEqual(["cairn.gltf", "ammobox", "armcom"]);
+      expect(listItem("armcom").getAttribute("aria-pressed")).toBe("true");
+    });
+
+    it("turns Add from game off when the game has no units, and says it is reading", async () => {
+      h.unitsLoading = true;
+      await openWithModels();
+      fireEvent.click(tool("Model"));
+      const button = screen.getByRole("button", {
+        name: "Reading units",
+      }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+    });
+
+    it("places the chosen model on a click, selects it, and stays on", async () => {
+      await openWithModels();
+      fireEvent.click(tool("Model"));
+      fireEvent.click(listItem("ammobox"));
+      fireEvent.click(stage(), { clientX: 250, clientY: 500 });
+      fireEvent.click(stage(), { clientX: 500, clientY: 250 });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+      expect(savedModels().slice(2)).toEqual([
+        { model: AMMOBOX, pos: [256, 512] },
+        { model: AMMOBOX, pos: [512, 256] },
+      ]);
+      expect(marker("ammobox", 2).getAttribute("aria-pressed")).toBe("true");
+      expect(marker("ammobox", 1).getAttribute("aria-pressed")).toBe("false");
+      expect(tool("Model").getAttribute("aria-checked")).toBe("true");
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(tool("Select").getAttribute("aria-checked")).toBe("true");
+    });
+
+    it("places nothing while no model is chosen", async () => {
+      await openWithModels();
+      fireEvent.click(tool("Model"));
+      fireEvent.click(stage(), { clientX: 250, clientY: 500 });
+      expect(h.save).not.toHaveBeenCalled();
+      expect(
+        (screen.getByRole("button", { name: "Add model" }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(true);
+    });
+
+    it("places the chosen model at the middle of the view with Add model", async () => {
+      await openWithModels();
+      fireEvent.click(tool("Model"));
+      fireEvent.click(listItem("cairn.gltf"));
+      fireEvent.click(screen.getByRole("button", { name: "Add model" }));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(savedModels()[2]).toEqual({ model: CAIRN, pos: [512, 512] });
+    });
+
+    it("places a model on a land map as well", async () => {
+      const land = {
+        ...startingManifest({
+          id: "deep",
+          name: "Deep",
+          game: "TG",
+          kind: "land",
+          picture: "picture.png",
+          size: mapSize("land", { width: 2000, height: 1000 }),
+        }),
+        models: [{ model: CAIRN, pos: [100, 100] }],
+      } as ResolvedManifest;
+      h.items = [folder(manifestToJson(land))];
+      renderAt("/map-editor/deep");
+      await screen.findByRole("button", { name: "cairn.gltf" });
+      fireEvent.click(tool("Model"));
+      fireEvent.click(listItem("cairn.gltf"));
+      fireEvent.click(stage(), { clientX: 500, clientY: 500 });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(savedModels()[1].pos).toEqual([512, 256]);
+    });
+  });
+
+  describe("moving", () => {
+    const press = { pointerId: 1, button: 0 };
+
+    it("drags a model, and saves once on release", async () => {
+      await openWithModels();
+      const box = marker("ammobox");
+      fireEvent.pointerDown(box, { ...press, clientX: 100, clientY: 100 });
+      fireEvent.pointerMove(box, { ...press, clientX: 150, clientY: 100 });
+      fireEvent.pointerMove(box, { ...press, clientX: 200, clientY: 150 });
+      expect(box.style.left).toBe(`${((300 + 100 * PIXEL) / 1024) * 100}%`);
+      expect(h.save).not.toHaveBeenCalled();
+      fireEvent.pointerUp(box, { ...press, clientX: 200, clientY: 150 });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(savedModels()[1].pos).toEqual([402.4, 351.2]);
+      expect(savedModels()[0].pos).toEqual([100, 100]);
+    });
+
+    it("moves a model with the arrow keys, and saves on key up", async () => {
+      await openWithModels();
+      fireEvent.click(marker("cairn.gltf"));
+      fireEvent.keyDown(document.body, { key: "ArrowRight" });
+      fireEvent.keyDown(document.body, { key: "ArrowRight" });
+      fireEvent.keyDown(document.body, { key: "ArrowDown", shiftKey: true });
+      expect(h.save).not.toHaveBeenCalled();
+      fireEvent.keyUp(document.body, { key: "ArrowDown" });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(savedModels()[0].pos).toEqual([102, 110]);
+    });
+
+    it("keeps a model inside the map", async () => {
+      await openWithModels();
+      const box = marker("cairn.gltf");
+      fireEvent.pointerDown(box, { ...press, clientX: 100, clientY: 100 });
+      fireEvent.pointerMove(box, { ...press, clientX: -500, clientY: 5000 });
+      fireEvent.pointerUp(box, { ...press, clientX: -500, clientY: 5000 });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(savedModels()[0].pos).toEqual([0, 1024]);
+    });
+
+    it("selects on a click that does not move, and saves nothing", async () => {
+      await openWithModels();
+      const box = marker("ammobox");
+      fireEvent.pointerDown(box, { ...press, clientX: 100, clientY: 100 });
+      fireEvent.pointerUp(box, { ...press, clientX: 100, clientY: 100 });
+      expect(h.save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("the side panel", () => {
+    it("saves X and Y when the field loses focus", async () => {
+      await openWithModels();
+      fireEvent.click(marker("ammobox"));
+      fireEvent.change(field("X"), { target: { value: "420.5" } });
+      expect(h.save).not.toHaveBeenCalled();
+      expect(marker("ammobox").style.left).toBe(`${(420.5 / 1024) * 100}%`);
+      fireEvent.blur(field("X"));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(savedModels()[1].pos).toEqual([420.5, 300]);
+    });
+
+    it("saves the height, rotation and scale when each field loses focus", async () => {
+      await openWithModels();
+      fireEvent.click(marker("cairn.gltf"));
+      for (const [name, value] of [
+        ["Height", "12"],
+        ["Rotation", "90"],
+        ["Scale", "2"],
+      ]) {
+        fireEvent.change(field(name), { target: { value } });
+        fireEvent.blur(field(name));
+      }
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(3));
+      expect(savedModels()[0]).toEqual({
+        model: CAIRN,
+        pos: [100, 100],
+        height: 12,
+        rotation: 90,
+        scale: 2,
+      });
+      expect(
+        (marker("cairn.gltf").querySelector("svg") as SVGElement).style
+          .transform,
+      ).toBe("rotate(-90deg)");
+    });
+
+    it("clears each field that is left blank, and rotation 0 and scale 1", async () => {
+      await openWithModels([
+        {
+          model: CAIRN,
+          pos: [500, 500],
+          height: 12,
+          rotation: 90,
+          scale: 2,
+        },
+      ]);
+      fireEvent.click(marker("cairn.gltf", 1));
+      expect(field("Height").value).toBe("12");
+      fireEvent.change(field("Height"), { target: { value: "" } });
+      fireEvent.blur(field("Height"));
+      fireEvent.change(field("Rotation"), { target: { value: "0" } });
+      fireEvent.blur(field("Rotation"));
+      fireEvent.change(field("Scale"), { target: { value: "1" } });
+      fireEvent.blur(field("Scale"));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(3));
+      expect(savedModels()[2]).toEqual({ model: CAIRN, pos: [500, 500] });
+      expect(field("Height").value).toBe("");
+      expect(field("Rotation").value).toBe("");
+      expect(field("Scale").value).toBe("");
+    });
+
+    it("refuses a scale of 0 and puts the old scale back", async () => {
+      await openWithModels([{ model: CAIRN, pos: [500, 500], scale: 2 }]);
+      fireEvent.click(marker("cairn.gltf", 1));
+      fireEvent.change(field("Scale"), { target: { value: "0" } });
+      fireEvent.blur(field("Scale"));
+      await waitFor(() => expect(field("Scale").value).toBe("2"));
+      expect(h.save).not.toHaveBeenCalled();
+      expect(
+        (screen.getByRole("button", { name: "Undo" }) as HTMLButtonElement)
+          .disabled,
+      ).toBe(true);
+    });
+
+    it("undoes a field change as one step", async () => {
+      await openWithModels();
+      fireEvent.click(marker("cairn.gltf"));
+      fireEvent.change(field("Rotation"), { target: { value: "4" } });
+      fireEvent.change(field("Rotation"), { target: { value: "45" } });
+      fireEvent.blur(field("Rotation"));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+      expect(savedModels()[0].rotation).toBeUndefined();
+    });
+  });
+
+  describe("deleting", () => {
+    it("removes the selected model with the Delete button, and undo brings it back", async () => {
+      await openWithModels();
+      fireEvent.click(marker("ammobox"));
+      fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+      expect(
+        within(stage()).queryByRole("button", { name: "ammobox" }),
+      ).toBeNull();
+      expect(screen.queryByRole("heading", { name: "Model" })).toBeNull();
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(savedModels().map((m) => m.model)).toEqual([CAIRN]);
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      expect(marker("ammobox")).toBeTruthy();
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+      expect(savedModels().map((m) => m.model)).toEqual([CAIRN, AMMOBOX]);
+    });
+
+    it("removes the selected model with the Delete key", async () => {
+      await openWithModels();
+      fireEvent.click(marker("cairn.gltf"));
+      fireEvent.keyDown(document.body, { key: "Delete" });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(savedModels().map((m) => m.model)).toEqual([AMMOBOX]);
+    });
+
+    it("removes the one that is selected when two share a model", async () => {
+      await openWithModels([{ model: CAIRN, pos: [500, 500] }]);
+      fireEvent.click(marker("cairn.gltf", 1));
+      fireEvent.keyDown(document.body, { key: "Backspace" });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(savedModels().map((m) => m.pos)).toEqual([
+        [100, 100],
+        [300, 300],
+      ]);
+    });
+
+    it("leaves the model alone when a field has focus", async () => {
+      await openWithModels();
+      fireEvent.click(marker("cairn.gltf"));
+      fireEvent.keyDown(field("Rotation"), { key: "Backspace" });
+      expect(h.save).not.toHaveBeenCalled();
+      expect(marker("cairn.gltf")).toBeTruthy();
+    });
+
+    it("drops the selection when undo takes the model away", async () => {
+      await openWithModels();
+      fireEvent.click(tool("Model"));
+      fireEvent.click(listItem("ammobox"));
+      fireEvent.click(stage(), { clientX: 500, clientY: 500 });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      expect(screen.getByRole("heading", { name: "Model" })).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      await waitFor(() =>
+        expect(screen.queryByRole("heading", { name: "Model" })).toBeNull(),
+      );
+    });
+  });
+
+  describe("leaving the page", () => {
+    // The cairn the map already places has a buffer of its own.
+    beforeEach(() => {
+      texts["cairn.gltf"] = gltf(["cairn.bin"]);
+    });
+
+    /** Bring in a `.gltf` model with Add file, as the import command answers. */
+    async function importGltf(name: string, others: string[]) {
+      h.open.mockResolvedValueOnce(`/models/${name}`);
+      h.fileImport.mockResolvedValueOnce({
+        file: name,
+        files: [name, ...others],
+      });
+      fireEvent.click(tool("Model"));
+      fireEvent.click(screen.getByRole("button", { name: "Add file" }));
+      await waitFor(() =>
+        expect(listItem(name).getAttribute("aria-pressed")).toBe("true"),
+      );
+    }
+
+    it("removes a model file nobody placed, with the files its .gltf lists", async () => {
+      texts["rock-tok.gltf"] = gltf(["rock-tok.bin", "rock-tok.png"]);
+      const { unmount } = await openWithModels();
+      await importGltf("rock-tok.gltf", ["rock-tok.bin", "rock-tok.png"]);
+      expect(h.fileRemove).not.toHaveBeenCalled();
+      await act(async () => unmount());
+      await waitFor(() => expect(h.fileRemove).toHaveBeenCalledTimes(3));
+      expect(h.fileRemove.mock.calls.map(([call]) => call.name).sort()).toEqual(
+        ["rock-tok.bin", "rock-tok.gltf", "rock-tok.png"],
+      );
+      expect(h.fileRemove).toHaveBeenCalledWith({
+        id: "deep",
+        name: "rock-tok.bin",
+      });
+      expect(h.refreshMaps).toHaveBeenCalled();
+    });
+
+    it("removes a file its .gltf lists even when the import did not report it", async () => {
+      texts["rock-tok.gltf"] = gltf(["rock-tok.bin"]);
+      const { unmount } = await openWithModels();
+      await importGltf("rock-tok.gltf", []);
+      await act(async () => unmount());
+      await waitFor(() => expect(h.fileRemove).toHaveBeenCalledTimes(2));
+      expect(h.fileRemove.mock.calls.map(([call]) => call.name).sort()).toEqual(
+        ["rock-tok.bin", "rock-tok.gltf"],
+      );
+    });
+
+    it("keeps a model file that was placed, and the files its .gltf lists", async () => {
+      texts["rock-tok.gltf"] = gltf(["rock-tok.bin", "rock-tok.png"]);
+      const { unmount } = await openWithModels();
+      await importGltf("rock-tok.gltf", ["rock-tok.bin", "rock-tok.png"]);
+      fireEvent.click(stage(), { clientX: 500, clientY: 500 });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      await act(async () => unmount());
+      await waitFor(() => expect(h.refreshMaps).toHaveBeenCalled());
+      expect(h.fileRemove).not.toHaveBeenCalled();
+    });
+
+    it("keeps a file that a .gltf still placed on the map lists too", async () => {
+      texts["cairn.gltf"] = gltf(["shared.bin"]);
+      texts["rock-tok.gltf"] = gltf(["shared.bin", "rock-tok.png"]);
+      const { unmount } = await openWithModels();
+      await importGltf("rock-tok.gltf", ["shared.bin", "rock-tok.png"]);
+      await act(async () => unmount());
+      await waitFor(() => expect(h.fileRemove).toHaveBeenCalledTimes(2));
+      expect(h.fileRemove.mock.calls.map(([call]) => call.name).sort()).toEqual(
+        ["rock-tok.gltf", "rock-tok.png"],
+      );
+    });
+
+    it("removes the files of a model that was placed and then undone", async () => {
+      texts["rock-tok.gltf"] = gltf(["rock-tok.bin"]);
+      const { unmount } = await openWithModels();
+      await importGltf("rock-tok.gltf", ["rock-tok.bin"]);
+      fireEvent.click(stage(), { clientX: 500, clientY: 500 });
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(1));
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      await waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+      await act(async () => unmount());
+      await waitFor(() => expect(h.fileRemove).toHaveBeenCalledTimes(2));
+    });
+
+    it("removes nothing when a placed .gltf cannot be read, because its files are not known", async () => {
+      delete texts["cairn.gltf"];
+      const { unmount } = await openWithModels();
+      await importGltf("rock-tok.gltf", ["rock-tok.bin"]);
+      await act(async () => unmount());
+      await waitFor(() => expect(h.refreshMaps).toHaveBeenCalled());
+      expect(h.fileRemove).not.toHaveBeenCalled();
     });
   });
 });
