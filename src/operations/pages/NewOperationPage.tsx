@@ -20,7 +20,10 @@ import {
   mapsForGame,
   profileOnlyOwnMaps,
 } from "../../conquest/handmade/ownMapsOnly";
-import { useGameMapFacts } from "../../conquest/handmade/useHandmadeMaps";
+import {
+  useGameMapFacts,
+  useHandmadeMaps,
+} from "../../conquest/handmade/useHandmadeMaps";
 import { NewMapForm } from "../../conquest/mapEditor/NewMapForm";
 import { ConquestSetupFields } from "../../conquest/setup/ConquestSetupFields";
 import { useConquestSetup } from "../../conquest/setup/useConquestSetup";
@@ -28,6 +31,7 @@ import { useUnitsyncScan } from "../../content/config";
 import { ErrorBanner } from "../../content/pages/components/states";
 import { nextDrawerKey } from "../../general/drawerKey";
 import { usePreferredTarget } from "../../play/config";
+import { resolveGameByShortname } from "../../play/installedGames";
 import { isProfileHidden } from "../../profile/hidden";
 import { useWarpathSetup } from "../../runlite/setup/useWarpathSetup";
 import { WarpathSetupFields } from "../../runlite/setup/WarpathSetupFields";
@@ -81,10 +85,20 @@ export default function NewOperationPage() {
   const { target, loading: targetLoading } = usePreferredTarget();
   const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
   const env: SetupEnv = { target, targetLoading, scan };
+  // A map in the address names its game, so Start warpath on a map needs no
+  // `game` beside it.
+  const mapParam = params.get("map");
+  const { maps: everyMap } = useHandmadeMaps();
+  const mapOfAddress = mapParam
+    ? everyMap.find((m) => m.id === mapParam)
+    : undefined;
+  const gameOfMap = mapOfAddress
+    ? resolveGameByShortname(mapOfAddress.game, scan.data?.games ?? [])?.name
+    : undefined;
   const sg = useSetupGames(
     env,
     mode ?? modes[0] ?? "conquest",
-    params.get("game") ?? undefined,
+    params.get("game") ?? gameOfMap,
   );
   const game = sg.selected;
 
@@ -115,7 +129,7 @@ export default function NewOperationPage() {
     ...(canEditMaps ? (["draw"] as const) : []),
   ];
   const [sourceChoice, setSourceChoice] = useState<Source | null>(null);
-  const [mapId, setMapId] = useState<string | null>(params.get("map"));
+  const [mapId, setMapId] = useState<string | null>(mapParam);
   const chosenMap = playMaps.find((m) => m.id === mapId);
   const source: Source | null =
     sourceChoice && sourceChoice !== "draw" && sources.includes(sourceChoice)

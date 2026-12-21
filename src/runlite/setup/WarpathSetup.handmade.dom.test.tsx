@@ -169,9 +169,9 @@ const map = (change: Partial<HandmadeMapSummary>): HandmadeMapSummary => ({
 });
 
 /** The page on a warpath, and a stand-in for the run it opens. */
-const show = () =>
+const open = (url: string) =>
   render(
-    <MemoryRouter initialEntries={["/operations/new?mode=warpath"]}>
+    <MemoryRouter initialEntries={[url]}>
       <Routes>
         <Route path="/operations/new" element={<NewOperationPage />} />
         <Route
@@ -181,6 +181,7 @@ const show = () =>
       </Routes>
     </MemoryRouter>,
   );
+const show = () => open("/operations/new?mode=warpath");
 const source = (name: RegExp) =>
   fireEvent.click(screen.getByRole("button", { name }));
 const hasSource = (name: RegExp) =>
@@ -262,6 +263,17 @@ describe("New operation, warpath and hand-made maps", () => {
     });
     expect(hoisted.saveRun.mock.calls[0][1]).toEqual({ kind: "map run" });
     expect(hoisted.generateRun).not.toHaveBeenCalled();
+  });
+
+  it("opens on the game of a map named in the address", () => {
+    hoisted.maps = [map({ game: { shortname: "ZK" } })];
+    open("/operations/new?map=two-shores&mode=warpath");
+    expect(
+      screen
+        .getByRole("button", { name: "Pick Zero-K v1.14.10.1" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(screen.getByRole("button", { name: "Two Shores" })).toBeTruthy();
   });
 
   it("starts nothing and gives the reason when the map cannot be read", async () => {

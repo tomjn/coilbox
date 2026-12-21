@@ -20,8 +20,8 @@ const h = vi.hoisted(() => ({
   maps: [] as Record<string, unknown>[],
   onlyOwnMaps: [] as string[],
   profile: {} as Record<string, unknown>,
-  saveState: vi.fn(async () => {}),
-  saveRun: vi.fn(async () => {}),
+  saveState: vi.fn(async (_id: string, _state: unknown) => {}),
+  saveRun: vi.fn(async (_id: string, _run: unknown) => {}),
   saved: [] as { id: string; json: string }[],
   capture: vi.fn(async () => new Blob(["x"], { type: "image/jpeg" })),
   pictures: [] as { key: string; image: string }[],
@@ -395,7 +395,7 @@ describe("New operation: Begin a conquest", () => {
     expect(JSON.parse(h.saved[0].json).id).toBe(id);
     // The map page asks for a faction and side only when the map has no state.
     expect(h.saveState).toHaveBeenCalledTimes(1);
-    const [savedId, state] = h.saveState.mock.calls[0] as unknown as [
+    const [savedId, state] = h.saveState.mock.calls[0] as [
       string,
       { status: string; playerFactionId: string },
     ];

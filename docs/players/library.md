@@ -122,10 +122,7 @@ To make coilbox try one source first for this game, select Use this on its row. 
 
 Overview has the box above and everything else about the game.
 
-The buttons at the top start a mode with this game already picked:
-
-- Start a conquest opens [Galactic conquest](conquest.md).
-- Start a warpath run opens [Warpath](warpath.md).
+Start an operation at the top opens New operation with this game already picked. There you choose [Galactic conquest](conquest.md) or [Warpath](warpath.md), set it up beside a preview of the map, and begin.
 
 Links has buttons for the game's own website and other pages, when coilbox knows them.
 
