@@ -1,6 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { useMemo } from "react";
-import { GalaxyView } from "../conquest/galaxy3d/GalaxyView";
+import { type Ref, useMemo } from "react";
+import {
+  type GalaxyCapture,
+  GalaxyView,
+} from "../conquest/galaxy3d/GalaxyView";
 import { MapLoading } from "../conquest/galaxy3d/MapLoading";
 import {
   type PlacedModelGame,
@@ -68,6 +71,7 @@ export function RunMapView({
   burstNodeId,
   modelGame,
   handmadeMap,
+  captureRef,
   className,
 }: {
   run: RogueliteRun;
@@ -81,6 +85,8 @@ export function RunMapView({
   modelGame?: PlacedModelGame;
   /** The hand-made map the run was made on, from `useRunHandmadeMap`. */
   handmadeMap?: RunHandmadeMap;
+  /** Filled with a way to take a picture of the map. */
+  captureRef?: Ref<GalaxyCapture>;
   className?: string;
 }) {
   // The map a land run crosses, built again from the run's settings, and which
@@ -231,6 +237,7 @@ export function RunMapView({
   return (
     <GalaxyView
       galaxy={doc}
+      captureRef={captureRef}
       owners={owners}
       emphasis={emphasis}
       identities={identities}

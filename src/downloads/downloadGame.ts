@@ -266,6 +266,7 @@ async function downloadGameAnySourceImpl(opts: {
   throw new SourceWalkError(
     t`No source could provide "${gameName}". ${errors}`,
     null,
+    log.errors,
   );
 }
 

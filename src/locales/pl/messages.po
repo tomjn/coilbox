@@ -439,6 +439,10 @@ msgstr "„{trimmed}” – uruchom ponownie z menu Jednoosobowa → Szablony."
 msgid "({0} of factory time)"
 msgstr ""
 
+#: src/downloads/downloadNotify.ts
+msgid "({count} sources failed)"
+msgstr ""
+
 #: src/workshop/inPlace.ts
 #, fuzzy
 msgid "({file}, line {line})"

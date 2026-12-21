@@ -10,7 +10,7 @@ import {
   Swords,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Switch } from "@/components/ui/switch";
 import { FactionLogo } from "@/factions/FactionLogo";
@@ -53,7 +53,11 @@ import { factionFocusNode } from "../focusTarget";
 import { FOG_RANGE, withinJumps } from "../fog";
 import { isVoidNode, type VoidBody, voidBodiesFor } from "../galaxy3d/bodies";
 import { factionSides } from "../galaxy3d/factionShape";
-import { GalaxyView, nodeBodyLabel } from "../galaxy3d/GalaxyView";
+import {
+  type GalaxyCapture,
+  GalaxyView,
+  nodeBodyLabel,
+} from "../galaxy3d/GalaxyView";
 import { MapLoading } from "../galaxy3d/MapLoading";
 import { galaxyPalette } from "../galaxy3d/palette";
 import { usePlacedModelSources } from "../galaxy3d/usePlacedModelSources";
@@ -532,6 +536,8 @@ function GalaxyScreen({
 }) {
   const { t } = useLingui();
   const yieldToGame = useYieldToGame();
+  // Null until the land is built and the map is shown.
+  const mapPicture = useRef<GalaxyCapture>(null);
   const {
     loading,
     error: stateError,
@@ -749,6 +755,7 @@ function GalaxyScreen({
       ) : terrain.error ? null : (
         <GalaxyView
           galaxy={themedGalaxy}
+          captureRef={mapPicture}
           owners={owners}
           playerFactionId={playerFactionId}
           selectedId={selectedId}

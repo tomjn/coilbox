@@ -359,6 +359,10 @@ msgstr ""
 msgid "({0} of factory time)"
 msgstr ""
 
+#: src/downloads/downloadNotify.ts
+msgid "({count} sources failed)"
+msgstr ""
+
 #: src/workshop/inPlace.ts
 msgid "({file}, line {line})"
 msgstr ""
