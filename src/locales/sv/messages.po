@@ -1,5 +1,5 @@
 msgid ""
-msgstr ""
+msgstr "Spel: <0>{onlyGameName}</0>"
 "POT-Creation-Date: 2026-11-05 00:31+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -26913,6 +26913,7 @@ msgstr "spel"
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/multiplayer/battles/SaveSearchPopover.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #: src/play/pages/components/CrashDrawer.tsx
 #: src/play/presetParts.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -27168,6 +27169,10 @@ msgstr "Spel: {resultText}"
 #, fuzzy
 msgid "Game: {title}"
 msgstr "Spel: {title}"
+
+#: src/operations/pages/NewOperationPage.tsx
+msgid "Game: <0>{onlyGameName}</0>"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
@@ -33170,6 +33175,7 @@ msgstr "karta"
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #: src/multiplayer/battles/OaMapChoice.tsx
 #: src/multiplayer/pages/BattleRoomPage.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #: src/play/pages/components/CrashDrawer.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #: src/play/presetParts.ts
@@ -48268,6 +48274,7 @@ msgstr ""
 
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
+#: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
 msgid "Select a game"
 msgstr "Välj ett spel"
@@ -57697,7 +57704,6 @@ msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "savedBlueprints i den här filen är inte en lista med ritningar."
 
 #: src/runlite/pages/components/ImportChallengeForm.tsx
-#: src/runlite/setup/useWarpathSetup.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
 msgid "this game"
@@ -63170,10 +63176,6 @@ msgstr "där .smf/.smt skrivs"
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "Var motorn senast skrev sin logg, och systemet den kördes på."
-
-#: src/operations/pages/NewOperationPage.tsx
-msgid "Where the map comes from"
-msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy
