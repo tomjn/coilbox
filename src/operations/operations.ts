@@ -18,6 +18,7 @@ import type {
   ConquestStateFile,
   GalaxyDoc,
 } from "../conquest/model";
+import { conquestTitle } from "../conquest/rules";
 import { sameGameFamily } from "../content/resolveContent";
 import { mostRecentOpen } from "../lib/recency";
 import type { RogueliteRun } from "../runlite/model";
@@ -215,13 +216,13 @@ export function operationDate(op: Operation): number | undefined {
 }
 
 /**
- * The title the card is ordered by. The stored title for now, so a later change
- * to how a conquest is named moves nothing here but this function.
+ * The title the card is ordered by. A conquest is named as {@link conquestTitle}
+ * says, so the order matches the name the card shows.
  */
 function titleOf(op: Operation): string {
   switch (op.kind) {
     case "conquest":
-      return op.galaxy.title;
+      return conquestTitle(op.galaxy, op.state);
     case "warpath":
       return op.run.name;
     case "map":

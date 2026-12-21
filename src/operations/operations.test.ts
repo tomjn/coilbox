@@ -430,6 +430,71 @@ describe("groups", () => {
     ]);
   });
 
+  it("orders a generated conquest by its capital's name, not its stored title", () => {
+    const generated = (
+      id: string,
+      stored: string,
+      capital: string,
+    ): LoadedGalaxy => {
+      const { galaxy: doc, source } = galaxy(id, { title: stored });
+      return {
+        source,
+        galaxy: {
+          ...doc,
+          generated: { seed: 1 },
+          playerFactionId: "p",
+          nodes: [
+            { id: "n", name: capital, owner: "p", kind: "capital" },
+          ] as GalaxyDoc["nodes"],
+        },
+      };
+    };
+    const { operations } = build({
+      galaxies: [
+        generated("a", "SF Conquest", "Zeta"),
+        generated("b", "SF Conquest", "Alpha"),
+        // Not generated, so its stored title is what orders it.
+        galaxy("c", { title: "Mid" }),
+      ],
+    });
+    const [group] = groupOperations(operations);
+    expect(keys(group.operations)).toEqual([
+      "conquest:b",
+      "conquest:c",
+      "conquest:a",
+    ]);
+  });
+
+  it("orders a started generated conquest by the capital of the faction played", () => {
+    const doc = {
+      ...galaxy("a").galaxy,
+      generated: { seed: 1 },
+      playerFactionId: "p",
+      nodes: [
+        { id: "n1", name: "Zeta", owner: "p", kind: "capital" },
+        { id: "n2", name: "Alpha", owner: "e", kind: "capital" },
+      ] as GalaxyDoc["nodes"],
+    };
+    const started = conquest("active", "2026-02-01T00:00:00Z", {
+      playerFactionId: "e",
+    });
+    const { operations } = build({
+      galaxies: [
+        { source: "local", galaxy: doc },
+        galaxy("b", { title: "Beta", updatedAt: "2026-02-01T00:00:00Z" }),
+      ],
+      conquests: {
+        schemaVersion: 1,
+        conquests: { a: started, b: conquest("active", "2026-02-01T00:00:00Z") },
+      },
+    });
+    // Same date and phase, so the title decides: "Alpha" sorts before "Beta".
+    expect(keys(groupOperations(operations)[0].operations)).toEqual([
+      "conquest:a",
+      "conquest:b",
+    ]);
+  });
+
   it("counts a hand-made map whose conquest ended as not started", () => {
     const { operations } = build({
       maps: [map("done"), map("fresh")],
