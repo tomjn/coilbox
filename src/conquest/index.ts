@@ -10,11 +10,11 @@ import {
   subscribeConquestState,
   subscribeGalaxies,
 } from "./conquests";
-import { conquestTitle } from "./rules";
 import {
   getCachedHandmadeMap,
   subscribeHandmadeMaps,
 } from "./handmade/useHandmadeMaps";
+import { conquestTitle } from "./rules";
 
 /**
  * The Galactic Conquest plugin's frontend half — a single-player strategy

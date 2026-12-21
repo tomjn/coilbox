@@ -360,7 +360,10 @@ describe("conquestCandidate", () => {
           title: "TG Conquest",
           generated: { seed: 1 },
           playerFactionId: "core",
-          nodes: [capital("n0", "Vega", "core"), capital("n1", "Altair", "arm")],
+          nodes: [
+            capital("n0", "Vega", "core"),
+            capital("n1", "Altair", "arm"),
+          ],
         },
       },
     ];

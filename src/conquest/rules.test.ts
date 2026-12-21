@@ -376,9 +376,9 @@ describe("conquestTitle", () => {
 
   it("returns the stored title of a bundled map", () => {
     expect(conquestTitle(galaxy({ title: "The Rim" }))).toBe("The Rim");
-    expect(
-      conquestTitle(galaxy({ title: "The Rim" }), fresh(galaxy())),
-    ).toBe("The Rim");
+    expect(conquestTitle(galaxy({ title: "The Rim" }), fresh(galaxy()))).toBe(
+      "The Rim",
+    );
   });
 
   it("returns the stored title when a list entry carries only that", () => {

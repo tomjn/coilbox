@@ -485,7 +485,10 @@ describe("groups", () => {
       ],
       conquests: {
         schemaVersion: 1,
-        conquests: { a: started, b: conquest("active", "2026-02-01T00:00:00Z") },
+        conquests: {
+          a: started,
+          b: conquest("active", "2026-02-01T00:00:00Z"),
+        },
       },
     });
     // Same date and phase, so the title decides: "Alpha" sorts before "Beta".
