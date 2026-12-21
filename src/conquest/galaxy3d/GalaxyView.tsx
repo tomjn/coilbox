@@ -2289,6 +2289,9 @@ export function GalaxyView({
       const clearBefore = gl.getClearColor(new THREE.Color());
       const clearAlphaBefore = gl.getClearAlpha();
       try {
+        // A win burst plays in frames, which a hidden window does not draw, so
+        // one playing would be caught frozen.
+        winBurst.hide();
         // An intro that has not run, as in a hidden window, leaves every star
         // at no size.
         if (introActive) finishIntro();
@@ -2316,6 +2319,7 @@ export function GalaxyView({
         gl.setRenderTarget(targetBefore);
         gl.setClearColor(clearBefore, clearAlphaBefore);
         target.dispose();
+        winBurst.restore();
         selectedRef.current = selectedBefore;
         incursionRef.current = incursionBefore;
         attackableRef.current = attackableBefore;

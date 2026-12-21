@@ -7,7 +7,14 @@
  */
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { type ComponentProps, createRef, type RefObject } from "react";
-import { Color, type PerspectiveCamera, Vector3 } from "three";
+import {
+  AdditiveBlending,
+  Color,
+  type PerspectiveCamera,
+  type Scene,
+  Sprite,
+  Vector3,
+} from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxyDoc } from "../model";
 import type { GalaxyCapture } from "./GalaxyView";
@@ -40,6 +47,10 @@ const h = vi.hoisted(() => ({
   fill: undefined as ((rgba: Uint8Array) => void) | undefined,
   sizes: 0,
   labelRenders: 0,
+  /** Sees the scene at each draw, with the render target it goes into. */
+  onRender: undefined as
+    | ((target: { width: number } | null, scene: unknown) => void)
+    | undefined,
 }));
 
 vi.mock("three", async (orig) => {
@@ -73,9 +84,10 @@ vi.mock("three", async (orig) => {
     }
     target: { width: number; height: number } | null = null;
     render(
-      _scene: unknown,
+      scene: unknown,
       camera?: { position: { clone(): { x: number; y: number; z: number } } },
     ) {
+      h.onRender?.(this.target, scene);
       h.camera = camera;
       if (camera) h.cameras.push(camera.position.clone());
       if (camera) {
@@ -182,6 +194,7 @@ beforeEach(() => {
   h.fill = undefined;
   h.sizes = 0;
   h.labelRenders = 0;
+  h.onRender = undefined;
   vi.mocked(encodePicture).mockClear();
   h.lost.mockReset();
   vi.stubGlobal("ResizeObserver", FakeResizeObserver);
@@ -903,6 +916,47 @@ describe("GalaxyView handing back a picture", () => {
     await take(picture);
     expect(h.draws[0].selected).toBeNull();
     expect(h.selectedRef?.current).toBe("n1");
+  });
+
+  it("draws with a win burst hidden, then lets it play on", async () => {
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push(cb);
+      return queued.length;
+    });
+    // The burst's flare and ring are the additive sprites drawn last.
+    const bursting = (scene: unknown) =>
+      (scene as Scene).children.filter(
+        (it): it is Sprite =>
+          it instanceof Sprite &&
+          it.renderOrder === 6 &&
+          it.material.blending === AdditiveBlending &&
+          it.visible,
+      ).length;
+    const seen: { target: boolean; bursts: number }[] = [];
+    h.onRender = (target, scene) =>
+      seen.push({ target: target !== null, bursts: bursting(scene) });
+    const { picture, view } = setUp({
+      burstNodeId: "n1",
+      display: { reduceMotion: false, effects: false },
+    });
+    render(view());
+    await act(async () => {});
+    act(() => {
+      for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
+    });
+    const playing = seen.findLast((it) => !it.target)?.bursts ?? 0;
+    expect(playing).toBeGreaterThanOrEqual(2);
+
+    seen.length = 0;
+    await take(picture);
+    expect(seen).toEqual([{ target: true, bursts: playing - 2 }]);
+
+    // The next frame draws it again, as it was.
+    act(() => {
+      for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
+    });
+    expect(seen.findLast((it) => !it.target)?.bursts).toBe(playing);
   });
 
   it("refuses a picture that is one colour, and can take another", async () => {
