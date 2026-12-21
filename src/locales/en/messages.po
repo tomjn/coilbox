@@ -2125,6 +2125,7 @@ msgstr "{count, plural, one {# problem stops this mission from playing:} other {
 msgid "{count, plural, one {# problem with {unit}.} other {# problems with {unit}.}}"
 msgstr "{count, plural, one {# problem with {unit}.} other {# problems with {unit}.}}"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "{count, plural, one {# save} other {# saves}}"
@@ -2182,6 +2183,14 @@ msgstr "{count, plural, one {Built in · # piece} other {Built in · # pieces}}"
 #: src/scenario/validate.ts
 msgid "{count, plural, one {coilbox could not read {game}'s units, so the # unit type this mission names was not checked against it.} other {coilbox could not read {game}'s units, so the # unit types this mission names were not checked against it.}}"
 msgstr "{count, plural, one {coilbox could not read {game}'s units, so the # unit type this mission names was not checked against it.} other {coilbox could not read {game}'s units, so the # unit types this mission names were not checked against it.}}"
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "{count, plural, one {Delete # save} other {Delete # saves}}"
+msgstr "{count, plural, one {Delete # save} other {Delete # saves}}"
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "{count, plural, one {Delete this save? This can't be undone.} other {Delete all # saves? This can't be undone.}}"
+msgstr "{count, plural, one {Delete this save? This can't be undone.} other {Delete all # saves? This can't be undone.}}"
 
 #: src/multiplayer/battles/BattleRow.tsx
 msgid "{count, plural, one {Friend in battle} other {# friends in battle}}"
@@ -7985,6 +7994,7 @@ msgstr "A game is already running, so accepting this match would start a second 
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -8724,6 +8734,7 @@ msgstr "A Warpath run cannot get from the start {start} to the goal {goal}. Join
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 msgstr "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "A watched game cannot be resumed."
 msgstr "A watched game cannot be resumed."
@@ -17962,6 +17973,7 @@ msgstr "Delay between shots in a burst"
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -18088,6 +18100,10 @@ msgstr "Delete account"
 msgid "Delete account…"
 msgstr "Delete account…"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "Delete all"
+msgstr "Delete all"
+
 #: src/placement/SurfaceBars.tsx
 msgid "Delete all {count} of them"
 msgstr "Delete all {count} of them"
@@ -18151,6 +18167,10 @@ msgstr "Delete replays"
 #: src/startbox/StartBoxPresetsPopover.tsx
 msgid "Delete saved layout {number}"
 msgstr "Delete saved layout {number}"
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "Delete savegame {filename}"
+msgstr "Delete savegame {filename}"
 
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "Delete savegame {saveFilename}"
@@ -18245,6 +18265,7 @@ msgstr "Delete this playthrough?"
 msgid "Delete this replay?"
 msgstr "Delete this replay?"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "Delete this savegame? This can't be undone."
 msgstr "Delete this savegame? This can't be undone."
@@ -18310,6 +18331,7 @@ msgstr "Deleting a scenario cannot be undone."
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 msgid "Deleting…"
@@ -19531,6 +19553,10 @@ msgstr "Each square is one game, oldest first. Filled is a win, red is a loss, a
 #: src/startbox/mode.ts
 msgid "Each team spawns at its numbered map position. Pick a team in the player list to choose yours."
 msgstr "Each team spawns at its numbered map position. Pick a team in the player list to choose yours."
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Earlier saves"
+msgstr "Earlier saves"
 
 #: src/career/pages/CareerPage.tsx
 msgid "Earlier Warpath runs"
@@ -38471,6 +38497,7 @@ msgid "Results"
 msgstr "Results"
 
 #: src/lego/pages/components/AnimationPanel.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "Resume"
 msgstr "Resume"
@@ -38487,6 +38514,7 @@ msgstr "Resume mission"
 msgid "Resume run"
 msgstr "Resume run"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "Resuming…"
 msgstr "Resuming…"
@@ -41279,6 +41307,7 @@ msgstr "Show free faces"
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/play/pages/components/EngineLogFile.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/EngineLogSection.tsx
 msgid "Show in folder"
 msgstr "Show in folder"

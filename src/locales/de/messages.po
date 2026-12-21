@@ -2533,6 +2533,7 @@ msgstr "{count, plural, one {# Problem verhindert, dass diese Mission läuft:} o
 msgid "{count, plural, one {# problem with {unit}.} other {# problems with {unit}.}}"
 msgstr "{count, plural, one {# Problem mit {unit}.} other {# Probleme mit {unit}.}}"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveCard.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "{count, plural, one {# save} other {# saves}}"
@@ -2601,6 +2602,14 @@ msgstr "{count, plural, one {Eingebaut · # Teil} other {Eingebaut · # Teile}}"
 #, fuzzy
 msgid "{count, plural, one {coilbox could not read {game}'s units, so the # unit type this mission names was not checked against it.} other {coilbox could not read {game}'s units, so the # unit types this mission names were not checked against it.}}"
 msgstr "{count, plural, one {coilbox konnte die Einheiten von {game} nicht lesen, daher wurde der # Einheitentyp, den diese Mission nennt, nicht damit abgeglichen.} other {coilbox konnte die Einheiten von {game} nicht lesen, daher wurden die # Einheitentypen, die diese Mission nennt, nicht damit abgeglichen.}}"
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "{count, plural, one {Delete # save} other {Delete # saves}}"
+msgstr ""
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "{count, plural, one {Delete this save? This can't be undone.} other {Delete all # saves? This can't be undone.}}"
+msgstr ""
 
 #: src/multiplayer/battles/BattleRow.tsx
 #, fuzzy
@@ -9702,6 +9711,7 @@ msgstr "Es läuft bereits ein Spiel, daher würde das Annehmen dieser Partie ein
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PlayLocallyButton.tsx
@@ -10597,6 +10607,7 @@ msgstr "Ein Kriegspfad-Durchgang kommt nicht vom Start {start} zum Ziel {goal}. 
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
 msgstr ""
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "A watched game cannot be resumed."
 msgstr ""
@@ -21651,6 +21662,7 @@ msgstr "Verzögerung zwischen Schüssen einer Salve"
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/DialoguePanel.tsx
 #: src/scenario/pages/components/ObjectivePanel.tsx
@@ -21802,6 +21814,10 @@ msgstr "Konto löschen"
 msgid "Delete account…"
 msgstr "Konto löschen…"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "Delete all"
+msgstr ""
+
 #: src/placement/SurfaceBars.tsx
 #, fuzzy
 msgid "Delete all {count} of them"
@@ -21875,6 +21891,10 @@ msgstr ""
 #, fuzzy
 msgid "Delete saved layout {number}"
 msgstr "Gespeichertes Layout {number} löschen"
+
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
+msgid "Delete savegame {filename}"
+msgstr ""
 
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
@@ -21988,6 +22008,7 @@ msgstr ""
 msgid "Delete this replay?"
 msgstr "Diese Wiederholung löschen?"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete this savegame? This can't be undone."
@@ -22068,6 +22089,7 @@ msgstr "Das Löschen eines Szenarios lässt sich nicht rückgängig machen."
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 #, fuzzy
@@ -23523,6 +23545,10 @@ msgstr "Jedes Quadrat ist eine Partie, die älteste zuerst. Gefüllt ist ein Sie
 #, fuzzy
 msgid "Each team spawns at its numbered map position. Pick a team in the player list to choose yours."
 msgstr "Jedes Team spawnt an seiner nummerierten Kartenposition. Wählen Sie in der Spielerliste ein Team, um Ihres festzulegen."
+
+#: src/play/pages/components/saves/SaveStage.tsx
+msgid "Earlier saves"
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -46322,6 +46348,7 @@ msgid "Results"
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resume"
@@ -46342,6 +46369,7 @@ msgstr "Mission fortsetzen"
 msgid "Resume run"
 msgstr "Durchgang fortsetzen"
 
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Resuming…"
@@ -49708,6 +49736,7 @@ msgstr "Freie Flächen zeigen"
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/play/pages/components/EngineLogFile.tsx
+#: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/EngineLogSection.tsx
 #, fuzzy
 msgid "Show in folder"
