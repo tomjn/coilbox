@@ -132,6 +132,10 @@ describe("sideways scroll is declared, not stumbled into", () => {
       "The shelf of operation cards (#6364), the same row Campaigns has. Left " +
       "and Right move along it, and the selected card is kept in view. " +
       "Wrapped, it would push the stage and its buttons off the page.",
+    "play/pages/components/saves/SaveShelf.tsx":
+      "The shelf of saved games (#6379), the same row Operations has. Left " +
+      "and Right move along it, and the selected card is kept in view. " +
+      "Wrapped, it would push the stage and its buttons off the page.",
     "components/ui/table.tsx":
       "A table's own scroller. Columns cannot be squeezed indefinitely, and " +
       "the scrollbar sits on the table rather than on the page.",

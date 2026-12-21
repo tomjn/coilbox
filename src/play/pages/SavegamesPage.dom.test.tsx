@@ -1,0 +1,689 @@
+// @vitest-environment happy-dom
+/**
+ * The Save games page (issue #6379): what the stage says for each kind of save,
+ * the switcher, the keyboard, the address, Resume, Delete and the empty page.
+ */
+
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useState } from "react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { SaveFile, SaveSide } from "../../content/bindings";
+import type { SaveRecord } from "../bindings";
+import { savedAt } from "../saveFacts";
+import { buildSaveCards, type FolderSaves, groupSaves } from "../saves";
+
+const h = vi.hoisted(() => ({
+  folders: [] as { folder: string; saves: unknown[] }[],
+  records: [] as unknown[],
+  ready: true,
+  error: null as string | null,
+  running: false,
+  logo: undefined as unknown,
+  roots: [] as unknown[],
+  preferred: null as unknown,
+  refreshed: 0,
+  launchSave: vi.fn(),
+  deleteSave: vi.fn(),
+}));
+
+vi.mock("../useSaveCards", () => ({
+  useSaveCards: () => {
+    // A new read for each refresh, as the real hook has.
+    const [, setReads] = useState(0);
+    const folders = h.folders as FolderSaves<SaveFile>[];
+    return {
+      groups: groupSaves(buildSaveCards(folders, h.records as SaveRecord[])),
+      loading: false,
+      error: h.error,
+      ready: h.ready,
+      refresh: async () => {
+        h.refreshed += 1;
+        setReads((n) => n + 1);
+      },
+    };
+  },
+}));
+vi.mock("../PlayProvider", () => ({
+  usePlay: () => ({ running: h.running, launchSave: h.launchSave }),
+}));
+vi.mock("../config", () => ({
+  usePreferredTarget: () => ({ target: h.preferred }),
+}));
+vi.mock("../../content/contentState", () => ({
+  useContentState: () => ({ state: { roots: h.roots } }),
+}));
+vi.mock("../../content/config", () => ({
+  useUnitsyncScan: () => ({
+    data: {
+      games: [
+        { name: "Metal Factions v2.58", primaryArchive: { name: "mf" } },
+        { name: "Splinter Faction 0.2.08", primaryArchive: { name: "sf" } },
+      ],
+    },
+  }),
+}));
+vi.mock("../../content/bindings", async (importActual) => ({
+  ...(await importActual<object>()),
+  contentDeleteSave: (a: { path: string }) => h.deleteSave(a),
+}));
+vi.mock("../../factions/logos", () => ({ useFactionLogo: () => h.logo }));
+vi.mock("../../general/display", () => ({ useReduceMotion: () => true }));
+vi.mock("./components/saves/useSavePicture", () => ({
+  useSavePicture: () => ({ url: "map.png", map: true }),
+}));
+vi.mock("./components/saves/SaveBackdrop", () => ({
+  SaveBackdrop: () => null,
+}));
+vi.mock("@/components/GameIcon", () => ({
+  GameIcon: ({ name }: { name: string }) => (
+    <span data-testid="game-icon" data-name={name} />
+  ),
+}));
+
+import SavegamesPage from "./SavegamesPage";
+
+const MF = "Metal Factions v2.58";
+const SF = "Splinter Faction 0.2.08";
+
+const side = (over: Partial<SaveSide> = {}): SaveSide => ({
+  name: "Tom",
+  ai: false,
+  team: 0,
+  allyTeam: 0,
+  ...over,
+});
+
+const you = side({ side: "Loz", rgbColor: [1, 0, 0] });
+const ally = side({
+  name: "Bot A",
+  ai: true,
+  team: 1,
+  allyTeam: 0,
+  side: "Armada",
+  rgbColor: [0, 1, 0],
+});
+const enemy = side({
+  name: "Bot B",
+  ai: true,
+  team: 2,
+  allyTeam: 1,
+  side: "Cortex",
+  rgbColor: [0, 0, 1],
+});
+
+function file(path: string, over: Partial<SaveFile> = {}): SaveFile {
+  return {
+    filename: path.split("/").pop() ?? path,
+    path,
+    sizeBytes: 100,
+    modifiedMs: 1000,
+    mapName: "Tumult",
+    gameType: MF,
+    format: "ssf",
+    engineVersion: "2026.11.08",
+    sides: [you, ally, enemy],
+    youTeam: 0,
+    ...over,
+  };
+}
+
+function record(save: SaveFile, over: Partial<SaveRecord> = {}): SaveRecord {
+  return {
+    path: save.path,
+    sizeBytes: save.sizeBytes,
+    modifiedMs: save.modifiedMs,
+    seconds: 2400,
+    matchId: `run:${save.path}`,
+    kind: "skirmish",
+    screen: "/play/skirmish",
+    engineVersion: "2026.11.08",
+    ...over,
+  };
+}
+
+/** One content folder holding these saves, each recorded unless it says not. */
+function load(
+  folder: string,
+  saves: SaveFile[],
+  records: SaveRecord[] = saves.map((s) => record(s)),
+) {
+  h.folders.push({ folder, saves });
+  h.records.push(...records);
+}
+
+function Address() {
+  const { pathname, search } = useLocation();
+  return <output data-testid="address">{pathname + search}</output>;
+}
+
+function show(at = "/play/savegames") {
+  return render(
+    <MemoryRouter initialEntries={[at]}>
+      <Address />
+      <Routes>
+        <Route path="/play/savegames" element={<SavegamesPage />} />
+        <Route path="*" element={<p>elsewhere</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+const address = () =>
+  decodeURIComponent(screen.getByTestId("address").textContent ?? "");
+const stageEl = () =>
+  screen.getByRole("heading", { level: 2 }).closest("section") as HTMLElement;
+const stage = () => within(stageEl());
+const shelf = () => within(screen.getByRole("list", { name: "Saved games" }));
+const card = (name: string | RegExp) => shelf().getByRole("button", { name });
+const selectedCard = () =>
+  shelf()
+    .getAllByRole("button")
+    .find((b) => b.getAttribute("aria-current"))
+    ?.getAttribute("aria-label");
+const stageButtons = () =>
+  [...stageEl().querySelectorAll("button")].map((b) => b.textContent);
+
+beforeEach(() => {
+  h.folders = [];
+  h.records = [];
+  h.ready = true;
+  h.error = null;
+  h.running = false;
+  h.logo = undefined;
+  h.refreshed = 0;
+  h.roots = [
+    {
+      path: "/d",
+      engines: [{ executable: "/d/e/spring", version: "2026.11.08" }],
+    },
+    {
+      path: "/b",
+      engines: [
+        { executable: "/b/old/spring", version: "2025.01.01" },
+        { executable: "/b/new/spring", version: "2026.11.08" },
+      ],
+    },
+  ];
+  h.preferred = { executable: "/d/e/spring", dataDir: "/d" };
+  h.launchSave.mockReset();
+  h.launchSave.mockResolvedValue({ exitCode: 0 });
+  h.deleteSave.mockReset();
+  h.deleteSave.mockImplementation(async ({ path }: { path: string }) => {
+    for (const f of h.folders) {
+      f.saves = f.saves.filter((s) => (s as SaveFile).path !== path);
+    }
+  });
+});
+afterEach(cleanup);
+
+describe("the stage", () => {
+  it("shows a game the player played: faction, time, allies, enemies and when it was saved", () => {
+    const s = file("/d/Saves/a.ssf", { modifiedMs: 5000 });
+    load("/d", [s]);
+    show();
+    expect(stage().getByRole("heading", { level: 2 }).textContent).toBe(
+      "Tumult",
+    );
+    expect(stage().getByText("Loz · 40 minutes in")).toBeTruthy();
+    expect(stage().getByText("with").parentElement?.textContent).toContain(
+      "Armada",
+    );
+    expect(stage().getByText("against").parentElement?.textContent).toContain(
+      "Cortex",
+    );
+    expect(stage().getByText(`Saved ${savedAt(5000)}`)).toBeTruthy();
+    expect(stageButtons()).toEqual(["Resume", "Delete"]);
+    expect(
+      (stage().getByTestId("you-square") as HTMLElement).style.backgroundColor,
+    ).toBe("rgb(255, 0, 0)");
+  });
+
+  it("draws the faction's emblem on the square, and a plain square without one", () => {
+    load("/d", [file("/d/Saves/a.ssf")]);
+    h.logo = { kind: "img", src: "loz.png" };
+    show();
+    expect(stage().getByAltText("Loz emblem")).toBeTruthy();
+    cleanup();
+    h.logo = undefined;
+    show();
+    expect(stage().queryByAltText("Loz emblem")).toBeNull();
+    expect(stage().getByTestId("you-square")).toBeTruthy();
+  });
+
+  it("says Watching for a game the player only watched, with the ally teams split by against", () => {
+    load("/d", [file("/d/Saves/a.ssf", { youTeam: undefined })]);
+    show();
+    expect(stage().getByText("Watching · 40 minutes in")).toBeTruthy();
+    expect(stage().queryByText("with")).toBeNull();
+    expect(stage().getByText("against")).toBeTruthy();
+    expect(stage().queryByTestId("you-square")).toBeNull();
+    expect(stage().getAllByTestId("side-dot")).toHaveLength(3);
+    expect(stageButtons()).toEqual(["Resume", "Delete"]);
+  });
+
+  it("shows only the title and date for a save whose script named no sides", () => {
+    load("/d", [file("/d/Saves/a.ssf", { sides: [], youTeam: undefined })]);
+    show();
+    expect(stage().getByText("Tumult")).toBeTruthy();
+    expect(stage().getByText(/^Saved /)).toBeTruthy();
+    expect(stage().queryByTestId("side-dot")).toBeNull();
+    expect(stage().queryByText("Watching")).toBeNull();
+    expect(stageButtons()).toEqual(["Resume", "Delete"]);
+  });
+
+  it("shows a side with no faction as its player's or AI's name", () => {
+    const nameless = side({
+      name: "Bot C",
+      ai: true,
+      team: 1,
+      allyTeam: 1,
+      side: undefined,
+    });
+    load("/d", [file("/d/Saves/a.ssf", { sides: [you, nameless] })]);
+    show();
+    expect(stage().getByText("Bot C")).toBeTruthy();
+  });
+
+  it("shows no time for a save with no recorded time, on the stage or the card", () => {
+    const s = file("/d/Saves/a.ssf");
+    load("/d", [s], [record(s, { seconds: undefined })]);
+    show();
+    expect(stage().getByText("Loz")).toBeTruthy();
+    expect(stage().queryByText(/ in$/)).toBeNull();
+    expect(selectedCard()).toBe("Tumult, Loz");
+  });
+
+  it("says how many more sides there are past the ones it lists", () => {
+    const crowd = Array.from({ length: 8 }, (_, i) =>
+      side({
+        name: `Bot ${i}`,
+        ai: true,
+        team: i + 1,
+        allyTeam: 1,
+        side: `F${i}`,
+      }),
+    );
+    load("/d", [file("/d/Saves/a.ssf", { sides: [you, ...crowd] })]);
+    show();
+    expect(stage().getByText("and 2 more")).toBeTruthy();
+  });
+
+  it("links back to where the game was started, but not to this page", () => {
+    const s = file("/d/Saves/a.ssf");
+    load("/d", [s], [record(s, { kind: "campaign", screen: "/campaign/one" })]);
+    show();
+    expect(
+      stage()
+        .getByRole("link", { name: "Back to the campaign" })
+        .getAttribute("href"),
+    ).toBe("/campaign/one");
+    cleanup();
+    h.records = [];
+    load(
+      "/d",
+      [],
+      [record(s, { kind: "save", screen: "/play/savegames?save=x" })],
+    );
+    show();
+    expect(stage().queryByRole("link")).toBeNull();
+  });
+});
+
+describe("the shelf", () => {
+  it("names each card by its title, faction, time and state", () => {
+    const a = file("/d/Saves/a.ssf", { modifiedMs: 3000 });
+    const b = file("/d/Saves/b.ssf", {
+      modifiedMs: 2000,
+      mapName: "Comet Catcher",
+      youTeam: undefined,
+    });
+    load("/d", [a, b]);
+    show();
+    expect(card("Tumult, Loz, 40 min")).toBeTruthy();
+    expect(card("Comet Catcher, Watching, 40 min")).toBeTruthy();
+  });
+
+  it("shows a count on a card that holds several saves", () => {
+    const a = file("/d/Saves/a.ssf", { modifiedMs: 2000 });
+    const b = file("/d/Saves/b.ssf", { modifiedMs: 1000 });
+    load(
+      "/d",
+      [a, b],
+      [a, b].map((s) => record(s, { matchId: "one" })),
+    );
+    show();
+    expect(card("Tumult, Loz, 40 min, 2 saves")).toBeTruthy();
+    expect(shelf().getAllByRole("button")).toHaveLength(1);
+  });
+
+  it("makes only the selected card a tab stop", () => {
+    load("/d", [
+      file("/d/Saves/a.ssf", { modifiedMs: 3000 }),
+      file("/d/Saves/b.ssf", { modifiedMs: 2000, mapName: "Comet Catcher" }),
+    ]);
+    show();
+    const stops = shelf()
+      .getAllByRole("button")
+      .map((b) => b.tabIndex);
+    expect(stops).toEqual([0, -1]);
+  });
+});
+
+describe("the switcher", () => {
+  it("is hidden with one game and shown with two", () => {
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    expect(screen.queryByRole("group", { name: "Games" })).toBeNull();
+    cleanup();
+    load("/d", [file("/d/Saves/b.ssf", { gameType: SF, mapName: "Other" })]);
+    show();
+    expect(screen.getByRole("group", { name: "Games" })).toBeTruthy();
+  });
+
+  it("selects the first card of a chosen game", () => {
+    load("/d", [
+      file("/d/Saves/a.ssf", { modifiedMs: 5000 }),
+      file("/d/Saves/b.ssf", {
+        gameType: SF,
+        mapName: "Other",
+        modifiedMs: 1000,
+      }),
+    ]);
+    show();
+    expect(stage().getByRole("heading", { level: 2 }).textContent).toBe(
+      "Tumult",
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Splinter Faction/ }));
+    expect(stage().getByRole("heading", { level: 2 }).textContent).toBe(
+      "Other",
+    );
+    expect(address()).toContain("match:run:/d/Saves/b.ssf");
+  });
+});
+
+describe("the address", () => {
+  const two = () => {
+    load("/d", [
+      file("/d/Saves/a.ssf", { modifiedMs: 3000 }),
+      file("/d/Saves/b.ssf", { modifiedMs: 2000, mapName: "Comet Catcher" }),
+    ]);
+  };
+
+  it("writes the card it opened on, so a refresh lands on it", () => {
+    two();
+    show();
+    expect(address()).toBe("/play/savegames?save=match:run:/d/Saves/a.ssf");
+  });
+
+  it("opens on the card it names and keeps it when the list is read again", async () => {
+    two();
+    show("/play/savegames?save=match%3Arun%3A%2Fd%2FSaves%2Fb.ssf");
+    expect(selectedCard()).toBe("Comet Catcher, Loz, 40 min");
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    await waitFor(() => expect(h.refreshed).toBe(1));
+    expect(selectedCard()).toBe("Comet Catcher, Loz, 40 min");
+    expect(address()).toBe("/play/savegames?save=match:run:/d/Saves/b.ssf");
+  });
+
+  it("opens on the newest save when the key names nothing", () => {
+    two();
+    show("/play/savegames?save=gone");
+    expect(selectedCard()).toBe("Tumult, Loz, 40 min");
+    expect(address()).toBe("/play/savegames?save=match:run:/d/Saves/a.ssf");
+  });
+
+  it("selects a card when it is clicked", () => {
+    two();
+    show();
+    fireEvent.click(card("Comet Catcher, Loz, 40 min"));
+    expect(selectedCard()).toBe("Comet Catcher, Loz, 40 min");
+    expect(address()).toContain("b.ssf");
+  });
+});
+
+describe("the keyboard", () => {
+  it("moves along the shelf with Right and Left, and Enter presses Resume", async () => {
+    load("/d", [
+      file("/d/Saves/a.ssf", { modifiedMs: 3000 }),
+      file("/d/Saves/b.ssf", { modifiedMs: 2000, mapName: "Comet Catcher" }),
+      file("/d/Saves/c.ssf", { modifiedMs: 1000, mapName: "Isthmus" }),
+    ]);
+    show();
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(selectedCard()).toMatch(/^Comet Catcher/);
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(selectedCard()).toMatch(/^Isthmus/);
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(selectedCard()).toMatch(/^Isthmus/);
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "ArrowLeft",
+    });
+    expect(selectedCard()).toMatch(/^Comet Catcher/);
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "Enter",
+    });
+    await waitFor(() => expect(h.launchSave).toHaveBeenCalledTimes(1));
+    expect(h.launchSave.mock.calls[0][0].savePath).toBe("/d/Saves/b.ssf");
+  });
+
+  it("does not press Delete when Resume is turned off", () => {
+    h.running = true;
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    expect(h.launchSave).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText("Delete this savegame? This can't be undone."),
+    ).toBeNull();
+  });
+});
+
+describe("Resume", () => {
+  it("starts the save on the preferred engine when it lives in the save's folder", async () => {
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Resume" }));
+    await waitFor(() => expect(h.launchSave).toHaveBeenCalled());
+    expect(h.launchSave).toHaveBeenCalledWith({
+      savePath: "/d/Saves/a.ssf",
+      executable: "/d/e/spring",
+      dataDir: "/d",
+      about: {
+        screen: "/play/savegames?save=match%3Arun%3A%2Fd%2FSaves%2Fa.ssf",
+        map: "Tumult",
+      },
+    });
+  });
+
+  it("starts a save from another folder on that folder's newest engine", async () => {
+    load("/b", [file("/b/Saves/a.ssf")]);
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Resume" }));
+    await waitFor(() => expect(h.launchSave).toHaveBeenCalled());
+    expect(h.launchSave.mock.calls[0][0]).toMatchObject({
+      executable: "/b/new/spring",
+      dataDir: "/b",
+    });
+  });
+
+  it("is turned off with a reason while a game runs", () => {
+    h.running = true;
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    const resume = stage().getByRole("button", { name: "Resume" });
+    expect((resume as HTMLButtonElement).disabled).toBe(true);
+    expect(resume.getAttribute("title")).toBe("A game is already running.");
+  });
+
+  it("is turned off when the save's folder has no engine", () => {
+    h.roots = [{ path: "/d", engines: [] }];
+    h.preferred = null;
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    const resume = stage().getByRole("button", { name: "Resume" });
+    expect((resume as HTMLButtonElement).disabled).toBe(true);
+    expect(resume.getAttribute("title")).toBe(
+      "Install an engine to resume savegames.",
+    );
+  });
+
+  it("shows the engine's exit code when it is not 0", async () => {
+    h.launchSave.mockResolvedValue({ exitCode: 3 });
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Resume" }));
+    expect(await screen.findByText("Engine exited with code 3.")).toBeTruthy();
+  });
+
+  it("shows why a launch threw", async () => {
+    h.launchSave.mockRejectedValue(new Error("no engine here"));
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    fireEvent.click(stage().getByRole("button", { name: "Resume" }));
+    expect(await screen.findByText(/no engine here/)).toBeTruthy();
+  });
+});
+
+describe("Delete", () => {
+  async function confirmDelete() {
+    fireEvent.click(stage().getByRole("button", { name: /^Delete savegame/ }));
+    expect(
+      screen.getByText("Delete this savegame? This can't be undone."),
+    ).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    });
+  }
+
+  it("asks first, and deletes nothing until it is confirmed", () => {
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    fireEvent.click(stage().getByRole("button", { name: /^Delete savegame/ }));
+    expect(h.deleteSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(h.deleteSave).not.toHaveBeenCalled();
+  });
+
+  it("removes a card that held one save, reads the list again and selects the next card", async () => {
+    load("/d", [
+      file("/d/Saves/a.ssf", { modifiedMs: 3000 }),
+      file("/d/Saves/b.ssf", { modifiedMs: 2000, mapName: "Comet Catcher" }),
+    ]);
+    show();
+    await confirmDelete();
+    expect(h.deleteSave).toHaveBeenCalledWith({ path: "/d/Saves/a.ssf" });
+    expect(h.refreshed).toBe(1);
+    await waitFor(() => expect(shelf().getAllByRole("button")).toHaveLength(1));
+    expect(selectedCard()).toBe("Comet Catcher, Loz, 40 min");
+    expect(address()).toContain("b.ssf");
+  });
+
+  it("selects the previous card when the last one is deleted", async () => {
+    load("/d", [
+      file("/d/Saves/a.ssf", { modifiedMs: 3000 }),
+      file("/d/Saves/b.ssf", { modifiedMs: 2000, mapName: "Comet Catcher" }),
+    ]);
+    show("/play/savegames?save=match%3Arun%3A%2Fd%2FSaves%2Fb.ssf");
+    await confirmDelete();
+    await waitFor(() => expect(selectedCard()).toMatch(/^Tumult/));
+  });
+
+  it("shows the next newest save on a card that held several", async () => {
+    const newer = file("/d/Saves/new.ssf", { modifiedMs: 2000 });
+    const older = file("/d/Saves/old.ssf", { modifiedMs: 1000 });
+    load(
+      "/d",
+      [newer, older],
+      [newer, older].map((s) => record(s, { matchId: "one" })),
+    );
+    show();
+    expect(stage().getByText("2 saves")).toBeTruthy();
+    await confirmDelete();
+    expect(h.deleteSave).toHaveBeenCalledWith({ path: "/d/Saves/new.ssf" });
+    await waitFor(() => expect(stage().queryByText("2 saves")).toBeNull());
+    expect(address()).toBe("/play/savegames?save=match:one");
+    expect(stage().getByText(`Saved ${savedAt(1000)}`)).toBeTruthy();
+  });
+
+  it("says why a delete failed and keeps the save", async () => {
+    h.deleteSave.mockRejectedValue(new Error("file is locked"));
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    await confirmDelete();
+    expect(await screen.findByText(/file is locked/)).toBeTruthy();
+    expect(shelf().getAllByRole("button")).toHaveLength(1);
+  });
+
+  it("is turned off while a game runs", () => {
+    h.running = true;
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    expect(
+      (
+        stage().getByRole("button", {
+          name: /^Delete savegame/,
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(true);
+  });
+});
+
+describe("reading the list", () => {
+  it("reads it again when a game ends", () => {
+    h.running = true;
+    load("/d", [file("/d/Saves/a.ssf")]);
+    const view = show();
+    expect(h.refreshed).toBe(0);
+    h.running = false;
+    view.rerender(
+      <MemoryRouter initialEntries={["/play/savegames"]}>
+        <Address />
+        <Routes>
+          <Route path="/play/savegames" element={<SavegamesPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(h.refreshed).toBe(1);
+  });
+
+  it("shows a skeleton until every folder has answered", () => {
+    h.ready = false;
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+  });
+
+  it("shows a folder's error and the saves of the others", () => {
+    h.error = "folder unreadable";
+    load("/d", [file("/d/Saves/a.ssf")]);
+    show();
+    expect(screen.getByText("folder unreadable")).toBeTruthy();
+    expect(stage().getByText("Tumult")).toBeTruthy();
+  });
+});
+
+describe("with no saves", () => {
+  it("says so, how to save, and links to Singleplayer and Campaigns", () => {
+    show();
+    expect(stage().getByText("No saved games yet")).toBeTruthy();
+    expect(
+      stage().getByText("Type /save and a name in a game's chat to save it."),
+    ).toBeTruthy();
+    expect(
+      stage().getByRole("link", { name: "Singleplayer" }).getAttribute("href"),
+    ).toBe("/play/skirmish");
+    expect(
+      stage().getByRole("link", { name: "Campaigns" }).getAttribute("href"),
+    ).toBe("/campaign");
+    expect(screen.queryByRole("list", { name: "Saved games" })).toBeNull();
+  });
+});
