@@ -23,6 +23,7 @@ const m = vi.hoisted(() => ({
   installedEngineVersion: vi.fn(
     async (): Promise<string | null> => "2025.06.19",
   ),
+  playLaunch: vi.fn(async () => m.outcome),
   outcome: { exitCode: 0, signal: null } as {
     exitCode: number | null;
     signal: number | null;
@@ -33,7 +34,7 @@ vi.mock("@/play/bindings", () => ({
   playCancel: vi.fn(async () => ({ cancelled: true })),
   playStatus: vi.fn(async () => ({ runs: [] as string[] })),
   playRecordSaves: m.playRecordSaves,
-  playLaunch: vi.fn(async () => m.outcome),
+  playLaunch: m.playLaunch,
   playLaunchSave: vi.fn(async () => m.outcome),
   playLaunchReplay: vi.fn(async () => m.outcome),
 }));
@@ -180,6 +181,19 @@ it("records the saves of a skirmish after the engine exits", async () => {
     engineVersion: "2025.06.19",
     resumed: undefined,
   });
+});
+
+// Rust reads the engine's logs when `playRecordSaves` is called, and the next
+// launch overwrites them, so the version cannot be looked up after the exit.
+it("looks the engine's version up before the engine starts, not after it exits", async () => {
+  await draw();
+  await press("skirmish");
+
+  await waitFor(() => expect(m.playRecordSaves).toHaveBeenCalledTimes(1));
+  expect(m.installedEngineVersion).toHaveBeenCalledTimes(1);
+  expect(m.installedEngineVersion.mock.invocationCallOrder[0]).toBeLessThan(
+    m.playLaunch.mock.invocationCallOrder[0] ?? 0,
+  );
 });
 
 it("passes a campaign mission's title", async () => {

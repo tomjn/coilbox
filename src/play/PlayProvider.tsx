@@ -76,6 +76,10 @@ const RUN_LABELS: Record<RunKind, MessageDescriptor> = {
  * is no use to the page. The version is the one crash triage reports, so an
  * engine that has not reported a sync version is recorded by its folder name.
  *
+ * `engineVersion` is looked up by the caller before the engine starts. Rust
+ * reads the engine's logs when it is called, and the next launch overwrites
+ * them, so nothing slow may sit between the exit and that call.
+ *
  * Never throws: a failure here must not turn a finished game into an error.
  */
 async function recordSaves(args: {
@@ -84,12 +88,12 @@ async function recordSaves(args: {
   startedMs: number;
   kind: RunKind;
   about: RunAbout;
-  engine?: string;
+  engineVersion: Promise<string | null>;
   /** The save a save run resumed. */
   resumed?: string;
 }): Promise<void> {
   try {
-    const engineVersion = await installedEngineVersion(args.engine);
+    const engineVersion = await args.engineVersion;
     if (!engineVersion) return;
     await playRecordSaves({
       runId: args.runId,
@@ -435,6 +439,12 @@ export function PlayProvider({ children }: { children: ReactNode }) {
       // Recorded before the engine starts, so crash triage can tell this run's
       // log from the one an earlier session left behind (#379).
       const startedAtMs = Date.now();
+      // Asked for now, while the engine runs, so it has answered by the time the
+      // game exits. A replay cannot save, so it never asks. It does not reject.
+      const engineVersion =
+        runKind === "replay"
+          ? null
+          : installedEngineVersion(ctx.engine);
       try {
         const outcome = await run(runId, onEvent);
         // Only triage the run that is still current. A run the user cancelled
@@ -446,16 +456,16 @@ export function PlayProvider({ children }: { children: ReactNode }) {
             outcome,
             startedAtMs,
           });
-          // A replay cannot save. Not awaited: recording the saves must never
-          // turn a finished game into an error, or hold up the next launch.
-          if (runKind !== "replay") {
+          // Not awaited: recording the saves must never turn a finished game
+          // into an error, or hold up the next launch.
+          if (engineVersion) {
             void recordSaves({
               runId,
               dataDir: ctx.dataDir,
               startedMs: startedAtMs,
               kind: runKind,
               about: runAbout,
-              engine: ctx.engine,
+              engineVersion,
               resumed: runKind === "save" ? ctx.file : undefined,
             });
           }
