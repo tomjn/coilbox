@@ -12,18 +12,15 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const KEY = "conquest.generate.choices";
 
 const h = vi.hoisted(() => ({
-  drawerContent: null as unknown,
   installed: [] as string[],
   onlyOwnMaps: [] as string[],
   maps: [] as { id: string; game: { shortname: string } }[],
-  preset: null as string | null,
   factsLoading: false,
   unlocks: {} as Record<string, { threatLevel: number }>,
 }));
@@ -38,12 +35,6 @@ const ALL_GAMES: Record<string, { shortname: string }> = {
 // value written by one form is read by the next, as in the app.
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
-  useDrawer: () => ({
-    open: (o: { content: unknown }) => {
-      h.drawerContent = o.content;
-    },
-    close: vi.fn(),
-  }),
   useSetting: (key: string, fallback: unknown) => [
     readStoredSetting(key, fallback),
     (next: unknown) => storage.set(key, JSON.stringify(next)),
@@ -138,22 +129,7 @@ vi.mock("../../content/mapEligibility", () => {
   const eligible = (m: unknown[]) => m;
   return { useMapEligibility: () => ({ eligible }) };
 });
-vi.mock("../../content/useGamePresetParam", () => ({
-  useGamePresetParam: () => h.preset,
-}));
-vi.mock("../../deeplink/useImportParam", () => ({
-  useImportParam: () => ({ code: null, hubItemId: null }),
-}));
-vi.mock("../../hub/imports", () => ({ useRecordHubImport: () => vi.fn() }));
-vi.mock("../../play/useGameCatalog", () => ({ useGameCatalog: () => [] }));
 vi.mock("../../play/config", () => ({
-  usePlayReadiness: () => ({
-    target: { enginePath: "/engine", dataDir: "/data" },
-    state: "ready",
-    scanErrors: [],
-    scanFailure: null,
-    refresh: vi.fn(),
-  }),
   usePreferredTarget: () => ({
     target: { enginePath: "/engine", dataDir: "/data" },
   }),
@@ -169,8 +145,6 @@ vi.mock("../mapStyle", async (orig) => {
 });
 vi.mock("../conquests", () => ({
   refreshGalaxies: vi.fn(),
-  useGalaxies: () => ({ galaxies: [], loading: false, error: null }),
-  useConquestState: () => ({ file: { conquests: {} }, saveFor: vi.fn() }),
 }));
 vi.mock("../../profile/profile", async (orig) => ({
   ...(await orig<typeof import("../../profile/profile")>()),
@@ -211,23 +185,17 @@ import {
 } from "../../lib/storedSetting";
 import { conquestSave } from "../bindings";
 import { generateMap } from "../mapStyle";
-import ConquestListPage from "./ConquestListPage";
+import { GenerateGalaxyForm } from "./components/GenerateGalaxyForm";
 
 let storage = memorySettingsStorage();
 
-/** Open the drawer from the page's button, then mount what it holds. */
 function openForm() {
-  h.drawerContent = null;
+  cleanup();
   render(
     <MemoryRouter>
-      <ConquestListPage />
+      <GenerateGalaxyForm onCreated={() => {}} />
     </MemoryRouter>,
   );
-  if (!h.drawerContent) {
-    fireEvent.click(screen.getByRole("button", { name: /Generate a map/ }));
-  }
-  cleanup();
-  render(<MemoryRouter>{h.drawerContent as ReactNode}</MemoryRouter>);
 }
 
 /** The select that offers a value, the form's own way of naming a field. */
@@ -262,7 +230,6 @@ beforeEach(() => {
   h.installed = ["Alpha Game v1", "Cool Game v1"];
   h.onlyOwnMaps = [];
   h.maps = [];
-  h.preset = null;
   h.factsLoading = false;
   h.unlocks = {};
 });

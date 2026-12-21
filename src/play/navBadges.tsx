@@ -23,7 +23,7 @@ import { shouldShowNeedsGameBadge } from "./navBadgeLogic";
 /**
  * Renders nothing once ready (engine + game installed) or while the initial
  * scan is still resolving. Reads the exact same readiness check
- * `ConquestListPage` and `RunListPage` use for their empty states, so the
+ * the Operations page uses for its empty states, so the
  * badge and the in-page guidance always agree.
  */
 export function NeedsGameNavBadge() {

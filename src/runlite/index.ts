@@ -1,9 +1,7 @@
-import { msg, t } from "@lingui/core/macro";
+import { t } from "@lingui/core/macro";
 import type { FramePlugin } from "@picoframe/plugin-sdk";
-import { Rocket } from "lucide-react";
-import { lazyText } from "../i18n/pluginText";
-import { NeedsGameNavBadge } from "../play/navBadges";
-import { gateProfileHidden, isProfileHidden } from "../profile/hidden";
+import { makeLegacyRedirect } from "../content/pages/LegacyRedirect";
+import { gateProfileHidden } from "../profile/hidden";
 import { getCachedRun, subscribeRuns } from "./runs";
 
 /**
@@ -13,42 +11,22 @@ import { getCachedRun, subscribeRuns } from "./runs";
  * crate (ACL id `coilbox-runlite`); the schema lives in `model.ts`, the pure
  * generator in `generate.ts`, the pure transitions in `progress.ts`.
  *
- * The Run item joins the existing **Play** group (nav groups merge by id),
- * always visible for the same reason conquest is: the procedural generator works
- * for any game with skirmish AIs, and availability is a unitsync question the
- * page answers itself. Per #419, it carries a "Needs a game" badge in that
- * state — visible but not gated — via `NeedsGameNavBadge`.
+ * Warpath has no sidebar item of its own. Its runs are cards on the Operations
+ * page (`../operations`), and `runlite.list` in a distribution's `hide` list
+ * still removes them, with the page's Warpath entries. The `warpath` path
+ * redirects to Operations with its filter on.
  */
 const runlitePlugin: FramePlugin = {
   id: "runlite",
   version: "0.0.0",
-  nav: [
-    {
-      id: "play",
-      label: lazyText(msg`Play`),
-      order: 5,
-      items: [
-        {
-          id: "runlite.list",
-          label: lazyText(msg`Warpath`),
-          to: "/warpath",
-          order: 3,
-          icon: Rocket,
-          badge: NeedsGameNavBadge,
-          // A distribution can hide Warpath entirely (issue #372).
-          useVisible: () => !isProfileHidden("runlite.list"),
-        },
-      ],
-    },
-  ],
   routes: [
     {
+      // The Warpath list is a filter on the Operations page now. A bookmark or
+      // a challenge link keeps its query string.
       path: "warpath",
-      lazy: gateProfileHidden(
-        "runlite.list",
-        () => import("./pages/RunListPage"),
-      ),
-      crumb: lazyText(msg`Warpath`),
+      lazy: async () => ({
+        default: makeLegacyRedirect("/operations", { mode: "warpath" }),
+      }),
     },
     {
       path: "warpath/:runId",
