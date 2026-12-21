@@ -24,6 +24,16 @@ const base: GenerateOptions = {
 };
 
 describe("generateGalaxy", () => {
+  it("names the map after the player's capital unless given a title", () => {
+    const doc = generateGalaxy(base, "t0");
+    const capital = doc.nodes.find(
+      (n) => n.kind === "capital" && n.owner === doc.playerFactionId,
+    );
+    expect(capital?.name).toBeTruthy();
+    expect(doc.title).toBe(capital?.name);
+    expect(generateGalaxy({ ...base, title: "Mine" }, "t0").title).toBe("Mine");
+  });
+
   it("is deterministic for a fixed seed", () => {
     const a = generateGalaxy(base, "t0");
     const b = generateGalaxy(base, "t0");
@@ -328,12 +338,11 @@ describe("the game a galaxy is saved with (issue #3465)", () => {
 });
 
 describe("regenerateGalaxy", () => {
-  it("rerolls in place: same id/title/createdAt/knobs, new positions", () => {
-    const doc = generateGalaxy({ ...base, id: "keep-id", title: "Keep" }, "t0");
+  it("rerolls in place: same id/createdAt/knobs, new positions", () => {
+    const doc = generateGalaxy({ ...base, id: "keep-id" }, "t0");
     const re = regenerateGalaxy(doc, { maps }, 999, "t1");
     expect(re).not.toBeNull();
     expect(re?.id).toBe("keep-id");
-    expect(re?.title).toBe("Keep");
     expect(re?.createdAt).toBe("t0");
     expect(re?.updatedAt).toBe("t1");
     expect(re?.generated?.seed).toBe(999);
@@ -341,6 +350,16 @@ describe("regenerateGalaxy", () => {
     expect(re?.nodes.map((n) => n.pos)).not.toEqual(
       doc.nodes.map((n) => n.pos),
     );
+  });
+
+  it("renames the map after the new player capital", () => {
+    const doc = generateGalaxy(base, "t0");
+    const re = regenerateGalaxy(doc, { maps }, 999, "t1");
+    const capital = re?.nodes.find(
+      (n) => n.kind === "capital" && n.owner === re.playerFactionId,
+    );
+    expect(re?.title).toBe(capital?.name);
+    expect(re?.title).not.toBe(doc.title);
   });
 
   it("returns null for docs without persisted knobs", () => {

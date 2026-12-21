@@ -1,5 +1,5 @@
 id generated-1
-title TG Conquest
+title Bleakwood
 description A generated map of 12 cities.
 terrain image=generated:cities heightmap=generated:cities size=1024x1024 heightScale=64 projection=flat
 generated {"seed":1,"nodeCount":12,"factionCount":2,"layout":"landlocked","skin":"cities"}

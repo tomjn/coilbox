@@ -93,6 +93,18 @@ const stateStore = createDocumentStore<ConquestStateFile>(
 export const refreshConquestState = stateStore.refresh;
 
 /**
+ * Synchronous read of a galaxy's saved run from the session cache, or
+ * `undefined` if it has none or the file has not loaded yet. For the
+ * breadcrumb, which cannot use a hook.
+ */
+export function getCachedConquestState(id: string): ConquestState | undefined {
+  return stateStore.getCached()?.conquests[id];
+}
+
+/** Call `onChange` whenever the run-state file changes. Returns the unsubscribe. */
+export const subscribeConquestState = stateStore.subscribe;
+
+/**
  * Persist one galaxy's run state (or remove it with `undefined`), updating the
  * shared cache and pushing it to every consumer so the map re-renders at once.
  * Builds on the latest cache, so two quick saves don't clobber each other.

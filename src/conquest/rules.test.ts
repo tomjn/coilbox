@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { type GenerateOptions, generateGalaxy } from "./generate";
 import type { ConquestState, GalaxyDoc, GalaxyNode } from "./model";
 import { newConquestState } from "./model";
 import {
@@ -7,6 +8,7 @@ import {
   applyBattleOutcome,
   applyExpiry,
   attackableNodes,
+  conquestTitle,
   difficultyHandicap,
   difficultyTable,
   enemyRound,
@@ -326,5 +328,66 @@ describe("evaluateStatus", () => {
   it("stays active while any enemy capital stands", () => {
     const g = galaxy();
     expect(evaluateStatus(g, fresh(g))).toBe("active");
+  });
+});
+
+describe("conquestTitle", () => {
+  const maps = [
+    { name: "Map A", width: 10, height: 10 },
+    { name: "Map B", width: 20, height: 20 },
+  ];
+  const generated = (over: Partial<GenerateOptions> = {}) =>
+    generateGalaxy({
+      seed: 7,
+      game: { shortname: "bar" },
+      maps,
+      nodeCount: 16,
+      factionCount: 2,
+      ...over,
+    });
+  const capitalName = (g: GalaxyDoc, factionId: string) =>
+    g.nodes.find((n) => n.kind === "capital" && n.owner === factionId)?.name;
+
+  it("names a generated map after the default faction's capital", () => {
+    const g = generated();
+    expect(conquestTitle(g)).toBe(capitalName(g, g.playerFactionId));
+    expect(g.title).toBe(conquestTitle(g));
+  });
+
+  it("follows the faction the player chose once the conquest has started", () => {
+    const g = generated();
+    const other = g.factions.find((f) => f.id !== g.playerFactionId);
+    if (!other) throw new Error("fixture has no second faction");
+    const state = { ...fresh(g), playerFactionId: other.id };
+    expect(conquestTitle(g, state)).toBe(capitalName(g, other.id));
+    expect(conquestTitle(g, state)).not.toBe(conquestTitle(g));
+  });
+
+  it("names a Real stars map after its capital", () => {
+    const g = generated({ layout: "realstars", nodeCount: 0 });
+    expect(conquestTitle(g)).toBe(capitalName(g, g.playerFactionId));
+  });
+
+  it("ignores the stored title of a map saved as '<game> Conquest'", () => {
+    const g = { ...generated(), title: "SF Conquest" };
+    expect(conquestTitle(g)).toBe(capitalName(g, g.playerFactionId));
+    expect(conquestTitle(g)).not.toBe("SF Conquest");
+  });
+
+  it("returns the stored title of a bundled map", () => {
+    expect(conquestTitle(galaxy({ title: "The Rim" }))).toBe("The Rim");
+    expect(conquestTitle(galaxy({ title: "The Rim" }), fresh(galaxy()))).toBe(
+      "The Rim",
+    );
+  });
+
+  it("returns the stored title when a list entry carries only that", () => {
+    expect(conquestTitle({ title: "Hand made" })).toBe("Hand made");
+  });
+
+  it("returns the stored title when the faction has no capital", () => {
+    const g = { ...generated(), title: "Stored" };
+    const state = { ...fresh(g), playerFactionId: "nobody" };
+    expect(conquestTitle(g, state)).toBe("Stored");
   });
 });
