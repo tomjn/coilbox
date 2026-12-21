@@ -15755,6 +15755,7 @@ msgstr "正在生成陆地…"
 
 #: src/operations/pages/components/newOperation/ConquestPreview.tsx
 #: src/operations/pages/components/newOperation/WarpathPreview.tsx
+#: src/operations/pages/NewOperationPage.tsx
 msgid "Building the map…"
 msgstr ""
 
