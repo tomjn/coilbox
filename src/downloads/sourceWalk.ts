@@ -92,6 +92,8 @@ export class SourceWalkError extends Error {
   constructor(
     message: string,
     readonly next: SourceStep | null,
+    /** `label: reason` for each source that failed, as the history records them. */
+    readonly reasons: readonly string[] = [],
   ) {
     super(message);
     this.name = "SourceWalkError";

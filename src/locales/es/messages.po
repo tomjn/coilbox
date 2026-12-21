@@ -436,6 +436,10 @@ msgstr "“{trimmed}”: vuelve a jugarla desde Un jugador → Plantillas."
 msgid "({0} of factory time)"
 msgstr ""
 
+#: src/downloads/downloadNotify.ts
+msgid "({count} sources failed)"
+msgstr ""
+
 #: src/workshop/inPlace.ts
 #, fuzzy
 msgid "({file}, line {line})"

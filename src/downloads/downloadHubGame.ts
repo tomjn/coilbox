@@ -79,6 +79,7 @@ async function downloadHubGameImpl(opts: {
       ? t`The hub named no download source for ${label}.`
       : t`Every download source for ${label} failed. ${errors}`,
     null,
+    log.errors,
   );
 }
 

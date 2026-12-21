@@ -355,6 +355,10 @@ msgstr "\"{trimmed}\" — replay it from Singleplayer → Presets."
 msgid "({0} of factory time)"
 msgstr "({0} of factory time)"
 
+#: src/downloads/downloadNotify.ts
+msgid "({count} sources failed)"
+msgstr "({count} sources failed)"
+
 #: src/workshop/inPlace.ts
 msgid "({file}, line {line})"
 msgstr "({file}, line {line})"
