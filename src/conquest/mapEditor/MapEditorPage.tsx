@@ -3,7 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { ArrowLeft, MapPin, MousePointer2, Redo2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { SaveStatus } from "@/components/SaveStatus";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -90,14 +90,27 @@ async function loadManifest(id: string): Promise<Loaded> {
   return manifest ? { manifest } : { errors };
 }
 
+/** The campaign the editor was opened from, whose builder Back returns to. */
+function useCampaignParam(): string | null {
+  return useSearchParams()[0].get("campaign") || null;
+}
+
+const campaignBack = (campaign: string) =>
+  `/campaign-builder/${encodeURIComponent(campaign)}`;
+
 function BackLink() {
+  const campaign = useCampaignParam();
   return (
     <Link
-      to={BACK}
+      to={campaign ? campaignBack(campaign) : BACK}
       className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:underline"
     >
       <ArrowLeft className="size-3.5" aria-hidden />{" "}
-      <Trans>Back to Conquest</Trans>
+      {campaign ? (
+        <Trans>Back to campaign</Trans>
+      ) : (
+        <Trans>Back to Conquest</Trans>
+      )}
     </Link>
   );
 }
@@ -109,6 +122,7 @@ function BackLink() {
 export default function MapEditorPage() {
   const { t } = useLingui();
   const id = useParams().id ?? "";
+  const campaign = useCampaignParam();
   const [loaded, setLoaded] = useState<Loaded>();
   useEffect(() => {
     let live = true;
@@ -126,7 +140,9 @@ export default function MapEditorPage() {
     };
   }, [id]);
 
-  if (!loaded) return <DetailLoading backTo={BACK} />;
+  if (!loaded) {
+    return <DetailLoading backTo={campaign ? campaignBack(campaign) : BACK} />;
+  }
   if ("errors" in loaded) {
     return (
       <div className="flex flex-col gap-4 p-4">
