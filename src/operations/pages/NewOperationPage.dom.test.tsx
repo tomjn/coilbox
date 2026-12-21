@@ -426,8 +426,10 @@ describe("New operation: Begin a conquest", () => {
   it("starts as the faction picked under Play as", async () => {
     show("?mode=conquest");
     press(/Generate a world/);
+    // The map choices are radios too, and only the factions are not pictures.
     const others = screen
       .getAllByRole("radio")
+      .filter((r) => !r.closest('[data-slot="radio-group"]'))
       .filter((r) => r.getAttribute("aria-checked") === "false");
     const other = others.find(
       (r) => !/Level|Edge|Centre/.test(r.textContent ?? ""),

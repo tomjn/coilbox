@@ -1555,6 +1555,11 @@ msgstr "{0, plural, one {# modification écrite dans {files}.} other {# modifica
 msgid "{0, plural, other {# archives}}"
 msgstr "{0, plural, other {# archives}}"
 
+#. placeholder {0}: skin ?? "galaxy"
+#: src/conquest/mapStyle.ts
+msgid "{0, select, galaxy {{count} systems} theatre {{count} locations} cities {{count} cities} territories {{count} provinces} other {{count} locations}}"
+msgstr ""
+
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -4395,6 +4400,10 @@ msgstr "{lostCount, plural, one {Cela supprime {lostNames}. Ce qui y est accroch
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} années-lumière ({count, plural, one {# système} other {# systèmes}})"
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "{ly} ly"
+msgstr ""
 
 #: src/content/pages/components/ReplayArmies.tsx
 msgid "{m} metal, {e} energy"
@@ -17522,6 +17531,10 @@ msgstr "cercle · rayon {radius}"
 msgid "Circling the unit"
 msgstr "En cercle autour de l’unité"
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Cities"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 #, fuzzy
 msgid "Cities (roads across generated land)"
@@ -18952,6 +18965,10 @@ msgstr "Taille du volume de collision (orthographe à plat)"
 #, fuzzy
 msgid "colormap, held as one constant colour."
 msgstr "colormap, réduite à une seule couleur constante."
+
+#: src/conquest/unlocks.ts
+msgid "Colossal"
+msgstr ""
 
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -26899,6 +26916,7 @@ msgid "Gain a field upgrade"
 msgstr "Obtenir une amélioration de terrain"
 
 #: src/conquest/index.ts
+#: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Galaxy"
 msgstr "Galaxie"
@@ -29386,6 +29404,10 @@ msgstr "Image ou vidéo"
 msgid "Images"
 msgstr "Images"
 
+#: src/conquest/unlocks.ts
+msgid "Immense"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -31393,6 +31415,7 @@ msgstr "Packs de langue chargés : {loadedList}"
 msgid "Lap ends"
 msgstr "Fin du cycle"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Large"
@@ -33407,6 +33430,7 @@ msgid "map side graphic"
 msgstr "image latérale de la carte"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -33418,6 +33442,8 @@ msgid "Map sizes"
 msgstr "Tailles de carte"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/MapShapePictureFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Map style"
@@ -33922,6 +33948,7 @@ msgstr "Médiane"
 msgid "median {median}"
 msgstr "médiane {median}"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Medium"
@@ -42173,8 +42200,8 @@ msgid "Plane colour"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Planet"
 msgstr "Planète"
@@ -43565,6 +43592,7 @@ msgid "radius {radius} elmos"
 msgstr "rayon {radius} elmos"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "Rayon depuis Sol"
@@ -49235,6 +49263,7 @@ msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Ombres, eau, particules et anticrénelage."
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -50558,6 +50587,7 @@ msgstr "Ralentit une unité quand elle dérape."
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "Carte SM3, non prise en charge depuis Spring 95.0"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Small"
@@ -51114,6 +51144,10 @@ msgstr "Emplacement avec le plus grand écart"
 #, fuzzy
 msgid "Spots, largest gap"
 msgstr "Emplacements, plus grand écart"
+
+#: src/conquest/unlocks.ts
+msgid "Sprawling"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -52248,6 +52282,7 @@ msgid "Supports {supportedConditions} of {conditionCount} conditions and {suppor
 msgstr "Prend en charge {supportedConditions} conditions sur {conditionCount} et {supportedActions} actions sur {actionCount}"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/conquest/pages/components/planetOptions.tsx
 #, fuzzy
 msgid "Surprise me"
@@ -52846,6 +52881,10 @@ msgstr ""
 #, fuzzy
 msgid "terrain-type index per pixel"
 msgstr "indice de type de terrain par pixel"
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Territories"
+msgstr ""
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -57039,6 +57078,10 @@ msgstr "l’atelier n’a écrit aucun fichier pour cela"
 msgid "The wreck's feature file there has been changed since coilbox wrote it, or coilbox did not write it, so it has been left alone."
 msgstr "Le fichier d’élément de décor de l’épave à cet endroit a été modifié depuis que coilbox l’a écrit, ou coilbox ne l’a pas écrit, il n’a donc pas été touché."
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Theatre"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 #, fuzzy
 msgid "Theatre (flat chart)"
@@ -59365,6 +59408,10 @@ msgstr "Chronologie"
 #, fuzzy
 msgid "Tips the body a little away from the shot each time a weapon fires, and eases it level again."
 msgstr "Incline légèrement le corps à l’opposé du tir à chaque fois qu’une arme tire, puis le remet à niveau en douceur."
+
+#: src/conquest/unlocks.ts
+msgid "Titanic"
+msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
@@ -61913,6 +61960,10 @@ msgstr "Variante de {parentName}"
 msgid "Variety"
 msgstr "Variété"
 
+#: src/conquest/unlocks.ts
+msgid "Vast"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Vegetation map (-v)"
@@ -63969,8 +64020,8 @@ msgid "workshop"
 msgstr "atelier"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "World"
 msgstr "Monde"

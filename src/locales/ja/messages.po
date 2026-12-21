@@ -1555,6 +1555,11 @@ msgstr "{0, plural, other {{files} に # 件の変更を書き込みました。
 msgid "{0, plural, other {# archives}}"
 msgstr "{0, plural, other {# 個のアーカイブ}}"
 
+#. placeholder {0}: skin ?? "galaxy"
+#: src/conquest/mapStyle.ts
+msgid "{0, select, galaxy {{count} systems} theatre {{count} locations} cities {{count} cities} territories {{count} provinces} other {{count} locations}}"
+msgstr ""
+
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -4395,6 +4400,10 @@ msgstr "{lostCount, plural, other {{lostNames} を削除します。そこに付
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} 光年（{count, plural, other {# 星系}}）"
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "{ly} ly"
+msgstr ""
 
 #: src/content/pages/components/ReplayArmies.tsx
 msgid "{m} metal, {e} energy"
@@ -17522,6 +17531,10 @@ msgstr "円 · 半径 {radius}"
 msgid "Circling the unit"
 msgstr "ユニットの周りを回る"
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Cities"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 #, fuzzy
 msgid "Cities (roads across generated land)"
@@ -18952,6 +18965,10 @@ msgstr "当たり判定の大きさ（フラットな表記）"
 #, fuzzy
 msgid "colormap, held as one constant colour."
 msgstr "colormap、一定の 1 色として保持。"
+
+#: src/conquest/unlocks.ts
+msgid "Colossal"
+msgstr ""
 
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -26899,6 +26916,7 @@ msgid "Gain a field upgrade"
 msgstr "現地改修を受ける"
 
 #: src/conquest/index.ts
+#: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Galaxy"
 msgstr "銀河"
@@ -29386,6 +29404,10 @@ msgstr "画像または動画"
 msgid "Images"
 msgstr "画像"
 
+#: src/conquest/unlocks.ts
+msgid "Immense"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -31393,6 +31415,7 @@ msgstr "読み込まれた言語パック：{loadedList}"
 msgid "Lap ends"
 msgstr "ラップの終了"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Large"
@@ -33407,6 +33430,7 @@ msgid "map side graphic"
 msgstr "マップのサイド画像"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -33418,6 +33442,8 @@ msgid "Map sizes"
 msgstr "マップサイズ"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/MapShapePictureFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Map style"
@@ -33922,6 +33948,7 @@ msgstr "中央値"
 msgid "median {median}"
 msgstr "中央値 {median}"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Medium"
@@ -42173,8 +42200,8 @@ msgid "Plane colour"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Planet"
 msgstr "惑星"
@@ -43565,6 +43592,7 @@ msgid "radius {radius} elmos"
 msgstr "半径 {radius} elmo"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "太陽からの半径"
@@ -49235,6 +49263,7 @@ msgid "Shadows, water, particles and anti-aliasing."
 msgstr "影、水、パーティクル、アンチエイリアス。"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -50558,6 +50587,7 @@ msgstr "ユニットが横滑りしている間に減速させます。"
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "SM3 マップ（Spring 95.0 以降は非対応）"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Small"
@@ -51114,6 +51144,10 @@ msgstr "間隔が最も大きいスポット"
 #, fuzzy
 msgid "Spots, largest gap"
 msgstr "スポット、最大の間隔"
+
+#: src/conquest/unlocks.ts
+msgid "Sprawling"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -52248,6 +52282,7 @@ msgid "Supports {supportedConditions} of {conditionCount} conditions and {suppor
 msgstr "{conditionCount} 個中 {supportedConditions} 個の条件と、{actionCount} 個中 {supportedActions} 個のアクションに対応"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/conquest/pages/components/planetOptions.tsx
 #, fuzzy
 msgid "Surprise me"
@@ -52846,6 +52881,10 @@ msgstr ""
 #, fuzzy
 msgid "terrain-type index per pixel"
 msgstr "ピクセルごとの地形タイプのインデックス"
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Territories"
+msgstr ""
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -57039,6 +57078,10 @@ msgstr "ワークショップがそのファイルを書き出しませんでし
 msgid "The wreck's feature file there has been changed since coilbox wrote it, or coilbox did not write it, so it has been left alone."
 msgstr "そこにある残骸のマップオブジェクトファイルは、coilbox が書き出した後に変更されたか、coilbox が書き出したものではないため、そのままにしました。"
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Theatre"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 #, fuzzy
 msgid "Theatre (flat chart)"
@@ -59365,6 +59408,10 @@ msgstr "タイムライン"
 #, fuzzy
 msgid "Tips the body a little away from the shot each time a weapon fires, and eases it level again."
 msgstr "武器の発射ごとに本体を射撃方向と反対に少し傾け、ゆっくり水平に戻します。"
+
+#: src/conquest/unlocks.ts
+msgid "Titanic"
+msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
@@ -61913,6 +61960,10 @@ msgstr "{parentName} のバリアント"
 msgid "Variety"
 msgstr "多様性"
 
+#: src/conquest/unlocks.ts
+msgid "Vast"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Vegetation map (-v)"
@@ -63969,8 +64020,8 @@ msgid "workshop"
 msgstr "ワークショップ"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "World"
 msgstr "ワールド"

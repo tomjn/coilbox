@@ -15,6 +15,12 @@ import {
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  choose,
+  chosenValueOf,
+  controlOffering,
+  labelsOf,
+} from "@/components/pictureChoiceTestkit";
+import {
   installSettingsStorage,
   memorySettingsStorage,
   readStoredSetting,
@@ -211,19 +217,27 @@ const open = (url = "/operations/new?mode=warpath") => {
   if (more) fireEvent.click(more);
   return shown;
 };
+/** The picture choice that offers `value`, or nothing when there is none. */
+const offeringOrNothing = (value: string) => {
+  try {
+    return controlOffering(value);
+  } catch {
+    return undefined;
+  }
+};
 const show = (meta: RogueliteMeta) => {
   hoisted.meta = meta;
   return open();
 };
 const pick = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name: `Pick ${name}` }));
-// The length choice is a radio group too, so keep only the loadout names.
-const LENGTHS = ["quick", "standard", "long"];
+// The map choices and the length are radio groups too, so keep only the
+// loadouts, which are toggle buttons and not a group of pictures.
 const loadouts = () =>
   screen
     .queryAllByRole("radio")
-    .map((r) => r.textContent ?? "")
-    .filter((t) => !LENGTHS.includes(t));
+    .filter((r) => !r.closest('[data-slot="radio-group"]'))
+    .map((r) => r.textContent ?? "");
 
 let storage = memorySettingsStorage();
 
@@ -397,13 +411,7 @@ describe("New operation, warpath and the four map styles (issue #3507)", () => {
     hoisted.maps = [];
   });
 
-  const styleSelect = () => {
-    const found = [...document.querySelectorAll("select")].find((s) =>
-      [...s.options].some((o) => o.value === "territories"),
-    );
-    if (!found) throw new Error("no map style select");
-    return found;
-  };
+  const styleSelect = () => controlOffering("territories");
   const begin = async (): Promise<RogueliteRun> => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Begin warpath/ }));
@@ -414,11 +422,11 @@ describe("New operation, warpath and the four map styles (issue #3507)", () => {
 
   it("offers the four styles Conquest offers, under the same names", () => {
     show(emptyMeta);
-    expect([...styleSelect().options].map((o) => o.textContent)).toEqual([
-      "Galaxy (starfield)",
-      "Theatre (flat chart)",
-      "Cities (roads across generated land)",
-      "Territories (provinces on generated land)",
+    expect(labelsOf(styleSelect())).toEqual([
+      "Galaxy",
+      "Theatre",
+      "Cities",
+      "Territories",
     ]);
     expect(document.body.textContent).not.toMatch(/galaxy of|star system/i);
   });
@@ -426,7 +434,7 @@ describe("New operation, warpath and the four map styles (issue #3507)", () => {
   for (const style of ["galaxy", "theatre"] as const) {
     it(`begins a ${style} run in columns, with no map`, async () => {
       show(emptyMeta);
-      fireEvent.change(styleSelect(), { target: { value: style } });
+      choose(styleSelect(), style);
       expect(screen.queryByText(/The map decides how long/)).toBeNull();
       const run = await begin();
       expect(run.settings.skin).toBe(style);
@@ -434,52 +442,45 @@ describe("New operation, warpath and the four map styles (issue #3507)", () => {
     });
   }
 
-  const planetSelect = () =>
-    [...document.querySelectorAll("select")].find((s) =>
-      [...s.options].some((o) => o.value === "volcanic"),
-    );
+  const planetSelect = () => offeringOrNothing("volcanic");
 
   it("offers a planet for the two land styles only, and begins on it", async () => {
     show(emptyMeta);
     expect(planetSelect()).toBeUndefined();
-    fireEvent.change(styleSelect(), { target: { value: "territories" } });
+    choose(styleSelect(), "territories");
     const select = planetSelect();
-    if (!select) throw new Error("no planet select");
-    expect(select.value).toBe("random");
-    fireEvent.change(select, { target: { value: "moon" } });
+    if (!select) throw new Error("no planet choice");
+    expect(chosenValueOf(select)).toBe("random");
+    choose(select, "moon");
     fireEvent.click(screen.getByRole("radio", { name: "quick" }));
     const run = await begin();
     expect(run.settings.map).toMatchObject({ planet: "moon" });
   });
 
-  const worldSelect = () =>
-    [...document.querySelectorAll("select")].find((s) =>
-      [...s.options].some((o) => o.value === "globe"),
-    );
+  const worldSelect = () => offeringOrNothing("globe");
 
   it("offers a world for the two land styles only, flat by default", () => {
     show(emptyMeta);
     for (const style of ["galaxy", "theatre"]) {
-      fireEvent.change(styleSelect(), { target: { value: style } });
+      choose(styleSelect(), style);
       expect(worldSelect()).toBeUndefined();
     }
     for (const style of ["cities", "territories"]) {
-      fireEvent.change(styleSelect(), { target: { value: style } });
-      expect(worldSelect()?.value).toBe("flat");
-      expect([...(worldSelect()?.options ?? [])].map((o) => o.text)).toEqual([
-        "Flat map",
-        "Globe",
-      ]);
+      choose(styleSelect(), style);
+      const world = worldSelect();
+      if (!world) throw new Error("no world choice");
+      expect(chosenValueOf(world)).toBe("flat");
+      expect(labelsOf(world)).toEqual(["Flat map", "Globe"]);
     }
   });
 
   for (const style of ["cities", "territories"] as const) {
     it(`begins a ${style} run on a globe when Globe is picked`, async () => {
       show(emptyMeta);
-      fireEvent.change(styleSelect(), { target: { value: style } });
+      choose(styleSelect(), style);
       const select = worldSelect();
-      if (!select) throw new Error("no world select");
-      fireEvent.change(select, { target: { value: "globe" } });
+      if (!select) throw new Error("no world choice");
+      choose(select, "globe");
       const run = await begin();
       expect(run.settings.map).toMatchObject({ projection: "globe" });
       const ref = run.settings.map;
@@ -490,7 +491,7 @@ describe("New operation, warpath and the four map styles (issue #3507)", () => {
 
     it(`begins a flat ${style} run with no projection`, async () => {
       show(emptyMeta);
-      fireEvent.change(styleSelect(), { target: { value: style } });
+      choose(styleSelect(), style);
       const run = await begin();
       expect(run.settings.map).not.toHaveProperty("projection");
     });
@@ -502,17 +503,28 @@ describe("New operation, warpath and the four map styles (issue #3507)", () => {
   ] as const) {
     it(`begins a ${style} run across a generated map of the chosen length`, async () => {
       show(emptyMeta);
-      fireEvent.change(styleSelect(), { target: { value: style } });
+      choose(styleSelect(), style);
       expect(
         screen.getByText(
           `The map decides how long this warpath is. This length crosses a map of ${LAND_RUN_SIZES[style].standard} ${many}.`,
         ),
+      ).toBeTruthy();
+      // The number of locations is beside the Length label too.
+      expect(
+        screen.getByText(`${LAND_RUN_SIZES[style].standard} ${many}`, {
+          selector: "span.text-xs",
+        }),
       ).toBeTruthy();
       fireEvent.click(screen.getByRole("radio", { name: "quick" }));
       expect(
         screen.getByText(
           new RegExp(`a map of ${LAND_RUN_SIZES[style].quick} ${many}\\.`),
         ),
+      ).toBeTruthy();
+      expect(
+        screen.getByText(`${LAND_RUN_SIZES[style].quick} ${many}`, {
+          selector: "span.text-xs",
+        }),
       ).toBeTruthy();
 
       const run = await begin();
@@ -610,13 +622,7 @@ describe("New operation, warpath and the other choices (issue #3638)", () => {
       ba: { ...emptyRecord },
     },
   };
-  const styleSelect = () => {
-    const found = [...document.querySelectorAll("select")].find((s) =>
-      [...s.options].some((o) => o.value === "territories"),
-    );
-    if (!found) throw new Error("no map style select");
-    return found;
-  };
+  const styleSelect = () => controlOffering("territories");
   const ascensionSelect = () => {
     const found = [...document.querySelectorAll("select")].find((s) =>
       [...s.options].some((o) => o.value === "2" && o.textContent === "Tier 2"),
@@ -645,7 +651,7 @@ describe("New operation, warpath and the other choices (issue #3638)", () => {
   it("opens on the defaults and saves nothing when nothing is remembered", () => {
     hoisted.sides = [{ name: "Arm" }, { name: "Core" }];
     show(meta);
-    expect(styleSelect().value).toBe("galaxy");
+    expect(chosenValueOf(styleSelect())).toBe("galaxy");
     expect(isOn("Arm")).toBe(true);
     expect(isOn("standard")).toBe(true);
     expect(screen.getByText("Difficulty — level 2")).toBeTruthy();
@@ -656,7 +662,7 @@ describe("New operation, warpath and the other choices (issue #3638)", () => {
     hoisted.sides = [{ name: "Arm" }, { name: "Core" }];
     show(meta);
     pick(ZK);
-    fireEvent.change(styleSelect(), { target: { value: "territories" } });
+    choose(styleSelect(), "territories");
     fireEvent.click(screen.getByRole("radio", { name: "long" }));
     fireEvent.click(screen.getByRole("radio", { name: "Core" }));
     fireEvent.click(screen.getByRole("radio", { name: "Air superiority" }));
@@ -671,7 +677,7 @@ describe("New operation, warpath and the other choices (issue #3638)", () => {
     });
     cleanup();
     show(meta);
-    expect(styleSelect().value).toBe("territories");
+    expect(chosenValueOf(styleSelect())).toBe("territories");
     expect(isOn("long")).toBe(true);
     expect(isOn("Core")).toBe(true);
     expect(isOn("Air superiority")).toBe(true);
@@ -724,7 +730,7 @@ describe("New operation, warpath and the other choices (issue #3638)", () => {
     hoisted.handmadeMaps = [{ id: "two-shores", title: "Two Shores" }];
     show(meta);
     pick(ZK);
-    expect(styleSelect().value).toBe("galaxy");
+    expect(chosenValueOf(styleSelect())).toBe("galaxy");
     expect(screen.getByRole("button", { name: /Play a map/ })).toBeTruthy();
   });
 
@@ -737,7 +743,7 @@ describe("New operation, warpath and the other choices (issue #3638)", () => {
       storage.set(KEY, bad);
       cleanup();
       show(meta);
-      expect(styleSelect().value).toBe("galaxy");
+      expect(chosenValueOf(styleSelect())).toBe("galaxy");
       expect(isOn("standard")).toBe(true);
     }
   });

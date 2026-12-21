@@ -1555,6 +1555,11 @@ msgstr "{0, plural, one {Γράφτηκε # αλλαγή σε: {files}.} other {
 msgid "{0, plural, other {# archives}}"
 msgstr "{0, plural, other {# αρχειοθήκες}}"
 
+#. placeholder {0}: skin ?? "galaxy"
+#: src/conquest/mapStyle.ts
+msgid "{0, select, galaxy {{count} systems} theatre {{count} locations} cities {{count} cities} territories {{count} provinces} other {{count} locations}}"
+msgstr ""
+
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -4396,6 +4401,10 @@ msgstr "{lostCount, plural, one {Αυτό αφαιρεί το {lostNames}. Ό,τ
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} έτη φωτός ({count, plural, one {# σύστημα} other {# συστήματα}})"
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "{ly} ly"
+msgstr ""
 
 #: src/content/pages/components/ReplayArmies.tsx
 msgid "{m} metal, {e} energy"
@@ -17525,6 +17534,10 @@ msgstr "κύκλος · ακτίνα {radius}"
 msgid "Circling the unit"
 msgstr "Κύκλοι γύρω από τη μονάδα"
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Cities"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 #, fuzzy
 msgid "Cities (roads across generated land)"
@@ -18956,6 +18969,10 @@ msgstr "Μέγεθος όγκου σύγκρουσης (επίπεδη γραφ�
 #, fuzzy
 msgid "colormap, held as one constant colour."
 msgstr "colormap, ως ένα σταθερό χρώμα."
+
+#: src/conquest/unlocks.ts
+msgid "Colossal"
+msgstr ""
 
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -26906,6 +26923,7 @@ msgid "Gain a field upgrade"
 msgstr "Απόκτηση αναβάθμισης πεδίου"
 
 #: src/conquest/index.ts
+#: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Galaxy"
 msgstr "Γαλαξίας"
@@ -29394,6 +29412,10 @@ msgstr "Εικόνα ή βίντεο"
 msgid "Images"
 msgstr "Εικόνες"
 
+#: src/conquest/unlocks.ts
+msgid "Immense"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -31403,6 +31425,7 @@ msgstr "Πακέτα γλώσσας που φορτώθηκαν: {loadedList}"
 msgid "Lap ends"
 msgstr "Τέλος κύκλου"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Large"
@@ -33418,6 +33441,7 @@ msgid "map side graphic"
 msgstr "πλευρικό γραφικό χάρτη"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -33429,6 +33453,8 @@ msgid "Map sizes"
 msgstr "Μεγέθη χάρτη"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/MapShapePictureFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Map style"
@@ -33934,6 +33960,7 @@ msgstr "Διάμεσος"
 msgid "median {median}"
 msgstr "διάμεσος {median}"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Medium"
@@ -42189,8 +42216,8 @@ msgid "Plane colour"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Planet"
 msgstr "Πλανήτης"
@@ -43583,6 +43610,7 @@ msgid "radius {radius} elmos"
 msgstr "ακτίνα {radius} elmo"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "Ακτίνα από τον Ήλιο"
@@ -49258,6 +49286,7 @@ msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Σκιές, νερό, σωματίδια και εξομάλυνση."
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -50586,6 +50615,7 @@ msgstr "Επιβραδύνει μια μονάδα όσο γλιστρά."
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "Χάρτης SM3, δεν υποστηρίζεται από το Spring 95.0"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Small"
@@ -51143,6 +51173,10 @@ msgstr "Σημείο με το μεγαλύτερο κενό"
 #, fuzzy
 msgid "Spots, largest gap"
 msgstr "Σημεία, μεγαλύτερο κενό"
+
+#: src/conquest/unlocks.ts
+msgid "Sprawling"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -52278,6 +52312,7 @@ msgid "Supports {supportedConditions} of {conditionCount} conditions and {suppor
 msgstr "Υποστηρίζει {supportedConditions} από {conditionCount} συνθήκες και {supportedActions} από {actionCount} δράσεις"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/conquest/pages/components/planetOptions.tsx
 #, fuzzy
 msgid "Surprise me"
@@ -52876,6 +52911,10 @@ msgstr ""
 #, fuzzy
 msgid "terrain-type index per pixel"
 msgstr "δείκτης τύπου εδάφους ανά pixel"
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Territories"
+msgstr ""
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -57069,6 +57108,10 @@ msgstr "το εργαστήριο δεν έγραψε αρχείο για αυτ
 msgid "The wreck's feature file there has been changed since coilbox wrote it, or coilbox did not write it, so it has been left alone."
 msgstr "Το αρχείο αντικειμένου του συντριμμιού εκεί έχει αλλάξει από τότε που το έγραψε το coilbox ή δεν το έγραψε το coilbox, οπότε έμεινε ανέγγιχτο."
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Theatre"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 #, fuzzy
 msgid "Theatre (flat chart)"
@@ -59396,6 +59439,10 @@ msgstr "Χρονογραμμή"
 #, fuzzy
 msgid "Tips the body a little away from the shot each time a weapon fires, and eases it level again."
 msgstr "Γέρνει λίγο το σκάφος αντίθετα από τη βολή κάθε φορά που βάλλει ένα όπλο, και το επαναφέρει ομαλά σε οριζόντια θέση."
+
+#: src/conquest/unlocks.ts
+msgid "Titanic"
+msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
@@ -61944,6 +61991,10 @@ msgstr "Παραλλαγή του {parentName}"
 msgid "Variety"
 msgstr "Ποικιλία"
 
+#: src/conquest/unlocks.ts
+msgid "Vast"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Vegetation map (-v)"
@@ -64000,8 +64051,8 @@ msgid "workshop"
 msgstr "εργαστήριο"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "World"
 msgstr "Κόσμος"

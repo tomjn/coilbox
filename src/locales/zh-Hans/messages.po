@@ -1555,6 +1555,11 @@ msgstr "{0, plural, other {已将 # 处更改写入 {files}。}}"
 msgid "{0, plural, other {# archives}}"
 msgstr "{0, plural, other {# 个归档}}"
 
+#. placeholder {0}: skin ?? "galaxy"
+#: src/conquest/mapStyle.ts
+msgid "{0, select, galaxy {{count} systems} theatre {{count} locations} cities {{count} cities} territories {{count} provinces} other {{count} locations}}"
+msgstr ""
+
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -4395,6 +4400,10 @@ msgstr "{lostCount, plural, other {这会移除 {lostNames}。挂在其上的内
 #, fuzzy
 msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} 光年（{count, plural, other {# 个星系}}）"
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "{ly} ly"
+msgstr ""
 
 #: src/content/pages/components/ReplayArmies.tsx
 msgid "{m} metal, {e} energy"
@@ -17522,6 +17531,10 @@ msgstr "圆形 · 半径 {radius}"
 msgid "Circling the unit"
 msgstr "绕单位盘旋"
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Cities"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 #, fuzzy
 msgid "Cities (roads across generated land)"
@@ -18952,6 +18965,10 @@ msgstr "碰撞体积尺寸（扁平写法）"
 #, fuzzy
 msgid "colormap, held as one constant colour."
 msgstr "colormap，保持为一种固定颜色。"
+
+#: src/conquest/unlocks.ts
+msgid "Colossal"
+msgstr ""
 
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -26899,6 +26916,7 @@ msgid "Gain a field upgrade"
 msgstr "获得一次战地改装"
 
 #: src/conquest/index.ts
+#: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Galaxy"
 msgstr "银河"
@@ -29386,6 +29404,10 @@ msgstr "图片或视频"
 msgid "Images"
 msgstr "图片"
 
+#: src/conquest/unlocks.ts
+msgid "Immense"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -31393,6 +31415,7 @@ msgstr "已加载的语言包：{loadedList}"
 msgid "Lap ends"
 msgstr "循环结束"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Large"
@@ -33407,6 +33430,7 @@ msgid "map side graphic"
 msgstr "地图侧边图像"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
@@ -33418,6 +33442,8 @@ msgid "Map sizes"
 msgstr "地图尺寸"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/MapShapePictureFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Map style"
@@ -33922,6 +33948,7 @@ msgstr "中位数"
 msgid "median {median}"
 msgstr "中位数 {median}"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Medium"
@@ -42173,8 +42200,8 @@ msgid "Plane colour"
 msgstr ""
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "Planet"
 msgstr "行星"
@@ -43565,6 +43592,7 @@ msgid "radius {radius} elmos"
 msgstr "半径 {radius} elmo"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
 msgstr "距太阳半径"
@@ -49235,6 +49263,7 @@ msgid "Shadows, water, particles and anti-aliasing."
 msgstr "阴影、水体、粒子和抗锯齿。"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
@@ -50558,6 +50587,7 @@ msgstr "单位打滑时使其减速。"
 msgid "SM3 map, not supported since Spring 95.0"
 msgstr "SM3 地图，自 Spring 95.0 起不再支持"
 
+#: src/conquest/unlocks.ts
 #: src/lego/generate.ts
 #, fuzzy
 msgid "Small"
@@ -51114,6 +51144,10 @@ msgstr "间隙最大的点位"
 #, fuzzy
 msgid "Spots, largest gap"
 msgstr "点位，最大间隙"
+
+#: src/conquest/unlocks.ts
+msgid "Sprawling"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -52248,6 +52282,7 @@ msgid "Supports {supportedConditions} of {conditionCount} conditions and {suppor
 msgstr "支持 {conditionCount} 个条件中的 {supportedConditions} 个，以及 {actionCount} 个动作中的 {supportedActions} 个"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/conquest/pages/components/planetOptions.tsx
 #, fuzzy
 msgid "Surprise me"
@@ -52846,6 +52881,10 @@ msgstr ""
 #, fuzzy
 msgid "terrain-type index per pixel"
 msgstr "每个像素的地形类型索引"
+
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Territories"
+msgstr ""
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -57039,6 +57078,10 @@ msgstr "工坊没有为它写入文件"
 msgid "The wreck's feature file there has been changed since coilbox wrote it, or coilbox did not write it, so it has been left alone."
 msgstr "那里的残骸物体文件在 coilbox 写入后被修改过，或者不是 coilbox 写入的，所以未被改动。"
 
+#: src/conquest/pages/components/PictureFields.tsx
+msgid "Theatre"
+msgstr ""
+
 #: src/conquest/mapStyle.ts
 #, fuzzy
 msgid "Theatre (flat chart)"
@@ -59365,6 +59408,10 @@ msgstr "时间轴"
 #, fuzzy
 msgid "Tips the body a little away from the shot each time a weapon fires, and eases it level again."
 msgstr "每次开火时让主体稍微偏离射击方向，然后缓缓回正。"
+
+#: src/conquest/unlocks.ts
+msgid "Titanic"
+msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
@@ -61913,6 +61960,10 @@ msgstr "{parentName} 的变体"
 msgid "Variety"
 msgstr "多样性"
 
+#: src/conquest/unlocks.ts
+msgid "Vast"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Vegetation map (-v)"
@@ -63969,8 +64020,8 @@ msgid "workshop"
 msgstr "工坊"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
+#: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
-#: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "World"
 msgstr "世界"
