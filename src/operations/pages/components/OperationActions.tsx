@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, buttonVariants, cn, useDrawer } from "@picoframe/frame";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { describeError } from "@/i18n/uiError";
 import { BUTTON_CLASS } from "../../../campaign/pages/components/CampaignStage";
@@ -22,10 +22,6 @@ import {
   territoryPercent,
 } from "../../../conquest/pages/components/conquestFacts";
 import type { useMapExport } from "../../../conquest/pages/components/MapExport";
-import { useUnitsyncScan } from "../../../content/config";
-import { usePreferredTarget } from "../../../play/config";
-import { resolveGameByShortname } from "../../../play/installedGames";
-import { RunSetupForm } from "../../../runlite/pages/components/RunSetupForm";
 import { RunChallengeShare } from "../../../runlite/pages/components/RunShare";
 import { useRuns } from "../../../runlite/runs";
 import { type Operation, operationTitle } from "../../operations";
@@ -281,14 +277,13 @@ function MapActions({
 }) {
   const { t } = useLingui();
   const drawer = useDrawer();
-  const navigate = useNavigate();
-  const { target } = usePreferredTarget();
-  const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
   const abandon = useAbandonConquest(services.report);
   const { map, state } = op;
   const mapTitle = map.title;
   const imported = map.source === "imported";
   const route = `/operations/conquest/${encodeURIComponent(map.id)}`;
+  // The New operation page, on this map and the warpath setup of it.
+  const warpathSetup = `/operations/new?map=${encodeURIComponent(map.id)}&mode=warpath`;
   const active = state?.status === "active";
   const percent = state ? heldPercent(state) : 0;
 
@@ -302,25 +297,6 @@ function MapActions({
       const reason = describeError(e);
       services.report(t`"${title}" was not removed. ${reason}`);
     }
-  };
-
-  const startWarpath = () => {
-    // The game as unitsync names it, which is what the form preselects by.
-    const game = resolveGameByShortname(map.game, scan.data?.games ?? []);
-    drawer.open({
-      title: t`New warpath`,
-      width: "30rem",
-      content: (
-        <RunSetupForm
-          initialGameName={game?.name}
-          initialMapId={map.id}
-          onStarted={(id) => {
-            drawer.close();
-            navigate(`/operations/warpath/${encodeURIComponent(id)}`);
-          }}
-        />
-      ),
-    });
   };
 
   return (
@@ -342,9 +318,9 @@ function MapActions({
           </Button>
         ))}
       {map.warpath && !services.hidden.warpath && (
-        <Button {...SECONDARY} onClick={startWarpath}>
+        <LinkButton to={warpathSetup}>
           <Trans>Start warpath</Trans>
-        </Button>
+        </LinkButton>
       )}
       {state && (
         <Button

@@ -72,6 +72,7 @@ export function RunMapView({
   modelGame,
   handmadeMap,
   captureRef,
+  inert,
   className,
 }: {
   run: RogueliteRun;
@@ -87,6 +88,8 @@ export function RunMapView({
   handmadeMap?: RunHandmadeMap;
   /** Filled with a way to take a picture of the map. */
   captureRef?: Ref<GalaxyCapture>;
+  /** Nothing on the map can be hovered or picked, as in a preview. */
+  inert?: boolean;
   className?: string;
 }) {
   // The map a land run crosses, built again from the run's settings, and which
@@ -184,8 +187,13 @@ export function RunMapView({
     [land, run.nodes, run.edges, run.progress, run.settings.sideTrips],
   );
   const inertIds = useMemo(
-    () => (land ? mapRunScenery(land.map, land.locations) : undefined),
-    [land],
+    () =>
+      inert
+        ? new Set(doc.nodes.map((n) => n.id))
+        : land
+          ? mapRunScenery(land.map, land.locations)
+          : undefined,
+    [inert, land, doc.nodes],
   );
 
   // On a land map the view knows locations, and the page knows run nodes.

@@ -62,6 +62,8 @@ const FORCED = [
   // The Operations page: the selected operation's picture fills it, under the
   // same dark shading as Campaigns, with its text read against that.
   "operations: dark",
+  // New operation: the same dark page, with a 3D preview of the map beside it.
+  "operations/new: dark",
   // The Save games page: the selected save's map fills it, under the same dark
   // shading as Campaigns, with its text read against that.
   "play/savegames: dark",

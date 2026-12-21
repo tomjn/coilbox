@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 /**
- * The Conquest "Generate a map" form and its four map styles (issue #3507):
- * the order of the fields, which of them belong to the Galaxy style alone, the
- * wording for a map that is not a galaxy, and the land preview.
+ * New operation, on Generate a world for a conquest, and its four map styles
+ * (issue #3507): the order of the fields, which of them belong to the Galaxy
+ * style alone, the wording for a map that is not a galaxy, and when the preview
+ * is built.
  */
 import {
   act,
@@ -31,6 +32,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
+  useDrawer: () => ({ open: vi.fn(), close: vi.fn() }),
   // The frame's settings need its provider. The form reads a last game from them.
   useSetting: (_key: string, fallback: unknown) => [fallback, () => {}],
 }));
@@ -58,6 +60,12 @@ vi.mock("@/components/OptionSelect", () => ({
 vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn() }));
 vi.mock("../../content/config", () => ({
   useUnitsyncGameHeaders: () => ({ headers: new Map() }),
+  useUnitsyncGameInfo: () => ({ info: null, loading: false }),
+  useUnitsyncUnitDataset: () => ({
+    dataset: null,
+    status: "ok",
+    loading: false,
+  }),
   useUnitsyncScan: () => ({
     data: {
       games: [
@@ -97,6 +105,7 @@ vi.mock("../../play/config", () => {
 });
 vi.mock("../conquests", () => ({
   refreshGalaxies: vi.fn(),
+  useConquestState: () => ({ saveFor: vi.fn(async () => {}) }),
 }));
 vi.mock("../../profile/profile", async (orig) => ({
   ...(await orig<typeof import("../../profile/profile")>()),
@@ -124,7 +133,10 @@ vi.mock("../bindings", () => ({
     h.saved.push(args);
   }),
 }));
-vi.mock("@/factions/logos", () => ({ useFactionLogo: () => null }));
+vi.mock("@/factions/logos", () => ({
+  useFactionLogo: () => null,
+  useFactionLogos: () => ({}),
+}));
 vi.mock("../useUnlocks", () => {
   const unlocks = {};
   return {
@@ -151,14 +163,52 @@ vi.mock("../mapStyle", async (orig) => {
   };
 });
 
-import { GenerateGalaxyForm } from "./components/GenerateGalaxyForm";
+vi.mock("@/play/pages/components/GamePickerButton", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).gamePicker(),
+);
+// The backdrop reads the game's banner, which these tests are not about.
+vi.mock("@/campaign/pages/components/StageBackdrop", () => ({
+  StageBackdrop: () => null,
+}));
+vi.mock("@/operations/useOperationArt", () => ({
+  useGameArt: () => undefined,
+}));
+// The previews need WebGL, and the forms of other sources are not under test.
+vi.mock(
+  "../../operations/pages/components/newOperation/ConquestPreview",
+  () => ({
+    ConquestPreview: () => null,
+  }),
+);
+vi.mock(
+  "../../operations/pages/components/newOperation/WarpathPreview",
+  () => ({
+    WarpathPreview: () => null,
+  }),
+);
+vi.mock("../mapEditor/NewMapForm", () => ({ NewMapForm: () => null }));
+vi.mock("@/campaign/pages/components/StartingUnits", () => ({
+  StartingUnits: () => null,
+}));
+vi.mock("../../runlite/runs", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).runsModule(),
+);
 
+import NewOperationPage from "../../operations/pages/NewOperationPage";
+
+/** The page on a generated conquest, with More options open. */
 function openForm() {
   render(
-    <MemoryRouter>
-      <GenerateGalaxyForm onCreated={() => {}} initialGameName="Cool Game v1" />
+    <MemoryRouter
+      initialEntries={["/operations/new?mode=conquest&game=Cool%20Game%20v1"]}
+    >
+      <NewOperationPage />
     </MemoryRouter>,
   );
+  const generate = screen.queryByRole("button", { name: /Generate a world/ });
+  if (generate) fireEvent.click(generate);
+  const more = screen.queryByRole("button", { name: "More options" });
+  if (more) fireEvent.click(more);
 }
 
 /** The select that offers `value` as one of its choices. */
@@ -185,8 +235,6 @@ const headings = () =>
 /** Let the wait before a land preview run out, and the preview arrive. */
 const settle = () => act(() => vi.advanceTimersByTimeAsync(1000));
 
-const previewBuilds = () => h.generated.filter((g) => g.id === "preview");
-
 beforeEach(() => {
   h.generated = [];
   h.saved = [];
@@ -201,8 +249,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("Conquest generate form: order and wording", () => {
-  it("puts the map style first and the seed last", () => {
+describe("New operation, generated conquest: order and wording", () => {
+  it("puts the map style first, then the seed, who you play as and More options", () => {
     openForm();
     expect(headings()).toEqual([
       "Map style",
@@ -210,11 +258,11 @@ describe("Conquest generate form: order and wording", () => {
       "Map size",
       "Opposition",
       "Threat level",
-      "Start position",
-      "Starting territory",
       "Fog of war",
       "Seed",
-      "Preview",
+      "Play as",
+      "Start position",
+      "Starting territory",
     ]);
     expect(optionLabels(selectOffering("territories"))).toEqual([
       "Galaxy (starfield)",
@@ -223,7 +271,7 @@ describe("Conquest generate form: order and wording", () => {
       "Territories (provinces on generated land)",
     ]);
     expect(screen.getByLabelText("Map seed")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Create map" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Begin conquest" })).toBeTruthy();
   });
 
   it("offers real stars and the radius for the Galaxy style only", () => {
@@ -308,16 +356,15 @@ describe("Conquest generate form: order and wording", () => {
   });
 });
 
-describe("Conquest generate form: a game that wants its own maps", () => {
-  it("offers no generated style and points at the game's maps", () => {
+describe("New operation, generated conquest: a game that wants its own maps", () => {
+  it("offers no generated style and offers the game's maps instead", () => {
     h.onlyOwnMaps = ["Cool Game v1"];
     h.maps = [{ id: "m", game: { shortname: "CG" } }];
     openForm();
     expect(
-      screen.getByText(
-        "Cool Game v1 plays Conquest only on the maps the game carries. Pick one from the Conquest list.",
-      ),
-    ).toBeTruthy();
+      screen.queryByRole("button", { name: /Generate a world/ }),
+    ).toBeNull();
+    expect(screen.getByRole("button", { name: /Play a map/ })).toBeTruthy();
     expect(headings()).not.toContain("Map style");
     expect(document.querySelectorAll("select")).toHaveLength(0);
   });
@@ -334,27 +381,22 @@ describe("Conquest generate form: a game that wants its own maps", () => {
   });
 });
 
-describe("Conquest generate form: before the selected game's maps are known", () => {
-  it("shows the wait in the map style field alone and offers no generated style", () => {
+describe("New operation, generated conquest: before the selected game's maps are known", () => {
+  it("shows the wait and offers no source, so no generated style is offered then taken away", () => {
     h.searching = true;
     openForm();
     expect(
       screen.getByText("Checking which maps this game carries…"),
     ).toBeTruthy();
-    // The rest of the form is there, and no select offers a generated style.
-    expect(headings()).toContain("Shape");
-    expect(() => selectOffering("galaxy")).toThrow();
     expect(
-      (
-        screen.getByRole("button", {
-          name: "Create map",
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(true);
+      screen.queryByRole("button", { name: /Generate a world/ }),
+    ).toBeNull();
+    expect(() => selectOffering("galaxy")).toThrow();
+    expect(screen.queryByRole("button", { name: "Begin conquest" })).toBeNull();
   });
 });
 
-describe("Conquest generate form: a profile that wants hand-made maps only", () => {
+describe("New operation, generated conquest: a profile that wants hand-made maps only", () => {
   const STYLES = [
     "Galaxy (starfield)",
     "Theatre (flat chart)",
@@ -367,10 +409,8 @@ describe("Conquest generate form: a profile that wants hand-made maps only", () 
     h.maps = [{ id: "m", game: { shortname: "CG" } }];
     openForm();
     expect(
-      screen.getByText(
-        "Cool Game v1 plays Conquest only on the maps the game carries. Pick one from the Conquest list.",
-      ),
-    ).toBeTruthy();
+      screen.queryByRole("button", { name: /Generate a world/ }),
+    ).toBeNull();
     expect(document.querySelectorAll("select")).toHaveLength(0);
   });
 
@@ -402,22 +442,20 @@ describe("Conquest generate form: a profile that wants hand-made maps only", () 
   });
 });
 
-describe("Conquest generate form: the preview", () => {
-  it("draws a galaxy as soon as the form renders", () => {
+/** The maps built so far. A preview and the saved map are built the same way. */
+const builds = () => [...h.generated];
+
+describe("New operation, generated conquest: the preview", () => {
+  it("builds a galaxy as soon as the page renders", () => {
     openForm();
-    const svg = screen.getByRole("img", { name: "Galaxy layout preview" });
-    expect(svg.querySelectorAll("circle")).toHaveLength(18);
-    expect(svg.querySelectorAll("polygon")).toHaveLength(0);
+    expect(builds().length).toBeGreaterThan(0);
+    expect(builds().at(-1)).toMatchObject({ skin: "galaxy" });
   });
 
-  it("builds a land preview once the form has been still, not per keystroke", async () => {
+  it("builds a land preview once the page has been still, not per keystroke", async () => {
     openForm();
     choose(selectOffering("territories"), "territories");
     h.generated = [];
-    expect(screen.getByRole("status").textContent).toBe(
-      "Building the preview…",
-    );
-    expect(screen.queryByRole("img")).toBeNull();
 
     // Five digits typed one after another, each inside the wait.
     const seed = screen.getByLabelText("Map seed");
@@ -425,62 +463,55 @@ describe("Conquest generate form: the preview", () => {
       fireEvent.change(seed, { target: { value } });
       act(() => vi.advanceTimersByTime(100));
     }
-    expect(previewBuilds()).toHaveLength(0);
+    expect(builds()).toHaveLength(0);
 
     await settle();
-    expect(previewBuilds()).toEqual([
-      { id: "preview", skin: "territories", seed: 42421 },
+    expect(builds()).toEqual([
+      {
+        id: expect.stringMatching(/^generated-/),
+        skin: "territories",
+        seed: 42421,
+      },
     ]);
-    expect(screen.queryByRole("status")).toBeNull();
   });
 
-  it("draws a Territories map as provinces on its own land", async () => {
+  it("builds a globe preview when the world is Globe, so the preview is the map that opens", async () => {
     openForm();
     choose(selectOffering("territories"), "territories");
     await settle();
-    const svg = screen.getByRole("img", { name: "Map preview" });
-    expect(svg.getAttribute("viewBox")).toBe("0 0 1024 1024");
-    // One outline per province, and a marker on each of the three capitals.
-    expect(svg.querySelectorAll("polygon")).toHaveLength(18);
-    expect(svg.querySelectorAll("circle")).toHaveLength(3);
-    // The land is the generator's own picture, at its own size.
-    const canvas = document.querySelector("canvas");
-    expect(canvas?.getAttribute("width")).toBe("512");
-    expect(canvas?.getAttribute("height")).toBe("512");
-  });
-
-  it("draws a Cities map as cities and roads, with no outlines", async () => {
-    openForm();
-    choose(selectOffering("territories"), "cities");
+    h.generated = [];
+    choose(selectOffering("globe"), "globe");
     await settle();
-    const svg = screen.getByRole("img", { name: "Map preview" });
-    expect(svg.querySelectorAll("polygon")).toHaveLength(0);
-    expect(svg.querySelectorAll("circle")).toHaveLength(18);
-    expect(svg.querySelectorAll("line").length).toBeGreaterThan(0);
-    expect(document.querySelector("canvas")).toBeTruthy();
-  });
-
-  it("keeps the last land preview up, dimmed, while the next one waits", async () => {
-    openForm();
-    choose(selectOffering("territories"), "territories");
-    await settle();
-    const frame = () =>
-      screen.getByRole("img", { name: "Map preview" }).parentElement
-        ?.parentElement;
-    expect(frame()?.className).not.toContain("opacity-50");
-
-    fireEvent.change(screen.getByLabelText("Map seed"), {
-      target: { value: "7" },
-    });
-    expect(frame()?.className).toContain("opacity-50");
-    expect(screen.getByRole("status")).toBeTruthy();
-
-    await settle();
-    expect(frame()?.className).not.toContain("opacity-50");
+    expect(builds().at(-1)).toMatchObject({ projection: "globe" });
   });
 });
 
-describe("Conquest generate form: creating a map", () => {
+describe("New operation, generated conquest: Begin and a preview that is behind", () => {
+  it("is off until the land preview matches the options, so the faction and picture are the ones shown", async () => {
+    openForm();
+    choose(selectOffering("territories"), "cities");
+    await settle();
+    const begin = () =>
+      screen.getByRole("button", {
+        name: /Begin conquest|Building the map/,
+      }) as HTMLButtonElement;
+    expect(begin().textContent).toContain("Begin conquest");
+    expect(begin().disabled).toBe(false);
+
+    // A change leaves the old preview up for a moment. Begin waits for the new.
+    choose(selectOffering("3"), "3");
+    expect(begin().textContent).toContain("Building the map");
+    expect(begin().disabled).toBe(true);
+    fireEvent.click(begin());
+    expect(h.saved).toHaveLength(0);
+
+    await settle();
+    expect(begin().textContent).toContain("Begin conquest");
+    expect(begin().disabled).toBe(false);
+  });
+});
+
+describe("New operation, generated conquest: beginning", () => {
   for (const style of ["galaxy", "theatre", "cities", "territories"]) {
     it(`saves a ${style} map as the map the preview showed`, async () => {
       openForm();
@@ -489,9 +520,10 @@ describe("Conquest generate form: creating a map", () => {
         target: { value: "31" },
       });
       await settle();
+      const shown = builds().at(-1);
       vi.useRealTimers();
       await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: "Create map" }));
+        fireEvent.click(screen.getByRole("button", { name: "Begin conquest" }));
       });
 
       expect(h.saved).toHaveLength(1);
@@ -503,29 +535,27 @@ describe("Conquest generate form: creating a map", () => {
         style === "cities" || style === "territories",
       );
       expect(doc.nodes).toHaveLength(18);
-      // Same style and seed as the last preview, under the saved id.
-      const created = h.generated.filter((g) => g.id === h.saved[0].id);
-      expect(created).toEqual([{ id: h.saved[0].id, skin: style, seed: 31 }]);
-      expect(previewBuilds().at(-1)).toEqual({
-        id: "preview",
-        skin: style,
-        seed: 31,
-      });
+      // The preview was built under the id the map is saved under, because a
+      // galaxy map's colours come from it.
+      expect(shown).toEqual({ id: h.saved[0].id, skin: style, seed: 31 });
     });
   }
 });
 
-describe("Conquest generate form: the world (issue #5950)", () => {
+describe("New operation, generated conquest: the world (issue #5950)", () => {
   const worldSelect = () => selectOffering("globe");
   const create = async () => {
+    // Begin waits for a preview that matches the options.
+    await settle();
+    const before = builds().length;
     vi.useRealTimers();
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Create map" }));
+      fireEvent.click(screen.getByRole("button", { name: "Begin conquest" }));
     });
     expect(h.saved).toHaveLength(1);
     return {
       doc: JSON.parse(h.saved[0].json),
-      options: h.generated.filter((g) => g.id === h.saved[0].id),
+      options: builds().slice(before),
     };
   };
 
@@ -571,16 +601,5 @@ describe("Conquest generate form: the world (issue #5950)", () => {
     choose(selectOffering("territories"), "theatre");
     const { options } = await create();
     expect(options[0]).not.toHaveProperty("projection");
-  });
-
-  it("does not rebuild the 2D preview when the world changes", async () => {
-    openForm();
-    choose(selectOffering("territories"), "territories");
-    await settle();
-    h.generated = [];
-    choose(worldSelect(), "globe");
-    expect(screen.queryByRole("status")).toBeNull();
-    await settle();
-    expect(previewBuilds()).toHaveLength(0);
   });
 });

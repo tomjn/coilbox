@@ -175,11 +175,6 @@ vi.mock("../../conquest/pages/components/ConquestShare", () => ({
 vi.mock("../../runlite/pages/components/RunShare", () => ({
   RunChallengeShare: () => <div data-testid="share-run" />,
 }));
-vi.mock("../../conquest/pages/components/GenerateGalaxyForm", () => ({
-  GenerateGalaxyForm: ({ initialGameName }: { initialGameName?: string }) => (
-    <div data-testid="generate" data-game={initialGameName} />
-  ),
-}));
 vi.mock("../../conquest/pages/components/ConquestImportChallengeForm", () => ({
   ConquestImportChallengeForm: ({
     initialCode,
@@ -210,30 +205,12 @@ vi.mock("../../runlite/pages/components/ImportChallengeForm", () => ({
     </div>
   ),
 }));
-vi.mock("../../runlite/pages/components/RunSetupForm", () => ({
-  RunSetupForm: ({
-    initialGameName,
-    initialMapId,
-  }: {
-    initialGameName?: string;
-    initialMapId?: string;
-  }) => (
-    <div
-      data-testid="setup"
-      data-game={initialGameName}
-      data-map={initialMapId}
-    />
-  ),
-}));
 vi.mock("../../conquest/pages/components/ImportMapForm", () => ({
   ImportMapForm: ({ onOpenMap }: { onOpenMap: (id: string) => void }) => (
     <button type="button" onClick={() => onOpenMap("m9")}>
       Open map
     </button>
   ),
-}));
-vi.mock("../../conquest/mapEditor/NewMapForm", () => ({
-  NewMapForm: () => <div data-testid="new-map" />,
 }));
 
 import OperationsPage from "./OperationsPage";
@@ -349,10 +326,6 @@ const href = (name: string) =>
 const shelf = () => within(screen.getByRole("list", { name: "Operations" }));
 const card = (name: string | RegExp) => shelf().getByRole("button", { name });
 
-function openMenu(name: string | RegExp) {
-  fireEvent.keyDown(screen.getByRole("button", { name }), { key: "Enter" });
-}
-
 /** Press Import, then show the drawer it opened beside the page. */
 function openImport() {
   fireEvent.click(screen.getByRole("button", { name: "Import" }));
@@ -388,32 +361,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("when there is nothing to show", () => {
-  it("says what each mode is and offers New operation", () => {
+  it("says what each mode is and offers New operation, as a link to its page", () => {
     show();
     expect(stage().getByText("Hold the map. Take every capital.")).toBeTruthy();
     expect(stage().getByText("Cross it once. No way back.")).toBeTruthy();
-    expect(stage().getByRole("button", { name: "New operation" })).toBeTruthy();
-  });
-
-  it("offers New conquest, New warpath and Draw a map in the menu", () => {
-    show();
-    openMenu("New operation");
-    expect(screen.getByRole("menuitem", { name: "New conquest" })).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: "New warpath" })).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: "Draw a map" })).toBeTruthy();
-  });
-
-  it("opens the drawer each menu entry opened on the old pages", () => {
-    show();
-    openMenu("New operation");
-    fireEvent.click(screen.getByRole("menuitem", { name: "New conquest" }));
-    expect(h.drawers.at(-1)?.title).toBe("Generate a map");
-    openMenu("New operation");
-    fireEvent.click(screen.getByRole("menuitem", { name: "New warpath" }));
-    expect(h.drawers.at(-1)?.title).toBe("New warpath");
-    openMenu("New operation");
-    fireEvent.click(screen.getByRole("menuitem", { name: "Draw a map" }));
-    expect(h.drawers.at(-1)?.title).toBe("Custom map");
+    expect(href("New operation")).toBe("/operations/new");
   });
 
   it("says a game is needed when there is none", () => {
@@ -641,14 +593,11 @@ describe("the stage for a hand-made map", () => {
     ]);
   });
 
-  it("a map a run can cross also has Start warpath, which opens the setup on the map", () => {
+  it("a map a run can cross also has Start warpath, which opens New operation on the map", () => {
     h.maps = [handmade("m1", "Two Shores", { warpath: true })];
     show();
     expect(buttons()).toContain("Start warpath");
-    fireEvent.click(stage().getByRole("button", { name: "Start warpath" }));
-    expect(h.drawers.at(-1)?.title).toBe("New warpath");
-    render(<>{h.drawers.at(-1)?.content}</>);
-    expect(screen.getByTestId("setup").getAttribute("data-map")).toBe("m1");
+    expect(href("Start warpath")).toBe("/operations/new?map=m1&mode=warpath");
   });
 
   it("turns Start conquest off on a map with no enemy capital, and says why", () => {
@@ -673,13 +622,11 @@ describe("the stage for a hand-made map", () => {
     expect(stage().getByText("From the game")).toBeTruthy();
   });
 
-  it("with the map editor hidden there is no Edit map and no Draw a map", () => {
+  it("with the map editor hidden there is no Edit map", () => {
     h.hidden = new Set(["conquest.mapEditor"]);
     h.maps = [handmade("m1", "Two Shores")];
     show();
     expect(buttons()).not.toContain("Edit map");
-    openMenu("New operation");
-    expect(screen.queryByRole("menuitem", { name: "Draw a map" })).toBeNull();
   });
 });
 
@@ -801,7 +748,14 @@ describe("the filters", () => {
 
   it("shows everything under All", () => {
     show();
-    expect(titles()).toHaveLength(4);
+    expect(titles()).toHaveLength(3);
+  });
+
+  it("opens New operation from the first card, on the selected game", () => {
+    show();
+    expect(
+      shelf().getByRole("link", { name: "New operation" }).getAttribute("href"),
+    ).toBe("/operations/new?game=SF");
   });
 
   it("narrows to Conquest, Warpath and Your maps, and writes the mode", () => {
@@ -842,15 +796,12 @@ describe("a mode a distribution hides", () => {
       .getAllByRole("button")
       .map((b) => b.textContent);
 
-  it("Conquest hidden: no conquest cards, no chip, no New conquest", () => {
+  it("Conquest hidden: no conquest cards and no chip", () => {
     h.hidden = new Set(["conquest.list"]);
     show("/operations?mode=conquest");
     expect(stageTitle()).toBe("Kestrel Reach");
     expect(shelf().queryByRole("button", { name: /Alpha/ })).toBeNull();
     expect(chips()).toEqual(["All", "Your maps"]);
-    openMenu("New operation");
-    expect(screen.queryByRole("menuitem", { name: "New conquest" })).toBeNull();
-    expect(screen.getByRole("menuitem", { name: "New warpath" })).toBeTruthy();
   });
 
   it("Warpath hidden: the same for warpath", () => {
@@ -859,9 +810,6 @@ describe("a mode a distribution hides", () => {
     expect(stageTitle()).toBe("Alpha");
     expect(shelf().queryByRole("button", { name: /Kestrel/ })).toBeNull();
     expect(chips()).toEqual(["All", "Your maps"]);
-    openMenu("New operation");
-    expect(screen.getByRole("menuitem", { name: "New conquest" })).toBeTruthy();
-    expect(screen.queryByRole("menuitem", { name: "New warpath" })).toBeNull();
   });
 
   it("Conquest hidden: a hand-made map offers no Start conquest and no second faction line", () => {
@@ -924,28 +872,25 @@ describe("a mode a distribution hides", () => {
 });
 
 describe("the starts that land on the page", () => {
-  it("?game and mode=warpath opens New warpath with the game chosen", () => {
+  it("?game and mode=warpath replaces itself with New operation, keeping both", () => {
     show("/operations?game=BAR&mode=warpath");
-    expect(h.drawers.at(-1)?.title).toBe("New warpath");
-    render(<>{h.drawers.at(-1)?.content}</>);
-    expect(screen.getByTestId("setup").getAttribute("data-game")).toBe("BAR");
-    // The game is spent, and the filter stays.
-    expect(address()).toBe("/operations?mode=warpath");
-  });
-
-  it("?game and mode=conquest opens Generate a map with the game chosen", () => {
-    show("/operations?game=BAR&mode=conquest");
-    expect(h.drawers.at(-1)?.title).toBe("Generate a map");
-    render(<>{h.drawers.at(-1)?.content}</>);
-    expect(screen.getByTestId("generate").getAttribute("data-game")).toBe(
-      "BAR",
-    );
-  });
-
-  it("?game alone opens the New operation menu", () => {
-    show("/operations?game=BAR");
+    expect(address()).toBe("/operations/new?game=BAR&mode=warpath");
     expect(h.drawers).toHaveLength(0);
-    expect(screen.getByRole("menuitem", { name: "New conquest" })).toBeTruthy();
+  });
+
+  it("?game and mode=conquest goes on to New operation the same way", () => {
+    show("/operations?game=BAR&mode=conquest");
+    expect(address()).toBe("/operations/new?game=BAR&mode=conquest");
+  });
+
+  it("?game alone goes on to New operation with the game", () => {
+    show("/operations?game=BAR");
+    expect(address()).toBe("/operations/new?game=BAR");
+  });
+
+  it("drops a mode that is a filter, not a mode to start", () => {
+    show("/operations?game=BAR&mode=maps");
+    expect(address()).toBe("/operations/new?game=BAR");
   });
 
   it("?import opens the Import drawer with the code filled in and read", async () => {

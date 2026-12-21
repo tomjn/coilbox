@@ -288,7 +288,7 @@ export function decodeConquestChallenge(code: string) {
 /**
  * Resolve a decoded challenge's settings into full {@link GenerateOptions},
  * given the recipient's own installed content (maps and naming pools, the
- * same shape `GenerateGalaxyForm` already assembles).
+ * same shape `useConquestSetup` already assembles).
  *
  * SEAM FOR #387 (resolve missing content on import): this is where a
  * content-resolution step belongs — checking the challenge's `game.shortname`

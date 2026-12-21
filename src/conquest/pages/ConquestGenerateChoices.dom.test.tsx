@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * The Conquest "Generate a map" form opens on the style, shape, size and other
+ * The New operation page, on Generate a world, opens on the style, shape, size and other
  * choices it was last used with, as long as the form still offers them for
  * the game (issue #3638). The seed is not remembered. With nothing remembered
  * it opens on the defaults, as it always did.
@@ -35,6 +35,7 @@ const ALL_GAMES: Record<string, { shortname: string }> = {
 // value written by one form is read by the next, as in the app.
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
+  useDrawer: () => ({ open: vi.fn(), close: vi.fn() }),
   useSetting: (key: string, fallback: unknown) => [
     readStoredSetting(key, fallback),
     (next: unknown) => storage.set(key, JSON.stringify(next)),
@@ -59,50 +60,49 @@ vi.mock("@/components/OptionSelect", () => ({
     </select>
   ),
 }));
-// The shared game picker, as a button that names the game and a panel that lists
-// them. Its own layout is tested with it.
-vi.mock("../../play/pages/components/GamePickerButton", () => ({
-  GamePickerButton: ({
-    value,
-    onClick,
-  }: {
-    value: string;
-    onClick: () => void;
-  }) => (
-    <button type="button" data-testid="game-picker" onClick={onClick}>
-      {value}
-    </button>
-  ),
-}));
-vi.mock("../../play/pages/components/GamePickerPanel", () => ({
-  GamePickerPanel: ({
-    games,
-    onSelect,
-    onBack,
-  }: {
-    games: { name: string }[];
-    onSelect: (name: string) => void;
-    onBack: () => void;
-  }) => (
-    <div>
-      {games.map((g) => (
-        <button
-          key={g.name}
-          type="button"
-          onClick={() => {
-            onSelect(g.name);
-            onBack();
-          }}
-        >
-          Pick {g.name}
-        </button>
-      ))}
-    </div>
-  ),
-}));
 vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn() }));
+vi.mock("@/play/pages/components/GamePickerButton", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).gamePicker(),
+);
+// The backdrop reads the game's banner, which these tests are not about.
+vi.mock("@/campaign/pages/components/StageBackdrop", () => ({
+  StageBackdrop: () => null,
+}));
+vi.mock("@/operations/useOperationArt", () => ({
+  useGameArt: () => undefined,
+}));
+// The previews need WebGL, and the map editor form is not under test here.
+vi.mock(
+  "../../operations/pages/components/newOperation/ConquestPreview",
+  () => ({
+    ConquestPreview: () => null,
+  }),
+);
+vi.mock(
+  "../../operations/pages/components/newOperation/WarpathPreview",
+  () => ({
+    WarpathPreview: () => null,
+  }),
+);
+vi.mock("../mapEditor/NewMapForm", () => ({ NewMapForm: () => null }));
+vi.mock("@/campaign/pages/components/StartingUnits", () => ({
+  StartingUnits: () => null,
+}));
+vi.mock("../../runlite/runs", async () => {
+  const { emptyMeta } = await import("../../runlite/model");
+  return {
+    useRuns: () => ({ saveRun: vi.fn() }),
+    useRunMeta: () => ({ meta: emptyMeta, loading: false, error: null }),
+  };
+});
 vi.mock("../../content/config", () => ({
   useUnitsyncGameHeaders: () => ({ headers: new Map() }),
+  useUnitsyncGameInfo: () => ({ info: null, loading: false }),
+  useUnitsyncUnitDataset: () => ({
+    dataset: null,
+    status: "ok",
+    loading: false,
+  }),
   useUnitsyncScan: () => ({
     data: {
       games: h.installed.map((name) => ({
@@ -145,6 +145,7 @@ vi.mock("../mapStyle", async (orig) => {
 });
 vi.mock("../conquests", () => ({
   refreshGalaxies: vi.fn(),
+  useConquestState: () => ({ saveFor: vi.fn(async () => {}) }),
 }));
 vi.mock("../../profile/profile", async (orig) => ({
   ...(await orig<typeof import("../../profile/profile")>()),
@@ -170,7 +171,10 @@ vi.mock("../bindings", () => ({
   conquestDelete: vi.fn(),
   conquestSave: vi.fn(async () => {}),
 }));
-vi.mock("@/factions/logos", () => ({ useFactionLogo: () => null }));
+vi.mock("@/factions/logos", () => ({
+  useFactionLogo: () => null,
+  useFactionLogos: () => ({}),
+}));
 vi.mock("../useUnlocks", () => {
   return {
     useConquestUnlocks: () => ({ unlocks: h.unlocks, award: vi.fn() }),
@@ -183,19 +187,22 @@ import {
   memorySettingsStorage,
   readStoredSetting,
 } from "../../lib/storedSetting";
+import NewOperationPage from "../../operations/pages/NewOperationPage";
 import { conquestSave } from "../bindings";
 import { generateMap } from "../mapStyle";
-import { GenerateGalaxyForm } from "./components/GenerateGalaxyForm";
 
 let storage = memorySettingsStorage();
 
+/** The New operation page on a generated conquest, with More options open. */
 function openForm() {
   cleanup();
   render(
-    <MemoryRouter>
-      <GenerateGalaxyForm onCreated={() => {}} />
+    <MemoryRouter initialEntries={["/operations/new?mode=conquest"]}>
+      <NewOperationPage />
     </MemoryRouter>,
   );
+  fireEvent.click(screen.getByRole("button", { name: /Generate a world/ }));
+  fireEvent.click(screen.getByRole("button", { name: "More options" }));
 }
 
 /** The select that offers a value, the form's own way of naming a field. */
@@ -215,10 +222,21 @@ const pressed = (name: RegExp) =>
 const fogOn = () =>
   screen.getByRole("switch").getAttribute("aria-checked") === "true";
 
-/** Press Create map and read the document it saved. */
+/** Press Begin conquest and read the document it saved. */
 async function create() {
   vi.mocked(conquestSave).mockClear();
-  fireEvent.click(screen.getByRole("button", { name: "Create map" }));
+  // Begin waits for a preview that matches the options, which a land style
+  // builds once the page has been still for a moment.
+  await waitFor(() =>
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Begin conquest",
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(false),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Begin conquest" }));
   await waitFor(() => expect(conquestSave).toHaveBeenCalled());
   const json = vi.mocked(conquestSave).mock.calls[0][0].json;
   return JSON.parse(json).generated as Record<string, unknown>;

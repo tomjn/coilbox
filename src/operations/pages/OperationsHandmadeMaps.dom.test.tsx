@@ -179,15 +179,8 @@ vi.mock("@/components/GameIcon", () => ({
     <span data-testid="game-icon" data-name={name} />
   ),
 }));
-// The forms behind New operation are not under test here.
-vi.mock("../../conquest/pages/components/GenerateGalaxyForm", () => ({
-  GenerateGalaxyForm: () => null,
-}));
 vi.mock("../../conquest/mapEditor/NewMapForm", () => ({
   NewMapForm: () => null,
-}));
-vi.mock("../../runlite/pages/components/RunSetupForm", () => ({
-  RunSetupForm: () => null,
 }));
 vi.mock("../../runlite/pages/components/ImportChallengeForm", () => ({
   ImportChallengeForm: () => null,
@@ -240,10 +233,6 @@ const stage = () => within(stageEl());
 const stageTitle = () => screen.getByRole("heading", { level: 2 }).textContent;
 const shelf = () => within(screen.getByRole("list", { name: "Operations" }));
 const card = (name: string | RegExp) => shelf().getByRole("button", { name });
-
-function openMenu(name: string | RegExp) {
-  fireEvent.keyDown(screen.getByRole("button", { name }), { key: "Enter" });
-}
 
 /** Replace the page with the drawer it last opened, as the app shows it. */
 function showDrawer() {
@@ -663,7 +652,7 @@ describe("while the installed games are still searched", () => {
     h.maps = [];
     show();
     expect(screen.getByRole("status")).toBeTruthy();
-    expect(stage().getByRole("button", { name: "New operation" })).toBeTruthy();
+    expect(stage().getByRole("link", { name: "New operation" })).toBeTruthy();
   });
 
   it("drops the searching line once the search answers", () => {
@@ -674,7 +663,7 @@ describe("while the installed games are still searched", () => {
 });
 
 describe("the map editor on the Operations page", () => {
-  it("offers Edit map on an imported map only, and Draw a map", () => {
+  it("offers Edit map on an imported map only", () => {
     h.maps = [
       TWO_SHORES,
       {
@@ -705,17 +694,12 @@ describe("the map editor on the Operations page", () => {
     fireEvent.click(card(/^Carried One/));
     expect(stageTitle()).toBe("Carried One");
     expect(stage().queryByRole("link", { name: "Edit map" })).toBeNull();
-
-    openMenu("New operation");
-    expect(screen.getByRole("menuitem", { name: "Draw a map" })).toBeTruthy();
   });
 
-  it("offers neither Draw a map nor Edit map when the profile hides the editor", () => {
+  it("offers no Edit map when the profile hides the editor", () => {
     h.hidden = ["conquest.mapEditor"];
     show();
     expect(stageTitle()).toBe("Two Shores");
     expect(stage().queryByRole("link", { name: "Edit map" })).toBeNull();
-    openMenu("New operation");
-    expect(screen.queryByRole("menuitem", { name: "Draw a map" })).toBeNull();
   });
 });

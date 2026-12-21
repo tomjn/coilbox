@@ -209,15 +209,8 @@ vi.mock("../useOperationArt", () => ({
 vi.mock("../../campaign/pages/components/StageBackdrop", () => ({
   StageBackdrop: () => null,
 }));
-// The forms behind New operation are not under test here.
-vi.mock("../../conquest/pages/components/GenerateGalaxyForm", () => ({
-  GenerateGalaxyForm: () => null,
-}));
 vi.mock("../../conquest/mapEditor/NewMapForm", () => ({
   NewMapForm: () => null,
-}));
-vi.mock("../../runlite/pages/components/RunSetupForm", () => ({
-  RunSetupForm: () => null,
 }));
 vi.mock("../../runlite/pages/components/ImportChallengeForm", () => ({
   ImportChallengeForm: () => null,

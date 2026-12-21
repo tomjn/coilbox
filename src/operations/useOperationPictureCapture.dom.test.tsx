@@ -2,6 +2,10 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GalaxyCapture } from "../conquest/galaxy3d/GalaxyView";
+import {
+  PICTURE_DRAW_WAIT_MS,
+  startOperationPicture,
+} from "./useOperationPictureCapture";
 
 const hoisted = vi.hoisted(() => ({
   files: new Map<string, string>(),
@@ -334,5 +338,76 @@ describe("discardOperationPictures", () => {
     expect(hoisted.remove).toHaveBeenCalledTimes(2);
     expect(hoisted.remove).toHaveBeenCalledWith({ key: "map:g1" });
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("startOperationPicture", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("keeps the picture it drew under the key it is given", async () => {
+    const keep = startOperationPicture(fakeCapture());
+    const kept = keep("conquest:new");
+    await vi.advanceTimersByTimeAsync(0);
+    await kept;
+    expect(hoisted.files.get("conquest:new")).toContain("stored-conquest:new");
+  });
+
+  it("waits for a save that is slow, because the save always settles", async () => {
+    let finish: () => void = () => {};
+    hoisted.save.mockImplementation(
+      ({ key }: { key: string }) =>
+        new Promise((resolve) => {
+          finish = () => {
+            hoisted.files.set(key, "data:image/jpeg;base64,late");
+            resolve({});
+          };
+        }),
+    );
+    const keep = startOperationPicture(fakeCapture());
+    let done = false;
+    void keep("warpath:new").then(() => {
+      done = true;
+    });
+    // The drawing is in hand and the save has begun, as it is in the app a
+    // moment after Begin is pressed.
+    await vi.waitFor(() => expect(hoisted.save).toHaveBeenCalledTimes(1), {
+      interval: 1,
+    });
+    await vi.advanceTimersByTimeAsync(PICTURE_DRAW_WAIT_MS * 3);
+    expect(done).toBe(false);
+    finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(done).toBe(true);
+    expect(hoisted.files.get("warpath:new")).toBe(
+      "data:image/jpeg;base64,late",
+    );
+  });
+
+  it("stops waiting for a drawing that never comes, and saves nothing", async () => {
+    const held = heldCapture();
+    const keep = startOperationPicture(held.capture);
+    let done = false;
+    void keep("conquest:new").then(() => {
+      done = true;
+    });
+    await vi.advanceTimersByTimeAsync(PICTURE_DRAW_WAIT_MS - 1);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(2);
+    expect(done).toBe(true);
+    expect(hoisted.save).not.toHaveBeenCalled();
+  });
+
+  it("logs a drawing that fails and saves nothing", async () => {
+    const capture = {
+      capture: vi.fn(async () => {
+        throw new Error("the map was closed");
+      }),
+    };
+    const kept = startOperationPicture(capture)("conquest:new");
+    await vi.advanceTimersByTimeAsync(0);
+    await kept;
+    expect(hoisted.save).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalled();
   });
 });

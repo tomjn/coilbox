@@ -1,16 +1,17 @@
 // @vitest-environment happy-dom
 
 /**
- * The Warpath setup form offers a hand-made map beside the generated styles
- * when the map is for the selected game and its author marked a start and a
- * goal (issue #3514). Beginning on one reads the map and generates the run
- * across it.
+ * New operation, on a warpath, offers a hand-made map under Play a map when the
+ * map is for the selected game and its author marked a start and a goal (issue
+ * #3514), and Generate a world beside it unless the game wants its own maps.
+ * Beginning on a map reads it and generates the run across it.
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { HandmadeMapSummary } from "../../../conquest/handmade/library";
-import { emptyMeta } from "../../model";
+import type { HandmadeMapSummary } from "../../conquest/handmade/library";
+import { emptyMeta } from "../model";
 
 const hoisted = vi.hoisted(() => ({
   maps: [] as unknown[],
@@ -40,19 +41,20 @@ const GAMES = [
 // The frame's settings need its provider. These tests never set a last game.
 vi.mock("@picoframe/frame", async (orig) => ({
   ...(await orig<typeof import("@picoframe/frame")>()),
+  useDrawer: () => ({ open: vi.fn(), close: vi.fn() }),
   useSetting: (_key: string, fallback: unknown) => [fallback, () => {}],
 }));
-vi.mock("../../runs", () => ({
+vi.mock("../runs", () => ({
   useRunMeta: () => ({ meta: emptyMeta, loading: false, error: null }),
   useRuns: () => ({ saveRun: hoisted.saveRun }),
 }));
-vi.mock("../../../play/config", () => ({
+vi.mock("../../play/config", () => ({
   usePreferredTarget: () => ({
     target: { enginePath: "/engine", dataDir: "/data" },
   }),
   useSkirmishAis: () => ({ ais: [] }),
 }));
-vi.mock("../../../content/config", () => ({
+vi.mock("../../content/config", () => ({
   useUnitsyncScan: () => ({
     data: {
       games: GAMES,
@@ -68,35 +70,18 @@ vi.mock("../../../content/config", () => ({
     loading: false,
   }),
 }));
-vi.mock("../../../content/branding", () => ({
+vi.mock("../../content/branding", () => ({
   resolveBranding: () => null,
   useBrandingCatalog: () => [],
 }));
-vi.mock("../../../content/mapEligibility", () => ({
+vi.mock("../../content/mapEligibility", () => ({
   useMapEligibility: () => ({ eligible: (maps: unknown[]) => maps }),
 }));
-vi.mock("../../../profile/profile", () => ({
+vi.mock("../../profile/profile", () => ({
   getGameMatcher: () => null,
   getProfile: () => hoisted.profile,
 }));
 vi.mock("@/factions/logos", () => ({ useFactionLogos: () => ({}) }));
-vi.mock("../../../play/pages/components/GameSelectCard", () => ({
-  GameSelectCard: ({
-    games,
-    onSelectGame,
-  }: {
-    games: { name: string }[];
-    onSelectGame: (name: string) => void;
-  }) => (
-    <div>
-      {games.map((g) => (
-        <button key={g.name} type="button" onClick={() => onSelectGame(g.name)}>
-          Pick {g.name}
-        </button>
-      ))}
-    </div>
-  ),
-}));
 // A native select stands in for the registry one, which needs a real layout.
 vi.mock("@/components/OptionSelect", () => ({
   OptionSelect: ({
@@ -117,7 +102,7 @@ vi.mock("@/components/OptionSelect", () => ({
     </select>
   ),
 }));
-vi.mock("../../../conquest/handmade/useHandmadeMaps", () => ({
+vi.mock("../../conquest/handmade/useHandmadeMaps", () => ({
   useHandmadeMaps: () => ({
     maps: hoisted.maps,
     unreadable: [],
@@ -130,24 +115,54 @@ vi.mock("../../../conquest/handmade/useHandmadeMaps", () => ({
     error: hoisted.listError,
   }),
 }));
-vi.mock("../../handmadeMap", () => ({ loadHandmadeRunMap: hoisted.loadMap }));
+vi.mock("../handmadeMap", () => ({ loadHandmadeRunMap: hoisted.loadMap }));
 // A generated style goes through `generateStyledRun`, which is the column run
 // for Galaxy and Theatre.
-vi.mock("../../mapRun", async (orig) => ({
-  ...(await orig<typeof import("../../mapRun")>()),
+vi.mock("../mapRun", async (orig) => ({
+  ...(await orig<typeof import("../mapRun")>()),
   generateMapRun: hoisted.generateMapRun,
   generateStyledRun: hoisted.generateRun,
 }));
 
-import { RunSetupForm } from "./RunSetupForm";
+vi.mock("@/play/pages/components/GamePickerButton", async () =>
+  (await import("../../operations/pages/newOperationTestStubs")).gamePicker(),
+);
+// The backdrop reads the game's banner, which these tests are not about.
+vi.mock("@/campaign/pages/components/StageBackdrop", () => ({
+  StageBackdrop: () => null,
+}));
+vi.mock("@/operations/useOperationArt", () => ({
+  useGameArt: () => undefined,
+}));
+// The previews need WebGL, and the forms of other sources are not under test.
+vi.mock(
+  "../../operations/pages/components/newOperation/ConquestPreview",
+  () => ({
+    ConquestPreview: () => null,
+  }),
+);
+vi.mock(
+  "../../operations/pages/components/newOperation/WarpathPreview",
+  () => ({
+    WarpathPreview: () => null,
+  }),
+);
+vi.mock("../../conquest/mapEditor/NewMapForm", () => ({
+  NewMapForm: () => null,
+}));
+vi.mock("@/campaign/pages/components/StartingUnits", () => ({
+  StartingUnits: () => null,
+}));
+vi.mock("../../conquest/conquests", () => ({
+  refreshGalaxies: vi.fn(),
+  useConquestState: () => ({ saveFor: vi.fn(async () => {}) }),
+}));
+vi.mock("../../conquest/useUnlocks", () => ({
+  useConquestUnlocks: () => ({ unlocks: {}, award: vi.fn() }),
+  useAwardFinishedConquest: () => {},
+}));
 
-/** The four generated styles, which every game is offered. */
-const GENERATED_STYLES = [
-  "Galaxy (starfield)",
-  "Theatre (flat chart)",
-  "Cities (roads across generated land)",
-  "Territories (provinces on generated land)",
-];
+import NewOperationPage from "../../operations/pages/NewOperationPage";
 
 const map = (change: Partial<HandmadeMapSummary>): HandmadeMapSummary => ({
   id: "two-shores",
@@ -160,15 +175,29 @@ const map = (change: Partial<HandmadeMapSummary>): HandmadeMapSummary => ({
   ...change,
 });
 
-const show = () => render(<RunSetupForm onStarted={hoisted.onStarted} />);
-const styles = () =>
-  [...screen.getByRole("combobox").querySelectorAll("option")].map(
-    (o) => o.textContent,
+/** The page on a warpath, and a stand-in for the run it opens. */
+const open = (url: string) =>
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <Routes>
+        <Route path="/operations/new" element={<NewOperationPage />} />
+        <Route
+          path="/operations/warpath/:runId"
+          element={<p>The run opened</p>}
+        />
+      </Routes>
+    </MemoryRouter>,
   );
-const pickStyle = (value: string) =>
-  fireEvent.change(screen.getByRole("combobox"), { target: { value } });
+const show = () => open("/operations/new?mode=warpath");
+const source = (name: RegExp) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+const hasSource = (name: RegExp) =>
+  screen.queryByRole("button", { name }) !== null;
+const pickMap = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Two Shores" }));
 const begin = () =>
   fireEvent.click(screen.getByRole("button", { name: /Begin warpath/ }));
+const opened = () => screen.findByText("The run opened");
 
 beforeEach(() => {
   localStorage.clear();
@@ -185,58 +214,73 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("RunSetupForm and hand-made maps", () => {
-  it("offers a map with markings for the selected game beside the styles", () => {
+describe("New operation, warpath and hand-made maps", () => {
+  it("offers a map with markings for the selected game under Play a map", () => {
     hoisted.maps = [map({})];
     show();
-    expect(styles()).toEqual([
-      ...GENERATED_STYLES,
-      "Two Shores (hand-made map)",
-    ]);
+    expect(hasSource(/Generate a world/)).toBe(true);
+    source(/Play a map/);
+    expect(screen.getByRole("button", { name: "Two Shores" })).toBeTruthy();
   });
 
   it("does not offer a map with no start and goal", () => {
     hoisted.maps = [map({ warpath: false })];
     show();
-    expect(styles()).toEqual(GENERATED_STYLES);
+    expect(hasSource(/Play a map/)).toBe(false);
   });
 
   it("does not offer a map made for another game", () => {
     hoisted.maps = [map({ game: { shortname: "BA" } })];
     show();
-    expect(styles()).toEqual(GENERATED_STYLES);
+    expect(hasSource(/Play a map/)).toBe(false);
   });
 
   it("follows the selected game, and drops a map picked for the last one", () => {
     hoisted.maps = [map({})];
     show();
-    pickStyle("handmade:two-shores");
+    source(/Play a map/);
+    pickMap();
     expect(screen.queryByText("Length")).toBeNull();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Pick Zero-K v1.14.10.1" }),
     );
-    expect(styles()).toEqual(GENERATED_STYLES);
+    expect(hasSource(/Play a map/)).toBe(false);
+    expect(screen.queryByRole("button", { name: "Two Shores" })).toBeNull();
+    source(/Generate a world/);
     expect(screen.getByText("Length")).toBeTruthy();
   });
 
   it("generates the run across the map it reads when one is picked", async () => {
     hoisted.maps = [map({})];
-    const source = { map: { id: "two-shores" }, startId: "a", goalId: "b" };
-    hoisted.loadMap.mockResolvedValue({ ok: true, source });
+    const read = { map: { id: "two-shores" }, startId: "a", goalId: "b" };
+    hoisted.loadMap.mockResolvedValue({ ok: true, source: read });
     show();
-    pickStyle("handmade:two-shores");
+    source(/Play a map/);
+    pickMap();
     begin();
 
-    await vi.waitFor(() => expect(hoisted.onStarted).toHaveBeenCalledTimes(1));
+    await opened();
     expect(hoisted.loadMap).toHaveBeenCalledWith("two-shores");
-    expect(hoisted.generateMapRun.mock.calls[0][0]).toMatchObject({
-      ...source,
+    const made = hoisted.generateMapRun.mock.calls.at(-1)?.[0];
+    expect(made).toMatchObject({
+      ...read,
       game: { shortname: "TG", pinnedName: "Test Game 1" },
       skin: "theatre",
     });
     expect(hoisted.saveRun.mock.calls[0][1]).toEqual({ kind: "map run" });
     expect(hoisted.generateRun).not.toHaveBeenCalled();
+  });
+
+  it("opens on the game of a map named in the address", () => {
+    hoisted.maps = [map({ game: { shortname: "ZK" } })];
+    open("/operations/new?map=two-shores&mode=warpath");
+    expect(
+      screen
+        .getByRole("button", { name: "Pick Zero-K v1.14.10.1" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(screen.getByRole("button", { name: "Two Shores" })).toBeTruthy();
   });
 
   it("starts nothing and gives the reason when the map cannot be read", async () => {
@@ -246,25 +290,27 @@ describe("RunSetupForm and hand-made maps", () => {
       message: 'No hand-made map with the id "two-shores" is installed.',
     });
     show();
-    pickStyle("handmade:two-shores");
+    source(/Play a map/);
+    pickMap();
     begin();
 
     await screen.findByText(
       /The warpath was not started\. No hand-made map with the id "two-shores" is installed\./,
     );
     expect(hoisted.saveRun).not.toHaveBeenCalled();
-    expect(hoisted.onStarted).not.toHaveBeenCalled();
+    expect(screen.queryByText("The run opened")).toBeNull();
   });
 
   it("offers no world for a hand-made map, which sets its own", () => {
     hoisted.maps = [map({})];
     show();
-    pickStyle("territories");
-    expect(screen.queryByText("World")).toBeTruthy();
-    // The style is the first of the selects a land style draws.
+    source(/Generate a world/);
     fireEvent.change(screen.getAllByRole("combobox")[0], {
-      target: { value: "handmade:two-shores" },
+      target: { value: "territories" },
     });
+    expect(screen.queryByText("World")).toBeTruthy();
+    source(/Play a map/);
+    pickMap();
     expect(screen.queryByText("World")).toBeNull();
     expect(screen.queryByText("Planet")).toBeNull();
   });
@@ -272,9 +318,10 @@ describe("RunSetupForm and hand-made maps", () => {
   it("still generates a column run for a generated style", async () => {
     hoisted.maps = [map({})];
     show();
+    source(/Generate a world/);
     begin();
 
-    await vi.waitFor(() => expect(hoisted.onStarted).toHaveBeenCalledTimes(1));
+    await opened();
     expect(hoisted.saveRun.mock.calls[0][1]).toEqual({ kind: "column run" });
     expect(hoisted.loadMap).not.toHaveBeenCalled();
   });
@@ -283,50 +330,53 @@ describe("RunSetupForm and hand-made maps", () => {
     hoisted.maps = [map({ source: "game", carriedBy: "Test Game 1" })];
     hoisted.onlyOwnMaps = ["Test Game 1"];
     show();
-    expect(styles()).toEqual(["Two Shores (hand-made map)"]);
+    expect(hasSource(/Generate a world/)).toBe(false);
+    source(/Play a map/);
+    pickMap();
     // A hand-made map decides the length, so it is the one picked.
     expect(screen.queryByText("Length")).toBeNull();
   });
 
-  it("still offers the styles to every other game", () => {
+  it("still offers Generate a world to every other game", () => {
     hoisted.maps = [map({ source: "game", carriedBy: "Test Game 1" })];
     hoisted.onlyOwnMaps = ["Test Game 1"];
     show();
     fireEvent.click(
       screen.getByRole("button", { name: "Pick Zero-K v1.14.10.1" }),
     );
-    expect(styles()).toEqual(GENERATED_STYLES);
+    expect(hasSource(/Generate a world/)).toBe(true);
   });
 
-  it("offers the styles when the game has no map with Warpath markings", () => {
+  it("offers Generate a world when the game has no map with Warpath markings", () => {
     hoisted.maps = [map({ source: "game", warpath: false })];
     hoisted.onlyOwnMaps = ["Test Game 1"];
     show();
-    expect(styles()).toEqual(GENERATED_STYLES);
+    expect(hasSource(/Generate a world/)).toBe(true);
   });
 
   it("offers only hand-made maps when the profile asks for that", () => {
     hoisted.maps = [map({ source: "bundled" })];
     hoisted.profile = { onlyOwnMaps: true };
     show();
-    expect(styles()).toEqual(["Two Shores (hand-made map)"]);
+    expect(hasSource(/Generate a world/)).toBe(false);
+    expect(hasSource(/Play a map/)).toBe(true);
   });
 
-  it("keeps the styles for a game with no map with markings, whatever the profile says", () => {
+  it("keeps Generate a world for a game with no map with markings, whatever the profile says", () => {
     hoisted.maps = [map({ source: "bundled", warpath: false })];
     hoisted.profile = { onlyOwnMaps: true };
     show();
-    expect(styles()).toEqual(GENERATED_STYLES);
+    expect(hasSource(/Generate a world/)).toBe(true);
   });
 
-  it("keeps the styles for a game the maps were not made for", () => {
+  it("keeps Generate a world for a game the maps were not made for", () => {
     hoisted.maps = [map({ source: "bundled" })];
     hoisted.profile = { onlyOwnMaps: true };
     show();
     fireEvent.click(
       screen.getByRole("button", { name: "Pick Zero-K v1.14.10.1" }),
     );
-    expect(styles()).toEqual(GENERATED_STYLES);
+    expect(hasSource(/Generate a world/)).toBe(true);
   });
 
   it("changes nothing when the profile key is absent, false or not a boolean", () => {
@@ -338,12 +388,12 @@ describe("RunSetupForm and hand-made maps", () => {
     ]) {
       hoisted.profile = profile;
       show();
-      expect(styles()).toContain("Galaxy (starfield)");
+      expect(hasSource(/Generate a world/)).toBe(true);
       cleanup();
     }
   });
 
-  it("begins a run on the game's own map with nothing picked", async () => {
+  it("begins a run on the game's own map once it is picked", async () => {
     hoisted.maps = [map({ source: "game", carriedBy: "Test Game 1" })];
     hoisted.onlyOwnMaps = ["Test Game 1"];
     hoisted.loadMap.mockResolvedValue({
@@ -351,8 +401,10 @@ describe("RunSetupForm and hand-made maps", () => {
       source: { map: { id: "two-shores" }, startId: "a", goalId: "b" },
     });
     show();
+    source(/Play a map/);
+    pickMap();
     begin();
-    await vi.waitFor(() => expect(hoisted.onStarted).toHaveBeenCalledTimes(1));
+    await opened();
     expect(hoisted.loadMap).toHaveBeenCalledWith("two-shores");
     expect(hoisted.generateRun).not.toHaveBeenCalled();
   });
