@@ -20,8 +20,13 @@ import { CommitField, parseNumber } from "./CommitField";
 import { TypeList } from "./ScatterFields";
 
 /** The scenery of the map, read again when what it was read from changes. */
-function useScenery(folder: string, map: string, fit: TaFit) {
-  const key = [folder, map, fit].join("\u0000");
+function useScenery(
+  folder: string,
+  map: string,
+  archive: string | null,
+  fit: TaFit,
+) {
+  const key = [folder, map, archive, fit].join("\u0000");
   const [read, setRead] = useState<{
     key: string;
     scenery?: TaScenery;
@@ -30,7 +35,7 @@ function useScenery(folder: string, map: string, fit: TaFit) {
   useEffect(() => {
     // An answer for a map or a fit the author has since changed is dropped.
     let live = true;
-    mcTaScenery({ folder, map, fit }).then(
+    mcTaScenery({ folder, map, archive, fit }).then(
       (scenery) => {
         if (live) setRead({ key, scenery });
       },
@@ -41,7 +46,7 @@ function useScenery(folder: string, map: string, fit: TaFit) {
     return () => {
       live = false;
     };
-  }, [folder, map, fit, key]);
+  }, [folder, map, archive, fit, key]);
   return read.key === key ? read : null;
 }
 
@@ -56,18 +61,20 @@ export type PlacedScenery = ReturnType<typeof placeScenery>;
 export function TaSceneryFields({
   folder,
   map,
+  archive,
   fit,
   disabled,
   onChange,
 }: {
   folder: string;
   map: string;
+  archive: string | null;
   fit: TaFit;
   disabled: boolean;
   onChange: (placed: PlacedScenery | null) => void;
 }) {
   const { t } = useLingui();
-  const read = useScenery(folder, map, fit);
+  const read = useScenery(folder, map, archive, fit);
   const game = useFeatureGame(true);
   const defs = useGameFeatures(game.gameName, undefined, game.gameName !== "");
   const gameUnits = useGameUnits(game.gameName);

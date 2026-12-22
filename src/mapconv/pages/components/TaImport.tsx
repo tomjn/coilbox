@@ -134,7 +134,7 @@ export function TaMapList({
 }: {
   folder: string;
   maps: ReturnType<typeof useTaMaps>;
-  selected: string;
+  selected: TaMap | null;
   onSelect: (map: TaMap) => void;
   disabled: boolean;
 }) {
@@ -169,7 +169,10 @@ export function TaMapList({
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!folder && (
           <p className={note}>
-            <Trans>Pick the folder Total Annihilation is installed in.</Trans>
+            <Trans>
+              Pick the folder Total Annihilation or TA: Kingdoms is installed
+              in.
+            </Trans>
           </p>
         )}
         {maps.loading && (
@@ -188,7 +191,9 @@ export function TaMapList({
         )}
         {maps.listing && count === 0 && (
           <p className={note}>
-            <Trans>There are no Total Annihilation maps in {folder}.</Trans>
+            <Trans>
+              There are no Total Annihilation or TA: Kingdoms maps in {folder}.
+            </Trans>
           </p>
         )}
         {count > 0 && found.length === 0 && (
@@ -211,17 +216,20 @@ export function TaMapList({
             const height = Number(m.height.toFixed(1));
             const players = m.players;
             const name = m.name;
+            // Two mission archives can hold the same path.
+            const chosen =
+              selected?.path === m.path && selected.archive === m.archive;
             return (
               <button
-                key={m.path}
+                key={`${m.archive}:${m.path}`}
                 type="button"
                 onClick={() => onSelect(m)}
                 disabled={disabled}
-                aria-pressed={m.path === selected}
+                aria-pressed={chosen}
                 className="flex flex-col overflow-hidden rounded-lg border border-border/50 bg-card text-left transition-colors hover:border-border hover:bg-accent/50 hover:shadow-md focus-visible:border-primary focus-visible:outline-none"
               >
                 <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-muted/40">
-                  {m.path === selected && (
+                  {chosen && (
                     <div
                       className="absolute right-2 top-2 z-10 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm ring-2 ring-background"
                       aria-hidden

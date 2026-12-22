@@ -100,13 +100,14 @@ export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
     info.extractorRadius = EXTRACTOR_RADIUS;
     info.maxMetal = made.metalmap === null ? SPOT_MAX_METAL : GROUND_MAX_METAL;
   }
-  // Type 1 of the type map is the void, which nothing can cross.
+  // Type 1 of the type map is ground nothing can cross: TA's space, or TA:K's
+  // cliffs.
   if (made.typemap !== null) {
     info.terrainRows = [
       {
         ...emptyTerrainRow,
         index: "1",
-        name: "Void",
+        name: made.kingdoms ? "Impassable" : "Void",
         tank: "0",
         kbot: "0",
         hover: "0",

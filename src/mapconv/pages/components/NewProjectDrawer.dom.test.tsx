@@ -88,6 +88,7 @@ vi.mock("./MapPreview3D", () => ({
 }));
 
 const imported = vi.fn(async (_args: unknown) => ({
+  kingdoms: false,
   folder: "/maps/Coast",
   texture: "/maps/Coast/texture.png",
   heightmap: "/maps/Coast/heightmap.png",
@@ -325,6 +326,7 @@ describe("NewProjectDrawer generated land", () => {
 describe("NewProjectDrawer Total Annihilation map", () => {
   const map = (name: string, more: Record<string, unknown> = {}) => ({
     path: `maps/${name}.tnt`,
+    archive: null as string | null,
     name,
     players: "2, 3",
     width: 8,
@@ -372,7 +374,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       />,
     );
     fireEvent.click(
-      screen.getByRole("radio", { name: "Total Annihilation map" }),
+      screen.getByRole("radio", { name: "Total Annihilation or TA: Kingdoms map" }),
     );
     return onCreated;
   }
@@ -399,7 +401,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     act(() => m.pickGameFolder("/empty"));
     expect(
       await screen.findByText(
-        "There are no Total Annihilation maps in /empty.",
+        "There are no Total Annihilation or TA: Kingdoms maps in /empty.",
       ),
     ).toBeTruthy();
   });
@@ -472,7 +474,34 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     );
   });
 
+  it("picks each of two maps with one path in different archives", async () => {
+    m.maps["/ta"] = ["one", "two"].map((name) =>
+      map(name, { path: "maps/same.tnt", archive: `${name}.kmp` }),
+    );
+    imported.mockResolvedValueOnce({
+      ...(await imported(null)),
+      kingdoms: true,
+    });
+    imported.mockClear();
+    const onCreated = openTa();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.click(await tile("one"));
+    fireEvent.click(await tile("two"));
+    expect((await tile("one")).getAttribute("aria-pressed")).toBe("false");
+    expect((await tile("two")).getAttribute("aria-pressed")).toBe("true");
+    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(imported).toHaveBeenCalledWith(
+      expect.objectContaining({ map: "maps/same.tnt", archive: "two.kmp" }),
+    );
+    expect(onCreated.mock.calls[0][0].mapinfo.description).toBe(
+      "Weak tides. Based on a TA: Kingdoms map.",
+    );
+  });
+
   const places = {
+    kingdoms: false,
     folder: "/maps/Coast",
     texture: "/maps/Coast/texture.png",
     heightmap: "/maps/Coast/heightmap.png",

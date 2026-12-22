@@ -1911,8 +1911,8 @@ async fn mc_create_generated_project(
     }
 }
 
-/// `mc_list_ta_maps` lists the maps of the Total Annihilation folder `folder`
-/// (#6437), with their minimaps in the thumbnail cache.
+/// `mc_list_ta_maps` lists the maps of the Total Annihilation or TA: Kingdoms
+/// folder `folder` (#6437, #6441), with their minimaps in the thumbnail cache.
 #[tauri::command]
 async fn mc_list_ta_maps<R: Runtime>(app: AppHandle<R>, folder: String) -> CliResult {
     let cache = thumb_cache_dir(&app);
@@ -1931,9 +1931,14 @@ async fn mc_list_ta_maps<R: Runtime>(app: AppHandle<R>, folder: String) -> CliRe
 /// Annihilation map (#6439), placed as `mc_import_ta_map` with the same `fit`
 /// would place them.
 #[tauri::command]
-async fn mc_ta_scenery(folder: String, map: String, fit: ta_fit::Fit) -> CliResult {
+async fn mc_ta_scenery(
+    folder: String,
+    map: String,
+    archive: Option<String>,
+    fit: ta_fit::Fit,
+) -> CliResult {
     match tauri::async_runtime::spawn_blocking(move || {
-        ta_import::scenery(Path::new(&folder), &map, fit)
+        ta_import::scenery(Path::new(&folder), &map, archive.as_deref(), fit)
     })
     .await
     {
@@ -1943,9 +1948,10 @@ async fn mc_ta_scenery(folder: String, map: String, fit: ta_fit::Fit) -> CliResu
     }
 }
 
-/// `mc_import_ta_map` starts a map from one in a Total Annihilation folder
-/// (#6437): it makes `<parent>/<name>` and writes the map's corrected ground
-/// into it. `map` is a path `mc_list_ta_maps` gave.
+/// `mc_import_ta_map` starts a map from one in a Total Annihilation or TA:
+/// Kingdoms folder (#6437, #6441): it makes `<parent>/<name>` and writes the
+/// map's corrected ground into it. `map` and `archive` are a map's `path` and
+/// `archive` as `mc_list_ta_maps` gave them.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_import_ta_map(
@@ -1953,6 +1959,7 @@ async fn mc_import_ta_map(
     name: String,
     folder: String,
     map: String,
+    archive: Option<String>,
     fit: ta_fit::Fit,
     on_progress: Channel<ta_import::Progress>,
 ) -> CliResult {
@@ -1965,6 +1972,7 @@ async fn mc_import_ta_map(
             &name,
             Path::new(&folder),
             &map,
+            archive.as_deref(),
             fit,
             &|p| {
                 let _ = on_progress.send(p);

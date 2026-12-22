@@ -34882,8 +34882,8 @@ msgid "Pick a target"
 msgstr "Pick a target"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "Pick a Total Annihilation map, name it and pick where its folder goes."
-msgstr "Pick a Total Annihilation map, name it and pick where its folder goes."
+msgid "Pick a Total Annihilation or TA: Kingdoms map, name it and pick where its folder goes."
+msgstr "Pick a Total Annihilation or TA: Kingdoms map, name it and pick where its folder goes."
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/pages/components/UnitPicker.tsx
@@ -34951,8 +34951,8 @@ msgid "Pick on the map"
 msgstr "Pick on the map"
 
 #: src/mapconv/pages/components/TaImport.tsx
-msgid "Pick the folder Total Annihilation is installed in."
-msgstr "Pick the folder Total Annihilation is installed in."
+msgid "Pick the folder Total Annihilation or TA: Kingdoms is installed in."
+msgstr "Pick the folder Total Annihilation or TA: Kingdoms is installed in."
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 msgid "Pick the layouts to put in one file. Coilbox writes them into a game's own blueprints file, where the game's own widget reads them, or out to a file you can post for somebody else to open. A layout the file already holds under the same name replaces that entry where it stands, and the file is copied before anything is written to it."
@@ -47693,8 +47693,8 @@ msgid "There are no blueprints in this file that coilbox can read."
 msgstr "There are no blueprints in this file that coilbox can read."
 
 #: src/mapconv/pages/components/TaImport.tsx
-msgid "There are no Total Annihilation maps in {folder}."
-msgstr "There are no Total Annihilation maps in {folder}."
+msgid "There are no Total Annihilation or TA: Kingdoms maps in {folder}."
+msgstr "There are no Total Annihilation or TA: Kingdoms maps in {folder}."
 
 #: src/multiplayer/admin/BansSection.tsx
 msgid "There is no command to change a ban's reason or length. Lift it and ban again instead."
@@ -49750,8 +49750,8 @@ msgid "Total {total}"
 msgstr "Total {total}"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "Total Annihilation map"
-msgstr "Total Annihilation map"
+msgid "Total Annihilation or TA: Kingdoms map"
+msgstr "Total Annihilation or TA: Kingdoms map"
 
 #: src/lego/pages/components/WorthSection.tsx
 msgid "Total build time"
@@ -52837,8 +52837,8 @@ msgid "where to build it"
 msgstr "where to build it"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "where Total Annihilation is installed"
-msgstr "where Total Annihilation is installed"
+msgid "where Total Annihilation or TA: Kingdoms is installed"
+msgstr "where Total Annihilation or TA: Kingdoms is installed"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/replayEventLayers.ts
