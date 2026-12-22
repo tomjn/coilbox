@@ -1770,7 +1770,7 @@ mod tests {
         // and `sidecar` is a private module so this cannot be an integration
         // test in this crate either: `build_archive_*_args` would not be
         // reachable from outside it. Found the same way
-        // `tauri-plugin-coilbox-multiplayer`'s `agent_binary` finds a sidecar
+        // `coilbox-relay-client`'s `agent_binary` finds a sidecar
         // that lives in a different package: ordinary binaries sit in
         // `target/<profile>`, and test binaries in a folder below it.
         let worker = {

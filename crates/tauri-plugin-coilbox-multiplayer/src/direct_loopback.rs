@@ -1988,7 +1988,7 @@ fn a_relay_at(relayed: SocketAddr) -> crate::relay_host::RelayHost {
         engine_port: 8452,
         relayed,
         over_tls: false,
-        agent: Arc::new(crate::relay_agent::RelayAgent::driving(
+        agent: Arc::new(coilbox_relay_client::relay_agent::RelayAgent::driving(
             Nothing,
             Vec::new(),
             |_| {},

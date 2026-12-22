@@ -12,19 +12,11 @@ links = "tauri-plugin-coilbox-multiplayer"
 tauri-plugin = { version = "2", features = ["build"] }
 
 [dev-dependencies]
-# Paused time, so the test for the request timeout does not wait out the real
-# fifteen seconds.
+# Paused time, so the tests that wait on a leftover relay agent do not wait for
+# real.
 tokio = { version = "1", features = ["test-util"] }
-# A directory to write a relay agent's run file into that is not somebody's
-# real one.
+# Directories for run files and chat logs that are not somebody's real ones.
 tempfile = { workspace = true }
-# Minting the time limited credential that `tests/relayed_battle.rs` hands a
-# real coturn: the TURN REST API password is the base64 of an HMAC-SHA1 over
-# the username, and the username carries the expiry. Both of these are already
-# in `Cargo.lock` at these versions, `ring` under `stun` and `rustls` and
-# `base64` under `stun`, so neither adds a package to the tree.
-ring = "0.17"
-base64 = { workspace = true }
 # `tauri::test::mock_builder`, so the quit renewal can be driven through a real
 # `RunEvent::Exit` instead of being called by hand. `test` is an empty feature
 # list in tauri's manifest, so it adds no package to `Cargo.lock`, and asking
@@ -49,9 +41,8 @@ coilbox-zerok-protocol = { path = "../coilbox-zerok-protocol" }
 # The relay agent sidecar's control channel, shared with the sidecar itself so
 # a change to a message breaks both builds rather than one of them at runtime.
 coilbox-relay-protocol = { path = "../coilbox-relay-protocol" }
-# Spawning the relay agent, which is the one child that has to survive coilbox
-# closing, and asking the OS whether the one named in a run file is still
-# there.
+coilbox-relay-client = { path = "../coilbox-relay-client" }
+# Running PowerShell for the Windows Firewall rules without a console window.
 coilbox-proc = { path = "../coilbox-proc" }
 # The launcher plugin holds the engine coilbox started, and the relay sidecar
 # has to be told which process that is. Depended on for one function,

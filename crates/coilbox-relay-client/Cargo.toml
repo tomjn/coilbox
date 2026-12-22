@@ -1,0 +1,29 @@
+[package]
+name = "coilbox-relay-client"
+version = "0.0.0"
+description = "Coilbox's end of the relay agent sidecar: finding and starting it, its run file, and its control channel."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+# The relay agent sidecar's control channel, shared with the sidecar itself so
+# a change to a message breaks both builds rather than one of them at runtime.
+coilbox-relay-protocol = { path = "../coilbox-relay-protocol" }
+# Spawning the relay agent, which is the one child that has to survive coilbox
+# closing, and asking the OS whether the one named in a run file is still
+# there.
+coilbox-proc = { path = "../coilbox-proc" }
+
+[dev-dependencies]
+coilbox-lobby-protocol = { path = "../coilbox-lobby-protocol" }
+serde_json = { workspace = true }
+# A directory to write a relay agent's run file into that is not somebody's
+# real one.
+tempfile = { workspace = true }
+# Minting the time limited credential that `tests/relayed_battle.rs` hands a
+# real coturn: the TURN REST API password is the base64 of an HMAC-SHA1 over
+# the username, and the username carries the expiry. Both of these are already
+# in `Cargo.lock` at these versions, `ring` under `stun` and `rustls` and
+# `base64` under `stun`, so neither adds a package to the tree.
+ring = "0.17"
+base64 = { workspace = true }

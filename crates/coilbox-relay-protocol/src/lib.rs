@@ -541,7 +541,7 @@ pub fn carrying_path(run_file: &Path) -> PathBuf {
 /// How old a [`Carrying`] record may be before it is no news rather than news.
 ///
 /// Three of the sidecar's own reporting intervals, which is the same rule
-/// `STALE_AFTER` in `tauri-plugin-coilbox-multiplayer`'s `relay_agent` applies
+/// `STALE_AFTER` in `coilbox-relay-client`'s `relay_agent` applies
 /// to the figure that comes down the pipe, and it is derived from
 /// [`TRAFFIC_EVERY`] rather than picked. The sidecar rewrites this every
 /// interval whether or not anything moved, so one interval missed is a

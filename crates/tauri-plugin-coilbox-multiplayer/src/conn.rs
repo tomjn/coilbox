@@ -1383,7 +1383,11 @@ pub(crate) mod tests {
         put_a_relay_behind(
             &registry,
             &key,
-            crate::relay_agent::RelayAgent::driving(StillThere(quiet), written.clone(), |_| {}),
+            coilbox_relay_client::relay_agent::RelayAgent::driving(
+                StillThere(quiet),
+                written.clone(),
+                |_| {},
+            ),
         );
 
         lobby_says
@@ -2105,7 +2109,7 @@ pub(crate) mod tests {
 
     /// An agent that takes requests and never answers them, which is what the
     /// real one looks like while it is rebuilding a lost allocation.
-    fn silent_agent() -> crate::relay_agent::RelayAgent {
+    fn silent_agent() -> coilbox_relay_client::relay_agent::RelayAgent {
         struct NeverAnswers(std::sync::mpsc::Receiver<()>);
         impl std::io::Read for NeverAnswers {
             fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
@@ -2116,12 +2120,20 @@ pub(crate) mod tests {
         }
         let (held, quiet) = std::sync::mpsc::channel();
         std::mem::forget(held);
-        crate::relay_agent::RelayAgent::driving(NeverAnswers(quiet), Vec::new(), |_| {})
+        coilbox_relay_client::relay_agent::RelayAgent::driving(
+            NeverAnswers(quiet),
+            Vec::new(),
+            |_| {},
+        )
     }
 
     /// Put a relay behind a live connection, which is what `mp_open_battle` does
     /// once its allocation is open.
-    fn put_a_relay_behind(registry: &Registry, key: &str, agent: crate::relay_agent::RelayAgent) {
+    fn put_a_relay_behind(
+        registry: &Registry,
+        key: &str,
+        agent: coilbox_relay_client::relay_agent::RelayAgent,
+    ) {
         *lock_or_recover(
             &lock_or_recover(registry)
                 .get(key)

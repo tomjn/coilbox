@@ -22,10 +22,6 @@ mod dmlog;
 /// check.
 mod firewall;
 mod probe;
-/// Telling the relay agent sidecar which addresses may reach a relayed battle.
-/// Public because the seam it exposes is the one thing relay hosting cannot
-/// work without, and it is waiting on a lobby that can name a joiner's address.
-pub mod relay_agent;
 /// Hosting a battle through the relay: the credential, the sidecar, the wait
 /// for an allocation, and the address the battle is then advertised at. The
 /// join between everything else in this milestone.
@@ -33,10 +29,6 @@ pub mod relay_agent;
 /// Private, like [`turn`] and for the same reason: its entry point takes a
 /// [`Registry`].
 mod relay_host;
-/// Where the relay agent binary is, what to start it with, and how to tell
-/// whether one is already relaying a battle. Public for the same reason
-/// [`relay_agent`] is: it is half of the seam relay hosting is waiting on.
-pub mod relay_sidecar;
 /// The commands only a Tachyon server answers.
 mod tachyon_commands;
 mod tachyon_conn;
@@ -47,7 +39,7 @@ mod tachyon_debug;
 /// [`relay_agent`] exposes: issue #2017 asks here for what it starts a sidecar
 /// with.
 ///
-/// Private, unlike its two neighbours, because its seam takes a [`Registry`] and
+/// Private, unlike [`relay_agent`], because its seam takes a [`Registry`] and
 /// a public function taking one would make every type reachable through a
 /// connection part of this crate's public API.
 mod turn;
@@ -86,6 +78,7 @@ use coilbox_lobby_protocol::{
     LobbyState, LoginConfig, LoginMode, LoginPhase,
 };
 use coilbox_lobby_tls::{ConnectError, TlsMode};
+use coilbox_relay_client::{relay_agent, relay_sidecar};
 use coilbox_tachyon_client::tachyon_friends::FriendAction;
 use coilbox_tachyon_client::tachyon_messaging::Conversation;
 use coilbox_tachyon_client::tachyon_room::{RoomAction, VoteChoice};

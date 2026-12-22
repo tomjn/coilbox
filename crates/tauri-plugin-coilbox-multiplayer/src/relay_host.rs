@@ -4,8 +4,8 @@
 //! Everything the milestone before this built is a piece of this: the route
 //! decision in `src/direct/hostingRoute.ts` says a relay is what is left,
 //! [`crate::turn::credentials`] gets a credential to open one with,
-//! [`crate::relay_sidecar`] says where the sidecar is and what to run it with,
-//! and [`crate::relay_agent`] drives its control channel. None of them had a
+//! [`coilbox_relay_client::relay_sidecar`] says where the sidecar is and what to run it with,
+//! and [`coilbox_relay_client::relay_agent`] drives its control channel. None of them had a
 //! caller. This is the caller.
 //!
 //! ## The ordering, and why it is a type rather than a comment
@@ -81,16 +81,18 @@ use tokio::sync::watch;
 
 use crate::conn::{HostedRelay, Registry};
 use crate::lock_or_recover;
-use crate::relay_agent::{NotAllowed, NotStarted, RelayAgent, CLOSED_WITHOUT_A_REASON};
-use crate::relay_sidecar::{self, Battle};
 use crate::turn::{self, NoCredential};
+use coilbox_relay_client::relay_agent::{
+    NotAllowed, NotStarted, RelayAgent, CLOSED_WITHOUT_A_REASON,
+};
+use coilbox_relay_client::relay_sidecar::{self, Battle};
 
 /// How long to wait for the agent to open an allocation before deciding it is
 /// not going to.
 ///
 /// The agent retransmits its Allocate on the `turn` crate's own schedule and
 /// takes about 16 seconds to give up on a server that never answers, which
-/// `tauri-plugin-coilbox-multiplayer/tests/relayed_battle.rs` measured while
+/// `coilbox-relay-client/tests/relayed_battle.rs` measured while
 /// waiting for a coturn to come up. Anything shorter than that turns a relay
 /// that was about to report a real refusal into a coilbox timeout with nothing
 /// useful in it, so this has to outlast the agent's own patience rather than

@@ -307,7 +307,7 @@ fn held(turn: &HeldCredential) -> Option<TurnCredentials> {
 /// coilbox has sent a replacement since.
 ///
 /// Measured against a real coturn in
-/// `tauri-plugin-coilbox-multiplayer/tests/relayed_battle.rs`, where without
+/// `coilbox-relay-client/tests/relayed_battle.rs`, where without
 /// this the renewal never got used: the allocation that was already open is
 /// refreshed on the old credential, coturn answers that 401 once it has
 /// forgotten the session, and the agent stopped there rather than rebuilding on
@@ -822,7 +822,7 @@ mod tests {
     /// The rule that decides whether a refused credential ends the battle, which
     /// is the whole of issue #2092 inside this process.
     ///
-    /// The coturn test in `tauri-plugin-coilbox-multiplayer` measures it against
+    /// The coturn test in `coilbox-relay-client` measures it against
     /// a real server and is ignored, so this is the version CI runs. Getting it
     /// backwards costs a game either way: too eager and a battle ends on a
     /// credential that had already been replaced, too shy and it hangs on
