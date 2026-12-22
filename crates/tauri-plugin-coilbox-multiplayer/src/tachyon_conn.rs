@@ -2451,7 +2451,7 @@ mod tests {
         let old = lock_or_recover(&registry)
             .insert(
                 "alice@bar:443".to_string(),
-                crate::tests::a_connection_hosting_nothing(),
+                crate::hosting::tests::a_connection_hosting_nothing(),
             )
             .expect("the connection is registered");
         old.tx

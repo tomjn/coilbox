@@ -41,7 +41,7 @@
 //! So every way of not getting a battle stops the agent it started. There are
 //! two halves to that and they are in different places because they know
 //! different things. Here, [`waiting_on`] covers the allocation never opening.
-//! Above, `open_battle` covers the lobby refusing the battle after the
+//! In `hosting.rs`, `open_battle` covers the lobby refusing the battle after the
 //! allocation is up, using [`confirmed`] to hear the answer.
 //!
 //! Both are safe for the same reason, which is worth being precise about
@@ -332,7 +332,7 @@ impl Advertised {
 /// Get a credential, start the relay agent, and wait until it has an
 /// allocation.
 ///
-/// `run_file` comes from [`crate::run_file_path`] rather than being
+/// `run_file` comes from [`crate::hosting::run_file_path`] rather than being
 /// worked out here, so the one part that needs an app handle stays in the
 /// command.
 ///
@@ -495,7 +495,7 @@ fn rebuilt_at(
 /// many of the ways to let go of one happen together: the host leaving the
 /// battle, hosting another over it, or the connection ending.
 ///
-/// Not a `stop`, for the reason `forget_relay` gives in `lib.rs`: a game already
+/// Not a `stop`, for the reason [`crate::hosting::forget_relay`] gives: a game already
 /// running through the relay carries on, and the sidecar decides.
 pub(crate) fn release(relay: &HostedRelay) {
     let held = lock_or_recover(relay).take();

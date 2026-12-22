@@ -645,7 +645,7 @@ async fn a_connection_that_ends_leaves_a_newer_login_in_place() {
     let old = lock_or_recover(&client.registry)
         .insert(
             client.key.clone(),
-            crate::tests::a_connection_hosting_nothing(),
+            crate::hosting::tests::a_connection_hosting_nothing(),
         )
         .expect("the connection is registered");
     old.tx

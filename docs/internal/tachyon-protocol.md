@@ -297,7 +297,7 @@ Going surface by surface through coilbox as it stands.
 - `src/multiplayer/bindings.ts` state types, the `mpSnapshot` calls, and the replace-whole-state `snapshot` action in `src/multiplayer/store.tsx`.
 - The four nav gating hooks, `useMpRevealed`, `useMpDisconnected`, `useMpInBattle`, and `useBattleRoomLabel`.
 - The seven consumers outside `src/multiplayer`, including `home/continue.ts`, `ResumeRail`, `Greeting`, and `AutojoinChannels`. The last of these degrades to a no-op on a Tachyon connection because there are no channels to auto-join.
-- `battle_to_host_config` in `crates/tauri-plugin-coilbox-multiplayer/src/lib.rs` and everything downstream of `BattleConfig`. It reads `LobbyState`, not the wire, so it works for a Tachyon battle as long as the state is populated. Its wire-id renumbering and its 0..200 to 0..1 start-rect conversion are TASServer-shaped, so a Tachyon path needs its own mapping into the same `BattleConfig`.
+- `battle_to_host_config` in `crates/tauri-plugin-coilbox-multiplayer/src/battle_config.rs` and everything downstream of `BattleConfig`. It reads `LobbyState`, not the wire, so it works for a Tachyon battle as long as the state is populated. Its wire-id renumbering and its 0..200 to 0..1 start-rect conversion are TASServer-shaped, so a Tachyon path needs its own mapping into the same `BattleConfig`.
 - The 34 vitest files and 461 pure-function cases.
 - `tests/login_transcript.rs` and the transcript testing pattern. Tachyon gets its own transcript test in the same shape, feeding recorded JSON frames through parse and reduce and asserting the resulting `LobbyState`.
 
