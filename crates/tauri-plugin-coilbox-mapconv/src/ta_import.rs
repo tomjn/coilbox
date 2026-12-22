@@ -19,7 +19,7 @@ use serde::Serialize;
 use crate::project::{new_project_folder, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_place::{self, Point, Scenery, Spot, Weather};
-use crate::ta_water::{Sea, Water};
+use crate::ta_water::{self, Sea, Water};
 
 /// The widest or longest map coilbox makes, in map size units.
 const MAX_UNITS: u32 = 32;
@@ -456,6 +456,9 @@ pub fn import(
         write_texture(&texture, &mut ground, &fitted, &mut sea, &|done| {
             at(Stage::Ground, done)
         })?;
+        if sea.water().is_some_and(|water| water.lava) {
+            write_bar_lava(folder)?;
+        }
         let heightmap = folder.join("heightmap.png");
         write_heightmap(&heightmap, &ground, &fitted)?;
         let cells = |file: &str, bytes: Option<&Vec<u8>>| {
@@ -543,6 +546,13 @@ fn in_new_folder<T>(
     write(&folder).inspect_err(|_| {
         let _ = std::fs::remove_dir_all(&folder);
     })
+}
+
+fn write_bar_lava(folder: &Path) -> Result<(), String> {
+    let config = folder.join("mapconfig");
+    std::fs::create_dir_all(&config)
+        .and_then(|()| std::fs::write(config.join("lava.lua"), ta_water::BAR_LAVA))
+        .map_err(|e| format!("could not write mapconfig/lava.lua: {e}"))
 }
 
 fn write_texture(
@@ -636,6 +646,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::*;
+    use coilbox_springlua::SpringLua;
 
     const SEA: u32 = 75;
 
@@ -968,12 +979,32 @@ mod tests {
     }
 
     #[test]
+    fn a_lava_map_ships_the_file_that_stops_bar_drawing_acid() {
+        let dir = temp_dir("bar_lava");
+        let flat = tnt(40, |_, _| 0);
+        let made = with_ota(&dir, "lava", &flat, "lavaworld=1;");
+        let lava = SpringLua::new(made.folder)
+            .unwrap()
+            .include_value("mapconfig/lava.lua")
+            .unwrap();
+        // BAR's gadget fails as it starts without a tide.
+        assert_eq!(lava["tideRhythm"][0].as_array().map(Vec::len), Some(3));
+        assert_eq!(lava["level"].as_f64(), Some(1.0));
+        assert_eq!(lava["grow"].as_f64(), Some(0.0));
+        assert_eq!(lava["damage"].as_f64(), Some(0.0));
+
+        let acid = with_ota(&dir, "acid", &flat, "waterdoesdamage=1;\nwaterdamage=6;");
+        assert!(!acid.folder.join("mapconfig/lava.lua").exists());
+    }
+
+    #[test]
     fn a_map_with_nothing_under_the_sea_keeps_its_art() {
         let dir = temp_dir("above");
         let high = tnt(40, |_, _| 200);
         let drained = with_ota(&dir, "dry", &drained(high.clone()), "");
         let made = with_ota(&dir, "high", &high, "lavaworld=1;");
         assert_eq!(made.water, None);
+        assert!(!made.folder.join("mapconfig/lava.lua").exists());
         assert_eq!(texture(&made), texture(&drained));
     }
 
