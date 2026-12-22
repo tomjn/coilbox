@@ -11,10 +11,10 @@ use tauri::State;
 
 use crate::conn::{Registry, TachyonAction};
 use crate::tachyon_action;
-use crate::tachyon_auth;
-use crate::tachyon_matchmaking::MatchmakingAction;
-use crate::tachyon_parties::PartyAction;
-use crate::tachyon_room::{NewLobby, RoomAction};
+use coilbox_tachyon_client::tachyon_auth;
+use coilbox_tachyon_client::tachyon_matchmaking::MatchmakingAction;
+use coilbox_tachyon_client::tachyon_parties::PartyAction;
+use coilbox_tachyon_client::tachyon_room::{NewLobby, RoomAction};
 
 /// `mp_tachyon_sign_in`: run the OAuth browser sign-in against a Tachyon server and
 /// keep the result.

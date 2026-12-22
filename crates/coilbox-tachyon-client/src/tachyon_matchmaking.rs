@@ -59,7 +59,7 @@ use serde_json::{json, Value};
 /// The playlists are kept whole because a search request needs each queue's
 /// opaque version string, which is not worth showing anybody.
 #[derive(Debug)]
-pub(crate) struct Queues {
+pub struct Queues {
     playlists: Vec<Playlist>,
     searching: Vec<String>,
     found: Option<Found>,
@@ -103,7 +103,7 @@ pub enum MatchmakingAction {
 
 /// One Tachyon request the matchmaking screen asks for.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Request {
+pub struct Request {
     pub command: &'static str,
     pub data: Option<Value>,
     /// What it changes once the server has taken it, for the three requests
@@ -114,7 +114,7 @@ pub(crate) struct Request {
 
 /// What one of our own requests changes, applied when the server answers it.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) enum Effect {
+pub enum Effect {
     /// The queues we are now searching in.
     Searching(Vec<String>),
     /// We are searching in nothing, and any match found has gone with it.
@@ -129,7 +129,7 @@ pub(crate) enum Effect {
 /// Apply a Tachyon message to the matchmaking state, returning the deltas
 /// produced. `now` is unix millis, which is what turns the countdown a found
 /// match carries into a deadline.
-pub(crate) fn reduce(
+pub fn reduce(
     queues: &mut Queues,
     state: &mut LobbyState,
     msg: &TachyonMessage,
@@ -217,7 +217,7 @@ pub(crate) fn reduce(
 }
 
 /// Apply what one of our own requests did, now that the server has taken it.
-pub(crate) fn applied(queues: &mut Queues, state: &mut LobbyState, effect: &Effect) -> Vec<Delta> {
+pub fn applied(queues: &mut Queues, state: &mut LobbyState, effect: &Effect) -> Vec<Delta> {
     match effect {
         Effect::Searching(ids) => queues.searching = ids.clone(),
         Effect::Stopped => {
@@ -236,7 +236,7 @@ pub(crate) fn applied(queues: &mut Queues, state: &mut LobbyState, effect: &Effe
 
 /// The Tachyon request one matchmaking control comes to, or the sentence to put
 /// in front of the user when it cannot be sent.
-pub(crate) fn request_for(queues: &Queues, action: &MatchmakingAction) -> Result<Request, String> {
+pub fn request_for(queues: &Queues, action: &MatchmakingAction) -> Result<Request, String> {
     match action {
         // The answer carries the queues, so there is nothing to apply on top of
         // it.

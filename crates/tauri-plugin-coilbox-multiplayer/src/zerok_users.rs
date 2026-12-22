@@ -1,7 +1,7 @@
 //! Folding Zero-K's player directory into [`LobbyState::users`], and who is in
 //! which battle.
 //!
-//! The Zero-K counterpart of [`crate::tachyon_users`], and pure in the same way:
+//! The Zero-K counterpart of [`coilbox_tachyon_client::tachyon_users`], and pure in the same way:
 //! a message and a state go in, the state is updated and the [`Delta`]s that
 //! moved come out.
 //!

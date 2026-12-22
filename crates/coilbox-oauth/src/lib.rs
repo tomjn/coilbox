@@ -9,7 +9,7 @@
 //! What is here is what both services do the same way. What each does differently
 //! stays with the service: how it describes its endpoints, what goes on the
 //! authorization URL, and what the token request looks like. Today that is
-//! `tachyon_auth` in the multiplayer plugin and `auth` in the hub plugin.
+//! `tachyon_auth` in `coilbox-tachyon-client` and `auth` in the hub plugin.
 //!
 //! Four rules shape the code.
 //!

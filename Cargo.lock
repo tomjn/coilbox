@@ -1076,6 +1076,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-tachyon-client"
+version = "0.0.0"
+dependencies = [
+ "coilbox-http",
+ "coilbox-lobby-protocol",
+ "coilbox-lobby-tls",
+ "coilbox-oauth",
+ "coilbox-tachyon-protocol",
+ "futures-util",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tauri-plugin-coilbox-play",
+ "tauri-plugin-opener",
+ "tokio",
+ "tokio-rustls",
+ "tokio-tungstenite 0.30.0",
+ "tokio-util",
+ "url",
+]
+
+[[package]]
 name = "coilbox-tachyon-protocol"
 version = "0.0.0"
 dependencies = [
@@ -6697,21 +6720,18 @@ name = "tauri-plugin-coilbox-multiplayer"
 version = "0.0.0"
 dependencies = [
  "base64 0.23.1",
- "coilbox-http",
  "coilbox-lobby-protocol",
  "coilbox-lobby-tls",
- "coilbox-oauth",
  "coilbox-portable",
  "coilbox-proc",
  "coilbox-relay-protocol",
+ "coilbox-tachyon-client",
  "coilbox-tachyon-protocol",
  "coilbox-ui-error",
  "coilbox-zerok-protocol",
  "futures-util",
  "picoframe-core",
- "reqwest",
  "ring",
- "rustls",
  "serde",
  "serde_json",
  "socket2",
@@ -6722,10 +6742,8 @@ dependencies = [
  "tauri-plugin-opener",
  "tempfile",
  "tokio",
- "tokio-rustls",
  "tokio-tungstenite 0.30.0",
  "tokio-util",
- "url",
 ]
 
 [[package]]

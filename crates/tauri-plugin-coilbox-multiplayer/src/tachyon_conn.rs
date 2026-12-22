@@ -14,15 +14,15 @@
 //! which emits them while it is still getting a token and opening the socket.
 //!
 //! The state carries users, the battle list and the lobby we are in. Every frame
-//! the correlator hands up is folded through [`crate::tachyon_users`], which
-//! populates `users` and `my_username`, through [`crate::tachyon_lobbies`],
-//! which populates `battles`, and through [`crate::tachyon_room`], which
+//! the correlator hands up is folded through [`coilbox_tachyon_client::tachyon_users`], which
+//! populates `users` and `my_username`, through [`coilbox_tachyon_client::tachyon_lobbies`],
+//! which populates `battles`, and through [`coilbox_tachyon_client::tachyon_room`], which
 //! populates `current_battle` and the joined lobby's detail, and through
-//! [`crate::tachyon_messaging`], which populates the direct message threads and
-//! the joined lobby's chat, and through [`crate::tachyon_friends`], which
+//! [`coilbox_tachyon_client::tachyon_messaging`], which populates the direct message threads and
+//! the joined lobby's chat, and through [`coilbox_tachyon_client::tachyon_friends`], which
 //! populates the friends and the pending friend requests, and through
-//! [`crate::tachyon_parties`], which populates the party we are in and the
-//! invitations to one, and through [`crate::tachyon_matchmaking`], which
+//! [`coilbox_tachyon_client::tachyon_parties`], which populates the party we are in and the
+//! invitations to one, and through [`coilbox_tachyon_client::tachyon_matchmaking`], which
 //! populates the queues, the search and the match the server has found.
 //!
 //! Every queued action other than a shutdown and the lobby ones is a
@@ -45,10 +45,12 @@ use crate::conn::{
     ServerConn, StartedBattle, TachyonAction, TachyonHandle,
 };
 use crate::lock_or_recover;
-use crate::tachyon_messaging::Conversation;
-use crate::tachyon_rpc::{spawn as spawn_rpc, Handlers, RequestError, TachyonClient};
-use crate::tachyon_ws::{TachyonSocket, WsError};
-use crate::{
+use coilbox_tachyon_client::tachyon_messaging::Conversation;
+use coilbox_tachyon_client::tachyon_rpc::{
+    spawn as spawn_rpc, Handlers, RequestError, TachyonClient,
+};
+use coilbox_tachyon_client::tachyon_ws::{TachyonSocket, WsError};
+use coilbox_tachyon_client::{
     tachyon_friends, tachyon_lobbies, tachyon_matchmaking, tachyon_messaging, tachyon_parties,
     tachyon_room, tachyon_users,
 };
@@ -1126,7 +1128,7 @@ mod tests {
             let on_upgrade = |_req: &ServerRequest, mut res: ServerResponse| {
                 res.headers_mut().insert(
                     "Sec-WebSocket-Protocol",
-                    HeaderValue::from_static(crate::tachyon_ws::SUBPROTOCOL),
+                    HeaderValue::from_static(coilbox_tachyon_client::tachyon_ws::SUBPROTOCOL),
                 );
                 Ok::<_, ErrorResponse>(res)
             };
@@ -1205,7 +1207,7 @@ mod tests {
         url: &str,
         markers: TachyonMarkers,
     ) -> mpsc::UnboundedReceiver<Value> {
-        let socket = crate::tachyon_ws::connect(
+        let socket = coilbox_tachyon_client::tachyon_ws::connect(
             url,
             "test-token",
             Duration::from_secs(5),
@@ -1373,7 +1375,7 @@ mod tests {
         );
     }
 
-    /// The reduction is tested a frame at a time in [`crate::tachyon_users`].
+    /// The reduction is tested a frame at a time in [`coilbox_tachyon_client::tachyon_users`].
     /// This is the wiring: a real frame off a real socket reaches the state, its
     /// delta reaches the frontend, and the ids it named are subscribed to.
     #[tokio::test]
@@ -1430,7 +1432,7 @@ mod tests {
         assert_eq!(state.users["alice"].user_id, "1");
     }
 
-    /// The reduction is tested a frame at a time in [`crate::tachyon_lobbies`].
+    /// The reduction is tested a frame at a time in [`coilbox_tachyon_client::tachyon_lobbies`].
     /// This is the wiring: the connection asks for the list, and the list it
     /// gets back reaches the state and the frontend.
     #[tokio::test]
@@ -1576,7 +1578,7 @@ mod tests {
             .id
     }
 
-    /// The reduction is tested a frame at a time in [`crate::tachyon_room`].
+    /// The reduction is tested a frame at a time in [`coilbox_tachyon_client::tachyon_room`].
     /// This is the wiring: a queued join reaches the server as `lobby/join`, its
     /// answer reaches the state, and the members it named by id alone are
     /// subscribed to.
@@ -1623,7 +1625,7 @@ mod tests {
         assert_eq!(frame["data"]["userIds"], json!(["1", "2"]));
     }
 
-    /// The request building is tested on its own in [`crate::tachyon_room`].
+    /// The request building is tested on its own in [`coilbox_tachyon_client::tachyon_room`].
     /// This is the wiring: a queued create reaches the server as `lobby/create`,
     /// and the lobby it answers with is the room we end up in.
     #[tokio::test]
@@ -1640,7 +1642,7 @@ mod tests {
 
         sender(&registry, "alice@bar:443")
             .send(Outbound::Tachyon(TachyonAction::CreateLobby(
-                crate::tachyon_room::NewLobby {
+                coilbox_tachyon_client::tachyon_room::NewLobby {
                     name: "Comet Catcher 8v8".into(),
                     map_name: "Comet Catcher Remake 1.8".into(),
                     ally_teams: 2,
@@ -1699,7 +1701,7 @@ mod tests {
 
         sender
             .send(Outbound::Tachyon(TachyonAction::Room(
-                crate::tachyon_room::RoomAction::StartBattle,
+                coilbox_tachyon_client::tachyon_room::RoomAction::StartBattle,
             )))
             .unwrap();
 
@@ -1866,15 +1868,17 @@ mod tests {
         // Alice sits on the first ally team, so ally 1 is a move.
         sender
             .send(Outbound::Tachyon(TachyonAction::Room(
-                crate::tachyon_room::RoomAction::OwnStatus(coilbox_lobby_protocol::BattleStatus {
-                    ready: true,
-                    team_id: 0,
-                    ally: 1,
-                    mode: true,
-                    handicap: 0,
-                    sync: 1,
-                    side: 0,
-                }),
+                coilbox_tachyon_client::tachyon_room::RoomAction::OwnStatus(
+                    coilbox_lobby_protocol::BattleStatus {
+                        ready: true,
+                        team_id: 0,
+                        ally: 1,
+                        mode: true,
+                        handicap: 0,
+                        sync: 1,
+                        side: 0,
+                    },
+                ),
             )))
             .unwrap();
 
@@ -1918,7 +1922,7 @@ mod tests {
     }
 
     /// The chat reduction is tested a frame at a time in
-    /// [`crate::tachyon_messaging`]. This is the wiring: a real message off a
+    /// [`coilbox_tachyon_client::tachyon_messaging`]. This is the wiring: a real message off a
     /// real socket reaches the thread, and the marker it carried is kept for the
     /// next connection to resume from.
     #[tokio::test]
@@ -2098,7 +2102,7 @@ mod tests {
         let mut rx = connect(&registry, "alice@bar:443", &url).await;
         wait_for(&mut rx, "phase").await;
 
-        let long = "a".repeat(crate::tachyon_messaging::MESSAGE_LIMIT + 1);
+        let long = "a".repeat(coilbox_tachyon_client::tachyon_messaging::MESSAGE_LIMIT + 1);
         sender(&registry, "alice@bar:443")
             .send(Outbound::Tachyon(TachyonAction::Say {
                 conversation: Conversation::Peer("bob".into()),
@@ -2116,7 +2120,7 @@ mod tests {
         );
     }
 
-    /// The reduction is tested a frame at a time in [`crate::tachyon_friends`].
+    /// The reduction is tested a frame at a time in [`coilbox_tachyon_client::tachyon_friends`].
     /// This is the wiring: `user/self` names a friend by id alone, the record
     /// that follows puts them in the list under their name, and removing them
     /// reaches the server and empties it again.
@@ -2182,7 +2186,7 @@ mod tests {
 
         sender(&registry, "alice@bar:443")
             .send(Outbound::Tachyon(TachyonAction::Friend(
-                crate::tachyon_friends::FriendAction::Remove("bob".into()),
+                coilbox_tachyon_client::tachyon_friends::FriendAction::Remove("bob".into()),
             )))
             .unwrap();
 
@@ -2198,7 +2202,7 @@ mod tests {
         }
     }
 
-    /// The fold is tested a frame at a time in [`crate::tachyon_matchmaking`].
+    /// The fold is tested a frame at a time in [`coilbox_tachyon_client::tachyon_matchmaking`].
     /// This is the wiring: the connection asks for the queues as it comes up,
     /// the answer reaches the state, and a search asked for by the screen
     /// reaches the server naming the version that answer carried.
@@ -2255,7 +2259,9 @@ mod tests {
 
         sender(&registry, "alice@bar:443")
             .send(Outbound::Tachyon(TachyonAction::Matchmaking(
-                crate::tachyon_matchmaking::MatchmakingAction::Search("1v1".into()),
+                coilbox_tachyon_client::tachyon_matchmaking::MatchmakingAction::Search(
+                    "1v1".into(),
+                ),
             )))
             .unwrap();
 
@@ -2470,7 +2476,7 @@ mod tests {
                     std::future::pending::<()>().await
                 })
                 .await;
-                crate::tachyon_ws::connect(
+                coilbox_tachyon_client::tachyon_ws::connect(
                     &url,
                     "test-token",
                     Duration::from_secs(5),

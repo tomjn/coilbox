@@ -42,11 +42,11 @@ use serde_json::{json, Value};
 /// The most characters `messaging/send` accepts, from the schema. A longer
 /// message is refused with `message_too_long`, so it is caught here instead and
 /// never leaves the machine.
-pub(crate) const MESSAGE_LIMIT: usize = 512;
+pub const MESSAGE_LIMIT: usize = 512;
 
 /// Which conversation a message belongs to.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) enum Conversation {
+pub enum Conversation {
     /// A direct message thread, under the key [`LobbyState::dms`] files it by.
     Peer(String),
     /// The lobby we are in, which is the battle room's chat.
@@ -55,7 +55,7 @@ pub(crate) enum Conversation {
 
 /// Why a message never left the machine.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum Refusal {
+pub enum Refusal {
     /// Longer than the schema allows.
     TooLong,
     /// Nobody we can name, so nobody we can address by id.
@@ -66,7 +66,7 @@ pub(crate) enum Refusal {
 
 impl Refusal {
     /// Why, in words the user can act on.
-    pub(crate) fn text(self) -> String {
+    pub fn text(self) -> String {
         match self {
             Self::TooLong => format!("It is longer than {MESSAGE_LIMIT} characters."),
             Self::UnknownPeer => {
@@ -79,7 +79,7 @@ impl Refusal {
 
 /// The `messaging/send` body one chat send comes to, or why it is not being
 /// sent at all.
-pub(crate) fn send_request(
+pub fn send_request(
     state: &LobbyState,
     conversation: &Conversation,
     text: &str,
@@ -108,7 +108,7 @@ pub(crate) fn send_request(
 /// The marker is opaque, so it is passed back exactly as the server gave it.
 /// Without one the subscription starts at the latest message rather than at the
 /// start of history, because a first connection has no gap to fill.
-pub(crate) fn subscribe_request(marker: Option<&str>) -> Value {
+pub fn subscribe_request(marker: Option<&str>) -> Value {
     match marker {
         Some(marker) => json!({ "since": { "type": "marker", "value": marker } }),
         None => json!({ "since": { "type": "latest" } }),
@@ -119,7 +119,7 @@ pub(crate) fn subscribe_request(marker: Option<&str>) -> Value {
 ///
 /// Messages that are not chat produce nothing, so the connection can hand every
 /// frame it receives to this.
-pub(crate) fn reduce(state: &mut LobbyState, msg: &TachyonMessage, now_ms: u64) -> Vec<Delta> {
+pub fn reduce(state: &mut LobbyState, msg: &TachyonMessage, now_ms: u64) -> Vec<Delta> {
     let TachyonMessage::MessagingReceivedEvent(event) = msg else {
         return vec![];
     };
@@ -180,7 +180,7 @@ pub(crate) fn reduce(state: &mut LobbyState, msg: &TachyonMessage, now_ms: u64) 
 
 /// The history marker a chat message carries, which is where a later connection
 /// asks the server to resume from.
-pub(crate) fn marker_of(msg: &TachyonMessage) -> Option<&str> {
+pub fn marker_of(msg: &TachyonMessage) -> Option<&str> {
     match msg {
         TachyonMessage::MessagingReceivedEvent(event) => Some(&event.data.marker),
         _ => None,
@@ -193,7 +193,7 @@ pub(crate) fn marker_of(msg: &TachyonMessage) -> Option<&str> {
 /// Direct messages only. A lobby's senders are its roster, which joining already
 /// subscribed to, and a subscription per lobby line would spend the connection's
 /// send budget asking for names we hold.
-pub(crate) fn sender_to_subscribe(state: &LobbyState, msg: &TachyonMessage) -> Option<String> {
+pub fn sender_to_subscribe(state: &LobbyState, msg: &TachyonMessage) -> Option<String> {
     let TachyonMessage::MessagingReceivedEvent(event) = msg else {
         return None;
     };
@@ -210,7 +210,7 @@ pub(crate) fn sender_to_subscribe(state: &LobbyState, msg: &TachyonMessage) -> O
 /// A thread only ever sits under an id while nothing can name that id, so a
 /// named thread and an id thread for one person cannot both be filling up. The
 /// id thread's lines are therefore the older ones and go in front.
-pub(crate) fn rename_threads(state: &mut LobbyState) -> Vec<Delta> {
+pub fn rename_threads(state: &mut LobbyState) -> Vec<Delta> {
     let keys: Vec<String> = state.dms.keys().cloned().collect();
     let mut deltas = Vec::new();
     for key in keys {
@@ -240,7 +240,7 @@ pub(crate) fn rename_threads(state: &mut LobbyState) -> Vec<Delta> {
 
 /// Put a message we sent into its conversation, now that the server has taken
 /// it.
-pub(crate) fn record_sent(
+pub fn record_sent(
     state: &mut LobbyState,
     conversation: &Conversation,
     text: &str,
@@ -284,7 +284,7 @@ pub(crate) fn record_sent(
 ///
 /// It goes where the message would have gone, rather than into a toast, because
 /// that is where the user is looking and where the gap in the conversation is.
-pub(crate) fn record_not_sent(
+pub fn record_not_sent(
     state: &mut LobbyState,
     conversation: &Conversation,
     text: &str,

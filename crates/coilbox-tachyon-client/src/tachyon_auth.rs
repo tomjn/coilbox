@@ -696,7 +696,7 @@ mod tests {
     /// rather than run in CI.
     ///
     /// ```text
-    /// cargo test -p tauri-plugin-coilbox-multiplayer live_discovery -- --ignored --nocapture
+    /// cargo test -p coilbox-tachyon-client live_discovery -- --ignored --nocapture
     /// ```
     #[tokio::test]
     #[ignore = "reaches the live server, so it cannot run in CI"]
@@ -716,7 +716,7 @@ mod tests {
     /// Run it with:
     ///
     /// ```text
-    /// cargo test -p tauri-plugin-coilbox-multiplayer live_sign_in -- --ignored --nocapture
+    /// cargo test -p coilbox-tachyon-client live_sign_in -- --ignored --nocapture
     /// ```
     #[tokio::test]
     #[ignore = "opens a browser and needs a real account, so it cannot run in CI"]

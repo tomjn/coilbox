@@ -129,7 +129,7 @@ const START_RECT_SCALE: f64 = 200.0;
 
 /// One Tachyon request a battle room control asks for.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Request {
+pub struct Request {
     pub command: &'static str,
     pub data: Option<Value>,
 }
@@ -139,7 +139,7 @@ pub(crate) struct Request {
 /// screen and a member by their username, because that is what the TASServer
 /// protocol they were built for uses. Tachyon names all three by a string the
 /// server assigned, so [`requests_for`] translates.
-pub(crate) enum RoomAction {
+pub enum RoomAction {
     /// Our own seat, as the room pushes it: the whole battle status with one
     /// field changed.
     OwnStatus(BattleStatus),
@@ -186,7 +186,7 @@ pub(crate) enum RoomAction {
 /// How a member votes, in the words `lobby/voteSubmit` uses.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
 #[serde(rename_all = "lowercase")]
-pub(crate) enum VoteChoice {
+pub enum VoteChoice {
     Yes,
     No,
     Abstain,
@@ -208,11 +208,7 @@ impl VoteChoice {
 /// Empty means there is nothing to ask for: we are in no lobby, the action
 /// names something the lobby does not have, or the seat already reads the way
 /// the control wants it.
-pub(crate) fn requests_for(
-    room: &Option<Room>,
-    state: &LobbyState,
-    action: &RoomAction,
-) -> Vec<Request> {
+pub fn requests_for(room: &Option<Room>, state: &LobbyState, action: &RoomAction) -> Vec<Request> {
     let Some(room) = room else {
         return vec![];
     };
@@ -270,7 +266,7 @@ pub(crate) fn requests_for(
 /// there are and how many players play on each. Each of those players gets a
 /// team of their own, which is what makes them separate commanders rather than
 /// people sharing one.
-pub(crate) struct NewLobby {
+pub struct NewLobby {
     pub name: String,
     pub map_name: String,
     pub ally_teams: u8,
@@ -284,7 +280,7 @@ pub(crate) struct NewLobby {
 /// a frame this builds is one the server can read whatever reached it. The game
 /// and the engine are not asked for, because `lobby/create` has nowhere to put
 /// them: the server picks both and reports them back on the lobby.
-pub(crate) fn create_request(lobby: &NewLobby) -> Request {
+pub fn create_request(lobby: &NewLobby) -> Request {
     let allies = lobby.ally_teams.max(MIN_ALLY_TEAMS);
     let per_team = lobby.players_per_team.max(1);
     let config: Vec<Value> = (0..allies)
@@ -454,7 +450,7 @@ fn one(request: Option<Request>) -> Vec<Request> {
 /// The only failure it can report is one of the four every command has. None of
 /// them means "I do not have the map", so a payload we understand is always
 /// taken.
-pub(crate) fn battle_start(
+pub fn battle_start(
     data: &Value,
     launch: &mpsc::UnboundedSender<types::PrivateBattle>,
 ) -> HandlerResult {
@@ -484,7 +480,7 @@ pub(crate) fn battle_start(
 /// does not, because which engine runs is chosen before the launch, from the
 /// lobby's own engine version. `map.springName` and `game.springName` do, and
 /// are carried, though a client script leaves both out.
-pub(crate) fn battle_config(private: &types::PrivateBattle) -> Value {
+pub fn battle_config(private: &types::PrivateBattle) -> Value {
     let cfg = BattleConfig {
         map_name: private.map.spring_name.clone(),
         game_type: private.game.spring_name.clone(),
@@ -518,13 +514,13 @@ fn port(value: f64) -> Option<u16> {
 ///
 /// A late joiner is not sent `battle/start` off the back of joining the lobby,
 /// so this is what tells the connection to ask for it with `lobby/joinBattle`.
-pub(crate) fn match_running(room: &Option<Room>) -> bool {
+pub fn match_running(room: &Option<Room>) -> bool {
     room.as_ref()
         .is_some_and(|room| room.details.current_battle.is_some())
 }
 
 /// The lobby we are in.
-pub(crate) struct Room {
+pub struct Room {
     /// The authoritative Tachyon-side lobby, patched in place.
     details: LobbyDetails,
     /// Whether we have asked to leave. A `lobby/left` that follows our own
@@ -537,11 +533,7 @@ pub(crate) struct Room {
 /// Every message ends in a projection, whether it touched the room or not,
 /// because the projection reads `users` as well as the lobby and a `user/updated`
 /// is what turns a member's id into their name.
-pub(crate) fn reduce(
-    room: &mut Option<Room>,
-    state: &mut LobbyState,
-    msg: &TachyonMessage,
-) -> Vec<Delta> {
+pub fn reduce(room: &mut Option<Room>, state: &mut LobbyState, msg: &TachyonMessage) -> Vec<Delta> {
     let mut deltas = match msg {
         TachyonMessage::LobbyJoinResponse(LobbyJoinResponse::Success { data, .. }) => {
             joined(room, state, data)
@@ -577,14 +569,14 @@ pub(crate) fn reduce(
 
 /// Note that we have asked to leave, so the `lobby/left` that may follow reads
 /// as our own doing.
-pub(crate) fn mark_leaving(room: &mut Option<Room>, leaving: bool) {
+pub fn mark_leaving(room: &mut Option<Room>, leaving: bool) {
     if let Some(room) = room {
         room.leaving = leaving;
     }
 }
 
 /// Take us out of the room, which is what our own `lobby/leave` succeeding does.
-pub(crate) fn left(room: &mut Option<Room>, state: &mut LobbyState) -> Vec<Delta> {
+pub fn left(room: &mut Option<Room>, state: &mut LobbyState) -> Vec<Delta> {
     let Some(room) = room.take() else {
         return vec![];
     };
@@ -617,7 +609,7 @@ pub(crate) fn left(room: &mut Option<Room>, state: &mut LobbyState) -> Vec<Delta
 /// one, so a long friends list and a full lobby together can still be refused. A
 /// refusal costs names rather than the connection: the members it covered stay
 /// filed under their ids.
-pub(crate) fn ids_to_subscribe(state: &LobbyState, room: &Option<Room>) -> Vec<String> {
+pub fn ids_to_subscribe(state: &LobbyState, room: &Option<Room>) -> Vec<String> {
     let Some(room) = room else {
         return vec![];
     };

@@ -1,6 +1,6 @@
 //! Folding Zero-K's battle stream into [`LobbyState::battles`].
 //!
-//! The Zero-K counterpart of [`crate::tachyon_lobbies`], and pure in the same
+//! The Zero-K counterpart of [`coilbox_tachyon_client::tachyon_lobbies`], and pure in the same
 //! way: a message and a state go in, the state is updated and the [`Delta`]s that
 //! moved come out. No socket, so it can be tested a message at a time.
 //!

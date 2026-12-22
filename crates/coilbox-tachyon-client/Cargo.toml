@@ -1,0 +1,33 @@
+[package]
+name = "coilbox-tachyon-client"
+version = "0.0.0"
+description = "The Tachyon lobby client below the live connection: the browser sign-in, the WebSocket, matching responses to requests, and folding each message into the lobby state."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+coilbox-lobby-protocol = { path = "../coilbox-lobby-protocol" }
+coilbox-lobby-tls = { path = "../coilbox-lobby-tls" }
+coilbox-tachyon-protocol = { path = "../coilbox-tachyon-protocol" }
+coilbox-oauth = { path = "../coilbox-oauth" }
+# For `BattleConfig`, which is what a `battle/start` request becomes.
+tauri-plugin-coilbox-play = { path = "../tauri-plugin-coilbox-play" }
+# Clients come from coilbox-http.
+reqwest = { workspace = true }
+coilbox-http = { path = "../coilbox-http" }
+url = "2"
+tokio = { version = "1", features = ["net", "io-util", "sync", "rt", "macros", "time"] }
+tokio-util = "0.7"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+
+[dev-dependencies]
+# Paused time, so the test for the request timeout does not wait out the real
+# fifteen seconds.
+tokio = { version = "1", features = ["test-util"] }
+# The ignored `live_sign_in` test opens a real browser.
+tauri-plugin-opener = "2"

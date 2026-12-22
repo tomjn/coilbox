@@ -37,36 +37,11 @@ mod relay_host;
 /// whether one is already relaying a battle. Public for the same reason
 /// [`relay_agent`] is: it is half of the seam relay hosting is waiting on.
 pub mod relay_sidecar;
-/// The OAuth browser sign-in that produces a Tachyon bearer token.
-pub mod tachyon_auth;
 /// The commands only a Tachyon server answers.
 mod tachyon_commands;
 mod tachyon_conn;
 /// The console drawer's send path, the one place a request is sent by hand.
 mod tachyon_debug;
-/// Who our friends are on a Tachyon connection, and who has asked to be.
-mod tachyon_friends;
-mod tachyon_lobbies;
-/// The queues a Tachyon server matches players in, and the match it finds.
-mod tachyon_matchmaking;
-/// Direct messages and lobby chat, which is all the chat Tachyon has.
-mod tachyon_messaging;
-/// The party we are in on a Tachyon connection, and who has asked us into
-/// theirs.
-mod tachyon_parties;
-/// The lobby we are in, held as Tachyon describes it and projected into the
-/// battle room.
-mod tachyon_room;
-/// Matching Tachyon responses to requests, over the transport below.
-pub mod tachyon_rpc;
-/// A whole Tachyon session through parse and reduce, asserting the state it
-/// builds. The counterpart of the line protocol's `login_transcript` test.
-#[cfg(test)]
-mod tachyon_transcript;
-mod tachyon_users;
-/// The WebSocket transport for the newer Tachyon protocol, built alongside the
-/// line protocol above.
-pub mod tachyon_ws;
 /// Getting a relay credential out of the lobby, holding it until it runs out,
 /// and turning it into what the relay agent takes. The other half of the seam
 /// [`relay_agent`] exposes: issue #2017 asks here for what it starts a sidecar
@@ -111,6 +86,10 @@ use coilbox_lobby_protocol::{
     LobbyState, LoginConfig, LoginMode, LoginPhase,
 };
 use coilbox_lobby_tls::{ConnectError, TlsMode};
+use coilbox_tachyon_client::tachyon_friends::FriendAction;
+use coilbox_tachyon_client::tachyon_messaging::Conversation;
+use coilbox_tachyon_client::tachyon_room::{RoomAction, VoteChoice};
+use coilbox_tachyon_client::{tachyon_auth, tachyon_ws};
 use coilbox_zerok_protocol::types::Relation as ZerokRelation;
 use conn::{
     spawn_connection, wait_until_ready, ConnProtocol, LobbyEvent, Outbound, Registry,
@@ -119,9 +98,6 @@ use conn::{
 use picoframe_core::CliResult;
 use serde_json::{json, Value};
 use tachyon_conn::TachyonMarkers;
-use tachyon_friends::FriendAction;
-use tachyon_messaging::Conversation;
-use tachyon_room::{RoomAction, VoteChoice};
 use tauri::{
     ipc::Channel,
     plugin::{Builder, TauriPlugin},

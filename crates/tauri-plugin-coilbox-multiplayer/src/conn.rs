@@ -28,8 +28,8 @@ use crate::admin_command::AdminQueue;
 use crate::dmlog::DmLog;
 use crate::lock_or_recover;
 use crate::relay_host::{OpenAnswer, OpenSlot};
-use crate::tachyon_rpc::TachyonClient;
 use crate::turn::{TurnAnswer, TurnAsk, TurnSlot};
+use coilbox_tachyon_client::tachyon_rpc::TachyonClient;
 
 /// Unix-millis now, saturating to 0 on the (impossible) pre-epoch case.
 pub(crate) fn now_ms() -> u64 {
@@ -81,29 +81,29 @@ pub enum TachyonAction {
     /// folds it exactly as it folds a join and we end up in the room we asked
     /// for. It is not hosting: nothing runs here until the server allocates an
     /// autohost and sends everyone its address.
-    CreateLobby(crate::tachyon_room::NewLobby),
+    CreateLobby(coilbox_tachyon_client::tachyon_room::NewLobby),
     /// Something a battle room control asks of the lobby we are in. The task
     /// turns it into requests against the lobby it holds, because that is the
     /// only thing that can name an ally team, a bot or a member the way Tachyon
     /// does.
-    Room(crate::tachyon_room::RoomAction),
+    Room(coilbox_tachyon_client::tachyon_room::RoomAction),
     /// Something the Friends section asks of the server. The task turns the
     /// username it names into the user id every friend command uses, and applies
     /// what the request did once the server has taken it.
-    Friend(crate::tachyon_friends::FriendAction),
+    Friend(coilbox_tachyon_client::tachyon_friends::FriendAction),
     /// Something the Party section asks of the server. The task turns the name
     /// it shows a person under into the user id every party command uses, and
     /// applies what the request did once the server has taken it.
-    Party(crate::tachyon_parties::PartyAction),
+    Party(coilbox_tachyon_client::tachyon_parties::PartyAction),
     /// Something the matchmaking screen asks of the server. The task turns the
     /// queue id it names into the id and opaque version a search request needs,
     /// and applies what the request did once the server has taken it.
-    Matchmaking(crate::tachyon_matchmaking::MatchmakingAction),
+    Matchmaking(coilbox_tachyon_client::tachyon_matchmaking::MatchmakingAction),
     /// One chat message, to a person or to the lobby. The task records it once
     /// the server has taken it, so a message the server refused is never shown
     /// as sent.
     Say {
-        conversation: crate::tachyon_messaging::Conversation,
+        conversation: coilbox_tachyon_client::tachyon_messaging::Conversation,
         text: String,
     },
 }
