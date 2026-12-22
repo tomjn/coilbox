@@ -252,9 +252,17 @@ fn thumbnail(summary: &MapSummary, palette: &Palette, cache: &Path) -> Option<St
         coilbox_thumb_cache::touch(&file);
         return Some(name);
     }
+    // Written under a name of its own and then renamed, so that a write cut
+    // short, or another thread's, is never taken for the picture.
+    static WRITTEN: AtomicUsize = AtomicUsize::new(0);
+    let part = cache.join(format!(
+        "{name}.{}-{}.tmp",
+        std::process::id(),
+        WRITTEN.fetch_add(1, Ordering::Relaxed)
+    ));
     let stride = width * 3;
     write_png(
-        &file,
+        &part,
         (width as u32, height as u32),
         png::ColorType::Rgb,
         png::BitDepth::Eight,
@@ -263,6 +271,10 @@ fn thumbnail(summary: &MapSummary, palette: &Palette, cache: &Path) -> Option<St
             Ok(())
         },
     )
+    .and_then(|()| std::fs::rename(&part, &file).map_err(|e| e.to_string()))
+    .inspect_err(|_| {
+        let _ = std::fs::remove_file(&part);
+    })
     .ok()?;
     Some(name)
 }
@@ -516,6 +528,30 @@ mod tests {
         let error = run(&dir, "maps/Zulu.tnt", Fit::Pad).unwrap_err();
         assert!(error.contains("Zulu.tnt"), "{error}");
         assert!(!dir.join("Made").exists());
+    }
+
+    #[test]
+    fn a_thumbnail_is_renamed_into_place() {
+        let dir = temp_dir("thumb");
+        let summary = MapSummary {
+            game: Game::TotalAnnihilation,
+            width: 64,
+            height: 64,
+            sea_level: 0,
+            minimap: Some(coilbox_ta::Minimap {
+                width: 252,
+                height: 252,
+                pixels: vec![7; 252 * 252],
+            }),
+        };
+        let name = thumbnail(&summary, &Palette([[9; 3]; 256]), &dir).unwrap();
+        let written: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .filter(|file| file != "game")
+            .collect();
+        assert_eq!(written, std::slice::from_ref(&name));
+        assert!(image::open(dir.join(name)).is_ok());
     }
 
     #[test]
