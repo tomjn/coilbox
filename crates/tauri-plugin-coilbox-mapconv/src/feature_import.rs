@@ -280,6 +280,32 @@ pub fn write_grass(folder: &Path, image: &Path) -> Result<PathBuf, String> {
     Ok(path)
 }
 
+/// Write [`GRASS_FILE`] in `folder`, `width` by `height` pixels of 32 elmos,
+/// with grass at `cells`, and answer its path. Refused in a read only content
+/// folder.
+pub fn write_grass_cells(
+    folder: &Path,
+    width: u32,
+    height: u32,
+    cells: &[(u32, u32)],
+) -> Result<PathBuf, String> {
+    let mut grass = image::GrayImage::new(width, height);
+    for &(x, y) in cells {
+        if x >= width || y >= height {
+            return Err(format!(
+                "grass at {x}, {y} is outside a map of {width} by {height}"
+            ));
+        }
+        grass.put_pixel(x, y, image::Luma([255]));
+    }
+    coilbox_portable::refuse_read_only(folder)?;
+    let path = folder.join(GRASS_FILE);
+    grass
+        .save(&path)
+        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    Ok(path)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -484,5 +510,16 @@ mod tests {
         assert_eq!(grass.get_pixel(1, 1).0, [77]);
         assert_eq!(grass.get_pixel(0, 0).0, [0]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn grass_cells_make_a_picture_of_the_maps_size() {
+        let dir = folder("grass-cells");
+        let path = write_grass_cells(&dir, 16, 8, &[(0, 0), (15, 7)]).unwrap();
+        let grass = image::open(path).unwrap().to_luma8();
+        assert_eq!(grass.dimensions(), (16, 8));
+        assert_eq!(grass.get_pixel(15, 7).0, [255]);
+        assert_eq!(grass.pixels().filter(|p| p.0 == [255]).count(), 2);
+        assert!(write_grass_cells(&dir, 16, 8, &[(16, 0)]).is_err());
     }
 }

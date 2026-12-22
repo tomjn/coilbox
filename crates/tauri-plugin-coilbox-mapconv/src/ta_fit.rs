@@ -60,8 +60,6 @@ impl Axis {
 
     /// The places in padded or mirrored ground that show the TA place `at`
     /// again, not counting its own.
-    // The trees of #6439 are copied into mirrored ground.
-    #[allow(dead_code)]
     pub fn mirrored(&self, at: f64) -> Vec<f64> {
         let (first, end) = (self.first as f64, self.end as f64);
         if !(first..end).contains(&at) {

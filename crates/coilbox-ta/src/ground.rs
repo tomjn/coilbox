@@ -131,7 +131,7 @@ impl<'a> CorrectedGround<'a> {
             width,
             height,
             heights: heightmap(map, width / CELL, height / CELL),
-            north_strip: north_strip(map, width, height),
+            north_strip: map.north_strip(),
             art,
         })
     }
@@ -406,6 +406,17 @@ fn painted_height(map: &Map, x: usize, z: usize) -> usize {
     let top = at(west, north) * (CELL - across) + at(east, north) * across;
     let bottom = at(west, south) * (CELL - across) + at(east, south) * across;
     top * (CELL - down) + bottom * down
+}
+
+impl Map {
+    /// [`CorrectedGround::north_strip`], which needs only the map.
+    pub fn north_strip(&self) -> usize {
+        let (width, height) = match &self.ground {
+            Ground::Tiles(tiles) => (tiles.width(), tiles.height()),
+            Ground::Pictures(grid) => (grid.width, grid.height),
+        };
+        north_strip(self, width * TILE_SIZE, height * TILE_SIZE)
+    }
 }
 
 fn north_strip(map: &Map, width: usize, height: usize) -> usize {
