@@ -65,6 +65,7 @@ const imported = vi.fn(async (_args: unknown) => ({
   maxWind: null,
   metalmap: null,
   typemap: null as string | null,
+  water: null,
   dropped: 0,
 }));
 const written = vi.fn(async (_args: { folder: string; text: string }) => ({
@@ -411,6 +412,10 @@ describe("NewProjectDrawer Total Annihilation map", () => {
         mapinfo: {
           name: "Coast to Coast",
           description: "Weak tides. Based on a Total Annihilation map.",
+          sunDir: ["-1", "1", "0"],
+          groundAmbientColor: "#d9d9d9",
+          groundDiffuseColor: "#595959",
+          groundShadowDensity: "0.3",
         },
       }),
     );
@@ -435,6 +440,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     maxWind: null,
     metalmap: null,
     typemap: "/maps/Coast/typemap.png",
+    water: null,
     dropped: 2,
   };
   async function make() {

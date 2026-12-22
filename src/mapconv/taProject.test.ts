@@ -25,7 +25,15 @@ const bare: TaImported = {
   maxWind: null,
   metalmap: null,
   typemap: null,
+  water: null,
   dropped: 0,
+};
+
+const light = {
+  sunDir: ["-1", "1", "0"],
+  groundAmbientColor: "#d9d9d9",
+  groundDiffuseColor: "#595959",
+  groundShadowDensity: "0.3",
 };
 
 describe("taMapDoc", () => {
@@ -47,8 +55,43 @@ describe("taMapDoc", () => {
 });
 
 describe("taMapinfo", () => {
-  it("says nothing the map did not", () => {
-    expect(taMapinfo(bare)).toEqual({});
+  it("lights a dry map from the west and leaves its water alone", () => {
+    expect(taMapinfo(bare)).toEqual(light);
+  });
+
+  it("gives the water the colour the art had", () => {
+    const info = taMapinfo({
+      ...bare,
+      water: { colour: [120, 40, 160], lava: false, damage: null },
+    });
+    expect(info).toMatchObject({
+      waterSurfaceColor: "#7828a0",
+      waterPlaneColor: "#7828a0",
+      waterBaseColor: "#c9a9d9",
+      waterMinColor: "#3c1450",
+      waterAbsorb: ["0.004", "0.004", "0.004"],
+    });
+    expect(info.waterDamage).toBeUndefined();
+    expect(info.waterSurfaceAlpha).toBeUndefined();
+    expect(toMapinfoForm({ ...defaultMapinfoDraft, ...info })).toMatchObject({
+      sunDir: [-1, 1, 0],
+      groundShadowDensity: 0.3,
+    });
+  });
+
+  it("leaves lava bright, thinly covered and harmful", () => {
+    const info = taMapinfo({
+      ...bare,
+      water: { colour: [200, 60, 0], lava: true, damage: 100 },
+    });
+    expect(info).toMatchObject({
+      waterSurfaceColor: "#c83c00",
+      waterSurfaceAlpha: "0.2",
+      waterBaseColor: "#ffffff",
+      waterMinColor: "#ffffff",
+      waterAbsorb: ["0", "0", "0"],
+      waterDamage: "100",
+    });
   });
 
   it("carries the starts, weather, metal rules and void type", () => {
@@ -79,6 +122,10 @@ describe("taMapinfo", () => {
 
   it("gives metal ground a lower maxMetal", () => {
     const info = taMapinfo({ ...bare, metalmap: "/maps/Made/metalmap.png" });
-    expect(info).toEqual({ maxMetal: "0.1", extractorRadius: "100" });
+    expect(info).toEqual({
+      ...light,
+      maxMetal: "0.1",
+      extractorRadius: "100",
+    });
   });
 });
