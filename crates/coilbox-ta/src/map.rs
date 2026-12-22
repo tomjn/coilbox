@@ -1,7 +1,7 @@
 //! `.tnt` maps from both games.
 
 use crate::bytes::{block, records, text, words};
-use crate::{Error, Tiles};
+use crate::{Error, Game, Tiles};
 
 /// A map from either game.
 ///
@@ -86,6 +86,22 @@ pub struct Minimap {
     pub pixels: Vec<u8>,
 }
 
+/// What a list of maps shows: the header and the small picture, without the
+/// ground, heights or features. A map [`Map::read`] refuses for one of those
+/// still has a summary.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MapSummary {
+    pub game: Game,
+    /// Height and feature cells from west to east.
+    pub width: usize,
+    /// Height and feature cells from north to south.
+    pub height: usize,
+    /// Ground lower than this is under water.
+    pub sea_level: u32,
+    /// `None` if the map has none, or it is damaged.
+    pub minimap: Option<Minimap>,
+}
+
 /// TA writes this in place of a feature number where the ground has a hole.
 const VOID: u16 = 0xfffc;
 
@@ -114,8 +130,18 @@ impl Map {
     }
 
     fn read_ta(bytes: &[u8]) -> Result<Self, Error> {
-        let [width, height, grid, cells, tiles, tile_count, name_count, names, sea_level, minimap, minimap_flags] =
-            words(bytes, "map header", 4)?;
+        let TaHeader {
+            width,
+            height,
+            grid,
+            cells,
+            tiles,
+            tile_count,
+            name_count,
+            names,
+            sea_level,
+            minimap,
+        } = TaHeader::read(bytes)?;
         let ground = ground_size(width, height)?;
         let count = u64::from(width) * u64::from(height);
         let cells = records::<4>(bytes, "map cells", cells, count)?;
@@ -137,16 +163,26 @@ impl Map {
                 .collect(),
             feature_names: feature_names(bytes, names, name_count)?,
             ground: Ground::Tiles(Tiles::read(bytes, ground, grid, tiles, tile_count)?),
-            minimap: match minimap_flags & 1 {
-                0 => None,
-                _ => Some(Minimap::read(bytes, minimap)?),
-            },
+            minimap: minimap
+                .map(|offset| Minimap::read(bytes, offset))
+                .transpose()?,
         })
     }
 
     fn read_kingdoms(bytes: &[u8]) -> Result<Self, Error> {
-        let [width, height, sea_level, heights, features, names, name_count, pictures, columns, rows, minimap] =
-            words(bytes, "map header", 4)?;
+        let KingdomsHeader {
+            width,
+            height,
+            sea_level,
+            heights,
+            features,
+            names,
+            name_count,
+            pictures,
+            columns,
+            rows,
+            minimap,
+        } = KingdomsHeader::read(bytes)?;
         let [ground_width, ground_height] = ground_size(width, height)?;
         let count = u64::from(width) * u64::from(height);
         let ground_count = u64::from(ground_width) * u64::from(ground_height);
@@ -185,6 +221,123 @@ impl Map {
                 cells,
             }),
             minimap: Some(Minimap::read(bytes, minimap)?),
+        })
+    }
+}
+
+impl MapSummary {
+    /// Reads the header and minimap of a `.tnt` file from either game.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the version is not one of the two games', the header is cut
+    /// short or the map has no size.
+    pub fn read(bytes: &[u8]) -> Result<Self, Error> {
+        let (game, width, height, sea_level, minimap) = match words(bytes, "map header", 0)? {
+            [0x2000] => {
+                let header = TaHeader::read(bytes)?;
+                let TaHeader {
+                    width,
+                    height,
+                    sea_level,
+                    minimap,
+                    ..
+                } = header;
+                (Game::TotalAnnihilation, width, height, sea_level, minimap)
+            }
+            [0x4000] => {
+                let KingdomsHeader {
+                    width,
+                    height,
+                    sea_level,
+                    minimap,
+                    ..
+                } = KingdomsHeader::read(bytes)?;
+                (Game::Kingdoms, width, height, sea_level, Some(minimap))
+            }
+            [version] => {
+                return Err(Error::UnknownVersion {
+                    what: "map",
+                    version,
+                })
+            }
+        };
+        ground_size(width, height)?;
+        Ok(Self {
+            game,
+            width: width as usize,
+            height: height as usize,
+            sea_level,
+            minimap: minimap.and_then(|offset| Minimap::read(bytes, offset).ok()),
+        })
+    }
+}
+
+/// The numbers at the start of a TA map.
+struct TaHeader {
+    width: u32,
+    height: u32,
+    grid: u32,
+    cells: u32,
+    tiles: u32,
+    tile_count: u32,
+    name_count: u32,
+    names: u32,
+    sea_level: u32,
+    /// Where the minimap is, if the game is to read it.
+    minimap: Option<u32>,
+}
+
+impl TaHeader {
+    fn read(bytes: &[u8]) -> Result<Self, Error> {
+        let [width, height, grid, cells, tiles, tile_count, name_count, names, sea_level, minimap, minimap_flags] =
+            words(bytes, "map header", 4)?;
+        Ok(Self {
+            width,
+            height,
+            grid,
+            cells,
+            tiles,
+            tile_count,
+            name_count,
+            names,
+            sea_level,
+            minimap: (minimap_flags & 1 != 0).then_some(minimap),
+        })
+    }
+}
+
+/// The numbers at the start of a TA:K map.
+struct KingdomsHeader {
+    width: u32,
+    height: u32,
+    sea_level: u32,
+    heights: u32,
+    features: u32,
+    names: u32,
+    name_count: u32,
+    pictures: u32,
+    columns: u32,
+    rows: u32,
+    minimap: u32,
+}
+
+impl KingdomsHeader {
+    fn read(bytes: &[u8]) -> Result<Self, Error> {
+        let [width, height, sea_level, heights, features, names, name_count, pictures, columns, rows, minimap] =
+            words(bytes, "map header", 4)?;
+        Ok(Self {
+            width,
+            height,
+            sea_level,
+            heights,
+            features,
+            names,
+            name_count,
+            pictures,
+            columns,
+            rows,
+            minimap,
         })
     }
 }
