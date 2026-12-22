@@ -330,7 +330,7 @@ impl Advertised {
 /// Get a credential, start the relay agent, and wait until it has an
 /// allocation.
 ///
-/// `run_file` comes from [`relay_sidecar::run_file_path`] rather than being
+/// `run_file` comes from [`crate::run_file_path`] rather than being
 /// worked out here, so the one part that needs an app handle stays in the
 /// command.
 ///

@@ -77,7 +77,7 @@ mod zerok_room;
 mod zerok_users;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
@@ -150,6 +150,19 @@ pub(crate) fn log_dirs<R: Runtime>(
 ) -> Result<(std::path::PathBuf, std::path::PathBuf), String> {
     let base = coilbox_portable::data_dir(app)?.join("coilbox");
     Ok((base.join("lobby-dms"), base.join("lobby-channels")))
+}
+
+/// Where a running sidecar records itself, so it can be found after coilbox
+/// has been closed and opened again.
+///
+/// Beside the start script the play plugin writes, and through
+/// `coilbox_portable` for the same reason everything else goes through it:
+/// portable mode puts the data root next to the executable, and a path that
+/// skipped it would be written in one place and looked for in another.
+fn run_file_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
+    Ok(coilbox_portable::data_dir(app)?
+        .join("relay")
+        .join("agent.json"))
 }
 
 /// Enqueue one raw wire line on a live connection. The shared body behind every
@@ -1716,7 +1729,7 @@ async fn mp_open_battle<R: Runtime>(
     // The run file is the only thing here that needs to know where coilbox is
     // installed, so it is resolved before the work and handed down as a path.
     let run_file = if relay {
-        match relay_sidecar::run_file_path(&app) {
+        match run_file_path(&app) {
             Ok(path) => Some(path),
             Err(e) => return Ok(CliResult::err(e)),
         }
@@ -2253,7 +2266,7 @@ fn mp_relay_traffic<R: Runtime>(
     app: tauri::AppHandle<R>,
     registry: State<'_, Registry>,
 ) -> CliResult {
-    let run_file = relay_sidecar::run_file_path(&app).ok();
+    let run_file = run_file_path(&app).ok();
     let relay = relay_behind_the_game(&registry, run_file.as_deref());
     CliResult::ok(json!({
         "relaying": relay.relaying,
@@ -2393,7 +2406,7 @@ fn mp_leftover_relay_agent<R: Runtime>(
     app: tauri::AppHandle<R>,
     registry: State<'_, Registry>,
 ) -> CliResult {
-    let run_file = match relay_sidecar::run_file_path(&app) {
+    let run_file = match run_file_path(&app) {
         Ok(path) => path,
         Err(e) => return CliResult::err(e),
     };
@@ -2456,7 +2469,7 @@ fn mp_relay_left_running<R: Runtime>(
     app: tauri::AppHandle<R>,
     registry: State<'_, Registry>,
 ) -> CliResult {
-    let run_file = match relay_sidecar::run_file_path(&app) {
+    let run_file = match run_file_path(&app) {
         Ok(path) => path,
         Err(e) => return CliResult::err(e),
     };
@@ -2487,7 +2500,7 @@ async fn mp_ask_leftover_relay_to_stop<R: Runtime>(
     app: tauri::AppHandle<R>,
     registry: State<'_, Registry>,
 ) -> Result<CliResult, ()> {
-    let run_file = match relay_sidecar::run_file_path(&app) {
+    let run_file = match run_file_path(&app) {
         Ok(path) => path,
         Err(e) => return Ok(CliResult::err(e)),
     };
