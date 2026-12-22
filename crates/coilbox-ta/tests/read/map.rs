@@ -1,5 +1,7 @@
 use crate::build::{kingdoms_map, put, section, ta_map, SECTION_GRID, TA_MAP_GRID};
-use coilbox_ta::{Error, Feature, Ground, Map, Palette, Picture, PictureCell, Section};
+use coilbox_ta::{
+    Error, Feature, Game, Ground, Map, MapSummary, Palette, Picture, PictureCell, Section,
+};
 
 #[test]
 fn ta_map_has_its_tiles_heights_and_features() {
@@ -41,6 +43,33 @@ fn ta_map_that_turns_its_minimap_off_has_none() {
     assert!(matches!(Map::read(&bytes), Err(Error::PastEnd { .. })));
     put(&mut bytes, 0x2c, 0);
     assert_eq!(Map::read(&bytes).unwrap().minimap, None);
+}
+
+#[test]
+fn summary_agrees_with_the_whole_map() {
+    for (bytes, game) in [
+        (ta_map(), Game::TotalAnnihilation),
+        (kingdoms_map(), Game::Kingdoms),
+    ] {
+        let map = Map::read(&bytes).unwrap();
+        let summary = MapSummary::read(&bytes).unwrap();
+        assert_eq!(summary.game, game);
+        assert_eq!((summary.width, summary.height), (map.width, map.height));
+        assert_eq!(summary.sea_level, map.sea_level);
+        assert_eq!(summary.minimap, map.minimap);
+    }
+}
+
+#[test]
+fn summary_needs_neither_the_ground_nor_a_good_minimap() {
+    let mut bytes = ta_map();
+    put(&mut bytes, TA_MAP_GRID, 99);
+    assert!(Map::read(&bytes).is_err());
+    assert!(MapSummary::read(&bytes).unwrap().minimap.is_some());
+
+    // The header word that points at the minimap.
+    put(&mut bytes, 40, u32::MAX);
+    assert_eq!(MapSummary::read(&bytes).unwrap().minimap, None);
 }
 
 #[test]

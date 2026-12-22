@@ -30,7 +30,7 @@ pub use archive::{Archive, Entry, Version};
 pub use error::Error;
 pub use ground::{CorrectedGround, GroundOptions, ReadFile, Smoothing};
 pub use install::{Game, Install, Skipped};
-pub use map::{Feature, Ground, Map, Minimap, PictureCell, PictureGrid};
+pub use map::{Feature, Ground, Map, MapSummary, Minimap, PictureCell, PictureGrid};
 pub use palette::Palette;
 pub use picture::Picture;
 pub use section::Section;
