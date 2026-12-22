@@ -621,6 +621,22 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     await screen.findByText("0 features, 0 grass cells");
   });
 
+  it("keeps each archive's scenery choices apart", async () => {
+    woods();
+    m.maps["/ta"] = ["one", "two"].map((name) =>
+      map(name, { path: "maps/same.tnt", archive: `${name}.kmp` }),
+    );
+    openTa();
+    fireEvent.click(await tile("one"));
+    await screen.findByText("2 features, 1 grass cell");
+    const share = screen.getAllByRole("textbox", { name: "Share (%)" })[0];
+    fireEvent.change(share, { target: { value: "0" } });
+    fireEvent.blur(share);
+    await screen.findByText("0 features, 1 grass cell");
+    fireEvent.click(await tile("two"));
+    await screen.findByText("2 features, 1 grass cell");
+  });
+
   it("writes the vents, the features and the grass", async () => {
     woods();
     imported.mockResolvedValueOnce({

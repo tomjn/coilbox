@@ -274,3 +274,69 @@ fn a_square_past_its_picture_is_an_error() {
         );
     }
 }
+
+/// A small JPG whose header says it is `width` by `height`.
+fn jpg_declaring(width: u16, height: u16) -> Vec<u8> {
+    let mut bytes = Cursor::new(Vec::new());
+    image::RgbImage::new(8, 8)
+        .write_to(&mut bytes, image::ImageFormat::Jpeg)
+        .unwrap();
+    let mut bytes = bytes.into_inner();
+    let frame = bytes.windows(2).position(|w| w == [0xff, 0xc0]).unwrap();
+    let size = [height.to_be_bytes(), width.to_be_bytes()].concat();
+    bytes[frame + 5..frame + 9].copy_from_slice(&size);
+    bytes
+}
+
+/// A TA:K map of one row of `count` squares, each from its own picture.
+fn kingdoms_row(count: u32) -> Map {
+    let (width, height) = (count * 2, 2);
+    let mut out = vec![0; 48];
+    let mut append = |part: Vec<u8>| {
+        let at = out.len() as u32;
+        out.extend(part);
+        at
+    };
+    let cells = (width * height) as usize;
+    let heights = append(vec![0; cells]);
+    let features = append(vec![0xff; cells * 2]);
+    let pictures = append((0..count).flat_map(u32::to_le_bytes).collect());
+    let columns = append(vec![0; count as usize]);
+    let rows = append(vec![0; count as usize]);
+    let minimap = append(words(&[0, 0]));
+    let header = [
+        0x4000, width, height, 0, heights, features, 0, 0, pictures, columns, rows, minimap,
+    ];
+    out[..48].copy_from_slice(&words(&header));
+    Map::read(&out).unwrap()
+}
+
+/// What making the ground of `map` says, with `picture` for every picture.
+fn refusal(map: &Map, picture: Vec<u8>) -> String {
+    let read = move |_: &str| Ok(Some(picture.clone()));
+    let mut ground = CorrectedGround::new(map, &read, GroundOptions::default()).unwrap();
+    let (width, _) = ground.size();
+    let mut out = vec![0; width * 32 * 3];
+    ground.rows(0..32, &mut out).unwrap_err().to_string()
+}
+
+#[test]
+fn a_picture_that_declares_a_huge_size_is_refused_by_name() {
+    let error = refusal(&kingdoms_row(1), jpg_declaring(16000, 16));
+    assert!(error.contains("terrain/00000000.jpg"), "{error}");
+    assert!(error.contains("16000 by 16"), "{error}");
+}
+
+#[test]
+fn pictures_that_together_need_too_much_are_refused() {
+    // Each is 48 MiB, so the sixth passes 256 MiB.
+    let error = refusal(&kingdoms_row(6), jpg_declaring(4096, 4096));
+    assert!(error.contains("terrain/00000005.jpg"), "{error}");
+    assert!(error.contains("at once"), "{error}");
+}
+
+#[test]
+fn a_picture_that_will_not_decode_is_named() {
+    let error = refusal(&kingdoms_row(1), b"not a jpg".to_vec());
+    assert!(error.contains("terrain/00000000.jpg"), "{error}");
+}
