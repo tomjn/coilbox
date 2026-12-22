@@ -2470,6 +2470,7 @@ end
                     "coilbox_rewind_playback_fixture_match.lua".into(),
                 )],
                 files: &[],
+                script: None,
                 script_words: &[],
                 known: None,
             },
