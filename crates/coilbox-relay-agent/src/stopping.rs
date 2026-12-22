@@ -92,6 +92,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
+use coilbox_relay_protocol::NOTE_LOOKED_FOR_EVERY;
 use tokio::time::Instant;
 
 use crate::relay::RelayLink;
@@ -128,6 +129,12 @@ pub const IDLE_TIMEOUT: Duration = Duration::from_secs(240);
 /// a second late costs a second of an allocation that nobody is using, and the
 /// check is one `kill(pid, 0)` and one clock read.
 const LOOK_EVERY: Duration = Duration::from_secs(1);
+
+// Coilbox gives a note four of `NOTE_LOOKED_FOR_EVERY` before it tells the host
+// this agent kept going, and acting on one can take one of those and then one of
+// these. Looking less often than that here would have coilbox give up on an agent
+// that was about to stop.
+const _: () = assert!(LOOK_EVERY.as_millis() <= NOTE_LOOKED_FOR_EVERY.as_millis());
 
 /// Why the agent stopped, for the log and for the
 /// [`Stopping`](coilbox_relay_protocol::Event::Stopping) it sends first.

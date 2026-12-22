@@ -10,11 +10,13 @@
 //! socket, which is a working transport and is what the sidecar's own tests
 //! use. `relayed_battle.rs` is the coturn round trip and is ignored by default.
 
-use std::net::UdpSocket;
-use std::path::PathBuf;
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
-use std::time::Duration;
+mod agent;
 
+use std::net::UdpSocket;
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::time::{Duration, Instant};
+
+use agent::agent_binary;
 use coilbox_relay_client::relay_agent::{NotStarted, RelayAgent};
 use coilbox_relay_client::relay_sidecar::{self, Battle};
 use coilbox_relay_protocol::Event;
@@ -23,27 +25,6 @@ use coilbox_relay_protocol::Event;
 /// will. Generous next to the milliseconds a loopback relay takes to open, and
 /// spent in full only when a test is about to fail.
 const PATIENCE: Duration = Duration::from_secs(10);
-
-/// The relay agent built alongside this test.
-///
-/// `CARGO_BIN_EXE_` only names binaries in the package being tested, and this
-/// is the package holding coilbox's end of the channel rather than the one
-/// holding the sidecar. Binaries are in `target/<profile>`, and test binaries
-/// in a folder below it: `deps` up to cargo 1.99, and
-/// `build/<package>/<hash>/out` from 1.100.
-fn agent_binary() -> PathBuf {
-    let exe = std::env::current_exe().expect("a test binary knows where it is");
-    let name = format!("coilbox-relay-agent{}", std::env::consts::EXE_SUFFIX);
-    exe.ancestors()
-        .map(|dir| dir.join(&name))
-        .find(|path| path.is_file())
-        .unwrap_or_else(|| {
-            panic!(
-                "no relay agent in a folder above {}. Build it first with `cargo build -p coilbox-relay-agent`",
-                exe.display()
-            )
-        })
-}
 
 /// A battle with somewhere to point its loopback sockets. Nothing listens
 /// there, and nothing here sends game traffic.
@@ -157,20 +138,23 @@ fn a_reopened_coilbox_finds_the_running_sidecar_rather_than_starting_a_second() 
     first.stop().expect("a running sidecar is still reachable");
 }
 
-/// Wait for the sidecar named in `run_file` to go, or say it did not.
+/// Wait for the sidecar to do something, or say it never did.
 ///
-/// Polled on the sidecar's own interval, the same way the command does, and
-/// given the same budget. `false` means it is still there, which for a sidecar
-/// that took the note means it is carrying a game.
-fn goes_within_the_budget(run_file: &std::path::Path) -> bool {
-    let deadline = std::time::Instant::now() + relay_sidecar::NOTE_PATIENCE;
-    while std::time::Instant::now() < deadline {
-        if relay_sidecar::already_relaying(run_file).is_none() {
-            return true;
+/// Not on the budget the command gives it, [`relay_sidecar::NOTE_PATIENCE`]. That
+/// is four of the sidecar's own looks, sized for a machine playing a game, and a
+/// machine busy building something spent it before the sidecar had been given its
+/// turn (issue #2956). What these tests ask is whether the sidecar acts on the
+/// note at all. That the budget covers the sidecar's own intervals is checked
+/// where those are set, beside `LOOK_EVERY` in `coilbox-relay-agent`.
+fn eventually(done: impl Fn() -> bool) -> bool {
+    let deadline = Instant::now() + PATIENCE;
+    while !done() {
+        if Instant::now() >= deadline {
+            return false;
         }
-        std::thread::sleep(coilbox_relay_protocol::NOTE_LOOKED_FOR_EVERY);
+        std::thread::sleep(Duration::from_millis(50));
     }
-    false
+    true
 }
 
 /// The one seam neither side's own tests can reach: coilbox's note writer
@@ -198,9 +182,8 @@ fn coilbox_can_ask_a_sidecar_it_has_no_pipe_to_to_stop() {
 
     relay_sidecar::leave_a_stop_note(&run_file, pid).expect("a writable temp dir");
     assert!(
-        goes_within_the_budget(&run_file),
-        "a leftover sidecar with nothing to carry has to act on the note inside the budget \
-         the command gives it, or the host is told it would not stop"
+        eventually(|| relay_sidecar::already_relaying(&run_file).is_none()),
+        "a leftover sidecar with nothing to carry has to go when the note asks it to"
     );
     assert!(
         relay_sidecar::note_was_taken(&run_file),
@@ -232,32 +215,41 @@ fn asking_a_sidecar_that_is_carrying_a_game_does_not_end_it() {
     // interface, so loopback reaches the port it reported.
     let player = UdpSocket::bind("127.0.0.1:0").expect("a free loopback port");
     let relay = std::net::SocketAddr::from(([127, 0, 0, 1], addr.port()));
-    player
-        .send_to(b"a datagram from a player", relay)
-        .expect("the relay is bound");
-    // Given the sidecar a moment to read it, on its own interval, so the note
-    // below cannot land first.
-    std::thread::sleep(coilbox_relay_protocol::NOTE_LOOKED_FOR_EVERY);
+    // Until the sidecar says it has carried something, because a note it read
+    // before it had heard a player would rightly end it.
+    assert!(
+        eventually(|| {
+            player
+                .send_to(b"a datagram from a player", relay)
+                .expect("the relay is bound");
+            coilbox_relay_protocol::carrying_now(&run_file, pid).is_some_and(|bytes| bytes > 0)
+        }),
+        "the sidecar never said it was carrying the player's traffic"
+    );
 
-    drop(agent);
     relay_sidecar::leave_a_stop_note(&run_file, pid).expect("a writable temp dir");
     // Checked before the wait as well as after it. Without this the test would
     // pass on a note that was never written, since a note that does not exist
-    // reads as one that has been taken.
+    // reads as one that has been taken. And checked while coilbox still holds the
+    // pipe, because the sidecar takes no notes until that has gone.
     assert!(
         !relay_sidecar::note_was_taken(&run_file),
         "there has to be a note outstanding, or the rest of this proves nothing"
     );
+    drop(agent);
 
     assert!(
-        !goes_within_the_budget(&run_file),
-        "the note ended a relay that was carrying a game, so every other player in that \
-         match was cut off"
-    );
-    assert!(
-        relay_sidecar::note_was_taken(&run_file),
+        eventually(|| relay_sidecar::note_was_taken(&run_file)),
         "the sidecar has to read the note even when it refuses it, or coilbox cannot tell a \
          relay carrying a game from a process id that belongs to something else"
+    );
+    // Time to go, if it were going to, counted from it reading the note.
+    std::thread::sleep(relay_sidecar::NOTE_PATIENCE);
+    assert_eq!(
+        relay_sidecar::already_relaying(&run_file),
+        Some(pid),
+        "the note ended a relay that was carrying a game, so every other player in that \
+         match was cut off"
     );
 }
 

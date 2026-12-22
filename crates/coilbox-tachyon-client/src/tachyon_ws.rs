@@ -272,7 +272,18 @@ async fn do_connect(url: &str, token: &str) -> Result<TachyonSocket, WsConnectEr
         Box::new(tcp)
     };
 
-    let request = ClientRequestBuilder::new(target.uri)
+    upgrade(stream, target.uri, token).await
+}
+
+/// The WebSocket upgrade over an open stream. Apart from [`do_connect`] so a test
+/// can run one over a pipe in memory, where a paused clock has nothing outside
+/// the runtime to race.
+pub(crate) async fn upgrade(
+    stream: Box<dyn AsyncReadWrite>,
+    uri: Uri,
+    token: &str,
+) -> Result<TachyonSocket, WsConnectError> {
+    let request = ClientRequestBuilder::new(uri)
         .with_header("Authorization", format!("Bearer {token}"))
         .with_sub_protocol(SUBPROTOCOL);
 

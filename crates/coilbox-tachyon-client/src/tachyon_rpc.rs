@@ -668,8 +668,9 @@ fn envelope_of(kind: &str, message_id: &str, command_id: &str) -> Map<String, Va
     body
 }
 
-/// The tests run against a real WebSocket server on loopback, the way the
-/// transport's own tests do. [`TachyonSocket`] is a concrete type, so testing
+/// The tests run against a real WebSocket server, the way the transport's own
+/// tests do. Most reach it over loopback, and the ones that need every answer to
+/// be instant over a pipe. [`TachyonSocket`] is a concrete type, so testing
 /// the correlation on its own would mean putting a trait under it that nothing
 /// else wants, and the close-code tests need a real close frame anyway.
 #[cfg(test)]
@@ -677,6 +678,7 @@ mod tests {
     use super::*;
     use futures_util::{SinkExt, StreamExt};
     use serde_json::json;
+    use tokio::io::{AsyncRead, AsyncWrite};
     use tokio::net::{TcpListener, TcpStream};
     use tokio_tungstenite::tungstenite::handshake::server::{
         ErrorResponse, Request as ServerRequest, Response as ServerResponse,
@@ -699,23 +701,27 @@ mod tests {
         let port = listener.local_addr().unwrap().port();
         tokio::spawn(async move {
             let (sock, _) = listener.accept().await.unwrap();
-            #[allow(
-                clippy::result_large_err,
-                reason = "the callback signature is tungstenite's"
-            )]
-            let on_upgrade = |_req: &ServerRequest, mut res: ServerResponse| {
-                res.headers_mut().insert(
-                    "Sec-WebSocket-Protocol",
-                    HeaderValue::from_static(crate::tachyon_ws::SUBPROTOCOL),
-                );
-                Ok::<_, ErrorResponse>(res)
-            };
-            let ws = tokio_tungstenite::accept_hdr_async(sock, on_upgrade)
-                .await
-                .unwrap();
-            body(ws).await;
+            body(accept(sock).await).await;
         });
         format!("ws://127.0.0.1:{port}/tachyon")
+    }
+
+    /// Agree to the Tachyon subprotocol over `sock`, as a server does.
+    async fn accept<S: AsyncRead + AsyncWrite + Unpin>(sock: S) -> WebSocketStream<S> {
+        #[allow(
+            clippy::result_large_err,
+            reason = "the callback signature is tungstenite's"
+        )]
+        let on_upgrade = |_req: &ServerRequest, mut res: ServerResponse| {
+            res.headers_mut().insert(
+                "Sec-WebSocket-Protocol",
+                HeaderValue::from_static(crate::tachyon_ws::SUBPROTOCOL),
+            );
+            Ok::<_, ErrorResponse>(res)
+        };
+        tokio_tungstenite::accept_hdr_async(sock, on_upgrade)
+            .await
+            .unwrap()
     }
 
     /// Connect a client to `url` and start correlating.
@@ -1136,18 +1142,39 @@ mod tests {
         assert_eq!(private.ip, "203.0.113.7");
     }
 
-    /// A server that answers every request the moment it reads it, and reports
-    /// the command id of each one, so a test can see what actually went out.
-    async fn answering_server(seen: mpsc::UnboundedSender<String>) -> String {
-        serve(|mut ws| async move {
+    /// Correlate over a server that answers every request the moment it reads it,
+    /// and reports the command id of each one, so a test can see what actually
+    /// went out.
+    ///
+    /// Over a pipe in memory rather than a socket, because two of the tests that
+    /// use this pause the clock. A paused clock jumps to the next timer whenever the runtime has
+    /// nothing to run, and an answer still crossing the loopback socket is
+    /// nothing to run, so a machine that took two real milliseconds over one
+    /// used up the request's whole budget (issue #4787).
+    async fn start_answered(
+        seen: mpsc::UnboundedSender<String>,
+    ) -> (
+        TachyonClient,
+        JoinHandle<WsError>,
+        mpsc::UnboundedReceiver<String>,
+    ) {
+        let (ours, theirs) = tokio::io::duplex(64 * 1024);
+        tokio::spawn(async move {
+            let mut ws = accept(theirs).await;
             while let Some(Ok(frame)) = ws.next().await {
                 let Message::Text(text) = frame else { continue };
                 let request: Value = serde_json::from_str(&text).unwrap();
                 let _ = seen.send(request["commandId"].as_str().unwrap().to_string());
                 ws.send(success(&request, json!({}))).await.unwrap();
             }
-        })
-        .await
+        });
+        let uri = "ws://localhost/tachyon".parse().unwrap();
+        let socket = crate::tachyon_ws::upgrade(Box::new(ours), uri, "test-token")
+            .await
+            .unwrap_or_else(|e| panic!("connect failed: {e}"));
+        let (inbound_tx, inbound_rx) = mpsc::unbounded_channel();
+        let (client, task) = spawn(socket, Handlers::new(), inbound_tx);
+        (client, task, inbound_rx)
     }
 
     /// Start one request and let it reach the queue before the next one, so the
@@ -1166,30 +1193,10 @@ mod tests {
         handle
     }
 
-    /// Keep a short timer pending for as long as the test runs.
-    ///
-    /// A paused clock jumps straight to the next timer whenever the runtime has
-    /// nothing to run, so without this it can jump a request's whole fifteen
-    /// seconds while that request's answer is still crossing the loopback
-    /// socket. A ten millisecond heartbeat keeps those jumps small.
-    fn heartbeat() -> JoinHandle<()> {
-        tokio::spawn(async {
-            loop {
-                tokio::time::sleep(Duration::from_millis(10)).await;
-            }
-        })
-    }
-
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn a_burst_bigger_than_the_allowance_is_spread_rather_than_dropped() {
         let (seen_tx, mut seen_rx) = mpsc::unbounded_channel::<String>();
-        let url = answering_server(seen_tx).await;
-        let (client, _task, _inbound) = start(&url, Handlers::new()).await;
-
-        // Pause only now. Pausing before the connect would advance the clock
-        // past the connect's own budget while the handshake was in flight.
-        tokio::time::pause();
-        let _beat = heartbeat();
+        let (client, _task, _inbound) = start_answered(seen_tx).await;
         let started = Instant::now();
 
         let mut fired = Vec::new();
@@ -1225,9 +1232,7 @@ mod tests {
 
         // The queue drained. Once the bucket has refilled, a later request goes
         // out on its own rather than waiting behind what came before it. A
-        // request that did wait behind the burst would take three seconds, and
-        // the second here is loose enough that the heartbeat's own steps, which
-        // are tens of milliseconds, cannot fail it.
+        // request that did wait behind the burst would take three seconds.
         tokio::time::advance(Duration::from_secs(2)).await;
         let after_the_burst = Instant::now();
         client.request("cmd/after", None).await.unwrap();
@@ -1239,17 +1244,14 @@ mod tests {
         );
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn work_the_send_path_cannot_take_in_time_is_refused_not_dropped() {
         // Two hundred requests at eight a second is twenty five seconds of
         // sending, and a request only has fifteen, so the tail of this burst
         // cannot be sent in time. Every caller still has to be told which it
         // was.
         let (seen_tx, mut seen_rx) = mpsc::unbounded_channel::<String>();
-        let url = answering_server(seen_tx).await;
-        let (client, _task, _inbound) = start(&url, Handlers::new()).await;
-        tokio::time::pause();
-        let _beat = heartbeat();
+        let (client, _task, _inbound) = start_answered(seen_tx).await;
 
         let mut fired = Vec::new();
         for n in 0..200 {
@@ -1304,8 +1306,7 @@ mod tests {
         // answering the server's own requests. Queueing the stale frame directly
         // is simpler than arranging that.
         let (seen_tx, mut seen_rx) = mpsc::unbounded_channel::<String>();
-        let url = answering_server(seen_tx).await;
-        let (client, _task, _inbound) = start(&url, Handlers::new()).await;
+        let (client, _task, _inbound) = start_answered(seen_tx).await;
 
         let (tx, rx) = oneshot::channel();
         lock_or_recover(&client.pending).insert("stale".to_string(), tx);

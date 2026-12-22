@@ -3073,14 +3073,15 @@ pub(super) mod tests {
         world.engine.set_thin(ThinScript::UntilCancelled);
 
         world.queue.enqueue(job(ID, true)).expect("asking again");
-        let thinning = world.until("the thinning", |s| {
+        // The temporary track exists while it runs, so this is a test of
+        // something. Waited for as well as the phase, because the queue says it
+        // is thinning before the thinning has written anything.
+        let thinning = world.until("the thinning, with its temporary track", |s| {
             s.running
                 .as_ref()
                 .is_some_and(|r| r.phase == RunPhase::Thinning)
+                && files_in(&world.tracks()).len() == 2
         });
-        // The temporary track exists while it runs, so this is a test of
-        // something.
-        assert_eq!(files_in(&world.tracks()).len(), 2);
         assert_eq!(files_in(&world.recordings()).len(), 1);
 
         assert!(world.queue.cancel(thinning.running.unwrap().id));

@@ -129,7 +129,7 @@ pub(crate) fn retract_pending(
 }
 
 /// Lock a mutex, recovering the guard if a previous holder panicked and poisoned
-/// it. All 35 `mp_*` commands and the connection task share the registry/state/
+/// it. Every `mp_*` command and the connection task share the registry/state/
 /// sink/phase mutexes; a single panic while any is held would otherwise poison it,
 /// and every later `.lock().unwrap()` would then panic too — bricking the whole
 /// multiplayer surface until restart. The reducer/parser are panic-free today, so
