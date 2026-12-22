@@ -426,7 +426,10 @@ export function NewProjectDrawer({
                     { value: "images", label: t`Image files` },
                     { value: "blank", label: t`Blank map` },
                     { value: "generated", label: t`Generated land` },
-                    { value: "ta", label: t`Total Annihilation or TA: Kingdoms map` },
+                    {
+                      value: "ta",
+                      label: t`Total Annihilation or TA: Kingdoms map`,
+                    },
                   ].map((choice) => (
                     <Label key={choice.value} className="py-1 font-normal">
                       <RadioGroupItem value={choice.value} />

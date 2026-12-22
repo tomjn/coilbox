@@ -374,7 +374,9 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       />,
     );
     fireEvent.click(
-      screen.getByRole("radio", { name: "Total Annihilation or TA: Kingdoms map" }),
+      screen.getByRole("radio", {
+        name: "Total Annihilation or TA: Kingdoms map",
+      }),
     );
     return onCreated;
   }
