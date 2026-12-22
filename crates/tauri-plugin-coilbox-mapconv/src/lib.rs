@@ -1682,6 +1682,26 @@ async fn mc_write_grass_map(folder: String, feature_map: String) -> CliResult {
     }
 }
 
+/// `mc_write_grass_cells` writes `<folder>/coilbox-grass.png`, `width` by
+/// `height` pixels, with grass at each of `cells`. Returns `{ path }`.
+#[tauri::command]
+async fn mc_write_grass_cells(
+    folder: String,
+    width: u32,
+    height: u32,
+    cells: Vec<(u32, u32)>,
+) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        feature_import::write_grass_cells(Path::new(&folder), width, height, &cells)
+    })
+    .await
+    {
+        Ok(Ok(path)) => CliResult::ok(json!({ "path": path.to_string_lossy() })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("grass task failed: {e}")),
+    }
+}
+
 /// `mc_write_features` writes `<folder>/coilbox-features.txt` from the features
 /// in `coilbox-map.json`, for Compile to pass to `mapcompile` as `-features`.
 /// Each feature is `{ name, x, z, rot }`, `rot` in the document's degrees.
@@ -1907,6 +1927,22 @@ async fn mc_list_ta_maps<R: Runtime>(app: AppHandle<R>, folder: String) -> CliRe
         Ok(Ok(listing)) => CliResult::ok(json!(listing)),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("map list task failed: {e}")),
+    }
+}
+
+/// `mc_ta_scenery` answers the trees, rocks and other scenery of a Total
+/// Annihilation map (#6439), placed as `mc_import_ta_map` with the same `fit`
+/// would place them.
+#[tauri::command]
+async fn mc_ta_scenery(folder: String, map: String, fit: ta_fit::Fit) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        ta_import::scenery(Path::new(&folder), &map, fit)
+    })
+    .await
+    {
+        Ok(Ok(found)) => CliResult::ok(json!(found)),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("scenery task failed: {e}")),
     }
 }
 
@@ -2479,6 +2515,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_create_generated_project,
             mc_list_ta_maps,
             mc_import_ta_map,
+            mc_ta_scenery,
             mc_read_map_doc,
             mc_write_map_doc,
             mc_read_metal_layout,
@@ -2491,6 +2528,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_save_custom_feature,
             mc_import_features,
             mc_write_grass_map,
+            mc_write_grass_cells,
             mc_write_features,
             mc_write_feature_placer,
             mc_remove_feature_placer,

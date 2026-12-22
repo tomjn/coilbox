@@ -21,7 +21,7 @@ export function ImageScatterFields({
   units: ComponentProps<typeof TypeList>["units"];
 }) {
   const { t } = useLingui();
-  const { image } = useFeatureTool();
+  const { image, types, typesLoading, source } = useFeatureTool();
   const names: Record<Channel, string> = {
     red: t`Red`,
     green: t`Green`,
@@ -53,6 +53,9 @@ export function ImageScatterFields({
         <fieldset key={channel} className="space-y-2">
           <legend className="mb-2 text-sm font-medium">{names[channel]}</legend>
           <TypeList
+            features={types}
+            loading={typesLoading}
+            source={source}
             units={units}
             types={image.channels[channel].types}
             onChange={(types) => image.setChannel(channel, { types })}

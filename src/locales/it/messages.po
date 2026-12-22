@@ -757,9 +757,19 @@ msgstr "{0, plural, one {# ordine di fabbrica indica un’unità che non} other 
 msgid "{0, plural, one {# factory queue order has no position and is not drawn.} other {# factory queue orders have no position and are not drawn.}}"
 msgstr "{0, plural, one {# ordine nella coda di fabbrica non ha posizione e non viene disegnato.} other {# ordini nella coda di fabbrica non hanno posizione e non vengono disegnati.}}"
 
+#. placeholder {0}: scenery.dropped
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "{0, plural, one {# feature at the map's edges is left out.} other {# features at the map's edges are left out.}}"
+msgstr ""
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
+msgstr ""
+
+#. placeholder {0}: scenery.features.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# feature} other {# features}}"
 msgstr ""
 
 #. placeholder {0}: fields.length
@@ -814,6 +824,11 @@ msgstr "{0, plural, one {# partita indicizzata} other {# partite indicizzate}}"
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# partita} other {# partite}}"
+
+#. placeholder {0}: scenery.grass.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# grass cell} other {# grass cells}}"
+msgstr ""
 
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
@@ -16538,6 +16553,10 @@ msgstr "Trasportati come scritti ({readOnlyCount})"
 msgid "Carry {name} to the next mission"
 msgstr ""
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Cars"
+msgstr ""
+
 #: src/content/achievements.ts
 #, fuzzy
 msgid "Cartographer"
@@ -20766,7 +20785,15 @@ msgid "Couldn't save preset"
 msgstr "Impossibile salvare la preimpostazione"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't save the map's grass."
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Couldn't save the map's metal spots and vents."
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't save the map's metal spots, vents and features."
 msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
@@ -23169,6 +23196,10 @@ msgstr ""
 msgid "Dragging a round side sets the radius."
 msgstr "Trascinare un lato rotondo imposta il raggio."
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Dragon's teeth"
+msgstr ""
+
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
 msgid "Draw"
@@ -25412,6 +25443,7 @@ msgstr "Giochi in evidenza"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
 msgid "Features"
@@ -25421,6 +25453,14 @@ msgstr ""
 #, fuzzy
 msgid "Features file (-features)"
 msgstr "File degli oggetti (-features)"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Features for {name}"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Features from"
+msgstr ""
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -26187,6 +26227,10 @@ msgstr "Scrivibilità delle cartelle non verificata"
 
 #: src/content/pages/FoldersSection.tsx
 msgid "Folders"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Foliage"
 msgstr ""
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
@@ -27344,6 +27388,10 @@ msgstr "Spazio sotto lo scafo"
 msgid "garrison"
 msgstr "guarnigione"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Gas plants"
+msgstr ""
+
 #: src/content/pages/components/GatherReplaysButton.tsx
 #, fuzzy
 msgid "Gather replays"
@@ -27705,6 +27753,7 @@ msgstr ""
 msgid "Graphics"
 msgstr "Grafica"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
 msgid "Grass"
 msgstr ""
@@ -36784,6 +36833,10 @@ msgstr "Nessun gioco installato"
 msgid "No game installed."
 msgstr "Nessun gioco installato."
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "No game is installed, so the project is made without the map's trees and rocks."
+msgstr ""
+
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
 msgid "No game is installed. A unit needs one to be built on top of."
@@ -38253,6 +38306,7 @@ msgstr "nessuno"
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/profile/SettingsSection.tsx
@@ -41064,6 +41118,7 @@ msgstr "altro"
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/storageLabels.ts
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Other"
@@ -42309,6 +42364,10 @@ msgstr "Planet Wars"
 #, fuzzy
 msgid "Planting the forest…"
 msgstr "Piantagione della foresta…"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Plants"
+msgstr ""
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
@@ -44378,6 +44437,10 @@ msgstr "Lettura della mappa."
 #, fuzzy
 msgid "Reading the map…"
 msgstr "Lettura della mappa…"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Reading the map's trees and rocks…"
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Reading the metal map…"
@@ -46728,6 +46791,10 @@ msgstr "Vaga"
 #, fuzzy
 msgid "Rock"
 msgstr "Oscillazione"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Rocks"
+msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
 msgid "Rocks, trees and wrecks standing on the map from the start."
@@ -49412,6 +49479,10 @@ msgstr "Forme e scelta degli edifici"
 msgid "Share"
 msgstr "Condividi"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Share (%)"
+msgstr ""
+
 #. placeholder {0}: project.name
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -50187,6 +50258,10 @@ msgstr "Mostra le unità dietro edifici e altri elementi alti come sagome nei co
 #, fuzzy
 msgid "Shrank {step}, now {size}."
 msgstr "Ridotto di {step}, ora {size}."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Shrubs"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -51229,6 +51304,10 @@ msgstr "Spirale"
 msgid "Spiral arms"
 msgstr "Bracci a spirale"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Spires"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Splash diameter"
@@ -52184,6 +52263,10 @@ msgstr "Interrompi l’invio delle immagini"
 #, fuzzy
 msgid "Stop uploading"
 msgstr "Interrompi il caricamento"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Stop using {type}"
+msgstr ""
 
 #: src/direct/lan.ts
 #, fuzzy
@@ -55286,6 +55369,10 @@ msgstr "Il gioco installato viene letto con le opzioni mod, le squadre e le AI d
 msgid "the installed games"
 msgstr "i giochi installati"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The installed games could not be read, so the project is made without the map's trees and rocks."
+msgstr ""
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "The installed games could not be read. Games are matched by name only. {error}"
@@ -57981,6 +58068,10 @@ msgstr "Questo gioco non ha un’unità con quel nome, quindi il pulsante non fa
 msgid "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
 msgstr "Questo gioco non ha nessuna di queste unità: {list}. Nulla qui può essere piazzato, quindi appartiene a un altro gioco o a un’altra versione di questo."
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "This game has nothing for these."
+msgstr ""
+
 #: src/content/pages/components/states.tsx
 #, fuzzy
 msgid "This game is missing something it depends on"
@@ -59942,6 +60033,14 @@ msgstr "Considera {claimName}.lua come di coilbox"
 #, fuzzy
 msgid "Treat this file as coilbox's"
 msgstr "Considera questo file come di coilbox"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Trees"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Trees and rocks"
+msgstr ""
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -63058,6 +63157,10 @@ msgstr "Cosa vedranno per prima cosa"
 
 #: src/components/ReleaseField.tsx
 msgid "What players see"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "What replaces {name}"
 msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx

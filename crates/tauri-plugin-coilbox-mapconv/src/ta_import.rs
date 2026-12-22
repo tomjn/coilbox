@@ -16,7 +16,7 @@ use serde::Serialize;
 
 use crate::project::{new_project_folder, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
-use crate::ta_place::{self, Point, Spot, Weather};
+use crate::ta_place::{self, Point, Scenery, Spot, Weather};
 use crate::ta_water::{Sea, Water};
 
 /// The widest or longest map coilbox makes, in map size units.
@@ -380,6 +380,18 @@ pub fn import(
     })
 }
 
+/// The scenery of the map at `map`, placed as [`import`] with the same fit
+/// places everything else, without correcting the ground.
+pub fn scenery(folder: &Path, map: &str, choice: Fit) -> Result<Scenery, String> {
+    let install = open(folder)?;
+    let read_map = Map::read(&read(&install, map)?).map_err(|e| format!("{map}: {e}"))?;
+    let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
+    check_size(&fitted(width, height, 0, choice)?)?;
+    let fitted = fitted(width, height, read_map.north_strip(), choice)?;
+    let defs = ta_place::feature_defs(&install)?;
+    Ok(ta_place::scenery(&read_map, &defs, &fitted))
+}
+
 fn fitted(width: usize, height: usize, north: usize, choice: Fit) -> Result<Fitted, String> {
     ta_fit::fit(width, height, north, choice)
         .ok_or_else(|| "This map is too small to crop. Pad it instead.".to_string())
@@ -656,6 +668,40 @@ mod tests {
             );
         }
         assert!(heightmap.get_pixel(48, 100).0[0] > 90 * 257);
+    }
+
+    #[test]
+    fn scenery_is_placed_by_the_offset_the_import_gives() {
+        // A cliff at the north edge leaves a strip with no art, which a crop
+        // takes off first.
+        let dir = temp_dir("scenery");
+        let mut tnt = tnt(72, |_, y| if y < 6 { 200 } else { 80 });
+        // Feature 0 at cell (40, 40).
+        let cell = |at: usize| u32::from_le_bytes(tnt[at..at + 4].try_into().unwrap()) as usize;
+        let (cells, attributes) = (cell(4), cell(16));
+        let at = attributes + (40 * cells + 40) * 4 + 1;
+        tnt[at..at + 2].copy_from_slice(&0u16.to_le_bytes());
+        let names = tnt.len() as u32;
+        tnt.extend(0u32.to_le_bytes());
+        tnt.extend(b"oak\0");
+        tnt.resize(names as usize + 132, 0);
+        tnt[28..32].copy_from_slice(&1u32.to_le_bytes());
+        tnt[32..36].copy_from_slice(&names.to_le_bytes());
+        put(&dir, "maps/trees.tnt", tnt);
+        std::fs::create_dir_all(dir.join("game/features")).unwrap();
+        put(&dir, "features/oak.tdf", "[oak]{category=trees;}");
+
+        let made = run(&dir, "maps/trees.tnt", Fit::Crop).unwrap();
+        let found = scenery(&dir.join("game"), "maps/trees.tnt", Fit::Crop).unwrap();
+        assert!(made.offset_z < -16, "no strip: {}", made.offset_z);
+        let middle = 40.0 * 16.0 + 8.0;
+        assert_eq!(
+            (found.places[0].x, found.places[0].z),
+            (
+                middle + f64::from(made.offset_x),
+                middle + f64::from(made.offset_z)
+            )
+        );
     }
 
     #[test]

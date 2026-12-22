@@ -1,6 +1,6 @@
 import type { TaImported } from "./bindings";
 import { GEO_VENT } from "./featureEdits";
-import { emptyMapDoc, type MapDoc } from "./mapDoc";
+import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
 import { emptyTerrainRow, type MapinfoDraft } from "./mapinfoForm";
 
 /**
@@ -61,14 +61,18 @@ function water({ colour, lava, damage }: NonNullable<TaImported["water"]>) {
   return info;
 }
 
-/** The metal spots and vents of an imported map, or null when it has neither. */
-export function taMapDoc(made: TaImported): MapDoc | null {
-  if (made.spots.length === 0 && made.vents.length === 0) return null;
-  return {
-    ...emptyMapDoc(),
-    metalSpots: made.spots,
-    features: made.vents.map((at) => ({ ...at, name: GEO_VENT, rot: 0 })),
-  };
+/** The metal spots, vents and `scenery` of an imported map, or null when it has
+ *  none of them. */
+export function taMapDoc(
+  made: TaImported,
+  scenery: readonly MapFeature[] = [],
+): MapDoc | null {
+  const features = [
+    ...made.vents.map((at) => ({ ...at, name: GEO_VENT, rot: 0 })),
+    ...scenery,
+  ];
+  if (made.spots.length === 0 && features.length === 0) return null;
+  return { ...emptyMapDoc(), metalSpots: made.spots, features };
 }
 
 /** What the map's own files say, as the map info starts with it. */

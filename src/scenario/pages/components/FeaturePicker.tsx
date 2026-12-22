@@ -93,6 +93,7 @@ export function FeaturePickerButton({
   onClear,
   loading,
   source,
+  modal,
   className,
 }: {
   /** Every feature type the game and the map define. */
@@ -109,6 +110,8 @@ export function FeaturePickerButton({
   loading: boolean;
   /** Where the pictures' models are read from. Null draws none. */
   source: FeatureModelSource | null;
+  /** For a picker inside a dialog, so that its list scrolls. */
+  modal?: boolean;
   className?: string;
 }) {
   const { t } = useLingui();
@@ -116,7 +119,7 @@ export function FeaturePickerButton({
   const picked = features.find((f) => f.name === value);
 
   const button = (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={setOpen} modal={modal}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"

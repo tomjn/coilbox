@@ -100,6 +100,113 @@ pub struct Places {
     pub dropped: usize,
 }
 
+/// A kind of scenery: the features of one `category`, in lower case.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Kind {
+    pub name: String,
+    /// How many places it has, mirrored ones too.
+    pub count: usize,
+    /// The footprint most of them have.
+    pub footprint: (usize, usize),
+}
+
+/// One place of a feature in the new map.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Stand {
+    /// Its number in [`Scenery::kinds`].
+    pub kind: usize,
+    pub x: f64,
+    pub z: f64,
+}
+
+/// The map's trees, rocks and the rest (#6439): every feature that is not a
+/// deposit or a vent.
+#[derive(Debug, Default, PartialEq, Serialize)]
+pub struct Scenery {
+    /// The most common first.
+    pub kinds: Vec<Kind>,
+    pub places: Vec<Stand>,
+    /// Features the fit left with no place.
+    pub dropped: usize,
+}
+
+/// The scenery of `map` in the new map `fitted`. TA draws it at the ground's
+/// true position, so it is not moved as the ground art is. Padded and mirrored
+/// ground gets copies. A feature whose ground is a mirrored fill, in the strip
+/// at the north or an edge TA hides, is left out: the fill has its own copies.
+pub fn scenery(map: &Map, defs: &HashMap<String, FeatureDef>, fitted: &Fitted) -> Scenery {
+    let named: Vec<Option<&FeatureDef>> = map
+        .feature_names
+        .iter()
+        .map(|name| defs.get(&name.to_ascii_lowercase()))
+        .collect();
+    let mut out = Scenery::default();
+    // Places and footprints of each kind, by name.
+    type Found = (Vec<(f64, f64)>, BTreeMap<(usize, usize), usize>);
+    let mut kinds: BTreeMap<String, Found> = BTreeMap::new();
+    for (at, feature) in map.features.iter().enumerate() {
+        let Feature::Named(number) = *feature else {
+            continue;
+        };
+        let Some(Some(def)) = named.get(usize::from(number)) else {
+            continue;
+        };
+        if def.geothermal || def.deposit().is_some() {
+            continue;
+        }
+        let (x, z) = Placed {
+            def,
+            x: at % map.width,
+            y: at / map.width,
+        }
+        .middle();
+        let across: Vec<f64> = fitted
+            .across
+            .place(x)
+            .filter(|_| fitted.across.shows(x))
+            .into_iter()
+            .chain(fitted.across.mirrored(x))
+            .collect();
+        let down: Vec<f64> = fitted
+            .down
+            .place(z)
+            .filter(|_| fitted.down.shows(z))
+            .into_iter()
+            .chain(fitted.down.mirrored(z))
+            .collect();
+        if across.is_empty() || down.is_empty() {
+            out.dropped += 1;
+            continue;
+        }
+        let name = match def.category.to_lowercase() {
+            name if name.is_empty() => "other".to_string(),
+            name => name,
+        };
+        let (places, footprints) = kinds.entry(name).or_default();
+        *footprints.entry(def.footprint).or_default() += 1;
+        for &z in &down {
+            places.extend(across.iter().map(|&x| (x, z)));
+        }
+    }
+
+    let mut kinds: Vec<(String, Found)> = kinds.into_iter().collect();
+    // A stable sort, so equal counts stay in name order.
+    kinds.sort_by_key(|(_, (places, _))| std::cmp::Reverse(places.len()));
+    for (kind, (name, (places, footprints))) in kinds.into_iter().enumerate() {
+        out.kinds.push(Kind {
+            name,
+            count: places.len(),
+            footprint: footprints
+                .into_iter()
+                .max_by_key(|&(_, count)| count)
+                .map_or((1, 1), |(footprint, _)| footprint),
+        });
+        out.places
+            .extend(places.into_iter().map(|(x, z)| Stand { kind, x, z }));
+    }
+    out
+}
+
 /// Numbers as TA reads them, from their leading digits.
 fn number(value: &str) -> u32 {
     let value = value.trim();
@@ -675,6 +782,74 @@ mod tests {
         let poor = header(&schema(0, "Network 1", 55, &[(1, 8, 8)]));
         let found = places(&map, &defs(), Some(&poor), &whole(160, Fit::Pad));
         assert_eq!((found.metal_map, found.spots.len()), (None, 1));
+    }
+
+    fn scene() -> HashMap<String, FeatureDef> {
+        let mut found = defs();
+        define(
+            &mut found,
+            b"[Oak]{category=Trees;}[pine]{category=trees;}[bare]{}\
+              [slab]{category=rocks;footprintx=2;footprintz=2;}",
+        );
+        found
+    }
+
+    #[test]
+    fn scenery_is_grouped_by_category_without_deposits_or_vents() {
+        let names = ["oak", "pine", "bare", "metal", "vent"];
+        let at: Vec<_> = (0..5u16)
+            .map(|i| (10 + 4 * usize::from(i), 10, i))
+            .collect();
+        let map = map(64, &names, &at, &[]);
+        let found = scenery(&map, &scene(), &whole(64, Fit::Pad));
+        let kinds: Vec<_> = found
+            .kinds
+            .iter()
+            .map(|kind| (kind.name.as_str(), kind.count))
+            .collect();
+        assert_eq!(kinds, [("trees", 2), ("other", 1)]);
+        assert_eq!(
+            found.places[0],
+            Stand {
+                kind: 0,
+                x: 168.0,
+                z: 168.0
+            }
+        );
+        assert_eq!(found.places.len(), 3);
+    }
+
+    #[test]
+    fn scenery_moves_with_the_fit_and_is_copied_into_padded_ground() {
+        // Padded by 256 pixels on every side, as above.
+        let map = map(160, &["oak"], &[(5, 80, 0)], &[]);
+        let found = scenery(&map, &scene(), &whole(160, Fit::Pad));
+        let places: Vec<_> = found.places.iter().map(|at| (at.x, at.z)).collect();
+        // The tree at 88 across, and its mirror image west of the old edge.
+        assert_eq!(places, [(344.0, 1544.0), (168.0, 1544.0)]);
+        assert_eq!(found.kinds[0].count, 2);
+
+        let crop = whole(160, Fit::Crop);
+        let found = scenery(&map, &scene(), &crop);
+        assert_eq!((found.places.len(), found.dropped), (0, 1));
+    }
+
+    #[test]
+    fn a_feature_in_a_hidden_edge_gives_way_to_the_mirrored_fill() {
+        // Padded, the last 32 pixels across are mirrored from the ground west
+        // of them, and column 159 is in them.
+        let map = map(160, &["oak"], &[(159, 50, 0)], &[]);
+        let found = scenery(&map, &scene(), &whole(160, Fit::Pad));
+        assert_eq!((found.places.len(), found.dropped), (0, 1));
+    }
+
+    #[test]
+    fn a_feature_on_the_mirror_line_is_placed_once() {
+        // 160 cells pads, and mirrors 32 pixels short of the east edge. The
+        // middle of a 2 by 2 feature in column 157 is on that line.
+        let map = map(160, &["slab"], &[(157, 50, 0)], &[]);
+        let found = scenery(&map, &scene(), &whole(160, Fit::Pad));
+        assert_eq!(found.places.len(), 1);
     }
 
     #[test]

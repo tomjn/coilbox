@@ -58,10 +58,14 @@ impl Axis {
         (0.0..self.size as f64).contains(&placed).then_some(placed)
     }
 
+    /// Whether the new side's ground at the TA place `at` is the TA map's own,
+    /// and not a mirrored fill over it.
+    pub fn shows(&self, at: f64) -> bool {
+        (self.first as f64..=self.end as f64).contains(&at)
+    }
+
     /// The places in padded or mirrored ground that show the TA place `at`
     /// again, not counting its own.
-    // The trees of #6439 are copied into mirrored ground.
-    #[allow(dead_code)]
     pub fn mirrored(&self, at: f64) -> Vec<f64> {
         let (first, end) = (self.first as f64, self.end as f64);
         if !(first..end).contains(&at) {
