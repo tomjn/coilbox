@@ -1331,8 +1331,8 @@ fn parse_chanserv_info(
 /// there, and emit the delta naming where it landed.
 ///
 /// Public because Tachyon has no channels and no `SAID` echo, so
-/// `tauri-plugin-coilbox-multiplayer` puts lobby chat into the joined battle's
-/// synthetic bucket itself rather than through a line.
+/// `coilbox-tachyon-client` puts lobby chat into the joined battle's synthetic
+/// bucket itself rather than through a line.
 pub fn push_chat(state: &mut LobbyState, channel: &str, msg: ChatMsg) -> Vec<Delta> {
     let ch = state
         .channels
