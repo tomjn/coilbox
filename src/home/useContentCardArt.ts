@@ -48,6 +48,7 @@ import {
 } from "./contentArt";
 import type { GalaxyChart } from "./galaxyArt";
 import { operationCardChart } from "./galaxyCardCharts";
+import { useLauncherArt } from "./useLauncherArt";
 
 /** The mip the maps grid renders at, so both share one disk-cache entry. */
 const CARD_MIP = 3;
@@ -180,10 +181,13 @@ export function useContentCardArt(claimed: readonly ContentPick[] = []): void {
     scheme,
   );
 
+  const launcherArt = useLauncherArt();
+
   const picks = contentPicks({
     draft,
     replays,
     campaignArt,
+    launcherArt,
     maps: scan?.maps ?? [],
     games: scan?.games ?? [],
     // Published by `CoilboxHome` before this hook runs, so a card the

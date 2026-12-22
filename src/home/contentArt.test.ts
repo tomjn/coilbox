@@ -471,6 +471,28 @@ describe("contentPicks", () => {
     expect(picks.has("play.skirmish")).toBe(true);
   });
 
+  it("shows a launcher's hub picture until it fails to load", () => {
+    const url = "coilbox://localhost/contentbranding/bar.webp";
+    const sources = {
+      ...populated,
+      launcherArt: new Map([["launchers.bar", url]]),
+    };
+    expect(contentPicks(sources).get("launchers.bar")).toEqual({
+      kind: "image",
+      url,
+    });
+    expect(
+      contentPicks({ ...sources, brokenImages: new Set([url]) }).has(
+        "launchers.bar",
+      ),
+    ).toBe(false);
+    expect(
+      contentPicks({ ...sources, overridden: new Set(["launchers.bar"]) }).has(
+        "launchers.bar",
+      ),
+    ).toBe(false);
+  });
+
   it("gives the shared map to the next card when the first is overridden", () => {
     // Issue #1000. A distribution that supplies its own Singleplayer picture has
     // taken that card out of the running, so the map it would have claimed goes
