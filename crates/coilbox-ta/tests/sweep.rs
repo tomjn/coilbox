@@ -54,6 +54,16 @@ fn check_all(
     paths.len()
 }
 
+/// The largest file has to fit the size limit, which came from these installs.
+fn assert_nothing_is_too_large(name: &str, archive: &Archive) {
+    let largest = archive.entries().iter().max_by_key(|entry| entry.size());
+    if let Some(largest) = largest {
+        let (path, size) = (largest.path(), largest.size());
+        eprintln!("{name}: the largest file is {path}, {size} bytes");
+        archive.read(path).unwrap();
+    }
+}
+
 fn check_ota(_: &str, bytes: Vec<u8>) -> Result<(), String> {
     let (text, _) = coilbox_tdf::decode(&bytes);
     coilbox_tdf::parse(&text)
@@ -73,6 +83,7 @@ fn reads_a_total_annihilation_install() {
 
     let (mut maps, mut otas) = (0, 0);
     for (name, archive) in install.archives() {
+        assert_nothing_is_too_large(name, archive);
         let in_archive = check_all(archive, ".tnt", |_, bytes| {
             let map = Map::read(&bytes).map_err(|error| error.to_string())?;
             match map.ground {
@@ -120,6 +131,7 @@ fn reads_a_kingdoms_install() {
 
     let mut maps = 0;
     for (name, archive) in archives {
+        assert_nothing_is_too_large(name, archive);
         let in_archive = check_all(archive, ".tnt", |_, bytes| {
             let map = Map::read(&bytes).map_err(|error| error.to_string())?;
             let Ground::Pictures(ground) = map.ground else {

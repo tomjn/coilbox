@@ -20,6 +20,13 @@ pub enum Error {
         len: u64,
         size: u64,
     },
+    /// The file is larger than anything either game holds, so it is refused
+    /// rather than given the memory it asks for.
+    TooLarge {
+        what: &'static str,
+        size: u64,
+        limit: u64,
+    },
     /// The archive's list of files makes no sense.
     BadDirectory(&'static str),
     /// A compressed block does not unpack to what the archive says it holds.
@@ -55,6 +62,9 @@ impl fmt::Display for Error {
                 f,
                 "{what} needs {len} bytes at offset {offset}, but only {size} bytes exist"
             ),
+            Self::TooLarge { what, size, limit } => {
+                write!(f, "the {what} is {size} bytes, and the limit is {limit}")
+            }
             Self::BadDirectory(why) => write!(f, "the archive's file list is damaged: {why}"),
             Self::BadChunk(why) => write!(f, "a compressed block is damaged: {why}"),
             Self::NoTrailer => write!(

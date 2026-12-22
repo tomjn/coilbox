@@ -5,7 +5,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use crate::archive::key;
+use crate::archive::{check_size, key, MAX_FILE};
 use crate::{Archive, Error, Version};
 
 /// The one `.gp3` TA 3.1 loads.
@@ -38,6 +38,9 @@ pub struct Skipped {
 /// `.ccx`, each `.ufo` and each `.hpi`, by name within a kind. In TA:K a later
 /// name wins over an earlier one, so that `IPData.hpi` replaces parts of
 /// `data.hpi`. Only archives at the top of the folder count.
+///
+/// The folder is TA:K's if its TA:K archives have more bytes than its TA ones.
+/// Archives of the other game are skipped.
 #[derive(Debug)]
 pub struct Install {
     root: PathBuf,
@@ -71,30 +74,36 @@ impl Install {
             }
         }
 
-        let kingdoms = !archives.is_empty()
-            && archives
+        // Each game loads only its own version. Go by which has the most bytes,
+        // so a stray archive from the other game does not shut out the game's
+        // own, even in the TA:K demo, which has a single archive.
+        let bytes = |version| -> u64 {
+            archives
                 .iter()
-                .all(|(_, archive)| archive.version() == Version::Kingdoms);
-        let rank = |order: [&str; 4], name: &str| {
+                .filter(|(_, archive)| archive.version() == version)
+                .map(|(_, archive)| archive.disk_size())
+                .sum()
+        };
+        let (game, order) = if bytes(Version::Kingdoms) > bytes(Version::Ta) {
+            (Game::Kingdoms, KINGDOMS_ORDER)
+        } else {
+            (Game::TotalAnnihilation, TA_ORDER)
+        };
+        let mut loaded = Vec::new();
+        for (name, archive) in archives {
+            match refuses(game, &name, &archive) {
+                Some(reason) => skipped.push(Skipped { name, reason }),
+                None => loaded.push((name, archive)),
+            }
+        }
+        let mut archives = loaded;
+        if game == Game::Kingdoms {
+            archives.reverse();
+        }
+        archives.sort_by_key(|(name, _)| {
             let extension = extension(name);
             order.iter().position(|&kind| kind == extension)
-        };
-        let game = if kingdoms {
-            archives.reverse();
-            archives.sort_by_key(|(name, _)| rank(KINGDOMS_ORDER, name));
-            Game::Kingdoms
-        } else {
-            let mut loaded = Vec::new();
-            for (name, archive) in archives {
-                match ta_refuses(&name, &archive) {
-                    Some(reason) => skipped.push(Skipped { name, reason }),
-                    None => loaded.push((name, archive)),
-                }
-            }
-            archives = loaded;
-            archives.sort_by_key(|(name, _)| rank(TA_ORDER, name));
-            Game::TotalAnnihilation
-        };
+        });
         Ok(Self {
             root,
             game,
@@ -149,10 +158,14 @@ impl Install {
     ///
     /// # Errors
     ///
-    /// Fails if the file that wins is damaged or the disk cannot be read. It
-    /// does not fall back to a file that loses.
+    /// Fails if the file that wins is damaged, is over 128 MiB, or the disk
+    /// cannot be read. It does not fall back to a file that loses.
     pub fn read(&self, path: &str) -> Result<Option<Vec<u8>>, Error> {
         if let Some(path) = self.loose(path)?.into_iter().find(|path| path.is_file()) {
+            let size = fs::metadata(&path)
+                .map_err(|source| io_error(&path, source))?
+                .len();
+            check_size("file", size, MAX_FILE)?;
             return fs::read(&path)
                 .map(Some)
                 .map_err(|source| io_error(&path, source));
@@ -225,13 +238,23 @@ impl Install {
     }
 }
 
-/// Why TA would not load an archive that can be read.
-fn ta_refuses(name: &str, archive: &Archive) -> Option<Error> {
-    if archive.version() != Version::Ta {
-        return Some(Error::UnknownVersion {
-            what: "Total Annihilation archive",
-            version: 0x0002_0000,
-        });
+/// Why the game would not load an archive that can be read.
+fn refuses(game: Game, name: &str, archive: &Archive) -> Option<Error> {
+    match (game, archive.version()) {
+        (Game::Kingdoms, Version::Kingdoms) => return None,
+        (Game::Kingdoms, Version::Ta) => {
+            return Some(Error::UnknownVersion {
+                what: "TA: Kingdoms archive",
+                version: 0x0001_0000,
+            })
+        }
+        (Game::TotalAnnihilation, Version::Kingdoms) => {
+            return Some(Error::UnknownVersion {
+                what: "Total Annihilation archive",
+                version: 0x0002_0000,
+            })
+        }
+        (Game::TotalAnnihilation, Version::Ta) => {}
     }
     if extension(name) == "gp3" && !name.eq_ignore_ascii_case(TA_PATCH) {
         return Some(Error::NotThePatch);
