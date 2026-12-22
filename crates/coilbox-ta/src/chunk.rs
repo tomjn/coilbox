@@ -15,14 +15,27 @@ const HEADER: u32 = 19;
 /// How far back an LZ77 match can reach.
 const WINDOW: usize = 4096;
 
-/// Unpacks the block at the start of `bytes`.
-pub(crate) fn unpack(bytes: &[u8]) -> Result<Vec<u8>, Error> {
+/// How large the block at the start of `bytes` says it is once unpacked.
+pub(crate) fn stated_size(bytes: &[u8]) -> Result<u32, Error> {
+    let [size] = words(bytes, "compressed block header", 11)?;
+    Ok(size)
+}
+
+/// Unpacks the block at the start of `bytes`, which must hold `expected` bytes.
+///
+/// A small block can claim to unpack to 4 GiB, and zlib data can really do it.
+/// So the size comes from the caller, and a block that states another is
+/// refused before any of it is unpacked.
+pub(crate) fn unpack(bytes: &[u8], expected: u32) -> Result<Vec<u8>, Error> {
     let header = block(bytes, "compressed block header", 0, 1, u64::from(HEADER))?;
     if !header.starts_with(MARKER) {
         return Err(Error::BadChunk("it does not start with SQSH"));
     }
     let (method, scrambled) = (header[5], header[6]);
-    let [packed, unpacked, checksum] = words(bytes, "compressed block header", 7)?;
+    let [packed, stated, checksum] = words(bytes, "compressed block header", 7)?;
+    if stated != expected {
+        return Err(Error::BadChunk("it states the wrong size"));
+    }
     let data = block(bytes, "compressed block", HEADER, u64::from(packed), 1)?;
 
     // The checksum covers the bytes as stored, before they are unscrambled.
@@ -42,14 +55,14 @@ pub(crate) fn unpack(bytes: &[u8]) -> Result<Vec<u8>, Error> {
         }
     }
 
-    let unpacked = unpacked as usize;
+    let expected = expected as usize;
     let out = match method {
         0 => data,
-        1 => lz77(&data, unpacked)?,
-        2 => zlib(&data, unpacked)?,
+        1 => lz77(&data, expected)?,
+        2 => zlib(&data, expected)?,
         _ => return Err(Error::BadChunk("its compression method is unknown")),
     };
-    if out.len() != unpacked {
+    if out.len() != expected {
         return Err(Error::BadChunk("it unpacks to the wrong size"));
     }
     Ok(out)

@@ -1,4 +1,6 @@
-use crate::build::{file, kingdoms_archive, put, ta_archive, ta_archive_with_key, Node, Pack};
+use crate::build::{
+    chunk, file, kingdoms_archive, put, ta_archive, ta_archive_with_key, Node, Pack,
+};
 use coilbox_ta::{Archive, Error, Version};
 
 /// More than one 64 KiB block, with runs for LZ77 to find and noise between.
@@ -219,4 +221,94 @@ fn wrong_checksum_is_an_error() {
     bytes[32 + 19 + 1] ^= 1;
     let archive = Archive::from_bytes(bytes).unwrap();
     assert!(matches!(archive.read("a"), Err(Error::BadChunk(_))));
+}
+
+/// Where the first file's block starts in a TA:K archive.
+const FIRST_BLOCK: usize = 32;
+
+/// Where a block's header states its unpacked size.
+const STATED_SIZE: usize = 11;
+
+#[test]
+fn block_that_grows_a_lot_is_read_when_it_is_honest() {
+    let zeros = vec![0; 1 << 20];
+    let nodes = [Node::File("a", zeros.clone(), Pack::Zlib)];
+    for bytes in [ta_archive(&nodes), kingdoms_archive(&nodes, true)] {
+        assert!(bytes.len() < zeros.len() / 100, "{} bytes", bytes.len());
+        let archive = Archive::from_bytes(bytes).unwrap();
+        assert!(archive.read("a").unwrap().unwrap() == zeros);
+    }
+}
+
+/// The data is spoiled as well, so an error about the size shows that nothing
+/// was unpacked first.
+#[test]
+fn block_that_states_the_wrong_size_is_refused_before_it_is_unpacked() {
+    let nodes = [Node::File("a", vec![0; 1000], Pack::Zlib)];
+    let ta = ta_archive_with_key(&nodes, 0);
+    let ta_block = ta.windows(4).position(|bytes| bytes == b"SQSH").unwrap();
+    for (bytes, block) in [
+        (ta, ta_block),
+        (kingdoms_archive(&nodes, false), FIRST_BLOCK),
+    ] {
+        for size in [999, 1001, u32::MAX] {
+            let mut bytes = bytes.clone();
+            put(&mut bytes, block + STATED_SIZE, size);
+            bytes[block + 19] ^= 0xff;
+            let error = Archive::from_bytes(bytes).unwrap().read("a").unwrap_err();
+            assert!(
+                matches!(error, Error::BadChunk("it states the wrong size")),
+                "{size}: {error}"
+            );
+        }
+    }
+}
+
+#[test]
+fn block_that_grows_past_its_stated_size_is_an_error() {
+    let mut bytes = kingdoms_archive(&[Node::File("a", vec![0; 1000], Pack::Zlib)], false);
+    // Put a block of 1 MiB of zeros at the end, stating 1,000 bytes.
+    let mut block = chunk(&[0; 1 << 20], Pack::Zlib, false);
+    put(&mut block, STATED_SIZE, 1000);
+    let entry = bytes.len() - 3 - 24;
+    let at = bytes.len() as u32;
+    put(&mut bytes, entry + 4, at);
+    put(&mut bytes, entry + 12, block.len() as u32);
+    bytes.extend(block);
+    let error = Archive::from_bytes(bytes).unwrap().read("a").unwrap_err();
+    assert!(
+        matches!(error, Error::BadChunk("it unpacks to the wrong size")),
+        "{error}"
+    );
+}
+
+#[test]
+fn kingdoms_list_that_grows_too_large_is_refused() {
+    let list = chunk(&vec![0; (4 << 20) + 1], Pack::Zlib, true);
+    // The header has the place and size of the folders, then of the names.
+    for field in [8, 16] {
+        let mut bytes = kingdoms_archive(&[], false);
+        let at = bytes.len() as u32;
+        put(&mut bytes, field, at);
+        put(&mut bytes, field + 4, list.len() as u32);
+        bytes.extend(&list);
+        assert!(bytes.len() < 10_000, "{} bytes", bytes.len());
+        assert!(matches!(
+            Archive::from_bytes(bytes),
+            Err(Error::TooLarge { .. })
+        ));
+    }
+}
+
+#[test]
+fn file_over_the_limit_is_refused() {
+    let mut bytes = kingdoms_archive(&[Node::File("a", vec![0; 1000], Pack::Zlib)], false);
+    let size = (128 << 20) + 1;
+    // The names, "" and "a", are last, and the file's entry is before them.
+    let entry = bytes.len() - 3 - 24;
+    put(&mut bytes, entry + 8, size);
+    put(&mut bytes, FIRST_BLOCK + STATED_SIZE, size);
+    let archive = Archive::from_bytes(bytes).unwrap();
+    assert_eq!(archive.entry("a").unwrap().size(), size);
+    assert!(matches!(archive.read("a"), Err(Error::TooLarge { .. })));
 }

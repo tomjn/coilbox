@@ -18,6 +18,17 @@ const CHUNK: u32 = 64 * 1024;
 /// contains itself.
 const MAX_PATH: usize = 260;
 
+/// The most bytes a file may have, packed or unpacked. The largest in a full TA
+/// install and the TA:K demo is 32,311,035 bytes, an archive inside
+/// `totala3.hpi`, and the largest map is 13,876,668. This is four times the
+/// first.
+pub(crate) const MAX_FILE: u64 = 128 * 1024 * 1024;
+
+/// The most bytes each of a TA:K archive's two lists may have. The larger one
+/// in the TA:K demo has 49,276. At 24 bytes a file this is room for 174,762
+/// files, where a full TA install has under 20,000 in all its archives.
+const MAX_LIST: u64 = 4 * 1024 * 1024;
+
 const TRAILER_START: &[u8] = b"Copyright ";
 const TRAILER_END: &[u8] = b" Cavedog Entertainment";
 /// The four characters between the two are the year, which TA does not check.
@@ -140,6 +151,11 @@ impl Archive {
         })
     }
 
+    /// The archive's own size in bytes.
+    pub(crate) fn disk_size(&self) -> u64 {
+        self.source.size()
+    }
+
     pub fn version(&self) -> Version {
         self.version
     }
@@ -162,7 +178,8 @@ impl Archive {
     ///
     /// # Errors
     ///
-    /// Fails if the file is damaged or the disk cannot be read.
+    /// Fails if the file is damaged, is over 128 MiB, or the disk cannot be
+    /// read.
     pub fn read(&self, path: &str) -> Result<Option<Vec<u8>>, Error> {
         self.entry(path).map(|entry| self.unpack(entry)).transpose()
     }
@@ -182,16 +199,13 @@ impl Archive {
     }
 
     fn unpack(&self, entry: &Entry) -> Result<Vec<u8>, Error> {
+        check_size("file", u64::from(entry.size), MAX_FILE)?;
         let offset = u64::from(entry.offset);
         match entry.packing {
             Packing::Stored => self.plain("stored file", offset, u64::from(entry.size)),
             Packing::One(packed) => {
                 let packed = self.plain("compressed file", offset, u64::from(packed))?;
-                let out = chunk::unpack(&packed)?;
-                if out.len() as u64 != u64::from(entry.size) {
-                    return Err(Error::BadChunk("it is not the size of its file"));
-                }
-                Ok(out)
+                chunk::unpack(&packed, entry.size)
             }
             Packing::Chunks => {
                 let count = u64::from(entry.size.div_ceil(CHUNK));
@@ -202,12 +216,8 @@ impl Archive {
                 for &size in table.as_chunks::<4>().0 {
                     let size = u32::from_le_bytes(size);
                     let packed = self.plain("compressed block", at, u64::from(size))?;
-                    let part = chunk::unpack(&packed)?;
                     let expected = left.min(CHUNK);
-                    if part.len() as u64 != u64::from(expected) {
-                        return Err(Error::BadChunk("it is not the size its place needs"));
-                    }
-                    out.extend(part);
+                    out.extend(chunk::unpack(&packed, expected)?);
                     left -= expected;
                     at += u64::from(size);
                 }
@@ -218,10 +228,18 @@ impl Archive {
 
     /// Bytes from the file, with TA's cipher undone.
     fn plain(&self, what: &'static str, offset: u64, len: u64) -> Result<Vec<u8>, Error> {
+        check_size(what, len, MAX_FILE)?;
         let mut bytes = self.source.read(what, offset, len)?;
         decipher(&mut bytes, offset, self.cipher);
         Ok(bytes)
     }
+}
+
+pub(crate) fn check_size(what: &'static str, size: u64, limit: u64) -> Result<(), Error> {
+    if size > limit {
+        return Err(Error::TooLarge { what, size, limit });
+    }
+    Ok(())
 }
 
 /// TA's cipher depends on where in the file a byte is.
@@ -441,9 +459,12 @@ fn read_kingdoms_directory(source: &Source) -> Result<Vec<Entry>, Error> {
     let header = source.read("archive header", 0, 32)?;
     let [directory, directory_size, names, names_size] = words(&header, "archive header", 8)?;
     let part = |what, offset, size| {
+        check_size(what, u64::from(size), MAX_LIST)?;
         let bytes = source.read(what, u64::from(offset), u64::from(size))?;
         if bytes.starts_with(chunk::MARKER) {
-            chunk::unpack(&bytes)
+            let size = chunk::stated_size(&bytes)?;
+            check_size(what, u64::from(size), MAX_LIST)?;
+            chunk::unpack(&bytes, size)
         } else {
             Ok(bytes)
         }

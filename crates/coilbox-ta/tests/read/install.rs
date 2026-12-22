@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-use crate::build::{file, kingdoms_archive, ta_archive, Node};
+use crate::build::{file, kingdoms_archive, ta_archive, Node, Pack};
 use coilbox_ta::{Error, Game, Install};
 
 fn names(install: &Install) -> Vec<&str> {
@@ -61,11 +61,55 @@ fn kingdoms_order_lets_a_later_name_win() {
     assert_eq!(read(&install, "who.txt"), "IPData.hpi");
 }
 
+/// Like [`add`], with `size` bytes of other data in the archive.
+fn add_sized(folder: &Path, name: &str, size: usize, make: fn(&[Node]) -> Vec<u8>) {
+    let nodes = [
+        file("who.txt", name),
+        Node::File("filler", vec![0; size], Pack::Stored),
+    ];
+    fs::write(folder.join(name), make(&nodes)).unwrap();
+}
+
+#[test]
+fn stray_archives_from_the_other_game_do_not_change_which_game_it_is() {
+    type Make = fn(&[Node]) -> Vec<u8>;
+    let ta: Make = ta_archive;
+    for (own, other, game) in [
+        (kingdoms as Make, ta, Game::Kingdoms),
+        (ta, kingdoms as Make, Game::TotalAnnihilation),
+    ] {
+        let folder = tempfile::tempdir().unwrap();
+        add_sized(folder.path(), "data.hpi", 10_000, own);
+        // Two of them, so counting archives would give the wrong answer.
+        add(folder.path(), "stray.ufo", other);
+        add(folder.path(), "zstray.hpi", other);
+        let install = Install::open(folder.path()).unwrap();
+        assert_eq!(install.game(), game);
+        assert_eq!(names(&install), ["data.hpi"]);
+        assert_eq!(read(&install, "who.txt"), "data.hpi");
+        let skipped: Vec<_> = install.skipped().iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(skipped, ["stray.ufo", "zstray.hpi"]);
+    }
+}
+
+#[test]
+fn loose_file_over_the_limit_is_refused() {
+    let folder = tempfile::tempdir().unwrap();
+    // Setting the length takes no space on disk.
+    let file = fs::File::create(folder.path().join("big.tnt")).unwrap();
+    file.set_len((128 << 20) + 1).unwrap();
+    let install = Install::open(folder.path()).unwrap();
+    assert!(matches!(
+        install.read("big.tnt"),
+        Err(Error::TooLarge { .. })
+    ));
+}
+
 #[test]
 fn archives_the_game_ignores_are_skipped_with_a_reason() {
     let folder = tempfile::tempdir().unwrap();
     let root = folder.path();
-    add(root, "good.hpi", ta_archive);
+    add_sized(root, "good.hpi", 10_000, ta_archive);
     add(root, "kingdoms.hpi", kingdoms);
     add(root, "other.gp3", ta_archive);
     fs::write(root.join("broken.ufo"), "nonsense").unwrap();
