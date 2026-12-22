@@ -171,6 +171,9 @@ pub struct FixtureGame<'a> {
     pub gadgets: &'a [(PathBuf, String)],
     /// Any other files it carries: the file, and its path in the game.
     pub files: &'a [(PathBuf, &'a str)],
+    /// The start script, with `@GAME@` and `@MAP@` for the names the engine
+    /// gives the fixture game and the map. Absent is the rewind recorder's.
+    pub script: Option<&'a Path>,
     /// Text to replace in the start script, such as the teams' sides.
     pub script_words: &'a [(&'a str, &'a str)],
     /// The names the base game's and the map's archives must declare, for a
@@ -196,6 +199,11 @@ pub struct Played {
 }
 
 impl Played {
+    /// The engine's write folder, which holds its `Saves/` and `infolog.txt`.
+    pub fn write(&self) -> PathBuf {
+        self.dir.path().join("write")
+    }
+
     /// How many lines of the match's log contain `text`.
     pub fn said(&self, text: &str) -> usize {
         self.log.lines().filter(|l| l.contains(text)).count()
@@ -295,6 +303,13 @@ pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &Fixt
     std::fs::create_dir_all(&write).unwrap();
     let link = |from: &Path, to: &Path| std::os::unix::fs::symlink(from, to).unwrap();
     link(&setup.base, &data.join("base"));
+    // The engine finds skirmish AIs such as NullAI in an `AI/` folder in a data
+    // folder, and isolation leaves out its own. Without them every AI a start
+    // script names fails to load and is removed from its team.
+    let ai = setup.engine_dir().join("AI");
+    if ai.is_dir() {
+        link(&ai, &data.join("AI"));
+    }
     link(
         &setup.data_dir.join(folder).join(game_archive),
         &data.join(folder).join(game_archive),
@@ -361,9 +376,12 @@ pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &Fixt
     let game_name = archive_name(&cache, fixture.folder, 1)
         .unwrap_or_else(|| panic!("the engine did not recognise the fixture game:\n{said}"));
 
-    let template =
-        std::fs::read_to_string(root().join("lua/rewind-recorder/tests/headless/start-script.tdf"))
-            .unwrap();
+    let template_path = fixture.script.map_or_else(
+        || root().join("lua/rewind-recorder/tests/headless/start-script.tdf"),
+        Path::to_path_buf,
+    );
+    let template = std::fs::read_to_string(&template_path)
+        .unwrap_or_else(|e| panic!("{}: {e}", template_path.display()));
     let mut script = template
         .replace("@GAME@", &game_name)
         .replace("@MAP@", &map_name);
@@ -407,6 +425,17 @@ pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &Fixt
         log,
         base_name,
     }
+}
+
+/// Runs the engine again in a played match's scratch folders, with `args`,
+/// and gives its exit status and its output, which is also written to `log`.
+/// The base content is linked back in for the run and unlinked after it.
+pub fn run_again(setup: &Setup, played: &Played, args: &[&str], log: &Path) -> (bool, String) {
+    let base = played.data.join("base");
+    std::os::unix::fs::symlink(&setup.base, &base).unwrap();
+    let ran = engine(setup, &played.data, &played.write(), args, log);
+    std::fs::remove_file(&base).unwrap();
+    ran
 }
 
 /// One named check of a test, run by [`steps`].

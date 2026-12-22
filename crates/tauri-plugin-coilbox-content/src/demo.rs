@@ -52,7 +52,7 @@ pub(crate) mod analysis;
 mod build_orders;
 pub(crate) mod def_sets;
 #[cfg(all(test, unix))]
-mod fixture_match;
+pub(crate) mod fixture_match;
 pub mod hub_track;
 pub mod map_grids;
 pub mod open_tracks;

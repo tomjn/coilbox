@@ -291,6 +291,9 @@ pub(crate) async fn content_delete_save(path: String) -> CliResult {
     }
 }
 
+#[cfg(all(test, unix))]
+mod headless;
+
 #[cfg(test)]
 mod tests {
     use super::*;

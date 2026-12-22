@@ -180,6 +180,7 @@ fn the_rewind_recorder_records_its_fixture_match() {
                 headless.join("adapter.lua"),
                 coilbox_replay::playback::adapter::PATH,
             )],
+            script: None,
             script_words: &[],
             known: Some((KNOWN_GAME_VERSION, KNOWN_MAP_NAME)),
         },
@@ -997,6 +998,7 @@ fn the_replay_logger_follows_its_fixtures_in_the_engine() {
                         modinfo_words: &[("@NAME@", &title)],
                         gadgets: &gadgets,
                         files: &[],
+                        script: None,
                         script_words: &[
                             (
                                 "side=Federation of Kala;",
@@ -1166,6 +1168,7 @@ fn the_zero_k_adapter_records_its_fixture_match_s_unit_states() {
             // Zero-K has no sides to choose. Its game over gadget ends a
             // match in which only one ally team has a player or an AI, so the
             // targets' team is given Zero-K's own Lua AI that does nothing.
+            script: None,
             script_words: &[
                 ("side=Federation of Kala;", ""),
                 ("side=Loz Alliance;", ""),
