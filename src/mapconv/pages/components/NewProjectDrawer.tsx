@@ -291,7 +291,6 @@ export function NewProjectDrawer({
         ...(vegmap ? { vegmap } : {}),
         minHeight: made.minHeight,
         maxHeight: made.maxHeight,
-        groundDetail: true,
         mapinfo: {
           ...taMapinfo(made),
           name: at.name,
