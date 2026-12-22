@@ -2677,6 +2677,10 @@ msgstr "{count, plural, one {Lagre den som en fil for deling} other {Lagre dem s
 msgid "{count, plural, one {Saved · # piece} other {Saved · # pieces}}"
 msgstr "{count, plural, one {Lagret · # del} other {Lagret · # deler}}"
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "{count, plural, one {Search # map…} other {Search # maps…}}"
+msgstr ""
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "{count, plural, one {Somebody is waiting to join} other {# people are waiting to join}}"
@@ -8167,6 +8171,10 @@ msgstr "{unplacedCount, plural, one {# enhet ble utelatt: spillet har ikke noe k
 msgid "{unpricedUnits} units ordered have no metal cost in their list and add nothing to the metal."
 msgstr "{unpricedUnits} bestilte enheter har ingen metallkostnad i listen sin og legger ingenting til metallet."
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "{unread, plural, one {# map could not be read.} other {# maps could not be read.}}"
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "{unread, plural, one {# match not read yet.} other {# matches not read yet.}}"
@@ -8638,6 +8646,10 @@ msgstr "{who}: fjernet av spillets eget skript {when}"
 #, fuzzy
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# fil leser hele customParams-tabellen, så en gadget kan fortsatt bruke den uten å nevne den.} other {# filer leser hele customParams-tabellen, så en gadget kan fortsatt bruke den uten å nevne den.}}"
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "{width} by {height}"
+msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -21020,6 +21032,12 @@ msgstr "Karmosin"
 msgid "Critical"
 msgstr "Kritisk"
 
+#. placeholder {0}: map.crop[0]
+#. placeholder {1}: map.crop[1]
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Crop, {0} by {1}"
+msgstr ""
+
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/NewOperationPage.tsx
 msgid "Cross it once. No way back."
@@ -25833,6 +25851,7 @@ msgstr "Første seier på {name}, på {time}."
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #: src/lego/pages/components/ProportionsPanel.tsx
+#: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
 msgid "Fit"
 msgstr "Tilpass"
@@ -27026,6 +27045,7 @@ msgid "Game filter regex is invalid"
 msgstr "Det regulære uttrykket i spillfilteret er ugyldig"
 
 #: src/lego/pages/components/ExportDrawer.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
 msgid "Game folder"
 msgstr "Spillmappe"
@@ -34305,6 +34325,10 @@ msgstr "Minikart for {mapName}"
 msgid "Minimap of {mapTitle}"
 msgstr "Minikart for {mapTitle}"
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Minimap of {name}"
+msgstr ""
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Minimum"
 msgstr ""
@@ -37062,6 +37086,7 @@ msgstr "Ingen kart installert for denne motoren."
 msgid "No maps installed."
 msgstr "Ingen kart installert."
 
+#: src/mapconv/pages/components/TaImport.tsx
 #: src/play/pages/components/MapPickerGrid.tsx
 #, fuzzy
 msgid "No maps match \"{query}\"."
@@ -41310,6 +41335,12 @@ msgstr "Pakking"
 msgid "Packs this project into `!bset` lines for the game's numbered tweak slots. Paste each line into the target lobby's chat, in order, for a server that answers to `!bset` (a SPADS-based autohost)."
 msgstr "Pakker dette prosjektet i `!bset`-linjer for spillets nummererte justeringsplasser. Lim inn hver linje i chatten i mållobbyen, i rekkefølge, for en server som svarer på `!bset` (en SPADS-basert autohost)."
 
+#. placeholder {0}: map.pad[0]
+#. placeholder {1}: map.pad[1]
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Pad, {0} by {1}"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Page {current} of {lastPage}"
@@ -41891,6 +41922,10 @@ msgstr "Velg en fraksjon"
 msgid "Pick a target"
 msgstr "Velg et mål"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Pick a Total Annihilation map, name it and pick where its folder goes."
+msgstr ""
+
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -41969,6 +42004,10 @@ msgstr "Velg minst ett spill eller kart først."
 #, fuzzy
 msgid "Pick on the map"
 msgstr "Velg på kartet"
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Pick the folder Total Annihilation is installed in."
+msgstr ""
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 #, fuzzy
@@ -42642,6 +42681,10 @@ msgstr "Spillerne sammen mot kyllingene."
 #, fuzzy
 msgid "Players without coilbox need the .sdz"
 msgstr "Spillere uten coilbox trenger .sdz-filen"
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Players: {players}"
+msgstr ""
 
 #: src/play/pages/components/CrashDrawer.tsx
 #, fuzzy
@@ -44205,6 +44248,7 @@ msgstr "Leser kart…"
 msgid "Reading maps"
 msgstr "Leser kart"
 
+#: src/mapconv/pages/components/TaImport.tsx
 #: src/multiplayer/battles/OaMapChoice.tsx
 #, fuzzy
 msgid "Reading maps…"
@@ -44321,6 +44365,7 @@ msgstr "Leser kartet."
 #: src/campaign/pages/components/CampaignMapStage.tsx
 #: src/conquest/mapEditor/MapPreview.tsx
 #: src/conquest/pages/components/ConquestShare.tsx
+#: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
 msgid "Reading the map…"
 msgstr "Leser kartet…"
@@ -47982,6 +48027,7 @@ msgid "Search image files…"
 msgstr "Søk i bildefiler…"
 
 #: src/content/pages/MapsPage.tsx
+#: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
 msgid "Search maps"
 msgstr "Søk i kart"
@@ -57200,6 +57246,10 @@ msgstr "Det er ingen blåkopier i denne filen som coilbox kan lese."
 msgid "There are no blueprints in this file that coilbox can read."
 msgstr "Det er ingen blåkopier i denne filen som coilbox kan lese."
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "There are no Total Annihilation maps in {folder}."
+msgstr ""
+
 #: src/multiplayer/admin/BansSection.tsx
 #, fuzzy
 msgid "There is no command to change a ban's reason or length. Lift it and ban again instead."
@@ -58212,6 +58262,12 @@ msgstr "Dette kartet har ikke noe vann: ingenting på det er under vannlinjen, o
 #, fuzzy
 msgid "This map has the id \"{mapId}\", which a map in the list above already uses, so the map is not listed. Change the id in its map.json and import it again."
 msgstr "Dette kartet har id-en «{mapId}», som et kart i listen over allerede bruker, så kartet vises ikke. Endre id-en i map.json og importer det på nytt."
+
+#. placeholder {0}: taSize[0]
+#. placeholder {1}: taSize[1]
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "This map is {0} by {1}. The largest map coilbox makes is {TA_MAX_UNITS} by {TA_MAX_UNITS}."
+msgstr ""
 
 #: src/content/pages/components/MapNotInstalled.tsx
 #, fuzzy
@@ -59683,6 +59739,10 @@ msgstr "Totalt"
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Total {total}"
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Total Annihilation map"
 msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
@@ -63352,6 +63412,10 @@ msgstr "Hvor disse tallene kommer fra"
 msgid "where to build it"
 msgstr "hvor den skal bygges"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "where Total Annihilation is installed"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/replayEventLayers.ts
 #, fuzzy
@@ -64311,6 +64375,10 @@ msgstr "Skriver arkivet"
 #, fuzzy
 msgid "Writing the folder"
 msgstr "Skriver mappen"
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Writing the ground…"
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx

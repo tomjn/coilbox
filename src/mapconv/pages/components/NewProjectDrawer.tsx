@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn, Input } from "@picoframe/frame";
+import { Channel } from "@tauri-apps/api/core";
 import { AlertCircle, Loader2, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { type FormEvent, useEffect, useState } from "react";
@@ -9,14 +10,21 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { errorText } from "@/lib/helpers";
+import { useOpenAnnihilation } from "@/multiplayer/openAnnihilation";
+import { playOaGameFolder } from "@/play/bindings";
 import {
   mcCreateBlankProject,
   mcCreateGeneratedProject,
   mcCreateProject,
+  mcImportTaMap,
+  type TaFit,
+  type TaImportProgress,
+  type TaMap,
 } from "../../bindings";
 import { useMapconvConfig } from "../../config";
 import { mapSamples } from "../../generatedLand";
 import { buildLandOffThread } from "../../generatedLandJobs";
+import type { MapinfoDraft } from "../../mapinfoForm";
 import { outsideProjects } from "../../newProjectLocation";
 import type { MapProject } from "../../projects";
 import {
@@ -29,9 +37,18 @@ import {
 } from "./GeneratedLand";
 import { ColourField } from "./MapinfoOptions";
 import { PathField } from "./PathField";
+import {
+  folderName,
+  TA_MAX_UNITS,
+  TaFitField,
+  TaImportProgressBar,
+  TaMapList,
+  tooLarge,
+  useTaMaps,
+} from "./TaImport";
 
 /** What a new project starts from. */
-type StartFrom = "images" | "blank" | "generated";
+type StartFrom = "images" | "blank" | "generated" | "ta";
 
 /** A project the drawer made. `heightmap` and the heights its ends stand for
  * come with a blank map and with generated land. */
@@ -44,6 +61,8 @@ export interface NewProject {
   maxHeight?: number;
   /** Write ground detail once the map is first compiled. */
   groundDetail?: boolean;
+  /** What the map info starts with. */
+  mapinfo?: Partial<MapinfoDraft>;
 }
 
 /** A blank map's sides, in the map size units lobbies show. */
@@ -88,6 +107,15 @@ export function NewProjectDrawer({
   const [colour, setColour] = useState(GROUND_COLOUR);
   const [ground, setGround] = useState("100");
   const [land, setLand] = useState<LandFields>(landFieldDefaults);
+  /** The TA folder the author picked, or null while they have not. */
+  const [pickedTa, setPickedTa] = useState<string | null>(null);
+  const [oaFolder, setOaFolder] = useState("");
+  const [taMap, setTaMap] = useState<TaMap | null>(null);
+  const [fit, setFit] = useState<TaFit>("pad");
+  /** Whether the name is the author's own, which choosing a map keeps. */
+  const [nameTyped, setNameTyped] = useState(false);
+  const [progress, setProgress] = useState<TaImportProgress | null>(null);
+  const [openAnnihilation] = useOpenAnnihilation();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -102,6 +130,11 @@ export function NewProjectDrawer({
     setColour(GROUND_COLOUR);
     setGround("100");
     setLand(landFieldDefaults());
+    setPickedTa(null);
+    setTaMap(null);
+    setFit("pad");
+    setNameTyped(false);
+    setProgress(null);
     setError(null);
   }, [open]);
 
@@ -122,6 +155,41 @@ export function NewProjectDrawer({
     };
   }, [open, cfg.lastProjectParent, cfg.lastOutDir]);
 
+  const usesOa = !!openAnnihilation;
+  const wantsOa =
+    open && from === "ta" && cfg.lastTaFolder === undefined && usesOa;
+  useEffect(() => {
+    if (!wantsOa) return;
+    let live = true;
+    playOaGameFolder({}).then(
+      ({ folder }) => {
+        if (live) setOaFolder(folder ?? "");
+      },
+      // Open Annihilation's folder is only a starting value.
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [wantsOa]);
+
+  const taFolder = pickedTa ?? cfg.lastTaFolder ?? oaFolder;
+  const taMaps = useTaMaps(open && from === "ta" ? taFolder : "");
+  const taFit: TaFit = taMap?.crop ? fit : "pad";
+  const taSize = taMap && ((taFit === "crop" && taMap.crop) || taMap.pad);
+  const taTooLarge = !!taSize && tooLarge(taSize);
+
+  function pickTaFolder(folder: string) {
+    setPickedTa(folder);
+    setTaMap(null);
+    if (!nameTyped) setName("");
+  }
+
+  function pickTaMap(map: TaMap) {
+    setTaMap(map);
+    if (!nameTyped) setName(folderName(map.name));
+  }
+
   // Above the sea, since the map's highest point is twice the ground height.
   const groundHeight = Number(ground);
   const units = { width: Number(width), height: Number(height) };
@@ -130,6 +198,7 @@ export function NewProjectDrawer({
     images: texture !== "",
     blank: Number.isFinite(groundHeight) && groundHeight > 0,
     generated: scale !== null,
+    ta: taMap !== null && !taTooLarge,
   }[from];
   const canCreate = !creating && name.trim() !== "" && parent !== "" && ready;
 
@@ -138,6 +207,34 @@ export function NewProjectDrawer({
     if (from === "images") {
       const made = await mcCreateProject({ ...at, texture });
       return { name: at.name, ...made };
+    }
+    if (from === "ta" && taMap) {
+      const onProgress = new Channel<TaImportProgress>();
+      onProgress.onmessage = setProgress;
+      const made = await mcImportTaMap({
+        ...at,
+        folder: taFolder,
+        map: taMap.path,
+        fit: taFit,
+        onProgress,
+      });
+      // This goes into the map's own files, so it stays in English.
+      const based = "Based on a Total Annihilation map.";
+      return {
+        name: at.name,
+        folder: made.folder,
+        texture: made.texture,
+        heightmap: made.heightmap,
+        minHeight: made.minHeight,
+        maxHeight: made.maxHeight,
+        groundDetail: true,
+        mapinfo: {
+          name: at.name,
+          description: made.description
+            ? `${made.description} ${based}`
+            : based,
+        },
+      };
     }
     if (from === "generated" && scale) {
       const built = await buildLandOffThread({
@@ -183,13 +280,19 @@ export function NewProjectDrawer({
     setError(null);
     try {
       const made = await make();
-      if (cfg.rememberDirs) setCfg({ ...cfg, lastProjectParent: parent });
+      if (cfg.rememberDirs)
+        setCfg({
+          ...cfg,
+          lastProjectParent: parent,
+          ...(from === "ta" ? { lastTaFolder: taFolder } : {}),
+        });
       onCreated(made);
       onOpenChange(false);
     } catch (err) {
       setError(errorText(err));
     } finally {
       setCreating(false);
+      setProgress(null);
     }
   }
 
@@ -200,7 +303,7 @@ export function NewProjectDrawer({
         <DialogPrimitive.Content
           className={cn(
             "fixed inset-y-0 right-0 z-50 flex max-w-[96vw] flex-col border-l border-border bg-background shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
-            from === "generated" ? "w-[1100px]" : "w-[560px]",
+            from === "generated" || from === "ta" ? "w-[1100px]" : "w-[560px]",
           )}
         >
           <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
@@ -218,6 +321,11 @@ export function NewProjectDrawer({
               <Trans>
                 Name the map, pick where its folder goes and its texture.
               </Trans>
+            ) : from === "ta" ? (
+              <Trans>
+                Pick a Total Annihilation map, name it and pick where its folder
+                goes.
+              </Trans>
             ) : (
               <Trans>
                 Name the map, pick where its folder goes, its size and its
@@ -231,7 +339,7 @@ export function NewProjectDrawer({
               onSubmit={create}
               className={cn(
                 "flex min-h-0 flex-col gap-5 overflow-auto px-5 py-5",
-                from === "generated"
+                from === "generated" || from === "ta"
                   ? "w-[460px] max-w-[50%] shrink-0"
                   : "flex-1",
               )}
@@ -250,6 +358,7 @@ export function NewProjectDrawer({
                     { value: "images", label: t`Image files` },
                     { value: "blank", label: t`Blank map` },
                     { value: "generated", label: t`Generated land` },
+                    { value: "ta", label: t`Total Annihilation map` },
                   ].map((choice) => (
                     <Label key={choice.value} className="py-1 font-normal">
                       <RadioGroupItem value={choice.value} />
@@ -258,13 +367,27 @@ export function NewProjectDrawer({
                   ))}
                 </RadioGroup>
               </fieldset>
+              {from === "ta" && (
+                <PathField
+                  label={t`Game folder`}
+                  hint={t`where Total Annihilation is installed`}
+                  value={taFolder}
+                  onChange={pickTaFolder}
+                  disabled={creating}
+                  directory
+                  defaultPath={taFolder || undefined}
+                />
+              )}
               <Field
                 label={t`Map name`}
                 hint={t`also the project folder's name`}
               >
                 <Input
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setNameTyped(e.target.value !== "");
+                  }}
                   disabled={creating}
                   placeholder="mymap"
                   autoFocus
@@ -279,7 +402,28 @@ export function NewProjectDrawer({
                 directory
                 defaultPath={parent || undefined}
               />
-              {from !== "images" && (
+              {from === "ta" && taMap?.needsFit && (
+                <TaFitField
+                  map={taMap}
+                  value={taFit}
+                  onChange={setFit}
+                  disabled={creating}
+                />
+              )}
+              {from === "ta" && taSize && taTooLarge && (
+                <Alert variant="destructive" className="p-2.5">
+                  <AlertCircle size={14} />
+                  <AlertDescription className="text-xs">
+                    <p>
+                      <Trans>
+                        This map is {taSize[0]} by {taSize[1]}. The largest map
+                        coilbox makes is {TA_MAX_UNITS} by {TA_MAX_UNITS}.
+                      </Trans>
+                    </p>
+                  </AlertDescription>
+                </Alert>
+              )}
+              {(from === "blank" || from === "generated") && (
                 <div className="grid grid-cols-2 gap-3">
                   <Field label={t`Width`} hint={t`in map size units`}>
                     <OptionSelect
@@ -353,6 +497,9 @@ export function NewProjectDrawer({
                   </Field>
                 </>
               )}
+              {creating && progress && (
+                <TaImportProgressBar progress={progress} />
+              )}
               {error && (
                 <Alert variant="destructive" className="p-2.5">
                   <AlertCircle size={14} />
@@ -370,6 +517,15 @@ export function NewProjectDrawer({
             </form>
             {from === "generated" && (
               <GeneratedLandPreview land={land} units={units} />
+            )}
+            {from === "ta" && (
+              <TaMapList
+                folder={taFolder}
+                maps={taMaps}
+                selected={taMap?.path ?? ""}
+                onSelect={pickTaMap}
+                disabled={creating}
+              />
             )}
           </div>
         </DialogPrimitive.Content>

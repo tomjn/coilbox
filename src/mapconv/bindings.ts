@@ -129,6 +129,8 @@ export interface Config {
   lastOutDir?: string;
   /** The folder the last new project was made in. */
   lastProjectParent?: string;
+  /** The Total Annihilation folder the last map was started from. */
+  lastTaFolder?: string;
   lastSmfDir?: string;
   defaultCompressionType: CompressionType;
   rememberDirs: boolean;
@@ -703,6 +705,73 @@ export const mcCreateGeneratedProject = defineCommand<
   },
   { folder: string; texture: string; heightmap: string }
 >("coilbox-mapconv", "mc_create_generated_project");
+
+/** One map of a Total Annihilation folder. Sizes are in map size units. */
+export interface TaMap {
+  /** Its path in the game folder, to import it by. */
+  path: string;
+  name: string;
+  /** TA's own text, such as "2, 3, 4". */
+  players: string | null;
+  width: number;
+  height: number;
+  /** A file in the thumbnail cache, for `mapconvThumbUrl`. */
+  thumb: string | null;
+  needsFit: boolean;
+  /** Width and height after each. A side too short to crop has no `crop`. */
+  crop: [number, number] | null;
+  pad: [number, number];
+}
+
+export interface TaListing {
+  maps: TaMap[];
+  /** Maps left out because they could not be read, and why the first was. */
+  unread: number;
+  reason: string | null;
+}
+
+/** The maps of a Total Annihilation folder, by name. */
+export const mcListTaMaps = defineCommand<{ folder: string }, TaListing>(
+  "coilbox-mapconv",
+  "mc_list_ta_maps",
+);
+
+export type TaFit = "crop" | "pad";
+
+export interface TaImportProgress {
+  stage: "read" | "ground";
+  /** From 0 to 1, of the stage. */
+  done: number;
+}
+
+/**
+ * Start a map from one in a Total Annihilation folder: make `<parent>/<name>`
+ * and write the map's corrected ground into it. `offsetX` and `offsetZ` are
+ * what to add to a place in the TA map, in pixels, to get its place in this one.
+ */
+export const mcImportTaMap = defineCommand<
+  {
+    parent: string;
+    name: string;
+    folder: string;
+    map: string;
+    fit: TaFit;
+    onProgress: Channel<TaImportProgress>;
+  },
+  {
+    folder: string;
+    texture: string;
+    heightmap: string;
+    width: number;
+    height: number;
+    offsetX: number;
+    offsetZ: number;
+    minHeight: number;
+    maxHeight: number;
+    name: string | null;
+    description: string | null;
+  }
+>("coilbox-mapconv", "mc_import_ta_map");
 
 /**
  * Read `<folder>/coilbox-map.json`, what an author placed on the map. `text` is
