@@ -30493,6 +30493,11 @@ msgstr "Está na lista de estilos em Gerar, na página Modelos."
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Ela está trancada, então você não foi movido. Você entra se ela for destrancada."
 
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It is no longer installed."
+msgstr "Não está mais instalado."
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "it is not an object"
@@ -30643,6 +30648,11 @@ msgstr "Não foi feito aqui: é um dos formatos que a engine lê pelo Assimp, e 
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "It will be public. Anyone can download it and see the players, the build orders and the totals."
 msgstr ""
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It would not start: {reason}"
+msgstr "Não foi possível iniciar: {reason}"
 
 #: src/hub/games/factsSweep.ts
 #, fuzzy
@@ -31648,6 +31658,11 @@ msgstr "Iniciar sandbox com alvos"
 #, fuzzy
 msgid "Launch with it as start unit"
 msgstr "Iniciar com ela como unidade inicial"
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Launchers"
+msgstr "Launchers"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -42331,6 +42346,11 @@ msgstr "Jogar como"
 msgid "Play backdrop video"
 msgstr ""
 
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Beyond All Reason"
+msgstr "Jogar Beyond All Reason"
+
 #: src/campaign/pages/components/CutscenePlayer.tsx
 msgid "Play cutscene"
 msgstr ""
@@ -42412,6 +42432,11 @@ msgstr ""
 #, fuzzy
 msgid "Play your first recorded game."
 msgstr "Jogue sua primeira partida registrada."
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Zero-K"
+msgstr "Jogar Zero-K"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -51575,6 +51600,11 @@ msgstr "Começar sem som"
 #, fuzzy
 msgid "Start one, then drop parts into it. Browse what is available under Lego parts."
 msgstr "Crie um e depois solte peças nele. Veja o que está disponível em Peças Lego."
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Start other games you have installed."
+msgstr "Inicie outros jogos que você tem instalados."
 
 #: src/onboarding/Wizard.tsx
 #, fuzzy

@@ -30484,6 +30484,11 @@ msgstr "Il figure dans la liste des styles sous Générer, sur la page Modèles.
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Elle est verrouillée, vous n’avez donc pas été déplacé. Vous rejoindrez si elle est déverrouillée."
 
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It is no longer installed."
+msgstr "Il n'est plus installé."
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "it is not an object"
@@ -30634,6 +30639,11 @@ msgstr "Il n’a pas été créé ici : c’est l’un des formats que le moteu
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "It will be public. Anyone can download it and see the players, the build orders and the totals."
 msgstr ""
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It would not start: {reason}"
+msgstr "Impossible de le démarrer : {reason}"
 
 #: src/hub/games/factsSweep.ts
 #, fuzzy
@@ -31638,6 +31648,11 @@ msgstr "Lancer le bac à sable avec des cibles"
 #, fuzzy
 msgid "Launch with it as start unit"
 msgstr "Lancer avec elle comme unité de départ"
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Launchers"
+msgstr "Lanceurs"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -42315,6 +42330,11 @@ msgstr "Jouer en tant que"
 msgid "Play backdrop video"
 msgstr ""
 
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Beyond All Reason"
+msgstr "Jouer à Beyond All Reason"
+
 #: src/campaign/pages/components/CutscenePlayer.tsx
 msgid "Play cutscene"
 msgstr ""
@@ -42396,6 +42416,11 @@ msgstr ""
 #, fuzzy
 msgid "Play your first recorded game."
 msgstr "Jouez votre première partie enregistrée."
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Zero-K"
+msgstr "Jouer à Zero-K"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -51546,6 +51571,11 @@ msgstr "Démarrer en sourdine"
 #, fuzzy
 msgid "Start one, then drop parts into it. Browse what is available under Lego parts."
 msgstr "Créez-en un, puis ajoutez-y des éléments. Parcourez ce qui est disponible dans Éléments Lego."
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Start other games you have installed."
+msgstr "Lancez d'autres jeux que vous avez installés."
 
 #: src/onboarding/Wizard.tsx
 msgid "Start playing"

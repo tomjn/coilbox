@@ -30484,6 +30484,11 @@ msgstr "モデルページの「生成」にあるスタイル一覧にありま
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "ロックされているため、移動しませんでした。ロックが解除されると参加します。"
 
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It is no longer installed."
+msgstr "すでにインストールされていません。"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "it is not an object"
@@ -30634,6 +30639,11 @@ msgstr "ここで作られたものではありません：これはエンジン
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "It will be public. Anyone can download it and see the players, the build orders and the totals."
 msgstr ""
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It would not start: {reason}"
+msgstr "起動できませんでした: {reason}"
 
 #: src/hub/games/factsSweep.ts
 #, fuzzy
@@ -31638,6 +31648,11 @@ msgstr "標的付きのサンドボックスを起動"
 #, fuzzy
 msgid "Launch with it as start unit"
 msgstr "開始ユニットとして起動"
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Launchers"
+msgstr "ランチャー"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -42315,6 +42330,11 @@ msgstr "使用勢力"
 msgid "Play backdrop video"
 msgstr ""
 
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Beyond All Reason"
+msgstr "Beyond All Reason をプレイ"
+
 #: src/campaign/pages/components/CutscenePlayer.tsx
 msgid "Play cutscene"
 msgstr ""
@@ -42396,6 +42416,11 @@ msgstr ""
 #, fuzzy
 msgid "Play your first recorded game."
 msgstr "記録された最初のゲームをプレイする。"
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Zero-K"
+msgstr "Zero-K をプレイ"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -51546,6 +51571,11 @@ msgstr "ミュートで開始"
 #, fuzzy
 msgid "Start one, then drop parts into it. Browse what is available under Lego parts."
 msgstr "作成してから、パーツを入れてください。使えるパーツは Lego パーツで確認できます。"
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Start other games you have installed."
+msgstr "インストール済みのほかのゲームを起動します。"
 
 #: src/onboarding/Wizard.tsx
 msgid "Start playing"

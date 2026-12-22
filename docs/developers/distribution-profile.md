@@ -750,6 +750,8 @@ The `cards` entry takes an `art` map from tool id to a picture:
 
 Tool ids are the nav ids in [routes.md](../reference/routes.md), the same ids [`hide`](#hide-string) uses. Operations is `operations.list` and Singleplayer is `play.skirmish`, so check the table rather than guessing from the label. A profile that set art for `conquest.list` or `runlite.list` keeps it on the Operations card, unless it also sets `operations.list`. The Conquest entry is used before the Warpath one.
 
+The cards in the Launchers group are not in the sidebar, so they are not in that table. Their ids are `launchers.bar`, `launchers.zerok` and `multiplayer.open-annihilation`. A profile with a [`gameFilter`](#gamefilter-object) does not show the group.
+
 Any image is safe to put under a card: the label sits in a band measured to stay legible over a pure black picture and a pure white one, in both colour schemes.
 
 > Today `art` can only be written on a `zones` entry, so changing one tool's

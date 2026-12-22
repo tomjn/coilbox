@@ -4,6 +4,8 @@
 description = "Allows the content plugin's commands (detect candidates, load/rescan state, scan/add/remove roots, list/verify engines)."
 permissions = [
   "allow-content-candidates",
+  "allow-content-launchers",
+  "allow-content-launcher-start",
   "allow-content-state-load",
   "allow-content-rescan",
   "allow-content-scan-root",

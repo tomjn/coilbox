@@ -30493,6 +30493,11 @@ msgstr "Βρίσκεται στη λίστα στιλ, στην Δημιουργ
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "Είναι κλειδωμένη, οπότε δεν μετακινηθήκατε. Θα μπείτε αν ξεκλειδωθεί."
 
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It is no longer installed."
+msgstr "Δεν είναι πλέον εγκατεστημένο."
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "it is not an object"
@@ -30643,6 +30648,11 @@ msgstr "Δεν φτιάχτηκε εδώ: αυτή είναι μία από τι
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "It will be public. Anyone can download it and see the players, the build orders and the totals."
 msgstr ""
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It would not start: {reason}"
+msgstr "Δεν ήταν δυνατή η εκκίνησή του: {reason}"
 
 #: src/hub/games/factsSweep.ts
 #, fuzzy
@@ -31648,6 +31658,11 @@ msgstr "Εκκίνηση δοκιμαστικού χώρου με στόχους
 #, fuzzy
 msgid "Launch with it as start unit"
 msgstr "Εκκίνηση με αυτό ως αρχική μονάδα"
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Launchers"
+msgstr "Εκκινητές"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -42331,6 +42346,11 @@ msgstr "Παιχνίδι ως"
 msgid "Play backdrop video"
 msgstr ""
 
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Beyond All Reason"
+msgstr "Παίξτε Beyond All Reason"
+
 #: src/campaign/pages/components/CutscenePlayer.tsx
 msgid "Play cutscene"
 msgstr ""
@@ -42412,6 +42432,11 @@ msgstr ""
 #, fuzzy
 msgid "Play your first recorded game."
 msgstr "Παίξτε το πρώτο σας καταγεγραμμένο παιχνίδι."
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Zero-K"
+msgstr "Παίξτε Zero-K"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -51575,6 +51600,11 @@ msgstr "Έναρξη σε σίγαση"
 #, fuzzy
 msgid "Start one, then drop parts into it. Browse what is available under Lego parts."
 msgstr "Ξεκινήστε ένα και μετά προσθέστε εξαρτήματα. Δείτε τι είναι διαθέσιμο στα εξαρτήματα Lego."
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Start other games you have installed."
+msgstr "Ξεκινήστε άλλα παιχνίδια που έχετε εγκαταστήσει."
 
 #: src/onboarding/Wizard.tsx
 #, fuzzy

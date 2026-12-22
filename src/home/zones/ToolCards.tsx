@@ -1,7 +1,7 @@
 import { useFrame, useTheme } from "@picoframe/frame";
 import type { NavItem } from "@picoframe/plugin-sdk";
 import { ExternalLink } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { type CardArt, cardIsIconOnly, resolveCardArt } from "../art";
 import {
@@ -11,18 +11,15 @@ import {
   ART_CARD_CLASS as ART_SHELL_CLASS,
   CARD_FOCUS_CLASS,
   CARD_SHELL_CLASS,
-  GROUP_HEADING_CLASS,
 } from "../cardShell";
 import { forgetContentArt } from "../contentArt";
 import { groupDescription } from "../groupDescription";
 import { homeToolGroups, splitGroupItems } from "../nav";
 import { openExternal, useResolvedNavItem } from "../navItem";
 import { accentHueRotate, useThemeColor } from "../useThemeColor";
+import CardGroup from "./CardGroup";
+import Launchers from "./Launchers";
 import LinkCard from "./LinkCard";
-import OpenAnnihilationCard, {
-  OA_CARD_ID,
-  useOpenAnnihilationOffer,
-} from "./OpenAnnihilationCard";
 
 /**
  * Every navigable route as a card, grouped exactly as the sidebar groups them.
@@ -71,56 +68,39 @@ export default function ToolCards({ suggested }: { suggested?: ReactNode }) {
   // The scheme the cards will be drawn for, so the row asks the chain the same
   // question its cards will. See `ToolCard` for why it comes from the theme.
   const { resolved } = useTheme();
-  const { card: oaCard, link: oaLink } = useOpenAnnihilationOffer();
   // Groups as composeNav sorted them, minus Home and anything left empty, so the
   // grid mirrors the sidebar. Shared with the Greeting, which needs the same
   // answer to decide whether to say there are no tools.
   const groups = homeToolGroups(nav);
   if (groups.length === 0) return null;
+  const launchersAfter = (
+    groups.find((g) => g.id === LAUNCHERS_AFTER_GROUP) ?? groups[0]
+  ).id;
 
   return (
     <div className="mt-6 space-y-8">
       {groups.map((group) => {
-        const { tools, links: groupLinks } = splitGroupItems(group.items);
-        const description = groupDescription(group.id);
+        const { tools, links } = splitGroupItems(group.items);
         // The suggested map's card is a picture of a map, so a group holding it
         // has a picture in it whatever its tools resolved to.
         const withSuggested = group.id === SUGGESTED_MAP_GROUP && suggested;
-        const inOaGroup = group.id === OPEN_ANNIHILATION_GROUP;
-        const withOa = inOaGroup && oaCard;
-        const links =
-          inOaGroup && oaLink ? [...groupLinks, oaLink] : groupLinks;
         const compact =
           !withSuggested &&
-          tools.every((item) => cardIsIconOnly(item.id, undefined, resolved)) &&
-          (!withOa || cardIsIconOnly(OA_CARD_ID, undefined, resolved));
+          tools.every((item) => cardIsIconOnly(item.id, undefined, resolved));
         return (
-          <section
-            key={group.id}
-            className="hidden has-[[data-nav-item]]:block"
-          >
-            {group.label && (
-              <div className="mb-3">
-                <h2 className={GROUP_HEADING_CLASS}>{group.label}</h2>
-                {/* What the group is for, in one line. Absent for the link
-                    groups a distribution injects, which this cannot describe.
-                    See `../groupDescription`. */}
-                {description && (
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {description}
-                  </p>
-                )}
-              </div>
-            )}
-            <div className="flex flex-wrap gap-3">
+          <Fragment key={group.id}>
+            <CardGroup
+              label={group.label}
+              description={groupDescription(group.id)}
+            >
               {tools.map((item) => (
                 <ToolCard key={item.id} item={item} compact={compact} />
               ))}
-              {withOa && <OpenAnnihilationCard compact={compact} />}
               {withSuggested}
               {links.length > 0 && <LinkCard items={links} />}
-            </div>
-          </section>
+            </CardGroup>
+            {group.id === launchersAfter && <Launchers />}
+          </Fragment>
         );
       })}
     </div>
@@ -140,14 +120,10 @@ export default function ToolCards({ suggested }: { suggested?: ReactNode }) {
 const SUGGESTED_MAP_GROUP = "library";
 
 /**
- * The nav group Open Annihilation joins: Play, where the other cards for playing
- * the game are. With a program set it is a card (see
- * {@link OpenAnnihilationCard}), and its picture makes the row a row with a
- * picture in it, so the group is only compact when a distribution has set
- * `art: false` on the card too. Without one it is a link chip in the group's
- * links card, which has no picture to count. A profile's game filter hides both.
+ * The nav group the Launchers follow: Play, as they are for playing too. When a
+ * distribution has hidden all of Play they go after the first group instead.
  */
-const OPEN_ANNIHILATION_GROUP = "play";
+const LAUNCHERS_AFTER_GROUP = "play";
 
 /**
  * What a tool card adds to the shared shell in both rendering modes. Sizing, the
@@ -242,7 +218,7 @@ export function ToolCard({
   /**
    * Runs instead of navigating when the card is pressed, for a card that does
    * something in place. Ignored when the item has an `href`, which opens the
-   * browser. Only {@link OpenAnnihilationCard} sets it.
+   * browser. Only `LauncherCard` sets it.
    */
   onPress?: () => void;
   /**

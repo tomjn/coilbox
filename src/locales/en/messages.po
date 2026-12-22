@@ -25338,6 +25338,10 @@ msgstr "It is in the style list under Generate on the Models page."
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "It is locked, so you were not moved. You join if it is unlocked."
 
+#: src/i18n/uiError.ts
+msgid "It is no longer installed."
+msgstr "It is no longer installed."
+
 #: src/lego/connectors.ts
 msgid "it is not an object"
 msgstr "it is not an object"
@@ -25460,6 +25464,10 @@ msgstr "It was not made here: this is one of the formats the engine reads throug
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "It will be public. Anyone can download it and see the players, the build orders and the totals."
 msgstr "It will be public. Anyone can download it and see the players, the build orders and the totals."
+
+#: src/i18n/uiError.ts
+msgid "It would not start: {reason}"
+msgstr "It would not start: {reason}"
 
 #: src/hub/games/factsSweep.ts
 msgid "It would not take {factionsSaid}."
@@ -26289,6 +26297,10 @@ msgstr "Launch sandbox with targets"
 #: src/lego/pages/components/TestDrawer.tsx
 msgid "Launch with it as start unit"
 msgstr "Launch with it as start unit"
+
+#: src/home/zones/Launchers.tsx
+msgid "Launchers"
+msgstr "Launchers"
 
 #: src/content/unitFieldNotes.ts
 msgid "Launches along a fixed heading"
@@ -35152,6 +35164,10 @@ msgstr "Play as"
 msgid "Play backdrop video"
 msgstr "Play backdrop video"
 
+#: src/home/zones/Launchers.tsx
+msgid "Play Beyond All Reason"
+msgstr "Play Beyond All Reason"
+
 #: src/campaign/pages/components/CutscenePlayer.tsx
 msgid "Play cutscene"
 msgstr "Play cutscene"
@@ -35219,6 +35235,10 @@ msgstr "Play voiceover"
 #: src/content/achievements.ts
 msgid "Play your first recorded game."
 msgstr "Play your first recorded game."
+
+#: src/home/zones/Launchers.tsx
+msgid "Play Zero-K"
+msgstr "Play Zero-K"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -42850,6 +42870,10 @@ msgstr "Start muted"
 #: src/lego/pages/ProjectsPage.tsx
 msgid "Start one, then drop parts into it. Browse what is available under Lego parts."
 msgstr "Start one, then drop parts into it. Browse what is available under Lego parts."
+
+#: src/home/zones/Launchers.tsx
+msgid "Start other games you have installed."
+msgstr "Start other games you have installed."
 
 #: src/onboarding/Wizard.tsx
 msgid "Start playing"

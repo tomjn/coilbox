@@ -35,13 +35,9 @@ vi.mock("@picoframe/frame", async () => {
 // The links card opens its chips through the OS opener, which is not there in node.
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: async () => {} }));
 
-// The Open Annihilation card reads a setting and the lobby bindings, which this
-// file has no frame for. It has its own tests in openAnnihilationCard.dom.test.tsx.
-vi.mock("./zones/OpenAnnihilationCard", async () => ({
-  default: () => null,
-  OA_CARD_ID: (await import("./openAnnihilationArt")).OA_CARD_ID,
-  useOpenAnnihilationOffer: () => ({ card: false, link: null }),
-}));
+// The Launchers group reads a setting and the content bindings, which this file
+// has no frame for. It has its own tests in launchers.dom.test.tsx.
+vi.mock("./zones/Launchers", () => ({ default: () => null }));
 
 type LobbyConnection = {
   live: boolean;

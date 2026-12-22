@@ -34,11 +34,7 @@ vi.mock("../scenario/scenarios", async (importActual) => ({
     loading: false,
   }),
 }));
-vi.mock("./zones/OpenAnnihilationCard", () => ({
-  default: () => null,
-  OA_CARD_ID: "oa",
-  useOpenAnnihilationOffer: () => ({ card: false, link: null }),
-}));
+vi.mock("./zones/Launchers", () => ({ default: () => null }));
 
 import { plugins } from "../app.plugins";
 import ToolCards from "./zones/ToolCards";

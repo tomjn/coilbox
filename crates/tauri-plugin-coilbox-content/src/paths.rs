@@ -80,7 +80,7 @@ impl BaseDirs {
     }
 
     /// `$XDG_DATA_HOME`, or `~/.local/share`.
-    fn data_home(&self) -> Option<PathBuf> {
+    pub(crate) fn data_home(&self) -> Option<PathBuf> {
         self.xdg_home(&self.xdg_data_home, "share")
     }
 

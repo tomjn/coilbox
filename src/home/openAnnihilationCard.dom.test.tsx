@@ -2,7 +2,7 @@
 
 /**
  * The Open Annihilation welcome card (issues #4945 and #4966), drawn where the
- * home page draws it: in the Play group of the tool grid.
+ * home page draws it: in the Launchers group of the tool grid.
  */
 
 import { i18n } from "@lingui/core";
@@ -24,6 +24,9 @@ const MAC_OA = {
 
 const bindings = vi.hoisted(() => ({ playOaLaunch: vi.fn() }));
 vi.mock("../play/bindings", () => bindings);
+vi.mock("../content/bindings", () => ({
+  contentLaunchers: async () => ({ launchers: [] }),
+}));
 
 const opener = vi.hoisted(() => ({ openUrl: vi.fn() }));
 vi.mock("@tauri-apps/plugin-opener", () => opener);
@@ -182,7 +185,9 @@ it("is a link chip in the links card, with no card or picture, when the program 
   expect(chip.closest("[data-link-card]")).not.toBeNull();
   expect(chip.closest("[data-tool-card]")).toBeNull();
   expect(chip.querySelector("img")).toBeNull();
-  expect(groupOf("Play").querySelector(`img[src="${oaPicture}"]`)).toBeNull();
+  expect(
+    groupOf("Launchers").querySelector(`img[src="${oaPicture}"]`),
+  ).toBeNull();
 });
 
 it("is a card with no link chip when the program is set", () => {
@@ -193,7 +198,7 @@ it("is a card with no link chip when the program is set", () => {
   expect(
     screen.queryByRole("button", { name: /get open annihilation/i }),
   ).toBeNull();
-  expect(groupOf("Play").querySelector("[data-link-card]")).toBeNull();
+  expect(groupOf("Launchers").querySelector("[data-link-card]")).toBeNull();
 });
 
 it("switches between the link and the card when the program is set or cleared", () => {
@@ -233,12 +238,11 @@ it("switches between the link and the card when the program is set or cleared", 
   ).not.toBeNull();
 });
 
-it("sits in the Play group, not the Multiplayer group", () => {
+it("sits in the Launchers group, not the Play group", () => {
   show();
+  expect(groupOf("Launchers").textContent).toContain("Get Open Annihilation");
   expect(groupOf("Play").textContent).toContain("Skirmish");
-  expect(groupOf("Play").textContent).toContain("Get Open Annihilation");
-  expect(groupOf("Multiplayer").textContent).toContain("Battles");
-  expect(groupOf("Multiplayer").textContent).not.toContain("Open Annihilation");
+  expect(groupOf("Play").textContent).not.toContain("Open Annihilation");
 });
 
 const picture = () =>
