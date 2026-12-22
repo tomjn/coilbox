@@ -101,7 +101,7 @@
 //! The build comes first because this test spawns the sidecar binary and cargo
 //! does not build another package's binaries for it.
 //!
-//! They run in parallel and all nine take 15.7 seconds, which is what the
+//! They run in parallel and together take 15.7 seconds, which is what the
 //! address change test takes on its own. It waits for the seat a moved player
 //! left behind to be given up, and that wait is the engine's own reconnect
 //! timeout of 15 seconds. Before it was added the whole file took 5.1 seconds,
@@ -120,6 +120,8 @@
 //! Spawning `turnserver` is the same coturn either way and works everywhere.
 //! Written against coturn 4.17.2.
 
+mod agent;
+
 use std::collections::BTreeSet;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
 use std::path::PathBuf;
@@ -128,6 +130,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use agent::agent_binary;
 use coilbox_relay_client::relay_agent::RelayAgent;
 use coilbox_relay_client::relay_sidecar::Turn;
 use coilbox_relay_protocol::Event;
@@ -1268,26 +1271,6 @@ fn joiner_named_in(line: &str) -> IpAddr {
         coilbox_lobby_protocol::ServerMessage::ClientIp { ip, .. } => ip,
         other => panic!("{line:?} was not read as a joiner's address, but as {other:?}"),
     }
-}
-
-/// Where cargo put the sidecar.
-///
-/// `CARGO_BIN_EXE_` only names binaries in the package being tested, and this
-/// test is in the package that holds coilbox's end of the channel rather than
-/// the package that holds the sidecar. Binaries are in `target/<profile>`,
-/// and test binaries in a folder below it: `deps` up to cargo 1.99, and
-/// `build/<package>/<hash>/out` from 1.100.
-fn agent_binary() -> PathBuf {
-    let exe = std::env::current_exe().expect("a test binary knows where it is");
-    exe.ancestors()
-        .map(|dir| dir.join("coilbox-relay-agent"))
-        .find(|path| path.is_file())
-        .unwrap_or_else(|| {
-            panic!(
-                "no relay agent in a folder above {}. Build it first with `cargo build -p coilbox-relay-agent`",
-                exe.display()
-            )
-        })
 }
 
 /// A UDP echo standing in for the host's engine, which writes down every
