@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use image::{imageops, DynamicImage, RgbImage, RgbaImage};
+use image::{imageops, DynamicImage, ImageBuffer, Pixel, RgbaImage};
 use serde::{Deserialize, Serialize};
 
 use crate::sidecar::CompileOpts;
@@ -90,8 +90,12 @@ pub fn preview(path: &Path) -> Result<Preview, String> {
 }
 
 /// Blend `picture` onto `texture` with its centre on `vent`, leaving out what
-/// falls outside.
-fn stamp(texture: &mut RgbImage, picture: &RgbaImage, vent: &Vent) {
+/// falls outside. Only the colour changes, so a hole in the texture stays one.
+fn stamp<P: Pixel<Subpixel = u8>>(
+    texture: &mut ImageBuffer<P, Vec<u8>>,
+    picture: &RgbaImage,
+    vent: &Vent,
+) {
     let left = (vent.x - f64::from(picture.width()) / 2.0).round() as i64;
     let top = (vent.z - f64::from(picture.height()) / 2.0).round() as i64;
     for (px, py, over) in picture.enumerate_pixels() {
@@ -105,7 +109,7 @@ fn stamp(texture: &mut RgbImage, picture: &RgbaImage, vent: &Vent) {
         if alpha == 0 || x >= texture.width() || y >= texture.height() {
             continue;
         }
-        let under = texture.get_pixel_mut(x, y);
+        let under = texture.get_pixel_mut(x, y).channels_mut();
         for channel in 0..3 {
             let mixed =
                 u16::from(over[channel]) * alpha + u16::from(under[channel]) * (255 - alpha);
@@ -127,10 +131,21 @@ fn write(wanted: &Stamp, source: &Path) -> Result<PathBuf, String> {
         ));
     }
     let picture = load_picture(Path::new(&wanted.picture))?;
-    let mut texture = read(source)?.into_rgb8();
-    for vent in &wanted.vents {
-        stamp(&mut texture, &picture, vent);
-    }
+    let source = read(source)?;
+    // Transparent pixels are holes in the ground, so they are written back.
+    let texture = if source.color().has_alpha() {
+        let mut texture = source.into_rgba8();
+        for vent in &wanted.vents {
+            stamp(&mut texture, &picture, vent);
+        }
+        DynamicImage::from(texture)
+    } else {
+        let mut texture = source.into_rgb8();
+        for vent in &wanted.vents {
+            stamp(&mut texture, &picture, vent);
+        }
+        DynamicImage::from(texture)
+    };
     texture
         .save(&path)
         .map_err(|e| format!("could not write {}: {e}", path.display()))?;
@@ -157,7 +172,7 @@ pub fn apply(
 mod tests {
     use super::*;
     use crate::sidecar::build_compile_args;
-    use image::{Rgb, Rgba};
+    use image::{Rgb, RgbImage, Rgba};
 
     const GREEN: [u8; 3] = [0, 255, 0];
     const RED: [u8; 3] = [255, 0, 0];
@@ -250,6 +265,25 @@ mod tests {
         let picture = RgbaImage::from_pixel(1, 1, Rgba([255, 0, 0, 51]));
         stamp(&mut texture, &picture, &Vent { x: 0.5, z: 0.5 });
         assert_eq!(texture.get_pixel(0, 0).0, [51, 204, 0]);
+    }
+
+    #[test]
+    fn a_mark_over_a_clear_square_leaves_it_clear() {
+        let dir = folder("clear");
+        sources(&dir);
+        let clear = |x: u32, y: u32| x < 8 && y < 8;
+        RgbaImage::from_fn(16, 16, |x, y| {
+            Rgba([0, 255, 0, if clear(x, y) { 0 } else { 255 }])
+        })
+        .save(dir.join("texture.png"))
+        .unwrap();
+        apply(opts(), Some(wanted(&dir, &[(8.0, 8.0)])), &dir).unwrap();
+        let written = image::open(dir.join(WRITTEN_FILE)).unwrap().into_rgba8();
+        for (x, y, pixel) in written.enumerate_pixels() {
+            assert_eq!(pixel[3], if clear(x, y) { 0 } else { 255 }, "{x},{y}");
+        }
+        assert_eq!(written.get_pixel(8, 8).0, [255, 0, 0, 255]);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
