@@ -738,6 +738,43 @@ export const mcListTaMaps = defineCommand<{ folder: string }, TaListing>(
 
 export type TaFit = "crop" | "pad";
 
+/** A place in the new map, in elmos from its north west corner. */
+export interface TaPoint {
+  x: number;
+  z: number;
+}
+
+/** A map made from a Total Annihilation one. */
+export interface TaImported {
+  folder: string;
+  texture: string;
+  heightmap: string;
+  width: number;
+  height: number;
+  offsetX: number;
+  offsetZ: number;
+  minHeight: number;
+  maxHeight: number;
+  name: string | null;
+  description: string | null;
+  /** In team order. */
+  starts: TaPoint[];
+  /** `metal` is what an extractor on the spot takes each second. */
+  spots: (TaPoint & { metal: number })[];
+  vents: TaPoint[];
+  /** Null where the map's `.ota` does not say. */
+  gravity: number | null;
+  tidalStrength: number | null;
+  minWind: number | null;
+  maxWind: number | null;
+  /** The metal map of ground that has metal all over, instead of spots. */
+  metalmap: string | null;
+  /** The terrain type map, with type 1 over the void, where there is any. */
+  typemap: string | null;
+  /** Starts, deposits and vents the crop left outside the map. */
+  dropped: number;
+}
+
 export interface TaImportProgress {
   stage: "read" | "ground";
   /** From 0 to 1, of the stage. */
@@ -758,19 +795,7 @@ export const mcImportTaMap = defineCommand<
     fit: TaFit;
     onProgress: Channel<TaImportProgress>;
   },
-  {
-    folder: string;
-    texture: string;
-    heightmap: string;
-    width: number;
-    height: number;
-    offsetX: number;
-    offsetZ: number;
-    minHeight: number;
-    maxHeight: number;
-    name: string | null;
-    description: string | null;
-  }
+  TaImported
 >("coilbox-mapconv", "mc_import_ta_map");
 
 /**

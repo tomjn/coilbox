@@ -1,0 +1,690 @@
+//! What a Total Annihilation map holds besides its ground (#6438): the start
+//! positions and weather of its `.ota`, the metal deposits and vents its
+//! feature definitions make, and its void cells. Places are answered in the new
+//! map's elmos, after [`Fitted`] has cropped or padded the ground. An elmo is a
+//! pixel of TA's ground.
+
+use std::collections::{BTreeMap, HashMap};
+
+use coilbox_ta::{Feature, Install, Map};
+use coilbox_tdf::{Document, Node};
+use serde::Serialize;
+
+use crate::ta_fit::Fitted;
+
+/// Pixels of a side of a height, feature, metal or type map cell.
+const CELL: usize = 16;
+
+/// What TA's extractor takes each second for each unit of metal in the cells
+/// it covers: the `extractsmetal` of `armmex` and `cormex`.
+const EXTRACTS: f64 = 0.001;
+
+/// Cells across the square TA's extractor covers, its footprint.
+const EXTRACTOR: usize = 3;
+
+/// The most cells a side of a footprint is read as: the largest of the 1589
+/// definitions in a full install. A made up one could otherwise cover the whole
+/// map with every feature, and the import would not finish.
+const MAX_FOOTPRINT: usize = 14;
+
+/// Ground with at least this much `SurfaceMetal` gets an even metal map. It is
+/// the metal of TA's poorest deposit, so bare ground this rich is worth
+/// building on anywhere. Below it, as with the usual 3, an extractor on bare
+/// ground takes next to nothing.
+const RICH_GROUND: u32 = 56;
+
+/// What TA's wind numbers are divided by. The engine has no conversion for TA
+/// maps. Dividing by 200 takes TA's most common top speed, 5000, to the
+/// engine's default `maxWind` of 25, and 1000 to its default `minWind` of 5.
+const WIND_SCALE: f64 = 200.0;
+
+/// One feature as `features/**/*.tdf` defines it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FeatureDef {
+    pub metal: u32,
+    pub indestructible: bool,
+    pub geothermal: bool,
+    /// Cells from west to east and from north to south.
+    pub footprint: (usize, usize),
+    pub category: String,
+}
+
+impl FeatureDef {
+    /// The metal a deposit puts in each cell it covers, or nothing for a
+    /// feature that is not one. TA holds one byte a cell.
+    pub fn deposit(&self) -> Option<u8> {
+        let byte = self.metal as u8;
+        (self.indestructible && byte != 0).then_some(byte)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Point {
+    pub x: f64,
+    pub z: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Spot {
+    pub x: f64,
+    pub z: f64,
+    /// What an extractor on it takes each second.
+    pub metal: f64,
+}
+
+/// The `.ota`'s gravity, tides and wind, in the engine's units. A key it does
+/// not have is left to the engine's default.
+#[derive(Debug, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Weather {
+    pub gravity: Option<f64>,
+    pub tidal_strength: Option<f64>,
+    pub min_wind: Option<f64>,
+    pub max_wind: Option<f64>,
+}
+
+/// What the map holds, in the new map.
+#[derive(Debug, Default, PartialEq)]
+pub struct Places {
+    /// In team order.
+    pub starts: Vec<Point>,
+    /// Empty where the ground is rich, as [`Places::metal_map`] has the metal.
+    pub spots: Vec<Spot>,
+    pub vents: Vec<Point>,
+    pub weather: Weather,
+    /// The even metal map of rich ground, one byte a cell, north row first.
+    pub metal_map: Option<Vec<u8>>,
+    /// The terrain type map: 1 over void, 0 elsewhere. `None` with no void.
+    pub type_map: Option<Vec<u8>>,
+    /// Starts, deposits and vents the crop left outside the map.
+    pub dropped: usize,
+}
+
+/// Numbers as TA reads them, from their leading digits.
+fn number(value: &str) -> u32 {
+    let value = value.trim();
+    let end = value
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(value.len());
+    value[..end].parse().unwrap_or(0)
+}
+
+fn text<'a>(table: &'a BTreeMap<String, Node>, key: &str) -> Option<&'a str> {
+    match table.get(key) {
+        Some(Node::Value(value)) => Some(value.trim()),
+        _ => None,
+    }
+}
+
+fn table<'a>(table: &'a BTreeMap<String, Node>, key: &str) -> Option<&'a BTreeMap<String, Node>> {
+    match table.get(key) {
+        Some(Node::Table(inside)) => Some(inside),
+        _ => None,
+    }
+}
+
+/// Adds the definitions of one `.tdf` to `found`, by name in lower case. A name
+/// already there stays, so the first file in the game's order wins.
+fn define(found: &mut HashMap<String, FeatureDef>, bytes: &[u8]) {
+    // A file that will not parse is one mod's mistake, and the rest still load.
+    let Ok(document) = coilbox_tdf::parse(&coilbox_tdf::decode(bytes).0) else {
+        return;
+    };
+    for (name, node) in document.tree() {
+        let Node::Table(keys) = node else {
+            continue;
+        };
+        let value = |key| text(&keys, key).map_or(0, number);
+        let side = |key| (value(key) as usize).clamp(1, MAX_FOOTPRINT);
+        found.entry(name).or_insert_with(|| FeatureDef {
+            metal: value("metal"),
+            indestructible: value("indestructible") != 0,
+            geothermal: value("geothermal") != 0,
+            footprint: (side("footprintx"), side("footprintz")),
+            category: text(&keys, "category").unwrap_or_default().to_string(),
+        });
+    }
+}
+
+/// The definitions of the game's features, by name in lower case.
+pub fn feature_defs(install: &Install) -> Result<HashMap<String, FeatureDef>, String> {
+    let mut found = HashMap::new();
+    for path in install.files("features").map_err(|e| e.to_string())? {
+        if !path.to_ascii_lowercase().ends_with(".tdf") {
+            continue;
+        }
+        if let Ok(Some(bytes)) = install.read(&path) {
+            define(&mut found, &bytes);
+        }
+    }
+    Ok(found)
+}
+
+/// The schema a multiplayer match plays: the first of `Schema 0`, `Schema 1`
+/// and so on whose `Type` begins with `Network` and that has a start, as TA
+/// passes over one with none.
+fn network(header: &BTreeMap<String, Node>) -> Option<&BTreeMap<String, Node>> {
+    (0..)
+        .map_while(|n| table(header, &format!("schema {n}")))
+        .find(|schema| {
+            text(schema, "type")
+                .is_some_and(|kind| kind.to_ascii_lowercase().starts_with("network"))
+                && !starts(schema).is_empty()
+        })
+}
+
+/// The schema's `StartPos` places, in the order of their numbers.
+fn starts(schema: &BTreeMap<String, Node>) -> Vec<Point> {
+    let mut found: Vec<(u32, Point)> = table(schema, "specials")
+        .into_iter()
+        .flat_map(BTreeMap::values)
+        .filter_map(|node| {
+            let Node::Table(special) = node else {
+                return None;
+            };
+            let what = text(special, "specialwhat")?.to_ascii_lowercase();
+            let order = number(what.strip_prefix("startpos")?);
+            let at = |key| text(special, key).map(|value| f64::from(number(value)));
+            Some((
+                order,
+                Point {
+                    x: at("xpos")?,
+                    z: at("zpos")?,
+                },
+            ))
+        })
+        .collect();
+    found.sort_by_key(|(order, _)| *order);
+    found.into_iter().map(|(_, at)| at).collect()
+}
+
+fn weather(header: &BTreeMap<String, Node>) -> Weather {
+    let value = |key| {
+        text(header, key)
+            .filter(|value| !value.is_empty())
+            .map(|value| f64::from(number(value)))
+    };
+    Weather {
+        gravity: value("gravity"),
+        tidal_strength: value("tidalstrength"),
+        min_wind: value("minwindspeed").map(|wind| wind / WIND_SCALE),
+        max_wind: value("maxwindspeed").map(|wind| wind / WIND_SCALE),
+    }
+}
+
+/// A feature of the map: its definition and the north west cell of its
+/// footprint, which is the cell TA's map gives the feature's number. Read as the
+/// middle instead, the footprints of the install's 272 maps run off the map or
+/// over void in 566 cells against 39, and overlap each other more.
+struct Placed<'a> {
+    def: &'a FeatureDef,
+    x: usize,
+    y: usize,
+}
+
+impl Placed<'_> {
+    /// The middle of the footprint in TA's pixels.
+    fn middle(&self) -> (f64, f64) {
+        let at = |cell: usize, side: usize| ((2 * cell + side) * CELL / 2) as f64;
+        (
+            at(self.x, self.def.footprint.0),
+            at(self.y, self.def.footprint.1),
+        )
+    }
+
+    /// The cells the footprint covers, those on the map.
+    fn cells(&self, map: &Map) -> impl Iterator<Item = (usize, usize)> {
+        let across = self.x..(self.x + self.def.footprint.0).min(map.width);
+        (self.y..(self.y + self.def.footprint.1).min(map.height))
+            .flat_map(move |y| across.clone().map(move |x| (x, y)))
+    }
+}
+
+/// A group of touching deposit cells: the best an extractor takes from it and
+/// the middle of the whole group, in TA's pixels.
+fn patches(cells: &BTreeMap<(usize, usize), u8>) -> Vec<((f64, f64), f64)> {
+    let mut left = cells.clone();
+    let mut found = Vec::new();
+    while let Some((first, byte)) = left.pop_first() {
+        let mut group = BTreeMap::from([(first, byte)]);
+        let mut queue = vec![first];
+        while let Some((y, x)) = queue.pop() {
+            for near_y in y.saturating_sub(1)..=y + 1 {
+                for near_x in x.saturating_sub(1)..=x + 1 {
+                    if let Some(byte) = left.remove(&(near_y, near_x)) {
+                        group.insert((near_y, near_x), byte);
+                        queue.push((near_y, near_x));
+                    }
+                }
+            }
+        }
+        // The best window can be taken to start on the row and the column of
+        // some cell of the group, or left of it.
+        let best = group
+            .keys()
+            .flat_map(|&(y, x)| (0..EXTRACTOR).map(move |left| (y, x.saturating_sub(left))))
+            .map(|(y, x)| {
+                (y..y + EXTRACTOR)
+                    .flat_map(|y| (x..x + EXTRACTOR).map(move |x| (y, x)))
+                    .filter_map(|at| group.get(&at))
+                    .map(|&byte| u32::from(byte))
+                    .sum::<u32>()
+            })
+            .max()
+            .unwrap_or(0);
+        let middle = |values: Vec<usize>| {
+            let low = values.iter().min().copied().unwrap_or(0);
+            let high = values.iter().max().copied().unwrap_or(0);
+            ((low + high + 1) * CELL) as f64 / 2.0
+        };
+        found.push((
+            (
+                middle(group.keys().map(|&(_, x)| x).collect()),
+                middle(group.keys().map(|&(y, _)| y).collect()),
+            ),
+            f64::from(best) * EXTRACTS,
+        ));
+    }
+    found
+}
+
+fn place(fitted: &Fitted, (x, z): (f64, f64)) -> Option<Point> {
+    Some(Point {
+        x: fitted.across.place(x)?,
+        z: fitted.down.place(z)?,
+    })
+}
+
+/// The TA cell each cell of the new map shows, row by row.
+fn shown(map: &Map, fitted: &Fitted) -> impl Iterator<Item = usize> {
+    let cells = |axis: crate::ta_fit::Axis, end: usize| -> Vec<usize> {
+        (0..axis.size / CELL)
+            .map(|cell| (axis.pixel(cell * CELL + CELL / 2) / CELL).min(end - 1))
+            .collect()
+    };
+    let across = cells(fitted.across, map.width);
+    let width = map.width;
+    cells(fitted.down, map.height)
+        .into_iter()
+        .flat_map(move |y| across.clone().into_iter().map(move |x| y * width + x))
+}
+
+/// What `map` holds, moved to the new map `fitted`. `defs` is
+/// [`feature_defs`], and `ota` the map's `.ota` where it has one.
+pub fn places(
+    map: &Map,
+    defs: &HashMap<String, FeatureDef>,
+    ota: Option<&Document>,
+    fitted: &Fitted,
+) -> Places {
+    let mut out = Places::default();
+    let header = ota.map(Document::tree);
+    let header = header.as_ref().and_then(|tree| table(tree, "globalheader"));
+    let schema = header.and_then(network);
+    if let Some(header) = header {
+        out.weather = weather(header);
+    }
+    for at in schema.map(starts).unwrap_or_default() {
+        match place(fitted, (at.x, at.z)) {
+            Some(at) => out.starts.push(at),
+            None => out.dropped += 1,
+        }
+    }
+
+    let named: Vec<Option<&FeatureDef>> = map
+        .feature_names
+        .iter()
+        .map(|name| defs.get(&name.to_ascii_lowercase()))
+        .collect();
+    // Keyed by row then column, so that groups come out north first.
+    let mut deposits = BTreeMap::new();
+    for (at, feature) in map.features.iter().enumerate() {
+        let Feature::Named(number) = *feature else {
+            continue;
+        };
+        let Some(Some(def)) = named.get(usize::from(number)) else {
+            continue;
+        };
+        let placed = Placed {
+            def,
+            x: at % map.width,
+            y: at / map.width,
+        };
+        if def.geothermal {
+            match place(fitted, placed.middle()) {
+                Some(at) => out.vents.push(at),
+                None => out.dropped += 1,
+            }
+        }
+        if let Some(byte) = def.deposit() {
+            for (x, y) in placed.cells(map) {
+                deposits.insert((y, x), byte);
+            }
+        }
+    }
+
+    // A match's schema says how rich the ground is. A map with none still has
+    // its first schema.
+    let surface = schema
+        .or_else(|| header.and_then(|header| table(header, "schema 0")))
+        .and_then(|schema| text(schema, "surfacemetal"))
+        .map_or(0, number);
+    let spots = patches(&deposits);
+    let mut kept = Vec::new();
+    for (middle, metal) in spots {
+        match place(fitted, middle) {
+            Some(at) => kept.push(Spot {
+                x: at.x,
+                z: at.z,
+                metal,
+            }),
+            None => out.dropped += 1,
+        }
+    }
+    if surface >= RICH_GROUND {
+        // TA's own metal, cell for cell: the ground's, and each deposit's over
+        // it. Deposits are not copied into mirrored ground, as spots are not.
+        let ground = surface.min(255) as u8;
+        let mut bytes: Vec<u8> = shown(map, fitted)
+            .map(|cell| match map.features[cell] {
+                Feature::Void => 0,
+                _ => ground,
+            })
+            .collect();
+        let (across, down) = (fitted.across.size / CELL, fitted.down.size / CELL);
+        for (&(y, x), &byte) in &deposits {
+            let middle = |cell: usize| (cell * CELL + CELL / 2) as f64;
+            if let Some(at) = place(fitted, (middle(x), middle(y))) {
+                let (x, z) = (at.x as usize / CELL, at.z as usize / CELL);
+                if x < across && z < down {
+                    bytes[z * across + x] = byte;
+                }
+            }
+        }
+        out.metal_map = Some(bytes);
+    } else {
+        out.spots = kept;
+    }
+
+    if map.features.contains(&Feature::Void) {
+        out.type_map = Some(
+            shown(map, fitted)
+                .map(|cell| u8::from(map.features[cell] == Feature::Void))
+                .collect(),
+        );
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use coilbox_ta::{Ground, PictureGrid};
+
+    use super::*;
+    use crate::ta_fit::{fit, Fit};
+
+    const DEFS: &str = "
+[Metal]{footprintx=3;footprintz=3;metal=223;indestructible=1;}
+[Dot]{metal=60;indestructible=1;}
+[Rock]{footprintx=3;footprintz=3;metal=500;indestructible=0;}
+[Vent]{footprintx=3;footprintz=3;geothermal=1;}
+";
+
+    fn defs() -> HashMap<String, FeatureDef> {
+        let mut found = HashMap::new();
+        define(&mut found, DEFS.as_bytes());
+        found
+    }
+
+    /// A map of `side` cells a side with the features `at` named by their
+    /// place in `names`, and void at `void`.
+    fn map(
+        side: usize,
+        names: &[&str],
+        at: &[(usize, usize, u16)],
+        void: &[(usize, usize)],
+    ) -> Map {
+        let mut features = vec![Feature::None; side * side];
+        for &(x, y, name) in at {
+            features[y * side + x] = Feature::Named(name);
+        }
+        for &(x, y) in void {
+            features[y * side + x] = Feature::Void;
+        }
+        Map {
+            width: side,
+            height: side,
+            sea_level: 0,
+            heights: vec![0; side * side],
+            features,
+            feature_names: names.iter().map(|name| name.to_string()).collect(),
+            ground: Ground::Pictures(PictureGrid {
+                width: side / 2,
+                height: side / 2,
+                cells: Vec::new(),
+            }),
+            minimap: None,
+        }
+    }
+
+    fn whole(side: usize, choice: Fit) -> Fitted {
+        fit(side * CELL, side * CELL, 0, choice).unwrap()
+    }
+
+    fn ota(text: &str) -> Document {
+        coilbox_tdf::parse(text).unwrap()
+    }
+
+    fn schema(n: u32, kind: &str, metal: u32, starts: &[(u32, u32, u32)]) -> String {
+        let specials: String = starts
+            .iter()
+            .enumerate()
+            .map(|(i, (order, x, z))| {
+                format!("[special{i}]{{specialwhat=StartPos{order};XPos={x};ZPos={z};}}\n")
+            })
+            .collect();
+        format!("[Schema {n}]{{Type={kind};SurfaceMetal={metal};[specials]{{{specials}}}}}\n")
+    }
+
+    fn header(body: &str) -> Document {
+        ota(&format!("[GlobalHeader]\n{{\n{body}}}\n"))
+    }
+
+    #[test]
+    fn starts_come_from_the_first_network_schema_in_their_order() {
+        let map = map(128, &[], &[], &[]);
+        let text = schema(0, "Easy", 3, &[(1, 1, 1)])
+            + &schema(1, "network 1", 3, &[(2, 300, 40), (1, 100, 20)])
+            + &schema(2, "Network 2", 3, &[(1, 9, 9)]);
+        let found = places(&map, &defs(), Some(&header(&text)), &whole(128, Fit::Pad));
+        assert_eq!(
+            found.starts,
+            [Point { x: 100.0, z: 20.0 }, Point { x: 300.0, z: 40.0 }]
+        );
+
+        // Mission schemas alone, and a network schema after a gap.
+        for text in [
+            schema(0, "Easy", 3, &[(1, 1, 1)]),
+            schema(0, "Easy", 3, &[]) + &schema(2, "Network 1", 3, &[(1, 9, 9)]),
+        ] {
+            let found = places(&map, &defs(), Some(&header(&text)), &whole(128, Fit::Pad));
+            assert_eq!(found.starts, []);
+        }
+    }
+
+    #[test]
+    fn a_network_schema_with_no_start_is_passed_over() {
+        let map = map(128, &[], &[], &[]);
+        let text = schema(0, "Network 1", 3, &[]) + &schema(1, "Network 2", 3, &[(1, 100, 20)]);
+        let found = places(&map, &defs(), Some(&header(&text)), &whole(128, Fit::Pad));
+        assert_eq!(found.starts, [Point { x: 100.0, z: 20.0 }]);
+    }
+
+    #[test]
+    fn a_footprint_far_over_the_largest_is_capped() {
+        let mut found = HashMap::new();
+        define(
+            &mut found,
+            b"[huge]{footprintx=4294967295;footprintz=100000;metal=1;indestructible=1;}",
+        );
+        assert_eq!(found["huge"].footprint, (MAX_FOOTPRINT, MAX_FOOTPRINT));
+    }
+
+    #[test]
+    fn weather_is_read_and_wind_is_scaled() {
+        let map = map(64, &[], &[], &[]);
+        let ota = header("gravity=112;tidalstrength=20;minwindspeed=500;maxwindspeed=3500;");
+        let found = places(&map, &defs(), Some(&ota), &whole(64, Fit::Pad));
+        assert_eq!(
+            found.weather,
+            Weather {
+                gravity: Some(112.0),
+                tidal_strength: Some(20.0),
+                min_wind: Some(2.5),
+                max_wind: Some(17.5),
+            }
+        );
+        let found = places(&map, &defs(), None, &whole(64, Fit::Pad));
+        assert_eq!((found.weather, found.starts), (Weather::default(), vec![]));
+    }
+
+    #[test]
+    fn a_deposit_is_a_spot_and_a_rock_with_metal_is_not() {
+        let map = map(
+            64,
+            &["METAL", "rock", "vent"],
+            &[(10, 20, 0), (30, 30, 1), (40, 8, 2)],
+            &[],
+        );
+        let found = places(&map, &defs(), None, &whole(64, Fit::Pad));
+        assert_eq!(
+            found.spots,
+            [Spot {
+                x: 184.0,
+                z: 344.0,
+                metal: 2.007
+            }]
+        );
+        assert_eq!(found.vents, [Point { x: 664.0, z: 152.0 }]);
+        assert_eq!((found.metal_map, found.type_map), (None, None));
+    }
+
+    #[test]
+    fn touching_deposits_make_one_spot() {
+        // Two that share an edge, then nine single cells in a square.
+        let mut at = vec![(10, 10, 0), (13, 10, 0)];
+        at.extend((0..9).map(|i| (30 + i % 3, 40 + i / 3, 1)));
+        let map = map(64, &["metal", "dot"], &at, &[]);
+        let found = places(&map, &defs(), None, &whole(64, Fit::Pad));
+        assert_eq!(
+            found.spots,
+            [
+                Spot {
+                    x: 208.0,
+                    z: 184.0,
+                    metal: 2.007
+                },
+                Spot {
+                    x: 504.0,
+                    z: 664.0,
+                    metal: 0.54
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn everything_moves_by_the_offset_and_what_falls_outside_is_counted() {
+        // 160 cells is 2560 pixels: Pad adds 256 and Crop takes 240 across.
+        let map = map(160, &["metal", "vent"], &[(5, 80, 0), (80, 80, 1)], &[]);
+        let ota = header(&schema(0, "Network 1", 3, &[(1, 10, 10), (2, 1000, 1000)]));
+        let pad = whole(160, Fit::Pad);
+        let found = places(&map, &defs(), Some(&ota), &pad);
+        assert_eq!(
+            found.starts,
+            [
+                Point { x: 266.0, z: 266.0 },
+                Point {
+                    x: 1256.0,
+                    z: 1256.0
+                }
+            ]
+        );
+        assert_eq!((found.spots[0].x, found.spots[0].z), (360.0, 1560.0));
+        assert_eq!(
+            found.vents,
+            [Point {
+                x: 1560.0,
+                z: 1560.0
+            }]
+        );
+        assert_eq!(found.dropped, 0);
+
+        let crop = whole(160, Fit::Crop);
+        let found = places(&map, &defs(), Some(&ota), &crop);
+        let (x, z) = (crop.across.offset as f64, crop.down.offset as f64);
+        assert_eq!(
+            found.starts,
+            [Point {
+                x: 1000.0 + x,
+                z: 1000.0 + z
+            }]
+        );
+        assert_eq!(found.spots, []);
+        assert_eq!(found.dropped, 2);
+    }
+
+    #[test]
+    fn void_cells_are_type_one_where_the_ground_shows_them() {
+        // Padded by 256 pixels, 16 cells, on every side.
+        let map = map(160, &[], &[], &[(0, 0), (100, 50)]);
+        let found = places(&map, &defs(), None, &whole(160, Fit::Pad));
+        let types = found.type_map.unwrap();
+        assert_eq!(types.len(), 192 * 192);
+        let at = |x: usize, y: usize| types[y * 192 + x];
+        assert_eq!((at(116, 66), at(117, 66)), (1, 0));
+        // The corner and its three reflections.
+        assert_eq!(
+            (at(16, 16), at(15, 16), at(16, 15), at(15, 15)),
+            (1, 1, 1, 1)
+        );
+
+        let found = places(&map, &defs(), None, &whole(160, Fit::Crop));
+        // Cell (100, 50) less the 15 cells and 12 cells cut.
+        let types = found.type_map.unwrap();
+        assert_eq!(types[38 * 128 + 85], 1);
+        assert_eq!(types.iter().filter(|&&kind| kind == 1).count(), 1);
+    }
+
+    #[test]
+    fn rich_ground_is_an_even_metal_map_instead_of_spots() {
+        let map = map(160, &["metal"], &[(80, 80, 0)], &[(100, 50)]);
+        let ota = header(&schema(0, "Network 1", 255, &[(1, 8, 8)]));
+        let found = places(&map, &defs(), Some(&ota), &whole(160, Fit::Pad));
+        assert_eq!(found.spots, []);
+        let metal = found.metal_map.unwrap();
+        let at = |x: usize, y: usize| metal[y * 192 + x];
+        assert_eq!(at(0, 0), 255);
+        assert_eq!(at(116, 66), 0);
+        // The deposit covers 80 to 82, moved by 16.
+        assert_eq!(
+            (at(95, 96), at(96, 96), at(98, 96), at(99, 96)),
+            (255, 223, 223, 255)
+        );
+
+        let poor = header(&schema(0, "Network 1", 55, &[(1, 8, 8)]));
+        let found = places(&map, &defs(), Some(&poor), &whole(160, Fit::Pad));
+        assert_eq!((found.metal_map, found.spots.len()), (None, 1));
+    }
+
+    #[test]
+    fn the_first_definition_wins_and_a_bad_file_is_skipped() {
+        let mut found = HashMap::new();
+        define(&mut found, b"[Metal]{metal=1;}");
+        define(&mut found, b"[broken]{");
+        define(&mut found, b"[METAL]{metal=2;}[other]{metal=12x;}");
+        assert_eq!(found["metal"].metal, 1);
+        assert_eq!(found["other"].metal, 12);
+        assert_eq!(found.len(), 2);
+    }
+}

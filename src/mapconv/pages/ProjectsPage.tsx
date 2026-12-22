@@ -120,6 +120,8 @@ export default function ProjectsPage() {
       ...(p.heightmap !== undefined
         ? { heightmap: p.heightmap, minh: p.minHeight, maxh: p.maxHeight }
         : {}),
+      ...(p.metalmap !== undefined ? { metalmap: p.metalmap } : {}),
+      ...(p.typemap !== undefined ? { typemap: p.typemap } : {}),
       noclamp: p.heightmap !== undefined,
       smooth: false,
     };

@@ -84,6 +84,25 @@ describe("starting a blank map", () => {
     });
   });
 
+  it("compiles with the metal and type maps a new map came with", () => {
+    extra.project = {
+      metalmap: "/maps/Flat/metalmap.png",
+      typemap: "/maps/Flat/typemap.png",
+    };
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route path="/" element={<ProjectsPage />} />
+          <Route path="/mapconv/compile" element={<Compile />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "make blank" }));
+    expect(
+      JSON.parse(screen.getByRole("status").textContent ?? "").seedOpts,
+    ).toMatchObject(extra.project);
+  });
+
   it("passes a new map's info on to the Compile page", () => {
     extra.project = { mapinfo: { name: "Flat", description: "Old sand." } };
     render(

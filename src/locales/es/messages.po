@@ -1095,6 +1095,11 @@ msgstr "{0, plural, one {# punto tiene metal a más distancia de su centro que e
 msgid "{0, plural, one {# start from {matchesWithStart}.} other {# starts from {matchesWithStart}.}}"
 msgstr "{0, plural, one {# inicio de {matchesWithStart}.} other {# inicios de {matchesWithStart}.}}"
 
+#. placeholder {0}: made.dropped
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# start, metal spot or vent was outside the map and was left out.} other {# starts, metal spots and vents were outside the map and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: tracks.length
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 #, fuzzy
@@ -20755,6 +20760,10 @@ msgstr "No se pudo reconectar al multijugador"
 #, fuzzy
 msgid "Couldn't save preset"
 msgstr "No se pudo guardar la plantilla"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't save the map's metal spots and vents."
+msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx

@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn, Input } from "@picoframe/frame";
 import { Channel } from "@tauri-apps/api/core";
@@ -11,12 +12,14 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { errorText } from "@/lib/helpers";
 import { useOpenAnnihilation } from "@/multiplayer/openAnnihilation";
+import { notify } from "@/notify/notify";
 import { playOaGameFolder } from "@/play/bindings";
 import {
   mcCreateBlankProject,
   mcCreateGeneratedProject,
   mcCreateProject,
   mcImportTaMap,
+  mcWriteMapDoc,
   type TaFit,
   type TaImportProgress,
   type TaMap,
@@ -24,9 +27,11 @@ import {
 import { useMapconvConfig } from "../../config";
 import { mapSamples } from "../../generatedLand";
 import { buildLandOffThread } from "../../generatedLandJobs";
+import { serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
 import { outsideProjects } from "../../newProjectLocation";
 import type { MapProject } from "../../projects";
+import { taMapDoc, taMapinfo } from "../../taProject";
 import {
   base64,
   GeneratedLandFields,
@@ -57,6 +62,8 @@ export interface NewProject {
   folder: string;
   texture: string;
   heightmap?: string;
+  metalmap?: string;
+  typemap?: string;
   minHeight?: number;
   maxHeight?: number;
   /** Write ground detail once the map is first compiled. */
@@ -218,6 +225,33 @@ export function NewProjectDrawer({
         fit: taFit,
         onProgress,
       });
+      // The Compile page reads this once, as it opens, so it is written first.
+      const doc = taMapDoc(made);
+      if (doc) {
+        try {
+          await mcWriteMapDoc({
+            folder: made.folder,
+            text: serializeMapDoc(doc),
+          });
+        } catch (err) {
+          // The project is made, so it still opens.
+          void notify({
+            title: t`Couldn't save the map's metal spots and vents.`,
+            body: errorText(err),
+            level: "error",
+          });
+        }
+      }
+      if (made.dropped > 0) {
+        void notify({
+          title: plural(made.dropped, {
+            one: "# start, metal spot or vent was outside the map and was left out.",
+            other:
+              "# starts, metal spots and vents were outside the map and were left out.",
+          }),
+          level: "info",
+        });
+      }
       // This goes into the map's own files, so it stays in English.
       const based = "Based on a Total Annihilation map.";
       return {
@@ -225,10 +259,13 @@ export function NewProjectDrawer({
         folder: made.folder,
         texture: made.texture,
         heightmap: made.heightmap,
+        ...(made.metalmap ? { metalmap: made.metalmap } : {}),
+        ...(made.typemap ? { typemap: made.typemap } : {}),
         minHeight: made.minHeight,
         maxHeight: made.maxHeight,
         groundDetail: true,
         mapinfo: {
+          ...taMapinfo(made),
           name: at.name,
           description: made.description
             ? `${made.description} ${based}`

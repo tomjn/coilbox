@@ -920,6 +920,11 @@ msgstr ""
 msgid "{0, plural, one {# start from {matchesWithStart}.} other {# starts from {matchesWithStart}.}}"
 msgstr ""
 
+#. placeholder {0}: made.dropped
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# start, metal spot or vent was outside the map and was left out.} other {# starts, metal spots and vents were outside the map and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: tracks.length
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 msgid "{0, plural, one {# starting unit recorded.} other {# starting units recorded.}}"
@@ -17223,6 +17228,10 @@ msgstr ""
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/components/SaveAsPresetButton.tsx
 msgid "Couldn't save preset"
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't save the map's metal spots and vents."
 msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx

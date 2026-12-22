@@ -56,6 +56,23 @@ const imported = vi.fn(async (_args: unknown) => ({
   minHeight: -85,
   maxHeight: 170,
   description: "Weak tides.",
+  starts: [] as { x: number; z: number }[],
+  spots: [] as { x: number; z: number; metal: number }[],
+  vents: [] as { x: number; z: number }[],
+  gravity: null as number | null,
+  tidalStrength: null,
+  minWind: null,
+  maxWind: null,
+  metalmap: null,
+  typemap: null as string | null,
+  dropped: 0,
+}));
+const written = vi.fn(async (_args: { folder: string; text: string }) => ({
+  path: "",
+}));
+const notified = vi.fn();
+vi.mock("@/notify/notify", () => ({
+  notify: (args: unknown) => notified(args),
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({
@@ -81,6 +98,7 @@ vi.mock("../../bindings", () => ({
   mcImportTaMap: (args: unknown) => imported(args),
   mcCreateProject: vi.fn(),
   mcReadMapDoc: async () => ({ text: null }),
+  mcWriteMapDoc: (args: Parameters<typeof written>[0]) => written(args),
   mcCreateGeneratedProject: (args: unknown) => generated(args),
   mcCreateBlankProject: (args: Parameters<typeof create>[0]) => create(args),
 }));
@@ -292,6 +310,8 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       ],
     };
     imported.mockClear();
+    written.mockClear();
+    notified.mockClear();
   });
 
   function openTa(onCreated = vi.fn()) {
@@ -396,6 +416,66 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     );
     expect(m.setConfig).toHaveBeenCalledWith(
       expect.objectContaining({ lastTaFolder: "/ta" }),
+    );
+  });
+
+  const places = {
+    folder: "/maps/Coast",
+    texture: "/maps/Coast/texture.png",
+    heightmap: "/maps/Coast/heightmap.png",
+    minHeight: -85,
+    maxHeight: 170,
+    description: "",
+    starts: [{ x: 100, z: 20 }],
+    spots: [{ x: 184, z: 344, metal: 2.007 }],
+    vents: [],
+    gravity: 112,
+    tidalStrength: null,
+    minWind: null,
+    maxWind: null,
+    metalmap: null,
+    typemap: "/maps/Coast/typemap.png",
+    dropped: 2,
+  };
+  async function make() {
+    const onCreated = openTa();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.click(await tile("Lava"));
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    return onCreated;
+  }
+
+  it("writes the spots before opening, and says what was left out", async () => {
+    imported.mockResolvedValueOnce(places);
+    const onCreated = await make();
+    expect(written.mock.calls[0][0].folder).toBe("/maps/Coast");
+    expect(JSON.parse(written.mock.calls[0][0].text).metalSpots).toEqual(
+      places.spots,
+    );
+    expect(written.mock.invocationCallOrder[0]).toBeLessThan(
+      onCreated.mock.invocationCallOrder[0],
+    );
+    expect(onCreated.mock.calls[0][0]).toMatchObject({
+      typemap: "/maps/Coast/typemap.png",
+      mapinfo: { gravity: "112", startRows: [{ x: "100", z: "20" }] },
+    });
+    expect(notified).toHaveBeenCalledTimes(1);
+    expect(notified.mock.calls[0][0].title).toMatch(/^2 /);
+  });
+
+  it("says nothing when nothing was left out", async () => {
+    await make();
+    expect(notified).not.toHaveBeenCalled();
+    expect(written).not.toHaveBeenCalled();
+  });
+
+  it("opens the project when its spots can't be saved", async () => {
+    imported.mockResolvedValueOnce({ ...places, dropped: 0 });
+    written.mockRejectedValueOnce(new Error("disk full"));
+    await make();
+    expect(notified).toHaveBeenCalledWith(
+      expect.objectContaining({ body: "disk full", level: "error" }),
     );
   });
 
