@@ -439,7 +439,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     expect(mapName().value).toBe("Mine");
   });
 
-  it("imports the map, with its info and ground detail", async () => {
+  it("imports the map, with its info and no ground detail", async () => {
     const onCreated = openTa();
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));
     fireEvent.click(await tile("Coast to Coast"));
@@ -460,7 +460,6 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       expect.objectContaining({
         minHeight: -85,
         maxHeight: 170,
-        groundDetail: true,
         mapinfo: {
           name: "Coast to Coast",
           description: "Weak tides. Based on a Total Annihilation map.",
@@ -471,6 +470,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
         },
       }),
     );
+    expect(onCreated.mock.calls[0][0]).not.toHaveProperty("groundDetail");
     expect(m.setConfig).toHaveBeenCalledWith(
       expect.objectContaining({ lastTaFolder: "/ta" }),
     );
@@ -619,6 +619,22 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     );
     fireEvent.click(screen.getByRole("option", { name: "None" }));
     await screen.findByText("0 features, 0 grass cells");
+  });
+
+  it("keeps each archive's scenery choices apart", async () => {
+    woods();
+    m.maps["/ta"] = ["one", "two"].map((name) =>
+      map(name, { path: "maps/same.tnt", archive: `${name}.kmp` }),
+    );
+    openTa();
+    fireEvent.click(await tile("one"));
+    await screen.findByText("2 features, 1 grass cell");
+    const share = screen.getAllByRole("textbox", { name: "Share (%)" })[0];
+    fireEvent.change(share, { target: { value: "0" } });
+    fireEvent.blur(share);
+    await screen.findByText("0 features, 1 grass cell");
+    fireEvent.click(await tile("two"));
+    await screen.findByText("2 features, 1 grass cell");
   });
 
   it("writes the vents, the features and the grass", async () => {

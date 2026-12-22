@@ -94,7 +94,7 @@ export function TaSceneryFields({
 
   // The author's changes to the first choices. They last as long as the map
   // and the game do, so a change of fit keeps them.
-  const editsKey = [folder, map, game.gameName].join("\u0000");
+  const editsKey = [folder, map, archive, game.gameName].join("\u0000");
   const [edits, setEdits] = useState<{
     key: string;
     swaps: Record<string, Swap>;
