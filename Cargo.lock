@@ -1002,6 +1002,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-relay-client"
+version = "0.0.0"
+dependencies = [
+ "base64 0.23.1",
+ "coilbox-lobby-protocol",
+ "coilbox-proc",
+ "coilbox-relay-protocol",
+ "ring",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "coilbox-relay-protocol"
 version = "0.0.0"
 dependencies = [
@@ -6719,11 +6732,11 @@ dependencies = [
 name = "tauri-plugin-coilbox-multiplayer"
 version = "0.0.0"
 dependencies = [
- "base64 0.23.1",
  "coilbox-lobby-protocol",
  "coilbox-lobby-tls",
  "coilbox-portable",
  "coilbox-proc",
+ "coilbox-relay-client",
  "coilbox-relay-protocol",
  "coilbox-tachyon-client",
  "coilbox-tachyon-protocol",
@@ -6731,7 +6744,6 @@ dependencies = [
  "coilbox-zerok-protocol",
  "futures-util",
  "picoframe-core",
- "ring",
  "serde",
  "serde_json",
  "socket2",

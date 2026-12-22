@@ -63,7 +63,6 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use coilbox_relay_protocol::{stop_note_path, RunFile, StopNote, NOTE_LOOKED_FOR_EVERY};
-use tauri::{AppHandle, Runtime};
 
 /// The environment variable the sidecar reads the TURN password from.
 ///
@@ -120,19 +119,6 @@ pub fn resolve_sidecar() -> Option<PathBuf> {
     }
     let candidate = dir.join(&name);
     candidate.exists().then_some(candidate)
-}
-
-/// Where a running sidecar records itself, so it can be found after coilbox
-/// has been closed and opened again.
-///
-/// Beside the start script the play plugin writes, and through
-/// `coilbox_portable` for the same reason everything else goes through it:
-/// portable mode puts the data root next to the executable, and a path that
-/// skipped it would be written in one place and looked for in another.
-pub fn run_file_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
-    Ok(coilbox_portable::data_dir(app)?
-        .join("relay")
-        .join("agent.json"))
 }
 
 /// Where the sidecar's stderr goes.

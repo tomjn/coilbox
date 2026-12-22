@@ -15,9 +15,9 @@ use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::time::Duration;
 
+use coilbox_relay_client::relay_agent::{NotStarted, RelayAgent};
+use coilbox_relay_client::relay_sidecar::{self, Battle};
 use coilbox_relay_protocol::Event;
-use tauri_plugin_coilbox_multiplayer::relay_agent::{NotStarted, RelayAgent};
-use tauri_plugin_coilbox_multiplayer::relay_sidecar::{self, Battle};
 
 /// How long to wait for the sidecar to say something before deciding it never
 /// will. Generous next to the milliseconds a loopback relay takes to open, and

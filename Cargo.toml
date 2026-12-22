@@ -34,6 +34,7 @@ members = [
   "crates/coilbox-oauth",
   "crates/coilbox-lobby-tls",
   "crates/coilbox-tachyon-client",
+  "crates/coilbox-relay-client",
   "crates/coilbox-ui-error",
   "crates/tauri-plugin-coilbox-downloads",
   "crates/tauri-plugin-coilbox-uberstress",

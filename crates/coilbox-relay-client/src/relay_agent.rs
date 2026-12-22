@@ -111,7 +111,7 @@ impl NotAllowed {
     /// `None` when the agent is alive and this one player failed. The two read
     /// differently to a host: one is about a player and the other is the battle's
     /// relay gone for everybody.
-    pub(crate) fn stopped_because(&self) -> Option<String> {
+    pub fn stopped_because(&self) -> Option<String> {
         match self {
             NotAllowed::AgentGone(why) => Some(why.clone()),
             NotAllowed::Unreachable(e) => Some(e.to_string()),
@@ -124,7 +124,7 @@ impl std::error::Error for NotAllowed {}
 
 /// What an agent's output ending says when the agent gave no reason of its own,
 /// which is a crash or something killing it.
-pub(crate) const CLOSED_WITHOUT_A_REASON: &str = "it closed without saying why";
+pub const CLOSED_WITHOUT_A_REASON: &str = "it closed without saying why";
 
 /// Why no sidecar was started.
 #[derive(Debug)]
@@ -307,7 +307,7 @@ impl RelayAgent {
     /// means a battle that was being opened and never opened. Every caller is
     /// on a path that runs before `remember_relay`, so the agent it stops was
     /// started by that same attempt seconds earlier and no engine has been
-    /// launched into it. See [`crate::relay_host`] for the argument in full.
+    /// launched into it. See the multiplayer plugin's `relay_host` for the argument in full.
     ///
     /// Not waited on for the same reason as [`RelayAgent::watch_engine`]: a
     /// sidecar that cannot be reached has already stopped.
@@ -348,7 +348,7 @@ impl RelayAgent {
     ///
     /// Not waited on, for the same reason as [`RelayAgent::watch_engine`]. The
     /// only answer worth acting on is the write failing, which means the sidecar
-    /// has gone, and [`crate::relay_host::renewing`] reads that from the return
+    /// has gone, and the multiplayer plugin's `relay_host::renewing` reads that from the return
     /// and stops.
     pub fn renew_credential(&self, turn: &Turn) -> io::Result<()> {
         self.write(&Request::RenewCredential {

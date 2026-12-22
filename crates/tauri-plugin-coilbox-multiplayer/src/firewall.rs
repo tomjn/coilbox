@@ -70,7 +70,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use tauri::{AppHandle, Runtime};
 
-use crate::relay_sidecar;
+use coilbox_relay_client::relay_sidecar;
 
 /// The rule group every rule coilbox adds belongs to, so somebody looking
 /// through Windows Defender Firewall can see at a glance which rules are ours.

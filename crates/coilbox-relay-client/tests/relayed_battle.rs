@@ -95,7 +95,7 @@
 //!
 //! ```text
 //! cargo build -p coilbox-relay-agent
-//! cargo test -p tauri-plugin-coilbox-multiplayer --test relayed_battle -- --ignored --nocapture
+//! cargo test -p coilbox-relay-client --test relayed_battle -- --ignored --nocapture
 //! ```
 //!
 //! The build comes first because this test spawns the sidecar binary and cargo
@@ -128,9 +128,9 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use coilbox_relay_client::relay_agent::RelayAgent;
+use coilbox_relay_client::relay_sidecar::Turn;
 use coilbox_relay_protocol::Event;
-use tauri_plugin_coilbox_multiplayer::relay_agent::RelayAgent;
-use tauri_plugin_coilbox_multiplayer::relay_sidecar::Turn;
 
 /// How many players take a seat. Four, matching the demux's own test, which is
 /// enough for "one endpoint each" to mean something and small enough to read.

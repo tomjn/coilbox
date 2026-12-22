@@ -5,7 +5,7 @@
 //! instead, by minting a username and password the relay can check on its own.
 //! `coilbox_lobby_protocol` owns the wire side of that exchange. This is the
 //! part that decides when to ask, waits for the answer, and turns it into what
-//! [`crate::relay_sidecar::Turn`] needs.
+//! [`coilbox_relay_client::relay_sidecar::Turn`] needs.
 //!
 //! [`credentials`] is the whole seam. Whatever opens a relayed battle calls it,
 //! gets a credential or a sentence explaining why there is not one, and never
@@ -34,7 +34,7 @@ use tokio::sync::watch;
 
 use crate::conn::{now_ms, ConnProtocol, Outbound, Registry, READY_TIMEOUT};
 use crate::lock_or_recover;
-use crate::relay_sidecar::Turn;
+use coilbox_relay_client::relay_sidecar::Turn;
 
 /// The lobby's last answer about a relay credential, so a caller waiting on one
 /// can be woken by the connection task that read it.

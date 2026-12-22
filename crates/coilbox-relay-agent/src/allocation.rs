@@ -52,7 +52,7 @@
 //! the credential that opened it stopped being good. What the expiry costs is
 //! the next allocation: the moment a relay has to be rebuilt, the credential is
 //! judged again and refused. Both halves are measured against a real coturn in
-//! `tauri-plugin-coilbox-multiplayer/tests/relayed_battle.rs`, along with the
+//! `coilbox-relay-client/tests/relayed_battle.rs`, along with the
 //! third: a rebuild signed with a credential coilbox sent since is accepted.
 
 use std::collections::HashSet;
@@ -124,7 +124,7 @@ impl AllocationFailure {
     /// `src/server/ns_turn_server.c`. It is unsigned, because at that point
     /// coturn has no key to sign with. It has been watched arriving on a
     /// Refresh mid-game as well as on an Allocate, in
-    /// `tauri-plugin-coilbox-multiplayer/tests/relayed_battle.rs`.
+    /// `coilbox-relay-client/tests/relayed_battle.rs`.
     ///
     /// 403 and 441 were on this list from RFC 5766 and neither belonged.
     ///
@@ -1197,8 +1197,8 @@ mod tests {
     /// relayed address is still UDP, which is what players send to. The
     /// certificate is the test one in `tests/tls/`.
     ///
-    /// Ignored for the same reason as `relayed_battle.rs` in the multiplayer
-    /// plugin: a CI runner has no coturn. With `brew install coturn` or
+    /// Ignored for the same reason as `relayed_battle.rs` in
+    /// `coilbox-relay-client`: a CI runner has no coturn. With `brew install coturn` or
     /// `apt-get install coturn`:
     ///
     /// ```text
@@ -1546,7 +1546,7 @@ mod tests {
     /// The refusal a real coturn sends, which carries no reason phrase at all.
     ///
     /// Taken off the wire in
-    /// `tauri-plugin-coilbox-multiplayer/tests/relayed_battle.rs`: coturn
+    /// `coilbox-relay-client/tests/relayed_battle.rs`: coturn
     /// 4.17.2 answers a signed Refresh for an allocation it has no record of
     /// with a four byte ERROR-CODE, `00 00 04 25`, and nothing after it. The
     /// reason a host is given has to survive that, because this is the most

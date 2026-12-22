@@ -156,7 +156,7 @@ impl Running {
     /// asked or not (issue #2024), so "the next line" and "the answer to what I
     /// asked" stopped being the same thing. Every real reader already steps
     /// over what it did not ask for, which is what `read_events` in
-    /// `tauri-plugin-coilbox-multiplayer` does, and a test that did not would
+    /// `coilbox-relay-client` does, and a test that did not would
     /// pass or fail on how long the run took.
     fn hears(&self) -> String {
         loop {
