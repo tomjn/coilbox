@@ -552,7 +552,7 @@ fn relay_address(uri: &str) -> Result<String, NoCredential> {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::conn::{EventSink, ServerConn, StartedBattle, TachyonHandle};
+    use crate::conn::{EventSink, ServerConn};
     use coilbox_lobby_protocol::{parse_line, reduce_at, LoginPhase};
     use std::sync::Arc;
     use tauri::ipc::Channel;
@@ -605,20 +605,14 @@ pub(crate) mod tests {
         lock_or_recover(&registry).insert(
             "alice@bar:8200".to_string(),
             ServerConn {
-                protocol,
-                tx,
-                state: state.clone(),
-                sink,
-                phase: watch::channel(LoginPhase::Ready).1,
-                agreement: Arc::new(Mutex::new(None)),
-                tachyon: TachyonHandle::default(),
-                started: StartedBattle::default(),
                 turn,
-                turn_ask: TurnAsk::default(),
-                relay: crate::conn::HostedRelay::default(),
-                opened: watch::channel(crate::relay_host::OpenAnswer::Unasked).1,
-                relay_refused: crate::relay_host::RefusedRelayAddress::default(),
-                ring: Default::default(),
+                ..ServerConn::new(
+                    protocol,
+                    tx,
+                    state.clone(),
+                    sink,
+                    watch::channel(LoginPhase::Ready).1,
+                )
             },
         );
         Wired {

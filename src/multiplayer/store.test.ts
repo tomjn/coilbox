@@ -664,13 +664,18 @@ describe("connectBlockedReason", () => {
     expect(racing).toContain("already opening");
   });
 
-  it("leaves a connect to the key it already holds to the Rust side", () => {
-    // Reconnecting under a live key is a duplicate, which the registry refuses
-    // with its own words. This rule is about a *second* connection, so it says
-    // nothing about that one rather than shadowing a better message.
-    expect(connectBlockedReason([live(bar)], bar, false)).toBeNull();
-    expect(connectBlockedReason([opening(bar)], bar, false)).toBeNull();
-    expect(connectBlockedReason([live(room, true)], room, true)).toBeNull();
+  it("refuses a connect to a key that is already open", () => {
+    // The Rust side refuses it as well, but by then the store has pointed the
+    // key at a new event channel and the open connection goes unheard.
+    expect(connectBlockedReason([live(bar)], bar, false)).toContain(
+      "already logged in",
+    );
+    expect(connectBlockedReason([opening(bar)], bar, false)).toContain(
+      "already opening",
+    );
+    expect(connectBlockedReason([live(room, true)], room, true)).toContain(
+      "in a room already",
+    );
   });
 
   it("never uses a word the room join failure reads as a socket error", () => {
