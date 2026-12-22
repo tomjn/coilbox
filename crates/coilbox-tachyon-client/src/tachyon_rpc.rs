@@ -668,8 +668,9 @@ fn envelope_of(kind: &str, message_id: &str, command_id: &str) -> Map<String, Va
     body
 }
 
-/// The tests run against a real WebSocket server on loopback, the way the
-/// transport's own tests do. [`TachyonSocket`] is a concrete type, so testing
+/// The tests run against a real WebSocket server, the way the transport's own
+/// tests do. Most reach it over loopback, and the ones that need every answer to
+/// be instant over a pipe. [`TachyonSocket`] is a concrete type, so testing
 /// the correlation on its own would mean putting a trait under it that nothing
 /// else wants, and the close-code tests need a real close frame anyway.
 #[cfg(test)]
@@ -1145,8 +1146,8 @@ mod tests {
     /// and reports the command id of each one, so a test can see what actually
     /// went out.
     ///
-    /// Over a pipe in memory rather than a socket, because these tests pause the
-    /// clock. A paused clock jumps to the next timer whenever the runtime has
+    /// Over a pipe in memory rather than a socket, because two of the tests that
+    /// use this pause the clock. A paused clock jumps to the next timer whenever the runtime has
     /// nothing to run, and an answer still crossing the loopback socket is
     /// nothing to run, so a machine that took two real milliseconds over one
     /// used up the request's whole budget (issue #4787).
