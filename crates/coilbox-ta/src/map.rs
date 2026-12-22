@@ -30,7 +30,8 @@ pub struct Map {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Feature {
     None,
-    /// A hole in the ground, as in TA's space maps.
+    /// Ground that units cannot cross, such as a cliff or the space around a
+    /// space map's ground. It is painted like any other.
     Void,
     /// The feature with this place in [`Map::feature_names`], which has it.
     Named(u16),
@@ -102,7 +103,8 @@ pub struct MapSummary {
     pub minimap: Option<Minimap>,
 }
 
-/// TA writes this in place of a feature number where the ground has a hole.
+/// Both games write this in place of a feature number where units cannot
+/// cross.
 const VOID: u16 = 0xfffc;
 
 /// TA gives no feature a number from here up, whatever the map says.
@@ -186,12 +188,12 @@ impl Map {
         let [ground_width, ground_height] = ground_size(width, height)?;
         let count = u64::from(width) * u64::from(height);
         let ground_count = u64::from(ground_width) * u64::from(ground_height);
-        let feature = |number| {
-            if number < KINGDOMS_FEATURE_END && u32::from(number) < name_count {
+        let feature = |number| match number {
+            VOID => Feature::Void,
+            number if number < KINGDOMS_FEATURE_END && u32::from(number) < name_count => {
                 Feature::Named(number)
-            } else {
-                Feature::None
             }
+            _ => Feature::None,
         };
         let pictures = records(bytes, "ground pictures", pictures, ground_count)?;
         let columns = block(bytes, "ground columns", columns, ground_count, 1)?;

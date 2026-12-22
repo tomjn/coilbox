@@ -253,3 +253,24 @@ fn kingdoms_ground_is_cut_from_its_pictures() {
         Err(Error::Missing(path)) if path == "terrain/00001a2b.jpg"
     ));
 }
+
+#[test]
+fn a_square_past_its_picture_is_an_error() {
+    // The map takes column 3 and row 5 of its first picture.
+    let map = Map::read(&crate::build::kingdoms_map()).unwrap();
+    for (width, height) in [(96, 256), (256, 160)] {
+        let jpg = move |_: &str| {
+            let mut bytes = Cursor::new(Vec::new());
+            image::RgbImage::new(width, height)
+                .write_to(&mut bytes, image::ImageFormat::Jpeg)
+                .unwrap();
+            Ok(Some(bytes.into_inner()))
+        };
+        let mut ground = CorrectedGround::new(&map, &jpg, GroundOptions::default()).unwrap();
+        let mut out = vec![0; 64 * 32 * 3];
+        assert!(
+            matches!(ground.rows(0..32, &mut out), Err(Error::BadPicture(_))),
+            "{width} by {height}"
+        );
+    }
+}
