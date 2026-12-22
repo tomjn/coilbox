@@ -32,8 +32,10 @@ pub enum Error {
     Empty { what: &'static str },
     /// A cell of the ground names a tile the file does not have.
     BadTile { tile: u16, tiles: usize },
-    /// A ground picture is not a JPG that can be decoded.
+    /// A ground picture is not a JPG that can be decoded, or is too small.
     BadPicture(String),
+    /// The game has no file at a path that is needed.
+    Missing(String),
 }
 
 impl fmt::Display for Error {
@@ -67,7 +69,8 @@ impl fmt::Display for Error {
                     "the ground uses tile {tile}, but the file has {tiles} tiles"
                 )
             }
-            Self::BadPicture(why) => write!(f, "the picture could not be decoded: {why}"),
+            Self::BadPicture(why) => write!(f, "the picture could not be used: {why}"),
+            Self::Missing(path) => write!(f, "the game has no {path}"),
         }
     }
 }

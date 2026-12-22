@@ -97,6 +97,10 @@ opt-level = 3
 [profile.dev.package.miniz_oxide]
 opt-level = 3
 
+# Correcting a Total Annihilation map's ground visits every pixel many times.
+[profile.dev.package.coilbox-ta]
+opt-level = 3
+
 [workspace.dependencies]
 # SHA-256 is where a render key spends its time, and every `source_hash` coilbox
 # uploads goes through it too, so the five members that hash share one

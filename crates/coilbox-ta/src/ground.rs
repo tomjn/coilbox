@@ -1,0 +1,492 @@
+//! Turns a map's ground into what an engine that looks straight down needs.
+//!
+//! Both games drew their ground for a tilted camera: a point at height `h` is
+//! painted `h / 2` pixels north of where it stands. [`CorrectedGround`] moves
+//! the art back, undoes the dithering of TA's palette and scales the heights up
+//! without steps.
+//!
+//! One pixel is one elmo, the engine's world unit, and so is one unit of
+//! height.
+
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
+use std::ops::Range;
+use std::thread;
+
+use crate::{Error, Ground, Map, Palette, Picture, Tiles, TILE_SIZE};
+
+/// Reads a file of the game by its path, as [`crate::Install::read`] does.
+/// `None` means there is no such file.
+pub type ReadFile<'a> = &'a dyn Fn(&str) -> Result<Option<Vec<u8>>, Error>;
+
+/// Pixels along each side of a height cell.
+const CELL: usize = 16;
+
+/// Pixels between the samples of the heightmap.
+const SAMPLE: usize = 8;
+
+/// The furthest the art moves: half the largest height, rounded up.
+const MAX_SHIFT: usize = 128;
+
+/// How TA's dithered colours are put back together. Each pixel becomes the mean
+/// of the pixels near it whose colour is close to its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Smoothing {
+    /// Pixels looked at on each side, so 2 is a 5 by 5 window.
+    pub radius: usize,
+    /// The furthest apart two colours can be, as a distance in red, green and
+    /// blue, and still be averaged. Further apart is an edge, and is kept.
+    pub cutoff: u32,
+}
+
+impl Default for Smoothing {
+    fn default() -> Self {
+        Self {
+            radius: 2,
+            cutoff: 48,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GroundOptions {
+    /// For TA's maps only. TA:K paints with JPGs, which are left as they are.
+    pub smoothing: Option<Smoothing>,
+}
+
+impl Default for GroundOptions {
+    fn default() -> Self {
+        Self {
+            smoothing: Some(Smoothing::default()),
+        }
+    }
+}
+
+/// A map's ground picture and heightmap, corrected for the game's camera.
+///
+/// The heights are worked out at once. The picture is made a range of rows at a
+/// time, because the whole of a large one is hundreds of megabytes.
+///
+/// A crop has to start on a multiple of 8 pixels, or the heightmap, which has a
+/// sample every 8, cannot be cropped to match.
+pub struct CorrectedGround<'a> {
+    map: &'a Map,
+    /// The ground's size in pixels.
+    width: usize,
+    height: usize,
+    heights: Vec<u16>,
+    north_strip: usize,
+    art: Art<'a>,
+}
+
+enum Art<'a> {
+    Tiles {
+        tiles: &'a Tiles,
+        palette: Box<Palette>,
+        /// 1 for each pair of palette colours that may be averaged, by
+        /// `256 * one + other`, and how far to look.
+        smoothing: Option<(Vec<u8>, usize)>,
+    },
+    Pictures {
+        read: ReadFile<'a>,
+        /// Those the last rows used, so that the next rows need not decode them
+        /// again.
+        decoded: HashMap<u32, Picture>,
+    },
+}
+
+impl<'a> CorrectedGround<'a> {
+    /// Works out the heights of `map`. `read` supplies `palettes/palette.pal`
+    /// for a TA map, now, and the ground pictures of a TA:K map, as
+    /// [`CorrectedGround::rows`] needs them.
+    ///
+    /// # Errors
+    ///
+    /// Fails if a TA map's palette is missing or cannot be read.
+    pub fn new(map: &'a Map, read: ReadFile<'a>, options: GroundOptions) -> Result<Self, Error> {
+        let (width, height, art) = match &map.ground {
+            Ground::Tiles(tiles) => {
+                let palette = Palette::read(&required(read, "palettes/palette.pal")?)?;
+                let smoothing = options
+                    .smoothing
+                    .map(|smoothing| (close_colours(&palette, smoothing.cutoff), smoothing.radius));
+                let art = Art::Tiles {
+                    tiles,
+                    palette: Box::new(palette),
+                    smoothing,
+                };
+                (tiles.width(), tiles.height(), art)
+            }
+            Ground::Pictures(grid) => {
+                let art = Art::Pictures {
+                    read,
+                    decoded: HashMap::new(),
+                };
+                (grid.width, grid.height, art)
+            }
+        };
+        let (width, height) = (width * TILE_SIZE, height * TILE_SIZE);
+        Ok(Self {
+            map,
+            width,
+            height,
+            heights: heightmap(map, width / CELL, height / CELL),
+            north_strip: north_strip(map, width, height),
+            art,
+        })
+    }
+
+    /// The picture's width and height in pixels.
+    pub fn size(&self) -> (usize, usize) {
+        (self.width, self.height)
+    }
+
+    /// The heightmap's width and height: one sample each 8 pixels, and one at
+    /// the far edge.
+    pub fn samples(&self) -> (usize, usize) {
+        (self.width / SAMPLE + 1, self.height / SAMPLE + 1)
+    }
+
+    /// The heightmap, row by row from the north west. 0 is height 0 and 65535
+    /// is height 255, so an engine reads one elmo a unit with a minimum height
+    /// of minus the sea level and a maximum of 255 minus it.
+    pub fn heights(&self) -> &[u16] {
+        &self.heights
+    }
+
+    /// How many rows at the north edge have some pixel with no art to take,
+    /// because it would come from north of the picture. They repeat the
+    /// picture's first row.
+    pub fn north_strip(&self) -> usize {
+        self.north_strip
+    }
+
+    /// The corrected height at a place in pixels, from 0 to 255.
+    pub fn height_at(&self, x: f32, z: f32) -> f32 {
+        let (columns, rows) = self.samples();
+        let along = |at: f32, count: usize| {
+            let at = (at / SAMPLE as f32).clamp(0.0, (count - 1) as f32);
+            let first = (at as usize).min(count - 2);
+            (first, at - first as f32)
+        };
+        let (x, across) = along(x, columns);
+        let (z, down) = along(z, rows);
+        let at = |x: usize, z: usize| f32::from(self.heights[z * columns + x]) / 257.0;
+        let top = at(x, z) * (1.0 - across) + at(x + 1, z) * across;
+        let bottom = at(x, z + 1) * (1.0 - across) + at(x + 1, z + 1) * across;
+        top * (1.0 - down) + bottom * down
+    }
+
+    /// Fills `out` with rows of the picture, as red, green and blue.
+    ///
+    /// The work is shared between threads. Ask for many rows at once, up to
+    /// what memory allows: each call also needs up to 128 rows north of them.
+    ///
+    /// # Errors
+    ///
+    /// Fails if a TA:K picture is missing, cannot be decoded or is smaller than
+    /// the map says.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `rows` runs past the picture, or `out` is not three bytes for
+    /// each of their pixels.
+    pub fn rows(&mut self, rows: Range<usize>, out: &mut [u8]) -> Result<(), Error> {
+        let stride = self.width * 3;
+        assert!(rows.end <= self.height, "rows past the end of the picture");
+        assert_eq!(out.len(), rows.len() * stride, "wrong size for the rows");
+        if rows.is_empty() {
+            return Ok(());
+        }
+        let first = rows.start.saturating_sub(MAX_SHIFT);
+        let source = self.source(first..rows.end)?;
+        let map = self.map;
+        in_bands(out, stride, |band, out| {
+            for (z, out) in (rows.start + band..).zip(out.chunks_exact_mut(stride)) {
+                for (x, pixel) in out.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+                    // In 512ths of a pixel, so that half of a height between
+                    // samples is exact.
+                    let from = (z * 512).saturating_sub(painted_height(map, x, z));
+                    let (row, part) = (from / 512, from % 512);
+                    let at = (row - first) * stride + x * 3;
+                    for (channel, value) in pixel.iter_mut().enumerate() {
+                        let above = usize::from(source[at + channel]);
+                        *value = if part == 0 {
+                            above as u8
+                        } else {
+                            let below = usize::from(source[at + stride + channel]);
+                            ((above * (512 - part) + below * part + 256) / 512) as u8
+                        };
+                    }
+                }
+            }
+        });
+        Ok(())
+    }
+
+    /// Rows of the picture as it was painted, with TA's dithering smoothed.
+    fn source(&mut self, rows: Range<usize>) -> Result<Vec<u8>, Error> {
+        let (width, height) = (self.width, self.height);
+        let stride = width * 3;
+        let mut out = vec![0; rows.len() * stride];
+        match &mut self.art {
+            Art::Tiles {
+                tiles,
+                palette,
+                smoothing,
+            } => {
+                let colours = &palette.0;
+                let tiles: &Tiles = tiles;
+                let smoothing = smoothing.as_ref();
+                in_bands(&mut out, stride, |band, out| {
+                    let start = rows.start + band;
+                    let end = start + out.len() / stride;
+                    match smoothing {
+                        None => {
+                            let numbers = tile_rows(tiles, start..end);
+                            for (pixel, &number) in
+                                out.as_chunks_mut::<3>().0.iter_mut().zip(&numbers)
+                            {
+                                pixel.copy_from_slice(&colours[usize::from(number)]);
+                            }
+                        }
+                        Some((close, radius)) => {
+                            let above = start.saturating_sub(*radius);
+                            let below = (end + *radius).min(height);
+                            let numbers = tile_rows(tiles, above..below);
+                            let window = Window {
+                                numbers: &numbers,
+                                width,
+                                radius: *radius,
+                                colours,
+                                close,
+                            };
+                            for (z, out) in (start..end).zip(out.chunks_exact_mut(stride)) {
+                                window.smooth(z - above, out);
+                            }
+                        }
+                    }
+                });
+            }
+            Art::Pictures { read, decoded } => {
+                let Ground::Pictures(grid) = &self.map.ground else {
+                    unreachable!("the art was chosen from the ground");
+                };
+                let cells = rows.start / TILE_SIZE..rows.end.div_ceil(TILE_SIZE);
+                let used = &grid.cells[cells.start * grid.width..cells.end * grid.width];
+                let wanted: HashSet<u32> = used.iter().map(|cell| cell.picture).collect();
+                decoded.retain(|picture, _| wanted.contains(picture));
+                for cell in used {
+                    if let Entry::Vacant(slot) = decoded.entry(cell.picture) {
+                        slot.insert(Picture::read(&required(*read, &cell.path())?)?);
+                    }
+                }
+                for (z, out) in rows.clone().zip(out.chunks_exact_mut(stride)) {
+                    let line = (z / TILE_SIZE) * grid.width;
+                    for (cell, out) in grid.cells[line..line + grid.width]
+                        .iter()
+                        .zip(out.as_chunks_mut::<{ TILE_SIZE * 3 }>().0)
+                    {
+                        let picture = &decoded[&cell.picture];
+                        let left = usize::from(cell.column) * TILE_SIZE;
+                        let top = usize::from(cell.row) * TILE_SIZE;
+                        if left + TILE_SIZE > picture.width || top + TILE_SIZE > picture.height {
+                            return Err(Error::BadPicture(format!(
+                                "{} is {} by {}, too small for the square the map takes from it",
+                                cell.path(),
+                                picture.width,
+                                picture.height
+                            )));
+                        }
+                        let from = (top + z % TILE_SIZE) * picture.width + left;
+                        out.copy_from_slice(picture.pixels[from..from + TILE_SIZE].as_flattened());
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
+}
+
+fn required(read: ReadFile, path: &str) -> Result<Vec<u8>, Error> {
+    read(path)?.ok_or_else(|| Error::Missing(path.to_string()))
+}
+
+/// The palette colours of whole rows of TA's ground.
+fn tile_rows(tiles: &Tiles, rows: Range<usize>) -> Vec<u8> {
+    let mut out = Vec::with_capacity(rows.len() * tiles.width() * TILE_SIZE);
+    for z in rows {
+        let line = (z / TILE_SIZE) * tiles.width();
+        for &number in &tiles.grid()[line..line + tiles.width()] {
+            let tile = tiles.tile(number).expect("the map was read with its tiles");
+            out.extend_from_slice(&tile[(z % TILE_SIZE) * TILE_SIZE..][..TILE_SIZE]);
+        }
+    }
+    out
+}
+
+fn close_colours(palette: &Palette, cutoff: u32) -> Vec<u8> {
+    let limit = cutoff.saturating_mul(cutoff);
+    let mut close = Vec::with_capacity(256 * 256);
+    for one in palette.0 {
+        for other in palette.0 {
+            let distance: u32 = one
+                .iter()
+                .zip(other)
+                .map(|(&a, b)| u32::from(a.abs_diff(b)).pow(2))
+                .sum();
+            close.push(u8::from(distance <= limit));
+        }
+    }
+    close
+}
+
+struct Window<'a> {
+    /// Palette colours of whole rows.
+    numbers: &'a [u8],
+    width: usize,
+    radius: usize,
+    colours: &'a [[u8; 3]; 256],
+    close: &'a [u8],
+}
+
+impl Window<'_> {
+    /// Fills `out` with row `z` of `numbers`, smoothed. The window is cut off
+    /// at the edges.
+    fn smooth(&self, z: usize, out: &mut [u8]) {
+        let height = self.numbers.len() / self.width;
+        let lines = z.saturating_sub(self.radius)..(z + self.radius + 1).min(height);
+        for (x, pixel) in out.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+            let own = usize::from(self.numbers[z * self.width + x]);
+            let close = &self.close[own * 256..][..256];
+            let from = x.saturating_sub(self.radius);
+            let to = (x + self.radius + 1).min(self.width);
+            let (mut sum, mut count) = ([0; 3], 0);
+            for line in lines.clone() {
+                for &number in &self.numbers[line * self.width..][from..to] {
+                    let weight = u32::from(close[usize::from(number)]);
+                    count += weight;
+                    for (sum, &value) in sum.iter_mut().zip(&self.colours[usize::from(number)]) {
+                        *sum += weight * u32::from(value);
+                    }
+                }
+            }
+            // A colour is always close to itself, so `count` is at least 1.
+            for (value, sum) in pixel.iter_mut().zip(sum) {
+                *value = ((sum + count / 2) / count) as u8;
+            }
+        }
+    }
+}
+
+/// Splits `out` into a band of whole rows for each core, and calls `fill` with
+/// the first row of each.
+fn in_bands(out: &mut [u8], stride: usize, fill: impl Fn(usize, &mut [u8]) + Sync) {
+    let cores = thread::available_parallelism().map_or(1, usize::from);
+    let rows = (out.len() / stride).div_ceil(cores).max(1);
+    thread::scope(|scope| {
+        for (band, out) in out.chunks_mut(rows * stride).enumerate() {
+            let fill = &fill;
+            scope.spawn(move || fill(band * rows, out));
+        }
+    });
+}
+
+/// The map's height at a pixel as the art was painted against it, in 256ths. A
+/// cell's height stands at its north west corner.
+fn painted_height(map: &Map, x: usize, z: usize) -> usize {
+    let along = |at: usize, count: usize| {
+        let cell = (at / CELL).min(count - 1);
+        let next = (cell + 1).min(count - 1);
+        (cell, next, at % CELL)
+    };
+    let (west, east, across) = along(x, map.width);
+    let (north, south, down) = along(z, map.height);
+    let at = |x: usize, z: usize| usize::from(map.heights[z * map.width + x]);
+    let top = at(west, north) * (CELL - across) + at(east, north) * across;
+    let bottom = at(west, south) * (CELL - across) + at(east, south) * across;
+    top * (CELL - down) + bottom * down
+}
+
+fn north_strip(map: &Map, width: usize, height: usize) -> usize {
+    (0..height.min(MAX_SHIFT))
+        .rev()
+        .find(|&z| (0..width).any(|x| z * 512 < painted_height(map, x, z)))
+        .map_or(0, |z| z + 1)
+}
+
+/// The heightmap for `columns` by `rows` cells of the map.
+///
+/// A byte says the true height is within half a unit of it, so the grid is
+/// blurred and each sample then held to that. Slopes lose their steps, and a
+/// cliff can lose no more than one unit. A sample also stays on its own side of
+/// the sea level, where the sea level itself is under water.
+fn heightmap(map: &Map, columns: usize, rows: usize) -> Vec<u16> {
+    let sea = map.sea_level as f32;
+    let bytes: Vec<u8> = map
+        .heights
+        .chunks_exact(map.width)
+        .take(rows)
+        .flat_map(|row| &row[..columns])
+        .copied()
+        .collect();
+    let bounds: Vec<(f32, f32)> = bytes
+        .iter()
+        .map(|&byte| {
+            let under = u32::from(byte) <= map.sea_level;
+            let byte = f32::from(byte);
+            let high = (byte + 0.5).min(255.0);
+            (
+                (byte - 0.5).max(0.0),
+                if under { high.min(sea) } else { high },
+            )
+        })
+        .collect();
+
+    let mut heights: Vec<f32> = bytes.iter().map(|&byte| f32::from(byte)).collect();
+    // Wide first, to turn long flat treads into ramps.
+    for radius in [8, 4, 2, 1] {
+        for _ in 0..4 {
+            heights = blur(&heights, columns, rows, radius);
+            for (height, &(low, high)) in heights.iter_mut().zip(&bounds) {
+                *height = height.clamp(low, high);
+            }
+        }
+    }
+
+    // Twice as many samples as cells and one more, with the last row and column
+    // of cells repeated to the far edge. Halfway samples are the mean of their
+    // neighbours, which cannot overshoot at a cliff.
+    let (wide, high) = (columns * 2 + 1, rows * 2 + 1);
+    let at = |x: usize, z: usize| heights[z.min(rows - 1) * columns + x.min(columns - 1)];
+    let mut out = Vec::with_capacity(wide * high);
+    for z in 0..high {
+        for x in 0..wide {
+            let sum = at(x / 2, z / 2)
+                + at(x.div_ceil(2), z / 2)
+                + at(x / 2, z.div_ceil(2))
+                + at(x.div_ceil(2), z.div_ceil(2));
+            out.push((sum / 4.0 * 257.0).round() as u16);
+        }
+    }
+    out
+}
+
+/// The mean of each sample's neighbours, along the rows and then down the
+/// columns. The edge samples stand for those past them.
+fn blur(heights: &[f32], columns: usize, rows: usize, radius: usize) -> Vec<f32> {
+    let pass = |from: &[f32], count: usize, step: usize, line: usize| {
+        let mut out = vec![0.0; from.len()];
+        for start in (0..from.len() / count).map(|n| n * line) {
+            for i in 0..count {
+                let sum: f32 = (0..=radius * 2)
+                    .map(|k| from[start + (i + k).saturating_sub(radius).min(count - 1) * step])
+                    .sum();
+                out[start + i * step] = sum / (radius * 2 + 1) as f32;
+            }
+        }
+        out
+    };
+    let across = pass(heights, columns, 1, columns);
+    pass(&across, rows, columns, 1)
+}
