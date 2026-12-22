@@ -807,6 +807,34 @@ export const mcImportTaMap = defineCommand<
   TaImported
 >("coilbox-mapconv", "mc_import_ta_map");
 
+/** The trees, rocks and other scenery of a Total Annihilation map. */
+export interface TaScenery {
+  /** The features of one TA `category`, the most common first. */
+  kinds: {
+    name: string;
+    count: number;
+    footprint: [number, number];
+  }[];
+  /** Places in the new map. `kind` is a number in `kinds`. */
+  places: (TaPoint & { kind: number })[];
+  /** Features the crop left outside the map. */
+  dropped: number;
+}
+
+/** A TA map's scenery, placed as {@link mcImportTaMap} with the same `fit`
+ *  would place it. */
+export const mcTaScenery = defineCommand<
+  { folder: string; map: string; fit: TaFit },
+  TaScenery
+>("coilbox-mapconv", "mc_ta_scenery");
+
+/** Write `<folder>/coilbox-grass.png`, a pixel for each 32 elmos, with grass at
+ *  `cells`. */
+export const mcWriteGrassCells = defineCommand<
+  { folder: string; width: number; height: number; cells: [number, number][] },
+  { path: string }
+>("coilbox-mapconv", "mc_write_grass_cells");
+
 /**
  * Read `<folder>/coilbox-map.json`, what an author placed on the map. `text` is
  * null when the project has no file yet. See `mapDoc.ts` for the shape.

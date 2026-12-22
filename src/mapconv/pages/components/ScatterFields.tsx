@@ -11,40 +11,56 @@ import { useFeatureTool } from "./featureToolContext";
 
 /** A set of feature types to take from: the picker, and a chip for each. */
 export function TypeList({
+  features,
   units,
+  loading,
+  source,
+  modal,
   types,
   onChange,
-}: {
-  units: ComponentProps<typeof FeaturePickerButton>["units"];
+  label,
+  removeLabel,
+}: Pick<
+  ComponentProps<typeof FeaturePickerButton>,
+  "features" | "units" | "loading" | "source" | "modal"
+> & {
   types: string[];
   onChange: (types: string[]) => void;
+  /** The chips' list, where it is not the types to scatter. */
+  label?: string;
+  /** A chip's name, where it does not stop a scatter. */
+  removeLabel?: (name: string) => string;
 }) {
   const { t } = useLingui();
-  const tool = useFeatureTool();
+  const remove = removeLabel ?? ((name: string) => t`Stop scattering ${name}`);
   return (
     <>
       <FeaturePickerButton
-        features={tool.types}
+        features={features}
         units={units}
         value=""
         onValueChange={(name) => {
           if (!types.includes(name)) onChange([...types, name]);
         }}
         onClear={() => {}}
-        loading={tool.typesLoading}
-        source={tool.source}
+        loading={loading}
+        source={source}
+        modal={modal}
         className="w-full"
       />
       {types.length > 0 && (
-        <ul aria-label={t`Types to scatter`} className="flex flex-wrap gap-1">
+        <ul
+          aria-label={label ?? t`Types to scatter`}
+          className="flex flex-wrap gap-1"
+        >
           {types.map((name) => (
             <li key={name}>
               <Button
                 size="sm"
                 variant="secondary"
                 className="gap-1 font-normal"
-                title={t`Stop scattering ${name}`}
-                aria-label={t`Stop scattering ${name}`}
+                title={remove(name)}
+                aria-label={remove(name)}
                 onClick={() => onChange(types.filter((n) => n !== name))}
               >
                 {name}
@@ -125,7 +141,7 @@ export function ScatterFields({
   units: ComponentProps<typeof FeaturePickerButton>["units"];
 }) {
   const { t } = useLingui();
-  const { scatter, setScatter } = useFeatureTool();
+  const { scatter, setScatter, types, typesLoading, source } = useFeatureTool();
 
   /** Commit a distance in elmos, ignoring anything below the least spacing. */
   const distance = (key: "radius" | "spacing") => (text: string) => {
@@ -136,6 +152,9 @@ export function ScatterFields({
   return (
     <>
       <TypeList
+        features={types}
+        loading={typesLoading}
+        source={source}
         units={units}
         types={scatter.types}
         onChange={(types) => setScatter({ types })}

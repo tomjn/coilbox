@@ -151,6 +151,34 @@ export interface CompileFeatures {
 
 const NO_FEATURES: FeatureSpot[] = [];
 
+/** The installed games features can come from, and the one that is chosen.
+ *  `wanted` has the games scanned. */
+export function useFeatureGame(wanted: boolean) {
+  const { target, loading: finding } = usePreferredTarget();
+  const scan = useUnitsyncScan(
+    wanted ? target?.enginePath : undefined,
+    wanted ? target?.dataDir : undefined,
+  );
+  const installed = scan.data?.games;
+  const games = useMemo(
+    () => withinGameFilter(withoutGeneratedGames(installed ?? [])),
+    [installed],
+  );
+  const [chosen, setChosen] = useSetting<string>(FEATURE_GAME_SETTING, "");
+  const [skirmish] = useSetting<{ gameName?: string } | null>(
+    "play.skirmish",
+    null,
+  );
+  return {
+    games,
+    gameName: chooseFeatureGame(games, chosen, skirmish?.gameName)?.name ?? "",
+    chooseGame: setChosen,
+    scanning: scan.loading,
+    /** `games` is all there is, rather than not yet read. */
+    answered: target ? !!scan.data || !!scan.error || scan.cancelled : !finding,
+  };
+}
+
 export function useCompileFeatures({
   folder,
   featuresFile,
@@ -241,23 +269,7 @@ export function useCompileFeatures({
   const wanted = on && placed.length > 0;
   const needGame = wanted || picking;
 
-  const { target } = usePreferredTarget();
-  const scan = useUnitsyncScan(
-    needGame ? target?.enginePath : undefined,
-    needGame ? target?.dataDir : undefined,
-  );
-  const installed = scan.data?.games;
-  const games = useMemo(
-    () => withinGameFilter(withoutGeneratedGames(installed ?? [])),
-    [installed],
-  );
-  const [chosen, setChosen] = useSetting<string>(FEATURE_GAME_SETTING, "");
-  const [skirmish] = useSetting<{ gameName?: string } | null>(
-    "play.skirmish",
-    null,
-  );
-  const gameName =
-    chooseFeatureGame(games, chosen, skirmish?.gameName)?.name ?? "";
+  const { games, gameName, chooseGame, scanning } = useFeatureGame(needGame);
   const defs = useGameFeatures(
     gameName,
     undefined,
@@ -314,7 +326,7 @@ export function useCompileFeatures({
     [custom],
   );
   const set = useMemo<MapFeatureSet | null>(() => {
-    if (!wanted || scan.loading) return null;
+    if (!wanted || scanning) return null;
     // With no game to read, only the map's own types are known.
     if (gameName === "") {
       return {
@@ -327,7 +339,7 @@ export function useCompileFeatures({
     return { placed, types, models: new Map([...models.read, ...ownModels]) };
   }, [
     wanted,
-    scan.loading,
+    scanning,
     gameName,
     defs.loading,
     models,
@@ -365,14 +377,14 @@ export function useCompileFeatures({
     loading: !!folder && !current,
     games: games.map((g) => g.name),
     gameName,
-    chooseGame: setChosen,
+    chooseGame,
     set,
     unmodelled,
     types: offered,
     custom: custom.features,
     customErrors: custom.errors,
     gameNames,
-    typesLoading: scan.loading || defs.loading,
+    typesLoading: scanning || defs.loading,
     source,
   };
 }
