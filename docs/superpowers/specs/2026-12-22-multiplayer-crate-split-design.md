@@ -68,7 +68,7 @@ These stay in the plugin: `lib`, `conn`, `tachyon_conn`, `tachyon_debug`, `relay
 - `lock_or_recover` stays in the plugin. `tachyon_rpc` is the only moving module that uses it, and gets a private copy of its one line body.
 - Visibility. An item becomes `pub` only if the plugin uses it. In `relay_agent` that is `stopped_because` and `CLOSED_WITHOUT_A_REASON`.
 - `VoteChoice` moves with `tachyon_room`. `lib.rs` and `zerok_room` import it from the new crate.
-- `coilbox-tachyon-client` depends on `tauri-plugin-coilbox-play` for `BattleConfig`, so it still compiles Tauri.
+- `coilbox-tachyon-client` still compiles Tauri. It depends on `tauri-plugin-coilbox-play` for `BattleConfig`, and on `coilbox-oauth`, which depends on `tauri-plugin-coilbox-lobby-servers`. Moving `BattleConfig` alone would not change that.
 - Module names stay the same, so git shows each move as a rename and most callers change only their `use` lines.
 - No new outside dependency. Each crate takes the versions the plugin already uses, and the plugin drops any dependency it no longer uses.
 
