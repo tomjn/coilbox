@@ -22,6 +22,11 @@ const EXTRACTS: f64 = 0.001;
 /// Cells across the square TA's extractor covers, its footprint.
 const EXTRACTOR: usize = 3;
 
+/// The most cells a side of a footprint is read as: the largest of the 1589
+/// definitions in a full install. A made up one could otherwise cover the whole
+/// map with every feature, and the import would not finish.
+const MAX_FOOTPRINT: usize = 14;
+
 /// Ground with at least this much `SurfaceMetal` gets an even metal map. It is
 /// the metal of TA's poorest deposit, so bare ground this rich is worth
 /// building on anywhere. Below it, as with the usual 3, an extractor on bare
@@ -234,14 +239,12 @@ fn define(found: &mut HashMap<String, FeatureDef>, bytes: &[u8]) {
             continue;
         };
         let value = |key| text(&keys, key).map_or(0, number);
+        let side = |key| (value(key) as usize).clamp(1, MAX_FOOTPRINT);
         found.entry(name).or_insert_with(|| FeatureDef {
             metal: value("metal"),
             indestructible: value("indestructible") != 0,
             geothermal: value("geothermal") != 0,
-            footprint: (
-                value("footprintx").max(1) as usize,
-                value("footprintz").max(1) as usize,
-            ),
+            footprint: (side("footprintx"), side("footprintz")),
             category: text(&keys, "category").unwrap_or_default().to_string(),
         });
     }
@@ -262,13 +265,15 @@ pub fn feature_defs(install: &Install) -> Result<HashMap<String, FeatureDef>, St
 }
 
 /// The schema a multiplayer match plays: the first of `Schema 0`, `Schema 1`
-/// and so on whose `Type` begins with `Network`.
+/// and so on whose `Type` begins with `Network` and that has a start, as TA
+/// passes over one with none.
 fn network(header: &BTreeMap<String, Node>) -> Option<&BTreeMap<String, Node>> {
     (0..)
         .map_while(|n| table(header, &format!("schema {n}")))
         .find(|schema| {
             text(schema, "type")
                 .is_some_and(|kind| kind.to_ascii_lowercase().starts_with("network"))
+                && !starts(schema).is_empty()
         })
 }
 
@@ -612,6 +617,24 @@ mod tests {
     }
 
     #[test]
+    fn a_network_schema_with_no_start_is_passed_over() {
+        let map = map(128, &[], &[], &[]);
+        let text = schema(0, "Network 1", 3, &[]) + &schema(1, "Network 2", 3, &[(1, 100, 20)]);
+        let found = places(&map, &defs(), Some(&header(&text)), &whole(128, Fit::Pad));
+        assert_eq!(found.starts, [Point { x: 100.0, z: 20.0 }]);
+    }
+
+    #[test]
+    fn a_footprint_far_over_the_largest_is_capped() {
+        let mut found = HashMap::new();
+        define(
+            &mut found,
+            b"[huge]{footprintx=4294967295;footprintz=100000;metal=1;indestructible=1;}",
+        );
+        assert_eq!(found["huge"].footprint, (MAX_FOOTPRINT, MAX_FOOTPRINT));
+    }
+
+    #[test]
     fn weather_is_read_and_wind_is_scaled() {
         let map = map(64, &[], &[], &[]);
         let ota = header("gravity=112;tidalstrength=20;minwindspeed=500;maxwindspeed=3500;");
@@ -740,7 +763,7 @@ mod tests {
     #[test]
     fn rich_ground_is_an_even_metal_map_instead_of_spots() {
         let map = map(160, &["metal"], &[(80, 80, 0)], &[(100, 50)]);
-        let ota = header(&schema(0, "Network 1", 255, &[]));
+        let ota = header(&schema(0, "Network 1", 255, &[(1, 8, 8)]));
         let found = places(&map, &defs(), Some(&ota), &whole(160, Fit::Pad));
         assert_eq!(found.spots, []);
         let metal = found.metal_map.unwrap();
@@ -753,7 +776,7 @@ mod tests {
             (255, 223, 223, 255)
         );
 
-        let poor = header(&schema(0, "Network 1", 55, &[]));
+        let poor = header(&schema(0, "Network 1", 55, &[(1, 8, 8)]));
         let found = places(&map, &defs(), Some(&poor), &whole(160, Fit::Pad));
         assert_eq!((found.metal_map, found.spots.len()), (None, 1));
     }
