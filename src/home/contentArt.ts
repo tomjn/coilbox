@@ -195,6 +195,11 @@ export interface ContentPickSources {
    * `useCampaignArtList` resolved them.
    */
   campaignArt: readonly CampaignArt[];
+  /**
+   * The hub's card picture for each launcher card, by tool id, as
+   * `useLauncherArt` resolved them.
+   */
+  launcherArt?: ReadonlyMap<string, string>;
   /** Every installed map, as the unitsync scan lists them. */
   maps: readonly NamedContent[];
   /** Every installed game, as the unitsync scan lists them. */
@@ -330,6 +335,12 @@ export function collectionPicks(
   });
 }
 
+/** The launcher cards that show a picture of their game from the hub. */
+export const LAUNCHER_ART_TOOLS = {
+  bar: "launchers.bar",
+  zerok: "launchers.zerok",
+} as const;
+
 /**
  * The tools that offer content, in the order they get first refusal on it.
  *
@@ -341,7 +352,8 @@ export function collectionPicks(
  * replay's map is where that match was fought. A campaign's is one stop on a
  * journey the road drawing describes better, so it yields to both. The two
  * collection cards come last because they are the only ones that lose nothing by
- * yielding: they have another member to offer.
+ * yielding: they have another member to offer. The launchers' places do not
+ * matter, because no other card offers their pictures.
  */
 export const PICK_PRIORITY: readonly string[] = [
   "play.skirmish",
@@ -349,6 +361,8 @@ export const PICK_PRIORITY: readonly string[] = [
   "campaign.list",
   "library.games",
   "library.maps",
+  LAUNCHER_ART_TOOLS.bar,
+  LAUNCHER_ART_TOOLS.zerok,
 ];
 
 /** What each tool would show, best first, before the collisions are settled. */
@@ -375,6 +389,8 @@ export function contentOffers(
     ...collectionPicks(sources.games, "game"),
   ]);
   add("library.maps", collectionPicks(sources.maps, "map"));
+  for (const [toolId, url] of sources.launcherArt ?? [])
+    add(toolId, loadable([{ kind: "image", url }]));
   return offers;
 }
 

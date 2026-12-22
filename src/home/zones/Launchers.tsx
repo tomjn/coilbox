@@ -5,6 +5,7 @@ import { Rocket } from "lucide-react";
 import { contentLauncherStart, type Launcher } from "../../content/bindings";
 import { getGameMatcher } from "../../profile/profile";
 import { cardIsIconOnly } from "../art";
+import { LAUNCHER_ART_TOOLS } from "../contentArt";
 import { useInstalledLaunchers } from "../installedLaunchers";
 import CardGroup from "./CardGroup";
 import LauncherCard from "./LauncherCard";
@@ -33,11 +34,15 @@ function LauncherGroup() {
 
   const items: Record<Launcher, NavItem> = {
     bar: {
-      id: "launchers.bar",
+      id: LAUNCHER_ART_TOOLS.bar,
       label: t`Play Beyond All Reason`,
       icon: Rocket,
     },
-    zerok: { id: "launchers.zerok", label: t`Play Zero-K`, icon: Rocket },
+    zerok: {
+      id: LAUNCHER_ART_TOOLS.zerok,
+      label: t`Play Zero-K`,
+      icon: Rocket,
+    },
   };
   // One height for the row, settled the way ToolCards settles it.
   const compact = [
