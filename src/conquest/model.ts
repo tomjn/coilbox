@@ -334,6 +334,9 @@ export interface GalaxyDoc {
       | "spiral"
       | "clusters"
       | "ring"
+      | "loop"
+      | "line"
+      | "grid"
       | LandLayout
       | "random"
       | "realstars";
@@ -630,6 +633,9 @@ function parseGenerated(value: unknown): GalaxyDoc["generated"] {
       g.layout === "spiral" ||
       g.layout === "clusters" ||
       g.layout === "ring" ||
+      g.layout === "loop" ||
+      g.layout === "line" ||
+      g.layout === "grid" ||
       g.layout === "random" ||
       g.layout === "realstars" ||
       isLandLayout(g.layout)

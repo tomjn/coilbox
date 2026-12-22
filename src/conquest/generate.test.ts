@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyChallengeMaps,
+  GALAXY_LAYOUTS,
   type GenerateOptions,
   generateGalaxy,
   restoreChallengeMap,
@@ -222,7 +223,7 @@ describe("generateGalaxy", () => {
   };
 
   it("keeps every layout connected and deterministic", () => {
-    for (const layout of ["scatter", "spiral", "clusters", "ring"] as const) {
+    for (const layout of GALAXY_LAYOUTS) {
       for (const seed of [11, 222, 3003]) {
         const opts = { ...base, seed, layout, nodeCount: 40 };
         const a = generateGalaxy(opts, "t0");
@@ -230,6 +231,65 @@ describe("generateGalaxy", () => {
         expect(a).toEqual(b);
         expect(connected(a)).toBe(true);
       }
+    }
+  });
+
+  describe("loop, line and grid lanes", () => {
+    const degrees = (doc: ReturnType<typeof generateGalaxy>) => {
+      const deg = new Map(doc.nodes.map((n) => [n.id, 0]));
+      for (const [a, b] of doc.links) {
+        deg.set(a, (deg.get(a) ?? 0) + 1);
+        deg.set(b, (deg.get(b) ?? 0) + 1);
+      }
+      return [...deg.values()];
+    };
+
+    for (const nodeCount of [8, 18, 41]) {
+      it(`closes a loop of ${nodeCount}`, () => {
+        const doc = generateGalaxy(
+          { ...base, layout: "loop", nodeCount },
+          "t0",
+        );
+        expect(doc.links).toHaveLength(nodeCount);
+        expect(degrees(doc).every((d) => d === 2)).toBe(true);
+        expect(connected(doc)).toBe(true);
+      });
+
+      it(`runs a line of ${nodeCount} end to end`, () => {
+        const doc = generateGalaxy(
+          { ...base, layout: "line", nodeCount },
+          "t0",
+        );
+        expect(doc.links).toHaveLength(nodeCount - 1);
+        expect(degrees(doc).sort()).toEqual([
+          1,
+          1,
+          ...Array(nodeCount - 2).fill(2),
+        ]);
+        expect(connected(doc)).toBe(true);
+        // The player starts at the west end and an enemy at the east end.
+        const capitalOf = (owner: string) =>
+          doc.nodes.find((n) => n.kind === "capital" && n.owner === owner);
+        const xs = doc.nodes.map((n) => n.pos[0]);
+        expect(capitalOf("player")?.pos[0]).toBe(Math.min(...xs));
+        expect(capitalOf("enemy-1")?.pos[0]).toBe(Math.max(...xs));
+      });
+
+      it(`lays a grid of ${nodeCount} with lanes only to its neighbours`, () => {
+        const doc = generateGalaxy(
+          { ...base, layout: "grid", nodeCount },
+          "t0",
+        );
+        const cols = Math.ceil(Math.sqrt(nodeCount));
+        const rows = Math.ceil(nodeCount / cols);
+        const last = nodeCount - (rows - 1) * cols;
+        // Across each full row, across the short row, then down every column.
+        const across = (rows - 1) * (cols - 1) + (last - 1);
+        const down = nodeCount - cols;
+        expect(doc.links).toHaveLength(across + down);
+        expect(Math.max(...degrees(doc))).toBeLessThanOrEqual(4);
+        expect(connected(doc)).toBe(true);
+      });
     }
   });
 
@@ -580,7 +640,7 @@ describe("galaxies above 80 systems (issue #3433)", () => {
   };
 
   it("builds the size it is asked for, connected, up to 160", () => {
-    for (const layout of ["scatter", "spiral", "clusters", "ring"] as const) {
+    for (const layout of GALAXY_LAYOUTS) {
       const g = generateGalaxy(
         { ...base, nodeCount: 160, factionCount: 3, layout },
         "t0",

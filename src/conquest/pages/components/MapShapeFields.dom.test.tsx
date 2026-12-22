@@ -65,7 +65,16 @@ const values = (name: string) => [...field(name).options].map((o) => o.value);
 const choose = (name: string, value: string) =>
   fireEvent.change(field(name), { target: { value } });
 
-const PLAIN = ["random", "scatter", "spiral", "clusters", "ring"];
+const PLAIN = [
+  "random",
+  "scatter",
+  "spiral",
+  "clusters",
+  "ring",
+  "loop",
+  "line",
+  "grid",
+];
 const LAND = [
   "random",
   "continent",

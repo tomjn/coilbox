@@ -23041,6 +23041,11 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgctxt "map shape"
+msgid "Grid"
+msgstr ""
+
 #: src/lego/environment.ts
 msgid "Grid only"
 msgstr ""
@@ -26759,6 +26764,11 @@ msgstr ""
 msgid "line"
 msgstr ""
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgctxt "map shape"
+msgid "Line"
+msgstr ""
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -27312,6 +27322,11 @@ msgstr ""
 
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/lego/pages/components/TimelineTab.tsx
+msgid "Loop"
+msgstr ""
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+msgctxt "map shape"
 msgid "Loop"
 msgstr ""
 

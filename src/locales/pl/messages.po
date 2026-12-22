@@ -27727,6 +27727,12 @@ msgstr "Powiększono o {step}, teraz {size}."
 msgid "Grid"
 msgstr "Siatka"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Grid"
+msgstr "Siatka"
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "Grid only"
@@ -32216,6 +32222,12 @@ msgstr "Limonkowy"
 msgid "line"
 msgstr "linia"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Line"
+msgstr "Linia"
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -32876,6 +32888,12 @@ msgstr "Wygląda, jakby miała się przewrócić: środek ciężkości jest {dis
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
+msgid "Loop"
+msgstr "Pętla"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
 msgid "Loop"
 msgstr "Pętla"
 

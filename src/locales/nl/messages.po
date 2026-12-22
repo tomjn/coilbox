@@ -27735,6 +27735,12 @@ msgstr "{step} gegroeid, nu {size}."
 msgid "Grid"
 msgstr "Raster"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Grid"
+msgstr "Raster"
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "Grid only"
@@ -32226,6 +32232,12 @@ msgstr "Limoen"
 msgid "line"
 msgstr "lijn"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Line"
+msgstr "Lijn"
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -32889,6 +32901,12 @@ msgstr "Lijkt om te vallen: het zwaartepunt ligt {distance} elmo buiten de voete
 #, fuzzy
 msgid "Loop"
 msgstr "Herhalen"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Loop"
+msgstr "Lus"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

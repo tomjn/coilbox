@@ -27735,6 +27735,12 @@ msgstr "Ingrandita di {step}, ora {size}."
 msgid "Grid"
 msgstr "Griglia"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Grid"
+msgstr "Griglia"
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "Grid only"
@@ -32226,6 +32232,12 @@ msgstr "Lime"
 msgid "line"
 msgstr "linea"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Line"
+msgstr "Linea"
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -32889,6 +32901,12 @@ msgstr "Sembra che possa ribaltarsi: il baricentro è {distance} elmo fuori dai 
 #, fuzzy
 msgid "Loop"
 msgstr "Ripeti"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Loop"
+msgstr "Anello"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

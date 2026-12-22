@@ -27735,6 +27735,12 @@ msgstr "Cresceu {step}, agora {size}."
 msgid "Grid"
 msgstr "Grade"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Grid"
+msgstr "Grade"
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "Grid only"
@@ -32226,6 +32232,12 @@ msgstr "Lima"
 msgid "line"
 msgstr "linha"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Line"
+msgstr "Linha"
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -32889,6 +32901,12 @@ msgstr "Parece que tombaria: o centro de massa está {distance} elmos fora dos p
 #, fuzzy
 msgid "Loop"
 msgstr "Repetir"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Loop"
+msgstr "Laço"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

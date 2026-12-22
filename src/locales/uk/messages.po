@@ -27727,6 +27727,12 @@ msgstr "Збільшено: {step}, тепер {size}."
 msgid "Grid"
 msgstr "Сітка"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Grid"
+msgstr "Сітка"
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "Grid only"
@@ -32216,6 +32222,12 @@ msgstr "Лайм"
 msgid "line"
 msgstr "лінія"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Line"
+msgstr "Лінія"
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -32878,6 +32890,12 @@ msgstr "Схоже, перекинеться: центр ваги на {distance
 #, fuzzy
 msgid "Loop"
 msgstr "Повторювати"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Loop"
+msgstr "Петля"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

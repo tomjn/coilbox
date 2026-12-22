@@ -27735,6 +27735,12 @@ msgstr "Vokste {step}, nå {size}."
 msgid "Grid"
 msgstr "Rutenett"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Grid"
+msgstr "Rutenett"
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "Grid only"
@@ -32226,6 +32232,12 @@ msgstr "Limegrønn"
 msgid "line"
 msgstr "linje"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Line"
+msgstr "Linje"
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -32887,6 +32899,12 @@ msgstr "Ser ut som den ville velte: tyngdepunktet er {distance} elmo utenfor fø
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
+msgid "Loop"
+msgstr "Sløyfe"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
 msgid "Loop"
 msgstr "Sløyfe"
 
