@@ -301,6 +301,35 @@ fn kingdoms_list_that_grows_too_large_is_refused() {
 }
 
 #[test]
+fn ta_directory_that_is_too_large_is_refused() {
+    let mut bytes = ta_archive_with_key(&[], 0);
+    // The directory starts at 20, and the header says where it ends.
+    let end = 20 + (4 << 20) + 1;
+    bytes.resize(end, 0);
+    put(&mut bytes, 8, end as u32);
+    assert!(matches!(
+        Archive::from_bytes(bytes),
+        Err(Error::TooLarge { .. })
+    ));
+}
+
+#[test]
+fn ta_folder_list_before_the_directory_gets_no_extra_room() {
+    let mut bytes = ta_archive_with_key(&[], 0);
+    bytes.truncate(20);
+    // An entry at 20, then the directory at 29: one folder of one entry, which
+    // the directory's 8 bytes have no room for.
+    bytes.resize(29, 0);
+    bytes.extend(crate::build::words(&[1, 20]));
+    put(&mut bytes, 8, 37);
+    put(&mut bytes, 16, 29);
+    assert!(matches!(
+        Archive::from_bytes(bytes),
+        Err(Error::BadDirectory(_))
+    ));
+}
+
+#[test]
 fn file_over_the_limit_is_refused() {
     let mut bytes = kingdoms_archive(&[Node::File("a", vec![0; 1000], Pack::Zlib)], false);
     let size = (128 << 20) + 1;
