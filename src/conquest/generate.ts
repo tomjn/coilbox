@@ -325,13 +325,39 @@ function scatterLoop(rng: Rng, count: number, radius: number): Pt[] {
   });
 }
 
-/** A line from west to east, in order, wavering a little either side. */
+/**
+ * A line from one corner of the map to the opposite one, in order. The map
+ * is scaled so its longest side fits the view, so a straight line would crowd
+ * every system into a thin strip. It snakes across the map instead, with more
+ * bends as the count grows, and always an odd number so it ends in the far
+ * corner. Every system sits on the curve, spaced along it a little unevenly,
+ * so it never doubles back west and the two ends stay the furthest apart.
+ */
 function scatterLine(rng: Rng, count: number, radius: number): Pt[] {
-  const step = (radius * 2) / (count - 1);
-  return Array.from({ length: count }, (_, i) => [
-    -radius + i * step + (rng() - 0.5) * step * 0.3,
-    (rng() - 0.5) * step * 0.6,
-  ]);
+  const bends = 2 * Math.floor(Math.sqrt(count) / 4) + 1;
+  const amplitude = radius * 0.7;
+  const curve = (t: number): Pt => [
+    -radius + 2 * radius * t,
+    -amplitude * Math.cos(bends * Math.PI * t),
+  ];
+  // The curve sampled finely, with the distance along it to each sample.
+  const samples = 4000;
+  const along = [0];
+  for (let j = 1; j <= samples; j++) {
+    along.push(
+      along[j - 1] + dist(curve((j - 1) / samples), curve(j / samples)),
+    );
+  }
+  const length = along[samples];
+  let j = 0;
+  return Array.from({ length: count }, (_, i) => {
+    const wobble = i === 0 || i === count - 1 ? 0 : (rng() - 0.5) * 0.5;
+    const target = ((i + wobble) / (count - 1)) * length;
+    while (j < samples && along[j + 1] < target) j++;
+    const span = along[j + 1] - along[j];
+    const t = (j + (span > 0 ? (target - along[j]) / span : 0)) / samples;
+    return curve(Math.min(1, t));
+  });
 }
 
 /** Columns in a grid of `count` systems: as square as the count allows. */

@@ -74,11 +74,14 @@ const LOOP_POINTS: [number, number][] = Array.from({ length: 10 }, (_, i) => {
   ];
 });
 
-/** A row of dots across the box, wavering a little. */
-const LINE_POINTS: [number, number][] = Array.from({ length: 7 }, (_, i) => [
-  5 + i * 5,
-  20 + [0, -2, 1, -1, 2, -1, 0][i],
-]);
+/** A run of dots snaking from the bottom left to the top right. */
+const LINE_POINTS: [number, number][] = Array.from({ length: 13 }, (_, i) => {
+  const t = i / 12;
+  return [
+    Math.round((6 + t * 28) * 10) / 10,
+    Math.round((20 + 12 * Math.cos(3 * Math.PI * t)) * 10) / 10,
+  ];
+});
 
 /** Four by four dots. */
 const GRID_POINTS: [number, number][] = Array.from({ length: 16 }, (_, i) => [
