@@ -1,8 +1,8 @@
 //! Reads the files of Total Annihilation (TA, 1997) and TA: Kingdoms (TA:K,
-//! 1999): archives, maps, tile sections and the palette.
+//! 1999): archives, maps, tile sections and the palette. It also corrects a
+//! map's ground for the games' tilted camera, with [`CorrectedGround`].
 //!
-//! Read only. It turns bytes into plain types, draws nothing and writes no
-//! files. Text files such as `.ota` and `.tdf` are left to `coilbox-tdf`.
+//! It writes no files. Text files such as `.ota` and `.tdf` are left to `coilbox-tdf`.
 //!
 //! Start with [`Install`], which answers "read this path" for a game folder as
 //! the game would. [`Map::read`], [`Section::read`], [`Palette::read`] and
@@ -18,6 +18,7 @@ mod archive;
 mod bytes;
 mod chunk;
 mod error;
+mod ground;
 mod install;
 mod map;
 mod palette;
@@ -27,6 +28,7 @@ mod tiles;
 
 pub use archive::{Archive, Entry, Version};
 pub use error::Error;
+pub use ground::{CorrectedGround, GroundOptions, ReadFile, Smoothing};
 pub use install::{Game, Install, Skipped};
 pub use map::{Feature, Ground, Map, Minimap, PictureCell, PictureGrid};
 pub use palette::Palette;
