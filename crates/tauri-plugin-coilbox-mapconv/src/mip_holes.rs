@@ -1,0 +1,130 @@
+//! The holes of a transparent ground texture, carried into the mip textures the
+//! author supplies (issue #6478). `mapcompile` shrinks a level it is not given
+//! from the one above, holes and all, but takes a given one as it is, so an
+//! opaque file would fill the holes when the camera is far away.
+
+use std::path::Path;
+
+use image::{imageops, GrayImage, Luma};
+
+use crate::sidecar::CompileOpts;
+
+/// Under this alpha `mapcompile` makes a pixel clear.
+const SOLID: u8 = 128;
+
+/// The next level's holes, by the rule `mapcompile` shrinks a level with: a
+/// pixel is solid when at least two of the four above it are.
+fn halve(mask: &GrayImage) -> GrayImage {
+    GrayImage::from_fn(mask.width() / 2, mask.height() / 2, |x, y| {
+        let solid = [(0, 0), (1, 0), (0, 1), (1, 1)]
+            .iter()
+            .filter(|(dx, dy)| mask.get_pixel(x * 2 + dx, y * 2 + dy)[0] >= SOLID)
+            .count();
+        Luma([if solid < 2 { 0 } else { 255 }])
+    })
+}
+
+/// The main texture's holes, or `None` when it has none. A texture clear
+/// everywhere has an unused alpha channel, which `mapcompile` reads as solid.
+fn holes(texture: &Path) -> Option<GrayImage> {
+    // A format only `mapcompile` can read is left for it to read.
+    let texture = crate::open_image(texture).ok()?;
+    if !texture.color().has_alpha() {
+        return None;
+    }
+    let texture = texture.into_rgba8();
+    let mask = GrayImage::from_fn(texture.width(), texture.height(), |x, y| {
+        Luma([if texture.get_pixel(x, y)[3] < SOLID {
+            0
+        } else {
+            255
+        }])
+    });
+    let used = |wanted: u8| mask.pixels().any(|p| p[0] == wanted);
+    (used(0) && used(255)).then_some(mask)
+}
+
+/// The compile's options with each supplied mip texture replaced by a copy in
+/// `out_dir` that has the main texture's holes. The author's files are kept.
+pub fn apply(mut opts: CompileOpts, out_dir: &Path) -> Result<CompileOpts, String> {
+    let mut mips = [&mut opts.mip1, &mut opts.mip2, &mut opts.mip3];
+    if mips.iter().all(|m| m.is_none()) {
+        return Ok(opts);
+    }
+    // `mapcompile` runs in `out_dir`, so a relative path starts there.
+    let Some(mut mask) = holes(&out_dir.join(&opts.maintexture)) else {
+        return Ok(opts);
+    };
+    for (level, mip) in (1..).zip(&mut mips) {
+        mask = halve(&mask);
+        let Some(source) = mip.as_deref() else {
+            continue;
+        };
+        let source = out_dir.join(source);
+        let mut picture = crate::open_image(&source)
+            .map_err(|e| format!("could not read {}: {e}", source.display()))?
+            .into_rgba8();
+        if picture.dimensions() != mask.dimensions() {
+            let (w, h) = mask.dimensions();
+            picture = imageops::resize(&picture, w, h, imageops::FilterType::Triangle);
+        }
+        for (pixel, solid) in picture.pixels_mut().zip(mask.pixels()) {
+            pixel[3] = solid[0];
+        }
+        let path = out_dir.join(format!("coilbox-mip{level}.png"));
+        picture
+            .save(&path)
+            .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+        **mip = Some(path.to_string_lossy().into_owned());
+    }
+    Ok(opts)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use image::{Rgb, RgbImage, Rgba, RgbaImage};
+
+    fn opts() -> CompileOpts {
+        serde_json::from_value(serde_json::json!({
+            "maintexture": "texture.png",
+            "outSuffix": "m",
+            "mip2": "far.png",
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_supplied_mip_gets_the_main_textures_holes() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        RgbaImage::from_fn(64, 64, |x, y| {
+            Rgba([9, 9, 9, if x < 32 && y < 16 { 0 } else { 255 }])
+        })
+        .save(dir.join("texture.png"))
+        .unwrap();
+        RgbImage::from_pixel(16, 16, Rgb([200, 0, 0]))
+            .save(dir.join("far.png"))
+            .unwrap();
+        let out = apply(opts(), dir).unwrap();
+        assert_eq!(out.mip1, None);
+        let written = image::open(out.mip2.unwrap()).unwrap().into_rgba8();
+        for (x, y, pixel) in written.enumerate_pixels() {
+            let alpha = if x < 8 && y < 4 { 0 } else { 255 };
+            assert_eq!(pixel.0, [200, 0, 0, alpha], "{x},{y}");
+        }
+    }
+
+    #[test]
+    fn a_texture_without_holes_leaves_the_mips_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        for alpha in [255, 0] {
+            RgbaImage::from_pixel(64, 64, Rgba([9, 9, 9, alpha]))
+                .save(dir.join("texture.png"))
+                .unwrap();
+            let out = apply(opts(), dir).unwrap();
+            assert_eq!(out.mip2.as_deref(), Some("far.png"));
+        }
+    }
+}
