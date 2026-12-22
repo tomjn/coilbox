@@ -1089,6 +1089,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-ta"
+version = "0.0.0"
+dependencies = [
+ "coilbox-tdf",
+ "flate2",
+ "image",
+ "tempfile",
+]
+
+[[package]]
 name = "coilbox-tachyon-client"
 version = "0.0.0"
 dependencies = [

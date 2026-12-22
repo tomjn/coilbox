@@ -1,0 +1,219 @@
+//! `.tnt` maps from both games.
+
+use crate::bytes::{block, records, text, words};
+use crate::{Error, Tiles};
+
+/// A map from either game.
+///
+/// Heights and features have a cell for each 16 pixels. The ground has one for
+/// each 32, so it is half as many cells wide and high.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Map {
+    /// Height and feature cells from west to east.
+    pub width: usize,
+    /// Height and feature cells from north to south.
+    pub height: usize,
+    /// Ground lower than this is under water.
+    pub sea_level: u32,
+    /// Row by row from the north west.
+    pub heights: Vec<u8>,
+    /// Row by row from the north west.
+    pub features: Vec<Feature>,
+    /// The features the map uses. `features/**/*.tdf` defines them.
+    pub feature_names: Vec<String>,
+    pub ground: Ground,
+    /// `None` if the map tells the game to draw its own.
+    pub minimap: Option<Minimap>,
+}
+
+/// What stands on a cell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Feature {
+    None,
+    /// A hole in the ground, as in TA's space maps.
+    Void,
+    /// The feature with this place in [`Map::feature_names`], which has it.
+    Named(u16),
+}
+
+/// How a map's ground is painted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Ground {
+    /// TA: tiles in palette colours, inside the map.
+    Tiles(Tiles),
+    /// TA:K: squares cut from pictures that are files of their own.
+    Pictures(PictureGrid),
+}
+
+/// The ground of a TA:K map.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PictureGrid {
+    /// 32 pixel cells from west to east.
+    pub width: usize,
+    /// 32 pixel cells from north to south.
+    pub height: usize,
+    /// Row by row from the north west.
+    pub cells: Vec<PictureCell>,
+}
+
+/// Which 32 pixel square of which picture a cell of the ground shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct PictureCell {
+    pub picture: u32,
+    /// Squares from the left of the picture. Not checked against its size,
+    /// which the map does not hold.
+    pub column: u8,
+    /// Squares from the top of the picture. Not checked either.
+    pub row: u8,
+}
+
+impl PictureCell {
+    /// Where the picture is in the install.
+    pub fn path(&self) -> String {
+        format!("terrain/{:08x}.jpg", self.picture)
+    }
+}
+
+/// The small picture of the map that the game shows.
+///
+/// The map fills the top left corner, and colour `0x64` pads the rest. TA:K
+/// draws it with the palette of the map's kingdom, not TA's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Minimap {
+    pub width: usize,
+    pub height: usize,
+    /// Palette colours, row by row from the north west.
+    pub pixels: Vec<u8>,
+}
+
+/// TA writes this in place of a feature number where the ground has a hole.
+const VOID: u16 = 0xfffc;
+
+/// TA gives no feature a number from here up, whatever the map says.
+const TA_FEATURE_END: u16 = 0xfffb;
+
+/// TA:K gives no feature a number from here up.
+const KINGDOMS_FEATURE_END: u16 = 0xff00;
+
+impl Map {
+    /// Reads a `.tnt` file from either game.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the version is not one of the two games', the file is cut
+    /// short, or the ground uses a tile the file does not have.
+    pub fn read(bytes: &[u8]) -> Result<Self, Error> {
+        match words(bytes, "map header", 0)? {
+            [0x2000] => Self::read_ta(bytes),
+            [0x4000] => Self::read_kingdoms(bytes),
+            [version] => Err(Error::UnknownVersion {
+                what: "map",
+                version,
+            }),
+        }
+    }
+
+    fn read_ta(bytes: &[u8]) -> Result<Self, Error> {
+        let [width, height, grid, cells, tiles, tile_count, name_count, names, sea_level, minimap, minimap_flags] =
+            words(bytes, "map header", 4)?;
+        let ground = ground_size(width, height)?;
+        let count = u64::from(width) * u64::from(height);
+        let cells = records::<4>(bytes, "map cells", cells, count)?;
+        let feature = |number| match number {
+            VOID => Feature::Void,
+            number if number < TA_FEATURE_END && u32::from(number) < name_count => {
+                Feature::Named(number)
+            }
+            _ => Feature::None,
+        };
+        Ok(Self {
+            width: width as usize,
+            height: height as usize,
+            sea_level,
+            heights: cells.iter().map(|cell| cell[0]).collect(),
+            features: cells
+                .iter()
+                .map(|cell| feature(u16::from_le_bytes([cell[1], cell[2]])))
+                .collect(),
+            feature_names: feature_names(bytes, names, name_count)?,
+            ground: Ground::Tiles(Tiles::read(bytes, ground, grid, tiles, tile_count)?),
+            minimap: match minimap_flags & 1 {
+                0 => None,
+                _ => Some(Minimap::read(bytes, minimap)?),
+            },
+        })
+    }
+
+    fn read_kingdoms(bytes: &[u8]) -> Result<Self, Error> {
+        let [width, height, sea_level, heights, features, names, name_count, pictures, columns, rows, minimap] =
+            words(bytes, "map header", 4)?;
+        let [ground_width, ground_height] = ground_size(width, height)?;
+        let count = u64::from(width) * u64::from(height);
+        let ground_count = u64::from(ground_width) * u64::from(ground_height);
+        let feature = |number| {
+            if number < KINGDOMS_FEATURE_END && u32::from(number) < name_count {
+                Feature::Named(number)
+            } else {
+                Feature::None
+            }
+        };
+        let pictures = records(bytes, "ground pictures", pictures, ground_count)?;
+        let columns = block(bytes, "ground columns", columns, ground_count, 1)?;
+        let rows = block(bytes, "ground rows", rows, ground_count, 1)?;
+        let cells = pictures
+            .iter()
+            .zip(columns.iter().zip(rows))
+            .map(|(&picture, (&column, &row))| PictureCell {
+                picture: u32::from_le_bytes(picture),
+                column,
+                row,
+            })
+            .collect();
+        Ok(Self {
+            width: width as usize,
+            height: height as usize,
+            sea_level,
+            heights: block(bytes, "map heights", heights, count, 1)?.to_vec(),
+            features: records(bytes, "map features", features, count)?
+                .iter()
+                .map(|&number| feature(u16::from_le_bytes(number)))
+                .collect(),
+            feature_names: feature_names(bytes, names, name_count)?,
+            ground: Ground::Pictures(PictureGrid {
+                width: ground_width as usize,
+                height: ground_height as usize,
+                cells,
+            }),
+            minimap: Some(Minimap::read(bytes, minimap)?),
+        })
+    }
+}
+
+impl Minimap {
+    fn read(bytes: &[u8], offset: u32) -> Result<Self, Error> {
+        let [width, height] = words(bytes, "minimap size", offset)?;
+        let count = u64::from(width) * u64::from(height);
+        // The two sizes were just read, so what follows them is in the file.
+        let pixels = block(&bytes[offset as usize + 8..], "minimap", 0, count, 1)?;
+        Ok(Self {
+            width: width as usize,
+            height: height as usize,
+            pixels: pixels.to_vec(),
+        })
+    }
+}
+
+/// The ground's size in 32 pixel cells, from the map's in 16 pixel ones.
+fn ground_size(width: u32, height: u32) -> Result<[u32; 2], Error> {
+    let size = [width / 2, height / 2];
+    if size.contains(&0) {
+        return Err(Error::Empty { what: "map" });
+    }
+    Ok(size)
+}
+
+/// Each name is 128 bytes after a number that repeats its place in the list.
+fn feature_names(bytes: &[u8], offset: u32, count: u32) -> Result<Vec<String>, Error> {
+    let names = records::<132>(bytes, "feature names", offset, u64::from(count))?;
+    Ok(names.iter().map(|entry| text(&entry[4..])).collect())
+}

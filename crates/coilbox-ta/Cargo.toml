@@ -1,0 +1,18 @@
+[package]
+name = "coilbox-ta"
+version = "0.0.0"
+description = "Reads Total Annihilation and TA: Kingdoms archives, maps and tile sections. Read only: it draws nothing and writes no files."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+# TA's archives hold zlib streams.
+flate2 = "1"
+# TA: Kingdoms paints its ground with JPGs.
+image = { workspace = true, features = ["jpeg"] }
+
+[dev-dependencies]
+# The install sweep checks that every map's .ota parses.
+coilbox-tdf = { path = "../coilbox-tdf" }
+image = { workspace = true, features = ["jpeg"] }
+tempfile = { workspace = true }

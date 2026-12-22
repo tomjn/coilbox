@@ -1,0 +1,283 @@
+//! A game folder, read the way the game reads it.
+
+use std::collections::HashSet;
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+
+use crate::archive::key;
+use crate::{Archive, Error, Version};
+
+/// The one `.gp3` TA 3.1 loads.
+const TA_PATCH: &str = "rev31.gp3";
+
+/// The archive extensions in the order TA looks through them.
+const TA_ORDER: [&str; 4] = ["gp3", "ccx", "ufo", "hpi"];
+
+/// The same for TA:K, which kbot-io's `filesystem/discovery.go` gives.
+const KINGDOMS_ORDER: [&str; 4] = ["ufo", "gp3", "ccx", "hpi"];
+
+/// Which game a folder holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Game {
+    TotalAnnihilation,
+    Kingdoms,
+}
+
+/// An archive in the game folder that the game would not load.
+#[derive(Debug)]
+pub struct Skipped {
+    /// The archive's file name.
+    pub name: String,
+    pub reason: Error,
+}
+
+/// A game folder: its archives, and the loose files beside them.
+///
+/// A loose file wins over every archive. Then, in TA, come `rev31.gp3`, each
+/// `.ccx`, each `.ufo` and each `.hpi`, by name within a kind. In TA:K a later
+/// name wins over an earlier one, so that `IPData.hpi` replaces parts of
+/// `data.hpi`. Only archives at the top of the folder count.
+#[derive(Debug)]
+pub struct Install {
+    root: PathBuf,
+    game: Game,
+    /// The one that wins comes first.
+    archives: Vec<(String, Archive)>,
+    skipped: Vec<Skipped>,
+}
+
+impl Install {
+    /// Opens every archive in the game folder `root`.
+    ///
+    /// An archive that cannot be read does not stop the others. It is in
+    /// [`Install::skipped`]. A folder with no archives opens too, and has only
+    /// its loose files.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the folder itself cannot be read.
+    pub fn open(root: impl Into<PathBuf>) -> Result<Self, Error> {
+        let root = root.into();
+        let mut archives = Vec::new();
+        let mut skipped = Vec::new();
+        for (name, path) in list(&root).map_err(|source| io_error(&root, source))? {
+            if !TA_ORDER.contains(&extension(&name).as_str()) || !path.is_file() {
+                continue;
+            }
+            match Archive::open(&path) {
+                Ok(archive) => archives.push((name, archive)),
+                Err(reason) => skipped.push(Skipped { name, reason }),
+            }
+        }
+
+        let kingdoms = !archives.is_empty()
+            && archives
+                .iter()
+                .all(|(_, archive)| archive.version() == Version::Kingdoms);
+        let rank = |order: [&str; 4], name: &str| {
+            let extension = extension(name);
+            order.iter().position(|&kind| kind == extension)
+        };
+        let game = if kingdoms {
+            archives.reverse();
+            archives.sort_by_key(|(name, _)| rank(KINGDOMS_ORDER, name));
+            Game::Kingdoms
+        } else {
+            let mut loaded = Vec::new();
+            for (name, archive) in archives {
+                match ta_refuses(&name, &archive) {
+                    Some(reason) => skipped.push(Skipped { name, reason }),
+                    None => loaded.push((name, archive)),
+                }
+            }
+            archives = loaded;
+            archives.sort_by_key(|(name, _)| rank(TA_ORDER, name));
+            Game::TotalAnnihilation
+        };
+        Ok(Self {
+            root,
+            game,
+            archives,
+            skipped,
+        })
+    }
+
+    pub fn game(&self) -> Game {
+        self.game
+    }
+
+    /// Each archive with its file name, in the order they are looked through.
+    pub fn archives(&self) -> impl Iterator<Item = (&str, &Archive)> {
+        self.archives
+            .iter()
+            .map(|(name, archive)| (name.as_str(), archive))
+    }
+
+    /// The archives the game would not load.
+    pub fn skipped(&self) -> &[Skipped] {
+        &self.skipped
+    }
+
+    /// TA:K's `.kmp` mission archives, at the top of the folder and in `maps`.
+    ///
+    /// [`Install::read`] does not look in these, because each belongs to one
+    /// mission and two may hold different files at one path. Open the one you
+    /// want with [`Archive::open`].
+    ///
+    /// # Errors
+    ///
+    /// Fails if a folder cannot be read.
+    pub fn mission_archives(&self) -> Result<Vec<PathBuf>, Error> {
+        let mut folders = vec![self.root.clone()];
+        folders.extend(self.loose("maps")?.into_iter().filter(|path| path.is_dir()));
+        let mut found = Vec::new();
+        for folder in folders {
+            let files = list(&folder).map_err(|source| io_error(&folder, source))?;
+            found.extend(
+                files
+                    .into_iter()
+                    .filter(|(name, path)| extension(name) == "kmp" && path.is_file())
+                    .map(|(_, path)| path),
+            );
+        }
+        Ok(found)
+    }
+
+    /// The contents of the file the game would read at `path`, or `None` if it
+    /// has no such file. Letter case does not matter, and `\` is a `/`.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file that wins is damaged or the disk cannot be read. It
+    /// does not fall back to a file that loses.
+    pub fn read(&self, path: &str) -> Result<Option<Vec<u8>>, Error> {
+        if let Some(path) = self.loose(path)?.into_iter().find(|path| path.is_file()) {
+            return fs::read(&path)
+                .map(Some)
+                .map_err(|source| io_error(&path, source));
+        }
+        for (_, archive) in &self.archives {
+            if let Some(bytes) = archive.read(path)? {
+                return Ok(Some(bytes));
+            }
+        }
+        Ok(None)
+    }
+
+    /// Every file in `folder` and the folders below it, each path once.
+    ///
+    /// The order is the game's: loose files, then each archive's in the order
+    /// it stores them. Where two `.tdf` files define the same feature, TA uses
+    /// the one that comes first here.
+    ///
+    /// # Errors
+    ///
+    /// Fails if a folder on disk cannot be read.
+    pub fn files(&self, folder: &str) -> Result<Vec<String>, Error> {
+        let folder = key(folder);
+        let prefix = if folder.is_empty() {
+            folder.clone()
+        } else {
+            format!("{folder}/")
+        };
+        let mut found = Vec::new();
+        for path in self.loose(&folder)? {
+            if path.is_dir() {
+                collect(&path, &prefix, &mut found)?;
+            }
+        }
+        for (_, archive) in &self.archives {
+            found.extend(
+                archive
+                    .entries()
+                    .iter()
+                    .map(|entry| entry.path())
+                    .filter(|path| path.to_ascii_lowercase().starts_with(&prefix))
+                    .map(str::to_string),
+            );
+        }
+        let mut seen = HashSet::new();
+        found.retain(|path| seen.insert(path.to_ascii_lowercase()));
+        Ok(found)
+    }
+
+    /// Everything on disk that `path` could name. A disk that tells letter case
+    /// apart may have several, and the first wins.
+    fn loose(&self, path: &str) -> Result<Vec<PathBuf>, Error> {
+        let mut found = vec![self.root.clone()];
+        // Names are matched against what is in each folder, so a `..` matches
+        // nothing and a path cannot leave the game folder.
+        for part in key(path).split('/').filter(|part| !part.is_empty()) {
+            let mut next = Vec::new();
+            for folder in found.into_iter().filter(|path| path.is_dir()) {
+                let inside = list(&folder).map_err(|source| io_error(&folder, source))?;
+                next.extend(
+                    inside
+                        .into_iter()
+                        .filter(|(name, _)| name.eq_ignore_ascii_case(part))
+                        .map(|(_, path)| path),
+                );
+            }
+            found = next;
+        }
+        Ok(found)
+    }
+}
+
+/// Why TA would not load an archive that can be read.
+fn ta_refuses(name: &str, archive: &Archive) -> Option<Error> {
+    if archive.version() != Version::Ta {
+        return Some(Error::UnknownVersion {
+            what: "Total Annihilation archive",
+            version: 0x0002_0000,
+        });
+    }
+    if extension(name) == "gp3" && !name.eq_ignore_ascii_case(TA_PATCH) {
+        return Some(Error::NotThePatch);
+    }
+    match archive.has_trailer() {
+        Ok(true) => None,
+        Ok(false) => Some(Error::NoTrailer),
+        Err(error) => Some(error),
+    }
+}
+
+fn collect(folder: &Path, prefix: &str, found: &mut Vec<String>) -> Result<(), Error> {
+    for (name, path) in list(folder).map_err(|source| io_error(folder, source))? {
+        // A link to a folder is left out, because it could lead back here.
+        if path.is_dir() {
+            if !path.is_symlink() {
+                collect(&path, &format!("{prefix}{name}/"), found)?;
+            }
+        } else if path.is_file() {
+            found.push(format!("{prefix}{name}"));
+        }
+    }
+    Ok(())
+}
+
+/// What is in a folder, in the order the games list it: by name in upper case.
+fn list(folder: &Path) -> io::Result<Vec<(String, PathBuf)>> {
+    let mut found = Vec::new();
+    for entry in fs::read_dir(folder)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        found.push((name, entry.path()));
+    }
+    found.sort_by_cached_key(|(name, _)| (name.to_ascii_uppercase(), name.clone()));
+    Ok(found)
+}
+
+fn extension(name: &str) -> String {
+    name.rsplit_once('.')
+        .map(|(_, extension)| extension.to_ascii_lowercase())
+        .unwrap_or_default()
+}
+
+fn io_error(path: &Path, source: io::Error) -> Error {
+    Error::Io {
+        path: path.to_path_buf(),
+        source,
+    }
+}

@@ -8,6 +8,7 @@ members = [
   "crates/coilbox-webview2",
   "crates/coilbox-s3o",
   "crates/coilbox-3do",
+  "crates/coilbox-ta",
   "crates/coilbox-assimp",
   "crates/coilbox-3do-convert",
   "crates/coilbox-compat",
