@@ -164,12 +164,12 @@ impl Firewall {
 }
 
 /// Whether any of this applies to the machine coilbox is running on.
-pub fn supported() -> bool {
+fn supported() -> bool {
     cfg!(target_os = "windows")
 }
 
 /// The programs and whether Windows Firewall lets each of them in.
-pub fn state<R: Runtime>(app: &AppHandle<R>, engine: Option<&Path>) -> Firewall {
+fn state<R: Runtime>(app: &AppHandle<R>, engine: Option<&Path>) -> Firewall {
     if !supported() {
         return Firewall::unsupported();
     }
@@ -205,7 +205,7 @@ pub fn state<R: Runtime>(app: &AppHandle<R>, engine: Option<&Path>) -> Firewall 
 ///
 /// The state comes back read afresh rather than assumed from a command that
 /// exited zero, because the point of the panel is to say what is true.
-pub fn allow<R: Runtime>(app: &AppHandle<R>, engine: Option<&Path>) -> Firewall {
+fn allow<R: Runtime>(app: &AppHandle<R>, engine: Option<&Path>) -> Firewall {
     if !supported() {
         return Firewall::unsupported();
     }

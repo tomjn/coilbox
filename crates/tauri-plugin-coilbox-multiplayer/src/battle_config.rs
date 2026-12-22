@@ -412,9 +412,9 @@ fn host_team_value(ally: usize, color: u32, leader: usize) -> Team {
 /// config, so the two cannot come from different battles.
 ///
 /// The handle is exactly "the relay the battle currently open on this
-/// connection is hosted through". [`open_battle`] drops it before every attempt
-/// and [`forget_relay`] drops it when the host leaves, so it never outlives the
-/// battle it describes.
+/// connection is hosted through". `open_battle` in `hosting.rs` drops it before
+/// every attempt and [`crate::hosting::forget_relay`] drops it when the host
+/// leaves, so it never outlives the battle it describes.
 #[tauri::command]
 pub(crate) fn mp_build_host_config(registry: State<'_, Registry>, server_key: String) -> CliResult {
     let map = lock_or_recover(&registry);
