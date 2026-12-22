@@ -503,7 +503,7 @@ fn spawn_connection_within(
     let relay_refused = crate::relay_host::RefusedRelayAddress::default();
     let ring = Arc::new(Mutex::new(RingHost::default()));
 
-    tokio::spawn(run_loop(
+    let task = run_loop(
         stream,
         login_cfg,
         ConnContext {
@@ -523,11 +523,10 @@ fn spawn_connection_within(
             chan_log,
             silence_limit,
         },
-    ));
+    );
 
-    // Register after spawning. The task's first action is a network read (the
-    // greeting), so it will not have removed itself before this insert completes
-    // for any real connection.
+    // Registered before the task starts. A server can close the socket at once,
+    // and a task that ended first would leave an entry nothing takes out.
     lock_or_recover(&registry).insert(
         server_key,
         // The Tachyon client and the started battle stay empty. A Tachyon-only
@@ -543,6 +542,7 @@ fn spawn_connection_within(
             ..ServerConn::new(ConnProtocol::TasServer, tx, state, sink, phase)
         },
     );
+    tokio::spawn(task);
 }
 
 /// Take a connection that has ended out of the registry, and let go of the
@@ -551,7 +551,8 @@ fn spawn_connection_within(
 /// Only its own entry. One registered under the same key since is somebody
 /// else's, and removing it would log that one out too. `relay` is how the entry is
 /// recognised, because the connection and its entry share that slot and nothing
-/// else has it.
+/// else has it. That holds on Tachyon and Zero-K too, where the slot is always
+/// empty.
 ///
 /// The lobby closes a battle with the connection it was opened on, so the relay
 /// behind it is carrying a battle nobody can join any more. It is told what
@@ -1050,13 +1051,84 @@ async fn run_loop(stream: Box<dyn AsyncReadWrite>, login_cfg: LoginConfig, ctx: 
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use coilbox_lobby_protocol::server::{line, parse_client_line, ClientCommand};
     use coilbox_lobby_protocol::{password_hash, LoginMode};
 
     /// How long a test waits for the handshake to finish.
     const PATIENCE: Duration = Duration::from_secs(5);
+
+    /// Fails if the connection `spawn` starts does anything before it is in the
+    /// registry. A connection that ends before it is registered leaves an entry
+    /// nothing takes out, and every later login is told it is already connected.
+    ///
+    /// The registry is locked while `spawn` runs on another thread, so the
+    /// insert cannot happen. The first thing every connection task does is send
+    /// the frontend an event, so an event now is a task that did not wait.
+    pub(crate) fn assert_registered_before_it_runs<S: Send + 'static>(
+        open: impl std::future::Future<Output = S>,
+        spawn: impl FnOnce(Registry, String, S, Channel<LobbyEvent>) + Send + 'static,
+    ) {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("a runtime");
+        let stream = runtime.block_on(open);
+        let registry = Registry::default();
+        let (event, events) = std::sync::mpsc::channel();
+        let on_event = Channel::new(move |_| {
+            let _ = event.send(());
+            Ok(())
+        });
+
+        let held = lock_or_recover(&registry);
+        let spawner = std::thread::spawn({
+            let registry = registry.clone();
+            let handle = runtime.handle().clone();
+            move || {
+                let _inside = handle.enter();
+                spawn(registry, "alice@bar".to_string(), stream, on_event);
+            }
+        });
+        runtime.block_on(async { tokio::time::sleep(Duration::from_millis(200)).await });
+        let ran_early = events.try_recv().is_ok();
+        drop(held);
+        spawner.join().expect("the connection was spawned");
+
+        assert!(!ran_early, "the connection ran before it was registered");
+        assert!(lock_or_recover(&registry).contains_key("alice@bar"));
+    }
+
+    #[test]
+    fn a_connection_is_registered_before_it_runs() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let addr = listener.local_addr().expect("addr");
+        assert_registered_before_it_runs(
+            async move { tokio::net::TcpStream::connect(addr).await.expect("connect") },
+            |registry, key, stream, events| {
+                let logs = crate::dmlog::ScratchLogs::new();
+                spawn_connection(
+                    registry,
+                    key.clone(),
+                    Box::new(stream),
+                    LoginConfig {
+                        username: "alice".to_string(),
+                        password_hash: password_hash("hunter2"),
+                        local_ip: "127.0.0.1".to_string(),
+                        agent: "Coilbox test".to_string(),
+                        client_id: "1".to_string(),
+                        compat_flags: vec!["u".to_string()],
+                        use_stls: false,
+                        mode: LoginMode::Login,
+                    },
+                    events,
+                    logs.dms(&key),
+                    logs.channels(&key),
+                );
+            },
+        );
+    }
 
     /// A lobby that greets, answers `LISTCOMPFLAGS`, and finishes whichever
     /// of `LOGIN` or `REGISTER` the client sends: `ACCEPTED` then

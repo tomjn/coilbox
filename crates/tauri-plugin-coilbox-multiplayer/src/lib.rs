@@ -5915,7 +5915,7 @@ mod tests {
     /// A connection with nothing in its relay slot, which is every connection
     /// that is not hosting a relayed battle and so is all of them most of the
     /// time.
-    fn a_connection_hosting_nothing() -> conn::ServerConn {
+    pub(crate) fn a_connection_hosting_nothing() -> conn::ServerConn {
         conn::ServerConn::new(
             ConnProtocol::TasServer,
             tokio::sync::mpsc::unbounded_channel().0,
