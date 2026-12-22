@@ -59,7 +59,7 @@ function words(type: PickerFeature): string[] {
 
 /** Whether coilbox looks for the game's features for `kind`. */
 export function looksFor(kind: string): boolean {
-  return kind in WORDS;
+  return Object.hasOwn(WORDS, kind);
 }
 
 /** The game's types `kind` starts with: those named for it, nearest its
@@ -125,7 +125,8 @@ export function placeScenery(
   const grass = new Map<string, [number, number]>();
   for (const { kind, x, z } of scenery.places) {
     const name = scenery.kinds[kind].name;
-    const swap = swaps[name];
+    // A TA category can be any word, `constructor` among them.
+    const swap = Object.hasOwn(swaps, name) ? swaps[name] : undefined;
     if (!swap || swap.to === "none") continue;
     const random = mulberry32(hashString(`${name} ${x} ${z}`));
     const kept = random() * 100 < swap.share;

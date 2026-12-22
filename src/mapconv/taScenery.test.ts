@@ -108,6 +108,20 @@ describe("placeScenery", () => {
   });
 });
 
+describe("a kind named for a part of every object", () => {
+  it.each(["constructor", "__proto__"])("is nothing special: %s", (name) => {
+    const odd: TaScenery = {
+      kinds: [kind(name)],
+      places: [{ kind: 0, x: 8, z: 8 }],
+      dropped: 0,
+    };
+    expect(matchTypes(odd.kinds[0], [type("oak")], new Set())).toEqual([]);
+    expect(placeScenery(odd, {})).toEqual({ features: [], grass: [] });
+    const swaps = firstSwaps(odd.kinds, [], new Set());
+    expect(placeScenery(odd, swaps)).toEqual({ features: [], grass: [] });
+  });
+});
+
 describe("first choices", () => {
   const none = new Set<string>();
 

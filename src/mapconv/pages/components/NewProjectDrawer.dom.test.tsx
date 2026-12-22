@@ -34,6 +34,7 @@ const m = vi.hoisted(() => ({
   oaFolder: null as string | null,
   maps: {} as Record<string, unknown[]>,
   games: [] as { name: string }[],
+  scanError: null as string | null,
   features: [] as Record<string, unknown>[],
   scenery: {
     kinds: [] as { name: string; count: number; footprint: [number, number] }[],
@@ -45,6 +46,7 @@ const m = vi.hoisted(() => ({
 const chooseGame = vi.fn();
 vi.mock("../../useCompileFeatures", () => ({
   useFeatureGame: () => ({
+    error: m.scanError,
     games: m.games,
     gameName: m.games[0]?.name ?? "",
     chooseGame,
@@ -52,9 +54,14 @@ vi.mock("../../useCompileFeatures", () => ({
     answered: true,
   }),
 }));
-const NO_UNITS: never[] = [];
-vi.mock("@/content/useGameUnits", () => ({
-  useGameUnits: () => ({ units: NO_UNITS, loading: false }),
+// The real `useGameUnits` over no units read, so that a list made anew each
+// render would be caught.
+vi.mock("@/play/config", () => ({
+  usePreferredTarget: () => ({ target: null }),
+}));
+vi.mock("@/content/config", () => ({
+  useUnitsyncScan: () => ({ data: null, loading: false }),
+  useUnitsyncUnitDataset: () => ({ dataset: null, status: "error" }),
 }));
 vi.mock("@/lib/mapFeatures/useGameFeatures", () => ({
   useGameFeatures: () => ({ features: m.features, loading: false }),
@@ -339,6 +346,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     m.oaProgram = null;
     m.oaFolder = null;
     m.games = [{ name: "Game" }];
+    m.scanError = null;
     m.features = [];
     m.scenery = { kinds: [], places: [], dropped: 0 };
     grassed.mockClear();
@@ -612,6 +620,16 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     await make();
     expect(written).not.toHaveBeenCalled();
     expect(grassed).not.toHaveBeenCalled();
+  });
+
+  it("shows why the games could not be read, and still makes it", async () => {
+    woods();
+    m.games = [];
+    m.scanError = "unitsync stopped";
+    await make();
+    expect(screen.getByRole("alert").textContent).toContain("unitsync stopped");
+    expect(screen.queryByText(/No game is installed/)).toBeNull();
+    expect(written).not.toHaveBeenCalled();
   });
 
   it("starts at Open Annihilation's folder when none is remembered", async () => {

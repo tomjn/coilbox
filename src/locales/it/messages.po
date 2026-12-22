@@ -757,14 +757,14 @@ msgstr "{0, plural, one {# ordine di fabbrica indica un’unità che non} other 
 msgid "{0, plural, one {# factory queue order has no position and is not drawn.} other {# factory queue orders have no position and are not drawn.}}"
 msgstr "{0, plural, one {# ordine nella coda di fabbrica non ha posizione e non viene disegnato.} other {# ordini nella coda di fabbrica non hanno posizione e non vengono disegnati.}}"
 
+#. placeholder {0}: scenery.dropped
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "{0, plural, one {# feature at the map's edges is left out.} other {# features at the map's edges are left out.}}"
+msgstr ""
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
-msgstr ""
-
-#. placeholder {0}: scenery.dropped
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "{0, plural, one {# feature was outside the map and is left out.} other {# features were outside the map and are left out.}}"
 msgstr ""
 
 #. placeholder {0}: scenery.features.length
@@ -55368,6 +55368,10 @@ msgstr "Il gioco installato viene letto con le opzioni mod, le squadre e le AI d
 #, fuzzy
 msgid "the installed games"
 msgstr "i giochi installati"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The installed games could not be read, so the project is made without the map's trees and rocks."
+msgstr ""
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy

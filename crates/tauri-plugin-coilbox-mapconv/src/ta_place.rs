@@ -126,13 +126,14 @@ pub struct Scenery {
     /// The most common first.
     pub kinds: Vec<Kind>,
     pub places: Vec<Stand>,
-    /// Features the crop left outside the map.
+    /// Features the fit left with no place.
     pub dropped: usize,
 }
 
 /// The scenery of `map` in the new map `fitted`. TA draws it at the ground's
 /// true position, so it is not moved as the ground art is. Padded and mirrored
-/// ground gets copies.
+/// ground gets copies. A feature whose ground is a mirrored fill, in the strip
+/// at the north or an edge TA hides, is left out: the fill has its own copies.
 pub fn scenery(map: &Map, defs: &HashMap<String, FeatureDef>, fitted: &Fitted) -> Scenery {
     let named: Vec<Option<&FeatureDef>> = map
         .feature_names
@@ -162,12 +163,14 @@ pub fn scenery(map: &Map, defs: &HashMap<String, FeatureDef>, fitted: &Fitted) -
         let across: Vec<f64> = fitted
             .across
             .place(x)
+            .filter(|_| fitted.across.shows(x))
             .into_iter()
             .chain(fitted.across.mirrored(x))
             .collect();
         let down: Vec<f64> = fitted
             .down
             .place(z)
+            .filter(|_| fitted.down.shows(z))
             .into_iter()
             .chain(fitted.down.mirrored(z))
             .collect();
@@ -828,6 +831,15 @@ mod tests {
 
         let crop = whole(160, Fit::Crop);
         let found = scenery(&map, &scene(), &crop);
+        assert_eq!((found.places.len(), found.dropped), (0, 1));
+    }
+
+    #[test]
+    fn a_feature_in_a_hidden_edge_gives_way_to_the_mirrored_fill() {
+        // Padded, the last 32 pixels across are mirrored from the ground west
+        // of them, and column 159 is in them.
+        let map = map(160, &["oak"], &[(159, 50, 0)], &[]);
+        let found = scenery(&map, &scene(), &whole(160, Fit::Pad));
         assert_eq!((found.places.len(), found.dropped), (0, 1));
     }
 

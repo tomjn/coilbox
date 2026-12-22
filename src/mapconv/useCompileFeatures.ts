@@ -154,7 +154,7 @@ const NO_FEATURES: FeatureSpot[] = [];
 /** The installed games features can come from, and the one that is chosen.
  *  `wanted` has the games scanned. */
 export function useFeatureGame(wanted: boolean) {
-  const { target, loading: finding } = usePreferredTarget();
+  const { target, loading: finding, error: engineError } = usePreferredTarget();
   const scan = useUnitsyncScan(
     wanted ? target?.enginePath : undefined,
     wanted ? target?.dataDir : undefined,
@@ -174,6 +174,9 @@ export function useFeatureGame(wanted: boolean) {
     gameName: chooseFeatureGame(games, chosen, skirmish?.gameName)?.name ?? "",
     chooseGame: setChosen,
     scanning: scan.loading,
+    /** Why the games could not be read. */
+    error: engineError ?? scan.error,
+    cancelled: scan.cancelled,
     /** `games` is all there is, rather than not yet read. */
     answered: target ? !!scan.data || !!scan.error || scan.cancelled : !finding,
   };

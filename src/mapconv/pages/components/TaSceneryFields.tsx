@@ -78,6 +78,7 @@ export function TaSceneryFields({
 
   const scenery = read?.scenery;
   const noGame = game.answered && game.games.length === 0;
+  const unread = noGame && (!!game.error || game.cancelled);
   const gameRead =
     game.gameName !== "" &&
     !defs.loading &&
@@ -128,23 +129,34 @@ export function TaSceneryFields({
     [defs.enginePath, defs.dataDir, defs.gameArchive],
   );
 
-  const names: Record<string, string> = {
-    trees: t`Trees`,
-    foliage: t`Foliage`,
-    shrubs: t`Shrubs`,
-    rocks: t`Rocks`,
-    plants: t`Plants`,
-    spires: t`Spires`,
-    cars: t`Cars`,
-    dragonteeth: t`Dragon's teeth`,
-    gasplants: t`Gas plants`,
-    other: t`Other`,
-  };
+  const names = new Map([
+    ["trees", t`Trees`],
+    ["foliage", t`Foliage`],
+    ["shrubs", t`Shrubs`],
+    ["rocks", t`Rocks`],
+    ["plants", t`Plants`],
+    ["spires", t`Spires`],
+    ["cars", t`Cars`],
+    ["dragonteeth", t`Dragon's teeth`],
+    ["gasplants", t`Gas plants`],
+    ["other", t`Other`],
+  ]);
 
   if (read?.error) {
     return (
       <p role="alert" className="text-sm text-destructive">
         {read.error}
+      </p>
+    );
+  }
+  if (unread) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        <Trans>
+          The installed games could not be read, so the project is made without
+          the map's trees and rocks.
+        </Trans>{" "}
+        {game.error}
       </p>
     );
   }
@@ -187,14 +199,14 @@ export function TaSceneryFields({
       {scenery.dropped > 0 && (
         <p className="text-xs text-muted-foreground">
           {plural(scenery.dropped, {
-            one: "# feature was outside the map and is left out.",
-            other: "# features were outside the map and are left out.",
+            one: "# feature at the map's edges is left out.",
+            other: "# features at the map's edges are left out.",
           })}
         </p>
       )}
       {scenery.kinds.map((kind) => {
         const swap = swaps[kind.name];
-        const name = names[kind.name] ?? kind.name;
+        const name = names.get(kind.name) ?? kind.name;
         const count = kind.count.toLocaleString();
         const unmatched =
           looksFor(kind.name) &&
