@@ -4,7 +4,7 @@
 //! The counterpart of `coilbox-lobby-protocol`'s `tests/login_transcript.rs`,
 //! which does the same for the line protocol. The three Tachyon reducers each
 //! have their own tests, a frame at a time. This is the one that runs all three
-//! in the order [`crate::tachyon_conn`] runs them, over a whole session, so a
+//! in the order the multiplayer plugin's `tachyon_conn` runs them, over a whole session, so a
 //! change that quietly alters the shape the frontend reads has somewhere to
 //! fail.
 //!
@@ -75,7 +75,7 @@ const LEAVING: &str = r#"{"type":"event","messageId":"9","commandId":"lobby/left
 const LOBBY_A: &str = "0198a1f0-lobby-a";
 
 /// Fold a run of frames the way the connection loop does: parse, then the three
-/// reducers in the order [`crate::tachyon_conn`] runs them.
+/// reducers in the order the multiplayer plugin's `tachyon_conn` runs them.
 fn play(frames: &[&str]) -> (LobbyState, Option<Room>) {
     let mut state = LobbyState::new();
     let mut room = None;

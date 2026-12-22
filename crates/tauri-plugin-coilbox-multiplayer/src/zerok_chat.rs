@@ -1,8 +1,8 @@
 //! Zero-K's chat: channels, the battle room, direct messages, friends and
 //! ignores.
 //!
-//! The Zero-K counterpart of [`crate::tachyon_messaging`] and
-//! [`crate::tachyon_friends`] in one module, because on this protocol they are
+//! The Zero-K counterpart of [`coilbox_tachyon_client::tachyon_messaging`] and
+//! [`coilbox_tachyon_client::tachyon_friends`] in one module, because on this protocol they are
 //! one subject: what somebody has flagged you as is what decides whether their
 //! chat reaches you.
 //!

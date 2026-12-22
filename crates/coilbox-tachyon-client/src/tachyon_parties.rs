@@ -47,7 +47,7 @@ use crate::tachyon_users::{names_in, SUBSCRIBE_LIMIT};
 /// Tachyon names people with, alongside every username the connection has been
 /// told.
 #[derive(Debug, Default)]
-pub(crate) struct Parties {
+pub struct Parties {
     /// The party we are in.
     current: Option<PartyIds>,
     /// The parties we have been invited to, awaiting our answer.
@@ -88,7 +88,7 @@ pub enum PartyAction {
 
 /// One Tachyon request the Party section asks for.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Request {
+pub struct Request {
     pub command: &'static str,
     pub data: Option<Value>,
     /// What it changes once the server has taken it, for the six requests
@@ -99,7 +99,7 @@ pub(crate) struct Request {
 
 /// What one of our own requests changes, applied when the server answers it.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) enum Effect {
+pub enum Effect {
     /// The party we were in, which we are no longer.
     Left,
     /// Somebody we have asked in, by user id.
@@ -119,11 +119,7 @@ pub(crate) enum Effect {
 /// Every frame is worth folding, not only the party ones: a user record names
 /// someone we hold an id for, and that is what turns an id in the member list
 /// into a name.
-pub(crate) fn reduce(
-    parties: &mut Parties,
-    state: &mut LobbyState,
-    msg: &TachyonMessage,
-) -> Vec<Delta> {
+pub fn reduce(parties: &mut Parties, state: &mut LobbyState, msg: &TachyonMessage) -> Vec<Delta> {
     for (user_id, username) in names_in(msg) {
         parties
             .names
@@ -170,11 +166,7 @@ pub(crate) fn reduce(
 }
 
 /// Apply what one of our own requests did, now that the server has taken it.
-pub(crate) fn applied(
-    parties: &mut Parties,
-    state: &mut LobbyState,
-    effect: &Effect,
-) -> Vec<Delta> {
+pub fn applied(parties: &mut Parties, state: &mut LobbyState, effect: &Effect) -> Vec<Delta> {
     match effect {
         Effect::Left => parties.current = None,
         Effect::Invited(id) => {
@@ -217,7 +209,7 @@ pub(crate) fn applied(
 
 /// The Tachyon request one Party control comes to, or the sentence to put in
 /// front of the user when it cannot be sent.
-pub(crate) fn request_for(parties: &Parties, action: &PartyAction) -> Result<Request, String> {
+pub fn request_for(parties: &Parties, action: &PartyAction) -> Result<Request, String> {
     match action {
         // The answer carries the party, so there is nothing to apply on top of
         // it.
@@ -281,7 +273,7 @@ fn unknown(name: &str) -> String {
 /// once when it arrives rather than on every frame while the answer is on its
 /// way. The ids `user/self` names are already asked for by
 /// [`crate::tachyon_users::ids_to_subscribe`].
-pub(crate) fn ids_to_subscribe(parties: &Parties, msg: &TachyonMessage) -> Vec<String> {
+pub fn ids_to_subscribe(parties: &Parties, msg: &TachyonMessage) -> Vec<String> {
     let party = match msg {
         TachyonMessage::PartyInvitedEvent(event) => Some(ids_of(&event.data.party)),
         TachyonMessage::PartyUpdatedEvent(event) => Some(ids_of(&event.data)),

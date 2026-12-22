@@ -13,13 +13,13 @@
 //! connection has an empty slot, so it is refused rather than reinterpreted.
 //!
 //! It builds nothing. The frame goes out through
-//! [`TachyonClient::request`](crate::tachyon_rpc::TachyonClient::request), the
+//! [`TachyonClient::request`](coilbox_tachyon_client::tachyon_rpc::TachyonClient::request), the
 //! same call the connection task makes, so the envelope and its `messageId` come
 //! from one place and the drawer cannot drift from it.
 //!
 //! It reports rather than swallows. A refusal, a timeout and a failed response are
 //! different outcomes with different retries, so the caller is told which it was
-//! in the words [`RequestError`](crate::tachyon_rpc::RequestError) already uses.
+//! in the words [`RequestError`](coilbox_tachyon_client::tachyon_rpc::RequestError) already uses.
 
 use picoframe_core::CliResult;
 use serde_json::{json, Value};
@@ -27,7 +27,7 @@ use tauri::State;
 
 use crate::conn::Registry;
 use crate::lock_or_recover;
-use crate::tachyon_rpc::TachyonClient;
+use coilbox_tachyon_client::tachyon_rpc::TachyonClient;
 
 /// `mp_tachyon_request`: send one Tachyon request over a live connection and wait
 /// for its answer.

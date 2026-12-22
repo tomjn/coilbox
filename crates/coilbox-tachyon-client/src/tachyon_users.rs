@@ -56,7 +56,7 @@ struct Fields<'a> {
 ///
 /// Messages that carry no user record produce nothing, so the connection can
 /// hand every frame it receives to this.
-pub(crate) fn reduce(state: &mut LobbyState, msg: &TachyonMessage) -> Vec<Delta> {
+pub fn reduce(state: &mut LobbyState, msg: &TachyonMessage) -> Vec<Delta> {
     match msg {
         TachyonMessage::UserSelfEvent(event) => self_event(state, &event.data.user),
         TachyonMessage::UserUpdatedEvent(event) => event
@@ -105,7 +105,7 @@ pub(crate) fn names_in(msg: &TachyonMessage) -> Vec<(&str, &str)> {
 /// them out, and a record that does not mention it leaves the stored value
 /// alone. Runs after [`reduce`], which is what creates or removes the record,
 /// so a person who is offline or unnamed has none to update.
-pub(crate) fn lobbies(state: &mut LobbyState, raw: &str) -> Vec<Delta> {
+pub fn lobbies(state: &mut LobbyState, raw: &str) -> Vec<Delta> {
     let Ok(frame) = serde_json::from_str::<serde_json::Value>(raw) else {
         return vec![];
     };
@@ -146,7 +146,7 @@ pub(crate) fn lobbies(state: &mut LobbyState, raw: &str) -> Vec<Delta> {
 ///
 /// These are the friends, party members and invitees the event knows by id
 /// alone. Subscribing to them is what turns them into names in `users`.
-pub(crate) fn ids_to_subscribe(state: &LobbyState, me: &PrivateUser) -> Vec<String> {
+pub fn ids_to_subscribe(state: &LobbyState, me: &PrivateUser) -> Vec<String> {
     let party = me.party.iter().chain(me.invited_to_parties.iter());
     let ids = me
         .friend_ids

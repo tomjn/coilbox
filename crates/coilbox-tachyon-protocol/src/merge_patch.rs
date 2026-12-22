@@ -11,7 +11,7 @@
 //! it and `lobby/listUpdated` for a patch. [`LobbyListUpdatedEvent`] is that
 //! patch. There is no `apply` for it, because the list has no authoritative
 //! Tachyon-side struct to fold into: a patch goes straight into the battle
-//! list, in `tauri-plugin-coilbox-multiplayer`.
+//! list, in `coilbox-tachyon-client`.
 //!
 //! # Absent is not null
 //!

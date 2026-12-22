@@ -59,7 +59,7 @@ use crate::tachyon_users::{names_in, SUBSCRIBE_LIMIT};
 /// Who our friends are and who has asked, by the user ids Tachyon names them
 /// with, alongside every username the connection has been told.
 #[derive(Debug, Default)]
-pub(crate) struct Friends {
+pub struct Friends {
     /// Established friendships.
     friends: BTreeSet<String>,
     /// People who have asked to be our friend, awaiting our answer.
@@ -89,7 +89,7 @@ pub enum FriendAction {
 
 /// One Tachyon request the Friends section asks for.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Request {
+pub struct Request {
     pub command: &'static str,
     pub data: Option<Value>,
     /// What it changes once the server has taken it, since the person who acted
@@ -99,7 +99,7 @@ pub(crate) struct Request {
 
 /// What one of our own requests changes, applied when the server answers it.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) enum Effect {
+pub enum Effect {
     /// A request we have just sent, by the user id it went to.
     Sent(String),
     /// A request we took up, which makes them a friend.
@@ -115,11 +115,7 @@ pub(crate) enum Effect {
 /// Every frame is worth folding, not only the friend ones: a user record names
 /// someone we hold an id for, and that is what turns the id in the Friends
 /// section into a name.
-pub(crate) fn reduce(
-    friends: &mut Friends,
-    state: &mut LobbyState,
-    msg: &TachyonMessage,
-) -> Vec<Delta> {
+pub fn reduce(friends: &mut Friends, state: &mut LobbyState, msg: &TachyonMessage) -> Vec<Delta> {
     for (user_id, username) in names_in(msg) {
         friends
             .names
@@ -182,11 +178,7 @@ pub(crate) fn reduce(
 }
 
 /// Apply what one of our own requests did, now that the server has taken it.
-pub(crate) fn applied(
-    friends: &mut Friends,
-    state: &mut LobbyState,
-    effect: &Effect,
-) -> Vec<Delta> {
+pub fn applied(friends: &mut Friends, state: &mut LobbyState, effect: &Effect) -> Vec<Delta> {
     match effect {
         Effect::Sent(id) => {
             friends.outgoing.insert(id.clone());
@@ -212,7 +204,7 @@ pub(crate) fn applied(
 /// Removing someone is two commands. A friendship ends with `friend/remove`, and
 /// a request we sent and they have not answered is withdrawn with
 /// `friend/cancelRequest`, so the same control does the right one.
-pub(crate) fn request_for(friends: &Friends, action: &FriendAction) -> Result<Request, String> {
+pub fn request_for(friends: &Friends, action: &FriendAction) -> Result<Request, String> {
     match action {
         // The answer replaces what we hold, so there is nothing to apply on top
         // of it.
@@ -274,7 +266,7 @@ fn unknown(name: &str) -> String {
 /// once when it arrives rather than on every frame while the answer is on its
 /// way. The ids `user/self` names are already asked for by
 /// [`crate::tachyon_users::ids_to_subscribe`].
-pub(crate) fn ids_to_subscribe(friends: &Friends, msg: &TachyonMessage) -> Vec<String> {
+pub fn ids_to_subscribe(friends: &Friends, msg: &TachyonMessage) -> Vec<String> {
     let ids: Vec<String> = match msg {
         TachyonMessage::FriendRequestReceivedEvent(event) => vec![event.data.from.to_string()],
         TachyonMessage::FriendRequestAcceptedEvent(event) => vec![event.data.from.to_string()],

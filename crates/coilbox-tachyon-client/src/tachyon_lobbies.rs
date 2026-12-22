@@ -57,7 +57,7 @@ struct Fields<'a> {
 ///
 /// Messages that carry no lobby list produce nothing, so the connection can hand
 /// every frame it receives to this.
-pub(crate) fn reduce(state: &mut LobbyState, msg: &TachyonMessage) -> Vec<Delta> {
+pub fn reduce(state: &mut LobbyState, msg: &TachyonMessage) -> Vec<Delta> {
     match msg {
         TachyonMessage::LobbyListResetEvent(event) => {
             let mut listed: Vec<(&str, Fields<'_>)> = event

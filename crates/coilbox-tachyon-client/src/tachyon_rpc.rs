@@ -48,7 +48,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use coilbox_tachyon_protocol::{Envelope, MessageKind};
@@ -58,8 +58,13 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
-use crate::lock_or_recover;
 use crate::tachyon_ws::{TachyonSocket, WsError};
+
+/// Lock a mutex, taking the guard back if a previous holder panicked, so one
+/// panic does not end every later request on this connection.
+fn lock_or_recover<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
 
 /// How long a request has, counted from the call rather than from the send.
 ///

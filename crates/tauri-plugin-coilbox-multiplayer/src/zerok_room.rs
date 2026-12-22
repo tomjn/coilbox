@@ -1,6 +1,6 @@
 //! The Zero-K battle room: the roster, the AIs, the options and the poll.
 //!
-//! The Zero-K counterpart of [`crate::tachyon_room`], and pure in the same way:
+//! The Zero-K counterpart of [`coilbox_tachyon_client::tachyon_room`], and pure in the same way:
 //! a message and a state go in, the state is updated and what comes out is the
 //! [`Delta`]s that moved plus anything the room has to say back.
 //!
@@ -53,7 +53,7 @@ use coilbox_zerok_protocol::types::{self, SayPlace, SyncStatuses};
 use coilbox_zerok_protocol::ZerokMessage;
 use tauri_plugin_coilbox_play::script::mod_option_stays_out;
 
-use crate::tachyon_room::VoteChoice;
+use coilbox_tachyon_client::tachyon_room::VoteChoice;
 
 /// The prefixes a battle's script tags file mod and map options under, which is
 /// where the room's options panel and the launch config both read them from.
