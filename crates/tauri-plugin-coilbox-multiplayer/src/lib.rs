@@ -5,7 +5,7 @@
 //! Tauri `Channel`. Registered as `"coilbox-multiplayer"`; the frontend invokes
 //! `plugin:coilbox-multiplayer|<cmd>`.
 //!
-//! Modules: [`tls`] establishes the (optionally TLS-upgraded) stream; [`conn`] owns
+//! Modules: [`coilbox_lobby_tls`] establishes the (optionally TLS-upgraded) stream; [`conn`] owns
 //! the per-connection event loop and the [`Registry`] of live connections; this
 //! file exposes the Tauri commands over that registry.
 
@@ -39,6 +39,8 @@ mod relay_host;
 pub mod relay_sidecar;
 /// The OAuth browser sign-in that produces a Tachyon bearer token.
 pub mod tachyon_auth;
+/// The commands only a Tachyon server answers.
+mod tachyon_commands;
 mod tachyon_conn;
 /// The console drawer's send path, the one place a request is sent by hand.
 mod tachyon_debug;
@@ -65,7 +67,6 @@ mod tachyon_users;
 /// The WebSocket transport for the newer Tachyon protocol, built alongside the
 /// line protocol above.
 pub mod tachyon_ws;
-mod tls;
 /// Getting a relay credential out of the lobby, holding it until it runs out,
 /// and turning it into what the relay agent takes. The other half of the seam
 /// [`relay_agent`] exposes: issue #2017 asks here for what it starts a sidecar
@@ -109,6 +110,7 @@ use coilbox_lobby_protocol::{
     command, default_battle_status, password_hash, team_color_rgb, BattleStatus, ClientStatus,
     LobbyState, LoginConfig, LoginMode, LoginPhase,
 };
+use coilbox_lobby_tls::{ConnectError, TlsMode};
 use coilbox_zerok_protocol::types::Relation as ZerokRelation;
 use conn::{
     spawn_connection, wait_until_ready, ConnProtocol, LobbyEvent, Outbound, Registry,
@@ -126,7 +128,6 @@ use tauri::{
     AppHandle, Manager, RunEvent, Runtime, State,
 };
 use tauri_plugin_coilbox_play::script::{Ai, AllyTeam, BattleConfig, Player, Team};
-use tls::{ConnectError, TlsMode};
 use tokio_util::sync::CancellationToken;
 
 /// Hard ceiling on a single connect attempt (TCP + STLS + TLS handshake). A stuck
@@ -404,7 +405,7 @@ async fn open_and_spawn<R: Runtime>(
         }
         map.insert(server_key.clone(), token.clone());
     }
-    let result = tls::connect_stream_cancellable(
+    let result = coilbox_lobby_tls::connect_stream_cancellable(
         &host,
         port,
         tls_mode,
@@ -3835,17 +3836,17 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mp_unfriend,
             mp_friend_list,
             mp_friend_request_list,
-            tachyon_parties::mp_party_create,
-            tachyon_parties::mp_party_leave,
-            tachyon_parties::mp_party_invite,
-            tachyon_parties::mp_party_cancel_invite,
-            tachyon_parties::mp_party_kick_member,
-            tachyon_parties::mp_party_accept_invite,
-            tachyon_parties::mp_party_decline_invite,
-            tachyon_matchmaking::mp_matchmaking_list,
-            tachyon_matchmaking::mp_matchmaking_queue,
-            tachyon_matchmaking::mp_matchmaking_ready,
-            tachyon_matchmaking::mp_matchmaking_cancel,
+            tachyon_commands::mp_party_create,
+            tachyon_commands::mp_party_leave,
+            tachyon_commands::mp_party_invite,
+            tachyon_commands::mp_party_cancel_invite,
+            tachyon_commands::mp_party_kick_member,
+            tachyon_commands::mp_party_accept_invite,
+            tachyon_commands::mp_party_decline_invite,
+            tachyon_commands::mp_matchmaking_list,
+            tachyon_commands::mp_matchmaking_queue,
+            tachyon_commands::mp_matchmaking_ready,
+            tachyon_commands::mp_matchmaking_cancel,
             mp_join_battle,
             mp_join_battle_deny,
             mp_leave_battle,
@@ -3854,7 +3855,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mp_open_battle,
             mp_zerok_open_battle,
             mp_zerok_request_connect_spring,
-            tachyon_room::mp_create_lobby,
+            tachyon_commands::mp_create_lobby,
             mp_start_battle,
             mp_update_battle_info,
             mp_add_bot,
@@ -3867,8 +3868,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mp_kick,
             mp_ring,
             mp_cast_vote,
-            tachyon_room::mp_appoint_boss,
-            tachyon_room::mp_unboss,
+            tachyon_commands::mp_appoint_boss,
+            tachyon_commands::mp_unboss,
             mp_set_start_rect,
             mp_remove_start_rect,
             mp_set_script_tags,
@@ -3889,9 +3890,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             dmlog::mp_chat_logs,
             dmlog::mp_chat_log_open,
             dmlog::mp_move_chat_logs,
-            tachyon_auth::mp_tachyon_sign_in,
-            tachyon_auth::mp_tachyon_sign_out,
-            tachyon_auth::mp_tachyon_signed_in,
+            tachyon_commands::mp_tachyon_sign_in,
+            tachyon_commands::mp_tachyon_sign_out,
+            tachyon_commands::mp_tachyon_signed_in,
             tachyon_debug::mp_tachyon_request,
         ])
         .build()

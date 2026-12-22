@@ -15,6 +15,7 @@ use coilbox_lobby_protocol::{
     command, parse_line, record_outgoing_private, redact_line, reduce_at, ChatKind, Delta,
     LobbyState, LoginConfig, LoginMachine, LoginPhase, RingHost, ServerMessage,
 };
+use coilbox_lobby_tls::AsyncReadWrite;
 use coilbox_ui_error::UiError;
 use futures_util::{SinkExt, StreamExt};
 use serde::Serialize;
@@ -28,7 +29,6 @@ use crate::dmlog::DmLog;
 use crate::lock_or_recover;
 use crate::relay_host::{OpenAnswer, OpenSlot};
 use crate::tachyon_rpc::TachyonClient;
-use crate::tls::AsyncReadWrite;
 use crate::turn::{TurnAnswer, TurnAsk, TurnSlot};
 
 /// Unix-millis now, saturating to 0 on the (impossible) pre-epoch case.

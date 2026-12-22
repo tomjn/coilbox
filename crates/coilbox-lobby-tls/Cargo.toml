@@ -1,0 +1,17 @@
+[package]
+name = "coilbox-lobby-tls"
+version = "0.0.0"
+description = "Opening the socket to a lobby server, with TLS from the first byte, TLS after an in-band STLS exchange, or none."
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { workspace = true }
+tokio = { version = "1", features = ["net", "io-util", "macros", "time"] }
+tokio-util = "0.7"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros"] }

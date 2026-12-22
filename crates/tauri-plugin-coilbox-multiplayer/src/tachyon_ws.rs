@@ -6,7 +6,7 @@
 //! frames both ways, and reports why the socket closed. Message shapes, request
 //! correlation and login all belong to later work.
 //!
-//! Three things differ from [`crate::tls`], which serves the line protocol.
+//! Three things differ from [`coilbox_lobby_tls`], which serves the line protocol.
 //!
 //! Authorisation happens on the HTTP upgrade as an `Authorization: Bearer` header,
 //! so there is no in-band login and no STLS dance. TLS is negotiated before the
@@ -24,6 +24,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use coilbox_lobby_tls::{client_config, AsyncReadWrite};
 use futures_util::{SinkExt, StreamExt};
 use tokio::net::TcpStream;
 use tokio::time::Instant;
@@ -33,8 +34,6 @@ use tokio_tungstenite::tungstenite::protocol::frame::CloseFrame;
 use tokio_tungstenite::tungstenite::{ClientRequestBuilder, Error as TungsteniteError, Message};
 use tokio_tungstenite::WebSocketStream;
 use tokio_util::sync::CancellationToken;
-
-use crate::tls::{client_config, AsyncReadWrite};
 
 /// The protocol version we offer in `Sec-WebSocket-Protocol`, formatted as
 /// `{version}.tachyon`. `v0` is the only version that exists, and Teiserver
@@ -222,7 +221,7 @@ impl TachyonSocket {
 /// Open a Tachyon WebSocket at `url`, presenting `token` as a bearer credential.
 ///
 /// This carries a token it is given and never obtains one. Both escape hatches
-/// from [`crate::tls::connect_stream_cancellable`] apply, and for the same reason:
+/// from [`coilbox_lobby_tls::connect_stream_cancellable`] apply, and for the same reason:
 /// the `select!` is biased toward the token so an already-fired cancel wins over a
 /// connect resolving in the same poll, and dropping the connect future tears down
 /// the half-open socket rather than leaving it running behind a cancelled UI.
