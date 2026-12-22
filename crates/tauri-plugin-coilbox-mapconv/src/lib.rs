@@ -24,6 +24,7 @@ mod mapinfo_write;
 mod metal_image;
 mod metal_layout;
 mod minimap;
+mod mip_holes;
 mod mirror;
 mod placer;
 mod project;
@@ -1098,6 +1099,8 @@ async fn mc_compile<R: Runtime>(
     let result = tauri::async_runtime::spawn_blocking(move || {
         let opts = metal_image::apply(opts, metal_image, &cwd)?;
         let opts = vent_mark::apply(opts, vent_mark, &cwd)?;
+        // After the vent marks, which write a new main texture.
+        let opts = mip_holes::apply(opts, &cwd)?;
         let opts = minimap::apply(opts, &cwd)?;
         minimap::check_lobby_pictures(&opts, &cwd)?;
         // After the check above, which is about the author's own files.
@@ -3195,8 +3198,15 @@ mod tests {
         let texture = image::RgbImage::from_fn(1024, 1024, |x, y| {
             image::Rgb([(x / 4) as u8, (y / 4) as u8, 0])
         });
-        texture.save(src.join("texture.png")).unwrap();
         texture.save(src.join("minimap.png")).unwrap();
+        // #6478: a clear square, away from the middle so a flip shows.
+        let clear = |x: u32, y: u32| (256..384).contains(&x) && (128..256).contains(&y);
+        image::RgbaImage::from_fn(1024, 1024, |x, y| {
+            let [r, g, b] = texture.get_pixel(x, y).0;
+            image::Rgba([r, g, b, if clear(x, y) { 0 } else { 255 }])
+        })
+        .save(src.join("texture.png"))
+        .unwrap();
         image::ImageBuffer::<image::Luma<u16>, _>::from_fn(129, 129, |x, y| {
             image::Luma([((y * 129 + x) * 3) as u16])
         })
@@ -3305,6 +3315,57 @@ mod tests {
                 in_place < flipped,
                 "{name} came back upside down: {in_place} against {flipped}"
             );
+        }
+
+        // The square is clear at every level of the first compile, of the
+        // recompile, and of one given opaque mip textures.
+        let fourth = root.join("fourth");
+        std::fs::create_dir_all(&fourth).unwrap();
+        let opaque: Vec<PathBuf> = (1..=3u32)
+            .map(|level| {
+                let path = src.join(format!("opaque{level}.png"));
+                image::RgbImage::new(1024 >> level, 1024 >> level)
+                    .save(&path)
+                    .unwrap();
+                path
+            })
+            .collect();
+        let opts = serde_json::from_value(serde_json::json!({
+            "maintexture": src.join("texture.png"),
+            "mip1": opaque[0],
+            "mip2": opaque[1],
+            "mip3": opaque[2],
+            "outSuffix": "rt",
+        }))
+        .unwrap();
+        let args = build_compile_args(&mip_holes::apply(opts, &fourth).unwrap());
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        run(&compile, &fourth, &args);
+        for dir in [&first, &third, &fourth] {
+            run(
+                &decompile,
+                dir,
+                &[
+                    "-directory",
+                    &dir.to_string_lossy(),
+                    "-mapfile",
+                    "rt.smf",
+                    "-mips",
+                ],
+            );
+            for (level, name) in ["texture", "mip1", "mip2", "mip3"].iter().enumerate() {
+                let back = image::open(dir.join(format!("{name}.png")))
+                    .unwrap()
+                    .into_rgba8();
+                for (x, y, pixel) in back.enumerate_pixels() {
+                    let want = if clear(x << level, y << level) {
+                        0
+                    } else {
+                        255
+                    };
+                    assert_eq!(pixel[3], want, "{name} of {} at {x},{y}", dir.display());
+                }
+            }
         }
         let _ = std::fs::remove_dir_all(&root);
     }
