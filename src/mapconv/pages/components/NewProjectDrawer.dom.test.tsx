@@ -439,7 +439,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     expect(mapName().value).toBe("Mine");
   });
 
-  it("imports the map, with its info and ground detail", async () => {
+  it("imports the map, with its info and no ground detail", async () => {
     const onCreated = openTa();
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));
     fireEvent.click(await tile("Coast to Coast"));
@@ -460,7 +460,6 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       expect.objectContaining({
         minHeight: -85,
         maxHeight: 170,
-        groundDetail: true,
         mapinfo: {
           name: "Coast to Coast",
           description: "Weak tides. Based on a Total Annihilation map.",
@@ -471,6 +470,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
         },
       }),
     );
+    expect(onCreated.mock.calls[0][0]).not.toHaveProperty("groundDetail");
     expect(m.setConfig).toHaveBeenCalledWith(
       expect.objectContaining({ lastTaFolder: "/ta" }),
     );
