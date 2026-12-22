@@ -634,6 +634,59 @@ async fn cancel_ends_a_login_stalled_after_the_socket_is_up() {
     client.wait_until_evicted().await;
 }
 
+/// Logging out frees the key at once, so a login straight after can take it
+/// while the old connection is still closing.
+#[tokio::test]
+async fn a_connection_that_ends_leaves_a_newer_login_in_place() {
+    let (port, _hang_up) = silent_server().await;
+    let client = Client::connect(port, "someone").await;
+    client.wait_for("connected").await;
+
+    let old = lock_or_recover(&client.registry)
+        .insert(
+            client.key.clone(),
+            crate::tests::a_connection_hosting_nothing(),
+        )
+        .expect("the connection is registered");
+    old.tx
+        .send(Outbound::Shutdown)
+        .expect("the connection is running");
+    tokio::time::timeout(Duration::from_secs(5), old.tx.closed())
+        .await
+        .expect("the old connection ends");
+
+    assert!(
+        lock_or_recover(&client.registry).contains_key(&client.key),
+        "the newer login has to stay registered"
+    );
+}
+
+#[test]
+fn a_connection_is_registered_before_it_runs() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+    let port = listener.local_addr().expect("it has an address").port();
+    crate::conn::tests::assert_registered_before_it_runs(
+        connect_to(port),
+        |registry, key, stream, events| {
+            let logs = ScratchLogs::new();
+            spawn_connection(
+                registry,
+                key.clone(),
+                stream,
+                ZerokLogin {
+                    username: "someone".to_string(),
+                    password_hash: "X03MO1qnZdYdgyfeuILPmQ==".to_string(),
+                    lobby_version: "Coilbox 9.9.9".to_string(),
+                    install_id: "test-install".to_string(),
+                    mode: LoginMode::Login,
+                },
+                events,
+                logs.dms(&key),
+            );
+        },
+    );
+}
+
 /// The deadline must not touch a server that behaves. A login that is finished
 /// is not waiting on anything, so it outlives the silence limit.
 #[tokio::test]

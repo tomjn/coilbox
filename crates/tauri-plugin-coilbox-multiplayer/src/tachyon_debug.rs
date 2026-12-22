@@ -73,7 +73,7 @@ fn client_for(registry: &Registry, server_key: &str) -> Option<TachyonClient> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::conn::{EventSink, Outbound, ServerConn, StartedBattle, TachyonHandle};
+    use crate::conn::{ConnProtocol, EventSink, Outbound, ServerConn};
     use coilbox_lobby_protocol::{LobbyState, LoginPhase};
     use std::sync::{Arc, Mutex};
     use tauri::ipc::Channel;
@@ -87,24 +87,15 @@ mod tests {
         let sink: EventSink = Arc::new(Mutex::new(Channel::new(|_| Ok(()))));
         lock_or_recover(registry).insert(
             server_key.to_owned(),
-            ServerConn {
-                protocol: crate::conn::ConnProtocol::TasServer,
+            ServerConn::new(
+                ConnProtocol::TasServer,
                 tx,
-                state: Arc::new(Mutex::new(LobbyState::new())),
+                Arc::new(Mutex::new(LobbyState::new())),
                 sink,
                 // No task behind this one, so the sending half goes nowhere: these
                 // tests only ask what a connection can send, never what it is doing.
-                phase: watch::channel(LoginPhase::Ready).1,
-                agreement: Arc::new(Mutex::new(None)),
-                tachyon: TachyonHandle::default(),
-                started: StartedBattle::default(),
-                turn: watch::channel(crate::turn::TurnAnswer::Unasked).1,
-                turn_ask: Default::default(),
-                relay: crate::conn::HostedRelay::default(),
-                opened: watch::channel(crate::relay_host::OpenAnswer::Unasked).1,
-                relay_refused: crate::relay_host::RefusedRelayAddress::default(),
-                ring: Default::default(),
-            },
+                watch::channel(LoginPhase::Ready).1,
+            ),
         );
         rx
     }

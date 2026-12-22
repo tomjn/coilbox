@@ -41,14 +41,13 @@ use tauri::ipc::Channel;
 use tokio::sync::{mpsc, watch};
 
 use crate::conn::{
-    emit, now_ms, EventSink, LobbyEvent, Outbound, Registry, ServerConn, StartedBattle,
-    TachyonAction, TachyonHandle,
+    emit, now_ms, unregister, ConnProtocol, EventSink, HostedRelay, LobbyEvent, Outbound, Registry,
+    ServerConn, StartedBattle, TachyonAction, TachyonHandle,
 };
 use crate::lock_or_recover;
 use crate::tachyon_messaging::Conversation;
 use crate::tachyon_rpc::{spawn as spawn_rpc, Handlers, RequestError, TachyonClient};
 use crate::tachyon_ws::{TachyonSocket, WsError};
-use crate::turn::TurnAnswer;
 use crate::{
     tachyon_friends, tachyon_lobbies, tachyon_matchmaking, tachyon_messaging, tachyon_parties,
     tachyon_room, tachyon_users,
@@ -118,6 +117,7 @@ pub fn spawn_connection(
     // Filled when the server starts a match, and read by the command that builds
     // the launch config.
     let started = StartedBattle::default();
+    let relay = HostedRelay::default();
 
     // A socket that opened is already authenticated, so the phase starts and stays
     // at ready. The sending half still goes to the task, so anything waiting on the
@@ -133,39 +133,29 @@ pub fn spawn_connection(
             state: state.clone(),
             tachyon: tachyon.clone(),
             started: started.clone(),
+            relay: relay.clone(),
             markers,
+        },
+    );
+
+    // Registered before the task starts, for the reason
+    // `crate::conn::spawn_connection_within` gives.
+    lock_or_recover(&registry).insert(
+        server_key,
+        ServerConn {
+            tachyon,
+            started,
+            relay,
+            // The terms are accepted in the browser, before a token exists, and
+            // the server arranges the match itself, so the agreement and relay
+            // slots stay empty.
+            ..ServerConn::new(ConnProtocol::Tachyon, tx, state, sink, phase)
         },
     );
     tokio::spawn(async move {
         let _phase = phase_tx;
         task.await;
     });
-
-    lock_or_recover(&registry).insert(
-        server_key,
-        ServerConn {
-            protocol: crate::conn::ConnProtocol::Tachyon,
-            tx,
-            state,
-            sink,
-            tachyon,
-            started,
-            phase,
-            // Tachyon has no agreement handshake. The terms are accepted in the
-            // browser, before a token exists.
-            agreement: Arc::new(Mutex::new(None)),
-            // Nor does it have a relay credential to ask for: a Tachyon server
-            // arranges the match itself and tells us where to be.
-            turn: watch::channel(TurnAnswer::Unasked).1,
-            turn_ask: Default::default(),
-            // And nothing here hosts, so nothing here is relayed and no lobby
-            // ever answers about a battle of ours opening.
-            relay: crate::conn::HostedRelay::default(),
-            opened: watch::channel(crate::relay_host::OpenAnswer::Unasked).1,
-            relay_refused: crate::relay_host::RefusedRelayAddress::default(),
-            ring: Default::default(),
-        },
-    );
 }
 
 /// Everything [`run_loop`] needs beyond the socket: the registry it registers
@@ -179,6 +169,8 @@ struct TachyonConnContext {
     state: Arc<Mutex<LobbyState>>,
     tachyon: TachyonHandle,
     started: StartedBattle,
+    /// Always empty here. It is how [`unregister`] knows our registry entry.
+    relay: HostedRelay,
     markers: TachyonMarkers,
 }
 
@@ -194,6 +186,7 @@ async fn run_loop(mut socket: TachyonSocket, ctx: TachyonConnContext) {
         state,
         tachyon,
         started,
+        relay,
         markers,
     } = ctx;
 
@@ -622,7 +615,7 @@ async fn run_loop(mut socket: TachyonSocket, ctx: TachyonConnContext) {
     // the handle cannot send over a connection that has ended.
     lock_or_recover(&tachyon).take();
     emit(&sink, LobbyEvent::Disconnected { reason });
-    lock_or_recover(&registry).remove(&server_key);
+    unregister(&registry, &server_key, &relay);
 }
 
 /// What our own `lobby/leave` did, reported back because the connection loop
@@ -2433,6 +2426,63 @@ mod tests {
             Value::Null
         );
         assert!(!lock_or_recover(&registry).contains_key("alice@bar:443"));
+    }
+
+    /// Logging out frees the key at once, and the old connection can then spend
+    /// [`SHUTDOWN_GRACE`] waiting for the server's close. A login in that time
+    /// takes the key.
+    #[tokio::test]
+    async fn a_connection_that_ends_leaves_a_newer_login_in_place() {
+        let url = serve(|ws| async move {
+            let _held = ws;
+            std::future::pending::<()>().await
+        })
+        .await;
+        let registry = Registry::default();
+        let mut rx = connect(&registry, "alice@bar:443", &url).await;
+        wait_for(&mut rx, "phase").await;
+
+        let old = lock_or_recover(&registry)
+            .insert(
+                "alice@bar:443".to_string(),
+                crate::tests::a_connection_hosting_nothing(),
+            )
+            .expect("the connection is registered");
+        old.tx
+            .send(Outbound::Shutdown)
+            .expect("the connection is running");
+        tokio::time::timeout(Duration::from_secs(5), old.tx.closed())
+            .await
+            .expect("the old connection ends");
+
+        assert!(
+            lock_or_recover(&registry).contains_key("alice@bar:443"),
+            "the newer login has to stay registered"
+        );
+    }
+
+    #[test]
+    fn a_connection_is_registered_before_it_runs() {
+        crate::conn::tests::assert_registered_before_it_runs(
+            async {
+                let url = serve(|ws| async move {
+                    let _held = ws;
+                    std::future::pending::<()>().await
+                })
+                .await;
+                crate::tachyon_ws::connect(
+                    &url,
+                    "test-token",
+                    Duration::from_secs(5),
+                    &CancellationToken::new(),
+                )
+                .await
+                .unwrap_or_else(|e| panic!("connect failed: {e}"))
+            },
+            |registry, key, socket, events| {
+                spawn_connection(registry, key, socket, events, TachyonMarkers::default());
+            },
+        );
     }
 
     #[tokio::test]
