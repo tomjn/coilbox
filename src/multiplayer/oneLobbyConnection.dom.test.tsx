@@ -384,6 +384,34 @@ describe("one connection per lobby server", () => {
     expect(wire.notified).not.toContain(RECONNECTING);
   });
 
+  // Logging out returns before the old socket has finished closing, which a
+  // Tachyon server can hold up for two seconds. Its last event then lands on
+  // the login that has taken the same key since.
+  it("keeps a new login when the one it replaced finishes closing", async () => {
+    await mount();
+    await act(async () => {
+      await store.connect(BAR, "AF_");
+    });
+    await ready(BAR_KEY);
+    const old = wire.channels.get(BAR_KEY);
+    await act(async () => {
+      await store.disconnect(BAR_KEY);
+    });
+    await act(async () => {
+      await store.connect(BAR, "AF_");
+    });
+    await ready(BAR_KEY);
+    wire.notified.length = 0;
+
+    await act(async () => {
+      old?.onmessage?.({ kind: "disconnected", reason: null });
+    });
+
+    expect(live(BAR_KEY)).toBe(true);
+    expect(store.activeKey).toBe(BAR_KEY);
+    expect(wire.notified).not.toContain(RECONNECTING);
+  });
+
   it("handles a drop on the connection that is not focused, and leaves the focused one alone", async () => {
     await twoLogins();
 

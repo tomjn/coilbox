@@ -1231,7 +1231,8 @@ export function MultiplayerProvider({
   //
   // Everything here is read and written against `serverKey`, so an event on
   // one connection never reaches another's entry (issue #2841). A connection
-  // that has been closed has no runtime, and its events are dropped.
+  // that has been closed has no runtime, or a newer login's, and its events are
+  // dropped either way.
   const openChannel = useCallback(
     (serverKey: string) => {
       const onEvent = new Channel<LobbyEvent>();
@@ -1285,9 +1286,10 @@ export function MultiplayerProvider({
           flushTimer = window.setTimeout(flush, SNAPSHOT_BATCH_MS);
         }
       };
+      runtimeFor(serverKey).channel = onEvent;
       onEvent.onmessage = (ev) => {
         const rt = runtimesRef.current.get(serverKey);
-        if (!rt) return;
+        if (rt?.channel !== onEvent) return;
         dispatchMirror(serverKey, { type: "event", ev });
         if (ev.kind === "delta") {
           const d = ev.delta;
@@ -1623,7 +1625,7 @@ export function MultiplayerProvider({
       };
       return onEvent;
     },
-    [dispatchMirror, updateConnection],
+    [dispatchMirror, runtimeFor, updateConnection],
   );
 
   // The core connect, shared by the public `connect` and the auto-reconnect loop.

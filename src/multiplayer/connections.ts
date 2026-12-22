@@ -1,6 +1,7 @@
+import type { Channel } from "@tauri-apps/api/core";
 import type { LobbyServer } from "../lobby-servers/config";
 import type { ClientFlags } from "./awayStatus";
-import type { Debriefing, Delta, LobbyState } from "./bindings";
+import type { Debriefing, Delta, LobbyEvent, LobbyState } from "./bindings";
 import {
   initialMirror,
   type LobbyMirror,
@@ -254,6 +255,12 @@ export function connectionsReducer(
  * is ignored (issue #2149).
  */
 export interface ConnectionRuntime {
+  /**
+   * The event channel of the latest connect. A key is free as soon as somebody
+   * logs out, so an earlier connection can still be closing under it, and what
+   * that one sends is not about this one.
+   */
+  channel: Channel<LobbyEvent> | null;
   /** A user-initiated disconnect or cancel is in flight, so its drop is expected. */
   intentional: boolean;
   /** The session reached `ready`, so a drop is worth reconnecting. */
@@ -299,6 +306,7 @@ export interface ConnectionRuntime {
 
 export function newRuntime(): ConnectionRuntime {
   return {
+    channel: null,
     intentional: false,
     loggedIn: false,
     denied: false,
