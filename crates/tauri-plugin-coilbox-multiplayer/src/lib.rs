@@ -5,7 +5,7 @@
 //! Tauri `Channel`. Registered as `"coilbox-multiplayer"`; the frontend invokes
 //! `plugin:coilbox-multiplayer|<cmd>`.
 //!
-//! Modules: [`tls`] establishes the (optionally TLS-upgraded) stream; [`conn`] owns
+//! Modules: [`coilbox_lobby_tls`] establishes the (optionally TLS-upgraded) stream; [`conn`] owns
 //! the per-connection event loop and the [`Registry`] of live connections; this
 //! file exposes the Tauri commands over that registry.
 
@@ -67,7 +67,6 @@ mod tachyon_users;
 /// The WebSocket transport for the newer Tachyon protocol, built alongside the
 /// line protocol above.
 pub mod tachyon_ws;
-mod tls;
 /// Getting a relay credential out of the lobby, holding it until it runs out,
 /// and turning it into what the relay agent takes. The other half of the seam
 /// [`relay_agent`] exposes: issue #2017 asks here for what it starts a sidecar
@@ -111,6 +110,7 @@ use coilbox_lobby_protocol::{
     command, default_battle_status, password_hash, team_color_rgb, BattleStatus, ClientStatus,
     LobbyState, LoginConfig, LoginMode, LoginPhase,
 };
+use coilbox_lobby_tls::{ConnectError, TlsMode};
 use coilbox_zerok_protocol::types::Relation as ZerokRelation;
 use conn::{
     spawn_connection, wait_until_ready, ConnProtocol, LobbyEvent, Outbound, Registry,
@@ -128,7 +128,6 @@ use tauri::{
     AppHandle, Manager, RunEvent, Runtime, State,
 };
 use tauri_plugin_coilbox_play::script::{Ai, AllyTeam, BattleConfig, Player, Team};
-use tls::{ConnectError, TlsMode};
 use tokio_util::sync::CancellationToken;
 
 /// Hard ceiling on a single connect attempt (TCP + STLS + TLS handshake). A stuck
@@ -406,7 +405,7 @@ async fn open_and_spawn<R: Runtime>(
         }
         map.insert(server_key.clone(), token.clone());
     }
-    let result = tls::connect_stream_cancellable(
+    let result = coilbox_lobby_tls::connect_stream_cancellable(
         &host,
         port,
         tls_mode,

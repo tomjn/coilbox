@@ -905,6 +905,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "coilbox-lobby-tls"
+version = "0.0.0"
+dependencies = [
+ "rustls",
+ "serde",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "webpki-roots",
+]
+
+[[package]]
 name = "coilbox-luacompat"
 version = "0.0.0"
 dependencies = [
@@ -6687,6 +6699,7 @@ dependencies = [
  "base64 0.23.1",
  "coilbox-http",
  "coilbox-lobby-protocol",
+ "coilbox-lobby-tls",
  "coilbox-oauth",
  "coilbox-portable",
  "coilbox-proc",
@@ -6713,7 +6726,6 @@ dependencies = [
  "tokio-tungstenite 0.30.0",
  "tokio-util",
  "url",
- "webpki-roots",
 ]
 
 [[package]]

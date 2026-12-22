@@ -40,6 +40,7 @@ picoframe-core = "0.6.0"
 coilbox-portable = { path = "../coilbox-portable" }
 coilbox-ui-error = { path = "../coilbox-ui-error" }
 coilbox-lobby-protocol = { path = "../coilbox-lobby-protocol" }
+coilbox-lobby-tls = { path = "../coilbox-lobby-tls" }
 coilbox-tachyon-protocol = { path = "../coilbox-tachyon-protocol" }
 coilbox-zerok-protocol = { path = "../coilbox-zerok-protocol" }
 coilbox-oauth = { path = "../coilbox-oauth" }
@@ -69,7 +70,6 @@ tokio ={ version = "1", features = ["net", "io-util", "sync", "rt", "macros", "t
 tokio-util = { version = "0.7", features = ["codec", "rt"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
-webpki-roots = "1"
 futures-util = { version = "0.3", default-features = false, features = ["sink"] }
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 # Zero-K's protocol has no application-level keepalive, so the socket needs TCP

@@ -30,7 +30,7 @@ Tachyon is a different kind of protocol in five ways.
 
 The connection is a WebSocket at `wss://<server>/tachyon`, with `ws://` allowed for localhost only (`tachyon:docs/connection.md`). Messages are UTF-8 JSON text frames. Binary frames are a protocol error, and Teiserver closes the connection with code `1003` when it sees one (`teiserver:lib/teiserver/tachyon/transport.ex`).
 
-Authorisation happens on the HTTP upgrade request, as an `Authorization: Bearer <token>` header. There is no in-band login exchange and no equivalent of our STLS upgrade dance, `connect_stream` and `stls_upgrade` in `crates/tauri-plugin-coilbox-multiplayer/src/tls.rs`. TLS is negotiated by the HTTP client before the WebSocket exists.
+Authorisation happens on the HTTP upgrade request, as an `Authorization: Bearer <token>` header. There is no in-band login exchange and no equivalent of our STLS upgrade dance, `connect_stream` and `stls_upgrade` in `crates/coilbox-lobby-tls/src/lib.rs`. TLS is negotiated by the HTTP client before the WebSocket exists.
 
 Protocol version is negotiated through the WebSocket subprotocol. The client lists the versions it supports in `Sec-WebSocket-Protocol`, formatted as `{version}.tachyon`, where version is `v{major}[.{minor}]`. The server picks the highest it also supports and echoes it in the response header. A server must accept a higher minor than it knows if the major matches, because minor versions only add optional extensions. The only version that exists today is `v0`, and Teiserver hardcodes the string `v0.tachyon` at `teiserver:lib/teiserver_web/controllers/tachyon.ex` line 54.
 

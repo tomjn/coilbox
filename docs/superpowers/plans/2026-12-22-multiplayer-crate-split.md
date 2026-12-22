@@ -27,21 +27,21 @@
 A move has no new inputs, so these are the ways this one could break the app while still compiling. Each has a check in the task named.
 
 - A command left out of `generate_handler!`. The app builds, then the button that calls it fails. Tasks 1 and 3 compare the handler list with `build.rs`.
-- Tests that stop running because a `mod` line was missed. All 761 must still be listed. Tasks 2, 3 and 4 count them.
+- Tests that stop running because a `mod` line was missed. All 766 must still be listed. Tasks 2, 3 and 4 count them.
 - The TLS certificate check weakened in the move. `NoVerify` must stay private and `client_config(false)` must still verify. Task 2 checks the diff.
 - `lock_or_recover` copied as a plain `unwrap`. One panic would then disable a Tachyon connection until restart. Task 3 gives the exact body.
 - The run file path changing. A reopened coilbox would not find a relay still carrying a game. Task 4 moves the function unedited.
 
-## Where the 761 tests go
+## Where the 766 tests go
 
-Counted on 22 December 2026 with `cargo nextest list -p tauri-plugin-coilbox-multiplayer --run-ignored all --message-format oneline`.
+Counted on 22 December 2026 with `cargo nextest list -p tauri-plugin-coilbox-multiplayer --run-ignored all --message-format oneline`. That was 761, and #6424 added five that stay in the plugin.
 
 | After task | Plugin | TLS | Tachyon | Relay |
 |---|---|---|---|---|
-| 1 | 761 | | | |
-| 2 | 756 | 5 | | |
-| 3 | 511 | 5 | 245 | |
-| 4 | 465 | 5 | 245 | 46 |
+| 1 | 766 | | | |
+| 2 | 761 | 5 | | |
+| 3 | 516 | 5 | 245 | |
+| 4 | 470 | 5 | 245 | 46 |
 
 If `main` has changed the crate since then, take a new count before Task 1 and before cutting each later branch, and work from that.
 
@@ -80,7 +80,7 @@ Branch: `refactor/2450-multiplayer-crate-split`, which already holds the spec an
 
 - [ ] **Step 1: Confirm the baseline**
 
-Run the test count for `tauri-plugin-coilbox-multiplayer`. Expected: 761. Run the handler check. Expected: no output.
+Run the test count for `tauri-plugin-coilbox-multiplayer`. Expected: 766. Run the handler check. Expected: no output.
 
 - [ ] **Step 2: Move the commands, with their doc comments and signatures unchanged**
 
@@ -109,7 +109,7 @@ Expected: one line, the `open_url` call in the `live_sign_in` test.
 
 Run `cargo fmt --all`, `cargo clippy -p tauri-plugin-coilbox-multiplayer --all-targets -- -D warnings`, `cargo build -p coilbox-relay-agent`, then `cargo nextest run -p tauri-plugin-coilbox-multiplayer`. Expected: no warnings, no failures. The relay agent is built first because `relay_spawn.rs` starts the real binary.
 
-Run the handler check. Expected: no output. Run the test count. Expected: 761.
+Run the handler check. Expected: no output. Run the test count. Expected: 766.
 
 - [ ] **Step 6: Commit**
 
@@ -150,7 +150,7 @@ Run `git diff --staged -M` on the moved file. Expected: a rename, where the only
 
 - [ ] **Step 5: Verify and commit**
 
-Run `cargo fmt --all`, then clippy and nextest as in Task 1 with `-p coilbox-lobby-tls -p tauri-plugin-coilbox-multiplayer`. Test counts: 5 and 756. Message: `Move the lobby TLS setup into its own crate (#2450)`
+Run `cargo fmt --all`, then clippy and nextest as in Task 1 with `-p coilbox-lobby-tls -p tauri-plugin-coilbox-multiplayer`. Test counts: 5 and 761. Message: `Move the lobby TLS setup into its own crate (#2450)`
 
 - [ ] **Step 6: Open and merge pull request 1**
 
@@ -228,7 +228,7 @@ Expected: nothing outside comments.
 
 - [ ] **Step 7: Verify and commit**
 
-Run `cargo fmt --all`, then clippy and nextest with `-p coilbox-tachyon-client -p tauri-plugin-coilbox-multiplayer`, then the handler check. Test counts: 245 and 511. `git diff --staged -M --stat` shows the moved files as renames. Message: `Move the Tachyon client into its own crate (#2450)`
+Run `cargo fmt --all`, then clippy and nextest with `-p coilbox-tachyon-client -p tauri-plugin-coilbox-multiplayer`, then the handler check. Test counts: 245 and 516. `git diff --staged -M --stat` shows the moved files as renames. Message: `Move the Tachyon client into its own crate (#2450)`
 
 - [ ] **Step 8: Check a live connection, if the user can sign in**
 
@@ -289,7 +289,7 @@ Leave line 384 of `coilbox-relay-agent/src/demux.rs`, because `direct_loopback.r
 
 Run `cargo tree -p coilbox-relay-client -e normal --depth 1`. Expected: only `coilbox-proc` and `coilbox-relay-protocol`.
 
-Run `cargo fmt --all` and `cargo build -p coilbox-relay-agent`, then clippy and nextest with `-p coilbox-relay-client -p tauri-plugin-coilbox-multiplayer`, then the handler check. Test counts: 46 and 465.
+Run `cargo fmt --all` and `cargo build -p coilbox-relay-agent`, then clippy and nextest with `-p coilbox-relay-client -p tauri-plugin-coilbox-multiplayer`, then the handler check. Test counts: 46 and 470.
 
 - [ ] **Step 7: Run the ignored coturn tests**
 

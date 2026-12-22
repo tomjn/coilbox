@@ -26,6 +26,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use coilbox_lobby_protocol::{Delta, LobbyState, LoginMode, LoginPhase};
+use coilbox_lobby_tls::ConnectError;
 use coilbox_zerok_protocol::types::{LoginResponseCode, RegisterResponseCode};
 use coilbox_zerok_protocol::{line, types, ZerokMessage};
 use futures_util::{SinkExt, StreamExt};
@@ -42,7 +43,6 @@ use crate::conn::{
     LobbyEvent, Outbound, Registry, ServerConn, StartedBattle, HANDSHAKE_SILENCE,
 };
 use crate::dmlog::DmLog;
-use crate::tls::ConnectError;
 use crate::{
     lock_or_recover, zerok_battles, zerok_chat, zerok_debriefing, zerok_launch, zerok_room,
     zerok_users,
