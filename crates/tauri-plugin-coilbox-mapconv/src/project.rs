@@ -46,7 +46,7 @@ pub fn create_project(parent: &Path, name: &str, texture: &Path) -> Result<Creat
 }
 
 /// Make `<parent>/<name>/maps` and hand back `<parent>/<name>`.
-fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
+pub(crate) fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
     let name = name.trim();
     if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\']) {
         return Err(format!("{name:?} can't be used as a folder name"));
@@ -185,6 +185,7 @@ pub fn create_generated_project(
                     *out = (upper + (lower - upper) * down).round() as u8;
                 }
             }
+            Ok(())
         },
     )?;
 
@@ -201,6 +202,7 @@ pub fn create_generated_project(
             for (out, word) in row.as_chunks_mut::<2>().0.iter_mut().zip(words) {
                 *out = [word[1], word[0]];
             }
+            Ok(())
         },
     )?;
     Ok(Blank {
@@ -222,17 +224,18 @@ fn write_flat_png(
         for out in row.chunks_exact_mut(pixel.len()) {
             out.copy_from_slice(pixel);
         }
+        Ok(())
     })
 }
 
 /// Write a PNG a row at a time, each filled by `fill`: a 32 by 32 map's ground
 /// picture is 16384px square.
-fn write_png(
+pub(crate) fn write_png(
     path: &Path,
     (width, height): (u32, u32),
     colour: png::ColorType,
     depth: png::BitDepth,
-    mut fill: impl FnMut(u32, &mut [u8]),
+    mut fill: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
 ) -> Result<(), String> {
     let fail = |e: &dyn std::fmt::Display| format!("could not write {}: {e}", path.display());
     let file = std::fs::File::create(path).map_err(|e| fail(&e))?;
@@ -249,7 +252,7 @@ fn write_png(
     let mut stream = writer.stream_writer().map_err(|e| fail(&e))?;
     let mut row = vec![0; width as usize * bytes];
     for y in 0..height {
-        fill(y, &mut row);
+        fill(y, &mut row)?;
         stream.write_all(&row).map_err(|e| fail(&e))?;
     }
     stream.finish().map_err(|e| fail(&e))?;
