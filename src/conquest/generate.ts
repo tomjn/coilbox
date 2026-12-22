@@ -48,7 +48,32 @@ export interface GenMap {
 }
 /** How node positions are scattered on the strategic plane. `realstars` is not
  * a scatter at all: it reads the real solar neighbourhood from the catalogue. */
-export type GalaxyLayout = "scatter" | "spiral" | "clusters" | "ring";
+export type GalaxyLayout =
+  | "scatter"
+  | "spiral"
+  | "clusters"
+  | "ring"
+  | "loop"
+  | "line"
+  | "grid";
+
+/** Every galaxy layout. */
+export const GALAXY_LAYOUTS: readonly GalaxyLayout[] = [
+  "scatter",
+  "spiral",
+  "clusters",
+  "ring",
+  "loop",
+  "line",
+  "grid",
+];
+
+/**
+ * The layouts `random` picks from. Loop, line and grid came later and are left
+ * out, because a challenge code carries `random` and the seed, and a longer
+ * list would build a different map from every code shared before them.
+ */
+const RANDOM_LAYOUTS = ["scatter", "spiral", "clusters", "ring"] as const;
 
 /**
  * One node's worth of position and identity, before it becomes a
@@ -285,16 +310,87 @@ function scatterRing(rng: Rng, count: number, radius: number): Pt[] {
   });
 }
 
+/**
+ * A closed loop: the systems spaced round a circle in order, so each is joined
+ * to the next and the last back to the first.
+ */
+function scatterLoop(rng: Rng, count: number, radius: number): Pt[] {
+  const step = (Math.PI * 2) / count;
+  return Array.from({ length: count }, (_, i) => {
+    const t = i * step + (rng() - 0.5) * step * 0.4;
+    // Inward by up to a quarter of the gap between systems, so a big loop
+    // stays a smooth circle instead of a zigzag.
+    const r = radius * (1 - rng() * 0.25 * step);
+    return [r * Math.cos(t), r * Math.sin(t)];
+  });
+}
+
+/**
+ * A line from one corner of the map to the opposite one, in order. The map
+ * is scaled so its longest side fits the view, so a straight line would crowd
+ * every system into a thin strip. It snakes across the map instead, with more
+ * bends as the count grows, and always an odd number so it ends in the far
+ * corner. Every system sits on the curve, spaced along it a little unevenly,
+ * so it never doubles back west and the two ends stay the furthest apart.
+ */
+function scatterLine(rng: Rng, count: number, radius: number): Pt[] {
+  const bends = 2 * Math.floor(Math.sqrt(count) / 4) + 1;
+  const amplitude = radius * 0.7;
+  const curve = (t: number): Pt => [
+    -radius + 2 * radius * t,
+    -amplitude * Math.cos(bends * Math.PI * t),
+  ];
+  // The curve sampled finely, with the distance along it to each sample.
+  const samples = 4000;
+  const along = [0];
+  for (let j = 1; j <= samples; j++) {
+    along.push(
+      along[j - 1] + dist(curve((j - 1) / samples), curve(j / samples)),
+    );
+  }
+  const length = along[samples];
+  let j = 0;
+  return Array.from({ length: count }, (_, i) => {
+    const wobble = i === 0 || i === count - 1 ? 0 : (rng() - 0.5) * 0.5;
+    const target = ((i + wobble) / (count - 1)) * length;
+    while (j < samples && along[j + 1] < target) j++;
+    const span = along[j + 1] - along[j];
+    const t = (j + (span > 0 ? (target - along[j]) / span : 0)) / samples;
+    return curve(Math.min(1, t));
+  });
+}
+
+/** Columns in a grid of `count` systems: as square as the count allows. */
+const gridColumns = (count: number) => Math.ceil(Math.sqrt(count));
+
+/**
+ * A square grid, row by row from the top left, with any short row last. Each
+ * system is nudged a little off its grid point so the map is not ruled.
+ */
+function scatterGrid(rng: Rng, count: number, radius: number): Pt[] {
+  const cols = gridColumns(count);
+  const rows = Math.ceil(count / cols);
+  const step = (radius * 1.6) / (cols - 1);
+  return Array.from({ length: count }, (_, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    return [
+      (col - (cols - 1) / 2) * step + (rng() - 0.5) * step * 0.2,
+      (row - (rows - 1) / 2) * step + (rng() - 0.5) * step * 0.2,
+    ];
+  });
+}
+
 /** Resolve a (possibly `random`) layout to a concrete one, seed-deterministic. */
 export function resolveLayout(
   layout: GenerateOptions["layout"],
   rng: Rng,
 ): GalaxyLayout {
   if (layout === "random") {
-    return pick(rng, ["scatter", "spiral", "clusters", "ring"] as const);
+    return pick(rng, RANDOM_LAYOUTS);
   }
-  if (layout === "spiral" || layout === "clusters" || layout === "ring") {
-    return layout;
+  if (layout !== "scatter" && GALAXY_LAYOUTS.includes(layout as GalaxyLayout)) {
+    return layout as GalaxyLayout;
   }
   // `realstars` never reaches here, since it bypasses the scatters entirely.
   // A land layout handed to a galaxy reads as the plain scatter.
@@ -315,8 +411,44 @@ function scatterFor(
       return scatterClusters(rng, count, radius);
     case "ring":
       return scatterRing(rng, count, radius);
+    case "loop":
+      return scatterLoop(rng, count, radius);
+    case "line":
+      return scatterLine(rng, count, radius);
+    case "grid":
+      return scatterGrid(rng, count, radius);
     default:
       return scatterDisc(rng, count, radius);
+  }
+}
+
+/**
+ * Lanes for a resolved layout. Loop, line and grid join each system to the
+ * ones beside it in the order their scatter made them. Every other layout
+ * joins nearest neighbours.
+ */
+function linksFor(layout: GalaxyLayout, pts: Pt[]): [number, number][] {
+  const n = pts.length;
+  const along = Array.from({ length: n - 1 }, (_, i): [number, number] => [
+    i,
+    i + 1,
+  ]);
+  switch (layout) {
+    case "loop":
+      return [...along, [0, n - 1]];
+    case "line":
+      return along;
+    case "grid": {
+      const cols = gridColumns(n);
+      const links: [number, number][] = [];
+      for (let i = 0; i < n; i++) {
+        if ((i + 1) % cols !== 0 && i + 1 < n) links.push([i, i + 1]);
+        if (i + cols < n) links.push([i, i + cols]);
+      }
+      return links;
+    }
+    default:
+      return buildLinks(pts);
   }
 }
 
@@ -547,7 +679,7 @@ export function generateGalaxy(
   const pts = source.map((s) => [s.pos[0], s.pos[1]] as Pt);
   const links = realStars
     ? buildRangeLinks(source, JUMP_RANGE_LY)
-    : buildLinks(pts);
+    : linksFor(layout, pts);
   return assembleGalaxy(
     opts,
     rng,

@@ -121,13 +121,17 @@ export type ChallengeFaction = Pick<FactionPreset, "name" | "color" | "side">;
  * layout as `scatter`, and a coilbox from before the land styles reads the
  * style as `galaxy`, so such a code builds a scatter galaxy there. The planet
  * field came the same way: a coilbox from before planets ignores it and builds
- * the Temperate map of the same seed.
+ * the Temperate map of the same seed. Loop, line and grid came later still,
+ * and a coilbox from before them builds a scatter galaxy from them too.
  */
 const LAYOUTS: readonly ChallengeLayout[] = [
   "scatter",
   "spiral",
   "clusters",
   "ring",
+  "loop",
+  "line",
+  "grid",
   ...LAND_LAYOUTS,
   "random",
   "realstars",

@@ -2,7 +2,11 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { decodeConquestChallenge, galaxyFromChallenge } from "./challenge";
-import { type GenerateOptions, generateGalaxy } from "./generate";
+import {
+  GALAXY_LAYOUTS,
+  type GenerateOptions,
+  generateGalaxy,
+} from "./generate";
 import type { GalaxyDoc } from "./model";
 import { conquestTitle } from "./rules";
 
@@ -74,6 +78,14 @@ const cases: { file: string; opts: GenerateOptions }[] = [
   },
 ];
 
+/** Layouts added after the challenge codes below were written, so no code
+ * names them. */
+const laterCases: { file: string; opts: GenerateOptions }[] = [
+  { file: "loop-24-seed1.txt", opts: { ...base, seed: 1, layout: "loop" } },
+  { file: "line-24-seed1.txt", opts: { ...base, seed: 1, layout: "line" } },
+  { file: "grid-24-seed1.txt", opts: { ...base, seed: 1, layout: "grid" } },
+];
+
 /**
  * One line per faction, system and lane. Text rather than JSON so the file is
  * outside the formatter's reach and stays byte-comparable, and so a failure
@@ -117,7 +129,7 @@ function render(doc: GalaxyDoc): string {
 }
 
 describe("conquest golden galaxies", () => {
-  for (const { file, opts } of cases) {
+  for (const { file, opts } of [...cases, ...laterCases]) {
     it(`${file} matches its checked-in galaxy`, () => {
       // `now` is fixed so the only thing that can move is the generation.
       const emitted = render(generateGalaxy(opts, "2026-01-01T00:00:00.000Z"));
@@ -185,12 +197,11 @@ describe("conquest golden galaxies", () => {
    * jump range. A layout added with no case here would go unchecked.
    */
   it("covers every layout the generator offers", () => {
-    const covered = new Set(cases.map(({ opts }) => opts.layout ?? "scatter"));
+    const covered = new Set(
+      [...cases, ...laterCases].map(({ opts }) => opts.layout ?? "scatter"),
+    );
     const offered: NonNullable<GenerateOptions["layout"]>[] = [
-      "scatter",
-      "spiral",
-      "clusters",
-      "ring",
+      ...GALAXY_LAYOUTS,
       "realstars",
     ];
     const missing = offered.filter((l) => !covered.has(l));

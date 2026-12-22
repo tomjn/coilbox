@@ -27727,6 +27727,12 @@ msgstr "Agrandie de {step}, maintenant {size}."
 msgid "Grid"
 msgstr "Grille"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Grid"
+msgstr "Grille"
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "Grid only"
@@ -32216,6 +32222,12 @@ msgstr "Citron vert"
 msgid "line"
 msgstr "ligne"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Line"
+msgstr "Ligne"
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -32876,6 +32888,12 @@ msgstr "Semble pouvoir basculer : le centre de gravité est à {distance} elmos
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
+msgid "Loop"
+msgstr "Boucle"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
 msgid "Loop"
 msgstr "Boucle"
 

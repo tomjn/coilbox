@@ -65,6 +65,43 @@ const RING: [number, number][] = Array.from({ length: 12 }, (_, i) => {
   ];
 });
 
+/** A ring of dots with the lane that joins them drawn round it. */
+const LOOP_POINTS: [number, number][] = Array.from({ length: 10 }, (_, i) => {
+  const turn = (i / 10) * Math.PI * 2;
+  return [
+    Math.round((20 + Math.cos(turn) * 13) * 10) / 10,
+    Math.round((20 + Math.sin(turn) * 13) * 10) / 10,
+  ];
+});
+
+/** A run of dots snaking from the bottom left to the top right. */
+const LINE_POINTS: [number, number][] = Array.from({ length: 13 }, (_, i) => {
+  const t = i / 12;
+  return [
+    Math.round((6 + t * 28) * 10) / 10,
+    Math.round((20 + 12 * Math.cos(3 * Math.PI * t)) * 10) / 10,
+  ];
+});
+
+/** Four by four dots. */
+const GRID_POINTS: [number, number][] = Array.from({ length: 16 }, (_, i) => [
+  8 + (i % 4) * 8,
+  8 + Math.floor(i / 4) * 8,
+]);
+
+/** Lanes drawn under the dots of the shapes whose lanes make the shape. */
+const lanes = (d: string) => (
+  <path
+    d={d}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="0.7"
+    opacity="0.6"
+  />
+);
+const pathThrough = (pts: readonly Point[]) =>
+  pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join("");
+
 /** The land shapes, as paths drawn in a 40 by 40 box. */
 const LAND = {
   continent:
@@ -93,6 +130,31 @@ const DRAWINGS: Record<
   spiral: { kind: "stars", points: SPIRAL, r: 1.4 },
   clusters: { kind: "stars", points: CLUSTERS, r: 1.6 },
   ring: { kind: "stars", points: RING, r: 1.8 },
+  loop: {
+    kind: "stars",
+    points: LOOP_POINTS,
+    r: 1.6,
+    extra: lanes(`${pathThrough(LOOP_POINTS)}Z`),
+  },
+  line: {
+    kind: "stars",
+    points: LINE_POINTS,
+    r: 1.6,
+    extra: lanes(pathThrough(LINE_POINTS)),
+  },
+  grid: {
+    kind: "stars",
+    points: GRID_POINTS,
+    r: 1.4,
+    extra: lanes(
+      [0, 1, 2, 3]
+        .flatMap((k) => [
+          pathThrough(GRID_POINTS.slice(k * 4, k * 4 + 4)),
+          pathThrough(GRID_POINTS.filter((_, i) => i % 4 === k)),
+        ])
+        .join(""),
+    ),
+  },
   // Sol in the middle, with a ring round it, and the near stars outside.
   realstars: {
     kind: "stars",

@@ -1,0 +1,56 @@
+id generated-1
+title Adhara
+description A procedurally generated conquest of 24 systems.
+game TG
+playerFaction player
+playable player,enemy-1,enemy-2
+faction player name="Fractured Order" color=#2f7dff aggression=0 side=
+faction enemy-1 name="Gilded Vanguard" color=#ff3524 aggression=0.4740019817370921 side=
+faction enemy-2 name="Hollow Imperium" color=#ffb300 aggression=0.30074145225808024 side=
+node node-0 name="Adhara" pos=-100,-70 owner=player kind=capital difficulty=1 map="Map 0" star=""
+node node-1 name="Sadr" pos=-85.6,-54.4 owner=player kind=normal difficulty=1 map="Map 1" star=""
+node node-2 name="Avior" pos=-80,-41.2 owner=neutral kind=normal difficulty=1 map="Map 0" star=""
+node node-3 name="Alphard" pos=-71.7,-16.3 owner=neutral kind=normal difficulty=1 map="Map 1" star=""
+node node-4 name="Achernar" pos=-64.2,8.1 owner=neutral kind=normal difficulty=1 map="Map 0" star=""
+node node-5 name="Phecda" pos=-58,27.9 owner=neutral kind=normal difficulty=2 map="Map 2" star=""
+node node-6 name="Acrux" pos=-53.5,40.8 owner=enemy-2 kind=normal difficulty=2 map="Map 3" star=""
+node node-7 name="Alnitak" pos=-43.1,62.7 owner=enemy-2 kind=capital difficulty=5 map="Map 11" star=""
+node node-8 name="Altair" pos=-25.6,65.4 owner=enemy-2 kind=normal difficulty=2 map="Map 2" star=""
+node node-9 name="Alnilam" pos=-16.9,50 owner=neutral kind=normal difficulty=2 map="Map 3" star=""
+node node-10 name="Spica" pos=-7.7,24.9 owner=neutral kind=normal difficulty=3 map="Map 4" star=""
+node node-11 name="Hamal" pos=-3.2,10.4 owner=neutral kind=normal difficulty=3 map="Map 5" star=""
+node node-12 name="Saiph" pos=3,-9.9 owner=neutral kind=normal difficulty=3 map="Map 6" star=""
+node node-13 name="Nunki" pos=8.2,-26.2 owner=neutral kind=normal difficulty=3 map="Map 4" star=""
+node node-14 name="Rasalhague" pos=16.2,-48.4 owner=neutral kind=normal difficulty=4 map="Map 8" star=""
+node node-15 name="Mizar" pos=25.4,-65.2 owner=neutral kind=normal difficulty=4 map="Map 7" star=""
+node node-16 name="Regulus" pos=41.7,-64.6 owner=neutral kind=normal difficulty=4 map="Map 8" star=""
+node node-17 name="Alkaid" pos=52.6,-43 owner=neutral kind=normal difficulty=4 map="Map 7" star=""
+node node-18 name="Menkar" pos=58.1,-27.5 owner=neutral kind=normal difficulty=4 map="Map 8" star=""
+node node-19 name="Shaula" pos=65.3,-4.4 owner=neutral kind=normal difficulty=5 map="Map 9" star=""
+node node-20 name="Gacrux" pos=72.6,19.3 owner=neutral kind=normal difficulty=5 map="Map 10" star=""
+node node-21 name="Denebola" pos=77.5,34.3 owner=neutral kind=normal difficulty=5 map="Map 11" star=""
+node node-22 name="Canopus" pos=84.8,52.7 owner=enemy-1 kind=normal difficulty=5 map="Map 9" star=""
+node node-23 name="Castor" pos=100,70 owner=enemy-1 kind=capital difficulty=5 map="Map 10" star=""
+link node-0 node-1
+link node-1 node-2
+link node-2 node-3
+link node-3 node-4
+link node-4 node-5
+link node-5 node-6
+link node-6 node-7
+link node-7 node-8
+link node-8 node-9
+link node-9 node-10
+link node-10 node-11
+link node-11 node-12
+link node-12 node-13
+link node-13 node-14
+link node-14 node-15
+link node-15 node-16
+link node-16 node-17
+link node-17 node-18
+link node-18 node-19
+link node-19 node-20
+link node-20 node-21
+link node-21 node-22
+link node-22 node-23

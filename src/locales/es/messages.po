@@ -27727,6 +27727,12 @@ msgstr "Creció {step}, ahora {size}."
 msgid "Grid"
 msgstr "Cuadrícula"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Grid"
+msgstr "Cuadrícula"
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "Grid only"
@@ -32216,6 +32222,12 @@ msgstr "Lima"
 msgid "line"
 msgstr "línea"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Line"
+msgstr "Línea"
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -32876,6 +32888,12 @@ msgstr "Parece que volcaría: el centro de gravedad está {distance} elmos fuera
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
+msgid "Loop"
+msgstr "Bucle"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
 msgid "Loop"
 msgstr "Bucle"
 

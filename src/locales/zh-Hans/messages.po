@@ -27727,6 +27727,12 @@ msgstr "已增大 {step}，当前 {size}。"
 msgid "Grid"
 msgstr "网格"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Grid"
+msgstr "网格"
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "Grid only"
@@ -32216,6 +32222,12 @@ msgstr "青柠"
 msgid "line"
 msgstr "线"
 
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Line"
+msgstr "直线"
+
 #: src/animation/pages/Bos2LuaPage.tsx
 #: src/animation/pages/LintProblems.tsx
 #: src/lego/pages/components/ScriptTab.tsx
@@ -32878,6 +32890,12 @@ msgstr "看起来会倾倒：重心在脚外 {distance} elmo 处。"
 #, fuzzy
 msgid "Loop"
 msgstr "循环"
+
+#: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
+msgctxt "map shape"
+msgid "Loop"
+msgstr "环路"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

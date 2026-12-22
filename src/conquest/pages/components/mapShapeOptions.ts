@@ -26,6 +26,9 @@ const LAYOUT_OPTIONS = [
   option("spiral", () => t`Spiral arms`),
   option("clusters", () => t`Clusters`),
   option("ring", () => t`Ring`),
+  option("loop", () => t({ message: "Loop", context: "map shape" })),
+  option("line", () => t({ message: "Line", context: "map shape" })),
+  option("grid", () => t({ message: "Grid", context: "map shape" })),
   option("realstars", () => t`Real stars (the solar neighbourhood)`),
 ];
 // Real stars are a galaxy and nothing else, and a disc and arms are a galaxy's
@@ -36,6 +39,9 @@ const PLAIN_LAYOUT_OPTIONS = [
   option("spiral", () => t`Spiral`),
   option("clusters", () => t`Clusters`),
   option("ring", () => t`Ring`),
+  option("loop", () => t({ message: "Loop", context: "map shape" })),
+  option("line", () => t({ message: "Line", context: "map shape" })),
+  option("grid", () => t({ message: "Grid", context: "map shape" })),
 ];
 // The land styles describe the land rather than how points are scattered.
 const LAND_LAYOUT_OPTIONS = [

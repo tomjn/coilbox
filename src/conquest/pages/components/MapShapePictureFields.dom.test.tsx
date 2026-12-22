@@ -162,6 +162,9 @@ describe("MapShapePictureFields: what each control offers", () => {
       "spiral",
       "clusters",
       "ring",
+      "loop",
+      "line",
+      "grid",
       "realstars",
     ]);
   });
