@@ -30484,6 +30484,11 @@ msgstr "它位于“模型”页面“生成”下的风格列表中。"
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "房间已锁定，所以你没有被移入。解锁后你就会加入。"
 
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It is no longer installed."
+msgstr "它已不再安装。"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "it is not an object"
@@ -30634,6 +30639,11 @@ msgstr "不是在这里制作的：这是引擎通过 Assimp 读取的格式之�
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "It will be public. Anyone can download it and see the players, the build orders and the totals."
 msgstr ""
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "It would not start: {reason}"
+msgstr "无法启动：{reason}"
 
 #: src/hub/games/factsSweep.ts
 #, fuzzy
@@ -31638,6 +31648,11 @@ msgstr "启动带靶标的沙盒"
 #, fuzzy
 msgid "Launch with it as start unit"
 msgstr "以它作为初始单位启动"
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Launchers"
+msgstr "启动器"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -42315,6 +42330,11 @@ msgstr "使用阵营"
 msgid "Play backdrop video"
 msgstr ""
 
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Beyond All Reason"
+msgstr "游玩 Beyond All Reason"
+
 #: src/campaign/pages/components/CutscenePlayer.tsx
 msgid "Play cutscene"
 msgstr ""
@@ -42396,6 +42416,11 @@ msgstr ""
 #, fuzzy
 msgid "Play your first recorded game."
 msgstr "游玩你的第一场有记录的游戏。"
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Play Zero-K"
+msgstr "游玩 Zero-K"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -51546,6 +51571,11 @@ msgstr "静音开始"
 #, fuzzy
 msgid "Start one, then drop parts into it. Browse what is available under Lego parts."
 msgstr "新建一个，然后把零件拖进去。在“Lego 零件”下浏览可用零件。"
+
+#: src/home/zones/Launchers.tsx
+#, fuzzy
+msgid "Start other games you have installed."
+msgstr "启动您已安装的其他游戏。"
 
 #: src/onboarding/Wizard.tsx
 msgid "Start playing"

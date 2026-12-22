@@ -98,6 +98,21 @@ export interface RootCandidate {
   valid: boolean;
 }
 
+/** A game's own launcher that coilbox can find and start. */
+export type Launcher = "bar" | "zerok";
+
+/** Which of those launchers are installed. */
+export const contentLaunchers = defineCommand<
+  undefined,
+  { launchers: Launcher[] }
+>("coilbox-content", "content_launchers");
+
+/** Start an installed launcher. Rejects, with a message to show, when it is gone or will not start. */
+export const contentLauncherStart = defineCommand<
+  { launcher: Launcher },
+  Record<string, never>
+>("coilbox-content", "content_launcher_start");
+
 /** Standard per-OS candidate locations with exists/valid flags (no scan). */
 export const contentCandidates = defineCommand<
   { includeZerok?: boolean } | undefined,

@@ -23,6 +23,7 @@ mod duplicates;
 mod engine;
 mod install3do;
 mod keybinds;
+mod launchers;
 mod metrics;
 mod model;
 mod path_validity;
@@ -764,6 +765,54 @@ fn standard_folder(portable_app_dir: Option<PathBuf>, os: Os, base: &BaseDirs) -
     }
 }
 
+/// `content_launchers` lists which of the BAR and Zero-K launchers are installed.
+/// Portable mode looks too: it keeps their content out, and this reads none.
+#[tauri::command]
+async fn content_launchers<R: Runtime>(app: AppHandle<R>) -> CliResult {
+    let found = tauri::async_runtime::spawn_blocking(move || {
+        launchers::installed(current_os(), &base_dirs(&app, true))
+    })
+    .await;
+    match found {
+        Ok(found) => CliResult::ok(json!({ "launchers": found })),
+        Err(e) => CliResult::err(format!("launcher search failed: {e}")),
+    }
+}
+
+/// `content_launcher_start` starts an installed launcher. It is looked for again
+/// first, because it may have been removed since the page listed it.
+#[tauri::command]
+async fn content_launcher_start<R: Runtime>(
+    app: AppHandle<R>,
+    launcher: launchers::Launcher,
+) -> CliResult {
+    let started = tauri::async_runtime::spawn_blocking(move || {
+        launchers::find(launcher, current_os(), &base_dirs(&app, true))
+            .ok_or_else(|| {
+                String::from(coilbox_ui_error::UiError::new(
+                    "content.launcher.not_installed",
+                    "It is no longer installed.",
+                ))
+            })
+            .and_then(|start| {
+                launchers::run(start).map_err(|e| {
+                    coilbox_ui_error::UiError::new(
+                        "content.launcher.did_not_start",
+                        format!("It would not start: {e}"),
+                    )
+                    .param("reason", e)
+                    .into()
+                })
+            })
+    })
+    .await;
+    match started {
+        Ok(Ok(())) => CliResult::ok(json!({})),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("launcher start failed: {e}")),
+    }
+}
+
 /// `content_candidates` — the standard per-OS locations, with exists/valid flags.
 /// Cheap: no engine discovery or counts. Deduped by canonical path.
 #[tauri::command]
@@ -1380,6 +1429,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("coilbox-content")
         .invoke_handler(tauri::generate_handler![
             content_candidates,
+            content_launchers,
+            content_launcher_start,
             content_state_load,
             content_rescan,
             content_scan_root,

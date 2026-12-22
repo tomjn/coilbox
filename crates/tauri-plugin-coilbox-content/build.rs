@@ -4,6 +4,8 @@
 // `coilbox-content:default`.
 const COMMANDS: &[&str] = &[
     "content_candidates",
+    "content_launchers",
+    "content_launcher_start",
     "content_state_load",
     "content_rescan",
     "content_scan_root",

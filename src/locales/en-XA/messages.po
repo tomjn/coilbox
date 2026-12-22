@@ -25337,6 +25337,10 @@ msgstr ""
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr ""
 
+#: src/i18n/uiError.ts
+msgid "It is no longer installed."
+msgstr ""
+
 #: src/lego/connectors.ts
 msgid "it is not an object"
 msgstr ""
@@ -25458,6 +25462,10 @@ msgstr ""
 
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "It will be public. Anyone can download it and see the players, the build orders and the totals."
+msgstr ""
+
+#: src/i18n/uiError.ts
+msgid "It would not start: {reason}"
 msgstr ""
 
 #: src/hub/games/factsSweep.ts
@@ -26287,6 +26295,10 @@ msgstr ""
 
 #: src/lego/pages/components/TestDrawer.tsx
 msgid "Launch with it as start unit"
+msgstr ""
+
+#: src/home/zones/Launchers.tsx
+msgid "Launchers"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -35151,6 +35163,10 @@ msgstr ""
 msgid "Play backdrop video"
 msgstr ""
 
+#: src/home/zones/Launchers.tsx
+msgid "Play Beyond All Reason"
+msgstr ""
+
 #: src/campaign/pages/components/CutscenePlayer.tsx
 msgid "Play cutscene"
 msgstr ""
@@ -35217,6 +35233,10 @@ msgstr ""
 
 #: src/content/achievements.ts
 msgid "Play your first recorded game."
+msgstr ""
+
+#: src/home/zones/Launchers.tsx
+msgid "Play Zero-K"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
@@ -42848,6 +42868,10 @@ msgstr ""
 
 #: src/lego/pages/ProjectsPage.tsx
 msgid "Start one, then drop parts into it. Browse what is available under Lego parts."
+msgstr ""
+
+#: src/home/zones/Launchers.tsx
+msgid "Start other games you have installed."
 msgstr ""
 
 #: src/onboarding/Wizard.tsx

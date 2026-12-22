@@ -168,6 +168,12 @@ const MESSAGES: Record<string, (params: Params) => MessageDescriptor> = {
   "downloads.pack.not_a_pack": () =>
     msg`That address did not return a setup pack.`,
 
+  "content.launcher.not_installed": () => msg`It is no longer installed.`,
+  "content.launcher.did_not_start": (params) => {
+    const reason = params.reason ?? "";
+    return msg`It would not start: ${reason}`;
+  },
+
   "content.hub_track.unreachable": () =>
     msg`Could not reach the hub. Try again in a moment.`,
   "content.hub_track.bad_answer": () =>
