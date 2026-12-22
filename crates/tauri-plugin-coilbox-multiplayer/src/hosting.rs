@@ -265,8 +265,8 @@ async fn open_battle(
 /// channel is a pipe a test can read, and it is the whole of the decision issue
 /// #2058 is about.
 ///
-/// `patience` is a parameter for the same reason [`turn::credentials`] takes
-/// one: the caller owns the budget and the tests own the clock.
+/// `patience` is a parameter for the same reason [`crate::turn::credentials`]
+/// takes one: the caller owns the budget and the tests own the clock.
 async fn advertise(
     registry: &Registry,
     server_key: &str,

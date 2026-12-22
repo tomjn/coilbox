@@ -41,7 +41,7 @@
 //! So every way of not getting a battle stops the agent it started. There are
 //! two halves to that and they are in different places because they know
 //! different things. Here, [`waiting_on`] covers the allocation never opening.
-//! Above, `open_battle` covers the lobby refusing the battle after the
+//! In `hosting.rs`, `open_battle` covers the lobby refusing the battle after the
 //! allocation is up, using [`confirmed`] to hear the answer.
 //!
 //! Both are safe for the same reason, which is worth being precise about

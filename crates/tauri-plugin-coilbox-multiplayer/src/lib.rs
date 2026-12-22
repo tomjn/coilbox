@@ -7,7 +7,8 @@
 //!
 //! Modules: [`coilbox_lobby_tls`] establishes the (optionally TLS-upgraded) stream; [`conn`] owns
 //! the per-connection event loop and the [`Registry`] of live connections. This
-//! file has the commands every protocol answers, which choose between them.
+//! file has the commands that connect, and most of the ones for chat, friends and
+//! the battle room, which choose between the protocols.
 
 mod admin_command;
 /// The battle we are in, turned into what the engine is launched with.
@@ -1688,8 +1689,8 @@ fn mp_set_battle_status(
 
 /// `mp_zerok_open_battle`, Zero-K only: ask the server to open a room for us.
 ///
-/// The Zero-K counterpart of [`mp_open_battle`], and a different thing under the
-/// same word. Opening a battle on TASServer makes this machine the host, so the
+/// The Zero-K counterpart of [`hosting::mp_open_battle`], and a different thing
+/// under the same word. Opening a battle on TASServer makes this machine the host, so the
 /// line carries a port, a NAT mode and the hashes joiners check themselves
 /// against. Zero-K's server runs every match itself, so none of those exist and
 /// what is left is what the room is: a title, a map, a size, a mode and an

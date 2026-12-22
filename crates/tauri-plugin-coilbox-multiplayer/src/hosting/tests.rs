@@ -91,7 +91,7 @@ fn quitting_with_nothing_managed_is_not_a_panic() {
 /// The engine's port on a relayed host, which the lobby knows nothing about.
 pub(crate) const RELAYED_ENGINE_PORT: u16 = 8452;
 
-/// A relay carrying that battle, with a control channel that goes nowhere.
+/// A relay carrying a battle, with a control channel that goes nowhere.
 pub(crate) fn a_relay() -> relay_host::RelayHost {
     a_relay_writing_to(Vec::new())
 }
