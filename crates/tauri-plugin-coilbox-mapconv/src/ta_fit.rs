@@ -51,6 +51,37 @@ impl Axis {
             } as usize
     }
 
+    /// The new place of the TA place `at`, or nothing when it falls outside
+    /// the new side.
+    pub fn place(&self, at: f64) -> Option<f64> {
+        let placed = at + self.offset as f64;
+        (0.0..self.size as f64).contains(&placed).then_some(placed)
+    }
+
+    /// The places in padded or mirrored ground that show the TA place `at`
+    /// again, not counting its own.
+    // The trees of #6439 are copied into mirrored ground.
+    #[allow(dead_code)]
+    pub fn mirrored(&self, at: f64) -> Vec<f64> {
+        let (first, end) = (self.first as f64, self.end as f64);
+        if !(first..end).contains(&at) {
+            return Vec::new();
+        }
+        let length = end - first;
+        let start = first + self.offset as f64;
+        let size = self.size as f64;
+        // Only a made up map is small enough to be mirrored more than once.
+        let times = (size / (2.0 * length)) as i32 + 2;
+        (-times..=times)
+            .flat_map(|turn| {
+                let line = start + 2.0 * length * f64::from(turn);
+                [line + (at - first), line - (at - first)]
+            })
+            .filter(|place| (0.0..size).contains(place))
+            .filter(|place| !(start..start + length).contains(place))
+            .collect()
+    }
+
     /// The same for a height sample. Samples are on the lines between cells, so
     /// they mirror about a line and not between two pixels.
     pub fn sample(&self, at: usize, spacing: usize) -> usize {
@@ -216,6 +247,31 @@ mod tests {
                         assert_eq!(side.size % STEP, 0, "{length} {north}");
                         assert_eq!(side.offset % 16, 0, "{length} {north}");
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_new_place_shows_the_pixel_it_came_from() {
+        for length in [512, 1024 + 512, 2560, 3072 + 160] {
+            for north in [0, 64] {
+                for choice in [Fit::Crop, Fit::Pad] {
+                    let Some(fitted) = fit(length, length, north, choice) else {
+                        continue;
+                    };
+                    let side = fitted.down;
+                    // Every new pixel of the kept or mirrored ground is found,
+                    // and shows the pixel that was asked about.
+                    let mut found = vec![false; side.size];
+                    for pixel in side.first..side.end {
+                        let at = pixel as f64 + 0.5;
+                        for place in side.place(at).into_iter().chain(side.mirrored(at)) {
+                            assert_eq!(side.pixel(place as usize), pixel, "{length} {north}");
+                            found[place as usize] = true;
+                        }
+                    }
+                    assert!(found.iter().all(|&shown| shown), "{length} {north}");
                 }
             }
         }

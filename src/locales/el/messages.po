@@ -1095,6 +1095,11 @@ msgstr "{0, plural, one {# σημείο έχει μέταλλο πιο μακρ�
 msgid "{0, plural, one {# start from {matchesWithStart}.} other {# starts from {matchesWithStart}.}}"
 msgstr "{0, plural, one {# εκκίνηση από {matchesWithStart}.} other {# εκκινήσεις από {matchesWithStart}.}}"
 
+#. placeholder {0}: made.dropped
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# start, metal spot or vent was outside the map and was left out.} other {# starts, metal spots and vents were outside the map and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: tracks.length
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 #, fuzzy
@@ -20759,6 +20764,10 @@ msgstr "Δεν ήταν δυνατή η επανασύνδεση στο παιχ
 #, fuzzy
 msgid "Couldn't save preset"
 msgstr "Δεν ήταν δυνατή η αποθήκευση της προρρύθμισης"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't save the map's metal spots and vents."
+msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx

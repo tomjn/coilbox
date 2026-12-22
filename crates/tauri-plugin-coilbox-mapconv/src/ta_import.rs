@@ -1,6 +1,7 @@
 //! Starts a mapping project from a map in the player's copy of Total
 //! Annihilation (#6437): lists the maps of a game folder, and writes a chosen
-//! one's corrected ground as `texture.png` and `heightmap.png`.
+//! one's corrected ground as `texture.png` and `heightmap.png`, with the metal
+//! and type maps that [`ta_place`] makes of what the map holds (#6438).
 
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
@@ -8,10 +9,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
 use coilbox_ta::{CorrectedGround, Game, GroundOptions, Install, Map, MapSummary, Palette};
+use coilbox_tdf::Document;
 use serde::Serialize;
 
 use crate::project::{new_project_folder, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
+use crate::ta_place::{self, Point, Spot, Weather};
 
 /// The widest or longest map coilbox makes, in map size units.
 const MAX_UNITS: u32 = 32;
@@ -84,6 +87,18 @@ pub struct Imported {
     pub offset_z: i32,
     pub min_height: i32,
     pub max_height: i32,
+    /// The start positions, in team order, in elmos of this map.
+    pub starts: Vec<Point>,
+    pub spots: Vec<Spot>,
+    pub vents: Vec<Point>,
+    #[serde(flatten)]
+    pub weather: Weather,
+    /// The metal map of ground that has metal all over, instead of spots.
+    pub metalmap: Option<PathBuf>,
+    /// The terrain type map, with type 1 over the void, where the map has any.
+    pub typemap: Option<PathBuf>,
+    /// Starts, deposits and vents the crop left outside the map.
+    pub dropped: usize,
     /// From the map's `.ota`, where it has one.
     pub name: Option<String>,
     pub description: Option<String>,
@@ -97,12 +112,15 @@ struct Details {
     players: Option<String>,
 }
 
-fn details(install: &Install, map: &str) -> Details {
+/// The map's `.ota`, where it has one that reads.
+fn ota(install: &Install, map: &str) -> Option<Document> {
     let ota = format!("{}.ota", &map[..map.len() - ".tnt".len()]);
-    let Ok(Some(bytes)) = install.read(&ota) else {
-        return Details::default();
-    };
-    let Ok(document) = coilbox_tdf::parse(&coilbox_tdf::decode(&bytes).0) else {
+    let bytes = install.read(&ota).ok()??;
+    coilbox_tdf::parse(&coilbox_tdf::decode(&bytes).0).ok()
+}
+
+fn details(ota: Option<&Document>) -> Details {
+    let Some(document) = ota else {
         return Details::default();
     };
     let value = |key| {
@@ -203,7 +221,7 @@ fn listed(
     cache: Option<&Path>,
 ) -> Result<Listed, String> {
     let summary = MapSummary::read(&read(install, path)?).map_err(|e| format!("{path}: {e}"))?;
-    let details = details(install, path);
+    let details = details(ota(install, path).as_ref());
     let (width, height) = (summary.width / 2 * TILE, summary.height / 2 * TILE);
     // The north strip moves the offset and not the size, so it is not needed.
     let size = |choice| ta_fit::fit(width, height, 0, choice).map(|fitted| fitted.units());
@@ -307,18 +325,28 @@ pub fn import(
     let mut ground = CorrectedGround::new(&read_map, &files, GroundOptions::default())
         .map_err(|e| format!("{map}: {e}"))?;
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
-    let details = details(&install, map);
+    let ota = ota(&install, map);
+    let defs = ta_place::feature_defs(&install)?;
+    let places = ta_place::places(&read_map, &defs, ota.as_ref(), &fitted);
+    let details = details(ota.as_ref());
     at(Stage::Read, 1.0);
 
-    let (texture, heightmap, folder) = in_new_folder(parent, name, |folder| {
+    let (texture, heightmap, metalmap, typemap, folder) = in_new_folder(parent, name, |folder| {
         let texture = folder.join("texture.png");
         write_texture(&texture, &mut ground, &fitted, &|done| {
             at(Stage::Ground, done)
         })?;
         let heightmap = folder.join("heightmap.png");
         write_heightmap(&heightmap, &ground, &fitted)?;
+        let cells = |file: &str, bytes: Option<&Vec<u8>>| {
+            bytes
+                .map(|bytes| write_cells(&folder.join(file), &fitted, bytes))
+                .transpose()
+        };
+        let metalmap = cells("metalmap.png", places.metal_map.as_ref())?;
+        let typemap = cells("typemap.png", places.type_map.as_ref())?;
         at(Stage::Ground, 1.0);
-        Ok((texture, heightmap, folder.to_path_buf()))
+        Ok((texture, heightmap, metalmap, typemap, folder.to_path_buf()))
     })?;
 
     let (units_across, units_down) = fitted.units();
@@ -333,6 +361,13 @@ pub fn import(
         offset_z: fitted.down.offset as i32,
         min_height: -sea,
         max_height: 255 - sea,
+        starts: places.starts,
+        spots: places.spots,
+        vents: places.vents,
+        weather: places.weather,
+        metalmap,
+        typemap,
+        dropped: places.dropped,
         name: details.name,
         description: details.description,
     })
@@ -430,6 +465,23 @@ fn write_heightmap(path: &Path, ground: &CorrectedGround, fitted: &Fitted) -> Re
             Ok(())
         },
     )
+}
+
+/// Writes a grey picture of one byte for each 16 pixels of the ground, and
+/// answers where.
+fn write_cells(path: &Path, fitted: &Fitted, bytes: &[u8]) -> Result<PathBuf, String> {
+    let (width, height) = (fitted.across.size / 16, fitted.down.size / 16);
+    write_png(
+        path,
+        (width as u32, height as u32),
+        png::ColorType::Grayscale,
+        png::BitDepth::Eight,
+        |y, row| {
+            row.copy_from_slice(&bytes[y as usize * width..][..width]);
+            Ok(())
+        },
+    )?;
+    Ok(path.to_path_buf())
 }
 
 #[cfg(test)]
@@ -652,6 +704,9 @@ mod tests {
             listing.unread,
             listing.reason
         );
+        for m in &listing.maps {
+            println!("THUMB|{}|{:?}", file_stem(&m.path), m.thumb);
+        }
         let too_large = |m: &&Listed| m.pad.0 > MAX_UNITS || m.pad.1 > MAX_UNITS;
         for map in listing.maps.iter().filter(too_large) {
             println!("too large: {} {:?} {:?}", map.name, map.crop, map.pad);
@@ -666,6 +721,7 @@ mod tests {
             ("lava highground", Fit::Pad),
             ("coast to coast", Fit::Pad),
             ("coast to coast", Fit::Crop),
+            ("ac21", Fit::Pad),
             (file_stem(&largest.path), Fit::Pad),
         ] {
             let map = format!("maps/{stem}.tnt");
@@ -684,6 +740,18 @@ mod tests {
                 made.description,
                 started.elapsed()
             );
+            println!(
+                "  {} starts, {} spots, {} vents, {:?}, metal map {}, type map {}, {} dropped",
+                made.starts.len(),
+                made.spots.len(),
+                made.vents.len(),
+                made.weather,
+                made.metalmap.is_some(),
+                made.typemap.is_some(),
+                made.dropped
+            );
+            let json = serde_json::to_string(&made).unwrap();
+            std::fs::write(out.join(format!("{name}.json")), json).unwrap();
         }
     }
 }
