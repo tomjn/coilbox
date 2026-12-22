@@ -144,7 +144,8 @@ fn a_reopened_coilbox_finds_the_running_sidecar_rather_than_starting_a_second() 
 /// is four of the sidecar's own looks, sized for a machine playing a game, and a
 /// machine busy building something spent it before the sidecar had been given its
 /// turn (issue #2956). What these tests ask is whether the sidecar acts on the
-/// note at all.
+/// note at all. That the budget covers the sidecar's own intervals is checked
+/// where those are set, beside `LOOK_EVERY` in `coilbox-relay-agent`.
 fn eventually(done: impl Fn() -> bool) -> bool {
     let deadline = Instant::now() + PATIENCE;
     while !done() {
@@ -214,22 +215,28 @@ fn asking_a_sidecar_that_is_carrying_a_game_does_not_end_it() {
     // interface, so loopback reaches the port it reported.
     let player = UdpSocket::bind("127.0.0.1:0").expect("a free loopback port");
     let relay = std::net::SocketAddr::from(([127, 0, 0, 1], addr.port()));
-    player
-        .send_to(b"a datagram from a player", relay)
-        .expect("the relay is bound");
-    // Given the sidecar a moment to read it, on its own interval, so the note
-    // below cannot land first.
-    std::thread::sleep(coilbox_relay_protocol::NOTE_LOOKED_FOR_EVERY);
+    // Until the sidecar says it has carried something, because a note it read
+    // before it had heard a player would rightly end it.
+    assert!(
+        eventually(|| {
+            player
+                .send_to(b"a datagram from a player", relay)
+                .expect("the relay is bound");
+            coilbox_relay_protocol::carrying_now(&run_file, pid).is_some_and(|bytes| bytes > 0)
+        }),
+        "the sidecar never said it was carrying the player's traffic"
+    );
 
-    drop(agent);
     relay_sidecar::leave_a_stop_note(&run_file, pid).expect("a writable temp dir");
     // Checked before the wait as well as after it. Without this the test would
     // pass on a note that was never written, since a note that does not exist
-    // reads as one that has been taken.
+    // reads as one that has been taken. And checked while coilbox still holds the
+    // pipe, because the sidecar takes no notes until that has gone.
     assert!(
         !relay_sidecar::note_was_taken(&run_file),
         "there has to be a note outstanding, or the rest of this proves nothing"
     );
+    drop(agent);
 
     assert!(
         eventually(|| relay_sidecar::note_was_taken(&run_file)),
