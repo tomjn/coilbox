@@ -14,6 +14,7 @@ mod infolog;
 mod launch;
 mod launch_settings;
 pub mod oa;
+mod oa_folder;
 mod oa_launch;
 mod requests;
 mod saves;
@@ -1088,6 +1089,18 @@ async fn play_oa_maps(path: String) -> CliResult {
     }
 }
 
+/// `play_oa_game_folder` answers the Total Annihilation folder Open
+/// Annihilation is set to use (#6437), as `{ folder }`, or `{ folder: null }`
+/// when it records none that is there.
+#[tauri::command]
+async fn play_oa_game_folder() -> CliResult {
+    let found = tauri::async_runtime::spawn_blocking(oa_folder::game_folder).await;
+    match found {
+        Ok(folder) => CliResult::ok(json!({ "folder": folder })),
+        Err(e) => CliResult::err(format!("Open Annihilation folder lookup failed: {e}")),
+    }
+}
+
 /// Build the plugin. Registered as `"coilbox-play"` (crate name minus the
 /// `tauri-plugin-` prefix); the frontend invokes `plugin:coilbox-play|<cmd>`.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
@@ -1126,6 +1139,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             play_oa_find,
             play_oa_check,
             play_oa_maps,
+            play_oa_game_folder,
             oa_launch::play_oa_launch,
             oa_launch::play_oa_cancel,
             oa_launch::play_oa_status,

@@ -25,6 +25,7 @@ permissions = [
   "allow-play-oa-find",
   "allow-play-oa-check",
   "allow-play-oa-maps",
+  "allow-play-oa-game-folder",
   "allow-play-oa-launch",
   "allow-play-oa-cancel",
   "allow-play-oa-status",

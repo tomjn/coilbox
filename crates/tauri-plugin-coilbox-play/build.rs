@@ -25,6 +25,7 @@ const COMMANDS: &[&str] = &[
     "play_oa_find",
     "play_oa_check",
     "play_oa_maps",
+    "play_oa_game_folder",
     "play_oa_launch",
     "play_oa_cancel",
     "play_oa_status",
