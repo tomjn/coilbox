@@ -771,6 +771,15 @@ export interface TaImported {
   metalmap: string | null;
   /** The terrain type map, with type 1 over the void, where there is any. */
   typemap: string | null;
+  /**
+   * The water the art had, taken out of it unless it is lava. `colour` is its
+   * average, from 0 to 255. Null where nothing is under the sea level.
+   */
+  water: {
+    colour: [number, number, number];
+    lava: boolean;
+    damage: number | null;
+  } | null;
   /** Starts, deposits and vents the crop left outside the map. */
   dropped: number;
 }

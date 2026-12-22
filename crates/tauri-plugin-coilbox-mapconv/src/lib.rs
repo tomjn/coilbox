@@ -34,6 +34,7 @@ mod start_boxes;
 mod ta_fit;
 mod ta_import;
 mod ta_place;
+mod ta_water;
 mod vent_mark;
 
 use base64::Engine as _;

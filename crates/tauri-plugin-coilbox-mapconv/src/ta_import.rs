@@ -1,7 +1,9 @@
 //! Starts a mapping project from a map in the player's copy of Total
 //! Annihilation (#6437): lists the maps of a game folder, and writes a chosen
 //! one's corrected ground as `texture.png` and `heightmap.png`, with the metal
-//! and type maps that [`ta_place`] makes of what the map holds (#6438).
+//! and type maps that [`ta_place`] makes of what the map holds (#6438). The
+//! water painted into the art, other than lava, is taken out by [`ta_water`]
+//! (#6440).
 
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
@@ -15,6 +17,7 @@ use serde::Serialize;
 use crate::project::{new_project_folder, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_place::{self, Point, Spot, Weather};
+use crate::ta_water::{Sea, Water};
 
 /// The widest or longest map coilbox makes, in map size units.
 const MAX_UNITS: u32 = 32;
@@ -97,6 +100,8 @@ pub struct Imported {
     pub metalmap: Option<PathBuf>,
     /// The terrain type map, with type 1 over the void, where the map has any.
     pub typemap: Option<PathBuf>,
+    /// `None` for a map with nothing under the sea level.
+    pub water: Option<Water>,
     /// Starts, deposits and vents the crop left outside the map.
     pub dropped: usize,
     /// From the map's `.ota`, where it has one.
@@ -329,11 +334,12 @@ pub fn import(
     let defs = ta_place::feature_defs(&install)?;
     let places = ta_place::places(&read_map, &defs, ota.as_ref(), &fitted);
     let details = details(ota.as_ref());
+    let mut sea = Sea::new(read_map.sea_level.min(255), ota.as_ref());
     at(Stage::Read, 1.0);
 
     let (texture, heightmap, metalmap, typemap, folder) = in_new_folder(parent, name, |folder| {
         let texture = folder.join("texture.png");
-        write_texture(&texture, &mut ground, &fitted, &|done| {
+        write_texture(&texture, &mut ground, &fitted, &mut sea, &|done| {
             at(Stage::Ground, done)
         })?;
         let heightmap = folder.join("heightmap.png");
@@ -350,7 +356,7 @@ pub fn import(
     })?;
 
     let (units_across, units_down) = fitted.units();
-    let sea = read_map.sea_level.min(255) as i32;
+    let level = read_map.sea_level.min(255) as i32;
     Ok(Imported {
         folder,
         texture,
@@ -359,14 +365,15 @@ pub fn import(
         height: units_down,
         offset_x: fitted.across.offset as i32,
         offset_z: fitted.down.offset as i32,
-        min_height: -sea,
-        max_height: 255 - sea,
+        min_height: -level,
+        max_height: 255 - level,
         starts: places.starts,
         spots: places.spots,
         vents: places.vents,
         weather: places.weather,
         metalmap,
         typemap,
+        water: sea.water(),
         dropped: places.dropped,
         name: details.name,
         description: details.description,
@@ -405,6 +412,7 @@ fn write_texture(
     path: &Path,
     ground: &mut CorrectedGround,
     fitted: &Fitted,
+    sea: &mut Sea,
     progress: &dyn Fn(f64),
 ) -> Result<(), String> {
     let (width, height) = (fitted.across.size, fitted.down.size);
@@ -430,9 +438,11 @@ fn write_texture(
                     .rows(first..end, &mut band)
                     .map_err(|e| e.to_string())?;
             }
-            let source = &band[(fitted.down.pixel(y as usize) - first) * source_stride..];
+            let z = fitted.down.pixel(y as usize);
+            let source = &band[(z - first) * source_stride..];
             for (pixel, &from) in row.as_chunks_mut::<3>().0.iter_mut().zip(&columns) {
                 pixel.copy_from_slice(&source[from..from + 3]);
+                sea.take(ground.height_at((from / 3) as f32, z as f32), pixel);
             }
             Ok(())
         },
@@ -651,7 +661,7 @@ mod tests {
     #[test]
     fn a_cropped_map_is_moved_back_by_its_offset() {
         let dir = temp_dir("crop");
-        put(&dir, "maps/flat.tnt", tnt(40, |_, _| 0));
+        put(&dir, "maps/flat.tnt", drained(tnt(40, |_, _| 0)));
         let made = run(&dir, "maps/flat.tnt", Fit::Crop).unwrap();
         assert_eq!((made.width, made.height), (2, 2));
         // 256px over: 32 hidden across and 128 down, and the rest from both ends.
@@ -683,6 +693,115 @@ mod tests {
         });
         assert_eq!(failed, Err("disk full".to_string()));
         assert!(!dir.join("Made").exists());
+    }
+
+    /// `tnt` with the sea level changed to none.
+    fn drained(mut tnt: Vec<u8>) -> Vec<u8> {
+        tnt[36..40].copy_from_slice(&0u32.to_le_bytes());
+        tnt
+    }
+
+    fn texture(made: &Imported) -> image::RgbImage {
+        image::open(&made.texture).unwrap().into_rgb8()
+    }
+
+    /// Imports `map` as a map named `name`, with its `.ota` header `ota`.
+    fn with_ota(dir: &Path, name: &str, map: &[u8], ota: &str) -> Imported {
+        put(dir, &format!("maps/{name}.tnt"), map);
+        put(
+            dir,
+            &format!("maps/{name}.ota"),
+            format!("[GlobalHeader]\n{{\n{ota}\n}}\n"),
+        );
+        let map = format!("maps/{name}.tnt");
+        import(dir, name, &dir.join("game"), &map, Fit::Pad, &|_| {}).unwrap()
+    }
+
+    #[test]
+    fn the_water_is_the_average_of_the_art_that_was_under_it() {
+        let dir = temp_dir("water");
+        let flat = tnt(40, |_, _| 0);
+        let dry = with_ota(&dir, "dry", &drained(flat.clone()), "");
+        let wet = with_ota(&dir, "wet", &flat, "planet=Red Planet;");
+        assert_eq!(dry.water, None);
+        let art = texture(&dry);
+        let sum: u64 = art.pixels().map(|p| u64::from(p.0[0])).sum();
+        let count = u64::from(art.width()) * u64::from(art.height());
+        let mean = ((sum + count / 2) / count) as u8;
+        let water = wet.water.clone().unwrap();
+        assert_eq!(water.colour, [mean; 3]);
+        assert_eq!((water.lava, water.damage), (false, None));
+        // Deep water is all bed: the colour of Mars, at half its brightness.
+        assert_eq!(texture(&wet).get_pixel(900, 900).0, [66, 39, 27]);
+    }
+
+    #[test]
+    fn no_pixel_above_the_sea_level_changes() {
+        let dir = temp_dir("shore");
+        // The east half is a hill.
+        let hill = tnt(40, |x, _| if x < 40 { 0 } else { 200 });
+        let dry = with_ota(&dir, "dry", &drained(hill.clone()), "");
+        let wet = with_ota(&dir, "wet", &hill, "");
+        let heights = image::open(&wet.heightmap).unwrap().into_luma16();
+        let (before, after) = (texture(&dry), texture(&wet));
+        let (mut above, mut changed) = (0, 0);
+        for (x, z, height) in heights.enumerate_pixels() {
+            let (x, z) = (x * 8, z * 8);
+            if x >= before.width() || z >= before.height() {
+                continue;
+            }
+            if u32::from(height.0[0]) > SEA * 257 {
+                above += 1;
+                assert_eq!(before.get_pixel(x, z), after.get_pixel(x, z), "{x} {z}");
+            } else if before.get_pixel(x, z) != after.get_pixel(x, z) {
+                changed += 1;
+            }
+        }
+        assert!(above > 1000 && changed > 1000, "{above} {changed}");
+    }
+
+    #[test]
+    fn a_lava_map_hurts_and_an_acid_one_by_what_its_ota_says() {
+        let dir = temp_dir("lava");
+        let flat = tnt(40, |_, _| 0);
+        let damage = |name, ota| {
+            let water = with_ota(&dir, name, &flat, ota).water.unwrap();
+            (water.lava, water.damage)
+        };
+        assert_eq!(damage("core", "lavaworld=1;"), (true, Some(100.0)));
+        assert_eq!(
+            damage("arm", "lavaworld=1;\nwaterdoesdamage=0;\nwaterdamage=40;"),
+            (true, Some(40.0))
+        );
+        assert_eq!(
+            damage("acid", "waterdoesdamage=1;\nwaterdamage=6;"),
+            (false, Some(6.0))
+        );
+        // TA's editor writes an amount into maps whose water is harmless.
+        assert_eq!(
+            damage("sea", "waterdoesdamage=0;\nwaterdamage=100;"),
+            (false, None)
+        );
+    }
+
+    #[test]
+    fn lava_keeps_the_art_it_was_painted_with() {
+        let dir = temp_dir("molten");
+        let flat = tnt(40, |_, _| 0);
+        let dry = with_ota(&dir, "dry", &drained(flat.clone()), "");
+        let lava = with_ota(&dir, "lava", &flat, "lavaworld=1;");
+        assert!(lava.water.is_some());
+        assert_eq!(texture(&lava), texture(&dry));
+    }
+
+    #[test]
+    fn a_map_with_nothing_under_the_sea_keeps_its_art() {
+        let dir = temp_dir("above");
+        let high = tnt(40, |_, _| 200);
+        let drained = with_ota(&dir, "dry", &drained(high.clone()), "");
+        let made = with_ota(&dir, "high", &high, "lavaworld=1;");
+        assert_eq!(made.water, None);
+        assert_eq!(texture(&made), texture(&drained));
     }
 
     /// Lists a real install and imports two of its maps, one that needs no
@@ -722,6 +841,8 @@ mod tests {
             ("coast to coast", Fit::Pad),
             ("coast to coast", Fit::Crop),
             ("ac21", Fit::Pad),
+            ("evad river confluence", Fit::Pad),
+            ("gods of war", Fit::Pad),
             (file_stem(&largest.path), Fit::Pad),
         ] {
             let map = format!("maps/{stem}.tnt");
@@ -750,6 +871,7 @@ mod tests {
                 made.typemap.is_some(),
                 made.dropped
             );
+            println!("  {:?}", made.water);
             let json = serde_json::to_string(&made).unwrap();
             std::fs::write(out.join(format!("{name}.json")), json).unwrap();
         }

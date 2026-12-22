@@ -23,6 +23,44 @@ const SPOT_MAX_METAL = "1";
  */
 const GROUND_MAX_METAL = "0.1";
 
+/**
+ * TA painted its light and shadow into the art, from the west. So the engine's
+ * sun comes from there too, and shades the ground much less than it would by
+ * default, or a slope is lit twice. Not yet checked in the engine.
+ */
+const LIGHT: Partial<MapinfoDraft> = {
+  sunDir: ["-1", "1", "0"],
+  groundAmbientColor: "#d9d9d9",
+  groundDiffuseColor: "#595959",
+  groundShadowDensity: "0.3",
+};
+
+const hex = (colour: number[]) =>
+  `#${colour.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
+
+/**
+ * The engine's water over a map's sea bed. Under water the engine multiplies the
+ * ground by `baseColor`, less `absorb` for each elmo of depth and never below
+ * `minColor`. All three are black by default, which would hide the bed. Lava's
+ * art is left in the ground, so it is not tinted or darkened, and the surface
+ * over it is thin enough to show it.
+ */
+function water({ colour, lava, damage }: NonNullable<TaImported["water"]>) {
+  const absorb = lava ? "0" : "0.004";
+  const info: Partial<MapinfoDraft> = {
+    waterSurfaceColor: hex(colour),
+    waterPlaneColor: hex(colour),
+    waterBaseColor: lava
+      ? "#ffffff"
+      : hex(colour.map((part) => 255 + (part - 255) * 0.4)),
+    waterMinColor: lava ? "#ffffff" : hex(colour.map((part) => part * 0.5)),
+    waterAbsorb: [absorb, absorb, absorb],
+  };
+  if (lava) info.waterSurfaceAlpha = "0.2";
+  if (damage !== null) info.waterDamage = String(damage);
+  return info;
+}
+
 /** The metal spots and vents of an imported map, or null when it has neither. */
 export function taMapDoc(made: TaImported): MapDoc | null {
   if (made.spots.length === 0 && made.vents.length === 0) return null;
@@ -35,7 +73,10 @@ export function taMapDoc(made: TaImported): MapDoc | null {
 
 /** What the map's own files say, as the map info starts with it. */
 export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
-  const info: Partial<MapinfoDraft> = {};
+  const info: Partial<MapinfoDraft> = {
+    ...LIGHT,
+    ...(made.water && water(made.water)),
+  };
   if (made.starts.length > 0) {
     info.startRows = made.starts.map((at) => ({
       x: String(at.x),
