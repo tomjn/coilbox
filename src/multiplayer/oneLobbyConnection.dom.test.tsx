@@ -47,6 +47,8 @@ const wire = vi.hoisted(() => ({
   /** Held while a room is meant to be mid-greeting, then answered. */
   readyGate: null as Promise<void> | null,
   readyFails: false,
+  /** The Rust side refuses to register, because the key is in use. */
+  registerFails: false,
   /** Every `MYSTATUS` sent, as `key ingame away`. */
   statuses: [] as string[],
   /** Every channel join sent, as `key channel`. */
@@ -167,7 +169,11 @@ vi.mock("./bindings", () => {
       wire.joins.push(`${args.serverKey} ${args.channel}`);
       return {};
     },
-    mpRegister: async () => ({}),
+    mpRegister: async ({ serverKey }: { serverKey: string }) => {
+      if (wire.registerFails)
+        throw new Error(`already connected: ${serverKey}`);
+      return {};
+    },
     mpRegisterZerok: async () => ({}),
     mpSetStatus: async (args: {
       serverKey: string;
@@ -290,6 +296,7 @@ beforeEach(() => {
   wire.activeKeysGate = null;
   wire.readyGate = null;
   wire.readyFails = false;
+  wire.registerFails = false;
   wire.statuses.length = 0;
   wire.joins.length = 0;
   wire.settings.clear();
@@ -410,6 +417,57 @@ describe("one connection per lobby server", () => {
     expect(live(BAR_KEY)).toBe(true);
     expect(store.activeKey).toBe(BAR_KEY);
     expect(wire.notified).not.toContain(RECONNECTING);
+  });
+
+  it("refuses to log in twice as the same account, and still hears from the first login", async () => {
+    await twoLogins();
+    const first = wire.channels.get(BAR_KEY);
+
+    await expect(store.connect(BAR, "AF_")).rejects.toThrow(
+      /already logged in to server4\.beyondallreason\.info as AF_/,
+    );
+    expect(wire.opened).toEqual([BAR_KEY, TECHA_KEY]);
+
+    await act(async () => {
+      first?.onmessage?.({ kind: "disconnected", reason: "connection reset" });
+    });
+    expect(live(BAR_KEY)).toBe(false);
+    expect(wire.notified).toContain(RECONNECTING);
+  });
+
+  // The boot reconnect works through its list one login at a time, so somebody
+  // can have logged in to a later one by hand before it gets there.
+  it("skips a remembered login that was opened by hand since the list was made", async () => {
+    await mount();
+    const reconnectAll = store.reconnectAll;
+    await act(async () => {
+      await store.connect(BAR, "AF_");
+    });
+
+    await act(async () => {
+      await reconnectAll([
+        {
+          account: { id: "a", serverId: BAR.id, username: "AF_" },
+          server: BAR,
+        },
+      ]);
+    });
+
+    expect(wire.opened).toEqual([BAR_KEY]);
+    expect(live(BAR_KEY)).toBe(true);
+    expect(wire.notified).not.toContain("Couldn't connect to multiplayer");
+  });
+
+  it("leaves a login alone when registering the same name is refused", async () => {
+    await twoLogins();
+    wire.registerFails = true;
+
+    await expect(store.register(BAR, "AF_", "hunter2")).rejects.toThrow(
+      /already connected/,
+    );
+
+    expect(wire.closed).toEqual([]);
+    expect(live(BAR_KEY)).toBe(true);
   });
 
   it("handles a drop on the connection that is not focused, and leaves the focused one alone", async () => {

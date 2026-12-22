@@ -237,6 +237,10 @@ export interface OpenConnection {
  * connection is named in preference to one still opening, because it is the one
  * somebody can act on.
  *
+ * A key that is already open is in its own way. The Rust side would refuse the
+ * duplicate too, but only after the store had given the key a new event channel
+ * and stopped listening to the one the open connection is using.
+ *
  * A room is named by its address rather than as "the room" someone hosts. Both
  * kinds of key are `username@host:port`, and a room could be this client's own
  * or somebody else's, which is the mistake behind issue #1618, so this says
@@ -252,7 +256,6 @@ export function connectBlockedReason(
   const host = serverHostFromKey(serverKey);
   const inTheWay = open.filter(
     (c) =>
-      c.serverKey !== serverKey &&
       c.direct === direct &&
       (direct || serverHostFromKey(c.serverKey) === host),
   );
@@ -1853,7 +1856,15 @@ export function MultiplayerProvider({
     async (targets: { account: LobbyAccount; server: LobbyServer }[]) => {
       for (const { account, server } of targets) {
         const serverKey = serverKeyFor(server, account.username);
-        if (serverKey in connections) continue;
+        // The refs as well, because `connections` is from when this loop began
+        // and somebody can have logged in by hand since.
+        if (
+          serverKey in connections ||
+          liveKeysRef.current.has(serverKey) ||
+          connectingKeysRef.current.has(serverKey)
+        ) {
+          continue;
+        }
         if (
           serverProtocol(server) === "tachyon" &&
           (await needsSignIn(server, account.username))
@@ -2102,6 +2113,7 @@ export function MultiplayerProvider({
     ) => {
       const serverKey = serverKeyFor(server, username);
       beginBusy(serverKey);
+      let refused = false;
       try {
         await new Promise<void>((resolve, reject) => {
           let settled = false;
@@ -2162,13 +2174,20 @@ export function MultiplayerProvider({
                   compatFlags: ["u", "sp"],
                   onEvent,
                 });
-          opened.catch(reject);
+          opened.catch((e) => {
+            refused = true;
+            reject(e);
+          });
         });
       } finally {
         // Free the registry slot (the register connection stays open on success).
-        await mpDisconnect({ serverKey }).catch((e) =>
-          console.warn("multiplayer: disconnect cleanup failed", e),
-        );
+        // A register that never opened has no slot, and the one under this key
+        // is a login to the same account.
+        if (!refused) {
+          await mpDisconnect({ serverKey }).catch((e) =>
+            console.warn("multiplayer: disconnect cleanup failed", e),
+          );
+        }
         endBusy(serverKey);
       }
     },
