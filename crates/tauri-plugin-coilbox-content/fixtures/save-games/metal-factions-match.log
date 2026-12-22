@@ -1,0 +1,602 @@
+[t=00:00:00.000000] [DataDirLocater::FindWriteableDataDir] using writeable data-directory "/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/write/"
+[t=00:00:00.000228] Using writeable configuration source: "/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/write/springsettings.cfg"
+[t=00:00:00.001259] LogOutput initialized. Logging to /private/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/write/infolog.txt
+[t=00:00:00.001289] ============== <Log Sections ([A]vailable, [E]nabled)> ==============
+[t=00:00:00.001299]   
+    [A] ArchiveScanner
+    [A] AutohostInterface
+    [A] BumpWater
+    [A] CSMFGroundTextures
+    [A] CrashHandler
+    [A] CregSerializer
+    [A] DynWater
+    [A] Font
+    [A] GameServer
+    [A] GroundMoveType
+    [A] KeyBindings
+    [A] LuaSocket
+    [A] Model
+    [A] Net
+    [A] Path
+    [A] Piece
+    [A] RoamMeshDrawer
+    [A] Shader
+    [A] SkyBox
+    [A] Sound
+    [A] Texture
+    [A] VFS
+    [E] Sound (Notice)
+    [E] VFS (Info)
+[t=00:00:00.001305]   
+[t=00:00:00.001310]   Enable or disable log sections using the LogSections configuration key
+[t=00:00:00.001315]   or the SPRING_LOG_SECTIONS environment variable (both comma separated).
+[t=00:00:00.001320]   Use "none" to disable the default log sections.
+[t=00:00:00.001325] ============== </Log Sections> ==============
+
+[t=00:00:00.001330] ============== <User Config> ==============
+[t=00:00:00.001351] ============== </User Config> ==============
+
+[t=00:00:00.001358] ============== <User System> ==============
+[t=00:00:00.001363]   Spring Engine Version: 2026.11.08 (Headless)
+[t=00:00:00.001369]       Build Environment: gcc libstdc++ version 20260807
+[t=00:00:00.001374]        Compiler Version: gcc-16.2.0
+[t=00:00:00.001387]        Operating System: Darwin 27.2.0 Darwin Kernel Version 27.2.0: Thu Oct 15 00:02:46 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6000 (arm64)
+[t=00:00:00.001402]         Hardware Config: 16384MB RAM
+[t=00:00:00.001408]        Binary Word Size: 64-bit (native)
+[t=00:00:00.001413]           Process Clock: std::chrono::high_resolution_clock
+[t=00:00:00.001418]      Physical CPU Cores: 8
+[t=00:00:00.001423]       Logical CPU Cores: 8
+[t=00:00:00.001428] ============== </User System> ==============
+
+[t=00:00:00.001433] Run: thread affinity 0
+[t=00:00:00.001458] [good_fpu_init][STREFLOP_NEON]
+[t=00:00:00.001464] 	NEON: available (mandatory on AArch64)
+[t=00:00:00.001469] 	Streflop NEON mode, FPCR rounding/flush-to-zero verification active
+[t=00:00:00.001474] 	FPCR: 0x00000000
+[t=00:00:00.012501] [WatchDog::Install] installed (hang-timeout: 60s)
+[t=00:00:00.012567] [WatchDog::RegisterThread] registering controls for thread [main]
+[t=00:00:00.013768] [GL::CheckAvailableVideoModes] desktop={640x480x24bpp@100Hz} current={640x480x24bpp@100Hz}
+[t=00:00:00.013792] [GR::CreateSDLWindow] using 0x anti-aliasing and 24-bit depth-buffer (PF="") for main window
+[t=00:00:00.013820] [GR::SetWindowAttributes][1] cfgFullScreen=0 numDisplays=0 winPos=<0,32> newRes=<8,8>
+[t=00:00:00.013828] [GR::SetWindowAttributes][2] cfgFullScreen=0 numDisplays=0 winPos=<0,32> newRes=<400,400>
+[t=00:00:00.013849] [GR::LogVersionInfo]
+[t=00:00:00.013855] 	SDL version : 0.0.0 (linked) / 2.32.76 (compiled)
+[t=00:00:00.013860] 	GL version  : 
+[t=00:00:00.013865] 	GL vendor   : 
+[t=00:00:00.013870] 	GL renderer : 
+[t=00:00:00.013875] 	GLSL version: 
+[t=00:00:00.013881] 	GLAD version: headless stub
+[t=00:00:00.013886] 	GPU memory  : unknown
+[t=00:00:00.013891] 	SDL swap-int: 0
+[t=00:00:00.013896] 	SDL driver  : headless stub
+[t=00:00:00.013901] 	
+[t=00:00:00.013907] 	Initialized OpenGL Context: 0.0 (Compat)
+[t=00:00:00.013912] 	GLSL shader support       : 1
+[t=00:00:00.013917] 	GL4 support               : 0
+[t=00:00:00.013922] 	FBO extension support     : 0
+[t=00:00:00.013927] 	NVX GPU mem-info support  : 0
+[t=00:00:00.013932] 	ATI GPU mem-info support  : 0
+[t=00:00:00.013943] 	Texture clamping to edge  : 0
+[t=00:00:00.013948] 	S3TC/DXT1 texture support : 0/0
+[t=00:00:00.013954] 	texture query-LOD support : 0 (0)
+[t=00:00:00.013959] 	MSAA frame-buffer support : 0 (0)
+[t=00:00:00.013968] 	Z-buffer depth            : 16 (-)
+[t=00:00:00.013972] 	primitive-restart support : 0 (0)
+[t=00:00:00.013976] 	clip-space control support: 0 (0)
+[t=00:00:00.013980] 	seamless cube-map support : 0 (0)
+[t=00:00:00.013985] 	frag-depth layout support : 0 (0)
+[t=00:00:00.013989] 	wireframe polygon mode    : 1 (-)
+[t=00:00:00.013993] 	geometry shader support   : 1 (-)
+[t=00:00:00.013997] 	persistent maps support   : 0 (0)
+[t=00:00:00.014001] 	explicit attribs location : 0 (0)
+[t=00:00:00.014005] 	multi draw indirect       : 0 (-)
+[t=00:00:00.014009] 	array textures            : 0 (-)
+[t=00:00:00.014014] 	buffer copy support       : 0 (-)
+[t=00:00:00.014018] 	indirect draw             : 0 (-)
+[t=00:00:00.014021] 	base instance             : 0 (-)
+[t=00:00:00.014025] 	
+[t=00:00:00.014030] 	max. FBO samples              : 1
+[t=00:00:00.014037] 	max. texture slots            : 2
+[t=00:00:00.014041] 	max. FS/program texture slots : 8/8
+[t=00:00:00.014045] 	max. texture size             : 2048
+[t=00:00:00.014050] 	max. texture anisotropy level : 0.000000
+[t=00:00:00.014054] 	max. vec4 varyings/attributes : 0/0
+[t=00:00:00.014058] 	max. draw-buffers             : 0
+[t=00:00:00.014062] 	max. rec. indices/vertices    : 0/0
+[t=00:00:00.014066] 	max. uniform buffer-bindings  : 0
+[t=00:00:00.014070] 	max. uniform block-size       : 0KB
+[t=00:00:00.014074] 	max. storage buffer-bindings  : 0
+[t=00:00:00.014078] 	max. storage block-size       : 0MB
+[t=00:00:00.014083] 	
+[t=00:00:00.014087] 	enable AMD-hacks : 0
+[t=00:00:00.014091] 	compress MIP-maps: 0
+[t=00:00:00.014105] 	Number of compressed texture formats: 0
+[t=00:00:00.014119] 	Compressed texture formats: 
+[t=00:00:00.015300] [GR::UpdateGLConfigs]
+[t=00:00:00.015314] [GR::UpdateGLGeometry][1] winSize=<1,1>
+[t=00:00:00.015322] [GR::UpdateScreenMatrices] vpx=0.000000, vpy=0.000000, vsx=8.000000, vsy=8.000000, ssx=8.000000, ssy=8.000000, screenPosX=0, screenPosY=0
+[t=00:00:00.015327] [GR::UpdateGLGeometry][2] winSize=<8,8>
+[t=00:00:00.015331] [GR::InitGLState]
+[t=00:00:00.015336] [GR::LogDisplayMode] display-mode set to 8x8x24bpp@100Hz (windowed::decorated)
+[t=00:00:00.051950] [TexMemPool::Resize] poolSize=536870912u allocSize=0u texCount=0u
+[t=00:00:00.052267] [WatchDog::RegisterThread] registering controls for thread [vfsi]
+[t=00:00:00.065387] [DataDirLocater::FindWriteableDataDir] using writeable data-directory "/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/write/"
+[t=00:00:00.065423] [DataDirLocater::Check] Isolation Mode!
+[t=00:00:00.065440] [DataDirLocater::FilterUsableDataDirs] using read-write data directory: /var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/write/
+[t=00:00:00.065451] [DataDirLocater::FilterUsableDataDirs] using read-only data directory: /var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/
+[t=00:00:00.077304] Scanning: /var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base
+[t=00:00:00.077547] Scanning: /var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/maps
+[t=00:00:00.077616] Scanning: /var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/games
+[t=00:00:00.077906] [~ScopedOnceTimer][CArchiveScanner::ScanAllDirs] 0ms
+[t=00:00:00.077926] [VFS] [SpringVFS::ReserveArchives<this=0x7001e00680>]
+[t=00:00:00.077947] [VFS] [SpringVFS::AddArchive<this=0x7001e00680>(arName="Spring content v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.080634] [VFS] [VFSHandler::SetGlobalInstanceRaw] handler=0x7001e00680 (SpringVFS) global=0x0 (null)
+[t=00:00:00.080652] [WatchDog::DeregisterThread] deregistering controls for thread [vfsi]
+[t=00:00:00.080700] [Threading] Optimal thread count is 6
+[t=00:00:00.080724] [ThreadPool::SetThreadCount][1] wanted=6 current=1 maximum=8 (init=1)
+[t=00:00:00.080847] [ThreadPool::SetThreadCount][2] workers=5
+[t=00:00:00.080858] CPU Affinity Mask Details detected:
+[t=00:00:00.080889] -- Performance Core Mask:      0x0000003f
+[t=00:00:00.080895] -- Efficiency  Core Mask:      0x000000c0
+[t=00:00:00.080901] -- Hyper Thread/SMT Low Mask:  0x000000ff
+[t=00:00:00.080911] -- Hyper Thread/SMT High Mask: 0x00000000
+[t=00:00:00.080917] -- Optimal Cache Mask:         0x000000ff
+[t=00:00:00.080929] [ThreadPool] Main thread affinity requested as 0x00000000
+[t=00:00:00.080962] [Threading] Worker 1 thread CPU affinity not set
+[t=00:00:00.080984] [Threading] Worker 3 thread CPU affinity not set
+[t=00:00:00.081000] [Threading] Worker 2 thread CPU affinity not set
+[t=00:00:00.080988] [Threading] Worker 5 thread CPU affinity not set
+[t=00:00:00.081151] [Threading] Worker 4 thread CPU affinity not set
+[t=00:00:00.081173] [Threading] Main thread CPU affinity not set
+[Info] ../tools/pr-downloader/src/Downloader/CurlWrapper.cpp:32:DumpVersion():libcurl 8.7.1 SecureTransport (LibreSSL/3.3.6)
+[Info] ../tools/pr-downloader/src/Downloader/CurlWrapper.cpp:80:ConfigureCertificates():CURLOPT_CAINFO is nullptr (can be overriden by PRD_SSL_CERT_FILE env variable)
+[Info] ../tools/pr-downloader/src/Downloader/CurlWrapper.cpp:82:ConfigureCertificates():CURLOPT_CAPATH is nullptr (can be overriden by PRD_SSL_CERT_DIR env variable)
+[Info] ../tools/pr-downloader/src/FileSystem/FileSystem.cpp:203:setWritePath():Using filesystem-writepath: /var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/write
+[Info] ../tools/pr-downloader/src/pr-downloader.cpp:202:DownloadSetConfig():Free disk space: 35820 MB
+[t=00:00:00.084844][f=-000001] [StartScript] Loading StartScript from: /var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/script.txt
+[t=00:00:00.087165][f=-000001] [CPreGame] using server IP localhost and port 8452
+[t=00:00:00.087208][f=-000001] [NetProto::InitLocalClient] connecting to local server
+[t=00:00:00.087992][f=-000001] [PreGame::AddMapArchivesToVFS][server=0x0] using map "Tumult" (loaded=0 cached=0)
+[t=00:00:00.088032][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7001e00680>(arName="Tumult", overwrite=false)] section=1 cached=0
+[t=00:00:00.088291][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7001e00680>(arName="Map Helper v1", overwrite=false)] section=2 cached=0
+[t=00:00:00.989041][f=-000001] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/maps/Tumult.sd7] 0 bytes cached in 0 files, 0 bytes cached in 15 files
+[t=00:00:00.989089][f=-000001] [CAS::GASCB] Archive file="tumult.sd7" cs="ea164a318be169093a14509a17143c3d57c1b9788d24af8ace5ab8698700801efc1049ea711537351bf5daa9d751b97a15131ce98e1eadb0b4e92a0337371af4"
+[t=00:00:00.989636][f=-000001] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base/maphelper.sdz] 0 bytes cached in 0 files, 0 bytes cached in 9 files
+[t=00:00:00.989661][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:00.990252][f=-000001] [CAS::GASCB] Archive file="coilbox-save-fixture.sdd" cs="454f27adb4f89ecc17a8f40dcc2f0e7604e8b25eb9b123b2457c33c2fef13c7d330fdcca3665cd1703747f9e204eaa5a477df578e3cdf9dbe6b1b171e112c333"
+[t=00:00:00.996878][f=-000001] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base/springcontent.sdz] 0 bytes cached in 0 files, 0 bytes cached in 206 files
+[t=00:00:00.996930][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:01.033332][f=-000001] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base/spring/bitmaps.sdz] 0 bytes cached in 0 files, 0 bytes cached in 133 files
+[t=00:00:01.033365][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:01.359736][f=-000001] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/games/metal_factions-v2.58.sdz] 0 bytes cached in 0 files, 0 bytes cached in 6385 files
+[t=00:00:01.359867][f=-000001] [CAS::GASCB] Archive file="metal_factions-v2.58.sdz" cs="b8047a61837fdfd35d837cfb72eb037bf484e4818d5ce70fed17feef380aa56897ccacc0beb42b7e963fdc31c7a42debdd5ec95c0e930f492515539ed4c7d23d"
+[t=00:00:01.360160][f=-000001] [PreGame::StartServer]
+	mod-checksum=dde483c5475c93db9568c68d894d6cea83877025ea038bf38eccce86c5b2b78ce78dd552fd0c8bad61241c66a5e4d5f0a4c80ceb088634fc47913c8393921658
+	map-checksum=84d992d5f0cd62d71d452e08aa03212054afbdfa46d83d10d77f0d4a194dd9591123141bfab1406e0d71e03328b59225d839b170d9a466d31063ca06f0ae48ba
+[t=00:00:01.360194][f=-000001] [PreGame::StartServer] Game/Map archives checksum acquisition took = 1273 microseconds
+[t=00:00:01.360998][f=-000001] [GameServer] Initialize: thread affinity 0
+[t=00:00:01.361038][f=-000001] [~ScopedOnceTimer][PreGame::StartServer] 1273ms
+[t=00:00:01.362854][f=-000001] [PreGame::AddMapArchivesToVFS][server=0x70321b1000] using map "Tumult" (loaded=1 cached=0)
+[t=00:00:01.362888][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7001e00680>(arName="Tumult", overwrite=false)] section=1 cached=0
+[t=00:00:01.362907][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7001e00680>(arName="Map Helper v1", overwrite=false)] section=2 cached=0
+[t=00:00:01.362925][f=-000001] [PreGame::AddModArchivesToVFS][server=0x70321b1000] using game "Coilbox save fixture scratch" (loaded=0 cached=0)
+[t=00:00:01.362953][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7001e00680>(arName="Coilbox save fixture scratch", overwrite=false)] section=0 cached=0
+[t=00:00:01.363127][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7001e00680>(arName="Spring content v1", overwrite=false)] section=2 cached=0
+[t=00:00:01.363176][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7001e00680>(arName="Spring Bitmaps", overwrite=false)] section=2 cached=0
+[t=00:00:01.364891][f=-000001] [VFS] [SpringVFS::AddArchive<this=0x7001e00680>(arName="Metal Factions v2.58", overwrite=false)] section=0 cached=0
+[t=00:00:01.427858][f=-000001] [CAS::GASCB] Archive file="tumult.sd7" cs="ea164a318be169093a14509a17143c3d57c1b9788d24af8ace5ab8698700801efc1049ea711537351bf5daa9d751b97a15131ce98e1eadb0b4e92a0337371af4"
+[t=00:00:01.427903][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:01.427943][f=-000001] [CAS::GASCB] Archive file="coilbox-save-fixture.sdd" cs="454f27adb4f89ecc17a8f40dcc2f0e7604e8b25eb9b123b2457c33c2fef13c7d330fdcca3665cd1703747f9e204eaa5a477df578e3cdf9dbe6b1b171e112c333"
+[t=00:00:01.427968][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:01.427984][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:01.427999][f=-000001] [CAS::GASCB] Archive file="metal_factions-v2.58.sdz" cs="b8047a61837fdfd35d837cfb72eb037bf484e4818d5ce70fed17feef380aa56897ccacc0beb42b7e963fdc31c7a42debdd5ec95c0e930f492515539ed4c7d23d"
+[t=00:00:01.428493][f=-000001] [CDemoRecorder::WriteSetupText] SetupText="W2dhbWVdCnsKW2FsbHl0ZWFtMV0KewpudW1hbGxpZXM9MDsKfQpbYWkxXQp7CnRlYW09MTsKaG9zdD0wOwp2ZXJzaW9uPTAuMTsKbmFtZT1OdWxsQjsKc2hvcnRuYW1lPU51bGxBSTsKfQpbdGVhbTBdCnsKYWxseXRlYW09MDsKdGVhbWxlYWRlcj0wOwpyZ2Jjb2xvcj0xIDAgMDsKc2lkZT1BdmVuOwpoYW5kaWNhcD0wOwp9ClthbGx5dGVhbTBdCnsKbnVtYWxsaWVzPTA7Cn0KW3BsYXllcjBdCnsKdGVhbT0wOwpzcGVjdGF0b3I9MTsKbmFtZT1wcm9iZTsKfQpbYWkwXQp7CnRlYW09MDsKaG9zdD0wOwp2ZXJzaW9uPTAuMTsKbmFtZT1OdWxsQTsKc2hvcnRuYW1lPU51bGxBSTsKfQpbdGVhbTFdCnsKYWxseXRlYW09MTsKdGVhbWxlYWRlcj0wOwpyZ2Jjb2xvcj0wIDAgMTsKc2lkZT1HZWFyOwpoYW5kaWNhcD0wOwp9CmlzaG9zdD0xOwpudW1hbGx5dGVhbXM9MjsKZml4ZWRybmdzZWVkPTE7Cm51bXRlYW1zPTI7CmdhbWV0eXBlPUNvaWxib3ggc2F2ZSBmaXh0dXJlIHNjcmF0Y2g7Cm1hcG5hbWU9VHVtdWx0OwpteXBsYXllcm5hbWU9cHJvYmU7Cm51bXBsYXllcnM9MTsKc3RhcnRwb3N0eXBlPTE7Cn0K"
+[t=00:00:01.428507][f=-000001] [PreGame::GameDataReceived] recording demo to "demos/2026-12-22_02-18-54-793_Tumult_2026.11.08.sdfz"
+[t=00:00:01.428522][f=-000001] [~ScopedOnceTimer][PreGame::GameDataReceived] 66ms
+[t=00:00:01.428609][f=-000001] [PreGame::UpdateClientNet] received local player number 0 (team 0, allyteam 0), creating LoadScreen
+[t=00:00:01.459550][f=-000001] [CAS::GASCB] Archive file="tumult.sd7" cs="ea164a318be169093a14509a17143c3d57c1b9788d24af8ace5ab8698700801efc1049ea711537351bf5daa9d751b97a15131ce98e1eadb0b4e92a0337371af4"
+[t=00:00:01.459620][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:01.459676][f=-000001] [CAS::GASCB] Archive file="coilbox-save-fixture.sdd" cs="454f27adb4f89ecc17a8f40dcc2f0e7604e8b25eb9b123b2457c33c2fef13c7d330fdcca3665cd1703747f9e204eaa5a477df578e3cdf9dbe6b1b171e112c333"
+[t=00:00:01.459695][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:01.459712][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:01.459730][f=-000001] [CAS::GASCB] Archive file="metal_factions-v2.58.sdz" cs="b8047a61837fdfd35d837cfb72eb037bf484e4818d5ce70fed17feef380aa56897ccacc0beb42b7e963fdc31c7a42debdd5ec95c0e930f492515539ed4c7d23d"
+[t=00:00:01.462357][f=-000001] [LuaIntro] Searching for new Widgets
+[t=00:00:01.462367][f=-000001] [LuaIntro] Scanning: LuaIntro/Addons/
+[t=00:00:01.462410][f=-000001] [LuaIntro] Scanning: LuaIntro/Widgets/
+[t=00:00:01.462429][f=-000001] [LuaIntro] Scanning: LuaIntro/SystemAddons/
+[t=00:00:01.462447][f=-000001] [LuaIntro] Scanning: LuaIntro/SystemWidgets/
+[t=00:00:01.462465][f=-000001] [LuaIntro] Scanning: LuaIntro/chili/
+[t=00:00:01.462770][f=-000001] [LuaIntro] Found new widget "SpringLogo"
+[t=00:00:01.462882][f=-000001] [LuaIntro] Found new widget "LoadTexture"
+[t=00:00:01.463052][f=-000001] [LuaIntro] Found new widget "LoadProgress"
+[t=00:00:01.463185][f=-000001] [LuaIntro] Found new widget "Main"
+[t=00:00:01.463253][f=-000001] [LuaIntro] Found new widget "Music"
+[t=00:00:01.463264][f=-000001] [LuaIntro] Loading widgets   <>=vfs  **=raw  ()=unknown
+[t=00:00:01.463396][f=-000001] [LuaIntro] Loading widget:      Engine Taskbar Stuff   <engine_taskbar_control.lua>
+[t=00:00:01.464224][f=-000001] [LuaIntro] Loading widget:      LoadProgress           <loadprogress.lua>
+[t=00:00:01.464664][f=-000001] [LuaIntro] Loading widget:      Main                   <main.lua>
+[t=00:00:01.465068][f=-000001] [LuaIntro] Loading widget:      Music                  <music.lua>
+[t=00:00:01.465415][f=-000001] [LuaIntro] Loading widget:      LoadTexture            <bg_texture.lua>
+[t=00:00:01.465541][f=-000001] [LuaIntro] LuaIntro v1.0 (Lua 5.1 with Recoil-specific changes)
+[t=00:00:01.465773][f=-000001] [LoadScreen::Init] single-threaded
+[t=00:00:01.465788][f=-000001] [WatchDog::RegisterThread] registering controls for thread [load]
+[t=00:00:01.489820][f=-000001] [Game::Load][1] globalQuit=0 threaded=0
+[t=00:00:01.489925][f=-000001] [LoadScreen::SetLoadMessage] text="Parsing Map Information"
+[t=00:00:01.523893][f=-000001] [LoadScreen::SetLoadMessage] text="Loading SMF"
+[t=00:00:01.582034][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Map (82 MB)"
+[t=00:00:01.647007][f=-000001] [~ScopedOnceTimer][Game::LoadMap] 157ms
+[t=00:00:01.647070][f=-000001] [LoadScreen::SetLoadMessage] text="Loading GameData Definitions"
+[t=00:00:01.647289][f=-000001] [CAS::GASCB] Archive file="tumult.sd7" cs="ea164a318be169093a14509a17143c3d57c1b9788d24af8ace5ab8698700801efc1049ea711537351bf5daa9d751b97a15131ce98e1eadb0b4e92a0337371af4"
+[t=00:00:01.647319][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:01.647414][f=-000001] [CAS::GASCB] Archive file="coilbox-save-fixture.sdd" cs="454f27adb4f89ecc17a8f40dcc2f0e7604e8b25eb9b123b2457c33c2fef13c7d330fdcca3665cd1703747f9e204eaa5a477df578e3cdf9dbe6b1b171e112c333"
+[t=00:00:01.647449][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:01.647474][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:01.647494][f=-000001] [CAS::GASCB] Archive file="metal_factions-v2.58.sdz" cs="b8047a61837fdfd35d837cfb72eb037bf484e4818d5ce70fed17feef380aa56897ccacc0beb42b7e963fdc31c7a42debdd5ec95c0e930f492515539ed4c7d23d"
+[t=00:00:01.796236][f=-000001] [~ScopedOnceTimer][[defs.lua] loading all *Defs tables:] 148ms
+[t=00:00:01.811713][f=-000001] [~ScopedOnceTimer][Game::LoadDefs (GameData)] 164ms
+[t=00:00:01.811754][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Radar Icons"
+[t=00:00:01.833524][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Sound Definitions"
+[t=00:00:01.833683][f=-000001] [~ScopedOnceTimer][Game::LoadDefs (Sound)] 0ms
+[t=00:00:01.833705][f=-000001] [Game::Load][2] globalQuit=0 forcedQuit=0
+[t=00:00:01.833713][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Smooth Height Mesh"
+[t=00:00:01.837106][f=-000001] [~ScopedOnceTimer][SmoothHeightMesh::MakeSmoothMesh] 3ms
+[t=00:00:01.837157][f=-000001] [LoadScreen::SetLoadMessage] text="Creating QuadField & CEGs"
+[t=00:00:01.837417][f=-000001] [Init] number of ArmorDefs: 4
+[t=00:00:01.880335][f=-000001] [RegisterModelFormats] supported (Assimp) model formats: *.3ds;*.blend;*.dae;*.lwo;*.obj;
+[t=00:00:01.883690][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Unit Textures"
+[t=00:00:01.928360][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Sky"
+[t=00:00:01.930136][f=-000001] [Game::Load][3] globalQuit=0 forcedQuit=0
+[t=00:00:01.930162][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Weapon Definitions"
+[t=00:00:01.960929][f=-000001] [~ScopedOnceTimer][Game::PostLoadSim (WeaponDefs)] 30ms
+[t=00:00:01.960997][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Unit Definitions"
+[t=00:00:01.968810][f=-000001] Warning: [CreateYardMap] claw_adv_solar_collector: given yardmap contains 7 excess char(s)!
+[t=00:00:01.990766][f=-000001] [~ScopedOnceTimer][Game::PostLoadSim (UnitDefs)] 29ms
+[t=00:00:01.990818][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Feature Definitions"
+[t=00:00:01.998915][f=-000001] [~ScopedOnceTimer][Game::PostLoadSim (FeatureDefs)] 8ms
+[t=00:00:02.003765][f=-000001] InitStatic: NUM_SPEEDMOD_BINS=10, MIN_SPEEDMOD_VALUE=0.000000, MAX_SPEEDMOD_VALUE=2.000000
+[t=00:00:02.004418][f=-000001] InitStatic: MAP_MAX_NODES_SEARCHED=0, MAP_RELATIVE_MAX_NODES_SEARCHED=0.000000
+[t=00:00:02.004566][f=-000001] InitStatic: MAP_MAX_NODES_SEARCHED=0, MAP_RELATIVE_MAX_NODES_SEARCHED=0.000000
+[t=00:00:02.004665][f=-000001] InitStatic: MAP_MAX_NODES_SEARCHED=0, MAP_RELATIVE_MAX_NODES_SEARCHED=0.000000
+[t=00:00:02.004677][f=-000001] [IPathManager::GetInstance] using QTPFS
+[t=00:00:02.004692][f=-000001] [LoadScreen::SetLoadMessage] text="Initializing Map Features"
+[t=00:00:02.072719][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Models"
+[t=00:00:02.073356][f=-000001] [LoadScreen::SetLoadMessage] text="Creating ShadowHandler"
+[t=00:00:02.073423][f=-000001] [Init] shadow rendering is disabled (config-value -1)
+[t=00:00:02.073441][f=-000001] [LoadScreen::SetLoadMessage] text="Creating InfoTextureHandler"
+[t=00:00:02.073462][f=-000001] InfoTexture: shaders
+[t=00:00:02.073473][f=-000001] [LoadScreen::SetLoadMessage] text="Creating GroundDrawer"
+[t=00:00:02.073520][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Map Tiles"
+[t=00:00:02.900823][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Square Textures"
+[t=00:00:02.903957][f=-000001] Switching to ROAM Mesh Rendering
+[t=00:00:02.904027][f=-000001] [TriNodePool::Resize] to 2097152
+[t=00:00:02.906149][f=-000001] [TriNodePool::InitPools] newPoolSize=2097152 PoolSize=2097152 (shadowPass=0)
+[t=00:00:02.906195][f=-000001] [TriNodePool::Resize] to 2097152
+[t=00:00:02.920761][f=-000001] [TriNodePool::InitPools] newPoolSize=2097152 PoolSize=2097152 (shadowPass=1)
+[t=00:00:02.934539][f=-000001] [LoadScreen::SetLoadMessage] text="Creating GrassDrawer"
+[t=00:00:02.934685][f=-000001] Loaded DecalsDrawer: null
+[t=00:00:02.934709][f=-000001] [LoadScreen::SetLoadMessage] text="Creating ProjectileDrawer & UnitDrawer"
+[t=00:00:02.934772][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Projectile Textures"
+[t=00:00:02.986326][f=-000001] Error: Could not finalize groundFX texture atlas. Use fewer/smaller textures.
+[t=00:00:02.995356][f=-000001] [LoadScreen::SetLoadMessage] text="Creating Water"
+[t=00:00:02.996465][f=-000001] [LoadScreen::SetLoadMessage] text="Finalizing Models"
+[t=00:00:03.022047][f=-000001] [Game::Load][4] globalQuit=0 forcedQuit=0
+[t=00:00:03.028840][f=-000001] [~ScopedOnceTimer][Game::LoadInterface (Console)] 0ms
+[t=00:00:03.029658][f=-000001] [RmlUi::Initialize] Beginning RmlUi Initialization
+[t=00:00:03.033152][f=-000001] Error: [RmlUi] Failed to load font face from fonts/FreeSansBold.otf, could not open file.
+[t=00:00:03.033175][f=-000001] [RmlUi] SVG plugin initialised.
+[t=00:00:03.033182][f=-000001] [RmlUi] SVG plugin initialised.
+[t=00:00:03.033187][f=-000001] [Game::Load][5] globalQuit=0 forcedQuit=0
+[t=00:00:03.033197][f=-000001] [LoadScreen::SetLoadMessage] text="[LoadFinalize] finalizing PFS"
+[t=00:00:03.033532][f=-000001] InitRootSize: map root size is (896, 896)
+[t=00:00:03.033559][f=-000001] InitRootSize: root node size is set to: 64
+[t=00:00:03.033677][f=-000001] [CAS::GASCB] Archive file="tumult.sd7" cs="ea164a318be169093a14509a17143c3d57c1b9788d24af8ace5ab8698700801efc1049ea711537351bf5daa9d751b97a15131ce98e1eadb0b4e92a0337371af4"
+[t=00:00:03.033703][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:03.033742][f=-000001] [CAS::GASCB] Archive file="coilbox-save-fixture.sdd" cs="454f27adb4f89ecc17a8f40dcc2f0e7604e8b25eb9b123b2457c33c2fef13c7d330fdcca3665cd1703747f9e204eaa5a477df578e3cdf9dbe6b1b171e112c333"
+[t=00:00:03.033758][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:03.033776][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:03.033793][f=-000001] [CAS::GASCB] Archive file="metal_factions-v2.58.sdz" cs="b8047a61837fdfd35d837cfb72eb037bf484e4818d5ce70fed17feef380aa56897ccacc0beb42b7e963fdc31c7a42debdd5ec95c0e930f492515539ed4c7d23d"
+[t=00:00:03.084197][f=-000001] [LoadScreen::SetLoadMessage] text="[PathManager::InitNodeLayersThreaded] using 6 threads for 27 node-layers"
+[t=00:00:03.297389][f=-000001] [QTPFS] pfs-checksum: 60125400
+[t=00:00:03.297463][f=-000001] [QTPFS] mem-footprint: 143MB
+[t=00:00:03.301719][f=-000001] [LoadScreen::SetLoadMessage] text="[PathManager::Load] Complete. Used 6 threads for 27 node-layers"
+[t=00:00:03.301835][f=-000001] [LoadScreen::SetLoadMessage] text="[LoadFinalize] finalized PFS (4294967564ms, checksum 60125400)"
+[t=00:00:03.301865][f=-000001] [Game::Load][6] globalQuit=0 forcedQuit=0
+[t=00:00:03.301875][f=-000001] [Game::LoadLua] Lua developer mode disabled
+[t=00:00:03.301880][f=-000001] [LoadScreen::SetLoadMessage] text="Loading LuaRules"
+[t=00:00:03.305329][f=-000001] [CAS::GASCB] Archive file="tumult.sd7" cs="ea164a318be169093a14509a17143c3d57c1b9788d24af8ace5ab8698700801efc1049ea711537351bf5daa9d751b97a15131ce98e1eadb0b4e92a0337371af4"
+[t=00:00:03.305368][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:03.305432][f=-000001] [CAS::GASCB] Archive file="coilbox-save-fixture.sdd" cs="454f27adb4f89ecc17a8f40dcc2f0e7604e8b25eb9b123b2457c33c2fef13c7d330fdcca3665cd1703747f9e204eaa5a477df578e3cdf9dbe6b1b171e112c333"
+[t=00:00:03.305454][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:03.305480][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:03.305500][f=-000001] [CAS::GASCB] Archive file="metal_factions-v2.58.sdz" cs="b8047a61837fdfd35d837cfb72eb037bf484e4818d5ce70fed17feef380aa56897ccacc0beb42b7e963fdc31c7a42debdd5ec95c0e930f492515539ed4c7d23d"
+[t=00:00:03.319210][f=-000001] [~ScopedOnceTimer][creg::AutoRegisterCFunctions(LuaRules)] 13ms
+[t=00:00:03.370310][f=-000001] Loaded SYNCED gadget:  CobButton           <unit_cobbutton.lua>
+[t=00:00:03.370488][f=-000001] Loaded SYNCED gadget:  Lua Metal Spot Placer  <lua_metal_spots.lua>
+[t=00:00:03.370630][f=-000001] Loaded SYNCED gadget:  Metal Extractor Radius Gadget  <unit_mex_radius.lua>
+[t=00:00:03.569085][f=-000001] 61 metal spots found!
+[t=00:00:03.569213][f=-000001] 0 geothermal spots found!
+[t=00:00:03.569354][f=-000001] Loaded SYNCED gadget:  Resource Spot Tracker  <resource_spot_tracker.lua>
+[t=00:00:03.569528][f=-000001] Loaded SYNCED gadget:  Turn Command        <unit_turn.lua>
+[t=00:00:03.569696][f=-000001] Loaded SYNCED gadget:  Dynamic collision volume & Hitsphere Scaledown  <unit_dynamic_collision_volume.lua>
+[t=00:00:05.510468][f=-000001] Loaded SYNCED gadget:  Map property overrides  <map_terrain_type_override.lua>
+[t=00:00:05.510687][f=-000001] Loaded SYNCED gadget:  Air Transports Handler  <air_transports.lua>
+[t=00:00:05.510842][f=-000001] Loaded SYNCED gadget:  Base Income         <base_income.lua>
+[t=00:00:05.510994][f=-000001] Loaded SYNCED gadget:  Commander Handler   <commanders.lua>
+[t=00:00:05.511278][f=-000001] Loaded SYNCED gadget:  Dash                <unit_dash.lua>
+[t=00:00:05.511464][f=-000001] Loaded SYNCED gadget:  DirectControl       <unit_direct_control.lua>
+[t=00:00:05.511617][f=-000001] Loaded SYNCED gadget:  Disable Buildoptions  <unit_disable_buildoptions.lua>
+[t=00:00:05.511771][f=-000001] Loaded SYNCED gadget:  Drone Handler       <unit_drones.lua>
+[t=00:00:05.511974][f=-000001] Loaded SYNCED gadget:  Energy Conversion   <game_energy_conversion.lua>
+[t=00:00:05.514082][f=-000001] Loaded SYNCED gadget:  Explosion Scars Handler  <gfx_explosion_scars.lua>
+[t=00:00:05.514297][f=-000001] Loaded SYNCED gadget:  Feature Enlarger    <feature_enlarger.lua>
+[t=00:00:05.515531][f=-000001] Loaded SYNCED gadget:  Game End            <game_end.lua>
+[t=00:00:05.521054][f=-000001] Loaded SYNCED gadget:  Handles damage mitigation and shield related stuff  <unit_shields_damage.lua>
+[t=00:00:05.521438][f=-000001] Loaded SYNCED gadget:  Jumpjets            <unit_jump.lua>
+[t=00:00:05.521966][f=-000001] Loaded SYNCED gadget:  Optional Buildoptions Handler  <unit_optional_buildoptions.lua>
+[t=00:00:05.522634][f=-000001] Loaded SYNCED gadget:  Projectile Handler Gadget  <projectile_handler.lua>
+[t=00:00:05.531687][f=-000001] Loaded SYNCED gadget:  Shield Sharing      <unit_shield_sharing.lua>
+[t=00:00:05.531890][f=-000001] Loaded SYNCED gadget:  Stats History       <gui_stats_history.lua>
+[t=00:00:05.532059][f=-000001] Loaded SYNCED gadget:  Stockpile control   <unit_stockpile_limit.lua>
+[t=00:00:05.532234][f=-000001] Loaded SYNCED gadget:  Surrenderer         <surrender.lua>
+[t=00:00:05.532411][f=-000001] Loaded SYNCED gadget:  Target on the move  <unit_target_on_the_move.lua>
+[t=00:00:05.532880][f=-000001] Loaded SYNCED gadget:  Unit Extra Resources Gadget  <unit_extra_resources.lua>
+[t=00:00:05.533047][f=-000001] Loaded SYNCED gadget:  Unit Texture Overrides  <gfx_unit_textures.lua>
+[t=00:00:05.533277][f=-000001] Loaded SYNCED gadget:  Upgrade Handler     <upgrades.lua>
+[t=00:00:05.533443][f=-000001] Loaded SYNCED gadget:  Walls               <unit_walls.lua>
+[t=00:00:05.533606][f=-000001] Loaded SYNCED gadget:  lups_wrapper.lua    <lups_wrapper.lua>
+[t=00:00:05.534398][f=-000001] Loaded SYNCED gadget:  Area Buff Handler   <unit_area_buff_handler.lua>
+[t=00:00:05.536369][f=-000001] Loaded SYNCED gadget:  Physics Handler     <unit_physics_handler.lua>
+[t=00:00:05.537233][f=-000001] Loaded SYNCED gadget:  Power Grid Handler  <unit_power_grid.lua>
+[t=00:00:05.537800][f=-000001] Loaded SYNCED gadget:  UnitMorph           <unit_morph.lua>
+[t=00:00:05.538444][f=-000001] Loaded SYNCED gadget:  Cob Call Handler    <unit_cob_handler.lua>
+[t=00:00:05.538645][f=-000001] Loaded SYNCED gadget:  Rocket Platform Pad Selector  <unit_rocket_platforms.lua>
+[t=00:00:05.538835][f=-000001] Loaded SYNCED gadget:  UnitEStallDisable   <unit_estall_disable.lua>
+[t=00:00:05.539023][f=-000001] Loaded SYNCED gadget:  Area Attack         <areaattack.lua>
+[t=00:00:05.539208][f=-000001] Loaded SYNCED gadget:  Attack Safety distance setter  <unit_atk_safety_distance.lua>
+[t=00:00:05.539521][f=-000001] Loaded SYNCED gadget:  Unit Build Priority Handler  <unit_build_priority.lua>
+[t=00:00:05.539705][f=-000001] Loaded SYNCED gadget:  Unit Drone Production Button  <unit_drones_cmd.lua>
+[t=00:00:05.540854][f=-000001] Loaded SYNCED gadget:  Unit Hit-n-Run Handler  <unit_hit_run.lua>
+[t=00:00:05.549905][f=-000001] Loaded SYNCED gadget:  Unit LOF Obstacle Avoidance Handler  <unit_lof_obs_avoidance.lua>
+[t=00:00:05.559135][f=-000001] Loaded SYNCED gadget:  Unit MD Watch Handler  <unit_md_watch.lua>
+[t=00:00:05.559400][f=-000001] Loaded SYNCED gadget:  Awards              <gui_awards.lua>
+[t=00:00:05.559598][f=-000001] Loaded SYNCED gadget:  Ground decal removal  <unit_water_remove_decal.lua>
+[t=00:00:05.559795][f=-000001] Loaded SYNCED gadget:  Shockwaves          <lups_shockwaves.lua>
+[t=00:00:05.567720][f=-000001] Loaded SYNCED gadget:  Weapon Aim Handler Gadget  <unit_weapon_aim_handler.lua>
+[t=00:00:05.568007][f=-000001] Loaded SYNCED gadget:  Weapon Reaim Time   <weapon_reaim_time.lua>
+[t=00:00:05.569297][f=-000001] Loaded SYNCED gadget:  Metal Extractor Handler Gadget  <unit_mex_handler.lua>
+[t=00:00:05.569537][f=-000001] Loaded SYNCED gadget:  Coilbox save fixture  <coilbox_save_fixture.lua>
+[t=00:00:05.569771][f=-000001] Loaded SYNCED gadget:  Engine compatibility  <engine_compatibility.lua>
+[t=00:00:05.570001][f=-000001] Loaded SYNCED gadget:  Game Commands       <game_commands.lua>
+[t=00:00:05.570187][f=-000001] AI player 0 is not supported, use MFAI instead.
+[t=00:00:05.570210][f=-000001] AI player 1 is not supported, use MFAI instead.
+[t=00:00:05.570337][f=-000001] Loaded SYNCED gadget:  MFAI                <ailoader.lua>
+[t=00:00:05.570596][f=-000001] Loaded SYNCED gadget:  Build Effects       <gfx_build_effects.lua>
+[t=00:00:05.570846][f=-000001] Loaded SYNCED gadget:  Gadget Profiler     <dbg_gadget_profiler.lua>
+[t=00:00:05.595905][f=-000001] Loaded SYNCED gadget:  Map Feature Checker  <map_feature_checker.lua>
+[t=00:00:05.596189][f=-000001] Loaded SYNCED gadget:  Spawn               <game_start.lua>
+[t=00:00:05.598749][f=-000001] [CAS::GASCB] Archive file="tumult.sd7" cs="ea164a318be169093a14509a17143c3d57c1b9788d24af8ace5ab8698700801efc1049ea711537351bf5daa9d751b97a15131ce98e1eadb0b4e92a0337371af4"
+[t=00:00:05.598794][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:05.598842][f=-000001] [CAS::GASCB] Archive file="coilbox-save-fixture.sdd" cs="454f27adb4f89ecc17a8f40dcc2f0e7604e8b25eb9b123b2457c33c2fef13c7d330fdcca3665cd1703747f9e204eaa5a477df578e3cdf9dbe6b1b171e112c333"
+[t=00:00:05.598863][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:05.598892][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:05.598917][f=-000001] [CAS::GASCB] Archive file="metal_factions-v2.58.sdz" cs="b8047a61837fdfd35d837cfb72eb037bf484e4818d5ce70fed17feef380aa56897ccacc0beb42b7e963fdc31c7a42debdd5ec95c0e930f492515539ed4c7d23d"
+[t=00:00:05.627886][f=-000001] [Commander Skins] Warning: Shaders not supported, disabling., nil, false
+[t=00:00:05.651149][f=-000001] Loaded UNSYNCED gadget:  Metal Extractor Radius Gadget  <unit_mex_radius.lua>
+[t=00:00:05.651352][f=-000001] Loaded UNSYNCED gadget:  Resource Spot Tracker  <resource_spot_tracker.lua>
+[t=00:00:05.651674][f=-000001] Loaded UNSYNCED gadget:  Turn Command        <unit_turn.lua>
+[t=00:00:05.651809][f=-000001] Loaded UNSYNCED gadget:  Dynamic collision volume & Hitsphere Scaledown  <unit_dynamic_collision_volume.lua>
+[t=00:00:05.651938][f=-000001] Loaded UNSYNCED gadget:  Map property overrides  <map_terrain_type_override.lua>
+[t=00:00:05.652063][f=-000001] Loaded UNSYNCED gadget:  Air Transports Handler  <air_transports.lua>
+[t=00:00:05.652198][f=-000001] Loaded UNSYNCED gadget:  Base Income         <base_income.lua>
+[t=00:00:05.652331][f=-000001] Loaded UNSYNCED gadget:  Commander Handler   <commanders.lua>
+[t=00:00:05.652472][f=-000001] Loaded UNSYNCED gadget:  Dash                <unit_dash.lua>
+[t=00:00:05.652603][f=-000001] Loaded UNSYNCED gadget:  Drone Handler       <unit_drones.lua>
+[t=00:00:05.652740][f=-000001] Loaded UNSYNCED gadget:  Explosion Scars Handler  <gfx_explosion_scars.lua>
+[t=00:00:05.652921][f=-000001] Loaded UNSYNCED gadget:  Feature Enlarger    <feature_enlarger.lua>
+[t=00:00:05.653046][f=-000001] Loaded UNSYNCED gadget:  Handles damage mitigation and shield related stuff  <unit_shields_damage.lua>
+[t=00:00:05.653175][f=-000001] Loaded UNSYNCED gadget:  Jumpjets            <unit_jump.lua>
+[t=00:00:05.653308][f=-000001] Loaded UNSYNCED gadget:  Optional Buildoptions Handler  <unit_optional_buildoptions.lua>
+[t=00:00:05.653434][f=-000001] Loaded UNSYNCED gadget:  Shield Sharing      <unit_shield_sharing.lua>
+[t=00:00:05.653564][f=-000001] Loaded UNSYNCED gadget:  Stockpile control   <unit_stockpile_limit.lua>
+[t=00:00:05.653846][f=-000001] Loaded UNSYNCED gadget:  Target on the move  <unit_target_on_the_move.lua>
+[t=00:00:05.653985][f=-000001] Loaded UNSYNCED gadget:  Unit Extra Resources Gadget  <unit_extra_resources.lua>
+[t=00:00:05.654112][f=-000001] Loaded UNSYNCED gadget:  Walls               <unit_walls.lua>
+[t=00:00:05.654257][f=-000001] Loaded UNSYNCED gadget:  lua_metal_spots.lua  <lua_metal_spots.lua>
+[t=00:00:05.654412][f=-000001] Loaded UNSYNCED gadget:  Area Buff Handler   <unit_area_buff_handler.lua>
+[t=00:00:05.654542][f=-000001] Loaded UNSYNCED gadget:  Physics Handler     <unit_physics_handler.lua>
+[t=00:00:05.654670][f=-000001] Loaded UNSYNCED gadget:  Power Grid Handler  <unit_power_grid.lua>
+[t=00:00:05.654805][f=-000001] Loaded UNSYNCED gadget:  UnitMorph           <unit_morph.lua>
+[t=00:00:05.654948][f=-000001] Loaded UNSYNCED gadget:  Cob Call Handler    <unit_cob_handler.lua>
+[t=00:00:05.655089][f=-000001] Loaded UNSYNCED gadget:  Rocket Platform Pad Selector  <unit_rocket_platforms.lua>
+[t=00:00:05.655224][f=-000001] Loaded UNSYNCED gadget:  UnitEStallDisable   <unit_estall_disable.lua>
+[t=00:00:05.655361][f=-000001] Loaded UNSYNCED gadget:  Area Attack         <areaattack.lua>
+[t=00:00:05.655498][f=-000001] Loaded UNSYNCED gadget:  Attack Safety distance setter  <unit_atk_safety_distance.lua>
+[t=00:00:05.656159][f=-000001] Loaded UNSYNCED gadget:  Awards              <gui_awards.lua>
+[t=00:00:05.656303][f=-000001] Loaded UNSYNCED gadget:  Ground decal removal  <unit_water_remove_decal.lua>
+[t=00:00:05.656443][f=-000001] Loaded UNSYNCED gadget:  Shockwaves          <lups_shockwaves.lua>
+[t=00:00:05.656577][f=-000001] Loaded UNSYNCED gadget:  Metal Extractor Handler Gadget  <unit_mex_handler.lua>
+[t=00:00:05.656785][f=-000001] Loaded UNSYNCED gadget:  Lups                <lups_wrapper.lua>
+[t=00:00:05.656934][f=-000001] Loaded UNSYNCED gadget:  Coilbox save fixture  <coilbox_save_fixture.lua>
+[t=00:00:05.657073][f=-000001] Loaded UNSYNCED gadget:  Engine compatibility  <engine_compatibility.lua>
+[t=00:00:05.657225][f=-000001] Loaded UNSYNCED gadget:  MFAI                <ailoader.lua>
+[t=00:00:05.657381][f=-000001] Loaded UNSYNCED gadget:  Build Effects       <gfx_build_effects.lua>
+[t=00:00:05.657532][f=-000001] Loaded UNSYNCED gadget:  Gadget Profiler     <dbg_gadget_profiler.lua>
+[t=00:00:05.657680][f=-000001] Loaded UNSYNCED gadget:  Map Feature Checker  <map_feature_checker.lua>
+[t=00:00:05.664737][f=-000001] [LoadScreen::SetLoadMessage] text="Loading LuaGaia"
+[t=00:00:05.664809][f=-000001] [LoadScreen::SetLoadMessage] text="Loading LuaUI"
+[t=00:00:05.664910][f=-000001] LuaUI Entry Point: "luaui.lua"
+[t=00:00:05.664924][f=-000001] LuaSocket Support: enabled
+[t=00:00:05.667446][f=-000001] [CAS::GASCB] Archive file="tumult.sd7" cs="ea164a318be169093a14509a17143c3d57c1b9788d24af8ace5ab8698700801efc1049ea711537351bf5daa9d751b97a15131ce98e1eadb0b4e92a0337371af4"
+[t=00:00:05.667478][f=-000001] [CAS::GASCB] Archive file="maphelper.sdz" cs="6ecfd8e47b2c0bde27517e92bd171d1d036e0482cbfc929a1925b5239e4d5947ed335df18ba4775b16843a9affe42b5fcd2aad9957bacb63a48ae005c799524e"
+[t=00:00:05.667559][f=-000001] [CAS::GASCB] Archive file="coilbox-save-fixture.sdd" cs="454f27adb4f89ecc17a8f40dcc2f0e7604e8b25eb9b123b2457c33c2fef13c7d330fdcca3665cd1703747f9e204eaa5a477df578e3cdf9dbe6b1b171e112c333"
+[t=00:00:05.667599][f=-000001] [CAS::GASCB] Archive file="springcontent.sdz" cs="334e0eefb3e3e83a288ee635c89a23c068f7a42be288fc38b729e5b126be53c52561c43899a9cce521f202466bd7a34b3e4001a3346be2240fd717346e0d3fbd"
+[t=00:00:05.667627][f=-000001] [CAS::GASCB] Archive file="bitmaps.sdz" cs="13e1d0e6c3383afef7cda84eff1342271b1c82d13c66b376918ee61a25f77d5c662f6160ec74a121d59dbd8f29d9f10a00ab316cd1b3204a8be2c958c84a38eb"
+[t=00:00:05.667646][f=-000001] [CAS::GASCB] Archive file="metal_factions-v2.58.sdz" cs="b8047a61837fdfd35d837cfb72eb037bf484e4818d5ce70fed17feef380aa56897ccacc0beb42b7e963fdc31c7a42debdd5ec95c0e930f492515539ed4c7d23d"
+[t=00:00:05.667690][f=-000001] [RmlGui::InitializeLua] Initializing RmlUi Lua Bindings
+[t=00:00:05.673799][f=-000001] Using LUAUI_DIRNAME = LuaUI/
+[t=00:00:05.673960][f=-000001] Reloading GUI config from file: LuaUI/ctrlpanel.txt
+[t=00:00:05.680608][f=-000001] Error: [LuaUI::RunCallInTraceback] error=2 (LUA_ERRRUN) callin=LoadCode trace=[Internal Lua error: Call failure] [LuaVFS::Include(synced=false)][loadvfs] file=LuaUI/utils.lua status=-1 cenv=false vfsmode=rMmeb File not seen by VFS (missing or in different VFS mode)
+stack traceback:
+	[C]: in function 'Include'
+	[string "--------------------------------------------------------------------------------..."]:16: in function 'chunk'
+	[string "luaui.lua"]:53: in main chunk
+[t=00:00:05.681662][f=-000001] [LuaMemPool::LogStats][handle=LuaUI (unsynced)] index=18446744073709551615 numAllocs{int+, int-, ext, int_p}={2179362, 2020034, 50492, 51.3} allocedSize{int+, int-, ext}={251752703, 224194603, 69973655}, avgAllocTime{int+, int-, ext}={0.0000, 0.0000, 0.0000}, cumAllocTime={int+, int-, ext}={0, 0, 0}
+[t=00:00:05.681697][f=-000001] [Game::Load][7] globalQuit=0 forcedQuit=0
+[t=00:00:05.684339][f=-000001] [Game::Load][8] globalQuit=0 forcedQuit=0
+[t=00:00:05.684404][f=-000001] [LoadScreen::SetLoadMessage] text="Loading Skirmish AIs"
+[t=00:00:05.684459][f=-000001] [EOH::CreateSkirmishAI(id=0)]
+[t=00:00:05.684485][f=-000001] [AIWrapper::PreInit][AI=0 team=0] creating callbacks
+[t=00:00:05.973253][f=-000001] [AIWrapper::SendUnitEvents][AI=0 team=0] numUnits=0
+[t=00:00:05.973515][f=-000001] [EOH::CreateSkirmishAI(id=1)]
+[t=00:00:05.973586][f=-000001] [AIWrapper::PreInit][AI=1 team=1] creating callbacks
+[t=00:00:05.973644][f=-000001] [AIWrapper::SendUnitEvents][AI=1 team=1] numUnits=0
+[t=00:00:05.973683][f=-000001] [~ScopedOnceTimer][Game::LoadSkirmishAIs] 289ms
+[t=00:00:05.982458][f=-000001] [LuaMemPool::LogStats][handle=LuaIntro (unsynced)] index=1 numAllocs{int+, int-, ext, int_p}={15634, 0, 1174, 93.0} allocedSize{int+, int-, ext}={1255074, 0, 1974739}, avgAllocTime{int+, int-, ext}={0.0000, 0.0000, 0.0000}, cumAllocTime={int+, int-, ext}={0, 0, 0}
+[t=00:00:06.008268][f=-000001] GameID: 0ede296ba610f856fa51fd9801d2724c
+[t=00:00:06.008355][f=-000001] Connection attempt from probe
+[t=00:00:06.008389][f=-000001]  -> Version: 2026.11.08 [MacOS 64-bit (native)]
+[t=00:00:06.008402][f=-000001]  -> Connection established (given id 0)
+[t=00:00:06.008425][f=-000001] [Game::ClientReadNet][LOGMSG] sender="probe" string="[PreGame::GameDataReceived][map-checksums]
+	server=84d992d5f0cd62d71d452e08aa03212054afbdfa46d83d10d77f0d4a194dd9591123141bfab1406e0d71e03328b59225d839b170d9a466d31063ca06f0ae48ba
+	client=84d992d5f0cd62d71d452e08aa03212054afbdfa46d83d10d77f0d4a194dd9591123141bfab1406e0d71e03328b59225d839b170d9a466d31063ca06f0ae48ba"
+[t=00:00:06.008441][f=-000001] [Game::ClientReadNet][LOGMSG] sender="probe" string="[PreGame::GameDataReceived][mod-checksums]
+	server=dde483c5475c93db9568c68d894d6cea83877025ea038bf38eccce86c5b2b78ce78dd552fd0c8bad61241c66a5e4d5f0a4c80ceb088634fc47913c8393921658
+	client=dde483c5475c93db9568c68d894d6cea83877025ea038bf38eccce86c5b2b78ce78dd552fd0c8bad61241c66a5e4d5f0a4c80ceb088634fc47913c8393921658"
+[t=00:00:06.008489][f=-000001] [Game::ClientReadNet][LOGMSG] sender="probe" string="[Game::Load][lua{Rules,Gaia}={0x10ab3a000,0x0}][locale="C"]"
+[t=00:00:06.008508][f=-000001] [Game::ClientReadNet] local skirmish AI "NullA" (ID: 0, Short-Name: "NullAI", Version: "0.1") took over control of team 0
+[t=00:00:06.008526][f=-000001] [Game::ClientReadNet] local skirmish AI "NullB" (ID: 1, Short-Name: "NullAI", Version: "0.1") took over control of team 1
+[t=00:00:06.008541][f=-000001] Spectator probe finished loading and is now ingame
+[t=00:00:10.011008][f=0000000] ---------------------------------------------
+WARNING : unsupported AI players detected. Use MFAI instead.
+[t=00:00:10.339837][f=0000010] FIXTURE team 0 at 2537,918 got 9758,9055,7270
+[t=00:00:10.340194][f=0000010] FIXTURE team 1 at 4631,6250 got 13491,5082,4477
+[t=00:00:10.340219][f=0000010] FIXTURE created 3 aven_bolter for each team at frame 10
+[t=00:00:15.029267][f=0000150] FIXTURE units at frame 150 team0=4 team1=4
+[t=00:00:15.029333][f=0000150] FIXTURE sending save coilbox-ssf
+[t=00:00:15.029562][f=0000150] [LSH::SaveGame] saving game to "Saves/coilbox-ssf.ssf"
+[t=00:00:15.217287][f=0000150] Lua 7.7 MB
+[t=00:00:15.635265][f=0000150] Game 20.4 MB
+[t=00:00:15.635351][f=0000150] [EOH::Save(id=0)] active=1
+[t=00:00:15.635416][f=0000150] [EOH::Save(id=1)] active=1
+[t=00:00:15.635443][f=0000150] AIs 2 B
+[t=00:00:15.636955][f=0000150] [ILoadSaveHandler::CreateSave] saved game to file "Saves/coilbox-ssf.ssf"
+[t=00:00:17.029285][f=0000210] FIXTURE units at frame 210 team0=4 team1=4
+[t=00:00:17.029349][f=0000210] FIXTURE sending luasave coilbox-slsf
+[t=00:00:17.029675][f=0000210] [EOH::Save(id=0)] active=1
+[t=00:00:17.029715][f=0000210] [EOH::Save(id=1)] active=1
+[t=00:00:17.038368][f=0000210] [ILoadSaveHandler::CreateSave] saved game to file "Saves/coilbox-slsf.slsf"
+[t=00:00:19.026175][f=0000270] FIXTURE sending quitforce
+[t=00:00:19.026228][f=0000270] [QuitAction] user exited to system
+[t=00:00:19.026274][f=0000270] [SpringApp::Kill][1] fromRun=1
+[t=00:00:19.026288][f=0000270] [ThreadPool::SetThreadCount][1] wanted=0 current=6 maximum=8 (init=0)
+[t=00:00:19.056838][f=0000270] 	[async=0] threads=6 tasks=8280 {sum,avg}{exec,wait}time={{3521.929, 0.425}, {144.684, 0.017}}ms
+[t=00:00:19.056866][f=0000270] 		thread=1 tasks=1656 {sum,min,max,avg}{exec,wait}time={{534.662, 0.000, 248.892, 0.323}, {18.947, 0.000, 0.252, 0.011}}ms
+[t=00:00:19.056875][f=0000270] 		thread=2 tasks=1656 {sum,min,max,avg}{exec,wait}time={{496.659, 0.000, 249.014, 0.300}, {30.131, 0.000, 0.236, 0.018}}ms
+[t=00:00:19.056886][f=0000270] 		thread=3 tasks=1656 {sum,min,max,avg}{exec,wait}time={{590.131, 0.000, 249.033, 0.356}, {31.602, 0.000, 0.202, 0.019}}ms
+[t=00:00:19.056894][f=0000270] 		thread=4 tasks=1656 {sum,min,max,avg}{exec,wait}time={{530.375, 0.000, 249.083, 0.320}, {30.306, 0.000, 0.314, 0.018}}ms
+[t=00:00:19.056916][f=0000270] 		thread=5 tasks=1656 {sum,min,max,avg}{exec,wait}time={{1370.102, 0.000, 897.918, 0.827}, {33.698, 0.000, 0.269, 0.020}}ms
+[t=00:00:19.056926][f=0000270] 	[async=1] threads=6 tasks=2163 {sum,avg}{exec,wait}time={{1078.614, 0.499}, {301421.500, 139.353}}ms
+[t=00:00:19.056937][f=0000270] 		thread=1 tasks=432 {sum,min,max,avg}{exec,wait}time={{198.135, 0.000, 17.293, 0.459}, {55238.844, 8.096, 205.731, 127.868}}ms
+[t=00:00:19.056945][f=0000270] 		thread=2 tasks=432 {sum,min,max,avg}{exec,wait}time={{203.527, 0.000, 17.397, 0.471}, {53630.219, 1.015, 206.155, 124.144}}ms
+[t=00:00:19.056952][f=0000270] 		thread=3 tasks=433 {sum,min,max,avg}{exec,wait}time={{225.500, 0.000, 34.238, 0.521}, {64442.930, 20.760, 245.862, 148.829}}ms
+[t=00:00:19.056963][f=0000270] 		thread=4 tasks=433 {sum,min,max,avg}{exec,wait}time={{223.825, 0.000, 33.984, 0.517}, {63094.121, 0.780, 245.387, 145.714}}ms
+[t=00:00:19.056970][f=0000270] 		thread=5 tasks=433 {sum,min,max,avg}{exec,wait}time={{227.627, 0.000, 34.020, 0.526}, {65015.367, 21.919, 249.151, 150.151}}ms
+[t=00:00:19.056975][f=0000270] [ThreadPool::SetThreadCount][2] workers=0
+[t=00:00:19.056982][f=0000270] [SpringApp::Kill][2]
+[t=00:00:19.057017][f=0000270] [Game::KillLua][0] dtor=0 loadscreen=0x0
+[t=00:00:19.057035][f=0000270] [Game::KillLua][1] dtor=0 luaUI=0x0
+[t=00:00:19.057042][f=0000270] [Game::KillLua][2] dtor=0 luaGaia=0x0
+[t=00:00:19.057048][f=0000270] [Game::KillLua][3] dtor=0 luaRules=0x10ab3a000
+[t=00:00:19.061038][f=0000270] EndGame Graph enabled, causes quit
+[t=00:00:19.108700][f=0000270] [LuaMemPool::LogStats][handle=LuaRules (unsynced)] index=18446744073709551615 numAllocs{int+, int-, ext, int_p}={613089, 523216, 525, 53.9} allocedSize{int+, int-, ext}={27479394, 23812374, 449584}, avgAllocTime{int+, int-, ext}={0.0000, 0.0000, 0.0000}, cumAllocTime={int+, int-, ext}={0, 0, 0}
+[t=00:00:19.108771][f=0000270] [LuaMemPool::LogStats][handle=LuaRules (synced)] index=18446744073709551615 numAllocs{int+, int-, ext, int_p}={0, 0, 0, 0.0} allocedSize{int+, int-, ext}={0, 0, 0}, avgAllocTime{int+, int-, ext}={0.0000, 0.0000, 0.0000}, cumAllocTime={int+, int-, ext}={0, 0, 0}
+[t=00:00:19.108789][f=0000270] [Game::KillLua][4] dtor=0
+[t=00:00:19.108797][f=0000270] [Game::KillLua][5] dtor=0
+[t=00:00:19.109564][f=0000270] [DemoRecorder::WriteDemoFile] writing client-demo "demos/2026-12-22_02-18-54-793_Tumult_2026.11.08.sdfz" (5615 bytes)
+[t=00:00:19.109631][f=0000270] [Game::~CGame][1]
+[t=00:00:19.109726][f=0000270] [Game::KillLua][0] dtor=1 loadscreen=0x0
+[t=00:00:19.109737][f=0000270] [Game::KillLua][1] dtor=1 luaUI=0x0
+[t=00:00:19.109742][f=0000270] [Game::KillLua][2] dtor=1 luaGaia=0x0
+[t=00:00:19.109748][f=0000270] [Game::KillLua][3] dtor=1 luaRules=0x0
+[t=00:00:19.109753][f=0000270] [Game::KillLua][4] dtor=1
+[t=00:00:19.109758][f=0000270] [Game::KillLua][5] dtor=1
+[t=00:00:19.109814][f=0000270] [Game::KillMisc][1]
+[t=00:00:19.109821][f=0000270] [Game::KillMisc][2]
+[t=00:00:19.109828][f=0000270] [EOH::DestroySkirmishAI(id=1)]
+[t=00:00:19.109835][f=0000270] [EOH::DestroySkirmishAI(id=0)]
+[t=00:00:19.110477][f=0000270] [Game::KillMisc][3]
+[t=00:00:19.111015][f=0000270] [Game::KillRendering][1]
+[t=00:00:19.113579][f=0000270] [3DOParser::Kill] allocated 28223 pieces
+[t=00:00:19.132366][f=0000270] [S3OParser::Kill] allocated 16 pieces
+[t=00:00:19.132430][f=0000270] [AssParser::Kill] allocated 0 pieces
+[t=00:00:19.132914][f=0000270] [Game::KillInterface][1]
+[t=00:00:19.133324][f=0000270] [Game::KillInterface][2]
+[t=00:00:19.133460][f=0000270] [Game::KillSimulation][1]
+[t=00:00:19.133478][f=0000270] [Game::KillSimulation][2]
+[t=00:00:19.133676][f=0000270] [CCollisionHandler] dis-/continuous tests: 0/0
+[t=00:00:19.133686][f=0000270] [Game::KillSimulation][3]
+[t=00:00:19.136222][f=0000270] ~PathManager: 0 entities still active!
+[t=00:00:19.141981][f=0000270] [~CRectangleOverlapHandler] 0% overlap reduction
+[t=00:00:19.146562][f=0000270] [LosHandler::Kill] raycast instance cache-{hits,misses}={3,9}; shared=17%; cached=8%
+[t=00:00:19.147675][f=0000270] [Game::KillSimulation][4]
+[t=00:00:19.147719][f=0000270] [CommonDefHandler::KillStatic] 5528 sound-set data items added
+[t=00:00:19.147730][f=0000270] [Game::~CGame][2]
+[t=00:00:19.147735][f=0000270] [Game::~CGame][3]
+[t=00:00:19.147764][f=0000270] [SpringApp::Kill][3]
+[t=00:00:19.147779][f=0000270] [NetProto::~CNetProtocol] [LocalConnection::Statistics]
+	3980 bytes sent  
+	2232 bytes recv'd
+
+[t=00:00:19.149933][f=0000270] Kill: client disconnecting...
+[t=00:00:19.149968][f=0000270] [GameServer] UpdateLoop: thread affinity 0
+[t=00:00:19.150039][f=0000270] CloseConnection: client connection closed
+[t=00:00:19.150058][f=0000270] [SpringApp::Kill][4] font=0x7000095040
+[t=00:00:19.150139][f=0000270] [SpringApp::Kill][5]
+[t=00:00:19.150194][f=0000270] [SpringApp::Kill][6]
+[t=00:00:19.150204] [SpringApp::Kill][7]
+[t=00:00:19.150214] [RenderBuffer::KillStatic] Type = VA_TYPE_0 max size/init. capacity/curr. capacity: VBO = {0, 65536, 65536}, EBO = {0, 131072, 131072}
+[t=00:00:19.150218] [RenderBuffer::KillStatic] Type = VA_TYPE_C max size/init. capacity/curr. capacity: VBO = {28, 1048576, 1048576}, EBO = {42, 2097152, 2097152}
+[t=00:00:19.150224] [RenderBuffer::KillStatic] Type = VA_TYPE_N max size/init. capacity/curr. capacity: VBO = {0, 1024, 1024}, EBO = {0, 2048, 2048}
+[t=00:00:19.150239] [RenderBuffer::KillStatic] Type = VA_TYPE_T max size/init. capacity/curr. capacity: VBO = {0, 1048576, 1048576}, EBO = {0, 2097152, 2097152}
+[t=00:00:19.150244] [RenderBuffer::KillStatic] Type = VA_TYPE_T4 max size/init. capacity/curr. capacity: VBO = {0, 65536, 65536}, EBO = {0, 262144, 262144}
+[t=00:00:19.150248] [RenderBuffer::KillStatic] Type = VA_TYPE_TN max size/init. capacity/curr. capacity: VBO = {0, 65536, 65536}, EBO = {0, 131072, 131072}
+[t=00:00:19.150256] [RenderBuffer::KillStatic] Type = VA_TYPE_TC max size/init. capacity/curr. capacity: VBO = {4, 1048576, 1048576}, EBO = {6, 2097152, 2097152}
+[t=00:00:19.150260] [RenderBuffer::KillStatic] Type = VA_TYPE_TC3 max size/init. capacity/curr. capacity: VBO = {32, 1024, 1024}, EBO = {48, 2048, 2048}
+[t=00:00:19.150265] [RenderBuffer::KillStatic] Type = VA_TYPE_PROJ max size/init. capacity/curr. capacity: VBO = {4, 1048576, 1048576}, EBO = {6, 2097152, 2097152}
+[t=00:00:19.150270] [RenderBuffer::KillStatic] Type = VA_TYPE_TNT max size/init. capacity/curr. capacity: VBO = {0, 0, 0}, EBO = {0, 0, 0}
+[t=00:00:19.150276] [RenderBuffer::KillStatic] Type = VA_TYPE_2D0 max size/init. capacity/curr. capacity: VBO = {8, 65536, 65536}, EBO = {12, 131072, 131072}
+[t=00:00:19.150281] [RenderBuffer::KillStatic] Type = VA_TYPE_2DC max size/init. capacity/curr. capacity: VBO = {32, 65536, 65536}, EBO = {24, 131072, 131072}
+[t=00:00:19.150285] [RenderBuffer::KillStatic] Type = VA_TYPE_2DT max size/init. capacity/curr. capacity: VBO = {0, 1048576, 1048576}, EBO = {0, 2097152, 2097152}
+[t=00:00:19.150291] [RenderBuffer::KillStatic] Type = VA_TYPE_2DTC max size/init. capacity/curr. capacity: VBO = {0, 65536, 65536}, EBO = {0, 131072, 131072}
+[t=00:00:19.150296] [RenderBuffer::KillStatic] Type = VA_TYPE_2DTC3 max size/init. capacity/curr. capacity: VBO = {0, 1024, 1024}, EBO = {0, 2048, 2048}
+[t=00:00:19.150361] [LuaSocket] [~CLuaSocketRestrictions] dumping luasocket rules:
+[t=00:00:19.150367] [LuaSocket] TCP_CONNECT ALLOW * -1
+[t=00:00:19.150371] [LuaSocket] TCP_LISTEN  ALLOW * -1
+[t=00:00:19.150377] [LuaSocket] UDP_LISTEN  ALLOW * -1
+[t=00:00:19.150426] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>]
+[t=00:00:19.150433] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>(section=0)] #archives[section]=2 #files[section]=6386
+[t=00:00:19.150438] [VFS] 	archive=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/games/metal_factions-v2.58.sdz (0x7001dd1040)
+[t=00:00:19.150591] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/games/metal_factions-v2.58.sdz] 1513015 bytes cached in 93 files, 0 bytes cached in 6292 files
+[t=00:00:19.150748] [VFS] 	archive=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/games/coilbox-save-fixture.sdd (0x7001ce1580)
+[t=00:00:19.150800] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>(section=1)] #archives[section]=1 #files[section]=15
+[t=00:00:19.150807] [VFS] 	archive=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/maps/Tumult.sd7 (0x7009881000)
+[t=00:00:19.150823] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/maps/Tumult.sd7] 1001139 bytes cached in 3 files, 0 bytes cached in 12 files
+[t=00:00:19.150835] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>(section=2)] #archives[section]=3 #files[section]=346
+[t=00:00:19.150840] [VFS] 	archive=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base/springcontent.sdz (0x7001dd0cc0)
+[t=00:00:19.150853] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base/springcontent.sdz] 87982 bytes cached in 9 files, 0 bytes cached in 197 files
+[t=00:00:19.150865] [VFS] 	archive=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base/maphelper.sdz (0x7001dd0940)
+[t=00:00:19.150872] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base/maphelper.sdz] 14008 bytes cached in 3 files, 0 bytes cached in 6 files
+[t=00:00:19.150883] [VFS] 	archive=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base/spring/bitmaps.sdz (0x7001dd0780)
+[t=00:00:19.150892] [~CBufferedArchive][name=/var/folders/dw/wdtnsdn154db04ymxv90t9tm0000gn/T/.tmpsiUGqa/data/base/spring/bitmaps.sdz] 0 bytes cached in 0 files, 0 bytes cached in 133 files
+[t=00:00:19.150905] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>(section=3)] #archives[section]=0 #files[section]=0
+[t=00:00:19.150911] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>(section=4)] #archives[section]=0 #files[section]=6384
+[t=00:00:19.150921] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>(section=5)] #archives[section]=0 #files[section]=0
+[t=00:00:19.150927] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>(section=6)] #archives[section]=0 #files[section]=0
+[t=00:00:19.150932] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>(section=7)] #archives[section]=0 #files[section]=0
+[t=00:00:19.150936] [VFS] [SpringVFS::DeleteArchives<this=0x7001e00680>(section=8)] #archives[section]=0 #files[section]=0
+[t=00:00:19.150963] [SpringApp::Kill][8]
+[t=00:00:19.150972] [WatchDog::DeregisterThread] deregistering controls for thread [main]
+[t=00:00:19.150979] [WatchDog::Uninstall][1] hangDetectorThread=0x101ef1da0 (joinable=1)
+[t=00:00:19.150983] [WatchDog::Uninstall][2]
+[t=00:00:20.080639] [WatchDog::Uninstall][3]
+[t=00:00:20.080937] [SpringApp::Kill][9]
