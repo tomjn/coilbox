@@ -67,10 +67,11 @@
 
 use std::path::{Path, PathBuf};
 
-use serde::Serialize;
-use tauri::{AppHandle, Runtime};
-
 use coilbox_relay_client::relay_sidecar;
+use picoframe_core::CliResult;
+use serde::Serialize;
+use serde_json::json;
+use tauri::{AppHandle, Runtime};
 
 /// The rule group every rule coilbox adds belongs to, so somebody looking
 /// through Windows Defender Firewall can see at a glance which rules are ours.
@@ -565,6 +566,60 @@ fn tidy(stderr: &[u8]) -> Vec<String> {
         .filter(|line| !(line.starts_with("At ") && line.contains(" char:")))
         .map(str::to_owned)
         .collect()
+}
+
+/// `mp_firewall`: which programs Windows Defender Firewall has to let in
+/// before this host can host, and whether it already does (issue #2799).
+///
+/// `engine` is the path of the engine the hosting form is about to launch, so
+/// that the answer covers the version this battle will use. Windows remembers
+/// an answer per program file and every engine version is its own file, so a
+/// host who switches engine has a program nothing has allowed yet. Null when
+/// the form has no engine resolved, which leaves the two coilbox programs.
+///
+/// Answers for every platform. Off Windows `supported` is false and the panel
+/// is not drawn, which is why the frontend does not sniff the platform itself.
+#[tauri::command]
+pub(crate) async fn mp_firewall<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    engine: Option<String>,
+) -> Result<CliResult, ()> {
+    // Off the main thread, because reading the rules runs PowerShell and a sync
+    // command runs on the main thread. While it waited, Windows drew the window
+    // white as not responding (issue #5999).
+    let answered =
+        tauri::async_runtime::spawn_blocking(move || state(&app, engine.as_deref().map(Path::new)))
+            .await;
+    Ok(match answered {
+        Ok(state) => CliResult::ok(json!(state)),
+        Err(e) => CliResult::err(format!("coilbox could not reach Windows Firewall: {e}")),
+    })
+}
+
+/// `mp_firewall_allow`: add the inbound rules, behind one Windows
+/// administrator prompt, and answer with what the rules say afterwards.
+///
+/// The answer is read back rather than assumed from a command that exited zero,
+/// so a panel that says the programs are allowed is reporting the rules rather
+/// than reporting its own success. The exception is a machine that refuses the
+/// read, where the programs coilbox added are all there is to go on.
+///
+/// A host who refuses the administrator prompt gets `problem` saying so and
+/// nothing changed, which is where they already were.
+#[tauri::command]
+pub(crate) async fn mp_firewall_allow<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    engine: Option<String>,
+) -> Result<CliResult, ()> {
+    // On a thread of its own because it waits for a person to answer a prompt,
+    // and the main thread is drawing the drawer they are answering it in.
+    let answered =
+        tauri::async_runtime::spawn_blocking(move || allow(&app, engine.as_deref().map(Path::new)))
+            .await;
+    Ok(match answered {
+        Ok(state) => CliResult::ok(json!(state)),
+        Err(e) => CliResult::err(format!("coilbox could not reach Windows Firewall: {e}")),
+    })
 }
 
 #[cfg(test)]

@@ -2027,7 +2027,7 @@ async fn a_lobby_that_names_the_command_warns_the_host_without_waiting_it_out() 
     )
     .await;
     client.wait_for_ready().await;
-    crate::remember_relay(
+    crate::hosting::remember_relay(
         &registry,
         &client.key,
         a_relay_at("198.51.100.9:30001".parse().expect("an address")),
