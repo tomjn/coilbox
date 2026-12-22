@@ -39,11 +39,10 @@ use tokio_util::sync::CancellationToken;
 use crate::conn::now_ms;
 use crate::conn::{
     emit, server_owes_a_line, stalled_reason, ConnProtocol, EventSink, LobbyEvent, Outbound,
-    Registry, ServerConn, StartedBattle, TachyonHandle, HANDSHAKE_SILENCE,
+    Registry, ServerConn, StartedBattle, HANDSHAKE_SILENCE,
 };
 use crate::dmlog::DmLog;
 use crate::tls::ConnectError;
-use crate::turn::TurnAnswer;
 use crate::{
     lock_or_recover, zerok_battles, zerok_chat, zerok_debriefing, zerok_launch, zerok_room,
     zerok_users,
@@ -192,29 +191,12 @@ fn spawn_connection_within(
     lock_or_recover(&registry).insert(
         server_key,
         ServerConn {
-            protocol: ConnProtocol::Zerok,
-            tx,
-            state,
-            sink,
-            phase,
-            // Zero-K's terms are agreed on its website, so there is no agreement
-            // handshake on the connection to park on.
-            agreement: Arc::new(Mutex::new(None)),
-            // There is no Tachyon client on a Zero-K connection.
-            tachyon: TachyonHandle::default(),
             // Where the server last sent us to play, from its `ConnectSpring`.
             // Zero-K hosts every match itself, so the battle has no address on it.
             started,
-            // Zero-K hosts its own battles on its own servers, so there is no
-            // relay credential to ask it for and nothing ever fills this.
-            turn: watch::channel(TurnAnswer::Unasked).1,
-            turn_ask: Default::default(),
-            // And so nothing here is ever relayed, and no `OPENBATTLE` of ours
-            // is ever answered on this connection.
-            relay: crate::conn::HostedRelay::default(),
-            opened: watch::channel(crate::relay_host::OpenAnswer::Unasked).1,
-            relay_refused: crate::relay_host::RefusedRelayAddress::default(),
-            ring: Default::default(),
+            // Its terms are agreed on its website and it hosts every battle, so
+            // the agreement and relay slots stay empty.
+            ..ServerConn::new(ConnProtocol::Zerok, tx, state, sink, phase)
         },
     );
 }

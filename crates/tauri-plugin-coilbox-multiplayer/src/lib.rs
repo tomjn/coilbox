@@ -4476,20 +4476,14 @@ mod tests {
         lock_or_recover(&registry).insert(
             "alice@bar:8200".to_string(),
             conn::ServerConn {
-                protocol: ConnProtocol::TasServer,
-                tx,
-                state,
-                sink: Arc::new(Mutex::new(Channel::new(|_| Ok(())))) as conn::EventSink,
-                phase: watch::channel(LoginPhase::Ready).1,
-                agreement: Arc::new(Mutex::new(None)),
-                tachyon: conn::TachyonHandle::default(),
-                started: conn::StartedBattle::default(),
-                turn: watch::channel(turn::TurnAnswer::Unasked).1,
-                turn_ask: Default::default(),
-                relay: conn::HostedRelay::default(),
                 opened,
-                relay_refused: relay_host::RefusedRelayAddress::default(),
-                ring: Default::default(),
+                ..conn::ServerConn::new(
+                    ConnProtocol::TasServer,
+                    tx,
+                    state,
+                    Arc::new(Mutex::new(Channel::new(|_| Ok(())))),
+                    watch::channel(LoginPhase::Ready).1,
+                )
             },
         );
         (registry, sent, answers)
@@ -5922,22 +5916,13 @@ mod tests {
     /// that is not hosting a relayed battle and so is all of them most of the
     /// time.
     fn a_connection_hosting_nothing() -> conn::ServerConn {
-        conn::ServerConn {
-            protocol: conn::ConnProtocol::TasServer,
-            tx: tokio::sync::mpsc::unbounded_channel().0,
-            state: Arc::new(Mutex::new(LobbyState::new())),
-            sink: Arc::new(Mutex::new(Channel::new(|_| Ok(())))),
-            phase: tokio::sync::watch::channel(LoginPhase::Ready).1,
-            agreement: Arc::new(Mutex::new(None)),
-            tachyon: conn::TachyonHandle::default(),
-            started: conn::StartedBattle::default(),
-            turn: tokio::sync::watch::channel(turn::TurnAnswer::Unasked).1,
-            turn_ask: Default::default(),
-            relay: conn::HostedRelay::default(),
-            opened: tokio::sync::watch::channel(relay_host::OpenAnswer::Unasked).1,
-            relay_refused: relay_host::RefusedRelayAddress::default(),
-            ring: Default::default(),
-        }
+        conn::ServerConn::new(
+            ConnProtocol::TasServer,
+            tokio::sync::mpsc::unbounded_channel().0,
+            Arc::new(Mutex::new(LobbyState::new())),
+            Arc::new(Mutex::new(Channel::new(|_| Ok(())))),
+            tokio::sync::watch::channel(LoginPhase::Ready).1,
+        )
     }
 
     /// The registry scan behind `mp_relay_traffic`.

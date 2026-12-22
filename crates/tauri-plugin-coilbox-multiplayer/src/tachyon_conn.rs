@@ -41,14 +41,13 @@ use tauri::ipc::Channel;
 use tokio::sync::{mpsc, watch};
 
 use crate::conn::{
-    emit, now_ms, EventSink, LobbyEvent, Outbound, Registry, ServerConn, StartedBattle,
-    TachyonAction, TachyonHandle,
+    emit, now_ms, ConnProtocol, EventSink, LobbyEvent, Outbound, Registry, ServerConn,
+    StartedBattle, TachyonAction, TachyonHandle,
 };
 use crate::lock_or_recover;
 use crate::tachyon_messaging::Conversation;
 use crate::tachyon_rpc::{spawn as spawn_rpc, Handlers, RequestError, TachyonClient};
 use crate::tachyon_ws::{TachyonSocket, WsError};
-use crate::turn::TurnAnswer;
 use crate::{
     tachyon_friends, tachyon_lobbies, tachyon_matchmaking, tachyon_messaging, tachyon_parties,
     tachyon_room, tachyon_users,
@@ -144,26 +143,12 @@ pub fn spawn_connection(
     lock_or_recover(&registry).insert(
         server_key,
         ServerConn {
-            protocol: crate::conn::ConnProtocol::Tachyon,
-            tx,
-            state,
-            sink,
             tachyon,
             started,
-            phase,
-            // Tachyon has no agreement handshake. The terms are accepted in the
-            // browser, before a token exists.
-            agreement: Arc::new(Mutex::new(None)),
-            // Nor does it have a relay credential to ask for: a Tachyon server
-            // arranges the match itself and tells us where to be.
-            turn: watch::channel(TurnAnswer::Unasked).1,
-            turn_ask: Default::default(),
-            // And nothing here hosts, so nothing here is relayed and no lobby
-            // ever answers about a battle of ours opening.
-            relay: crate::conn::HostedRelay::default(),
-            opened: watch::channel(crate::relay_host::OpenAnswer::Unasked).1,
-            relay_refused: crate::relay_host::RefusedRelayAddress::default(),
-            ring: Default::default(),
+            // The terms are accepted in the browser, before a token exists, and
+            // the server arranges the match itself, so the agreement and relay
+            // slots stay empty.
+            ..ServerConn::new(ConnProtocol::Tachyon, tx, state, sink, phase)
         },
     );
 }

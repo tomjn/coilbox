@@ -364,6 +364,37 @@ pub struct ServerConn {
     pub ring: Arc<Mutex<RingHost>>,
 }
 
+impl ServerConn {
+    /// A connection with every optional slot empty. Each protocol sets the ones
+    /// its own task fills, and the rest stay empty for the life of the
+    /// connection: only a TASServer lobby has an agreement, a relay credential
+    /// or a battle this machine hosts.
+    pub(crate) fn new(
+        protocol: ConnProtocol,
+        tx: UnboundedSender<Outbound>,
+        state: Arc<Mutex<LobbyState>>,
+        sink: EventSink,
+        phase: PhaseSlot,
+    ) -> Self {
+        Self {
+            protocol,
+            tx,
+            state,
+            sink,
+            phase,
+            tachyon: TachyonHandle::default(),
+            started: StartedBattle::default(),
+            agreement: Arc::default(),
+            turn: watch::channel(TurnAnswer::Unasked).1,
+            turn_ask: TurnAsk::default(),
+            relay: HostedRelay::default(),
+            opened: watch::channel(OpenAnswer::Unasked).1,
+            relay_refused: crate::relay_host::RefusedRelayAddress::default(),
+            ring: Arc::default(),
+        }
+    }
+}
+
 /// The registry of live connections, keyed by a frontend-supplied `serverKey`
 /// (e.g. `"user@host:port"`).
 pub type Registry = Arc<Mutex<HashMap<String, ServerConn>>>;
@@ -499,25 +530,17 @@ fn spawn_connection_within(
     // for any real connection.
     lock_or_recover(&registry).insert(
         server_key,
+        // The Tachyon client and the started battle stay empty. A Tachyon-only
+        // command reads the first to refuse this connection, and the battle we
+        // join carries the host's address itself.
         ServerConn {
-            protocol: ConnProtocol::TasServer,
-            tx,
-            state,
-            sink,
-            phase,
             agreement,
-            // The line protocol has no Tachyon client, and that empty slot is what
-            // a Tachyon-only command reads to refuse this connection.
-            tachyon: TachyonHandle::default(),
-            // Nothing tells a line-protocol client where to connect out of band:
-            // the battle it joined carries the host's address.
-            started: StartedBattle::default(),
             turn,
-            turn_ask: TurnAsk::default(),
             relay,
             opened,
             relay_refused,
             ring,
+            ..ServerConn::new(ConnProtocol::TasServer, tx, state, sink, phase)
         },
     );
 }
