@@ -39,6 +39,8 @@ mod relay_host;
 pub mod relay_sidecar;
 /// The OAuth browser sign-in that produces a Tachyon bearer token.
 pub mod tachyon_auth;
+/// The commands only a Tachyon server answers.
+mod tachyon_commands;
 mod tachyon_conn;
 /// The console drawer's send path, the one place a request is sent by hand.
 mod tachyon_debug;
@@ -3835,17 +3837,17 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mp_unfriend,
             mp_friend_list,
             mp_friend_request_list,
-            tachyon_parties::mp_party_create,
-            tachyon_parties::mp_party_leave,
-            tachyon_parties::mp_party_invite,
-            tachyon_parties::mp_party_cancel_invite,
-            tachyon_parties::mp_party_kick_member,
-            tachyon_parties::mp_party_accept_invite,
-            tachyon_parties::mp_party_decline_invite,
-            tachyon_matchmaking::mp_matchmaking_list,
-            tachyon_matchmaking::mp_matchmaking_queue,
-            tachyon_matchmaking::mp_matchmaking_ready,
-            tachyon_matchmaking::mp_matchmaking_cancel,
+            tachyon_commands::mp_party_create,
+            tachyon_commands::mp_party_leave,
+            tachyon_commands::mp_party_invite,
+            tachyon_commands::mp_party_cancel_invite,
+            tachyon_commands::mp_party_kick_member,
+            tachyon_commands::mp_party_accept_invite,
+            tachyon_commands::mp_party_decline_invite,
+            tachyon_commands::mp_matchmaking_list,
+            tachyon_commands::mp_matchmaking_queue,
+            tachyon_commands::mp_matchmaking_ready,
+            tachyon_commands::mp_matchmaking_cancel,
             mp_join_battle,
             mp_join_battle_deny,
             mp_leave_battle,
@@ -3854,7 +3856,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mp_open_battle,
             mp_zerok_open_battle,
             mp_zerok_request_connect_spring,
-            tachyon_room::mp_create_lobby,
+            tachyon_commands::mp_create_lobby,
             mp_start_battle,
             mp_update_battle_info,
             mp_add_bot,
@@ -3867,8 +3869,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mp_kick,
             mp_ring,
             mp_cast_vote,
-            tachyon_room::mp_appoint_boss,
-            tachyon_room::mp_unboss,
+            tachyon_commands::mp_appoint_boss,
+            tachyon_commands::mp_unboss,
             mp_set_start_rect,
             mp_remove_start_rect,
             mp_set_script_tags,
@@ -3889,9 +3891,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             dmlog::mp_chat_logs,
             dmlog::mp_chat_log_open,
             dmlog::mp_move_chat_logs,
-            tachyon_auth::mp_tachyon_sign_in,
-            tachyon_auth::mp_tachyon_sign_out,
-            tachyon_auth::mp_tachyon_signed_in,
+            tachyon_commands::mp_tachyon_sign_in,
+            tachyon_commands::mp_tachyon_sign_out,
+            tachyon_commands::mp_tachyon_signed_in,
             tachyon_debug::mp_tachyon_request,
         ])
         .build()
