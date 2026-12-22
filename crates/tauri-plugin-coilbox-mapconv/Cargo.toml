@@ -28,6 +28,8 @@ coilbox-springlua = { path = "../coilbox-springlua" }
 coilbox-3do = { path = "../coilbox-3do" }
 coilbox-3do-convert = { path = "../coilbox-3do-convert" }
 coilbox-s3o = { path = "../coilbox-s3o" }
+# Total Annihilation maps, to start a project from one (#6437).
+coilbox-ta = { path = "../coilbox-ta" }
 # A map's `features/*.tdf` definitions.
 coilbox-tdf = { path = "../coilbox-tdf" }
 tauri-plugin-coilbox-unitsync = { path = "../tauri-plugin-coilbox-unitsync" }
