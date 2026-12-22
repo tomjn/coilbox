@@ -33,7 +33,146 @@ const LIGHT: Partial<MapinfoDraft> = {
   groundAmbientColor: "#d9d9d9",
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
+  groundSpecularColor: "#000000",
 };
+
+type Sky = Partial<
+  Pick<
+    MapinfoDraft,
+    | "skyColor"
+    | "fogColor"
+    | "cloudColor"
+    | "cloudDensity"
+    | "fogStart"
+    | "fogEnd"
+  >
+>;
+
+/**
+ * The sky of each of TA's worlds, by the `.ota`'s `planet` in lower case. The
+ * engine mixes the fog colour into the sky, half of it overhead and most of it
+ * at the horizon, so a dark sky needs dark fog. It also draws thick cloud up to
+ * about three times as bright as `cloudColor`, so smoke is set darker than it
+ * looks. Fog starts further away than by default, so it does not wash the art
+ * out from above.
+ */
+const SKIES: Record<string, Sky> = {
+  acid: {
+    skyColor: "#4c5a2a",
+    fogColor: "#7a7f52",
+    cloudColor: "#70764a",
+    cloudDensity: "0.55",
+    fogStart: "0.3",
+  },
+  archipelago: {
+    skyColor: "#1f66b8",
+    fogColor: "#a9cbdc",
+    cloudColor: "#d8dde0",
+    cloudDensity: "0.4",
+    fogStart: "0.4",
+  },
+  crystal: {
+    skyColor: "#160c3a",
+    fogColor: "#46306a",
+    cloudColor: "#604a90",
+    cloudDensity: "0.45",
+    fogStart: "0.35",
+  },
+  desert: {
+    skyColor: "#2f78cc",
+    fogColor: "#d2cab0",
+    cloudColor: "#d8d4c8",
+    cloudDensity: "0.3",
+    fogStart: "0.35",
+  },
+  "green planet": {
+    skyColor: "#2c6cc0",
+    fogColor: "#aec4d2",
+    cloudColor: "#d8dcde",
+    cloudDensity: "0.45",
+    fogStart: "0.4",
+  },
+  ice: {
+    skyColor: "#7aa8e0",
+    fogColor: "#d6e4f4",
+    cloudColor: "#dfe6ee",
+    cloudDensity: "0.5",
+    fogStart: "0.35",
+  },
+  lava: {
+    skyColor: "#4a1206",
+    fogColor: "#78341a",
+    cloudColor: "#50403a",
+    cloudDensity: "0.6",
+    fogStart: "0.3",
+  },
+  lunar: {
+    skyColor: "#000004",
+    fogColor: "#0c0c10",
+    cloudColor: "#000000",
+    cloudDensity: "0",
+    fogStart: "0.7",
+  },
+  lush: {
+    skyColor: "#2a7486",
+    fogColor: "#8cb4aa",
+    cloudColor: "#b4c4bc",
+    cloudDensity: "0.5",
+    fogStart: "0.35",
+  },
+  metal: {
+    skyColor: "#1c2024",
+    fogColor: "#484a49",
+    cloudColor: "#4a4d4d",
+    cloudDensity: "0.5",
+    fogStart: "0.35",
+  },
+  "red planet": {
+    skyColor: "#7c3a34",
+    fogColor: "#96584e",
+    cloudColor: "#a07060",
+    cloudDensity: "0.45",
+    fogStart: "0.35",
+  },
+  slate: {
+    skyColor: "#435a6a",
+    fogColor: "#8a9ba6",
+    cloudColor: "#76828a",
+    cloudDensity: "0.55",
+    fogStart: "0.35",
+  },
+  urban: {
+    skyColor: "#4c545c",
+    fogColor: "#86837a",
+    cloudColor: "#74716a",
+    cloudDensity: "0.55",
+    fogStart: "0.35",
+  },
+  "water world": {
+    skyColor: "#1a50cc",
+    fogColor: "#9cb8e4",
+    cloudColor: "#d8dde4",
+    cloudDensity: "0.5",
+    fogStart: "0.4",
+  },
+  "wet desert": {
+    skyColor: "#2470b4",
+    fogColor: "#b6c0b2",
+    cloudColor: "#d0d0c8",
+    cloudDensity: "0.4",
+    fogStart: "0.4",
+  },
+};
+
+/**
+ * The sky of the map's world. Its name comes before the lava flag, because
+ * Slate's maps set the flag for their white pools. A world with no entry gets
+ * none, which leaves the engine's defaults.
+ */
+function sky({ planet, water }: TaImported): Sky | undefined {
+  const known = SKIES[planet?.toLowerCase() ?? ""];
+  return known ?? (water?.lava ? SKIES.lava : undefined);
+}
 
 const hex = (colour: number[]) =>
   `#${colour.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
@@ -75,6 +214,7 @@ export function taMapDoc(made: TaImported): MapDoc | null {
 export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
   const info: Partial<MapinfoDraft> = {
     ...LIGHT,
+    ...sky(made),
     ...(made.water && water(made.water)),
   };
   if (made.starts.length > 0) {
