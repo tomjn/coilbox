@@ -6,6 +6,9 @@ import type { NewProject } from "./components/NewProjectDrawer";
 import ProjectsPage from "./ProjectsPage";
 
 const upsertProject = vi.fn();
+const extra = vi.hoisted(() => ({
+  project: {} as Record<string, unknown>,
+}));
 
 vi.mock("../projects", () => ({
   useMapProjects: () => ({
@@ -37,6 +40,7 @@ vi.mock("./components/NewProjectDrawer", () => ({
           heightmap: "/maps/Flat/heightmap.png",
           minHeight: 0,
           maxHeight: 200,
+          ...extra.project,
         })
       }
     >
@@ -49,7 +53,10 @@ function Compile() {
   return <output>{JSON.stringify(useLocation().state)}</output>;
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  extra.project = {};
+});
 
 describe("starting a blank map", () => {
   it("opens the Compile page with both files and the heights set", () => {
@@ -75,5 +82,21 @@ describe("starting a blank map", () => {
         smooth: false,
       },
     });
+  });
+
+  it("passes a new map's info on to the Compile page", () => {
+    extra.project = { mapinfo: { name: "Flat", description: "Old sand." } };
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route path="/" element={<ProjectsPage />} />
+          <Route path="/mapconv/compile" element={<Compile />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "make blank" }));
+    expect(
+      JSON.parse(screen.getByRole("status").textContent ?? "").mapinfo,
+    ).toEqual({ name: "Flat", description: "Old sand." });
   });
 });

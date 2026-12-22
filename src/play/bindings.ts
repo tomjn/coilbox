@@ -393,6 +393,15 @@ export const playOaFind = defineCommand<
 >("coilbox-play", "play_oa_find");
 
 /**
+ * The Total Annihilation folder Open Annihilation is set to use, or `null` when
+ * it records none that is there, and always outside macOS.
+ */
+export const playOaGameFolder = defineCommand<
+  Record<string, never>,
+  { folder: string | null }
+>("coilbox-play", "play_oa_game_folder");
+
+/**
  * Run the program at `path` with `--version`. Rejects, with a message to show,
  * when it is not a program, does not run, or does not print an Open Annihilation
  * version line.

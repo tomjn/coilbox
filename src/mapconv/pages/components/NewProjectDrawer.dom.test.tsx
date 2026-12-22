@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapProject } from "../../projects";
 import { NewProjectDrawer } from "./NewProjectDrawer";
@@ -22,6 +28,11 @@ const m = vi.hoisted(() => ({
   config: {} as Record<string, unknown>,
   setConfig: vi.fn(),
   picker: "",
+  gameFolder: "",
+  pickGameFolder: (_folder: string) => {},
+  oaProgram: null as { path: string; version: string } | null,
+  oaFolder: null as string | null,
+  maps: {} as Record<string, unknown[]>,
 }));
 
 const generated = vi.fn(async (_args: unknown) => ({
@@ -38,7 +49,36 @@ vi.mock("./MapPreview3D", () => ({
   ),
 }));
 
+const imported = vi.fn(async (_args: unknown) => ({
+  folder: "/maps/Coast",
+  texture: "/maps/Coast/texture.png",
+  heightmap: "/maps/Coast/heightmap.png",
+  minHeight: -85,
+  maxHeight: 170,
+  description: "Weak tides.",
+}));
+
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("@/multiplayer/openAnnihilation", () => ({
+  useOpenAnnihilation: () => [m.oaProgram, () => {}],
+}));
+vi.mock("@/play/bindings", () => ({
+  playOaGameFolder: async () => ({ folder: m.oaFolder }),
+}));
+vi.mock("@/lib/assetUrl", () => ({
+  mapconvThumbUrl: (file: string) => `thumb:${file}`,
+}));
 vi.mock("../../bindings", () => ({
+  mcListTaMaps: async ({ folder }: { folder: string }) => ({
+    maps: m.maps[folder] ?? [],
+    unread: 0,
+    reason: null,
+  }),
+  mcImportTaMap: (args: unknown) => imported(args),
   mcCreateProject: vi.fn(),
   mcReadMapDoc: async () => ({ text: null }),
   mcCreateGeneratedProject: (args: unknown) => generated(args),
@@ -48,8 +88,20 @@ vi.mock("../../config", () => ({
   useMapconvConfig: () => [m.config, m.setConfig],
 }));
 vi.mock("./PathField", () => ({
-  PathField: ({ label, value }: { label: string; value: string }) => {
+  PathField: ({
+    label,
+    value,
+    onChange,
+  }: {
+    label: string;
+    value: string;
+    onChange: (path: string) => void;
+  }) => {
     if (label === "Location") m.picker = value;
+    if (label === "Game folder") {
+      m.gameFolder = value;
+      m.pickGameFolder = onChange;
+    }
     return null;
   },
 }));
@@ -206,5 +258,160 @@ describe("NewProjectDrawer generated land", () => {
         groundDetail: true,
       }),
     );
+  });
+});
+
+describe("NewProjectDrawer Total Annihilation map", () => {
+  const map = (name: string, more: Record<string, unknown> = {}) => ({
+    path: `maps/${name}.tnt`,
+    name,
+    players: "2, 3",
+    width: 8,
+    height: 8,
+    thumb: null,
+    needsFit: false,
+    crop: [8, 8],
+    pad: [8, 8],
+    ...more,
+  });
+
+  beforeEach(() => {
+    m.config = {
+      lastOutDir: "/maps",
+      lastTaFolder: "/ta",
+      rememberDirs: true,
+    };
+    m.gameFolder = "";
+    m.oaProgram = null;
+    m.oaFolder = null;
+    m.maps = {
+      "/ta": [
+        map("Coast to Coast", { needsFit: true, crop: [6, 2], pad: [8, 4] }),
+        map("Lava: Highground"),
+        map("Seven Islands", { crop: [40, 40], pad: [40, 40] }),
+      ],
+    };
+    imported.mockClear();
+  });
+
+  function openTa(onCreated = vi.fn()) {
+    render(
+      <NewProjectDrawer
+        open
+        projects={[]}
+        onOpenChange={vi.fn()}
+        onCreated={onCreated}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Total Annihilation map" }),
+    );
+    return onCreated;
+  }
+  const tile = (name: string) =>
+    screen.findByRole("button", { name: new RegExp(name) });
+  const mapName = () =>
+    screen.getByRole<HTMLInputElement>("textbox", { name: /Map name/ });
+  const createButton = () =>
+    screen.getByRole<HTMLButtonElement>("button", { name: "Create project" });
+
+  it("lists the folder's maps and search narrows them", async () => {
+    openTa();
+    await tile("Coast to Coast");
+    await tile("Seven Islands");
+    fireEvent.change(screen.getByRole("textbox", { name: "Search maps" }), {
+      target: { value: "coast" },
+    });
+    expect(screen.queryByRole("button", { name: /Seven Islands/ })).toBeNull();
+    await tile("Coast to Coast");
+  });
+
+  it("names a folder with no maps", async () => {
+    openTa();
+    act(() => m.pickGameFolder("/empty"));
+    expect(
+      await screen.findByText(
+        "There are no Total Annihilation maps in /empty.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("shows Fit only for a map that needs it", async () => {
+    openTa();
+    fireEvent.click(await tile("Lava"));
+    expect(screen.queryByRole("radiogroup", { name: "Fit" })).toBeNull();
+    fireEvent.click(await tile("Coast to Coast"));
+    expect(
+      screen
+        .getByRole("radio", { name: "Pad, 8 by 4" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+    screen.getByRole("radio", { name: "Crop, 6 by 2" });
+  });
+
+  it("refuses a map that is too large with both sizes", async () => {
+    openTa();
+    fireEvent.click(await tile("Seven Islands"));
+    screen.getByText(
+      "This map is 40 by 40. The largest map coilbox makes is 32 by 32.",
+    );
+    expect(createButton().disabled).toBe(true);
+  });
+
+  it("takes the name from the map unless one was typed", async () => {
+    openTa();
+    fireEvent.click(await tile("Lava"));
+    expect(mapName().value).toBe("Lava Highground");
+    fireEvent.change(mapName(), { target: { value: "Mine" } });
+    fireEvent.click(await tile("Coast to Coast"));
+    expect(mapName().value).toBe("Mine");
+  });
+
+  it("imports the map, with its info and ground detail", async () => {
+    const onCreated = openTa();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.click(await tile("Coast to Coast"));
+    fireEvent.click(screen.getByRole("radio", { name: "Crop, 6 by 2" }));
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(imported).toHaveBeenCalledWith(
+      expect.objectContaining({
+        parent: "/maps",
+        name: "Coast to Coast",
+        folder: "/ta",
+        map: "maps/Coast to Coast.tnt",
+        fit: "crop",
+      }),
+    );
+    expect(onCreated).toHaveBeenCalledWith(
+      expect.objectContaining({
+        minHeight: -85,
+        maxHeight: 170,
+        groundDetail: true,
+        mapinfo: {
+          name: "Coast to Coast",
+          description: "Weak tides. Based on a Total Annihilation map.",
+        },
+      }),
+    );
+    expect(m.setConfig).toHaveBeenCalledWith(
+      expect.objectContaining({ lastTaFolder: "/ta" }),
+    );
+  });
+
+  it("starts at Open Annihilation's folder when none is remembered", async () => {
+    m.config = { lastOutDir: "/maps" };
+    m.oaProgram = { path: "/oa", version: "1" };
+    m.oaFolder = "/oa-ta";
+    openTa();
+    await vi.waitFor(() => expect(m.gameFolder).toBe("/oa-ta"));
+  });
+
+  it("keeps the remembered folder over Open Annihilation's", async () => {
+    m.oaProgram = { path: "/oa", version: "1" };
+    m.oaFolder = "/oa-ta";
+    openTa();
+    await tile("Lava");
+    expect(m.gameFolder).toBe("/ta");
   });
 });

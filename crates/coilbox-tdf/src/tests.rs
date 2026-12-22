@@ -314,3 +314,15 @@ fn a_new_subsection_is_refused_when_its_parent_does_not_exist() {
 
     assert!(matches!(refusal, SetError::SectionMissing { .. }));
 }
+
+#[test]
+fn refuses_sections_nested_too_deeply_without_overflowing() {
+    let nested = |levels: usize| "[a]{".repeat(levels) + &"}".repeat(levels);
+    assert!(parse(&nested(MAX_DEPTH)).is_ok());
+    for levels in [MAX_DEPTH + 1, 1_000_000] {
+        let error = parse(&nested(levels)).unwrap_err();
+        assert_eq!(error.message, "Sections are nested too deeply.");
+    }
+    // Sections beside one another do not add up.
+    assert!(parse(&"[a]{}".repeat(MAX_DEPTH * 2)).is_ok());
+}

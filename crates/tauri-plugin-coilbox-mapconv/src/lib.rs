@@ -31,6 +31,8 @@ mod sidecar;
 mod smf;
 mod splat;
 mod start_boxes;
+mod ta_fit;
+mod ta_import;
 mod vent_mark;
 
 use base64::Engine as _;
@@ -1887,6 +1889,58 @@ async fn mc_create_generated_project(
     }
 }
 
+/// `mc_list_ta_maps` lists the maps of the Total Annihilation folder `folder`
+/// (#6437), with their minimaps in the thumbnail cache.
+#[tauri::command]
+async fn mc_list_ta_maps<R: Runtime>(app: AppHandle<R>, folder: String) -> CliResult {
+    let cache = thumb_cache_dir(&app);
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        ta_import::list(Path::new(&folder), cache.as_deref())
+    })
+    .await;
+    match result {
+        Ok(Ok(listing)) => CliResult::ok(json!(listing)),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("map list task failed: {e}")),
+    }
+}
+
+/// `mc_import_ta_map` starts a map from one in a Total Annihilation folder
+/// (#6437): it makes `<parent>/<name>` and writes the map's corrected ground
+/// into it. `map` is a path `mc_list_ta_maps` gave.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn mc_import_ta_map(
+    parent: String,
+    name: String,
+    folder: String,
+    map: String,
+    fit: ta_fit::Fit,
+    on_progress: Channel<ta_import::Progress>,
+) -> CliResult {
+    if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&parent)) {
+        return CliResult::err(e);
+    }
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        ta_import::import(
+            Path::new(&parent),
+            &name,
+            Path::new(&folder),
+            &map,
+            fit,
+            &|p| {
+                let _ = on_progress.send(p);
+            },
+        )
+    })
+    .await;
+    match result {
+        Ok(Ok(made)) => CliResult::ok(json!(made)),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("map import task failed: {e}")),
+    }
+}
+
 /// `mc_create_blank_project` starts a flat map: it makes `<parent>/<name>` and
 /// writes a ground picture in `colour` and a level heightmap into it. Returns
 /// `{ folder, texture, heightmap }`.
@@ -2418,6 +2472,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_create_project,
             mc_create_blank_project,
             mc_create_generated_project,
+            mc_list_ta_maps,
+            mc_import_ta_map,
             mc_read_map_doc,
             mc_write_map_doc,
             mc_read_metal_layout,

@@ -109,12 +109,18 @@ pub enum Node {
     Table(BTreeMap<String, Node>),
 }
 
+/// How many sections may be inside one another. The parser calls itself for
+/// each, so a file with no limit could overflow the stack. The deepest file in
+/// Total Annihilation or the TA: Kingdoms demo has 4.
+const MAX_DEPTH: usize = 64;
+
 /// Parse `text` as the engine's `parse_tdf.lua` does.
 pub fn parse(text: &str) -> Result<Document, ParseError> {
     let mut parser = Parser {
         text,
         bytes: text.as_bytes(),
         pos: 0,
+        depth: 0,
     };
     let (entries, close) = parser.elements()?;
     if let Some(at) = close {
@@ -214,6 +220,8 @@ struct Parser<'a> {
     text: &'a str,
     bytes: &'a [u8],
     pos: usize,
+    /// How many sections are open.
+    depth: usize,
 }
 
 impl Parser<'_> {
@@ -292,8 +300,13 @@ impl Parser<'_> {
             return self.fail("A section's name is not followed by `{`.");
         }
         let open = self.pos;
+        if self.depth == MAX_DEPTH {
+            return self.fail("Sections are nested too deeply.");
+        }
         self.pos += 1;
+        self.depth += 1;
         let (entries, close) = self.elements()?;
+        self.depth -= 1;
         let Some(close) = close else {
             return self.fail("A section is never closed with `}`.");
         };

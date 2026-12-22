@@ -34,6 +34,8 @@ const COMMANDS: &[&str] = &[
     "mc_create_project",
     "mc_create_blank_project",
     "mc_create_generated_project",
+    "mc_list_ta_maps",
+    "mc_import_ta_map",
     "mc_read_map_doc",
     "mc_write_map_doc",
     "mc_read_metal_layout",

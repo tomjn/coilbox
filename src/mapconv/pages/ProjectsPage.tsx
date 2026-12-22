@@ -137,6 +137,7 @@ export default function ProjectsPage() {
         seedOutDir: outDir,
         newProject: true,
         ...(p.groundDetail ? { groundDetail: true } : {}),
+        ...(p.mapinfo ? { mapinfo: p.mapinfo } : {}),
       },
     });
   }

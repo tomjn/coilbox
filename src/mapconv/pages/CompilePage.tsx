@@ -1376,6 +1376,8 @@ export default function CompilePage() {
       seedOutDir?: string;
       newProject?: boolean;
       groundDetail?: boolean;
+      /** What a new project's map info starts with. */
+      mapinfo?: Partial<MapinfoDraft>;
       openProject?: boolean;
     } | null;
     if (st?.seedOpts) {
@@ -1389,13 +1391,18 @@ export default function CompilePage() {
       if (st.openProject && st.seedOutDir) openMapinfo(st.seedOutDir);
       if (st.newProject) {
         // Nothing an earlier map set may be written into this one.
-        setMapinfo(defaultMapinfoDraft);
+        setMapinfo(readSavedMapinfo(st.mapinfo));
         setGroundDetail(undefined);
         if (st.groundDetail) setGroundAfterCompile(st.seedOutDir);
         // Coming back to this history entry must not do this again.
         navigate(".", {
           replace: true,
-          state: { ...st, newProject: undefined, groundDetail: undefined },
+          state: {
+            ...st,
+            newProject: undefined,
+            groundDetail: undefined,
+            mapinfo: undefined,
+          },
         });
       }
       if (o.compressionType) setCt(String(o.compressionType));

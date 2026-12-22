@@ -21,6 +21,7 @@ import ProjectsPage from "./ProjectsPage";
 
 const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
+  project: {} as Record<string, unknown>,
 }));
 
 vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
@@ -182,6 +183,7 @@ vi.mock("./components/NewProjectDrawer", () => ({
           heightmap: "/maps/Flat/heightmap.png",
           minHeight: 0,
           maxHeight: 200,
+          ...m.project,
         })
       }
     >
@@ -226,6 +228,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  m.project = {};
 });
 
 describe("starting a new project after another map", () => {
@@ -246,6 +249,26 @@ describe("starting a new project after another map", () => {
     expect(m.draft.outSuffix).toBe("Flat");
     expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
     expect(m.draft.ground).toBeUndefined();
+  });
+
+  it("starts with the new project's name and description", async () => {
+    m.draft = OLD;
+    m.project = { mapinfo: { name: "Flat", description: "Old sand." } };
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route path="/" element={<ProjectsPage />} />
+          <Route path="/mapconv/compile" element={<CompilePage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "make blank" }));
+    await settle();
+    expect(m.draft.mapinfo).toEqual({
+      ...defaultMapinfoDraft,
+      name: "Flat",
+      description: "Old sand.",
+    });
   });
 
   it("keeps the new map info when the page is left and reopened within the pause (#6237)", async () => {
