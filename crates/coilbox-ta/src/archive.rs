@@ -24,9 +24,11 @@ const MAX_PATH: usize = 260;
 /// first.
 pub(crate) const MAX_FILE: u64 = 128 * 1024 * 1024;
 
-/// The most bytes each of a TA:K archive's two lists may have. The larger one
-/// in the TA:K demo has 49,276. At 24 bytes a file this is room for 174,762
-/// files, where a full TA install has under 20,000 in all its archives.
+/// The most bytes a TA archive's directory, or each of a TA:K archive's two
+/// lists, may have. The largest in a full TA install is a directory of 59,817,
+/// and in the TA:K demo a list of 49,276. At 24 bytes a file this is room for
+/// 174,762 files, where a full TA install has under 20,000 in all its
+/// archives.
 const MAX_LIST: u64 = 4 * 1024 * 1024;
 
 const TRAILER_START: &[u8] = b"Copyright ";
@@ -413,6 +415,10 @@ fn read_ta_directory(source: &Source) -> Result<(Option<u8>, Vec<Entry>), Error>
 
     // Offsets count from the start of the file, so keep the bytes before the
     // directory in place.
+    // A tool may write the directory at the back of the archive, so its length
+    // is what is limited, not where it ends.
+    let length = u64::from(end.saturating_sub(start));
+    check_size("directory", length, MAX_LIST)?;
     let mut bytes = source.read("directory", 0, u64::from(end))?;
     let Some(directory) = bytes.get_mut(start as usize..) else {
         return Err(Error::BadDirectory("it starts after its own end"));
@@ -447,7 +453,9 @@ fn read_ta_directory(source: &Source) -> Result<(Option<u8>, Vec<Entry>), Error>
             })
             .collect()
     };
-    let entries = walk(start, bytes.len() / ENTRY, &children)?;
+    // A folder's list may point anywhere in `bytes`, so the number of entries
+    // is held to what the directory itself has room for.
+    let entries = walk(start, length as usize / ENTRY, &children)?;
     Ok((cipher, entries))
 }
 
