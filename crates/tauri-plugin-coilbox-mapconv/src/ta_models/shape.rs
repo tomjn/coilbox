@@ -72,9 +72,27 @@ const RIM: f32 = 1.5;
 const FRONT_STEEP: f32 = 1.8;
 const STEEP: f32 = 2.5;
 
-/// How far out from its middle the picture on the back of a rock goes. The rest is
-/// the dark side that TA painted, which would be most of what shows there.
-const ROUND_RIM: f32 = 0.7;
+/// How far the back of a rock goes from the deepest place in its picture, as a part
+/// of the way to the outline. The rest is the dark side that TA painted.
+const LIT: f32 = 0.55;
+
+/// How far the picture on the back of a rock is turned, in radians. Upright, the
+/// places where it turns round would make the two halves of the back a pair.
+const TURN: f32 = 0.5;
+
+/// TA draws the far edge of a rock dark, and a ball would show that from the north
+/// as a black band. So a rock's front is only this much as thick as a ball's.
+const FLAT: f32 = 0.8;
+
+/// From this far out, the north of the front no longer falls away to the edge, but
+/// goes up by at least [`RISE`] for each pixel, which a camera 40 degrees up in the north
+/// sees almost edge on.
+const LEVEL: f32 = 0.55;
+const RISE: f32 = 0.55;
+
+/// The way on the picture to the middle of that edge: north, and a little to the
+/// east, where TA's dark side is.
+const FAR_SIDE: [f32; 2] = [0.4, -0.92];
 
 /// One corner of a face.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -419,8 +437,8 @@ enum Back {
     /// The inside of the front, for a spire whose own back is made by
     /// [`Picture::north_half`]. It is what shows in any gap between the two.
     Inside,
-    /// The back of a rock. It has the front's picture as large as the front does,
-    /// from near its edge inwards.
+    /// The back of a rock. It has the middle of the front's picture all over, as
+    /// large as the front does.
     Round,
 }
 
@@ -574,7 +592,7 @@ impl Picture<'_> {
         let count = heights.len() as u32;
         let shown = match back {
             Back::Standing => self.mirrored(mine, through),
-            Back::Round => rounded(mine),
+            Back::Round => self.papered(mine, through),
             Back::None | Back::Inside | Back::Same => Vec::new(),
         };
         // What the back shows behind `on`, going by its pixel's.
@@ -852,6 +870,55 @@ impl Picture<'_> {
             .collect()
     }
 
+    /// For each pixel, the place on the picture that a round back shows where the
+    /// line of sight through the pixel comes out. The back has the middle of the
+    /// front all over, as large as the front does, turned round at each edge of it
+    /// so that the pixels meet.
+    fn papered(&self, mine: &Mask, through: &dyn Fn([f32; 2]) -> Through) -> Vec<[f32; 2]> {
+        let ball = Ball::of(mine);
+        let depths = mine.depths();
+        let deepest = (0..depths.len()).max_by(|&a, &b| depths[a].total_cmp(&depths[b]));
+        let deepest = deepest.unwrap_or(0);
+        let lit = [deepest % mine.width, deepest / mine.width].map(|at| at as f32 + 0.5);
+        let reach = (LIT * depths[deepest]).max(1.0);
+        let (front, back) = through(ball.middle);
+        let centre = self.place(ball.middle, (front + back) / 2.0).at;
+        let places: Vec<[f32; 3]> = (0..mine.drawn.len())
+            .map(|at| {
+                let on = [at % mine.width, at / mine.width].map(|at| at as f32 + 0.5);
+                let at = self.place(on, through(on).1).at;
+                [0, 1, 2].map(|n| at[n] - centre[n])
+            })
+            .collect();
+        let most = |n: usize| {
+            let drawn = places.iter().zip(&mine.drawn).filter(|(_, &on)| on);
+            drawn.map(|(at, _)| at[n].abs()).fold(1.0, f32::max)
+        };
+        let (wide, tall) = (most(0), most(1));
+        // There and back again.
+        let fold = |along: f32| {
+            let along = (along / reach + 1.0).rem_euclid(4.0);
+            reach
+                * if along < 2.0 {
+                    along - 1.0
+                } else {
+                    3.0 - along
+                }
+        };
+        places
+            .iter()
+            .map(|&[east, up, south]| {
+                let round = wide * east.atan2(-south);
+                let rise = tall * (up / tall).atan2(east.hypot(south) / wide);
+                let (sin, cos) = TURN.sin_cos();
+                [
+                    lit[0] + fold(round * cos - rise * sin),
+                    lit[1] - fold(rise * cos + round * sin),
+                ]
+            })
+            .collect()
+    }
+
     /// Closes the edge of the front, and with `both` of the back. A round side is
     /// steepest there, and each stops before it gets round to the other.
     fn rim(
@@ -942,34 +1009,6 @@ fn cover(covered: &mut [bool], width: usize, [a, b, c]: [[f32; 2]; 3]) {
             }
         }
     }
-}
-
-/// For each pixel, the place on the picture that the back of a round thing shows
-/// where the line of sight through the pixel comes out.
-fn rounded(mine: &Mask) -> Vec<[f32; 2]> {
-    let ball = Ball::of(mine);
-    (0..mine.drawn.len())
-        .map(|at| {
-            let on = [at % mine.width, at / mine.width].map(|at| at as f32 + 0.5);
-            let away = [0, 1].map(|n| on[n] - ball.middle[n]);
-            let reach = ball.reach_to(away);
-            let out = away[0].hypot(away[1]) / reach;
-            if out < 0.01 {
-                return on;
-            }
-            // From the edge to its middle, as far as it is over the side.
-            let bend = (STEEP * STEEP - 1.0) / (STEEP * STEEP + 1.0);
-            let all = bend.asin() + (1.0 - bend) * STEEP.hypot(1.0);
-            let far = if out < bend {
-                out.asin() / all
-            } else {
-                1.0 - (1.0 - out.min(1.0)) * STEEP.hypot(1.0) / all
-            };
-            // As large as on the front, and on past the middle.
-            let to = ROUND_RIM - (1.0 - far) * all;
-            [0, 1].map(|n| ball.middle[n] + away[n] * to.max(-ROUND_RIM) / out)
-        })
-        .collect()
 }
 
 /// How thick a ball is `out` from its middle, both as parts of the most. Its edge
@@ -1070,15 +1109,36 @@ impl Ball {
     /// The same for a rock with its outline's lowest edge on the ground.
     fn through(&self, round: f32, on: [f32; 2]) -> Through {
         let (front, back) = self.pierced_to(round, [FRONT_STEEP, STEEP], on);
+        let away = [0, 1].map(|n| on[n] - self.middle[n]);
+        let far = away[0].hypot(away[1]);
+        let out = (far / self.reach_to(away)).min(1.0);
+        let thick = (1.0 - round * round / 4.0).max(0.0).sqrt() * round * self.half;
+        let north = (away[0] * FAR_SIDE[0] + away[1] * FAR_SIDE[1]) / far.max(0.1);
+        let own = bulge(out, FRONT_STEEP);
+        let kept = bulge(out.min(LEVEL), FRONT_STEEP);
+        let rise = (RISE - round * round / 2.0).max(0.0) * (out - LEVEL).max(0.0) * self.half;
+        let lean = (FLAT * thick * (kept - own) + rise) * (1.3 * north).clamp(0.0, 1.0);
+        let front = front - (1.0 - FLAT) * thick * own;
         let middle = round * round * self.half / 2.0;
-        ((middle + front).max(0.0), (middle + back).max(0.0))
+        (
+            (middle + front + lean).max(0.0),
+            (middle + back + lean).max(0.0),
+        )
     }
 
     /// The `round` that makes it `height` tall.
     fn round_for(&self, height: f32) -> f32 {
-        // `height` is `h + h * h / (2 * half)`.
-        let h = self.half * ((1.0 + 2.0 * height / self.half).sqrt() - 1.0);
-        (h / self.half).clamp(0.3, 1.6)
+        // Up the middle, where it is tallest or nearly so.
+        let tall = |round: f32| {
+            (0..=20)
+                .map(|n| self.middle[1] - self.half * n as f32 / 20.0)
+                .map(|y| self.through(round, [self.middle[0], y]).0)
+                .fold(0.0, f32::max)
+        };
+        (30..=160)
+            .map(|n| n as f32 / 100.0)
+            .find(|&round| tall(round) >= height)
+            .unwrap_or(1.6)
     }
 }
 
@@ -1928,6 +1988,51 @@ mod tests {
         for corner in wall {
             let front = 60.0 - corner.at[1] / 2.0;
             assert!((corner.on[1] - front).abs() < 3.0, "{corner:?} {front}");
+        }
+    }
+
+    #[test]
+    fn a_rock_shows_little_of_its_dark_edge_from_the_north() {
+        let away = |[x, y]: [f32; 2]| (x - 40.0).hypot(y - 40.0) / 40.0;
+        let rock = frame((80, 80), (40, 40), |x, y| away([x, y]) < 1.0);
+        for height in [30.0, 60.0, 90.0] {
+            let made = mesh(Form::Boulders, &rock, None, height);
+            // What a camera in the north, 40 degrees up, sees of it.
+            let (sin, cos) = 40f32.to_radians().sin_cos();
+            let mut seen = vec![(f32::MIN, 0.0); 200 * 200];
+            for face in made.indices.as_chunks::<3>().0 {
+                let face = face.map(|n| made.corners[n as usize]);
+                let [a, b, c] = face.map(|corner| {
+                    let [x, y, z] = corner.at;
+                    [100.0 - x, 120.0 - z * sin - y * cos, y * sin - z * cos]
+                });
+                let side = |p: [f32; 3], q: [f32; 3], [x, y]: [f32; 2]| {
+                    (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])
+                };
+                let area = side(a, b, [c[0], c[1]]);
+                if area >= -1e-3 {
+                    continue;
+                }
+                let ends = |n: usize| {
+                    let low = a[n].min(b[n]).min(c[n]) as usize;
+                    low..a[n].max(b[n]).max(c[n]) as usize + 1
+                };
+                for (x, y) in ends(1).flat_map(|y| ends(0).map(move |x| (x, y))) {
+                    let seen = &mut seen[y * 200 + x];
+                    let here = [x, y].map(|at| at as f32 + 0.5);
+                    let parts = [side(b, c, here), side(c, a, here), side(a, b, here)];
+                    let parts = parts.map(|part| part / area);
+                    let mix = |of: [f32; 3]| (0..3).map(|n| of[n] * parts[n]).sum::<f32>();
+                    let near = mix([a[2], b[2], c[2]]);
+                    if parts.iter().all(|&part| part >= 0.0) && near > seen.0 {
+                        let on = [0, 1].map(|n| mix(face.map(|corner| corner.on[n])));
+                        *seen = (near, away(on));
+                    }
+                }
+            }
+            let seen = || seen.iter().filter(|(near, _)| *near > f32::MIN);
+            let (all, edge) = (seen().count(), seen().filter(|(_, out)| *out > 0.8).count());
+            assert!(edge * 10 < all, "{height}: {edge} of {all}");
         }
     }
 
