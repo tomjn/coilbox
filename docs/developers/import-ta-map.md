@@ -35,7 +35,7 @@ Total Annihilation never showed the last 32 pixels on the right of a map, or the
 
 The top of a map can have a strip with no art. When the size already fits, coilbox fills that strip by mirroring the ground below it.
 
-The largest map coilbox makes is 32 by 32. If the size you would get is larger, the drawer says so and you cannot create the project.
+There is no largest map size. If either side would be more than 64 map size units, the drawer warns you that the map may run out of memory. You can still create the project.
 
 <!-- Picture owed: the drawer's fields with Coast to Coast selected and Fit showing both Crop and Pad with their sizes, Pad chosen. Save as /screenshots/import-ta-map/02-fit.jpg -->
 

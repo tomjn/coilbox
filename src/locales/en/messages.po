@@ -10625,6 +10625,10 @@ msgstr "an entry that is not a table"
 msgid "an entry with no type name"
 msgstr "an entry with no type name"
 
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "an even number of map size units"
+msgstr "an even number of map size units"
+
 #: src/content/unitFieldNotes.ts
 msgid "An extra gap the unit keeps from other moving units, on top of its own size. The engine suggests 32 or less. It does not affect pathing near buildings or terrain."
 msgstr "An extra gap the unit keeps from other moving units, on top of its own size. The engine suggests 32 or less. It does not affect pathing near buildings or terrain."
@@ -17224,6 +17228,10 @@ msgstr "Couldn't join {channel}"
 #: src/mapconv/pages/ProjectsPage.tsx
 msgid "Couldn't locate this map's archive on disk."
 msgstr "Couldn't locate this map's archive on disk."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
+msgstr "Couldn't make land of this size. There may not be enough memory. {reason}"
 
 #: src/content/pages/MapDetailPage.tsx
 msgid "Couldn't open this map in mapconv."
@@ -24835,10 +24843,6 @@ msgstr "In game"
 #: src/blueprint/pages/components/BlueprintWidgetButton.tsx
 msgid "In game widget"
 msgstr "In game widget"
-
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "in map size units"
-msgstr "in map size units"
 
 #: src/content/engineSettingText.ts
 msgid "In milliseconds."
@@ -48535,12 +48539,6 @@ msgstr "This map has no water on it: nothing on it is below the waterline, and i
 msgid "This map has the id \"{mapId}\", which a map in the list above already uses, so the map is not listed. Change the id in its map.json and import it again."
 msgstr "This map has the id \"{mapId}\", which a map in the list above already uses, so the map is not listed. Change the id in its map.json and import it again."
 
-#. placeholder {0}: taSize[0]
-#. placeholder {1}: taSize[1]
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "This map is {0} by {1}. The largest map coilbox makes is {TA_MAX_UNITS} by {TA_MAX_UNITS}."
-msgstr "This map is {0} by {1}. The largest map coilbox makes is {TA_MAX_UNITS} by {TA_MAX_UNITS}."
-
 #: src/content/pages/components/MapNotInstalled.tsx
 msgid "This map is not installed."
 msgstr "This map is not installed."
@@ -48548,6 +48546,10 @@ msgstr "This map is not installed."
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
 msgstr "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "This map may run out of memory while it is compiled or played. Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
+msgstr "This map may run out of memory while it is compiled or played. Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "This map names its own detail textures ({own}), so they are kept."

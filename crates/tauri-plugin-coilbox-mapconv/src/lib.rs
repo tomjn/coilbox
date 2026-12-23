@@ -1897,10 +1897,16 @@ async fn mc_create_generated_project(
         return CliResult::err(e);
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
+        // A very large map's heights may be more than there is memory for.
         let decode = |text: &str| {
+            let mut bytes = Vec::new();
+            bytes
+                .try_reserve_exact(base64::decoded_len_estimate(text.len()))
+                .map_err(|_| "there is not enough memory for a map this size".to_string())?;
             base64::engine::general_purpose::STANDARD
-                .decode(text)
-                .map_err(|e| format!("could not read the generated land: {e}"))
+                .decode_vec(text, &mut bytes)
+                .map_err(|e| format!("could not read the generated land: {e}"))?;
+            Ok::<_, String>(bytes)
         };
         let (heights, rgba) = (decode(&heights)?, decode(&picture)?);
         let picture = project::Picture { rgba: &rgba, side };
