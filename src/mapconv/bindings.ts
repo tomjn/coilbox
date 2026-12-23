@@ -854,6 +854,9 @@ export interface TaScenery {
     name: string;
     count: number;
     footprint: [number, number];
+    /** What most of them look like in the game, as a `data:` URL. Null where
+     *  the import can make none of them. */
+    picture: string | null;
   }[];
   /** Places in the new map. `kind` is a number in `kinds`. `own` is the feature
    *  the import can make of TA's own model or picture there. */

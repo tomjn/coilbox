@@ -173,6 +173,9 @@ pub struct Kind {
     pub count: usize,
     /// The footprint most of them have.
     pub footprint: (usize, usize),
+    /// What most of them look like in the game, as a `data:` URL, where coilbox
+    /// can make any of them.
+    pub picture: Option<String>,
 }
 
 /// One place of a feature in the new map.
@@ -271,6 +274,7 @@ pub fn scenery(map: &Map, defs: &HashMap<String, FeatureDef>, fitted: &Fitted) -
                 .into_iter()
                 .max_by_key(|&(_, count)| count)
                 .map_or((1, 1), |(footprint, _)| footprint),
+            picture: None,
         });
         out.places
             .extend(places.into_iter().map(|(x, z, own)| Stand {

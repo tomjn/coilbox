@@ -8,99 +8,18 @@ use std::path::{Path, PathBuf};
 use coilbox_ta::{Files, Gaf, Ground, Map, Palette, PictureGrid};
 use image::{imageops, Rgb, RgbImage, RgbaImage};
 
+use super::camera::{draw, draw_lit, sample, seen, Canvas, Corner, SIDE};
 use super::{names, safe_name, write, MASK, TEXTURE};
 use crate::ta_catalogue::{colours, survey};
 use crate::ta_import::open;
 use crate::ta_place::feature_defs;
 
-/// Pixels of a picture for each of TA's.
-const SCALE: f32 = 4.0;
-const SIDE: usize = 1024;
 const BACK: [u8; 3] = [96, 112, 80];
 
-/// A corner on the picture: across, down, towards the camera, and where on the
-/// texture.
-type Corner = [f32; 5];
-
-/// A picture being drawn, with how near each pixel is.
-struct Canvas {
-    pixels: Vec<Option<[u8; 3]>>,
-    near: Vec<f32>,
-}
-
-impl Canvas {
-    fn new() -> Self {
-        Self {
-            pixels: vec![None; SIDE * SIDE],
-            near: vec![f32::MIN; SIDE * SIDE],
-        }
-    }
-
-    /// Fills a face row by row, evenly between where the row meets its edges, as
-    /// TA does. One turned away is not drawn, and neither is a hole.
-    fn fill(&mut self, face: &[Corner], colour: impl Fn(f32, f32) -> Option<[u8; 3]>) {
-        let turned: f32 = (0..face.len())
-            .map(|at| (face[at], face[(at + 1) % face.len()]))
-            .map(|(a, b)| a[0] * b[1] - b[0] * a[1])
-            .sum();
-        if turned <= 0.0 {
-            return;
-        }
-        let rows = face.iter().map(|c| c[1]);
-        let (top, bottom) = (
-            rows.clone().fold(f32::MAX, f32::min),
-            rows.fold(f32::MIN, f32::max),
-        );
-        for y in top.max(0.0) as usize..=(bottom.max(0.0) as usize).min(SIDE - 1) {
-            let row = y as f32 + 0.5;
-            let mut meets: Vec<Corner> = (0..face.len())
-                .map(|at| (face[at], face[(at + 1) % face.len()]))
-                .filter(|(a, b)| (a[1] <= row) != (b[1] <= row))
-                .map(|(a, b)| between(a, b, (row - a[1]) / (b[1] - a[1])))
-                .collect();
-            meets.sort_by(|a, b| a[0].total_cmp(&b[0]));
-            let (Some(&left), Some(&right)) = (meets.first(), meets.last()) else {
-                continue;
-            };
-            for x in left[0].max(0.0) as usize..=(right[0].max(0.0) as usize).min(SIDE - 1) {
-                let across = x as f32 + 0.5;
-                if across < left[0] || across >= right[0] {
-                    continue;
-                }
-                let here = between(left, right, (across - left[0]) / (right[0] - left[0]));
-                let at = y * SIDE + x;
-                if here[2] < self.near[at] - 0.01 {
-                    continue;
-                }
-                if let Some(colour) = colour(here[3], here[4]) {
-                    self.near[at] = here[2];
-                    self.pixels[at] = Some(colour);
-                }
-            }
-        }
-    }
-
-    fn image(&self) -> RgbImage {
-        RgbImage::from_fn(SIDE as u32, SIDE as u32, |x, y| {
-            Rgb(self.pixels[y as usize * SIDE + x as usize].unwrap_or(BACK))
-        })
-    }
-}
-
-fn between(a: Corner, b: Corner, part: f32) -> Corner {
-    std::array::from_fn(|n| a[n] + (b[n] - a[n]) * part)
-}
-
-/// Where TA's camera shows a place: half its height further up the screen.
-fn seen([x, y, z]: [f32; 3], [u, v]: [f32; 2]) -> Corner {
-    let middle = SIDE as f32 / 2.0;
-    [
-        x * SCALE + middle,
-        (z - y / 2.0) * SCALE + middle,
-        y * 2.0 + z,
-        u,
-        v,
-    ]
+fn image(canvas: &Canvas) -> RgbImage {
+    RgbImage::from_fn(SIDE as u32, SIDE as u32, |x, y| {
+        Rgb(canvas.pixels[y as usize * SIDE + x as usize].unwrap_or(BACK))
+    })
 }
 
 /// The model as TA draws it, from its own files, unlit, and `up` higher. A TA:K
@@ -157,42 +76,11 @@ fn from_ta(
     canvas
 }
 
-/// The colour there, or nothing for a hole.
-fn sample(image: &RgbaImage, u: f32, v: f32) -> Option<[u8; 3]> {
-    let at = |part: f32, side: u32| ((part * side as f32) as u32).min(side - 1);
-    let [r, g, b, hole] = image
-        .get_pixel(at(u, image.width()), at(v, image.height()))
-        .0;
-    (hole < 128).then_some([r, g, b])
-}
-
-/// The converted model from the same camera, unlit or lit as an imported map's
-/// sun lights it with the engine's default colours.
-fn from_s3o(model: &coilbox_s3o::Model, sheet: &RgbaImage, lit: bool) -> Canvas {
-    let mut canvas = Canvas::new();
-    let mut left = vec![(&model.root, [0.0; 3])];
-    while let Some((piece, parent)) = left.pop() {
-        let base: [f32; 3] = std::array::from_fn(|n| parent[n] + piece.offset[n]);
-        left.extend(piece.children.iter().map(|child| (child, base)));
-        for corners in piece.triangles().as_chunks::<3>().0 {
-            let corners = corners.map(|at| piece.vertices[at as usize]);
-            // Wound the other way round from a `.3do`.
-            let face = [corners[0], corners[2], corners[1]]
-                .map(|c| seen(std::array::from_fn(|n| base[n] + c.pos[n]), c.uv));
-            let light = if lit {
-                let sun = [-(0.5f32.sqrt()), 0.5f32.sqrt(), 0.0];
-                let facing: f32 = (0..3).map(|n| corners[0].normal[n] * sun[n]).sum();
-                0.4 + 0.7 * facing.max(0.0)
-            } else {
-                1.0
-            };
-            canvas.fill(&face, |u, v| {
-                sample(sheet, u, v)
-                    .map(|colour| colour.map(|c| (f32::from(c) * light).min(255.0) as u8))
-            });
-        }
-    }
-    canvas
+/// How an imported map's sun lights a face with the engine's default colours.
+fn sun(normal: [f32; 3]) -> f32 {
+    let sun = [-(0.5f32.sqrt()), 0.5f32.sqrt(), 0.0];
+    let facing: f32 = (0..3).map(|n| normal[n] * sun[n]).sum();
+    0.4 + 0.7 * facing.max(0.0)
 }
 
 /// The share of pixels that only one of two pictures fills, and how far apart
@@ -349,7 +237,7 @@ fn every_model_of_a_real_kingdoms_install_is_drawn_as_the_game_draws_it() {
         // The game draws a model over the ground, and here it is lifted out of it.
         let up = model.root.offset[1] - coilbox_3do::read(&source).unwrap().root.offset[1];
         let ta = from_ta(&source, textures, palette, picture, up);
-        let own = from_s3o(&model, &sheet, false);
+        let own = draw(&model, &sheet);
         let (outline, colour) = apart(&ta, &own);
         println!(
             "{name}: {outline:.4} of pixels in one only, colours {colour:.2} apart, up {up:.2}"
@@ -357,9 +245,9 @@ fn every_model_of_a_real_kingdoms_install_is_drawn_as_the_game_draws_it() {
         save(
             &out.join(format!("{name}.png")),
             &[
-                ta.image(),
-                own.image(),
-                from_s3o(&model, &sheet, true).image(),
+                image(&ta),
+                image(&own),
+                image(&draw_lit(&model, &sheet, sun)),
             ],
             None,
         );
@@ -435,7 +323,7 @@ fn every_model_of_a_real_install_is_drawn_as_ta_draws_it() {
         let model = coilbox_s3o::read(&bytes).unwrap();
         let count: usize = model.root.walk().iter().map(|p| p.indices.len() / 3).sum();
         triangles.push((count, object.clone()));
-        let own = from_s3o(&model, &sheet, false);
+        let own = draw(&model, &sheet);
         results.insert(object.clone(), apart(&ta, &own));
         let icon = files
             .read(&format!(
@@ -448,9 +336,9 @@ fn every_model_of_a_real_install_is_drawn_as_ta_draws_it() {
         save(
             &out.join(format!("{}.png", used.feature.name)),
             &[
-                ta.image(),
-                own.image(),
-                from_s3o(&model, &sheet, true).image(),
+                image(&ta),
+                image(&own),
+                image(&draw_lit(&model, &sheet, sun)),
             ],
             icon,
         );

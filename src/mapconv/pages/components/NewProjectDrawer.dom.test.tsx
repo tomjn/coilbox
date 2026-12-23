@@ -7,6 +7,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { TaScenery } from "../../bindings";
 import type { MapProject } from "../../projects";
 import { NewProjectDrawer } from "./NewProjectDrawer";
 
@@ -37,7 +38,7 @@ const m = vi.hoisted(() => ({
   scanError: null as string | null,
   features: [] as Record<string, unknown>[],
   scenery: {
-    kinds: [] as { name: string; count: number; footprint: [number, number] }[],
+    kinds: [] as TaScenery["kinds"],
     places: [] as {
       kind: number;
       x: number;
@@ -699,9 +700,9 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     m.features = [tree];
     m.scenery = {
       kinds: [
-        { name: "trees", count: 2, footprint: [1, 1] },
-        { name: "foliage", count: 1, footprint: [1, 1] },
-        { name: "rocks", count: 1, footprint: [1, 1] },
+        { name: "trees", count: 2, footprint: [1, 1], picture: null },
+        { name: "foliage", count: 1, footprint: [1, 1], picture: null },
+        { name: "rocks", count: 1, footprint: [1, 1], picture: null },
       ],
       places: [
         { kind: 0, x: 8, z: 8, own: null },
@@ -743,7 +744,6 @@ describe("NewProjectDrawer Total Annihilation map", () => {
           .textContent,
       ).toBe("None");
     }
-    screen.getByText("Choose what replaces each kind.");
     expect(screen.queryByText(/The map will need/)).toBeNull();
   });
 
@@ -820,14 +820,17 @@ describe("NewProjectDrawer Total Annihilation map", () => {
   function ruins() {
     woods();
     m.scenery.kinds.push(
-      { name: "arm_corpses", count: 1, footprint: [3, 3] },
-      { name: "dragonteeth", count: 1, footprint: [2, 2] },
+      { name: "arm_corpses", count: 1, footprint: [3, 3], picture: null },
+      { name: "dragonteeth", count: 1, footprint: [2, 2], picture: null },
     );
     m.scenery.places.push(
       { kind: 3, x: 104, z: 8, own: "ta_armrl_dead" },
       { kind: 4, x: 136, z: 8, own: "ta_dragonsteeth" },
     );
   }
+  /** Lists the kinds that the map keeps too. */
+  const openList = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
   const names = () =>
     JSON.parse(written.mock.calls[0][0].text).features.map(
       (f: { name: string }) => f.name,
@@ -837,6 +840,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     ruins();
     await make(async () => {
       await screen.findByText("2 features, 1 grass cell");
+      openList();
       expect(
         screen.getByRole("combobox", { name: "What replaces Arm wrecks" })
           .textContent,
@@ -881,6 +885,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     await make(async () => {
       await screen.findByText("2 features, 0 grass cells");
       screen.getByText(/No game is installed/);
+      openList();
       expect(screen.getAllByRole("combobox")).toHaveLength(2);
     });
     expect(names()).toEqual(["ta_armrl_dead", "ta_dragonsteeth"]);
@@ -894,6 +899,45 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     fireEvent.click(await tile("Lava"));
     await screen.findByText("4 features, 0 grass cells");
     expect(screen.queryByText(/No game is installed/)).toBeNull();
+  });
+
+  it("asks nothing when TA has all of the scenery", async () => {
+    woods();
+    m.scenery.kinds[0].picture = "data:image/png;base64,oak";
+    for (const place of m.scenery.places) place.own = "ta_tree2";
+    openTa();
+    fireEvent.click(await tile("Lava"));
+    await screen.findByText("4 features, 0 grass cells");
+    screen.getByText("The map keeps its own trees and rocks.");
+    expect(screen.queryByRole("combobox")).toBeNull();
+    openList();
+    screen.getByRole("combobox", { name: "Features from" });
+    expect(
+      screen
+        .getByRole("group", { name: "Trees" })
+        .querySelector("img")
+        ?.getAttribute("src"),
+    ).toBe("data:image/png;base64,oak");
+    // What was changed stays in the list when the rest is put away.
+    replace("Rocks", "None");
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    screen.getByText("The map keeps the other kinds as they are.");
+    screen.getByRole("group", { name: "Rocks" });
+    expect(screen.queryByRole("group", { name: "Trees" })).toBeNull();
+    await screen.findByText("3 features, 0 grass cells");
+  });
+
+  it("asks only for the kinds that TA's own cannot fill", async () => {
+    ruins();
+    // One tree of two can be made, which leaves a gap for the other.
+    m.scenery.places[0].own = "ta_tree2";
+    openTa();
+    fireEvent.click(await tile("Lava"));
+    await screen.findByText("3 features, 1 grass cell");
+    screen.getByRole("combobox", { name: "Features from" });
+    for (const kind of ["Trees", "Foliage", "Rocks"])
+      screen.getByRole("group", { name: kind });
+    expect(screen.queryByRole("group", { name: "Arm wrecks" })).toBeNull();
   });
 
   it("makes the project with no game installed", async () => {

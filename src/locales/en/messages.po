@@ -13851,6 +13851,7 @@ msgstr "Chance of setting static map features alight on impact."
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Change"
 msgstr "Change"
 
@@ -14578,10 +14579,6 @@ msgstr "Choose the game folder to export into"
 #: src/campaign/pages/components/MissionMediaFields.tsx
 msgid "Choose video"
 msgstr "Choose video"
-
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "Choose what replaces each kind."
-msgstr "Choose what replaces each kind."
 
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Choose where to write the .sdd"
@@ -18900,6 +18897,7 @@ msgstr "Dominant"
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/i18n/frameStrings.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
 #: src/scenario/pages/components/ScenarioMapBars.tsx
@@ -46334,6 +46332,14 @@ msgstr "The map is not drawn yet."
 #: src/content/replayAnalysis.ts
 msgid "The map is not installed."
 msgstr "The map is not installed."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map keeps its own trees and rocks."
+msgstr "The map keeps its own trees and rocks."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map keeps the other kinds as they are."
+msgstr "The map keeps the other kinds as they are."
 
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "The map never changes. The seed sets how your enemies move and which battlefield each location the map leaves open is fought on."
