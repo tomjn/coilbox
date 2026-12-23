@@ -17,13 +17,11 @@ use coilbox_tdf::Document;
 use serde::Serialize;
 
 use crate::mapinfo_write::FLAT_DETAIL;
-use crate::project::{new_project_folder, write_flat_png, write_png};
+use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_place::{self, Point, Scenery, Spot, Weather};
 use crate::ta_water::{self, Sea, Water};
 
-/// The widest or longest map coilbox makes, in map size units.
-const MAX_UNITS: u32 = 32;
 /// Pixels of ground picture in a map size unit.
 const UNIT_PIXELS: f64 = 512.0;
 /// Rows of the picture made at a time.
@@ -441,10 +439,7 @@ pub fn import(
         mission: held.as_ref(),
     };
     let read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
-    // The size does not depend on the north strip, so a map that is too large
-    // is refused before its ground is worked out.
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
-    check_size(&fitted(width, height, 0, choice)?)?;
     let reader = |path: &str| files.read(path);
     let mut ground = CorrectedGround::new(&read_map, &reader, GroundOptions::default())
         .map_err(|e| format!("{map}: {e}"))?;
@@ -521,7 +516,6 @@ pub fn scenery(
     };
     let read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
-    check_size(&fitted(width, height, 0, choice)?)?;
     let fitted = fitted(width, height, read_map.north_strip(), choice)?;
     let defs = ta_place::feature_defs(&files)?;
     Ok(ta_place::scenery(&read_map, &defs, &fitted))
@@ -530,29 +524,6 @@ pub fn scenery(
 fn fitted(width: usize, height: usize, north: usize, choice: Fit) -> Result<Fitted, String> {
     ta_fit::fit(width, height, north, choice)
         .ok_or_else(|| "This map is too small to crop. Pad it instead.".to_string())
-}
-
-fn check_size(fitted: &Fitted) -> Result<(), String> {
-    let (width, height) = fitted.units();
-    if width > MAX_UNITS || height > MAX_UNITS {
-        return Err(format!(
-            "This map is {width} by {height}. The largest map coilbox makes is {MAX_UNITS} by {MAX_UNITS}."
-        ));
-    }
-    Ok(())
-}
-
-/// Runs `write` on a new project folder, and removes the folder if it fails.
-/// It is new, so nothing of the author's is in it, and a retry can use the name.
-fn in_new_folder<T>(
-    parent: &Path,
-    name: &str,
-    write: impl FnOnce(&Path) -> Result<T, String>,
-) -> Result<T, String> {
-    let folder = new_project_folder(parent, name)?;
-    write(&folder).inspect_err(|_| {
-        let _ = std::fs::remove_dir_all(&folder);
-    })
 }
 
 /// TA has no detail texture, and a map that names none gets the engine's grain.
@@ -878,15 +849,11 @@ mod tests {
     }
 
     #[test]
-    fn a_map_that_is_too_large_is_refused_with_both_sizes() {
+    fn a_map_larger_than_32_by_32_is_imported() {
         let dir = temp_dir("large");
         put(&dir, "maps/seas.tnt", tnt(640, |_, _| 0));
-        let error = run(&dir, "maps/seas.tnt", Fit::Pad).unwrap_err();
-        assert_eq!(
-            error,
-            "This map is 40 by 40. The largest map coilbox makes is 32 by 32."
-        );
-        assert!(!dir.join("Made").exists());
+        let made = run(&dir, "maps/seas.tnt", Fit::Pad).unwrap();
+        assert_eq!((made.width, made.height), (40, 40));
     }
 
     #[test]
@@ -1394,14 +1361,9 @@ mod tests {
         for m in &listing.maps {
             println!("THUMB|{}|{:?}", file_stem(&m.path), m.thumb);
         }
-        let too_large = |m: &&Listed| m.pad.0 > MAX_UNITS || m.pad.1 > MAX_UNITS;
-        for map in listing.maps.iter().filter(too_large) {
-            println!("too large: {} {:?} {:?}", map.name, map.crop, map.pad);
-        }
         let largest = listing
             .maps
             .iter()
-            .filter(|m| !too_large(m))
             .max_by_key(|m| m.pad.0 * m.pad.1)
             .unwrap();
         for (stem, fit) in [

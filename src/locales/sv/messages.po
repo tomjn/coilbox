@@ -12814,6 +12814,10 @@ msgstr "en post som inte är en tabell"
 msgid "an entry with no type name"
 msgstr "en post utan typnamn"
 
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "an even number of map size units"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "An extra gap the unit keeps from other moving units, on top of its own size. The engine suggests 32 or less. It does not affect pathing near buildings or terrain."
@@ -20747,6 +20751,10 @@ msgstr "Kunde inte gå med i {channel}"
 #, fuzzy
 msgid "Couldn't locate this map's archive on disk."
 msgstr "Kunde inte hitta kartans arkiv på disken."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -29865,10 +29873,6 @@ msgstr "I spelet"
 #, fuzzy
 msgid "In game widget"
 msgstr "Widget i spelet"
-
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "in map size units"
-msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "In milliseconds."
@@ -58363,12 +58367,6 @@ msgstr "Den här kartan har inget vatten: inget på den ligger under vattenlinje
 msgid "This map has the id \"{mapId}\", which a map in the list above already uses, so the map is not listed. Change the id in its map.json and import it again."
 msgstr "Den här kartan har id:t ”{mapId}”, som en karta i listan ovan redan använder, så kartan listas inte. Ändra id:t i dess map.json och importera den igen."
 
-#. placeholder {0}: taSize[0]
-#. placeholder {1}: taSize[1]
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "This map is {0} by {1}. The largest map coilbox makes is {TA_MAX_UNITS} by {TA_MAX_UNITS}."
-msgstr ""
-
 #: src/content/pages/components/MapNotInstalled.tsx
 #, fuzzy
 msgid "This map is not installed."
@@ -58378,6 +58376,10 @@ msgstr "Den här kartan är inte installerad."
 #, fuzzy
 msgid "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
 msgstr "Kartan lämnar {blankCount} av sina strider åt coilbox att välja, och det finns inga installerade kartor att välja bland. Installera minst en karta under Innehåll > Kartor och öppna den sedan igen."
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "This map may run out of memory while it is compiled or played. Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
+msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "This map names its own detail textures ({own}), so they are kept."
