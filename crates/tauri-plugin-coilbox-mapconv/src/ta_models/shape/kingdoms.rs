@@ -520,7 +520,12 @@ fn best_spread(
     let shadow = Shadow::of(shadow, picture);
     // Every other pixel each way is enough to tell.
     let places: Vec<[f32; 2]> = (0..head.drawn.len())
-        .filter(|&at| head.drawn[at] && at / head.width % 2 == 0 && at % head.width % 2 == 0)
+        .filter(|&at| {
+            head.drawn[at]
+                && [at / head.width, at % head.width]
+                    .iter()
+                    .all(|n| n.is_multiple_of(2))
+        })
         .map(|at| head.middle(at))
         .collect();
     // The best that any sun does for something with these heights.
@@ -596,12 +601,16 @@ mod tests {
         assert_eq!(tree(&frame((100, 100), (50, 96), palm)), Form::Crown);
     }
 
-    /// A slab, 40 long and 10 deep, whose top is `up` above the ground.
+    /// A slab, 40 long and 10 deep, `up` above the ground on a leg at its west end.
     fn slab(up: f32) -> (Frame, Frame) {
-        let on = |x: f32, y: f32| (5.0..45.0).contains(&x) && (30.0..40.0).contains(&y);
+        let slab = |x: f32, y: f32| (5.0..45.0).contains(&x) && (30.0..40.0).contains(&y);
+        let leg = |x: f32, y: f32| (5.0..10.0).contains(&x) && (40.0..60.0).contains(&y);
         let [east, down] = STONE_SUN.map(|n| n * up);
-        let shadow = frame((100, 80), (25, 60), |x, y| on(x - east, y - down));
-        (frame((50, 60), (25, 60), on), shadow)
+        let shadow = frame((100, 80), (25, 60), |x, y| {
+            leg(x, y) || slab(x - east, y - down)
+        });
+        let picture = frame((50, 60), (25, 60), |x, y| leg(x, y) || slab(x, y));
+        (picture, shadow)
     }
 
     #[test]
