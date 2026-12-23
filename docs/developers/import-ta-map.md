@@ -83,7 +83,7 @@ From here the steps are the same as for any other map. [Make a map from start to
 - The ground picture. Total Annihilation painted it for a tilted camera, so coilbox moves the art to line up with the hills. It also smooths the speckled colours.
 - The heights. Slopes are smoothed and cliffs stay steep. Min height and Max height follow the original sea level, so water sits where it did before.
 - Start positions.
-- Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal.
+- Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal. The carved disc of each stone is on the ground, and it stays with its spot when you move it. It does not glow and fade as it did in the game, so coilbox uses the picture where its glow is brightest.
 - Geothermal vents.
 - The pictures Total Annihilation draws on the ground at each deposit and vent, copied from your own game into the project's `marks` folder. They stay with their metal spot or vent when you move it. A spot made from several touching deposits keeps the picture of each.
 - Wrecks, heaps of wreckage and dragon's teeth, and the walls, wrecks and stone units of TA: Kingdoms, as 3D models at the same places. They keep their size, metal, energy and health, and block units where they did. Floating dragon's teeth float.
