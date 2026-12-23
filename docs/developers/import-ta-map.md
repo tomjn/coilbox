@@ -95,7 +95,7 @@ With Pad, the mirrored ground gets copies of trees and rocks. It does not get co
 - Painted water becomes Recoil's own water, in the average colour of the original. Coilbox paints a sea bed under it. A map with nothing below sea level has no water.
 - Lava keeps its painted art. The project also gets a lava settings file, so Beyond All Reason shows lava there and not its green acid. You can remove the file under Files on the Compile page.
 - Light comes from the west and shades the ground softly, because Total Annihilation painted sunlight and shadow into the art.
-- The sky, fog and clouds suit the map's world, such as a dark red sky over lava and a black one over a moon. If coilbox does not know the world, the map has Recoil's own blue sky. That includes every TA: Kingdoms map without lava.
+- The sky, fog and clouds suit the map's world, such as amber cloud in a dark olive sky over lava and a black one over a moon. If coilbox does not know the world, the map has Recoil's own blue sky. That includes every TA: Kingdoms map without lava.
 
 ## What is lost
 

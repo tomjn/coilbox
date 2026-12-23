@@ -83,14 +83,15 @@ describe("toMapinfoForm", () => {
     expect(old).not.toHaveProperty("startPositions");
   });
 
-  it("leaves out a water opacity outside 0 to 1", () => {
+  it("leaves out a water opacity below 0", () => {
     const alpha = (waterSurfaceAlpha: string) =>
       toMapinfoForm({ ...defaultMapinfoDraft, waterSurfaceAlpha })
         .waterSurfaceAlpha;
     expect(alpha("-1")).toBeUndefined();
-    expect(alpha("2")).toBeUndefined();
     expect(alpha("0")).toBe(0);
     expect(alpha("1")).toBe(1);
+    // The engine covers the bed with more of the surface above 1.
+    expect(alpha("6")).toBe(6);
   });
 
   it("sends a sun direction only when all three parts are numbers and not all zero", () => {

@@ -997,7 +997,10 @@ float dntsMix = 0.0;
           // `0.1 + 0.1 * surfaceAlpha` (bumpWaterFS.glsl), with its own defaults
           // when the map sets none (MapInfo.cpp).
           const surface = colorFrom(appearance.waterColor, 0xbfccd9);
-          const surfaceMix = 0.1 + 0.1 * (appearance.waterAlpha ?? 0.55);
+          const surfaceMix = Math.min(
+            1,
+            0.1 + 0.1 * (appearance.waterAlpha ?? 0.55),
+          );
           waterMat.onBeforeCompile = (shader) => {
             shader.uniforms.wSurface = { value: surface };
             shader.uniforms.wSurfaceMix = { value: surfaceMix };

@@ -2,6 +2,7 @@ import type { TaImported } from "./bindings";
 import { GEO_VENT } from "./featureEdits";
 import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
 import { emptyTerrainRow, type MapinfoDraft } from "./mapinfoForm";
+import type { OtherEdit } from "./mapinfoSettings";
 
 /**
  * The extractor reach, in elmos, of a map imported from Total Annihilation. The
@@ -45,6 +46,7 @@ type Sky = Partial<
     | "cloudDensity"
     | "fogStart"
     | "fogEnd"
+    | "sunColor"
   >
 >;
 
@@ -54,7 +56,7 @@ type Sky = Partial<
  * at the horizon, so a dark sky needs dark fog. It also draws thick cloud up to
  * about three times as bright as `cloudColor`, so smoke is set darker than it
  * looks. Fog starts further away than by default, so it does not wash the art
- * out from above.
+ * out when the whole map is in view.
  */
 const SKIES: Record<string, Sky> = {
   acid: {
@@ -62,49 +64,51 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#7a7f52",
     cloudColor: "#70764a",
     cloudDensity: "0.55",
-    fogStart: "0.3",
+    fogStart: "0.6",
   },
   archipelago: {
     skyColor: "#1f66b8",
     fogColor: "#a9cbdc",
     cloudColor: "#d8dde0",
     cloudDensity: "0.4",
-    fogStart: "0.4",
+    fogStart: "0.6",
   },
   crystal: {
     skyColor: "#160c3a",
     fogColor: "#46306a",
     cloudColor: "#604a90",
     cloudDensity: "0.45",
-    fogStart: "0.35",
+    fogStart: "0.6",
   },
   desert: {
     skyColor: "#2f78cc",
     fogColor: "#d2cab0",
     cloudColor: "#d8d4c8",
     cloudDensity: "0.3",
-    fogStart: "0.35",
+    fogStart: "0.6",
   },
   "green planet": {
     skyColor: "#2c6cc0",
     fogColor: "#aec4d2",
     cloudColor: "#d8dcde",
     cloudDensity: "0.45",
-    fogStart: "0.4",
+    fogStart: "0.6",
   },
   ice: {
     skyColor: "#7aa8e0",
     fogColor: "#d6e4f4",
     cloudColor: "#dfe6ee",
     cloudDensity: "0.5",
-    fogStart: "0.35",
+    fogStart: "0.6",
   },
+  // From TA's own picture of Barathrum: amber cloud in a murky olive sky.
   lava: {
-    skyColor: "#4a1206",
-    fogColor: "#78341a",
-    cloudColor: "#50403a",
-    cloudDensity: "0.6",
-    fogStart: "0.3",
+    skyColor: "#1c1c0a",
+    fogColor: "#3c3e23",
+    cloudColor: "#d0923a",
+    cloudDensity: "0.5",
+    fogStart: "0.6",
+    sunColor: "#ffcf70",
   },
   lunar: {
     skyColor: "#000004",
@@ -118,49 +122,49 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#8cb4aa",
     cloudColor: "#b4c4bc",
     cloudDensity: "0.5",
-    fogStart: "0.35",
+    fogStart: "0.6",
   },
   metal: {
     skyColor: "#1c2024",
     fogColor: "#484a49",
     cloudColor: "#4a4d4d",
     cloudDensity: "0.5",
-    fogStart: "0.35",
+    fogStart: "0.6",
   },
   "red planet": {
     skyColor: "#7c3a34",
     fogColor: "#96584e",
     cloudColor: "#a07060",
     cloudDensity: "0.45",
-    fogStart: "0.35",
+    fogStart: "0.6",
   },
   slate: {
     skyColor: "#435a6a",
     fogColor: "#8a9ba6",
     cloudColor: "#76828a",
     cloudDensity: "0.55",
-    fogStart: "0.35",
+    fogStart: "0.6",
   },
   urban: {
     skyColor: "#4c545c",
     fogColor: "#86837a",
     cloudColor: "#74716a",
     cloudDensity: "0.55",
-    fogStart: "0.35",
+    fogStart: "0.6",
   },
   "water world": {
     skyColor: "#1a50cc",
     fogColor: "#9cb8e4",
     cloudColor: "#d8dde4",
     cloudDensity: "0.5",
-    fogStart: "0.4",
+    fogStart: "0.6",
   },
   "wet desert": {
     skyColor: "#2470b4",
     fogColor: "#b6c0b2",
     cloudColor: "#d0d0c8",
     cloudDensity: "0.4",
-    fogStart: "0.4",
+    fogStart: "0.6",
   },
 };
 
@@ -177,25 +181,79 @@ function sky({ planet, water }: TaImported): Sky | undefined {
 const hex = (colour: number[]) =>
   `#${colour.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
 
+/** The engine's water settings that only Other settings has fields for. */
+const waterNumbers = (values: Record<string, number>): OtherEdit[] =>
+  Object.entries(values).map(([key, value]) => ({
+    path: ["water", key],
+    kind: "number",
+    raw: String(value),
+  }));
+
+/** Hot lava has nothing white over its art: no haze, waves, highlights, foam
+ *  or sky. */
+const LAVA_SURFACE: OtherEdit[] = [
+  ...waterNumbers({
+    ambientFactor: 0,
+    diffuseFactor: 0,
+    specularFactor: 0,
+    fresnelMin: 0,
+    fresnelMax: 0,
+    causticsStrength: 0,
+  }),
+  { path: ["water", "shoreWaves"], kind: "bool", raw: "false" },
+];
+
 /**
- * The engine's water over a map's sea bed. Under water the engine multiplies the
- * ground by `baseColor`, less `absorb` for each elmo of depth and never below
- * `minColor`. All three are black by default, which would hide the bed. Lava's
- * art is left in the ground, so it is not tinted or darkened, and the surface
- * over it is thin enough to show it.
+ * How much the surface of a sea covers its bed. The engine mixes them by
+ * `0.1 + 0.1 * surfaceAlpha`, so this is seven tenths. The bed is brown, and
+ * under a thinner surface a purple sea came out nearly black.
  */
-function water({ colour, lava, damage }: NonNullable<TaImported["water"]>) {
-  const absorb = lava ? "0" : "0.004";
+const SEA_ALPHA = "6";
+
+/** The engine draws `surfaceColor` at 0.4 of its brightness. */
+const SURFACE_GAIN = 1 / 0.4;
+
+/**
+ * The engine's water over a map's sea bed. By default the engine adds white to
+ * the surface, by `ambientFactor`, which greys every colour from above. So that
+ * is off, and the sky shows mostly at a low angle. Under water the engine
+ * multiplies the ground by `baseColor`. Lava's art is left in the ground, so it
+ * is not tinted or covered.
+ */
+function water(
+  { colour, lava, damage }: NonNullable<TaImported["water"]>,
+  planet: string | null,
+) {
+  const brightest = Math.max(...colour, 1);
+  const pure = colour.map((part) => part / brightest);
+  const tint = lava ? "#ffffff" : hex(pure.map((part) => part ** 2 * 255));
+  // As bright as the art was, or as near as a colour field goes.
+  const gain = Math.min(SURFACE_GAIN, 255 / brightest);
   const info: Partial<MapinfoDraft> = {
-    waterSurfaceColor: hex(colour),
+    waterSurfaceColor: hex(colour.map((part) => part * gain)),
+    waterSurfaceAlpha: lava ? "0" : SEA_ALPHA,
     waterPlaneColor: hex(colour),
-    waterBaseColor: lava
-      ? "#ffffff"
-      : hex(colour.map((part) => 255 + (part - 255) * 0.4)),
-    waterMinColor: lava ? "#ffffff" : hex(colour.map((part) => part * 0.5)),
-    waterAbsorb: [absorb, absorb, absorb],
+    waterBaseColor: tint,
+    waterMinColor: tint,
+    waterAbsorb: ["0", "0", "0"],
+    // Slate's maps set the lava flag for pools that are not hot.
+    other:
+      lava && planet?.toLowerCase() !== "slate"
+        ? LAVA_SURFACE
+        : [
+            ...waterNumbers({
+              ambientFactor: 0,
+              fresnelMin: 0.05,
+              fresnelMax: 0.5,
+              causticsStrength: 0.02,
+            }),
+            {
+              path: ["water", "diffuseColor"],
+              kind: "float3",
+              raw: pure.map((part) => part.toFixed(3)),
+            },
+          ],
   };
-  if (lava) info.waterSurfaceAlpha = "0.2";
   if (damage !== null) info.waterDamage = String(damage);
   return info;
 }
@@ -219,7 +277,7 @@ export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
   const info: Partial<MapinfoDraft> = {
     ...LIGHT,
     ...sky(made),
-    ...(made.water && water(made.water)),
+    ...(made.water && water(made.water, made.planet)),
   };
   if (made.starts.length > 0) {
     info.startRows = made.starts.map((at) => ({
