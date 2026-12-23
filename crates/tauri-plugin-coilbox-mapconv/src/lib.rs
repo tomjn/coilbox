@@ -35,6 +35,7 @@ mod start_boxes;
 mod ta_blend;
 pub mod ta_catalogue;
 mod ta_fit;
+mod ta_glow;
 mod ta_import;
 mod ta_marks;
 mod ta_models;
@@ -1115,6 +1116,7 @@ async fn mc_compile<R: Runtime>(
     let cwd = out_dir.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
         let opts = metal_image::apply(opts, metal_image, &cwd)?;
+        ta_glow::write(archive::archive_root(&cwd), vent_mark.as_ref())?;
         let opts = vent_mark::apply(opts, vent_mark, &cwd)?;
         // After the vent marks, which write a new main texture.
         let opts = mip_holes::apply(opts, &cwd)?;

@@ -108,14 +108,7 @@ impl Gaf {
         if number >= sequence.frames {
             return Ok(None);
         }
-        // Each entry is where the frame is and how long it shows.
-        let list = records::<8>(
-            &self.bytes,
-            "list of frames",
-            sequence.list,
-            number as u64 + 1,
-        )?;
-        let [a, b, c, d, ..] = list[number];
+        let [a, b, c, d, ..] = self.entry(sequence, number)?;
         let outer = self.header(u32::from_le_bytes([a, b, c, d]))?;
         if outer.layers == 0 {
             return self.draw(outer.width, outer.height, outer.anchor, &[outer]);
@@ -149,6 +142,31 @@ impl Gaf {
         let (up, down) = edges(|frame| (frame.anchor.1, frame.height as i32));
         let (width, height) = ((left + right) as usize, (up + down) as usize);
         self.draw(width, height, (left, up), &layers)
+    }
+
+    /// How many of the game's ticks frame `number` of `sequence` shows for,
+    /// counting from 0. `None` if the sequence has no such frame.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the sequence's list of frames is past the end of the file.
+    pub fn ticks(&self, sequence: &Sequence, number: usize) -> Result<Option<u32>, Error> {
+        if number >= sequence.frames {
+            return Ok(None);
+        }
+        let [.., a, b, c, d] = self.entry(sequence, number)?;
+        Ok(Some(u32::from_le_bytes([a, b, c, d])))
+    }
+
+    /// Where frame `number` of `sequence` is and how long it shows.
+    fn entry(&self, sequence: &Sequence, number: usize) -> Result<[u8; 8], Error> {
+        let list = records::<8>(
+            &self.bytes,
+            "list of frames",
+            sequence.list,
+            number as u64 + 1,
+        )?;
+        Ok(list[number])
     }
 
     fn header(&self, at: u32) -> Result<Header, Error> {
@@ -367,6 +385,15 @@ mod tests {
         assert_eq!(first(gaf(1, &[flat])).unwrap(), None);
         let gaf = Gaf::read(gaf(0, &[])).unwrap();
         assert_eq!(gaf.sequence("Tree"), None);
+    }
+
+    #[test]
+    fn a_frame_says_how_long_it_shows() {
+        let frame = header((1, 1), (0, 0), [0; 4], DATA);
+        let gaf = Gaf::read(gaf(1, &[frame, vec![1]])).unwrap();
+        let rock = gaf.sequence("rock").unwrap();
+        assert_eq!(gaf.ticks(rock, 0).unwrap(), Some(10));
+        assert_eq!(gaf.ticks(rock, 1).unwrap(), None);
     }
 
     #[test]
