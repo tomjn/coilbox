@@ -524,6 +524,7 @@ impl CachedDetail {
             force_rendering: app.force_rendering,
             sky_color: app.sky_color,
             fog_color: app.fog_color,
+            fog_start: app.fog_start,
             cloud_color: app.cloud_color,
             cloud_density: app.cloud_density,
             sun_dir: app.sun_dir,

@@ -2465,6 +2465,7 @@ export default function CompilePage() {
                         appearance={withFormAppearance(
                           appearance,
                           toMapinfoForm(mapinfo),
+                          mapinfo.other,
                         )}
                         skyboxSrc={skyboxSrc}
                         detailSrc={groundPreview.closeUpSrc ?? detailSrc}

@@ -23,6 +23,12 @@ import { groundHeight, type HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
 import type { MapAppearance } from "../../bindings";
 import {
+  outerSea,
+  PAINTED_SEA_CHUNK,
+  PAINTED_SEA_UNIFORMS,
+  paintedSea,
+} from "../../engineSea";
+import {
   type DecimatedHeights,
   decimateHeights,
   type HeightWords,
@@ -48,6 +54,7 @@ import {
   detailTiling,
   type MapSplats,
 } from "./mapDetailTexture";
+import { outerSeaGeometry } from "./outerSeaGeometry";
 import { GROUND_NORMAL_CHUNK } from "./reliefNormalShader";
 import { placeSunLight, SUN_MARK_NAME } from "./sunMark";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
@@ -262,6 +269,13 @@ const WATER_SEG = 240;
  */
 const sheetOpacity = (alpha: number | null | undefined) =>
   alpha != null && alpha > 1 ? 0 : (alpha ?? 0.55);
+/** How far from the middle of the map the sea past its edge goes. */
+const OUTER_SEA = BASE * 50;
+
+/** Whether the map starts its fog further off than the engine draws. */
+const clearOfFog = (appearance?: MapAppearance | null) =>
+  (appearance?.fogStart ?? 0) >= 1;
+
 /** Directional ripple waves, each `[angleRad, freq, amp, speed]`. Odd angles and
  * incommensurate frequencies (no axis/45° alignment, no harmonic ratios) so the
  * summed surface reads as irregular chop rather than repeating bands. Kept fine
@@ -666,6 +680,8 @@ export function MapPreview3D({
     appearance?.waterAbsorb,
     appearance?.waterBaseColor,
     appearance?.waterMinColor,
+    appearance?.waterPlaneColor,
+    clearOfFog(appearance),
     skyboxSrc,
   ]);
 
@@ -850,6 +866,11 @@ export function MapPreview3D({
         const reliefOn = { value: 0 };
         const reliefTexel = { value: new THREE.Vector2(1, 1) };
         const reliefScale = { value: 0 };
+        // The painted floor of a sea from Total Annihilation is drawn under the light
+        // and tint it was painted for.
+        const painted = paintedSea(appearance);
+        const seaOn = { value: 0 };
+        const seaFloor = { value: new THREE.Vector2() };
         const detailMap: { value: THREE.Texture | null } = { value: null };
         const detailOn = { value: 0 };
         const splatOn = { value: 0 };
@@ -886,6 +907,11 @@ export function MapPreview3D({
           shader.uniforms.reliefOn = reliefOn;
           shader.uniforms.reliefTexel = reliefTexel;
           shader.uniforms.reliefScale = reliefScale;
+          shader.uniforms.seaOn = seaOn;
+          shader.uniforms.seaFloor = seaFloor;
+          shader.uniforms.seaLight = { value: painted?.light ?? [1, 1, 1] };
+          shader.uniforms.seaTint = { value: painted?.tint ?? [0, 0, 0] };
+          shader.uniforms.seaCover = { value: painted?.cover ?? 0 };
           shader.uniforms.planeSize = {
             value: new THREE.Vector2(planeW, planeH),
           };
@@ -916,7 +942,7 @@ uniform sampler2D splatDetail;
 uniform sampler2D splatDistr;
 uniform vec4 splatScales;
 uniform vec4 splatMults;
-uniform vec2 mapWorld;`,
+uniform vec2 mapWorld;${PAINTED_SEA_UNIFORMS}`,
             )
             .replace(
               "#include <map_fragment>",
@@ -949,7 +975,7 @@ float dntsMix = 0.0;
   } else {
     detail = texture2D( detailMap, vMapUv * detailRepeat ).rgb * 2.0 - 1.0;
   }
-  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb + detail * detailOn;
+  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb + detail * detailOn;${PAINTED_SEA_CHUNK}
   diffuseColor.rgb = sRGBTransferEOTF( vec4( max( raw, 0.0 ), 1.0 ) ).rgb;
 }`,
             )
@@ -1067,6 +1093,28 @@ uniform vec2 wPlane;`,
         waterMesh.name = WATER_NAME;
         waterRef.current = waterMesh;
         scene.add(waterMesh);
+        // Read on each frame, because the Water toggle and the minimap turn the
+        // water on and off without a new scene.
+        terrain.onBeforeRender = () => {
+          seaOn.value = painted && waterMesh.visible ? 1 : 0;
+        };
+        // The sea past the edge of the map, shown and hidden with the water. Its
+        // colour is on the scale of the sea it meets, which is the picture's own
+        // on a painted floor and linear on the sheet.
+        const outer = outerSea(appearance, !!skyboxSrc);
+        if (outer) {
+          const outerGeo = outerSeaGeometry(planeW, planeH, OUTER_SEA);
+          const outerMat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color().setRGB(
+              ...outer,
+              painted ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace,
+            ),
+            roughness: 1,
+            metalness: 0,
+          });
+          waterMesh.add(new THREE.Mesh(outerGeo, outerMat));
+          disposables.push(outerGeo, outerMat);
+        }
 
         // Ambient fill tinted by the map's ground ambient colour (its non-sun-lit
         // mood); defaults to neutral white when the map doesn't specify one.
@@ -1132,7 +1180,7 @@ uniform vec2 wPlane;`,
         // fixed scene scale. Taken off for the reflection capture below, so it
         // never tints the water's environment map.
         const fog =
-          appearance?.fogColor && !clearAir
+          appearance?.fogColor && !clearAir && !clearOfFog(appearance)
             ? new THREE.Fog(
                 colorFrom(appearance.fogColor, 0xb3b3cc),
                 BASE * 0.6,
@@ -1176,7 +1224,7 @@ uniform vec2 wPlane;`,
         };
         disposables.push({ dispose: () => envRT?.dispose() });
 
-        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, OUTER_SEA * 2);
         camera.position.set(0, BASE * 0.7, BASE * 1.0);
         // The canvas is sized from the moment it exists. The camera is the one
         // thing that arrives after the build, so it catches up here.
@@ -1439,6 +1487,7 @@ uniform vec2 wPlane;`,
           reliefMap.value = relief?.tex ?? null;
           reliefOn.value = relief ? 1 : 0;
           reliefScale.value = material.displacementScale;
+          seaFloor.value.set(reliefLow, reliefHigh - reliefLow);
           const size = relief?.tex.image as
             | { width?: number; height?: number }
             | undefined;
