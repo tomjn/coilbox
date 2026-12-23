@@ -27,7 +27,7 @@ pub struct Sequence {
 }
 
 /// One picture.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Frame {
     pub width: usize,
     pub height: usize,
