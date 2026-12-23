@@ -191,6 +191,22 @@ impl Sea {
         }
     }
 
+    /// How far from `pixel` the engine draws floor `height` high at best, from 0
+    /// to 255, because no paint is darker than black or brighter than white.
+    pub fn off(&self, height: f32, pixel: [u8; 3]) -> f32 {
+        let Some(depth) = self.depth(height) else {
+            return 0.0;
+        };
+        let cover = cover(self.paint.cover, depth);
+        let off = [0, 1, 2].map(|channel| {
+            let floor =
+                (f32::from(pixel[channel]) - cover * self.paint.tint[channel]) / (1.0 - cover);
+            let brightest = 255.0 * self.light(channel, depth);
+            (floor - floor.clamp(0.0, brightest)).abs() * (1.0 - cover)
+        });
+        off.into_iter().fold(0.0, f32::max)
+    }
+
     /// The average colour of the floor as it is lit, before the tint, from 0 to 255.
     pub fn lit_floor(&self) -> [f32; 3] {
         let Paint { cover, tint, .. } = self.paint;
