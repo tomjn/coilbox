@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use coilbox_ta::{Feature, Files, Map};
+use coilbox_ta::{Feature, Files, Game, Map};
 use coilbox_tdf::{Document, Node};
 use serde::Serialize;
 
@@ -55,7 +55,8 @@ pub struct FeatureDef {
     /// Whether units told to reclaim an area take it too.
     pub autoreclaimable: bool,
     /// Whether it is on top of the water. Only the floating dragon's teeth have
-    /// the key that says so, `nodrawundergray`.
+    /// the key that says so, `nodrawundergray`. TA:K's walls have it too, and
+    /// stand on the ground: there it only hides them in the fog of war.
     pub floats: bool,
     pub energy: u32,
     pub damage: u32,
@@ -88,6 +89,8 @@ pub struct FeatureDef {
     /// The `.3do` in `objects3d` that it is drawn as, without the ending, or
     /// nothing for one that is a picture.
     pub object: String,
+    /// Whether it is a TA:K unit turned to stone, which has the unit's own model.
+    pub stone: bool,
 }
 
 impl FeatureDef {
@@ -117,7 +120,8 @@ pub struct Spot {
     pub z: f64,
     /// What an extractor on it takes each second.
     pub metal: f64,
-    /// The picture of each TA deposit the spot was made from, from its place.
+    /// The picture of each TA deposit the spot was made from, or of its sacred
+    /// stone, from its place.
     pub marks: Vec<Mark>,
 }
 
@@ -148,9 +152,9 @@ pub struct Places {
     /// Empty where the ground is rich, as [`Places::metal_map`] has the metal.
     pub spots: Vec<Spot>,
     pub vents: Vec<Vent>,
-    /// The pictures of deposits and vents that are not on a spot or a vent, from
-    /// the map's corner: those of rich ground, and those that reach onto the
-    /// map from just outside it.
+    /// The pictures of deposits, stones and vents that are not on a spot or a
+    /// vent, from the map's corner: those of rich ground, and those that reach
+    /// onto the map from just outside it.
     pub ground_marks: Vec<Mark>,
     pub weather: Weather,
     /// The even metal map of rich ground, one byte a cell, north row first.
@@ -346,6 +350,7 @@ pub(crate) fn define(found: &mut HashMap<String, FeatureDef>, path: &str, bytes:
             reclaimed: words("featurereclamate"),
             flammable: value("flamable") != 0,
             object: words("object"),
+            stone: value("isstone") != 0,
         });
     }
 }
@@ -359,6 +364,11 @@ pub fn feature_defs(files: &Files) -> Result<HashMap<String, FeatureDef>, String
         }
         if let Ok(Some(bytes)) = files.read(&path) {
             define(&mut found, &path, &bytes);
+        }
+    }
+    if files.install.game() == Game::Kingdoms {
+        for def in found.values_mut() {
+            def.floats = false;
         }
     }
     Ok(found)
@@ -528,6 +538,15 @@ fn place(fitted: &Fitted, (x, z): (f64, f64)) -> Option<Point> {
     })
 }
 
+/// `art` as the mark of a spot or vent in the middle of its feature.
+fn at_middle(art: &Art) -> Mark {
+    Mark {
+        picture: art.name.clone(),
+        x: art.middle.0,
+        z: art.middle.1,
+    }
+}
+
 /// `art` on a feature whose middle is at `at` in TA's pixels, as a mark on the
 /// new map. `None` where no part of it is on the map.
 fn on_ground(art: &Art, at: (f64, f64), fitted: &Fitted) -> Option<Mark> {
@@ -557,8 +576,8 @@ fn shown(map: &Map, fitted: &Fitted) -> impl Iterator<Item = usize> {
 }
 
 /// What `map` holds, moved to the new map `fitted`. `defs` is
-/// [`feature_defs`], `arts` the pictures of its deposits and vents, and `ota`
-/// the map's `.ota` where it has one.
+/// [`feature_defs`], `arts` the pictures of its deposits, stones and vents, and
+/// `ota` the map's `.ota` where it has one.
 ///
 /// TA draws a feature half the ground's height further up the screen, which is
 /// its camera. The ground art is moved back by as much, so a mark is where the
@@ -614,14 +633,7 @@ pub fn places(
                 Some(at) => out.vents.push(Vent {
                     x: at.x,
                     z: at.z,
-                    marks: art
-                        .map(|art| Mark {
-                            picture: art.name.clone(),
-                            x: art.middle.0,
-                            z: art.middle.1,
-                        })
-                        .into_iter()
-                        .collect(),
+                    marks: art.map(at_middle).into_iter().collect(),
                 }),
                 None => {
                     out.dropped += 1;
@@ -631,7 +643,7 @@ pub fn places(
             }
         }
         if let Some(strength) = def.sacred {
-            stones.push((placed.middle(), strength));
+            stones.push(((x, z), strength, art));
         }
         if let Some(byte) = def.deposit() {
             for (x, y) in placed.cells(map) {
@@ -679,16 +691,20 @@ pub fn places(
         });
     }
     // A stone gives its strength as metal a second, and TA:K's best, 2, is what
-    // TA's usual deposit gives. It stands up, so it is no mark on the ground.
-    for (middle, metal) in stones {
+    // TA's usual deposit gives. The game draws it as a disc that lies flat.
+    for (middle, metal, art) in stones {
         match place(fitted, middle) {
             Some(at) => kept.push(Spot {
                 x: at.x,
                 z: at.z,
                 metal,
-                marks: Vec::new(),
+                marks: art.map(at_middle).into_iter().collect(),
             }),
-            None => out.dropped += 1,
+            None => {
+                out.dropped += 1;
+                out.ground_marks
+                    .extend(art.and_then(|art| on_ground(art, middle, fitted)));
+            }
         }
     }
     if rich {
@@ -1072,6 +1088,20 @@ mod tests {
         assert_eq!(found.spots[1].marks, [mark("metal", 3.0, 1.0)]);
         assert_eq!(found.vents[0].marks, [mark("vent", 3.0, 1.0)]);
         assert_eq!(found.ground_marks, []);
+    }
+
+    #[test]
+    fn a_stone_keeps_its_picture_on_its_spot_and_past_the_edge() {
+        // The first stone's middle is 8 pixels west of what Crop keeps.
+        let map = map(160, &["stone"], &[(13, 80, 0), (80, 80, 0)], &[]);
+        let arts = arts(&["stone"], (31, 30), (13, 14));
+        let crop = whole(160, Fit::Crop);
+        let found = super::places(&map, &defs(), &arts, None, &crop);
+        let down = crop.down.offset as f64;
+        assert_eq!(found.spots.len(), 1);
+        assert_eq!(found.spots[0].marks, [mark("stone", 2.5, 1.0)]);
+        assert_eq!(found.ground_marks, [mark("stone", -13.5, 1297.0 + down)]);
+        assert_eq!(found.dropped, 1);
     }
 
     #[test]

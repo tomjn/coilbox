@@ -43,16 +43,16 @@ There is no largest map size. If either side would be more than 64 map size unit
 
 You can keep the original trees, rocks and buildings of Total Annihilation or TA: Kingdoms, or put features from one of your installed games in their place.
 
-Recoil uses 3D models, and most of the scenery in both games is flat pictures. Coilbox makes a model from each picture in your own copy of the game. From the angle the original camera had, the model looks the same as the picture, pixel for pixel. From the north you see sides the picture never showed, and coilbox fills those in by stretching what the front shows.
+Recoil uses 3D models, and most of the scenery in both games is flat pictures. Coilbox makes a model from each picture in your own copy of the game. From the angle the original camera had, the model looks the same as the picture, pixel for pixel. From the north you see sides the picture never showed. Coilbox puts the front's picture there again, turned round and at the same size.
 
-Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so coilbox converts them as they are. It cannot convert the walls and wrecks of TA: Kingdoms yet. All of this goes in the map, so any game shows it.
+Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so coilbox converts them as they are. So are the walls, wrecks and stone units of TA: Kingdoms. All of this goes in the map, so any game shows it.
 
 1. If you want a game's features, choose the game in Features from under Trees and rocks. Pick the game the map is for, because the map will need that game to show its features.
 2. Look at each kind, such as Trees, Shrubs or Rocks. The number beside it is how many the map has.
 3. Choose what replaces it: TA's own, Features, Grass or None. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
 4. To thin a kind out, lower its Share (%). At 50, about half of them stay.
 
-Every kind starts as TA's own where there is one. Where there is none, foliage starts as Grass and any other kind as None. None of a game's features are on the map until you choose them.
+Every kind starts as TA's own where there is one. Where there is none, foliage starts as Grass and any other kind as None. TA: Kingdoms does not say what kind its wrecks and stone units are, so they are both under Other. None of a game's features are on the map until you choose them.
 
 The count beside Create project shows how many features and grass cells you will get. You need no game installed to keep Total Annihilation's own.
 
@@ -85,11 +85,12 @@ From here the steps are the same as for any other map. [Make a map from start to
 - The ground picture. Total Annihilation painted it for a tilted camera, so coilbox moves the art to line up with the hills. It also smooths the speckled colours.
 - The heights. Slopes are smoothed and cliffs stay steep. Min height and Max height follow the original sea level, so water sits where it did before.
 - Start positions.
-- Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal.
+- Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal. The carved disc of each stone is on the ground, and it stays with its spot when you move it. It does not glow and fade as it did in the game, so coilbox uses the picture where its glow is brightest.
 - Geothermal vents.
 - The pictures Total Annihilation draws on the ground at each deposit and vent, copied from your own game into the project's `marks` folder. They stay with their metal spot or vent when you move it. A spot made from several touching deposits keeps the picture of each.
 - Trees, rocks, buildings, wrecks and the rest of the scenery you left as TA's own, as 3D models at the same places. They keep their size, metal, energy and health, and block units where they did. Floating dragon's teeth float. A tree that burns becomes its burnt picture, and one that is destroyed or reclaimed leaves the mark it did in Total Annihilation. Gas plants sway. Most trees from TA: Kingdoms cannot be reclaimed, because in that game a reclaimed tree is still there.
 - Scars, smudges, holes and the twigs a dead tree leaves, painted into the ground picture. Units cannot reclaim them.
+- The walls, wrecks and stone units of TA: Kingdoms, as 3D models in the same way.
 - Gravity, tidal strength and wind. Wind is divided by 200 to suit Recoil.
 - Areas units cannot move through: the empty space on some Total Annihilation maps, and the cliffs marked impassable in TA: Kingdoms. In the new map, empty space is still ground that you can see. It is not a hole.
 - Damage from acid and lava.
@@ -99,10 +100,10 @@ With Pad, the mirrored ground gets copies of trees and rocks. It does not get co
 ## What is replaced
 
 - Any kind of scenery you set to Features or Grass.
-- Painted water becomes Recoil's own water, in the average colour of the original. Coilbox paints a sea bed under it. A map with nothing below sea level has no water.
-- Lava keeps its painted art. The project also gets a lava settings file, so Beyond All Reason shows lava there and not its green acid. You can remove the file under Files on the Compile page.
+- Water looks as Total Annihilation painted it, light shallows and all. The painting on the sea floor is the sea, so it stays. Recoil's own water goes over it and tints units in the water, as Total Annihilation does. The import adjusts the floor to keep its painted colours under that tint, and turns off Recoil's waves, reflection and foam. It also puts a shader file in the project's `shaders` folder that holds the surface still, because Recoil has no setting for that. If you change Water on the Compile page, the colour of the sea changes too. A map with nothing below sea level has no water.
+- Lava keeps its painted art in the same way. The project also gets a lava settings file, so Beyond All Reason shows lava there and not its green acid. You can remove the file under Files on the Compile page.
 - Light comes from the west and shades the ground softly, because Total Annihilation painted sunlight and shadow into the art.
-- The sky, fog and clouds suit the map's world, such as a dark red sky over lava and a black one over a moon. If coilbox does not know the world, the map has Recoil's own blue sky. That includes every TA: Kingdoms map without lava.
+- The sky, fog and clouds suit the map's world, such as amber cloud in a dark olive sky over lava and a black one over a moon. Core Prime gets a picture of black space with stars and a violet sun, which is `maps/space.dds` in the project. If coilbox does not know the world, the map has Recoil's own blue sky. That includes every TA: Kingdoms map without lava.
 
 ## What is lost
 

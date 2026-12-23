@@ -1,20 +1,15 @@
 //! The shapes of TA: Kingdoms' scenery (#6507). TA:K drew its things from above,
 //! as its camera sees them, and painted the whole shadow of most of them. The
-//! shadow is a second view of the thing, which says how high each part of it is.
+//! shadow is a second view of the thing, which says how its branches go.
 
 use coilbox_ta::Frame;
 
 use super::super::form::Form;
 use super::{
-    levels, stalk, through_levels, Back, Ball, Corner, Mask, Mesh, Picture, Through, CELLS, HUG,
+    levels, stalk, through_levels, Back, Ball, Corner, Mask, Mesh, Picture, Upright, CELLS,
+    FRONT_STEEP, HUG, STEEP,
 };
 use crate::ta_catalogue::upright;
-
-/// How far the painted shadow of a standing stone is from what casts it, in
-/// pixels east and down the picture for each unit of height. The stones of all
-/// four kingdoms have holes, gaps and corners in the shadow that fit no other
-/// slope, and at this length their pillars are as tall as they look.
-const STONE_SUN: [f32; 2] = [0.7, 0.2];
 
 /// The shape of a tree, by what is drawn of it. TA:K files its poplars, firs,
 /// palms and thorns all as `trees`. The numbers part the 65 trees of its demo,
@@ -112,71 +107,6 @@ impl<'a> Shadow<'a> {
         let painted = self.frame.pixels.iter().flatten().count() as f32 / (COARSE * COARSE);
         both as f32 / (painted + only as f32)
     }
-
-    /// Whether there can be shadow at `on`.
-    fn allows(&self, on: [f32; 2]) -> bool {
-        self.painted(on) || (!self.whole && self.picture.mask.get(on[0] as i32, on[1] as i32))
-    }
-}
-
-/// A height for each pixel, evened out over those near it.
-fn evened(mask: &Mask, heights: &[f32], reach: i32) -> Vec<f32> {
-    let mut near = Vec::new();
-    (0..heights.len())
-        .map(|at| {
-            if !mask.drawn[at] {
-                return 0.0;
-            }
-            let (x, y) = ((at % mask.width) as i32, (at / mask.width) as i32);
-            near.clear();
-            for y in y - reach..=y + reach {
-                for x in x - reach..=x + reach {
-                    if mask.get(x, y) {
-                        near.push(heights[y as usize * mask.width + x as usize]);
-                    }
-                }
-            }
-            // One from the list keeps the edge between two things sharp. A shadow
-            // that runs into another one makes places look too high and not too
-            // low, so it is one a little under the middle.
-            near.sort_by(f32::total_cmp);
-            near[near.len() * 2 / 5]
-        })
-        .collect()
-}
-
-/// How much lower the top of something is for each pixel further up the picture
-/// past its highest place. The camera sees the north side of a ball almost edge
-/// on, and its few pixels there would be smeared over all of that side.
-const NORTH: f32 = 0.6;
-
-/// `through` with an even slope to the north from the top of each column.
-fn even_north<'a>(
-    mask: &Mask,
-    through: impl Fn([f32; 2]) -> Through + 'a,
-) -> impl Fn([f32; 2]) -> Through + 'a {
-    let tops: Vec<(f32, f32)> = (0..mask.width)
-        .map(|x| {
-            let rows = mask.column(x).map_or(0..0, |(top, foot)| top..foot + 1);
-            rows.map(|y| y as f32 + 0.5)
-                .map(|y| (y, through([x as f32 + 0.5, y]).0))
-                .fold(
-                    (0.0, f32::MIN),
-                    |held, at| if at.1 > held.1 { at } else { held },
-                )
-        })
-        .collect();
-    move |on| {
-        let (front, back) = through(on);
-        let (row, highest) = tops[(on[0].max(0.0) as usize).min(tops.len() - 1)];
-        let past = (row - on[1]).max(0.0);
-        let sloped = if past > 0.0 {
-            highest - NORTH * past
-        } else {
-            front
-        };
-        (front.max(sloped), back)
-    }
 }
 
 /// A rounded rock for each separate part, `height` tall.
@@ -199,8 +129,9 @@ pub(super) fn rocks(picture: &Picture, mesh: &mut Mesh, height: f32) {
         .max_by(|a, b| a.half.total_cmp(&b.half));
     let round = largest.map_or(1.0, |ball| ball.round_for(height));
     for (part, ball) in &rocks {
-        let through = even_north(part, |on| ball.through(round, on));
-        picture.wrap(mesh, part, Back::Turned, CELLS, &through);
+        picture.wrap(mesh, part, Back::Round, CELLS, &|on| {
+            ball.through(round, on)
+        });
     }
 }
 
@@ -247,10 +178,9 @@ fn upright_cards(picture: &Picture, mesh: &mut Mesh, [left, top, right, foot]: [
     );
 }
 
-/// A solid thing of any shape, at most `height` tall: all that is both under
-/// its picture and in the way of the sun where its shadow is.
-pub(super) fn cast(picture: &Picture, mesh: &mut Mesh, shadow: &Frame, height: f32) {
-    let shadow = Shadow::of(shadow, picture);
+/// Standing stones, each at most `height` tall. One that leans on another is one
+/// thing with it.
+pub(super) fn stones(picture: &Picture, mesh: &mut Mesh, height: f32) {
     let mask = picture.mask;
     let (parts, count) = mask.closed(1).parts(12);
     for number in 0..count {
@@ -260,61 +190,11 @@ pub(super) fn cast(picture: &Picture, mesh: &mut Mesh, shadow: &Frame, height: f
                 .collect(),
             ..*mask
         };
-        if !mine.drawn.contains(&true) {
-            continue;
+        if mine.drawn.contains(&true) {
+            let solid = Upright::of(&mine, height);
+            picture.wrap(mesh, &mine, Back::Standing, CELLS, &|on| solid.through(on));
         }
-        let [.., foot] = mine.edges();
-        let (mut front, mut back) = (vec![0.0; mask.drawn.len()], vec![0.0; mask.drawn.len()]);
-        for at in (0..mask.drawn.len()).filter(|&at| mine.drawn[at]) {
-            let on = mask.middle(at);
-            // No part is further south than the lowest pixel, which is on the
-            // ground.
-            let most = height.min(2.0 * (foot - on[1]) + 2.0);
-            let blocks = |up: i32| {
-                let up = up as f32;
-                up <= most && shadow.allows([0, 1].map(|n| on[n] + STONE_SUN[n] * up))
-            };
-            let tops = (0..=most as i32).rev();
-            let top = tops.into_iter().find(|&up| blocks(up)).unwrap_or(0);
-            let mut low = top;
-            while low > 0 && blocks(low - 1) {
-                low -= 1;
-            }
-            (front[at], back[at]) = (top as f32, low as f32);
-        }
-        let (front, back) = (evened(&mine, &front, 3), evened(&mine, &back, 3));
-        let back = upright_back(&mine, &front, &back);
-        // The very edge of the picture can miss the edge of the shadow by a pixel.
-        let nearest = mine.inner();
-        let through = |[x, y]: [f32; 2]| {
-            let at =
-                (y as usize).min(mask.height - 1) * mask.width + (x as usize).min(mask.width - 1);
-            nearest[at].map_or((0.0, 0.0), |at| (front[at], back[at].min(front[at])))
-        };
-        picture.wrap(mesh, &mine, Back::Turned, CELLS, &through);
     }
-}
-
-/// `back` where it is no further north than straight under the top edge of what
-/// the camera sees. The shadow does not say what is behind there.
-fn upright_back(mask: &Mask, front: &[f32], back: &[f32]) -> Vec<f32> {
-    let walls: Vec<Option<f32>> = (0..mask.width)
-        .map(|x| {
-            let (top, _) = mask.column(x)?;
-            Some(top as f32 + front[top * mask.width + x] / 2.0)
-        })
-        .collect();
-    (0..back.len())
-        .map(|at| {
-            let (x, y) = (at % mask.width, at / mask.width);
-            let near = walls[x.saturating_sub(2)..(x + 3).min(walls.len())]
-                .iter()
-                .flatten();
-            let count = near.clone().count().max(1) as f32;
-            let wall = near.sum::<f32>() / count;
-            back[at].max(2.0 * (wall - y as f32)).min(front[at])
-        })
-        .collect()
 }
 
 /// The first of the rows at the foot of `mask` that show only a trunk, which are
@@ -386,12 +266,12 @@ pub(super) fn leafy(picture: &Picture, mesh: &mut Mesh) {
     });
     let round = 0.894;
     let middle = (2.0 * (picture.anchor[1] - shape.middle[1])).max(round * shape.half);
-    let through = even_north(&solid, |on| {
-        let (front, back) = shape.pierced(round, on);
+    let through = |on| {
+        let (front, back) = shape.pierced_to(round, [FRONT_STEEP, STEEP], on);
         ((middle + front).max(0.0), (middle + back).max(0.0))
-    });
+    };
     if solid.drawn.contains(&true) {
-        picture.wrap(mesh, &solid, Back::Turned, CELLS, &through);
+        picture.wrap(mesh, &solid, Back::Round, CELLS, &through);
     }
     discs(picture, mesh, head.edges(), shape.middle, middle);
     stalk(
@@ -556,8 +436,9 @@ pub(super) fn cone(picture: &Picture, mesh: &mut Mesh, height: f32) {
     let mask = picture.mask;
     let whole = mask.closed(4);
     let levels = levels(&whole, picture.anchor, height, false);
-    let through = even_north(mask, |on| through_levels(&levels, picture.anchor, 2, on));
-    picture.wrap(mesh, mask, Back::Turned, CELLS, &through);
+    let through = |on| through_levels(&levels, picture.anchor, 2, on);
+    picture.wrap(mesh, mask, Back::Inside, CELLS, &through);
+    picture.north_half(mesh, mask, &levels);
 }
 
 #[cfg(test)]
@@ -601,50 +482,25 @@ mod tests {
         assert_eq!(tree(&frame((100, 100), (50, 96), palm)), Form::Crown);
     }
 
-    /// A slab, 40 long and 10 deep, `up` above the ground on a leg at its west end.
-    fn slab(up: f32) -> (Frame, Frame) {
-        let slab = |x: f32, y: f32| (5.0..45.0).contains(&x) && (30.0..40.0).contains(&y);
-        let leg = |x: f32, y: f32| (5.0..10.0).contains(&x) && (40.0..60.0).contains(&y);
-        let [east, down] = STONE_SUN.map(|n| n * up);
-        let shadow = frame((100, 80), (25, 60), |x, y| {
-            leg(x, y) || slab(x - east, y - down)
-        });
-        let picture = frame((50, 60), (25, 60), |x, y| leg(x, y) || slab(x, y));
-        (picture, shadow)
-    }
-
     #[test]
-    fn a_stone_is_as_high_as_its_shadow_says() {
-        for up in [10.0, 30.0] {
-            let (picture, shadow) = slab(up);
-            let made = mesh(Form::Cast, &picture, Some(&shadow), 200.0);
-            let middle = made
-                .corners
-                .iter()
-                .filter(|c| c.on[0] > 40.0 && c.on[0] < 44.0)
-                .map(|c| c.at[1])
-                .fold(0.0, f32::max);
-            assert!((middle - up).abs() < 8.0, "{middle} {up}");
+    fn a_standing_stone_has_the_same_carving_on_its_back() {
+        // A slab 30 wide and 60 tall, whose top shows as 10 rows.
+        let slab = frame((30, 40), (15, 40), |_, _| true);
+        let made = mesh(Form::Stones, &slab, None, 60.0);
+        let north = made.corners.iter().map(|c| c.at[2]);
+        let north = north.fold(f32::MAX, f32::min);
+        let mut wall = made
+            .corners
+            .iter()
+            .filter(|c| c.at[2] < north + 1.0 && (10.0..50.0).contains(&c.at[1]))
+            // Its corners are cut off.
+            .filter(|c| (11.0..19.0).contains(&c.on[0]))
+            .peekable();
+        assert!(wall.peek().is_some());
+        for corner in wall {
+            let front = 40.0 - corner.at[1] / 2.0;
+            assert!((corner.on[1] - front).abs() < 3.0, "{corner:?} {front}");
         }
-    }
-
-    #[test]
-    fn a_shadow_cut_off_by_its_thing_can_be_anywhere_under_it() {
-        let (picture, shadow) = slab(4.0);
-        let mask = Mask::of(&picture);
-        let over = Picture {
-            mask: &mask,
-            anchor: [25.0, 60.0],
-        };
-        assert!(Shadow::of(&shadow, &over).whole);
-        let mut cut = shadow;
-        for (at, pixel) in cut.pixels.iter_mut().enumerate() {
-            if mask.get((at % 100) as i32, (at / 100) as i32) {
-                *pixel = None;
-            }
-        }
-        let cut = Shadow::of(&cut, &over);
-        assert!(!cut.whole && cut.allows([20.0, 35.0]) && !cut.painted([20.0, 35.0]));
     }
 
     #[test]

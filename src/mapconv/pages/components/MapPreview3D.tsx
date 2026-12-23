@@ -253,6 +253,14 @@ const BASE = 100;
  * normals without aliasing (the preview is viewed from a height, so ripples read
  * as many small crests, not a few large waves). */
 const WATER_SEG = 240;
+
+/**
+ * How solid the preview's sheet of water is. Above 1 the map comes from Total
+ * Annihilation, and its floor already has the colours the sea has in the game
+ * (`ta_water.rs`), so a sheet over it would tint them twice.
+ */
+const sheetOpacity = (alpha: number | null | undefined) =>
+  alpha != null && alpha > 1 ? 0 : (alpha ?? 0.55);
 /** Directional ripple waves, each `[angleRad, freq, amp, speed]`. Odd angles and
  * incommensurate frequencies (no axis/45° alignment, no harmonic ratios) so the
  * summed surface reads as irregular chop rather than repeating bands. Kept fine
@@ -964,7 +972,7 @@ float dntsMix = 0.0;
         const waterMat = new THREE.MeshStandardMaterial({
           color: colorFrom(appearance?.waterColor, 0x2f6f9f),
           transparent: true,
-          opacity: appearance?.waterAlpha ?? 0.55,
+          opacity: sheetOpacity(appearance?.waterAlpha),
           // Low roughness + the scene environment map (set below) make the surface
           // glossy and mirror-like, so it reads as reflective water rather than a
           // matte sheet; the ripple normals then distort that reflection.

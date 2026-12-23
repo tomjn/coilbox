@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 
 use coilbox_s3o::Model;
-use coilbox_ta::{Files, Frame, Map, Palette, PictureGrid};
+use coilbox_ta::{Files, Frame, Map, Palette};
 use image::{imageops, Rgb, RgbImage, RgbaImage};
 
 use super::*;
@@ -193,22 +193,11 @@ fn in_rows(pictures: &[RgbImage], most: u32) -> Vec<RgbImage> {
         .collect()
 }
 
-/// A map of `game` that places the features called `names`.
-fn a_map(game: Game, names: Vec<String>) -> Map {
-    let map = Map {
+/// A map that places the features called `names`.
+fn a_map(names: Vec<String>) -> Map {
+    Map {
         feature_names: names,
         ..Map::read(&tnt(16, |_, _| 0)).unwrap()
-    };
-    match game {
-        Game::TotalAnnihilation => map,
-        Game::Kingdoms => Map {
-            ground: Ground::Pictures(PictureGrid {
-                width: 0,
-                height: 0,
-                cells: Vec::new(),
-            }),
-            ..map
-        },
     }
 }
 
@@ -224,7 +213,7 @@ fn made(
     let mut models = HashMap::new();
     for (number, names) in names.chunks(100).enumerate() {
         let project = out.join(format!("project-{number}"));
-        let map = a_map(files.install.game(), names.to_vec());
+        let map = a_map(names.to_vec());
         let owns = super::names(&map, defs);
         let wanted: Vec<String> = names.iter().map(|name| owns[name].clone()).collect();
         let none = BTreeMap::new();

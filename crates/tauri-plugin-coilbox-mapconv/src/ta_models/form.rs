@@ -1,10 +1,12 @@
 //! What kind of shape each of Total Annihilation's scenery pictures is laid on
 //! (#6496). It goes by the definition's `category`, which is what TA's own
-//! files sort their scenery by, and never by a feature's name.
+//! files sort their scenery by, and never by a feature's name. Only the metal
+//! world's radar dishes are known by their pictures.
 
 use coilbox_ta::Frame;
 
 use super::shape::tree;
+use super::shape::Dish;
 use crate::ta_catalogue::upright;
 use crate::ta_place::FeatureDef;
 
@@ -25,7 +27,9 @@ pub enum Form {
     Coral,
     /// Something round that narrows to its top, on a foot around the anchor.
     Tower,
-    /// The same with corners, such as a building.
+    /// The same for a rock that stands up, which can lean or have several points.
+    Stalagmite,
+    /// A tower with corners, such as a building.
     Block,
     /// A car or a truck, as tall as its painted shadow says.
     Vehicle,
@@ -35,7 +39,7 @@ pub enum Form {
     Tubes,
     /// A raised track.
     Rails,
-    /// A rounded rock for each separate part, with the picture on its back too.
+    /// Boulders as tall as TA: Kingdoms says, which is true for small ones too.
     Rocks,
     /// Crossed cards, as tall as TA: Kingdoms says: a poplar or a bare pole.
     Slim,
@@ -48,8 +52,10 @@ pub enum Form {
     Crown,
     /// Something round that TA: Kingdoms drew from above, such as a fir.
     Cone,
-    /// A solid thing whose painted shadow says what shape it is.
-    Cast,
+    /// Solid things that stand up, such as a ring of stones.
+    Stones,
+    /// A radar dish on a stand.
+    Dish(Dish),
 }
 
 /// Things TA paints on the ground and nothing can touch. TA: Kingdoms files the
@@ -76,6 +82,9 @@ pub fn is_decal(def: &FeatureDef) -> bool {
 
 /// The shape for `picture`, the first of the feature's.
 pub fn form(def: &FeatureDef, picture: &Frame) -> Form {
+    if let Some(dish) = Dish::of(def, picture) {
+        return Form::Dish(dish);
+    }
     let upright = upright(picture);
     let solid = if def.height <= 10 {
         Form::Walls
@@ -87,17 +96,17 @@ pub fn form(def: &FeatureDef, picture: &Frame) -> Form {
         "shrubs" if upright => Form::Tree,
         "gasplants" => Form::Balloon,
         "kelp" => Form::Strands,
-        "shrubs" | "plants" | "anemones" | "aquacorals" | "foliage" | "craters" | "scars"
-        | "smudges" | "holes" => Form::Hug,
+        "shrubs" | "plants" | "anemones" | "foliage" | "craters" | "scars" | "smudges"
+        | "holes" => Form::Hug,
         "tracks" => Form::Rails,
         "pipes" => Form::Tubes,
         "barriers" | "ruin" => Form::Walls,
         // One with its anchor low in the picture stands up from there.
         "rocks" if def.height > 10 && picture.anchor.1 * 5 >= picture.height as i32 * 3 => {
-            Form::Tower
+            Form::Stalagmite
         }
         "rocks" => Form::Boulders,
-        "corals" => Form::Coral,
+        "corals" | "aquacorals" => Form::Coral,
         "cars" | "trucks" => Form::Vehicle,
         "buildings" | "building" if def.height > 10 => Form::Block,
         "buildings" | "building" | "spires" | "machines" | "monuments" | "nodes" => solid,
@@ -117,6 +126,6 @@ pub fn kingdoms_form(def: &FeatureDef, picture: &Frame) -> Form {
     match def.category.to_ascii_lowercase().as_str() {
         "trees" => tree(picture),
         "rocks" => Form::Rocks,
-        _ => Form::Cast,
+        _ => Form::Stones,
     }
 }

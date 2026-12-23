@@ -1,16 +1,18 @@
 //! The pictures Total Annihilation draws on the ground at a map's metal
-//! deposits and vents (#6497), read from the player's own copy of the game.
-//! They are features in TA and no part of the ground art, so an imported map
-//! keeps each as a mark that follows its metal spot or vent.
+//! deposits and vents (#6497), and TA: Kingdoms at its sacred stones (#6511),
+//! read from the player's own copy of the game. They are features there and no
+//! part of the ground art, so an imported map keeps each as a mark that follows
+//! its metal spot or vent.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
 
-use coilbox_ta::{Feature, Files, Frame, Gaf, Game, Map, Palette};
+use coilbox_ta::{Feature, Files, Frame, Gaf, Map, Palette};
 use serde::Serialize;
 
 use crate::project::write_png;
 use crate::ta_blend::Blend;
+use crate::ta_catalogue::colours;
 use crate::ta_place::FeatureDef;
 
 /// The folder of the project that holds the pictures. Compile stamps them on the
@@ -31,7 +33,7 @@ const MAX_PIXELS: usize = 64 * 1024 * 1024;
 /// [`Blend`]).
 pub const HALF: u8 = 128;
 
-/// A picture of a deposit or a vent.
+/// A picture of a deposit, a sacred stone or a vent.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Art {
     /// Its name in the project, which is safe in a path.
@@ -45,14 +47,14 @@ pub struct Art {
     pub pixels: Vec<u8>,
 }
 
-/// The pictures of a map's deposits and vents.
+/// The pictures of a map's deposits, sacred stones and vents.
 #[derive(Debug, Default)]
 pub struct Arts {
     list: Vec<Art>,
     /// The number in `list` of each feature's picture, by its name in lower
     /// case.
     of: HashMap<String, usize>,
-    /// Kinds of deposit and vent whose picture could not be read.
+    /// Kinds of deposit, stone and vent whose picture could not be read.
     pub unread: usize,
     /// How the half see-through ones mix with the ground, where there are any.
     blend: Option<Blend>,
@@ -244,13 +246,42 @@ fn frame(gaf: &Gaf, sequence: &str) -> Result<Option<Frame>, ()> {
     gaf.frame(sequence, 0).map_err(|_| ())
 }
 
-/// Reads the picture of each deposit and vent on `map`. One that cannot be read
-/// is counted, and the others are still read. TA: Kingdoms has neither.
-pub fn read(files: &Files, map: &Map, defs: &HashMap<String, FeatureDef>) -> Arts {
-    let mut arts = Arts::default();
-    if files.install.game() == Game::Kingdoms {
-        return arts;
+/// The frame that gives the most light, the first of any that give the same. The
+/// frames of a stone's disc have one outline, so this is the one whose glow is
+/// brightest.
+fn brightest(frames: impl IntoIterator<Item = Frame>, palette: &Palette) -> Option<Frame> {
+    let light = |frame: &Frame| -> u64 {
+        let colours = frame.pixels.iter().flatten();
+        colours
+            .map(|&colour| {
+                let [red, green, blue] = palette.0[usize::from(colour)].map(u64::from);
+                299 * red + 587 * green + 114 * blue
+            })
+            .sum()
+    };
+    // `min_by_key` answers the first of equals, and `max_by_key` the last.
+    frames
+        .into_iter()
+        .min_by_key(|frame| std::cmp::Reverse(light(frame)))
+}
+
+/// The [`brightest`] frame of `sequence`. One that will not read is passed over,
+/// and where none do this answers as [`frame`].
+fn glow(gaf: &Gaf, sequence: &str, palette: &Palette) -> Result<Option<Frame>, ()> {
+    let played = gaf.sequence(sequence).ok_or(())?;
+    let frames = (0..played.frames).filter_map(|number| gaf.frame(played, number).ok()?);
+    match brightest(frames, palette) {
+        Some(frame) => Ok(Some(frame)),
+        None => frame(gaf, sequence),
     }
+}
+
+/// Reads the picture of each deposit, sacred stone and vent on `map`, in the
+/// colours of `world`, as [`colours`] has it. One that cannot be read is counted,
+/// and the others are still read. A stone glows because the game plays its
+/// pictures. The ground can't, so it shows the [`brightest`].
+pub fn read(files: &Files, map: &Map, world: &str, defs: &HashMap<String, FeatureDef>) -> Arts {
+    let mut arts = Arts::default();
     let used: HashSet<u16> = map
         .features
         .iter()
@@ -265,32 +296,24 @@ pub fn read(files: &Files, map: &Map, defs: &HashMap<String, FeatureDef>) -> Art
         .filter_map(|number| map.feature_names.get(usize::from(number)))
         .map(|name| name.to_ascii_lowercase())
         .filter_map(|name| Some((defs.get(&name)?, name)))
-        .filter(|(def, _)| def.geothermal || def.deposit().is_some())
+        .filter(|(def, _)| def.is_resource())
         .map(|(def, name)| (def.filename.to_ascii_lowercase(), name, def))
         .collect();
     wanted.sort_by(|a, b| (&a.0, &a.1).cmp(&(&b.0, &b.1)));
     wanted.dedup_by(|a, b| a.1 == b.1);
 
-    let palette = files
-        .read("palettes/palette.pal")
-        .ok()
-        .flatten()
-        .and_then(|bytes| Palette::read(&bytes).ok());
-    let colours = palette.map(|palette| {
-        let table = files.read("palettes/palette.alp").ok().flatten();
-        let blend = Blend::from_game(&palette, table.as_deref());
-        (palette, blend)
-    });
+    let colours = colours(files, world);
     let mut open: Option<(String, Option<Gaf>)> = None;
     // Features that show the same picture share it.
-    let mut same: HashMap<(String, [String; 2], [bool; 2]), usize> = HashMap::new();
+    let mut same: HashMap<(String, [String; 2], [bool; 3]), usize> = HashMap::new();
     let mut taken = HashSet::new();
     let mut held = 0;
     for (file, name, def) in wanted {
+        let glows = def.sacred.is_some() && def.animating;
         let look = (
             file.clone(),
             [&def.seqname, &def.seqnameshad].map(|name| name.to_ascii_lowercase()),
-            [def.animtrans, def.shadtrans],
+            [def.animtrans, def.shadtrans, glows],
         );
         if let Some(&at) = same.get(&look) {
             arts.of.insert(name, at);
@@ -309,7 +332,12 @@ pub fn read(files: &Files, map: &Map, defs: &HashMap<String, FeatureDef>) -> Art
             arts.unread += 1;
             continue;
         };
-        let Ok(picture) = frame(gaf, &def.seqname) else {
+        let picture = if glows {
+            glow(gaf, &def.seqname, palette)
+        } else {
+            frame(gaf, &def.seqname)
+        };
+        let Ok(picture) = picture else {
             arts.unread += 1;
             continue;
         };
@@ -411,6 +439,20 @@ pub(crate) mod tests {
         let layers = [(dot((0, 0), 0), 255), (dot((0, 0), 200), HALF)];
         let art = join("a".to_string(), &layers, (&grey(), &table())).unwrap();
         assert_eq!(art.pixels, [33, 33, 33, 255]);
+    }
+
+    #[test]
+    fn the_brightest_frame_is_the_first_with_the_most_light() {
+        // The anchor tells the frames apart.
+        let frames = [(0, 10), (1, 30), (2, 30), (3, 20)].map(|(at, grey)| dot((at, 0), grey));
+        assert_eq!(brightest(frames, &grey()).unwrap().anchor, (1, 0));
+
+        // Green looks brighter than blue, whatever their numbers.
+        let mut palette = grey();
+        palette.0[1] = [0, 0, 255];
+        palette.0[2] = [0, 200, 0];
+        let frames = [dot((0, 0), 1), dot((1, 0), 2)];
+        assert_eq!(brightest(frames, &palette).unwrap().anchor, (1, 0));
     }
 
     #[test]
