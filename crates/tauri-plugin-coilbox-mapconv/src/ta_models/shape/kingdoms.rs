@@ -36,7 +36,8 @@ pub fn tree(frame: &Frame) -> Form {
     } else if deep >= 0.45 && fill > 0.6 && foot <= 0.7 {
         // Drawn from above, and it fills its outline with a slope.
         Form::Cone
-    } else if deep >= 0.45 || (deep >= 0.33 && foot >= 0.73) {
+    } else if fill > 0.44 && (deep >= 0.45 || (deep >= 0.33 && foot >= 0.73)) {
+        // A bare tree with a thick trunk is as deep, but fills less.
         Form::Leafy
     } else if foot >= 0.9 || (foot < 0.73 && deep < 0.285 && across < 0.05 && along < 0.15) {
         // A palm, or thin branches that all come from where it stands.
@@ -480,6 +481,9 @@ mod tests {
         let palm = |x: f32, y: f32| star(x, y * 1.5) || (y > 60.0 && (x - 50.0).abs() < 2.0);
         assert_eq!(tree(&frame((100, 100), (50, 65), palm)), Form::Rooted);
         assert_eq!(tree(&frame((100, 100), (50, 96), palm)), Form::Crown);
+        // Bare branches over a trunk as thick as a small head of leaves.
+        let bare = |x: f32, y: f32| star(x, y) || (x - 50.0).hypot(y - 70.0) < 20.0;
+        assert_eq!(tree(&frame((100, 100), (50, 75), bare)), Form::Rooted);
     }
 
     #[test]
