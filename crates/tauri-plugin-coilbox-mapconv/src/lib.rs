@@ -29,6 +29,7 @@ mod mirror;
 mod placer;
 mod project;
 mod sidecar;
+mod sky_cube;
 mod smf;
 mod splat;
 mod start_boxes;
@@ -1238,8 +1239,8 @@ async fn mc_write_mapinfo(opts: mapinfo_write::WriteOpts) -> CliResult {
 }
 
 /// `mc_write_skybox` writes a generated sky into a compiled map as
-/// `skybox.jpg` in the map's `maps/` folder and sets `atmosphere.skyBox` in its `mapinfo.lua`.
-/// `jpeg` is the picture's bytes. Returns `{ path, mapinfoChanged }`.
+/// `generated_sky.dds` in the map's `maps/` folder and sets `atmosphere.skyBox` in its
+/// `mapinfo.lua`. `jpeg` is the bytes of a flat picture of it. Returns `{ path, mapinfoChanged }`.
 #[tauri::command]
 async fn mc_write_skybox(out_dir: String, jpeg: Vec<u8>) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&out_dir)) {

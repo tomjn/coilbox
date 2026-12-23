@@ -2,12 +2,11 @@
 //! as in TA's own pictures of it. The engine's sky has no stars, so this is a
 //! picture for its `atmosphere.skyBox`.
 
+use crate::sky_cube::{dds, pixel_centre, towards};
 use std::f32::consts::{FRAC_PI_2, TAU};
 use std::path::Path;
 
-/// The picture's name in the project's `maps/`. It is a cube map because the
-/// engine turns a flat picture into one itself, and on a Mac that comes out
-/// black.
+/// The picture's name in the project's `maps/`.
 pub const SPACE: &str = "space.dds";
 
 /// The width of a face of the cube in pixels.
@@ -53,19 +52,6 @@ fn stars() -> Vec<Star> {
         .collect()
 }
 
-/// The direction of a point on a face of the cube, from -1 to 1 across and down.
-/// The faces are in a DDS file's order: east, west, up, down, south, north.
-fn towards(face: usize, across: f32, down: f32) -> [f32; 3] {
-    match face {
-        0 => [1.0, -down, -across],
-        1 => [-1.0, -down, across],
-        2 => [across, 1.0, down],
-        3 => [across, -1.0, -down],
-        4 => [across, -down, 1.0],
-        _ => [-across, -down, -1.0],
-    }
-}
-
 /// Where a direction is on a face, or `None` when it is behind it.
 fn place(face: usize, [x, y, z]: [f32; 3]) -> Option<(f32, f32)> {
     let (ahead, across, down) = match face {
@@ -77,10 +63,6 @@ fn place(face: usize, [x, y, z]: [f32; 3]) -> Option<(f32, f32)> {
         _ => (-z, -x, -y),
     };
     (ahead > 0.1).then(|| (across / ahead, down / ahead))
-}
-
-fn pixel_centre(at: usize) -> f32 {
-    (at as f32 + 0.5) / SIZE as f32 * 2.0 - 1.0
 }
 
 fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
@@ -108,7 +90,7 @@ fn face(face: usize, stars: &[Star]) -> Vec<[f32; 3]> {
     let sun = unit(SUN);
     let mut pixels: Vec<[f32; 3]> = (0..SIZE * SIZE)
         .map(|at| {
-            let (across, down) = (pixel_centre(at % SIZE), pixel_centre(at / SIZE));
+            let (across, down) = (pixel_centre(at % SIZE, SIZE), pixel_centre(at / SIZE, SIZE));
             sunlight(dot(unit(towards(face, across, down)), sun))
         })
         .collect();
@@ -128,7 +110,11 @@ fn face(face: usize, stars: &[Star]) -> Vec<[f32; 3]> {
                     continue;
                 }
                 let (row, column) = (row as usize, column as usize);
-                let here = unit(towards(face, pixel_centre(column), pixel_centre(row)));
+                let here = unit(towards(
+                    face,
+                    pixel_centre(column, SIZE),
+                    pixel_centre(row, SIZE),
+                ));
                 let apart: f32 = here
                     .iter()
                     .zip(star.towards)
@@ -144,39 +130,9 @@ fn face(face: usize, stars: &[Star]) -> Vec<[f32; 3]> {
     pixels
 }
 
-/// The header of an uncompressed cube map, 32 bits to a pixel.
-fn header() -> Vec<u8> {
-    let size = SIZE as u32;
-    let mut words = [0_u32; 31];
-    // Caps, height, width, pitch and pixel format are given.
-    words[..5].copy_from_slice(&[124, 0x100f, size, size, size * 4]);
-    // The pixel format: colour with alpha, then where each part is.
-    words[18..26].copy_from_slice(&[
-        32,
-        0x41,
-        0,
-        32,
-        0x00ff_0000,
-        0x0000_ff00,
-        0x0000_00ff,
-        0xff00_0000,
-    ]);
-    // A texture of several surfaces, which are all six faces of a cube.
-    words[26..28].copy_from_slice(&[0x1008, 0xfe00]);
-    let mut bytes = b"DDS ".to_vec();
-    bytes.extend(words.iter().flat_map(|word| word.to_le_bytes()));
-    bytes
-}
-
 pub fn write_space(maps: &Path) -> Result<(), String> {
     let stars = stars();
-    let mut bytes = header();
-    for at in 0..6 {
-        for [red, green, blue] in face(at, &stars) {
-            let level = |part: f32| part.round().min(255.0) as u8;
-            bytes.extend([level(blue), level(green), level(red), 255]);
-        }
-    }
+    let bytes = dds(SIZE, |at| face(at, &stars));
     let path = maps.join(SPACE);
     std::fs::write(&path, bytes).map_err(|e| format!("could not write {}: {e}", path.display()))
 }
