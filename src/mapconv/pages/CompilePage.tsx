@@ -1079,7 +1079,7 @@ export default function CompilePage() {
 
   /**
    * Writes the sky the preview shows into the compiled map as
-   * `maps/skybox.jpg` (#5089). It is built from the compiled map's own
+   * `maps/generated_sky.dds` (#5089). It is built from the compiled map's own
    * `mapinfo.lua`, written from the form first, so its horizon is the fog
    * colour the engine will draw.
    */
