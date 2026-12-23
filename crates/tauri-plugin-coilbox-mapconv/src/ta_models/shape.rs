@@ -76,6 +76,10 @@ const STEEP: f32 = 2.5;
 /// of the way to the outline. The rest is the dark side that TA painted.
 const LIT: f32 = 0.55;
 
+/// How far to the west of there it starts from, as the same part. Both games light
+/// their pictures from the west.
+const WEST: f32 = 0.25;
+
 /// How far the picture on the back of a rock is turned, in radians. Upright, the
 /// places where it turns round would make the two halves of the back a pair.
 const TURN: f32 = 0.5;
@@ -879,7 +883,8 @@ impl Picture<'_> {
         let depths = mine.depths();
         let deepest = (0..depths.len()).max_by(|&a, &b| depths[a].total_cmp(&depths[b]));
         let deepest = deepest.unwrap_or(0);
-        let lit = [deepest % mine.width, deepest / mine.width].map(|at| at as f32 + 0.5);
+        let mut lit = [deepest % mine.width, deepest / mine.width].map(|at| at as f32 + 0.5);
+        lit[0] -= WEST * depths[deepest];
         let reach = (LIT * depths[deepest]).max(1.0);
         let (front, back) = through(ball.middle);
         let centre = self.place(ball.middle, (front + back) / 2.0).at;
