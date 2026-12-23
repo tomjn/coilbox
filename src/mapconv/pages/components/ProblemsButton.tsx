@@ -3,7 +3,6 @@
  * Show button for each (issue #6097). Nothing when there is nothing wrong.
  */
 
-import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { AlertCircle, AlertTriangle } from "lucide-react";
@@ -13,7 +12,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { formatNumber } from "@/lib/format";
 import type { Problem, ProblemPlace } from "../../problems";
+import { BarTip } from "./BarTip";
 import { LearnMore, WIKI } from "./Help";
 
 export function ProblemsButton({
@@ -26,22 +27,24 @@ export function ProblemsButton({
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   if (problems.length === 0) return null;
-  const count = plural(problems.length, {
-    one: "# problem",
-    other: "# problems",
-  });
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="text-amber-600 dark:text-amber-400"
-        >
-          <AlertTriangle /> {count}
-        </Button>
-      </PopoverTrigger>
+      <BarTip tip={t`Problems`}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-amber-600 dark:text-amber-400"
+          >
+            <AlertTriangle />{" "}
+            <span className="sr-only">
+              <Trans>Problems</Trans>
+            </span>{" "}
+            {formatNumber(problems.length)}
+          </Button>
+        </PopoverTrigger>
+      </BarTip>
       <PopoverContent
         side="top"
         align="start"

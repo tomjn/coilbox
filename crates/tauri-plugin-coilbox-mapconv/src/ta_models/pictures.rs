@@ -73,6 +73,11 @@ fn tile(name: String, frame: &Frame, palette: &Palette, scale: u32, room: u32) -
     Tile { name, image }
 }
 
+/// `frame` in colour, clear where TA draws nothing.
+pub fn whole(frame: &Frame, palette: &Palette) -> RgbaImage {
+    tile(String::new(), frame, palette, 1, 0).image
+}
+
 /// The colour of each pixel, or of one near it where it is clear.
 fn nearest_colours(frame: &Frame) -> Vec<u8> {
     let mut colours = frame.pixels.clone();

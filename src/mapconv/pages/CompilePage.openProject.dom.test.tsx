@@ -196,7 +196,11 @@ vi.mock("@/play/config", async () => ({
 vi.mock("@/play/pages/components/MapPickerDrawer", () => ({
   MapPickerDrawer: () => null,
 }));
-vi.mock("./components/PublishButton", () => ({ PublishButton: () => null }));
+vi.mock("./components/PublishButton", () => ({
+  PublishItem: () => null,
+  PublishPopover: () => null,
+  PublishStatus: () => null,
+}));
 vi.mock("./components/NewProjectDrawer", () => ({
   NewProjectDrawer: () => null,
 }));

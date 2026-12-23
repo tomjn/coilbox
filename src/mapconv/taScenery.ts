@@ -27,6 +27,14 @@ export function ownKinds({ kinds, places }: TaScenery): Set<string> {
   );
 }
 
+/** The names of the kinds that need a choice, as the import cannot make all of
+ *  their places as TA has them. */
+export function askedKinds({ kinds, places }: TaScenery): Set<string> {
+  return new Set(
+    places.filter((at) => at.own === null).map((at) => kinds[at.kind].name),
+  );
+}
+
 /** The first choice for each kind, by its name: TA's own scenery where there is
  *  any. Coilbox picks none of a game's features (#6493). Ground cover starts as
  *  grass, which is not one, and every kind starts with all of its places. */

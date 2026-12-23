@@ -1047,11 +1047,6 @@ msgstr "{0, plural, one {Dodano # szablon. Wczytaj go z menu Jednoosobowa → Sz
 msgid "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 msgstr "{0, plural, one {# problem w `home`} few {# problemy w `home`} many {# problemów w `home`} other {# problemu w `home`}}"
 
-#. placeholder {0}: problems.length
-#: src/mapconv/pages/components/ProblemsButton.tsx
-msgid "{0, plural, one {# problem} other {# problems}}"
-msgstr ""
-
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -16685,6 +16680,7 @@ msgstr "Szansa na podpalenie statycznych obiektów mapy przy trafieniu."
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #, fuzzy
 msgid "Change"
 msgstr "Zmień"
@@ -17557,10 +17553,6 @@ msgstr "Wybierz folder gry, do którego eksportować"
 #, fuzzy
 msgid "Choose video"
 msgstr "Wybierz wideo"
-
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "Choose what replaces each kind."
-msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -22740,6 +22732,7 @@ msgstr "Dominacja"
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/i18n/frameStrings.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
 #: src/scenario/pages/components/ScenarioMapBars.tsx
@@ -41408,6 +41401,10 @@ msgstr "pakiet {rapidPackage} przez {rapidTag}"
 msgid "Package format"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Package options"
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Package tweak project"
@@ -55673,6 +55670,14 @@ msgstr "Mapa nie jest jeszcze narysowana."
 #, fuzzy
 msgid "The map is not installed."
 msgstr "Mapa nie jest zainstalowana."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map keeps its own trees and rocks."
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map keeps the other kinds as they are."
+msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy

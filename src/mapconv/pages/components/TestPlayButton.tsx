@@ -34,6 +34,7 @@ import { aiKey, aiName, defaultAi } from "@/play/participants";
 import { currentScreen } from "@/play/runAbout";
 import { withinGameFilter } from "@/profile/gameScope";
 import { runSteps, type TestStepId } from "../../testPlay";
+import { BarLabel, BarTip } from "./BarTip";
 import { type TestPlayStages, useInstallSteps } from "./installSteps";
 
 /** Fixed start positions, so the ones the author set are the ones tested. */
@@ -179,60 +180,62 @@ export function TestPlayButton<Compiled>({
   }
 
   return (
-    // A disabled button takes no pointer, so the reason goes on what holds it.
-    <span title={why}>
-      <ButtonGroup>
+    <ButtonGroup>
+      <BarTip tip={why ?? t`Test play`}>
         <Button
           size="sm"
           variant={primary ? "default" : "outline"}
+          className="rounded-r-none"
           disabled={disabled}
           onClick={() => void run()}
         >
           {busy ? <Loader2 className="animate-spin" /> : <Rocket />}{" "}
-          <Trans>Test play</Trans>
+          <BarLabel keep>
+            <Trans>Test play</Trans>
+          </BarLabel>
         </Button>
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              size="sm"
-              variant={primary ? "default" : "outline"}
-              aria-label={t`Test play options`}
-              disabled={busy || !target || games.length === 0}
-            >
-              <ChevronUp />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent
-            side="top"
-            align="end"
-            className="flex w-72 flex-col gap-3"
+      </BarTip>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            size="sm"
+            variant={primary ? "default" : "outline"}
+            aria-label={t`Test play options`}
+            disabled={busy || !target || games.length === 0}
           >
-            <Field label={t`Game`}>
-              <OptionSelect
-                value={game?.name ?? ""}
-                onValueChange={setSavedGame}
-                options={games.map((g) => ({ value: g.name, label: g.name }))}
-              />
-            </Field>
-            <Field label={t`Against`}>
-              <OptionSelect
-                value={ai ? aiKey(ai) : ""}
-                onValueChange={setLastAi}
-                disabled={alone || ais.length === 0}
-                options={ais.map((a) => ({
-                  value: aiKey(a),
-                  label: a.name || a.shortName,
-                }))}
-              />
-            </Field>
-            <CheckField
-              label={t`Look around alone`}
-              checked={alone}
-              onChange={setAlone}
+            <ChevronUp />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          side="top"
+          align="end"
+          className="flex w-72 flex-col gap-3"
+        >
+          <Field label={t`Game`}>
+            <OptionSelect
+              value={game?.name ?? ""}
+              onValueChange={setSavedGame}
+              options={games.map((g) => ({ value: g.name, label: g.name }))}
             />
-          </PopoverContent>
-        </Popover>
-      </ButtonGroup>
-    </span>
+          </Field>
+          <Field label={t`Against`}>
+            <OptionSelect
+              value={ai ? aiKey(ai) : ""}
+              onValueChange={setLastAi}
+              disabled={alone || ais.length === 0}
+              options={ais.map((a) => ({
+                value: aiKey(a),
+                label: a.name || a.shortName,
+              }))}
+            />
+          </Field>
+          <CheckField
+            label={t`Look around alone`}
+            checked={alone}
+            onChange={setAlone}
+          />
+        </PopoverContent>
+      </Popover>
+    </ButtonGroup>
   );
 }

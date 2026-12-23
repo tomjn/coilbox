@@ -39,24 +39,26 @@ There is no largest map size. If either side would be more than 64 map size unit
 
 <!-- Picture owed: the drawer's fields with Coast to Coast selected and Fit showing both Crop and Pad with their sizes, Pad chosen. Save as /screenshots/import-ta-map/02-fit.jpg -->
 
-## 3. Replace the trees and rocks
+## 3. Keep or replace the trees and rocks
 
-You can keep the original trees, rocks and buildings of Total Annihilation or TA: Kingdoms, or put features from one of your installed games in their place.
+The map keeps the original trees, rocks and buildings of Total Annihilation or TA: Kingdoms, so there is usually nothing to choose here. You can also put features from one of your installed games in their place.
 
 Recoil uses 3D models, and most of the scenery in both games is flat pictures. Coilbox makes a model from each picture in your own copy of the game. From the angle the original camera had, the model looks the same as the picture, pixel for pixel. From the north you see sides the picture never showed. Coilbox puts the front's picture there again, turned round and at the same size.
 
 Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so coilbox converts them as they are. So are the walls, wrecks and stone units of TA: Kingdoms. All of this goes in the map, so any game shows it.
 
-1. If you want a game's features, choose the game under Trees and rocks. Pick the game the map is for, because the map will need that game to show its features.
-2. Look at each kind, such as Trees, Shrubs or Rocks. The number beside it is how many the map has.
+To change something:
+
+1. Under Trees and rocks, select Change. The list shows each kind, such as Trees, Shrubs or Rocks, with the picture of its most common feature and how many the map has.
+2. If you want a game's features, choose the game in Features from. Pick the game the map is for, because the map will need that game to show its features.
 3. Choose what replaces it: TA's own, Features, Grass or None. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
 4. To thin a kind out, lower its Share (%). At 50, about half of them stay.
 
-Every kind starts as TA's own where there is one. Where there is none, foliage starts as Grass and any other kind as None. TA: Kingdoms does not say what kind its wrecks and stone units are, so they are both under Other. None of a game's features are on the map until you choose them.
+Every kind starts as TA's own where coilbox can make it. If it cannot make all of a kind, for example because a file is missing from your copy of the game, the drawer lists that kind without you selecting Change. If it can make none of a kind, foliage starts as Grass and any other kind as None. TA: Kingdoms does not say what kind its wrecks and stone units are, so they are both under Other. None of a game's features are on the map until you choose them.
 
 The count beside Create project shows how many features and grass cells you will get. You need no game installed to keep Total Annihilation's own.
 
-<!-- Picture owed: the Trees and rocks part of the drawer for Coast to Coast with Beyond All Reason chosen under it, at least one kind set to Features with its types listed, Foliage set to Grass if the map has any, and the feature and grass count beside Create project. Save as /screenshots/import-ta-map/03-trees-and-rocks.jpg -->
+<!-- Picture owed: the Trees and rocks part of the drawer for Coast to Coast with the list open and Beyond All Reason in Features from, at least one kind set to Features with its types listed, Foliage set to Grass if the map has any, and the feature and grass count beside Create project. Save as /screenshots/import-ta-map/03-trees-and-rocks.jpg -->
 
 ## 4. Create the project
 
@@ -83,7 +85,7 @@ From here the steps are the same as for any other map. [Make a map from start to
 ## What comes across
 
 - The ground picture. Total Annihilation painted it for a tilted camera, so coilbox moves the art to line up with the hills. It also smooths the speckled colours.
-- The heights. Slopes are smoothed and cliffs stay steep. Min height and Max height follow the original sea level, so water sits where it did before.
+- The heights. Slopes are smoothed and cliffs stay steep. Min height and Max height follow the original sea level, so water sits where it did before. On some maps the land at the water's edge was a little below sea level, which did not show in Total Annihilation. Where Recoil's water would discolour that land, coilbox raises it just above the water.
 - Start positions.
 - Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal. The carved disc of each stone is on the ground, and it stays with its spot when you move it. The star on it glows and fades in a match as it did in the game. The 3D view on the Compile page shows it at its brightest.
 - Geothermal vents.
