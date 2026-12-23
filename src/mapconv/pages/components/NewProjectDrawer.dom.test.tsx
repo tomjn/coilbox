@@ -33,6 +33,44 @@ const m = vi.hoisted(() => ({
   oaProgram: null as { path: string; version: string } | null,
   oaFolder: null as string | null,
   maps: {} as Record<string, unknown[]>,
+  games: [] as { name: string }[],
+  scanError: null as string | null,
+  features: [] as Record<string, unknown>[],
+  scenery: {
+    kinds: [] as { name: string; count: number; footprint: [number, number] }[],
+    places: [] as { kind: number; x: number; z: number }[],
+    dropped: 0,
+  },
+}));
+
+const chooseGame = vi.fn();
+vi.mock("../../useCompileFeatures", () => ({
+  useFeatureGame: () => ({
+    error: m.scanError,
+    games: m.games,
+    gameName: m.games[0]?.name ?? "",
+    chooseGame,
+    scanning: false,
+    answered: true,
+  }),
+}));
+// The real `useGameUnits` over no units read, so that a list made anew each
+// render would be caught.
+vi.mock("@/play/config", () => ({
+  usePreferredTarget: () => ({ target: null }),
+}));
+vi.mock("@/content/config", () => ({
+  useUnitsyncScan: () => ({ data: null, loading: false }),
+  useUnitsyncUnitDataset: () => ({ dataset: null, status: "error" }),
+}));
+vi.mock("@/lib/mapFeatures/useGameFeatures", () => ({
+  useGameFeatures: () => ({ features: m.features, loading: false }),
+}));
+vi.mock("@/scenario/pages/components/FeaturePicker", () => ({
+  FeaturePickerButton: () => null,
+}));
+const grassed = vi.fn(async (_args: unknown) => ({
+  path: "/maps/Coast/coilbox-grass.png",
 }));
 
 const generated = vi.fn(async (_args: unknown) => ({
@@ -50,11 +88,14 @@ vi.mock("./MapPreview3D", () => ({
 }));
 
 const imported = vi.fn(async (_args: unknown) => ({
+  kingdoms: false,
   folder: "/maps/Coast",
   texture: "/maps/Coast/texture.png",
   heightmap: "/maps/Coast/heightmap.png",
   minHeight: -85,
   maxHeight: 170,
+  width: 8,
+  height: 8,
   description: "Weak tides.",
   starts: [] as { x: number; z: number }[],
   spots: [] as { x: number; z: number; metal: number }[],
@@ -97,6 +138,8 @@ vi.mock("../../bindings", () => ({
     reason: null,
   }),
   mcImportTaMap: (args: unknown) => imported(args),
+  mcTaScenery: async () => m.scenery,
+  mcWriteGrassCells: (args: unknown) => grassed(args),
   mcCreateProject: vi.fn(),
   mcReadMapDoc: async () => ({ text: null }),
   mcWriteMapDoc: (args: Parameters<typeof written>[0]) => written(args),
@@ -283,6 +326,7 @@ describe("NewProjectDrawer generated land", () => {
 describe("NewProjectDrawer Total Annihilation map", () => {
   const map = (name: string, more: Record<string, unknown> = {}) => ({
     path: `maps/${name}.tnt`,
+    archive: null as string | null,
     name,
     players: "2, 3",
     width: 8,
@@ -303,6 +347,11 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     m.gameFolder = "";
     m.oaProgram = null;
     m.oaFolder = null;
+    m.games = [{ name: "Game" }];
+    m.scanError = null;
+    m.features = [];
+    m.scenery = { kinds: [], places: [], dropped: 0 };
+    grassed.mockClear();
     m.maps = {
       "/ta": [
         map("Coast to Coast", { needsFit: true, crop: [6, 2], pad: [8, 4] }),
@@ -325,7 +374,9 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       />,
     );
     fireEvent.click(
-      screen.getByRole("radio", { name: "Total Annihilation map" }),
+      screen.getByRole("radio", {
+        name: "Total Annihilation or TA: Kingdoms map",
+      }),
     );
     return onCreated;
   }
@@ -352,7 +403,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     act(() => m.pickGameFolder("/empty"));
     expect(
       await screen.findByText(
-        "There are no Total Annihilation maps in /empty.",
+        "There are no Total Annihilation or TA: Kingdoms maps in /empty.",
       ),
     ).toBeTruthy();
   });
@@ -388,11 +439,12 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     expect(mapName().value).toBe("Mine");
   });
 
-  it("imports the map, with its info and ground detail", async () => {
+  it("imports the map, with its info and no ground detail", async () => {
     const onCreated = openTa();
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));
     fireEvent.click(await tile("Coast to Coast"));
     fireEvent.click(screen.getByRole("radio", { name: "Crop, 6 by 2" }));
+    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
     fireEvent.click(createButton());
     await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
     expect(imported).toHaveBeenCalledWith(
@@ -408,7 +460,6 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       expect.objectContaining({
         minHeight: -85,
         maxHeight: 170,
-        groundDetail: true,
         mapinfo: {
           name: "Coast to Coast",
           description: "Weak tides. Based on a Total Annihilation map.",
@@ -420,17 +471,47 @@ describe("NewProjectDrawer Total Annihilation map", () => {
         },
       }),
     );
+    expect(onCreated.mock.calls[0][0]).not.toHaveProperty("groundDetail");
     expect(m.setConfig).toHaveBeenCalledWith(
       expect.objectContaining({ lastTaFolder: "/ta" }),
     );
   });
 
+  it("picks each of two maps with one path in different archives", async () => {
+    m.maps["/ta"] = ["one", "two"].map((name) =>
+      map(name, { path: "maps/same.tnt", archive: `${name}.kmp` }),
+    );
+    imported.mockResolvedValueOnce({
+      ...(await imported(null)),
+      kingdoms: true,
+    });
+    imported.mockClear();
+    const onCreated = openTa();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.click(await tile("one"));
+    fireEvent.click(await tile("two"));
+    expect((await tile("one")).getAttribute("aria-pressed")).toBe("false");
+    expect((await tile("two")).getAttribute("aria-pressed")).toBe("true");
+    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(imported).toHaveBeenCalledWith(
+      expect.objectContaining({ map: "maps/same.tnt", archive: "two.kmp" }),
+    );
+    expect(onCreated.mock.calls[0][0].mapinfo.description).toBe(
+      "Weak tides. Based on a TA: Kingdoms map.",
+    );
+  });
+
   const places = {
+    kingdoms: false,
     folder: "/maps/Coast",
     texture: "/maps/Coast/texture.png",
     heightmap: "/maps/Coast/heightmap.png",
     minHeight: -85,
     maxHeight: 170,
+    width: 8,
+    height: 8,
     description: "",
     starts: [{ x: 100, z: 20 }],
     spots: [{ x: 184, z: 344, metal: 2.007 }],
@@ -448,6 +529,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     const onCreated = openTa();
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));
     fireEvent.click(await tile("Lava"));
+    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
     fireEvent.click(createButton());
     await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
     return onCreated;
@@ -484,6 +566,118 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     expect(notified).toHaveBeenCalledWith(
       expect.objectContaining({ body: "disk full", level: "error" }),
     );
+  });
+
+  const tree = {
+    name: "oak",
+    object: "oak.s3o",
+    footprintX: 1,
+    footprintZ: 1,
+  };
+  function woods() {
+    m.features = [tree];
+    m.scenery = {
+      kinds: [
+        { name: "trees", count: 2, footprint: [1, 1] },
+        { name: "foliage", count: 1, footprint: [1, 1] },
+        { name: "rocks", count: 1, footprint: [1, 1] },
+      ],
+      places: [
+        { kind: 0, x: 8, z: 8 },
+        { kind: 0, x: 24, z: 8 },
+        { kind: 1, x: 40, z: 40 },
+        { kind: 2, x: 72, z: 8 },
+      ],
+      dropped: 0,
+    };
+  }
+
+  it("counts each kind, and says which the game has nothing for", async () => {
+    woods();
+    openTa();
+    fireEvent.click(await tile("Lava"));
+    await screen.findByText("2 features, 1 grass cell");
+    expect(screen.getByRole("group", { name: "Trees" }).textContent).toContain(
+      "(2)",
+    );
+    expect(screen.getByRole("group", { name: "Rocks" }).textContent).toContain(
+      "This game has nothing for these.",
+    );
+  });
+
+  it("changes the total with a share and with None", async () => {
+    woods();
+    openTa();
+    fireEvent.click(await tile("Lava"));
+    await screen.findByText("2 features, 1 grass cell");
+    const share = screen.getAllByRole("textbox", { name: "Share (%)" })[0];
+    fireEvent.change(share, { target: { value: "0" } });
+    fireEvent.blur(share);
+    await screen.findByText("0 features, 1 grass cell");
+    fireEvent.keyDown(
+      screen.getByRole("combobox", { name: "What replaces Foliage" }),
+      { key: "ArrowDown" },
+    );
+    fireEvent.click(screen.getByRole("option", { name: "None" }));
+    await screen.findByText("0 features, 0 grass cells");
+  });
+
+  it("keeps each archive's scenery choices apart", async () => {
+    woods();
+    m.maps["/ta"] = ["one", "two"].map((name) =>
+      map(name, { path: "maps/same.tnt", archive: `${name}.kmp` }),
+    );
+    openTa();
+    fireEvent.click(await tile("one"));
+    await screen.findByText("2 features, 1 grass cell");
+    const share = screen.getAllByRole("textbox", { name: "Share (%)" })[0];
+    fireEvent.change(share, { target: { value: "0" } });
+    fireEvent.blur(share);
+    await screen.findByText("0 features, 1 grass cell");
+    fireEvent.click(await tile("two"));
+    await screen.findByText("2 features, 1 grass cell");
+  });
+
+  it("writes the vents, the features and the grass", async () => {
+    woods();
+    imported.mockResolvedValueOnce({
+      ...places,
+      vents: [{ x: 100, z: 100 }] as never[],
+      dropped: 0,
+    });
+    const onCreated = await make();
+    expect(
+      JSON.parse(written.mock.calls[0][0].text).features.map(
+        (f: { name: string }) => f.name,
+      ),
+    ).toEqual(["GeoVent", "oak", "oak"]);
+    expect(grassed).toHaveBeenCalledWith({
+      folder: "/maps/Coast",
+      width: 128,
+      height: 128,
+      cells: [[1, 1]],
+    });
+    expect(onCreated.mock.calls[0][0].vegmap).toBe(
+      "/maps/Coast/coilbox-grass.png",
+    );
+  });
+
+  it("makes the project with no game installed", async () => {
+    woods();
+    m.games = [];
+    await make();
+    expect(written).not.toHaveBeenCalled();
+    expect(grassed).not.toHaveBeenCalled();
+  });
+
+  it("shows why the games could not be read, and still makes it", async () => {
+    woods();
+    m.games = [];
+    m.scanError = "unitsync stopped";
+    await make();
+    expect(screen.getByRole("alert").textContent).toContain("unitsync stopped");
+    expect(screen.queryByText(/No game is installed/)).toBeNull();
+    expect(written).not.toHaveBeenCalled();
   });
 
   it("starts at Open Annihilation's folder when none is remembered", async () => {

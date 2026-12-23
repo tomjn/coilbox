@@ -209,6 +209,10 @@ export default defineConfig({
               link: "/developers/make-a-map",
             },
             {
+              text: "Turn a Total Annihilation map into a Recoil map",
+              link: "/developers/import-ta-map",
+            },
+            {
               text: "Coming from PyMapConv",
               link: "/developers/from-pymapconv",
             },

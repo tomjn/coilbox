@@ -38,6 +38,10 @@ export interface GameUnits {
   resolved?: string;
 }
 
+/** One list, so that a game with no units read answers the same one each
+ *  render and what is worked out from it stays put. */
+const NO_UNITS: UnitDatasetEntry[] = [];
+
 /** The minimal shape of an installed game this needs, a structural subset of
  *  `GameItem` from the content bindings. */
 interface Installed {
@@ -102,7 +106,7 @@ export function useGameUnits(gameName: string, shortname?: string): GameUnits {
   );
 
   return {
-    units: dataset?.units ?? [],
+    units: dataset?.units ?? NO_UNITS,
     loading: scan.loading || status === "loading",
     gameMissing: !!gameName && !!scan.data && !game,
     archive: game?.primaryArchive.name,

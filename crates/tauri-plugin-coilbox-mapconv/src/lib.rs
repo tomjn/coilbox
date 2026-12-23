@@ -24,6 +24,7 @@ mod mapinfo_write;
 mod metal_image;
 mod metal_layout;
 mod minimap;
+mod mip_holes;
 mod mirror;
 mod placer;
 mod project;
@@ -1098,6 +1099,8 @@ async fn mc_compile<R: Runtime>(
     let result = tauri::async_runtime::spawn_blocking(move || {
         let opts = metal_image::apply(opts, metal_image, &cwd)?;
         let opts = vent_mark::apply(opts, vent_mark, &cwd)?;
+        // After the vent marks, which write a new main texture.
+        let opts = mip_holes::apply(opts, &cwd)?;
         let opts = minimap::apply(opts, &cwd)?;
         minimap::check_lobby_pictures(&opts, &cwd)?;
         // After the check above, which is about the author's own files.
@@ -1679,6 +1682,26 @@ async fn mc_write_grass_map(folder: String, feature_map: String) -> CliResult {
     }
 }
 
+/// `mc_write_grass_cells` writes `<folder>/coilbox-grass.png`, `width` by
+/// `height` pixels, with grass at each of `cells`. Returns `{ path }`.
+#[tauri::command]
+async fn mc_write_grass_cells(
+    folder: String,
+    width: u32,
+    height: u32,
+    cells: Vec<(u32, u32)>,
+) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        feature_import::write_grass_cells(Path::new(&folder), width, height, &cells)
+    })
+    .await
+    {
+        Ok(Ok(path)) => CliResult::ok(json!({ "path": path.to_string_lossy() })),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("grass task failed: {e}")),
+    }
+}
+
 /// `mc_write_features` writes `<folder>/coilbox-features.txt` from the features
 /// in `coilbox-map.json`, for Compile to pass to `mapcompile` as `-features`.
 /// Each feature is `{ name, x, z, rot }`, `rot` in the document's degrees.
@@ -1891,8 +1914,8 @@ async fn mc_create_generated_project(
     }
 }
 
-/// `mc_list_ta_maps` lists the maps of the Total Annihilation folder `folder`
-/// (#6437), with their minimaps in the thumbnail cache.
+/// `mc_list_ta_maps` lists the maps of the Total Annihilation or TA: Kingdoms
+/// folder `folder` (#6437, #6441), with their minimaps in the thumbnail cache.
 #[tauri::command]
 async fn mc_list_ta_maps<R: Runtime>(app: AppHandle<R>, folder: String) -> CliResult {
     let cache = thumb_cache_dir(&app);
@@ -1907,9 +1930,31 @@ async fn mc_list_ta_maps<R: Runtime>(app: AppHandle<R>, folder: String) -> CliRe
     }
 }
 
-/// `mc_import_ta_map` starts a map from one in a Total Annihilation folder
-/// (#6437): it makes `<parent>/<name>` and writes the map's corrected ground
-/// into it. `map` is a path `mc_list_ta_maps` gave.
+/// `mc_ta_scenery` answers the trees, rocks and other scenery of a Total
+/// Annihilation map (#6439), placed as `mc_import_ta_map` with the same `fit`
+/// would place them.
+#[tauri::command]
+async fn mc_ta_scenery(
+    folder: String,
+    map: String,
+    archive: Option<String>,
+    fit: ta_fit::Fit,
+) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(move || {
+        ta_import::scenery(Path::new(&folder), &map, archive.as_deref(), fit)
+    })
+    .await
+    {
+        Ok(Ok(found)) => CliResult::ok(json!(found)),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("scenery task failed: {e}")),
+    }
+}
+
+/// `mc_import_ta_map` starts a map from one in a Total Annihilation or TA:
+/// Kingdoms folder (#6437, #6441): it makes `<parent>/<name>` and writes the
+/// map's corrected ground into it. `map` and `archive` are a map's `path` and
+/// `archive` as `mc_list_ta_maps` gave them.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_import_ta_map(
@@ -1917,6 +1962,7 @@ async fn mc_import_ta_map(
     name: String,
     folder: String,
     map: String,
+    archive: Option<String>,
     fit: ta_fit::Fit,
     on_progress: Channel<ta_import::Progress>,
 ) -> CliResult {
@@ -1929,6 +1975,7 @@ async fn mc_import_ta_map(
             &name,
             Path::new(&folder),
             &map,
+            archive.as_deref(),
             fit,
             &|p| {
                 let _ = on_progress.send(p);
@@ -2476,6 +2523,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_create_generated_project,
             mc_list_ta_maps,
             mc_import_ta_map,
+            mc_ta_scenery,
             mc_read_map_doc,
             mc_write_map_doc,
             mc_read_metal_layout,
@@ -2488,6 +2536,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_save_custom_feature,
             mc_import_features,
             mc_write_grass_map,
+            mc_write_grass_cells,
             mc_write_features,
             mc_write_feature_placer,
             mc_remove_feature_placer,
@@ -3149,8 +3198,15 @@ mod tests {
         let texture = image::RgbImage::from_fn(1024, 1024, |x, y| {
             image::Rgb([(x / 4) as u8, (y / 4) as u8, 0])
         });
-        texture.save(src.join("texture.png")).unwrap();
         texture.save(src.join("minimap.png")).unwrap();
+        // #6478: a clear square, away from the middle so a flip shows.
+        let clear = |x: u32, y: u32| (256..384).contains(&x) && (128..256).contains(&y);
+        image::RgbaImage::from_fn(1024, 1024, |x, y| {
+            let [r, g, b] = texture.get_pixel(x, y).0;
+            image::Rgba([r, g, b, if clear(x, y) { 0 } else { 255 }])
+        })
+        .save(src.join("texture.png"))
+        .unwrap();
         image::ImageBuffer::<image::Luma<u16>, _>::from_fn(129, 129, |x, y| {
             image::Luma([((y * 129 + x) * 3) as u16])
         })
@@ -3259,6 +3315,57 @@ mod tests {
                 in_place < flipped,
                 "{name} came back upside down: {in_place} against {flipped}"
             );
+        }
+
+        // The square is clear at every level of the first compile, of the
+        // recompile, and of one given opaque mip textures.
+        let fourth = root.join("fourth");
+        std::fs::create_dir_all(&fourth).unwrap();
+        let opaque: Vec<PathBuf> = (1..=3u32)
+            .map(|level| {
+                let path = src.join(format!("opaque{level}.png"));
+                image::RgbImage::new(1024 >> level, 1024 >> level)
+                    .save(&path)
+                    .unwrap();
+                path
+            })
+            .collect();
+        let opts = serde_json::from_value(serde_json::json!({
+            "maintexture": src.join("texture.png"),
+            "mip1": opaque[0],
+            "mip2": opaque[1],
+            "mip3": opaque[2],
+            "outSuffix": "rt",
+        }))
+        .unwrap();
+        let args = build_compile_args(&mip_holes::apply(opts, &fourth).unwrap());
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        run(&compile, &fourth, &args);
+        for dir in [&first, &third, &fourth] {
+            run(
+                &decompile,
+                dir,
+                &[
+                    "-directory",
+                    &dir.to_string_lossy(),
+                    "-mapfile",
+                    "rt.smf",
+                    "-mips",
+                ],
+            );
+            for (level, name) in ["texture", "mip1", "mip2", "mip3"].iter().enumerate() {
+                let back = image::open(dir.join(format!("{name}.png")))
+                    .unwrap()
+                    .into_rgba8();
+                for (x, y, pixel) in back.enumerate_pixels() {
+                    let want = if clear(x << level, y << level) {
+                        0
+                    } else {
+                        255
+                    };
+                    assert_eq!(pixel[3], want, "{name} of {} at {x},{y}", dir.display());
+                }
+            }
         }
         let _ = std::fs::remove_dir_all(&root);
     }

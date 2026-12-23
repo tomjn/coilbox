@@ -1,0 +1,103 @@
+# Turn a Total Annihilation map into a Recoil map
+
+Mapping tools can start a project from a map in your own copy of Total Annihilation or TA: Kingdoms. You get a map project with the ground, heights, start positions, metal and weather already filled in. You then finish it like any other map.
+
+Coilbox includes no Total Annihilation files, so you need your own copy of the game. An imported map contains Cavedog's art. If you publish the map, you share that art too.
+
+This guide imports one map, Coast to Coast from Total Annihilation. After that it lists [what comes across](#what-comes-across), [what is replaced](#what-is-replaced) and [what is lost](#what-is-lost).
+
+Mapping tools is hidden until you turn it on. Open Settings, then General, and under Tools turn on Mapping tools.
+
+## 1. Choose the map
+
+1. Open Mapping tools > Projects.
+2. Select Start a new project.
+3. Under Start from, choose Total Annihilation or TA: Kingdoms map.
+4. Under Game folder, pick the folder the game is installed in. Coilbox remembers it for next time. On a Mac, if you have set up Open Annihilation in Settings, the field starts on the folder Open Annihilation uses.
+5. Search for Coast to Coast in the list on the right and select it.
+
+Each map in the list shows its minimap, name, size and number of players. Sizes are in map size units, and one unit is 512 pixels of ground. A TA: Kingdoms folder also lists the maps inside its `.kmp` mission archives.
+
+<!-- Picture owed: the Start a new project drawer with Total Annihilation or TA: Kingdoms map chosen, the Game folder filled in, "coast" typed in the search box and Coast to Coast selected in the list. Save as /screenshots/import-ta-map/01-choose-map.jpg -->
+
+The map's name goes into Map name. You can change it. Coilbox makes a folder of that name inside Location.
+
+## 2. Choose how the map fits
+
+Each side of a Recoil map must be a multiple of 1024 pixels. Many Total Annihilation maps are not, so coilbox has to change their size. Fit appears only for those maps, and each choice shows the size you will get.
+
+- Pad makes the map larger, up to the next size that works. It adds ground at both ends of a side that needs it, by mirroring what is at the edge. No start position or metal is lost. This is chosen first.
+- Crop makes the map smaller, down to the next size that works. Anything on the ground it cuts off is lost.
+
+Choose Crop if you do not want mirrored ground around the map. Choose Pad if a start position or metal is close to an edge. A map with a side shorter than 1024 pixels can only be padded.
+
+Total Annihilation never showed the last 32 pixels on the right of a map, or the last 128 at the bottom. Crop takes those first, and Pad does not mirror them. If they are all that is over, coilbox removes them and Fit does not appear.
+
+The top of a map can have a strip with no art. When the size already fits, coilbox fills that strip by mirroring the ground below it.
+
+The largest map coilbox makes is 32 by 32. If the size you would get is larger, the drawer says so and you cannot create the project.
+
+<!-- Picture owed: the drawer's fields with Coast to Coast selected and Fit showing both Crop and Pad with their sizes, Pad chosen. Save as /screenshots/import-ta-map/02-fit.jpg -->
+
+## 3. Replace the trees and rocks
+
+The trees, bushes and rocks in Total Annihilation are flat pictures, and Recoil uses 3D models. Coilbox puts features from one of your installed games in their place.
+
+1. Under Trees and rocks, choose a game in Features from. Pick the game the map is for, because the features belong to that game.
+2. Look at each kind, such as Trees, Shrubs or Rocks. The number beside it is how many the map has.
+3. Choose what replaces it: Features, Grass or None. With Features, you can add and remove the types coilbox mixes together.
+4. To thin a kind out, lower its Share (%). At 50, about half of them stay.
+
+Coilbox makes a first choice for each kind by looking for features in the game with a matching name. Foliage starts as Grass. If the game has nothing that matches, the kind starts as None and you can pick features yourself.
+
+The count beside Create project shows how many features and grass cells you will get. If no game is installed, the project is made without trees and rocks.
+
+<!-- Picture owed: the Trees and rocks part of the drawer for Coast to Coast with Beyond All Reason in Features from, at least one kind set to Features with its types listed, Foliage set to Grass if the map has any, and the feature and grass count beside Create project. Save as /screenshots/import-ta-map/03-trees-and-rocks.jpg -->
+
+## 4. Create the project
+
+Select Create project. A bar shows the progress while coilbox reads the map and writes the ground. The map then opens on the Compile page.
+
+If a start position, metal spot or vent was outside the map after fitting, a message says how many were left out.
+
+<!-- Picture owed: Coast to Coast open on the Compile page straight after the import, the whole map on the stage with its water, start markers and metal spots, and the Metal and Features layers on. Save as /screenshots/import-ta-map/04-compile-page.jpg -->
+
+## 5. Check it and play it
+
+1. Open Map info. The name and description are filled in. Type a Version.
+2. Turn the view and look at the coast and the hills. North faces of steep hills can look streaked, because Total Annihilation's camera hardly saw them and there is little art to put there.
+3. Turn on the Metal layer and check the spots suit your game.
+4. Open Water and Sky and light, and change the colours if you want to.
+5. Select the arrow beside Test play. Choose the game you took the features from, then select Test play.
+
+<!-- Picture owed: the imported Coast to Coast in a running match in Beyond All Reason, seen from an angle, showing ground, water and the replaced trees. Save as /screenshots/import-ta-map/05-in-game.jpg -->
+
+An import does not write ground detail. The detail coilbox generates can put a repeating pattern over Total Annihilation's low ground. To try it anyway, select Write > Write ground detail in the action bar.
+
+From here the steps are the same as for any other map. [Make a map from start to finish](make-a-map.md) covers symmetry, start boxes, packaging and publishing. [Compile and decompile maps](mapping-tools.md) describes every part of the Compile page.
+
+## What comes across
+
+- The ground picture. Total Annihilation painted it for a tilted camera, so coilbox moves the art to line up with the hills. It also smooths the speckled colours.
+- The heights. Slopes are smoothed and cliffs stay steep. Min height and Max height follow the original sea level, so water sits where it did before.
+- Start positions.
+- Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal.
+- Geothermal vents.
+- Gravity, tidal strength and wind. Wind is divided by 200 to suit Recoil.
+- Areas units cannot move through: the empty space on some Total Annihilation maps, and the cliffs marked impassable in TA: Kingdoms. In the new map, empty space is still ground that you can see. It is not a hole.
+- Damage from acid and lava.
+
+With Pad, the mirrored ground gets copies of trees and rocks. It does not get copies of starts, metal spots or vents.
+
+## What is replaced
+
+- Trees, bushes and rocks become features or grass, as you chose in the drawer.
+- Painted water becomes Recoil's own water, in the average colour of the original. Coilbox paints a sea bed under it. A map with nothing below sea level has no water.
+- Lava keeps its painted art. The project also gets a lava settings file, so Beyond All Reason shows lava there and not its green acid. You can remove the file under Files on the Compile page.
+- Light comes from the west and shades the ground softly, because Total Annihilation painted sunlight and shadow into the art.
+
+## What is lost
+
+- Mission scripts. A campaign map comes across as a plain map, without its units or objectives.
+- Anything outside the map after fitting, such as a metal spot on ground that Crop cut off.
+- Trees and rocks you set to None, and those a lower Share (%) takes away.

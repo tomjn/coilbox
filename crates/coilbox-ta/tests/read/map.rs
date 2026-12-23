@@ -37,6 +37,26 @@ fn ta_map_has_its_tiles_heights_and_features() {
 }
 
 #[test]
+fn kingdoms_map_keeps_the_cells_units_cannot_cross() {
+    let mut bytes = kingdoms_map();
+    let features = u32::from_le_bytes(bytes[20..24].try_into().unwrap()) as usize;
+    bytes[features..features + 4].copy_from_slice(&[0xfc, 0xff, 0xfb, 0xff]);
+    let map = Map::read(&bytes).unwrap();
+    assert_eq!(map.features[..2], [Feature::Void, Feature::None]);
+}
+
+#[test]
+fn a_pcx_palette_is_its_last_bytes() {
+    let mut pcx = vec![9, 9, 12];
+    pcx.extend((0..768).map(|i| (i % 251) as u8));
+    let palette = Palette::read_pcx(&pcx).unwrap();
+    assert_eq!((palette.0[0], palette.0[1]), ([0, 1, 2], [3, 4, 5]));
+    assert!(Palette::read_pcx(&pcx[4..]).is_err());
+    pcx[2] = 0;
+    assert!(Palette::read_pcx(&pcx).is_err());
+}
+
+#[test]
 fn ta_map_that_turns_its_minimap_off_has_none() {
     let mut bytes = ta_map();
     put(&mut bytes, 0x28, u32::MAX);

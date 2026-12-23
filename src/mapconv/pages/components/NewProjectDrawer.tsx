@@ -19,6 +19,7 @@ import {
   mcCreateGeneratedProject,
   mcCreateProject,
   mcImportTaMap,
+  mcWriteGrassCells,
   mcWriteMapDoc,
   type TaFit,
   type TaImportProgress,
@@ -51,6 +52,7 @@ import {
   tooLarge,
   useTaMaps,
 } from "./TaImport";
+import { type PlacedScenery, TaSceneryFields } from "./TaSceneryFields";
 
 /** What a new project starts from. */
 type StartFrom = "images" | "blank" | "generated" | "ta";
@@ -64,6 +66,7 @@ export interface NewProject {
   heightmap?: string;
   metalmap?: string;
   typemap?: string;
+  vegmap?: string;
   minHeight?: number;
   maxHeight?: number;
   /** Write ground detail once the map is first compiled. */
@@ -122,6 +125,8 @@ export function NewProjectDrawer({
   /** Whether the name is the author's own, which choosing a map keeps. */
   const [nameTyped, setNameTyped] = useState(false);
   const [progress, setProgress] = useState<TaImportProgress | null>(null);
+  /** The TA map's trees and rocks as chosen, or null until they are read. */
+  const [scenery, setScenery] = useState<PlacedScenery | null>(null);
   const [openAnnihilation] = useOpenAnnihilation();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -205,7 +210,7 @@ export function NewProjectDrawer({
     images: texture !== "",
     blank: Number.isFinite(groundHeight) && groundHeight > 0,
     generated: scale !== null,
-    ta: taMap !== null && !taTooLarge,
+    ta: taMap !== null && !taTooLarge && scenery !== null,
   }[from];
   const canCreate = !creating && name.trim() !== "" && parent !== "" && ready;
 
@@ -222,11 +227,13 @@ export function NewProjectDrawer({
         ...at,
         folder: taFolder,
         map: taMap.path,
+        archive: taMap.archive,
         fit: taFit,
         onProgress,
       });
+      const features = scenery?.features ?? [];
       // The Compile page reads this once, as it opens, so it is written first.
-      const doc = taMapDoc(made);
+      const doc = taMapDoc(made, features);
       if (doc) {
         try {
           await mcWriteMapDoc({
@@ -236,7 +243,28 @@ export function NewProjectDrawer({
         } catch (err) {
           // The project is made, so it still opens.
           void notify({
-            title: t`Couldn't save the map's metal spots and vents.`,
+            title:
+              features.length > 0
+                ? t`Couldn't save the map's metal spots, vents and features.`
+                : t`Couldn't save the map's metal spots and vents.`,
+            body: errorText(err),
+            level: "error",
+          });
+        }
+      }
+      let vegmap: string | undefined;
+      if (scenery && scenery.grass.length > 0) {
+        try {
+          ({ path: vegmap } = await mcWriteGrassCells({
+            folder: made.folder,
+            // A map size unit is 16 cells of 32 elmos.
+            width: made.width * 16,
+            height: made.height * 16,
+            cells: scenery.grass,
+          }));
+        } catch (err) {
+          void notify({
+            title: t`Couldn't save the map's grass.`,
             body: errorText(err),
             level: "error",
           });
@@ -253,7 +281,9 @@ export function NewProjectDrawer({
         });
       }
       // This goes into the map's own files, so it stays in English.
-      const based = "Based on a Total Annihilation map.";
+      const based = made.kingdoms
+        ? "Based on a TA: Kingdoms map."
+        : "Based on a Total Annihilation map.";
       return {
         name: at.name,
         folder: made.folder,
@@ -261,9 +291,9 @@ export function NewProjectDrawer({
         heightmap: made.heightmap,
         ...(made.metalmap ? { metalmap: made.metalmap } : {}),
         ...(made.typemap ? { typemap: made.typemap } : {}),
+        ...(vegmap ? { vegmap } : {}),
         minHeight: made.minHeight,
         maxHeight: made.maxHeight,
-        groundDetail: true,
         mapinfo: {
           ...taMapinfo(made),
           name: at.name,
@@ -360,8 +390,8 @@ export function NewProjectDrawer({
               </Trans>
             ) : from === "ta" ? (
               <Trans>
-                Pick a Total Annihilation map, name it and pick where its folder
-                goes.
+                Pick a Total Annihilation or TA: Kingdoms map, name it and pick
+                where its folder goes.
               </Trans>
             ) : (
               <Trans>
@@ -395,7 +425,10 @@ export function NewProjectDrawer({
                     { value: "images", label: t`Image files` },
                     { value: "blank", label: t`Blank map` },
                     { value: "generated", label: t`Generated land` },
-                    { value: "ta", label: t`Total Annihilation map` },
+                    {
+                      value: "ta",
+                      label: t`Total Annihilation or TA: Kingdoms map`,
+                    },
                   ].map((choice) => (
                     <Label key={choice.value} className="py-1 font-normal">
                       <RadioGroupItem value={choice.value} />
@@ -407,7 +440,7 @@ export function NewProjectDrawer({
               {from === "ta" && (
                 <PathField
                   label={t`Game folder`}
-                  hint={t`where Total Annihilation is installed`}
+                  hint={t`where Total Annihilation or TA: Kingdoms is installed`}
                   value={taFolder}
                   onChange={pickTaFolder}
                   disabled={creating}
@@ -459,6 +492,16 @@ export function NewProjectDrawer({
                     </p>
                   </AlertDescription>
                 </Alert>
+              )}
+              {from === "ta" && taMap && !taTooLarge && (
+                <TaSceneryFields
+                  folder={taFolder}
+                  map={taMap.path}
+                  archive={taMap.archive}
+                  fit={taFit}
+                  disabled={creating}
+                  onChange={setScenery}
+                />
               )}
               {(from === "blank" || from === "generated") && (
                 <div className="grid grid-cols-2 gap-3">
@@ -545,7 +588,20 @@ export function NewProjectDrawer({
                   </AlertDescription>
                 </Alert>
               )}
-              <div className="flex justify-end">
+              <div className="sticky bottom-0 -mx-5 -mb-5 flex items-center justify-end gap-3 bg-background px-5 py-3">
+                {from === "ta" && scenery && (
+                  <span role="status" className="text-sm">
+                    {plural(scenery.features.length, {
+                      one: "# feature",
+                      other: "# features",
+                    })}
+                    {", "}
+                    {plural(scenery.grass.length, {
+                      one: "# grass cell",
+                      other: "# grass cells",
+                    })}
+                  </span>
+                )}
                 <Button type="submit" disabled={!canCreate}>
                   {creating && <Loader2 className="animate-spin" />}
                   <Trans>Create project</Trans>
@@ -559,7 +615,7 @@ export function NewProjectDrawer({
               <TaMapList
                 folder={taFolder}
                 maps={taMaps}
-                selected={taMap?.path ?? ""}
+                selected={taMap}
                 onSelect={pickTaMap}
                 disabled={creating}
               />

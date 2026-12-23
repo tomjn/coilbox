@@ -129,7 +129,8 @@ export interface Config {
   lastOutDir?: string;
   /** The folder the last new project was made in. */
   lastProjectParent?: string;
-  /** The Total Annihilation folder the last map was started from. */
+  /** The Total Annihilation or TA: Kingdoms folder the last map was started
+   *  from. */
   lastTaFolder?: string;
   lastSmfDir?: string;
   defaultCompressionType: CompressionType;
@@ -706,10 +707,13 @@ export const mcCreateGeneratedProject = defineCommand<
   { folder: string; texture: string; heightmap: string }
 >("coilbox-mapconv", "mc_create_generated_project");
 
-/** One map of a Total Annihilation folder. Sizes are in map size units. */
+/** One map of a Total Annihilation or TA: Kingdoms folder. Sizes are in map
+ *  size units. */
 export interface TaMap {
-  /** Its path in the game folder, to import it by. */
+  /** Its path in the game folder, or in `archive`, to import it by. */
   path: string;
+  /** The `.kmp` mission archive that holds it, by its path in the folder. */
+  archive: string | null;
   name: string;
   /** TA's own text, such as "2, 3, 4". */
   players: string | null;
@@ -730,7 +734,7 @@ export interface TaListing {
   reason: string | null;
 }
 
-/** The maps of a Total Annihilation folder, by name. */
+/** The maps of a Total Annihilation or TA: Kingdoms folder, by name. */
 export const mcListTaMaps = defineCommand<{ folder: string }, TaListing>(
   "coilbox-mapconv",
   "mc_list_ta_maps",
@@ -744,8 +748,10 @@ export interface TaPoint {
   z: number;
 }
 
-/** A map made from a Total Annihilation one. */
+/** A map made from a Total Annihilation or TA: Kingdoms one. */
 export interface TaImported {
+  /** Whether it is a TA: Kingdoms map. */
+  kingdoms: boolean;
   folder: string;
   texture: string;
   heightmap: string;
@@ -782,7 +788,7 @@ export interface TaImported {
     lava: boolean;
     damage: number | null;
   } | null;
-  /** Starts, deposits and vents the crop left outside the map. */
+  /** Starts, deposits, stones and vents the crop left outside the map. */
   dropped: number;
 }
 
@@ -803,11 +809,40 @@ export const mcImportTaMap = defineCommand<
     name: string;
     folder: string;
     map: string;
+    archive: string | null;
     fit: TaFit;
     onProgress: Channel<TaImportProgress>;
   },
   TaImported
 >("coilbox-mapconv", "mc_import_ta_map");
+
+/** The trees, rocks and other scenery of a Total Annihilation map. */
+export interface TaScenery {
+  /** The features of one TA `category`, the most common first. */
+  kinds: {
+    name: string;
+    count: number;
+    footprint: [number, number];
+  }[];
+  /** Places in the new map. `kind` is a number in `kinds`. */
+  places: (TaPoint & { kind: number })[];
+  /** Features the crop left outside the map. */
+  dropped: number;
+}
+
+/** A TA map's scenery, placed as {@link mcImportTaMap} with the same `fit`
+ *  would place it. */
+export const mcTaScenery = defineCommand<
+  { folder: string; map: string; archive: string | null; fit: TaFit },
+  TaScenery
+>("coilbox-mapconv", "mc_ta_scenery");
+
+/** Write `<folder>/coilbox-grass.png`, a pixel for each 32 elmos, with grass at
+ *  `cells`. */
+export const mcWriteGrassCells = defineCommand<
+  { folder: string; width: number; height: number; cells: [number, number][] },
+  { path: string }
+>("coilbox-mapconv", "mc_write_grass_cells");
 
 /**
  * Read `<folder>/coilbox-map.json`, what an author placed on the map. `text` is

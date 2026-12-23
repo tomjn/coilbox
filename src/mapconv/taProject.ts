@@ -1,6 +1,6 @@
 import type { TaImported } from "./bindings";
 import { GEO_VENT } from "./featureEdits";
-import { emptyMapDoc, type MapDoc } from "./mapDoc";
+import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
 import { emptyTerrainRow, type MapinfoDraft } from "./mapinfoForm";
 
 /**
@@ -200,14 +200,18 @@ function water({ colour, lava, damage }: NonNullable<TaImported["water"]>) {
   return info;
 }
 
-/** The metal spots and vents of an imported map, or null when it has neither. */
-export function taMapDoc(made: TaImported): MapDoc | null {
-  if (made.spots.length === 0 && made.vents.length === 0) return null;
-  return {
-    ...emptyMapDoc(),
-    metalSpots: made.spots,
-    features: made.vents.map((at) => ({ ...at, name: GEO_VENT, rot: 0 })),
-  };
+/** The metal spots, vents and `scenery` of an imported map, or null when it has
+ *  none of them. */
+export function taMapDoc(
+  made: TaImported,
+  scenery: readonly MapFeature[] = [],
+): MapDoc | null {
+  const features = [
+    ...made.vents.map((at) => ({ ...at, name: GEO_VENT, rot: 0 })),
+    ...scenery,
+  ];
+  if (made.spots.length === 0 && features.length === 0) return null;
+  return { ...emptyMapDoc(), metalSpots: made.spots, features };
 }
 
 /** What the map's own files say, as the map info starts with it. */
@@ -236,13 +240,14 @@ export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
     info.extractorRadius = EXTRACTOR_RADIUS;
     info.maxMetal = made.metalmap === null ? SPOT_MAX_METAL : GROUND_MAX_METAL;
   }
-  // Type 1 of the type map is the void, which nothing can cross.
+  // Type 1 of the type map is ground nothing can cross: TA's space, or TA:K's
+  // cliffs.
   if (made.typemap !== null) {
     info.terrainRows = [
       {
         ...emptyTerrainRow,
         index: "1",
-        name: "Void",
+        name: made.kingdoms ? "Impassable" : "Void",
         tank: "0",
         kbot: "0",
         hover: "0",

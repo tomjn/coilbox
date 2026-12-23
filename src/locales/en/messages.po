@@ -628,10 +628,20 @@ msgstr "{0, plural, one {# factory order names a unit that does not} other {# fa
 msgid "{0, plural, one {# factory queue order has no position and is not drawn.} other {# factory queue orders have no position and are not drawn.}}"
 msgstr "{0, plural, one {# factory queue order has no position and is not drawn.} other {# factory queue orders have no position and are not drawn.}}"
 
+#. placeholder {0}: scenery.dropped
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "{0, plural, one {# feature at the map's edges is left out.} other {# features at the map's edges are left out.}}"
+msgstr "{0, plural, one {# feature at the map's edges is left out.} other {# features at the map's edges are left out.}}"
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 msgstr "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
+
+#. placeholder {0}: scenery.features.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# feature} other {# features}}"
+msgstr "{0, plural, one {# feature} other {# features}}"
 
 #. placeholder {0}: fields.length
 #. placeholder {0}: section.rows.length
@@ -678,6 +688,11 @@ msgstr "{0, plural, one {# game indexed} other {# games indexed}}"
 #: src/content/pages/components/PlayerPicker.tsx
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# game} other {# games}}"
+
+#. placeholder {0}: scenery.grass.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# grass cell} other {# grass cells}}"
+msgstr "{0, plural, one {# grass cell} other {# grass cells}}"
 
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
@@ -13719,6 +13734,10 @@ msgstr "Carried as written ({readOnlyCount})"
 msgid "Carry {name} to the next mission"
 msgstr "Carry {name} to the next mission"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Cars"
+msgstr "Cars"
+
 #: src/content/achievements.ts
 msgid "Cartographer"
 msgstr "Cartographer"
@@ -17232,8 +17251,16 @@ msgid "Couldn't save preset"
 msgstr "Couldn't save preset"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't save the map's grass."
+msgstr "Couldn't save the map's grass."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Couldn't save the map's metal spots and vents."
 msgstr "Couldn't save the map's metal spots and vents."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't save the map's metal spots, vents and features."
+msgstr "Couldn't save the map's metal spots, vents and features."
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -19249,6 +19276,10 @@ msgstr "Drag to turn the view. Drag a start position to move it."
 msgid "Dragging a round side sets the radius."
 msgstr "Dragging a round side sets the radius."
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Dragon's teeth"
+msgstr "Dragon's teeth"
+
 #: src/scenario/pages/components/GroupControls.tsx
 msgid "Draw"
 msgstr "Draw"
@@ -21119,6 +21150,7 @@ msgstr "Featured games"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
 #: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
 msgid "Features"
@@ -21127,6 +21159,14 @@ msgstr "Features"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Features file (-features)"
 msgstr "Features file (-features)"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Features for {name}"
+msgstr "Features for {name}"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Features from"
+msgstr "Features from"
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Fetch and check"
@@ -21756,6 +21796,10 @@ msgstr "Folder writability not checked"
 #: src/content/pages/FoldersSection.tsx
 msgid "Folders"
 msgstr "Folders"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Foliage"
+msgstr "Foliage"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/play/FollowedPacksView.tsx
@@ -22717,6 +22761,10 @@ msgstr "Gap under the hull"
 msgid "garrison"
 msgstr "garrison"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Gas plants"
+msgstr "Gas plants"
+
 #: src/content/pages/components/GatherReplaysButton.tsx
 msgid "Gather replays"
 msgstr "Gather replays"
@@ -23021,6 +23069,7 @@ msgstr "Golden cow"
 msgid "Graphics"
 msgstr "Graphics"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
 msgid "Grass"
 msgstr "Grass"
@@ -30583,6 +30632,10 @@ msgstr "No game installed"
 msgid "No game installed."
 msgstr "No game installed."
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "No game is installed, so the project is made without the map's trees and rocks."
+msgstr "No game is installed, so the project is made without the map's trees and rocks."
+
 #: src/lego/pages/components/TestDrawer.tsx
 msgid "No game is installed. A unit needs one to be built on top of."
 msgstr "No game is installed. A unit needs one to be built on top of."
@@ -31790,6 +31843,7 @@ msgstr "none"
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/profile/SettingsSection.tsx
@@ -34109,6 +34163,7 @@ msgstr "other"
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/storageLabels.ts
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 msgid "Other"
 msgstr "Other"
@@ -34827,8 +34882,8 @@ msgid "Pick a target"
 msgstr "Pick a target"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "Pick a Total Annihilation map, name it and pick where its folder goes."
-msgstr "Pick a Total Annihilation map, name it and pick where its folder goes."
+msgid "Pick a Total Annihilation or TA: Kingdoms map, name it and pick where its folder goes."
+msgstr "Pick a Total Annihilation or TA: Kingdoms map, name it and pick where its folder goes."
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/pages/components/UnitPicker.tsx
@@ -34896,8 +34951,8 @@ msgid "Pick on the map"
 msgstr "Pick on the map"
 
 #: src/mapconv/pages/components/TaImport.tsx
-msgid "Pick the folder Total Annihilation is installed in."
-msgstr "Pick the folder Total Annihilation is installed in."
+msgid "Pick the folder Total Annihilation or TA: Kingdoms is installed in."
+msgstr "Pick the folder Total Annihilation or TA: Kingdoms is installed in."
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 msgid "Pick the layouts to put in one file. Coilbox writes them into a game's own blueprints file, where the game's own widget reads them, or out to a file you can post for somebody else to open. A layout the file already holds under the same name replaces that entry where it stands, and the file is copied before anything is written to it."
@@ -35138,6 +35193,10 @@ msgstr "Planet Wars"
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "Planting the forest…"
 msgstr "Planting the forest…"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Plants"
+msgstr "Plants"
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 msgid "Plates"
@@ -36858,6 +36917,10 @@ msgstr "Reading the map."
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "Reading the map…"
 msgstr "Reading the map…"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Reading the map's trees and rocks…"
+msgstr "Reading the map's trees and rocks…"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Reading the metal map…"
@@ -38818,6 +38881,10 @@ msgstr "Roam"
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Rock"
 msgstr "Rock"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Rocks"
+msgstr "Rocks"
 
 #: src/scenario/pages/components/modes.tsx
 msgid "Rocks, trees and wrecks standing on the map from the start."
@@ -41046,6 +41113,10 @@ msgstr "Shapes and the choice of buildings"
 msgid "Share"
 msgstr "Share"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Share (%)"
+msgstr "Share (%)"
+
 #. placeholder {0}: project.name
 #: src/workshop/pages/ProjectsPage.tsx
 msgid "Share {0}"
@@ -41687,6 +41758,10 @@ msgstr "Shows units behind buildings and other tall features as team coloured si
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "Shrank {step}, now {size}."
 msgstr "Shrank {step}, now {size}."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Shrubs"
+msgstr "Shrubs"
 
 #: src/lego/animPresets.ts
 msgid "Shuts the doors when the build stops, and an action that plays once never goes back to rest."
@@ -42557,6 +42632,10 @@ msgstr "Spiral"
 msgid "Spiral arms"
 msgstr "Spiral arms"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Spires"
+msgstr "Spires"
+
 #: src/content/unitFieldNotes.ts
 msgid "Splash diameter"
 msgstr "Splash diameter"
@@ -43364,6 +43443,10 @@ msgstr "Stop sending pictures"
 #: src/hub/upload/ArchiveUploadBadge.tsx
 msgid "Stop uploading"
 msgstr "Stop uploading"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Stop using {type}"
+msgstr "Stop using {type}"
 
 #: src/direct/lan.ts
 msgid "Stop your own room first. Coilbox can be in one room at a time."
@@ -45959,6 +46042,10 @@ msgstr "The installed game is read with the match's own mod options, teams and A
 msgid "the installed games"
 msgstr "the installed games"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The installed games could not be read, so the project is made without the map's trees and rocks."
+msgstr "The installed games could not be read, so the project is made without the map's trees and rocks."
+
 #: src/career/pages/CareerPage.tsx
 msgid "The installed games could not be read. Games are matched by name only. {error}"
 msgstr "The installed games could not be read. Games are matched by name only. {error}"
@@ -47606,8 +47693,8 @@ msgid "There are no blueprints in this file that coilbox can read."
 msgstr "There are no blueprints in this file that coilbox can read."
 
 #: src/mapconv/pages/components/TaImport.tsx
-msgid "There are no Total Annihilation maps in {folder}."
-msgstr "There are no Total Annihilation maps in {folder}."
+msgid "There are no Total Annihilation or TA: Kingdoms maps in {folder}."
+msgstr "There are no Total Annihilation or TA: Kingdoms maps in {folder}."
 
 #: src/multiplayer/admin/BansSection.tsx
 msgid "There is no command to change a ban's reason or length. Lift it and ban again instead."
@@ -48199,6 +48286,10 @@ msgstr "This game has no unit of that name, so the button would do nothing."
 #: src/blueprint/units.ts
 msgid "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
 msgstr "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "This game has nothing for these."
+msgstr "This game has nothing for these."
 
 #: src/content/pages/components/states.tsx
 msgid "This game is missing something it depends on"
@@ -49659,8 +49750,8 @@ msgid "Total {total}"
 msgstr "Total {total}"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "Total Annihilation map"
-msgstr "Total Annihilation map"
+msgid "Total Annihilation or TA: Kingdoms map"
+msgstr "Total Annihilation or TA: Kingdoms map"
 
 #: src/lego/pages/components/WorthSection.tsx
 msgid "Total build time"
@@ -49818,6 +49909,14 @@ msgstr "Treat {claimName}.lua as coilbox's"
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Treat this file as coilbox's"
 msgstr "Treat this file as coilbox's"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Trees"
+msgstr "Trees"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Trees and rocks"
+msgstr "Trees and rocks"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "Trend metric"
@@ -52432,6 +52531,10 @@ msgstr "What people will see first"
 msgid "What players see"
 msgstr "What players see"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "What replaces {name}"
+msgstr "What replaces {name}"
+
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "What shape to write the export as"
 msgstr "What shape to write the export as"
@@ -52734,8 +52837,8 @@ msgid "where to build it"
 msgstr "where to build it"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "where Total Annihilation is installed"
-msgstr "where Total Annihilation is installed"
+msgid "where Total Annihilation or TA: Kingdoms is installed"
+msgstr "where Total Annihilation or TA: Kingdoms is installed"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/replayEventLayers.ts

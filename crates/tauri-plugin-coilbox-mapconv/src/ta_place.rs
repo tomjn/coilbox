@@ -1,12 +1,12 @@
 //! What a Total Annihilation map holds besides its ground (#6438): the start
-//! positions and weather of its `.ota`, the metal deposits and vents its
-//! feature definitions make, and its void cells. Places are answered in the new
+//! positions and weather of its `.ota`, the metal deposits, sacred stones and
+//! vents its feature definitions make, and its void cells. Places are answered in the new
 //! map's elmos, after [`Fitted`] has cropped or padded the ground. An elmo is a
 //! pixel of TA's ground.
 
 use std::collections::{BTreeMap, HashMap};
 
-use coilbox_ta::{Feature, Install, Map};
+use coilbox_ta::{Feature, Files, Map};
 use coilbox_tdf::{Document, Node};
 use serde::Serialize;
 
@@ -39,7 +39,7 @@ const RICH_GROUND: u32 = 56;
 const WIND_SCALE: f64 = 200.0;
 
 /// One feature as `features/**/*.tdf` defines it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct FeatureDef {
     pub metal: u32,
     pub indestructible: bool,
@@ -47,6 +47,8 @@ pub struct FeatureDef {
     /// Cells from west to east and from north to south.
     pub footprint: (usize, usize),
     pub category: String,
+    /// The strength of a TA:K sacred stone, its `sacredsite`.
+    pub sacred: Option<f64>,
 }
 
 impl FeatureDef {
@@ -55,6 +57,12 @@ impl FeatureDef {
     pub fn deposit(&self) -> Option<u8> {
         let byte = self.metal as u8;
         (self.indestructible && byte != 0).then_some(byte)
+    }
+
+    /// Whether [`places`] puts something of its own where the feature stands,
+    /// so that it is no part of the scenery.
+    fn is_resource(&self) -> bool {
+        self.geothermal || self.deposit().is_some() || self.sacred.is_some()
     }
 }
 
@@ -96,8 +104,115 @@ pub struct Places {
     pub metal_map: Option<Vec<u8>>,
     /// The terrain type map: 1 over void, 0 elsewhere. `None` with no void.
     pub type_map: Option<Vec<u8>>,
-    /// Starts, deposits and vents the crop left outside the map.
+    /// Starts, deposits, stones and vents the crop left outside the map.
     pub dropped: usize,
+}
+
+/// A kind of scenery: the features of one `category`, in lower case.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Kind {
+    pub name: String,
+    /// How many places it has, mirrored ones too.
+    pub count: usize,
+    /// The footprint most of them have.
+    pub footprint: (usize, usize),
+}
+
+/// One place of a feature in the new map.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Stand {
+    /// Its number in [`Scenery::kinds`].
+    pub kind: usize,
+    pub x: f64,
+    pub z: f64,
+}
+
+/// The map's trees, rocks and the rest (#6439): every feature that is not a
+/// deposit, a sacred stone or a vent.
+#[derive(Debug, Default, PartialEq, Serialize)]
+pub struct Scenery {
+    /// The most common first.
+    pub kinds: Vec<Kind>,
+    pub places: Vec<Stand>,
+    /// Features the fit left with no place.
+    pub dropped: usize,
+}
+
+/// The scenery of `map` in the new map `fitted`. TA draws it at the ground's
+/// true position, so it is not moved as the ground art is. Padded and mirrored
+/// ground gets copies. A feature whose ground is a mirrored fill, in the strip
+/// at the north or an edge TA hides, is left out: the fill has its own copies.
+pub fn scenery(map: &Map, defs: &HashMap<String, FeatureDef>, fitted: &Fitted) -> Scenery {
+    let named: Vec<Option<&FeatureDef>> = map
+        .feature_names
+        .iter()
+        .map(|name| defs.get(&name.to_ascii_lowercase()))
+        .collect();
+    let mut out = Scenery::default();
+    // Places and footprints of each kind, by name.
+    type Found = (Vec<(f64, f64)>, BTreeMap<(usize, usize), usize>);
+    let mut kinds: BTreeMap<String, Found> = BTreeMap::new();
+    for (at, feature) in map.features.iter().enumerate() {
+        let Feature::Named(number) = *feature else {
+            continue;
+        };
+        let Some(Some(def)) = named.get(usize::from(number)) else {
+            continue;
+        };
+        if def.is_resource() {
+            continue;
+        }
+        let (x, z) = Placed {
+            def,
+            x: at % map.width,
+            y: at / map.width,
+        }
+        .middle();
+        let across: Vec<f64> = fitted
+            .across
+            .place(x)
+            .filter(|_| fitted.across.shows(x))
+            .into_iter()
+            .chain(fitted.across.mirrored(x))
+            .collect();
+        let down: Vec<f64> = fitted
+            .down
+            .place(z)
+            .filter(|_| fitted.down.shows(z))
+            .into_iter()
+            .chain(fitted.down.mirrored(z))
+            .collect();
+        if across.is_empty() || down.is_empty() {
+            out.dropped += 1;
+            continue;
+        }
+        let name = match def.category.to_lowercase() {
+            name if name.is_empty() => "other".to_string(),
+            name => name,
+        };
+        let (places, footprints) = kinds.entry(name).or_default();
+        *footprints.entry(def.footprint).or_default() += 1;
+        for &z in &down {
+            places.extend(across.iter().map(|&x| (x, z)));
+        }
+    }
+
+    let mut kinds: Vec<(String, Found)> = kinds.into_iter().collect();
+    // A stable sort, so equal counts stay in name order.
+    kinds.sort_by_key(|(_, (places, _))| std::cmp::Reverse(places.len()));
+    for (kind, (name, (places, footprints))) in kinds.into_iter().enumerate() {
+        out.kinds.push(Kind {
+            name,
+            count: places.len(),
+            footprint: footprints
+                .into_iter()
+                .max_by_key(|&(_, count)| count)
+                .map_or((1, 1), |(footprint, _)| footprint),
+        });
+        out.places
+            .extend(places.into_iter().map(|(x, z)| Stand { kind, x, z }));
+    }
+    out
 }
 
 /// Numbers as TA reads them, from their leading digits.
@@ -142,18 +257,21 @@ fn define(found: &mut HashMap<String, FeatureDef>, bytes: &[u8]) {
             geothermal: value("geothermal") != 0,
             footprint: (side("footprintx"), side("footprintz")),
             category: text(&keys, "category").unwrap_or_default().to_string(),
+            sacred: text(&keys, "sacredsite")
+                .and_then(|value| value.parse::<f64>().ok())
+                .filter(|&value| value > 0.0 && value.is_finite()),
         });
     }
 }
 
 /// The definitions of the game's features, by name in lower case.
-pub fn feature_defs(install: &Install) -> Result<HashMap<String, FeatureDef>, String> {
+pub fn feature_defs(files: &Files) -> Result<HashMap<String, FeatureDef>, String> {
     let mut found = HashMap::new();
-    for path in install.files("features").map_err(|e| e.to_string())? {
+    for path in files.list("features").map_err(|e| e.to_string())? {
         if !path.to_ascii_lowercase().ends_with(".tdf") {
             continue;
         }
-        if let Ok(Some(bytes)) = install.read(&path) {
+        if let Ok(Some(bytes)) = files.read(&path) {
             define(&mut found, &bytes);
         }
     }
@@ -171,6 +289,26 @@ fn network(header: &BTreeMap<String, Node>) -> Option<&BTreeMap<String, Node>> {
                 .is_some_and(|kind| kind.to_ascii_lowercase().starts_with("network"))
                 && !starts(schema).is_empty()
         })
+}
+
+/// Pixels of a side of the cells TA:K counts start positions in.
+const KINGDOMS_START_CELL: f64 = CELL as f64;
+
+/// The starts a match plays, in the map's pixels. TA:K has one section,
+/// `Map Data`, whatever its `Type` says, and counts in 16 pixel cells.
+fn match_starts(header: &BTreeMap<String, Node>) -> Vec<Point> {
+    let Some(data) = table(header, "map data") else {
+        return network(header).map(starts).unwrap_or_default();
+    };
+    // The middle of the cell.
+    let pixel = |cell: f64| cell * KINGDOMS_START_CELL + KINGDOMS_START_CELL / 2.0;
+    starts(data)
+        .into_iter()
+        .map(|at| Point {
+            x: pixel(at.x),
+            z: pixel(at.z),
+        })
+        .collect()
 }
 
 /// The schema's `StartPos` places, in the order of their numbers.
@@ -324,7 +462,7 @@ pub fn places(
     if let Some(header) = header {
         out.weather = weather(header);
     }
-    for at in schema.map(starts).unwrap_or_default() {
+    for at in header.map(match_starts).unwrap_or_default() {
         match place(fitted, (at.x, at.z)) {
             Some(at) => out.starts.push(at),
             None => out.dropped += 1,
@@ -338,6 +476,7 @@ pub fn places(
         .collect();
     // Keyed by row then column, so that groups come out north first.
     let mut deposits = BTreeMap::new();
+    let mut stones = Vec::new();
     for (at, feature) in map.features.iter().enumerate() {
         let Feature::Named(number) = *feature else {
             continue;
@@ -356,6 +495,9 @@ pub fn places(
                 None => out.dropped += 1,
             }
         }
+        if let Some(strength) = def.sacred {
+            stones.push((placed.middle(), strength));
+        }
         if let Some(byte) = def.deposit() {
             for (x, y) in placed.cells(map) {
                 deposits.insert((y, x), byte);
@@ -369,7 +511,10 @@ pub fn places(
         .or_else(|| header.and_then(|header| table(header, "schema 0")))
         .and_then(|schema| text(schema, "surfacemetal"))
         .map_or(0, number);
-    let spots = patches(&deposits);
+    let mut spots = patches(&deposits);
+    // A stone gives its strength as metal a second, and TA:K's best, 2, is what
+    // TA's usual deposit gives.
+    spots.extend(stones);
     let mut kept = Vec::new();
     for (middle, metal) in spots {
         match place(fitted, middle) {
@@ -428,6 +573,8 @@ mod tests {
 [Dot]{metal=60;indestructible=1;}
 [Rock]{footprintx=3;footprintz=3;metal=500;indestructible=0;}
 [Vent]{footprintx=3;footprintz=3;geothermal=1;}
+[Stone]{footprintx=2;footprintz=2;sacredsite=1.5;category=mana;}
+[Menhir]{footprintx=2;footprintz=2;category=mana;}
 ";
 
     fn defs() -> HashMap<String, FeatureDef> {
@@ -510,6 +657,49 @@ mod tests {
             let found = places(&map, &defs(), Some(&header(&text)), &whole(128, Fit::Pad));
             assert_eq!(found.starts, []);
         }
+    }
+
+    #[test]
+    fn kingdoms_starts_come_from_map_data_in_cells() {
+        let map = map(128, &[], &[], &[]);
+        for kind in ["Network 1", "Schema"] {
+            let ota = header(&format!(
+                "[Map Data]{{Type={kind};[specials]{{\
+                 [special1]{{specialwhat=StartPos2;XPos=10;ZPos=20;}}\
+                 [special0]{{specialwhat=StartPos1;XPos=64;ZPos=33;}}}}}}\n"
+            ));
+            let found = places(&map, &defs(), Some(&ota), &whole(128, Fit::Pad));
+            assert_eq!(
+                found.starts,
+                [
+                    Point {
+                        x: 1032.0,
+                        z: 536.0
+                    },
+                    Point { x: 168.0, z: 328.0 }
+                ],
+                "{kind}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_sacred_stone_is_a_spot_and_a_plain_one_is_scenery() {
+        let map = map(64, &["stone", "menhir"], &[(10, 20, 0), (30, 30, 1)], &[]);
+        let found = places(&map, &defs(), None, &whole(64, Fit::Pad));
+        assert_eq!(
+            found.spots,
+            [Spot {
+                x: 176.0,
+                z: 336.0,
+                metal: 1.5
+            }]
+        );
+        let found = scenery(&map, &defs(), &whole(64, Fit::Pad));
+        assert_eq!(
+            (found.places.len(), found.kinds[0].name.as_str()),
+            (1, "mana")
+        );
     }
 
     #[test]
@@ -675,6 +865,74 @@ mod tests {
         let poor = header(&schema(0, "Network 1", 55, &[(1, 8, 8)]));
         let found = places(&map, &defs(), Some(&poor), &whole(160, Fit::Pad));
         assert_eq!((found.metal_map, found.spots.len()), (None, 1));
+    }
+
+    fn scene() -> HashMap<String, FeatureDef> {
+        let mut found = defs();
+        define(
+            &mut found,
+            b"[Oak]{category=Trees;}[pine]{category=trees;}[bare]{}\
+              [slab]{category=rocks;footprintx=2;footprintz=2;}",
+        );
+        found
+    }
+
+    #[test]
+    fn scenery_is_grouped_by_category_without_deposits_or_vents() {
+        let names = ["oak", "pine", "bare", "metal", "vent"];
+        let at: Vec<_> = (0..5u16)
+            .map(|i| (10 + 4 * usize::from(i), 10, i))
+            .collect();
+        let map = map(64, &names, &at, &[]);
+        let found = scenery(&map, &scene(), &whole(64, Fit::Pad));
+        let kinds: Vec<_> = found
+            .kinds
+            .iter()
+            .map(|kind| (kind.name.as_str(), kind.count))
+            .collect();
+        assert_eq!(kinds, [("trees", 2), ("other", 1)]);
+        assert_eq!(
+            found.places[0],
+            Stand {
+                kind: 0,
+                x: 168.0,
+                z: 168.0
+            }
+        );
+        assert_eq!(found.places.len(), 3);
+    }
+
+    #[test]
+    fn scenery_moves_with_the_fit_and_is_copied_into_padded_ground() {
+        // Padded by 256 pixels on every side, as above.
+        let map = map(160, &["oak"], &[(5, 80, 0)], &[]);
+        let found = scenery(&map, &scene(), &whole(160, Fit::Pad));
+        let places: Vec<_> = found.places.iter().map(|at| (at.x, at.z)).collect();
+        // The tree at 88 across, and its mirror image west of the old edge.
+        assert_eq!(places, [(344.0, 1544.0), (168.0, 1544.0)]);
+        assert_eq!(found.kinds[0].count, 2);
+
+        let crop = whole(160, Fit::Crop);
+        let found = scenery(&map, &scene(), &crop);
+        assert_eq!((found.places.len(), found.dropped), (0, 1));
+    }
+
+    #[test]
+    fn a_feature_in_a_hidden_edge_gives_way_to_the_mirrored_fill() {
+        // Padded, the last 32 pixels across are mirrored from the ground west
+        // of them, and column 159 is in them.
+        let map = map(160, &["oak"], &[(159, 50, 0)], &[]);
+        let found = scenery(&map, &scene(), &whole(160, Fit::Pad));
+        assert_eq!((found.places.len(), found.dropped), (0, 1));
+    }
+
+    #[test]
+    fn a_feature_on_the_mirror_line_is_placed_once() {
+        // 160 cells pads, and mirrors 32 pixels short of the east edge. The
+        // middle of a 2 by 2 feature in column 157 is on that line.
+        let map = map(160, &["slab"], &[(157, 50, 0)], &[]);
+        let found = scenery(&map, &scene(), &whole(160, Fit::Pad));
+        assert_eq!(found.places.len(), 1);
     }
 
     #[test]

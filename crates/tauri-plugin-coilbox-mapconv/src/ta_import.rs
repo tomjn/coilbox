@@ -1,5 +1,5 @@
 //! Starts a mapping project from a map in the player's copy of Total
-//! Annihilation (#6437): lists the maps of a game folder, and writes a chosen
+//! Annihilation (#6437) or TA: Kingdoms (#6441): lists the maps of a game folder, and writes a chosen
 //! one's corrected ground as `texture.png` and `heightmap.png`, with the metal
 //! and type maps that [`ta_place`] makes of what the map holds (#6438). The
 //! water painted into the art, other than lava, is taken out by [`ta_water`]
@@ -10,14 +10,16 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
-use coilbox_ta::{CorrectedGround, Game, GroundOptions, Install, Map, MapSummary, Palette};
+use coilbox_ta::{
+    Archive, CorrectedGround, Files, Game, GroundOptions, Install, Map, MapSummary, Palette,
+};
 use coilbox_tdf::Document;
 use serde::Serialize;
 
 use crate::project::{new_project_folder, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
-use crate::ta_place::{self, Point, Spot, Weather};
-use crate::ta_water::{Sea, Water};
+use crate::ta_place::{self, Point, Scenery, Spot, Weather};
+use crate::ta_water::{self, Sea, Water};
 
 /// The widest or longest map coilbox makes, in map size units.
 const MAX_UNITS: u32 = 32;
@@ -25,7 +27,7 @@ const MAX_UNITS: u32 = 32;
 const UNIT_PIXELS: f64 = 512.0;
 /// Rows of the picture made at a time.
 const BAND: u32 = 512;
-/// Colour of the minimap's longer side.
+/// Pixels of the longer side of TA's minimap.
 const MINIMAP_SIDE: usize = 252;
 /// Pixels of a ground tile.
 const TILE: usize = 32;
@@ -34,12 +36,14 @@ const TILE: usize = 32;
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Listed {
-    /// Its path in the install.
+    /// Its path in the install, or in `archive`.
     pub path: String,
+    /// The `.kmp` mission archive that holds it, by its path in the folder.
+    pub archive: Option<String>,
     pub name: String,
     /// The `.ota`'s own text, such as "2, 3, 4".
     pub players: Option<String>,
-    /// The TA map's ground, in map size units.
+    /// The game's map's ground, in map size units.
     pub width: f64,
     pub height: f64,
     /// A file in the thumbnail cache.
@@ -78,6 +82,8 @@ pub struct Progress {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Imported {
+    /// Whether it is a TA: Kingdoms map.
+    pub kingdoms: bool,
     pub folder: PathBuf,
     pub texture: PathBuf,
     pub heightmap: PathBuf,
@@ -102,7 +108,7 @@ pub struct Imported {
     pub typemap: Option<PathBuf>,
     /// `None` for a map with nothing under the sea level.
     pub water: Option<Water>,
-    /// Starts, deposits and vents the crop left outside the map.
+    /// Starts, deposits, stones and vents the crop left outside the map.
     pub dropped: usize,
     /// From the map's `.ota`, where it has one.
     pub name: Option<String>,
@@ -121,13 +127,13 @@ struct Details {
 }
 
 /// The map's `.ota`, where it has one that reads.
-fn ota(install: &Install, map: &str) -> Option<Document> {
+fn ota(files: &Files, map: &str) -> Option<Document> {
     let ota = format!("{}.ota", &map[..map.len() - ".tnt".len()]);
-    let bytes = install.read(&ota).ok()??;
+    let bytes = files.read(&ota).ok()??;
     coilbox_tdf::parse(&coilbox_tdf::decode(&bytes).0).ok()
 }
 
-fn details(ota: Option<&Document>) -> Details {
+fn details(game: Game, ota: Option<&Document>) -> Details {
     let Some(document) = ota else {
         return Details::default();
     };
@@ -138,7 +144,8 @@ fn details(ota: Option<&Document>) -> Details {
     };
     Details {
         name: value("missionname"),
-        description: value("missiondescription"),
+        // TA:K's is a line for its lobby, such as "6 X 6  4 Player  16MB".
+        description: value("missiondescription").filter(|_| game == Game::TotalAnnihilation),
         players: value("numplayers"),
         planet: value("planet"),
     }
@@ -153,15 +160,55 @@ fn open(folder: &Path) -> Result<Install, String> {
     Install::open(folder).map_err(|e| e.to_string())
 }
 
-fn read(install: &Install, path: &str) -> Result<Vec<u8>, String> {
-    install
+fn read(files: &Files, path: &str) -> Result<Vec<u8>, String> {
+    files
         .read(path)
         .map_err(|e| e.to_string())?
         .ok_or_else(|| format!("{path} is not in the game folder"))
 }
 
+/// The game folder's `.kmp` mission archives, each with its path in `folder`.
+fn missions(install: &Install, folder: &Path) -> Result<Vec<(String, PathBuf)>, String> {
+    let found = install.mission_archives().map_err(|e| e.to_string())?;
+    Ok(found
+        .into_iter()
+        .map(|path| {
+            let inside = path.strip_prefix(folder).unwrap_or(&path);
+            let parts: Vec<_> = inside
+                .components()
+                .map(|part| part.as_os_str().to_string_lossy())
+                .collect();
+            (parts.join("/"), path)
+        })
+        .collect())
+}
+
+/// The mission archive `name` of the game folder, which has to be one that
+/// [`list`] gave, so that no other file can be named.
+fn mission(
+    install: &Install,
+    folder: &Path,
+    name: Option<&str>,
+) -> Result<Option<Archive>, String> {
+    let Some(name) = name else {
+        return Ok(None);
+    };
+    let (_, path) = missions(install, folder)?
+        .into_iter()
+        .find(|(inside, _)| inside == name)
+        .ok_or_else(|| format!("{name} is not a mission archive of the game folder"))?;
+    Archive::open(&path)
+        .map(Some)
+        .map_err(|e| format!("{name}: {e}"))
+}
+
+fn is_map(path: &str) -> bool {
+    path.to_ascii_lowercase().ends_with(".tnt")
+}
+
 /// The maps of the game folder `folder`, by name. Their minimaps are written to
-/// `cache`, where there is one. A folder of another game has none.
+/// `cache`, where there is one. A TA:K folder's mission archives are looked in
+/// too.
 pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
     let install = open(folder)?;
     let mut listing = Listing {
@@ -169,18 +216,47 @@ pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
         unread: 0,
         reason: None,
     };
-    if install.game() != Game::TotalAnnihilation {
-        return Ok(listing);
+    let kingdoms = install.game() == Game::Kingdoms;
+    let folders: &[&str] = if kingdoms {
+        &["maps", "missions"]
+    } else {
+        &["maps"]
+    };
+    // Each map's path, and which of `archives` holds it.
+    let mut paths: Vec<(Option<usize>, String)> = Vec::new();
+    for inside in folders {
+        let files = install.files(inside).map_err(|e| e.to_string())?;
+        paths.extend(
+            files
+                .into_iter()
+                .filter(|path| is_map(path))
+                .map(|path| (None, path)),
+        );
     }
-    let paths: Vec<String> = install
-        .files("maps")
-        .map_err(|e| e.to_string())?
-        .into_iter()
-        .filter(|path| path.to_ascii_lowercase().ends_with(".tnt"))
-        .collect();
+    let mut archives: Vec<(String, Archive)> = Vec::new();
+    if kingdoms {
+        for (name, path) in missions(&install, folder)? {
+            match Archive::open(&path) {
+                Ok(archive) => {
+                    let maps = archive.entries().iter().map(|entry| entry.path());
+                    paths.extend(
+                        maps.filter(|path| is_map(path))
+                            .map(|path| (Some(archives.len()), path.to_string())),
+                    );
+                    archives.push((name, archive));
+                }
+                Err(e) => {
+                    listing.unread += 1;
+                    listing.reason.get_or_insert(format!("{name}: {e}"));
+                }
+            }
+        }
+    }
     // With no palette the maps still list, without their pictures.
-    let palette = read(&install, "palettes/palette.pal")
+    let palette = install
+        .read("palettes/palette.pal")
         .ok()
+        .flatten()
         .and_then(|bytes| Palette::read(&bytes).ok());
     if let Some(cache) = cache {
         let _ = std::fs::create_dir_all(cache);
@@ -194,10 +270,19 @@ pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
                     let mut done = Vec::new();
                     loop {
                         let at = next.fetch_add(1, Ordering::Relaxed);
-                        let Some(path) = paths.get(at) else {
+                        let Some((held, path)) = paths.get(at) else {
                             return done;
                         };
-                        done.push((at, listed(&install, path, palette.as_ref(), cache)));
+                        let held = held.map(|held| &archives[held]);
+                        let files = Files {
+                            install: &install,
+                            mission: held.map(|(_, archive)| archive),
+                        };
+                        let listed = listed(&files, path, palette.as_ref(), cache).map(|map| {
+                            let archive = held.map(|(name, _)| name.clone());
+                            Listed { archive, ..map }
+                        });
+                        done.push((at, listed));
                     }
                 })
             })
@@ -217,25 +302,52 @@ pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
             }
         }
     }
-    listing
-        .maps
-        .sort_by_cached_key(|map| (map.name.to_lowercase(), map.path.clone()));
+    listing.maps.sort_by_cached_key(|map| {
+        (
+            map.name.to_lowercase(),
+            map.path.clone(),
+            map.archive.clone(),
+        )
+    });
     Ok(listing)
 }
 
+/// TA:K's colours for a map: those of the kingdom its `.ota` names.
+fn kingdom_palette(files: &Files, ota: Option<&Document>) -> Option<Palette> {
+    let pair = ota?.lookup(&["GlobalHeader", "kingdom"]).ok().flatten()?;
+    let kingdom = pair.value.trim();
+    // It goes into a path.
+    let plain = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    if kingdom.is_empty() || !kingdom.chars().all(plain) {
+        return None;
+    }
+    let bytes = files.read(&format!("palettes/{kingdom}.pcx")).ok()??;
+    Palette::read_pcx(&bytes).ok()
+}
+
 fn listed(
-    install: &Install,
+    files: &Files,
     path: &str,
     palette: Option<&Palette>,
     cache: Option<&Path>,
 ) -> Result<Listed, String> {
-    let summary = MapSummary::read(&read(install, path)?).map_err(|e| format!("{path}: {e}"))?;
-    let details = details(ota(install, path).as_ref());
+    let summary = MapSummary::read(&read(files, path)?).map_err(|e| format!("{path}: {e}"))?;
+    let ota = ota(files, path);
+    let details = details(files.install.game(), ota.as_ref());
+    let own = match summary.game {
+        Game::Kingdoms => kingdom_palette(files, ota.as_ref()),
+        Game::TotalAnnihilation => None,
+    };
+    let palette = match summary.game {
+        Game::Kingdoms => own.as_ref(),
+        Game::TotalAnnihilation => palette,
+    };
     let (width, height) = (summary.width / 2 * TILE, summary.height / 2 * TILE);
     // The north strip moves the offset and not the size, so it is not needed.
     let size = |choice| ta_fit::fit(width, height, 0, choice).map(|fitted| fitted.units());
     Ok(Listed {
         path: path.to_string(),
+        archive: None,
         name: details.name.unwrap_or_else(|| file_stem(path).to_string()),
         players: details.players,
         width: width as f64 / UNIT_PIXELS,
@@ -255,10 +367,12 @@ fn thumbnail(summary: &MapSummary, palette: &Palette, cache: &Path) -> Option<St
     let minimap = summary.minimap.as_ref()?;
     let across = (summary.width * 16).checked_sub(32)?;
     let down = (summary.height * 16).checked_sub(128)?;
+    // TA:K's minimap is half the size of TA's.
+    let side = MINIMAP_SIDE.min(minimap.width.max(minimap.height));
     let (width, height) = if across >= down {
-        (MINIMAP_SIDE, MINIMAP_SIDE * down / across.max(1))
+        (side, side * down / across.max(1))
     } else {
-        (MINIMAP_SIDE * across / down, MINIMAP_SIDE)
+        (side * across / down, side)
     };
     let (width, height) = (width.min(minimap.width), height.min(minimap.height));
     if width == 0 || height == 0 {
@@ -306,38 +420,38 @@ fn thumbnail(summary: &MapSummary, palette: &Palette, cache: &Path) -> Option<St
     Some(name)
 }
 
-/// Makes `<parent>/<name>` from the map at `map` in the game folder `folder`.
-/// Nothing is left behind if it fails.
+/// Makes `<parent>/<name>` from the map at `map` in the game folder `folder`,
+/// or in its mission archive `archive`. Nothing is left behind if it fails.
 pub fn import(
     parent: &Path,
     name: &str,
     folder: &Path,
     map: &str,
+    archive: Option<&str>,
     choice: Fit,
     progress: &dyn Fn(Progress),
 ) -> Result<Imported, String> {
     let at = |stage, done| progress(Progress { stage, done });
     at(Stage::Read, 0.0);
     let install = open(folder)?;
-    if install.game() != Game::TotalAnnihilation {
-        return Err(format!(
-            "{} is not a Total Annihilation folder",
-            folder.display()
-        ));
-    }
-    let read_map = Map::read(&read(&install, map)?).map_err(|e| format!("{map}: {e}"))?;
+    let held = mission(&install, folder, archive)?;
+    let files = Files {
+        install: &install,
+        mission: held.as_ref(),
+    };
+    let read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
     // The size does not depend on the north strip, so a map that is too large
     // is refused before its ground is worked out.
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
     check_size(&fitted(width, height, 0, choice)?)?;
-    let files = |path: &str| install.read(path);
-    let mut ground = CorrectedGround::new(&read_map, &files, GroundOptions::default())
+    let reader = |path: &str| files.read(path);
+    let mut ground = CorrectedGround::new(&read_map, &reader, GroundOptions::default())
         .map_err(|e| format!("{map}: {e}"))?;
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
-    let ota = ota(&install, map);
-    let defs = ta_place::feature_defs(&install)?;
+    let ota = ota(&files, map);
+    let defs = ta_place::feature_defs(&files)?;
     let places = ta_place::places(&read_map, &defs, ota.as_ref(), &fitted);
-    let details = details(ota.as_ref());
+    let details = details(install.game(), ota.as_ref());
     let mut sea = Sea::new(read_map.sea_level.min(255), ota.as_ref());
     at(Stage::Read, 1.0);
 
@@ -346,6 +460,9 @@ pub fn import(
         write_texture(&texture, &mut ground, &fitted, &mut sea, &|done| {
             at(Stage::Ground, done)
         })?;
+        if sea.water().is_some_and(|water| water.lava) {
+            write_bar_lava(folder)?;
+        }
         let heightmap = folder.join("heightmap.png");
         write_heightmap(&heightmap, &ground, &fitted)?;
         let cells = |file: &str, bytes: Option<&Vec<u8>>| {
@@ -362,6 +479,7 @@ pub fn import(
     let (units_across, units_down) = fitted.units();
     let level = read_map.sea_level.min(255) as i32;
     Ok(Imported {
+        kingdoms: install.game() == Game::Kingdoms,
         folder,
         texture,
         heightmap,
@@ -383,6 +501,28 @@ pub fn import(
         description: details.description,
         planet: details.planet,
     })
+}
+
+/// The scenery of the map at `map`, placed as [`import`] with the same fit
+/// places everything else, without correcting the ground.
+pub fn scenery(
+    folder: &Path,
+    map: &str,
+    archive: Option<&str>,
+    choice: Fit,
+) -> Result<Scenery, String> {
+    let install = open(folder)?;
+    let held = mission(&install, folder, archive)?;
+    let files = Files {
+        install: &install,
+        mission: held.as_ref(),
+    };
+    let read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
+    let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
+    check_size(&fitted(width, height, 0, choice)?)?;
+    let fitted = fitted(width, height, read_map.north_strip(), choice)?;
+    let defs = ta_place::feature_defs(&files)?;
+    Ok(ta_place::scenery(&read_map, &defs, &fitted))
 }
 
 fn fitted(width: usize, height: usize, north: usize, choice: Fit) -> Result<Fitted, String> {
@@ -411,6 +551,13 @@ fn in_new_folder<T>(
     write(&folder).inspect_err(|_| {
         let _ = std::fs::remove_dir_all(&folder);
     })
+}
+
+fn write_bar_lava(folder: &Path) -> Result<(), String> {
+    let config = folder.join("mapconfig");
+    std::fs::create_dir_all(&config)
+        .and_then(|()| std::fs::write(config.join("lava.lua"), ta_water::BAR_LAVA))
+        .map_err(|e| format!("could not write mapconfig/lava.lua: {e}"))
 }
 
 fn write_texture(
@@ -501,7 +648,10 @@ fn write_cells(path: &Path, fitted: &Fitted, bytes: &[u8]) -> Result<PathBuf, St
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+
     use super::*;
+    use coilbox_springlua::SpringLua;
 
     const SEA: u32 = 75;
 
@@ -559,7 +709,7 @@ mod tests {
     }
 
     fn run(dir: &Path, map: &str, fit: Fit) -> Result<Imported, String> {
-        import(dir, "Made", &dir.join("game"), map, fit, &|_| {})
+        import(dir, "Made", &dir.join("game"), map, None, fit, &|_| {})
     }
 
     #[test]
@@ -664,6 +814,40 @@ mod tests {
     }
 
     #[test]
+    fn scenery_is_placed_by_the_offset_the_import_gives() {
+        // A cliff at the north edge leaves a strip with no art, which a crop
+        // takes off first.
+        let dir = temp_dir("scenery");
+        let mut tnt = tnt(72, |_, y| if y < 6 { 200 } else { 80 });
+        // Feature 0 at cell (40, 40).
+        let cell = |at: usize| u32::from_le_bytes(tnt[at..at + 4].try_into().unwrap()) as usize;
+        let (cells, attributes) = (cell(4), cell(16));
+        let at = attributes + (40 * cells + 40) * 4 + 1;
+        tnt[at..at + 2].copy_from_slice(&0u16.to_le_bytes());
+        let names = tnt.len() as u32;
+        tnt.extend(0u32.to_le_bytes());
+        tnt.extend(b"oak\0");
+        tnt.resize(names as usize + 132, 0);
+        tnt[28..32].copy_from_slice(&1u32.to_le_bytes());
+        tnt[32..36].copy_from_slice(&names.to_le_bytes());
+        put(&dir, "maps/trees.tnt", tnt);
+        std::fs::create_dir_all(dir.join("game/features")).unwrap();
+        put(&dir, "features/oak.tdf", "[oak]{category=trees;}");
+
+        let made = run(&dir, "maps/trees.tnt", Fit::Crop).unwrap();
+        let found = scenery(&dir.join("game"), "maps/trees.tnt", None, Fit::Crop).unwrap();
+        assert!(made.offset_z < -16, "no strip: {}", made.offset_z);
+        let middle = 40.0 * 16.0 + 8.0;
+        assert_eq!(
+            (found.places[0].x, found.places[0].z),
+            (
+                middle + f64::from(made.offset_x),
+                middle + f64::from(made.offset_z)
+            )
+        );
+    }
+
+    #[test]
     fn a_cropped_map_is_moved_back_by_its_offset() {
         let dir = temp_dir("crop");
         put(&dir, "maps/flat.tnt", drained(tnt(40, |_, _| 0)));
@@ -719,7 +903,7 @@ mod tests {
             format!("[GlobalHeader]\n{{\n{ota}\n}}\n"),
         );
         let map = format!("maps/{name}.tnt");
-        import(dir, name, &dir.join("game"), &map, Fit::Pad, &|_| {}).unwrap()
+        import(dir, name, &dir.join("game"), &map, None, Fit::Pad, &|_| {}).unwrap()
     }
 
     #[test]
@@ -813,13 +997,333 @@ mod tests {
     }
 
     #[test]
+    fn a_lava_map_ships_the_file_that_stops_bar_drawing_acid() {
+        let dir = temp_dir("bar_lava");
+        let flat = tnt(40, |_, _| 0);
+        let made = with_ota(&dir, "lava", &flat, "lavaworld=1;");
+        let lava = SpringLua::new(made.folder)
+            .unwrap()
+            .include_value("mapconfig/lava.lua")
+            .unwrap();
+        // BAR's gadget fails as it starts without a tide.
+        assert_eq!(lava["tideRhythm"][0].as_array().map(Vec::len), Some(3));
+        assert_eq!(lava["level"].as_f64(), Some(1.0));
+        assert_eq!(lava["grow"].as_f64(), Some(0.0));
+        assert_eq!(lava["damage"].as_f64(), Some(0.0));
+
+        let acid = with_ota(&dir, "acid", &flat, "waterdoesdamage=1;\nwaterdamage=6;");
+        assert!(!acid.folder.join("mapconfig/lava.lua").exists());
+    }
+
+    #[test]
     fn a_map_with_nothing_under_the_sea_keeps_its_art() {
         let dir = temp_dir("above");
         let high = tnt(40, |_, _| 200);
         let drained = with_ota(&dir, "dry", &drained(high.clone()), "");
         let made = with_ota(&dir, "high", &high, "lavaworld=1;");
         assert_eq!(made.water, None);
+        assert!(!made.folder.join("mapconfig/lava.lua").exists());
         assert_eq!(texture(&made), texture(&drained));
+    }
+
+    /// A TA:K map of 40 by 40 tiles of flat ground: the west half shows one
+    /// picture and the east another. A sacred stone stands at cell (40, 40).
+    fn tak_map() -> Vec<u8> {
+        let (cells, tiles) = (80usize, 40usize);
+        let mut out = vec![0; 48];
+        let mut append = |part: Vec<u8>| {
+            let at = out.len() as u32;
+            out.extend(part);
+            at
+        };
+        let heights = append(vec![0; cells * cells]);
+        let mut features = vec![0xff; cells * cells * 2];
+        features[(40 * cells + 40) * 2..][..2].copy_from_slice(&[0, 0]);
+        let features = append(features);
+        let mut name = vec![0; 4];
+        name.extend(b"stone");
+        name.resize(132, 0);
+        let names = append(name);
+        let pictures = append(
+            (0..tiles * tiles)
+                .flat_map(|i| (if i % tiles < 20 { 1u32 } else { 2 }).to_le_bytes())
+                .collect(),
+        );
+        let columns = append(vec![0; tiles * tiles]);
+        let rows = append(vec![0; tiles * tiles]);
+        // A minimap of 126, all colour 7.
+        let mut minimap = [126u32.to_le_bytes(), 126u32.to_le_bytes()].concat();
+        minimap.resize(8 + 126 * 126, 7);
+        let minimap = append(minimap);
+        let header = [
+            0x4000,
+            cells as u32,
+            cells as u32,
+            0,
+            heights,
+            features,
+            names,
+            1,
+            pictures,
+            columns,
+            rows,
+            minimap,
+        ];
+        for (at, value) in header.into_iter().enumerate() {
+            out[at * 4..at * 4 + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        out
+    }
+
+    fn jpg(grey: u8) -> Vec<u8> {
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image::RgbImage::from_pixel(32, 32, image::Rgb([grey; 3]))
+            .write_to(&mut bytes, image::ImageFormat::Jpeg)
+            .unwrap();
+        bytes.into_inner()
+    }
+
+    /// A version 2 archive of `files`, by folder and name, with nothing
+    /// compressed.
+    fn archive(files: &[(&str, &str, Vec<u8>)]) -> Vec<u8> {
+        let mut folders: BTreeMap<&str, Vec<(&str, &[u8])>> = BTreeMap::new();
+        for (folder, file, data) in files {
+            folders.entry(folder).or_default().push((file, data));
+        }
+        let mut out = vec![0; 32];
+        let mut names = vec![0];
+        let mut directory = vec![0; 20 + folders.len() * 20];
+        let put = |bytes: &mut [u8], at: usize, value: u32| {
+            bytes[at..at + 4].copy_from_slice(&value.to_le_bytes());
+        };
+        put(&mut directory, 4, 20);
+        put(&mut directory, 8, folders.len() as u32);
+        put(&mut directory, 12, 20);
+        let mut name_at = |name: &str| {
+            let at = names.len() as u32;
+            names.extend(name.bytes().chain([0]));
+            at
+        };
+        for (i, (folder, inside)) in folders.into_iter().enumerate() {
+            let record = 20 + i * 20;
+            put(&mut directory, record, name_at(folder));
+            let list = directory.len() as u32;
+            put(&mut directory, record + 12, list);
+            put(&mut directory, record + 16, inside.len() as u32);
+            for (file, data) in inside {
+                let entry = [name_at(file), out.len() as u32, data.len() as u32, 0, 0, 0];
+                directory.extend(entry.into_iter().flat_map(u32::to_le_bytes));
+                out.extend(data);
+            }
+        }
+        for (at, list) in [(8, directory), (16, names)] {
+            let start = out.len() as u32;
+            put(&mut out, at, start);
+            put(&mut out, at + 4, list.len() as u32);
+            out.extend(list);
+        }
+        out[..4].copy_from_slice(b"HAPI");
+        put(&mut out, 4, 0x20000);
+        out
+    }
+
+    const TAK_OTA: &[u8] = b"[GlobalHeader]{kingdom=zhon;missiondescription=6 X 6;\
+        [Map Data]{Type=Schema;[specials]{[special0]{specialwhat=StartPos1;XPos=64;ZPos=33;}}}}";
+    const STONE: &[u8] = b"[stone]{footprintx=2;footprintz=2;sacredsite=1.5;}";
+
+    /// A TA:K folder whose one archive holds both pictures.
+    fn tak_dir(tag: &str) -> PathBuf {
+        let dir = temp_dir(tag);
+        let mut pcx = vec![12];
+        pcx.extend((0..=255u8).flat_map(|n| [n, 0, 0]));
+        put(
+            &dir,
+            "data.hpi",
+            archive(&[
+                ("terrain", "00000001.jpg", jpg(50)),
+                ("terrain", "00000002.jpg", jpg(150)),
+                ("features", "stone.tdf", STONE.to_vec()),
+                ("palettes", "zhon.pcx", pcx),
+            ]),
+        );
+        dir
+    }
+
+    #[test]
+    fn a_kingdoms_map_is_imported_from_two_pictures() {
+        let dir = tak_dir("tak");
+        put(&dir, "maps/pits.tnt", tak_map());
+        put(&dir, "maps/pits.ota", TAK_OTA);
+        let cache = dir.join("cache");
+        let listing = list(&dir.join("game"), Some(&cache)).unwrap();
+        let thumb = listing.maps[0].thumb.as_ref().unwrap();
+        // The map shows 1248 of its 1280 pixels across and 1152 down.
+        let thumb = image::open(cache.join(thumb)).unwrap().into_rgb8();
+        assert_eq!(thumb.dimensions(), (126, 116));
+        assert_eq!(thumb.get_pixel(0, 0).0, [7, 0, 0]);
+
+        let made = run(&dir, "maps/pits.tnt", Fit::Pad).unwrap();
+        assert!(made.kingdoms);
+        assert_eq!(made.description, None);
+        let (x, z) = (f64::from(made.offset_x), f64::from(made.offset_z));
+        assert_eq!(
+            made.starts,
+            [Point {
+                x: 1032.0 + x,
+                z: 536.0 + z
+            }]
+        );
+        assert_eq!(
+            made.spots,
+            [Spot {
+                x: 656.0 + x,
+                z: 656.0 + z,
+                metal: 1.5
+            }]
+        );
+        let art = texture(&made);
+        let grey = |x: i32| art.get_pixel((x + made.offset_x) as u32, 1000).0[0];
+        assert_eq!((grey(100), grey(1000)), (50, 150));
+    }
+
+    #[test]
+    fn a_missing_picture_stops_the_import_and_leaves_no_folder() {
+        let dir = temp_dir("tak-missing");
+        put(
+            &dir,
+            "data.hpi",
+            archive(&[("features", "stone.tdf", STONE.to_vec())]),
+        );
+        put(&dir, "maps/pits.tnt", tak_map());
+        let error = run(&dir, "maps/pits.tnt", Fit::Pad).unwrap_err();
+        assert!(error.contains("terrain/00000001.jpg"), "{error}");
+        assert!(!dir.join("Made").exists());
+    }
+
+    #[test]
+    fn mission_archives_hold_maps_of_their_own() {
+        let dir = tak_dir("tak-kmp");
+        for (name, grey) in [("one.kmp", 90), ("two.kmp", 200)] {
+            put(
+                &dir,
+                name,
+                archive(&[
+                    ("missions", "m.tnt", tak_map()),
+                    ("terrain", "00000001.jpg", jpg(grey)),
+                ]),
+            );
+        }
+        put(&dir, "bad.kmp", [1, 2, 3]);
+
+        let listing = list(&dir.join("game"), None).unwrap();
+        let found: Vec<_> = listing.maps.iter().map(|m| m.archive.as_deref()).collect();
+        assert_eq!(found, [Some("one.kmp"), Some("two.kmp")]);
+        assert_eq!(listing.unread, 1);
+        assert!(listing.reason.unwrap().contains("bad.kmp"));
+
+        let game = dir.join("game");
+        let get = |name: &str, archive| {
+            import(
+                &dir,
+                name,
+                &game,
+                "missions/m.tnt",
+                Some(archive),
+                Fit::Pad,
+                &|_| {},
+            )
+        };
+        for (archive, own) in [("one.kmp", 90), ("two.kmp", 200)] {
+            let made = get(archive, archive).unwrap();
+            let art = texture(&made);
+            let grey = |x: i32| art.get_pixel((x + made.offset_x) as u32, 1000).0[0];
+            // The west picture is the mission's own, and the east the game's.
+            assert_eq!((grey(100), grey(1000)), (own, 150), "{archive}");
+            assert_eq!(made.spots.len(), 1);
+        }
+        let error = get("other", "../one.kmp").unwrap_err();
+        assert!(error.contains("not a mission archive"), "{error}");
+    }
+
+    #[test]
+    fn a_kingdom_that_is_not_a_plain_name_gets_no_picture() {
+        let dir = tak_dir("tak-path");
+        put(&dir, "maps/pits.tnt", tak_map());
+        put(
+            &dir,
+            "maps/pits.ota",
+            "[GlobalHeader]{kingdom=../palettes/zhon;}",
+        );
+        let listing = list(&dir.join("game"), Some(&dir.join("cache"))).unwrap();
+        assert_eq!(listing.maps[0].thumb, None);
+    }
+
+    /// Lists a real TA:K folder and imports every map in it. The projects stay
+    /// in `COILBOX_TA_IMPORT_OUT`, where one is set, each map's ground beside
+    /// them both corrected and as painted, to be looked at.
+    #[test]
+    #[ignore = "needs COILBOX_TAK_INSTALL, a TA: Kingdoms folder"]
+    fn imports_maps_from_a_real_kingdoms_install() {
+        let game = PathBuf::from(std::env::var("COILBOX_TAK_INSTALL").unwrap());
+        let out = std::env::var("COILBOX_TA_IMPORT_OUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| temp_dir("real-tak"));
+        let listing = list(&game, Some(&out.join("thumbs"))).unwrap();
+        println!("{} unread: {:?}", listing.unread, listing.reason);
+        assert!(!listing.maps.is_empty());
+        let install = open(&game).unwrap();
+        for listed in &listing.maps {
+            let stem = file_stem(&listed.path);
+            println!(
+                "{stem}: {:?} {} by {}, {:?}, {:?}",
+                listed.name, listed.width, listed.height, listed.players, listed.thumb
+            );
+            let archive = listed.archive.as_deref();
+            let made = import(&out, stem, &game, &listed.path, archive, Fit::Pad, &|_| {}).unwrap();
+            println!(
+                "  {} by {}, offset {} {}, {} starts, {} spots, {} vents, type map {}, {} dropped, {:?}",
+                made.width,
+                made.height,
+                made.offset_x,
+                made.offset_z,
+                made.starts.len(),
+                made.spots.len(),
+                made.vents.len(),
+                made.typemap.is_some(),
+                made.dropped,
+                made.water
+            );
+
+            let held = mission(&install, &game, archive).unwrap();
+            let files = Files {
+                install: &install,
+                mission: held.as_ref(),
+            };
+            let mut map = Map::read(&read(&files, &listed.path).unwrap()).unwrap();
+            let reader = |path: &str| files.read(path);
+            for kind in ["corrected", "painted"] {
+                // With level ground there is nothing to move the art by.
+                if kind == "painted" {
+                    map.heights.fill(0);
+                }
+                let mut ground =
+                    CorrectedGround::new(&map, &reader, GroundOptions::default()).unwrap();
+                let (width, height) = ground.size();
+                let mut pixels = vec![0; width * height * 3];
+                ground.rows(0..height, &mut pixels).unwrap();
+                write_png(
+                    &out.join(format!("{stem}-{kind}.png")),
+                    (width as u32, height as u32),
+                    png::ColorType::Rgb,
+                    png::BitDepth::Eight,
+                    |y, row| {
+                        row.copy_from_slice(&pixels[y as usize * width * 3..][..width * 3]);
+                        Ok(())
+                    },
+                )
+                .unwrap();
+            }
+        }
     }
 
     /// Lists a real install and imports two of its maps, one that needs no
@@ -866,7 +1370,7 @@ mod tests {
             let map = format!("maps/{stem}.tnt");
             let started = std::time::Instant::now();
             let name = format!("{stem} {fit:?}");
-            let made = import(&out, &name, &game, &map, fit, &|_| {}).unwrap();
+            let made = import(&out, &name, &game, &map, None, fit, &|_| {}).unwrap();
             println!(
                 "{name}: {} by {}, offset {} {}, heights {} to {}, {:?}, {:?}, in {:?}",
                 made.width,
