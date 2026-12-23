@@ -994,6 +994,11 @@ msgstr "{0, plural, one {# coppia di punti è più vicina del raggio dell’estr
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr "{0, plural, one {# file parziale} other {# file parziali}}"
 
+#. placeholder {0}: made.unreadMarks
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# picture of a metal spot or vent couldn't be read and was left out.} other {# pictures of metal spots and vents couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: countPieces(model.root)
 #: src/content/pages/components/UnitModelPanel.tsx
 #, fuzzy
@@ -1676,6 +1681,11 @@ msgstr ""
 #, fuzzy
 msgid "{0} per minute"
 msgstr "{0} al minuto"
+
+#. placeholder {0}: marks.length
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "{0} pictures"
+msgstr ""
 
 #. placeholder {0}: gamesText || mapsText
 #: src/packs/pages/components/ImportPackForm.tsx
@@ -10001,6 +10011,10 @@ msgstr "Una mappa con questo nome è già installata. Il motore mette in cache g
 #, fuzzy
 msgid "A mark is one order, in its player's colour."
 msgstr "Un segno è un ordine, nel colore del suo giocatore."
+
+#: src/mapconv/problems.ts
+msgid "A mark on the ground uses the picture {picture}, which the project does not have."
+msgstr ""
 
 #: src/multiplayer/MatchFoundPanel.tsx
 #, fuzzy
@@ -33712,6 +33726,10 @@ msgstr "Segna un connettore come punto di aggancio"
 msgid "Mark as current"
 msgstr "Segna come attuale"
 
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "Mark on the ground"
+msgstr ""
+
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Mark unwatched"
@@ -38314,6 +38332,7 @@ msgstr "nessuno"
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx

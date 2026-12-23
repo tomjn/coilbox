@@ -116,11 +116,54 @@ const MAX_DEPTH: usize = 64;
 
 /// Parse `text` as the engine's `parse_tdf.lua` does.
 pub fn parse(text: &str) -> Result<Document, ParseError> {
+    read(text, false)
+}
+
+/// Parse `text` as Total Annihilation itself does, which is looser than the
+/// engine: a value runs to the next semicolon, over line breaks, so one with
+/// no semicolon takes in the line after it. Quotes are part of a value, and a
+/// comment is one even inside a value. Two of the game's own feature files
+/// read only this way.
+///
+/// The rules are kbot's account of the game, in its `docs/formats/tdf.md`.
+pub fn parse_ta(text: &str) -> Result<Document, ParseError> {
+    read(&without_comments(text), true)
+}
+
+/// `text` with every comment turned to spaces, so that places do not move.
+fn without_comments(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find('/') {
+        let (before, from) = rest.split_at(start);
+        out.push_str(before);
+        let end = if from.starts_with("//") {
+            from.find('\n').unwrap_or(from.len())
+        } else if let Some(inside) = from.strip_prefix("/*") {
+            inside.find("*/").map_or(from.len(), |end| end + 4)
+        } else {
+            out.push('/');
+            rest = &from[1..];
+            continue;
+        };
+        out.extend(
+            from[..end]
+                .bytes()
+                .map(|b| if b == b'\n' { '\n' } else { ' ' }),
+        );
+        rest = &from[end..];
+    }
+    out.push_str(rest);
+    out
+}
+
+fn read(text: &str, ta: bool) -> Result<Document, ParseError> {
     let mut parser = Parser {
         text,
         bytes: text.as_bytes(),
         pos: 0,
         depth: 0,
+        ta,
     };
     let (entries, close) = parser.elements()?;
     if let Some(at) = close {
@@ -222,6 +265,8 @@ struct Parser<'a> {
     pos: usize,
     /// How many sections are open.
     depth: usize,
+    /// Whether to read as TA does, for [`parse_ta`].
+    ta: bool,
 }
 
 impl Parser<'_> {
@@ -340,7 +385,7 @@ impl Parser<'_> {
         let value_start = self.pos;
 
         // A quoted value first, which may hold a semicolon.
-        if self.peek() == Some(b'"') {
+        if self.peek() == Some(b'"') && !self.ta {
             let inner = value_start + 1;
             let len = self.bytes[inner..]
                 .iter()
@@ -370,7 +415,7 @@ impl Parser<'_> {
 
         let len = self.bytes[value_start..]
             .iter()
-            .position(|&b| b == b'\n' || b == b';');
+            .position(|&b| (b == b'\n' && !self.ta) || b == b';');
         match len {
             Some(len) if self.bytes[value_start + len] == b';' => {
                 let value_end = value_start + len;

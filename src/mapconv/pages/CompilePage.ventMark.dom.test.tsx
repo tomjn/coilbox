@@ -27,6 +27,7 @@ const m = vi.hoisted(() => ({
   saved: [] as string[],
   compiled: [] as { ventMark?: unknown }[],
   read: [] as string[],
+  stamped: [] as string[][],
   size: 64,
   reads: 0,
   scene: null as Scene | null,
@@ -50,8 +51,14 @@ vi.mock("@picoframe/frame", async () => {
   };
 });
 vi.mock("../bindings", () => ({
-  mcReadVentMark: async ({ path }: { path: string }) => {
-    m.read.push(path);
+  mcReadVentMark: async ({
+    path,
+    folder,
+  }: {
+    path: string;
+    folder?: string;
+  }) => {
+    m.read.push(folder ? `${folder}|${path}` : path);
     return {
       width: m.size,
       height: m.size,
@@ -72,6 +79,7 @@ vi.mock("../bindings", () => ({
   },
   mcWriteFeatures: async () => ({ path: "/m/coilbox-features.txt" }),
   mcFileStamps: async ({ paths }: { paths: string[] }) => ({
+    ...(m.stamped.push(paths) && {}),
     stamps: paths.map(() => "1"),
   }),
   mcRemoveFeaturePlacer: async () => ({
@@ -184,6 +192,10 @@ vi.mock("./components/PlayabilityPanel", () => ({
   CompiledPlayability: () => null,
   PlayabilityPanel: () => null,
 }));
+vi.mock("../imageCache", () => ({
+  getImageInfo: async () => ({ width: 1, height: 1, thumb: "" }),
+  invalidateImage: () => {},
+}));
 vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
 // Browse is a native dialog, so the stand-in picks a set path. The texture's
 // field reports its size, as the real one does from its thumbnail.
@@ -279,6 +291,7 @@ afterEach(() => {
   m.saved = [];
   m.compiled = [];
   m.read = [];
+  m.stamped = [];
   m.size = 64;
   m.reads = 0;
   m.scene = null;
@@ -308,6 +321,7 @@ describe("the Vent mark field", () => {
         { x: 200, z: 300 },
         { x: 700, z: 800 },
       ],
+      marks: [],
     });
   });
 
@@ -333,5 +347,52 @@ describe("the Vent mark field", () => {
     await setup({ features, ventMark: "/m/vent.png" });
     await waitFor(() => expect(patches()).toHaveLength(2));
     expect(panel().queryByText(/by 500 pixels/)).toBeNull();
+  });
+});
+
+describe("the marks that spots and vents carry", () => {
+  const doc = {
+    metalSpots: [
+      { x: 100, z: 100, metal: 2, marks: [{ picture: "ore", x: 3, z: -2 }] },
+      { x: 400, z: 400, metal: 2 },
+    ],
+    features: [
+      { ...vent(200, 300), marks: [{ picture: "vent", x: 0, z: 15 }] },
+      vent(700, 800),
+    ],
+    // The spots' metal is not what is compiled here.
+    outputs: { metalImage: false },
+    ventMark: "/m/vent.png",
+    markPictures: { ore: "marks/ore.png", vent: "marks/vent.png" },
+  };
+
+  it("are drawn and stamped, and only the plain vent takes the vent mark", async () => {
+    await setup(doc);
+    await waitFor(() => expect(patches()).toHaveLength(3));
+    expect([...m.read].sort()).toEqual([
+      "/m/vent.png",
+      "/m|marks/ore.png",
+      "/m|marks/vent.png",
+    ]);
+    press(/^Compile$/);
+    await waitFor(() => expect(m.compiled).toHaveLength(1));
+    expect(m.compiled[0].ventMark).toEqual({
+      folder: "/m",
+      picture: "/m/vent.png",
+      vents: [{ x: 700, z: 800 }],
+      marks: [
+        { picture: "marks/ore.png", x: 103, z: 98 },
+        { picture: "marks/vent.png", x: 200, z: 315 },
+      ],
+    });
+    // A repainted picture is compiled again.
+    expect(m.stamped[0]).toContain("/m/marks/ore.png");
+  });
+
+  it("are stamped with no vent mark picked", async () => {
+    await setup({ ...doc, ventMark: undefined });
+    press(/^Compile$/);
+    await waitFor(() => expect(m.compiled).toHaveLength(1));
+    expect(m.compiled[0].ventMark).toMatchObject({ vents: [] });
   });
 });

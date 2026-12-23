@@ -5,6 +5,7 @@
 //! water painted into the art, other than lava, is taken out by [`ta_water`]
 //! (#6440).
 
+use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -19,7 +20,8 @@ use serde::Serialize;
 use crate::mapinfo_write::FLAT_DETAIL;
 use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
-use crate::ta_place::{self, Point, Scenery, Spot, Weather};
+use crate::ta_marks::{self, Mark};
+use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
 use crate::ta_water::{self, Sea, Water};
 
 /// Pixels of ground picture in a map size unit.
@@ -98,7 +100,14 @@ pub struct Imported {
     /// The start positions, in team order, in elmos of this map.
     pub starts: Vec<Point>,
     pub spots: Vec<Spot>,
-    pub vents: Vec<Point>,
+    pub vents: Vec<Vent>,
+    /// The marks that are on no spot or vent, from the map's corner.
+    pub ground_marks: Vec<Mark>,
+    /// The path in the project of each picture the marks name.
+    pub mark_pictures: BTreeMap<String, String>,
+    /// Kinds of deposit and vent with no mark, because their picture could not
+    /// be read.
+    pub unread_marks: usize,
     #[serde(flatten)]
     pub weather: Weather,
     /// The metal map of ground that has metal all over, instead of spots.
@@ -126,7 +135,7 @@ struct Details {
 }
 
 /// The map's `.ota`, where it has one that reads.
-fn ota(files: &Files, map: &str) -> Option<Document> {
+pub(crate) fn ota(files: &Files, map: &str) -> Option<Document> {
     let ota = format!("{}.ota", &map[..map.len() - ".tnt".len()]);
     let bytes = files.read(&ota).ok()??;
     coilbox_tdf::parse(&coilbox_tdf::decode(&bytes).0).ok()
@@ -150,16 +159,16 @@ fn details(game: Game, ota: Option<&Document>) -> Details {
     }
 }
 
-fn file_stem(map: &str) -> &str {
+pub(crate) fn file_stem(map: &str) -> &str {
     let name = map.rsplit('/').next().unwrap_or(map);
     &name[..name.len() - ".tnt".len()]
 }
 
-fn open(folder: &Path) -> Result<Install, String> {
+pub(crate) fn open(folder: &Path) -> Result<Install, String> {
     Install::open(folder).map_err(|e| e.to_string())
 }
 
-fn read(files: &Files, path: &str) -> Result<Vec<u8>, String> {
+pub(crate) fn read(files: &Files, path: &str) -> Result<Vec<u8>, String> {
     files
         .read(path)
         .map_err(|e| e.to_string())?
@@ -205,52 +214,72 @@ fn is_map(path: &str) -> bool {
     path.to_ascii_lowercase().ends_with(".tnt")
 }
 
-/// The maps of the game folder `folder`, by name. Their minimaps are written to
-/// `cache`, where there is one. A TA:K folder's mission archives are looked in
-/// too.
-pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
-    let install = open(folder)?;
-    let mut listing = Listing {
-        maps: Vec::new(),
-        unread: 0,
-        reason: None,
-    };
+/// Where a game folder's maps are.
+pub(crate) struct Paths {
+    /// Each map's path, and which of `archives` holds it.
+    pub maps: Vec<(Option<usize>, String)>,
+    /// TA:K's mission archives, by name.
+    pub archives: Vec<(String, Archive)>,
+    /// Why each mission archive that would not open did not.
+    pub unread: Vec<String>,
+}
+
+/// The maps of `install`, which is the game folder `folder`. A TA:K folder's
+/// mission archives are looked in too.
+pub(crate) fn map_paths(install: &Install, folder: &Path) -> Result<Paths, String> {
     let kingdoms = install.game() == Game::Kingdoms;
     let folders: &[&str] = if kingdoms {
         &["maps", "missions"]
     } else {
         &["maps"]
     };
-    // Each map's path, and which of `archives` holds it.
-    let mut paths: Vec<(Option<usize>, String)> = Vec::new();
+    let mut found = Paths {
+        maps: Vec::new(),
+        archives: Vec::new(),
+        unread: Vec::new(),
+    };
     for inside in folders {
         let files = install.files(inside).map_err(|e| e.to_string())?;
-        paths.extend(
+        found.maps.extend(
             files
                 .into_iter()
                 .filter(|path| is_map(path))
                 .map(|path| (None, path)),
         );
     }
-    let mut archives: Vec<(String, Archive)> = Vec::new();
     if kingdoms {
-        for (name, path) in missions(&install, folder)? {
+        for (name, path) in missions(install, folder)? {
             match Archive::open(&path) {
                 Ok(archive) => {
                     let maps = archive.entries().iter().map(|entry| entry.path());
-                    paths.extend(
+                    found.maps.extend(
                         maps.filter(|path| is_map(path))
-                            .map(|path| (Some(archives.len()), path.to_string())),
+                            .map(|path| (Some(found.archives.len()), path.to_string())),
                     );
-                    archives.push((name, archive));
+                    found.archives.push((name, archive));
                 }
-                Err(e) => {
-                    listing.unread += 1;
-                    listing.reason.get_or_insert(format!("{name}: {e}"));
-                }
+                Err(e) => found.unread.push(format!("{name}: {e}")),
             }
         }
     }
+    Ok(found)
+}
+
+/// The maps of the game folder `folder`, by name. Their minimaps are written to
+/// `cache`, where there is one. A TA:K folder's mission archives are looked in
+/// too.
+pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
+    let install = open(folder)?;
+    let Paths {
+        maps: paths,
+        archives,
+        unread,
+    } = map_paths(&install, folder)?;
+    let mut listing = Listing {
+        maps: Vec::new(),
+        unread: unread.len(),
+        reason: unread.into_iter().next(),
+    };
     // With no palette the maps still list, without their pictures.
     let palette = install
         .read("palettes/palette.pal")
@@ -314,13 +343,17 @@ pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
 /// TA:K's colours for a map: those of the kingdom its `.ota` names.
 fn kingdom_palette(files: &Files, ota: Option<&Document>) -> Option<Palette> {
     let pair = ota?.lookup(&["GlobalHeader", "kingdom"]).ok().flatten()?;
-    let kingdom = pair.value.trim();
-    // It goes into a path.
+    pcx_palette(files, pair.value.trim())
+}
+
+/// The colours of `palettes/{name}.pcx`. `name` comes from a file, so it has to
+/// be a plain one to go into a path.
+pub(crate) fn pcx_palette(files: &Files, name: &str) -> Option<Palette> {
     let plain = |c: char| c.is_ascii_alphanumeric() || c == '_';
-    if kingdom.is_empty() || !kingdom.chars().all(plain) {
+    if name.is_empty() || !name.chars().all(plain) {
         return None;
     }
-    let bytes = files.read(&format!("palettes/{kingdom}.pcx")).ok()??;
+    let bytes = files.read(&format!("palettes/{name}.pcx")).ok()??;
     Palette::read_pcx(&bytes).ok()
 }
 
@@ -446,32 +479,36 @@ pub fn import(
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
     let ota = ota(&files, map);
     let defs = ta_place::feature_defs(&files)?;
-    let places = ta_place::places(&read_map, &defs, ota.as_ref(), &fitted);
+    let arts = ta_marks::read(&files, &read_map, &defs);
+    let places = ta_place::places(&read_map, &defs, &arts, ota.as_ref(), &fitted);
     let details = details(install.game(), ota.as_ref());
     let mut sea = Sea::new(read_map.sea_level.min(255), ota.as_ref());
     at(Stage::Read, 1.0);
 
-    let (texture, heightmap, metalmap, typemap, folder) = in_new_folder(parent, name, |folder| {
-        let texture = folder.join("texture.png");
-        write_texture(&texture, &mut ground, &fitted, &mut sea, &|done| {
-            at(Stage::Ground, done)
+    let (texture, heightmap, metalmap, typemap, mark_pictures, folder) =
+        in_new_folder(parent, name, |folder| {
+            let texture = folder.join("texture.png");
+            write_texture(&texture, &mut ground, &fitted, &mut sea, &|done| {
+                at(Stage::Ground, done)
+            })?;
+            if sea.water().is_some_and(|water| water.lava) {
+                write_bar_lava(folder)?;
+            }
+            write_flat_detail(&folder.join("maps"))?;
+            let heightmap = folder.join("heightmap.png");
+            write_heightmap(&heightmap, &ground, &fitted)?;
+            let cells = |file: &str, bytes: Option<&Vec<u8>>| {
+                bytes
+                    .map(|bytes| write_cells(&folder.join(file), &fitted, bytes))
+                    .transpose()
+            };
+            let metalmap = cells("metalmap.png", places.metal_map.as_ref())?;
+            let typemap = cells("typemap.png", places.type_map.as_ref())?;
+            let mark_pictures = arts.write(folder)?;
+            at(Stage::Ground, 1.0);
+            let folder = folder.to_path_buf();
+            Ok((texture, heightmap, metalmap, typemap, mark_pictures, folder))
         })?;
-        if sea.water().is_some_and(|water| water.lava) {
-            write_bar_lava(folder)?;
-        }
-        write_flat_detail(&folder.join("maps"))?;
-        let heightmap = folder.join("heightmap.png");
-        write_heightmap(&heightmap, &ground, &fitted)?;
-        let cells = |file: &str, bytes: Option<&Vec<u8>>| {
-            bytes
-                .map(|bytes| write_cells(&folder.join(file), &fitted, bytes))
-                .transpose()
-        };
-        let metalmap = cells("metalmap.png", places.metal_map.as_ref())?;
-        let typemap = cells("typemap.png", places.type_map.as_ref())?;
-        at(Stage::Ground, 1.0);
-        Ok((texture, heightmap, metalmap, typemap, folder.to_path_buf()))
-    })?;
 
     let (units_across, units_down) = fitted.units();
     let level = read_map.sea_level.min(255) as i32;
@@ -489,6 +526,9 @@ pub fn import(
         starts: places.starts,
         spots: places.spots,
         vents: places.vents,
+        ground_marks: places.ground_marks,
+        mark_pictures,
+        unread_marks: arts.unread,
         weather: places.weather,
         metalmap,
         typemap,
@@ -634,15 +674,13 @@ fn write_cells(path: &Path, fitted: &Fitted, bytes: &[u8]) -> Result<PathBuf, St
 }
 
 #[cfg(test)]
-mod tests {
-    use std::collections::BTreeMap;
-
+pub(crate) mod tests {
     use super::*;
     use coilbox_springlua::SpringLua;
 
     const SEA: u32 = 75;
 
-    fn temp_dir(tag: &str) -> PathBuf {
+    pub(crate) fn temp_dir(tag: &str) -> PathBuf {
         let dir =
             std::env::temp_dir().join(format!("coilbox-mapconv-ta-{}-{tag}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -656,7 +694,7 @@ mod tests {
 
     /// A TA map of `tiles` by `tiles` ground tiles. Each column of tiles is one
     /// grey, ten times its number, and `height` gives each cell's height.
-    fn tnt(tiles: usize, height: impl Fn(usize, usize) -> u8) -> Vec<u8> {
+    pub(crate) fn tnt(tiles: usize, height: impl Fn(usize, usize) -> u8) -> Vec<u8> {
         let cells = tiles * 2;
         let mut out = vec![0; 64];
         let grid = out.len();
@@ -691,7 +729,7 @@ mod tests {
         out
     }
 
-    fn put(dir: &Path, path: &str, bytes: impl AsRef<[u8]>) {
+    pub(crate) fn put(dir: &Path, path: &str, bytes: impl AsRef<[u8]>) {
         std::fs::write(dir.join("game").join(path), bytes).unwrap();
     }
 
@@ -1039,6 +1077,146 @@ mod tests {
         assert_eq!(texture(&made), texture(&drained));
     }
 
+    /// `tnt` of `cells` cells a side with the features `names`, one at each of
+    /// `at`, given as column, row and number.
+    pub(crate) fn with_features(
+        mut tnt: Vec<u8>,
+        cells: usize,
+        names: &[&str],
+        at: &[(usize, usize, u16)],
+    ) -> Vec<u8> {
+        let attributes = u32::from_le_bytes(tnt[16..20].try_into().unwrap()) as usize;
+        for &(x, y, name) in at {
+            let at = attributes + (y * cells + x) * 4 + 1;
+            tnt[at..at + 2].copy_from_slice(&name.to_le_bytes());
+        }
+        let list = tnt.len() as u32;
+        for (number, name) in names.iter().enumerate() {
+            let end = tnt.len() + 132;
+            tnt.extend((number as u32).to_le_bytes());
+            tnt.extend(name.as_bytes());
+            tnt.resize(end, 0);
+        }
+        tnt[28..32].copy_from_slice(&(names.len() as u32).to_le_bytes());
+        tnt[32..36].copy_from_slice(&list.to_le_bytes());
+        tnt
+    }
+
+    /// A `.gaf` of one raw frame a sequence, each 4 by 2 of one colour with its
+    /// anchor at (1, 0) and its first pixel clear.
+    pub(crate) fn gaf(sequences: &[(&str, u8)]) -> Vec<u8> {
+        let each = 40 + 8 + 24 + 8;
+        let first = 12 + sequences.len() * 4;
+        let mut out: Vec<u8> = [0x10100, sequences.len() as u32, 0]
+            .into_iter()
+            .chain((0..sequences.len()).map(|n| (first + n * each) as u32))
+            .flat_map(u32::to_le_bytes)
+            .collect();
+        for (n, (name, colour)) in sequences.iter().enumerate() {
+            let at = (first + n * each) as u32;
+            out.extend([1, 0, 1, 0, 0, 0, 0, 0]);
+            let end = out.len() + 32;
+            out.extend(name.as_bytes());
+            out.resize(end, 0);
+            out.extend((at + 48).to_le_bytes());
+            out.extend(1u32.to_le_bytes());
+            out.extend([4, 0, 2, 0, 1, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0]);
+            out.extend((at + 72).to_le_bytes());
+            out.extend(0u32.to_le_bytes());
+            out.push(9);
+            out.extend([*colour; 7]);
+        }
+        out
+    }
+
+    #[test]
+    fn an_import_keeps_each_picture_once_and_marks_every_spot_and_vent() {
+        let dir = temp_dir("marks");
+        for folder in ["features", "anims"] {
+            std::fs::create_dir_all(dir.join("game").join(folder)).unwrap();
+        }
+        let metal = "metal=200;indestructible=1;footprintx=3;footprintz=3;filename=Ore;";
+        let defs = format!(
+            "[ore1]{{{metal}seqname=ONE;}}[ore2]{{{metal}seqname=two;}}\
+             [ore1b]{{{metal}seqname=one;}}[lost]{{{metal}seqname=three;}}\
+             [vent1]{{geothermal=1;filename=ore;seqname=vent;animtrans=1;}}"
+        );
+        put(&dir, "features/ore.tdf", defs);
+        // White, which has to stay solid.
+        put(
+            &dir,
+            "anims/ORE.GAF",
+            gaf(&[("one", 255), ("two", 80), ("vent", 90)]),
+        );
+        let names = ["Ore1", "ore2", "ore1b", "lost", "vent1"];
+        let at = [
+            (10, 10, 0),
+            (20, 10, 1),
+            (30, 10, 2),
+            (40, 10, 3),
+            (50, 10, 4),
+            (20, 30, 0),
+        ];
+        let flat = drained(tnt(64, |_, _| 0));
+        put(&dir, "maps/ores.tnt", with_features(flat, 128, &names, &at));
+        let made = run(&dir, "maps/ores.tnt", Fit::Pad).unwrap();
+
+        // `ore1b` shows the picture `ore1` does.
+        let mut files: Vec<_> = std::fs::read_dir(made.folder.join(".marks"))
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
+        files.sort();
+        assert_eq!(files, ["half.mix.png", "ore1.png", "ore2.png", "vent1.png"]);
+        assert_eq!(made.mark_pictures["ore1"], ".marks/ore1.png");
+        assert_eq!(made.mark_pictures.len(), 3);
+        assert_eq!(made.unread_marks, 1);
+
+        let shown: Vec<_> = made
+            .spots
+            .iter()
+            .map(|spot| spot.marks.first().map(|mark| mark.picture.as_str()))
+            .collect();
+        let one = Some("ore1");
+        assert_eq!(shown, [one, Some("ore2"), one, None, one]);
+        let mark = Mark {
+            picture: "vent1".to_string(),
+            x: 1.0,
+            z: 1.0,
+        };
+        assert_eq!(made.vents[0].marks, [mark]);
+
+        let open = |name: &str| {
+            let path = made.folder.join(&made.mark_pictures[name]);
+            image::open(path).unwrap().into_rgba8()
+        };
+        let picture = open("ore1");
+        assert_eq!(picture.dimensions(), (4, 2));
+        assert_eq!(picture.get_pixel(0, 0).0[3], 0);
+        assert_eq!(picture.get_pixel(1, 0).0, [255; 4]);
+        // TA draws this one half and half with the ground.
+        assert_eq!(open("vent1").get_pixel(1, 0).0, [90, 90, 90, 128]);
+
+        // Compiled into the project's `maps/` folder and packaged, the map
+        // brings none of them, and an author's own `marks/` folder is kept.
+        let maps = made.folder.join("maps");
+        std::fs::create_dir_all(made.folder.join("marks")).unwrap();
+        std::fs::write(made.folder.join("marks/own.lua"), "return {}").unwrap();
+        for file in ["ores.smf", "ores.smt"] {
+            std::fs::write(maps.join(file), b"compiled").unwrap();
+        }
+        let info = "return { mapfile = \"ores.smf\" }";
+        std::fs::write(maps.join("mapinfo.lua"), info).unwrap();
+        let packed = crate::archive::pack_map(&maps, "ores", Default::default()).unwrap();
+        assert!(packed.files.contains(&"marks/own.lua".to_string()));
+        let pictures: Vec<_> = packed
+            .files
+            .iter()
+            .filter(|f| f.ends_with(".png"))
+            .collect();
+        assert!(pictures.is_empty(), "{pictures:?}");
+    }
+
     /// A TA:K map of 40 by 40 tiles of flat ground: the west half shows one
     /// picture and the east another. A sacred stone stands at cell (40, 40).
     fn tak_map() -> Vec<u8> {
@@ -1191,7 +1369,8 @@ mod tests {
             [Spot {
                 x: 656.0 + x,
                 z: 656.0 + z,
-                metal: 1.5
+                metal: 1.5,
+                marks: vec![],
             }]
         );
         let art = texture(&made);
@@ -1404,6 +1583,376 @@ mod tests {
             println!("  {:?}", made.water);
             let json = serde_json::to_string(&made).unwrap();
             std::fs::write(out.join(format!("{name}.json")), json).unwrap();
+        }
+    }
+
+    /// A picture as TA's own files give it, with the pixel its corner goes on.
+    type Drawn = (i64, i64, coilbox_ta::Frame, bool);
+
+    /// The deposits and vents of `map` in the order TA draws them, worked out
+    /// from the game's files without [`ta_place::places`] or [`ta_marks`].
+    fn as_ta_draws(files: &Files, map: &Map, fitted: &Fitted) -> Vec<Drawn> {
+        let defs = ta_place::feature_defs(files).unwrap();
+        let mut gafs = BTreeMap::new();
+        let mut out = Vec::new();
+        for (cell, feature) in map.features.iter().enumerate() {
+            let coilbox_ta::Feature::Named(number) = *feature else {
+                continue;
+            };
+            let name = map.feature_names[usize::from(number)].to_lowercase();
+            let Some(def) = defs.get(&name) else {
+                continue;
+            };
+            if !def.geothermal && def.deposit().is_none() {
+                continue;
+            }
+            let gaf = gafs.entry(def.filename.to_lowercase()).or_insert_with(|| {
+                let path = format!("anims/{}.gaf", def.filename);
+                coilbox_ta::Gaf::read(files.read(&path).unwrap().unwrap()).unwrap()
+            });
+            let (x, z) = ((cell % map.width) as i64, (cell / map.width) as i64);
+            let (across, down) = def.footprint;
+            let half = [
+                (&def.seqnameshad, def.shadtrans),
+                (&def.seqname, def.animtrans),
+            ];
+            for (sequence, half) in half {
+                let frame = gaf
+                    .sequence(sequence)
+                    .and_then(|sequence| gaf.frame(sequence, 0).unwrap());
+                if let Some(frame) = frame {
+                    let left = x * 16 + across as i64 * 8 + fitted.across.offset as i64;
+                    let top = z * 16 + down as i64 * 8 + fitted.down.offset as i64;
+                    let (left, top) = (
+                        left - i64::from(frame.anchor.0),
+                        top - i64::from(frame.anchor.1),
+                    );
+                    out.push((left, top, frame, half));
+                }
+            }
+        }
+        out
+    }
+
+    /// Draws `drawn` as TA does, `table` being its `palette.alp`. Answers how many
+    /// pixels went through the table.
+    fn draw(on: &mut image::RgbImage, palette: &Palette, table: &[u8], drawn: &[Drawn]) -> usize {
+        let closest = |pixel: [u8; 3]| {
+            let far = |colour: &[u8; 3]| -> u32 {
+                let apart = colour
+                    .iter()
+                    .zip(pixel)
+                    .map(|(a, b)| u32::from(a.abs_diff(b)));
+                apart.map(|n| n * n).sum()
+            };
+            (0..256).min_by_key(|&n| far(&palette.0[n])).unwrap()
+        };
+        let mut mixed = 0;
+        for (left, top, frame, half) in drawn {
+            for (at, colour) in frame.pixels.iter().enumerate() {
+                let Some(colour) = colour else {
+                    continue;
+                };
+                let x = left + (at % frame.width) as i64;
+                let y = top + (at / frame.width) as i64;
+                let (Ok(x), Ok(y)) = (u32::try_from(x), u32::try_from(y)) else {
+                    continue;
+                };
+                let Some(pixel) = on.get_pixel_mut_checked(x, y) else {
+                    continue;
+                };
+                let mut number = usize::from(*colour);
+                if *half {
+                    number = usize::from(table[number * 256 + closest(pixel.0)]);
+                    mixed += 1;
+                }
+                pixel.0 = palette.0[number];
+            }
+        }
+        mixed
+    }
+
+    /// Every mark at its place on the map, in the order `placedMarks` in
+    /// `mapDoc.ts` gives them to Compile.
+    fn in_order(spots: &[Spot], vents: &[Vent], ground: &[Mark]) -> Vec<Mark> {
+        let mut spots: Vec<_> = spots.iter().map(|at| (at.x, at.z, &at.marks)).collect();
+        let mut vents: Vec<_> = vents.iter().map(|at| (at.x, at.z, &at.marks)).collect();
+        for list in [&mut spots, &mut vents] {
+            list.sort_by(|a, b| a.0.total_cmp(&b.0));
+        }
+        let mut owners = [spots, vents].concat();
+        owners.sort_by(|a, b| a.1.total_cmp(&b.1));
+        let owned = owners.into_iter().flat_map(|(x, z, marks)| {
+            marks.iter().map(move |mark| Mark {
+                picture: mark.picture.clone(),
+                x: x + mark.x,
+                z: z + mark.z,
+            })
+        });
+        ground.iter().cloned().chain(owned).collect()
+    }
+
+    /// How many pixels of the two differ.
+    fn differ(a: &image::RgbImage, b: &image::RgbImage) -> usize {
+        assert_eq!(a.dimensions(), b.dimensions());
+        a.as_raw()
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .zip(b.as_raw().as_chunks::<3>().0)
+            .filter(|(a, b)| a != b)
+            .count()
+    }
+
+    /// Every mark on every map of a real install, against TA's own pictures at
+    /// TA's own places. The ground is left grey, so no art is corrected.
+    #[test]
+    #[ignore = "needs COILBOX_TA_INSTALL, a Total Annihilation folder"]
+    fn marks_match_every_map_of_a_real_install() {
+        let game = PathBuf::from(std::env::var("COILBOX_TA_INSTALL").unwrap());
+        let install = open(&game).unwrap();
+        let files = Files {
+            install: &install,
+            mission: None,
+        };
+        let palette = install.read("palettes/palette.pal").unwrap().unwrap();
+        let palette = Palette::read(&palette).unwrap();
+        let table = install.read("palettes/palette.alp").unwrap().unwrap();
+        let defs = ta_place::feature_defs(&files).unwrap();
+        let paths: Vec<String> = install
+            .files("maps")
+            .unwrap()
+            .into_iter()
+            .filter(|path| is_map(path))
+            .collect();
+        let next = AtomicUsize::new(0);
+        let work = || {
+            let mut counts = [0usize; 6];
+            while let Some(path) = paths.get(next.fetch_add(1, Ordering::Relaxed)) {
+                let map = Map::read(&read(&files, path).unwrap()).unwrap();
+                let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
+                let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
+                let arts = ta_marks::read(&files, &map, &defs);
+                assert_eq!(arts.unread, 0, "{path}");
+                let ota = ota(&files, path);
+                let places = ta_place::places(&map, &defs, &arts, ota.as_ref(), &fitted);
+                let marks = in_order(&places.spots, &places.vents, &places.ground_marks);
+                let pictures: BTreeMap<String, image::RgbaImage> = marks
+                    .iter()
+                    .map(|mark| {
+                        let art = arts.get(&mark.picture).unwrap();
+                        let (width, height) = (art.width as u32, art.height as u32);
+                        let picture = image::RgbaImage::from_raw(width, height, art.pixels.clone());
+                        (mark.picture.clone(), picture.unwrap())
+                    })
+                    .collect();
+                let blank = image::RgbImage::from_pixel(
+                    fitted.across.size as u32,
+                    fitted.down.size as u32,
+                    image::Rgb([100; 3]),
+                );
+                let mut ours = blank.clone();
+                for mark in &marks {
+                    let at = crate::vent_mark::Vent {
+                        x: mark.x,
+                        z: mark.z,
+                    };
+                    crate::vent_mark::stamp(&mut ours, &pictures[&mark.picture], at, arts.blend());
+                }
+                let mut ta = blank;
+                draw(
+                    &mut ta,
+                    &palette,
+                    &table,
+                    &as_ta_draws(&files, &map, &fitted),
+                );
+                let wrong = differ(&ours, &ta);
+                if wrong > 0 {
+                    println!("{path}: {wrong} pixels differ");
+                }
+                let joined = places.spots.iter().filter(|spot| spot.marks.len() > 1);
+                let found = [
+                    1,
+                    places.spots.len(),
+                    joined.count(),
+                    places.vents.len(),
+                    marks.len(),
+                    wrong,
+                ];
+                for (count, more) in counts.iter_mut().zip(found) {
+                    *count += more;
+                }
+            }
+            counts
+        };
+        // Few at a time, because a map's ground is held twice.
+        let totals = thread::scope(|scope| {
+            let workers: Vec<_> = (0..3).map(|_| scope.spawn(work)).collect();
+            workers
+                .into_iter()
+                .map(|worker| worker.join().unwrap())
+                .fold([0; 6], |a: [usize; 6], b| {
+                    std::array::from_fn(|n| a[n] + b[n])
+                })
+        });
+        let [maps, spots, joined, vents, marks, wrong] = totals;
+        println!(
+            "{maps} maps, {spots} spots, {joined} of them joined, {vents} vents, {marks} marks, {wrong} pixels differ"
+        );
+        assert_eq!(wrong, 0);
+    }
+
+    /// Imports maps of a real install and stamps their marks as Compile does.
+    /// The stamped textures go in `COILBOX_TA_IMPORT_OUT`, with a sheet for each
+    /// map: a place of the import on the left, and on the right the same place
+    /// as TA shows it, from its own art and pictures.
+    #[test]
+    #[ignore = "needs COILBOX_TA_INSTALL, a Total Annihilation folder"]
+    fn stamps_the_marks_of_real_maps() {
+        const SIDE: u32 = 144;
+        const ZOOM: u32 = 3;
+        let game = PathBuf::from(std::env::var("COILBOX_TA_INSTALL").unwrap());
+        let out = std::env::var("COILBOX_TA_IMPORT_OUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| temp_dir("stamped"));
+        let install = open(&game).unwrap();
+        let files = Files {
+            install: &install,
+            mission: None,
+        };
+        let palette = install.read("palettes/palette.pal").unwrap().unwrap();
+        let palette = Palette::read(&palette).unwrap();
+        let table = install.read("palettes/palette.alp").unwrap().unwrap();
+        for stem in ["lava highground", "exp1cc08", "lava run"] {
+            let path = format!("maps/{stem}.tnt");
+            if files.read(&path).unwrap().is_none() {
+                println!("{stem}: not in this install");
+                continue;
+            }
+            let made = import(&out, stem, &game, &path, None, Fit::Pad, &|_| {}).unwrap();
+            let marks = in_order(&made.spots, &made.vents, &made.ground_marks);
+            let author = std::fs::read(&made.texture).unwrap();
+            let wanted = serde_json::from_value(serde_json::json!({
+                "folder": made.folder,
+                "vents": [],
+                "marks": marks
+                    .iter()
+                    .map(|mark| serde_json::json!({
+                        "picture": made.mark_pictures[&mark.picture],
+                        "x": mark.x,
+                        "z": mark.z,
+                    }))
+                    .collect::<Vec<_>>(),
+            }))
+            .unwrap();
+            let opts = serde_json::from_value(serde_json::json!({
+                "maintexture": made.texture,
+                "outSuffix": "m",
+            }))
+            .unwrap();
+            crate::vent_mark::apply(opts, Some(wanted), &made.folder).unwrap();
+            assert_eq!(author, std::fs::read(&made.texture).unwrap());
+            let stamped = made.folder.join(crate::vent_mark::WRITTEN_FILE);
+            let stamped = image::open(stamped).unwrap().into_rgb8();
+
+            let mut map = Map::read(&read(&files, &path).unwrap()).unwrap();
+            let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
+            let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
+            // The same picture from TA's frames, on the import's own ground.
+            let mut expected = image::open(&made.texture).unwrap().into_rgb8();
+            let drawn = as_ta_draws(&files, &map, &fitted);
+            let mixed = draw(&mut expected, &palette, &table, &drawn);
+            println!("{stem}: {mixed} pixels mixed by palette.alp");
+            // Only this one has the vent that TA draws half see-through.
+            assert_eq!(mixed > 0, stem == "lava run", "{stem}");
+            assert_eq!(differ(&stamped, &expected), 0, "{stem}");
+
+            // TA's screen: the art as painted, and each feature half the
+            // ground's height further up.
+            let shift = |x: f64, z: f64| {
+                let x = (x - f64::from(made.offset_x)) as usize / 16;
+                let z = (z - f64::from(made.offset_z)) as usize / 16;
+                i64::from(map.heights[z * map.width + x]) / 2
+            };
+            let owners: Vec<(f64, f64, &str)> = made
+                .spots
+                .iter()
+                .map(|spot| (spot.x, spot.z, &spot.marks))
+                .chain(made.vents.iter().map(|vent| (vent.x, vent.z, &vent.marks)))
+                .filter_map(|(x, z, marks)| Some((x, z, marks.first()?.picture.as_str())))
+                .collect();
+            let lifted: Vec<Drawn> = drawn
+                .into_iter()
+                .map(|(left, top, frame, half)| {
+                    let x = (left + i64::from(frame.anchor.0)) as f64;
+                    let z = (top + i64::from(frame.anchor.1)) as f64;
+                    (left, top - shift(x, z), frame, half)
+                })
+                .collect();
+            let mut shown = std::collections::BTreeMap::new();
+            // A crop at the map's north edge would not be of the same place.
+            let clear = |at: &&(f64, f64, &str)| at.1 > 200.0;
+            for &(x, z, picture) in owners.iter().filter(clear).chain(&owners) {
+                shown.entry(picture).or_insert((x, z, shift(x, z)));
+            }
+            map.heights.fill(0);
+            let reader = |path: &str| files.read(path);
+            let mut ground = CorrectedGround::new(&map, &reader, GroundOptions::default()).unwrap();
+            let mut pixels = vec![0; width * height * 3];
+            ground.rows(0..height, &mut pixels).unwrap();
+            let painted = image::RgbImage::from_raw(width as u32, height as u32, pixels).unwrap();
+            let mut screen = image::RgbImage::from_fn(stamped.width(), stamped.height(), |x, y| {
+                let (x, y) = (
+                    fitted.across.pixel(x as usize),
+                    fitted.down.pixel(y as usize),
+                );
+                *painted.get_pixel(x as u32, y as u32)
+            });
+            draw(&mut screen, &palette, &table, &lifted);
+
+            let crop = |of: &image::RgbImage, x: f64, z: f64| {
+                let at = |at: f64, size: u32| {
+                    (at - f64::from(SIDE / 2)).clamp(0.0, f64::from(size - SIDE)) as u32
+                };
+                let (left, top) = (at(x, of.width()), at(z, of.height()));
+                let part = image::imageops::crop_imm(of, left, top, SIDE, SIDE).to_image();
+                image::imageops::resize(
+                    &part,
+                    SIDE * ZOOM,
+                    SIDE * ZOOM,
+                    image::imageops::FilterType::Nearest,
+                )
+            };
+            let across = 2;
+            let cell = SIDE * ZOOM + 8;
+            let count = shown.len() as u32;
+            let mut sheet = image::RgbImage::from_pixel(
+                (cell * 2 + 24) * across,
+                cell * count.div_ceil(across),
+                image::Rgb([255; 3]),
+            );
+            for (i, (picture, (x, z, up))) in shown.into_iter().enumerate() {
+                let i = i as u32;
+                let (left, top) = ((i % across) * (cell * 2 + 24), i / across * cell);
+                println!(
+                    "{stem} row {} pair {}: {picture} at {x}, {z}",
+                    i / across,
+                    i % across
+                );
+                let ours = crop(&stamped, x, z);
+                let theirs = crop(&screen, x, z - up as f64);
+                image::imageops::replace(&mut sheet, &ours, left.into(), top.into());
+                image::imageops::replace(&mut sheet, &theirs, (left + cell).into(), top.into());
+            }
+            sheet.save(out.join(format!("{stem}-spots.png"))).unwrap();
+            let joined = made.spots.iter().filter(|spot| spot.marks.len() > 1);
+            println!(
+                "{stem}: {} spots, {} of them joined, {} vents, {} pictures",
+                made.spots.len(),
+                joined.count(),
+                made.vents.len(),
+                made.mark_pictures.len()
+            );
         }
     }
 }

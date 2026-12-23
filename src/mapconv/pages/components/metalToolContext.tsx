@@ -31,6 +31,11 @@ export interface MetalToolState {
   layoutKept: string | null;
   /** The spots of that file of the author's. */
   authorSpots: MetalSpot[];
+  /** The project's folder, which holds the marks' pictures. */
+  folder: string;
+  /** The name of the picture a new spot is given, or null for none. */
+  newMark: string | null;
+  setNewMark: (name: string | null) => void;
   /** Turn the camera to the spot at this index. */
   focusOn: (index: number) => void;
 }
@@ -47,6 +52,9 @@ const NONE: MetalToolState = {
   layoutError: null,
   layoutKept: null,
   authorSpots: [],
+  folder: "",
+  newMark: null,
+  setNewMark: () => {},
   focusOn: () => {},
 };
 

@@ -31,9 +31,18 @@ export interface MapPoint {
   z: number;
 }
 
+/** A picture stamped on the texture. `picture` is its name in `markPictures`.
+ *  The place is the picture's middle, from the spot or vent that holds it, so
+ *  the mark moves with it. */
+export interface Mark extends MapPoint {
+  picture: string;
+}
+
 /** A place to build an extractor, and how much metal it gives. */
 export interface MetalSpot extends MapPoint {
   metal: number;
+  /** The pictures drawn on the ground there. */
+  marks?: Mark[];
 }
 
 /** One team's start: where its players begin and the areas it may start in. */
@@ -52,6 +61,9 @@ export interface MapFeature extends MapPoint {
   name: string;
   /** Degrees. */
   rot: number;
+  /** For a geothermal vent, the pictures drawn on the ground there, in place of
+   *  the document's `ventMark`. */
+  marks?: Mark[];
 }
 
 export interface MapDoc {
@@ -70,9 +82,14 @@ export interface MapDoc {
    * Lua.
    */
   outputs: Record<string, boolean | string>;
-  /** The picture stamped on the texture at each geothermal vent, as a path.
-   *  Absent draws nothing. */
+  /** The picture stamped on the texture at each geothermal vent with no marks
+   *  of its own, as a path. Absent draws nothing. */
   ventMark?: string;
+  /** The pictures marks use, by name. Each is a path inside the project's
+   *  folder, with forward slashes, so the project can be moved. */
+  markPictures?: Record<string, string>;
+  /** Marks on no spot or vent. Their places are on the map. */
+  groundMarks?: Mark[];
   /** The map's options, written as `mapoptions.lua`. Absent until edited, and
    *  nothing is written. */
   mapOptions?: MapOption[];
@@ -104,6 +121,65 @@ export function metalImageOutput(doc: MapDoc): boolean {
   const chosen = doc.outputs.metalImage;
   if (chosen === undefined) return doc.metalSpots.length > 0;
   return chosen === true;
+}
+
+/** The path of the picture called `name`, inside the project's folder. */
+export function markPath(doc: MapDoc, name: string): string | undefined {
+  // A name can be anything, "constructor" included.
+  return doc.markPictures && Object.hasOwn(doc.markPictures, name)
+    ? doc.markPictures[name]
+    : undefined;
+}
+
+/** What holds marks in a document: its spots and its vents, those further north
+ *  first, as Total Annihilation draws them. */
+function markOwners(doc: MapDoc): (MapPoint & { marks?: Mark[] })[] {
+  const vents = doc.features.filter((f) => f.name.toLowerCase() === "geovent");
+  const westFirst = <T extends MapPoint>(list: T[]) =>
+    [...list].sort((a, b) => a.x - b.x);
+  return [...westFirst(doc.metalSpots), ...westFirst(vents)].sort(
+    (a, b) => a.z - b.z,
+  );
+}
+
+/** Every mark at its place on the map, in the order they are drawn. */
+function allMarks(doc: MapDoc): Mark[] {
+  return [
+    ...(doc.groundMarks ?? []),
+    ...markOwners(doc).flatMap((owner) =>
+      (owner.marks ?? []).map((mark) => ({
+        picture: mark.picture,
+        x: owner.x + mark.x,
+        z: owner.z + mark.z,
+      })),
+    ),
+  ];
+}
+
+/**
+ * Every mark at its place on the map, with `picture` the path inside the
+ * project's folder. A later one is drawn over an earlier one. A mark whose
+ * picture the document does not name is left out.
+ */
+export function placedMarks(doc: MapDoc): Mark[] {
+  return allMarks(doc).flatMap(({ picture: name, x, z }) => {
+    const picture = markPath(doc, name);
+    return picture === undefined ? [] : [{ picture, x, z }];
+  });
+}
+
+/** The marks of a spot or vent that shows the picture called `name` in its
+ *  middle, or undefined for a name the document does not have. */
+export function marksOf(doc: MapDoc, name: string | null): Mark[] | undefined {
+  return name === null || markPath(doc, name) === undefined
+    ? undefined
+    : [{ picture: name, x: 0, z: 0 }];
+}
+
+/** The names of pictures that marks use and the document does not have. */
+export function missingMarkPictures(doc: MapDoc): string[] {
+  const names = allMarks(doc).map((mark) => mark.picture);
+  return [...new Set(names)].filter((n) => markPath(doc, n) === undefined);
 }
 
 /** A document with nothing placed. */
@@ -177,9 +253,37 @@ function each<T>(
   return list(v, path).map((item, i) => read(item, `${path}[${i}]`));
 }
 
+function mark(v: unknown, path: string): Mark {
+  const raw = record(v, path);
+  return {
+    ...point(raw, path),
+    picture: text(raw.picture, `${path}.picture`),
+  };
+}
+
+/** The marks of a spot or a vent, or nothing where it has none written. */
+function marks(raw: Record<string, unknown>, path: string) {
+  return raw.marks === undefined
+    ? {}
+    : { marks: each(raw.marks, `${path}.marks`, mark) };
+}
+
+function markPictures(v: unknown, path: string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(record(v, path)).map(([name, file]) => [
+      name,
+      text(file, `${path}.${name}`),
+    ]),
+  );
+}
+
 function metalSpot(v: unknown, path: string): MetalSpot {
   const raw = record(v, path);
-  return { ...point(raw, path), metal: number(raw.metal, `${path}.metal`) };
+  return {
+    ...point(raw, path),
+    metal: number(raw.metal, `${path}.metal`),
+    ...marks(raw, path),
+  };
 }
 
 function startBox(v: unknown, path: string): StartBox {
@@ -201,6 +305,7 @@ function feature(v: unknown, path: string): MapFeature {
     ...point(raw, path),
     name: text(raw.name, `${path}.name`),
     rot: number(raw.rot, `${path}.rot`),
+    ...marks(raw, path),
   };
 }
 
@@ -310,6 +415,12 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.ventMark === undefined
           ? {}
           : { ventMark: text(top.ventMark, "ventMark") }),
+        ...(top.markPictures === undefined
+          ? {}
+          : { markPictures: markPictures(top.markPictures, "markPictures") }),
+        ...(top.groundMarks === undefined
+          ? {}
+          : { groundMarks: each(top.groundMarks, "groundMarks", mark) }),
       },
     };
   } catch (e) {

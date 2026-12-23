@@ -11,13 +11,14 @@ import { useMemo, useState } from "react";
 import type { MapScene3D } from "@/lib/mapScene";
 import {
   deleteFeatures,
+  isVent,
   moveFeatures,
   normalRot,
   placeFeature,
   randomRot,
   turnFeatures,
 } from "../../featureEdits";
-import type { MapDoc, MapPoint } from "../../mapDoc";
+import { type MapDoc, type MapPoint, marksOf } from "../../mapDoc";
 import type { MirrorRule } from "../../metalEdits";
 import {
   needsHeights,
@@ -81,6 +82,7 @@ export function useFeatureToolState({
   const [chosen, choose] = useState("");
   const [randomAngle, setRandomAngle] = useState(false);
   const [angle, setAngle] = useState(0);
+  const [newMark, setNewMark] = useState<string | null>(null);
   const [mode, setMode] = useState<FeatureMode>("place");
   const [scatter, setScatterState] = useState<ScatterSettings>(DEFAULT_SCATTER);
   const scattering = mode === "scatter";
@@ -125,7 +127,12 @@ export function useFeatureToolState({
       edit(
         placeFeature(
           features,
-          { name: chosen, at, rot: randomAngle ? randomRot() : angle },
+          {
+            name: chosen,
+            at,
+            rot: randomAngle ? randomRot() : angle,
+            marks: isVent(chosen) ? marksOf(doc, newMark) : undefined,
+          },
           rule,
         ),
       );
@@ -189,8 +196,8 @@ export function useFeatureToolState({
     handle,
     worldWidth,
     worldHeight,
-    path: doc.ventMark,
-    features,
+    folder: project.folder ?? "",
+    doc,
   });
 
   return {
@@ -202,6 +209,8 @@ export function useFeatureToolState({
     setRandomAngle,
     angle,
     setAngle,
+    newMark,
+    setNewMark,
     types: files.types,
     typesLoading: files.typesLoading,
     gameName: files.gameName,

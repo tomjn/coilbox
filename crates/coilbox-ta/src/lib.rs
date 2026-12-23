@@ -1,12 +1,13 @@
 //! Reads the files of Total Annihilation (TA, 1997) and TA: Kingdoms (TA:K,
-//! 1999): archives, maps, tile sections and the palette. It also corrects a
-//! map's ground for the games' tilted camera, with [`CorrectedGround`].
+//! 1999): archives, maps, tile sections, animations and the palette. It also
+//! corrects a map's ground for the games' tilted camera, with
+//! [`CorrectedGround`].
 //!
 //! It writes no files. Text files such as `.ota` and `.tdf` are left to `coilbox-tdf`.
 //!
 //! Start with [`Install`], which answers "read this path" for a game folder as
-//! the game would. [`Map::read`], [`Section::read`], [`Palette::read`] and
-//! [`Picture::read`] take the bytes it returns.
+//! the game would. [`Map::read`], [`Section::read`], [`Palette::read`],
+//! [`Picture::read`] and [`Gaf::read`] take the bytes it returns.
 //!
 //! The formats are described byte by byte in the kbot project's notes,
 //! <https://github.com/coreprime/kbot/tree/main/docs/formats>. Everything is
@@ -19,6 +20,7 @@ mod bytes;
 mod chunk;
 mod error;
 mod files;
+mod gaf;
 mod ground;
 mod install;
 mod map;
@@ -30,6 +32,7 @@ mod tiles;
 pub use archive::{Archive, Entry, Version};
 pub use error::Error;
 pub use files::Files;
+pub use gaf::{Frame, Gaf, Sequence};
 pub use ground::{CorrectedGround, GroundOptions, ReadFile, Smoothing};
 pub use install::{Game, Install, Skipped};
 pub use map::{Feature, Ground, Map, MapSummary, Minimap, PictureCell, PictureGrid};

@@ -113,6 +113,21 @@ describe("findProblems", () => {
     ).toEqual([]);
   });
 
+  it("names a mark's picture that the project does not have", () => {
+    const marks = [
+      { picture: "ore", x: 0, z: 0 },
+      { picture: "lost", x: 0, z: 0 },
+    ];
+    const doc = {
+      ...emptyMapDoc(),
+      metalSpots: [{ x: 100, z: 100, metal: 1, marks }],
+      markPictures: { ore: "marks/ore.png" },
+    };
+    expect(texts({ doc })).toEqual([
+      "A mark on the ground uses the picture lost, which the project does not have.",
+    ]);
+  });
+
   it("checks min height is below max height", () => {
     expect(texts({ sources: sources({ minh: "300" }) })).toContainEqual(
       expect.stringContaining("Min height (300) is at or above max height"),

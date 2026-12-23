@@ -68,6 +68,9 @@ export interface FeatureToolState {
   /** The angle in degrees the next feature faces, with the switch off. */
   angle: number;
   setAngle: (degrees: number) => void;
+  /** The name of the picture a new vent is given, or null for none. */
+  newMark: string | null;
+  setNewMark: (name: string | null) => void;
   /** The types to choose from, and whether they are still being read. */
   types: PickerFeature[];
   typesLoading: boolean;
@@ -115,6 +118,8 @@ const NONE: FeatureToolState = {
   setRandomAngle: () => {},
   angle: 0,
   setAngle: () => {},
+  newMark: null,
+  setNewMark: () => {},
   types: [],
   typesLoading: false,
   gameName: "",

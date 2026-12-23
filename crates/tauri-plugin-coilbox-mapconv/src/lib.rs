@@ -32,8 +32,11 @@ mod sidecar;
 mod smf;
 mod splat;
 mod start_boxes;
+mod ta_blend;
+pub mod ta_catalogue;
 mod ta_fit;
 mod ta_import;
+mod ta_marks;
 mod ta_place;
 mod ta_water;
 mod vent_mark;
@@ -1056,12 +1059,13 @@ async fn mc_convert_heightmap<R: Runtime>(
 }
 
 /// `mc_read_vent_mark` reads the vent picture at `path` for the 3D view, white
-/// pixels clear. Returns `{ width, height, previewWidth, previewHeight, rgba }`,
+/// pixels clear. With a project's `folder` it reads the picture of a mark at
+/// `path` in it instead, where white is a colour. Returns `{ width, height, previewWidth, previewHeight, rgba }`,
 /// `rgba` being base64 of the preview's premultiplied pixels.
 #[tauri::command]
-async fn mc_read_vent_mark(path: String) -> CliResult {
+async fn mc_read_vent_mark(path: String, folder: Option<String>) -> CliResult {
     let result = tauri::async_runtime::spawn_blocking(move || {
-        vent_mark::preview(Path::new(&path)).map(|seen| {
+        vent_mark::preview(&path, folder.as_deref().map(Path::new)).map(|seen| {
             let rgba = base64_encode(&seen.pixels);
             (seen, rgba)
         })
