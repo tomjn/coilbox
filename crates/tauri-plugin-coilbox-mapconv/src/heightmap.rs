@@ -16,7 +16,7 @@ pub const WRITTEN_FILE: &str = "coilbox-height.png";
 /// converted again.
 const RECORD_FILE: &str = "coilbox-height.json";
 
-type Words = ImageBuffer<Luma<u16>, Vec<u16>>;
+pub type Words = ImageBuffer<Luma<u16>, Vec<u16>>;
 
 /// How a larger image is shrunk.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
@@ -99,6 +99,16 @@ fn read_raw(source: &Path, texture: (u32, u32)) -> Result<Words, String> {
         .map(|b| u16::from_le_bytes(*b))
         .collect();
     Ok(Words::from_raw(width, height, words).expect("the length was checked"))
+}
+
+/// The samples of the heightmap at `source`, for a texture of `texture` pixels.
+pub fn read(source: &Path, texture: (u32, u32)) -> Result<Words, String> {
+    if is_raw(source) {
+        return read_raw(source, texture);
+    }
+    crate::open_image(source)
+        .map(|image| image.into_luma16())
+        .map_err(|e| format!("could not read {}: {e}", source.display()))
 }
 
 /// Along one axis, the source pixel at the centre of target sample `at` of
@@ -299,10 +309,8 @@ pub fn convert(
     let words = if raw {
         read_raw(source, texture)?
     } else {
-        let image = crate::open_image(source)
-            .map_err(|e| format!("could not read {}: {e}", source.display()))?;
         shrink(
-            &image.into_luma16(),
+            &read(source, texture)?,
             record.width,
             record.height,
             record.filter,

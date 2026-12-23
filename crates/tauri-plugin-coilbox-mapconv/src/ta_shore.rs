@@ -26,7 +26,7 @@ const LEAST_DRY: usize = 1;
 /// How far a colour can be from TA's, from 0 to 255, before its land is raised.
 /// Of the pixels of Evad River Confluence that were more than 16 off, this leaves
 /// 6 in a hundred, and twice this leaves 11.
-const MOST_OFF: f32 = 4.0;
+const MOST_OFF: u8 = 4;
 /// How far above the sea to raise land. TA's lowest dry ground is as high.
 const RAISED: f32 = 0.5;
 
