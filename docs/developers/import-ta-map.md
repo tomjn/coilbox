@@ -85,7 +85,7 @@ From here the steps are the same as for any other map. [Make a map from start to
 ## What comes across
 
 - The ground picture. Total Annihilation painted it for a tilted camera, so coilbox moves the art to line up with the hills. It also smooths the speckled colours.
-- The heights. Slopes are smoothed and cliffs stay steep. Min height and Max height follow the original sea level, so water sits where it did before.
+- The heights. Slopes are smoothed and cliffs stay steep. Min height and Max height follow the original sea level, so water sits where it did before. On some maps the land at the water's edge was a little below sea level, which did not show in Total Annihilation. Where Recoil's water would discolour that land, coilbox raises it just above the water.
 - Start positions.
 - Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal. The carved disc of each stone is on the ground, and it stays with its spot when you move it. The star on it glows and fades in a match as it did in the game. The 3D view on the Compile page shows it at its brightest.
 - Geothermal vents.

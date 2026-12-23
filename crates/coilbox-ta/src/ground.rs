@@ -158,6 +158,17 @@ impl<'a> CorrectedGround<'a> {
         &self.heights
     }
 
+    /// Puts another heightmap in place of the one worked out. The picture stays as
+    /// it is, because it was painted against the map's own heights.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `heights` is not as long as [`CorrectedGround::heights`].
+    pub fn set_heights(&mut self, heights: Vec<u16>) {
+        assert_eq!(heights.len(), self.heights.len(), "wrong number of samples");
+        self.heights = heights;
+    }
+
     /// How many rows at the north edge have some pixel with no art to take,
     /// because it would come from north of the picture. They repeat the
     /// picture's first row.

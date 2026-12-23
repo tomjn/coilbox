@@ -241,6 +241,18 @@ impl Sea {
         }
     }
 
+    /// How far from `pixel` the engine draws floor `height` high at best, from 0
+    /// to 255, because no paint is darker than black or brighter than white.
+    pub fn off(&self, height: f32, pixel: [u8; 3]) -> u8 {
+        let Some(depth) = self.depth(height) else {
+            return 0;
+        };
+        let put = self.paint.put(Shows::Sea, depth, pixel);
+        let shown = self.paint.shown(Shows::Sea, depth, put);
+        let off = shown.into_iter().zip(pixel).map(|(a, b)| a.abs_diff(b));
+        off.max().unwrap_or(0)
+    }
+
     /// What the floor is painted for, or `None` for a map with nothing under the
     /// sea level.
     pub fn painted_for(&self) -> Option<&Paint> {
