@@ -24,6 +24,7 @@ use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark, SeaMarks};
 use crate::ta_models;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
+use crate::ta_shore::{Shore, SQUARE};
 use crate::ta_sky;
 use crate::ta_water::{self, Sea, Water};
 
@@ -512,13 +513,14 @@ pub fn import(
         .planet
         .as_deref()
         .is_some_and(|planet| planet.eq_ignore_ascii_case("metal"));
-    let mut sea = Sea::new(read_map.sea_level.min(255), ota.as_ref());
+    let sea_level = read_map.sea_level.min(255);
+    let mut sea = Sea::new(sea_level, ota.as_ref());
     at(Stage::Read, 1.0);
 
     let (texture, heightmap, metalmap, typemap, mark_pictures, painted, unread_models, folder) =
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
-            survey(&mut ground, &mut sea)?;
+            survey(&mut ground, &mut sea, sea_level)?;
             write_texture(&texture, &mut ground, &fitted, &sea, &|done| {
                 at(Stage::Ground, done)
             })?;
@@ -583,7 +585,7 @@ pub fn import(
         })?;
 
     let (units_across, units_down) = fitted.units();
-    let level = read_map.sea_level.min(255) as i32;
+    let level = sea_level as i32;
     let kingdoms = install.game() == Game::Kingdoms;
     Ok(Imported {
         kingdoms,
@@ -639,7 +641,29 @@ pub fn scenery(
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
     let fitted = fitted(width, height, read_map.north_strip(), choice)?;
     let defs = ta_place::feature_defs(&files)?;
-    Ok(ta_place::scenery(&read_map, &defs, &fitted))
+    let world = world(&files, ota(&files, map).as_ref(), &read_map, &defs);
+    let mut found = ta_place::scenery(&read_map, &defs, &fitted);
+    let mut placed: Vec<BTreeMap<&str, usize>> = vec![BTreeMap::new(); found.kinds.len()];
+    for at in &found.places {
+        if let Some(own) = &at.own {
+            *placed[at.kind].entry(own).or_default() += 1;
+        }
+    }
+    let wanted = placed.iter().flat_map(BTreeMap::keys).copied().collect();
+    let seen = ta_models::seen(&files, &read_map, &world, &defs, &wanted);
+    for (kind, placed) in found.kinds.iter_mut().zip(&placed) {
+        kind.picture = placed
+            .iter()
+            .filter_map(|(own, count)| Some((count, seen.get(*own)?)))
+            .max_by_key(|(count, _)| *count)
+            .and_then(|(_, picture)| coilbox_3do_convert::encode_sheet(picture))
+            .map(|png| format!("data:image/png;base64,{}", crate::base64_encode(&png)));
+    }
+    // What the import could not make is not offered.
+    for at in &mut found.places {
+        at.own.take_if(|own| !seen.contains_key(own));
+    }
+    Ok(found)
 }
 
 fn fitted(width: usize, height: usize, north: usize, choice: Fit) -> Result<Fitted, String> {
@@ -690,19 +714,57 @@ fn write_bar_lava(folder: &Path) -> Result<(), String> {
         .map_err(|e| format!("could not write mapconfig/lava.lua: {e}"))
 }
 
-/// Shows `sea` the art under water, a pixel in every 7 each way. TA's tiles are
-/// 32 across, so a step that divides them would see the same few pixels of each.
-fn survey(ground: &mut CorrectedGround, sea: &mut Sea) -> Result<(), String> {
+/// Shows `sea` the art under water, a pixel in every 7 each way, and raises the
+/// land that [`Shore`] finds under it. TA's tiles are 32 across, so a step that
+/// divides them would see the same few pixels of each.
+fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<(), String> {
     const STEP: usize = 7;
     let (width, height) = ground.size();
-    let mut row = vec![0; width * 3];
-    for z in (0..height).step_by(STEP) {
-        ground.rows(z..z + 1, &mut row).map_err(|e| e.to_string())?;
-        for (x, pixel) in row.as_chunks::<3>().0.iter().enumerate().step_by(STEP) {
-            sea.count(ground.height_at(x as f32, z as f32), *pixel);
+    let across = width / SQUARE;
+    let mut art = Vec::with_capacity(across * height / SQUARE);
+    let mut seen = Vec::new();
+    let mut band = Vec::new();
+    for top in (0..height).step_by(BAND as usize) {
+        let end = height.min(top + BAND as usize);
+        band.resize((end - top) * width * 3, 0);
+        ground
+            .rows(top..end, &mut band)
+            .map_err(|e| e.to_string())?;
+        let (pixels, _) = band.as_chunks::<3>();
+        for rows in pixels.chunks_exact(width * SQUARE) {
+            art.extend((0..across).map(|square| {
+                let mut sum = [0; 3];
+                for row in rows.chunks_exact(width) {
+                    for pixel in &row[square * SQUARE..][..SQUARE] {
+                        for (sum, &value) in sum.iter_mut().zip(pixel) {
+                            *sum += usize::from(value);
+                        }
+                    }
+                }
+                sum.map(|sum| (sum / (SQUARE * SQUARE)) as u8)
+            }));
+        }
+        for z in (top..end).filter(|z| z % STEP == 0) {
+            let row = &pixels[(z - top) * width..][..width];
+            let row = row.iter().enumerate().step_by(STEP);
+            seen.extend(row.map(|(x, &pixel)| (x, z, pixel)));
+        }
+    }
+    let shore = Shore {
+        level: level as f32,
+        columns: ground.samples().0,
+        heights: ground.heights().to_vec(),
+        art: &art,
+    };
+    let land = shore.land();
+    for (x, z, pixel) in seen {
+        if !land[z / SQUARE * across + x / SQUARE] {
+            sea.count(ground.height_at(x as f32, z as f32), pixel);
         }
     }
     sea.settle();
+    let raised = shore.raise(&land, sea);
+    ground.set_heights(raised);
     Ok(())
 }
 
@@ -1712,6 +1774,11 @@ pub(crate) mod tests {
                 .collect();
             let expected = [("mana", true), ("trees", true)];
             assert_eq!(owns, std::collections::BTreeMap::from(expected));
+            // Each kind comes with its picture, in the same colours.
+            for (kind, red) in [("mana", 95), ("trees", 205)] {
+                let kind = found.kinds.iter().find(|k| k.name == kind).unwrap();
+                assert_eq!(picture_of(kind).get_pixel(1, 0).0, [red, 0, 0, 255]);
+            }
 
             let wanted = ["ta_oak", "ta_twigs", "ta_menhir"].map(str::to_string);
             let made = import(&dir, map, &game, &path, None, Fit::Pad, &wanted, &|_| {}).unwrap();
@@ -1739,6 +1806,67 @@ pub(crate) mod tests {
             assert_eq!(errors, Vec::<String>::new());
             let oak = defs.iter().find(|def| def.name == "ta_oak").unwrap();
             assert!(!oak.reclaimable && oak.keys.dead == "ta_twigs");
+        }
+    }
+
+    /// The picture of `kind`, back from its URL.
+    fn picture_of(kind: &ta_place::Kind) -> image::RgbaImage {
+        use base64::Engine;
+        let url = kind.picture.as_ref().unwrap();
+        let png = url.strip_prefix("data:image/png;base64,").unwrap();
+        let png = base64::engine::general_purpose::STANDARD
+            .decode(png)
+            .unwrap();
+        image::load_from_memory(&png).unwrap().into_rgba8()
+    }
+
+    #[test]
+    fn scenery_whose_picture_cannot_be_read_is_not_offered() {
+        let dir = temp_dir("tak-unread");
+        let defs = b"[Oak]{world=zhon;category=trees;filename=green;seqname=oak;}\
+            [Ash]{world=zhon;category=trees;filename=green;seqname=ash;}\
+            [Rock]{world=zhon;category=rocks;filename=lost;seqname=rock;}\
+            [Wreck]{world=zhon;category=wrecks;object=lost;}";
+        let mut pcx = vec![12];
+        pcx.extend((0..=255u8).flat_map(|n| [n, 0, 0]));
+        put(
+            &dir,
+            "data.hpi",
+            archive(&[
+                ("features", "all.tdf", defs.to_vec()),
+                ("anims", "green.gaf", gaf(&[("oak", 200)])),
+                ("palettes", "zhon_features.pcx", pcx),
+            ]),
+        );
+        let names = ["oak", "ash", "rock", "wreck"];
+        // The ash is the most common tree, and has no picture to show.
+        let at = [
+            (20, 20, 0),
+            (30, 20, 1),
+            (40, 20, 1),
+            (20, 40, 2),
+            (40, 40, 3),
+        ];
+        put(&dir, "maps/pits.tnt", tak_map_of(&names, &at));
+        put(&dir, "maps/pits.ota", TAK_OTA);
+        let found = scenery(&dir.join("game"), "maps/pits.tnt", None, Fit::Pad).unwrap();
+        let owns: std::collections::BTreeSet<_> = found
+            .places
+            .iter()
+            .map(|at| (found.kinds[at.kind].name.as_str(), at.own.as_deref()))
+            .collect();
+        let expected = [
+            ("rocks", None),
+            ("trees", None),
+            ("trees", Some("ta_oak")),
+            ("wrecks", None),
+        ];
+        assert_eq!(owns, expected.into());
+        for kind in &found.kinds {
+            match kind.name.as_str() {
+                "trees" => assert_eq!(picture_of(kind).get_pixel(1, 0).0, [200, 0, 0, 255]),
+                _ => assert_eq!(kind.picture, None),
+            }
         }
     }
 

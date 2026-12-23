@@ -391,14 +391,15 @@ describe("Test play", () => {
     show();
     await press();
     await ended();
+    fireEvent.click(screen.getByRole("button", { name: "Package options" }));
     fireEvent.click(screen.getByRole("combobox", { name: "Package format" }));
-    fireEvent.click(await screen.findByRole("option", { name: ".sd7" }));
-    expect(m.settings["mapconv.packageFormat"]).toBe("sd7");
+    fireEvent.click(await screen.findByRole("option", { name: ".sdz" }));
+    expect(m.settings["mapconv.packageFormat"]).toBe("sdz");
 
     fireEvent.click(screen.getByRole("button", { name: "Package" }));
-    await waitFor(() => expect(m.formats).toEqual(["sdz", "sd7"]));
+    await waitFor(() => expect(m.formats).toEqual(["sd7", "sdz"]));
     await press();
-    await waitFor(() => expect(m.formats).toEqual(["sdz", "sd7", "sd7"]));
+    await waitFor(() => expect(m.formats).toEqual(["sd7", "sdz", "sdz"]));
     await ended();
   });
 

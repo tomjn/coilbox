@@ -1,13 +1,21 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@picoframe/frame";
 import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { OptionSelect } from "@/components/OptionSelect";
+import { Label } from "@/components/ui/label";
 import { useGameUnits } from "@/content/useGameUnits";
 import { errorText } from "@/lib/helpers";
 import { useGameFeatures } from "@/lib/mapFeatures/useGameFeatures";
 import { mcTaScenery, type TaFit, type TaScenery } from "../../bindings";
-import { firstSwaps, ownKinds, placeScenery, type Swap } from "../../taScenery";
+import {
+  askedKinds,
+  firstSwaps,
+  ownKinds,
+  placeScenery,
+  type Swap,
+} from "../../taScenery";
 import { useFeatureGame } from "../../useCompileFeatures";
 import { CommitField, parseNumber } from "./CommitField";
 import { TypeList } from "./ScatterFields";
@@ -47,10 +55,11 @@ function useScenery(
 export type PlacedScenery = ReturnType<typeof placeScenery>;
 
 /**
- * What takes the place of a Total Annihilation map's trees and rocks (#6439):
- * the game they come from, and a row for each kind. With no game there are only
- * rows for the kinds that can be made as TA has them. `onChange` is told what the choices
- * make, or null while the map or the game is still being read.
+ * What takes the place of a Total Annihilation map's trees and rocks (#6439).
+ * The map keeps those that can be made as TA has them, and only the other kinds
+ * are listed, with the game to take features from (#6553). A button lists them
+ * all. With no game there are only rows for the kinds that can be made. `onChange`
+ * is told what the choices make, or null while what they need is being read.
  */
 export function TaSceneryFields({
   folder,
@@ -101,6 +110,24 @@ export function TaSceneryFields({
     }),
     [scenery, edits, editsKey],
   );
+  const changed = edits.key === editsKey ? edits.swaps : {};
+
+  const mapKey = [folder, map, archive].join("\u0000");
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  const open = openFor === mapKey;
+  const own = scenery ? ownKinds(scenery) : new Set<string>();
+  const asked = scenery ? askedKinds(scenery) : new Set<string>();
+  // Without a game the only choice is between TA's own and nothing.
+  const kinds = (scenery?.kinds ?? []).filter(
+    (kind) => !noGame || own.has(kind.name),
+  );
+  // A kind the author has changed stays in sight.
+  const first = kinds.filter(
+    (kind) => asked.has(kind.name) || Object.hasOwn(changed, kind.name),
+  );
+  const listed = open ? kinds : first;
+  const settled = gameRead || noGame || listed.length === 0;
+
   const change = (kind: string, more: Partial<Swap>) =>
     setEdits((held) => ({
       key: editsKey,
@@ -111,11 +138,11 @@ export function TaSceneryFields({
     }));
 
   const placed = useMemo(() => {
-    if (!scenery || !(gameRead || noGame)) return null;
+    if (!scenery || !settled) return null;
     if (!noGame) return placeScenery(scenery, swaps);
     const own = Object.entries(swaps).filter(([, swap]) => swap.to === "own");
     return placeScenery(scenery, Object.fromEntries(own));
-  }, [scenery, gameRead, noGame, swaps]);
+  }, [scenery, settled, noGame, swaps]);
   useEffect(() => {
     onChange(placed);
     return () => onChange(null);
@@ -156,10 +183,8 @@ export function TaSceneryFields({
       </p>
     );
   }
-  const own = scenery ? ownKinds(scenery) : new Set<string>();
   // Without a game nothing is lost where TA's own scenery can be made.
-  const allOwn =
-    own.size > 0 && scenery?.kinds.every((kind) => own.has(kind.name));
+  const allOwn = own.size > 0 && asked.size === 0;
   const without = allOwn ? null : unread ? (
     <p role="alert" className="text-sm text-destructive">
       <Trans>
@@ -179,17 +204,16 @@ export function TaSceneryFields({
     )
   );
   if (without && own.size === 0) return without;
-  if (!scenery || !(gameRead || noGame)) {
-    return (
-      <p
-        role="status"
-        className="flex items-center gap-2 text-sm text-muted-foreground"
-      >
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        <Trans>Reading the map's trees and rocks…</Trans>
-      </p>
-    );
-  }
+  const reading = (
+    <p
+      role="status"
+      className="flex items-center gap-2 text-sm text-muted-foreground"
+    >
+      <Loader2 className="size-4 animate-spin" aria-hidden />
+      <Trans>Reading the map's trees and rocks…</Trans>
+    </p>
+  );
+  if (!scenery) return reading;
   if (scenery.kinds.length === 0 && scenery.dropped === 0) return null;
   const needsGame = placed?.features.some(
     (feature) => !placed.models.includes(feature.name),
@@ -201,22 +225,45 @@ export function TaSceneryFields({
         <Trans>Trees and rocks</Trans>
       </legend>
       {without}
-      {!noGame && (
-        <OptionSelect
-          ariaLabel={t`Features from`}
-          value={game.gameName}
-          onValueChange={game.chooseGame}
-          options={game.games.map((g) => ({ value: g.name, label: g.name }))}
-          disabled={disabled}
-        />
+      {first.length < kinds.length && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm">
+            {first.length === 0 ? (
+              <Trans>The map keeps its own trees and rocks.</Trans>
+            ) : (
+              <Trans>The map keeps the other kinds as they are.</Trans>
+            )}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setOpenFor(open ? null : mapKey)}
+          >
+            {open ? <Trans>Done</Trans> : <Trans>Change</Trans>}
+          </Button>
+        </div>
       )}
-      <p role="status" className="text-xs text-muted-foreground">
-        {needsGame ? (
+      {!settled && reading}
+      {settled && listed.length > 0 && !noGame && (
+        <Label className="gap-3">
+          <span className="shrink-0">
+            <Trans>Features from</Trans>
+          </span>
+          <OptionSelect
+            value={game.gameName}
+            onValueChange={game.chooseGame}
+            options={game.games.map((g) => ({ value: g.name, label: g.name }))}
+            disabled={disabled}
+            className="min-w-0 flex-1 font-normal"
+          />
+        </Label>
+      )}
+      {needsGame && (
+        <p role="status" className="text-xs text-muted-foreground">
           <Trans>The map will need {gameName} to show these features.</Trans>
-        ) : (
-          <Trans>Choose what replaces each kind.</Trans>
-        )}
-      </p>
+        </p>
+      )}
       {scenery.dropped > 0 && (
         <p className="text-xs text-muted-foreground">
           {plural(scenery.dropped, {
@@ -225,8 +272,7 @@ export function TaSceneryFields({
           })}
         </p>
       )}
-      {scenery.kinds.map((kind) => {
-        if (noGame && !own.has(kind.name)) return null;
+      {(settled ? listed : []).map((kind) => {
         const swap = swaps[kind.name];
         const name = names.get(kind.name) ?? kind.name;
         const count = kind.count.toLocaleString();
@@ -237,6 +283,15 @@ export function TaSceneryFields({
           >
             <legend className="sr-only">{name}</legend>
             <div className="flex items-end gap-3">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded bg-neutral-500 p-0.5">
+                {kind.picture && (
+                  <img
+                    src={kind.picture}
+                    alt=""
+                    className="max-h-full max-w-full"
+                  />
+                )}
+              </span>
               <span className="min-w-0 flex-1 pb-2 text-sm">
                 {name} <span className="text-muted-foreground">({count})</span>
               </span>

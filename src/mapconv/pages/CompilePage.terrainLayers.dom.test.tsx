@@ -31,7 +31,11 @@ const m = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("./components/PublishButton", () => ({ PublishButton: () => null }));
+vi.mock("./components/PublishButton", () => ({
+  PublishItem: () => null,
+  PublishPopover: () => null,
+  PublishStatus: () => null,
+}));
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("@picoframe/frame", async () => {
   const { useState } = await import("react");

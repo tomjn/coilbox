@@ -12,8 +12,25 @@ import {
 } from "@/components/ui/tooltip";
 
 /** A button's name, still read by a screen reader where only the icon shows. */
-export function BarLabel({ children }: { children: ReactNode }) {
-  return <span className="sr-only @7xl:not-sr-only">{children}</span>;
+export function BarLabel({
+  keep = false,
+  children,
+}: {
+  /** One of the bar's main actions, the last to lose its name. */
+  keep?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={
+        keep
+          ? "sr-only @3xl:not-sr-only @3xl:whitespace-nowrap"
+          : "sr-only @4xl:not-sr-only @4xl:whitespace-nowrap"
+      }
+    >
+      {children}
+    </span>
+  );
 }
 
 export function BarTip({

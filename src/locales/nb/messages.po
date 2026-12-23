@@ -1047,11 +1047,6 @@ msgstr "{0, plural, one {# forhåndsinnstilling lagt til. Last den fra Enspiller
 msgid "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 msgstr "{0, plural, one {# problem i `home`} other {# problemer i `home`}}"
 
-#. placeholder {0}: problems.length
-#: src/mapconv/pages/components/ProblemsButton.tsx
-msgid "{0, plural, one {# problem} other {# problems}}"
-msgstr ""
-
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -16687,6 +16682,7 @@ msgstr "Sjanse for å sette fyr på statiske kartobjekter ved treff."
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #, fuzzy
 msgid "Change"
 msgstr "Endre"
@@ -17559,10 +17555,6 @@ msgstr "Velg spillmappen det skal eksporteres til"
 #, fuzzy
 msgid "Choose video"
 msgstr "Velg video"
-
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "Choose what replaces each kind."
-msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -22744,6 +22736,7 @@ msgstr "Dominerende"
 #: src/downloads/pages/components/RapidBrowser.tsx
 #: src/i18n/frameStrings.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
+#: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
 #: src/scenario/pages/components/ScenarioMapBars.tsx
@@ -41424,6 +41417,10 @@ msgstr "pakke {rapidPackage} via {rapidTag}"
 msgid "Package format"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Package options"
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Package tweak project"
@@ -55703,6 +55700,14 @@ msgstr "Kartet er ikke tegnet ennå."
 #, fuzzy
 msgid "The map is not installed."
 msgstr "Kartet er ikke installert."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map keeps its own trees and rocks."
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map keeps the other kinds as they are."
+msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
