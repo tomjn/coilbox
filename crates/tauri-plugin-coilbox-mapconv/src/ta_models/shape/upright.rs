@@ -19,6 +19,13 @@ const THIN: f32 = 0.12;
 /// What is less than one part in this many of its width is a mast or a horn.
 const MAST: usize = 8;
 
+/// The same for a tall building that ends in two of them side by side, for at least
+/// one part in [`FORK`] of its height. Closing the back from the tips of those to
+/// the foot would hang a sheet from them, so each has a back of its own.
+/// TA has one, with two in 7 of 100 rows. The next tall building has them in 4.
+const HORN: usize = 5;
+const FORK: usize = 16;
+
 pub struct Upright {
     width: usize,
     height: usize,
@@ -30,18 +37,36 @@ pub struct Upright {
     south: Vec<f32>,
     north: Vec<f32>,
     tall: f32,
+    forked: bool,
 }
 
 impl Upright {
     /// The thing in `mask`, at most `most` tall.
     pub fn of(mask: &Mask, most: f32) -> Self {
+        Self::made(mask, most, false)
+    }
+
+    /// The same for a building, which can have [`HORN`]s.
+    pub fn building(mask: &Mask, most: f32) -> Self {
+        Self::made(mask, most, true)
+    }
+
+    fn made(mask: &Mask, most: f32, building: bool) -> Self {
         let feet: Vec<Option<f32>> = (0..mask.width)
             .map(|x| Some(mask.column(x)?.1 as f32 + 1.0))
             .collect();
         let foot = feet.iter().flatten().copied().fold(0.0, f32::max);
         let wide = feet.iter().flatten().count() as f32;
         // The top of each column, but for a mast or a horn that sticks up.
-        let mast = (wide as usize / MAST).max(1);
+        let wider = |part: usize| (wide as usize / part).max(1);
+        let forks = (0..mask.height).filter(|&y| {
+            let runs = mask.runs(y).into_iter().map(|(from, to)| to - from);
+            let runs: Vec<usize> = runs.filter(|&run| run >= wider(MAST)).collect();
+            runs.len() > 1 && runs.iter().all(|&run| run < wider(HORN))
+        });
+        let rows = (0..mask.height).filter(|&y| !mask.runs(y).is_empty());
+        let forked = building && most > wide && forks.count() * FORK >= rows.count();
+        let mast = wider(if forked { HORN } else { MAST });
         let mut tops: Vec<Option<f32>> = vec![None; mask.width];
         for y in 0..mask.height {
             for (from, to) in mask.runs(y) {
@@ -81,6 +106,7 @@ impl Upright {
             south,
             north,
             tall,
+            forked,
         }
     }
 
@@ -94,7 +120,13 @@ impl Upright {
             .max(back);
         let thick = BEVEL * between(&self.inside, self.width, self.height, [x, y]);
         let middle = (front + back) / 2.0;
-        let half = ((front - back) / 2.0).max(1.0).min(thick);
+        // A horn is as thick as it is wide.
+        let least = if self.forked && back >= self.tall {
+            thick
+        } else {
+            1.0
+        };
+        let half = ((front - back) / 2.0).max(least).min(thick);
         ((middle + half).max(0.0), (middle - half).max(0.0))
     }
 }
@@ -164,4 +196,32 @@ fn hull(feet: &[Option<f32>]) -> Vec<f32> {
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_horn_beside_another_has_its_own_back() {
+        // A body 100 wide, with parts 16 wide that stick up from it.
+        let of = |horns: &[usize]| {
+            let drawn = (0..100 * 200).map(|at| {
+                let (x, y) = (at % 100, at / 100);
+                y >= 90 || horns.iter().any(|&from| (from..from + 16).contains(&x))
+            });
+            Mask {
+                width: 100,
+                height: 200,
+                drawn: drawn.collect(),
+            }
+        };
+        let thick = |horns: &[usize]| {
+            let (front, back) = Upright::building(&of(horns), 150.0).through([18.0, 60.0]);
+            front - back
+        };
+        let (alone, beside) = (thick(&[10]), thick(&[10, 74]));
+        assert!(beside > 10.0 && beside <= 2.0 * BEVEL * 9.0, "{beside}");
+        assert!(alone > beside, "{alone} {beside}");
+    }
 }

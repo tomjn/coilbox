@@ -14,8 +14,10 @@ use coilbox_ta::Frame;
 
 use super::form::Form;
 
+mod dish;
 mod upright;
 
+pub use dish::Dish;
 use upright::Upright;
 
 /// How far TA's painted shadows fall to the east for each pixel of height. Its
@@ -25,8 +27,9 @@ const SHADOW_EAST: f32 = 0.4;
 /// How much lower than the thing itself the picture shows the shadow of its top,
 /// for each pixel of height: half the height, less the 0.28 that the shadow
 /// falls to the north. It gives most of TA's intact buildings the height that
-/// their files do, such as 209 for 200 and 290 for 280. Its ruins, whose files
-/// keep the height the building had, come out as low as they look.
+/// their files do, such as 209 for 200 and 290 for 280. The files give ruins up to
+/// twice what their shadows show, so those go by the shadow too, some of them by
+/// [`by_outline`].
 const SHADOW_BELOW: f32 = 0.22;
 const LOWEST_BUILDING: f32 = 15.0;
 
@@ -658,11 +661,28 @@ impl Picture<'_> {
     /// The side of a round thing that TA's camera does not see: at each of its
     /// `levels` the front's own edge and pixels, turned to the north.
     fn north_half(&self, mesh: &mut Mesh, mine: &Mask, levels: &[Level]) {
-        const ROUND: usize = 16;
+        self.hidden(mesh, mine, mine, levels, None);
+    }
+
+    /// The same for something that any of `over` can hide from the camera. One with
+    /// a `plain` pixel is made all the way round, and has that pixel where its own
+    /// picture `mine` has nothing near to show.
+    fn hidden(
+        &self,
+        mesh: &mut Mesh,
+        mine: &Mask,
+        over: &Mask,
+        levels: &[Level],
+        plain: Option<[f32; 2]>,
+    ) {
+        const HALF: usize = 16;
+        let round = HALF * if plain.is_some() { 2 } else { 1 };
         /// How wide the rings are. A face that cannot be used, such as one past a
         /// notch in the outline, is taken from the next. Each has another behind
         /// it, so that no gap between two can be seen through.
         const RINGS: &[f32] = &[1.0, 0.92, 0.8, 0.6, 0.4];
+        /// How many pixels away its own picture can still be taken from.
+        const FAR: usize = 12;
         let inner = mine.inner();
         let step = levels.len().div_ceil(CELLS).max(1);
         let last = levels.len() - 1;
@@ -672,13 +692,13 @@ impl Picture<'_> {
             .map(|n| &levels[n])
             .collect();
         let from = mesh.corners.len() as u32;
-        let front = self.nearness(mesh, mine);
+        let front = self.nearness(mesh, over);
         // The least height of the front at and around a place on the picture.
         let before = |[x, y]: [f32; 2]| {
             (-1..=1)
                 .flat_map(|down| (-1..=1).map(move |across| (across, down)))
                 .map(|(across, down)| (x.floor() as i32 + across, y.floor() as i32 + down))
-                .filter(|&(x, y)| mine.get(x, y))
+                .filter(|&(x, y)| over.get(x, y))
                 .map(|(x, y)| {
                     let near = front[y as usize * mine.width + x as usize];
                     (near - (y as f32 + 0.5 - self.anchor[1])) / 2.5
@@ -689,18 +709,27 @@ impl Picture<'_> {
             .iter()
             .flat_map(|ring| rows.iter().map(move |level| (ring, level)))
         {
-            for n in 0..=ROUND {
-                let (sin, cos) = (std::f32::consts::PI * n as f32 / ROUND as f32).sin_cos();
+            for n in 0..=round {
+                let (sin, cos) = (std::f32::consts::PI * n as f32 / HALF as f32).sin_cos();
                 let (sin, x) = (ring * sin, level.middle + ring * level.half * cos);
                 let foot = self.anchor[1] - level.height / 2.0;
-                let at = mine.at([x, foot + level.south * sin]);
+                let at = mine.at([x, foot + level.south * if n <= HALF { sin } else { -sin }]);
                 let to = inner[at].unwrap_or(at);
+                let on = [to % mine.width, to / mine.width].map(|at| at as f32 + 0.5);
+                let far = (at % mine.width)
+                    .abs_diff(to % mine.width)
+                    .max((at / mine.width).abs_diff(to / mine.width));
+                let on = plain.filter(|_| far > FAR).unwrap_or(on);
                 // No further than the picture shows in that column.
                 let column = (x.max(0.0) as usize).min(mine.width - 1);
-                let top = mine
+                let top = over
                     .column(column)
                     .map_or(foot, |(top, _)| top as f32 + 0.5);
-                let y = (foot - level.north * sin).max(top).min(foot);
+                let y = if n <= HALF {
+                    (foot - level.north * sin).max(top).min(foot)
+                } else {
+                    foot - level.south * sin
+                };
                 // Just behind the front, which then hides it. The top edge meets it.
                 let height = if level.height == levels[last].height {
                     level.height
@@ -708,30 +737,44 @@ impl Picture<'_> {
                     level.height.min(before([x, y]) - 1.0).max(0.0)
                 };
                 mesh.corners.push(Corner {
-                    on: [to % mine.width, to / mine.width].map(|at| at as f32 + 0.5),
+                    on,
                     ..self.place([x, y], height)
                 });
             }
         }
-        let wide = ROUND as u32 + 1;
+        let wide = round as u32 + 1;
         let whole = rows.len() as u32 * wide;
         let faces = (0..rows.len() as u32 - 1)
-            .flat_map(|row| (0..ROUND as u32).map(move |n| from + row * wide + n))
+            .flat_map(|row| (0..round as u32).map(move |n| from + row * wide + n))
             .flat_map(|a| [[a, a + 1, a + wide + 1], [a, a + wide + 1, a + wide]]);
         for face in faces {
             let usable = (0..RINGS.len() as u32)
                 .map(|ring| face.map(|n| n + ring * whole))
                 .filter(|&face| {
                     let on = face.map(|n| mesh.corners[n as usize].on);
-                    let seen = self.seen(mesh, face, mine);
-                    mine.clear_in(on) == 0
+                    let seen = self.seen(mesh, face, over);
+                    (plain.is_some() || mine.clear_in(on) == 0)
                         && seen
                             .into_iter()
-                            .all(|(at, near)| mine.drawn[at] && near < front[at])
+                            .all(|(at, near)| over.drawn[at] && near < front[at])
                 })
                 .take(2);
             let usable: Vec<[u32; 3]> = usable.collect();
-            mesh.indices.extend(usable.into_iter().flatten());
+            for face in usable {
+                let corners = face.map(|n| mesh.corners[n as usize]);
+                match plain {
+                    Some(on)
+                        if corners.iter().any(|corner| corner.on == on)
+                            || mine.clear_in(corners.map(|corner| corner.on)) > 0 =>
+                    {
+                        let next = mesh.corners.len() as u32;
+                        mesh.corners
+                            .extend(corners.map(|corner| Corner { on, ..corner }));
+                        mesh.indices.extend([next, next + 1, next + 2]);
+                    }
+                    _ => mesh.indices.extend(face),
+                }
+            }
         }
     }
 
@@ -1298,6 +1341,43 @@ fn by_shadow(
         .unwrap_or(usual)
 }
 
+/// How tall the picture is, going by where its top third would have to be for its
+/// outline to fall on the painted shadow, or `None` where it never does. TA's
+/// shadow leaves out what the picture covers, so its own top can be the shadow of
+/// something low.
+fn by_outline(picture: &Picture, shadow: &Frame, most: f32) -> Option<f32> {
+    let mask = picture.mask;
+    let rows = || (0..mask.height).filter(|&y| !mask.runs(y).is_empty());
+    let (first, last) = (rows().next()?, rows().next_back()?);
+    let end = first + (last + 1 - first) / 3;
+    let (mut best, mut found) = (0.0, None);
+    for tall in (10..=most as i32).step_by(5) {
+        let tall = tall as f32;
+        let [east, down] = [SHADOW_EAST, SHADOW_BELOW].map(|part| (part * tall).round() as i32);
+        let (mut cast, mut painted) = (0.0f32, 0.0f32);
+        for at in (first * mask.width..end * mask.width).filter(|&at| mask.drawn[at]) {
+            let x = (at % mask.width) as i32 + east;
+            let y = (at / mask.width) as i32 + down;
+            if mask.get(x, y) {
+                continue;
+            }
+            cast += 1.0;
+            let x = x - picture.anchor[0] as i32 + shadow.anchor.0;
+            let y = y - picture.anchor[1] as i32 + shadow.anchor.1;
+            let on = x >= 0 && y >= 0 && x < shadow.width as i32 && y < shadow.height as i32;
+            if on && shadow.pixels[y as usize * shadow.width + x as usize].is_some() {
+                painted += 1.0;
+            }
+        }
+        // As much of the shadow as can be, with little of it where TA has none.
+        let fits = painted / cast.max(1.0) * painted.sqrt();
+        if painted * 2.0 >= cast && fits > best {
+            (best, found) = (fits, Some(tall));
+        }
+    }
+    found
+}
+
 /// The shape of `form` with `frame` laid on it, for something `height` tall in
 /// TA whose painted shadow is `shadow`. Nothing for a frame with no pixels.
 pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> Mesh {
@@ -1401,7 +1481,12 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
                 Some(shadow) if form == Form::Block => {
                     let below = anchor[1] - shadow.anchor.1 as f32;
                     let most = (2.0 * anchor[1]).max(LOWEST_BUILDING);
-                    (below / SHADOW_BELOW).clamp(LOWEST_BUILDING, most)
+                    let tall = (below / SHADOW_BELOW).clamp(LOWEST_BUILDING, most);
+                    if tall * 2.0 < height {
+                        by_outline(&picture, shadow, most).map_or(tall, |own| own.max(tall))
+                    } else {
+                        tall
+                    }
                 }
                 _ => height,
             };
@@ -1457,7 +1542,10 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
                     Form::Tower | Form::Stalagmite => height.max(round),
                     _ => height,
                 };
-                let solid = Upright::of(&whole, height);
+                let solid = match form {
+                    Form::Block => Upright::building(&whole, height),
+                    _ => Upright::of(&whole, height),
+                };
                 picture.wrap(&mut mesh, &mine, Back::Standing, CELLS, &|on| {
                     solid.through(on)
                 });
@@ -1504,6 +1592,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             });
         }
         Form::Rails => rails(&picture, &mut mesh),
+        Form::Dish(dish) => dish.mesh(&picture, &mut mesh),
     }
     mesh.trimmed()
 }
@@ -1685,7 +1774,15 @@ mod tests {
     fn tas_camera_sees_the_picture_and_nothing_else() {
         let pictures = FORMS.map(|form| (form, odd(), [30.0, 70.0]));
         let spire = (Form::Tower, spire(), [40.0, 90.0]);
-        for (form, frame, anchor) in pictures.into_iter().chain([spire]) {
+        let dishes = dish::DISHES.map(|dish| {
+            let picture = frame(dish.size(), (50, 100), |x, y| {
+                let [along, away] = dish.along([x, y]);
+                let stand = (x - 50.0).abs() < 38.0 && y > 85.0 && y < 135.0;
+                dish.out([x, y]) < 1.0 || (along > 0.0 && away < 1.5) || stand
+            });
+            (Form::Dish(dish), picture, [50.0, 100.0])
+        });
+        for (form, frame, anchor) in pictures.into_iter().chain([spire]).chain(dishes) {
             let mesh = mesh(form, &frame, None, 60.0);
             assert!(!mesh.indices.is_empty(), "{form:?}");
             assert!(mesh.corners.iter().all(|c| c.at[1] >= 0.0), "{form:?}");
@@ -1855,6 +1952,20 @@ mod tests {
             gaps += row[first..=last].iter().filter(|&&on| !on).count();
         }
         assert!(gaps * 100 < seen, "{gaps} of {seen}");
+    }
+
+    #[test]
+    fn a_ruin_whose_shadow_starts_with_something_low_is_as_tall_as_its_outline_says() {
+        let ruin = |x: f32, y: f32| x < 40.0 && y > 0.0 && y < 80.0;
+        // TA's shadow of one 100 tall, without what the picture covers. A speck
+        // beside it is as high on the picture as the ruin's own top.
+        let speck = |x: f32, y: f32| x > 46.0 && x < 49.0 && y < 3.0;
+        let picture = frame((60, 90), (20, 65), ruin);
+        let shadow = frame((100, 110), (20, 65), |x, y| {
+            (ruin(x - 40.0, y - 22.0) && !ruin(x, y)) || speck(x, y)
+        });
+        let made = tall(&mesh(Form::Block, &picture, Some(&shadow), 300.0));
+        assert!((made - 100.0).abs() < 10.0, "{made}");
     }
 
     #[test]

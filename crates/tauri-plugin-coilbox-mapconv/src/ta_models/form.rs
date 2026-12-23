@@ -1,9 +1,11 @@
 //! What kind of shape each of Total Annihilation's scenery pictures is laid on
 //! (#6496). It goes by the definition's `category`, which is what TA's own
-//! files sort their scenery by, and never by a feature's name.
+//! files sort their scenery by, and never by a feature's name. Only the metal
+//! world's radar dishes are known by their pictures.
 
 use coilbox_ta::Frame;
 
+use super::shape::Dish;
 use crate::ta_catalogue::upright;
 use crate::ta_place::FeatureDef;
 
@@ -36,6 +38,8 @@ pub enum Form {
     Tubes,
     /// A raised track.
     Rails,
+    /// A radar dish on a stand.
+    Dish(Dish),
 }
 
 /// Things TA paints on the ground and nothing can touch.
@@ -56,6 +60,9 @@ pub fn is_decal(def: &FeatureDef) -> bool {
 
 /// The shape for `picture`, the first of the feature's.
 pub fn form(def: &FeatureDef, picture: &Frame) -> Form {
+    if let Some(dish) = Dish::of(def, picture) {
+        return Form::Dish(dish);
+    }
     let upright = upright(picture);
     let solid = if def.height <= 10 {
         Form::Walls
