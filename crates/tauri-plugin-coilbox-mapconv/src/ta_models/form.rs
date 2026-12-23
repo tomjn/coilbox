@@ -5,6 +5,7 @@
 
 use coilbox_ta::Frame;
 
+use super::shape::tree;
 use super::shape::Dish;
 use crate::ta_catalogue::upright;
 use crate::ta_place::FeatureDef;
@@ -38,14 +39,35 @@ pub enum Form {
     Tubes,
     /// A raised track.
     Rails,
+    /// Boulders as tall as TA: Kingdoms says, which is true for small ones too.
+    Rocks,
+    /// Crossed cards, as tall as TA: Kingdoms says: a poplar or a bare pole.
+    Slim,
+    /// Crossed cards that stand at the anchor, with what the picture shows in
+    /// front of that flat on the ground, such as roots.
+    Rooted,
+    /// A round head of leaves on a trunk.
+    Leafy,
+    /// Branches or palm leaves that go out from the top of a trunk.
+    Crown,
+    /// Something round that TA: Kingdoms drew from above, such as a fir.
+    Cone,
+    /// Solid things that stand up, such as a ring of stones.
+    Stones,
     /// A radar dish on a stand.
     Dish(Dish),
 }
 
-/// Things TA paints on the ground and nothing can touch.
+/// Things TA paints on the ground and nothing can touch. TA: Kingdoms files the
+/// twigs that a tree leaves with its trees.
 fn is_paint(def: &FeatureDef) -> bool {
-    let category = def.category.to_ascii_lowercase();
-    !def.blocking && matches!(category.as_str(), "scars" | "smudges" | "holes")
+    let twigs = def.height == 0 && def.indestructible;
+    !def.blocking
+        && match def.category.to_ascii_lowercase().as_str() {
+            "scars" | "smudges" | "holes" => true,
+            "trees" => twigs,
+            _ => false,
+        }
 }
 
 /// Whether the ground's own texture can hold the picture where a map has it.
@@ -92,5 +114,18 @@ pub fn form(def: &FeatureDef, picture: &Frame) -> Form {
         _ if upright => Form::Tree,
         _ if def.height <= 10 => Form::Boulders,
         _ => Form::Tower,
+    }
+}
+
+/// The shape for a TA: Kingdoms feature, whose heights are true. Its `trees` are
+/// also the heaps of twigs that they leave.
+pub fn kingdoms_form(def: &FeatureDef, picture: &Frame) -> Form {
+    if !def.blocking && def.height <= 1 {
+        return Form::Hug;
+    }
+    match def.category.to_ascii_lowercase().as_str() {
+        "trees" => tree(picture),
+        "rocks" => Form::Rocks,
+        _ => Form::Stones,
     }
 }

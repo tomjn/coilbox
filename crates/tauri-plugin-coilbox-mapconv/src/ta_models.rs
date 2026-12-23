@@ -10,7 +10,7 @@ use std::path::Path;
 
 use coilbox_3do::Texture;
 use coilbox_3do_convert::{pack, palette_tiles, tile_names, to_s3o_with, Rect, Rects, Tile};
-use coilbox_ta::{Files, Frame, Gaf, Game, Ground, Map, Palette};
+use coilbox_ta::{Files, Frame, Gaf, Game, Map, Palette};
 use coilbox_tdf::Node;
 use image::{Rgba, RgbaImage};
 
@@ -31,7 +31,7 @@ mod drawn;
 #[cfg(test)]
 mod shown;
 
-use form::{form, is_decal, is_mark, Form};
+use form::{form, is_decal, is_mark, kingdoms_form, Form};
 use pictures::Drawing;
 
 /// What the names of the features, models and textures start with, so that none
@@ -87,17 +87,16 @@ fn safe_name(name: &str, taken: &HashSet<String>) -> String {
 }
 
 /// Whether coilbox makes `def` from TA's own files: its model, or its picture.
-/// TA: Kingdoms has pictures of another kind, which are not tried yet.
-fn is_own(def: &FeatureDef, map: &Map) -> bool {
-    let drawn = matches!(map.ground, Ground::Tiles(_)) && !def.seqname.is_empty();
-    !def.is_resource() && (!def.object.is_empty() || (drawn && !def.filename.is_empty()))
+fn is_own(def: &FeatureDef) -> bool {
+    let drawn = !def.seqname.is_empty() && !def.filename.is_empty();
+    !def.is_resource() && (!def.object.is_empty() || drawn)
 }
 
 /// The name in the new map of each feature of `map` that TA has a model or a
 /// picture of, and of each that one of those turns into, by its name in TA in
 /// lower case.
 pub fn names(map: &Map, defs: &HashMap<String, FeatureDef>) -> BTreeMap<String, String> {
-    let own = |name: &String| defs.get(name).is_some_and(|def| is_own(def, map));
+    let own = |name: &String| defs.get(name).is_some_and(is_own);
     let placed: BTreeSet<String> = map
         .feature_names
         .iter()
@@ -249,10 +248,11 @@ fn sheet(tiles: &[Tile]) -> Result<(RgbaImage, Rects), String> {
 /// Adds to `arts` the picture of each feature in `wanted`, which are [`names`]
 /// of `map`, that TA paints on the ground, such as a scar. Compile stamps it on
 /// the ground's own texture, which shows the very pixels TA does. Answers the
-/// mark each leaves at its place.
+/// mark each leaves at its place. `world` is the map's, as [`colours`] has it.
 pub fn marks(
     files: &Files,
     map: &Map,
+    world: &str,
     defs: &HashMap<String, FeatureDef>,
     wanted: &[String],
     arts: &mut Arts,
@@ -264,7 +264,7 @@ pub fn marks(
     if painted.is_empty() {
         return BTreeMap::new();
     }
-    let Some((palette, blend)) = colours(files, "") else {
+    let Some((palette, blend)) = colours(files, world) else {
         return BTreeMap::new();
     };
     let described = describe(files, defs, painted.iter().map(|(name, _)| name.as_str()));
@@ -634,7 +634,10 @@ fn write_pictures(
             looks.insert(one.name, look);
             continue;
         }
-        let form = form(def, first);
+        let form = match files.install.game() {
+            Game::TotalAnnihilation => form(def, first),
+            Game::Kingdoms => kingdoms_form(def, first),
+        };
         let frames: Vec<Frame> = if def.animating {
             one.look.picture.iter().flatten().cloned().collect()
         } else {

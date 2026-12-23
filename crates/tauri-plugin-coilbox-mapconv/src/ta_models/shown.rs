@@ -11,7 +11,7 @@ use coilbox_ta::{Files, Frame, Map, Palette};
 use image::{imageops, Rgb, RgbImage, RgbaImage};
 
 use super::*;
-use crate::ta_catalogue::{same_pictures, survey, Survey};
+use crate::ta_catalogue::{same_pictures, survey, Described, Survey};
 use crate::ta_import::{open, tests::tnt};
 use crate::ta_place::feature_defs;
 
@@ -206,6 +206,7 @@ fn a_map(names: Vec<String>) -> Map {
 fn made(
     out: &Path,
     files: &Files,
+    world: &str,
     defs: &HashMap<String, FeatureDef>,
     names: &[String],
 ) -> HashMap<String, (Model, usize)> {
@@ -215,7 +216,8 @@ fn made(
         let map = a_map(names.to_vec());
         let owns = super::names(&map, defs);
         let wanted: Vec<String> = names.iter().map(|name| owns[name].clone()).collect();
-        let unread = write(&project, files, &map, "", defs, &wanted, &BTreeMap::new()).unwrap();
+        let none = BTreeMap::new();
+        let unread = write(&project, files, &map, world, defs, &wanted, &none).unwrap();
         assert_eq!(unread, Vec::<String>::new());
         let (features, errors) = crate::custom_features::definitions(&project);
         assert_eq!(errors, Vec::<String>::new());
@@ -236,50 +238,77 @@ fn made(
 #[ignore = "needs COILBOX_TA_INSTALL, a game folder, and COILBOX_TA_CATALOGUE_OUT, a folder to write to"]
 fn every_picture_of_a_real_install_is_drawn_as_ta_draws_it() {
     let game = PathBuf::from(std::env::var("COILBOX_TA_INSTALL").unwrap());
-    let only = std::env::var("COILBOX_TA_WORLD").ok();
-    let out = crate::ta_catalogue::sheets::out_folder();
-    let Survey {
-        features, worlds, ..
-    } = survey(&game).unwrap();
+    let Survey { features, .. } = survey(&game).unwrap();
+    let firsts = same_pictures(&features);
+    // Each picture once, where it is used most.
+    let mut worlds: BTreeMap<String, Vec<Described>> = BTreeMap::new();
+    for (at, used) in features.iter().enumerate() {
+        if firsts[at] == Some(at) {
+            let here = worlds.entry(used.main_world().to_string()).or_default();
+            here.push(used.feature.clone());
+        }
+    }
+    draw_all(&game, worlds);
+}
+
+/// Every picture the game defines, as a map of the kingdom it is for has it.
+/// The demo has few maps, and a full install's place more of them.
+#[test]
+#[ignore = "needs COILBOX_TAK_INSTALL, a TA: Kingdoms folder, and COILBOX_TA_CATALOGUE_OUT, a folder to write to"]
+fn every_picture_of_a_real_kingdoms_install_is_drawn_as_ta_draws_it() {
+    let game = PathBuf::from(std::env::var("COILBOX_TAK_INSTALL").unwrap());
     let install = open(&game).unwrap();
     let files = Files {
         install: &install,
         mission: None,
     };
     let defs = feature_defs(&files).unwrap();
-    let (palette, _) = colours(&files, "").unwrap();
-    let firsts = same_pictures(&features);
+    let mut names: Vec<&str> = defs.keys().map(String::as_str).collect();
+    names.sort_unstable();
+    let mut worlds: BTreeMap<String, Vec<Described>> = BTreeMap::new();
+    for one in describe(&files, &defs, names) {
+        if one.picture().is_some() {
+            let world = one.def.world.to_ascii_lowercase();
+            worlds.entry(world).or_default().push(one);
+        }
+    }
+    draw_all(&game, worlds);
+}
+
+/// Makes and draws the pictures of each world, and checks that no pixel of any
+/// is lost, added or another colour from TA's camera.
+fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
+    let only = std::env::var("COILBOX_TA_WORLD").ok();
+    let out = crate::ta_catalogue::sheets::out_folder();
+    let install = open(game).unwrap();
+    let files = Files {
+        install: &install,
+        mission: None,
+    };
+    let defs = feature_defs(&files).unwrap();
 
     let (mut count, mut pixels, mut lost, mut extra, mut wrong) = (0, 0, 0, 0, 0);
     let mut played = 0;
     let mut most = (0, String::new());
-    for world in worlds.keys() {
+    for (world, here) in &worlds {
         if only.as_ref().is_some_and(|only| only != world) {
             continue;
         }
-        // Each picture once, where it is used most.
-        let here: Vec<_> = features
+        let here: Vec<_> = here
             .iter()
-            .enumerate()
-            .filter(|(at, used)| {
-                firsts[*at] == Some(*at)
-                    && used.main_world() == world
-                    && !used.feature.def.is_resource()
-                    && used.feature.look.model.is_empty()
-            })
-            .map(|(_, used)| used)
+            .filter(|one| !one.def.is_resource() && one.look.model.is_empty())
             .collect();
         if here.is_empty() {
             continue;
         }
+        let (palette, _) = colours(&files, world).unwrap();
         let folder = out.join(world.replace(' ', "_"));
-        let names: Vec<String> = here.iter().map(|used| used.feature.name.clone()).collect();
-        let models = made(&folder, &files, &defs, &names);
+        let names: Vec<String> = here.iter().map(|one| one.name.clone()).collect();
+        let models = made(&folder, &files, world, &defs, &names);
         let mut sheets: HashMap<(usize, String), Sheets> = HashMap::new();
         let mut index = String::new();
         let mut pictures = Vec::new();
-        for used in here {
-            let feature = &used.feature;
+        for feature in here {
             let Some((model, number)) = models.get(&feature.name) else {
                 index += &format!("{}: a mark on the ground\n", feature.name);
                 continue;
@@ -336,7 +365,10 @@ fn every_picture_of_a_real_install_is_drawn_as_ta_draws_it() {
             }
             let triangles = faces(model).len();
             most = most.max((triangles, feature.name.clone()));
-            let form = form(&feature.def, frame);
+            let form = match install.game() {
+                Game::TotalAnnihilation => form(&feature.def, frame),
+                Game::Kingdoms => kingdoms_form(&feature.def, frame),
+            };
             let (tall, says) = (model.height, feature.def.height);
             index += &format!(
                 "{}: {form:?}, {tall:.0} tall, TA says {says}, {triangles} triangles, {off} pixels off\n",
