@@ -269,6 +269,23 @@ describe("NewProjectDrawer blank map", () => {
     await vi.waitFor(() => expect(createButton().disabled).toBe(false));
   });
 
+  it.each([
+    ["36", "38", false],
+    ["38", "38", true],
+    ["64", "22", false],
+    ["64", "24", true],
+  ])(
+    "says when Metal Factions cannot load the map: %s by %s",
+    async (width, height, says) => {
+      openBlank();
+      fireEvent.change(mapName(), { target: { value: "Big" } });
+      size("Width", width);
+      size("Height", height);
+      expect(!!screen.queryByText(/too large for Metal Factions/)).toBe(says);
+      await vi.waitFor(() => expect(createButton().disabled).toBe(false));
+    },
+  );
+
   it("makes the map and hands back its heightmap and ground height", async () => {
     const onCreated = openBlank();
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));
@@ -485,11 +502,12 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     screen.getByRole("radio", { name: "Crop, 6 by 2" });
   });
 
-  it("accepts a 40 by 40 map without a warning", async () => {
+  it("accepts a 40 by 40 map, and says Metal Factions cannot load it", async () => {
     openTa();
     fireEvent.click(await tile("Seven Islands"));
     fireEvent.change(mapName(), { target: { value: "Seven" } });
     expect(screen.queryByText(/may run out of memory/)).toBeNull();
+    screen.getByText(/too large for Metal Factions/);
     await vi.waitFor(() => expect(createButton().disabled).toBe(false));
   });
 
