@@ -24,6 +24,7 @@ use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark, SeaMarks};
 use crate::ta_models;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
+use crate::ta_shore::{Shore, SQUARE};
 use crate::ta_sky;
 use crate::ta_water::{self, Sea, Water};
 
@@ -505,13 +506,14 @@ pub fn import(
         .planet
         .as_deref()
         .is_some_and(|planet| planet.eq_ignore_ascii_case("metal"));
-    let mut sea = Sea::new(read_map.sea_level.min(255), ota.as_ref());
+    let sea_level = read_map.sea_level.min(255);
+    let mut sea = Sea::new(sea_level, ota.as_ref());
     at(Stage::Read, 1.0);
 
     let (texture, heightmap, metalmap, typemap, mark_pictures, painted, unread_models, folder) =
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
-            survey(&mut ground, &mut sea)?;
+            survey(&mut ground, &mut sea, sea_level)?;
             write_texture(&texture, &mut ground, &fitted, &sea, &|done| {
                 at(Stage::Ground, done)
             })?;
@@ -570,7 +572,7 @@ pub fn import(
         })?;
 
     let (units_across, units_down) = fitted.units();
-    let level = read_map.sea_level.min(255) as i32;
+    let level = sea_level as i32;
     let kingdoms = install.game() == Game::Kingdoms;
     Ok(Imported {
         kingdoms,
@@ -676,19 +678,57 @@ fn write_bar_lava(folder: &Path) -> Result<(), String> {
         .map_err(|e| format!("could not write mapconfig/lava.lua: {e}"))
 }
 
-/// Shows `sea` the art under water, a pixel in every 7 each way. TA's tiles are
-/// 32 across, so a step that divides them would see the same few pixels of each.
-fn survey(ground: &mut CorrectedGround, sea: &mut Sea) -> Result<(), String> {
+/// Shows `sea` the art under water, a pixel in every 7 each way, and raises the
+/// land that [`Shore`] finds under it. TA's tiles are 32 across, so a step that
+/// divides them would see the same few pixels of each.
+fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<(), String> {
     const STEP: usize = 7;
     let (width, height) = ground.size();
-    let mut row = vec![0; width * 3];
-    for z in (0..height).step_by(STEP) {
-        ground.rows(z..z + 1, &mut row).map_err(|e| e.to_string())?;
-        for (x, pixel) in row.as_chunks::<3>().0.iter().enumerate().step_by(STEP) {
-            sea.count(ground.height_at(x as f32, z as f32), *pixel);
+    let across = width / SQUARE;
+    let mut art = Vec::with_capacity(across * height / SQUARE);
+    let mut seen = Vec::new();
+    let mut band = Vec::new();
+    for top in (0..height).step_by(BAND as usize) {
+        let end = height.min(top + BAND as usize);
+        band.resize((end - top) * width * 3, 0);
+        ground
+            .rows(top..end, &mut band)
+            .map_err(|e| e.to_string())?;
+        let (pixels, _) = band.as_chunks::<3>();
+        for rows in pixels.chunks_exact(width * SQUARE) {
+            art.extend((0..across).map(|square| {
+                let mut sum = [0; 3];
+                for row in rows.chunks_exact(width) {
+                    for pixel in &row[square * SQUARE..][..SQUARE] {
+                        for (sum, &value) in sum.iter_mut().zip(pixel) {
+                            *sum += usize::from(value);
+                        }
+                    }
+                }
+                sum.map(|sum| (sum / (SQUARE * SQUARE)) as u8)
+            }));
+        }
+        for z in (top..end).filter(|z| z % STEP == 0) {
+            let row = &pixels[(z - top) * width..][..width];
+            let row = row.iter().enumerate().step_by(STEP);
+            seen.extend(row.map(|(x, &pixel)| (x, z, pixel)));
+        }
+    }
+    let shore = Shore {
+        level: level as f32,
+        columns: ground.samples().0,
+        heights: ground.heights().to_vec(),
+        art: &art,
+    };
+    let land = shore.land();
+    for (x, z, pixel) in seen {
+        if !land[z / SQUARE * across + x / SQUARE] {
+            sea.count(ground.height_at(x as f32, z as f32), pixel);
         }
     }
     sea.settle();
+    let raised = shore.raise(&land, sea);
+    ground.set_heights(raised);
     Ok(())
 }
 
