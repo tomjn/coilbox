@@ -16,9 +16,14 @@ import {
   type TaMap,
 } from "../../bindings";
 
-/** A map's name as a folder name can hold it. */
+/** A map's name as a folder name can hold it. The engine loads no path with
+ * two dots in a row. */
 export function folderName(name: string): string {
-  return name.replace(/[<>:"/\\|?*]/g, "").trim();
+  return name
+    .replace(/[<>:"/\\|?*]/g, "")
+    .replace(/\.{2,}/g, ".")
+    .trim()
+    .replace(/[. ]+$/, "");
 }
 
 /** The maps of the game folder, read again when it changes. */
