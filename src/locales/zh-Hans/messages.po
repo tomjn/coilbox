@@ -10843,6 +10843,10 @@ msgstr "关于空部件"
 msgid "About fetching download lists"
 msgstr ""
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "About fitting the map"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "About fixing UVs and normals"
@@ -21103,6 +21107,10 @@ msgstr "深红"
 msgid "Critical"
 msgstr "危急"
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Crop makes the map smaller. Anything on the ground it cuts off is lost, such as a start position, metal or trees."
+msgstr ""
+
 #. placeholder {0}: map.crop[0]
 #. placeholder {1}: map.crop[1]
 #: src/mapconv/pages/components/TaImport.tsx
@@ -23623,6 +23631,10 @@ msgstr "每个已设置的位允许护盾拦截 interceptedByShieldType 设置�
 #, fuzzy
 msgid "Each set bit lets this weapon intercept a weapon whose targetable has the matching bit set."
 msgstr "每个已设置的位允许此武器拦截 targetable 设置了对应位的武器。"
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Each side of a Recoil map must be a multiple of 1024 pixels, or 2 map size units, so this map has to change size."
+msgstr ""
 
 #: src/multiplayer/battles/createLobby.ts
 #, fuzzy
@@ -41427,6 +41439,10 @@ msgstr "打包中"
 msgid "Packs this project into `!bset` lines for the game's numbered tweak slots. Paste each line into the target lobby's chat, in order, for a server that answers to `!bset` (a SPADS-based autohost)."
 msgstr "将此项目打包成用于游戏编号调整槽位的 `!bset` 行。对于响应 `!bset` 的服务器（基于 SPADS 的自动主机），请按顺序将每一行粘贴到目标大厅房间的聊天中。"
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Pad makes the map larger by mirroring the ground at its edges. Nothing is lost, but the map gains ground the original never had."
+msgstr ""
+
 #. placeholder {0}: map.pad[0]
 #. placeholder {1}: map.pad[1]
 #: src/mapconv/pages/components/TaImport.tsx
@@ -55436,6 +55452,10 @@ msgstr "无法构建此地图的陆地。{landError}"
 #, fuzzy
 msgid "The land of this map could not be built. {terrainError}"
 msgstr "无法构建此地图的陆地。{terrainError}"
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
+msgstr ""
 
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy

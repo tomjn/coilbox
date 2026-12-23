@@ -10843,6 +10843,10 @@ msgstr "Про порожні елементи"
 msgid "About fetching download lists"
 msgstr ""
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "About fitting the map"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "About fixing UVs and normals"
@@ -21103,6 +21107,10 @@ msgstr "Багряний"
 msgid "Critical"
 msgstr "Критично"
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Crop makes the map smaller. Anything on the ground it cuts off is lost, such as a start position, metal or trees."
+msgstr ""
+
 #. placeholder {0}: map.crop[0]
 #. placeholder {1}: map.crop[1]
 #: src/mapconv/pages/components/TaImport.tsx
@@ -23623,6 +23631,10 @@ msgstr "Кожен встановлений біт дозволяє щиту п�
 #, fuzzy
 msgid "Each set bit lets this weapon intercept a weapon whose targetable has the matching bit set."
 msgstr "Кожен встановлений біт дозволяє цій зброї перехоплювати зброю, у якої targetable має відповідний біт."
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Each side of a Recoil map must be a multiple of 1024 pixels, or 2 map size units, so this map has to change size."
+msgstr ""
 
 #: src/multiplayer/battles/createLobby.ts
 #, fuzzy
@@ -41427,6 +41439,10 @@ msgstr "Пакування"
 msgid "Packs this project into `!bset` lines for the game's numbered tweak slots. Paste each line into the target lobby's chat, in order, for a server that answers to `!bset` (a SPADS-based autohost)."
 msgstr "Пакує цей проєкт у рядки `!bset` для нумерованих слотів правок гри. Вставте кожен рядок у чат цільового лобі по черзі, для сервера, що відповідає на `!bset` (автохост на основі SPADS)."
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Pad makes the map larger by mirroring the ground at its edges. Nothing is lost, but the map gains ground the original never had."
+msgstr ""
+
 #. placeholder {0}: map.pad[0]
 #. placeholder {1}: map.pad[1]
 #: src/mapconv/pages/components/TaImport.tsx
@@ -55436,6 +55452,10 @@ msgstr "Не вдалося побудувати суходіл цієї мап�
 #, fuzzy
 msgid "The land of this map could not be built. {terrainError}"
 msgstr "Не вдалося побудувати суходіл цієї мапи. {terrainError}"
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
+msgstr ""
 
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy

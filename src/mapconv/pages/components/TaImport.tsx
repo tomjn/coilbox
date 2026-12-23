@@ -3,6 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Input } from "@picoframe/frame";
 import { Check, ImageOff, Loader2, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { HelpPopover } from "@/components/HelpPopover";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -82,13 +83,44 @@ export function TaFitField({
     { value: "pad", label: t`Pad, ${map.pad[0]} by ${map.pad[1]}` },
   ];
   return (
-    <fieldset disabled={disabled}>
-      <legend className="mb-2 text-sm font-medium leading-none">
-        <Trans>Fit</Trans>
-      </legend>
+    <div>
+      <div className="mb-1 flex items-center gap-1 text-sm font-medium leading-none">
+        <span>
+          <Trans>Fit</Trans>
+        </span>
+        <HelpPopover label={t`About fitting the map`}>
+          <p>
+            <Trans>
+              Each side of a Recoil map must be a multiple of 1024 pixels, or 2
+              map size units, so this map has to change size.
+            </Trans>
+          </p>
+          {map.crop && (
+            <p>
+              <Trans>
+                Crop makes the map smaller. Anything on the ground it cuts off
+                is lost, such as a start position, metal or trees.
+              </Trans>
+            </p>
+          )}
+          <p>
+            <Trans>
+              Pad makes the map larger by mirroring the ground at its edges.
+              Nothing is lost, but the map gains ground the original never had.
+            </Trans>
+          </p>
+          <p>
+            <Trans>
+              The last 32 pixels on the right and 128 at the bottom, which the
+              original game never showed, are not kept either way.
+            </Trans>
+          </p>
+        </HelpPopover>
+      </div>
       <RadioGroup
         value={value}
         onValueChange={(v) => onChange(v as TaFit)}
+        disabled={disabled}
         className="flex flex-wrap gap-4"
         aria-label={t`Fit`}
       >
@@ -99,7 +131,7 @@ export function TaFitField({
           </Label>
         ))}
       </RadioGroup>
-    </fieldset>
+    </div>
   );
 }
 

@@ -2,7 +2,6 @@ import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import { useGameUnits } from "@/content/useGameUnits";
 import { errorText } from "@/lib/helpers";
@@ -203,14 +202,13 @@ export function TaSceneryFields({
       </legend>
       {without}
       {!noGame && (
-        <Field label={t`Features from`}>
-          <OptionSelect
-            value={game.gameName}
-            onValueChange={game.chooseGame}
-            options={game.games.map((g) => ({ value: g.name, label: g.name }))}
-            disabled={disabled}
-          />
-        </Field>
+        <OptionSelect
+          ariaLabel={t`Features from`}
+          value={game.gameName}
+          onValueChange={game.chooseGame}
+          options={game.games.map((g) => ({ value: g.name, label: g.name }))}
+          disabled={disabled}
+        />
       )}
       <p role="status" className="text-xs text-muted-foreground">
         {needsGame ? (

@@ -503,6 +503,18 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     screen.getByRole("radio", { name: "Crop, 6 by 2" });
   });
 
+  it("explains Fit behind a help button", async () => {
+    openTa();
+    fireEvent.click(await tile("Coast to Coast"));
+    expect(screen.queryByText(/multiple of 1024 pixels/)).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "About fitting the map" }),
+    );
+    await screen.findByText(/multiple of 1024 pixels/);
+    screen.getByText(/^Crop makes the map smaller/);
+    screen.getByText(/^Pad makes the map larger/);
+  });
+
   it("accepts a 40 by 40 map, and says Metal Factions cannot load it", async () => {
     openTa();
     fireEvent.click(await tile("Seven Islands"));
