@@ -55,7 +55,8 @@ type Sky = Partial<
 >;
 
 /**
- * The sky of each of TA's worlds, by the `.ota`'s `planet` in lower case. The
+ * The sky of each of TA's worlds, by the `.ota`'s `planet` in lower case, and of
+ * each of the kingdoms in TA: Kingdoms, by its name. The
  * engine mixes the fog colour into the sky, half of it overhead and most of it
  * at the horizon, so a dark sky needs dark fog. It also draws thick cloud up to
  * about three times as bright as `cloudColor`, so smoke is set darker than it
@@ -177,17 +178,62 @@ const SKIES: Record<string, Sky> = {
     cloudDensity: "0.4",
     fogStart: "0.6",
   },
+
+  // The demo of TA: Kingdoms has no picture of a sky. So these go by the art of
+  // each kingdom's ground, rocks and plants. Their fog starts further away than TA's,
+  // because at 0.6 the ends of a wide map were still pale from above.
+  // Green fields and grey stone.
+  aramon: {
+    skyColor: "#3a72b8",
+    fogColor: "#a6b6b0",
+    cloudColor: "#d4d9d8",
+    cloudDensity: "0.45",
+    fogStart: "0.8",
+  },
+  // Dry brown earth, dark red rock and black thorns.
+  taros: {
+    skyColor: "#3a1a14",
+    fogColor: "#6a4c3a",
+    cloudColor: "#6e4838",
+    cloudDensity: "0.55",
+    fogStart: "0.8",
+    sunColor: "#ffbe90",
+  },
+  // A dark teal sea, pale sand and mauve rock.
+  veruna: {
+    skyColor: "#1e6e98",
+    fogColor: "#a4bcc2",
+    cloudColor: "#dcdadb",
+    cloudDensity: "0.4",
+    fogStart: "0.8",
+  },
+  // Golden sand and olive grass.
+  zhon: {
+    skyColor: "#5a8a80",
+    fogColor: "#c6b48a",
+    cloudColor: "#d8ccac",
+    cloudDensity: "0.4",
+    fogStart: "0.8",
+    sunColor: "#ffe6b4",
+  },
 };
+
+/** The engine's sky, with fog too far away to hide the art's colours. */
+const UNKNOWN_SKY: Sky = { fogStart: "0.8" };
 
 /**
  * The sky of the map's world. Its name comes before the lava flag, because
- * Slate's maps set the flag for their white pools. A world with no entry gets
- * none, which leaves the engine's defaults.
+ * Slate's maps set the flag for their white pools. A kingdom is a people and not a
+ * kind of ground, so there the lava comes first.
  */
-function sky({ planet, water }: TaImported): Sky | undefined {
+function sky({ kingdoms, planet, water }: TaImported): Sky {
+  if (kingdoms && water?.lava) return SKIES.lava;
   const known = SKIES[planet?.toLowerCase() ?? ""];
-  return known ?? (water?.lava ? SKIES.lava : undefined);
+  return known ?? (water?.lava ? SKIES.lava : UNKNOWN_SKY);
 }
+
+const hex = (colour: number[]) =>
+  `#${colour.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
 
 /**
  * What the engine's water does by default and TA's never did: haze, waves,
@@ -219,11 +265,13 @@ const SURFACE_GAIN = 1 / 0.4;
  * The engine's water as TA's: a plain tint over whatever is under it, a unit or
  * the floor. The import painted the floor for this tint and this light
  * (`ta_water.rs`), so a change to either changes the colour of the sea.
- *
- * There is no `planeColor`, because with one the engine draws water past the
- * map's edge, where the import makes it black (`write_black_edge`).
  */
-function water(made: NonNullable<TaImported["water"]>) {
+function water(made: NonNullable<TaImported["water"]>, fogColor?: string) {
+  // How much of what is under it the engine's surface covers.
+  const cover = 0.1 + 0.1 * made.alpha;
+  const fog = fogColor
+    ?.match(/[\da-f]{2}/gi)
+    ?.map((part) => Number.parseInt(part, 16));
   const colour = (key: string, parts: number[]): OtherEdit => ({
     path: ["water", key],
     kind: "float3",
@@ -231,6 +279,15 @@ function water(made: NonNullable<TaImported["water"]>) {
   });
   const info: Partial<MapinfoDraft> = {
     waterSurfaceAlpha: made.alpha.toFixed(2),
+    // What shows past the map's edge is under the tint too, and the engine's own
+    // sky draws it half in the colour of the fog.
+    waterPlaneColor: hex(
+      made.colour.map((part, i) => {
+        const under = (part - cover * made.tint[i]) / (1 - cover);
+        const shown = fog ? 2 * under - fog[i] : under;
+        return Math.min(255, Math.max(0, shown));
+      }),
+    ),
     other: [
       ...NO_WATER_EFFECTS,
       // Here and not in the Water section, whose colours stop at 1.
@@ -282,10 +339,13 @@ export function taMapDoc(
 
 /** What the map's own files say, as the map info starts with it. */
 export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
+  const above = sky(made);
   const info: Partial<MapinfoDraft> = {
     ...LIGHT,
-    ...sky(made),
-    ...(made.water && water(made.water)),
+    ...above,
+    // A picture of the sky has no fog in it.
+    ...(made.water &&
+      water(made.water, made.skyBox ? undefined : above?.fogColor)),
   };
   if (made.skyBox) {
     info.other = [

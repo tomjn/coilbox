@@ -48,6 +48,7 @@ const light = {
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
+  fogStart: "0.8",
 };
 
 describe("taMapDoc", () => {
@@ -134,6 +135,7 @@ describe("taMapinfo", () => {
   });
 
   const sea: NonNullable<TaImported["water"]> = {
+    colour: [54, 42, 105],
     tint: [0, 28, 92],
     base: [2.4286, 1.6191, 1.3647],
     alpha: 4,
@@ -142,13 +144,12 @@ describe("taMapinfo", () => {
   };
 
   it.each([
-    ["Red Planet", sea],
-    ["Lava", { ...sea, lava: true, damage: 100 }],
-  ])("gives %s water that only tints", (planet, water) => {
+    ["Red Planet", sea, "#0820b0"],
+    ["Lava", { ...sea, lava: true, damage: 100 }, "#9c32c9"],
+  ])("gives %s water that only tints", (planet, water, plane) => {
     const info = taMapinfo({ ...bare, planet, water });
     const form = toMapinfoForm({ ...defaultMapinfoDraft, ...info });
-    // With one the engine draws water past the map's edge.
-    expect(form.waterPlaneColor).toBeUndefined();
+    expect(info.waterPlaneColor).toBe(plane);
     expect(form.waterSurfaceAlpha).toBe(4);
     expect(form.waterDamage).toBe(water.damage ?? undefined);
     // Other settings hold what these fields cannot.
@@ -177,6 +178,8 @@ describe("taMapinfo", () => {
       raw: "space.dds",
     });
     expect(info.other?.length).toBeGreaterThan(5);
+    // No fog to allow for past the map's edge.
+    expect(info.waterPlaneColor).toBe("#6c3876");
     expect(taMapinfo({ ...bare, skyBox: "space.dds" }).other).toHaveLength(1);
   });
 
@@ -255,13 +258,27 @@ describe("taMapinfo", () => {
     });
   });
 
-  it("leaves the sky of a world it does not know to the engine", () => {
+  it("gives each kingdom of TA: Kingdoms a sky of its own", () => {
+    const skies = ["aramon", "taros", "veruna", "zhon"].map((planet) =>
+      skyOf({ kingdoms: true, planet }),
+    );
+    expect(new Set(skies.map((sky) => String(sky.skyColor))).size).toBe(4);
+    for (const sky of skies) {
+      expect(sky.skyColor && sky.fogColor && sky.cloudColor).toBeDefined();
+      expect(sky.fogStart).toBe(0.8);
+    }
+    // No blue sky over lava, whoever's land it is.
+    const water = { ...sea, lava: true };
+    expect(skyOf({ kingdoms: true, planet: "aramon", water })).toEqual(lavaSky);
+  });
+
+  it("gives a world it does not know the engine's sky with far fog", () => {
     const none = {
       skyColor: undefined,
       fogColor: undefined,
       cloudColor: undefined,
       cloudDensity: undefined,
-      fogStart: undefined,
+      fogStart: 0.8,
       fogEnd: undefined,
     };
     expect(skyOf({ planet: "Cheese" })).toEqual(none);

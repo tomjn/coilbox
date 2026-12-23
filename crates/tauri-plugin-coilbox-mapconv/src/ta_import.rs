@@ -17,7 +17,6 @@ use coilbox_ta::{
 use coilbox_tdf::Document;
 use serde::Serialize;
 
-use crate::archive::NO_EDGE_WIDGET;
 use crate::mapinfo_write::FLAT_DETAIL;
 use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_catalogue::world;
@@ -134,7 +133,8 @@ pub struct Imported {
     /// From the map's `.ota`, where it has one.
     pub name: Option<String>,
     pub description: Option<String>,
-    /// The world the map is painted as, such as "Red Planet".
+    /// The world the map is painted as, such as "Red Planet". For a TA:K map, its
+    /// kingdom in lower case.
     pub planet: Option<String>,
     /// The picture of the sky in the project's `maps/`, for a world that has one.
     pub sky_box: Option<&'static str>,
@@ -528,7 +528,6 @@ pub fn import(
                 ta_sky::write_space(&folder.join("maps"))?;
             }
             write_flat_detail(&folder.join("maps"))?;
-            write_black_edge(folder, &sea)?;
             let heightmap = folder.join("heightmap.png");
             write_heightmap(&heightmap, &ground, &fitted)?;
             let cells = |file: &str, bytes: Option<&Vec<u8>>| {
@@ -558,8 +557,9 @@ pub fn import(
 
     let (units_across, units_down) = fitted.units();
     let level = sea_level as i32;
+    let kingdoms = install.game() == Game::Kingdoms;
     Ok(Imported {
-        kingdoms: install.game() == Game::Kingdoms,
+        kingdoms,
         folder,
         texture,
         heightmap,
@@ -584,7 +584,11 @@ pub fn import(
         dropped: places.dropped,
         name: details.name,
         description: details.description,
-        planet: details.planet,
+        planet: if kingdoms {
+            Some(world).filter(|world| !world.is_empty())
+        } else {
+            details.planet
+        },
         sky_box: in_space.then_some(ta_sky::SPACE),
     })
 }
@@ -644,42 +648,11 @@ fn write_flat_water(maps: &Path) -> Result<(), String> {
 /// The engine moves its water up and down, and a map can stop it only with a
 /// shader of its own.
 fn write_still_water(folder: &Path) -> Result<(), String> {
-    let shader = include_str!("../assets/still_water.glsl");
-    write_shader(folder, "BumpWaterVS.glsl", shader)
-}
-
-/// TA shows black past the edge of a map (#6514). The engine shows its sky, and
-/// some games a mirrored copy of the map.
-fn write_black_edge(folder: &Path, sea: &Sea) -> Result<(), String> {
-    let vertex = include_str!("../assets/black_edge.vert.glsl");
-    let value = |[red, green, blue]: [f32; 3]| format!("vec3({red:.4}, {green:.4}, {blue:.4})");
-    let fragment = include_str!("../assets/black_edge.frag.glsl")
-        .replace(
-            "SEA_LIGHT = vec3(1.0)",
-            &format!("SEA_LIGHT = {}", value(sea.deep_light())),
-        )
-        .replace(
-            "SEA_FLOOR = vec3(0.0)",
-            &format!(
-                "SEA_FLOOR = {}",
-                value(sea.lit_floor().map(|part| part / 255.0))
-            ),
-        );
-    write_shader(folder, "SMFBorderVertProg.glsl", vertex)?;
-    write_shader(folder, "SMFBorderFragProg.glsl", &fragment)?;
-    std::fs::write(
-        folder.join(NO_EDGE_WIDGET),
-        "Games with a Map Edge Extension widget draw nothing past the edge of a map that has this file.\n",
-    )
-    .map_err(|e| format!("could not write {NO_EDGE_WIDGET}: {e}"))
-}
-
-/// Writes a shader that takes the place of the engine's own of that name.
-fn write_shader(folder: &Path, name: &str, shader: &str) -> Result<(), String> {
     let shaders = folder.join("shaders").join("GLSL");
+    let shader = include_str!("../assets/still_water.glsl");
     std::fs::create_dir_all(&shaders)
-        .and_then(|()| std::fs::write(shaders.join(name), shader))
-        .map_err(|e| format!("could not write shaders/GLSL/{name}: {e}"))
+        .and_then(|()| std::fs::write(shaders.join("BumpWaterVS.glsl"), shader))
+        .map_err(|e| format!("could not write shaders/GLSL/BumpWaterVS.glsl: {e}"))
 }
 
 fn write_bar_lava(folder: &Path) -> Result<(), String> {
@@ -1145,40 +1118,34 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn only_a_map_with_a_sea_gets_water_and_both_are_black_past_the_edge() {
+    fn the_water_is_the_average_of_the_art_under_it() {
         let dir = temp_dir("water");
         let flat = tnt(40, |_, _| 0);
         let dry = with_ota(&dir, "dry", &drained(flat.clone()), "");
         let wet = with_ota(&dir, "wet", &flat, "planet=Red Planet;");
         assert_eq!(dry.water, None);
+        let art = texture(&dry);
+        // The map itself, without what Pad mirrored around it.
+        let (left, top) = (dry.offset_x as u32, dry.offset_z.max(0) as u32);
+        let own = art
+            .enumerate_pixels()
+            .filter(|(x, z, _)| (left..left + 1280).contains(x) && (top..top + 1280).contains(z));
+        let (sum, count) = own.fold((0, 0), |(sum, count), (_, _, p)| {
+            (sum + u64::from(p.0[0]), count + 1)
+        });
+        let mean = sum as f64 / f64::from(count);
         let water = wet.water.clone().unwrap();
+        // Only some of the pixels are looked at.
+        assert!(
+            (f64::from(water.colour[0]) - mean).abs() < 3.0,
+            "{} for {mean}",
+            water.colour[0]
+        );
         assert_eq!((water.lava, water.damage), (false, None));
         assert!(wet.folder.join("maps").join(FLAT_WATER).is_file());
         assert!(!dry.folder.join("maps").join(FLAT_WATER).exists());
         assert!(wet.folder.join("shaders/GLSL/BumpWaterVS.glsl").is_file());
-        assert!(!dry.folder.join("shaders/GLSL/BumpWaterVS.glsl").exists());
-        // The shader past the edge lights the sea floor as the engine does.
-        let edge = |made: &Imported| {
-            std::fs::read_to_string(made.folder.join("shaders/GLSL/SMFBorderFragProg.glsl"))
-                .unwrap()
-        };
-        let light = water
-            .base
-            .map(|base| format!("{:.4}", base * 210.0 / 255.0));
-        let light = format!("SEA_LIGHT = vec3({});", light.join(", "));
-        assert!(edge(&wet).contains(&light), "{light}");
-        assert!(edge(&dry).contains("SEA_LIGHT = vec3(1.0000, "));
-        assert!(!edge(&wet).contains("SEA_FLOOR = vec3(0.0)"));
-        // Both are black past the edge.
-        for made in [&wet, &dry] {
-            for file in [
-                "shaders/GLSL/SMFBorderVertProg.glsl",
-                "shaders/GLSL/SMFBorderFragProg.glsl",
-                NO_EDGE_WIDGET,
-            ] {
-                assert!(made.folder.join(file).is_file(), "{file}");
-            }
-        }
+        assert!(!dry.folder.join("shaders").exists());
     }
 
     #[test]
@@ -1670,6 +1637,7 @@ pub(crate) mod tests {
             let wanted = ["ta_oak", "ta_twigs", "ta_menhir"].map(str::to_string);
             let made = import(&dir, map, &game, &path, None, Fit::Pad, &wanted, &|_| {}).unwrap();
             assert_eq!(made.unread_models, Vec::<String>::new());
+            assert_eq!(made.planet.as_deref(), Some("zhon"));
             // The twigs are part of the ground, in the kingdom's colours.
             let mark = &made.mark_pictures[&made.painted["ta_twigs"].picture];
             let mark = image::open(made.folder.join(mark)).unwrap().into_rgba8();

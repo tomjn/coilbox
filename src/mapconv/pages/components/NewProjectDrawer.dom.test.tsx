@@ -563,6 +563,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
           groundDiffuseColor: "#595959",
           groundShadowDensity: "0.3",
           groundSpecularColor: "#000000",
+          fogStart: "0.8",
         },
       }),
     );
@@ -915,5 +916,22 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     openTa();
     await tile("Lava");
     expect(m.gameFolder).toBe("/ta");
+  });
+});
+
+describe("the Create project bar", () => {
+  // No layout here, so this holds the two classes that have to agree (#6536).
+  it("sticks past the form's bottom padding, to the drawer's edge", () => {
+    render(
+      <NewProjectDrawer
+        open
+        projects={[]}
+        onOpenChange={() => {}}
+        onCreated={() => {}}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Create project" });
+    expect(button.closest("form")?.classList).toContain("py-5");
+    expect(button.parentElement?.classList).toContain("-bottom-5");
   });
 });

@@ -1,0 +1,226 @@
+// @vitest-environment happy-dom
+/**
+ * Compile waits for the texture while the metal map is drawn from the placed
+ * spots, which needs the map's size (#6535).
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+  docText: null as string | null,
+  layout: [] as { x: number; z: number; metal: number }[],
+  grid: null as null | { bytes: Uint8Array; width: number; height: number },
+  editing: null as null | {
+    active: boolean;
+    spots: { x: number; z: number; metal: number; marks?: object[] }[];
+    onSelect: (index: number | null) => void;
+    selected: number | null;
+    amount: number | null;
+    onPlace: (at: { x: number; z: number }) => void;
+    onMove: (index: number, to: { x: number; z: number }) => void;
+    onDelete: (index: number) => void;
+    onNeedAmount: () => void;
+  },
+  marks: vi.fn(),
+  compile: vi.fn(async (_args: unknown) => ({})),
+  texture: (): Promise<{ width: number; height: number; thumb: string }> =>
+    new Promise(() => {}),
+}));
+
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [
+        value,
+        (next: unknown) => {
+          m.settings[key] = next;
+          set(next);
+        },
+      ];
+    },
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcCancel: async () => {},
+  mcCompile: (args: unknown) => m.compile(args),
+  mcInstallMap: async () => ({ installed: true }),
+  mcOpenPath: async () => {},
+  mcPackMap: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => ({}),
+  mcReadMapDoc: async () => ({ text: m.docText }),
+  mcWriteMapDoc: async () => {},
+  mcReadMetalLayout: async () => ({ spots: m.layout }),
+  mcReadVentMark: async () => {
+    throw new Error("not in this test");
+  },
+}));
+vi.mock("../imageCache", () => ({
+  getImageInfo: () => m.texture(),
+  invalidateImage: () => {},
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  };
+  return { useCompileFeatures: () => none };
+});
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [m.draft, () => {}],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({
+    grid: m.grid,
+    error: null,
+    settled: m.grid !== null,
+  }),
+}));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/useMetalLayer", () => ({
+  useMetalLayer: (opts: unknown) => {
+    m.marks(opts);
+    return null;
+  },
+}));
+vi.mock("./components/useSymmetryLayer", () => ({
+  useSymmetryLayer: () => {},
+}));
+vi.mock("./components/useMetalSpotEditing", () => ({
+  useMetalSpotEditing: (opts: NonNullable<typeof m.editing>) => {
+    m.editing = opts;
+  },
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+// Never reports a size, as when the texture's section is shut.
+vi.mock("./components/PathField", () => ({ PathField: () => null }));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+const READY = {
+  maintexture: "/m/texture.png",
+  outDir: "/m",
+  outSuffix: "m",
+  advanced: {
+    ...defaultAdvanced,
+    heightmap: "/m/heightmap.png",
+    metalmap: "/m/metalmap.png",
+  },
+  mapinfo: { startRows: [{ x: "100", z: "100" }] },
+};
+
+afterEach(() => {
+  cleanup();
+  m.compile.mockClear();
+});
+
+function open() {
+  m.draft = READY;
+  m.docText = JSON.stringify({
+    metalSpots: [{ x: 512, z: 512, metal: 0.002 }],
+  });
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+}
+
+const compile = () =>
+  screen.getByRole("button", { name: "Compile" }) as HTMLButtonElement;
+
+describe("a project with placed metal spots", () => {
+  it("cannot be compiled until the texture has been read", async () => {
+    let read = () => {};
+    const texture = new Promise<{
+      width: number;
+      height: number;
+      thumb: string;
+    }>((resolve) => {
+      read = () => resolve({ width: 1024, height: 1024, thumb: "" });
+    });
+    m.texture = () => texture;
+    open();
+    // Let the map document load.
+    await act(async () => {});
+    expect(compile().disabled).toBe(true);
+    await act(async () => read());
+    expect(compile().disabled).toBe(false);
+    fireEvent.click(compile());
+    await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
+    expect(m.compile.mock.calls[0][0]).toMatchObject({
+      metalImage: { width: 64, height: 64 },
+    });
+  });
+
+  it("says so when the texture cannot be read", async () => {
+    m.texture = () => Promise.reject(new Error("broken"));
+    open();
+    await waitFor(() => expect(compile().disabled).toBe(false));
+    fireEvent.click(compile());
+    expect(
+      await screen.findByText(/The texture has not been read yet/),
+    ).toBeTruthy();
+    expect(m.compile).not.toHaveBeenCalled();
+  });
+});
