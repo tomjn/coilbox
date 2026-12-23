@@ -210,14 +210,19 @@ describe("the problems list", () => {
     await compile();
     // Both delays, then the list would be there.
     await new Promise((r) => setTimeout(r, 1200));
-    expect(screen.queryByRole("button", { name: /problem/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Problems/ })).toBeNull();
     expect(pack().disabled).toBe(false);
   });
 
   it("counts the problems and lists them with a Show each", async () => {
     m.missing = ["maps/detail.dds"];
     show({ ...GOOD, mapinfo: { ...GOOD.mapinfo, startRows: [] } });
-    fireEvent.click(await counted("2 problems"));
+    const count = await counted("Problems 2");
+    // The number is all that shows. The word is for screen readers.
+    expect(count.querySelector(".sr-only")?.textContent).toBe("Problems");
+    fireEvent.focus(count);
+    expect((await screen.findByRole("tooltip")).textContent).toBe("Problems");
+    fireEvent.click(count);
     const list = screen.getByRole("dialog", { name: "Problems" });
     expect(within(list).getByText(/fewer than two start/)).toBeTruthy();
     expect(within(list).getByText(/maps\/detail\.dds/)).toBeTruthy();
@@ -235,7 +240,7 @@ describe("the problems list", () => {
     expect(
       screen.queryByRole("button", { name: "Add start position" }),
     ).toBeNull();
-    await showLine("1 problem", /fewer than two start/);
+    await showLine("Problems 1", /fewer than two start/);
     expect(
       screen.getByRole("button", { name: "Add start position" }),
     ).toBeTruthy();
@@ -248,8 +253,12 @@ describe("the problems list", () => {
     });
     show();
     await compile();
-    await showLine("1 problem", /over 31 characters/);
+    await showLine("Problems 1", /over 31 characters/);
     expect(pack().disabled).toBe(true);
+    fireEvent.focus(pack());
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "Fix the errors in the problems list to package the map.",
+    );
     expect(screen.getByRole("heading", { name: "Features" })).toBeTruthy();
     expect(
       (screen.getByRole("button", { name: "Compile" }) as HTMLButtonElement)

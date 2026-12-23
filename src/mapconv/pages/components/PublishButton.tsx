@@ -1,5 +1,5 @@
 /**
- * Publish in the Compile page's action bar (issue #6099): shows what would be
+ * Publish in the Compile page's Package menu (issue #6099): shows what would be
  * sent, then compiles, writes, packages, installs and scans the map as Test
  * play does, sends the hub its facts and uploads the archive. Nothing leaves the
  * machine until the button inside the popover is pressed.
@@ -11,14 +11,14 @@ import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Loader2, Square, Upload } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { Square, Upload } from "lucide-react";
+import { type RefObject, useEffect, useId, useState } from "react";
 import { useNavigate } from "react-router";
 import { Field } from "@/components/Field";
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
-  PopoverTrigger,
 } from "@/components/ui/popover";
 import { unitsyncUploadFacts } from "@/content/bindings";
 import { useHubAccount } from "@/hub/account";
@@ -47,7 +47,7 @@ import { usePreferredTarget } from "@/play/config";
 import { mcFileStamps, mcInspectProject, mcPackageList } from "../../bindings";
 import { type PackageFormat, publishedFileName } from "../../publishName";
 import { runSteps, TestPlayStopped, type TestStep } from "../../testPlay";
-import { BarLabel, BarTip } from "./BarTip";
+import { BarTip } from "./BarTip";
 import { HelpTip } from "./Help";
 import { type TestPlayStages, useInstallSteps } from "./installSteps";
 
@@ -111,38 +111,148 @@ class FactsRefused extends Error {
   }
 }
 
-export function PublishButton<Compiled>({
-  stages,
-  state,
-  onState,
+/** Publish in the Package menu, saying why when it is off. */
+export function PublishItem({
   ready,
   compiled,
   blocked,
-  map,
+  busy,
+  onOpen,
 }: {
-  stages: TestPlayStages<Compiled>;
-  state: PublishState;
-  onState: (state: PublishState) => void;
   /** The form holds enough to compile, and nothing else is running. */
   ready: boolean;
   /** The map has been compiled. */
   compiled: boolean;
   /** The problems list has an error, which also turns Package off. */
   blocked: boolean;
-  map: PublishMap;
+  /** It is already publishing. */
+  busy: boolean;
+  onOpen: () => void;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
+  const account = useHubAccount(useHubUrl());
+  const signedOut = !account.loading && !account.signedIn;
+  const why = signedOut
+    ? account.unknown
+      ? t`Coilbox could not check your hub sign-in. Open the hub settings.`
+      : t`Sign in to the hub to publish this map.`
+    : blocked
+      ? t`Fix the errors in the problems list to publish the map.`
+      : undefined;
+  const button = (
+    <Button
+      size="sm"
+      variant="ghost"
+      className="w-full justify-start"
+      disabled={
+        !signedOut &&
+        (account.loading || !ready || !compiled || blocked || busy)
+      }
+      onClick={() => (signedOut ? navigate("/settings/hub") : onOpen())}
+    >
+      <Upload /> <Trans>Publish</Trans>
+    </Button>
+  );
+  return why ? <BarTip tip={why}>{button}</BarTip> : button;
+}
+
+/** How far publishing has got, or how it ended, with its Cancel. */
+export function PublishStatus({
+  state,
+  stopping,
+}: {
+  state: PublishState;
+  /** Set to stop before the next step. */
+  stopping: RefObject<boolean>;
+}) {
+  const { t } = useLingui();
+  const uploads = useArchiveUploads();
+  if (state.state === "idle") return null;
+
+  function cancel() {
+    stopping.current = true;
+    if (state.state === "running" && state.opId) {
+      void cancelArchiveUpload(state.opId).catch(() => {});
+    }
+  }
+
+  const sending =
+    state.state === "running" && state.opId
+      ? uploads.find((u) => u.opId === state.opId)
+      : undefined;
+  const ending = state.state === "ended" ? state.ending : undefined;
+  let progress = "";
+  if (state.state === "running") {
+    if (sending?.phase === "reserving") {
+      progress = t`Asking the hub to take the file…`;
+    } else if (sending?.phase === "waiting") {
+      progress = t`Waiting for the hub to list it…`;
+    } else if (sending?.phase === "sending") {
+      const sent = formatBytes(sending.sent);
+      const size = formatBytes(sending.size);
+      progress = t`Uploading ${sent} of ${size}…`;
+    } else progress = i18n._(STEP_RUNNING[state.step]);
+  }
+
+  return (
+    <div
+      role="status"
+      className={`flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-card px-3 py-1.5 text-xs ${
+        ending?.failed ? "text-destructive" : "text-muted-foreground"
+      }`}
+    >
+      <span className="break-words">
+        {progress || sentences(ending?.title, ending?.body)}
+      </span>
+      {ending?.link && <HubLink link={ending.link} />}
+      {/* The compile has a Cancel of its own. */}
+      {state.state === "running" && state.step !== "compile" && (
+        <Button size="sm" variant="outline" onClick={cancel}>
+          <Square /> <Trans>Cancel</Trans>
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The panel PublishItem opens, and the publishing itself. It is apart from the
+ * item because the menu that holds the item shuts.
+ */
+export function PublishPopover<Compiled>({
+  open,
+  onOpenChange: setOpen,
+  anchor,
+  onCloseAutoFocus,
+  stopping,
+  stages,
+  state,
+  onState,
+  ready,
+  blocked,
+  map,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  anchor: RefObject<HTMLElement | null>;
+  onCloseAutoFocus: (e: Event) => void;
+  stopping: RefObject<boolean>;
+  stages: TestPlayStages<Compiled>;
+  state: PublishState;
+  onState: (state: PublishState) => void;
+  /** The form holds enough to compile, and nothing else is running. */
+  ready: boolean;
+  /** The problems list has an error, which also turns Package off. */
+  blocked: boolean;
+  map: PublishMap;
+}) {
+  const { t } = useLingui();
   const hubUrl = useHubUrl();
-  const account = useHubAccount(hubUrl);
   const { target } = usePreferredTarget();
   const installSteps = useInstallSteps<Compiled>();
-  const uploads = useArchiveUploads();
-  const [open, setOpen] = useState(false);
-  const stopping = useRef(false);
   const versionId = useId();
   const busy = state.state === "running";
-  const signedOut = !account.loading && !account.signedIn;
 
   async function publish() {
     if (!target) return;
@@ -293,106 +403,37 @@ export function PublishButton<Compiled>({
     if (ending.newVersion) setOpen(true);
   }
 
-  function cancel() {
-    stopping.current = true;
-    if (state.state === "running" && state.opId) {
-      void cancelArchiveUpload(state.opId).catch(() => {});
-    }
-  }
-
-  const sending =
-    state.state === "running" && state.opId
-      ? uploads.find((u) => u.opId === state.opId)
-      : undefined;
-  const ending = state.state === "ended" ? state.ending : undefined;
-  let progress = "";
-  if (state.state === "running") {
-    if (sending?.phase === "reserving") {
-      progress = t`Asking the hub to take the file…`;
-    } else if (sending?.phase === "waiting") {
-      progress = t`Waiting for the hub to list it…`;
-    } else if (sending?.phase === "sending") {
-      const sent = formatBytes(sending.sent);
-      const size = formatBytes(sending.size);
-      progress = t`Uploading ${sent} of ${size}…`;
-    } else progress = i18n._(STEP_RUNNING[state.step]);
-  }
-  const why = signedOut
-    ? account.unknown
-      ? t`Coilbox could not check your hub sign-in. Open the hub settings.`
-      : t`Sign in to the hub to publish this map.`
-    : blocked
-      ? t`Fix the errors in the problems list to publish the map.`
+  const refusal =
+    state.state === "ended" && state.ending.newVersion
+      ? state.ending
       : undefined;
 
   return (
-    <>
-      {state.state !== "idle" && (
-        <div
-          role="status"
-          className={`order-first flex w-full flex-wrap items-center gap-2 text-xs ${
-            ending?.failed ? "text-destructive" : "text-muted-foreground"
-          }`}
-        >
-          <span className="break-words">
-            {progress || sentences(ending?.title, ending?.body)}
-          </span>
-          {ending?.link && <HubLink link={ending.link} />}
-          {/* The compile has a Cancel of its own. */}
-          {state.state === "running" && state.step !== "compile" && (
-            <Button size="sm" variant="outline" onClick={cancel}>
-              <Square /> <Trans>Cancel</Trans>
-            </Button>
-          )}
-        </div>
-      )}
-      <Popover open={open} onOpenChange={setOpen}>
-        <BarTip tip={why ?? t`Publish`}>
-          <PopoverTrigger asChild>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={
-                !signedOut &&
-                (account.loading || !ready || !compiled || blocked || busy)
-              }
-              onClick={(e) => {
-                if (!signedOut) return;
-                // Keeps the popover shut.
-                e.preventDefault();
-                navigate("/settings/hub");
-              }}
-            >
-              {busy ? <Loader2 className="animate-spin" /> : <Upload />}{" "}
-              <BarLabel>
-                <Trans>Publish</Trans>
-              </BarLabel>
-            </Button>
-          </PopoverTrigger>
-        </BarTip>
-        <PopoverContent
-          side="top"
-          align="end"
-          className="flex w-80 flex-col gap-3 text-sm"
-          // The first thing to take focus is otherwise the help button, whose
-          // tooltip would then open over the popover.
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            document.getElementById(versionId)?.focus();
-          }}
-        >
-          <PublishPanel
-            map={map}
-            hubUrl={hubUrl}
-            versionId={versionId}
-            refusal={ending?.newVersion ? ending : undefined}
-            disabled={!target || !ready || blocked || busy}
-            noEngine={!target}
-            onPublish={() => void publish()}
-          />
-        </PopoverContent>
-      </Popover>
-    </>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverAnchor virtualRef={anchor} />
+      <PopoverContent
+        side="top"
+        align="end"
+        className="flex w-80 flex-col gap-3 text-sm"
+        onCloseAutoFocus={onCloseAutoFocus}
+        // The first thing to take focus is otherwise the help button, whose
+        // tooltip would then open over the popover.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          document.getElementById(versionId)?.focus();
+        }}
+      >
+        <PublishPanel
+          map={map}
+          hubUrl={hubUrl}
+          versionId={versionId}
+          refusal={refusal}
+          disabled={!target || !ready || blocked || busy}
+          noEngine={!target}
+          onPublish={() => void publish()}
+        />
+      </PopoverContent>
+    </Popover>
   );
 }
 

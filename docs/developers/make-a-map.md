@@ -116,10 +116,10 @@ Coilbox compiles the map if it has changed, writes its files, packages and insta
 
 ## 10. Package and publish
 
-1. Choose `.sdz` or `.sd7` beside Package. An `.sd7` is smaller and takes longer to write.
+1. Select the arrow beside Package and choose the package format, `.sd7` or `.sdz`. An `.sd7` is smaller and takes longer to write.
 2. Select Package. The archive is written into the output folder.
-3. Select Install to copy it into your maps folder, so your games can load it.
-4. Sign in to the hub, then select Publish. The panel shows the file, its size and whether the hub already has a version of the map. Change Version if you need to.
+3. Select Install from the same menu to copy it into your maps folder, so your games can load it.
+4. Sign in to the hub, then select Publish from the same menu. The panel shows the file, its size and whether the hub already has a version of the map. Change Version if you need to.
 5. Select the Publish button at the bottom of the panel to send it.
 
 ![The Publish panel for Docs Valley 1.0, showing that the hub has no version of the map yet, the file name, its size and the hub address.](/screenshots/make-a-map/10-publish.jpg)

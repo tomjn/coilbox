@@ -344,6 +344,9 @@ function show() {
   );
 }
 
+const packageOptions = () =>
+  screen.getByRole("button", { name: "Package options" });
+/** Publish, which is in Package's menu. */
 const publish = () =>
   screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement;
 
@@ -354,10 +357,13 @@ async function openPopover() {
     expect((compile as HTMLButtonElement).disabled).toBe(false),
   );
   fireEvent.click(compile);
+  fireEvent.click(packageOptions());
   await waitFor(() => expect(publish().disabled).toBe(false));
   m.calls = [];
   fireEvent.click(publish());
-  return screen.getByRole("dialog");
+  const popover = screen.getByRole("dialog");
+  within(popover).getByRole("textbox", { name: /Version/ });
+  return popover;
 }
 
 async function press(popover: HTMLElement, name = "Publish Tumbledown 1") {
@@ -405,7 +411,7 @@ describe("Publish", () => {
     show();
     const popover = await openPopover();
     await within(popover).findByText("Version 0.9");
-    expect(within(popover).getByText("m_1.sdz")).toBeTruthy();
+    expect(within(popover).getByText("m_1.sd7")).toBeTruthy();
     expect(within(popover).getByText("https://hub.example")).toBeTruthy();
     await within(popover).findByText(/before compression/);
     expect(m.calls).toEqual([]);
@@ -421,7 +427,7 @@ describe("Publish", () => {
       "facts",
       "upload",
     ]);
-    expect(m.sent).toEqual({ path: INSTALLED, filename: "m_1.sdz" });
+    expect(m.sent).toEqual({ path: INSTALLED, filename: "m_1.sd7" });
   });
 
   // happy-dom has no container queries, so this reads the class that hides a
@@ -431,26 +437,50 @@ describe("Publish", () => {
     const hiddenName = (name: string) =>
       screen.getByRole("button", { name }).querySelector(".sr-only")
         ?.textContent;
-    for (const name of [
-      "Write",
-      "Package",
-      "Publish",
-      "Install",
-      "Show in folder",
-    ]) {
+    for (const name of ["Write", "Package", "Compile"]) {
       expect(hiddenName(name)).toBe(name);
     }
-    expect(hiddenName("Compile")).toBeUndefined();
 
-    fireEvent.focus(screen.getByRole("button", { name: "Show in folder" }));
-    expect((await screen.findByRole("tooltip")).textContent).toBe(
-      "Show in folder",
-    );
+    fireEvent.focus(screen.getByRole("button", { name: "Write" }));
+    expect((await screen.findByRole("tooltip")).textContent).toBe("Write");
+  });
+
+  it("keeps the format and what follows packaging in Package's menu", async () => {
+    show();
+    const group = packageOptions().parentElement as HTMLElement;
+    expect(within(group).getByRole("button", { name: "Package" })).toBeTruthy();
+    const items = ["Publish", "Install", "Show in folder"];
+    for (const name of items) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+    fireEvent.click(packageOptions());
+    const menu = within(screen.getByRole("dialog"));
+    expect(
+      menu.getByRole("combobox", { name: "Package format" }).textContent,
+    ).toBe(".sd7");
+    for (const name of items) {
+      expect(menu.getByRole("button", { name })).toBeTruthy();
+    }
+
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement).toBe(packageOptions()));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("gives the focus to Publish's panel, then back to the arrow", async () => {
+    show();
+    const popover = await openPopover();
+    // Past the menu's own focus return, which runs a tick after it shuts.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(popover.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement).toBe(packageOptions()));
   });
 
   it("goes to the hub settings when signed out", async () => {
     m.signedIn = false;
     show();
+    fireEvent.click(packageOptions());
     expect(publish().disabled).toBe(false);
     fireEvent.focus(publish());
     expect((await screen.findByRole("tooltip")).textContent).toBe(
@@ -475,7 +505,7 @@ describe("Publish", () => {
     await screen.findByRole("button", { name: "Show on hub" });
     expect(m.written).toBe("1.3");
     expect(m.calls.indexOf("write")).toBeLessThan(m.calls.indexOf("package"));
-    expect(m.sent).toEqual({ path: INSTALLED, filename: "m_1.3.sdz" });
+    expect(m.sent).toEqual({ path: INSTALLED, filename: "m_1.3.sd7" });
   });
 
   it("puts the focus in Version when the hub has the name and version", async () => {
