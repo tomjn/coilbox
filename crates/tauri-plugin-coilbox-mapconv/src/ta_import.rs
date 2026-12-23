@@ -132,7 +132,8 @@ pub struct Imported {
     /// From the map's `.ota`, where it has one.
     pub name: Option<String>,
     pub description: Option<String>,
-    /// The world the map is painted as, such as "Red Planet".
+    /// The world the map is painted as, such as "Red Planet". For a TA:K map, its
+    /// kingdom in lower case.
     pub planet: Option<String>,
     /// The picture of the sky in the project's `maps/`, for a world that has one.
     pub sky_box: Option<&'static str>,
@@ -570,8 +571,9 @@ pub fn import(
 
     let (units_across, units_down) = fitted.units();
     let level = read_map.sea_level.min(255) as i32;
+    let kingdoms = install.game() == Game::Kingdoms;
     Ok(Imported {
-        kingdoms: install.game() == Game::Kingdoms,
+        kingdoms,
         folder,
         texture,
         heightmap,
@@ -596,7 +598,11 @@ pub fn import(
         dropped: places.dropped,
         name: details.name,
         description: details.description,
-        planet: details.planet,
+        planet: if kingdoms {
+            Some(world).filter(|world| !world.is_empty())
+        } else {
+            details.planet
+        },
         sky_box: in_space.then_some(ta_sky::SPACE),
     })
 }
@@ -1643,6 +1649,7 @@ pub(crate) mod tests {
             let wanted = ["ta_oak", "ta_twigs", "ta_menhir"].map(str::to_string);
             let made = import(&dir, map, &game, &path, None, Fit::Pad, &wanted, &|_| {}).unwrap();
             assert_eq!(made.unread_models, Vec::<String>::new());
+            assert_eq!(made.planet.as_deref(), Some("zhon"));
             // The twigs are part of the ground, in the kingdom's colours.
             let mark = &made.mark_pictures[&made.painted["ta_twigs"].picture];
             let mark = image::open(made.folder.join(mark)).unwrap().into_rgba8();
