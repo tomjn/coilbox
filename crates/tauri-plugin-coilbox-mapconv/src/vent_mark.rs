@@ -65,14 +65,14 @@ pub struct Preview {
     pub pixels: Vec<u8>,
 }
 
-fn read(path: &Path) -> Result<DynamicImage, String> {
+pub(crate) fn read(path: &Path) -> Result<DynamicImage, String> {
     crate::open_image(path).map_err(|e| format!("could not read {}: {e}", path.display()))
 }
 
 /// The file at `path` in the project's `folder`. The path is in the project's
 /// document, which can come from someone else, so one that leaves the folder is
 /// refused.
-fn inside(folder: &Path, path: &str) -> Result<PathBuf, String> {
+pub(crate) fn inside(folder: &Path, path: &str) -> Result<PathBuf, String> {
     let refuse = || format!("the picture {path} is not in the project's folder");
     let parts = |part| matches!(part, Component::Normal(_));
     // A backslash is part of a name on some systems and a folder on others.
@@ -132,6 +132,13 @@ pub fn preview(path: &str, folder: Option<&Path>) -> Result<Preview, String> {
     })
 }
 
+/// The pixel of the texture that the first pixel of a picture of `size` goes on,
+/// with the picture's centre on `at`.
+pub(crate) fn corner(size: (u32, u32), at: Vent) -> (i64, i64) {
+    let side = |at: f64, size: u32| (at - f64::from(size) / 2.0).round() as i64;
+    (side(at.x, size.0), side(at.z, size.1))
+}
+
 /// Blend `picture` onto `texture` with its centre on `at`, leaving out what
 /// falls outside. Only the colour changes, so a hole in the texture stays one.
 /// With a `blend`, what is half see-through is mixed as Total Annihilation does.
@@ -141,8 +148,7 @@ pub(crate) fn stamp<P: Pixel<Subpixel = u8>>(
     at: Vent,
     blend: Option<&Blend>,
 ) {
-    let left = (at.x - f64::from(picture.width()) / 2.0).round() as i64;
-    let top = (at.z - f64::from(picture.height()) / 2.0).round() as i64;
+    let (left, top) = corner(picture.dimensions(), at);
     for (px, py, over) in picture.enumerate_pixels() {
         let alpha = u16::from(over[3]);
         let (Ok(x), Ok(y)) = (

@@ -179,6 +179,16 @@ fn write_handler_files(root: &Path, out: &mut Placement) -> Result<(), String> {
     Ok(())
 }
 
+/// Remove the handler files coilbox wrote, unless a gadget is left that they load.
+pub(crate) fn clear_handlers(root: &Path, out: &mut Placement) -> Result<(), String> {
+    if gadgets(root).is_empty() {
+        for rel in HANDLERS {
+            remove_ours(root, rel, out)?;
+        }
+    }
+    Ok(())
+}
+
 /// Whether `root` has a gadget that the engine would not run, for want of one of
 /// the files [`write_handlers`] writes.
 pub fn needs_handlers(root: &Path) -> bool {
@@ -249,11 +259,7 @@ pub fn clear(root: &Path) -> Result<Placement, String> {
     }
     coilbox_portable::refuse_read_only(root)?;
     remove_ours(root, &gadget, &mut out)?;
-    if gadgets(root).is_empty() {
-        for rel in HANDLERS {
-            remove_ours(root, rel, &mut out)?;
-        }
-    }
+    clear_handlers(root, &mut out)?;
     remove_ours(root, CONFIG, &mut out)?;
     remove_ours(root, SET, &mut out)?;
     // `remove_dir` leaves a folder that still holds something.
