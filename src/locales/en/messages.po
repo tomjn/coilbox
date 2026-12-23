@@ -883,11 +883,6 @@ msgstr "{0, plural, one {# preset added. Load it from Singleplayer → Presets.}
 msgid "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 msgstr "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 
-#. placeholder {0}: problems.length
-#: src/mapconv/pages/components/ProblemsButton.tsx
-msgid "{0, plural, one {# problem} other {# problems}}"
-msgstr "{0, plural, one {# problem} other {# problems}}"
-
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "{0, plural, one {# projectile} other {# projectiles}}"
@@ -34425,6 +34420,10 @@ msgstr "package {rapidPackage} via {rapidTag}"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Package format"
 msgstr "Package format"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Package options"
+msgstr "Package options"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Package tweak project"
