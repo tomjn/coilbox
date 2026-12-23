@@ -6,12 +6,14 @@ import {
   deleteSpot,
   docSpots,
   evenOut,
+  keepMarks,
   type MirrorRule,
   medianMetal,
   moveSpot,
   nearestStart,
   nudgeFor,
   placeSpot,
+  sameMetal,
   setMetal,
   snapToCell,
   withMarks,
@@ -327,5 +329,28 @@ describe("a spot's marks", () => {
     expect(first).toBe(joined);
     expect(second.marks).toEqual([right]);
     expect("marks" in withMarks(spots, 0, undefined)[0]).toBe(false);
+  });
+});
+
+describe("spots from a layout file", () => {
+  const marks = [{ picture: "ore", x: 1, z: 2 }];
+
+  it("are the same as marked spots with the same places and amounts", () => {
+    const placed = [{ ...spot(10, 20), marks }, spot(30, 40)];
+    expect(sameMetal([spot(10, 20), spot(30, 40)], placed)).toBe(true);
+    for (const other of [
+      [spot(10, 20)],
+      [spot(11, 20), spot(30, 40)],
+      [spot(10, 21), spot(30, 40)],
+      [spot(10, 20, 3), spot(30, 40)],
+    ])
+      expect(sameMetal(other, placed)).toBe(false);
+  });
+
+  it("take the marks of the spot at the same place, and no other", () => {
+    const placed = [spot(30, 40), { ...spot(10, 20), marks }];
+    expect(
+      keepMarks([spot(10, 20, 5), spot(30, 40), spot(9, 9)], placed),
+    ).toEqual([{ ...spot(10, 20, 5), marks }, spot(30, 40), spot(9, 9)]);
   });
 });
