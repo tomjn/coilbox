@@ -24,6 +24,7 @@ function stubShader() {
       "  #include <map_fragment>",
       "  #include <alphamap_fragment>",
       "  #include <alphatest_fragment>",
+      "  #include <emissivemap_fragment>",
       "  gl_FragColor = vec4( diffuseColor.rgb, diffuseColor.a );",
       "}",
     ].join("\n"),
@@ -244,6 +245,13 @@ describe("cutOutHiddenPixels", () => {
 
     expect(material.alphaMap).toBe(mask);
     expect(material.alphaTest).toBe(CUT_OUT_ALPHA);
+  });
+
+  /** The mask's red is light the model gives off by itself. */
+  it("lights a model by the mask's red", () => {
+    const material = new THREE.MeshStandardMaterial();
+    cutOutHiddenPixels(material, new THREE.Texture());
+    expect(compile(material).fragmentShader).toContain("totalEmissiveRadiance");
   });
 
   /** Two different patches are two different programs. */

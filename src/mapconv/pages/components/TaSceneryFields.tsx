@@ -50,7 +50,7 @@ export type PlacedScenery = ReturnType<typeof placeScenery>;
 /**
  * What takes the place of a Total Annihilation map's trees and rocks (#6439):
  * the game they come from, and a row for each kind. With no game there are only
- * rows for the kinds TA has 3D models of. `onChange` is told what the choices
+ * rows for the kinds that can be made as TA has them. `onChange` is told what the choices
  * make, or null while the map or the game is still being read.
  */
 export function TaSceneryFields({
@@ -157,7 +157,11 @@ export function TaSceneryFields({
       </p>
     );
   }
-  const without = unread ? (
+  const own = scenery ? ownKinds(scenery) : new Set<string>();
+  // Without a game nothing is lost where TA's own scenery can be made.
+  const allOwn =
+    own.size > 0 && scenery?.kinds.every((kind) => own.has(kind.name));
+  const without = allOwn ? null : unread ? (
     <p role="alert" className="text-sm text-destructive">
       <Trans>
         The installed games could not be read, so the project is made without
@@ -175,7 +179,6 @@ export function TaSceneryFields({
       </p>
     )
   );
-  const own = scenery ? ownKinds(scenery) : new Set<string>();
   if (without && own.size === 0) return without;
   if (!scenery || !(gameRead || noGame)) {
     return (
@@ -198,7 +201,8 @@ export function TaSceneryFields({
       <legend className="mb-2 text-sm font-medium leading-none">
         <Trans>Trees and rocks</Trans>
       </legend>
-      {without || (
+      {without}
+      {!noGame && (
         <Field label={t`Features from`}>
           <OptionSelect
             value={game.gameName}
