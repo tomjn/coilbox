@@ -386,8 +386,19 @@ const MAP_TEXTURE_MAX_BYTES: u64 = SKYBOX_MAX_BYTES;
 /// name as written and then under `maps/`, and so does this. `None` when the
 /// map names no such texture or the file is missing or will not decode.
 fn read_map_texture(path: &Path, resource: &str) -> Option<String> {
-    let (dir, src) = find_mapinfo(path)?;
-    let rel = sanitize_rel(&mapinfo::resource_name(&dir, &src, resource)?)?;
+    let (dir, name) = match find_mapinfo(path) {
+        Some((dir, src)) => {
+            let name = mapinfo::resource_name(&dir, &src, resource)?;
+            (dir, name)
+        }
+        // A project not yet compiled has no mapinfo.lua to name it.
+        None if resource == "detailTex" => (
+            path.parent()?.to_path_buf(),
+            mapinfo_write::FLAT_DETAIL.to_string(),
+        ),
+        None => return None,
+    };
+    let rel = sanitize_rel(&name)?;
     let ext = rel.extension()?.to_str()?.to_string();
     [dir.join(&rel), dir.join("maps").join(&rel)]
         .into_iter()
@@ -2655,6 +2666,18 @@ mod tests {
             read_map_texture(&dir.join("mapinfo.lua"), "detailTex").as_deref(),
             Some(url.as_str())
         );
+    }
+
+    #[test]
+    fn a_project_with_no_mapinfo_yet_shows_its_flat_detail_texture() {
+        let dir = temp_dir("flat-detail");
+        std::fs::create_dir_all(dir.join("maps")).unwrap();
+        image::RgbImage::from_pixel(1, 1, image::Rgb([127; 3]))
+            .save(dir.join("maps").join(mapinfo_write::FLAT_DETAIL))
+            .unwrap();
+        let texture = dir.join("texture.png");
+        assert!(read_map_texture(&texture, "detailTex").is_some());
+        assert_eq!(read_map_texture(&texture, "specularTex"), None);
     }
 
     #[test]
