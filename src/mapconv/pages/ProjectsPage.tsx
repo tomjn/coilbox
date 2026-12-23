@@ -123,6 +123,7 @@ export default function ProjectsPage() {
       ...(p.metalmap !== undefined ? { metalmap: p.metalmap } : {}),
       ...(p.typemap !== undefined ? { typemap: p.typemap } : {}),
       ...(p.vegmap !== undefined ? { vegmap: p.vegmap } : {}),
+      ...(p.exactTiles ? { th: 0 } : {}),
       noclamp: p.heightmap !== undefined,
       smooth: false,
     };

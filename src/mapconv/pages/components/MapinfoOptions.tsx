@@ -367,7 +367,6 @@ export function WaterOptions(props: Props) {
           type="number"
           step="0.05"
           min={0}
-          max={1}
           value={value.waterSurfaceAlpha}
           onChange={(e) =>
             props.onChange({ ...value, waterSurfaceAlpha: e.target.value })

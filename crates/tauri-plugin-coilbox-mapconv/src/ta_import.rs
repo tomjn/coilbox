@@ -2,8 +2,8 @@
 //! Annihilation (#6437) or TA: Kingdoms (#6441): lists the maps of a game folder, and writes a chosen
 //! one's corrected ground as `texture.png` and `heightmap.png`, with the metal
 //! and type maps that [`ta_place`] makes of what the map holds (#6438). The
-//! water painted into the art, other than lava, is taken out by [`ta_water`]
-//! (#6440).
+//! water painted into the art stays there, for [`ta_water`] to fit to the engine's
+//! own (#6480).
 
 use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
@@ -19,10 +19,12 @@ use serde::Serialize;
 
 use crate::mapinfo_write::FLAT_DETAIL;
 use crate::project::{in_new_folder, write_flat_png, write_png};
+use crate::ta_catalogue::world;
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark};
 use crate::ta_models;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
+use crate::ta_sky;
 use crate::ta_water::{self, Sea, Water};
 
 /// Pixels of ground picture in a map size unit.
@@ -33,6 +35,8 @@ const BAND: u32 = 512;
 const MINIMAP_SIDE: usize = 252;
 /// Pixels of a ground tile.
 const TILE: usize = 32;
+/// The normal map of an imported map's water, in the project's `maps/`.
+const FLAT_WATER: &str = "flat_water.png";
 
 /// One map in the list.
 #[derive(Debug, Serialize)]
@@ -130,6 +134,8 @@ pub struct Imported {
     pub description: Option<String>,
     /// The world the map is painted as, such as "Red Planet".
     pub planet: Option<String>,
+    /// The picture of the sky in the project's `maps/`, for a world that has one.
+    pub sky_box: Option<&'static str>,
 }
 
 /// What a map's `.ota` says about it.
@@ -490,20 +496,33 @@ pub fn import(
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
     let ota = ota(&files, map);
     let defs = ta_place::feature_defs(&files)?;
+    let world = world(&files, ota.as_ref(), &read_map, &defs);
     let mut arts = ta_marks::read(&files, &read_map, &defs);
     let places = ta_place::places(&read_map, &defs, &arts, ota.as_ref(), &fitted);
     let details = details(install.game(), ota.as_ref());
+    let in_space = details
+        .planet
+        .as_deref()
+        .is_some_and(|planet| planet.eq_ignore_ascii_case("metal"));
     let mut sea = Sea::new(read_map.sea_level.min(255), ota.as_ref());
     at(Stage::Read, 1.0);
 
     let (texture, heightmap, metalmap, typemap, mark_pictures, painted, unread_models, folder) =
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
-            write_texture(&texture, &mut ground, &fitted, &mut sea, &|done| {
+            survey(&mut ground, &mut sea)?;
+            write_texture(&texture, &mut ground, &fitted, &sea, &|done| {
                 at(Stage::Ground, done)
             })?;
             if sea.water().is_some_and(|water| water.lava) {
                 write_bar_lava(folder)?;
+            }
+            if sea.water().is_some() {
+                write_flat_water(&folder.join("maps"))?;
+                write_still_water(folder)?;
+            }
+            if in_space {
+                ta_sky::write_space(&folder.join("maps"))?;
             }
             write_flat_detail(&folder.join("maps"))?;
             let heightmap = folder.join("heightmap.png");
@@ -518,7 +537,7 @@ pub fn import(
             let painted = ta_models::marks(&files, &read_map, &defs, models, &mut arts);
             let mark_pictures = arts.write(folder)?;
             let unread_models =
-                ta_models::write(folder, &files, &read_map, &defs, models, &painted)?;
+                ta_models::write(folder, &files, &read_map, &world, &defs, models, &painted)?;
             at(Stage::Ground, 1.0);
             let folder = folder.to_path_buf();
             Ok((
@@ -562,6 +581,7 @@ pub fn import(
         name: details.name,
         description: details.description,
         planet: details.planet,
+        sky_box: in_space.then_some(ta_sky::SPACE),
     })
 }
 
@@ -605,6 +625,28 @@ fn write_flat_detail(maps: &Path) -> Result<(), String> {
     )
 }
 
+/// The engine bends what is under water by the slopes in its water's normal map,
+/// so this one, which `taProject.ts` names, is level.
+fn write_flat_water(maps: &Path) -> Result<(), String> {
+    write_flat_png(
+        &maps.join(FLAT_WATER),
+        (4, 4),
+        png::ColorType::Rgb,
+        png::BitDepth::Eight,
+        &[128, 128, 255],
+    )
+}
+
+/// The engine moves its water up and down, and a map can stop it only with a
+/// shader of its own.
+fn write_still_water(folder: &Path) -> Result<(), String> {
+    let shaders = folder.join("shaders").join("GLSL");
+    let shader = include_str!("../assets/still_water.glsl");
+    std::fs::create_dir_all(&shaders)
+        .and_then(|()| std::fs::write(shaders.join("BumpWaterVS.glsl"), shader))
+        .map_err(|e| format!("could not write shaders/GLSL/BumpWaterVS.glsl: {e}"))
+}
+
 fn write_bar_lava(folder: &Path) -> Result<(), String> {
     let config = folder.join("mapconfig");
     std::fs::create_dir_all(&config)
@@ -612,11 +654,37 @@ fn write_bar_lava(folder: &Path) -> Result<(), String> {
         .map_err(|e| format!("could not write mapconfig/lava.lua: {e}"))
 }
 
+/// Shows `sea` the art under water, a pixel in every 7 each way. TA's tiles are
+/// 32 across, so a step that divides them would see the same few pixels of each.
+fn survey(ground: &mut CorrectedGround, sea: &mut Sea) -> Result<(), String> {
+    const STEP: usize = 7;
+    let (width, height) = ground.size();
+    let mut row = vec![0; width * 3];
+    for z in (0..height).step_by(STEP) {
+        ground.rows(z..z + 1, &mut row).map_err(|e| e.to_string())?;
+        for (x, pixel) in row.as_chunks::<3>().0.iter().enumerate().step_by(STEP) {
+            sea.count(ground.height_at(x as f32, z as f32), *pixel);
+        }
+    }
+    sea.settle();
+    Ok(())
+}
+
+/// The colour type of a ground picture this size. `mapcompile` crashes on more
+/// than 2^30 bytes of RGB, where it turns it into RGBA, but takes RGBA as it is.
+fn texture_colour(width: usize, height: usize) -> png::ColorType {
+    if width * height * 3 > 1 << 30 {
+        png::ColorType::Rgba
+    } else {
+        png::ColorType::Rgb
+    }
+}
+
 fn write_texture(
     path: &Path,
     ground: &mut CorrectedGround,
     fitted: &Fitted,
-    sea: &mut Sea,
+    sea: &Sea,
     progress: &dyn Fn(f64),
 ) -> Result<(), String> {
     let (width, height) = (fitted.across.size, fitted.down.size);
@@ -625,10 +693,11 @@ fn write_texture(
     // The rows of the TA map that the band being written takes from.
     let mut first = 0;
     let mut band = Vec::new();
+    let colour = texture_colour(width, height);
     write_png(
         path,
         (width as u32, height as u32),
-        png::ColorType::Rgb,
+        colour,
         png::BitDepth::Eight,
         |y, row| {
             if y % BAND == 0 {
@@ -644,9 +713,12 @@ fn write_texture(
             }
             let z = fitted.down.pixel(y as usize);
             let source = &band[(z - first) * source_stride..];
-            for (pixel, &from) in row.as_chunks_mut::<3>().0.iter_mut().zip(&columns) {
-                pixel.copy_from_slice(&source[from..from + 3]);
-                sea.take(ground.height_at((from / 3) as f32, z as f32), pixel);
+            let channels = colour.samples();
+            for (out, &from) in row.chunks_exact_mut(channels).zip(&columns) {
+                let mut pixel = [source[from], source[from + 1], source[from + 2]];
+                sea.paint(ground.height_at((from / 3) as f32, z as f32), &mut pixel);
+                out[..3].copy_from_slice(&pixel);
+                out[3..].fill(255);
             }
             Ok(())
         },
@@ -760,6 +832,13 @@ pub(crate) mod tests {
 
     fn run(dir: &Path, map: &str, fit: Fit) -> Result<Imported, String> {
         import(dir, "Made", &dir.join("game"), map, None, fit, &[], &|_| {})
+    }
+
+    #[test]
+    fn a_ground_picture_too_big_for_the_compiler_as_rgb_is_rgba() {
+        // The biggest that compiled as RGB, and the smallest that crashed.
+        assert_eq!(texture_colour(18432, 18432), png::ColorType::Rgb);
+        assert_eq!(texture_colour(19456, 18432), png::ColorType::Rgba);
     }
 
     #[test]
@@ -993,46 +1072,67 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_water_is_the_average_of_the_art_that_was_under_it() {
+    fn the_water_is_the_average_of_the_art_under_it() {
         let dir = temp_dir("water");
         let flat = tnt(40, |_, _| 0);
         let dry = with_ota(&dir, "dry", &drained(flat.clone()), "");
         let wet = with_ota(&dir, "wet", &flat, "planet=Red Planet;");
         assert_eq!(dry.water, None);
         let art = texture(&dry);
-        let sum: u64 = art.pixels().map(|p| u64::from(p.0[0])).sum();
-        let count = u64::from(art.width()) * u64::from(art.height());
-        let mean = ((sum + count / 2) / count) as u8;
+        // The map itself, without what Pad mirrored around it.
+        let (left, top) = (dry.offset_x as u32, dry.offset_z.max(0) as u32);
+        let own = art
+            .enumerate_pixels()
+            .filter(|(x, z, _)| (left..left + 1280).contains(x) && (top..top + 1280).contains(z));
+        let (sum, count) = own.fold((0, 0), |(sum, count), (_, _, p)| {
+            (sum + u64::from(p.0[0]), count + 1)
+        });
+        let mean = sum as f64 / f64::from(count);
         let water = wet.water.clone().unwrap();
-        assert_eq!(water.colour, [mean; 3]);
+        // Only some of the pixels are looked at.
+        assert!(
+            (f64::from(water.colour[0]) - mean).abs() < 3.0,
+            "{} for {mean}",
+            water.colour[0]
+        );
         assert_eq!((water.lava, water.damage), (false, None));
-        // Deep water is all bed: the colour of Mars, at half its brightness.
-        assert_eq!(texture(&wet).get_pixel(900, 900).0, [66, 39, 27]);
+        assert!(wet.folder.join("maps").join(FLAT_WATER).is_file());
+        assert!(!dry.folder.join("maps").join(FLAT_WATER).exists());
+        assert!(wet.folder.join("shaders/GLSL/BumpWaterVS.glsl").is_file());
+        assert!(!dry.folder.join("shaders").exists());
     }
 
     #[test]
-    fn no_pixel_above_the_sea_level_changes() {
+    fn every_sea_comes_out_as_the_art_did() {
         let dir = temp_dir("shore");
         // The east half is a hill.
         let hill = tnt(40, |x, _| if x < 40 { 0 } else { 200 });
         let dry = with_ota(&dir, "dry", &drained(hill.clone()), "");
-        let wet = with_ota(&dir, "wet", &hill, "");
-        let heights = image::open(&wet.heightmap).unwrap().into_luma16();
-        let (before, after) = (texture(&dry), texture(&wet));
-        let (mut above, mut changed) = (0, 0);
-        for (x, z, height) in heights.enumerate_pixels() {
-            let (x, z) = (x * 8, z * 8);
-            if x >= before.width() || z >= before.height() {
-                continue;
+        let art = texture(&dry);
+        for (name, ota) in [
+            ("mars", "planet=Red Planet;"),
+            ("metal", "planet=Metal;"),
+            ("lava", "lavaworld=1;"),
+        ] {
+            let wet = with_ota(&dir, name, &hill, ota);
+            let water = wet.water.clone().unwrap();
+            let floor = texture(&wet);
+            // Deep water, and the top of the hill.
+            for (x, z) in [(100, 100), (200, 700), (301, 555)] {
+                for channel in 0..3 {
+                    let painted = f32::from(floor.get_pixel(x, z).0[channel]);
+                    let lit = (painted * water.base[channel] * 210.0 / 255.0).min(255.0);
+                    let cover = 0.1 + 0.1 * water.alpha;
+                    let drawn = lit * (1.0 - cover) + water.tint[channel] * cover;
+                    let art = f32::from(art.get_pixel(x, z).0[channel]);
+                    assert!(
+                        (drawn - art).abs() <= 2.0,
+                        "{name} {x} {z}: {drawn} for {art}"
+                    );
+                }
             }
-            if u32::from(height.0[0]) > SEA * 257 {
-                above += 1;
-                assert_eq!(before.get_pixel(x, z), after.get_pixel(x, z), "{x} {z}");
-            } else if before.get_pixel(x, z) != after.get_pixel(x, z) {
-                changed += 1;
-            }
+            assert_eq!(floor.get_pixel(1200, 300), art.get_pixel(1200, 300));
         }
-        assert!(above > 1000 && changed > 1000, "{above} {changed}");
     }
 
     #[test]
@@ -1070,16 +1170,10 @@ pub(crate) mod tests {
         );
         assert_eq!(planet("blank", "planet=;"), None);
         assert_eq!(planet("bare", ""), None);
-    }
-
-    #[test]
-    fn lava_keeps_the_art_it_was_painted_with() {
-        let dir = temp_dir("molten");
-        let flat = tnt(40, |_, _| 0);
-        let dry = with_ota(&dir, "dry", &drained(flat.clone()), "");
-        let lava = with_ota(&dir, "lava", &flat, "lavaworld=1;");
-        assert!(lava.water.is_some());
-        assert_eq!(texture(&lava), texture(&dry));
+        let metal = with_ota(&dir, "metal", &flat, "planet=Metal;");
+        let sky = metal.sky_box.unwrap();
+        assert!(metal.folder.join("maps").join(sky).is_file());
+        assert_eq!(with_ota(&dir, "ice", &flat, "planet=Ice;").sky_box, None);
     }
 
     #[test]
@@ -1255,6 +1349,11 @@ pub(crate) mod tests {
     /// A TA:K map of 40 by 40 tiles of flat ground: the west half shows one
     /// picture and the east another. A sacred stone stands at cell (40, 40).
     fn tak_map() -> Vec<u8> {
+        tak_map_of(&["stone"], &[(40, 40, 0)])
+    }
+
+    /// The same with the features `at` named by their place in `names`.
+    pub(crate) fn tak_map_of(names: &[&str], at: &[(usize, usize, u16)]) -> Vec<u8> {
         let (cells, tiles) = (80usize, 40usize);
         let mut out = vec![0; 48];
         let mut append = |part: Vec<u8>| {
@@ -1264,12 +1363,22 @@ pub(crate) mod tests {
         };
         let heights = append(vec![0; cells * cells]);
         let mut features = vec![0xff; cells * cells * 2];
-        features[(40 * cells + 40) * 2..][..2].copy_from_slice(&[0, 0]);
+        for &(x, y, name) in at {
+            features[(y * cells + x) * 2..][..2].copy_from_slice(&name.to_le_bytes());
+        }
         let features = append(features);
-        let mut name = vec![0; 4];
-        name.extend(b"stone");
-        name.resize(132, 0);
-        let names = append(name);
+        let count = names.len() as u32;
+        let names = append(
+            names
+                .iter()
+                .flat_map(|name| {
+                    let mut record = vec![0; 4];
+                    record.extend(name.bytes());
+                    record.resize(132, 0);
+                    record
+                })
+                .collect(),
+        );
         let pictures = append(
             (0..tiles * tiles)
                 .flat_map(|i| (if i % tiles < 20 { 1u32 } else { 2 }).to_le_bytes())
@@ -1289,7 +1398,7 @@ pub(crate) mod tests {
             heights,
             features,
             names,
-            1,
+            count,
             pictures,
             columns,
             rows,
@@ -1301,7 +1410,7 @@ pub(crate) mod tests {
         out
     }
 
-    fn jpg(grey: u8) -> Vec<u8> {
+    pub(crate) fn jpg(grey: u8) -> Vec<u8> {
         let mut bytes = std::io::Cursor::new(Vec::new());
         image::RgbImage::from_pixel(32, 32, image::Rgb([grey; 3]))
             .write_to(&mut bytes, image::ImageFormat::Jpeg)
@@ -1311,7 +1420,7 @@ pub(crate) mod tests {
 
     /// A version 2 archive of `files`, by folder and name, with nothing
     /// compressed.
-    fn archive(files: &[(&str, &str, Vec<u8>)]) -> Vec<u8> {
+    pub(crate) fn archive(files: &[(&str, &str, Vec<u8>)]) -> Vec<u8> {
         let mut folders: BTreeMap<&str, Vec<(&str, &[u8])>> = BTreeMap::new();
         for (folder, file, data) in files {
             folders.entry(folder).or_default().push((file, data));

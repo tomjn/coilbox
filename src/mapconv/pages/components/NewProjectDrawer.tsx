@@ -69,6 +69,9 @@ export interface NewProject {
   maxHeight?: number;
   /** Write ground detail once the map is first compiled. */
   groundDetail?: boolean;
+  /** Reuse a tile of the ground only for one exactly like it. By default the
+   *  compiler takes one that is near enough, which shows in flat water. */
+  exactTiles?: boolean;
   /** What the map info starts with. */
   mapinfo?: Partial<MapinfoDraft>;
 }
@@ -313,6 +316,7 @@ export function NewProjectDrawer({
         ...(vegmap ? { vegmap } : {}),
         minHeight: made.minHeight,
         maxHeight: made.maxHeight,
+        exactTiles: true,
         mapinfo: {
           ...taMapinfo(made),
           name: at.name,

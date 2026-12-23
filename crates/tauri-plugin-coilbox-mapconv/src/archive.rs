@@ -324,7 +324,7 @@ pub(crate) fn is_left_out(name: &str) -> bool {
 
 /// The folders the engine reads from a map by convention. They are packed from
 /// any compile folder, where other folders may be sources.
-const MAP_FOLDERS: [&str; 9] = [
+const MAP_FOLDERS: [&str; 10] = [
     "mapconfig",
     "LuaGaia",
     "LuaRules",
@@ -334,6 +334,7 @@ const MAP_FOLDERS: [&str; 9] = [
     "unittextures",
     "sounds",
     "bitmaps",
+    "shaders",
 ];
 
 /// The files beside a decompiled map's `maps/` folder that the archive carries
