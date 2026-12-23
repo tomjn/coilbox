@@ -121,7 +121,6 @@ describe("taMapinfo", () => {
   });
 
   const sea: NonNullable<TaImported["water"]> = {
-    colour: [54, 42, 105],
     tint: [0, 28, 92],
     base: [2.4286, 1.6191, 1.3647],
     alpha: 4,
@@ -130,12 +129,13 @@ describe("taMapinfo", () => {
   };
 
   it.each([
-    ["Red Planet", sea, "#0820b0"],
-    ["Lava", { ...sea, lava: true, damage: 100 }, "#9c32c9"],
-  ])("gives %s water that only tints", (planet, water, plane) => {
+    ["Red Planet", sea],
+    ["Lava", { ...sea, lava: true, damage: 100 }],
+  ])("gives %s water that only tints", (planet, water) => {
     const info = taMapinfo({ ...bare, planet, water });
     const form = toMapinfoForm({ ...defaultMapinfoDraft, ...info });
-    expect(info.waterPlaneColor).toBe(plane);
+    // With one the engine draws water past the map's edge.
+    expect(form.waterPlaneColor).toBeUndefined();
     expect(form.waterSurfaceAlpha).toBe(4);
     expect(form.waterDamage).toBe(water.damage ?? undefined);
     // Other settings hold what these fields cannot.
@@ -164,8 +164,6 @@ describe("taMapinfo", () => {
       raw: "space.dds",
     });
     expect(info.other?.length).toBeGreaterThan(5);
-    // No fog to allow for past the map's edge.
-    expect(info.waterPlaneColor).toBe("#6c3876");
     expect(taMapinfo({ ...bare, skyBox: "space.dds" }).other).toHaveLength(1);
   });
 
