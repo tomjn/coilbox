@@ -210,6 +210,18 @@ describe("taMapinfo", () => {
     });
   });
 
+  it("gives Core Prime and Rougpelt the skies of the game's own pictures", () => {
+    expect(skyOf({ planet: "Metal" })).toMatchObject({
+      skyColor: [0.016, 0.012, 0.047],
+      cloudDensity: 0,
+    });
+    expect(skyOf({ planet: "Red Planet" })).toMatchObject({
+      skyColor: [0.353, 0.188, 0.878],
+      fogColor: [0.816, 0.314, 0.235],
+      cloudColor: [1, 0.604, 0.282],
+    });
+  });
+
   it("goes by the world's name before its lava, which Slate has too", () => {
     const slate = skyOf({
       planet: "Slate",

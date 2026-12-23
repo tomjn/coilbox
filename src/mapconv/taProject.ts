@@ -124,19 +124,24 @@ const SKIES: Record<string, Sky> = {
     cloudDensity: "0.5",
     fogStart: "0.6",
   },
+  // Core Prime, from TA's own pictures: space, with a violet sun and no cloud.
   metal: {
-    skyColor: "#1c2024",
-    fogColor: "#484a49",
-    cloudColor: "#4a4d4d",
+    skyColor: "#04030c",
+    fogColor: "#19152e",
+    cloudColor: "#000000",
+    cloudDensity: "0",
+    fogStart: "0.6",
+    sunColor: "#ffc8f0",
+  },
+  // From TA's own pictures of Rougpelt: orange cloud in a violet sky that turns
+  // red at the horizon.
+  "red planet": {
+    skyColor: "#5a30e0",
+    fogColor: "#d0503c",
+    cloudColor: "#ff9a48",
     cloudDensity: "0.5",
     fogStart: "0.6",
-  },
-  "red planet": {
-    skyColor: "#7c3a34",
-    fogColor: "#96584e",
-    cloudColor: "#a07060",
-    cloudDensity: "0.45",
-    fogStart: "0.6",
+    sunColor: "#ffd0a0",
   },
   slate: {
     skyColor: "#435a6a",
