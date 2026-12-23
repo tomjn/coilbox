@@ -326,3 +326,29 @@ fn refuses_sections_nested_too_deeply_without_overflowing() {
     // Sections beside one another do not add up.
     assert!(parse(&"[a]{}".repeat(MAX_DEPTH * 2)).is_ok());
 }
+
+#[test]
+fn ta_runs_a_value_with_no_semicolon_into_the_next_line() {
+    let text = "[Coral]{\n\tfootprintz=10\n\theight=120;\n\tseqname=a;\n}\n[Rock]{height=4;}\n";
+    assert!(parse(text).is_err());
+    let tree = parse_ta(text).unwrap().tree();
+    assert_eq!(
+        value(&tree, &["coral", "footprintz"]).as_deref(),
+        Some("10\n\theight=120")
+    );
+    assert_eq!(value(&tree, &["coral", "height"]), None);
+    assert_eq!(value(&tree, &["coral", "seqname"]).as_deref(), Some("a"));
+    assert_eq!(value(&tree, &["rock", "height"]).as_deref(), Some("4"));
+}
+
+#[test]
+fn ta_takes_comments_out_of_values_and_keeps_quotes() {
+    let text = "a=http://x;\nb=1;/* ; */c=\"q\"; d=1/2;/* \u{e9} open";
+    let document = parse_ta(text).unwrap();
+    let tree = document.tree();
+    assert_eq!(value(&tree, &["a"]).as_deref(), Some("http:    \nb=1"));
+    assert_eq!(value(&tree, &["c"]).as_deref(), Some("\"q\""));
+    assert_eq!(value(&tree, &["d"]).as_deref(), Some("1/2"));
+    let pair = document.lookup(&["c"]).unwrap().unwrap();
+    assert_eq!(&text[pair.value_start..pair.value_end], "\"q\"");
+}
