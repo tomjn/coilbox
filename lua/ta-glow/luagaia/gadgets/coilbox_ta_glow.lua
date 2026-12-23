@@ -103,8 +103,8 @@ local function giveUp(why)
 	config = nil
 end
 
-local function makeShader()
-	local header = "#version 420\n" .. gl.GetEngineUniformBufferDef(0) .. "\n"
+local function makeShader(matrices)
+	local header = "#version 420\n" .. matrices .. "\n"
 	shader = gl.CreateShader({
 		vertex = header .. VERTEX,
 		fragment = header .. FRAGMENT,
@@ -180,9 +180,11 @@ end
 
 function gadget:Initialize()
 	config = VFS.Include(CONFIG)
-	if not (gl.GetVBO and gl.GetVAO and gl.CreateShader and gl.GetEngineUniformBufferDef) then
-		giveUp("this engine cannot draw them")
-	elseif not makeShader() then
+	-- Without OpenGL 4 the engine has no matrices to give.
+	local matrices = gl.GetEngineUniformBufferDef and gl.GetEngineUniformBufferDef(0)
+	if not (matrices and gl.CreateShader and gl.GetVBO and gl.GetVAO) then
+		giveUp("they need OpenGL 4")
+	elseif not makeShader(matrices) then
 		giveUp("the shader did not compile: " .. tostring(gl.GetShaderLog()))
 	elseif not makeDiscs() then
 		giveUp("there is no vertex buffer")

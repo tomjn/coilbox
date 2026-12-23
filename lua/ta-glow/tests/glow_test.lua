@@ -62,7 +62,7 @@ local function load(world, synced)
 	}
 	local gl = {
 		GetEngineUniformBufferDef = function()
-			return "// matrices"
+			return not world.oldOpenGL and "// matrices" or nil
 		end,
 		CreateShader = function(parts)
 			world.shader = parts
@@ -236,7 +236,7 @@ gadget:Initialize()
 at(5)
 check("depth from 0 to 1", world.draws[1].depthScale, "1 0")
 
-for _, broken in ipairs({ { badShader = true }, { noBuffers = true } }) do
+for _, broken in ipairs({ { badShader = true }, { noBuffers = true }, { oldOpenGL = true } }) do
 	world = broken
 	gadget = load(world)
 	gadget:Initialize()
