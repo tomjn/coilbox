@@ -235,7 +235,7 @@ pub fn describe<'a>(
             look.ticks = gaf
                 .sequence(&def.seqname)
                 .and_then(|sequence| gaf.ticks(sequence, 0).ok().flatten())
-                .unwrap_or(0);
+                .map_or(0, u32::from);
             for (sequence, into) in [
                 (&def.seqname, &mut look.picture),
                 (&def.seqnameshad, &mut look.shadow),
