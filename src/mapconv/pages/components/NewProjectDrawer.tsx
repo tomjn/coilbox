@@ -227,6 +227,7 @@ export function NewProjectDrawer({
         ...at,
         folder: taFolder,
         map: taMap.path,
+        archive: taMap.archive,
         fit: taFit,
         onProgress,
       });
@@ -280,7 +281,9 @@ export function NewProjectDrawer({
         });
       }
       // This goes into the map's own files, so it stays in English.
-      const based = "Based on a Total Annihilation map.";
+      const based = made.kingdoms
+        ? "Based on a TA: Kingdoms map."
+        : "Based on a Total Annihilation map.";
       return {
         name: at.name,
         folder: made.folder,
@@ -387,8 +390,8 @@ export function NewProjectDrawer({
               </Trans>
             ) : from === "ta" ? (
               <Trans>
-                Pick a Total Annihilation map, name it and pick where its folder
-                goes.
+                Pick a Total Annihilation or TA: Kingdoms map, name it and pick
+                where its folder goes.
               </Trans>
             ) : (
               <Trans>
@@ -422,7 +425,10 @@ export function NewProjectDrawer({
                     { value: "images", label: t`Image files` },
                     { value: "blank", label: t`Blank map` },
                     { value: "generated", label: t`Generated land` },
-                    { value: "ta", label: t`Total Annihilation map` },
+                    {
+                      value: "ta",
+                      label: t`Total Annihilation or TA: Kingdoms map`,
+                    },
                   ].map((choice) => (
                     <Label key={choice.value} className="py-1 font-normal">
                       <RadioGroupItem value={choice.value} />
@@ -434,7 +440,7 @@ export function NewProjectDrawer({
               {from === "ta" && (
                 <PathField
                   label={t`Game folder`}
-                  hint={t`where Total Annihilation is installed`}
+                  hint={t`where Total Annihilation or TA: Kingdoms is installed`}
                   value={taFolder}
                   onChange={pickTaFolder}
                   disabled={creating}
@@ -491,6 +497,7 @@ export function NewProjectDrawer({
                 <TaSceneryFields
                   folder={taFolder}
                   map={taMap.path}
+                  archive={taMap.archive}
                   fit={taFit}
                   disabled={creating}
                   onChange={setScenery}
@@ -608,7 +615,7 @@ export function NewProjectDrawer({
               <TaMapList
                 folder={taFolder}
                 maps={taMaps}
-                selected={taMap?.path ?? ""}
+                selected={taMap}
                 onSelect={pickTaMap}
                 disabled={creating}
               />

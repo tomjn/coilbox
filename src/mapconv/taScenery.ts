@@ -42,6 +42,8 @@ const WORDS: Record<string, string> = {
   rocks: ROCKS,
   spires: ROCKS,
   nodes: ROCKS,
+  // TA:K's standing stones that are not sacred.
+  mana: ROCKS,
   kelp: "kelp seaweed",
   corals: CORALS,
   aquacorals: CORALS,

@@ -57,7 +57,10 @@ impl Sea {
         };
         Self {
             level: level as f32,
-            bed: bed(&value("planet").unwrap_or_default()),
+            // TA names a map's world `planet`, and TA:K `kingdom`.
+            bed: bed(&value("planet")
+                .or_else(|| value("kingdom"))
+                .unwrap_or_default()),
             lava,
             damage,
             sum: [0; 3],
@@ -102,9 +105,14 @@ impl Sea {
     }
 }
 
-/// The colour of the sea bed of a world, by the `.ota`'s `planet`.
-fn bed(planet: &str) -> [u8; 3] {
-    match planet.to_ascii_lowercase().as_str() {
+/// The colour of the sea bed of a world, by the `.ota`'s `planet` or
+/// `kingdom`. TA:K's four have not been tried in the engine.
+fn bed(world: &str) -> [u8; 3] {
+    match world.to_ascii_lowercase().as_str() {
+        "aramon" => [110, 96, 68],
+        "veruna" => [150, 134, 100],
+        "zhon" => [92, 90, 62],
+        "taros" => [84, 70, 64],
         "archipelago" | "water world" => [150, 134, 100],
         "desert" | "wet desert" => [156, 128, 88],
         "green planet" | "lush" => [110, 96, 68],

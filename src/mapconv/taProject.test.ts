@@ -5,6 +5,7 @@ import { defaultMapinfoDraft, toMapinfoForm } from "./mapinfoForm";
 import { taMapDoc, taMapinfo } from "./taProject";
 
 const bare: TaImported = {
+  kingdoms: false,
   folder: "/maps/Made",
   texture: "/maps/Made/texture.png",
   heightmap: "/maps/Made/heightmap.png",

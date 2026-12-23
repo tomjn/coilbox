@@ -18,6 +18,7 @@ mod archive;
 mod bytes;
 mod chunk;
 mod error;
+mod files;
 mod ground;
 mod install;
 mod map;
@@ -28,6 +29,7 @@ mod tiles;
 
 pub use archive::{Archive, Entry, Version};
 pub use error::Error;
+pub use files::Files;
 pub use ground::{CorrectedGround, GroundOptions, ReadFile, Smoothing};
 pub use install::{Game, Install, Skipped};
 pub use map::{Feature, Ground, Map, MapSummary, Minimap, PictureCell, PictureGrid};

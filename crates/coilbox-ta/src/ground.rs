@@ -25,6 +25,10 @@ const CELL: usize = 16;
 /// Pixels between the samples of the heightmap.
 const SAMPLE: usize = 8;
 
+/// The most bytes of decoded pictures held at once. The most the TA:K demo's
+/// maps need is 19.7 MB.
+const MAX_DECODED: usize = 256 << 20;
+
 /// The furthest the art moves: half the largest height, rounded up.
 const MAX_SHIFT: usize = 128;
 
@@ -184,8 +188,9 @@ impl<'a> CorrectedGround<'a> {
     ///
     /// # Errors
     ///
-    /// Fails if a TA:K picture is missing, cannot be decoded or is smaller than
-    /// the map says.
+    /// Fails if a TA:K picture is missing, cannot be decoded, is over 4096
+    /// pixels a side or is smaller than the map says, or if these rows need
+    /// more than 256 MiB of pictures.
     ///
     /// # Panics
     ///
@@ -276,9 +281,29 @@ impl<'a> CorrectedGround<'a> {
                 let used = &grid.cells[cells.start * grid.width..cells.end * grid.width];
                 let wanted: HashSet<u32> = used.iter().map(|cell| cell.picture).collect();
                 decoded.retain(|picture, _| wanted.contains(picture));
+                // Every new picture's size is added up before any is decoded.
+                let mut held: usize = decoded.values().map(|p| p.pixels.len() * 3).sum();
+                let mut new = HashSet::new();
+                for cell in used {
+                    if decoded.contains_key(&cell.picture) || !new.insert(cell.picture) {
+                        continue;
+                    }
+                    let path = cell.path();
+                    let (wide, high) = Picture::size(&required(*read, &path)?)
+                        .map_err(|error| named(error, &path))?;
+                    held += wide * high * 3;
+                    if held > MAX_DECODED {
+                        return Err(Error::BadPicture(format!(
+                            "with {path}, the map's pictures need more than {MAX_DECODED} bytes at once"
+                        )));
+                    }
+                }
                 for cell in used {
                     if let Entry::Vacant(slot) = decoded.entry(cell.picture) {
-                        slot.insert(Picture::read(&required(*read, &cell.path())?)?);
+                        let path = cell.path();
+                        let picture = Picture::read(&required(*read, &path)?)
+                            .map_err(|error| named(error, &path))?;
+                        slot.insert(picture);
                     }
                 }
                 for (z, out) in rows.clone().zip(out.chunks_exact_mut(stride)) {
@@ -305,6 +330,14 @@ impl<'a> CorrectedGround<'a> {
             }
         }
         Ok(out)
+    }
+}
+
+/// `error` with the picture's path in it.
+fn named(error: Error, path: &str) -> Error {
+    match error {
+        Error::BadPicture(why) => Error::BadPicture(format!("{path}: {why}")),
+        other => other,
     }
 }
 

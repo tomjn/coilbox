@@ -41971,7 +41971,7 @@ msgid "Pick a target"
 msgstr "Ziel wählen"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "Pick a Total Annihilation map, name it and pick where its folder goes."
+msgid "Pick a Total Annihilation or TA: Kingdoms map, name it and pick where its folder goes."
 msgstr ""
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
@@ -42054,7 +42054,7 @@ msgid "Pick on the map"
 msgstr "Auf der Karte wählen"
 
 #: src/mapconv/pages/components/TaImport.tsx
-msgid "Pick the folder Total Annihilation is installed in."
+msgid "Pick the folder Total Annihilation or TA: Kingdoms is installed in."
 msgstr ""
 
 #: src/blueprint/pages/components/LeavingPack.tsx
@@ -57313,7 +57313,7 @@ msgid "There are no blueprints in this file that coilbox can read."
 msgstr "In dieser Datei gibt es keine Baupläne, die coilbox lesen kann."
 
 #: src/mapconv/pages/components/TaImport.tsx
-msgid "There are no Total Annihilation maps in {folder}."
+msgid "There are no Total Annihilation or TA: Kingdoms maps in {folder}."
 msgstr ""
 
 #: src/multiplayer/admin/BansSection.tsx
@@ -59811,7 +59811,7 @@ msgid "Total {total}"
 msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "Total Annihilation map"
+msgid "Total Annihilation or TA: Kingdoms map"
 msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx
@@ -63494,7 +63494,7 @@ msgid "where to build it"
 msgstr "wo es gebaut wird"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "where Total Annihilation is installed"
+msgid "where Total Annihilation or TA: Kingdoms is installed"
 msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
