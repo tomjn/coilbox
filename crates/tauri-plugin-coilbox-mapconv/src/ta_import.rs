@@ -2,8 +2,8 @@
 //! Annihilation (#6437) or TA: Kingdoms (#6441): lists the maps of a game folder, and writes a chosen
 //! one's corrected ground as `texture.png` and `heightmap.png`, with the metal
 //! and type maps that [`ta_place`] makes of what the map holds (#6438). The
-//! water painted into the art, other than lava, is taken out by [`ta_water`]
-//! (#6440).
+//! water painted into the art stays there, for [`ta_water`] to fit to the engine's
+//! own (#6480).
 
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
@@ -32,6 +32,8 @@ const BAND: u32 = 512;
 const MINIMAP_SIDE: usize = 252;
 /// Pixels of a ground tile.
 const TILE: usize = 32;
+/// The normal map of an imported map's water, in the project's `maps/`.
+const FLAT_WATER: &str = "flat_water.png";
 
 /// One map in the list.
 #[derive(Debug, Serialize)]
@@ -458,11 +460,15 @@ pub fn import(
 
     let (texture, heightmap, metalmap, typemap, folder) = in_new_folder(parent, name, |folder| {
         let texture = folder.join("texture.png");
-        write_texture(&texture, &mut ground, &fitted, &mut sea, &|done| {
+        survey(&mut ground, &mut sea)?;
+        write_texture(&texture, &mut ground, &fitted, &sea, &|done| {
             at(Stage::Ground, done)
         })?;
         if sea.water().is_some_and(|water| water.lava) {
             write_bar_lava(folder)?;
+        }
+        if sea.water().is_some() {
+            write_flat_water(&folder.join("maps"))?;
         }
         write_flat_detail(&folder.join("maps"))?;
         let heightmap = folder.join("heightmap.png");
@@ -569,6 +575,18 @@ fn write_flat_detail(maps: &Path) -> Result<(), String> {
     )
 }
 
+/// The engine bends what is under water by the slopes in its water's normal map,
+/// so this one, which `taProject.ts` names, is level.
+fn write_flat_water(maps: &Path) -> Result<(), String> {
+    write_flat_png(
+        &maps.join(FLAT_WATER),
+        (4, 4),
+        png::ColorType::Rgb,
+        png::BitDepth::Eight,
+        &[128, 128, 255],
+    )
+}
+
 fn write_bar_lava(folder: &Path) -> Result<(), String> {
     let config = folder.join("mapconfig");
     std::fs::create_dir_all(&config)
@@ -576,11 +594,27 @@ fn write_bar_lava(folder: &Path) -> Result<(), String> {
         .map_err(|e| format!("could not write mapconfig/lava.lua: {e}"))
 }
 
+/// Shows `sea` the art under water, a pixel in every 7 each way. TA's tiles are
+/// 32 across, so a step that divides them would see the same few pixels of each.
+fn survey(ground: &mut CorrectedGround, sea: &mut Sea) -> Result<(), String> {
+    const STEP: usize = 7;
+    let (width, height) = ground.size();
+    let mut row = vec![0; width * 3];
+    for z in (0..height).step_by(STEP) {
+        ground.rows(z..z + 1, &mut row).map_err(|e| e.to_string())?;
+        for (x, pixel) in row.as_chunks::<3>().0.iter().enumerate().step_by(STEP) {
+            sea.count(ground.height_at(x as f32, z as f32), *pixel);
+        }
+    }
+    sea.settle();
+    Ok(())
+}
+
 fn write_texture(
     path: &Path,
     ground: &mut CorrectedGround,
     fitted: &Fitted,
-    sea: &mut Sea,
+    sea: &Sea,
     progress: &dyn Fn(f64),
 ) -> Result<(), String> {
     let (width, height) = (fitted.across.size, fitted.down.size);
@@ -610,7 +644,7 @@ fn write_texture(
             let source = &band[(z - first) * source_stride..];
             for (pixel, &from) in row.as_chunks_mut::<3>().0.iter_mut().zip(&columns) {
                 pixel.copy_from_slice(&source[from..from + 3]);
-                sea.take(ground.height_at((from / 3) as f32, z as f32), pixel);
+                sea.paint(ground.height_at((from / 3) as f32, z as f32), pixel);
             }
             Ok(())
         },
@@ -953,46 +987,65 @@ mod tests {
     }
 
     #[test]
-    fn the_water_is_the_average_of_the_art_that_was_under_it() {
+    fn the_water_is_the_average_of_the_art_under_it() {
         let dir = temp_dir("water");
         let flat = tnt(40, |_, _| 0);
         let dry = with_ota(&dir, "dry", &drained(flat.clone()), "");
         let wet = with_ota(&dir, "wet", &flat, "planet=Red Planet;");
         assert_eq!(dry.water, None);
         let art = texture(&dry);
-        let sum: u64 = art.pixels().map(|p| u64::from(p.0[0])).sum();
-        let count = u64::from(art.width()) * u64::from(art.height());
-        let mean = ((sum + count / 2) / count) as u8;
+        // The map itself, without what Pad mirrored around it.
+        let (left, top) = (dry.offset_x as u32, dry.offset_z.max(0) as u32);
+        let own = art
+            .enumerate_pixels()
+            .filter(|(x, z, _)| (left..left + 1280).contains(x) && (top..top + 1280).contains(z));
+        let (sum, count) = own.fold((0, 0), |(sum, count), (_, _, p)| {
+            (sum + u64::from(p.0[0]), count + 1)
+        });
+        let mean = sum as f64 / f64::from(count);
         let water = wet.water.clone().unwrap();
-        assert_eq!(water.colour, [mean; 3]);
+        // Only some of the pixels are looked at.
+        assert!(
+            (f64::from(water.colour[0]) - mean).abs() < 3.0,
+            "{} for {mean}",
+            water.colour[0]
+        );
         assert_eq!((water.lava, water.damage), (false, None));
-        // Deep water is all bed: the colour of Mars, at half its brightness.
-        assert_eq!(texture(&wet).get_pixel(900, 900).0, [66, 39, 27]);
+        assert!(wet.folder.join("maps").join(FLAT_WATER).is_file());
+        assert!(!dry.folder.join("maps").join(FLAT_WATER).exists());
     }
 
     #[test]
-    fn no_pixel_above_the_sea_level_changes() {
+    fn every_sea_comes_out_as_the_art_did() {
         let dir = temp_dir("shore");
         // The east half is a hill.
         let hill = tnt(40, |x, _| if x < 40 { 0 } else { 200 });
         let dry = with_ota(&dir, "dry", &drained(hill.clone()), "");
-        let wet = with_ota(&dir, "wet", &hill, "");
-        let heights = image::open(&wet.heightmap).unwrap().into_luma16();
-        let (before, after) = (texture(&dry), texture(&wet));
-        let (mut above, mut changed) = (0, 0);
-        for (x, z, height) in heights.enumerate_pixels() {
-            let (x, z) = (x * 8, z * 8);
-            if x >= before.width() || z >= before.height() {
-                continue;
+        let art = texture(&dry);
+        for (name, ota) in [
+            ("mars", "planet=Red Planet;"),
+            ("metal", "planet=Metal;"),
+            ("lava", "lavaworld=1;"),
+        ] {
+            let wet = with_ota(&dir, name, &hill, ota);
+            let water = wet.water.clone().unwrap();
+            let floor = texture(&wet);
+            // Deep water, and the top of the hill.
+            for (x, z) in [(100, 100), (200, 700), (301, 555)] {
+                for channel in 0..3 {
+                    let painted = f32::from(floor.get_pixel(x, z).0[channel]);
+                    let lit = (painted * water.base[channel] * 210.0 / 255.0).min(255.0);
+                    let cover = 0.1 + 0.1 * water.alpha;
+                    let drawn = lit * (1.0 - cover) + water.tint[channel] * cover;
+                    let art = f32::from(art.get_pixel(x, z).0[channel]);
+                    assert!(
+                        (drawn - art).abs() <= 2.0,
+                        "{name} {x} {z}: {drawn} for {art}"
+                    );
+                }
             }
-            if u32::from(height.0[0]) > SEA * 257 {
-                above += 1;
-                assert_eq!(before.get_pixel(x, z), after.get_pixel(x, z), "{x} {z}");
-            } else if before.get_pixel(x, z) != after.get_pixel(x, z) {
-                changed += 1;
-            }
+            assert_eq!(floor.get_pixel(1200, 300), art.get_pixel(1200, 300));
         }
-        assert!(above > 1000 && changed > 1000, "{above} {changed}");
     }
 
     #[test]
@@ -1030,16 +1083,6 @@ mod tests {
         );
         assert_eq!(planet("blank", "planet=;"), None);
         assert_eq!(planet("bare", ""), None);
-    }
-
-    #[test]
-    fn lava_keeps_the_art_it_was_painted_with() {
-        let dir = temp_dir("molten");
-        let flat = tnt(40, |_, _| 0);
-        let dry = with_ota(&dir, "dry", &drained(flat.clone()), "");
-        let lava = with_ota(&dir, "lava", &flat, "lavaworld=1;");
-        assert!(lava.water.is_some());
-        assert_eq!(texture(&lava), texture(&dry));
     }
 
     #[test]

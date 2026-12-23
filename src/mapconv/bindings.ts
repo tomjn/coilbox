@@ -780,11 +780,16 @@ export interface TaImported {
   /** The terrain type map, with type 1 over the void, where there is any. */
   typemap: string | null;
   /**
-   * The water the art had, taken out of it unless it is lava. `colour` is its
-   * average, from 0 to 255. Null where nothing is under the sea level.
+   * The engine's water over the sea, which the art on its floor is painted for.
+   * `colour` is the average of the art and `tint` what the surface adds, both
+   * from 0 to 255. `base` and `alpha` are the engine's `baseColor` and
+   * `surfaceAlpha`, and go above 1. Null where nothing is under the sea level.
    */
   water: {
     colour: [number, number, number];
+    tint: [number, number, number];
+    base: [number, number, number];
+    alpha: number;
     lava: boolean;
     damage: number | null;
   } | null;

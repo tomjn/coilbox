@@ -464,7 +464,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
           name: "Coast to Coast",
           description: "Weak tides. Based on a Total Annihilation map.",
           sunDir: ["-1", "1", "0"],
-          groundAmbientColor: "#d9d9d9",
+          groundAmbientColor: "#f8f8f8",
           groundDiffuseColor: "#595959",
           groundShadowDensity: "0.3",
           groundSpecularColor: "#000000",

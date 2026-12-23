@@ -38,7 +38,7 @@ const bare: TaImported = {
 
 const light = {
   sunDir: ["-1", "1", "0"],
-  groundAmbientColor: "#d9d9d9",
+  groundAmbientColor: "#f8f8f8",
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
@@ -76,88 +76,49 @@ describe("taMapinfo", () => {
       }),
     );
 
-  it("tints the sea with the colour the art had, with no white haze", () => {
-    const info = taMapinfo({
-      ...bare,
-      planet: "Red Planet",
-      water: { colour: [67, 31, 99], lava: false, damage: null },
-    });
-    expect(info).toMatchObject({
-      waterSurfaceColor: "#a84ef8",
-      waterSurfaceAlpha: "6",
-      waterPlaneColor: "#431f63",
-      waterBaseColor: "#7519ff",
-      waterMinColor: "#7519ff",
-      waterAbsorb: ["0", "0", "0"],
-    });
-    expect(info.waterDamage).toBeUndefined();
-    expect(waterOther(info)).toEqual({
-      ambientFactor: 0,
-      fresnelMin: 0.05,
-      fresnelMax: 0.5,
-      causticsStrength: 0.02,
-      diffuseColor: [0.677, 0.313, 1],
-    });
-    expect(toMapinfoForm({ ...defaultMapinfoDraft, ...info })).toMatchObject({
-      sunDir: [-1, 1, 0],
-      groundShadowDensity: 0.3,
-    });
+  it("draws level ground as bright as TA's art", () => {
+    const form = toMapinfoForm({ ...defaultMapinfoDraft, ...taMapinfo(bare) });
+    const [ambient] = form.groundAmbientColor ?? [0];
+    const [diffuse] = form.groundDiffuseColor ?? [0];
+    // The sun is at 45 degrees, and the engine draws ground at 210 of 255.
+    const drawn = ((ambient + diffuse * Math.SQRT1_2) * 210) / 255;
+    expect(drawn).toBeCloseTo(1, 2);
   });
 
-  it("shows lava's own art with no reflection or highlights", () => {
-    const info = taMapinfo({
-      ...bare,
-      planet: "Lava",
-      water: { colour: [200, 60, 0], lava: true, damage: 100 },
-    });
-    expect(info).toMatchObject({
-      waterSurfaceColor: "#ff4d00",
-      waterSurfaceAlpha: "0",
-      waterBaseColor: "#ffffff",
-      waterMinColor: "#ffffff",
-      waterAbsorb: ["0", "0", "0"],
-      waterDamage: "100",
-    });
+  const sea: NonNullable<TaImported["water"]> = {
+    colour: [54, 42, 105],
+    tint: [0, 28, 92],
+    base: [2.4286, 1.6191, 1.3647],
+    alpha: 4,
+    lava: false,
+    damage: null,
+  };
+
+  it.each([
+    ["Red Planet", sea],
+    ["Lava", { ...sea, lava: true, damage: 100 }],
+  ])("gives %s water that only tints", (planet, water) => {
+    const info = taMapinfo({ ...bare, planet, water });
+    const form = toMapinfoForm({ ...defaultMapinfoDraft, ...info });
+    expect(info.waterPlaneColor).toBe("#362a69");
+    expect(form.waterSurfaceAlpha).toBe(4);
+    expect(form.waterDamage).toBe(water.damage ?? undefined);
+    // Other settings hold what these fields cannot.
+    expect(info.waterSurfaceColor).toBeUndefined();
+    expect(info.waterBaseColor).toBeUndefined();
     expect(waterOther(info)).toEqual({
       ambientFactor: 0,
       diffuseFactor: 0,
       specularFactor: 0,
+      causticsStrength: 0,
       fresnelMin: 0,
       fresnelMax: 0,
-      causticsStrength: 0,
       shoreWaves: false,
+      normalTexture: "flat_water.png",
+      numTiles: 1,
+      surfaceColor: [0, 0.2745, 0.902],
+      baseColor: [2.4286, 1.6191, 1.3647],
     });
-  });
-
-  it("keeps a little reflection on Slate's pools, which are not hot", () => {
-    const info = taMapinfo({
-      ...bare,
-      planet: "Slate",
-      water: { colour: [220, 235, 245], lava: true, damage: 100 },
-    });
-    expect(info.waterBaseColor).toBe("#ffffff");
-    expect(waterOther(info)).toMatchObject({ fresnelMin: 0.05 });
-    expect(waterOther(info).shoreWaves).toBeUndefined();
-  });
-
-  it("copes with water painted black", () => {
-    const info = taMapinfo({
-      ...bare,
-      water: { colour: [0, 0, 0], lava: false, damage: null },
-    });
-    expect(info.waterSurfaceColor).toBe("#000000");
-  });
-
-  it("keeps the hue of a sea too bright for the colour field", () => {
-    const info = taMapinfo({
-      ...bare,
-      planet: "Green Planet",
-      water: { colour: [51, 102, 204], lava: false, damage: null },
-    });
-    expect(info.waterSurfaceColor).toBe("#4080ff");
-    expect(
-      toMapinfoForm({ ...defaultMapinfoDraft, ...info }).waterSurfaceAlpha,
-    ).toBe(6);
   });
 
   const skyOf = (made: Partial<TaImported>) => {
@@ -194,9 +155,7 @@ describe("taMapinfo", () => {
   it("gives a lava world the amber cloud and olive sky of Barathrum", () => {
     expect(skyOf({ planet: "Lava" })).toEqual(lavaSky);
     // A map that names no world is one by its lava.
-    expect(
-      skyOf({ water: { colour: [200, 60, 0], lava: true, damage: 100 } }),
-    ).toEqual(lavaSky);
+    expect(skyOf({ water: { ...sea, lava: true } })).toEqual(lavaSky);
   });
 
   it("gives a moon a black sky with no cloud", () => {
@@ -225,7 +184,7 @@ describe("taMapinfo", () => {
   it("goes by the world's name before its lava, which Slate has too", () => {
     const slate = skyOf({
       planet: "Slate",
-      water: { colour: [220, 235, 245], lava: true, damage: 100 },
+      water: { ...sea, lava: true },
     });
     expect(slate).toEqual({
       skyColor: [0.263, 0.353, 0.416],

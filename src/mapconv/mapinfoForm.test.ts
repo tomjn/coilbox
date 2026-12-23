@@ -90,8 +90,8 @@ describe("toMapinfoForm", () => {
     expect(alpha("-1")).toBeUndefined();
     expect(alpha("0")).toBe(0);
     expect(alpha("1")).toBe(1);
-    // The engine covers the bed with more of the surface above 1.
-    expect(alpha("6")).toBe(6);
+    // The engine covers half of what is under water at 4.
+    expect(alpha("4")).toBe(4);
   });
 
   it("sends a sun direction only when all three parts are numbers and not all zero", () => {

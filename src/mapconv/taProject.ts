@@ -27,11 +27,12 @@ const GROUND_MAX_METAL = "0.1";
 /**
  * TA painted its light and shadow into the art, from the west. So the engine's
  * sun comes from there too, and shades the ground much less than it would by
- * default, or a slope is lit twice. Not yet checked in the engine.
+ * default, or a slope is lit twice. The two colours together draw level ground
+ * exactly as bright as the art.
  */
 const LIGHT: Partial<MapinfoDraft> = {
   sunDir: ["-1", "1", "0"],
-  groundAmbientColor: "#d9d9d9",
+  groundAmbientColor: "#f8f8f8",
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
@@ -186,80 +187,57 @@ function sky({ planet, water }: TaImported): Sky | undefined {
 const hex = (colour: number[]) =>
   `#${colour.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
 
-/** The engine's water settings that only Other settings has fields for. */
-const waterNumbers = (values: Record<string, number>): OtherEdit[] =>
-  Object.entries(values).map(([key, value]) => ({
-    path: ["water", key],
-    kind: "number",
-    raw: String(value),
-  }));
-
-/** Hot lava has nothing white over its art: no haze, waves, highlights, foam
- *  or sky. */
-const LAVA_SURFACE: OtherEdit[] = [
-  ...waterNumbers({
-    ambientFactor: 0,
-    diffuseFactor: 0,
-    specularFactor: 0,
-    fresnelMin: 0,
-    fresnelMax: 0,
-    causticsStrength: 0,
-  }),
-  { path: ["water", "shoreWaves"], kind: "bool", raw: "false" },
-];
-
 /**
- * How much the surface of a sea covers its bed. The engine mixes them by
- * `0.1 + 0.1 * surfaceAlpha`, so this is seven tenths. The bed is brown, and
- * under a thinner surface a purple sea came out nearly black.
+ * What the engine's water does by default and TA's never did: haze, waves,
+ * highlights, caustics, reflection, foam, and bending what is under it by the
+ * slopes of its normal map.
  */
-const SEA_ALPHA = "6";
+const NO_WATER_EFFECTS: OtherEdit[] = [
+  ...[
+    "ambientFactor",
+    "diffuseFactor",
+    "specularFactor",
+    "causticsStrength",
+    "fresnelMin",
+    "fresnelMax",
+  ].map(
+    (key): OtherEdit => ({ path: ["water", key], kind: "number", raw: "0" }),
+  ),
+  { path: ["water", "shoreWaves"], kind: "bool", raw: "false" },
+  // A level one, which the import writes in `ta_import.rs`.
+  { path: ["water", "normalTexture"], kind: "text", raw: "flat_water.png" },
+  // One tile, or the engine mixes the picture with copies of itself.
+  { path: ["water", "numTiles"], kind: "number", raw: "1" },
+];
 
 /** The engine draws `surfaceColor` at 0.4 of its brightness. */
 const SURFACE_GAIN = 1 / 0.4;
 
 /**
- * The engine's water over a map's sea bed. By default the engine adds white to
- * the surface, by `ambientFactor`, which greys every colour from above. So that
- * is off, and the sky shows mostly at a low angle. Under water the engine
- * multiplies the ground by `baseColor`. Lava's art is left in the ground, so it
- * is not tinted or covered.
+ * The engine's water as TA's: a plain tint over whatever is under it, a unit or
+ * the floor. The import painted the floor for this tint and this light
+ * (`ta_water.rs`), so a change to either changes the colour of the sea.
  */
-function water(
-  { colour, lava, damage }: NonNullable<TaImported["water"]>,
-  planet: string | null,
-) {
-  const brightest = Math.max(...colour, 1);
-  const pure = colour.map((part) => part / brightest);
-  const tint = lava ? "#ffffff" : hex(pure.map((part) => part ** 2 * 255));
-  // As bright as the art was, or as near as a colour field goes.
-  const gain = Math.min(SURFACE_GAIN, 255 / brightest);
+function water(made: NonNullable<TaImported["water"]>) {
+  const colour = (key: string, parts: number[]): OtherEdit => ({
+    path: ["water", key],
+    kind: "float3",
+    raw: parts.map((part) => part.toFixed(4)),
+  });
   const info: Partial<MapinfoDraft> = {
-    waterSurfaceColor: hex(colour.map((part) => part * gain)),
-    waterSurfaceAlpha: lava ? "0" : SEA_ALPHA,
-    waterPlaneColor: hex(colour),
-    waterBaseColor: tint,
-    waterMinColor: tint,
-    waterAbsorb: ["0", "0", "0"],
-    // Slate's maps set the lava flag for pools that are not hot.
-    other:
-      lava && planet?.toLowerCase() !== "slate"
-        ? LAVA_SURFACE
-        : [
-            ...waterNumbers({
-              ambientFactor: 0,
-              fresnelMin: 0.05,
-              fresnelMax: 0.5,
-              causticsStrength: 0.02,
-            }),
-            {
-              path: ["water", "diffuseColor"],
-              kind: "float3",
-              raw: pure.map((part) => part.toFixed(3)),
-            },
-          ],
+    waterSurfaceAlpha: made.alpha.toFixed(2),
+    waterPlaneColor: hex(made.colour),
+    other: [
+      ...NO_WATER_EFFECTS,
+      // Here and not in the Water section, whose colours stop at 1.
+      colour(
+        "surfaceColor",
+        made.tint.map((part) => (part / 255) * SURFACE_GAIN),
+      ),
+      colour("baseColor", made.base),
+    ],
   };
-  if (damage !== null) info.waterDamage = String(damage);
+  if (made.damage !== null) info.waterDamage = String(made.damage);
   return info;
 }
 
@@ -282,7 +260,7 @@ export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
   const info: Partial<MapinfoDraft> = {
     ...LIGHT,
     ...sky(made),
-    ...(made.water && water(made.water, made.planet)),
+    ...(made.water && water(made.water)),
   };
   if (made.starts.length > 0) {
     info.startRows = made.starts.map((at) => ({

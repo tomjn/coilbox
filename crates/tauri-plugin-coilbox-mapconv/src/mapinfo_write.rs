@@ -454,9 +454,17 @@ pub fn edits(
         }
     }
 
-    // Last, so a removal wins over a new file's default.
+    // Last, so a removal wins over a new file's default. A field of the page's own
+    // wins over these: an import can put a value here that the field cannot hold,
+    // and what the author then types has to replace it.
     for change in &opts.other {
-        let path = change.path.iter().map(|k| n(k)).collect();
+        let path: Vec<Key> = change.path.iter().map(|k| n(k)).collect();
+        let typed = out
+            .iter()
+            .any(|edit| matches!(edit, Edit::Put { path: at, mode: Mode::Set, .. } if *at == path));
+        if typed {
+            continue;
+        }
         out.push(match &change.value {
             Some(value) => Edit::Put {
                 path,
@@ -1183,6 +1191,23 @@ mod tests {
         assert_eq!(v["shortname"], "mymap");
         assert!(v.get("atmosphere").is_none());
         assert!(v.get("gravity").is_none());
+    }
+
+    #[test]
+    fn a_form_value_overrides_the_same_other_setting() {
+        let dir = temp_dir("both");
+        let mut o = opts(&dir);
+        o.other = vec![SettingEdit {
+            path: vec!["water".into(), "baseColor".into()],
+            value: Some(crate::mapinfo_settings::SettingValue::List(vec![
+                2.5, 1.5, 1.25,
+            ])),
+        }];
+        write(&o).unwrap();
+        assert_eq!(eval(&dir)["water"]["baseColor"][0], 2.5);
+        o.info.water_base_color = Some([0.5, 0.25, 0.75]);
+        write(&o).unwrap();
+        assert_eq!(eval(&dir)["water"]["baseColor"][0], 0.5);
     }
 
     #[test]
