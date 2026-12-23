@@ -588,6 +588,10 @@ pub(crate) fn seed_mapinfo(from: &str) -> Result<Option<(PathBuf, String)>, Stri
     Ok(None)
 }
 
+/// A detail texture that changes nothing, in a project's `maps/`. A project that
+/// has it names it as `resources.detailTex` unless the map names another.
+pub const FLAT_DETAIL: &str = "flat_detail.png";
+
 /// Write `<out_dir>/mapinfo.lua`, creating it or patching the one there.
 pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     let suffix = opts.out_suffix.trim();
@@ -633,16 +637,17 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
         Some(src) => teams_in(&root, src).ok(),
         None => Some(Vec::new()),
     };
-    let after = patch(
-        before,
-        &edits(
-            &opts,
-            min_height,
-            max_height,
-            existing.is_none(),
-            teams.as_deref(),
-        ),
-    )?;
+    let mut wanted = edits(
+        &opts,
+        min_height,
+        max_height,
+        existing.is_none(),
+        teams.as_deref(),
+    );
+    if crate::archive::maps_dir(&dir).join(FLAT_DETAIL).is_file() {
+        wanted.push(default(&["resources", "detailTex"], text(FLAT_DETAIL)));
+    }
+    let after = patch(before, &wanted)?;
 
     if existing.as_deref().is_some_and(|e| evaluates(&root, e)) && !evaluates(&root, &after) {
         return Err(format!(
