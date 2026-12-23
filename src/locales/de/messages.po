@@ -12813,6 +12813,10 @@ msgstr "ein Eintrag, der keine Tabelle ist"
 msgid "an entry with no type name"
 msgstr "ein Eintrag ohne Typnamen"
 
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "an even number of map size units"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "An extra gap the unit keeps from other moving units, on top of its own size. The engine suggests 32 or less. It does not affect pathing near buildings or terrain."
@@ -17527,6 +17531,10 @@ msgstr "Spielordner für den Export wählen"
 msgid "Choose video"
 msgstr "Video wählen"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Choose what replaces each kind."
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Choose where to write the .sdd"
@@ -20743,6 +20751,10 @@ msgstr "{channel} konnte nicht betreten werden"
 #, fuzzy
 msgid "Couldn't locate this map's archive on disk."
 msgstr "Das Archiv dieser Karte wurde auf der Festplatte nicht gefunden."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -29856,10 +29868,6 @@ msgstr "Im Spiel"
 #, fuzzy
 msgid "In game widget"
 msgstr "Widget im Spiel"
-
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "in map size units"
-msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "In milliseconds."
@@ -55639,6 +55647,10 @@ msgstr ""
 msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr ""
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map will need {gameName} to show these features."
+msgstr ""
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
@@ -58038,10 +58050,6 @@ msgstr "Dieses Spiel hat keine Einheit dieses Namens, also würde der Knopf nich
 msgid "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
 msgstr "Dieses Spiel hat keine seiner Einheiten: {list}. Nichts davon kann hier platziert werden, es gehört also zu einem anderen Spiel oder einer anderen Version dieses Spiels."
 
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "This game has nothing for these."
-msgstr ""
-
 #: src/content/pages/components/states.tsx
 #, fuzzy
 msgid "This game is missing something it depends on"
@@ -58333,12 +58341,6 @@ msgstr "Diese Karte hat kein Wasser: Nichts liegt unter der Wasserlinie, und ihr
 msgid "This map has the id \"{mapId}\", which a map in the list above already uses, so the map is not listed. Change the id in its map.json and import it again."
 msgstr "Diese Karte hat die ID \"{mapId}\", die eine Karte in der Liste oben bereits nutzt, also wird sie nicht aufgeführt. Ändern Sie die ID in ihrer map.json und importieren Sie erneut."
 
-#. placeholder {0}: taSize[0]
-#. placeholder {1}: taSize[1]
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "This map is {0} by {1}. The largest map coilbox makes is {TA_MAX_UNITS} by {TA_MAX_UNITS}."
-msgstr ""
-
 #: src/content/pages/components/MapNotInstalled.tsx
 #, fuzzy
 msgid "This map is not installed."
@@ -58348,6 +58350,10 @@ msgstr "Diese Karte ist nicht installiert."
 #, fuzzy
 msgid "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
 msgstr "Diese Karte überlässt {blankCount} ihrer Schlachten der Wahl von coilbox, und es sind keine Karten installiert, aus denen gewählt werden kann. Installieren Sie mindestens eine Karte unter Inhalte > Karten und öffnen Sie sie dann erneut."
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "This map may run out of memory while it is compiled or played. Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
+msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "This map names its own detail textures ({own}), so they are kept."

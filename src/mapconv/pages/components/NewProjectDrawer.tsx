@@ -6,7 +6,6 @@ import { AlertCircle, Loader2, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { type FormEvent, useEffect, useState } from "react";
 import { Field } from "@/components/Field";
-import { OptionSelect } from "@/components/OptionSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -42,14 +41,13 @@ import {
   landScale,
 } from "./GeneratedLand";
 import { ColourField } from "./MapinfoOptions";
+import { SideField, SizeWarning, validSide } from "./MapSize";
 import { PathField } from "./PathField";
 import {
   folderName,
-  TA_MAX_UNITS,
   TaFitField,
   TaImportProgressBar,
   TaMapList,
-  tooLarge,
   useTaMaps,
 } from "./TaImport";
 import { type PlacedScenery, TaSceneryFields } from "./TaSceneryFields";
@@ -74,12 +72,6 @@ export interface NewProject {
   /** What the map info starts with. */
   mapinfo?: Partial<MapinfoDraft>;
 }
-
-/** A blank map's sides, in the map size units lobbies show. */
-const SIZES = Array.from({ length: 16 }, (_, i) => {
-  const size = String((i + 1) * 2);
-  return { value: size, label: size };
-});
 
 const GROUND_COLOUR = "#6f6a4f";
 
@@ -189,7 +181,6 @@ export function NewProjectDrawer({
   const taMaps = useTaMaps(open && from === "ta" ? taFolder : "");
   const taFit: TaFit = taMap?.crop ? fit : "pad";
   const taSize = taMap && ((taFit === "crop" && taMap.crop) || taMap.pad);
-  const taTooLarge = !!taSize && tooLarge(taSize);
 
   function pickTaFolder(folder: string) {
     setPickedTa(folder);
@@ -205,12 +196,13 @@ export function NewProjectDrawer({
   // Above the sea, since the map's highest point is twice the ground height.
   const groundHeight = Number(ground);
   const units = { width: Number(width), height: Number(height) };
+  const sized = validSide(units.width) && validSide(units.height);
   const scale = landScale(land, units);
   const ready = {
     images: texture !== "",
-    blank: Number.isFinite(groundHeight) && groundHeight > 0,
-    generated: scale !== null,
-    ta: taMap !== null && !taTooLarge && scenery !== null,
+    blank: sized && Number.isFinite(groundHeight) && groundHeight > 0,
+    generated: sized && scale !== null,
+    ta: taMap !== null && scenery !== null,
   }[from];
   const canCreate = !creating && name.trim() !== "" && parent !== "" && ready;
 
@@ -304,18 +296,29 @@ export function NewProjectDrawer({
       };
     }
     if (from === "generated" && scale) {
-      const built = await buildLandOffThread({
-        choices: scale.choices,
-        scale: scale.scale,
-        columns: mapSamples(units.width),
-        rows: mapSamples(units.height),
-      });
+      let land: { heights: string; picture: string; side: number };
+      try {
+        const built = await buildLandOffThread({
+          choices: scale.choices,
+          scale: scale.scale,
+          columns: mapSamples(units.width),
+          rows: mapSamples(units.height),
+        });
+        land = {
+          heights: base64(built.heights),
+          picture: base64(built.picture),
+          side: built.side,
+        };
+      } catch (err) {
+        const reason = errorText(err);
+        throw new Error(
+          t`Couldn't make land of this size. There may not be enough memory. ${reason}`,
+        );
+      }
       const made = await mcCreateGeneratedProject({
         ...at,
         ...units,
-        heights: base64(built.heights),
-        picture: base64(built.picture),
-        side: built.side,
+        ...land,
       });
       return {
         name: at.name,
@@ -480,20 +483,10 @@ export function NewProjectDrawer({
                   disabled={creating}
                 />
               )}
-              {from === "ta" && taSize && taTooLarge && (
-                <Alert variant="destructive" className="p-2.5">
-                  <AlertCircle size={14} />
-                  <AlertDescription className="text-xs">
-                    <p>
-                      <Trans>
-                        This map is {taSize[0]} by {taSize[1]}. The largest map
-                        coilbox makes is {TA_MAX_UNITS} by {TA_MAX_UNITS}.
-                      </Trans>
-                    </p>
-                  </AlertDescription>
-                </Alert>
+              {from === "ta" && taSize && (
+                <SizeWarning width={taSize[0]} height={taSize[1]} />
               )}
-              {from === "ta" && taMap && !taTooLarge && (
+              {from === "ta" && taMap && (
                 <TaSceneryFields
                   folder={taFolder}
                   map={taMap.path}
@@ -505,23 +498,22 @@ export function NewProjectDrawer({
               )}
               {(from === "blank" || from === "generated") && (
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label={t`Width`} hint={t`in map size units`}>
-                    <OptionSelect
-                      value={width}
-                      onValueChange={setWidth}
-                      options={SIZES}
-                      disabled={creating}
-                    />
-                  </Field>
-                  <Field label={t`Height`} hint={t`in map size units`}>
-                    <OptionSelect
-                      value={height}
-                      onValueChange={setHeight}
-                      options={SIZES}
-                      disabled={creating}
-                    />
-                  </Field>
+                  <SideField
+                    label={t`Width`}
+                    value={width}
+                    onChange={setWidth}
+                    disabled={creating}
+                  />
+                  <SideField
+                    label={t`Height`}
+                    value={height}
+                    onChange={setHeight}
+                    disabled={creating}
+                  />
                 </div>
+              )}
+              {(from === "blank" || from === "generated") && sized && (
+                <SizeWarning {...units} />
               )}
               {from === "generated" && (
                 <GeneratedLandFields
@@ -608,7 +600,7 @@ export function NewProjectDrawer({
                 </Button>
               </div>
             </form>
-            {from === "generated" && (
+            {from === "generated" && sized && (
               <GeneratedLandPreview land={land} units={units} />
             )}
             {from === "ta" && (

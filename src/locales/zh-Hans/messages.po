@@ -12813,6 +12813,10 @@ msgstr "不是表的条目"
 msgid "an entry with no type name"
 msgstr "没有类型名称的条目"
 
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "an even number of map size units"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "An extra gap the unit keeps from other moving units, on top of its own size. The engine suggests 32 or less. It does not affect pathing near buildings or terrain."
@@ -17527,6 +17531,10 @@ msgstr "选择要导出到的游戏文件夹"
 msgid "Choose video"
 msgstr "选择视频"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Choose what replaces each kind."
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Choose where to write the .sdd"
@@ -20743,6 +20751,10 @@ msgstr "无法加入 {channel}"
 #, fuzzy
 msgid "Couldn't locate this map's archive on disk."
 msgstr "无法在磁盘上找到此地图的归档。"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -29856,10 +29868,6 @@ msgstr "游戏中"
 #, fuzzy
 msgid "In game widget"
 msgstr "游戏内小部件"
-
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "in map size units"
-msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "In milliseconds."
@@ -55639,6 +55647,10 @@ msgstr ""
 msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr ""
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map will need {gameName} to show these features."
+msgstr ""
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
@@ -58038,10 +58050,6 @@ msgstr "此游戏没有该名称的单位，所以按钮不会起作用。"
 msgid "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
 msgstr "此游戏中没有以下单位：{list}。其中没有任何内容可以放置在这里，所以它属于另一款游戏或此游戏的另一个版本。"
 
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "This game has nothing for these."
-msgstr ""
-
 #: src/content/pages/components/states.tsx
 #, fuzzy
 msgid "This game is missing something it depends on"
@@ -58333,12 +58341,6 @@ msgstr "这张地图上没有水：没有任何地方低于水位线，其最低
 msgid "This map has the id \"{mapId}\", which a map in the list above already uses, so the map is not listed. Change the id in its map.json and import it again."
 msgstr "这张地图的 id 为 \"{mapId}\"，上方列表中的一张地图已使用该 id，所以不会列出这张地图。请在其 map.json 中更改 id 后重新导入。"
 
-#. placeholder {0}: taSize[0]
-#. placeholder {1}: taSize[1]
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "This map is {0} by {1}. The largest map coilbox makes is {TA_MAX_UNITS} by {TA_MAX_UNITS}."
-msgstr ""
-
 #: src/content/pages/components/MapNotInstalled.tsx
 #, fuzzy
 msgid "This map is not installed."
@@ -58348,6 +58350,10 @@ msgstr "此地图未安装。"
 #, fuzzy
 msgid "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
 msgstr "这张地图留下 {blankCount} 场战斗由 coilbox 选择，但没有已安装的地图可供选择。请在“内容 > 地图”中至少安装一张地图，然后重新打开。"
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "This map may run out of memory while it is compiled or played. Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
+msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "This map names its own detail textures ({own}), so they are kept."

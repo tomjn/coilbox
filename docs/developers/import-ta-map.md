@@ -35,20 +35,20 @@ Total Annihilation never showed the last 32 pixels on the right of a map, or the
 
 The top of a map can have a strip with no art. When the size already fits, coilbox fills that strip by mirroring the ground below it.
 
-The largest map coilbox makes is 32 by 32. If the size you would get is larger, the drawer says so and you cannot create the project.
+There is no largest map size. If either side would be more than 64 map size units, the drawer warns you that the map may run out of memory. You can still create the project.
 
 <!-- Picture owed: the drawer's fields with Coast to Coast selected and Fit showing both Crop and Pad with their sizes, Pad chosen. Save as /screenshots/import-ta-map/02-fit.jpg -->
 
 ## 3. Replace the trees and rocks
 
-The trees, bushes and rocks in Total Annihilation are flat pictures, and Recoil uses 3D models. Coilbox puts features from one of your installed games in their place.
+The trees, bushes and rocks in Total Annihilation are flat pictures, and Recoil uses 3D models. You can put features from one of your installed games in their place.
 
-1. Under Trees and rocks, choose a game in Features from. Pick the game the map is for, because the features belong to that game.
+1. Under Trees and rocks, choose a game in Features from. Pick the game the map is for, because the map will need that game to show its features.
 2. Look at each kind, such as Trees, Shrubs or Rocks. The number beside it is how many the map has.
-3. Choose what replaces it: Features, Grass or None. With Features, you can add and remove the types coilbox mixes together.
+3. Choose what replaces it: Features, Grass or None. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
 4. To thin a kind out, lower its Share (%). At 50, about half of them stay.
 
-Coilbox makes a first choice for each kind by looking for features in the game with a matching name. Foliage starts as Grass. If the game has nothing that matches, the kind starts as None and you can pick features yourself.
+Every kind starts as None, so none of a game's features are on the map until you choose them. Foliage starts as Grass.
 
 The count beside Create project shows how many features and grass cells you will get. If no game is installed, the project is made without trees and rocks.
 

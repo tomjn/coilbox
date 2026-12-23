@@ -673,7 +673,7 @@ export const mcCreateProject = defineCommand<
 /**
  * Start a flat map: make `<parent>/<name>/maps` and write `texture.png`, in
  * `colour`, and a level 16-bit `heightmap.png` into `<parent>/<name>`. `width`
- * and `height` are map size units, even numbers from 2 to 32. Fails when that
+ * and `height` are map size units, even numbers of at least 2. Fails when that
  * folder already exists.
  */
 export const mcCreateBlankProject = defineCommand<

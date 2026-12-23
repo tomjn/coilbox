@@ -16,16 +16,9 @@ import {
   type TaMap,
 } from "../../bindings";
 
-/** The widest or longest map coilbox makes, in map size units. */
-export const TA_MAX_UNITS = 32;
-
 /** A map's name as a folder name can hold it. */
 export function folderName(name: string): string {
   return name.replace(/[<>:"/\\|?*]/g, "").trim();
-}
-
-export function tooLarge([width, height]: [number, number]): boolean {
-  return width > TA_MAX_UNITS || height > TA_MAX_UNITS;
 }
 
 /** The maps of the game folder, read again when it changes. */

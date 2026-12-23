@@ -8,8 +8,6 @@ use std::path::{Path, PathBuf};
 
 /// Ground picture pixels, and elmos, in one map size unit.
 const UNIT_PIXELS: u32 = 512;
-/// The widest or longest blank map offered, in map size units.
-const MAX_UNITS: u32 = 32;
 /// The middle of a 16-bit heightmap, so there is as much room to lower a blank
 /// map's ground as to raise it.
 const MIDDLE: u16 = 32768;
@@ -35,18 +33,32 @@ pub fn create_project(parent: &Path, name: &str, texture: &Path) -> Result<Creat
         .map(str::to_lowercase)
         .ok_or_else(|| format!("{} has no file extension", texture.display()))?;
 
+    in_new_folder(parent, name, |folder| {
+        let dest = folder.join(format!("texture.{ext}"));
+        std::fs::copy(texture, &dest)
+            .map_err(|e| format!("could not copy the texture into {}: {e}", folder.display()))?;
+        Ok(Created {
+            folder: folder.to_path_buf(),
+            texture: dest,
+        })
+    })
+}
+
+/// Runs `write` on a new project folder, and removes the folder if it fails.
+/// It is new, so nothing of the author's is in it, and a retry can use the name.
+pub(crate) fn in_new_folder<T>(
+    parent: &Path,
+    name: &str,
+    write: impl FnOnce(&Path) -> Result<T, String>,
+) -> Result<T, String> {
     let folder = new_project_folder(parent, name)?;
-    let dest = folder.join(format!("texture.{ext}"));
-    std::fs::copy(texture, &dest)
-        .map_err(|e| format!("could not copy the texture into {}: {e}", folder.display()))?;
-    Ok(Created {
-        folder,
-        texture: dest,
+    write(&folder).inspect_err(|_| {
+        let _ = std::fs::remove_dir_all(&folder);
     })
 }
 
 /// Make `<parent>/<name>/maps` and hand back `<parent>/<name>`.
-pub(crate) fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
+fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
     let name = name.trim();
     if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\']) {
         return Err(format!("{name:?} can't be used as a folder name"));
@@ -63,21 +75,34 @@ pub(crate) fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, S
     }
     // The project compiles into its own `maps/`, beside the map's other files.
     let maps = folder.join("maps");
-    std::fs::create_dir_all(&maps)
-        .map_err(|e| format!("could not create {}: {e}", maps.display()))?;
+    std::fs::create_dir_all(&maps).map_err(|e| {
+        let _ = std::fs::remove_dir_all(&folder);
+        format!("could not create {}: {e}", maps.display())
+    })?;
     Ok(folder)
 }
 
-fn check_sides(width: u32, height: u32) -> Result<(), String> {
-    for side in [width, height] {
+/// The ground picture's size in pixels for a map of `width` by `height` map
+/// size units. There is no largest map, only what a PNG's sides can say.
+fn picture_size(width: u32, height: u32) -> Result<(u32, u32), String> {
+    let side = |units: u32| {
         // A ground picture's side is a multiple of 1024px, which is two units.
-        if !(2..=MAX_UNITS).contains(&side) || side % 2 != 0 {
+        if units < 2 || !units.is_multiple_of(2) {
             return Err(format!(
-                "a map side of {side} is not an even number from 2 to {MAX_UNITS}"
+                "a map side of {units} is not an even number of at least 2"
             ));
         }
-    }
-    Ok(())
+        u32::try_from(u64::from(units) * u64::from(UNIT_PIXELS))
+            .ok()
+            .filter(|&pixels| pixels <= i32::MAX as u32)
+            .ok_or_else(|| format!("a map side of {units} is more than a picture can hold"))
+    };
+    Ok((side(width)?, side(height)?))
+}
+
+/// Bytes of 16-bit heights, one per 8 elmos, under a ground picture of `size`.
+fn height_bytes((w, h): (u32, u32)) -> u64 {
+    u64::from(w / 8 + 1) * u64::from(h / 8 + 1) * 2
 }
 
 /// A project whose pictures were written here.
@@ -97,9 +122,11 @@ pub fn create_blank_project(
     height: u32,
     colour: [u8; 3],
 ) -> Result<Blank, String> {
-    check_sides(width, height)?;
-    let folder = new_project_folder(parent, name)?;
-    let (w, h) = (width * UNIT_PIXELS, height * UNIT_PIXELS);
+    let (w, h) = picture_size(width, height)?;
+    in_new_folder(parent, name, |folder| write_blank(folder, (w, h), colour))
+}
+
+fn write_blank(folder: &Path, (w, h): (u32, u32), colour: [u8; 3]) -> Result<Blank, String> {
     let texture = folder.join("texture.png");
     write_flat_png(
         &texture,
@@ -117,7 +144,7 @@ pub fn create_blank_project(
         &MIDDLE.to_be_bytes(),
     )?;
     Ok(Blank {
-        folder,
+        folder: folder.to_path_buf(),
         texture,
         heightmap,
     })
@@ -140,10 +167,9 @@ pub fn create_generated_project(
     heights: &[u8],
     picture: Picture,
 ) -> Result<Blank, String> {
-    check_sides(width, height)?;
-    let (w, h) = (width * UNIT_PIXELS, height * UNIT_PIXELS);
+    let (w, h) = picture_size(width, height)?;
     let (columns, rows) = (w / 8 + 1, h / 8 + 1);
-    if heights.len() != (columns * rows) as usize * 2 {
+    if heights.len() as u64 != height_bytes((w, h)) {
         return Err(format!(
             "the heightmap is not {columns} by {rows} 16-bit samples"
         ));
@@ -152,8 +178,20 @@ pub fn create_generated_project(
     if side < 2 || picture.rgba.len() != side * side * 4 {
         return Err("the ground picture is not the size it says it is".to_string());
     }
-    let folder = new_project_folder(parent, name)?;
+    in_new_folder(parent, name, |folder| {
+        write_generated(folder, (width, height), heights, &picture)
+    })
+}
 
+fn write_generated(
+    folder: &Path,
+    (width, height): (u32, u32),
+    heights: &[u8],
+    picture: &Picture,
+) -> Result<Blank, String> {
+    let (w, h) = picture_size(width, height)?;
+    let (columns, rows) = (w / 8 + 1, h / 8 + 1);
+    let side = picture.side as usize;
     let texture = folder.join("texture.png");
     let longer = f64::from(width.max(height));
     // Where pixel `i` of `of` falls in the picture, along a side that takes
@@ -206,7 +244,7 @@ pub fn create_generated_project(
         },
     )?;
     Ok(Blank {
-        folder,
+        folder: folder.to_path_buf(),
         texture,
         heightmap,
     })
@@ -228,8 +266,8 @@ pub(crate) fn write_flat_png(
     })
 }
 
-/// Write a PNG a row at a time, each filled by `fill`: a 32 by 32 map's ground
-/// picture is 16384px square.
+/// Write a PNG a row at a time, each filled by `fill`, because a whole map's
+/// ground picture may not fit in memory.
 pub(crate) fn write_png(
     path: &Path,
     (width, height): (u32, u32),
@@ -239,7 +277,9 @@ pub(crate) fn write_png(
 ) -> Result<(), String> {
     let fail = |e: &dyn std::fmt::Display| format!("could not write {}: {e}", path.display());
     let file = std::fs::File::create(path).map_err(|e| fail(&e))?;
-    let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), width, height);
+    // Kept here and flushed below: dropping it would lose a full disk's error.
+    let mut out = std::io::BufWriter::new(file);
+    let mut encoder = png::Encoder::new(&mut out, width, height);
     encoder.set_color(colour);
     encoder.set_depth(depth);
     let bytes = colour.samples()
@@ -250,13 +290,18 @@ pub(crate) fn write_png(
         };
     let mut writer = encoder.write_header().map_err(|e| fail(&e))?;
     let mut stream = writer.stream_writer().map_err(|e| fail(&e))?;
-    let mut row = vec![0; width as usize * bytes];
+    let mut row = Vec::new();
+    let length = width as usize * bytes;
+    row.try_reserve_exact(length)
+        .map_err(|_| fail(&"not enough memory"))?;
+    row.resize(length, 0);
     for y in 0..height {
         fill(y, &mut row)?;
         stream.write_all(&row).map_err(|e| fail(&e))?;
     }
     stream.finish().map_err(|e| fail(&e))?;
-    writer.finish().map_err(|e| fail(&e))
+    writer.finish().map_err(|e| fail(&e))?;
+    out.flush().map_err(|e| fail(&e))
 }
 
 #[cfg(test)]
@@ -326,12 +371,36 @@ mod tests {
     }
 
     #[test]
-    fn a_blank_map_side_is_even_and_from_2_to_32() {
+    fn a_map_side_is_even_and_at_least_2() {
+        for units in [2, 34, 66] {
+            assert_eq!(picture_size(units, 2), Ok((units * 512, 1024)));
+            assert_eq!(picture_size(2, units), Ok((1024, units * 512)));
+        }
+        // Wrapping 32 bits would make this a small picture.
+        assert!(picture_size(1 << 23, 2).is_err());
         let dir = temp_dir("blank-sizes");
-        for (width, height) in [(0, 2), (3, 2), (2, 34), (2, 5)] {
+        for (width, height) in [(0, 2), (3, 2), (2, 0), (2, 5)] {
             assert!(create_blank_project(&dir, "Odd", width, height, [0; 3]).is_err());
             assert!(!dir.join("Odd").exists(), "{width}x{height}");
         }
+    }
+
+    #[test]
+    fn a_byte_count_past_32_bits_is_right() {
+        let size = picture_size(1024, 1024).unwrap();
+        assert_eq!(height_bytes(size), 8_590_196_738);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_project_that_cannot_be_written_leaves_no_folder() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = temp_dir("unreadable");
+        let src = dir.join("t.png");
+        std::fs::write(&src, b"pixels").unwrap();
+        std::fs::set_permissions(&src, std::fs::Permissions::from_mode(0o000)).unwrap();
+        assert!(create_project(&dir, "Half", &src).is_err());
+        assert!(!dir.join("Half").exists());
     }
 
     #[test]

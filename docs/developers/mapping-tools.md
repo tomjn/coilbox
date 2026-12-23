@@ -35,10 +35,12 @@ Each card shows a picture of the map, its name, its folder, and whether you made
 
 Start a new project opens a drawer. Give the map a name and pick a Location. Coilbox makes a folder with the map's name inside the Location, and the compiled map goes in a `maps` folder inside that.
 
+There is no largest map size. If either side is more than 64 map size units, New project warns you that the map may run out of memory when you compile or play it. You can still create the project.
+
 Under Start from, choose one of these:
 
 - Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels.
-- Blank map starts from flat ground of one colour. Choose the Width and Height in map size units, the Ground colour and the Ground height above the sea.
+- Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea.
 - Generated land makes hills, valleys and sea for you, with a preview beside the form. Choose the Planet, the Land layout, a Seed, and how high the Highest ground and how deep the Deepest sea are.
 - Total Annihilation or TA: Kingdoms map starts from a map in your own copy of either game. See [Turn a Total Annihilation map into a Recoil map](import-ta-map.md) for the steps, and for what comes across and what does not.
 

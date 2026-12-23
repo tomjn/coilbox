@@ -67,7 +67,19 @@ vi.mock("@/lib/mapFeatures/useGameFeatures", () => ({
   useGameFeatures: () => ({ features: m.features, loading: false }),
 }));
 vi.mock("@/scenario/pages/components/FeaturePicker", () => ({
-  FeaturePickerButton: () => null,
+  FeaturePickerButton: (p: {
+    features: { name: string }[];
+    onValueChange: (name: string) => void;
+  }) =>
+    p.features.map((f) => (
+      <button
+        key={f.name}
+        type="button"
+        onClick={() => p.onValueChange(f.name)}
+      >
+        Pick {f.name}
+      </button>
+    )),
 }));
 const grassed = vi.fn(async (_args: unknown) => ({
   path: "/maps/Coast/coilbox-grass.png",
@@ -190,15 +202,49 @@ function openBlank(onCreated = vi.fn(), projects: MapProject[] = []) {
   return onCreated;
 }
 
+const mapName = () =>
+  screen.getByRole<HTMLInputElement>("textbox", { name: /Map name/ });
+const createButton = () =>
+  screen.getByRole<HTMLButtonElement>("button", { name: "Create project" });
+
+function size(label: "Width" | "Height", value: string) {
+  fireEvent.change(
+    screen.getByRole("spinbutton", { name: new RegExp(label) }),
+    { target: { value } },
+  );
+}
+
 describe("NewProjectDrawer blank map", () => {
-  it("offers even sizes from 2 to 32", () => {
+  it("takes any even size, and nothing else", async () => {
     openBlank();
-    fireEvent.keyDown(screen.getByRole("combobox", { name: /Width/ }), {
-      key: "ArrowDown",
-    });
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(
-      Array.from({ length: 16 }, (_, i) => String((i + 1) * 2)),
-    );
+    fireEvent.change(mapName(), { target: { value: "Big" } });
+    for (const [value, disabled] of [
+      ["34", false],
+      ["1024", false],
+      ["3", true],
+      ["0", true],
+      ["", true],
+    ] as const) {
+      size("Width", value);
+      await vi.waitFor(() =>
+        expect(createButton().disabled, value).toBe(disabled),
+      );
+    }
+  });
+
+  it.each([
+    ["64", "64", null],
+    ["66", "64", "33,792 by 32,768 pixels, which takes 3.3 GB"],
+    ["64", "66", "32,768 by 33,792 pixels, which takes 3.3 GB"],
+  ])("warns above 64 only: %s by %s", async (width, height, says) => {
+    openBlank();
+    fireEvent.change(mapName(), { target: { value: "Big" } });
+    size("Width", width);
+    size("Height", height);
+    const warning = screen.queryByText(/may run out of memory/);
+    if (says) expect(warning?.textContent).toContain(says);
+    else expect(warning).toBeNull();
+    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
   });
 
   it("makes the map and hands back its heightmap and ground height", async () => {
@@ -382,10 +428,6 @@ describe("NewProjectDrawer Total Annihilation map", () => {
   }
   const tile = (name: string) =>
     screen.findByRole("button", { name: new RegExp(name) });
-  const mapName = () =>
-    screen.getByRole<HTMLInputElement>("textbox", { name: /Map name/ });
-  const createButton = () =>
-    screen.getByRole<HTMLButtonElement>("button", { name: "Create project" });
 
   it("lists the folder's maps and search narrows them", async () => {
     openTa();
@@ -421,13 +463,12 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     screen.getByRole("radio", { name: "Crop, 6 by 2" });
   });
 
-  it("refuses a map that is too large with both sizes", async () => {
+  it("accepts a 40 by 40 map without a warning", async () => {
     openTa();
     fireEvent.click(await tile("Seven Islands"));
-    screen.getByText(
-      "This map is 40 by 40. The largest map coilbox makes is 32 by 32.",
-    );
-    expect(createButton().disabled).toBe(true);
+    fireEvent.change(mapName(), { target: { value: "Seven" } });
+    expect(screen.queryByText(/may run out of memory/)).toBeNull();
+    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
   });
 
   it("takes the name from the map unless one was typed", async () => {
@@ -525,10 +566,11 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     water: null,
     dropped: 2,
   };
-  async function make() {
+  async function make(choose?: () => Promise<void>) {
     const onCreated = openTa();
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));
     fireEvent.click(await tile("Lava"));
+    await choose?.();
     await vi.waitFor(() => expect(createButton().disabled).toBe(false));
     fireEvent.click(createButton());
     await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
@@ -592,24 +634,56 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     };
   }
 
-  it("counts each kind, and says which the game has nothing for", async () => {
+  function replace(kind: string, to: string) {
+    fireEvent.keyDown(
+      screen.getByRole("combobox", { name: `What replaces ${kind}` }),
+      { key: "ArrowDown" },
+    );
+    fireEvent.click(screen.getByRole("option", { name: to }));
+  }
+  /** Replaces the trees of `woods` with the game's oak. */
+  async function pickOak() {
+    await screen.findByText("0 features, 1 grass cell");
+    replace("Trees", "Features");
+    fireEvent.click(screen.getByRole("button", { name: "Pick oak" }));
+    await screen.findByText("2 features, 1 grass cell");
+  }
+
+  it("counts each kind, and chooses no feature of a game by itself", async () => {
     woods();
+    m.features = [tree, { ...tree, name: "rock", object: "rock.s3o" }];
     openTa();
     fireEvent.click(await tile("Lava"));
-    await screen.findByText("2 features, 1 grass cell");
+    await screen.findByText("0 features, 1 grass cell");
     expect(screen.getByRole("group", { name: "Trees" }).textContent).toContain(
       "(2)",
     );
-    expect(screen.getByRole("group", { name: "Rocks" }).textContent).toContain(
-      "This game has nothing for these.",
-    );
+    for (const kind of ["Trees", "Rocks"]) {
+      expect(
+        screen.getByRole("combobox", { name: `What replaces ${kind}` })
+          .textContent,
+      ).toBe("None");
+    }
+    screen.getByText("Choose what replaces each kind.");
+    expect(screen.queryByText(/The map will need/)).toBeNull();
+  });
+
+  it("says the map will need the game whose feature was chosen", async () => {
+    woods();
+    openTa();
+    fireEvent.click(await tile("Lava"));
+    await pickOak();
+    screen.getByText("The map will need Game to show these features.");
+    replace("Trees", "None");
+    await screen.findByText("0 features, 1 grass cell");
+    expect(screen.queryByText(/The map will need/)).toBeNull();
   });
 
   it("changes the total with a share and with None", async () => {
     woods();
     openTa();
     fireEvent.click(await tile("Lava"));
-    await screen.findByText("2 features, 1 grass cell");
+    await pickOak();
     const share = screen.getAllByRole("textbox", { name: "Share (%)" })[0];
     fireEvent.change(share, { target: { value: "0" } });
     fireEvent.blur(share);
@@ -629,13 +703,14 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     );
     openTa();
     fireEvent.click(await tile("one"));
-    await screen.findByText("2 features, 1 grass cell");
+    await pickOak();
     const share = screen.getAllByRole("textbox", { name: "Share (%)" })[0];
     fireEvent.change(share, { target: { value: "0" } });
     fireEvent.blur(share);
     await screen.findByText("0 features, 1 grass cell");
     fireEvent.click(await tile("two"));
-    await screen.findByText("2 features, 1 grass cell");
+    await screen.findByText("0 features, 1 grass cell");
+    expect(screen.queryByRole("button", { name: "Pick oak" })).toBeNull();
   });
 
   it("writes the vents, the features and the grass", async () => {
@@ -645,7 +720,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       vents: [{ x: 100, z: 100 }] as never[],
       dropped: 0,
     });
-    const onCreated = await make();
+    const onCreated = await make(pickOak);
     expect(
       JSON.parse(written.mock.calls[0][0].text).features.map(
         (f: { name: string }) => f.name,

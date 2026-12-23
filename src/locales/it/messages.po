@@ -12814,6 +12814,10 @@ msgstr "una voce che non è una tabella"
 msgid "an entry with no type name"
 msgstr "una voce senza nome di tipo"
 
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "an even number of map size units"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "An extra gap the unit keeps from other moving units, on top of its own size. The engine suggests 32 or less. It does not affect pathing near buildings or terrain."
@@ -17529,6 +17533,10 @@ msgstr "Scegli la cartella del gioco in cui esportare"
 msgid "Choose video"
 msgstr "Scegli video"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Choose what replaces each kind."
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Choose where to write the .sdd"
@@ -20747,6 +20755,10 @@ msgstr "Impossibile entrare in {channel}"
 #, fuzzy
 msgid "Couldn't locate this map's archive on disk."
 msgstr "Impossibile trovare l’archivio di questa mappa sul disco."
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -29865,10 +29877,6 @@ msgstr "In gioco"
 #, fuzzy
 msgid "In game widget"
 msgstr "Widget in gioco"
-
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "in map size units"
-msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "In milliseconds."
@@ -55669,6 +55677,10 @@ msgstr ""
 msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr ""
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map will need {gameName} to show these features."
+msgstr ""
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
@@ -58068,10 +58080,6 @@ msgstr "Questo gioco non ha un’unità con quel nome, quindi il pulsante non fa
 msgid "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
 msgstr "Questo gioco non ha nessuna di queste unità: {list}. Nulla qui può essere piazzato, quindi appartiene a un altro gioco o a un’altra versione di questo."
 
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "This game has nothing for these."
-msgstr ""
-
 #: src/content/pages/components/states.tsx
 #, fuzzy
 msgid "This game is missing something it depends on"
@@ -58363,12 +58371,6 @@ msgstr "Questa mappa non ha acqua: niente è sotto il livello dell’acqua, e il
 msgid "This map has the id \"{mapId}\", which a map in the list above already uses, so the map is not listed. Change the id in its map.json and import it again."
 msgstr "Questa mappa ha l’id «{mapId}», che una mappa dell’elenco qui sopra usa già, quindi la mappa non viene elencata. Cambia l’id nel suo map.json e importala di nuovo."
 
-#. placeholder {0}: taSize[0]
-#. placeholder {1}: taSize[1]
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "This map is {0} by {1}. The largest map coilbox makes is {TA_MAX_UNITS} by {TA_MAX_UNITS}."
-msgstr ""
-
 #: src/content/pages/components/MapNotInstalled.tsx
 #, fuzzy
 msgid "This map is not installed."
@@ -58378,6 +58380,10 @@ msgstr "Questa mappa non è installata."
 #, fuzzy
 msgid "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
 msgstr "Questa mappa lascia {blankCount} delle sue battaglie alla scelta di coilbox, e non ci sono mappe installate tra cui scegliere. Installa almeno una mappa in Contenuti > Mappe, poi riaprila."
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "This map may run out of memory while it is compiled or played. Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
+msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "This map names its own detail textures ({own}), so they are kept."
