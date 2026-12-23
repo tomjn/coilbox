@@ -1235,7 +1235,7 @@ pub(crate) mod tests {
     }
 
     /// The same with a frame for each of a sequence's colours.
-    fn gaf_played(sequences: &[(&str, &[u8])]) -> Vec<u8> {
+    pub(crate) fn gaf_played(sequences: &[(&str, &[u8])]) -> Vec<u8> {
         const FRAME: usize = 24 + 8;
         let mut out: Vec<u8> = [0x10100, sequences.len() as u32, 0]
             .into_iter()

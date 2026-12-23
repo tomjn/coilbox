@@ -262,43 +262,73 @@ fn frame(gaf: &Gaf, sequence: &str) -> Result<Option<Frame>, ()> {
     gaf.frame(sequence, 0).map_err(|_| ())
 }
 
-/// The number of the frame that gives the most light, the first of any that give
-/// the same. The frames of a stone's disc have one outline, so this is the one
-/// whose glow is brightest.
-fn brightest(frames: &[Frame], palette: &Palette) -> Option<usize> {
-    let light = |frame: &Frame| -> u64 {
-        let colours = frame.pixels.iter().flatten();
-        colours
-            .map(|&colour| {
-                let [red, green, blue] = palette.0[usize::from(colour)].map(u64::from);
-                299 * red + 587 * green + 114 * blue
-            })
-            .sum()
-    };
-    // `min_by_key` answers the first of equals, and `max_by_key` the last.
-    (0..frames.len()).min_by_key(|&at| std::cmp::Reverse(light(&frames[at])))
+/// How much light `frame` gives.
+fn light(frame: &Frame, palette: &Palette) -> u64 {
+    let colours = frame.pixels.iter().flatten();
+    colours
+        .map(|&colour| {
+            let [red, green, blue] = palette.0[usize::from(colour)].map(u64::from);
+            299 * red + 587 * green + 114 * blue
+        })
+        .sum()
 }
 
-/// The frames of `sequence` and how many ticks each shows for. One that will not
-/// read is passed over.
-fn played(gaf: &Gaf, sequence: &str) -> Result<(Vec<Frame>, Vec<u32>), ()> {
-    let sequence = gaf.sequence(sequence).ok_or(())?;
-    Ok((0..sequence.frames)
-        .filter_map(|number| {
-            let frame = gaf.frame(sequence, number).ok()??;
-            let ticks = gaf.ticks(sequence, number).ok()??;
-            Some((frame, ticks.max(1)))
-        })
-        .unzip())
+/// The frames of a stone's sequence.
+#[derive(Debug, Default)]
+struct Played {
+    /// The one that gives the most light, the first of any that give the same.
+    /// They all have one outline, so this is the one whose glow is brightest.
+    brightest: Option<Frame>,
+    /// All of them, or none where they hold more pixels than there is room for.
+    frames: Vec<Frame>,
+    /// How many ticks each of `frames` shows for.
+    ticks: Vec<u32>,
+}
+
+/// The frames of `sequence`, kept where they hold at most `room` pixels together.
+/// One that will not read is passed over. A file can list one large frame many
+/// thousands of times, so they are read one at a time.
+fn played(gaf: &Gaf, sequence: &str, palette: &Palette, room: usize) -> Option<Played> {
+    let sequence = gaf.sequence(sequence)?;
+    let mut played = Played::default();
+    let mut most = None;
+    let mut left = Some(room);
+    for number in 0..sequence.frames {
+        let Ok(Some(frame)) = gaf.frame(sequence, number) else {
+            continue;
+        };
+        let Ok(Some(ticks)) = gaf.ticks(sequence, number) else {
+            continue;
+        };
+        let light = light(&frame, palette);
+        if most.is_none_or(|most| light > most) {
+            most = Some(light);
+            played.brightest = Some(frame.clone());
+        }
+        left = left.and_then(|left| left.checked_sub(frame.pixels.len()));
+        if left.is_some() {
+            played.frames.push(frame);
+            // The game shows a frame of 0 ticks for one.
+            played.ticks.push(u32::from(ticks.max(1)));
+        } else {
+            played.frames = Vec::new();
+            played.ticks = Vec::new();
+        }
+    }
+    Some(played)
 }
 
 /// The glow of the stone whose picture is `art`, number `of` in the list, where
-/// `frames` are what the game plays. None where they are all one picture or where
+/// `frames` are what the game plays, drawn as they are asked for. None where they are all one picture or where
 /// one is not the size of `art`, as nothing could be shown over the stamp then.
-fn glow(art: &Art, of: usize, frames: Vec<Option<Art>>, ticks: Vec<u32>) -> Option<Glow> {
+fn glow(
+    art: &Art,
+    of: usize,
+    frames: impl Iterator<Item = Option<Art>>,
+    ticks: Vec<u32>,
+) -> Option<Glow> {
     let shape = |art: &Art| (art.width, art.height, art.middle);
     let frames: Vec<Vec<u8>> = frames
-        .into_iter()
         .map(|frame| frame.filter(|frame| shape(frame) == shape(art)))
         .map(|frame| Some(frame?.pixels))
         .collect::<Option<_>>()?;
@@ -309,7 +339,7 @@ fn glow(art: &Art, of: usize, frames: Vec<Option<Art>>, ticks: Vec<u32>) -> Opti
 /// Reads the picture of each deposit, sacred stone and vent on `map`, in the
 /// colours of `world`, as [`colours`] has it. One that cannot be read is counted,
 /// and the others are still read. A stone glows because the game plays its
-/// pictures. The ground can't, so it shows the [`brightest`], and the pictures are
+/// pictures. The ground can't, so it shows the brightest, and the pictures are
 /// kept too for the map to play over it.
 pub fn read(files: &Files, map: &Map, world: &str, defs: &HashMap<String, FeatureDef>) -> Arts {
     let mut arts = Arts::default();
@@ -363,13 +393,16 @@ pub fn read(files: &Files, map: &Map, world: &str, defs: &HashMap<String, Featur
             arts.unread += 1;
             continue;
         };
-        let (frames, ticks) = if glows {
-            played(gaf, &def.seqname).unwrap_or_default()
-        } else {
-            Default::default()
-        };
-        let picture = match brightest(&frames, palette) {
-            Some(at) => Ok(Some(frames[at].clone())),
+        let Played {
+            brightest,
+            frames,
+            ticks,
+        } = glows
+            .then(|| played(gaf, &def.seqname, palette, MAX_PIXELS - held))
+            .flatten()
+            .unwrap_or_default();
+        let picture = match brightest {
+            Some(frame) => Ok(Some(frame)),
             None => frame(gaf, &def.seqname),
         };
         let Ok(picture) = picture else {
@@ -401,7 +434,7 @@ pub fn read(files: &Files, map: &Map, world: &str, defs: &HashMap<String, Featur
         // Without room for them the disc is still there, and does not glow.
         let all = art.width * art.height * frames.len();
         if held + all <= MAX_PIXELS {
-            let frames = frames.into_iter().map(|frame| drawn(Some(frame))).collect();
+            let frames = frames.into_iter().map(|frame| drawn(Some(frame)));
             if let Some(glow) = glow(&art, arts.list.len(), frames, ticks) {
                 held += all;
                 arts.glows.push(glow);
@@ -422,6 +455,7 @@ pub fn read(files: &Files, map: &Map, world: &str, defs: &HashMap<String, Featur
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use crate::ta_import::tests::gaf_played;
 
     /// Pictures for the features named, all of `width` by `height` and with
     /// their anchor at `anchor`.
@@ -492,16 +526,50 @@ pub(crate) mod tests {
 
     #[test]
     fn the_brightest_frame_is_the_first_with_the_most_light() {
-        let frames = [10, 30, 30, 20].map(|grey| dot((0, 0), grey));
-        assert_eq!(brightest(&frames, &grey()), Some(1));
-        assert_eq!(brightest(&[], &grey()), None);
+        // Colour 9 is clear in these pictures.
+        let mut palette = grey();
+        palette.0[31] = [30; 3];
+        let gaf = Gaf::read(gaf_played(&[("Star", &[10, 30, 31, 20]), ("None", &[])])).unwrap();
+        let star = played(&gaf, "star", &palette, usize::MAX).unwrap();
+        assert_eq!(star.brightest.unwrap().pixels[1], Some(30));
+        assert_eq!((star.frames.len(), star.ticks), (4, vec![1; 4]));
+        assert!(played(&gaf, "none", &palette, 9)
+            .unwrap()
+            .brightest
+            .is_none());
+        assert!(played(&gaf, "moon", &palette, 9).is_none());
 
         // Green looks brighter than blue, whatever their numbers.
         let mut palette = grey();
         palette.0[1] = [0, 0, 255];
         palette.0[2] = [0, 200, 0];
-        let frames = [dot((0, 0), 1), dot((0, 0), 2)];
-        assert_eq!(brightest(&frames, &palette), Some(1));
+        assert!(light(&dot((0, 0), 2), &palette) > light(&dot((0, 0), 1), &palette));
+    }
+
+    #[test]
+    fn a_sequence_that_lists_one_frame_over_and_over_is_not_kept() {
+        let one = gaf_played(&[("Star", &[7])]);
+        // The one entry of the list, which follows the sequence's header.
+        let list = 12 + 4 + 40;
+        let (head, entry) = (&one[..list], &one[list..list + 8]);
+        let count = u16::MAX;
+        let mut file = head.to_vec();
+        file[16..18].copy_from_slice(&count.to_le_bytes());
+        let at = file.len() + usize::from(count) * 8;
+        let again = [&(at as u32).to_le_bytes()[..], &entry[4..]].concat();
+        file.extend(again.repeat(count.into()));
+        file.extend(&one[list + 8..]);
+        let pixels = file.len() as u32 - 8;
+        file[at + 16..at + 20].copy_from_slice(&pixels.to_le_bytes());
+
+        let gaf = Gaf::read(file).unwrap();
+        // Each has 8 pixels, and there is room for all but the last.
+        let room = 8 * (usize::from(count) - 1);
+        let star = played(&gaf, "star", &grey(), room).unwrap();
+        assert_eq!(star.brightest.unwrap().pixels[1], Some(7));
+        assert!(star.frames.is_empty() && star.ticks.is_empty());
+        let star = played(&gaf, "star", &grey(), room + 8).unwrap();
+        assert_eq!(star.frames.len(), usize::from(count));
     }
 
     #[test]
@@ -513,13 +581,13 @@ pub(crate) mod tests {
         let stamp = art((0, 0), 9);
         let made = |frames: Vec<Art>| {
             let ticks = vec![2; frames.len()];
-            glow(&stamp, 0, frames.into_iter().map(Some).collect(), ticks)
+            glow(&stamp, 0, frames.into_iter().map(Some), ticks)
         };
         let kept = made(vec![art((0, 0), 5), stamp.clone()]).unwrap();
         assert_eq!(kept.frames, [[5, 5, 5, 255], [9, 9, 9, 255]]);
         assert_eq!(made(vec![stamp.clone(), stamp.clone()]), None);
         assert_eq!(made(vec![art((1, 0), 5), stamp.clone()]), None);
-        assert_eq!(glow(&stamp, 0, vec![None], vec![2]), None);
+        assert_eq!(glow(&stamp, 0, [None].into_iter(), vec![2]), None);
     }
 
     #[test]

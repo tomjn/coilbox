@@ -145,17 +145,18 @@ impl Gaf {
     }
 
     /// How many of the game's ticks frame `number` of `sequence` shows for,
-    /// counting from 0. `None` if the sequence has no such frame.
+    /// counting from 0. `None` if the sequence has no such frame. The game reads
+    /// the low half of the number.
     ///
     /// # Errors
     ///
     /// Fails if the sequence's list of frames is past the end of the file.
-    pub fn ticks(&self, sequence: &Sequence, number: usize) -> Result<Option<u32>, Error> {
+    pub fn ticks(&self, sequence: &Sequence, number: usize) -> Result<Option<u16>, Error> {
         if number >= sequence.frames {
             return Ok(None);
         }
-        let [.., a, b, c, d] = self.entry(sequence, number)?;
-        Ok(Some(u32::from_le_bytes([a, b, c, d])))
+        let [.., low, high, _, _] = self.entry(sequence, number)?;
+        Ok(Some(u16::from_le_bytes([low, high])))
     }
 
     /// Where frame `number` of `sequence` is and how long it shows.
@@ -390,7 +391,10 @@ mod tests {
     #[test]
     fn a_frame_says_how_long_it_shows() {
         let frame = header((1, 1), (0, 0), [0; 4], DATA);
-        let gaf = Gaf::read(gaf(1, &[frame, vec![1]])).unwrap();
+        let mut file = gaf(1, &[frame, vec![1]]);
+        // The game does not read the high half.
+        file[FRAME as usize - 1] = 0x7f;
+        let gaf = Gaf::read(file).unwrap();
         let rock = gaf.sequence("rock").unwrap();
         assert_eq!(gaf.ticks(rock, 0).unwrap(), Some(10));
         assert_eq!(gaf.ticks(rock, 1).unwrap(), None);

@@ -37,8 +37,8 @@ struct Glow {
 }
 
 /// Reads the glow kept beside the mark's `picture` in the project's `folder`.
-/// None where it has none, or where the author has changed the picture, as the
-/// glow is only right over the one it was made with.
+/// None where it has none or its files are damaged, or where the author has
+/// changed the picture, as the glow is only right over the one it was made with.
 fn load(folder: &Path, picture: &str) -> Result<Option<Glow>, String> {
     let Some(stem) = picture.strip_suffix(".png") else {
         return Ok(None);
@@ -47,11 +47,12 @@ fn load(folder: &Path, picture: &str) -> Result<Option<Glow>, String> {
     if !folder.join(&frames).is_file() || !folder.join(&times).is_file() {
         return Ok(None);
     }
-    let path = inside(folder, &times)?;
-    let bad = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", path.display());
-    let times = std::fs::read(&path).map_err(|e| bad(&e))?;
-    let GlowTimes { ticks } = serde_json::from_slice(&times).map_err(|e| bad(&e))?;
-    let sheet = read(&inside(folder, &frames)?)?.into_rgba8();
+    let times = std::fs::read(inside(folder, &times)?).unwrap_or_default();
+    let sheet = read(&inside(folder, &frames)?);
+    let (Ok(GlowTimes { ticks }), Ok(sheet)) = (serde_json::from_slice(&times), sheet) else {
+        return Ok(None);
+    };
+    let sheet = sheet.into_rgba8();
     let stamp = read(&inside(folder, picture)?)?.into_rgba8();
     let (width, height) = stamp.dimensions();
     let whole = (width, u64::from(height) * ticks.len() as u64);
@@ -296,6 +297,17 @@ mod tests {
         assert!(dir.join(mine).exists());
         assert!(dir.join("LuaGaia/main.lua").exists());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_damaged_file_leaves_the_disc_still() {
+        for end in [GLOW_TIMES, GLOW_FRAMES] {
+            let dir = project("damaged");
+            std::fs::write(dir.join(format!(".marks/disc{end}")), "{\"ticks\":[2,").unwrap();
+            write(&dir, Some(&wanted(&dir, &[(100.0, 50.0)]))).unwrap();
+            assert!(!dir.join(CONFIG).exists(), "{end}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
     }
 
     #[test]
