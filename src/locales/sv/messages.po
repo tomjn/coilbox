@@ -54100,6 +54100,10 @@ msgstr "Motorn anropar `{callin}`, inte `{written}`, så det här körs aldrig."
 msgid "The engine calls this a fudge factor for lining up a plane's speed and the way its nose points."
 msgstr "Motorn kallar detta en justeringsfaktor för att få ett flygplans hastighet och riktningen dess nos pekar åt att stämma överens."
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "The engine cannot load a map with two dots in a row in its name."
+msgstr ""
+
 #: src/lego/sandboxReload.ts
 #, fuzzy
 msgid "The engine cannot reload them in a running game, so relaunch to see them."

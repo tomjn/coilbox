@@ -204,7 +204,11 @@ export function NewProjectDrawer({
     generated: sized && scale !== null,
     ta: taMap !== null && scenery !== null,
   }[from];
-  const canCreate = !creating && name.trim() !== "" && parent !== "" && ready;
+  const nameError = name.includes("..")
+    ? t`The engine cannot load a map with two dots in a row in its name.`
+    : null;
+  const canCreate =
+    !creating && name.trim() !== "" && !nameError && parent !== "" && ready;
 
   async function make(): Promise<NewProject> {
     const at = { parent, name: name.trim() };
@@ -487,8 +491,14 @@ export function NewProjectDrawer({
                   disabled={creating}
                   placeholder="mymap"
                   autoFocus
+                  aria-invalid={!!nameError}
                 />
               </Field>
+              {nameError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {nameError}
+                </p>
+              )}
               <PathField
                 label={t`Location`}
                 hint={t`the project folder is made inside this one`}

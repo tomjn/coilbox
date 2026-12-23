@@ -241,6 +241,19 @@ describe("NewProjectDrawer blank map", () => {
     }
   });
 
+  it("refuses a name with two dots in a row, and says why", async () => {
+    openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    fireEvent.change(mapName(), { target: { value: "Wait..what" } });
+    expect(createButton().disabled).toBe(true);
+    expect(screen.getByRole("alert").textContent).toBe(
+      "The engine cannot load a map with two dots in a row in its name.",
+    );
+    fireEvent.change(mapName(), { target: { value: "Wait.what" } });
+    expect(createButton().disabled).toBe(false);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it.each([
     ["64", "64", null],
     ["66", "64", "33,792 by 32,768 pixels, which takes 3.3 GB"],
@@ -478,6 +491,18 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     fireEvent.change(mapName(), { target: { value: "Seven" } });
     expect(screen.queryByText(/may run out of memory/)).toBeNull();
     await vi.waitFor(() => expect(createButton().disabled).toBe(false));
+  });
+
+  it.each([
+    ["1: The Commander Reactivated...", "1 The Commander Reactivated"],
+    ["Aegus...Empyrrean's Guardian", "Aegus.Empyrrean's Guardian"],
+  ])("fills in a name the engine can load for %s", async (title, filled) => {
+    m.maps["/ta"] = [map("odd", { name: title })];
+    openTa();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Commander|Aegus/ }),
+    );
+    expect(mapName().value).toBe(filled);
   });
 
   it("takes the name from the map unless one was typed", async () => {

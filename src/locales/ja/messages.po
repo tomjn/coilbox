@@ -54070,6 +54070,10 @@ msgstr "エンジンが呼ぶのは `{written}` ではなく `{callin}` なの�
 msgid "The engine calls this a fudge factor for lining up a plane's speed and the way its nose points."
 msgstr "エンジンはこれを、機体の速度と機首の向きを合わせるための補正係数と呼んでいます。"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "The engine cannot load a map with two dots in a row in its name."
+msgstr ""
+
 #: src/lego/sandboxReload.ts
 #, fuzzy
 msgid "The engine cannot reload them in a running game, so relaunch to see them."
