@@ -5,12 +5,12 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
-use coilbox_ta::{Files, Gaf, Ground, Map, Palette, PictureGrid};
+use coilbox_ta::{Files, Gaf, Map, Palette};
 use image::{imageops, Rgb, RgbImage, RgbaImage};
 
 use super::{names, safe_name, write, TEXTURE};
 use crate::ta_catalogue::{colours, survey};
-use crate::ta_import::open;
+use crate::ta_import::{open, tests::tnt};
 use crate::ta_place::feature_defs;
 
 /// Pixels of a picture for each of TA's.
@@ -246,23 +246,22 @@ fn every_model_of_a_real_install_is_drawn_as_ta_draws_it() {
 
     // One map that has them all.
     let map = Map {
-        width: 0,
-        height: 0,
-        sea_level: 0,
-        heights: Vec::new(),
-        features: Vec::new(),
         feature_names: used.iter().map(|used| used.feature.name.clone()).collect(),
-        ground: Ground::Pictures(PictureGrid {
-            width: 0,
-            height: 0,
-            cells: Vec::new(),
-        }),
-        minimap: None,
+        ..Map::read(&tnt(16, |_, _| 0)).unwrap()
     };
     let owns = names(&map, &defs);
     let project = out.join("project");
     let wanted: Vec<String> = owns.values().cloned().collect();
-    let unread = write(&project, &files, &map, &defs, &wanted, &Default::default()).unwrap();
+    let unread = write(
+        &project,
+        &files,
+        &map,
+        "",
+        &defs,
+        &wanted,
+        &Default::default(),
+    )
+    .unwrap();
     assert_eq!(unread, Vec::<String>::new());
     // Those the maps place, and the heaps they turn into.
     assert!(used

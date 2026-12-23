@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::path::Path;
 
 use coilbox_3do_convert::{pack, palette_tiles, tile_names, to_s3o_with, Rect, Rects, Tile};
-use coilbox_ta::{Files, Frame, Gaf, Ground, Map, Palette};
+use coilbox_ta::{Files, Frame, Gaf, Game, Ground, Map, Palette};
 use image::{Rgba, RgbaImage};
 
 use crate::custom_features::{lua_file, Keys, Request};
@@ -27,7 +27,7 @@ mod drawn;
 #[cfg(test)]
 mod shown;
 
-use form::{form, is_decal, is_mark, Form};
+use form::{form, is_decal, is_mark, kingdoms_form, Form};
 use pictures::Drawing;
 
 /// What the names of the features, models and textures start with, so that none
@@ -79,10 +79,16 @@ fn safe_name(name: &str, taken: &HashSet<String>) -> String {
 }
 
 /// Whether coilbox makes `def` from TA's own files: its model, or its picture.
-/// TA: Kingdoms has pictures of another kind, which are not tried yet.
+/// The textures of a TA: Kingdoms model are in the colours of the side it
+/// belongs to and not the map's, which are not read yet.
 fn is_own(def: &FeatureDef, map: &Map) -> bool {
-    let drawn = matches!(map.ground, Ground::Tiles(_)) && !def.seqname.is_empty();
-    !def.is_resource() && (!def.object.is_empty() || (drawn && !def.filename.is_empty()))
+    let drawn = !def.seqname.is_empty() && !def.filename.is_empty();
+    !def.is_resource()
+        && match (&map.ground, def.object.is_empty()) {
+            (_, true) => drawn,
+            (Ground::Tiles(_), false) => true,
+            (Ground::Pictures(_), false) => false,
+        }
 }
 
 /// The name in the new map of each feature of `map` that TA has a model or a
@@ -207,10 +213,11 @@ fn sheet(tiles: &[Tile]) -> Result<(RgbaImage, Rects), String> {
 /// Adds to `arts` the picture of each feature in `wanted`, which are [`names`]
 /// of `map`, that TA paints on the ground, such as a scar. Compile stamps it on
 /// the ground's own texture, which shows the very pixels TA does. Answers the
-/// mark each leaves at its place.
+/// mark each leaves at its place. `world` is the map's, as [`colours`] has it.
 pub fn marks(
     files: &Files,
     map: &Map,
+    world: &str,
     defs: &HashMap<String, FeatureDef>,
     wanted: &[String],
     arts: &mut Arts,
@@ -222,7 +229,7 @@ pub fn marks(
     if painted.is_empty() {
         return BTreeMap::new();
     }
-    let Some((palette, blend)) = colours(files, "") else {
+    let Some((palette, blend)) = colours(files, world) else {
         return BTreeMap::new();
     };
     let described = describe(files, defs, painted.iter().map(|(name, _)| name.as_str()));
@@ -240,11 +247,14 @@ pub fn marks(
 /// Makes the features in `wanted`, which are [`names`] of `map`, in the project
 /// `folder`, and those they turn into. Answers those of `wanted` it could not
 /// make whole, such as one with a texture the game does not have, and those are
-/// not written. Those in `marked` are already on the ground.
+/// not written. Those in `marked` are already on the ground. `world` is the
+/// map's, as [`colours`] has it.
+#[allow(clippy::too_many_arguments)]
 pub fn write(
     folder: &Path,
     files: &Files,
     map: &Map,
+    world: &str,
     defs: &HashMap<String, FeatureDef>,
     wanted: &[String],
     marked: &BTreeMap<String, Mark>,
@@ -262,7 +272,7 @@ pub fn write(
             left.extend(turns_into(def).filter_map(|next| Some(owns.get_key_value(&next)?.0)));
         }
     }
-    let colours = colours(files, "");
+    let colours = colours(files, world);
     let (false, Some((palette, _))) = (all.is_empty(), colours) else {
         return Ok(owns
             .values()
@@ -422,7 +432,10 @@ fn write_pictures(
             looks.insert(one.name, look);
             continue;
         }
-        let form = form(def, first);
+        let form = match files.install.game() {
+            Game::TotalAnnihilation => form(def, first),
+            Game::Kingdoms => kingdoms_form(def, first),
+        };
         let frames: Vec<Frame> = if def.animating {
             one.look.picture.iter().flatten().cloned().collect()
         } else {

@@ -14,6 +14,10 @@ use coilbox_ta::Frame;
 
 use super::form::Form;
 
+mod kingdoms;
+
+pub use kingdoms::tree;
+
 /// How far TA's painted shadows fall to the east for each pixel of height. Its
 /// upright lamps and gas plants, which say their true height, give 0.36 to 0.47.
 const SHADOW_EAST: f32 = 0.4;
@@ -55,6 +59,10 @@ const RAIL_DEPTH: f32 = 8.0;
 /// one that stood straight would be twice as tall as it looks. This one is 1.4
 /// times as tall and leans a little to the north.
 const TREE: f32 = 0.7;
+
+/// The longest step along a back from one pixel to the next that is not a leap
+/// to another part.
+const LEAP: f32 = 8.0;
 
 /// The rows of faces on the back of something.
 const BACK_ROWS: usize = 8;
@@ -107,6 +115,36 @@ struct Mask {
 }
 
 impl Mask {
+    fn of(frame: &Frame) -> Self {
+        Self {
+            width: frame.width,
+            height: frame.height,
+            drawn: frame.pixels.iter().map(Option::is_some).collect(),
+        }
+    }
+
+    /// The middle of pixel number `at`.
+    fn middle(&self, at: usize) -> [f32; 2] {
+        [at % self.width, at / self.width].map(|at| at as f32 + 0.5)
+    }
+
+    /// The edges of what is drawn, from the left and top to past the right and
+    /// bottom.
+    fn edges(&self) -> [f32; 4] {
+        let on = || (0..self.drawn.len()).filter(|&at| self.drawn[at]);
+        let (xs, ys) = (
+            || on().map(|at| at % self.width),
+            || on().map(|at| at / self.width),
+        );
+        let past = |at: Option<usize>| at.map_or(0.0, |at| at as f32 + 1.0);
+        [
+            xs().min().unwrap_or(0) as f32,
+            ys().min().unwrap_or(0) as f32,
+            past(xs().max()),
+            past(ys().max()),
+        ]
+    }
+
     fn get(&self, x: i32, y: i32) -> bool {
         x >= 0
             && y >= 0
@@ -220,6 +258,17 @@ impl Mask {
             }
         }
         runs
+    }
+
+    /// The place on the picture that the back shows behind `on`, going by the
+    /// rows of [`Picture::turned`].
+    fn on_back(&self, turned: Option<&[f32]>, [x, y]: [f32; 2]) -> [f32; 2] {
+        let Some(turned) = turned else {
+            return [x, y];
+        };
+        let [column, row] = [(x, self.width), (y, self.height)]
+            .map(|(at, side)| (at.max(0.0) as usize).min(side - 1));
+        [x, turned[row * self.width + column]]
     }
 
     /// Every pixel well inside the outline, or what there is of a thin thing.
@@ -361,6 +410,16 @@ enum Back {
     /// The back of a thing that stands on the ground. TA never drew it, so at
     /// each height it shows what the front has there.
     Standing,
+    /// The back of a solid thing, with the picture turned round and spread evenly
+    /// over it from its top edge to its foot, so that no part is smeared.
+    Turned,
+}
+
+impl Back {
+    /// Whether the back is the far side of the line of sight through each pixel.
+    fn is_far_side(self) -> bool {
+        matches!(self, Self::Same | Self::Turned)
+    }
 }
 
 /// Where the picture is to be laid.
@@ -504,7 +563,8 @@ impl Picture<'_> {
             }
         }
         let count = heights.len() as u32;
-        if back == Back::Same {
+        let turned = (back == Back::Turned).then(|| self.turned(mine, through));
+        if back.is_far_side() {
             // A little inside the outline, or its edge would be cut away.
             let inner = mine.inner();
             let to = |[x, y]: [f32; 2]| {
@@ -516,7 +576,7 @@ impl Picture<'_> {
                 .iter()
                 .zip(&heights)
                 .map(|(front, &(_, back))| Corner {
-                    on: to(front.on),
+                    on: to(mine.on_back(turned.as_deref(), front.on)),
                     ..self.place(front.on, back)
                 })
                 .collect();
@@ -545,7 +605,7 @@ impl Picture<'_> {
             } else {
                 mesh.indices.extend([a, b, c, a, c, d].map(|n| from + n));
             }
-            if back == Back::Same {
+            if back.is_far_side() {
                 for turned in [[a, c, b], [a, d, c]] {
                     mesh.turned_away(turned.map(|n| from + count + n));
                 }
@@ -555,8 +615,43 @@ impl Picture<'_> {
             self.stand(mesh, mine, &across, through);
         }
         if back != Back::None {
-            self.rim(mesh, mine, step, back == Back::Same, through);
+            self.rim(mesh, mine, step, back.is_far_side(), turned, through);
         }
+    }
+
+    /// For each pixel, the row of the picture that the back shows where the line
+    /// of sight through it comes out.
+    fn turned(&self, mine: &Mask, through: &dyn Fn([f32; 2]) -> Through) -> Vec<f32> {
+        let mut rows: Vec<f32> = (0..mine.drawn.len())
+            .map(|at| (at / mine.width) as f32 + 0.5)
+            .collect();
+        for x in 0..mine.width {
+            let Some((top, foot)) = mine.column(x) else {
+                continue;
+            };
+            // How far each is from the top edge along the back. What is flat on
+            // the ground is not seen.
+            let mut far = Vec::with_capacity(foot + 1 - top);
+            let on = [x as f32 + 0.5, top as f32 + 0.5];
+            let (front, back) = through(on);
+            let mut sum = (front - back).min(3.0 * LEAP);
+            let mut before: Option<[f32; 3]> = None;
+            for y in top..=foot {
+                let on = [x as f32 + 0.5, y as f32 + 0.5];
+                let at = self.place(on, through(on).1).at;
+                if let Some(before) = before.filter(|before| before[1] > 0.0 || at[1] > 0.0) {
+                    let step = (at[1] - before[1]).hypot(at[2] - before[2]);
+                    sum += step.min(LEAP);
+                }
+                before = Some(at);
+                far.push(sum);
+            }
+            let spread = ((foot - top) as f32 / sum.max(1.0)).min(1.0);
+            for (n, far) in far.into_iter().enumerate() {
+                rows[(top + n) * mine.width + x] = top as f32 + 0.5 + far * spread;
+            }
+        }
+        rows
     }
 
     /// Closes the edge of the front, and with `both` of the back. A round side is
@@ -567,6 +662,7 @@ impl Picture<'_> {
         mine: &Mask,
         step: usize,
         both: bool,
+        turned: Option<Vec<f32>>,
         through: &dyn Fn([f32; 2]) -> Through,
     ) {
         let inner = mine.inner();
@@ -589,7 +685,11 @@ impl Picture<'_> {
                         inside[1].clamp(0.0, mine.height as f32),
                     ];
                     let (front, back) = through(here);
-                    let edge = self.place(here, (front + back) / 2.0);
+                    // The camera looks almost along a side that goes down from the
+                    // north edge, so a back with pixels of its own has all of it.
+                    let north = turned.as_ref().map_or(0.0, |_| (-dx / long).max(0.0));
+                    let middle = (front + back) / 2.0;
+                    let edge = self.place(here, middle + (front - middle) * north);
                     let (front, back) = through(inside);
                     [edge, self.place(inside, front), self.place(inside, back)]
                 })
@@ -605,8 +705,11 @@ impl Picture<'_> {
                 }
                 if both {
                     let from = mesh.corners.len() as u32;
-                    mesh.corners.extend([a, e, f, d].map(|corner| {
-                        let [x, y] = corner.on.map(|at| at as usize);
+                    let sides = [(a, true), (e, false), (f, false), (d, true)];
+                    mesh.corners.extend(sides.map(|(corner, is_edge)| {
+                        let turned = turned.as_deref().filter(|_| !is_edge);
+                        let on = mine.on_back(turned, corner.on);
+                        let [x, y] = on.map(|at| at as usize);
                         let at = y.min(mine.height - 1) * mine.width + x.min(mine.width - 1);
                         let to = inner[at].unwrap_or(at);
                         let on = [to % mine.width, to / mine.width].map(|at| at as f32 + 0.5);
@@ -1047,11 +1150,7 @@ fn by_shadow(
 /// The shape of `form` with `frame` laid on it, for something `height` tall in
 /// TA whose painted shadow is `shadow`. Nothing for a frame with no pixels.
 pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> Mesh {
-    let mask = Mask {
-        width: frame.width,
-        height: frame.height,
-        drawn: frame.pixels.iter().map(Option::is_some).collect(),
-    };
+    let mask = Mask::of(frame);
     let mut mesh = Mesh::default();
     if !mask.drawn.contains(&true) {
         return mesh;
@@ -1065,21 +1164,6 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
         drawn: parts.iter().map(|part| *part == Some(number)).collect(),
         ..mask
     };
-    // Its edges, from the left and top to past the right and bottom.
-    let edges = |mask: &Mask| {
-        let on = || (0..mask.drawn.len()).filter(|&at| mask.drawn[at]);
-        let (xs, ys) = (
-            || on().map(|at| at % mask.width),
-            || on().map(|at| at / mask.width),
-        );
-        let past = |at: Option<usize>| at.map_or(0.0, |at| at as f32 + 1.0);
-        [
-            xs().min().unwrap_or(0) as f32,
-            ys().min().unwrap_or(0) as f32,
-            past(xs().max()),
-            past(ys().max()),
-        ]
-    };
     // The middle of its pixels.
     let centre = |mask: &Mask| {
         let (sum, count) = (0..mask.drawn.len())
@@ -1092,7 +1176,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
 
     match form {
         Form::Tree => {
-            let edges = edges(&mask);
+            let edges = mask.edges();
             let trunk = anchor[0].clamp(edges[0], edges[2]);
             picture.cards(&mut mesh, edges, TREE, trunk);
         }
@@ -1101,11 +1185,11 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             let (parts, count) = mask.parts(1);
             for number in 0..count {
                 let strand = of(&parts, number);
-                picture.cards(&mut mesh, edges(&strand), 1.0, centre(&strand));
+                picture.cards(&mut mesh, strand.edges(), 1.0, centre(&strand));
             }
         }
         Form::Hug => {
-            let [left, top, right, bottom] = edges(&mask);
+            let [left, top, right, bottom] = mask.edges();
             let middle = [(left + right) / 2.0, (top + bottom) / 2.0];
             let reach = ((right - left).hypot(bottom - top) / 2.0).max(1.0);
             picture.wrap(&mut mesh, &mask, Back::None, CELLS, &|[x, y]| {
@@ -1218,7 +1302,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
         }
         Form::Coral => {
             let depths = mask.depths();
-            let [.., bottom] = edges(&mask);
+            let [.., bottom] = mask.edges();
             // Round branches on a slope that rises to the north.
             let through = |lean: f32, [x, y]: [f32; 2]| {
                 let at = (y as usize).min(mask.height - 1) * mask.width
@@ -1231,6 +1315,16 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             picture.wrap(&mut mesh, &mask, Back::Same, CELLS, &|on| through(lean, on));
         }
         Form::Rails => rails(&picture, &mut mesh),
+        Form::Rocks => kingdoms::rocks(&picture, &mut mesh, height),
+        Form::Slim => kingdoms::slim(&picture, &mut mesh, height),
+        Form::Rooted => kingdoms::rooted(&picture, &mut mesh),
+        Form::Leafy => kingdoms::leafy(&picture, &mut mesh),
+        Form::Crown => kingdoms::crown(&picture, &mut mesh, frame, shadow),
+        Form::Cone => kingdoms::cone(&picture, &mut mesh, height),
+        Form::Cast => match shadow {
+            Some(shadow) => kingdoms::cast(&picture, &mut mesh, shadow, height),
+            None => kingdoms::cone(&picture, &mut mesh, height),
+        },
     }
     mesh
 }
@@ -1255,7 +1349,7 @@ fn balloon(picture: &Picture, mesh: &mut Mesh) {
             .collect(),
         ..*mask
     };
-    let (ball, stalk) = (part(true), part(false));
+    let (ball, stalk_mask) = (part(true), part(false));
     let shape = Ball::of(&ball);
     let middle = 2.0 * (picture.anchor[1] - shape.middle[1]).max(0.0);
     let round = 0.894;
@@ -1264,19 +1358,44 @@ fn balloon(picture: &Picture, mesh: &mut Mesh) {
         ((middle + front).max(0.0), (middle + back).max(0.0))
     };
     picture.wrap(mesh, &ball, Back::Same, PLAYED_CELLS, &through);
+    stalk(
+        picture,
+        mesh,
+        &ball,
+        &stalk_mask,
+        shape.middle,
+        middle,
+        0.7 * shape.half,
+    );
+}
+
+/// What holds up `ball`, whose middle shows at `to` and is `middle` high: the
+/// pixels of `stalk`, which are all below it, and the rest of the way to `short`
+/// under the middle.
+fn stalk(
+    picture: &Picture,
+    mesh: &mut Mesh,
+    ball: &Mask,
+    stalk: &Mask,
+    to: [f32; 2],
+    middle: f32,
+    short: f32,
+) {
+    let mask = picture.mask;
     let rows = || (0..mask.height).filter(|&y| !stalk.runs(y).is_empty());
     let columns = || (0..mask.width).filter(|&x| stalk.column(x).is_some());
     if let (Some(left), Some(right), Some(foot)) =
         (columns().next(), columns().next_back(), rows().next_back())
     {
+        let end = rows().next().unwrap_or(foot);
         let edges = [left, end, right + 1, foot + 1].map(|at| at as f32);
         let trunk = (edges[0] + edges[2]) / 2.0;
         picture.cards(mesh, edges, 1.0, trunk);
         // From TA's camera the ball hides where the stalk goes into it. The rest
         // of the way up shows the stalk's top again, upside down.
-        let rise = middle - 0.7 * shape.half - 2.0 * (edges[3] - edges[1]);
+        let rise = middle - short - 2.0 * (edges[3] - edges[1]);
         let shown = (rise / 2.0).min(edges[3] - edges[1]);
-        let to = shape.middle[0];
+        let to = to[0];
         // As wide as the ball can hide it, up to half the stalk.
         let hidden = |wide: f32| {
             (0..=rise as usize).all(|up| {
@@ -1381,7 +1500,7 @@ mod tests {
         }
     }
 
-    const FORMS: [Form; 12] = [
+    const FORMS: [Form; 19] = [
         Form::Tree,
         Form::Balloon,
         Form::Strands,
@@ -1394,6 +1513,13 @@ mod tests {
         Form::Walls,
         Form::Tubes,
         Form::Rails,
+        Form::Rocks,
+        Form::Slim,
+        Form::Rooted,
+        Form::Leafy,
+        Form::Crown,
+        Form::Cone,
+        Form::Cast,
     ];
 
     /// A blob with an arm, a hole and a speck.
