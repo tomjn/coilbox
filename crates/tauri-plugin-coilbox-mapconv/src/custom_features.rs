@@ -52,7 +52,7 @@ pub struct Definition {
 
 /// What a definition coilbox wrote can say besides what the form shows. An edit
 /// keeps it.
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Keys {
     /// It stands straight up on a slope.
     pub upright: bool,
@@ -60,6 +60,15 @@ pub struct Keys {
     pub floating: bool,
     /// Units told to reclaim an area leave it.
     pub not_autoreclaimed: bool,
+    pub flammable: bool,
+    pub indestructible: bool,
+    /// The feature it becomes when it is destroyed, or nothing.
+    pub dead: String,
+    /// A picture in `unittextures/` that the engine lays on the ground under it,
+    /// and how many 16 elmos wide and long that is.
+    pub decal: Option<(String, u32, u32)>,
+    /// What gadgets read from it.
+    pub custom: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -353,6 +362,30 @@ fn definition(name: &str, def: &Value, owned: bool, file: &str) -> Definition {
             upright: flag("upright", false),
             floating: flag("floating", false),
             not_autoreclaimed: !flag("autoreclaimable", true),
+            flammable: flag("flammable", false),
+            indestructible: flag("indestructible", false),
+            dead: text("featuredead").unwrap_or_default(),
+            decal: text("buildinggrounddecaltype")
+                .filter(|_| flag("usebuildinggrounddecal", false))
+                .map(|picture| {
+                    let side = |key| number(key, 4.0) as u32;
+                    let across = side("buildinggrounddecalsizex");
+                    (picture, across, side("buildinggrounddecalsizey"))
+                }),
+            custom: match def.get("customparams") {
+                Some(Value::Object(custom)) => custom
+                    .iter()
+                    .filter_map(|(key, value)| {
+                        let value = match value {
+                            Value::String(text) => text.clone(),
+                            Value::Number(_) | Value::Bool(_) => value.to_string(),
+                            _ => return None,
+                        };
+                        Some((key.clone(), value))
+                    })
+                    .collect(),
+                _ => BTreeMap::new(),
+            },
         },
     }
 }
@@ -632,15 +665,37 @@ fn quoted(text: &str) -> String {
     out
 }
 
-pub(crate) fn lua_file(r: &Request, object: &str, keys: Keys) -> String {
-    let more: String = [
+pub(crate) fn lua_file(r: &Request, object: &str, keys: &Keys) -> String {
+    let mut more: String = [
         (keys.upright, "\tupright = true,\n"),
         (keys.floating, "\tfloating = true,\n"),
         (keys.not_autoreclaimed, "\tautoreclaimable = false,\n"),
+        (keys.flammable, "\tflammable = true,\n"),
+        (keys.indestructible, "\tindestructible = true,\n"),
     ]
     .into_iter()
     .filter_map(|(set, line)| set.then_some(line))
     .collect();
+    if !keys.dead.is_empty() {
+        more += &format!("\tfeatureDead = {},\n", quoted(&keys.dead));
+    }
+    if let Some((picture, across, along)) = &keys.decal {
+        more += &format!(
+            "\tuseBuildingGroundDecal = true,\n\
+             \tbuildingGroundDecalType = {},\n\
+             \tbuildingGroundDecalSizeX = {across},\n\
+             \tbuildingGroundDecalSizeY = {along},\n",
+            quoted(picture)
+        );
+    }
+    if !keys.custom.is_empty() {
+        let custom: String = keys
+            .custom
+            .iter()
+            .map(|(key, value)| format!("\t\t[{}] = {},\n", quoted(key), quoted(value)))
+            .collect();
+        more += &format!("\tcustomParams = {{\n{custom}\t}},\n");
+    }
     format!(
         "{MARKER}\n\
          local featureDef = {{\n\
@@ -872,7 +927,12 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
 
     writes.push(Write {
         target: lua_target.unwrap_or_else(|| features.join(&lua_name)),
-        bytes: lua_file(r, &object, edited.map(|d| d.keys).unwrap_or_default()).into_bytes(),
+        bytes: lua_file(
+            r,
+            &object,
+            &edited.map(|d| d.keys.clone()).unwrap_or_default(),
+        )
+        .into_bytes(),
     });
     for write in &writes {
         if let Some(parent) = write.target.parent() {
@@ -1067,6 +1127,7 @@ mod tests {
                 upright: true,
                 floating: false,
                 not_autoreclaimed: true,
+                ..Keys::default()
             }
         );
         let _ = std::fs::remove_dir_all(&dir);

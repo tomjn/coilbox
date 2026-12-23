@@ -296,7 +296,16 @@ fn every_model_of_a_real_kingdoms_install_is_drawn_as_the_game_draws_it() {
     let owns = names(&map, &defs);
     let project = out.join("project");
     let wanted: Vec<String> = owns.values().cloned().collect();
-    let unread = write(&project, &files, &map, "aramon", &defs, &wanted).unwrap();
+    let unread = write(
+        &project,
+        &files,
+        &map,
+        "aramon",
+        &defs,
+        &wanted,
+        &Default::default(),
+    )
+    .unwrap();
     assert_eq!((unread, wanted.len()), (Vec::new(), modelled.len()));
     // Walls have the key that makes a TA feature float.
     assert!(!project.join("LuaGaia").exists());
@@ -384,8 +393,21 @@ fn every_model_of_a_real_install_is_drawn_as_ta_draws_it() {
     let owns = names(&map, &defs);
     let project = out.join("project");
     let wanted: Vec<String> = owns.values().cloned().collect();
-    let unread = write(&project, &files, &map, "", &defs, &wanted).unwrap();
-    assert_eq!((unread, wanted.len()), (Vec::<String>::new(), used.len()));
+    let unread = write(
+        &project,
+        &files,
+        &map,
+        "",
+        &defs,
+        &wanted,
+        &Default::default(),
+    )
+    .unwrap();
+    assert_eq!(unread, Vec::<String>::new());
+    // Those the maps place, and the heaps they turn into.
+    assert!(used
+        .iter()
+        .all(|used| owns.contains_key(&used.feature.name)));
 
     let sheet = image::open(project.join("unittextures").join(TEXTURE))
         .unwrap()

@@ -52,6 +52,8 @@ pub struct Look {
     /// The frames of the definition's `seqname`. TA shows only the first
     /// unless the definition is `animating`. One with no pixels is `None`.
     pub picture: Vec<Option<Frame>>,
+    /// For how many ticks of 1/30 of a second each of them shows.
+    pub ticks: u32,
     /// The frames of its `seqnameshad`.
     pub shadow: Vec<Option<Frame>>,
     /// The path of its `.3do`. Empty for a picture.
@@ -128,16 +130,20 @@ impl Described {
     /// `None` where there is no picture.
     pub fn shape(&self) -> Option<Shape> {
         let picture = self.picture()?;
-        // A tree's anchor is at the foot of its stem. In TA's own files the
-        // anchor of every tree is in the lowest fifth of its picture.
         Some(if !self.def.blocking && self.def.height <= 1 {
             Shape::Flat
-        } else if picture.anchor.1 * 5 >= picture.height as i32 * 4 {
+        } else if upright(picture) {
             Shape::Upright
         } else {
             Shape::Solid
         })
     }
+}
+
+/// Whether the anchor is at the foot of the picture, as for a tree. In TA's own
+/// files the anchor of every tree is in the lowest fifth of its picture.
+pub fn upright(picture: &Frame) -> bool {
+    picture.anchor.1 * 5 >= picture.height as i32 * 4
 }
 
 fn kind(def: &FeatureDef) -> Kind {
@@ -226,6 +232,10 @@ pub fn describe<'a>(
                     continue;
                 }
             };
+            look.ticks = gaf
+                .sequence(&def.seqname)
+                .and_then(|sequence| gaf.ticks(sequence, 0).ok().flatten())
+                .map_or(0, u32::from);
             for (sequence, into) in [
                 (&def.seqname, &mut look.picture),
                 (&def.seqnameshad, &mut look.shadow),

@@ -1,0 +1,96 @@
+//! What kind of shape each of Total Annihilation's scenery pictures is laid on
+//! (#6496). It goes by the definition's `category`, which is what TA's own
+//! files sort their scenery by, and never by a feature's name. Only the metal
+//! world's radar dishes are known by their pictures.
+
+use coilbox_ta::Frame;
+
+use super::shape::Dish;
+use crate::ta_catalogue::upright;
+use crate::ta_place::FeatureDef;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Form {
+    /// Two crossed cards that stand on the anchor.
+    Tree,
+    /// The same for a gas plant, which TA drew from its camera and not face on.
+    Balloon,
+    /// Crossed cards for each separate strand of kelp.
+    Strands,
+    /// Low plants and dirt, which lie on the ground and follow it.
+    Hug,
+    /// A rounded rock for each separate part.
+    Boulders,
+    /// A clump of round branches, as tall as its painted shadow says. TA's files
+    /// give corals no height, or all the same one.
+    Coral,
+    /// Something round that narrows to its top, on a foot around the anchor.
+    Tower,
+    /// The same for a rock that stands up, which can lean or have several points.
+    Stalagmite,
+    /// A tower with corners, such as a building.
+    Block,
+    /// A car or a truck, as tall as its painted shadow says.
+    Vehicle,
+    /// Low things with upright sides, such as a barrier or a ruin.
+    Walls,
+    /// Pipes on the ground.
+    Tubes,
+    /// A raised track.
+    Rails,
+    /// A radar dish on a stand.
+    Dish(Dish),
+}
+
+/// Things TA paints on the ground and nothing can touch.
+fn is_paint(def: &FeatureDef) -> bool {
+    let category = def.category.to_ascii_lowercase();
+    !def.blocking && matches!(category.as_str(), "scars" | "smudges" | "holes")
+}
+
+/// Whether the ground's own texture can hold the picture where a map has it.
+pub fn is_mark(def: &FeatureDef) -> bool {
+    is_paint(def) || is_decal(def)
+}
+
+/// Whether the picture is half see-through, which no model can be.
+pub fn is_decal(def: &FeatureDef) -> bool {
+    def.animtrans && !def.blocking && def.height <= 1
+}
+
+/// The shape for `picture`, the first of the feature's.
+pub fn form(def: &FeatureDef, picture: &Frame) -> Form {
+    if let Some(dish) = Dish::of(def, picture) {
+        return Form::Dish(dish);
+    }
+    let upright = upright(picture);
+    let solid = if def.height <= 10 {
+        Form::Walls
+    } else {
+        Form::Tower
+    };
+    match def.category.to_ascii_lowercase().as_str() {
+        "trees" => Form::Tree,
+        "shrubs" if upright => Form::Tree,
+        "gasplants" => Form::Balloon,
+        "kelp" => Form::Strands,
+        "shrubs" | "plants" | "anemones" | "foliage" | "craters" | "scars" | "smudges"
+        | "holes" => Form::Hug,
+        "tracks" => Form::Rails,
+        "pipes" => Form::Tubes,
+        "barriers" | "ruin" => Form::Walls,
+        // One with its anchor low in the picture stands up from there.
+        "rocks" if def.height > 10 && picture.anchor.1 * 5 >= picture.height as i32 * 3 => {
+            Form::Stalagmite
+        }
+        "rocks" => Form::Boulders,
+        "corals" | "aquacorals" => Form::Coral,
+        "cars" | "trucks" => Form::Vehicle,
+        "buildings" | "building" if def.height > 10 => Form::Block,
+        "buildings" | "building" | "spires" | "machines" | "monuments" | "nodes" => solid,
+        _ if !def.blocking && def.height <= 1 => Form::Hug,
+        _ if upright => Form::Tree,
+        _ if def.height <= 10 => Form::Boulders,
+        _ => Form::Tower,
+    }
+}
