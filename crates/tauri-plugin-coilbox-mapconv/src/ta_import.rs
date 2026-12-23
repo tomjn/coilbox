@@ -1235,7 +1235,7 @@ pub(crate) mod tests {
     }
 
     /// The same with a frame for each of a sequence's colours.
-    fn gaf_played(sequences: &[(&str, &[u8])]) -> Vec<u8> {
+    pub(crate) fn gaf_played(sequences: &[(&str, &[u8])]) -> Vec<u8> {
         const FRAME: usize = 24 + 8;
         let mut out: Vec<u8> = [0x10100, sequences.len() as u32, 0]
             .into_iter()
@@ -2063,7 +2063,7 @@ pub(crate) mod tests {
         let made = import(out, stem, game, path, archive, Fit::Pad, &[], &|_| {}).unwrap();
         let marks = in_order(&made.spots, &made.vents, &made.ground_marks);
         let author = std::fs::read(&made.texture).unwrap();
-        let wanted = serde_json::from_value(serde_json::json!({
+        let wanted: crate::vent_mark::Stamp = serde_json::from_value(serde_json::json!({
             "folder": made.folder,
             "vents": [],
             "marks": marks
@@ -2081,6 +2081,7 @@ pub(crate) mod tests {
             "outSuffix": "m",
         }))
         .unwrap();
+        crate::ta_glow::write(&made.folder, Some(&wanted)).unwrap();
         crate::vent_mark::apply(opts, Some(wanted), &made.folder).unwrap();
         assert_eq!(author, std::fs::read(&made.texture).unwrap());
         let stamped = made.folder.join(crate::vent_mark::WRITTEN_FILE);
@@ -2255,6 +2256,14 @@ pub(crate) mod tests {
                 usize::MAX,
             );
             assert_eq!(mixed, 0);
+            // Every kind of stone on the map glows, so each has three files.
+            let made = out.join(file_stem(&listed.path));
+            let kinds = std::fs::read_dir(made.join(ta_marks::FOLDER))
+                .unwrap()
+                .count()
+                / 3;
+            let glow = std::fs::read_to_string(made.join("mapconfig/coilbox_ta_glow.lua"));
+            assert_eq!(glow.unwrap().matches("first = ").count(), kinds);
         }
     }
 }
