@@ -19,6 +19,7 @@ use serde::Serialize;
 
 use crate::mapinfo_write::FLAT_DETAIL;
 use crate::project::{in_new_folder, write_flat_png, write_png};
+use crate::ta_catalogue::world;
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark};
 use crate::ta_models;
@@ -492,6 +493,7 @@ pub fn import(
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
     let ota = ota(&files, map);
     let defs = ta_place::feature_defs(&files)?;
+    let world = world(&files, ota.as_ref(), &read_map, &defs);
     let arts = ta_marks::read(&files, &read_map, &defs);
     let places = ta_place::places(&read_map, &defs, &arts, ota.as_ref(), &fitted);
     let details = details(install.game(), ota.as_ref());
@@ -530,7 +532,7 @@ pub fn import(
             let metalmap = cells("metalmap.png", places.metal_map.as_ref())?;
             let typemap = cells("typemap.png", places.type_map.as_ref())?;
             let mark_pictures = arts.write(folder)?;
-            let unread_models = ta_models::write(folder, &files, &read_map, &defs, models)?;
+            let unread_models = ta_models::write(folder, &files, &read_map, &world, &defs, models)?;
             at(Stage::Ground, 1.0);
             let folder = folder.to_path_buf();
             Ok((
@@ -1340,6 +1342,11 @@ pub(crate) mod tests {
     /// A TA:K map of 40 by 40 tiles of flat ground: the west half shows one
     /// picture and the east another. A sacred stone stands at cell (40, 40).
     fn tak_map() -> Vec<u8> {
+        tak_map_of(&["stone"], &[(40, 40, 0)])
+    }
+
+    /// The same with the features `at` named by their place in `names`.
+    pub(crate) fn tak_map_of(names: &[&str], at: &[(usize, usize, u16)]) -> Vec<u8> {
         let (cells, tiles) = (80usize, 40usize);
         let mut out = vec![0; 48];
         let mut append = |part: Vec<u8>| {
@@ -1349,12 +1356,22 @@ pub(crate) mod tests {
         };
         let heights = append(vec![0; cells * cells]);
         let mut features = vec![0xff; cells * cells * 2];
-        features[(40 * cells + 40) * 2..][..2].copy_from_slice(&[0, 0]);
+        for &(x, y, name) in at {
+            features[(y * cells + x) * 2..][..2].copy_from_slice(&name.to_le_bytes());
+        }
         let features = append(features);
-        let mut name = vec![0; 4];
-        name.extend(b"stone");
-        name.resize(132, 0);
-        let names = append(name);
+        let count = names.len() as u32;
+        let names = append(
+            names
+                .iter()
+                .flat_map(|name| {
+                    let mut record = vec![0; 4];
+                    record.extend(name.bytes());
+                    record.resize(132, 0);
+                    record
+                })
+                .collect(),
+        );
         let pictures = append(
             (0..tiles * tiles)
                 .flat_map(|i| (if i % tiles < 20 { 1u32 } else { 2 }).to_le_bytes())
@@ -1374,7 +1391,7 @@ pub(crate) mod tests {
             heights,
             features,
             names,
-            1,
+            count,
             pictures,
             columns,
             rows,
@@ -1386,7 +1403,7 @@ pub(crate) mod tests {
         out
     }
 
-    fn jpg(grey: u8) -> Vec<u8> {
+    pub(crate) fn jpg(grey: u8) -> Vec<u8> {
         let mut bytes = std::io::Cursor::new(Vec::new());
         image::RgbImage::from_pixel(32, 32, image::Rgb([grey; 3]))
             .write_to(&mut bytes, image::ImageFormat::Jpeg)
@@ -1396,7 +1413,7 @@ pub(crate) mod tests {
 
     /// A version 2 archive of `files`, by folder and name, with nothing
     /// compressed.
-    fn archive(files: &[(&str, &str, Vec<u8>)]) -> Vec<u8> {
+    pub(crate) fn archive(files: &[(&str, &str, Vec<u8>)]) -> Vec<u8> {
         let mut folders: BTreeMap<&str, Vec<(&str, &[u8])>> = BTreeMap::new();
         for (folder, file, data) in files {
             folders.entry(folder).or_default().push((file, data));
