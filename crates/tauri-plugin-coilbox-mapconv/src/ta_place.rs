@@ -4,7 +4,7 @@
 //! map's elmos, after [`Fitted`] has cropped or padded the ground. An elmo is a
 //! pixel of TA's ground.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use coilbox_ta::{Feature, Files, Game, Map};
 use coilbox_tdf::{Document, Node};
@@ -472,6 +472,34 @@ impl Placed<'_> {
         (self.y..(self.y + self.def.footprint.1).min(map.height))
             .flat_map(move |y| across.clone().map(move |x| (x, y)))
     }
+}
+
+/// The names in lower case of the features that `map` has under water in more
+/// places than on land. Their pictures were drawn for there.
+pub fn of_sea(map: &Map, defs: &HashMap<String, FeatureDef>) -> BTreeSet<String> {
+    let mut found: BTreeMap<String, i64> = BTreeMap::new();
+    for (at, feature) in map.features.iter().enumerate() {
+        let Feature::Named(number) = *feature else {
+            continue;
+        };
+        let Some(name) = map.feature_names.get(usize::from(number)) else {
+            continue;
+        };
+        let name = name.to_ascii_lowercase();
+        let Some(def) = defs.get(&name) else {
+            continue;
+        };
+        let (x, y) = (
+            at % map.width + def.footprint.0 / 2,
+            at / map.width + def.footprint.1 / 2,
+        );
+        if x < map.width && y < map.height {
+            let wet = u32::from(map.heights[y * map.width + x]) < map.sea_level;
+            *found.entry(name).or_default() += if wet { 1 } else { -1 };
+        }
+    }
+    found.retain(|_, more| *more > 0);
+    found.into_keys().collect()
 }
 
 /// Touching deposit cells, which make one spot.

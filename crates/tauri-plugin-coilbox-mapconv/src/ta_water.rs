@@ -6,7 +6,7 @@
 //! else the engine's water does to it.
 
 use coilbox_tdf::Document;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// The colour TA blends half and half into what is under water, the same on
 /// every world. Measured in Open Annihilation from one unit on land and in water.
@@ -89,13 +89,66 @@ pub struct Sea {
     paint: Paint,
 }
 
-/// What the floor is painted for.
-struct Paint {
+/// The water and light that the floor is painted for.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Paint {
     /// How much the surface covers in deep water.
     cover: f32,
     tint: [f32; 3],
     /// The light deep under water, where 1 is that of level ground.
     light: [f32; 3],
+}
+
+/// What a picture on the floor of a sea shows.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Shows {
+    /// The sea with it, as the game's own art of the floor does. It has TA's tint
+    /// already.
+    Sea,
+    /// A thing as it is on land, for the water to tint.
+    Land,
+}
+
+impl Paint {
+    /// The colour to put on the floor at `depth` for `colour` to be drawn there.
+    pub fn put(&self, shows: Shows, depth: f32, colour: [u8; 3]) -> [u8; 3] {
+        let cover = cover(self.cover, depth);
+        let wanted: [f32; 3] = std::array::from_fn(|channel| {
+            let colour = f32::from(colour[channel]);
+            let lit = match shows {
+                Shows::Sea => (colour - cover * self.tint[channel]) / (1.0 - cover),
+                Shows::Land => colour,
+            };
+            lit / self.light(channel, depth)
+        });
+        // White is the most the floor can be, and a dark sea leaves little blue
+        // light. Cut short, white ore is olive. Darkened as a whole to fit, it is
+        // lost in the rock around it. Half way between, it is still pale ore.
+        let most = wanted.into_iter().fold(255.0, f32::max);
+        let scale = match shows {
+            Shows::Sea => 1.0,
+            Shows::Land => (255.0 / most).sqrt(),
+        };
+        wanted.map(|value| (value * scale).round() as u8)
+    }
+
+    /// The colour that [`Paint::put`] made `floor` of.
+    pub fn shown(&self, shows: Shows, depth: f32, floor: [u8; 3]) -> [u8; 3] {
+        let cover = cover(self.cover, depth);
+        std::array::from_fn(|channel| {
+            let lit = f32::from(floor[channel]) * self.light(channel, depth);
+            let shown = match shows {
+                Shows::Sea => lit * (1.0 - cover) + cover * self.tint[channel],
+                Shows::Land => lit,
+            };
+            shown.round() as u8
+        })
+    }
+
+    /// The light on the floor at `depth`, where 1 is that of level ground.
+    fn light(&self, channel: usize, depth: f32) -> f32 {
+        1.0 + (self.light[channel] - 1.0) * (depth / LIGHT_DEPTH).min(1.0)
+    }
 }
 
 impl Sea {
@@ -183,19 +236,15 @@ impl Sea {
 
     /// Paints a pixel of floor `height` high.
     pub fn paint(&self, height: f32, pixel: &mut [u8; 3]) {
-        let Some(depth) = self.depth(height) else {
-            return;
-        };
-        let cover = cover(self.paint.cover, depth);
-        for (channel, value) in pixel.iter_mut().enumerate() {
-            let floor = (f32::from(*value) - cover * self.paint.tint[channel]) / (1.0 - cover);
-            *value = (floor / self.light(channel, depth)).round() as u8;
+        if let Some(depth) = self.depth(height) {
+            *pixel = self.paint.put(Shows::Sea, depth, *pixel);
         }
     }
 
-    /// The light on the floor at `depth`, where 1 is that of level ground.
-    fn light(&self, channel: usize, depth: f32) -> f32 {
-        1.0 + (self.paint.light[channel] - 1.0) * (depth / LIGHT_DEPTH).min(1.0)
+    /// What the floor is painted for, or `None` for a map with nothing under the
+    /// sea level.
+    pub fn painted_for(&self) -> Option<&Paint> {
+        self.deep.then_some(&self.paint)
     }
 
     fn mean(&self, channel: usize) -> f32 {
@@ -332,6 +381,65 @@ mod tests {
         let lava = water([[179, 27, 0], [203, 33, 0]]);
         assert!(lava.alpha > 1.0 && lava.alpha < 2.0, "{}", lava.alpha);
         assert_eq!(lava.tint[2], 0.0);
+    }
+
+    /// What the engine draws of a unit whose colour is `colour`, which the light on
+    /// the floor does not change.
+    fn unit(sea: &Sea, depth: f32, colour: [u8; 3]) -> [f32; 3] {
+        let water = sea.water().unwrap();
+        let cover = 0.1 + 0.1 * water.alpha * (depth / 6.0).min(1.0);
+        [0, 1, 2].map(|c| f32::from(colour[c]) * (1.0 - cover) + water.tint[c] * cover)
+    }
+
+    #[test]
+    fn a_thing_from_land_is_tinted_as_a_unit_is() {
+        for art in [
+            [[63, 36, 101], [108, 70, 145]],
+            [[40, 76, 226], [82, 117, 241]],
+        ] {
+            let sea = settled(&[(art[0], 9), (art[1], 1)]);
+            let stone = [90, 80, 70];
+            for depth in [0.0, 3.0, 8.0, 60.0] {
+                let put = sea.paint.put(Shows::Land, depth, stone);
+                let drawn = drawn(&sea, depth, put);
+                for (drawn, unit) in drawn.into_iter().zip(unit(&sea, depth, stone)) {
+                    assert!(
+                        (drawn - unit).abs() <= 1.5,
+                        "{art:?} {depth}: {drawn} {unit}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn white_in_a_dark_sea_is_darkened_to_be_less_yellow() {
+        // The sea of Crystal's maps has under half the blue light of land.
+        let sea = settled(&[([25, 25, 49], 1)]);
+        assert!(sea.paint.light[2] < 0.6, "{:?}", sea.paint.light);
+        let put = sea.paint.put(Shows::Land, 50.0, [255; 3]);
+        let [red, green, blue] = sea.paint.shown(Shows::Land, 50.0, put);
+        // As blue as it can be, and half way there in the other two.
+        assert_eq!(put[2], 255);
+        let half = (255.0 * f32::from(blue)).sqrt();
+        for other in [red, green] {
+            assert!((f32::from(other) - half).abs() <= 2.0, "{other} for {half}");
+        }
+    }
+
+    #[test]
+    fn what_is_put_on_the_floor_is_shown() {
+        let sea = settled(&[([63, 36, 101], 1)]);
+        let colour = [90, 70, 120];
+        for shows in [Shows::Sea, Shows::Land] {
+            for depth in [0.0, 5.0, 40.0] {
+                let put = sea.paint.put(shows, depth, colour);
+                let shown = sea.paint.shown(shows, depth, put);
+                for (shown, colour) in shown.into_iter().zip(colour) {
+                    assert!(shown.abs_diff(colour) <= 1, "{shows:?} {depth}: {shown}");
+                }
+            }
+        }
     }
 
     #[test]
