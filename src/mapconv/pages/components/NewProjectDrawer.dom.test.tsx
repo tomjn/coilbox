@@ -190,15 +190,49 @@ function openBlank(onCreated = vi.fn(), projects: MapProject[] = []) {
   return onCreated;
 }
 
+const mapName = () =>
+  screen.getByRole<HTMLInputElement>("textbox", { name: /Map name/ });
+const createButton = () =>
+  screen.getByRole<HTMLButtonElement>("button", { name: "Create project" });
+
+function size(label: "Width" | "Height", value: string) {
+  fireEvent.change(
+    screen.getByRole("spinbutton", { name: new RegExp(label) }),
+    { target: { value } },
+  );
+}
+
 describe("NewProjectDrawer blank map", () => {
-  it("offers even sizes from 2 to 32", () => {
+  it("takes any even size, and nothing else", async () => {
     openBlank();
-    fireEvent.keyDown(screen.getByRole("combobox", { name: /Width/ }), {
-      key: "ArrowDown",
-    });
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(
-      Array.from({ length: 16 }, (_, i) => String((i + 1) * 2)),
-    );
+    fireEvent.change(mapName(), { target: { value: "Big" } });
+    for (const [value, disabled] of [
+      ["34", false],
+      ["1024", false],
+      ["3", true],
+      ["0", true],
+      ["", true],
+    ] as const) {
+      size("Width", value);
+      await vi.waitFor(() =>
+        expect(createButton().disabled, value).toBe(disabled),
+      );
+    }
+  });
+
+  it.each([
+    ["64", "64", null],
+    ["66", "64", "33,792 by 32,768 pixels, which takes 3.3 GB"],
+    ["64", "66", "32,768 by 33,792 pixels, which takes 3.3 GB"],
+  ])("warns above 64 only: %s by %s", async (width, height, says) => {
+    openBlank();
+    fireEvent.change(mapName(), { target: { value: "Big" } });
+    size("Width", width);
+    size("Height", height);
+    const warning = screen.queryByText(/may run out of memory/);
+    if (says) expect(warning?.textContent).toContain(says);
+    else expect(warning).toBeNull();
+    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
   });
 
   it("makes the map and hands back its heightmap and ground height", async () => {
@@ -382,10 +416,6 @@ describe("NewProjectDrawer Total Annihilation map", () => {
   }
   const tile = (name: string) =>
     screen.findByRole("button", { name: new RegExp(name) });
-  const mapName = () =>
-    screen.getByRole<HTMLInputElement>("textbox", { name: /Map name/ });
-  const createButton = () =>
-    screen.getByRole<HTMLButtonElement>("button", { name: "Create project" });
 
   it("lists the folder's maps and search narrows them", async () => {
     openTa();
@@ -421,13 +451,12 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     screen.getByRole("radio", { name: "Crop, 6 by 2" });
   });
 
-  it("refuses a map that is too large with both sizes", async () => {
+  it("accepts a 40 by 40 map without a warning", async () => {
     openTa();
     fireEvent.click(await tile("Seven Islands"));
-    screen.getByText(
-      "This map is 40 by 40. The largest map coilbox makes is 32 by 32.",
-    );
-    expect(createButton().disabled).toBe(true);
+    fireEvent.change(mapName(), { target: { value: "Seven" } });
+    expect(screen.queryByText(/may run out of memory/)).toBeNull();
+    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
   });
 
   it("takes the name from the map unless one was typed", async () => {
