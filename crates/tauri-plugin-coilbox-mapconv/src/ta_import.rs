@@ -1227,26 +1227,44 @@ pub(crate) mod tests {
     /// A `.gaf` of one raw frame a sequence, each 4 by 2 of one colour with its
     /// anchor at (1, 0) and its first pixel clear.
     pub(crate) fn gaf(sequences: &[(&str, u8)]) -> Vec<u8> {
-        let each = 40 + 8 + 24 + 8;
-        let first = 12 + sequences.len() * 4;
+        let played: Vec<_> = sequences
+            .iter()
+            .map(|(name, colour)| (*name, std::slice::from_ref(colour)))
+            .collect();
+        gaf_played(&played)
+    }
+
+    /// The same with a frame for each of a sequence's colours.
+    fn gaf_played(sequences: &[(&str, &[u8])]) -> Vec<u8> {
+        const FRAME: usize = 24 + 8;
         let mut out: Vec<u8> = [0x10100, sequences.len() as u32, 0]
             .into_iter()
-            .chain((0..sequences.len()).map(|n| (first + n * each) as u32))
             .flat_map(u32::to_le_bytes)
             .collect();
-        for (n, (name, colour)) in sequences.iter().enumerate() {
-            let at = (first + n * each) as u32;
-            out.extend([1, 0, 1, 0, 0, 0, 0, 0]);
+        let mut next = out.len() + sequences.len() * 4;
+        for (_, colours) in sequences {
+            out.extend((next as u32).to_le_bytes());
+            next += 40 + colours.len() * (8 + FRAME);
+        }
+        for (name, colours) in sequences {
+            out.extend((colours.len() as u16).to_le_bytes());
+            out.extend([1, 0, 0, 0, 0, 0]);
             let end = out.len() + 32;
             out.extend(name.as_bytes());
             out.resize(end, 0);
-            out.extend((at + 48).to_le_bytes());
-            out.extend(1u32.to_le_bytes());
-            out.extend([4, 0, 2, 0, 1, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0]);
-            out.extend((at + 72).to_le_bytes());
-            out.extend(0u32.to_le_bytes());
-            out.push(9);
-            out.extend([*colour; 7]);
+            let first = out.len() + colours.len() * 8;
+            for n in 0..colours.len() {
+                out.extend(((first + n * FRAME) as u32).to_le_bytes());
+                out.extend(1u32.to_le_bytes());
+            }
+            for colour in *colours {
+                let pixels = (out.len() + 24) as u32;
+                out.extend([4, 0, 2, 0, 1, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0]);
+                out.extend(pixels.to_le_bytes());
+                out.extend(0u32.to_le_bytes());
+                out.push(9);
+                out.extend([*colour; 7]);
+            }
         }
         out
     }
@@ -1591,7 +1609,11 @@ pub(crate) mod tests {
                 ("terrain", "00000001.jpg", jpg(50)),
                 ("terrain", "00000002.jpg", jpg(150)),
                 ("features", "stone.tdf", stone.into()),
-                ("anims", "zonmana.gaf", gaf(&[("disc", 90)])),
+                (
+                    "anims",
+                    "zonmana.gaf",
+                    gaf_played(&[("disc", &[40, 90, 60])]),
+                ),
                 ("palettes", "zhon.pcx", pcx(0)),
                 ("palettes", "zhon_features.pcx", pcx(5)),
             ]),
@@ -1763,11 +1785,29 @@ pub(crate) mod tests {
         }
     }
 
+    /// The brightest frame of each disc in the TA:K demo, counting from 0, as
+    /// measured from the pictures without [`ta_marks`].
+    const GLOW: [(&str, usize); 12] = [
+        ("aramana01", 3),
+        ("aramana02", 6),
+        ("aramana03", 9),
+        ("tarmana01", 5),
+        ("tarmana02", 5),
+        ("tarmana03", 5),
+        ("vermana01", 4),
+        ("vermana02", 4),
+        ("vermana03", 5),
+        ("zonmana01", 6),
+        ("zonmana02", 5),
+        ("zonmana03", 5),
+    ];
+
     /// A picture as TA's own files give it, with the pixel its corner goes on.
     type Drawn = (i64, i64, coilbox_ta::Frame, bool);
 
     /// The deposits, stones and vents of `map` in the order TA draws them, worked out
-    /// from the game's files without [`ta_place::places`] or [`ta_marks`].
+    /// from the game's files without [`ta_place::places`] or [`ta_marks`]. A stone
+    /// is at the brightest of its glow.
     fn as_ta_draws(files: &Files, map: &Map, fitted: &Fitted) -> Vec<Drawn> {
         let defs = ta_place::feature_defs(files).unwrap();
         let mut gafs = BTreeMap::new();
@@ -1789,6 +1829,12 @@ pub(crate) mod tests {
             });
             let (x, z) = ((cell % map.width) as i64, (cell / map.width) as i64);
             let (across, down) = def.footprint;
+            let shown = if def.sacred.is_some() {
+                let glow = GLOW.iter().find(|(disc, _)| *disc == name);
+                glow.expect("a disc of the demo's").1
+            } else {
+                0
+            };
             let half = [
                 (&def.seqnameshad, def.shadtrans),
                 (&def.seqname, def.animtrans),
@@ -1796,7 +1842,7 @@ pub(crate) mod tests {
             for (sequence, half) in half {
                 let frame = gaf
                     .sequence(sequence)
-                    .and_then(|sequence| gaf.frame(sequence, 0).unwrap());
+                    .and_then(|sequence| gaf.frame(sequence, shown).unwrap());
                 if let Some(frame) = frame {
                     let left = x * 16 + across as i64 * 8 + fitted.across.offset as i64;
                     let top = z * 16 + down as i64 * 8 + fitted.down.offset as i64;
@@ -2115,6 +2161,13 @@ pub(crate) mod tests {
             );
             let ours = crop(&stamped, x, z);
             let theirs = crop(&screen, x, z - up as f64);
+            // The game's picture has one height for all of it, the spot's, so
+            // the ground is the same only where it is level.
+            println!(
+                "  {} of {} pixels differ",
+                differ(&ours, &theirs) as u32 / ZOOM.pow(2),
+                SIDE * SIDE
+            );
             image::imageops::replace(&mut sheet, &ours, left.into(), top.into());
             image::imageops::replace(&mut sheet, &theirs, (left + cell).into(), top.into());
         }
@@ -2180,7 +2233,12 @@ pub(crate) mod tests {
             let palette = files.read(&format!("palettes/{kingdom}_features.pcx"));
             let palette = Palette::read_pcx(&palette.unwrap().unwrap()).unwrap();
             // No stone is half see-through, so the table is not looked at.
-            let mixed = stamp_real_map((&game, &out), (&listed.path, archive), (&palette, &[]), 3);
+            let mixed = stamp_real_map(
+                (&game, &out),
+                (&listed.path, archive),
+                (&palette, &[]),
+                usize::MAX,
+            );
             assert_eq!(mixed, 0);
         }
     }

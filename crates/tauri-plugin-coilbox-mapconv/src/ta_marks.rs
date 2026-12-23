@@ -220,10 +220,40 @@ fn frame(gaf: &Gaf, sequence: &str) -> Result<Option<Frame>, ()> {
     gaf.frame(sequence, 0).map_err(|_| ())
 }
 
+/// The frame that gives the most light, the first of any that give the same. The
+/// frames of a stone's disc have one outline, so this is the one whose glow is
+/// brightest.
+fn brightest(frames: impl IntoIterator<Item = Frame>, palette: &Palette) -> Option<Frame> {
+    let light = |frame: &Frame| -> u64 {
+        let colours = frame.pixels.iter().flatten();
+        colours
+            .map(|&colour| {
+                let [red, green, blue] = palette.0[usize::from(colour)].map(u64::from);
+                299 * red + 587 * green + 114 * blue
+            })
+            .sum()
+    };
+    // `min_by_key` answers the first of equals, and `max_by_key` the last.
+    frames
+        .into_iter()
+        .min_by_key(|frame| std::cmp::Reverse(light(frame)))
+}
+
+/// The [`brightest`] frame of `sequence`. One that will not read is passed over,
+/// and where none do this answers as [`frame`].
+fn glow(gaf: &Gaf, sequence: &str, palette: &Palette) -> Result<Option<Frame>, ()> {
+    let played = gaf.sequence(sequence).ok_or(())?;
+    let frames = (0..played.frames).filter_map(|number| gaf.frame(played, number).ok()?);
+    match brightest(frames, palette) {
+        Some(frame) => Ok(Some(frame)),
+        None => frame(gaf, sequence),
+    }
+}
+
 /// Reads the picture of each deposit, sacred stone and vent on `map`, in the
 /// colours of `world`, as [`colours`] has it. One that cannot be read is counted,
 /// and the others are still read. A stone glows because the game plays its
-/// pictures. The ground can't, so it shows the first.
+/// pictures. The ground can't, so it shows the [`brightest`].
 pub fn read(files: &Files, map: &Map, world: &str, defs: &HashMap<String, FeatureDef>) -> Arts {
     let mut arts = Arts::default();
     let used: HashSet<u16> = map
@@ -249,14 +279,15 @@ pub fn read(files: &Files, map: &Map, world: &str, defs: &HashMap<String, Featur
     let colours = colours(files, world);
     let mut open: Option<(String, Option<Gaf>)> = None;
     // Features that show the same picture share it.
-    let mut same: HashMap<(String, [String; 2], [bool; 2]), usize> = HashMap::new();
+    let mut same: HashMap<(String, [String; 2], [bool; 3]), usize> = HashMap::new();
     let mut taken = HashSet::new();
     let mut held = 0;
     for (file, name, def) in wanted {
+        let glows = def.sacred.is_some() && def.animating;
         let look = (
             file.clone(),
             [&def.seqname, &def.seqnameshad].map(|name| name.to_ascii_lowercase()),
-            [def.animtrans, def.shadtrans],
+            [def.animtrans, def.shadtrans, glows],
         );
         if let Some(&at) = same.get(&look) {
             arts.of.insert(name, at);
@@ -275,7 +306,12 @@ pub fn read(files: &Files, map: &Map, world: &str, defs: &HashMap<String, Featur
             arts.unread += 1;
             continue;
         };
-        let Ok(picture) = frame(gaf, &def.seqname) else {
+        let picture = if glows {
+            glow(gaf, &def.seqname, palette)
+        } else {
+            frame(gaf, &def.seqname)
+        };
+        let Ok(picture) = picture else {
             arts.unread += 1;
             continue;
         };
@@ -377,6 +413,20 @@ pub(crate) mod tests {
         let layers = [(dot((0, 0), 0), 255), (dot((0, 0), 200), HALF)];
         let art = join("a".to_string(), &layers, (&grey(), &table())).unwrap();
         assert_eq!(art.pixels, [33, 33, 33, 255]);
+    }
+
+    #[test]
+    fn the_brightest_frame_is_the_first_with_the_most_light() {
+        // The anchor tells the frames apart.
+        let frames = [(0, 10), (1, 30), (2, 30), (3, 20)].map(|(at, grey)| dot((at, 0), grey));
+        assert_eq!(brightest(frames, &grey()).unwrap().anchor, (1, 0));
+
+        // Green looks brighter than blue, whatever their numbers.
+        let mut palette = grey();
+        palette.0[1] = [0, 0, 255];
+        palette.0[2] = [0, 200, 0];
+        let frames = [dot((0, 0), 1), dot((1, 0), 2)];
+        assert_eq!(brightest(frames, &palette).unwrap().anchor, (1, 0));
     }
 
     #[test]
