@@ -175,9 +175,8 @@ impl Dish {
 
         let ([a, b], rise) = self.slopes();
         let thin = |height: f32| (height + THICK, height - THICK);
-        picture.wrap(mesh, &plate, Back::Same, CELLS, &|[x, y]| {
-            thin(UP + a * (x - self.middle[0]) + b * (y - self.middle[1]))
-        });
+        let level = |[x, y]: [f32; 2]| UP + a * (x - self.middle[0]) + b * (y - self.middle[1]);
+        picture.wrap(mesh, &plate, Back::Same, CELLS, &|on| thin(level(on)));
         picture.wrap(mesh, &antenna, Back::Same, CELLS, &|on| {
             thin(UP + THICK + rise * self.along(on)[0])
         });
@@ -202,7 +201,19 @@ impl Dish {
         picture.wrap(mesh, &stand, Back::Inside, CELLS, &|on| {
             through_levels(&levels, picture.anchor, 2, on)
         });
+        let from = mesh.corners.len();
         picture.hidden(mesh, &stand, whole, &levels, Some(self.plain));
+        // The plate leans lower than the top of the stand, which would come through
+        // it. Each corner goes down along the camera's line of sight, so TA's
+        // camera sees no change.
+        for corner in &mut mesh.corners[from..] {
+            let [x, up, z] = corner.at;
+            let on = [x + picture.anchor[0], z - up / 2.0 + picture.anchor[1]];
+            if self.out(on) <= EDGE {
+                let under = up.min(level(on) - 2.0 * THICK).max(0.0);
+                corner.at = picture.place(on, under).at;
+            }
+        }
     }
 }
 
@@ -232,6 +243,46 @@ mod tests {
                 let turned = (0..3).map(|n| edge[n] * antenna[n]).sum::<f32>()
                     / (long(edge) * long(antenna));
                 assert!(turned.abs() < 0.35, "{dish:?} {turned}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_stand_does_not_come_through_the_plate() {
+        for dish in DISHES {
+            let (width, height) = dish.size;
+            let mask = Mask {
+                width,
+                height,
+                drawn: (0..width * height)
+                    .map(|at| [at % width, at / width].map(|at| at as f32 + 0.5))
+                    .map(|[x, y]| {
+                        let stand = (x - 50.0).abs() < 38.0 && y > 85.0 && y < 135.0;
+                        dish.out([x, y]) < 1.0 || stand
+                    })
+                    .collect(),
+            };
+            let anchor = [50.0, 100.0];
+            let picture = Picture {
+                mask: &mask,
+                anchor,
+            };
+            let mut mesh = Mesh::default();
+            dish.mesh(&picture, &mut mesh);
+            let ([a, b], _) = dish.slopes();
+            for corner in &mesh.corners {
+                let [x, up, z] = corner.at;
+                let on = [x + anchor[0], z - up / 2.0 + anchor[1]];
+                // The antenna starts inside the plate.
+                if dish.out(on) > 0.85 || dish.along(on)[1] < 8.0 {
+                    continue;
+                }
+                let plate = UP + a * (on[0] - dish.middle[0]) + b * (on[1] - dish.middle[1]);
+                let above = up - plate;
+                assert!(
+                    (above.abs() - THICK).abs() < 0.01 || above < -THICK,
+                    "{dish:?} {on:?} {above}"
+                );
             }
         }
     }

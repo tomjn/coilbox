@@ -48586,6 +48586,10 @@ msgstr ""
 msgid "This map is not installed."
 msgstr ""
 
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "This map is too large for Metal Factions, which runs out of memory while loading it."
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."
 msgstr ""

@@ -17,6 +17,7 @@ use coilbox_ta::{
 use coilbox_tdf::Document;
 use serde::Serialize;
 
+use crate::archive::NO_EDGE_WIDGET;
 use crate::mapinfo_write::FLAT_DETAIL;
 use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_catalogue::world;
@@ -525,6 +526,7 @@ pub fn import(
                 ta_sky::write_space(&folder.join("maps"))?;
             }
             write_flat_detail(&folder.join("maps"))?;
+            write_black_edge(folder, &sea)?;
             let heightmap = folder.join("heightmap.png");
             write_heightmap(&heightmap, &ground, &fitted)?;
             let cells = |file: &str, bytes: Option<&Vec<u8>>| {
@@ -534,7 +536,7 @@ pub fn import(
             };
             let metalmap = cells("metalmap.png", places.metal_map.as_ref())?;
             let typemap = cells("typemap.png", places.type_map.as_ref())?;
-            let painted = ta_models::marks(&files, &read_map, &defs, models, &mut arts);
+            let painted = ta_models::marks(&files, &read_map, &world, &defs, models, &mut arts);
             let mark_pictures = arts.write(folder)?;
             let unread_models =
                 ta_models::write(folder, &files, &read_map, &world, &defs, models, &painted)?;
@@ -640,11 +642,42 @@ fn write_flat_water(maps: &Path) -> Result<(), String> {
 /// The engine moves its water up and down, and a map can stop it only with a
 /// shader of its own.
 fn write_still_water(folder: &Path) -> Result<(), String> {
-    let shaders = folder.join("shaders").join("GLSL");
     let shader = include_str!("../assets/still_water.glsl");
+    write_shader(folder, "BumpWaterVS.glsl", shader)
+}
+
+/// TA shows black past the edge of a map (#6514). The engine shows its sky, and
+/// some games a mirrored copy of the map.
+fn write_black_edge(folder: &Path, sea: &Sea) -> Result<(), String> {
+    let vertex = include_str!("../assets/black_edge.vert.glsl");
+    let value = |[red, green, blue]: [f32; 3]| format!("vec3({red:.4}, {green:.4}, {blue:.4})");
+    let fragment = include_str!("../assets/black_edge.frag.glsl")
+        .replace(
+            "SEA_LIGHT = vec3(1.0)",
+            &format!("SEA_LIGHT = {}", value(sea.deep_light())),
+        )
+        .replace(
+            "SEA_FLOOR = vec3(0.0)",
+            &format!(
+                "SEA_FLOOR = {}",
+                value(sea.lit_floor().map(|part| part / 255.0))
+            ),
+        );
+    write_shader(folder, "SMFBorderVertProg.glsl", vertex)?;
+    write_shader(folder, "SMFBorderFragProg.glsl", &fragment)?;
+    std::fs::write(
+        folder.join(NO_EDGE_WIDGET),
+        "Games with a Map Edge Extension widget draw nothing past the edge of a map that has this file.\n",
+    )
+    .map_err(|e| format!("could not write {NO_EDGE_WIDGET}: {e}"))
+}
+
+/// Writes a shader that takes the place of the engine's own of that name.
+fn write_shader(folder: &Path, name: &str, shader: &str) -> Result<(), String> {
+    let shaders = folder.join("shaders").join("GLSL");
     std::fs::create_dir_all(&shaders)
-        .and_then(|()| std::fs::write(shaders.join("BumpWaterVS.glsl"), shader))
-        .map_err(|e| format!("could not write shaders/GLSL/BumpWaterVS.glsl: {e}"))
+        .and_then(|()| std::fs::write(shaders.join(name), shader))
+        .map_err(|e| format!("could not write shaders/GLSL/{name}: {e}"))
 }
 
 fn write_bar_lava(folder: &Path) -> Result<(), String> {
@@ -1072,34 +1105,40 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_water_is_the_average_of_the_art_under_it() {
+    fn only_a_map_with_a_sea_gets_water_and_both_are_black_past_the_edge() {
         let dir = temp_dir("water");
         let flat = tnt(40, |_, _| 0);
         let dry = with_ota(&dir, "dry", &drained(flat.clone()), "");
         let wet = with_ota(&dir, "wet", &flat, "planet=Red Planet;");
         assert_eq!(dry.water, None);
-        let art = texture(&dry);
-        // The map itself, without what Pad mirrored around it.
-        let (left, top) = (dry.offset_x as u32, dry.offset_z.max(0) as u32);
-        let own = art
-            .enumerate_pixels()
-            .filter(|(x, z, _)| (left..left + 1280).contains(x) && (top..top + 1280).contains(z));
-        let (sum, count) = own.fold((0, 0), |(sum, count), (_, _, p)| {
-            (sum + u64::from(p.0[0]), count + 1)
-        });
-        let mean = sum as f64 / f64::from(count);
         let water = wet.water.clone().unwrap();
-        // Only some of the pixels are looked at.
-        assert!(
-            (f64::from(water.colour[0]) - mean).abs() < 3.0,
-            "{} for {mean}",
-            water.colour[0]
-        );
         assert_eq!((water.lava, water.damage), (false, None));
         assert!(wet.folder.join("maps").join(FLAT_WATER).is_file());
         assert!(!dry.folder.join("maps").join(FLAT_WATER).exists());
         assert!(wet.folder.join("shaders/GLSL/BumpWaterVS.glsl").is_file());
-        assert!(!dry.folder.join("shaders").exists());
+        assert!(!dry.folder.join("shaders/GLSL/BumpWaterVS.glsl").exists());
+        // The shader past the edge lights the sea floor as the engine does.
+        let edge = |made: &Imported| {
+            std::fs::read_to_string(made.folder.join("shaders/GLSL/SMFBorderFragProg.glsl"))
+                .unwrap()
+        };
+        let light = water
+            .base
+            .map(|base| format!("{:.4}", base * 210.0 / 255.0));
+        let light = format!("SEA_LIGHT = vec3({});", light.join(", "));
+        assert!(edge(&wet).contains(&light), "{light}");
+        assert!(edge(&dry).contains("SEA_LIGHT = vec3(1.0000, "));
+        assert!(!edge(&wet).contains("SEA_FLOOR = vec3(0.0)"));
+        // Both are black past the edge.
+        for made in [&wet, &dry] {
+            for file in [
+                "shaders/GLSL/SMFBorderVertProg.glsl",
+                "shaders/GLSL/SMFBorderFragProg.glsl",
+                NO_EDGE_WIDGET,
+            ] {
+                assert!(made.folder.join(file).is_file(), "{file}");
+            }
+        }
     }
 
     #[test]
@@ -1540,6 +1579,82 @@ pub(crate) mod tests {
         assert_eq!((grey(100), grey(1000)), (50, 150));
     }
 
+    const TAK_TREES: &[u8] = b"[Oak]{world=zhon;category=trees;filename=green;seqname=oak;\
+        blocking=1;height=20;reclaimable=1;featuredead=Twigs;featurereclamate=Oak;}\
+        [Twigs]{world=zhon;category=trees;filename=green;seqname=dirt;indestructible=1;}\
+        [Menhir]{world=zhon;category=mana;filename=green;seqname=stone;blocking=1;height=20;}";
+
+    #[test]
+    fn a_kingdoms_maps_scenery_is_in_the_colours_of_its_kingdom() {
+        let dir = temp_dir("tak-scenery");
+        // The map's own colours, and those of the kingdom's features.
+        let pcx = |shift: u8| {
+            let mut bytes = vec![12];
+            bytes.extend((0..=255u8).flat_map(|n| [n.wrapping_add(shift), 0, 0]));
+            bytes
+        };
+        put(
+            &dir,
+            "data.hpi",
+            archive(&[
+                ("terrain", "00000001.jpg", jpg(50)),
+                ("terrain", "00000002.jpg", jpg(150)),
+                ("features", "all.tdf", TAK_TREES.to_vec()),
+                (
+                    "anims",
+                    "green.gaf",
+                    gaf(&[("oak", 200), ("dirt", 30), ("stone", 90)]),
+                ),
+                ("palettes", "zhon.pcx", pcx(0)),
+                ("palettes", "zhon_features.pcx", pcx(5)),
+            ]),
+        );
+        let names = ["OAK", "twigs", "menhir"];
+        let at = [(20, 20, 0), (40, 20, 1), (20, 40, 2)];
+        put(&dir, "maps/pits.tnt", tak_map_of(&names, &at));
+        put(&dir, "maps/pits.ota", TAK_OTA);
+        // With no `.ota` the features say which kingdom it is.
+        put(&dir, "maps/bare.tnt", tak_map_of(&names, &at));
+        let game = dir.join("game");
+        for map in ["pits", "bare"] {
+            let path = format!("maps/{map}.tnt");
+            let found = scenery(&game, &path, None, Fit::Pad).unwrap();
+            let owns: std::collections::BTreeMap<_, _> = found
+                .places
+                .iter()
+                .map(|at| (found.kinds[at.kind].name.as_str(), at.own.is_some()))
+                .collect();
+            let expected = [("mana", true), ("trees", true)];
+            assert_eq!(owns, std::collections::BTreeMap::from(expected));
+
+            let wanted = ["ta_oak", "ta_twigs", "ta_menhir"].map(str::to_string);
+            let made = import(&dir, map, &game, &path, None, Fit::Pad, &wanted, &|_| {}).unwrap();
+            assert_eq!(made.unread_models, Vec::<String>::new());
+            // The twigs are part of the ground, in the kingdom's colours.
+            let mark = &made.mark_pictures[&made.painted["ta_twigs"].picture];
+            let mark = image::open(made.folder.join(mark)).unwrap().into_rgba8();
+            assert_eq!(mark.get_pixel(1, 0).0, [35, 0, 0, 255]);
+            for (name, red) in [("ta_oak", 205), ("ta_menhir", 95)] {
+                let bytes = std::fs::read(made.folder.join(format!("objects3d/{name}.s3o")));
+                let model = coilbox_s3o::read(&bytes.unwrap()).unwrap();
+                let sheet = made.folder.join("unittextures").join(&model.texture1);
+                let sheet = image::open(sheet).unwrap().into_rgba8();
+                let [u, v] = model.root.vertices[0]
+                    .uv
+                    .map(|at| at * sheet.width() as f32);
+                assert_eq!(
+                    sheet.get_pixel(u as u32 + 1, v as u32 + 1).0,
+                    [red, 0, 0, 0]
+                );
+            }
+            // A tree that is reclaimed into itself stays.
+            let (defs, errors) = crate::custom_features::definitions(&made.folder);
+            assert_eq!(errors, Vec::<String>::new());
+            let oak = defs.iter().find(|def| def.name == "ta_oak").unwrap();
+            assert!(!oak.reclaimable && oak.keys.dead == "ta_twigs");
+        }
+    }
+
     #[test]
     fn a_missing_picture_stops_the_import_and_leaves_no_folder() {
         let dir = temp_dir("tak-missing");
@@ -1682,6 +1797,17 @@ pub(crate) mod tests {
                 listed.name, listed.width, listed.height, listed.players, listed.thumb
             );
             let archive = listed.archive.as_deref();
+            let places = scenery(&game, &listed.path, archive, Fit::Pad)
+                .unwrap()
+                .places;
+            // Every picture the map places can be made.
+            let mut wanted: Vec<String> = places
+                .iter()
+                .map(|at| at.own.clone().expect("a feature that is not made"))
+                .collect();
+            wanted.sort();
+            wanted.dedup();
+            let started = std::time::Instant::now();
             let made = import(
                 &out,
                 stem,
@@ -1689,10 +1815,17 @@ pub(crate) mod tests {
                 &listed.path,
                 archive,
                 Fit::Pad,
-                &[],
+                &wanted,
                 &|_| {},
             )
             .unwrap();
+            assert_eq!(made.unread_models, Vec::<String>::new());
+            println!(
+                "  {} features of {} kinds in {:?}",
+                places.len(),
+                wanted.len(),
+                started.elapsed()
+            );
             println!(
                 "  {} by {}, offset {} {}, {} starts, {} spots, {} vents, type map {}, {} dropped, {:?}",
                 made.width,

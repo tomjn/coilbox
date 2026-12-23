@@ -58420,6 +58420,10 @@ msgstr "Dette kartet har id-en «{mapId}», som et kart i listen over allerede b
 msgid "This map is not installed."
 msgstr "Dette kartet er ikke installert."
 
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "This map is too large for Metal Factions, which runs out of memory while loading it."
+msgstr ""
+
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "This map leaves {blankCount} of its battles for coilbox to choose, and there are no maps installed to choose from. Install at least one map in Content > Maps, then open it again."

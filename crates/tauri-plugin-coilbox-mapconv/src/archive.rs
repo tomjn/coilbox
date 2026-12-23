@@ -337,15 +337,21 @@ const MAP_FOLDERS: [&str; 10] = [
     "shaders",
 ];
 
+/// The files at a map's root, besides `mapinfo.lua`, that the engine or a game reads.
+const ROOT_FILES: [&str; 2] = ["mapoptions.lua", NO_EDGE_WIDGET];
+
+/// A map with this file at its root asks games to leave the ground past its edge
+/// alone. Their Map Edge Extension widget draws a mirrored copy of the map there.
+pub(crate) const NO_EDGE_WIDGET: &str = "nomapedgewidget.txt";
+
 /// The files beside a decompiled map's `maps/` folder that the archive carries
 /// whether or not a Lua file names them: every folder (the engine reads
 /// `LuaGaia/`, `features/`, `objects3d/`, `unittextures/` and the rest by
-/// convention, not by name) and the root `mapoptions.lua`, the only root file
-/// besides `mapinfo.lua` that the engine reads from a map. Other loose files at
+/// convention, not by name) and the [`ROOT_FILES`]. Other loose files at
 /// the root (notes, a readme, source images) stay out, as does `maps/`, which
 /// [`contents`] places itself. A compile folder of any other name holds loose
 /// sources among its files and nothing says which belong to the map, so from it
-/// only the folders in [`MAP_FOLDERS`] and `mapoptions.lua` are taken.
+/// only the folders in [`MAP_FOLDERS`] and the [`ROOT_FILES`] are taken.
 fn beside_maps(dir: &Path) -> Result<Vec<Entry>, String> {
     /// The entries of `disk` by name. A folder that cannot be read fails the
     /// package, because it would otherwise succeed with map files missing.
@@ -391,7 +397,7 @@ fn beside_maps(dir: &Path) -> Result<Vec<Entry>, String> {
                 continue;
             }
             walk(&path, &name, &mut out)?;
-        } else if kind.is_file() && name.eq_ignore_ascii_case("mapoptions.lua") {
+        } else if kind.is_file() && ROOT_FILES.iter().any(|f| f.eq_ignore_ascii_case(&name)) {
             out.push(Entry {
                 archive_path: name,
                 source: path,
@@ -418,7 +424,7 @@ pub(crate) struct Contents {
 /// The archive holds `mapinfo.lua` at the root, the `.smf` and `.smt` under
 /// `maps/`, and any file the `mapinfo.lua` refers to at the path the engine looks
 /// for it, along with the files those Lua files refer to. The folders beside
-/// `maps/` and `mapoptions.lua` are added too (see [`beside_maps`]).
+/// `maps/` and the [`ROOT_FILES`] are added too (see [`beside_maps`]).
 pub(crate) fn contents(dir: &Path, name: &str) -> Result<Contents, String> {
     if name.contains(['/', '\\']) || name == "." || name == ".." {
         return Err(format!("\"{name}\" is not a usable map name"));
@@ -847,7 +853,7 @@ mod tests {
     /// A decompiled map with a feature set (Starwatcher, AcidicQuarry) keeps its
     /// `LuaGaia/`, `features/`, `objects3d/`, `unittextures/` and `maphelper/` in
     /// the package though no `mapinfo.lua` line names them, along with the root
-    /// `mapoptions.lua`. The loose sources in `maps/`, a mapper's notes at the
+    /// [`ROOT_FILES`]. The loose sources in `maps/`, a mapper's notes at the
     /// root, a folder or file starting with a dot and the thumbnail files stay
     /// out.
     #[test]
@@ -878,6 +884,7 @@ mod tests {
             "mapconfig/featureplacer/config.lua",
             "mapconfig/desktop.ini",
             "mapoptions.lua",
+            "nomapedgewidget.txt",
             "mapinfo.lua",
             "readme.txt",
             "heightmap.png",
@@ -914,6 +921,7 @@ mod tests {
                 "mapconfig/featureplacer/config.lua",
                 "maphelper/mapinfo.lua",
                 "mapoptions.lua",
+                "nomapedgewidget.txt",
                 "objects3d/rock1.s3o",
                 "unittextures/rock1a.tga"
             ]
