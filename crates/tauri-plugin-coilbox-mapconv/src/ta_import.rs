@@ -1138,13 +1138,13 @@ mod tests {
         let made = run(&dir, "maps/ores.tnt", Fit::Pad).unwrap();
 
         // `ore1b` shows the picture `ore1` does.
-        let mut files: Vec<_> = std::fs::read_dir(made.folder.join("marks"))
+        let mut files: Vec<_> = std::fs::read_dir(made.folder.join(".marks"))
             .unwrap()
             .map(|entry| entry.unwrap().file_name().into_string().unwrap())
             .collect();
         files.sort();
-        assert_eq!(files, ["ore1.png", "ore2.png", "vent1.png"]);
-        assert_eq!(made.mark_pictures["ore1"], "marks/ore1.png");
+        assert_eq!(files, ["half.mix.png", "ore1.png", "ore2.png", "vent1.png"]);
+        assert_eq!(made.mark_pictures["ore1"], ".marks/ore1.png");
         assert_eq!(made.mark_pictures.len(), 3);
         assert_eq!(made.unread_marks, 1);
 
@@ -1172,6 +1172,25 @@ mod tests {
         assert_eq!(picture.get_pixel(1, 0).0, [255; 4]);
         // TA draws this one half and half with the ground.
         assert_eq!(open("vent1").get_pixel(1, 0).0, [90, 90, 90, 128]);
+
+        // Compiled into the project's `maps/` folder and packaged, the map
+        // brings none of them, and an author's own `marks/` folder is kept.
+        let maps = made.folder.join("maps");
+        std::fs::create_dir_all(made.folder.join("marks")).unwrap();
+        std::fs::write(made.folder.join("marks/own.lua"), "return {}").unwrap();
+        for file in ["ores.smf", "ores.smt"] {
+            std::fs::write(maps.join(file), b"compiled").unwrap();
+        }
+        let info = "return { mapfile = \"ores.smf\" }";
+        std::fs::write(maps.join("mapinfo.lua"), info).unwrap();
+        let packed = crate::archive::pack_map(&maps, "ores", Default::default()).unwrap();
+        assert!(packed.files.contains(&"marks/own.lua".to_string()));
+        let pictures: Vec<_> = packed
+            .files
+            .iter()
+            .filter(|f| f.ends_with(".png"))
+            .collect();
+        assert!(pictures.is_empty(), "{pictures:?}");
     }
 
     /// A TA:K map of 40 by 40 tiles of flat ground: the west half shows one
@@ -1591,7 +1610,20 @@ mod tests {
         out
     }
 
-    fn draw(on: &mut image::RgbImage, palette: &Palette, drawn: &[Drawn]) {
+    /// Draws `drawn` as TA does, `table` being its `palette.alp`. Answers how many
+    /// pixels went through the table.
+    fn draw(on: &mut image::RgbImage, palette: &Palette, table: &[u8], drawn: &[Drawn]) -> usize {
+        let closest = |pixel: [u8; 3]| {
+            let far = |colour: &[u8; 3]| -> u32 {
+                let apart = colour
+                    .iter()
+                    .zip(pixel)
+                    .map(|(a, b)| u32::from(a.abs_diff(b)));
+                apart.map(|n| n * n).sum()
+            };
+            (0..256).min_by_key(|&n| far(&palette.0[n])).unwrap()
+        };
+        let mut mixed = 0;
         for (left, top, frame, half) in drawn {
             for (at, colour) in frame.pixels.iter().enumerate() {
                 let Some(colour) = colour else {
@@ -1605,16 +1637,15 @@ mod tests {
                 let Some(pixel) = on.get_pixel_mut_checked(x, y) else {
                     continue;
                 };
-                let new = palette.0[usize::from(*colour)];
-                for (out, new) in pixel.0.iter_mut().zip(new) {
-                    *out = if *half {
-                        (u16::from(*out) + u16::from(new)).div_ceil(2) as u8
-                    } else {
-                        new
-                    };
+                let mut number = usize::from(*colour);
+                if *half {
+                    number = usize::from(table[number * 256 + closest(pixel.0)]);
+                    mixed += 1;
                 }
+                pixel.0 = palette.0[number];
             }
         }
+        mixed
     }
 
     /// Every mark at its place on the map, in the order `placedMarks` in
@@ -1637,16 +1668,15 @@ mod tests {
         ground.iter().cloned().chain(owned).collect()
     }
 
-    /// How many pixels of the two differ by more than rounding.
+    /// How many pixels of the two differ.
     fn differ(a: &image::RgbImage, b: &image::RgbImage) -> usize {
         assert_eq!(a.dimensions(), b.dimensions());
-        let far = |(a, b): (&u8, &u8)| a.abs_diff(*b) > 1;
         a.as_raw()
             .as_chunks::<3>()
             .0
             .iter()
             .zip(b.as_raw().as_chunks::<3>().0)
-            .filter(|(a, b)| a != b && a.iter().zip(*b).any(far))
+            .filter(|(a, b)| a != b)
             .count()
     }
 
@@ -1663,6 +1693,7 @@ mod tests {
         };
         let palette = install.read("palettes/palette.pal").unwrap().unwrap();
         let palette = Palette::read(&palette).unwrap();
+        let table = install.read("palettes/palette.alp").unwrap().unwrap();
         let defs = ta_place::feature_defs(&files).unwrap();
         let paths: Vec<String> = install
             .files("maps")
@@ -1702,10 +1733,15 @@ mod tests {
                         x: mark.x,
                         z: mark.z,
                     };
-                    crate::vent_mark::stamp(&mut ours, &pictures[&mark.picture], at);
+                    crate::vent_mark::stamp(&mut ours, &pictures[&mark.picture], at, arts.blend());
                 }
                 let mut ta = blank;
-                draw(&mut ta, &palette, &as_ta_draws(&files, &map, &fitted));
+                draw(
+                    &mut ta,
+                    &palette,
+                    &table,
+                    &as_ta_draws(&files, &map, &fitted),
+                );
                 let wrong = differ(&ours, &ta);
                 if wrong > 0 {
                     println!("{path}: {wrong} pixels differ");
@@ -1762,7 +1798,8 @@ mod tests {
         };
         let palette = install.read("palettes/palette.pal").unwrap().unwrap();
         let palette = Palette::read(&palette).unwrap();
-        for stem in ["lava highground", "exp1cc08"] {
+        let table = install.read("palettes/palette.alp").unwrap().unwrap();
+        for stem in ["lava highground", "exp1cc08", "lava run"] {
             let path = format!("maps/{stem}.tnt");
             if files.read(&path).unwrap().is_none() {
                 println!("{stem}: not in this install");
@@ -1800,7 +1837,10 @@ mod tests {
             // The same picture from TA's frames, on the import's own ground.
             let mut expected = image::open(&made.texture).unwrap().into_rgb8();
             let drawn = as_ta_draws(&files, &map, &fitted);
-            draw(&mut expected, &palette, &drawn);
+            let mixed = draw(&mut expected, &palette, &table, &drawn);
+            println!("{stem}: {mixed} pixels mixed by palette.alp");
+            // Only this one has the vent that TA draws half see-through.
+            assert_eq!(mixed > 0, stem == "lava run", "{stem}");
             assert_eq!(differ(&stamped, &expected), 0, "{stem}");
 
             // TA's screen: the art as painted, and each feature half the
@@ -1844,7 +1884,7 @@ mod tests {
                 );
                 *painted.get_pixel(x as u32, y as u32)
             });
-            draw(&mut screen, &palette, &lifted);
+            draw(&mut screen, &palette, &table, &lifted);
 
             let crop = |of: &image::RgbImage, x: f64, z: f64| {
                 let at = |at: f64, size: u32| {
