@@ -147,7 +147,7 @@ fn face(face: usize, stars: &[Star]) -> Vec<[f32; 3]> {
 /// The header of an uncompressed cube map, 32 bits to a pixel.
 fn header() -> Vec<u8> {
     let size = SIZE as u32;
-    let mut words = vec![0_u32; 31];
+    let mut words = [0_u32; 31];
     // Caps, height, width, pitch and pixel format are given.
     words[..5].copy_from_slice(&[124, 0x100f, size, size, size * 4]);
     // The pixel format: colour with alpha, then where each part is.
