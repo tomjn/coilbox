@@ -41,16 +41,16 @@ const LIGHT: Partial<MapinfoDraft> = {
   groundSpecularColor: "#000000",
 };
 
+/**
+ * TA and TA: Kingdoms drew no fog. The engine has no switch for it, so it starts
+ * further off than anything the engine draws, whose furthest is at 1.
+ */
+const NO_FOG: Partial<MapinfoDraft> = { fogStart: "10", fogEnd: "11" };
+
 type Sky = Partial<
   Pick<
     MapinfoDraft,
-    | "skyColor"
-    | "fogColor"
-    | "cloudColor"
-    | "cloudDensity"
-    | "fogStart"
-    | "fogEnd"
-    | "sunColor"
+    "skyColor" | "fogColor" | "cloudColor" | "cloudDensity" | "sunColor"
   >
 >;
 
@@ -60,8 +60,7 @@ type Sky = Partial<
  * engine mixes the fog colour into the sky, half of it overhead and most of it
  * at the horizon, so a dark sky needs dark fog. It also draws thick cloud up to
  * about three times as bright as `cloudColor`, so smoke is set darker than it
- * looks. Fog starts further away than by default, so it does not wash the art
- * out when the whole map is in view.
+ * looks.
  */
 const SKIES: Record<string, Sky> = {
   acid: {
@@ -69,42 +68,36 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#7a7f52",
     cloudColor: "#70764a",
     cloudDensity: "0.55",
-    fogStart: "0.6",
   },
   archipelago: {
     skyColor: "#1f66b8",
     fogColor: "#a9cbdc",
     cloudColor: "#d8dde0",
     cloudDensity: "0.4",
-    fogStart: "0.6",
   },
   crystal: {
-    skyColor: "#160c3a",
-    fogColor: "#46306a",
-    cloudColor: "#604a90",
+    skyColor: "#0c0428",
+    fogColor: "#1e0c3c",
+    cloudColor: "#2a1650",
     cloudDensity: "0.45",
-    fogStart: "0.6",
   },
   desert: {
     skyColor: "#2f78cc",
     fogColor: "#d2cab0",
     cloudColor: "#d8d4c8",
     cloudDensity: "0.3",
-    fogStart: "0.6",
   },
   "green planet": {
     skyColor: "#2c6cc0",
     fogColor: "#aec4d2",
     cloudColor: "#d8dcde",
     cloudDensity: "0.45",
-    fogStart: "0.6",
   },
   ice: {
     skyColor: "#7aa8e0",
     fogColor: "#d6e4f4",
     cloudColor: "#dfe6ee",
     cloudDensity: "0.5",
-    fogStart: "0.6",
   },
   // From TA's own picture of Barathrum: amber cloud in a murky olive sky.
   lava: {
@@ -112,7 +105,6 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#3c3e23",
     cloudColor: "#d0923a",
     cloudDensity: "0.5",
-    fogStart: "0.6",
     sunColor: "#ffcf70",
   },
   lunar: {
@@ -120,14 +112,12 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#0c0c10",
     cloudColor: "#000000",
     cloudDensity: "0",
-    fogStart: "0.7",
   },
   lush: {
     skyColor: "#2a7486",
     fogColor: "#8cb4aa",
     cloudColor: "#b4c4bc",
     cloudDensity: "0.5",
-    fogStart: "0.6",
   },
   // Core Prime, from TA's own pictures: black space. The stars and the violet sun
   // are in a picture the import makes (`ta_sky.rs`), and this is what shows if
@@ -137,7 +127,6 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#05040c",
     cloudColor: "#000000",
     cloudDensity: "0",
-    fogStart: "0.6",
     sunColor: "#ffc8f0",
   },
   // From TA's own pictures of Rougpelt: orange cloud in a violet sky that turns
@@ -147,7 +136,6 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#d0503c",
     cloudColor: "#ff9a48",
     cloudDensity: "0.5",
-    fogStart: "0.6",
     sunColor: "#ffd0a0",
   },
   slate: {
@@ -155,40 +143,34 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#8a9ba6",
     cloudColor: "#76828a",
     cloudDensity: "0.55",
-    fogStart: "0.6",
   },
   urban: {
     skyColor: "#4c545c",
     fogColor: "#86837a",
     cloudColor: "#74716a",
     cloudDensity: "0.55",
-    fogStart: "0.6",
   },
   "water world": {
     skyColor: "#1a50cc",
     fogColor: "#9cb8e4",
     cloudColor: "#d8dde4",
     cloudDensity: "0.5",
-    fogStart: "0.6",
   },
   "wet desert": {
     skyColor: "#2470b4",
     fogColor: "#b6c0b2",
     cloudColor: "#d0d0c8",
     cloudDensity: "0.4",
-    fogStart: "0.6",
   },
 
   // The demo of TA: Kingdoms has no picture of a sky. So these go by the art of
-  // each kingdom's ground, rocks and plants. Their fog starts further away than TA's,
-  // because at 0.6 the ends of a wide map were still pale from above.
+  // each kingdom's ground, rocks and plants.
   // Green fields and grey stone.
   aramon: {
     skyColor: "#3a72b8",
     fogColor: "#a6b6b0",
     cloudColor: "#d4d9d8",
     cloudDensity: "0.45",
-    fogStart: "0.8",
   },
   // Dry brown earth, dark red rock and black thorns.
   taros: {
@@ -196,7 +178,6 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#6a4c3a",
     cloudColor: "#6e4838",
     cloudDensity: "0.55",
-    fogStart: "0.8",
     sunColor: "#ffbe90",
   },
   // A dark teal sea, pale sand and mauve rock.
@@ -205,7 +186,6 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#a4bcc2",
     cloudColor: "#dcdadb",
     cloudDensity: "0.4",
-    fogStart: "0.8",
   },
   // Golden sand and olive grass.
   zhon: {
@@ -213,23 +193,20 @@ const SKIES: Record<string, Sky> = {
     fogColor: "#c6b48a",
     cloudColor: "#d8ccac",
     cloudDensity: "0.4",
-    fogStart: "0.8",
     sunColor: "#ffe6b4",
   },
 };
 
-/** The engine's sky, with fog too far away to hide the art's colours. */
-const UNKNOWN_SKY: Sky = { fogStart: "0.8" };
-
 /**
  * The sky of the map's world. Its name comes before the lava flag, because
  * Slate's maps set the flag for their white pools. A kingdom is a people and not a
- * kind of ground, so there the lava comes first.
+ * kind of ground, so there the lava comes first. A map that mixes tilesets, or
+ * names no world coilbox knows, is taken for Empyrrean, the green one.
  */
 function sky({ kingdoms, planet, water }: TaImported): Sky {
   if (kingdoms && water?.lava) return SKIES.lava;
   const known = SKIES[planet?.toLowerCase() ?? ""];
-  return known ?? (water?.lava ? SKIES.lava : UNKNOWN_SKY);
+  return known ?? (water?.lava ? SKIES.lava : SKIES["green planet"]);
 }
 
 const hex = (colour: number[]) =>
@@ -342,6 +319,7 @@ export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
   const above = sky(made);
   const info: Partial<MapinfoDraft> = {
     ...LIGHT,
+    ...NO_FOG,
     ...above,
     // A picture of the sky has no fog in it.
     ...(made.water &&
