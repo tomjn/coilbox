@@ -18,6 +18,7 @@ use coilbox_tdf::Document;
 use serde::Serialize;
 
 use crate::mapinfo_write::FLAT_DETAIL;
+use crate::placer::{self, Placement};
 use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_catalogue::world;
 use crate::ta_fit::{self, Fit, Fitted};
@@ -40,6 +41,10 @@ const TILE: usize = 32;
 const SPACING: usize = 8;
 /// The terrain type of lava, where that of void is 1.
 const LAVA: u8 = 2;
+/// What stops building where [`LAVA`] or the void is.
+const UNBUILDABLE: &str = "LuaGaia/Gadgets/coilbox_ta_unbuildable.lua";
+const UNBUILDABLE_LUA: &str =
+    include_str!("../../../lua/ta-unbuildable/luagaia/gadgets/coilbox_ta_unbuildable.lua");
 /// The normal map of an imported map's water, in the project's `maps/`.
 const FLAT_WATER: &str = "flat_water.png";
 
@@ -550,6 +555,15 @@ pub fn import(
                 places.type_map.clone()
             };
             let typemap = cells("typemap.png", types.as_ref())?;
+            if typemap.is_some() {
+                placer::write_ours(
+                    folder,
+                    UNBUILDABLE,
+                    UNBUILDABLE_LUA,
+                    &mut Placement::default(),
+                )?;
+                placer::write_handlers(folder)?;
+            }
             let painted = ta_models::marks(&files, &read_map, &world, &defs, models, &mut arts);
             let mark_pictures = arts.write(folder)?;
             if let Some(paint) = sea.painted_for() {
@@ -1363,6 +1377,8 @@ pub(crate) mod tests {
         let flat = tnt(40, |_, _| 0);
         let made = with_ota(&dir, "lava", &flat, "lavaworld=1;");
         assert!(made.typemap.is_some() && !made.void);
+        assert!(made.folder.join(UNBUILDABLE).exists());
+        assert!(made.folder.join("LuaGaia/main.lua").exists());
         let lava = SpringLua::new(made.folder)
             .unwrap()
             .include_value("mapconfig/lava.lua")
@@ -1376,6 +1392,7 @@ pub(crate) mod tests {
         let acid = with_ota(&dir, "acid", &flat, "waterdoesdamage=1;\nwaterdamage=6;");
         assert!(!acid.folder.join("mapconfig/lava.lua").exists());
         assert_eq!(acid.typemap, None);
+        assert!(!acid.folder.join("LuaGaia").exists());
     }
 
     #[test]
