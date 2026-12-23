@@ -18,6 +18,29 @@ const DARKEN: f32 = 0.5;
 /// TA's own lava `.ota` files.
 const LAVA_DAMAGE: f64 = 100.0;
 
+/// `mapconfig/lava.lua` for a lava map (#6476). Beyond All Reason draws green
+/// acid over water that hurts unless the map ships it. `damage` is 0 because
+/// the engine already does the map's water damage, and BAR adds this on top.
+/// `tideRhythm` has to be there, or BAR's lava gadget fails as it starts. The
+/// colours are those of BAR's still red lava maps.
+pub const BAR_LAVA: &str = r#"-- Lava for Beyond All Reason, which draws acid without this file.
+return {
+    level = 1,
+    grow = 0,
+    damage = 0,
+    tideRhythm = { { 0, 9, 5 * 6000 } },
+    tideAmplitude = 0.3,
+    tidePeriod = 1000,
+    coastColor = "vec3(1.0, 0.25, 0.0)",
+    coastLightBoost = 0.3,
+    fogColor = "vec3(1.5, 0.1, 0.0)",
+    fogFactor = 0.01,
+    fogHeight = 15,
+    fogAbove = 4.0,
+    fogDistortion = 2.0,
+}
+"#;
+
 /// The water of an imported map.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Water {
