@@ -1276,7 +1276,20 @@ fn balloon(picture: &Picture, mesh: &mut Mesh) {
         // of the way up shows the stalk's top again, upside down.
         let rise = middle - 0.7 * shape.half - 2.0 * (edges[3] - edges[1]);
         let shown = (rise / 2.0).min(edges[3] - edges[1]);
-        if shown > 0.0 {
+        let to = shape.middle[0];
+        // As wide as the ball can hide it, up to half the stalk.
+        let hidden = |wide: f32| {
+            (0..=rise as usize).all(|up| {
+                let part = (up as f32 / rise).min(1.0);
+                let y = edges[1] - part * rise / 2.0 - 0.5;
+                let along = trunk + part * (to - trunk);
+                let half = wide * (edges[2] - edges[0]) / 2.0;
+                let ends = (along - half).floor() as i32..(along + half).ceil() as i32;
+                ends.into_iter().all(|x| ball.get(x, y.floor() as i32))
+            })
+        };
+        let wide = [0.5, 0.35, 0.2, 0.1].into_iter().find(|&wide| hidden(wide));
+        if let Some(wide) = wide.filter(|_| shown > 0.0) {
             let from = mesh.corners.len();
             picture.cards(
                 mesh,
@@ -1289,9 +1302,9 @@ fn balloon(picture: &Picture, mesh: &mut Mesh) {
                 let south = corner.at[2] - corner.at[1] / 2.0 - corner.on[1];
                 // To the ball's middle. The second card stays edge on.
                 if n < 4 {
-                    // Narrower than the ball is at its lower edge.
-                    corner.at[0] = 0.5 * (corner.at[0] + trunk - picture.anchor[0]);
-                    corner.at[0] += part * (shape.middle[0] - trunk);
+                    let middle = trunk - picture.anchor[0];
+                    corner.at[0] = middle + wide * (corner.at[0] - middle);
+                    corner.at[0] += part * (to - trunk);
                 }
                 corner.at[1] = 2.0 * (edges[3] - edges[1]) + part * rise;
                 corner.at[2] = corner.at[1] / 2.0 + south + edges[1] - part * rise / 2.0;
@@ -1395,7 +1408,7 @@ mod tests {
     }
 
     #[test]
-    fn every_point_shows_the_pixel_tas_camera_sees_there() {
+    fn tas_camera_sees_the_picture_and_nothing_else() {
         for form in FORMS {
             let frame = odd();
             let mesh = mesh(form, &frame, None, 60.0);
@@ -1405,19 +1418,57 @@ mod tests {
                 let [x, y, z] = corner.at;
                 [x + 30.0, 70.0 + z - y / 2.0]
             };
-            // A back borrows pixels from the front, and the camera sees none of
-            // it: it is turned away, or edge on.
+            // What the camera sees at each pixel: the nearest face that is turned
+            // to it, by how near that is.
+            let mut near = vec![(f32::MIN, None); frame.pixels.len()];
             for face in mesh.indices.as_chunks::<3>().0 {
                 let face = face.map(|n| mesh.corners[n as usize]);
-                let [a, b, c] = face.map(|corner| seen(&corner));
-                let area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+                let at = face.map(|corner| seen(&corner));
+                let side = |p: [f32; 2], q: [f32; 2], r: [f32; 2]| {
+                    (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+                };
+                let area = side(at[0], at[1], at[2]);
                 if area >= -0.02 {
                     continue;
                 }
-                for corner in &face {
-                    let at = seen(corner);
-                    let off: f32 = (0..2).map(|n| (at[n] - corner.on[n]).abs()).sum();
-                    assert!(off < 0.01, "{form:?} {corner:?}");
+                let rows = at.map(|p| p[1]);
+                let (top, foot) = (
+                    rows.into_iter().fold(f32::MAX, f32::min).max(0.0) as usize,
+                    rows.into_iter().fold(0.0, f32::max).ceil() as usize,
+                );
+                for y in top..foot.min(frame.height) {
+                    for x in 0..frame.width {
+                        let here = [x as f32 + 0.5, y as f32 + 0.5];
+                        let parts =
+                            [(1, 2), (2, 0), (0, 1)].map(|(p, q)| side(at[p], at[q], here) / area);
+                        if parts.iter().any(|&part| part < 0.0) {
+                            continue;
+                        }
+                        let mix = |of: [f32; 3]| (0..3).map(|n| of[n] * parts[n]).sum::<f32>();
+                        let on = [0, 1].map(|n| mix(face.map(|corner| corner.on[n])));
+                        // Its picture is clear here, so it does not hide a thing.
+                        let pixel = on[1] as usize * frame.width + on[0] as usize;
+                        if frame.pixels.get(pixel).is_none_or(Option::is_none) {
+                            continue;
+                        }
+                        let deep = mix(face.map(|corner| corner.at[1] * 2.0 + corner.at[2]));
+                        let held = &mut near[y * frame.width + x];
+                        if deep > held.0 {
+                            *held = (deep, Some(on));
+                        }
+                    }
+                }
+            }
+            for (at, (_, on)) in near.into_iter().enumerate() {
+                let here = [at % frame.width, at / frame.width].map(|at| at as f32 + 0.5);
+                assert_eq!(
+                    on.is_some(),
+                    frame.pixels[at].is_some(),
+                    "{form:?} {here:?}"
+                );
+                if let Some(on) = on {
+                    let off: f32 = (0..2).map(|n| (on[n] - here[n]).abs()).sum();
+                    assert!(off < 0.1, "{form:?} {here:?} {on:?}");
                 }
             }
         }

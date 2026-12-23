@@ -159,7 +159,9 @@ fn beside(pictures: &[RgbImage]) -> RgbImage {
 /// Pictures in rows on sheets of at most `most` pixels high.
 fn in_rows(pictures: &[RgbImage], most: u32) -> Vec<RgbImage> {
     const WIDTH: u32 = 1600;
-    let mut sheets: Vec<(Vec<(u32, u32, &RgbImage)>, u32)> = vec![(Vec::new(), GAP)];
+    /// Where each picture on a sheet goes, and how high the sheet is.
+    type Placed<'a> = (Vec<(u32, u32, &'a RgbImage)>, u32);
+    let mut sheets: Vec<Placed> = vec![(Vec::new(), GAP)];
     let (mut left, mut top, mut tall) = (GAP, GAP, 0);
     for picture in pictures {
         if left > GAP && left + picture.width() + 2 * GAP > WIDTH {
@@ -249,6 +251,7 @@ fn every_picture_of_a_real_install_is_drawn_as_ta_draws_it() {
     let firsts = same_pictures(&features);
 
     let (mut count, mut pixels, mut lost, mut extra, mut wrong) = (0, 0, 0, 0, 0);
+    let mut played = 0;
     let mut most = (0, String::new());
     for world in worlds.keys() {
         if only.as_ref().is_some_and(|only| only != world) {
@@ -309,6 +312,28 @@ fn every_picture_of_a_real_install_is_drawn_as_ta_draws_it() {
                 wrong += usize::from(differs);
                 off += usize::from(differs || (colour.is_none() && filled[at]));
             }
+            // The rest of the pictures it plays.
+            for (n, frame) in feature.look.picture.iter().flatten().enumerate().skip(1) {
+                let Some(piece) = model.root.children.get(n) else {
+                    break;
+                };
+                let one = Model {
+                    root: piece.clone(),
+                    ..model.clone()
+                };
+                let size = Some(((frame.width, frame.height), frame.anchor));
+                let (same, filled) = draw(&one, sheets, &tas_camera, size);
+                let ta = own(frame, &palette);
+                played += 1;
+                for (at, colour) in frame.pixels.iter().enumerate() {
+                    let on = ((at % frame.width) as u32, (at / frame.width) as u32);
+                    lost += usize::from(colour.is_some() && !filled[at]);
+                    extra += usize::from(colour.is_none() && filled[at]);
+                    wrong += usize::from(
+                        colour.is_some() && ta.get_pixel(on.0, on.1) != same.get_pixel(on.0, on.1),
+                    );
+                }
+            }
             let triangles = faces(model).len();
             most = most.max((triangles, feature.name.clone()));
             let form = form(&feature.def, frame);
@@ -331,8 +356,9 @@ fn every_picture_of_a_real_install_is_drawn_as_ta_draws_it() {
         }
     }
     println!("{count} models, {pixels} pixels: {lost} lost, {extra} extra, {wrong} not the same");
+    println!("and {played} more pictures that are played");
     println!("the most triangles: {most:?}");
-    assert_eq!((lost, extra), (0, 0));
+    assert_eq!((lost, extra, wrong), (0, 0, 0));
 }
 
 /// Every map's scenery at once, as one import has it: whether its pictures fit
