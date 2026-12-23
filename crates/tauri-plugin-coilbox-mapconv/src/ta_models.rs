@@ -22,6 +22,7 @@ use crate::ta_import::pcx_palette;
 use crate::ta_marks::{Arts, Mark};
 use crate::ta_place::FeatureDef;
 
+mod camera;
 mod form;
 mod pictures;
 mod shape;
@@ -444,6 +445,41 @@ pub fn write(
     Ok(unread)
 }
 
+/// What each of `wanted`, which are [`names`] of `map`, looks like in the game,
+/// by that name: its picture, the first of those it plays, or its model from the
+/// game's own camera. One that [`write`] could not make is left out. `world` is
+/// the map's, as [`colours`] has it.
+pub fn seen(
+    files: &Files,
+    map: &Map,
+    world: &str,
+    defs: &HashMap<String, FeatureDef>,
+    wanted: &HashSet<&str>,
+) -> HashMap<String, RgbaImage> {
+    let owns: BTreeMap<String, String> = names(map, defs)
+        .into_iter()
+        .filter(|(_, own)| wanted.contains(own.as_str()))
+        .collect();
+    let mut found = HashMap::new();
+    if let Some((palette, _)) = colours(files, world) {
+        let drawn = owns.keys().filter(|name| defs[*name].object.is_empty());
+        for one in describe(files, defs, drawn.map(String::as_str)) {
+            if let Some(frame) = one.picture() {
+                found.insert(owns[&one.name].clone(), pictures::whole(frame, &palette));
+            }
+        }
+    }
+    let Ok(converted) = convert(files, world, owns.keys().map(|name| &defs[name])) else {
+        return found;
+    };
+    for (name, own) in &owns {
+        let model = converted.models.get(&wanted_model(&defs[name]));
+        let picture = model.and_then(|model| camera::draw(model, &converted.sheet).cut());
+        found.extend(picture.map(|picture| (own.clone(), picture)));
+    }
+    found
+}
+
 /// How a feature is drawn.
 #[derive(Debug, Clone, Default)]
 struct Look {
@@ -458,15 +494,21 @@ struct Look {
     decal: Option<(String, u32, u32)>,
 }
 
-/// Makes the features of `all` that are models in TA. Answers how each is drawn,
-/// by its name.
-fn write_models(
-    folder: &Path,
+/// Models with the sheet they share.
+#[derive(Default)]
+struct Converted {
+    models: BTreeMap<Wanted, coilbox_s3o::Model>,
+    /// The colours, with an alpha of 255 for a hole, as [`picture`] has it.
+    sheet: RgbaImage,
+}
+
+/// Converts the models of those of `defs` that have one. One that cannot be made
+/// whole is left out.
+fn convert<'a>(
     files: &Files,
     world: &str,
-    all: &BTreeMap<&String, &FeatureDef>,
-    taken: &mut HashSet<String>,
-) -> Result<HashMap<String, Look>, String> {
+    defs: impl Iterator<Item = &'a FeatureDef>,
+) -> Result<Converted, String> {
     let kingdoms = files.install.game() == Game::Kingdoms;
     let sides = sides(files);
     // The game draws a model that is no side's in the colours of the map's trees.
@@ -476,7 +518,7 @@ fn write_models(
     let mut palettes: Vec<&Palette> = Vec::new();
     let mut models: BTreeMap<Wanted, (usize, coilbox_3do::Model)> = BTreeMap::new();
     let mut frames: BTreeMap<String, Frame> = BTreeMap::new();
-    for def in all.values().filter(|def| !def.object.is_empty()) {
+    for def in defs.filter(|def| !def.object.is_empty()) {
         let (object, stone) = wanted_model(def);
         let side = sides
             .iter()
@@ -508,7 +550,7 @@ fn write_models(
         models.insert((object, stone), (number, model));
     }
     if models.is_empty() {
-        return Ok(HashMap::new());
+        return Ok(Converted::default());
     }
     let needed = models
         .values()
@@ -536,28 +578,20 @@ fn write_models(
         .map(|(name, image)| Tile { name, image })
         .collect();
     if tiles.is_empty() {
-        return Ok(HashMap::new());
+        return Ok(Converted::default());
     }
 
-    let (mut picture, on_sheet) = sheet(&tiles)?;
-    // The engine takes the alpha of the first texture for the player's colour,
-    // and that of the second for what to draw.
-    let mut mask = picture.clone();
-    for (colour, mask) in picture.pixels_mut().zip(mask.pixels_mut()) {
-        *mask = Rgba([0, 0, 0, 255 - colour[3]]);
-        colour[3] = 0;
-    }
-    let masked = mask.pixels().any(|pixel| pixel[3] == 0);
+    let (sheet, on_sheet) = sheet(&tiles)?;
+    let masked = sheet.pixels().any(|pixel| pixel[3] == 255);
     let mut rects = vec![Rects::new(); palettes.len()];
     for (name, rect) in on_sheet {
         let (number, name) = name.split_once('/').expect("each name has a number");
         let number: usize = number.parse().expect("each name has a number");
         rects[number].insert(name.to_string(), rect);
     }
-    // The name of each model's file.
-    let mut made: HashMap<Wanted, String> = HashMap::new();
-    for (wanted, (number, model)) in &models {
-        let mut converted = to_s3o_with(model, &rects[*number], TEXTURE, CUTS)?;
+    let mut made = BTreeMap::new();
+    for (wanted, (number, model)) in models {
+        let mut converted = to_s3o_with(&model, &rects[number], TEXTURE, CUTS)?;
         // Faces with no colour would be grey.
         if converted.palette_faces > 0 {
             continue;
@@ -565,15 +599,48 @@ fn write_models(
         if masked {
             converted.model.texture2 = MASK.to_string();
         }
+        made.insert(wanted, converted.model);
+    }
+    Ok(Converted {
+        models: made,
+        sheet,
+    })
+}
+
+/// Makes the features of `all` that are models in TA. Answers how each is drawn,
+/// by its name.
+fn write_models(
+    folder: &Path,
+    files: &Files,
+    world: &str,
+    all: &BTreeMap<&String, &FeatureDef>,
+    taken: &mut HashSet<String>,
+) -> Result<HashMap<String, Look>, String> {
+    let kingdoms = files.install.game() == Game::Kingdoms;
+    let Converted {
+        models,
+        sheet: mut picture,
+    } = convert(files, world, all.values().copied())?;
+    // The name of each model's file.
+    let mut made: HashMap<Wanted, String> = HashMap::new();
+    for (wanted, model) in &models {
         let (object, stone) = wanted;
         let name = match stone {
             true => format!("{object}_stone"),
             false => object.clone(),
         };
-        let file = put_model(folder, &name, &converted.model, taken)?;
+        let file = put_model(folder, &name, model, taken)?;
         made.insert(wanted.clone(), file);
     }
     if !made.is_empty() {
+        // The engine takes the alpha of the first texture for the player's colour,
+        // and that of the second for what to draw.
+        let mut mask = picture.clone();
+        for (colour, mask) in picture.pixels_mut().zip(mask.pixels_mut()) {
+            *mask = Rgba([0, 0, 0, 255 - colour[3]]);
+            colour[3] = 0;
+        }
+        let masked = mask.pixels().any(|pixel| pixel[3] == 0);
         put_texture(folder, TEXTURE, &picture)?;
         if masked {
             put_texture(folder, MASK, &mask)?;
@@ -890,10 +957,8 @@ mod tests {
             .into_iter()
             .map(|at| at.own.unwrap_or_default())
             .collect();
-        assert_eq!(
-            owns,
-            ["ta_wreck_1", "ta_lost", "ta_bare", "ta_buoy", "ta_oak"]
-        );
+        // The files of the others are not all there.
+        assert_eq!(owns, ["ta_wreck_1", "", "", "ta_buoy", ""]);
         let models: Vec<_> = models.iter().map(|name| name.to_string()).collect();
         import(
             &dir,
@@ -1034,9 +1099,10 @@ mod tests {
         let game = dir.join("game");
         let places = scenery(&game, "maps/a.tnt", None, Fit::Pad).unwrap().places;
         // The map is padded, so some have copies.
-        let owns: BTreeSet<String> = places.into_iter().map(|at| at.own.unwrap()).collect();
-        assert_eq!(owns, names.map(|name| format!("ta_{name}")).into());
-        let owns: Vec<String> = owns.into_iter().collect();
+        let offered: BTreeSet<String> = places.into_iter().filter_map(|at| at.own).collect();
+        let owns = names.map(|name| format!("ta_{name}"));
+        let can_be_made = owns.iter().filter(|own| *own != "ta_cre_dead");
+        assert_eq!(offered, can_be_made.cloned().collect());
         let made = import(
             &dir,
             "Made",

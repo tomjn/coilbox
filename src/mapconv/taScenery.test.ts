@@ -6,6 +6,7 @@ const kind = (name: string, footprint = 1) => ({
   name,
   count: 1,
   footprint: [footprint, footprint] as [number, number],
+  picture: null,
 });
 
 const scenery: TaScenery = {
