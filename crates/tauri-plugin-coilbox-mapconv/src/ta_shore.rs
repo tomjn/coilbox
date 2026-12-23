@@ -9,6 +9,9 @@
 
 use crate::ta_water::Sea;
 
+/// Pixels of a side of the squares that the art is averaged in. There are two of
+/// them, each way, between the samples of a heightmap.
+pub const SQUARE: usize = 4;
 /// Land deeper than this stays where it is. It takes in all the land under water
 /// on Evad River Confluence and 98.9% of that on green maps. What is deeper is
 /// mostly the walls of the platforms on metal maps.
@@ -21,54 +24,79 @@ const WET: f32 = 4.0;
 /// most, which is the tops of their reefs, and the least of any other coast is 1.2.
 const LEAST_DRY: usize = 1;
 /// How far a colour can be from TA's, from 0 to 255, before its land is raised.
-const MOST_OFF: f32 = 8.0;
+/// Of the pixels of Evad River Confluence that were more than 16 off, this leaves
+/// 6 in a hundred, and twice this leaves 11.
+const MOST_OFF: f32 = 4.0;
 /// How far above the sea to raise land. TA's lowest dry ground is as high.
 const RAISED: f32 = 0.5;
 
 /// Steps of each of red, green and blue that colours are counted in.
 const STEPS: usize = 32;
 
-/// The art around each sample of a map's heightmap.
+/// The heights and the art of a map.
 pub struct Shore<'a> {
     pub level: f32,
-    /// How many samples there are in a row.
+    /// How many samples there are in a row of `heights`.
     pub columns: usize,
     /// From 0 to 65535, as in the heightmap.
-    pub heights: &'a [u16],
-    /// The average colour around each sample.
+    pub heights: Vec<u16>,
+    /// The average colour of each square of the art.
     pub art: &'a [[u8; 3]],
 }
 
 impl Shore<'_> {
-    fn depth(&self, sample: usize) -> f32 {
-        self.level - f32::from(self.heights[sample]) / 257.0
+    /// The samples at the corners of the cell that a square is in, and how much
+    /// each counts at the square's middle. The nearest is first.
+    fn corners(&self, square: usize) -> [(usize, f32); 4] {
+        let across = (self.columns - 1) * 2;
+        let (x, z) = (square % across, square / across);
+        // The sample nearest along each side, and the one at its other end.
+        let (near_x, far_x) = (x.div_ceil(2), x / 2 + 1 - x % 2);
+        let (near_z, far_z) = (z.div_ceil(2), z / 2 + 1 - z % 2);
+        [
+            (near_z * self.columns + near_x, 0.5625),
+            (near_z * self.columns + far_x, 0.1875),
+            (far_z * self.columns + near_x, 0.1875),
+            (far_z * self.columns + far_x, 0.0625),
+        ]
     }
 
-    /// Which samples are land under water. It is land where the colour is more
+    fn height(&self, square: usize) -> f32 {
+        let corners = self.corners(square).into_iter();
+        corners
+            .map(|(sample, share)| f32::from(self.heights[sample]) / 257.0 * share)
+            .sum()
+    }
+
+    /// Which squares are land under water. It is land where the colour is more
     /// common on the map's dry ground than on its sea floor.
     pub fn land(&self) -> Vec<bool> {
-        let samples = 0..self.heights.len();
-        let (dry, dry_count) = self.colours(|depth| depth < -DRY);
-        let (wet, wet_count) = self.colours(|depth| depth > WET);
-        if wet_count == 0 || dry_count * 100 < samples.len() * LEAST_DRY {
-            return vec![false; samples.len()];
+        let depths: Vec<f32> = (0..self.art.len())
+            .map(|square| self.level - self.height(square))
+            .collect();
+        let (dry, dry_count) = self.colours(&depths, |depth| depth < -DRY);
+        let (wet, wet_count) = self.colours(&depths, |depth| depth > WET);
+        if wet_count == 0 || dry_count * 100 < self.art.len() * LEAST_DRY {
+            return vec![false; self.art.len()];
         }
-        samples
-            .map(|sample| {
-                let colour = step(self.art[sample]);
-                (0.0..=DEEPEST).contains(&self.depth(sample))
+        depths
+            .iter()
+            .zip(self.art)
+            .map(|(depth, &pixel)| {
+                let colour = step(pixel);
+                (0.0..=DEEPEST).contains(depth)
                     && dry[colour] / dry_count as f32 > wet[colour] / wet_count as f32
             })
             .collect()
     }
 
-    /// How common each colour is where `at` takes the depth, and how many samples
+    /// How common each colour is where `at` takes the depth, and how many squares
     /// that is.
-    fn colours(&self, at: impl Fn(f32) -> bool) -> (Vec<f32>, usize) {
+    fn colours(&self, depths: &[f32], at: impl Fn(f32) -> bool) -> (Vec<f32>, usize) {
         let mut seen = vec![0.0; STEPS.pow(3)];
         let mut count = 0;
-        for (sample, &pixel) in self.art.iter().enumerate() {
-            if at(self.depth(sample)) {
+        for (&depth, &pixel) in depths.iter().zip(self.art) {
+            if at(depth) {
                 seen[step(pixel)] += 1.0;
                 count += 1;
             }
@@ -90,49 +118,34 @@ impl Shore<'_> {
         (seen, count)
     }
 
-    /// The heights with the patches of `land` raised that the sea cannot be
-    /// painted to show. A whole patch goes up, so that none is left with a ditch
-    /// along its shore.
-    pub fn raised(&self, land: &[bool], sea: &Sea) -> Vec<u16> {
-        let mut heights = self.heights.to_vec();
-        let height = ((self.level + RAISED).min(255.0) * 257.0).ceil() as u16;
-        let mut found = vec![false; land.len()];
-        for first in 0..land.len() {
-            if !land[first] || found[first] {
-                continue;
-            }
-            found[first] = true;
-            let mut patch = vec![first];
-            let mut next = 0;
-            while let Some(&sample) = patch.get(next) {
-                next += 1;
-                for near in self.around(sample) {
-                    if land[near] && !found[near] {
-                        found[near] = true;
-                        patch.push(near);
-                    }
-                }
-            }
-            let off = |&sample: &usize| {
-                sea.off(self.level - self.depth(sample), self.art[sample]) > MOST_OFF
-            };
-            if patch.iter().any(off) {
-                for sample in patch {
-                    heights[sample] = height;
-                }
+    /// Raises the squares of `land` that the sea cannot be painted to show, and
+    /// answers the heights. Each time round raises one corner of every square
+    /// that is still under water, first the nearest and then the deepest, so that
+    /// no more of the water beside it is lost than has to be.
+    pub fn raise(mut self, land: &[bool], sea: &Sea) -> Vec<u16> {
+        let raised = ((self.level + RAISED).min(255.0) * 257.0).ceil() as u16;
+        let deepest = ((self.level - DEEPEST).max(0.0) * 257.0) as u16;
+        let mut squares: Vec<usize> = (0..land.len()).filter(|&square| land[square]).collect();
+        // A square has four corners to raise.
+        for _ in 0..4 {
+            squares.retain(|&square| sea.off(self.height(square), self.art[square]) > MOST_OFF);
+            let corners: Vec<usize> = squares
+                .iter()
+                .filter_map(|&square| {
+                    let corners = self.corners(square).map(|(sample, _)| sample);
+                    let can = |sample: &usize| (deepest..raised).contains(&self.heights[*sample]);
+                    let nearest = Some(corners[0]).filter(can);
+                    nearest.or_else(|| {
+                        let rest = corners.into_iter().filter(can);
+                        rest.min_by_key(|&sample| self.heights[sample])
+                    })
+                })
+                .collect();
+            for sample in corners {
+                self.heights[sample] = raised;
             }
         }
-        heights
-    }
-
-    /// The sample and the eight around it, less those past the edge.
-    fn around(&self, sample: usize) -> impl Iterator<Item = usize> {
-        let columns = self.columns;
-        let rows = self.heights.len() / columns;
-        let (x, z) = (sample % columns, sample / columns);
-        (z.saturating_sub(1)..(z + 2).min(rows)).flat_map(move |z| {
-            (x.saturating_sub(1)..(x + 2).min(columns)).map(move |x| z * columns + x)
-        })
+        self.heights
     }
 }
 
@@ -152,65 +165,100 @@ mod tests {
     const SHALLOWS: [u8; 3] = [82, 117, 241];
     const DEEP: [u8; 3] = [40, 76, 226];
 
-    /// The depths left after raising a strip of samples 1 across, each a depth
-    /// and a colour, that stands beside ten more of dry grass and of deep water.
-    fn depths(strip: &[(f32, [u8; 3])]) -> Vec<f32> {
-        let mut all = strip.to_vec();
-        all.extend([(-20.0, GRASS); 10]);
-        all.extend([(50.0, DEEP); 9]);
-        all.push((50.0, SHALLOWS));
-        depths_of_all(&all)[..strip.len()].to_vec()
-    }
-
-    fn depths_of_all(all: &[(f32, [u8; 3])]) -> Vec<f32> {
-        let heights: Vec<u16> = all
-            .iter()
-            .map(|(depth, _)| ((LEVEL - depth) * 257.0) as u16)
-            .collect();
-        let art: Vec<_> = all.iter().map(|&(_, colour)| colour).collect();
+    /// The depths left of a map 2 cells high, where each sample from the west is
+    /// as deep as `depths` says and `art` colours each square from the west.
+    fn left(depths: &[f32], art: impl Fn(usize) -> [u8; 3]) -> Vec<f32> {
+        let columns = depths.len();
+        let across = (columns - 1) * 2;
+        let heights = |depth: &f32| ((LEVEL - depth) * 257.0) as u16;
+        let art: Vec<_> = (0..across * 4).map(|square| art(square % across)).collect();
         let shore = Shore {
             level: LEVEL,
-            columns: 1,
-            heights: &heights,
+            columns,
+            heights: depths.iter().map(heights).collect::<Vec<_>>().repeat(3),
             art: &art,
         };
         let land = shore.land();
         let mut sea = Sea::new(LEVEL as u32, None);
-        for (sample, &(depth, colour)) in all.iter().enumerate() {
-            if !land[sample] {
-                sea.count(LEVEL - depth, colour);
+        for (square, &pixel) in art.iter().enumerate() {
+            if !land[square] {
+                sea.count(shore.height(square), pixel);
             }
         }
         sea.settle();
-        let raised = shore.raised(&land, &sea);
-        raised
-            .iter()
-            .map(|&height| LEVEL - f32::from(height) / 257.0)
-            .collect()
+        let heights = shore.raise(&land, &sea);
+        assert_eq!(heights[..columns], heights[columns * 2..]);
+        let depth = |&height: &u16| LEVEL - f32::from(height) / 257.0;
+        heights[columns..columns * 2].iter().map(depth).collect()
+    }
+
+    /// Ten dry samples, `shore`, and then twenty deep ones.
+    fn coast(shore: &[f32]) -> Vec<f32> {
+        [&[-20.0; 10], shore, &[50.0; 20]].concat()
+    }
+
+    fn near(left: &[f32], wanted: &[f32]) {
+        let same = left.iter().zip(wanted).all(|(a, b)| (a - b).abs() < 0.01);
+        assert!(
+            same && left.len() == wanted.len(),
+            "{left:?} for {wanted:?}"
+        );
+    }
+
+    #[test]
+    fn a_square_is_as_high_as_the_ground_at_its_middle() {
+        let shore = Shore {
+            level: LEVEL,
+            columns: 3,
+            heights: [0, 80, 160, 8, 88, 168].map(|height| height * 257).to_vec(),
+            art: &[],
+        };
+        // Ten a pixel from the west, and one a pixel from the north.
+        let heights = [0, 1, 2, 3, 4, 7].map(|square| shore.height(square));
+        near(&heights, &[22.0, 62.0, 102.0, 142.0, 26.0, 146.0]);
     }
 
     #[test]
     fn grass_under_water_is_raised_and_water_is_not() {
-        let left = depths(&[(1.0, GRASS), (20.0, GRASS), (1.0, SHALLOWS), (12.0, DEEP)]);
-        for (left, wanted) in left.into_iter().zip([-0.5, -0.5, 1.0, 12.0]) {
-            assert!((left - wanted).abs() < 0.01, "{left} for {wanted}");
-        }
+        // Grass as far as the second of the four.
+        let shore = left(&coast(&[4.0, 20.0, 12.0, 6.0]), |square| match square {
+            0..22 => GRASS,
+            22..28 => SHALLOWS,
+            _ => DEEP,
+        });
+        near(&shore[..10], &[-20.0; 10]);
+        near(&shore[10..15], &[-0.5, -0.5, 12.0, 6.0, 50.0]);
     }
 
     #[test]
-    fn grass_too_deep_or_that_can_be_painted_stays() {
-        // The tint hides nothing of grass that is barely covered.
+    fn a_sample_in_the_water_is_raised_where_grass_beside_it_is_still_tinted() {
+        // Grass to halfway between the two samples.
+        let shore = |second: f32| {
+            left(&coast(&[4.0, second]), |square| match square {
+                0..21 => GRASS,
+                _ => DEEP,
+            })
+        };
+        near(&shore(23.0)[9..13], &[-20.0, -0.5, -0.5, 50.0]);
+        // Here raising the first is enough.
+        near(&shore(4.0)[9..13], &[-20.0, -0.5, 4.0, 50.0]);
+    }
+
+    #[test]
+    fn grass_that_is_too_deep_or_barely_covered_stays() {
         for depth in [30.0, 0.1] {
-            let left = depths(&[(depth, GRASS), (5.0, SHALLOWS)])[0];
-            assert!((left - depth).abs() < 0.01, "{left} for {depth}");
+            let depths = coast(&[depth, depth]);
+            let shore = left(&depths, |square| if square < 21 { GRASS } else { DEEP });
+            near(&shore, &depths);
         }
     }
 
     #[test]
     fn a_reef_is_not_land() {
         // Its top is dry, but that is too little of the map to be a coast.
-        let mut all = vec![(-5.0, SHALLOWS), (12.0, SHALLOWS)];
-        all.extend([(50.0, DEEP); 200]);
-        assert!((depths_of_all(&all)[1] - 12.0).abs() < 0.01);
+        let mut depths = vec![50.0; 300];
+        depths[..3].copy_from_slice(&[-5.0, -5.0, 12.0]);
+        let shore = left(&depths, |square| if square < 6 { SHALLOWS } else { DEEP });
+        near(&shore, &depths);
     }
 }

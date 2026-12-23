@@ -25,7 +25,7 @@ use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark};
 use crate::ta_models;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
-use crate::ta_shore::Shore;
+use crate::ta_shore::{Shore, SQUARE};
 use crate::ta_sky;
 use crate::ta_water::{self, Sea, Water};
 
@@ -694,14 +694,9 @@ fn write_bar_lava(folder: &Path) -> Result<(), String> {
 /// divides them would see the same few pixels of each.
 fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<(), String> {
     const STEP: usize = 7;
-    /// Pixels between the samples of a heightmap, and between those averaged.
-    const SPACING: usize = 8;
-    const PART: usize = 2;
     let (width, height) = ground.size();
-    let (columns, rows) = ground.samples();
-    let sample =
-        |x: usize, z: usize| (z + SPACING / 2) / SPACING * columns + (x + SPACING / 2) / SPACING;
-    let mut sums = vec![[0u32; 4]; columns * rows];
+    let across = width / SQUARE;
+    let mut art = Vec::with_capacity(across * height / SQUARE);
     let mut seen = Vec::new();
     let mut band = Vec::new();
     for top in (0..height).step_by(BAND as usize) {
@@ -710,41 +705,40 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<(),
         ground
             .rows(top..end, &mut band)
             .map_err(|e| e.to_string())?;
-        for (z, row) in (top..end).zip(band.chunks_exact(width * 3)) {
-            let row = row.as_chunks::<3>().0;
-            if z % PART == 0 {
-                for (x, pixel) in row.iter().enumerate().step_by(PART) {
-                    let sum = &mut sums[sample(x, z)];
-                    for (sum, &value) in sum.iter_mut().zip(pixel) {
-                        *sum += u32::from(value);
+        let (pixels, _) = band.as_chunks::<3>();
+        for rows in pixels.chunks_exact(width * SQUARE) {
+            art.extend((0..across).map(|square| {
+                let mut sum = [0; 3];
+                for row in rows.chunks_exact(width) {
+                    for pixel in &row[square * SQUARE..][..SQUARE] {
+                        for (sum, &value) in sum.iter_mut().zip(pixel) {
+                            *sum += usize::from(value);
+                        }
                     }
-                    sum[3] += 1;
                 }
-            }
-            if z % STEP == 0 {
-                let pixels = row.iter().enumerate().step_by(STEP);
-                seen.extend(pixels.map(|(x, &pixel)| (x, z, pixel)));
-            }
+                sum.map(|sum| (sum / (SQUARE * SQUARE)) as u8)
+            }));
+        }
+        for z in (top..end).filter(|z| z % STEP == 0) {
+            let row = &pixels[(z - top) * width..][..width];
+            let row = row.iter().enumerate().step_by(STEP);
+            seen.extend(row.map(|(x, &pixel)| (x, z, pixel)));
         }
     }
-    let art: Vec<[u8; 3]> = sums
-        .iter()
-        .map(|&[red, green, blue, count]| [red, green, blue].map(|sum| (sum / count) as u8))
-        .collect();
     let shore = Shore {
         level: level as f32,
-        columns,
-        heights: ground.heights(),
+        columns: ground.samples().0,
+        heights: ground.heights().to_vec(),
         art: &art,
     };
     let land = shore.land();
     for (x, z, pixel) in seen {
-        if !land[sample(x, z)] {
+        if !land[z / SQUARE * across + x / SQUARE] {
             sea.count(ground.height_at(x as f32, z as f32), pixel);
         }
     }
     sea.settle();
-    let raised = shore.raised(&land, sea);
+    let raised = shore.raise(&land, sea);
     ground.set_heights(raised);
     Ok(())
 }
