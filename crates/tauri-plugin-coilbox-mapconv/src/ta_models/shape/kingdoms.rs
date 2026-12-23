@@ -605,7 +605,7 @@ mod tests {
             }
         }
         let share = drawn_out / all;
-        // The round back that rocks have draws out 0.18 of it, and this 0.02.
+        // The round back that rocks have draws out 0.08 of it, and this 0.02.
         assert!(share < 0.05, "{share}");
     }
 
