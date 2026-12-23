@@ -617,7 +617,7 @@ export function NewProjectDrawer({
                   </AlertDescription>
                 </Alert>
               )}
-              <div className="sticky bottom-0 -mx-5 -mb-5 flex items-center justify-end gap-3 bg-background px-5 py-3">
+              <div className="sticky -bottom-5 -mx-5 -mb-5 flex items-center justify-end gap-3 bg-background px-5 py-3">
                 {from === "ta" && scenery && (
                   <span role="status" className="text-sm">
                     {plural(scenery.features.length, {
