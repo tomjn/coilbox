@@ -283,7 +283,7 @@ export function TaSceneryFields({
           >
             <legend className="sr-only">{name}</legend>
             <div className="flex items-end gap-3">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded bg-muted/60 p-0.5">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded bg-neutral-500 p-0.5">
                 {kind.picture && (
                   <img
                     src={kind.picture}
