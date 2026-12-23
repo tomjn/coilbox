@@ -200,13 +200,16 @@ const SKIES: Record<string, Sky> = {
 /**
  * The sky of the map's world. Its name comes before the lava flag, because
  * Slate's maps set the flag for their white pools. A kingdom is a people and not a
- * kind of ground, so there the lava comes first. A map that mixes tilesets, or
- * names no world coilbox knows, is taken for Empyrrean, the green one.
+ * kind of ground, so there the lava comes first. A map that names no world coilbox
+ * knows may be of space, by its art. Else it is taken for Empyrrean, the green one,
+ * as are maps that mix tilesets.
  */
-function sky({ kingdoms, planet, water }: TaImported): Sky {
+function sky({ kingdoms, planet, space, water }: TaImported): Sky {
   if (kingdoms && water?.lava) return SKIES.lava;
   const known = SKIES[planet?.toLowerCase() ?? ""];
-  return known ?? (water?.lava ? SKIES.lava : SKIES["green planet"]);
+  if (known) return known;
+  if (water?.lava) return SKIES.lava;
+  return space ? SKIES.lunar : SKIES["green planet"];
 }
 
 const hex = (colour: number[]) =>

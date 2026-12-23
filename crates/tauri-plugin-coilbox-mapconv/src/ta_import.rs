@@ -36,6 +36,10 @@ const BAND: u32 = 512;
 const MINIMAP_SIDE: usize = 252;
 /// Pixels of a ground tile.
 const TILE: usize = 32;
+/// A pixel with no channel this bright is as dark as TA painted space. Of the maps of
+/// a full TA install only an asteroid field has more than half its art so dark, and
+/// the next darkest, which are of Core Prime, have under a fifth.
+const SPACE_BELOW: u8 = 16;
 /// The normal map of an imported map's water, in the project's `maps/`.
 const FLAT_WATER: &str = "flat_water.png";
 
@@ -136,6 +140,8 @@ pub struct Imported {
     /// The world the map is painted as, such as "Red Planet". For a TA:K map, its
     /// kingdom in lower case.
     pub planet: Option<String>,
+    /// Whether the art is mostly the near black of space.
+    pub space: bool,
     /// The picture of the sky in the project's `maps/`, for a world that has one.
     pub sky_box: Option<&'static str>,
 }
@@ -510,10 +516,11 @@ pub fn import(
     let mut sea = Sea::new(sea_level, ota.as_ref());
     at(Stage::Read, 1.0);
 
+    let mut space = false;
     let (texture, heightmap, metalmap, typemap, mark_pictures, painted, unread_models, folder) =
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
-            survey(&mut ground, &mut sea, sea_level)?;
+            space = survey(&mut ground, &mut sea, sea_level)?;
             write_texture(&texture, &mut ground, &fitted, &sea, &|done| {
                 at(Stage::Ground, done)
             })?;
@@ -605,6 +612,7 @@ pub fn import(
         } else {
             details.planet
         },
+        space,
         sky_box: in_space.then_some(ta_sky::SPACE),
     })
 }
@@ -702,8 +710,9 @@ fn write_bar_lava(folder: &Path) -> Result<(), String> {
 
 /// Shows `sea` the art under water, a pixel in every 7 each way, and raises the
 /// land that [`Shore`] finds under it. TA's tiles are 32 across, so a step that
-/// divides them would see the same few pixels of each.
-fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<(), String> {
+/// divides them would see the same few pixels of each. Returns whether the art is
+/// mostly space.
+fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<bool, String> {
     const STEP: usize = 7;
     let (width, height) = ground.size();
     let across = width / SQUARE;
@@ -743,6 +752,10 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<(),
         art: &art,
     };
     let land = shore.land();
+    let dark = seen
+        .iter()
+        .filter(|(_, _, pixel)| pixel.iter().all(|&part| part < SPACE_BELOW));
+    let space = dark.count() * 2 > seen.len();
     for (x, z, pixel) in seen {
         if !land[z / SQUARE * across + x / SQUARE] {
             sea.count(ground.height_at(x as f32, z as f32), pixel);
@@ -751,7 +764,7 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<(),
     sea.settle();
     let raised = shore.raise(&land, sea);
     ground.set_heights(raised);
-    Ok(())
+    Ok(space)
 }
 
 /// The colour type of a ground picture this size. `mapcompile` crashes on more
@@ -1277,6 +1290,23 @@ pub(crate) mod tests {
             damage("sea", "waterdoesdamage=0;\nwaterdamage=100;"),
             (false, None)
         );
+    }
+
+    #[test]
+    fn a_map_that_is_mostly_near_black_is_of_space() {
+        let dir = temp_dir("space");
+        // Paints the first `dark` of 40 columns of tiles so dark, and the rest grey.
+        let space = |name, dark: usize, grey| {
+            let mut map = tnt(40, |_, _| 0);
+            let graphics = map.len() - 40 * 1024;
+            map[graphics..].fill(90);
+            map[graphics..][..dark * 1024].fill(grey);
+            with_ota(&dir, name, &map, "").space
+        };
+        assert!(space("asteroids", 24, 15));
+        assert!(!space("rock", 16, 15));
+        assert!(!space("night", 40, 16));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

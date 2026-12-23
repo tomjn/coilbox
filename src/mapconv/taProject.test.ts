@@ -23,6 +23,7 @@ const bare: TaImported = {
   name: null,
   description: null,
   planet: null,
+  space: false,
   skyBox: null,
   starts: [],
   spots: [],
@@ -48,7 +49,16 @@ const light = {
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
-  fogStart: "0.8",
+  fogStart: "10",
+  fogEnd: "11",
+};
+
+/** What a map that names no world has, over `light`. */
+const green = {
+  skyColor: "#2c6cc0",
+  fogColor: "#aec4d2",
+  cloudColor: "#d8dcde",
+  cloudDensity: "0.45",
 };
 
 describe("taMapDoc", () => {
@@ -112,7 +122,7 @@ describe("taMapDoc", () => {
 
 describe("taMapinfo", () => {
   it("lights a dry map from the west and leaves its water alone", () => {
-    expect(taMapinfo(bare)).toEqual(light);
+    expect(taMapinfo(bare)).toEqual({ ...light, ...green });
   });
 
   /** The `water` settings a map's info writes from Other settings. */
@@ -196,22 +206,16 @@ describe("taMapinfo", () => {
     } = toMapinfoForm({ ...defaultMapinfoDraft, ...info });
     // The ground must not shine on any world.
     expect(groundSpecularColor).toEqual([0, 0, 0]);
-    return {
-      skyColor,
-      fogColor,
-      cloudColor,
-      cloudDensity,
-      fogStart,
-      fogEnd,
-    };
+    // Nor have fog. The engine draws nothing past 1.
+    expect(fogStart).toBeGreaterThan(1);
+    expect(fogEnd).toBeGreaterThan(fogStart ?? 0);
+    return { skyColor, fogColor, cloudColor, cloudDensity };
   };
   const lavaSky = {
     skyColor: [0.11, 0.11, 0.039],
     fogColor: [0.235, 0.243, 0.137],
     cloudColor: [0.816, 0.573, 0.227],
     cloudDensity: 0.5,
-    fogStart: 0.6,
-    fogEnd: undefined,
   };
 
   it("gives a lava world the amber cloud and olive sky of Barathrum", () => {
@@ -226,8 +230,6 @@ describe("taMapinfo", () => {
       fogColor: [0.047, 0.047, 0.063],
       cloudColor: [0, 0, 0],
       cloudDensity: 0,
-      fogStart: 0.7,
-      fogEnd: undefined,
     });
   });
 
@@ -253,8 +255,6 @@ describe("taMapinfo", () => {
       fogColor: [0.541, 0.608, 0.651],
       cloudColor: [0.463, 0.51, 0.541],
       cloudDensity: 0.55,
-      fogStart: 0.6,
-      fogEnd: undefined,
     });
   });
 
@@ -265,24 +265,26 @@ describe("taMapinfo", () => {
     expect(new Set(skies.map((sky) => String(sky.skyColor))).size).toBe(4);
     for (const sky of skies) {
       expect(sky.skyColor && sky.fogColor && sky.cloudColor).toBeDefined();
-      expect(sky.fogStart).toBe(0.8);
     }
     // No blue sky over lava, whoever's land it is.
     const water = { ...sea, lava: true };
     expect(skyOf({ kingdoms: true, planet: "aramon", water })).toEqual(lavaSky);
   });
 
-  it("gives a world it does not know the engine's sky with far fog", () => {
-    const none = {
-      skyColor: undefined,
-      fogColor: undefined,
-      cloudColor: undefined,
-      cloudDensity: undefined,
-      fogStart: 0.8,
-      fogEnd: undefined,
-    };
-    expect(skyOf({ planet: "Cheese" })).toEqual(none);
-    expect(skyOf({})).toEqual(none);
+  it("takes a map that names no world it knows for the green one", () => {
+    const empyrrean = skyOf({ planet: "Green Planet" });
+    expect(empyrrean.skyColor).toEqual([0.173, 0.424, 0.753]);
+    expect(skyOf({ planet: "Cheese" })).toEqual(empyrrean);
+    expect(skyOf({ water: sea })).toEqual(empyrrean);
+  });
+
+  it("gives a space map a black sky, unless it names its world", () => {
+    const lunar = skyOf({ planet: "Lunar" });
+    expect(skyOf({ space: true })).toEqual(lunar);
+    expect(skyOf({ planet: "Cheese", space: true })).toEqual(lunar);
+    expect(skyOf({ planet: "Desert", space: true })).toEqual(
+      skyOf({ planet: "Desert" }),
+    );
   });
 
   it("carries the starts, weather, metal rules and void type", () => {
@@ -315,6 +317,7 @@ describe("taMapinfo", () => {
     const info = taMapinfo({ ...bare, metalmap: "/maps/Made/metalmap.png" });
     expect(info).toEqual({
       ...light,
+      ...green,
       maxMetal: "0.1",
       extractorRadius: "100",
     });
