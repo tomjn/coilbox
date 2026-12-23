@@ -116,7 +116,7 @@ import {
   readSavedGroundDetail,
 } from "../groundDetail";
 import { useHeightSource } from "../heightSource";
-import { invalidateImage } from "../imageCache";
+import { getImageInfo, invalidateImage } from "../imageCache";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -1481,11 +1481,41 @@ export default function CompilePage() {
     outDir;
   const mapDoc = useMapDoc(docFolder || undefined);
 
+  // While the spots are written as the metal map, it is drawn at the texture's
+  // size.
+  const metalFromSpots =
+    mapDoc.ready && docFolder !== "" && metalImageOutput(mapDoc.doc);
+  // Read here as well as by the texture field, which is not there while its
+  // section is shut.
+  const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pickId reads the size again when the same file is picked twice
+  useEffect(() => {
+    setUnreadTexture(null);
+    if (!maintexture || !metalFromSpots) return;
+    let live = true;
+    Promise.resolve()
+      .then(() => getImageInfo(maintexture))
+      .then(({ width, height }) => {
+        if (live) setTextureInfo((known) => known ?? { width, height });
+      })
+      .catch(() => {
+        if (live) setUnreadTexture(maintexture);
+      });
+    return () => {
+      live = false;
+    };
+  }, [maintexture, pickId, metalFromSpots]);
+  // A texture that cannot be read does not hold Compile back, which then says
+  // why it cannot draw the metal map.
+  const readingTexture =
+    metalFromSpots && !textureInfo && unreadTexture !== maintexture;
+
   // A compile started while the map document is still being read would leave
   // out the placed features and metal spots. A document that failed to read is
   // not loading, so it does not hold Compile back.
   const canRun =
     !mapDoc.loading &&
+    !readingTexture &&
     !running &&
     !writingMapinfo &&
     !writingSky &&
@@ -1662,8 +1692,6 @@ export default function CompilePage() {
     ) ?? ENGINE_EXTRACTOR_RADIUS;
   // While the spots are written as the metal map, what is shown and measured is
   // the map drawn from them, and the form's metal map is left out.
-  const metalFromSpots =
-    mapDoc.ready && docFolder !== "" && metalImageOutput(mapDoc.doc);
   const placedSpots = mapDoc.doc.metalSpots;
   const drawnWidth = textureInfo?.width ?? 0;
   const drawnHeight = textureInfo?.height ?? 0;
