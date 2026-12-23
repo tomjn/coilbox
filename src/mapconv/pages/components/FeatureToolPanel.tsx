@@ -11,6 +11,7 @@ import {
   deleteFeatures,
   deleteType,
   featuresOfType,
+  isVent,
   moveFeatures,
   normalRot,
   setAngle,
@@ -20,14 +21,16 @@ import {
   type FeaturesOutput,
   featuresOutput,
   type MapFeature,
+  marksOf,
 } from "../../mapDoc";
-import type { MirrorRule } from "../../metalEdits";
+import { type MirrorRule, withMarks } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
 import { CommitField, parseNumber } from "./CommitField";
 import { CustomFeatureDrawer } from "./CustomFeatureDrawer";
 import { useFeatureTool } from "./featureToolContext";
 import { ImageScatterFields } from "./ImageScatterFields";
 import { ImportFeaturesFields } from "./ImportFeaturesFields";
+import { MarkField } from "./MarkField";
 import type { MapToolPanelProps } from "./mapTools";
 import { PathField } from "./PathField";
 import { ScatterFields } from "./ScatterFields";
@@ -92,6 +95,12 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
   const onlyType =
     selectedTypes.size === 1 ? features[selected[0]].name : undefined;
   const ofOnlyType = onlyType ? featuresOfType(features, onlyType).length : 0;
+
+  const ventMarks = one ? one.marks : marksOf(doc, tool.newMark);
+  const chooseMark = (name: string | null) => {
+    tool.setNewMark(name);
+    if (one) setFeatures(withMarks(features, selected[0], marksOf(doc, name)));
+  };
 
   return (
     <div className="space-y-4">
@@ -188,6 +197,15 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
                 onCommit={commitAxis("z")}
               />
             </div>
+          )}
+          {selected.length < 2 && isVent(one ? one.name : tool.chosen) && (
+            <MarkField
+              doc={doc}
+              folder={tool.custom.folder}
+              marks={ventMarks ?? []}
+              none={doc.ventMark ? t`Vent mark` : undefined}
+              onChoose={chooseMark}
+            />
           )}
         </>
       )}

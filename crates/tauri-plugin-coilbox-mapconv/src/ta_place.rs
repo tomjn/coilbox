@@ -11,6 +11,7 @@ use coilbox_tdf::{Document, Node};
 use serde::Serialize;
 
 use crate::ta_fit::Fitted;
+use crate::ta_marks::{Art, Arts, Mark};
 
 /// Pixels of a side of a height, feature, metal or type map cell.
 const CELL: usize = 16;
@@ -49,6 +50,16 @@ pub struct FeatureDef {
     pub category: String,
     /// The strength of a TA:K sacred stone, its `sacredsite`.
     pub sacred: Option<f64>,
+    /// The `.gaf` in `anims` that holds its pictures, without the ending.
+    pub filename: String,
+    /// The sequences there of its picture and of its shadow. Either may be
+    /// empty.
+    pub seqname: String,
+    pub seqnameshad: String,
+    /// Whether TA mixes the picture, or the shadow, half and half with the
+    /// ground.
+    pub animtrans: bool,
+    pub shadtrans: bool,
 }
 
 impl FeatureDef {
@@ -72,12 +83,22 @@ pub struct Point {
     pub z: f64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Spot {
     pub x: f64,
     pub z: f64,
     /// What an extractor on it takes each second.
     pub metal: f64,
+    /// The picture of each TA deposit the spot was made from, from its place.
+    pub marks: Vec<Mark>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Vent {
+    pub x: f64,
+    pub z: f64,
+    /// Its picture, where it has one.
+    pub marks: Vec<Mark>,
 }
 
 /// The `.ota`'s gravity, tides and wind, in the engine's units. A key it does
@@ -98,7 +119,11 @@ pub struct Places {
     pub starts: Vec<Point>,
     /// Empty where the ground is rich, as [`Places::metal_map`] has the metal.
     pub spots: Vec<Spot>,
-    pub vents: Vec<Point>,
+    pub vents: Vec<Vent>,
+    /// The pictures of deposits and vents that are not on a spot or a vent, from
+    /// the map's corner: those of rich ground, and those that reach onto the
+    /// map from just outside it.
+    pub ground_marks: Vec<Mark>,
     pub weather: Weather,
     /// The even metal map of rich ground, one byte a cell, north row first.
     pub metal_map: Option<Vec<u8>>,
@@ -250,16 +275,22 @@ fn define(found: &mut HashMap<String, FeatureDef>, bytes: &[u8]) {
             continue;
         };
         let value = |key| text(&keys, key).map_or(0, number);
+        let words = |key| text(&keys, key).unwrap_or_default().to_string();
         let side = |key| (value(key) as usize).clamp(1, MAX_FOOTPRINT);
         found.entry(name).or_insert_with(|| FeatureDef {
             metal: value("metal"),
             indestructible: value("indestructible") != 0,
             geothermal: value("geothermal") != 0,
             footprint: (side("footprintx"), side("footprintz")),
-            category: text(&keys, "category").unwrap_or_default().to_string(),
+            category: words("category"),
             sacred: text(&keys, "sacredsite")
                 .and_then(|value| value.parse::<f64>().ok())
                 .filter(|&value| value > 0.0 && value.is_finite()),
+            filename: words("filename"),
+            seqname: words("seqname"),
+            seqnameshad: words("seqnameshad"),
+            animtrans: value("animtrans") != 0,
+            shadtrans: value("shadtrans") != 0,
         });
     }
 }
@@ -378,9 +409,17 @@ impl Placed<'_> {
     }
 }
 
-/// A group of touching deposit cells: the best an extractor takes from it and
-/// the middle of the whole group, in TA's pixels.
-fn patches(cells: &BTreeMap<(usize, usize), u8>) -> Vec<((f64, f64), f64)> {
+/// Touching deposit cells, which make one spot.
+struct Patch {
+    /// The middle of them all, in TA's pixels.
+    middle: (f64, f64),
+    /// The best an extractor takes from them.
+    metal: f64,
+    /// Each cell's row and column, with its metal.
+    cells: BTreeMap<(usize, usize), u8>,
+}
+
+fn patches(cells: &BTreeMap<(usize, usize), u8>) -> Vec<Patch> {
     let mut left = cells.clone();
     let mut found = Vec::new();
     while let Some((first, byte)) = left.pop_first() {
@@ -415,13 +454,14 @@ fn patches(cells: &BTreeMap<(usize, usize), u8>) -> Vec<((f64, f64), f64)> {
             let high = values.iter().max().copied().unwrap_or(0);
             ((low + high + 1) * CELL) as f64 / 2.0
         };
-        found.push((
-            (
+        found.push(Patch {
+            middle: (
                 middle(group.keys().map(|&(_, x)| x).collect()),
                 middle(group.keys().map(|&(y, _)| y).collect()),
             ),
-            f64::from(best) * EXTRACTS,
-        ));
+            metal: f64::from(best) * EXTRACTS,
+            cells: group,
+        });
     }
     found
 }
@@ -430,6 +470,20 @@ fn place(fitted: &Fitted, (x, z): (f64, f64)) -> Option<Point> {
     Some(Point {
         x: fitted.across.place(x)?,
         z: fitted.down.place(z)?,
+    })
+}
+
+/// `art` on a feature whose middle is at `at` in TA's pixels, as a mark on the
+/// new map. `None` where no part of it is on the map.
+fn on_ground(art: &Art, at: (f64, f64), fitted: &Fitted) -> Option<Mark> {
+    let place = |at: f64, side: usize, axis: crate::ta_fit::Axis| {
+        let (at, half) = (at + axis.offset as f64, side as f64 / 2.0);
+        (at + half > 0.0 && at - half < axis.size as f64).then_some(at)
+    };
+    Some(Mark {
+        picture: art.name.clone(),
+        x: place(at.0 + art.middle.0, art.width, fitted.across)?,
+        z: place(at.1 + art.middle.1, art.height, fitted.down)?,
     })
 }
 
@@ -448,10 +502,16 @@ fn shown(map: &Map, fitted: &Fitted) -> impl Iterator<Item = usize> {
 }
 
 /// What `map` holds, moved to the new map `fitted`. `defs` is
-/// [`feature_defs`], and `ota` the map's `.ota` where it has one.
+/// [`feature_defs`], `arts` the pictures of its deposits and vents, and `ota`
+/// the map's `.ota` where it has one.
+///
+/// TA draws a feature half the ground's height further up the screen, which is
+/// its camera. The ground art is moved back by as much, so a mark is where the
+/// feature is.
 pub fn places(
     map: &Map,
     defs: &HashMap<String, FeatureDef>,
+    arts: &Arts,
     ota: Option<&Document>,
     fitted: &Fitted,
 ) -> Places {
@@ -476,6 +536,9 @@ pub fn places(
         .collect();
     // Keyed by row then column, so that groups come out north first.
     let mut deposits = BTreeMap::new();
+    // By the north west cell of each deposit with a picture, the picture's name
+    // and middle in TA's pixels.
+    let mut pictures = BTreeMap::new();
     let mut stones = Vec::new();
     for (at, feature) in map.features.iter().enumerate() {
         let Feature::Named(number) = *feature else {
@@ -489,10 +552,27 @@ pub fn places(
             x: at % map.width,
             y: at / map.width,
         };
+        let art = arts.get(&map.feature_names[usize::from(number)]);
+        let (x, z) = placed.middle();
         if def.geothermal {
-            match place(fitted, placed.middle()) {
-                Some(at) => out.vents.push(at),
-                None => out.dropped += 1,
+            match place(fitted, (x, z)) {
+                Some(at) => out.vents.push(Vent {
+                    x: at.x,
+                    z: at.z,
+                    marks: art
+                        .map(|art| Mark {
+                            picture: art.name.clone(),
+                            x: art.middle.0,
+                            z: art.middle.1,
+                        })
+                        .into_iter()
+                        .collect(),
+                }),
+                None => {
+                    out.dropped += 1;
+                    out.ground_marks
+                        .extend(art.and_then(|art| on_ground(art, (x, z), fitted)));
+                }
             }
         }
         if let Some(strength) = def.sacred {
@@ -501,6 +581,10 @@ pub fn places(
         if let Some(byte) = def.deposit() {
             for (x, y) in placed.cells(map) {
                 deposits.insert((y, x), byte);
+            }
+            // A vent's picture is already on the vent.
+            if let Some(art) = art.filter(|_| !def.geothermal) {
+                pictures.insert((placed.y, placed.x), (art, (x, z)));
             }
         }
     }
@@ -511,22 +595,48 @@ pub fn places(
         .or_else(|| header.and_then(|header| table(header, "schema 0")))
         .and_then(|schema| text(schema, "surfacemetal"))
         .map_or(0, number);
-    let mut spots = patches(&deposits);
-    // A stone gives its strength as metal a second, and TA:K's best, 2, is what
-    // TA's usual deposit gives.
-    spots.extend(stones);
+    let rich = surface >= RICH_GROUND;
     let mut kept = Vec::new();
-    for (middle, metal) in spots {
+    for patch in patches(&deposits) {
+        // A deposit's cells all touch, so the patch with its first one has them
+        // all.
+        let own = patch.cells.keys().filter_map(|cell| pictures.get(cell));
+        let Some(at) = place(fitted, patch.middle) else {
+            out.dropped += 1;
+            if !rich {
+                out.ground_marks
+                    .extend(own.filter_map(|&(art, at)| on_ground(art, at, fitted)));
+            }
+            continue;
+        };
+        let marks = own
+            .map(|(art, (x, z))| Mark {
+                picture: art.name.clone(),
+                x: x + art.middle.0 - patch.middle.0,
+                z: z + art.middle.1 - patch.middle.1,
+            })
+            .collect();
+        kept.push(Spot {
+            x: at.x,
+            z: at.z,
+            metal: patch.metal,
+            marks,
+        });
+    }
+    // A stone gives its strength as metal a second, and TA:K's best, 2, is what
+    // TA's usual deposit gives. It stands up, so it is no mark on the ground.
+    for (middle, metal) in stones {
         match place(fitted, middle) {
             Some(at) => kept.push(Spot {
                 x: at.x,
                 z: at.z,
                 metal,
+                marks: Vec::new(),
             }),
             None => out.dropped += 1,
         }
     }
-    if surface >= RICH_GROUND {
+    if rich {
         // TA's own metal, cell for cell: the ground's, and each deposit's over
         // it. Deposits are not copied into mirrored ground, as spots are not.
         let ground = surface.min(255) as u8;
@@ -547,6 +657,9 @@ pub fn places(
             }
         }
         out.metal_map = Some(bytes);
+        let own = pictures.values();
+        out.ground_marks
+            .extend(own.filter_map(|&(art, at)| on_ground(art, at, fitted)));
     } else {
         out.spots = kept;
     }
@@ -567,6 +680,7 @@ mod tests {
 
     use super::*;
     use crate::ta_fit::{fit, Fit};
+    use crate::ta_marks::tests::arts;
 
     const DEFS: &str = "
 [Metal]{footprintx=3;footprintz=3;metal=223;indestructible=1;}
@@ -576,6 +690,16 @@ mod tests {
 [Stone]{footprintx=2;footprintz=2;sacredsite=1.5;category=mana;}
 [Menhir]{footprintx=2;footprintz=2;category=mana;}
 ";
+
+    /// What the map holds, with no pictures.
+    fn places(
+        map: &Map,
+        defs: &HashMap<String, FeatureDef>,
+        ota: Option<&Document>,
+        fitted: &Fitted,
+    ) -> Places {
+        super::places(map, defs, &Arts::default(), ota, fitted)
+    }
 
     fn defs() -> HashMap<String, FeatureDef> {
         let mut found = HashMap::new();
@@ -692,7 +816,8 @@ mod tests {
             [Spot {
                 x: 176.0,
                 z: 336.0,
-                metal: 1.5
+                metal: 1.5,
+                marks: vec![],
             }]
         );
         let found = scenery(&map, &defs(), &whole(64, Fit::Pad));
@@ -752,10 +877,11 @@ mod tests {
             [Spot {
                 x: 184.0,
                 z: 344.0,
-                metal: 2.007
+                metal: 2.007,
+                marks: vec![],
             }]
         );
-        assert_eq!(found.vents, [Point { x: 664.0, z: 152.0 }]);
+        assert_eq!((found.vents[0].x, found.vents[0].z), (664.0, 152.0));
         assert_eq!((found.metal_map, found.type_map), (None, None));
     }
 
@@ -772,12 +898,14 @@ mod tests {
                 Spot {
                     x: 208.0,
                     z: 184.0,
-                    metal: 2.007
+                    metal: 2.007,
+                    marks: vec![],
                 },
                 Spot {
                     x: 504.0,
                     z: 664.0,
-                    metal: 0.54
+                    metal: 0.54,
+                    marks: vec![],
                 },
             ]
         );
@@ -801,13 +929,7 @@ mod tests {
             ]
         );
         assert_eq!((found.spots[0].x, found.spots[0].z), (360.0, 1560.0));
-        assert_eq!(
-            found.vents,
-            [Point {
-                x: 1560.0,
-                z: 1560.0
-            }]
-        );
+        assert_eq!((found.vents[0].x, found.vents[0].z), (1560.0, 1560.0));
         assert_eq!(found.dropped, 0);
 
         let crop = whole(160, Fit::Crop);
@@ -865,6 +987,67 @@ mod tests {
         let poor = header(&schema(0, "Network 1", 55, &[(1, 8, 8)]));
         let found = places(&map, &defs(), Some(&poor), &whole(160, Fit::Pad));
         assert_eq!((found.metal_map, found.spots.len()), (None, 1));
+    }
+
+    fn mark(picture: &str, x: f64, z: f64) -> Mark {
+        Mark {
+            picture: picture.to_string(),
+            x,
+            z,
+        }
+    }
+
+    #[test]
+    fn a_spot_keeps_the_picture_of_each_deposit_at_the_deposit() {
+        // Two deposits that touch, one alone, and a vent.
+        let at = [(10, 10, 0), (13, 11, 1), (30, 30, 0), (40, 8, 2)];
+        let map = map(64, &["METAL", "dot", "vent"], &at, &[]);
+        // TA puts pixel (2, 3) of each 10 by 8 picture on the middle of the
+        // feature's cells, so the picture's middle is 3 and 1 further on.
+        let arts = arts(&["metal", "dot", "vent"], (10, 8), (2, 3));
+        let found = super::places(&map, &defs(), &arts, None, &whole(64, Fit::Pad));
+        // The joined spot is at 192, 184. The deposits are at 184, 184 and at
+        // 216, 184.
+        assert_eq!((found.spots[0].x, found.spots[0].z), (192.0, 184.0));
+        assert_eq!(
+            found.spots[0].marks,
+            [mark("metal", -5.0, 1.0), mark("dot", 27.0, 1.0)]
+        );
+        assert_eq!(found.spots[1].marks, [mark("metal", 3.0, 1.0)]);
+        assert_eq!(found.vents[0].marks, [mark("vent", 3.0, 1.0)]);
+        assert_eq!(found.ground_marks, []);
+    }
+
+    #[test]
+    fn the_deposits_of_rich_ground_are_marks_on_the_map() {
+        // Padded by 256 pixels on every side.
+        let map = map(160, &["metal"], &[(80, 80, 0)], &[]);
+        let arts = arts(&["metal"], (10, 8), (2, 3));
+        let ota = header(&schema(0, "Network 1", 255, &[(1, 8, 8)]));
+        let found = super::places(&map, &defs(), &arts, Some(&ota), &whole(160, Fit::Pad));
+        assert_eq!(found.spots, []);
+        assert_eq!(found.ground_marks, [mark("metal", 1563.0, 1561.0)]);
+    }
+
+    #[test]
+    fn a_picture_that_reaches_onto_the_map_is_kept_without_its_spot() {
+        // Crop takes 240 pixels off the west. These deposits are 8 west of the
+        // edge and well off it, and the vent is 8 west of it too.
+        let at = [(13, 80, 0), (5, 80, 0), (13, 60, 1)];
+        let map = map(160, &["metal", "vent"], &at, &[]);
+        let arts = arts(&["metal", "vent"], (40, 40), (20, 20));
+        let crop = whole(160, Fit::Crop);
+        let found = super::places(&map, &defs(), &arts, None, &crop);
+        assert_eq!((found.spots.len(), found.vents.len()), (0, 0));
+        assert_eq!(found.dropped, 3);
+        let down = crop.down.offset as f64;
+        assert_eq!(
+            found.ground_marks,
+            [
+                mark("vent", -8.0, 984.0 + down),
+                mark("metal", -8.0, 1304.0 + down)
+            ]
+        );
     }
 
     fn scene() -> HashMap<String, FeatureDef> {

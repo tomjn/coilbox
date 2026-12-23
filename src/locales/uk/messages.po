@@ -994,6 +994,11 @@ msgstr "{0, plural, one {# пара точок розташована ближч
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr "{0, plural, one {# частковий файл} few {# часткові файли} many {# часткових файлів} other {# часткового файлу}}"
 
+#. placeholder {0}: made.unreadMarks
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# picture of a metal spot or vent couldn't be read and was left out.} other {# pictures of metal spots and vents couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: countPieces(model.root)
 #: src/content/pages/components/UnitModelPanel.tsx
 #, fuzzy
@@ -1676,6 +1681,11 @@ msgstr ""
 #, fuzzy
 msgid "{0} per minute"
 msgstr "{0} за хвилину"
+
+#. placeholder {0}: marks.length
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "{0} pictures"
+msgstr ""
 
 #. placeholder {0}: gamesText || mapsText
 #: src/packs/pages/components/ImportPackForm.tsx
@@ -10000,6 +10010,10 @@ msgstr "Мапа з такою назвою уже встановлена. Ру�
 #, fuzzy
 msgid "A mark is one order, in its player's colour."
 msgstr "Позначка – це один наказ у кольорі свого гравця."
+
+#: src/mapconv/problems.ts
+msgid "A mark on the ground uses the picture {picture}, which the project does not have."
+msgstr ""
 
 #: src/multiplayer/MatchFoundPanel.tsx
 #, fuzzy
@@ -33701,6 +33715,10 @@ msgstr "Позначити з’єднувач як точку кріпленн�
 msgid "Mark as current"
 msgstr "Позначити як поточний"
 
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "Mark on the ground"
+msgstr ""
+
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Mark unwatched"
@@ -38302,6 +38320,7 @@ msgstr "немає"
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx

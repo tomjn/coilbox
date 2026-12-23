@@ -105,6 +105,8 @@ The panel lists every spot. Metal sets the amount of the selected spot, and of t
 
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
+Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project, which a map imported from Total Annihilation brings with it. A project with no pictures does not show the list. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-texture.png`, so your own file does not change.
+
 Under Write the spots as:
 
 - Metal map image draws the spots into the metal map the compile uses, `coilbox-metal.png`. It turns on when you place the first spot. Your own metal map is not changed.
@@ -124,7 +126,7 @@ Import features brings in placements from other tools: a PyMapConv feature map w
 
 Add your own makes a feature from an `.s3o` model of your own. The map carries the model, and the picker lists it under This map.
 
-Vent mark is a small picture Compile stamps onto the ground texture under each geothermal vent, so the vent has a mark on the ground.
+Vent mark is a small picture Compile stamps onto the ground texture under each geothermal vent, so the vent has a mark on the ground. A vent on a map imported from Total Annihilation has its own picture, and that one is used in place of Vent mark. Mark on the ground changes it for the selected vent.
 
 Write the features decides how the features reach the game:
 

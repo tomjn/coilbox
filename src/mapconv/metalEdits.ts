@@ -14,9 +14,9 @@
  * not put back. Pure arithmetic, so it tests without a scene.
  */
 
-import type { MapPoint, MetalSpot } from "./mapDoc";
+import type { MapPoint, Mark, MetalSpot } from "./mapDoc";
 import { EXTRACTS_METAL, METAL_CELL } from "./metalSpots";
-import { mirrored, type Symmetry } from "./symmetry";
+import { mirrored, mirroredMarks, type Symmetry } from "./symmetry";
 
 /** How far apart, in elmos, two positions can be and still be the same place. */
 const SAME_PLACE = 0.5;
@@ -91,6 +91,17 @@ function copiesOf(at: MapPoint, rule: MirrorRule): MapPoint[] {
     : [];
 }
 
+/** The copies of `spot`, each with its amount and with its marks mirrored. */
+function spotCopies(spot: MetalSpot, rule: MirrorRule): MetalSpot[] {
+  const { symmetry, worldWidth: w, worldHeight: h } = rule;
+  const marks = mirroredMarks(spot, symmetry, w, h);
+  return copiesOf(spot, rule).map((place, i) => ({
+    ...place,
+    metal: spot.metal,
+    ...(marks[i] && { marks: marks[i] }),
+  }));
+}
+
 /**
  * The spot standing at each of `at`'s copy positions, in the order `mirrored`
  * lists them, or null where none stands. A spot answers for one position only,
@@ -113,18 +124,25 @@ function copiesAt(
 
 /**
  * Add a spot at `at`, with a copy of it wherever the symmetry puts one. A copy
- * lands only where no spot already stands. The new spot is the one selected.
+ * lands only where no spot already stands. The new spot is the one selected. It
+ * and its copies get `marks`.
  */
 export function placeSpot(
   spots: MetalSpot[],
   at: MapPoint,
   metal: number,
   rule: MirrorRule,
+  marks?: Mark[],
 ): SpotEdit {
-  const placed: MetalSpot = { x: at.x, z: at.z, metal };
+  const placed: MetalSpot = {
+    x: at.x,
+    z: at.z,
+    metal,
+    ...(marks && { marks }),
+  };
   const next = [...spots, placed];
-  for (const place of copiesOf(at, rule)) {
-    if (!next.some((s) => near(s, place))) next.push({ ...place, metal });
+  for (const copy of spotCopies(placed, rule)) {
+    if (!next.some((s) => near(s, copy))) next.push(copy);
   }
   return { spots: next, selected: spots.length };
 }
@@ -133,7 +151,7 @@ export function placeSpot(
  * Move the spot at `index` to `to`, held on the map, and its copies to where the
  * symmetry now puts them, each keeping its own amount. When the spot has
  * copies in one place and not the other, because it moved onto or off an axis,
- * its old copies go and it gets the new ones, with its own amount.
+ * its old copies go and it gets the new ones, with its own amount and marks.
  */
 export function moveSpot(
   spots: MetalSpot[],
@@ -157,7 +175,7 @@ export function moveSpot(
     });
   } else {
     for (const at of found) if (at !== null) next[at] = null;
-    for (const place of copies) extra.push({ ...place, metal: old.metal });
+    extra.push(...spotCopies(moved, rule));
   }
   const kept = next.filter((s): s is MetalSpot => s !== null);
   const result = [
@@ -189,6 +207,40 @@ export function setMetal(
   metal: number,
 ): MetalSpot[] {
   return spots.map((s, i) => (i === index ? { ...s, metal } : s));
+}
+
+/** `list` with `marks` on the spot or vent at `index` in place of its own. */
+export function withMarks<T extends { marks?: Mark[] }>(
+  list: T[],
+  index: number,
+  marks: Mark[] | undefined,
+): T[] {
+  return list.map((item, i) => {
+    if (i !== index) return item;
+    const next = { ...item, marks };
+    if (!marks) delete next.marks;
+    return next;
+  });
+}
+
+/** Whether the two lists have the same amounts at the same places. Marks do not
+ *  count, because a layout file has none. */
+export function sameMetal(a: MetalSpot[], b: MetalSpot[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every(
+      (s, i) => s.x === b[i].x && s.z === b[i].z && s.metal === b[i].metal,
+    )
+  );
+}
+
+/** `found`, spots with no marks, each with those of the spot of `spots` that is
+ *  at the same place. */
+export function keepMarks(found: MetalSpot[], spots: MetalSpot[]): MetalSpot[] {
+  return found.map((s) => {
+    const marks = spots.find((old) => near(old, s))?.marks;
+    return marks ? { ...s, marks } : s;
+  });
 }
 
 /** The middle amount, or the mean of the two in the middle. Zero for no spots. */

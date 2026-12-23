@@ -1,6 +1,6 @@
 /**
- * The vent mark on the Compile page's 3D view (issue #6087): the picture
- * Compile will stamp on the texture, drawn where each geothermal vent is.
+ * The marks on the Compile page's 3D view: the pictures Compile will stamp on
+ * the texture at metal spots and geothermal vents (issues #6087 and #6497).
  *
  * Each patch is cut from the terrain's own grid, the same corners split into
  * the same triangles and lifted by the same relief as `heatmapLayer.ts` lifts
@@ -17,7 +17,7 @@ import type { MapPoint } from "../../mapDoc";
 /** What the patches are drawn under, so they can be found as one thing. */
 export const VENT_MARK_ROOT_NAME = "map-vent-marks";
 
-/** The picked picture, as `mc_read_vent_mark` answers it. */
+/** A mark's picture, as `mc_read_vent_mark` answers it. */
 export interface VentPicture {
   /** The picture's own size: the ground it covers, in elmos. */
   width: number;
@@ -29,10 +29,15 @@ export interface VentPicture {
   rgba: Uint8Array;
 }
 
+/** A picture and where its middle goes, in elmos. */
+export interface PlacedPicture extends MapPoint {
+  picture: VentPicture;
+}
+
 export interface VentMarkLayer {
-  /** Draw the picture at each of `vents`, replacing what was drawn before. A
-   *  null picture draws nothing. */
-  draw: (picture: VentPicture | null, vents: readonly MapPoint[]) => void;
+  /** Draw each picture, a later one over an earlier one, replacing what was
+   *  drawn before. */
+  draw: (marks: readonly PlacedPicture[]) => void;
   dispose: () => void;
 }
 
@@ -78,7 +83,7 @@ export function createVentMarkLayer({
   const columns = grid?.widthSegments ?? 1;
   const rows = grid?.heightSegments ?? 1;
 
-  const material = new THREE.ShaderMaterial({
+  const base = new THREE.ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     uniforms: {
@@ -97,25 +102,51 @@ export function createVentMarkLayer({
     polygonOffsetUnits: -1,
   });
 
-  let texture: THREE.DataTexture | null = null;
+  // One of each for each picture drawn.
+  let textures: THREE.DataTexture[] = [];
+  let materials: THREE.ShaderMaterial[] = [];
   const clear = () => {
     for (const patch of root.children) (patch as THREE.Mesh).geometry.dispose();
     root.clear();
-    texture?.dispose();
-    texture = null;
+    for (const texture of textures) texture.dispose();
+    for (const material of materials) material.dispose();
+    textures = [];
+    materials = [];
   };
 
-  /** The terrain's cells under a picture centred on `vent`, or null when it is
+  const materialOf = (picture: VentPicture) => {
+    const texture = new THREE.DataTexture(
+      picture.rgba,
+      picture.columns,
+      picture.rows,
+      THREE.RGBAFormat,
+      THREE.UnsignedByteType,
+    );
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.magFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+    texture.needsUpdate = true;
+    const material = base.clone();
+    // The terrain owns this one, so it is shared and not copied.
+    material.uniforms.relief.value = base.uniforms.relief.value;
+    material.uniforms.mark.value = texture;
+    textures.push(texture);
+    materials.push(material);
+    return material;
+  };
+
+  /** The terrain's cells under a picture centred on `at`, or null when it is
    *  off the map. */
-  const patch = (picture: VentPicture, vent: MapPoint) => {
+  const patch = (picture: VentPicture, at: MapPoint) => {
     // The corner Compile stamps from.
-    const left = Math.round(vent.x - picture.width / 2);
-    const top = Math.round(vent.z - picture.height / 2);
+    const left = Math.round(at.x - picture.width / 2);
+    const top = Math.round(at.z - picture.height / 2);
     const span = (from: number, size: number, world: number, cells: number) => {
-      const at = (n: number) => Math.min(cells, Math.max(0, n));
+      const held = (n: number) => Math.min(cells, Math.max(0, n));
       return [
-        at(Math.floor((from / world) * cells)),
-        at(Math.ceil(((from + size) / world) * cells)),
+        held(Math.floor((from / world) * cells)),
+        held(Math.ceil(((from + size) / world) * cells)),
       ];
     };
     const [west, east] = span(left, picture.width, worldWidth, columns);
@@ -164,43 +195,33 @@ export function createVentMarkLayer({
   };
 
   return {
-    draw: (picture, vents) => {
+    draw: (marks) => {
       clear();
-      const show =
-        !!picture && vents.length > 0 && worldWidth > 0 && worldHeight > 0;
+      const show = marks.length > 0 && worldWidth > 0 && worldHeight > 0;
       // A map with no mark leaves the scene as it is.
       if (!show && !root.parent) return;
       handle.scene.add(root);
       if (show) {
-        texture = new THREE.DataTexture(
-          picture.rgba,
-          picture.columns,
-          picture.rows,
-          THREE.RGBAFormat,
-          THREE.UnsignedByteType,
-        );
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.magFilter = THREE.LinearFilter;
-        texture.minFilter = THREE.LinearMipmapLinearFilter;
-        texture.generateMipmaps = true;
-        texture.needsUpdate = true;
-        material.uniforms.mark.value = texture;
-        for (const vent of vents) {
-          const geometry = patch(picture, vent);
-          if (!geometry) continue;
+        const made = new Map<VentPicture, THREE.ShaderMaterial>();
+        marks.forEach(({ picture, x, z }, i) => {
+          const geometry = patch(picture, { x, z });
+          if (!geometry) return;
+          const material = made.get(picture) ?? materialOf(picture);
+          made.set(picture, material);
           const mesh = new THREE.Mesh(geometry, material);
-          mesh.renderOrder = 1;
+          // From 1 up to 2, in the order Compile stamps them.
+          mesh.renderOrder = 1 + i / marks.length;
           // Its bounds are the flat grid's, not the lifted one's.
           mesh.frustumCulled = false;
           followRelief(mesh, material, terrain);
           root.add(mesh);
-        }
+        });
       }
       handle.render();
     },
     dispose: () => {
       clear();
-      material.dispose();
+      base.dispose();
       root.removeFromParent();
     },
   };

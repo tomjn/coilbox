@@ -3,7 +3,10 @@ import {
   emptyMapDoc,
   featuresOutput,
   type MapDoc,
+  marksOf,
+  missingMarkPictures,
   parseMapDoc,
+  placedMarks,
   serializeMapDoc,
 } from "./mapDoc";
 
@@ -141,5 +144,74 @@ describe("featuresOutput", () => {
     expect(featuresOutput({ ...placed, outputs: { features: true } })).toBe(
       "none",
     );
+  });
+});
+
+describe("marks", () => {
+  const doc = (more: object) => {
+    const read = parseMapDoc(JSON.stringify(more));
+    if ("error" in read) throw new Error(read.error);
+    return read.doc;
+  };
+
+  it("names the mark that is wrong", () => {
+    const error = (more: object) => parseMapDoc(JSON.stringify(more));
+    const spot = { x: 1, z: 1, metal: 1 };
+    expect(
+      error({ metalSpots: [{ ...spot, marks: [{ x: 1, z: 1 }] }] }),
+    ).toEqual({ error: "metalSpots[0].marks[0].picture must be text" });
+    expect(
+      error({ features: [{ name: "GeoVent", x: 1, z: 1, rot: 0, marks: 3 }] }),
+    ).toEqual({ error: "features[0].marks must be a list" });
+    expect(error({ markPictures: { ore: 1 } })).toEqual({
+      error: "markPictures.ore must be text",
+    });
+    expect(error({ groundMarks: [{ picture: "ore", x: 1 }] })).toEqual({
+      error: "groundMarks[0].z must be a number",
+    });
+  });
+
+  it("leaves out a picture the document does not have, and says so", () => {
+    const at = { x: 10, z: 20, metal: 1 };
+    const made = doc({
+      metalSpots: [
+        {
+          ...at,
+          marks: [
+            { picture: "ore", x: 1, z: 2 },
+            { picture: "constructor", x: 0, z: 0 },
+          ],
+        },
+      ],
+      markPictures: { ore: "marks/ore.png" },
+    });
+    expect(placedMarks(made)).toEqual([
+      { picture: "marks/ore.png", x: 11, z: 22 },
+    ]);
+    expect(missingMarkPictures(made)).toEqual(["constructor"]);
+    expect(marksOf(made, "constructor")).toBeUndefined();
+    expect(marksOf(made, "ore")).toEqual([{ picture: "ore", x: 0, z: 0 }]);
+  });
+
+  it("are drawn from north to south, and a vent over a spot beside it", () => {
+    const mark = (picture: string) => [{ picture, x: 0, z: 0 }];
+    const made = doc({
+      metalSpots: [
+        { x: 9, z: 50, metal: 1, marks: mark("a") },
+        { x: 5, z: 20, metal: 1, marks: mark("b") },
+        { x: 3, z: 20, metal: 1, marks: mark("a") },
+      ],
+      features: [
+        { name: "geovent", x: 1, z: 20, rot: 0, marks: mark("b") },
+        { name: "rock", x: 1, z: 1, rot: 0, marks: mark("b") },
+      ],
+      markPictures: { a: "a.png", b: "b.png" },
+    });
+    expect(placedMarks(made).map((m) => [m.x, m.z])).toEqual([
+      [3, 20],
+      [5, 20],
+      [1, 20],
+      [9, 50],
+    ]);
   });
 });

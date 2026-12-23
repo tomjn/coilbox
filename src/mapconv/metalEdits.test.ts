@@ -6,14 +6,17 @@ import {
   deleteSpot,
   docSpots,
   evenOut,
+  keepMarks,
   type MirrorRule,
   medianMetal,
   moveSpot,
   nearestStart,
   nudgeFor,
   placeSpot,
+  sameMetal,
   setMetal,
   snapToCell,
+  withMarks,
 } from "./metalEdits";
 import { findSpots } from "./metalSpots";
 
@@ -273,5 +276,81 @@ describe("nudgeFor", () => {
     expect(nudgeFor("ArrowUp")).toEqual({ x: 0, z: -16 });
     expect(nudgeFor("ArrowDown")).toEqual({ x: 0, z: 16 });
     expect(nudgeFor("a")).toBeNull();
+  });
+});
+
+describe("a spot's marks", () => {
+  const left = { picture: "a", x: -30, z: 4 };
+  const right = { picture: "b", x: 20, z: 0 };
+  const joined = { ...spot(200, 300), marks: [left, right] };
+  const mirroredMarks = [
+    { ...left, x: 30 },
+    { ...right, x: -20 },
+  ];
+
+  it("go with it when it moves, and its copy keeps its own", () => {
+    const own = [{ picture: "c", x: 1, z: 1 }];
+    const copy = { ...spot(824, 300), marks: own };
+    const { spots } = moveSpot(
+      [joined, copy],
+      0,
+      { x: 260, z: 320 },
+      EAST_WEST,
+    );
+    expect(spots).toEqual([
+      { ...joined, x: 260, z: 320 },
+      { ...copy, x: 764, z: 320 },
+    ]);
+  });
+
+  it("are mirrored on the copy it gets as it leaves the axis", () => {
+    const onAxis = { ...joined, x: 512 };
+    const { spots } = moveSpot([onAxis], 0, { x: 200, z: 300 }, EAST_WEST);
+    expect(spots[1]).toEqual({ ...spot(824, 300), marks: mirroredMarks });
+  });
+
+  it("are given to a new spot and mirrored on its copies", () => {
+    const { spots } = placeSpot([], { x: 200, z: 300 }, 2, EAST_WEST, [
+      left,
+      right,
+    ]);
+    expect(spots).toEqual([
+      joined,
+      { ...spot(824, 300), marks: mirroredMarks },
+    ]);
+    // A quarter turn takes west to north.
+    const turned = placeSpot([], { x: 200, z: 300 }, 2, QUARTER, [left]);
+    expect(turned.spots[1].marks).toEqual([{ picture: "a", x: -4, z: -30 }]);
+  });
+
+  it("can be replaced and taken away on one spot", () => {
+    const spots = [joined, joined];
+    const [first, second] = withMarks(spots, 1, [right]);
+    expect(first).toBe(joined);
+    expect(second.marks).toEqual([right]);
+    expect("marks" in withMarks(spots, 0, undefined)[0]).toBe(false);
+  });
+});
+
+describe("spots from a layout file", () => {
+  const marks = [{ picture: "ore", x: 1, z: 2 }];
+
+  it("are the same as marked spots with the same places and amounts", () => {
+    const placed = [{ ...spot(10, 20), marks }, spot(30, 40)];
+    expect(sameMetal([spot(10, 20), spot(30, 40)], placed)).toBe(true);
+    for (const other of [
+      [spot(10, 20)],
+      [spot(11, 20), spot(30, 40)],
+      [spot(10, 21), spot(30, 40)],
+      [spot(10, 20, 3), spot(30, 40)],
+    ])
+      expect(sameMetal(other, placed)).toBe(false);
+  });
+
+  it("take the marks of the spot at the same place, and no other", () => {
+    const placed = [spot(30, 40), { ...spot(10, 20), marks }];
+    expect(
+      keepMarks([spot(10, 20, 5), spot(30, 40), spot(9, 9)], placed),
+    ).toEqual([{ ...spot(10, 20, 5), marks }, spot(30, 40), spot(9, 9)]);
   });
 });

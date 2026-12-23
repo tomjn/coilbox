@@ -4,7 +4,7 @@
 use std::sync::Mutex;
 use std::thread;
 
-use coilbox_ta::{Archive, Game, Ground, Install, Map, Palette, Picture, Section};
+use coilbox_ta::{Archive, Gaf, Game, Ground, Install, Map, Palette, Picture, Section};
 
 fn install(variable: &str) -> Option<Install> {
     let Some(root) = std::env::var_os(variable) else {
@@ -71,6 +71,18 @@ fn check_ota(_: &str, bytes: Vec<u8>) -> Result<(), String> {
         .map_err(|error| format!("{error:?}"))
 }
 
+/// Decodes every frame of every sequence.
+fn check_gaf(_: &str, bytes: Vec<u8>) -> Result<(), String> {
+    let gaf = Gaf::read(bytes).map_err(|error| error.to_string())?;
+    for sequence in gaf.sequences() {
+        for number in 0..sequence.frames {
+            gaf.frame(sequence, number)
+                .map_err(|error| format!("{} {number}: {error}", sequence.name))?;
+        }
+    }
+    Ok(())
+}
+
 #[test]
 #[ignore = "needs COILBOX_TA_INSTALL set to a Total Annihilation folder"]
 fn reads_a_total_annihilation_install() {
@@ -97,7 +109,8 @@ fn reads_a_total_annihilation_install() {
                 .map_err(|error| error.to_string())
         });
         otas += check_all(archive, ".ota", check_ota);
-        eprintln!("{name}: {in_archive} maps, {sections} sections");
+        let gafs = check_all(archive, ".gaf", check_gaf);
+        eprintln!("{name}: {in_archive} maps, {sections} sections, {gafs} animation files");
         if name.eq_ignore_ascii_case("worlds.hpi") {
             assert_eq!(sections, 689);
         }

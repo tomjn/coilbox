@@ -105,7 +105,7 @@ import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { type CompileDraft, useCompileDraft } from "../drafts";
-import { geoVents } from "../featureEdits";
+import { plainVents } from "../featureEdits";
 import {
   defaultGroundDetail,
   type GroundDetail,
@@ -122,7 +122,9 @@ import {
   type MapDoc,
   type MapPoint,
   type MetalSpot,
+  marksOf,
   metalImageOutput,
+  placedMarks,
 } from "../mapDoc";
 import {
   defaultMapinfoDraft,
@@ -440,6 +442,7 @@ export default function CompilePage() {
   // the project's own layout file offers.
   const [selectedSpot, setSelectedSpot] = useState<number | null>(null);
   const [amount, setAmount] = useState(DEFAULT_METAL_AMOUNT);
+  const [newMark, setNewMark] = useState<string | null>(null);
   const [askedForAmount, setAskedForAmount] = useState(0);
   const [layout, setLayout] = useState<{
     spots: MetalSpot[];
@@ -659,6 +662,7 @@ export default function CompilePage() {
       ...MIP_KEYS.map((k) => opts[k]),
       opts.maintexture,
       ventMark?.picture,
+      ...new Set(ventMark?.marks.map((m) => `${docFolder}/${m.picture}`)),
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
@@ -708,13 +712,17 @@ export default function CompilePage() {
     };
   }
 
-  /** The vent mark Compile stamps on a copy of the texture, when a picture is
-   *  picked and the project has a vent to mark. */
+  /** The marks Compile stamps on a copy of the texture, when the project has
+   *  any: the picked vent mark at each vent with none of its own, and those the
+   *  spots and vents carry. */
   function ventStamp() {
-    const picture = mapDoc.doc.ventMark;
-    const vents = geoVents(mapDoc.doc.features).map(({ x, z }) => ({ x, z }));
-    if (!picture || !docFolder || vents.length === 0) return undefined;
-    return { folder: docFolder, picture, vents };
+    const picture = mapDoc.doc.ventMark || undefined;
+    const vents = picture
+      ? plainVents(mapDoc.doc.features).map(({ x, z }) => ({ x, z }))
+      : [];
+    const marks = placedMarks(mapDoc.doc);
+    if (!docFolder || vents.length + marks.length === 0) return undefined;
+    return { folder: docFolder, picture, vents, marks };
   }
 
   /** Compiles the map. Resolves to null when it failed. */
@@ -1765,7 +1773,13 @@ export default function CompilePage() {
     amount: Number.isFinite(typedAmount) ? typedAmount : null,
     onSelect: setSelectedSpot,
     onPlace: (at) => {
-      const edit = placeSpot(savedSpots, at, typedAmount, mirrorRule);
+      const edit = placeSpot(
+        savedSpots,
+        at,
+        typedAmount,
+        mirrorRule,
+        marksOf(mapDoc.doc, newMark),
+      );
       changeSpots(edit.spots, edit.selected);
     },
     onMove: (index, to) => {
@@ -2272,6 +2286,9 @@ export default function CompilePage() {
           layoutError: layout.error,
           layoutKept: layoutFile?.kept ?? null,
           authorSpots: layoutFile?.spots ?? [],
+          folder: docFolder,
+          newMark,
+          setNewMark,
           focusOn: focusOnSpot,
         }}
       >

@@ -1,4 +1,4 @@
-import type { TaImported } from "./bindings";
+import type { TaImported, TaMark } from "./bindings";
 import { GEO_VENT } from "./featureEdits";
 import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
 import { emptyTerrainRow, type MapinfoDraft } from "./mapinfoForm";
@@ -200,18 +200,30 @@ function water({ colour, lava, damage }: NonNullable<TaImported["water"]>) {
   return info;
 }
 
-/** The metal spots, vents and `scenery` of an imported map, or null when it has
+/** `item` without its list of marks where that is empty. */
+function marked<T extends { marks: TaMark[] }>({ marks, ...item }: T) {
+  return { ...item, ...(marks.length > 0 && { marks }) };
+}
+
+/** The metal spots, vents, marks and `scenery` of an imported map, or null when it has
  *  none of them. */
 export function taMapDoc(
   made: TaImported,
   scenery: readonly MapFeature[] = [],
 ): MapDoc | null {
   const features = [
-    ...made.vents.map((at) => ({ ...at, name: GEO_VENT, rot: 0 })),
+    ...made.vents.map((at) => ({ ...marked(at), name: GEO_VENT, rot: 0 })),
     ...scenery,
   ];
-  if (made.spots.length === 0 && features.length === 0) return null;
-  return { ...emptyMapDoc(), metalSpots: made.spots, features };
+  const { spots, groundMarks, markPictures } = made;
+  if (spots.length + features.length + groundMarks.length === 0) return null;
+  return {
+    ...emptyMapDoc(),
+    metalSpots: spots.map(marked),
+    features,
+    ...(Object.keys(markPictures).length > 0 && { markPictures }),
+    ...(groundMarks.length > 0 && { groundMarks }),
+  };
 }
 
 /** What the map's own files say, as the map info starts with it. */

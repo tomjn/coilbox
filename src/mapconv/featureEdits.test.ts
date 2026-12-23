@@ -13,6 +13,7 @@ import {
   normalRot,
   nudgeFor,
   placeFeature,
+  plainVents,
   randomRot,
   setAngle,
   turnFeatures,
@@ -513,5 +514,29 @@ describe("withGeoVent", () => {
   it("keeps a game's own vent", () => {
     const own = [type("geovent")];
     expect(withGeoVent(own).map((t) => t.name)).toEqual(["geovent"]);
+  });
+});
+
+describe("a vent's marks", () => {
+  const eastWest = rule("eastWest");
+  const marks = [{ picture: "a", x: 15, z: 3 }];
+
+  it("are mirrored on the copy, and stay as it turns and moves", () => {
+    const placed = placeFeature(
+      [],
+      { name: "GeoVent", at: { x: 100, z: 200 }, rot: 0, marks },
+      eastWest,
+    );
+    const turned = [{ picture: "a", x: -15, z: 3 }];
+    expect(placed.features.map((f) => f.marks)).toEqual([marks, turned]);
+    const moved = moveFeatures(placed.features, [0], { x: 10, z: 0 }, eastWest);
+    const spun = turnFeatures(moved.features, [0], 90, eastWest);
+    expect(spun.features.map((f) => f.marks)).toEqual([marks, turned]);
+  });
+
+  it("take the place of the document's vent mark", () => {
+    const vent = { name: "geovent", x: 1, z: 1, rot: 0 };
+    const rock = { ...vent, name: "rock" };
+    expect(plainVents([vent, { ...vent, marks }, rock])).toEqual([vent]);
   });
 });
