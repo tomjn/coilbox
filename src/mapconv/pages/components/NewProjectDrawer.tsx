@@ -272,6 +272,16 @@ export function NewProjectDrawer({
           level: "info",
         });
       }
+      if (made.unreadMarks > 0) {
+        void notify({
+          title: plural(made.unreadMarks, {
+            one: "# picture of a metal spot or vent couldn't be read and was left out.",
+            other:
+              "# pictures of metal spots and vents couldn't be read and were left out.",
+          }),
+          level: "info",
+        });
+      }
       // This goes into the map's own files, so it stays in English.
       const based = made.kingdoms
         ? "Based on a TA: Kingdoms map."

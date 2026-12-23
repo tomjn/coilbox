@@ -304,14 +304,16 @@ export const mcCompile = defineCommand<
       cells: [number, number][];
     };
     /**
-     * The mark for the placed geothermal vents. With it, `coilbox-texture.png`,
-     * a copy of the texture with `picture` stamped at each of `vents`, is
-     * written into `folder` and compiled in place of `opts.maintexture`.
+     * The marks on the ground. With any, `coilbox-texture.png`, a copy of the
+     * texture with `picture` stamped at each of `vents` and each of `marks`
+     * stamped in order, is written into `folder` and compiled in place of
+     * `opts.maintexture`. A mark's picture is a path inside `folder`.
      */
     ventMark?: {
       folder: string;
-      picture: string;
+      picture?: string;
       vents: { x: number; z: number }[];
+      marks: { picture: string; x: number; z: number }[];
     };
     /**
      * With it, a `.raw` or larger heightmap is written as `coilbox-height.png`
@@ -325,10 +327,11 @@ export const mcCompile = defineCommand<
   { smfPath: string; outSuffix: string }
 >("coilbox-mapconv", "mc_compile");
 
-/** The vent picture as the 3D view draws it, white pixels clear. `rgba` is
- *  base64 of premultiplied pixels, the top row first. */
+/** The vent picture as the 3D view draws it, white pixels clear. With `folder`,
+ *  the picture of a mark at `path` in that project, where white is a colour.
+ *  `rgba` is base64 of premultiplied pixels, the top row first. */
 export const mcReadVentMark = defineCommand<
-  { path: string },
+  { path: string; folder?: string },
   {
     /** The picture's own size: the ground it covers, in elmos. */
     width: number;
@@ -748,6 +751,12 @@ export interface TaPoint {
   z: number;
 }
 
+/** A picture TA draws on the ground, placed from its spot or vent, or from the
+ *  map's corner. */
+export interface TaMark extends TaPoint {
+  picture: string;
+}
+
 /** A map made from a Total Annihilation or TA: Kingdoms one. */
 export interface TaImported {
   /** Whether it is a TA: Kingdoms map. */
@@ -768,8 +777,14 @@ export interface TaImported {
   /** In team order. */
   starts: TaPoint[];
   /** `metal` is what an extractor on the spot takes each second. */
-  spots: (TaPoint & { metal: number })[];
-  vents: TaPoint[];
+  spots: (TaPoint & { metal: number; marks: TaMark[] })[];
+  vents: (TaPoint & { marks: TaMark[] })[];
+  /** The marks that are on no spot or vent. */
+  groundMarks: TaMark[];
+  /** The path in the project of each picture the marks name. */
+  markPictures: Record<string, string>;
+  /** Kinds of deposit and vent whose picture could not be read. */
+  unreadMarks: number;
   /** Null where the map's `.ota` does not say. */
   gravity: number | null;
   tidalStrength: number | null;

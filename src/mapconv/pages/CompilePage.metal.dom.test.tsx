@@ -32,7 +32,8 @@ const m = vi.hoisted(() => ({
   grid: null as null | { bytes: Uint8Array; width: number; height: number },
   editing: null as null | {
     active: boolean;
-    spots: { x: number; z: number; metal: number }[];
+    spots: { x: number; z: number; metal: number; marks?: object[] }[];
+    onSelect: (index: number | null) => void;
     selected: number | null;
     amount: number | null;
     onPlace: (at: { x: number; z: number }) => void;
@@ -77,6 +78,13 @@ vi.mock("../bindings", () => ({
   mcReadMapDoc: async () => ({ text: m.docText }),
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: m.layout }),
+  mcReadVentMark: async () => {
+    throw new Error("not in this test");
+  },
+}));
+vi.mock("../imageCache", () => ({
+  getImageInfo: async () => ({ width: 1, height: 1, thumb: "" }),
+  invalidateImage: () => {},
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -574,5 +582,58 @@ describe("writing the spots as the metal map", () => {
       (await screen.findAllByText(/Max metal is too low for it/)).length,
     ).toBeGreaterThan(0);
     expect(m.compile).not.toHaveBeenCalled();
+  });
+});
+
+describe("a spot's mark on the ground", () => {
+  const ore = (x: number) => ({ picture: "ore", x, z: 0 });
+  const doc = {
+    metalSpots: [
+      { x: 160, z: 320, metal: 3, marks: [ore(-20), ore(20)] },
+      { x: 16, z: 16, metal: 1 },
+    ],
+    markPictures: { ore: "marks/ore.png", crater: "marks/crater.png" },
+  };
+  const choice = () =>
+    panel().getByRole("combobox", { name: "Mark on the ground" });
+  const choose = async (name: string) => {
+    fireEvent.keyDown(choice(), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("option", { name }));
+  };
+
+  it("is not offered to a project with no pictures", async () => {
+    await setup({ doc: { metalSpots: doc.metalSpots } });
+    chooseMetal();
+    expect(
+      panel().queryByRole("combobox", { name: "Mark on the ground" }),
+    ).toBeNull();
+  });
+
+  it("is chosen for the selected spot, and undone", async () => {
+    await setup({ doc });
+    chooseMetal();
+    act(() => m.editing?.onSelect(0));
+    expect(choice().textContent).toContain("2 pictures");
+    await choose("crater");
+    expect(m.editing?.spots[0].marks).toEqual([
+      { picture: "crater", x: 0, z: 0 },
+    ]);
+    expect(choice().textContent).toContain("crater");
+    await choose("None");
+    expect(m.editing?.spots[0].marks).toBeUndefined();
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    expect(m.editing?.spots[0].marks).toEqual([ore(-20), ore(20)]);
+  });
+
+  it("is given to a new spot once chosen, and to none before", async () => {
+    await setup({ doc });
+    chooseMetal();
+    act(() => m.editing?.onPlace({ x: 256, z: 512 }));
+    expect(m.editing?.spots[2].marks).toBeUndefined();
+    act(() => m.editing?.onSelect(null));
+    await choose("ore");
+    act(() => m.editing?.onPlace({ x: 512, z: 512 }));
+    expect(m.editing?.spots[3].marks).toEqual([ore(0)]);
   });
 });

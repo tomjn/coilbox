@@ -7,12 +7,13 @@
 
 import type { MirrorKeep } from "./bindings";
 import { sideNames } from "./boxEdits";
-import type { MapDoc, MapPoint, StartBox } from "./mapDoc";
+import type { MapDoc, MapPoint, Mark, StartBox } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import {
   copyFolds,
   mirrored,
   mirroredFeature,
+  mirroredMarks,
   type Symmetry,
 } from "./symmetry";
 
@@ -157,17 +158,30 @@ function mirroredBoxes(boxes: StartBox[], rule: KeepRule): StartBox[] {
  *  that changes nothing. */
 export function mirrorDoc(doc: MapDoc, rule: KeepRule): MapDoc {
   const { symmetry, worldWidth: w, worldHeight: h } = rule;
+  const copy = <T extends MapPoint & { marks?: Mark[] }>(
+    item: T,
+    places: MapPoint[],
+  ): T[] => {
+    const marks = mirroredMarks(item, symmetry, w, h);
+    return places.map((place, i) => ({
+      ...item,
+      ...place,
+      ...(marks[i] && { marks: marks[i] }),
+    }));
+  };
   const next: MapDoc = {
     ...doc,
     metalSpots: mirroredList(doc.metalSpots, rule, (spot) =>
-      mirrored(spot, symmetry, w, h).map((p) => ({ ...spot, ...p })),
+      copy(spot, mirrored(spot, symmetry, w, h)),
     ),
     features: mirroredList(doc.features, rule, (feature) =>
-      mirroredFeature(feature, symmetry, w, h).map((copy) => ({
-        ...feature,
-        ...copy,
-      })),
+      copy(feature, mirroredFeature(feature, symmetry, w, h)),
     ),
+    ...(doc.groundMarks && {
+      groundMarks: mirroredList(doc.groundMarks, rule, (mark) =>
+        mirrored(mark, symmetry, w, h).map((place) => ({ ...mark, ...place })),
+      ),
+    }),
     startBoxes: mirroredBoxes(doc.startBoxes, rule),
   };
   return JSON.stringify(next) === JSON.stringify(doc) ? doc : next;

@@ -14,6 +14,7 @@ import {
   placeSpot,
   setMetal,
   snapToCell,
+  withMarks,
 } from "./metalEdits";
 import { findSpots } from "./metalSpots";
 
@@ -273,5 +274,58 @@ describe("nudgeFor", () => {
     expect(nudgeFor("ArrowUp")).toEqual({ x: 0, z: -16 });
     expect(nudgeFor("ArrowDown")).toEqual({ x: 0, z: 16 });
     expect(nudgeFor("a")).toBeNull();
+  });
+});
+
+describe("a spot's marks", () => {
+  const left = { picture: "a", x: -30, z: 4 };
+  const right = { picture: "b", x: 20, z: 0 };
+  const joined = { ...spot(200, 300), marks: [left, right] };
+  const mirroredMarks = [
+    { ...left, x: 30 },
+    { ...right, x: -20 },
+  ];
+
+  it("go with it when it moves, and its copy keeps its own", () => {
+    const own = [{ picture: "c", x: 1, z: 1 }];
+    const copy = { ...spot(824, 300), marks: own };
+    const { spots } = moveSpot(
+      [joined, copy],
+      0,
+      { x: 260, z: 320 },
+      EAST_WEST,
+    );
+    expect(spots).toEqual([
+      { ...joined, x: 260, z: 320 },
+      { ...copy, x: 764, z: 320 },
+    ]);
+  });
+
+  it("are mirrored on the copy it gets as it leaves the axis", () => {
+    const onAxis = { ...joined, x: 512 };
+    const { spots } = moveSpot([onAxis], 0, { x: 200, z: 300 }, EAST_WEST);
+    expect(spots[1]).toEqual({ ...spot(824, 300), marks: mirroredMarks });
+  });
+
+  it("are given to a new spot and mirrored on its copies", () => {
+    const { spots } = placeSpot([], { x: 200, z: 300 }, 2, EAST_WEST, [
+      left,
+      right,
+    ]);
+    expect(spots).toEqual([
+      joined,
+      { ...spot(824, 300), marks: mirroredMarks },
+    ]);
+    // A quarter turn takes west to north.
+    const turned = placeSpot([], { x: 200, z: 300 }, 2, QUARTER, [left]);
+    expect(turned.spots[1].marks).toEqual([{ picture: "a", x: -4, z: -30 }]);
+  });
+
+  it("can be replaced and taken away on one spot", () => {
+    const spots = [joined, joined];
+    const [first, second] = withMarks(spots, 1, [right]);
+    expect(first).toBe(joined);
+    expect(second.marks).toEqual([right]);
+    expect("marks" in withMarks(spots, 0, undefined)[0]).toBe(false);
   });
 });

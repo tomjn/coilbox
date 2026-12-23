@@ -994,6 +994,11 @@ msgstr "{0, plural, one {# ζεύγος σημείων βρίσκεται πιο
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr "{0, plural, one {# ημιτελές αρχείο} other {# ημιτελή αρχεία}}"
 
+#. placeholder {0}: made.unreadMarks
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# picture of a metal spot or vent couldn't be read and was left out.} other {# pictures of metal spots and vents couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: countPieces(model.root)
 #: src/content/pages/components/UnitModelPanel.tsx
 #, fuzzy
@@ -1676,6 +1681,11 @@ msgstr ""
 #, fuzzy
 msgid "{0} per minute"
 msgstr "{0} ανά λεπτό"
+
+#. placeholder {0}: marks.length
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "{0} pictures"
+msgstr ""
 
 #. placeholder {0}: gamesText || mapsText
 #: src/packs/pages/components/ImportPackForm.tsx
@@ -10001,6 +10011,10 @@ msgstr "Ένας χάρτης με αυτό το όνομα είναι ήδη ε
 #, fuzzy
 msgid "A mark is one order, in its player's colour."
 msgstr "Κάθε σημάδι είναι μία εντολή, στο χρώμα του παίκτη της."
+
+#: src/mapconv/problems.ts
+msgid "A mark on the ground uses the picture {picture}, which the project does not have."
+msgstr ""
 
 #: src/multiplayer/MatchFoundPanel.tsx
 #, fuzzy
@@ -33708,6 +33722,10 @@ msgstr "Σήμανση συνδέσμου ως σημείου στήριξης"
 msgid "Mark as current"
 msgstr "Ορισμός ως τρέχουσα έκδοση"
 
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "Mark on the ground"
+msgstr ""
+
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Mark unwatched"
@@ -38310,6 +38328,7 @@ msgstr "κανένα"
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx

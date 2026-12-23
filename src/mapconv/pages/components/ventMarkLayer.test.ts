@@ -54,7 +54,7 @@ describe("the vent mark patches", () => {
       worldWidth: 1024,
       worldHeight: 1024,
     });
-    layer.draw(picture, [{ x: 300, z: 700 }]);
+    layer.draw([{ picture, x: 300, z: 700 }]);
     const [patch] = patches(handle);
     const cut = triangles(patch.geometry);
     const terrain = new Set(triangles(geometry));
@@ -70,7 +70,7 @@ describe("the vent mark patches", () => {
       worldWidth: 1024,
       worldHeight: 1024,
     });
-    layer.draw(picture, [{ x: 300, z: 700 }]);
+    layer.draw([{ picture, x: 300, z: 700 }]);
     const { geometry } = patches(handle)[0];
     const markUv = geometry.getAttribute("markUv");
     // The patch's first corner is at 128, 640 and the picture's at 250, 670.
@@ -78,21 +78,46 @@ describe("the vent mark patches", () => {
     expect(markUv.getY(0)).toBeCloseTo((640 - 670) / 60);
   });
 
-  it("leave out a vent off the map and go when there is no picture", () => {
+  it("leave out a vent off the map and go when there are no marks", () => {
     const { handle } = scene();
     const layer = createVentMarkLayer({
       handle,
       worldWidth: 1024,
       worldHeight: 1024,
     });
-    layer.draw(picture, [
-      { x: 0, z: 0 },
-      { x: 5000, z: 20 },
+    layer.draw([
+      { picture, x: 0, z: 0 },
+      { picture, x: 5000, z: 20 },
     ]);
     expect(patches(handle)).toHaveLength(1);
-    layer.draw(null, [{ x: 0, z: 0 }]);
+    layer.draw([]);
     expect(patches(handle)).toHaveLength(0);
     layer.dispose();
     expect(handle.scene.getObjectByName(VENT_MARK_ROOT_NAME)).toBeUndefined();
+  });
+
+  it("show each picture on its own marks, a later one on top", () => {
+    const { handle } = scene();
+    const layer = createVentMarkLayer({
+      handle,
+      worldWidth: 1024,
+      worldHeight: 1024,
+    });
+    const other = { ...picture, rgba: new Uint8Array(100 * 60 * 4).fill(9) };
+    layer.draw([
+      { picture, x: 300, z: 700 },
+      { picture: other, x: 310, z: 700 },
+      { picture, x: 600, z: 700 },
+    ]);
+    const drawn = patches(handle);
+    const data = drawn.map(
+      (mesh) =>
+        (mesh.material as THREE.ShaderMaterial).uniforms.mark.value.image.data,
+    );
+    expect(data).toEqual([picture.rgba, other.rgba, picture.rgba]);
+    expect(drawn[0].material).toBe(drawn[2].material);
+    const order = drawn.map((mesh) => mesh.renderOrder);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(new Set(order).size).toBe(3);
   });
 });

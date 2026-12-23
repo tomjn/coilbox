@@ -1741,4 +1741,154 @@ mod tests {
         );
         assert_eq!(wrong, 0);
     }
+
+    /// Imports maps of a real install and stamps their marks as Compile does.
+    /// The stamped textures go in `COILBOX_TA_IMPORT_OUT`, with a sheet for each
+    /// map: a place of the import on the left, and on the right the same place
+    /// as TA shows it, from its own art and pictures.
+    #[test]
+    #[ignore = "needs COILBOX_TA_INSTALL, a Total Annihilation folder"]
+    fn stamps_the_marks_of_real_maps() {
+        const SIDE: u32 = 144;
+        const ZOOM: u32 = 3;
+        let game = PathBuf::from(std::env::var("COILBOX_TA_INSTALL").unwrap());
+        let out = std::env::var("COILBOX_TA_IMPORT_OUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| temp_dir("stamped"));
+        let install = open(&game).unwrap();
+        let files = Files {
+            install: &install,
+            mission: None,
+        };
+        let palette = install.read("palettes/palette.pal").unwrap().unwrap();
+        let palette = Palette::read(&palette).unwrap();
+        for stem in ["lava highground", "exp1cc08"] {
+            let path = format!("maps/{stem}.tnt");
+            if files.read(&path).unwrap().is_none() {
+                println!("{stem}: not in this install");
+                continue;
+            }
+            let made = import(&out, stem, &game, &path, None, Fit::Pad, &|_| {}).unwrap();
+            let marks = in_order(&made.spots, &made.vents, &made.ground_marks);
+            let author = std::fs::read(&made.texture).unwrap();
+            let wanted = serde_json::from_value(serde_json::json!({
+                "folder": made.folder,
+                "vents": [],
+                "marks": marks
+                    .iter()
+                    .map(|mark| serde_json::json!({
+                        "picture": made.mark_pictures[&mark.picture],
+                        "x": mark.x,
+                        "z": mark.z,
+                    }))
+                    .collect::<Vec<_>>(),
+            }))
+            .unwrap();
+            let opts = serde_json::from_value(serde_json::json!({
+                "maintexture": made.texture,
+                "outSuffix": "m",
+            }))
+            .unwrap();
+            crate::vent_mark::apply(opts, Some(wanted), &made.folder).unwrap();
+            assert_eq!(author, std::fs::read(&made.texture).unwrap());
+            let stamped = made.folder.join(crate::vent_mark::WRITTEN_FILE);
+            let stamped = image::open(stamped).unwrap().into_rgb8();
+
+            let mut map = Map::read(&read(&files, &path).unwrap()).unwrap();
+            let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
+            let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
+            // The same picture from TA's frames, on the import's own ground.
+            let mut expected = image::open(&made.texture).unwrap().into_rgb8();
+            let drawn = as_ta_draws(&files, &map, &fitted);
+            draw(&mut expected, &palette, &drawn);
+            assert_eq!(differ(&stamped, &expected), 0, "{stem}");
+
+            // TA's screen: the art as painted, and each feature half the
+            // ground's height further up.
+            let shift = |x: f64, z: f64| {
+                let x = (x - f64::from(made.offset_x)) as usize / 16;
+                let z = (z - f64::from(made.offset_z)) as usize / 16;
+                i64::from(map.heights[z * map.width + x]) / 2
+            };
+            let owners: Vec<(f64, f64, &str)> = made
+                .spots
+                .iter()
+                .map(|spot| (spot.x, spot.z, &spot.marks))
+                .chain(made.vents.iter().map(|vent| (vent.x, vent.z, &vent.marks)))
+                .filter_map(|(x, z, marks)| Some((x, z, marks.first()?.picture.as_str())))
+                .collect();
+            let lifted: Vec<Drawn> = drawn
+                .into_iter()
+                .map(|(left, top, frame, half)| {
+                    let x = (left + i64::from(frame.anchor.0)) as f64;
+                    let z = (top + i64::from(frame.anchor.1)) as f64;
+                    (left, top - shift(x, z), frame, half)
+                })
+                .collect();
+            let mut shown = std::collections::BTreeMap::new();
+            // A crop at the map's north edge would not be of the same place.
+            let clear = |at: &&(f64, f64, &str)| at.1 > 200.0;
+            for &(x, z, picture) in owners.iter().filter(clear).chain(&owners) {
+                shown.entry(picture).or_insert((x, z, shift(x, z)));
+            }
+            map.heights.fill(0);
+            let reader = |path: &str| files.read(path);
+            let mut ground = CorrectedGround::new(&map, &reader, GroundOptions::default()).unwrap();
+            let mut pixels = vec![0; width * height * 3];
+            ground.rows(0..height, &mut pixels).unwrap();
+            let painted = image::RgbImage::from_raw(width as u32, height as u32, pixels).unwrap();
+            let mut screen = image::RgbImage::from_fn(stamped.width(), stamped.height(), |x, y| {
+                let (x, y) = (
+                    fitted.across.pixel(x as usize),
+                    fitted.down.pixel(y as usize),
+                );
+                *painted.get_pixel(x as u32, y as u32)
+            });
+            draw(&mut screen, &palette, &lifted);
+
+            let crop = |of: &image::RgbImage, x: f64, z: f64| {
+                let at = |at: f64, size: u32| {
+                    (at - f64::from(SIDE / 2)).clamp(0.0, f64::from(size - SIDE)) as u32
+                };
+                let (left, top) = (at(x, of.width()), at(z, of.height()));
+                let part = image::imageops::crop_imm(of, left, top, SIDE, SIDE).to_image();
+                image::imageops::resize(
+                    &part,
+                    SIDE * ZOOM,
+                    SIDE * ZOOM,
+                    image::imageops::FilterType::Nearest,
+                )
+            };
+            let across = 2;
+            let cell = SIDE * ZOOM + 8;
+            let count = shown.len() as u32;
+            let mut sheet = image::RgbImage::from_pixel(
+                (cell * 2 + 24) * across,
+                cell * count.div_ceil(across),
+                image::Rgb([255; 3]),
+            );
+            for (i, (picture, (x, z, up))) in shown.into_iter().enumerate() {
+                let i = i as u32;
+                let (left, top) = ((i % across) * (cell * 2 + 24), i / across * cell);
+                println!(
+                    "{stem} row {} pair {}: {picture} at {x}, {z}",
+                    i / across,
+                    i % across
+                );
+                let ours = crop(&stamped, x, z);
+                let theirs = crop(&screen, x, z - up as f64);
+                image::imageops::replace(&mut sheet, &ours, left.into(), top.into());
+                image::imageops::replace(&mut sheet, &theirs, (left + cell).into(), top.into());
+            }
+            sheet.save(out.join(format!("{stem}-spots.png"))).unwrap();
+            let joined = made.spots.iter().filter(|spot| spot.marks.len() > 1);
+            println!(
+                "{stem}: {} spots, {} of them joined, {} vents, {} pictures",
+                made.spots.len(),
+                joined.count(),
+                made.vents.len(),
+                made.mark_pictures.len()
+            );
+        }
+    }
 }

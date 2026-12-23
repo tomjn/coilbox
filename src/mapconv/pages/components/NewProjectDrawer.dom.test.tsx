@@ -98,8 +98,11 @@ const imported = vi.fn(async (_args: unknown) => ({
   height: 8,
   description: "Weak tides.",
   starts: [] as { x: number; z: number }[],
-  spots: [] as { x: number; z: number; metal: number }[],
-  vents: [] as { x: number; z: number }[],
+  spots: [] as { x: number; z: number; metal: number; marks: object[] }[],
+  vents: [] as { x: number; z: number; marks: object[] }[],
+  groundMarks: [],
+  markPictures: {},
+  unreadMarks: 0,
   gravity: null as number | null,
   tidalStrength: null,
   minWind: null,
@@ -543,8 +546,11 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     height: 8,
     description: "",
     starts: [{ x: 100, z: 20 }],
-    spots: [{ x: 184, z: 344, metal: 2.007 }],
+    spots: [{ x: 184, z: 344, metal: 2.007, marks: [] }],
     vents: [],
+    groundMarks: [],
+    markPictures: {},
+    unreadMarks: 0,
     gravity: 112,
     tidalStrength: null,
     minWind: null,
@@ -580,6 +586,13 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     });
     expect(notified).toHaveBeenCalledTimes(1);
     expect(notified.mock.calls[0][0].title).toMatch(/^2 /);
+  });
+
+  it("says how many pictures of spots and vents could not be read", async () => {
+    imported.mockResolvedValueOnce({ ...places, dropped: 0, unreadMarks: 3 });
+    await make();
+    expect(notified).toHaveBeenCalledTimes(1);
+    expect(notified.mock.calls[0][0].title).toMatch(/^3 pictures/);
   });
 
   it("says nothing when nothing was left out", async () => {
@@ -671,7 +684,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     woods();
     imported.mockResolvedValueOnce({
       ...places,
-      vents: [{ x: 100, z: 100 }] as never[],
+      vents: [{ x: 100, z: 100, marks: [] }],
       dropped: 0,
     });
     const onCreated = await make();

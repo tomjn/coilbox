@@ -12,7 +12,12 @@ import { plural, t } from "@lingui/core/macro";
 import { buildMapReport } from "@/content/mapCompatReport";
 import { formatList } from "@/lib/format";
 import type { Inspection } from "./bindings";
-import type { MapDoc, MapPoint, MetalSpot } from "./mapDoc";
+import {
+  type MapDoc,
+  type MapPoint,
+  type MetalSpot,
+  missingMarkPictures,
+} from "./mapDoc";
 import type { UnfitReason, UnfitSpot } from "./metalImage";
 import type { CutOff, Heights } from "./playability";
 
@@ -350,6 +355,13 @@ function placeProblems(inputs: ProblemInputs): Problem[] {
         other: "# features are outside the map.",
       }),
       where: { tool: "features", at: strays[0] },
+    });
+  }
+  for (const picture of missingMarkPictures(doc)) {
+    out.push({
+      level: "warning",
+      text: t`A mark on the ground uses the picture ${picture}, which the project does not have.`,
+      where: { tool: "metal" },
     });
   }
   return out;

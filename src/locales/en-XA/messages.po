@@ -836,6 +836,11 @@ msgstr ""
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr ""
 
+#. placeholder {0}: made.unreadMarks
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# picture of a metal spot or vent couldn't be read and was left out.} other {# pictures of metal spots and vents couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: countPieces(model.root)
 #: src/content/pages/components/UnitModelPanel.tsx
 msgid "{0, plural, one {# piece} other {# pieces}}"
@@ -1427,6 +1432,11 @@ msgstr ""
 #. placeholder {0}: formatRate(value)
 #: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "{0} per minute"
+msgstr ""
+
+#. placeholder {0}: marks.length
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "{0} pictures"
 msgstr ""
 
 #. placeholder {0}: gamesText || mapsText
@@ -8237,6 +8247,10 @@ msgstr ""
 
 #: src/content/pages/components/ReplayMapRail.tsx
 msgid "A mark is one order, in its player's colour."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "A mark on the ground uses the picture {picture}, which the project does not have."
 msgstr ""
 
 #: src/multiplayer/MatchFoundPanel.tsx
@@ -28024,6 +28038,10 @@ msgstr ""
 msgid "Mark as current"
 msgstr ""
 
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "Mark on the ground"
+msgstr ""
+
 #: src/content/pages/ReplaysPage.tsx
 msgid "Mark unwatched"
 msgstr ""
@@ -31846,6 +31864,7 @@ msgstr ""
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
