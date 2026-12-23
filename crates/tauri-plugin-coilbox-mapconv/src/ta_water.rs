@@ -64,6 +64,8 @@ return {
 /// The water of an imported map.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Water {
+    /// The average colour of the art under water.
+    pub colour: [u8; 3],
     /// What the engine's surface has to add, at full strength.
     pub tint: [f32; 3],
     /// The engine's `baseColor`, the light on the floor. It can be above 1.
@@ -191,20 +193,6 @@ impl Sea {
         }
     }
 
-    /// The average colour of the floor as it is lit, before the tint, from 0 to 255.
-    pub fn lit_floor(&self) -> [f32; 3] {
-        let Paint { cover, tint, .. } = self.paint;
-        [0, 1, 2].map(|channel| {
-            let floor = (self.mean(channel) - cover * tint[channel]) / (1.0 - cover);
-            floor.clamp(0.0, 255.0)
-        })
-    }
-
-    /// The light deep under water, where 1 is that of level ground.
-    pub fn deep_light(&self) -> [f32; 3] {
-        self.paint.light
-    }
-
     /// The light on the floor at `depth`, where 1 is that of level ground.
     fn light(&self, channel: usize, depth: f32) -> f32 {
         1.0 + (self.paint.light[channel] - 1.0) * (depth / LIGHT_DEPTH).min(1.0)
@@ -228,6 +216,7 @@ impl Sea {
     /// The water, or `None` for a map with nothing under the sea level.
     pub fn water(&self) -> Option<Water> {
         self.deep.then(|| Water {
+            colour: [0, 1, 2].map(|channel| self.mean(channel).round() as u8),
             tint: self.paint.tint,
             base: self.paint.light.map(|light| light / INTENSITY),
             alpha: (self.paint.cover - COVER_STEP) / COVER_STEP,

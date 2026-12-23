@@ -803,10 +803,12 @@ export interface TaImported {
   typemap: string | null;
   /**
    * The engine's water over the sea, which the art on its floor is painted for.
-   * `tint` is what the surface adds, from 0 to 255. `base` and `alpha` are the engine's `baseColor` and
+   * `colour` is the average of the art and `tint` what the surface adds, both
+   * from 0 to 255. `base` and `alpha` are the engine's `baseColor` and
    * `surfaceAlpha`, and go above 1. Null where nothing is under the sea level.
    */
   water: {
+    colour: [number, number, number];
     tint: [number, number, number];
     base: [number, number, number];
     alpha: number;
