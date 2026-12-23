@@ -10844,6 +10844,10 @@ msgstr "Over lege delen"
 msgid "About fetching download lists"
 msgstr ""
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "About fitting the map"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "About fixing UVs and normals"
@@ -21107,6 +21111,10 @@ msgstr "Karmozijn"
 msgid "Critical"
 msgstr "Kritiek"
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Crop makes the map smaller. Anything on the ground it cuts off is lost, such as a start position, metal or trees."
+msgstr ""
+
 #. placeholder {0}: map.crop[0]
 #. placeholder {1}: map.crop[1]
 #: src/mapconv/pages/components/TaImport.tsx
@@ -23628,6 +23636,10 @@ msgstr "Elke ingestelde bit laat het schild een wapen onderscheppen waarvan inte
 #, fuzzy
 msgid "Each set bit lets this weapon intercept a weapon whose targetable has the matching bit set."
 msgstr "Elke ingestelde bit laat dit wapen een wapen onderscheppen waarvan targetable de overeenkomende bit heeft."
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Each side of a Recoil map must be a multiple of 1024 pixels, or 2 map size units, so this map has to change size."
+msgstr ""
 
 #: src/multiplayer/battles/createLobby.ts
 #, fuzzy
@@ -41443,6 +41455,10 @@ msgstr "Verpakken"
 msgid "Packs this project into `!bset` lines for the game's numbered tweak slots. Paste each line into the target lobby's chat, in order, for a server that answers to `!bset` (a SPADS-based autohost)."
 msgstr "Verpakt dit project in `!bset`-regels voor de genummerde aanpassingsslots van het spel. Plak elke regel op volgorde in de chat van de doellobby, voor een server die op `!bset` reageert (een autohost op basis van SPADS)."
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Pad makes the map larger by mirroring the ground at its edges. Nothing is lost, but the map gains ground the original never had."
+msgstr ""
+
 #. placeholder {0}: map.pad[0]
 #. placeholder {1}: map.pad[1]
 #: src/mapconv/pages/components/TaImport.tsx
@@ -55466,6 +55482,10 @@ msgstr "Het land van deze kaart kon niet gebouwd worden. {landError}"
 #, fuzzy
 msgid "The land of this map could not be built. {terrainError}"
 msgstr "Het land van deze kaart kon niet gebouwd worden. {terrainError}"
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
+msgstr ""
 
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy

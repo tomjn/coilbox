@@ -47,7 +47,7 @@ Recoil uses 3D models, and most of the scenery in both games is flat pictures. C
 
 Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so coilbox converts them as they are. So are the walls, wrecks and stone units of TA: Kingdoms. All of this goes in the map, so any game shows it.
 
-1. If you want a game's features, choose the game in Features from under Trees and rocks. Pick the game the map is for, because the map will need that game to show its features.
+1. If you want a game's features, choose the game under Trees and rocks. Pick the game the map is for, because the map will need that game to show its features.
 2. Look at each kind, such as Trees, Shrubs or Rocks. The number beside it is how many the map has.
 3. Choose what replaces it: TA's own, Features, Grass or None. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
 4. To thin a kind out, lower its Share (%). At 50, about half of them stay.
@@ -56,7 +56,7 @@ Every kind starts as TA's own where there is one. Where there is none, foliage s
 
 The count beside Create project shows how many features and grass cells you will get. You need no game installed to keep Total Annihilation's own.
 
-<!-- Picture owed: the Trees and rocks part of the drawer for Coast to Coast with Beyond All Reason in Features from, at least one kind set to Features with its types listed, Foliage set to Grass if the map has any, and the feature and grass count beside Create project. Save as /screenshots/import-ta-map/03-trees-and-rocks.jpg -->
+<!-- Picture owed: the Trees and rocks part of the drawer for Coast to Coast with Beyond All Reason chosen under it, at least one kind set to Features with its types listed, Foliage set to Grass if the map has any, and the feature and grass count beside Create project. Save as /screenshots/import-ta-map/03-trees-and-rocks.jpg -->
 
 ## 4. Create the project
 

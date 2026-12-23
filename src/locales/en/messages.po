@@ -8949,6 +8949,10 @@ msgstr "About empty pieces"
 msgid "About fetching download lists"
 msgstr "About fetching download lists"
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "About fitting the map"
+msgstr "About fitting the map"
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "About fixing UVs and normals"
 msgstr "About fixing UVs and normals"
@@ -17526,6 +17530,10 @@ msgstr "Crimson"
 msgid "Critical"
 msgstr "Critical"
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Crop makes the map smaller. Anything on the ground it cuts off is lost, such as a start position, metal or trees."
+msgstr "Crop makes the map smaller. Anything on the ground it cuts off is lost, such as a start position, metal or trees."
+
 #. placeholder {0}: map.crop[0]
 #. placeholder {1}: map.crop[1]
 #: src/mapconv/pages/components/TaImport.tsx
@@ -19641,6 +19649,10 @@ msgstr "Each set bit lets the shield intercept a weapon whose interceptedByShiel
 #: src/content/unitFieldNotes.ts
 msgid "Each set bit lets this weapon intercept a weapon whose targetable has the matching bit set."
 msgstr "Each set bit lets this weapon intercept a weapon whose targetable has the matching bit set."
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Each side of a Recoil map must be a multiple of 1024 pixels, or 2 map size units, so this map has to change size."
+msgstr "Each side of a Recoil map must be a multiple of 1024 pixels, or 2 map size units, so this map has to change size."
 
 #: src/multiplayer/battles/createLobby.ts
 msgid "Each side takes between {min} and {max} players."
@@ -34440,6 +34452,10 @@ msgstr "Packing"
 msgid "Packs this project into `!bset` lines for the game's numbered tweak slots. Paste each line into the target lobby's chat, in order, for a server that answers to `!bset` (a SPADS-based autohost)."
 msgstr "Packs this project into `!bset` lines for the game's numbered tweak slots. Paste each line into the target lobby's chat, in order, for a server that answers to `!bset` (a SPADS-based autohost)."
 
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "Pad makes the map larger by mirroring the ground at its edges. Nothing is lost, but the map gains ground the original never had."
+msgstr "Pad makes the map larger by mirroring the ground at its edges. Nothing is lost, but the map gains ground the original never had."
+
 #. placeholder {0}: map.pad[0]
 #. placeholder {1}: map.pad[1]
 #: src/mapconv/pages/components/TaImport.tsx
@@ -46131,6 +46147,10 @@ msgstr "The land of this map could not be built. {landError}"
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "The land of this map could not be built. {terrainError}"
 msgstr "The land of this map could not be built. {terrainError}"
+
+#: src/mapconv/pages/components/TaImport.tsx
+msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
+msgstr "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
 
 #: src/content/pages/components/WatchWithRewindButton.tsx
 msgid "The last recording failed. Try again, then watch it with rewind?"
