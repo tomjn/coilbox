@@ -48,6 +48,7 @@ const light = {
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
+  fogStart: "0.8",
 };
 
 describe("taMapDoc", () => {
@@ -255,13 +256,27 @@ describe("taMapinfo", () => {
     });
   });
 
-  it("leaves the sky of a world it does not know to the engine", () => {
+  it("gives each kingdom of TA: Kingdoms a sky of its own", () => {
+    const skies = ["aramon", "taros", "veruna", "zhon"].map((planet) =>
+      skyOf({ kingdoms: true, planet }),
+    );
+    expect(new Set(skies.map((sky) => String(sky.skyColor))).size).toBe(4);
+    for (const sky of skies) {
+      expect(sky.skyColor && sky.fogColor && sky.cloudColor).toBeDefined();
+      expect(sky.fogStart).toBe(0.8);
+    }
+    // No blue sky over lava, whoever's land it is.
+    const water = { ...sea, lava: true };
+    expect(skyOf({ kingdoms: true, planet: "aramon", water })).toEqual(lavaSky);
+  });
+
+  it("gives a world it does not know the engine's sky with far fog", () => {
     const none = {
       skyColor: undefined,
       fogColor: undefined,
       cloudColor: undefined,
       cloudDensity: undefined,
-      fogStart: undefined,
+      fogStart: 0.8,
       fogEnd: undefined,
     };
     expect(skyOf({ planet: "Cheese" })).toEqual(none);

@@ -772,7 +772,8 @@ export interface TaImported {
   maxHeight: number;
   name: string | null;
   description: string | null;
-  /** The world the map is painted as, such as "Red Planet". */
+  /** The world the map is painted as, such as "Red Planet". For a TA: Kingdoms
+   *  map, its kingdom in lower case. */
   planet: string | null;
   /** The picture of the sky in the map's `maps/`, for a world that has one. */
   skyBox: string | null;

@@ -104,7 +104,7 @@ With Pad, the mirrored ground gets copies of trees and rocks. It does not get co
 - Past the edge of the map is black, as in Total Annihilation. Recoil draws its sky there, and some games draw a mirrored copy of the map. The import puts two more shader files in the `shaders` folder for this, and a `nomapedgewidget.txt` that asks those games to draw nothing. If you set Plane colour under Water, Recoil draws water over the black.
 - Lava keeps its painted art in the same way. The project also gets a lava settings file, so Beyond All Reason shows lava there and not its green acid. You can remove the file under Files on the Compile page.
 - Light comes from the west and shades the ground softly, because Total Annihilation painted sunlight and shadow into the art.
-- The sky, fog and clouds suit the map's world, such as amber cloud in a dark olive sky over lava and a black one over a moon. Core Prime gets a picture of black space with stars and a violet sun, which is `maps/space.dds` in the project. If coilbox does not know the world, the map has Recoil's own blue sky. That includes every TA: Kingdoms map without lava.
+- The sky, fog and clouds suit the map's world, such as amber cloud in a dark olive sky over lava and a black one over a moon. Core Prime gets a picture of black space with stars and a violet sun, which is `maps/space.dds` in the project. A TA: Kingdoms map gets the sky of its kingdom: Aramon, Taros, Veruna or Zhon. If it has lava, it gets the lava sky. If coilbox does not know the world, the map has Recoil's own blue sky. On every imported map the fog starts far away, so the ground keeps its colour when you see the whole map.
 
 ## What is lost
 
