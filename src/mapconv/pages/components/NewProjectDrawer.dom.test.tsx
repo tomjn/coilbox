@@ -563,6 +563,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
           groundDiffuseColor: "#595959",
           groundShadowDensity: "0.3",
           groundSpecularColor: "#000000",
+          fogStart: "0.8",
         },
       }),
     );

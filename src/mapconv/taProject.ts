@@ -55,7 +55,8 @@ type Sky = Partial<
 >;
 
 /**
- * The sky of each of TA's worlds, by the `.ota`'s `planet` in lower case. The
+ * The sky of each of TA's worlds, by the `.ota`'s `planet` in lower case, and of
+ * each of the kingdoms in TA: Kingdoms, by its name. The
  * engine mixes the fog colour into the sky, half of it overhead and most of it
  * at the horizon, so a dark sky needs dark fog. It also draws thick cloud up to
  * about three times as bright as `cloudColor`, so smoke is set darker than it
@@ -177,16 +178,58 @@ const SKIES: Record<string, Sky> = {
     cloudDensity: "0.4",
     fogStart: "0.6",
   },
+
+  // The demo of TA: Kingdoms has no picture of a sky. So these go by the art of
+  // each kingdom's ground, rocks and plants. Their fog starts further away than TA's,
+  // because at 0.6 the ends of a wide map were still pale from above.
+  // Green fields and grey stone.
+  aramon: {
+    skyColor: "#3a72b8",
+    fogColor: "#a6b6b0",
+    cloudColor: "#d4d9d8",
+    cloudDensity: "0.45",
+    fogStart: "0.8",
+  },
+  // Dry brown earth, dark red rock and black thorns.
+  taros: {
+    skyColor: "#3a1a14",
+    fogColor: "#6a4c3a",
+    cloudColor: "#6e4838",
+    cloudDensity: "0.55",
+    fogStart: "0.8",
+    sunColor: "#ffbe90",
+  },
+  // A dark teal sea, pale sand and mauve rock.
+  veruna: {
+    skyColor: "#1e6e98",
+    fogColor: "#a4bcc2",
+    cloudColor: "#dcdadb",
+    cloudDensity: "0.4",
+    fogStart: "0.8",
+  },
+  // Golden sand and olive grass.
+  zhon: {
+    skyColor: "#5a8a80",
+    fogColor: "#c6b48a",
+    cloudColor: "#d8ccac",
+    cloudDensity: "0.4",
+    fogStart: "0.8",
+    sunColor: "#ffe6b4",
+  },
 };
+
+/** The engine's sky, with fog too far away to hide the art's colours. */
+const UNKNOWN_SKY: Sky = { fogStart: "0.8" };
 
 /**
  * The sky of the map's world. Its name comes before the lava flag, because
- * Slate's maps set the flag for their white pools. A world with no entry gets
- * none, which leaves the engine's defaults.
+ * Slate's maps set the flag for their white pools. A kingdom is a people and not a
+ * kind of ground, so there the lava comes first.
  */
-function sky({ planet, water }: TaImported): Sky | undefined {
+function sky({ kingdoms, planet, water }: TaImported): Sky {
+  if (kingdoms && water?.lava) return SKIES.lava;
   const known = SKIES[planet?.toLowerCase() ?? ""];
-  return known ?? (water?.lava ? SKIES.lava : undefined);
+  return known ?? (water?.lava ? SKIES.lava : UNKNOWN_SKY);
 }
 
 const hex = (colour: number[]) =>
