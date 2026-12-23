@@ -898,12 +898,11 @@ impl Picture<'_> {
         // There and back again.
         let fold = |along: f32| {
             let along = (along / reach + 1.0).rem_euclid(4.0);
-            reach
-                * if along < 2.0 {
-                    along - 1.0
-                } else {
-                    3.0 - along
-                }
+            if along < 2.0 {
+                along - 1.0
+            } else {
+                3.0 - along
+            }
         };
         places
             .iter()
@@ -911,9 +910,15 @@ impl Picture<'_> {
                 let round = wide * east.atan2(-south);
                 let rise = tall * (up / tall).atan2(east.hypot(south) / wide);
                 let (sin, cos) = TURN.sin_cos();
+                let (x, y) = (
+                    fold(round * cos - rise * sin),
+                    fold(rise * cos + round * sin),
+                );
+                // The square drawn in to a disc, as its corners would reach what TA
+                // painted dark, and four of them meet.
                 [
-                    lit[0] + fold(round * cos - rise * sin),
-                    lit[1] - fold(rise * cos + round * sin),
+                    lit[0] + reach * x * (1.0 - y * y / 2.0).sqrt(),
+                    lit[1] - reach * y * (1.0 - x * x / 2.0).sqrt(),
                 ]
             })
             .collect()
