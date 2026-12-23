@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
 use coilbox_ta::{Feature, Files, Frame, Gaf, Game, Map, Palette};
+use coilbox_tdf::Document;
 
 use crate::ta_blend::Blend;
 use crate::ta_import::{map_paths, open, ota, pcx_palette, read, Paths};
@@ -281,6 +282,39 @@ fn drawn_for<'a>(defs: impl Iterator<Item = &'a FeatureDef>) -> Option<String> {
         .map(|(world, _)| world)
 }
 
+/// The world of the map with this `.ota`, or the kingdom in TA:K, in lower case.
+/// Eight of TA's own maps name none, and then the features `placed` say.
+fn named_or_drawn_for<'a>(
+    files: &Files,
+    ota: Option<&Document>,
+    defs: &HashMap<String, FeatureDef>,
+    placed: impl Iterator<Item = &'a String>,
+) -> Option<String> {
+    let key = match files.install.game() {
+        Game::TotalAnnihilation => "planet",
+        Game::Kingdoms => "kingdom",
+    };
+    ota.and_then(|ota| ota.lookup(&["GlobalHeader", key]).ok().flatten())
+        .map(|pair| pair.value.trim().to_ascii_lowercase())
+        .filter(|world| !world.is_empty())
+        .or_else(|| drawn_for(placed.filter_map(|name| defs.get(name))))
+}
+
+/// The world [`colours`] takes for `map`. Empty where nothing says.
+pub fn world(
+    files: &Files,
+    ota: Option<&Document>,
+    map: &Map,
+    defs: &HashMap<String, FeatureDef>,
+) -> String {
+    let names: Vec<String> = map
+        .feature_names
+        .iter()
+        .map(|name| name.to_ascii_lowercase())
+        .collect();
+    named_or_drawn_for(files, ota, defs, names.iter()).unwrap_or_default()
+}
+
 /// What one map uses.
 struct Uses {
     world: String,
@@ -302,19 +336,7 @@ fn uses(files: &Files, defs: &HashMap<String, FeatureDef>, path: &str) -> Result
             *placed.entry(name.to_ascii_lowercase()).or_default() += count;
         }
     }
-    let key = match files.install.game() {
-        Game::TotalAnnihilation => "planet",
-        Game::Kingdoms => "kingdom",
-    };
-    let named = ota(files, path)
-        .and_then(|ota| {
-            let pair = ota.lookup(&["GlobalHeader", key]).ok().flatten()?;
-            Some(pair.value.trim().to_ascii_lowercase())
-        })
-        .filter(|world| !world.is_empty());
-    // Eight of TA's own maps name no planet.
-    let world = named
-        .or_else(|| drawn_for(placed.keys().filter_map(|name| defs.get(name))))
+    let world = named_or_drawn_for(files, ota(files, path).as_ref(), defs, placed.keys())
         .unwrap_or_else(|| "unknown".to_string());
     Ok(Uses { world, placed })
 }

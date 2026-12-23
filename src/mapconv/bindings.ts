@@ -783,7 +783,7 @@ export interface TaImported {
   groundMarks: TaMark[];
   /** The path in the project of each picture the marks name. */
   markPictures: Record<string, string>;
-  /** Kinds of deposit and vent whose picture could not be read. */
+  /** Kinds of deposit, sacred stone and vent whose picture could not be read. */
   unreadMarks: number;
   /** The `models` asked for that could not be made. */
   unreadModels: string[];
