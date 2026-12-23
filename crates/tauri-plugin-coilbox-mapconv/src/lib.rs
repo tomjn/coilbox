@@ -37,6 +37,7 @@ pub mod ta_catalogue;
 mod ta_fit;
 mod ta_import;
 mod ta_marks;
+mod ta_models;
 mod ta_place;
 mod ta_water;
 mod vent_mark;
@@ -1975,7 +1976,8 @@ async fn mc_ta_scenery(
 /// `mc_import_ta_map` starts a map from one in a Total Annihilation or TA:
 /// Kingdoms folder (#6437, #6441): it makes `<parent>/<name>` and writes the
 /// map's corrected ground into it. `map` and `archive` are a map's `path` and
-/// `archive` as `mc_list_ta_maps` gave them.
+/// `archive` as `mc_list_ta_maps` gave them. `models` are the features to make
+/// of TA's own models, by their `own` in `mc_ta_scenery`.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_import_ta_map(
@@ -1985,6 +1987,7 @@ async fn mc_import_ta_map(
     map: String,
     archive: Option<String>,
     fit: ta_fit::Fit,
+    models: Vec<String>,
     on_progress: Channel<ta_import::Progress>,
 ) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&parent)) {
@@ -1998,6 +2001,7 @@ async fn mc_import_ta_map(
             &map,
             archive.as_deref(),
             fit,
+            &models,
             &|p| {
                 let _ = on_progress.send(p);
             },

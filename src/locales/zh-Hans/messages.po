@@ -921,6 +921,11 @@ msgstr "{0, plural, other {其中 # 个有录制轨道，也会一并删除，�
 msgid "{0, plural, one {# of them has a stored analysis, which is deleted too and frees another {analysisFreed}.} other {# of them have a stored analysis, which is deleted too and frees another {analysisFreed}.}}"
 msgstr "{0, plural, other {其中 # 个有已存储的分析，也会一并删除，再释放 {analysisFreed}。}}"
 
+#. placeholder {0}: made.unreadModels.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: counts.plain
 #. placeholder {0}: sum.options
 #: src/play/ChobbyPresetsView.tsx
@@ -13503,6 +13508,10 @@ msgstr "在 {version} 中更改了参数"
 msgid "Arm lift"
 msgstr "手臂抬起"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Arm wrecks"
+msgstr ""
+
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
 msgid "Armed at the start"
@@ -20140,6 +20149,10 @@ msgstr "正在复制 {name}…"
 #, fuzzy
 msgid "Copying the output over the game is not enough on its own: the engine tries <0>.3do</0> before <1>.s3o</1> for a unit whose <2>objectname</2> has no extension, so it keeps loading the old models while both are there. The original <3>.3do</3> files have to go, and any unit definition that spells <4>.3do</4> in its <5>objectname</5> has to lose it too."
 msgstr "仅将输出复制到游戏上还不够：对于 <2>objectname</2> 没有扩展名的单位，引擎会先尝试 <0>.3do</0> 再尝试 <1>.s3o</1>，因此两者都存在时它仍会加载旧模型。必须删除原始的 <3>.3do</3> 文件，并且所有在 <5>objectname</5> 中写有 <4>.3do</4> 的单位定义也要去掉它。"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Core wrecks"
+msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -28199,6 +28212,10 @@ msgstr "生命值告急"
 #, fuzzy
 msgid "health fraction"
 msgstr "生命值比例"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Heaps of wreckage"
+msgstr ""
 
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
@@ -52650,6 +52667,10 @@ msgstr "系统"
 
 #: src/notify/NotificationsSettings.tsx
 msgid "System permission"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "TA's own"
 msgstr ""
 
 #: src/content/pages/components/MatchStatsChart.tsx

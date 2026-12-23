@@ -21,6 +21,7 @@ use crate::mapinfo_write::FLAT_DETAIL;
 use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark};
+use crate::ta_models;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
 use crate::ta_water::{self, Sea, Water};
 
@@ -108,6 +109,9 @@ pub struct Imported {
     /// Kinds of deposit and vent with no mark, because their picture could not
     /// be read.
     pub unread_marks: usize,
+    /// The features asked for whose TA model could not be made, which the project
+    /// does not have.
+    pub unread_models: Vec<String>,
     #[serde(flatten)]
     pub weather: Weather,
     /// The metal map of ground that has metal all over, instead of spots.
@@ -453,7 +457,10 @@ fn thumbnail(summary: &MapSummary, palette: &Palette, cache: &Path) -> Option<St
 }
 
 /// Makes `<parent>/<name>` from the map at `map` in the game folder `folder`,
-/// or in its mission archive `archive`. Nothing is left behind if it fails.
+/// or in its mission archive `archive`. `models` names the features to make of
+/// TA's own models, as [`Stand::own`](ta_place::Stand::own) has them. Nothing is
+/// left behind if it fails.
+#[allow(clippy::too_many_arguments)]
 pub fn import(
     parent: &Path,
     name: &str,
@@ -461,6 +468,7 @@ pub fn import(
     map: &str,
     archive: Option<&str>,
     choice: Fit,
+    models: &[String],
     progress: &dyn Fn(Progress),
 ) -> Result<Imported, String> {
     let at = |stage, done| progress(Progress { stage, done });
@@ -485,7 +493,7 @@ pub fn import(
     let mut sea = Sea::new(read_map.sea_level.min(255), ota.as_ref());
     at(Stage::Read, 1.0);
 
-    let (texture, heightmap, metalmap, typemap, mark_pictures, folder) =
+    let (texture, heightmap, metalmap, typemap, mark_pictures, unread_models, folder) =
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
             write_texture(&texture, &mut ground, &fitted, &mut sea, &|done| {
@@ -505,9 +513,18 @@ pub fn import(
             let metalmap = cells("metalmap.png", places.metal_map.as_ref())?;
             let typemap = cells("typemap.png", places.type_map.as_ref())?;
             let mark_pictures = arts.write(folder)?;
+            let unread_models = ta_models::write(folder, &files, &read_map, &defs, models)?;
             at(Stage::Ground, 1.0);
             let folder = folder.to_path_buf();
-            Ok((texture, heightmap, metalmap, typemap, mark_pictures, folder))
+            Ok((
+                texture,
+                heightmap,
+                metalmap,
+                typemap,
+                mark_pictures,
+                unread_models,
+                folder,
+            ))
         })?;
 
     let (units_across, units_down) = fitted.units();
@@ -529,6 +546,7 @@ pub fn import(
         ground_marks: places.ground_marks,
         mark_pictures,
         unread_marks: arts.unread,
+        unread_models,
         weather: places.weather,
         metalmap,
         typemap,
@@ -734,7 +752,7 @@ pub(crate) mod tests {
     }
 
     fn run(dir: &Path, map: &str, fit: Fit) -> Result<Imported, String> {
-        import(dir, "Made", &dir.join("game"), map, None, fit, &|_| {})
+        import(dir, "Made", &dir.join("game"), map, None, fit, &[], &|_| {})
     }
 
     #[test]
@@ -954,7 +972,17 @@ pub(crate) mod tests {
             format!("[GlobalHeader]\n{{\n{ota}\n}}\n"),
         );
         let map = format!("maps/{name}.tnt");
-        import(dir, name, &dir.join("game"), &map, None, Fit::Pad, &|_| {}).unwrap()
+        import(
+            dir,
+            name,
+            &dir.join("game"),
+            &map,
+            None,
+            Fit::Pad,
+            &[],
+            &|_| {},
+        )
+        .unwrap()
     }
 
     #[test]
@@ -1422,6 +1450,7 @@ pub(crate) mod tests {
                 "missions/m.tnt",
                 Some(archive),
                 Fit::Pad,
+                &[],
                 &|_| {},
             )
         };
@@ -1471,7 +1500,17 @@ pub(crate) mod tests {
                 listed.name, listed.width, listed.height, listed.players, listed.thumb
             );
             let archive = listed.archive.as_deref();
-            let made = import(&out, stem, &game, &listed.path, archive, Fit::Pad, &|_| {}).unwrap();
+            let made = import(
+                &out,
+                stem,
+                &game,
+                &listed.path,
+                archive,
+                Fit::Pad,
+                &[],
+                &|_| {},
+            )
+            .unwrap();
             println!(
                 "  {} by {}, offset {} {}, {} starts, {} spots, {} vents, type map {}, {} dropped, {:?}",
                 made.width,
@@ -1557,7 +1596,7 @@ pub(crate) mod tests {
             let map = format!("maps/{stem}.tnt");
             let started = std::time::Instant::now();
             let name = format!("{stem} {fit:?}");
-            let made = import(&out, &name, &game, &map, None, fit, &|_| {}).unwrap();
+            let made = import(&out, &name, &game, &map, None, fit, &[], &|_| {}).unwrap();
             println!(
                 "{name}: {} by {}, offset {} {}, heights {} to {}, {:?}, {:?}, in {:?}",
                 made.width,
@@ -1829,7 +1868,7 @@ pub(crate) mod tests {
                 println!("{stem}: not in this install");
                 continue;
             }
-            let made = import(&out, stem, &game, &path, None, Fit::Pad, &|_| {}).unwrap();
+            let made = import(&out, stem, &game, &path, None, Fit::Pad, &[], &|_| {}).unwrap();
             let marks = in_order(&made.spots, &made.vents, &made.ground_marks);
             let author = std::fs::read(&made.texture).unwrap();
             let wanted = serde_json::from_value(serde_json::json!({

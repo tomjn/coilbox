@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TaScenery } from "./bindings";
-import { firstSwaps, placeScenery, type Swap } from "./taScenery";
+import { firstSwaps, ownKinds, placeScenery, type Swap } from "./taScenery";
 
 const kind = (name: string, footprint = 1) => ({
   name,
@@ -15,10 +15,11 @@ const scenery: TaScenery = {
       kind: i % 2,
       x: 8 + 16 * i,
       z: 24,
+      own: null,
     })),
-    { kind: 2, x: 40, z: 40 },
-    { kind: 2, x: 56, z: 56 },
-    { kind: 2, x: 72, z: 40 },
+    { kind: 2, x: 40, z: 40, own: null },
+    { kind: 2, x: 56, z: 56, own: null },
+    { kind: 2, x: 72, z: 40, own: null },
   ],
   dropped: 0,
 };
@@ -96,25 +97,48 @@ describe("a kind named for a part of every object", () => {
   it.each(["constructor", "__proto__"])("is nothing special: %s", (name) => {
     const odd: TaScenery = {
       kinds: [kind(name)],
-      places: [{ kind: 0, x: 8, z: 8 }],
+      places: [{ kind: 0, x: 8, z: 8, own: null }],
       dropped: 0,
     };
-    expect(placeScenery(odd, {})).toEqual({ features: [], grass: [] });
-    const swaps = firstSwaps(odd.kinds);
-    expect(placeScenery(odd, swaps)).toEqual({ features: [], grass: [] });
+    const nothing = { features: [], grass: [], models: [] };
+    expect(placeScenery(odd, {})).toEqual(nothing);
+    expect(placeScenery(odd, firstSwaps(odd))).toEqual(nothing);
   });
 });
 
 describe("first choices", () => {
   it("starts foliage as grass and every other kind as None", () => {
     const none = { to: "none", types: [], share: 100 };
-    expect(
-      firstSwaps([kind("trees"), kind("rocks"), kind("foliage"), kind("cars")]),
-    ).toEqual({
+    expect(firstSwaps(scenery)).toEqual({
       trees: none,
       rocks: none,
       foliage: { to: "grass", types: [], share: 100 },
-      cars: none,
+    });
+  });
+
+  it("starts a kind that TA has models of as those models", () => {
+    const wrecks: TaScenery = {
+      kinds: [kind("arm_corpses"), kind("trees")],
+      places: [
+        { kind: 0, x: 24, z: 40, own: "ta_armrl_dead" },
+        { kind: 0, x: 56, z: 40, own: "ta_armrl_dead" },
+        { kind: 0, x: 88, z: 40, own: null },
+        { kind: 1, x: 8, z: 8, own: null },
+      ],
+      dropped: 0,
+    };
+    expect([...ownKinds(wrecks)]).toEqual(["arm_corpses"]);
+    const swaps = firstSwaps(wrecks);
+    expect(swaps.arm_corpses.to).toBe("own");
+    expect(swaps.trees.to).toBe("none");
+    // As TA has them: at its places, and none turned.
+    expect(placeScenery(wrecks, swaps)).toEqual({
+      features: [
+        { name: "ta_armrl_dead", x: 24, z: 40, rot: 0 },
+        { name: "ta_armrl_dead", x: 56, z: 40, rot: 0 },
+      ],
+      grass: [],
+      models: ["ta_armrl_dead"],
     });
   });
 });

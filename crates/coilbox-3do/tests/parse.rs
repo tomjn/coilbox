@@ -11,7 +11,7 @@
 
 use std::path::{Path, PathBuf};
 
-use coilbox_3do::{read, Error, Model, Texture, OBJECT_SIZE};
+use coilbox_3do::{read, read_two_sided, Error, Model, Texture, OBJECT_SIZE};
 
 /// One unit, as the file counts.
 const UNIT: i32 = 65536;
@@ -209,6 +209,37 @@ fn keeps_the_last_of_a_set_of_duplicate_faces() {
     let model = read(&file.bytes).expect("parses");
     assert_eq!(model.root.primitives.len(), 1);
     assert_eq!(model.root.primitives[0].texture, Texture::Name("on".into()));
+}
+
+/// Two faces on the same corners facing opposite ways are the two sides of a
+/// plate in Total Annihilation. The engine draws only the last.
+#[test]
+fn both_sides_of_a_plate_are_kept_when_asked_for() {
+    let mut file = File3do::new();
+    let vertices = file.vertices(&[[0, 0, 0], [0, 4 * UNIT, 0], [4 * UNIT, 0, 0]]);
+    let front = file.indices(&[0, 1, 2]);
+    let back = file.indices(&[0, 2, 1]);
+    let face = |indices, palette| Prim {
+        indices,
+        palette,
+        ..Prim::default()
+    };
+    let primitives = file.primitives(&[face(front, 1), face(back, 2), face(front, 3)]);
+    let name = file.text("base");
+    file.root(&Obj {
+        name,
+        vertices: (3, vertices),
+        primitives: (3, primitives),
+        ..Obj::default()
+    });
+    let textures = |model: Model| -> Vec<Texture> {
+        let faces = model.root.primitives.into_iter();
+        faces.map(|face| face.texture).collect()
+    };
+    let one = read(&file.bytes).expect("parses");
+    assert_eq!(textures(one), [Texture::Palette(3)]);
+    let both = read_two_sided(&file.bytes).expect("parses");
+    assert_eq!(textures(both), [Texture::Palette(3), Texture::Palette(2)]);
 }
 
 #[test]

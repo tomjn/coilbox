@@ -15,7 +15,7 @@ use crate::ta_import::{map_paths, open, ota, pcx_palette, read, Paths};
 use crate::ta_place::{feature_defs, FeatureDef};
 
 #[cfg(test)]
-mod sheets;
+pub(crate) mod sheets;
 
 /// What a feature is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

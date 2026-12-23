@@ -921,6 +921,11 @@ msgstr "{0, plural, one {# z nich ma nagraną ścieżkę, która też zostanie u
 msgid "{0, plural, one {# of them has a stored analysis, which is deleted too and frees another {analysisFreed}.} other {# of them have a stored analysis, which is deleted too and frees another {analysisFreed}.}}"
 msgstr "{0, plural, one {# z nich ma zapisaną analizę, która też zostanie usunięta i zwolni kolejne {analysisFreed}.} few {# z nich mają zapisane analizy, które też zostaną usunięte i zwolnią kolejne {analysisFreed}.} many {# z nich ma zapisane analizy, które też zostaną usunięte i zwolnią kolejne {analysisFreed}.} other {# z nich ma zapisane analizy, które też zostaną usunięte i zwolnią kolejne {analysisFreed}.}}"
 
+#. placeholder {0}: made.unreadModels.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: counts.plain
 #. placeholder {0}: sum.options
 #: src/play/ChobbyPresetsView.tsx
@@ -13503,6 +13508,10 @@ msgstr "zmienione argumenty w {version}"
 msgid "Arm lift"
 msgstr "Uniesienie ramienia"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Arm wrecks"
+msgstr ""
+
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
 msgid "Armed at the start"
@@ -20140,6 +20149,10 @@ msgstr "Kopiowanie {name}…"
 #, fuzzy
 msgid "Copying the output over the game is not enough on its own: the engine tries <0>.3do</0> before <1>.s3o</1> for a unit whose <2>objectname</2> has no extension, so it keeps loading the old models while both are there. The original <3>.3do</3> files have to go, and any unit definition that spells <4>.3do</4> in its <5>objectname</5> has to lose it too."
 msgstr "Skopiowanie wyniku na grę nie wystarczy: dla jednostki, której <2>objectname</2> nie ma rozszerzenia, silnik próbuje <0>.3do</0> przed <1>.s3o</1>, więc dopóki oba są na miejscu, wczytuje stare modele. Oryginalne pliki <3>.3do</3> trzeba usunąć, a każda definicja jednostki, która ma <4>.3do</4> w <5>objectname</5>, też musi się go pozbyć."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Core wrecks"
+msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -28199,6 +28212,10 @@ msgstr "Punkty życia zagrożone"
 #, fuzzy
 msgid "health fraction"
 msgstr "ułamek punktów życia"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Heaps of wreckage"
+msgstr ""
 
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
@@ -52650,6 +52667,10 @@ msgstr "System"
 
 #: src/notify/NotificationsSettings.tsx
 msgid "System permission"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "TA's own"
 msgstr ""
 
 #: src/content/pages/components/MatchStatsChart.tsx

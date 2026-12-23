@@ -12,6 +12,7 @@ use serde::Serialize;
 
 use crate::ta_fit::Fitted;
 use crate::ta_marks::{Art, Arts, Mark};
+use crate::ta_models;
 
 /// Pixels of a side of a height, feature, metal or type map cell.
 const CELL: usize = 16;
@@ -51,6 +52,11 @@ pub struct FeatureDef {
     /// Whether units have to go round it.
     pub blocking: bool,
     pub reclaimable: bool,
+    /// Whether units told to reclaim an area take it too.
+    pub autoreclaimable: bool,
+    /// Whether it is on top of the water. Only the floating dragon's teeth have
+    /// the key that says so, `nodrawundergray`.
+    pub floats: bool,
     pub energy: u32,
     pub damage: u32,
     pub metal: u32,
@@ -160,12 +166,15 @@ pub struct Kind {
 }
 
 /// One place of a feature in the new map.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Stand {
     /// Its number in [`Scenery::kinds`].
     pub kind: usize,
     pub x: f64,
     pub z: f64,
+    /// The feature that [`crate::ta_models`] makes of TA's own model for it.
+    /// `None` for one that is a picture in TA.
+    pub own: Option<String>,
 }
 
 /// The map's trees, rocks and the rest (#6439): every feature that is not a
@@ -189,9 +198,11 @@ pub fn scenery(map: &Map, defs: &HashMap<String, FeatureDef>, fitted: &Fitted) -
         .iter()
         .map(|name| defs.get(&name.to_ascii_lowercase()))
         .collect();
+    let own = ta_models::names(map, defs);
     let mut out = Scenery::default();
     // Places and footprints of each kind, by name.
-    type Found = (Vec<(f64, f64)>, BTreeMap<(usize, usize), usize>);
+    type At<'a> = (f64, f64, Option<&'a String>);
+    type Found<'a> = (Vec<At<'a>>, BTreeMap<(usize, usize), usize>);
     let mut kinds: BTreeMap<String, Found> = BTreeMap::new();
     for (at, feature) in map.features.iter().enumerate() {
         let Feature::Named(number) = *feature else {
@@ -233,8 +244,9 @@ pub fn scenery(map: &Map, defs: &HashMap<String, FeatureDef>, fitted: &Fitted) -
         };
         let (places, footprints) = kinds.entry(name).or_default();
         *footprints.entry(def.footprint).or_default() += 1;
+        let own = own.get(&map.feature_names[usize::from(number)].to_ascii_lowercase());
         for &z in &down {
-            places.extend(across.iter().map(|&x| (x, z)));
+            places.extend(across.iter().map(|&x| (x, z, own)));
         }
     }
 
@@ -251,7 +263,12 @@ pub fn scenery(map: &Map, defs: &HashMap<String, FeatureDef>, fitted: &Fitted) -
                 .map_or((1, 1), |(footprint, _)| footprint),
         });
         out.places
-            .extend(places.into_iter().map(|(x, z)| Stand { kind, x, z }));
+            .extend(places.into_iter().map(|(x, z, own)| Stand {
+                kind,
+                x,
+                z,
+                own: own.cloned(),
+            }));
     }
     out
 }
@@ -281,7 +298,7 @@ fn table<'a>(table: &'a BTreeMap<String, Node>, key: &str) -> Option<&'a BTreeMa
 
 /// Adds the definitions of the `.tdf` at `path` to `found`, by name in lower case. A name
 /// already there stays, so the first file in the game's order wins.
-fn define(found: &mut HashMap<String, FeatureDef>, path: &str, bytes: &[u8]) {
+pub(crate) fn define(found: &mut HashMap<String, FeatureDef>, path: &str, bytes: &[u8]) {
     // A file that will not parse is one mod's mistake, and the rest still load.
     let Ok(document) = coilbox_tdf::parse_ta(&coilbox_tdf::decode(bytes).0) else {
         return;
@@ -300,6 +317,8 @@ fn define(found: &mut HashMap<String, FeatureDef>, path: &str, bytes: &[u8]) {
             height: value("height"),
             blocking: value("blocking") != 0,
             reclaimable: value("reclaimable") != 0,
+            autoreclaimable: text(&keys, "autoreclaimable").is_none_or(|v| number(v) != 0),
+            floats: value("nodrawundergray") != 0,
             energy: value("energy"),
             damage: value("damage"),
             metal: value("metal"),
@@ -1107,7 +1126,8 @@ mod tests {
             Stand {
                 kind: 0,
                 x: 168.0,
-                z: 168.0
+                z: 168.0,
+                own: None,
             }
         );
         assert_eq!(found.places.len(), 3);

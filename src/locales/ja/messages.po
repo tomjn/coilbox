@@ -921,6 +921,11 @@ msgstr "{0, plural, other {そのうち # 件には記録済みのトラック�
 msgid "{0, plural, one {# of them has a stored analysis, which is deleted too and frees another {analysisFreed}.} other {# of them have a stored analysis, which is deleted too and frees another {analysisFreed}.}}"
 msgstr "{0, plural, other {そのうち # 件には保存済みの分析があり、これも削除されて、さらに {analysisFreed} が解放されます。}}"
 
+#. placeholder {0}: made.unreadModels.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: counts.plain
 #. placeholder {0}: sum.options
 #: src/play/ChobbyPresetsView.tsx
@@ -13503,6 +13508,10 @@ msgstr "{version} で引数が変更されました"
 msgid "Arm lift"
 msgstr "腕の上昇"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Arm wrecks"
+msgstr ""
+
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
 msgid "Armed at the start"
@@ -20140,6 +20149,10 @@ msgstr "{name} をコピーしています…"
 #, fuzzy
 msgid "Copying the output over the game is not enough on its own: the engine tries <0>.3do</0> before <1>.s3o</1> for a unit whose <2>objectname</2> has no extension, so it keeps loading the old models while both are there. The original <3>.3do</3> files have to go, and any unit definition that spells <4>.3do</4> in its <5>objectname</5> has to lose it too."
 msgstr "出力をゲームに上書きコピーするだけでは足りません。<2>objectname</2> に拡張子のないユニットについて、エンジンは <1>.s3o</1> より先に <0>.3do</0> を試すため、両方がある間は古いモデルを読み込み続けます。元の <3>.3do</3> ファイルを削除し、<5>objectname</5> に <4>.3do</4> と書いているユニット定義からもそれを取り除く必要があります。"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Core wrecks"
+msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -28199,6 +28212,10 @@ msgstr "HP が危険"
 #, fuzzy
 msgid "health fraction"
 msgstr "HP の割合"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Heaps of wreckage"
+msgstr ""
 
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
@@ -52650,6 +52667,10 @@ msgstr "システム"
 
 #: src/notify/NotificationsSettings.tsx
 msgid "System permission"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "TA's own"
 msgstr ""
 
 #: src/content/pages/components/MatchStatsChart.tsx

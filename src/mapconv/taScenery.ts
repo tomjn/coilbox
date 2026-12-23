@@ -1,7 +1,7 @@
 /**
- * What takes the place of a Total Annihilation map's flat trees and rocks
- * (#6439): the game's features or grass, kind by kind. A kind is the `category`
- * of TA's definition.
+ * What takes the place of a Total Annihilation map's scenery (#6439): TA's own
+ * 3D models where it has them (#6500), the game's features or grass, kind by
+ * kind. A kind is the `category` of TA's definition.
  */
 import { hashString, mulberry32 } from "@/conquest/rng";
 import type { TaScenery } from "./bindings";
@@ -10,26 +10,33 @@ import type { MapFeature } from "./mapDoc";
 
 /** What one kind becomes. */
 export interface Swap {
-  to: "features" | "grass" | "none";
+  to: "own" | "features" | "grass" | "none";
   /** The features each place takes one of. */
   types: string[];
   /** The percentage of the places kept. */
   share: number;
 }
 
-type Kind = TaScenery["kinds"][number];
-
 /** Elmos along a side of a grass map cell. */
 const GRASS_CELL = 32;
 
-/** The first choice for each kind, by its name. Coilbox picks none of a game's
- *  features (#6493). Ground cover starts as grass, which is not one, and every
- *  kind starts with all of its places. */
-export function firstSwaps(kinds: readonly Kind[]): Record<string, Swap> {
+/** The names of the kinds that TA has 3D models of. */
+export function ownKinds({ kinds, places }: TaScenery): Set<string> {
+  return new Set(
+    places.filter((at) => at.own !== null).map((at) => kinds[at.kind].name),
+  );
+}
+
+/** The first choice for each kind, by its name: TA's own models where there are
+ *  any. Coilbox picks none of a game's features (#6493). Ground cover starts as
+ *  grass, which is not one, and every kind starts with all of its places. */
+export function firstSwaps(scenery: TaScenery): Record<string, Swap> {
+  const own = ownKinds(scenery);
   return Object.fromEntries(
-    kinds.map((kind) => {
-      const to = kind.name === "foliage" ? "grass" : "none";
-      return [kind.name, { to, types: [], share: 100 }];
+    scenery.kinds.map(({ name }) => {
+      const other = name === "foliage" ? "grass" : "none";
+      const to = own.has(name) ? "own" : other;
+      return [name, { to, types: [], share: 100 }];
     }),
   );
 }
@@ -38,14 +45,20 @@ export function firstSwaps(kinds: readonly Kind[]): Record<string, Swap> {
  * The features and the grass cells the choices make of the places. Each place
  * is drawn for by itself, so the answer is the same every time, a lower share
  * only takes places away, and one kind's choice leaves the others as they were.
+ * `models` names the features that are TA's own, which the import has to make.
  */
 export function placeScenery(
   scenery: TaScenery,
   swaps: Record<string, Swap>,
-): { features: MapFeature[]; grass: [number, number][] } {
+): {
+  features: MapFeature[];
+  grass: [number, number][];
+  models: string[];
+} {
   const features: MapFeature[] = [];
   const grass = new Map<string, [number, number]>();
-  for (const { kind, x, z } of scenery.places) {
+  const models = new Set<string>();
+  for (const { kind, x, z, own } of scenery.places) {
     const name = scenery.kinds[kind].name;
     // A TA category can be any word, `constructor` among them.
     const swap = Object.hasOwn(swaps, name) ? swaps[name] : undefined;
@@ -55,7 +68,12 @@ export function placeScenery(
     const which = random();
     const rot = randomRot(random);
     if (!kept) continue;
-    if (swap.to === "grass") {
+    if (swap.to === "own") {
+      if (own === null) continue;
+      models.add(own);
+      // TA stands every model of a map the way it was made.
+      features.push({ name: own, x, z, rot: 0 });
+    } else if (swap.to === "grass") {
       const cell: [number, number] = [
         Math.floor(x / GRASS_CELL),
         Math.floor(z / GRASS_CELL),
@@ -66,5 +84,5 @@ export function placeScenery(
       features.push({ name: type, x, z, rot });
     }
   }
-  return { features, grass: [...grass.values()] };
+  return { features, grass: [...grass.values()], models: [...models] };
 }

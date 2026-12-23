@@ -38,7 +38,12 @@ const m = vi.hoisted(() => ({
   features: [] as Record<string, unknown>[],
   scenery: {
     kinds: [] as { name: string; count: number; footprint: [number, number] }[],
-    places: [] as { kind: number; x: number; z: number }[],
+    places: [] as {
+      kind: number;
+      x: number;
+      z: number;
+      own: string | null;
+    }[],
     dropped: 0,
   },
 }));
@@ -115,6 +120,7 @@ const imported = vi.fn(async (_args: unknown) => ({
   groundMarks: [],
   markPictures: {},
   unreadMarks: 0,
+  unreadModels: [] as string[],
   gravity: null as number | null,
   tidalStrength: null,
   minWind: null,
@@ -588,6 +594,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     groundMarks: [],
     markPictures: {},
     unreadMarks: 0,
+    unreadModels: [],
     gravity: 112,
     tidalStrength: null,
     minWind: null,
@@ -663,10 +670,10 @@ describe("NewProjectDrawer Total Annihilation map", () => {
         { name: "rocks", count: 1, footprint: [1, 1] },
       ],
       places: [
-        { kind: 0, x: 8, z: 8 },
-        { kind: 0, x: 24, z: 8 },
-        { kind: 1, x: 40, z: 40 },
-        { kind: 2, x: 72, z: 8 },
+        { kind: 0, x: 8, z: 8, own: null },
+        { kind: 0, x: 24, z: 8, own: null },
+        { kind: 1, x: 40, z: 40, own: null },
+        { kind: 2, x: 72, z: 8, own: null },
       ],
       dropped: 0,
     };
@@ -773,6 +780,76 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     expect(onCreated.mock.calls[0][0].vegmap).toBe(
       "/maps/Coast/coilbox-grass.png",
     );
+  });
+
+  /** `woods` with a wreck and a dragon's tooth that TA has models of. */
+  function ruins() {
+    woods();
+    m.scenery.kinds.push(
+      { name: "arm_corpses", count: 1, footprint: [3, 3] },
+      { name: "dragonteeth", count: 1, footprint: [2, 2] },
+    );
+    m.scenery.places.push(
+      { kind: 3, x: 104, z: 8, own: "ta_armrl_dead" },
+      { kind: 4, x: 136, z: 8, own: "ta_dragonsteeth" },
+    );
+  }
+  const names = () =>
+    JSON.parse(written.mock.calls[0][0].text).features.map(
+      (f: { name: string }) => f.name,
+    );
+
+  it("starts TA's own models as themselves, which need no game", async () => {
+    ruins();
+    await make(async () => {
+      await screen.findByText("2 features, 1 grass cell");
+      expect(
+        screen.getByRole("combobox", { name: "What replaces Arm wrecks" })
+          .textContent,
+      ).toBe("TA's own");
+      expect(screen.queryByText(/The map will need/)).toBeNull();
+      replace("Dragon's teeth", "None");
+      await screen.findByText("1 feature, 1 grass cell");
+    });
+    expect(imported).toHaveBeenCalledWith(
+      expect.objectContaining({ models: ["ta_armrl_dead"] }),
+    );
+    expect(names()).toEqual(["ta_armrl_dead"]);
+  });
+
+  it("offers TA's own only for the kinds that have models", async () => {
+    ruins();
+    openTa();
+    fireEvent.click(await tile("Lava"));
+    await screen.findByText("2 features, 1 grass cell");
+    fireEvent.keyDown(
+      screen.getByRole("combobox", { name: "What replaces Trees" }),
+      { key: "ArrowDown" },
+    );
+    expect(screen.queryByRole("option", { name: "TA's own" })).toBeNull();
+  });
+
+  it("places no model that could not be made, and says so", async () => {
+    ruins();
+    imported.mockResolvedValueOnce({
+      ...places,
+      dropped: 0,
+      unreadModels: ["ta_dragonsteeth"],
+    });
+    await make();
+    expect(names()).toEqual(["ta_armrl_dead"]);
+    expect(notified.mock.calls[0][0].title).toMatch(/^1 of Total/);
+  });
+
+  it("keeps TA's own models with no game installed", async () => {
+    ruins();
+    m.games = [];
+    await make(async () => {
+      await screen.findByText("2 features, 0 grass cells");
+      screen.getByText(/No game is installed/);
+      expect(screen.getAllByRole("combobox")).toHaveLength(2);
+    });
+    expect(names()).toEqual(["ta_armrl_dead", "ta_dragonsteeth"]);
   });
 
   it("makes the project with no game installed", async () => {

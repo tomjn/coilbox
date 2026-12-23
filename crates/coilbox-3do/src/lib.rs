@@ -19,7 +19,7 @@
 
 mod read;
 
-pub use read::{read, Error};
+pub use read::{read, read_two_sided, Error};
 
 /// An object header: 13 `int32` fields.
 pub const OBJECT_SIZE: usize = 52;

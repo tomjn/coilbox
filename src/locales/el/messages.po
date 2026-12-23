@@ -921,6 +921,11 @@ msgstr "{0, plural, one {# από αυτές έχει καταγεγραμμέν
 msgid "{0, plural, one {# of them has a stored analysis, which is deleted too and frees another {analysisFreed}.} other {# of them have a stored analysis, which is deleted too and frees another {analysisFreed}.}}"
 msgstr "{0, plural, one {# από αυτές έχει αποθηκευμένη ανάλυση, που διαγράφεται επίσης και ελευθερώνει άλλα {analysisFreed}.} other {# από αυτές έχουν αποθηκευμένη ανάλυση, που διαγράφεται επίσης και ελευθερώνει άλλα {analysisFreed}.}}"
 
+#. placeholder {0}: made.unreadModels.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: counts.plain
 #. placeholder {0}: sum.options
 #: src/play/ChobbyPresetsView.tsx
@@ -13504,6 +13509,10 @@ msgstr "άλλαξαν τα ορίσματα στην έκδοση {version}"
 msgid "Arm lift"
 msgstr "Ανύψωση βραχίονα"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Arm wrecks"
+msgstr ""
+
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
 msgid "Armed at the start"
@@ -20144,6 +20153,10 @@ msgstr "Αντιγραφή {name}…"
 #, fuzzy
 msgid "Copying the output over the game is not enough on its own: the engine tries <0>.3do</0> before <1>.s3o</1> for a unit whose <2>objectname</2> has no extension, so it keeps loading the old models while both are there. The original <3>.3do</3> files have to go, and any unit definition that spells <4>.3do</4> in its <5>objectname</5> has to lose it too."
 msgstr "Η αντιγραφή της εξόδου πάνω στο παιχνίδι δεν αρκεί από μόνη της: η μηχανή δοκιμάζει το <0>.3do</0> πριν από το <1>.s3o</1> για μονάδα της οποίας το <2>objectname</2> δεν έχει επέκταση, οπότε συνεχίζει να φορτώνει τα παλιά μοντέλα όσο υπάρχουν και τα δύο. Τα αρχικά αρχεία <3>.3do</3> πρέπει να αφαιρεθούν, και κάθε ορισμός μονάδας που γράφει <4>.3do</4> στο <5>objectname</5> του πρέπει επίσης να το αφαιρέσει."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Core wrecks"
+msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -28207,6 +28220,10 @@ msgstr "Πόντοι ζωής σε κίνδυνο"
 #, fuzzy
 msgid "health fraction"
 msgstr "κλάσμα πόντων ζωής"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Heaps of wreckage"
+msgstr ""
 
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
@@ -52680,6 +52697,10 @@ msgstr "Σύστημα"
 
 #: src/notify/NotificationsSettings.tsx
 msgid "System permission"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "TA's own"
 msgstr ""
 
 #: src/content/pages/components/MatchStatsChart.tsx

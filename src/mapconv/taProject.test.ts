@@ -24,6 +24,7 @@ const bare: TaImported = {
   groundMarks: [],
   markPictures: {},
   unreadMarks: 0,
+  unreadModels: [],
   gravity: null,
   tidalStrength: null,
   minWind: null,
