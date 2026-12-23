@@ -115,3 +115,28 @@ describe("mirrorStartRows", () => {
     expect(mirrorStartRows(rows, QUARTER)).toHaveLength(5);
   });
 });
+
+describe("mirroring marks", () => {
+  it("puts each mark of a copy on the other side of it", () => {
+    const marks = [{ picture: "a", x: -30, z: 4 }];
+    const made = mirrorDoc(
+      {
+        ...emptyMapDoc(),
+        metalSpots: [{ x: 100, z: 200, metal: 2, marks }],
+        features: [{ name: "GeoVent", x: 300, z: 400, rot: 0, marks }],
+        groundMarks: [
+          { picture: "a", x: 50, z: 60 },
+          { picture: "a", x: 900, z: 60 },
+        ],
+      },
+      WEST,
+    );
+    const turned = [{ picture: "a", x: 30, z: 4 }];
+    expect(made.metalSpots.map((s) => s.marks)).toEqual([marks, turned]);
+    expect(made.features.map((f) => f.marks)).toEqual([marks, turned]);
+    expect(made.groundMarks).toEqual([
+      { picture: "a", x: 50, z: 60 },
+      { picture: "a", x: 974, z: 60 },
+    ]);
+  });
+});

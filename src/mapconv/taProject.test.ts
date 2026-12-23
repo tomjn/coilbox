@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TaImported } from "./bindings";
-import { parseMapDoc, serializeMapDoc } from "./mapDoc";
+import { parseMapDoc, placedMarks, serializeMapDoc } from "./mapDoc";
 import {
   defaultMapinfoDraft,
   type MapinfoDraft,
@@ -27,6 +27,10 @@ const bare: TaImported = {
   starts: [],
   spots: [],
   vents: [],
+  groundMarks: [],
+  markPictures: {},
+  unreadMarks: 0,
+  unreadModels: [],
   gravity: null,
   tidalStrength: null,
   minWind: null,
@@ -49,13 +53,42 @@ describe("taMapDoc", () => {
   it("holds the spots and vents, and reads back", () => {
     const doc = taMapDoc({
       ...bare,
-      spots: [{ x: 184, z: 344, metal: 2.007 }],
-      vents: [{ x: 664, z: 152 }],
+      spots: [{ x: 184, z: 344, metal: 2.007, marks: [] }],
+      vents: [{ x: 664, z: 152, marks: [] }],
     });
     if (!doc) throw new Error("no document");
     expect(parseMapDoc(serializeMapDoc(doc))).toEqual({ doc });
     expect(doc.metalSpots).toEqual([{ x: 184, z: 344, metal: 2.007 }]);
     expect(doc.features).toEqual([{ x: 664, z: 152, name: "GeoVent", rot: 0 }]);
+  });
+
+  it("holds the marks and each picture once, and reads back", () => {
+    const ore = { picture: "ore1", x: 1, z: -0.5 };
+    const vent = { picture: "vent1", x: 0, z: 14 };
+    const ground = { picture: "ore1", x: 900, z: 800 };
+    const doc = taMapDoc({
+      ...bare,
+      spots: [{ x: 184, z: 344, metal: 2, marks: [ore] }],
+      vents: [{ x: 664, z: 152, marks: [vent] }],
+      groundMarks: [ground],
+      markPictures: { ore1: "marks/ore1.png", vent1: "marks/vent1.png" },
+    });
+    if (!doc) throw new Error("no document");
+    expect(parseMapDoc(serializeMapDoc(doc))).toEqual({ doc });
+    expect(doc.metalSpots[0].marks).toEqual([ore]);
+    expect(doc.features[0].marks).toEqual([vent]);
+    expect(placedMarks(doc)).toEqual([
+      { picture: "marks/ore1.png", x: 900, z: 800 },
+      { picture: "marks/vent1.png", x: 664, z: 166 },
+      { picture: "marks/ore1.png", x: 185, z: 343.5 },
+    ]);
+  });
+
+  it("is made for a map of rich ground with marks alone", () => {
+    const groundMarks = [{ picture: "ore1", x: 900, z: 800 }];
+    expect(taMapDoc({ ...bare, groundMarks })?.groundMarks).toEqual(
+      groundMarks,
+    );
   });
 
   it("is not made for a map with neither", () => {
@@ -228,7 +261,7 @@ describe("taMapinfo", () => {
     const info = taMapinfo({
       ...bare,
       starts: [{ x: 100, z: 20 }],
-      spots: [{ x: 184, z: 344, metal: 2.007 }],
+      spots: [{ x: 184, z: 344, metal: 2.007, marks: [] }],
       gravity: 112,
       tidalStrength: 0,
       minWind: 2.5,

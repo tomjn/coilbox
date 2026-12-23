@@ -41,6 +41,8 @@ pub enum Error {
     BadTile { tile: u16, tiles: usize },
     /// A ground picture is not a JPG that can be decoded, or is too small.
     BadPicture(String),
+    /// A picture in an animation file makes no sense.
+    BadAnimation(&'static str),
     /// The game has no file at a path that is needed.
     Missing(String),
 }
@@ -80,6 +82,7 @@ impl fmt::Display for Error {
                 )
             }
             Self::BadPicture(why) => write!(f, "the picture could not be used: {why}"),
+            Self::BadAnimation(why) => write!(f, "the animation is damaged: {why}"),
             Self::Missing(path) => write!(f, "the game has no {path}"),
         }
     }

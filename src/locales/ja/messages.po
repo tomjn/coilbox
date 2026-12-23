@@ -921,6 +921,11 @@ msgstr "{0, plural, other {そのうち # 件には記録済みのトラック�
 msgid "{0, plural, one {# of them has a stored analysis, which is deleted too and frees another {analysisFreed}.} other {# of them have a stored analysis, which is deleted too and frees another {analysisFreed}.}}"
 msgstr "{0, plural, other {そのうち # 件には保存済みの分析があり、これも削除されて、さらに {analysisFreed} が解放されます。}}"
 
+#. placeholder {0}: made.unreadModels.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: counts.plain
 #. placeholder {0}: sum.options
 #: src/play/ChobbyPresetsView.tsx
@@ -993,6 +998,11 @@ msgstr "{0, plural, other {# 組のスポットがエクストラクターの半
 #, fuzzy
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr "{0, plural, other {部分ファイル # 個}}"
+
+#. placeholder {0}: made.unreadMarks
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# picture of a metal spot or vent couldn't be read and was left out.} other {# pictures of metal spots and vents couldn't be read and were left out.}}"
+msgstr ""
 
 #. placeholder {0}: countPieces(model.root)
 #: src/content/pages/components/UnitModelPanel.tsx
@@ -1676,6 +1686,11 @@ msgstr ""
 #, fuzzy
 msgid "{0} per minute"
 msgstr "1 分あたり {0}"
+
+#. placeholder {0}: marks.length
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "{0} pictures"
+msgstr ""
 
 #. placeholder {0}: gamesText || mapsText
 #: src/packs/pages/components/ImportPackForm.tsx
@@ -10001,6 +10016,10 @@ msgstr "この名前のマップはすでにインストールされています
 msgid "A mark is one order, in its player's colour."
 msgstr "印は 1 件の命令で、プレイヤーの色で描画しています。"
 
+#: src/mapconv/problems.ts
+msgid "A mark on the ground uses the picture {picture}, which the project does not have."
+msgstr ""
+
 #: src/multiplayer/MatchFoundPanel.tsx
 #, fuzzy
 msgid "A match has been found"
@@ -13488,6 +13507,10 @@ msgstr "{version} で引数が変更されました"
 #, fuzzy
 msgid "Arm lift"
 msgstr "腕の上昇"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Arm wrecks"
+msgstr ""
 
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
@@ -20126,6 +20149,10 @@ msgstr "{name} をコピーしています…"
 #, fuzzy
 msgid "Copying the output over the game is not enough on its own: the engine tries <0>.3do</0> before <1>.s3o</1> for a unit whose <2>objectname</2> has no extension, so it keeps loading the old models while both are there. The original <3>.3do</3> files have to go, and any unit definition that spells <4>.3do</4> in its <5>objectname</5> has to lose it too."
 msgstr "出力をゲームに上書きコピーするだけでは足りません。<2>objectname</2> に拡張子のないユニットについて、エンジンは <1>.s3o</1> より先に <0>.3do</0> を試すため、両方がある間は古いモデルを読み込み続けます。元の <3>.3do</3> ファイルを削除し、<5>objectname</5> に <4>.3do</4> と書いているユニット定義からもそれを取り除く必要があります。"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Core wrecks"
+msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -28186,6 +28213,10 @@ msgstr "HP が危険"
 msgid "health fraction"
 msgstr "HP の割合"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Heaps of wreckage"
+msgstr ""
+
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
 msgid "Heard from in the last 15 seconds"
@@ -33701,6 +33732,10 @@ msgstr "コネクターをマウントポイントとしてマーク"
 msgid "Mark as current"
 msgstr "最新としてマーク"
 
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "Mark on the ground"
+msgstr ""
+
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "Mark unwatched"
@@ -38302,6 +38337,7 @@ msgstr "なし"
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
@@ -52633,6 +52669,10 @@ msgstr "システム"
 msgid "System permission"
 msgstr ""
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "TA's own"
+msgstr ""
+
 #: src/content/pages/components/MatchStatsChart.tsx
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
@@ -54029,6 +54069,10 @@ msgstr "エンジンが呼ぶのは `{written}` ではなく `{callin}` なの�
 #, fuzzy
 msgid "The engine calls this a fudge factor for lining up a plane's speed and the way its nose points."
 msgstr "エンジンはこれを、機体の速度と機首の向きを合わせるための補正係数と呼んでいます。"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "The engine cannot load a map with two dots in a row in its name."
+msgstr ""
 
 #: src/lego/sandboxReload.ts
 #, fuzzy

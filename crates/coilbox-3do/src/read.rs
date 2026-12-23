@@ -93,6 +93,25 @@ impl std::error::Error for Error {}
 
 /// Parse a `.3do` file.
 pub fn read(buf: &[u8]) -> Result<Model, Error> {
+    read_with(buf, false)
+}
+
+/// Parse a `.3do` file as Total Annihilation draws it. A thin plate there is two
+/// faces on the same corners, one for each side, and [`read`] keeps only the
+/// last of them, as the engine does.
+pub fn read_two_sided(buf: &[u8]) -> Result<Model, Error> {
+    read_with(buf, true)
+}
+
+/// What is being read of a file's faces, across all of its pieces.
+struct Faces {
+    /// Keep a face that has the corners of another and faces the other way.
+    two_sided: bool,
+    /// How many were dropped as base plates.
+    base_plates: usize,
+}
+
+fn read_with(buf: &[u8], two_sided: bool) -> Result<Model, Error> {
     if buf.len() < OBJECT_SIZE {
         return Err(Error::TooShort {
             need: OBJECT_SIZE,
@@ -101,8 +120,11 @@ pub fn read(buf: &[u8]) -> Result<Model, Error> {
     }
 
     let mut seen = HashSet::new();
-    let mut base_plate_faces = 0;
-    let (root, sibling) = read_object(buf, 0, 0, &mut seen, true, &mut base_plate_faces)?;
+    let mut faces = Faces {
+        two_sided,
+        base_plates: 0,
+    };
+    let (root, sibling) = read_object(buf, 0, 0, &mut seen, true, &mut faces)?;
     if sibling != 0 {
         return Err(Error::RootHasSibling);
     }
@@ -116,7 +138,7 @@ pub fn read(buf: &[u8]) -> Result<Model, Error> {
             (max[1] + min[1]) * 0.5,
             (max[2] + min[2]) * 0.5,
         ],
-        base_plate_faces,
+        base_plate_faces: faces.base_plates,
         root,
     })
 }
@@ -130,7 +152,7 @@ fn read_object(
     depth: usize,
     seen: &mut HashSet<usize>,
     is_root: bool,
-    base_plate_faces: &mut usize,
+    faces: &mut Faces,
 ) -> Result<(Piece, usize), Error> {
     if depth >= MAX_DEPTH {
         return Err(Error::TooDeep);
@@ -186,7 +208,7 @@ fn read_object(
             is_root.then_some(selection),
             &vertices,
             &name,
-            base_plate_faces,
+            faces,
         )?
     } else {
         Vec::new()
@@ -196,7 +218,7 @@ fn read_object(
     let mut children = Vec::new();
     let mut at = child;
     while at != 0 {
-        let (piece, next) = read_object(buf, at, depth + 1, seen, false, base_plate_faces)?;
+        let (piece, next) = read_object(buf, at, depth + 1, seen, false, faces)?;
         children.push(piece);
         at = next;
     }
@@ -235,13 +257,13 @@ fn read_primitives(
     selection: Option<i32>,
     vertices: &[[f32; 3]],
     piece: &str,
-    base_plate_faces: &mut usize,
+    faces: &mut Faces,
 ) -> Result<Vec<Primitive>, Error> {
     let mut out: Vec<Primitive> = Vec::with_capacity(count);
     // Duplicate faces with different textures are how 3do models animate. The
     // engine draws only the last of a set, so the earlier one is replaced in
     // place rather than appended.
-    let mut by_corners: HashMap<Vec<u32>, usize> = HashMap::new();
+    let mut by_corners: HashMap<Vec<u32>, Vec<usize>> = HashMap::new();
 
     for i in 0..count {
         // The root's selection primitive is the flat face drawn under a
@@ -304,16 +326,19 @@ fn read_primitives(
         // Some models carry several base plates, which are selection faces the
         // exporter left behind rather than geometry.
         if is_base_plate(&primitive, vertices) {
-            *base_plate_faces += 1;
+            faces.base_plates += 1;
             continue;
         }
 
         let mut corners = primitive.indices.clone();
         corners.sort_unstable();
-        match by_corners.get(&corners) {
-            Some(&earlier) => out[earlier] = primitive,
+        let held = by_corners.entry(corners).or_default();
+        let same_side =
+            |&&at: &&usize| !faces.two_sided || dot(out[at].normal, primitive.normal) >= 0.0;
+        match held.iter().find(same_side).copied() {
+            Some(earlier) => out[earlier] = primitive,
             None => {
-                by_corners.insert(corners, out.len());
+                held.push(out.len());
                 out.push(primitive);
             }
         }

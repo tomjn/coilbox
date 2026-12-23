@@ -32,8 +32,12 @@ mod sidecar;
 mod smf;
 mod splat;
 mod start_boxes;
+mod ta_blend;
+pub mod ta_catalogue;
 mod ta_fit;
 mod ta_import;
+mod ta_marks;
+mod ta_models;
 mod ta_place;
 mod ta_sky;
 mod ta_water;
@@ -1057,12 +1061,13 @@ async fn mc_convert_heightmap<R: Runtime>(
 }
 
 /// `mc_read_vent_mark` reads the vent picture at `path` for the 3D view, white
-/// pixels clear. Returns `{ width, height, previewWidth, previewHeight, rgba }`,
+/// pixels clear. With a project's `folder` it reads the picture of a mark at
+/// `path` in it instead, where white is a colour. Returns `{ width, height, previewWidth, previewHeight, rgba }`,
 /// `rgba` being base64 of the preview's premultiplied pixels.
 #[tauri::command]
-async fn mc_read_vent_mark(path: String) -> CliResult {
+async fn mc_read_vent_mark(path: String, folder: Option<String>) -> CliResult {
     let result = tauri::async_runtime::spawn_blocking(move || {
-        vent_mark::preview(Path::new(&path)).map(|seen| {
+        vent_mark::preview(&path, folder.as_deref().map(Path::new)).map(|seen| {
             let rgba = base64_encode(&seen.pixels);
             (seen, rgba)
         })
@@ -1972,7 +1977,8 @@ async fn mc_ta_scenery(
 /// `mc_import_ta_map` starts a map from one in a Total Annihilation or TA:
 /// Kingdoms folder (#6437, #6441): it makes `<parent>/<name>` and writes the
 /// map's corrected ground into it. `map` and `archive` are a map's `path` and
-/// `archive` as `mc_list_ta_maps` gave them.
+/// `archive` as `mc_list_ta_maps` gave them. `models` are the features to make
+/// of TA's own models, by their `own` in `mc_ta_scenery`.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_import_ta_map(
@@ -1982,6 +1988,7 @@ async fn mc_import_ta_map(
     map: String,
     archive: Option<String>,
     fit: ta_fit::Fit,
+    models: Vec<String>,
     on_progress: Channel<ta_import::Progress>,
 ) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&parent)) {
@@ -1995,6 +2002,7 @@ async fn mc_import_ta_map(
             &map,
             archive.as_deref(),
             fit,
+            &models,
             &|p| {
                 let _ = on_progress.send(p);
             },

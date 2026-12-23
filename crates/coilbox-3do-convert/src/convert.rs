@@ -73,6 +73,21 @@ pub fn to_s3o(
     rects: &Rects,
     texture1: &str,
 ) -> Result<Converted, String> {
+    to_s3o_with(model, rects, texture1, 1)
+}
+
+/// [`to_s3o`], with each textured face of four corners that is not a
+/// parallelogram cut into `cuts` by `cuts` parts.
+///
+/// Total Annihilation stretches a texture evenly along all four edges of such a
+/// face. Two triangles do not: each stretches its half of the texture its own
+/// way, and the picture bends where they meet.
+pub fn to_s3o_with(
+    model: &coilbox_3do::Model,
+    rects: &Rects,
+    texture1: &str,
+    cuts: u32,
+) -> Result<Converted, String> {
     // Indexed unconditionally by every face that resolves to nothing, so its
     // absence is a caller mistake worth naming rather than a panic four frames
     // down inside a batch of hundreds.
@@ -85,6 +100,7 @@ pub fn to_s3o(
 
     let mut state = Walk {
         rects,
+        cuts: cuts.max(1),
         palette_faces: 0,
         missing_texture_faces: 0,
         missing: BTreeSet::new(),
@@ -135,6 +151,7 @@ pub fn corner_uv(corner: usize, corners: usize) -> [f32; 2] {
 
 struct Walk<'a> {
     rects: &'a Rects,
+    cuts: u32,
     palette_faces: usize,
     missing_texture_faces: usize,
     missing: BTreeSet<String>,
@@ -163,6 +180,10 @@ fn piece(source: &coilbox_3do::Piece, state: &mut Walk) -> coilbox_s3o::Piece {
         let Some(corners) = corners_of(source, prim) else {
             continue;
         };
+        if let Some(even) = uneven(prim, &corners).filter(|_| state.cuts > 1) {
+            patch(prim, &even, rect, state.cuts, &mut vertices, &mut indices);
+            continue;
+        }
         for (corner, pos) in corners.iter().enumerate() {
             let normal = prim
                 .vertex_normals
@@ -252,6 +273,70 @@ fn piece(source: &coilbox_3do::Piece, state: &mut Walk) -> coilbox_s3o::Piece {
                 }
             })
             .collect(),
+    }
+}
+
+/// The corners of a textured face with four of them that is not a parallelogram.
+fn uneven(prim: &coilbox_3do::Primitive, corners: &[[f32; 3]]) -> Option<[[f32; 3]; 4]> {
+    /// How far off a side can be, against the longest, for a face to count as a
+    /// parallelogram: a third of a pixel of a tile 32 pixels wide.
+    const EVEN: f32 = 0.01;
+    let corners: [[f32; 3]; 4] = corners.try_into().ok()?;
+    if !matches!(prim.texture, coilbox_3do::Texture::Name(_)) {
+        return None;
+    }
+    let [a, b, c, d] = corners;
+    let length = |v: [f32; 3]| v.iter().map(|n| n * n).sum::<f32>().sqrt();
+    let less = |a: [f32; 3], b: [f32; 3]| [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    let off = length(less(less(b, a), less(c, d)));
+    let longest = [less(b, a), less(c, b), less(d, c), less(a, d)]
+        .map(length)
+        .into_iter()
+        .fold(0.0, f32::max);
+    (off > longest * EVEN).then_some(corners)
+}
+
+/// Adds a face of four corners as `cuts` by `cuts` parts, wound as [`piece`]
+/// winds one that is whole.
+fn patch(
+    prim: &coilbox_3do::Primitive,
+    corners: &[[f32; 3]; 4],
+    rect: Rect,
+    cuts: u32,
+    vertices: &mut Vec<coilbox_s3o::Vertex>,
+    indices: &mut Vec<u32>,
+) {
+    let base = vertices.len() as u32;
+    let normals: [[f32; 3]; 4] =
+        std::array::from_fn(|at| prim.vertex_normals.get(at).copied().unwrap_or(prim.normal));
+    let mix = |of: &[[f32; 3]; 4], u: f32, v: f32| -> [f32; 3] {
+        std::array::from_fn(|axis| {
+            let along = |from: usize, to: usize| of[from][axis] * (1.0 - u) + of[to][axis] * u;
+            along(0, 1) * (1.0 - v) + along(3, 2) * v
+        })
+    };
+    for row in 0..=cuts {
+        for column in 0..=cuts {
+            let (u, v) = (column as f32 / cuts as f32, row as f32 / cuts as f32);
+            let normal = mix(&normals, u, v);
+            let length = normal.iter().map(|n| n * n).sum::<f32>().sqrt();
+            vertices.push(coilbox_s3o::Vertex {
+                pos: mix(corners, u, v),
+                normal: if length > 0.0 {
+                    normal.map(|n| n / length)
+                } else {
+                    prim.normal
+                },
+                uv: rect.at(u, v),
+            });
+        }
+    }
+    for row in 0..cuts {
+        for column in 0..cuts {
+            let a = base + row * (cuts + 1) + column;
+            let (b, c, d) = (a + 1, a + cuts + 2, a + cuts + 1);
+            indices.extend_from_slice(&[a, c, b, a, d, c]);
+        }
     }
 }
 
@@ -476,6 +561,42 @@ mod tests {
 
         let uvs: Vec<[f32; 2]> = out.model.root.vertices.iter().map(|v| v.uv).collect();
         assert_eq!(uvs, vec![[0.0, 0.0]; 5]);
+    }
+
+    /// A trapezium in parts has its texture evenly along all four edges, and
+    /// covers the same ground the same way up. A square is left whole.
+    #[test]
+    fn an_uneven_face_is_cut_into_parts_and_an_even_one_is_not() {
+        let whole = piece3("body", vec![textured(vec![0, 1, 2, 3])]);
+        let square = to_s3o_with(&model3(whole.clone()), &rects(), "a.png", 4).expect("convert");
+        assert_eq!(square.triangles, 2);
+
+        let mut uneven = whole;
+        uneven.vertices[2] = [0.5, 0.0, 1.0];
+        let plain = to_s3o(&model3(uneven.clone()), &rects(), "a.png").expect("convert");
+        assert_eq!(plain.triangles, 2);
+        let cut = to_s3o_with(&model3(uneven), &rects(), "a.png", 2).expect("convert");
+        assert_eq!((cut.vertices, cut.triangles), (11, 8));
+        // The file's first two corners come first, for its emit point.
+        let vertices = &cut.model.root.vertices[2..];
+        let near = |a: &[f32], b: &[f32]| a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-6);
+        // Halfway along the short edge, and the middle of the face.
+        assert!(near(&vertices[7].pos, &[0.25, 0.0, 1.0]) && near(&vertices[7].uv, &[0.25, 0.5]));
+        assert!(near(&vertices[4].pos, &[0.375, 0.0, 0.5]) && near(&vertices[4].uv, &[0.25, 0.25]));
+
+        let area = |out: &Converted| -> f32 {
+            let root = &out.model.root;
+            root.indices
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .map(|t| {
+                    let [a, b, c] = t.map(|i| root.vertices[i as usize].pos);
+                    (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2])
+                })
+                .sum()
+        };
+        assert!((area(&plain) - area(&cut)).abs() < 1e-5);
     }
 
     #[test]

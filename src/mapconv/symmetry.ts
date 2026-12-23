@@ -14,7 +14,7 @@
  * Pure arithmetic, so it runs anywhere and tests without a scene.
  */
 
-import type { MapPoint } from "./mapDoc";
+import type { MapPoint, Mark } from "./mapDoc";
 import type { MirrorName } from "./metalSpots";
 
 export type Symmetry =
@@ -176,6 +176,28 @@ export function mirroredFeature(
     copies.push({ ...at, rot: heading(fold.rot(feature.rot)) });
   }
   return copies;
+}
+
+/**
+ * The marks of each copy {@link mirrored} makes of `owner`, in the same order.
+ * Each mark stays on the side of its spot that the symmetry puts it on. The
+ * picture itself is not turned over. Undefined for an owner with none.
+ */
+export function mirroredMarks(
+  owner: MapPoint & { marks?: Mark[] },
+  symmetry: Symmetry,
+  worldWidth: number,
+  worldHeight: number,
+): (Mark[] | undefined)[] {
+  return copyFolds(symmetry, worldWidth, worldHeight).flatMap((fold) => {
+    const at = fold(owner);
+    if (at.x === owner.x && at.z === owner.z) return [];
+    const marks = owner.marks?.map((mark) => {
+      const to = fold({ x: owner.x + mark.x, z: owner.z + mark.z });
+      return { ...mark, x: to.x - at.x, z: to.z - at.z };
+    });
+    return [marks];
+  });
 }
 
 /** What is drawn to show a kind on a map: lines for a mirror's axis, and a mark

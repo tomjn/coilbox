@@ -207,7 +207,11 @@ export function NewProjectDrawer({
     generated: sized && scale !== null,
     ta: taMap !== null && scenery !== null,
   }[from];
-  const canCreate = !creating && name.trim() !== "" && parent !== "" && ready;
+  const nameError = name.includes("..")
+    ? t`The engine cannot load a map with two dots in a row in its name.`
+    : null;
+  const canCreate =
+    !creating && name.trim() !== "" && !nameError && parent !== "" && ready;
 
   async function make(): Promise<NewProject> {
     const at = { parent, name: name.trim() };
@@ -224,9 +228,12 @@ export function NewProjectDrawer({
         map: taMap.path,
         archive: taMap.archive,
         fit: taFit,
+        models: scenery?.models ?? [],
         onProgress,
       });
-      const features = scenery?.features ?? [];
+      const features = (scenery?.features ?? []).filter(
+        (feature) => !made.unreadModels.includes(feature.name),
+      );
       // The Compile page reads this once, as it opens, so it is written first.
       const doc = taMapDoc(made, features);
       if (doc) {
@@ -271,6 +278,26 @@ export function NewProjectDrawer({
             one: "# start, metal spot or vent was outside the map and was left out.",
             other:
               "# starts, metal spots and vents were outside the map and were left out.",
+          }),
+          level: "info",
+        });
+      }
+      if (made.unreadMarks > 0) {
+        void notify({
+          title: plural(made.unreadMarks, {
+            one: "# picture of a metal spot or vent couldn't be read and was left out.",
+            other:
+              "# pictures of metal spots and vents couldn't be read and were left out.",
+          }),
+          level: "info",
+        });
+      }
+      if (made.unreadModels.length > 0) {
+        void notify({
+          title: plural(made.unreadModels.length, {
+            one: "# of Total Annihilation's models couldn't be read and was left out.",
+            other:
+              "# of Total Annihilation's models couldn't be read and were left out.",
           }),
           level: "info",
         });
@@ -468,8 +495,14 @@ export function NewProjectDrawer({
                   disabled={creating}
                   placeholder="mymap"
                   autoFocus
+                  aria-invalid={!!nameError}
                 />
               </Field>
+              {nameError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {nameError}
+                </p>
+              )}
               <PathField
                 label={t`Location`}
                 hint={t`the project folder is made inside this one`}

@@ -4,17 +4,21 @@ import { useId, useState } from "react";
 import { Field } from "@/components/Field";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { type MetalSpot, metalImageOutput } from "../../mapDoc";
+import { type MetalSpot, marksOf, metalImageOutput } from "../../mapDoc";
 import {
   deleteSpot,
   evenOut,
+  keepMarks,
   type MirrorRule,
   moveSpot,
   nearestStart,
+  sameMetal,
   setMetal,
+  withMarks,
 } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
 import { CommitField, parseNumber as parse } from "./CommitField";
+import { MarkField } from "./MarkField";
 import type { MapToolPanelProps } from "./mapTools";
 import { useMetalTool } from "./metalToolContext";
 
@@ -40,6 +44,9 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
     layoutError,
     layoutKept,
     authorSpots,
+    folder,
+    newMark,
+    setNewMark,
     focusOn,
   } = useMetalTool();
   const { symmetry, worldWidth, worldHeight, mirror } = useMirror();
@@ -57,8 +64,7 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
   // The author's file, which was not written over, is offered even when spots
   // are placed, until they are the same.
   const authorDiffers =
-    authorSpots.length > 0 &&
-    JSON.stringify(authorSpots) !== JSON.stringify(spots);
+    authorSpots.length > 0 && !sameMetal(authorSpots, spots);
   const offer: { spots: MetalSpot[]; label: string } | null = authorDiffers
     ? fromLayout(authorSpots)
     : spots.length > 0
@@ -111,7 +117,7 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
           size="sm"
           variant="outline"
           onClick={() => {
-            setSpots(offer.spots);
+            setSpots(keepMarks(offer.spots, spots));
             select(null);
           }}
         >
@@ -127,6 +133,16 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
         onCommit={commitAmount}
         invalid={askedForAmount > 0 && !spot && amount.trim() === ""}
         focusSignal={askedForAmount}
+      />
+      <MarkField
+        doc={doc}
+        folder={folder}
+        marks={(spot ? spot.marks : marksOf(doc, newMark)) ?? []}
+        onChoose={(name) => {
+          setNewMark(name);
+          if (spot && selected !== null)
+            setSpots(withMarks(spots, selected, marksOf(doc, name)));
+        }}
       />
       {spot && selected !== null && (
         <>

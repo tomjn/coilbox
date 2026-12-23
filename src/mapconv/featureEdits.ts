@@ -19,9 +19,9 @@
  */
 
 import type { FeatureType } from "@/content/bindings";
-import type { MapFeature, MapPoint } from "./mapDoc";
+import type { MapFeature, MapPoint, Mark } from "./mapDoc";
 import { clampToWorld, type MirrorRule } from "./metalEdits";
-import { mirroredFeature } from "./symmetry";
+import { mirroredFeature, mirroredMarks } from "./symmetry";
 
 /** How far an arrow key moves the selection, in elmos: the heightmap's spacing. */
 export const NUDGE = 8;
@@ -33,9 +33,15 @@ export const TURN = 15;
  *  wherever a map places a feature of this name. */
 export const GEO_VENT = "GeoVent";
 
-/** The placed geothermal vents. */
-export function geoVents(features: readonly MapFeature[]): MapFeature[] {
-  return features.filter((f) => sameType(f.name, GEO_VENT));
+/** Whether a feature's name is the geothermal vent's. */
+export function isVent(name: string): boolean {
+  return sameType(name, GEO_VENT);
+}
+
+/** The placed geothermal vents with no marks of their own, which take the
+ *  document's `ventMark`. */
+export function plainVents(features: readonly MapFeature[]): MapFeature[] {
+  return features.filter((f) => isVent(f.name) && !f.marks);
 }
 
 /** How far apart, in elmos, two positions can be and still be the same place. */
@@ -68,6 +74,17 @@ function copiesOf(feature: MapFeature, rule: MirrorRule) {
   return rule.on
     ? mirroredFeature(feature, rule.symmetry, rule.worldWidth, rule.worldHeight)
     : [];
+}
+
+/** The copies of `feature`, with its marks mirrored too. */
+function featureCopies(feature: MapFeature, rule: MirrorRule): MapFeature[] {
+  const { symmetry, worldWidth: w, worldHeight: h } = rule;
+  const marks = mirroredMarks(feature, symmetry, w, h);
+  return copiesOf(feature, rule).map((copy, i) => ({
+    name: feature.name,
+    ...copy,
+    ...(marks[i] && { marks: marks[i] }),
+  }));
 }
 
 /**
@@ -105,7 +122,7 @@ function valid(features: MapFeature[], indices: number[]): number[] {
  */
 export function placeFeature(
   features: MapFeature[],
-  placing: { name: string; at: MapPoint; rot: number },
+  placing: { name: string; at: MapPoint; rot: number; marks?: Mark[] },
   rule: MirrorRule,
 ): FeatureEdit {
   const at = clampToWorld(placing.at, rule.worldWidth, rule.worldHeight);
@@ -114,11 +131,12 @@ export function placeFeature(
     x: at.x,
     z: at.z,
     rot: normalRot(placing.rot),
+    ...(placing.marks && { marks: placing.marks }),
   };
   const next = [...features, placed];
-  for (const copy of copiesOf(placed, rule)) {
+  for (const copy of featureCopies(placed, rule)) {
     if (!next.some((f) => sameType(f.name, placed.name) && near(f, copy))) {
-      next.push({ name: placed.name, ...copy });
+      next.push(copy);
     }
   }
   return { features: next, selected: [features.length] };
@@ -154,7 +172,7 @@ function editFeatures(
       });
     } else {
       for (const at of found) if (at !== null) next[at] = null;
-      for (const copy of copies) extra.push({ name: old.name, ...copy });
+      extra.push(...featureCopies(moved, rule));
     }
   }
   const kept = next.filter((f): f is MapFeature => f !== null);

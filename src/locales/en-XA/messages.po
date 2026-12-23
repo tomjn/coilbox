@@ -774,6 +774,11 @@ msgstr ""
 msgid "{0, plural, one {# of them has a stored analysis, which is deleted too and frees another {analysisFreed}.} other {# of them have a stored analysis, which is deleted too and frees another {analysisFreed}.}}"
 msgstr ""
 
+#. placeholder {0}: made.unreadModels.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: counts.plain
 #. placeholder {0}: sum.options
 #: src/play/ChobbyPresetsView.tsx
@@ -834,6 +839,11 @@ msgstr ""
 #. placeholder {0}: s.incompletes
 #: src/content/rapidPool.ts
 msgid "{0, plural, one {# partial file} other {# partial files}}"
+msgstr ""
+
+#. placeholder {0}: made.unreadMarks
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# picture of a metal spot or vent couldn't be read and was left out.} other {# pictures of metal spots and vents couldn't be read and were left out.}}"
 msgstr ""
 
 #. placeholder {0}: countPieces(model.root)
@@ -1427,6 +1437,11 @@ msgstr ""
 #. placeholder {0}: formatRate(value)
 #: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "{0} per minute"
+msgstr ""
+
+#. placeholder {0}: marks.length
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "{0} pictures"
 msgstr ""
 
 #. placeholder {0}: gamesText || mapsText
@@ -8239,6 +8254,10 @@ msgstr ""
 msgid "A mark is one order, in its player's colour."
 msgstr ""
 
+#: src/mapconv/problems.ts
+msgid "A mark on the ground uses the picture {picture}, which the project does not have."
+msgstr ""
+
 #: src/multiplayer/MatchFoundPanel.tsx
 msgid "A match has been found"
 msgstr ""
@@ -11179,6 +11198,10 @@ msgstr ""
 
 #: src/lego/animPresets.ts
 msgid "Arm lift"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Arm wrecks"
 msgstr ""
 
 #: src/scenario/pages/components/TriggerPanel.tsx
@@ -16710,6 +16733,10 @@ msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "Copying the output over the game is not enough on its own: the engine tries <0>.3do</0> before <1>.s3o</1> for a unit whose <2>objectname</2> has no extension, so it keeps loading the old models while both are there. The original <3>.3do</3> files have to go, and any unit definition that spells <4>.3do</4> in its <5>objectname</5> has to lose it too."
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Core wrecks"
 msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
@@ -23444,6 +23471,10 @@ msgstr ""
 msgid "health fraction"
 msgstr ""
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Heaps of wreckage"
+msgstr ""
+
 #: src/multiplayer/RelayIndicator.tsx
 msgid "Heard from in the last 15 seconds"
 msgstr ""
@@ -28028,6 +28059,10 @@ msgstr ""
 msgid "Mark as current"
 msgstr ""
 
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "Mark on the ground"
+msgstr ""
+
 #: src/content/pages/ReplaysPage.tsx
 msgid "Mark unwatched"
 msgstr ""
@@ -31850,6 +31885,7 @@ msgstr ""
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
@@ -43772,6 +43808,10 @@ msgstr ""
 msgid "System permission"
 msgstr ""
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "TA's own"
+msgstr ""
+
 #: src/content/pages/components/MatchStatsChart.tsx
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 msgid "Table"
@@ -44934,6 +44974,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "The engine calls this a fudge factor for lining up a plane's speed and the way its nose points."
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "The engine cannot load a map with two dots in a row in its name."
 msgstr ""
 
 #: src/lego/sandboxReload.ts
