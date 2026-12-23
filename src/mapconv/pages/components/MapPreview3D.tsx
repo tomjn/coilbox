@@ -37,6 +37,7 @@ import {
   skyboxNote,
 } from "../../skyboxNote";
 import { generatedSkyCanvas } from "../../skyCanvas";
+import { unmirroredSky } from "../../skyCube";
 import { skyboxImageKind } from "../../skyPanorama";
 import { HEIGHTS_DELAY_MS } from "../../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../../sunAngles";
@@ -777,6 +778,8 @@ export function MapPreview3D({
         let builtSky = showSky ? generatedSkyTexture(appearance) : null;
         if (builtSky) scene.background = builtSky;
         disposables.push({ dispose: () => builtSky?.dispose() });
+        let skyCube: THREE.WebGLCubeRenderTarget | undefined;
+        disposables.push({ dispose: () => skyCube?.dispose() });
 
         const segments = forceWireframe ? WIRE_SEGMENTS : SEGMENTS;
         const geo = new THREE.PlaneGeometry(planeW, planeH, segments, segments);
@@ -1535,7 +1538,12 @@ uniform vec2 wPlane;`,
         };
         const setSky: Stage["setSky"] = (sky) => {
           if (cancelled || !showSky) return;
-          scene.background = sky ?? builtSky;
+          skyCube?.dispose();
+          skyCube =
+            sky && "isCubeTexture" in sky
+              ? unmirroredSky(renderer, sky as THREE.CubeTexture)
+              : undefined;
+          scene.background = skyCube?.texture ?? sky ?? builtSky;
           captureReflection();
           render();
         };
