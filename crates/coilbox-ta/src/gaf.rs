@@ -386,6 +386,9 @@ mod tests {
         assert_eq!(first(gaf(1, &[flat])).unwrap(), None);
         let gaf = Gaf::read(gaf(0, &[])).unwrap();
         assert_eq!(gaf.sequence("Tree"), None);
+        let gaf = Gaf::read(super::tests::gaf(1, &[])).unwrap();
+        assert_eq!(gaf.ticks(&gaf.sequences()[0], 0).unwrap(), Some(10));
+        assert_eq!(gaf.ticks(&gaf.sequences()[0], 1).unwrap(), None);
     }
 
     #[test]

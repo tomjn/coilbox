@@ -80,6 +80,12 @@ pub struct FeatureDef {
     pub shadtrans: bool,
     /// Whether TA plays the picture's frames, rather than showing the first.
     pub animating: bool,
+    /// What it becomes when it is destroyed, burnt and reclaimed. Any may be
+    /// empty.
+    pub dead: String,
+    pub burnt: String,
+    pub reclaimed: String,
+    pub flammable: bool,
     /// The `.3do` in `objects3d` that it is drawn as, without the ending, or
     /// nothing for one that is a picture.
     pub object: String,
@@ -176,8 +182,8 @@ pub struct Stand {
     pub kind: usize,
     pub x: f64,
     pub z: f64,
-    /// The feature that [`crate::ta_models`] makes of TA's own model for it.
-    /// `None` for one that is a picture in TA.
+    /// The feature that [`crate::ta_models`] makes of TA's own model or picture
+    /// for it. `None` where TA has neither.
     pub own: Option<String>,
 }
 
@@ -339,6 +345,10 @@ pub(crate) fn define(found: &mut HashMap<String, FeatureDef>, path: &str, bytes:
             animtrans: value("animtrans") != 0,
             shadtrans: value("shadtrans") != 0,
             animating: value("animating") != 0,
+            dead: words("featuredead"),
+            burnt: words("featureburnt"),
+            reclaimed: words("featurereclamate"),
+            flammable: value("flamable") != 0,
             object: words("object"),
             stone: value("isstone") != 0,
         });

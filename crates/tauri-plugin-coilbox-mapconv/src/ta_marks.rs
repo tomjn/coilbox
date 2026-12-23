@@ -103,6 +103,32 @@ impl Arts {
         self.list.get(at)
     }
 
+    /// Adds the picture of the feature called `name`, with `blend` if it is half
+    /// see-through. Answers the mark it leaves at a place.
+    pub fn add(
+        &mut self,
+        name: &str,
+        frame: &Frame,
+        half: bool,
+        palette: &Palette,
+        blend: &Blend,
+    ) -> Option<Mark> {
+        let taken = self.list.iter().map(|art| art.name.clone()).collect();
+        let solid = if half { HALF } else { 255 };
+        let layers = [(frame.clone(), solid)];
+        let art = join(file_name(name, &taken), &layers, (palette, blend))?;
+        if half && self.blend.is_none() {
+            self.blend = Some(blend.clone());
+        }
+        let mark = Mark {
+            picture: art.name.clone(),
+            x: art.middle.0,
+            z: art.middle.1,
+        };
+        self.list.push(art);
+        Some(mark)
+    }
+
     /// How the half see-through pictures mix with the ground.
     #[cfg(test)]
     pub fn blend(&self) -> Option<&Blend> {

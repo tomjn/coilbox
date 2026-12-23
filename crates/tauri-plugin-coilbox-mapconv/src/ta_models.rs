@@ -1,27 +1,38 @@
-//! Total Annihilation's own 3D scenery in an imported map (#6500): its wrecks,
-//! heaps and dragon's teeth, and TA: Kingdoms' walls, wrecks and units turned to
-//! stone (#6512). Each `.3do` the author keeps is made into an
-//! `.s3o` that the map carries, with its textures and a feature definition, from
-//! the player's own copy of the game. The map then shows them in any game.
+//! Total Annihilation's own scenery in an imported map. Each `.3do` the author
+//! keeps, such as a wreck (#6500) or one of TA: Kingdoms' walls and units turned
+//! to stone (#6512), is made into an `.s3o` that the map carries, with its
+//! textures and a feature definition, from the player's own copy of the game. So
+//! is each of TA's pictures, such as a tree (#6496). The map then shows them in
+//! any game.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::path::Path;
 
 use coilbox_3do::Texture;
 use coilbox_3do_convert::{pack, palette_tiles, tile_names, to_s3o_with, Rect, Rects, Tile};
-use coilbox_ta::{Files, Frame, Gaf, Game, Map, Palette};
+use coilbox_ta::{Files, Frame, Gaf, Game, Ground, Map, Palette};
 use coilbox_tdf::Node;
 use image::{Rgba, RgbaImage};
 
 use crate::custom_features::{lua_file, Keys, Request};
 use crate::features::MAX_NAME_BYTES;
 use crate::placer;
-use crate::ta_catalogue::colours;
+use crate::ta_catalogue::{colours, describe};
 use crate::ta_import::pcx_palette;
+use crate::ta_marks::{Arts, Mark};
 use crate::ta_place::FeatureDef;
+
+mod form;
+mod pictures;
+mod shape;
 
 #[cfg(test)]
 mod drawn;
+#[cfg(test)]
+mod shown;
+
+use form::{form, is_decal, is_mark, Form};
+use pictures::Drawing;
 
 /// What the names of the features, models and textures start with, so that none
 /// takes the place of one in the game. The floating features gadget looks for it.
@@ -50,6 +61,11 @@ const FLOATING: &str = "LuaGaia/Gadgets/coilbox_ta_floating.lua";
 const FLOATING_LUA: &str =
     include_str!("../../../lua/ta-floating/luagaia/gadgets/coilbox_ta_floating.lua");
 
+/// What burns, reclaims and plays the features made of pictures.
+const SCENERY: &str = "LuaGaia/Gadgets/coilbox_ta_scenery.lua";
+const SCENERY_LUA: &str =
+    include_str!("../../../lua/ta-scenery/luagaia/gadgets/coilbox_ta_scenery.lua");
+
 /// `name` as a feature's name or a file's, not yet in `taken`.
 fn safe_name(name: &str, taken: &HashSet<String>) -> String {
     let clean: String = name
@@ -70,24 +86,45 @@ fn safe_name(name: &str, taken: &HashSet<String>) -> String {
         .expect("there are more numbers than features")
 }
 
-/// The name in the new map of each feature of `map` that TA draws as a model, by
-/// its name in TA in lower case.
+/// Whether coilbox makes `def` from TA's own files: its model, or its picture.
+/// TA: Kingdoms has pictures of another kind, which are not tried yet.
+fn is_own(def: &FeatureDef, map: &Map) -> bool {
+    let drawn = matches!(map.ground, Ground::Tiles(_)) && !def.seqname.is_empty();
+    !def.is_resource() && (!def.object.is_empty() || (drawn && !def.filename.is_empty()))
+}
+
+/// The name in the new map of each feature of `map` that TA has a model or a
+/// picture of, and of each that one of those turns into, by its name in TA in
+/// lower case.
 pub fn names(map: &Map, defs: &HashMap<String, FeatureDef>) -> BTreeMap<String, String> {
-    let models: BTreeSet<String> = map
+    let own = |name: &String| defs.get(name).is_some_and(|def| is_own(def, map));
+    let placed: BTreeSet<String> = map
         .feature_names
         .iter()
         .map(|name| name.to_ascii_lowercase())
-        .filter(|name| defs.get(name).is_some_and(|def| !def.object.is_empty()))
+        .filter(own)
         .collect();
+    let mut found = BTreeMap::new();
     let mut taken = HashSet::new();
-    models
+    let mut left: VecDeque<String> = placed.into_iter().collect();
+    while let Some(name) = left.pop_front() {
+        if found.contains_key(&name) {
+            continue;
+        }
+        left.extend(turns_into(&defs[&name]).filter(own));
+        let safe = safe_name(&name, &taken);
+        taken.insert(safe.clone());
+        found.insert(name, safe);
+    }
+    found
+}
+
+/// What a feature becomes when it is destroyed, burnt or reclaimed.
+fn turns_into(def: &FeatureDef) -> impl Iterator<Item = String> + use<> {
+    [&def.dead, &def.burnt, &def.reclaimed]
+        .map(|name| name.to_ascii_lowercase())
         .into_iter()
-        .map(|name| {
-            let own = safe_name(&name, &taken);
-            taken.insert(own.clone());
-            (name, own)
-        })
-        .collect()
+        .filter(|name| !name.is_empty())
 }
 
 /// The first frame of each texture in `wanted`, by name. A name the game does
@@ -209,6 +246,39 @@ fn sheet(tiles: &[Tile]) -> Result<(RgbaImage, Rects), String> {
     Err(problem)
 }
 
+/// Adds to `arts` the picture of each feature in `wanted`, which are [`names`]
+/// of `map`, that TA paints on the ground, such as a scar. Compile stamps it on
+/// the ground's own texture, which shows the very pixels TA does. Answers the
+/// mark each leaves at its place.
+pub fn marks(
+    files: &Files,
+    map: &Map,
+    defs: &HashMap<String, FeatureDef>,
+    wanted: &[String],
+    arts: &mut Arts,
+) -> BTreeMap<String, Mark> {
+    let painted: Vec<(String, String)> = names(map, defs)
+        .into_iter()
+        .filter(|(name, own)| wanted.contains(own) && is_mark(&defs[name]))
+        .collect();
+    if painted.is_empty() {
+        return BTreeMap::new();
+    }
+    let Some((palette, blend)) = colours(files, "") else {
+        return BTreeMap::new();
+    };
+    let described = describe(files, defs, painted.iter().map(|(name, _)| name.as_str()));
+    described
+        .iter()
+        .zip(&painted)
+        .filter_map(|(one, (_, own))| {
+            let half = one.def.animtrans;
+            let mark = arts.add(own, one.picture()?, half, &palette, &blend)?;
+            Some((own.clone(), mark))
+        })
+        .collect()
+}
+
 /// One of TA: Kingdoms' sides. The first three letters of a model's name say
 /// which it belongs to, and it is in that side's colours on every map.
 struct Side {
@@ -311,9 +381,10 @@ fn wanted_model(def: &FeatureDef) -> Wanted {
 }
 
 /// Makes the features in `wanted`, which are [`names`] of `map`, in the project
-/// `folder`. Answers those it could not make whole, such as one with a texture
-/// the game does not have, and those are not written. `world` is the map's, as
-/// [`colours`] has it.
+/// `folder`, and those they turn into. Answers those of `wanted` it could not
+/// make whole, such as one with a texture the game does not have, and those are
+/// not written. Those in `marked` are already on the ground. `world` is the map's,
+/// as [`colours`] has it.
 pub fn write(
     folder: &Path,
     files: &Files,
@@ -321,16 +392,81 @@ pub fn write(
     world: &str,
     defs: &HashMap<String, FeatureDef>,
     wanted: &[String],
+    marked: &BTreeMap<String, Mark>,
 ) -> Result<Vec<String>, String> {
-    let wanted: Vec<(String, &FeatureDef)> = names(map, defs)
-        .into_iter()
-        .filter(|(_, own)| wanted.contains(own))
-        .filter_map(|(name, own)| Some((own, defs.get(&name)?)))
+    let owns = names(map, defs);
+    let mut all: BTreeMap<&String, &FeatureDef> = BTreeMap::new();
+    let mut left: Vec<&String> = owns
+        .iter()
+        .filter(|(_, own)| wanted.contains(own) && !marked.contains_key(*own))
+        .map(|(name, _)| name)
         .collect();
-    if wanted.is_empty() {
-        return Ok(Vec::new());
+    while let Some(name) = left.pop() {
+        let def = &defs[name];
+        if all.insert(name, def).is_none() {
+            left.extend(turns_into(def).filter_map(|next| Some(owns.get_key_value(&next)?.0)));
+        }
     }
+    let mut taken = HashSet::new();
+    let mut made = write_models(folder, files, world, &all, &mut taken)?;
+    made.extend(write_pictures(
+        folder, files, world, defs, &all, &mut taken,
+    )?);
 
+    let mut unread = Vec::new();
+    let mut brings = Brings::default();
+    for (name, def) in all {
+        let own = &owns[name];
+        let Some(look) = made.get(name) else {
+            // One that is a mark can also be what another turns into.
+            if wanted.contains(own) && !marked.contains_key(own) {
+                unread.push(own.clone());
+            }
+            continue;
+        };
+        // What could not be made is nothing to turn into.
+        let turns = |into: &String| {
+            let into = into.to_ascii_lowercase();
+            made.get(&into).map(|_| owns[&into].clone())
+        };
+        let lua = definition(own, def, look, turns, &mut brings);
+        put(folder, &format!("features/{own}.lua"), lua.as_bytes())?;
+    }
+    if brings.floating {
+        put(folder, FLOATING, FLOATING_LUA.as_bytes())?;
+    }
+    if brings.scenery {
+        put(folder, SCENERY, SCENERY_LUA.as_bytes())?;
+    }
+    if brings.floating || brings.scenery {
+        placer::write_handlers(folder)?;
+    }
+    Ok(unread)
+}
+
+/// How a feature is drawn.
+#[derive(Debug, Clone, Default)]
+struct Look {
+    /// Its model's file. Empty for one that is only a picture on the ground.
+    file: String,
+    /// It leans with the slope it is on.
+    leans: bool,
+    /// How many pictures it plays, and for how many ticks of 1/30 of a second
+    /// each shows.
+    frames: usize,
+    ticks: u32,
+    decal: Option<(String, u32, u32)>,
+}
+
+/// Makes the features of `all` that are models in TA. Answers how each is drawn,
+/// by its name.
+fn write_models(
+    folder: &Path,
+    files: &Files,
+    world: &str,
+    all: &BTreeMap<&String, &FeatureDef>,
+    taken: &mut HashSet<String>,
+) -> Result<HashMap<String, Look>, String> {
     let kingdoms = files.install.game() == Game::Kingdoms;
     let sides = sides(files);
     // The game draws a model that is no side's in the colours of the map's trees.
@@ -340,7 +476,7 @@ pub fn write(
     let mut palettes: Vec<&Palette> = Vec::new();
     let mut models: BTreeMap<Wanted, (usize, coilbox_3do::Model)> = BTreeMap::new();
     let mut frames: BTreeMap<String, Frame> = BTreeMap::new();
-    for (_, def) in &wanted {
+    for def in all.values().filter(|def| !def.object.is_empty()) {
         let (object, stone) = wanted_model(def);
         let side = sides
             .iter()
@@ -371,6 +507,9 @@ pub fn write(
             });
         models.insert((object, stone), (number, model));
     }
+    if models.is_empty() {
+        return Ok(HashMap::new());
+    }
     let needed = models
         .values()
         .flat_map(|(_, model)| tile_names(model))
@@ -396,81 +535,205 @@ pub fn write(
         .into_iter()
         .map(|(name, image)| Tile { name, image })
         .collect();
+    if tiles.is_empty() {
+        return Ok(HashMap::new());
+    }
 
+    let (mut picture, on_sheet) = sheet(&tiles)?;
+    // The engine takes the alpha of the first texture for the player's colour,
+    // and that of the second for what to draw.
+    let mut mask = picture.clone();
+    for (colour, mask) in picture.pixels_mut().zip(mask.pixels_mut()) {
+        *mask = Rgba([0, 0, 0, 255 - colour[3]]);
+        colour[3] = 0;
+    }
+    let masked = mask.pixels().any(|pixel| pixel[3] == 0);
+    let mut rects = vec![Rects::new(); palettes.len()];
+    for (name, rect) in on_sheet {
+        let (number, name) = name.split_once('/').expect("each name has a number");
+        let number: usize = number.parse().expect("each name has a number");
+        rects[number].insert(name.to_string(), rect);
+    }
     // The name of each model's file.
     let mut made: HashMap<Wanted, String> = HashMap::new();
-    if !tiles.is_empty() {
-        let (mut picture, all) = sheet(&tiles)?;
-        // The engine takes the alpha of the first texture for the player's colour,
-        // and that of the second for what to draw.
-        let mut mask = picture.clone();
-        for (colour, mask) in picture.pixels_mut().zip(mask.pixels_mut()) {
-            *mask = Rgba([0, 0, 0, 255 - colour[3]]);
-            colour[3] = 0;
-        }
-        let masked = mask.pixels().any(|pixel| pixel[3] == 0);
-        let mut rects = vec![Rects::new(); palettes.len()];
-        for (name, rect) in all {
-            let (number, name) = name.split_once('/').expect("each name has a number");
-            let number: usize = number.parse().expect("each name has a number");
-            rects[number].insert(name.to_string(), rect);
-        }
-        let mut taken = HashSet::new();
-        for (wanted, (number, model)) in &models {
-            let mut converted = to_s3o_with(model, &rects[*number], TEXTURE, CUTS)?;
-            // Faces with no colour would be grey.
-            if converted.palette_faces > 0 {
-                continue;
-            }
-            if masked {
-                converted.model.texture2 = MASK.to_string();
-            }
-            let bytes = coilbox_s3o::write(&converted.model).map_err(|e| e.to_string())?;
-            let (object, stone) = wanted;
-            let name = match stone {
-                true => safe_name(&format!("{object}_stone"), &taken),
-                false => safe_name(object, &taken),
-            };
-            let file = format!("{name}.s3o");
-            put(folder, &format!("objects3d/{file}"), &bytes)?;
-            taken.insert(name);
-            made.insert(wanted.clone(), file);
-        }
-        if !made.is_empty() {
-            for (image, name) in [(&picture, TEXTURE), (&mask, MASK)] {
-                if name == TEXTURE || masked {
-                    let bytes = coilbox_3do_convert::encode_sheet(image)
-                        .ok_or("could not write the models' texture")?;
-                    put(folder, &format!("unittextures/{name}"), &bytes)?;
-                }
-            }
-        }
-    }
-
-    let mut unread = Vec::new();
-    let mut floats = false;
-    for (own, def) in wanted {
-        let Some(file) = made.get(&wanted_model(def)) else {
-            unread.push(own);
+    for (wanted, (number, model)) in &models {
+        let mut converted = to_s3o_with(model, &rects[*number], TEXTURE, CUTS)?;
+        // Faces with no colour would be grey.
+        if converted.palette_faces > 0 {
             continue;
+        }
+        if masked {
+            converted.model.texture2 = MASK.to_string();
+        }
+        let (object, stone) = wanted;
+        let name = match stone {
+            true => format!("{object}_stone"),
+            false => object.clone(),
         };
-        floats |= def.floats;
-        // What units walk over in TA: Kingdoms is flat rubble and the fallen, and
-        // a slope would bury half of it.
-        let upright = !kingdoms || def.blocking;
-        let lua = definition(&own, def, file, upright);
-        put(folder, &format!("features/{own}.lua"), lua.as_bytes())?;
+        let file = put_model(folder, &name, &converted.model, taken)?;
+        made.insert(wanted.clone(), file);
     }
-    if floats {
-        put(folder, FLOATING, FLOATING_LUA.as_bytes())?;
-        placer::write_handlers(folder)?;
+    if !made.is_empty() {
+        put_texture(folder, TEXTURE, &picture)?;
+        if masked {
+            put_texture(folder, MASK, &mask)?;
+        }
     }
-    Ok(unread)
+    Ok(all
+        .iter()
+        .filter_map(|(name, def)| {
+            let look = Look {
+                file: made.get(&wanted_model(def))?.clone(),
+                // What units walk over in TA: Kingdoms is flat rubble and the
+                // fallen, and an upright one on a slope would be half buried.
+                leans: kingdoms && !def.blocking,
+                ..Look::default()
+            };
+            Some((name.to_string(), look))
+        })
+        .collect())
 }
 
-/// The definition of the feature `name`, drawn as the model in `file`, with what
-/// TA's own says. The engine tips one that is not `upright` to the slope it is on.
-fn definition(name: &str, def: &FeatureDef, file: &str, upright: bool) -> String {
+/// Makes the features of `all` that are pictures in TA. Answers how each is
+/// drawn, by its name.
+fn write_pictures(
+    folder: &Path,
+    files: &Files,
+    world: &str,
+    defs: &HashMap<String, FeatureDef>,
+    all: &BTreeMap<&String, &FeatureDef>,
+    taken: &mut HashSet<String>,
+) -> Result<HashMap<String, Look>, String> {
+    let mut drawn = all
+        .iter()
+        .filter(|(_, def)| def.object.is_empty())
+        .map(|(name, _)| name.as_str())
+        .peekable();
+    let mut looks = HashMap::new();
+    let (Some(_), Some((palette, _))) = (drawn.peek(), colours(files, world)) else {
+        return Ok(looks);
+    };
+    let mut drawings: Vec<Drawing> = Vec::new();
+    // Features with the same picture and shape share a model.
+    let mut same: HashMap<String, usize> = HashMap::new();
+    let mut of: Vec<(String, usize, Look)> = Vec::new();
+    for one in describe(files, defs, drawn) {
+        let Some(first) = one.picture() else {
+            continue;
+        };
+        let def = &one.def;
+        if is_decal(def) {
+            let (image, across, along) = pictures::decal(first, &palette);
+            let file = format!("{}.png", safe_name(&format!("{}_mark", one.name), taken));
+            taken.insert(file.trim_end_matches(".png").to_string());
+            put_texture(folder, &file, &image)?;
+            let look = Look {
+                decal: Some((file, across, along)),
+                ..Look::default()
+            };
+            looks.insert(one.name, look);
+            continue;
+        }
+        let form = form(def, first);
+        let frames: Vec<Frame> = if def.animating {
+            one.look.picture.iter().flatten().cloned().collect()
+        } else {
+            vec![first.clone()]
+        };
+        let look = Look {
+            leans: form == Form::Hug,
+            frames: frames.len(),
+            ticks: one.look.ticks,
+            ..Look::default()
+        };
+        let key = format!(
+            "{} {} {} {form:?} {} {}",
+            one.look.gaf,
+            def.seqname.to_ascii_lowercase(),
+            def.seqnameshad.to_ascii_lowercase(),
+            def.height,
+            def.animating,
+        );
+        let at = *same.entry(key).or_insert_with(|| {
+            let name = safe_name(&one.name, taken);
+            taken.insert(name.clone());
+            drawings.push(Drawing {
+                name,
+                form,
+                frames,
+                shadow: one.shadow().cloned(),
+                height: def.height as f32,
+            });
+            drawings.len() - 1
+        });
+        of.push((one.name, at, look));
+    }
+    if drawings.is_empty() {
+        return Ok(looks);
+    }
+    let (models, sheets) = pictures::draw(&drawings, &palette)?;
+    let mut wrote = vec![false; models.len()];
+    for ((drawing, model), wrote) in drawings.iter().zip(&models).zip(&mut wrote) {
+        if let Some(model) = model {
+            let bytes = coilbox_s3o::write(model).map_err(|e| e.to_string())?;
+            put(folder, &format!("objects3d/{}.s3o", drawing.name), &bytes)?;
+            *wrote = true;
+        }
+    }
+    for (number, sheet) in sheets.iter().enumerate() {
+        let [colours, mask] = pictures::textures(number);
+        put_texture(folder, &colours, &sheet.colours)?;
+        put_texture(folder, &mask, &sheet.mask)?;
+    }
+    for (name, at, look) in of {
+        if wrote[at] {
+            let file = format!("{}.s3o", drawings[at].name);
+            looks.insert(name, Look { file, ..look });
+        }
+    }
+    Ok(looks)
+}
+
+/// Writes `model` under a name like `name`, and answers its file.
+fn put_model(
+    folder: &Path,
+    name: &str,
+    model: &coilbox_s3o::Model,
+    taken: &mut HashSet<String>,
+) -> Result<String, String> {
+    let bytes = coilbox_s3o::write(model).map_err(|e| e.to_string())?;
+    let name = safe_name(name, taken);
+    let file = format!("{name}.s3o");
+    put(folder, &format!("objects3d/{file}"), &bytes)?;
+    taken.insert(name);
+    Ok(file)
+}
+
+fn put_texture(folder: &Path, file: &str, image: &RgbaImage) -> Result<(), String> {
+    let bytes = coilbox_3do_convert::encode_sheet(image)
+        .ok_or_else(|| format!("could not write the texture {file}"))?;
+    put(folder, &format!("unittextures/{file}"), &bytes)
+}
+
+/// Which gadgets the features need.
+#[derive(Default)]
+struct Brings {
+    floating: bool,
+    scenery: bool,
+}
+
+/// The definition of the feature `name`, drawn as `look`, with what TA's own
+/// says. `turns` gives the name of a feature it turns into.
+fn definition(
+    name: &str,
+    def: &FeatureDef,
+    look: &Look,
+    turns: impl Fn(&String) -> Option<String>,
+    brings: &mut Brings,
+) -> String {
+    // Marks on the ground turn into themselves, which is TA's way to say that
+    // they stay.
+    let stays = |into: &String| turns(into).as_deref() == Some(name);
     let request = Request {
         name: name.to_string(),
         description: def.description.clone(),
@@ -478,18 +741,41 @@ fn definition(name: &str, def: &FeatureDef, file: &str, upright: bool) -> String
         footprint_z: def.footprint.1 as u32,
         height: f64::from(def.height),
         blocking: def.blocking,
-        reclaimable: def.reclaimable,
+        reclaimable: def.reclaimable && !stays(&def.reclaimed),
         metal: f64::from(def.metal),
         energy: f64::from(def.energy),
         damage: f64::from(def.damage),
         ..Request::default()
     };
+    // The engine knows only what a destroyed feature becomes. The gadget does
+    // the other two and plays the pictures.
+    let mut custom = BTreeMap::new();
+    for (key, into) in [("ta_burnt", &def.burnt), ("ta_reclaimed", &def.reclaimed)] {
+        if let Some(into) = turns(into).filter(|into| into != name) {
+            custom.insert(key.to_string(), into);
+        }
+    }
+    if look.frames > 1 {
+        custom.insert("ta_frames".to_string(), look.frames.to_string());
+        custom.insert("ta_ticks".to_string(), look.ticks.max(1).to_string());
+    }
+    brings.scenery |= !custom.is_empty();
+    brings.floating |= def.floats;
     let keys = Keys {
-        upright,
+        // The engine tips a feature to the slope it is on, and TA does not.
+        // Only what lies on the ground has to follow it.
+        upright: !look.leans,
         floating: def.floats,
         not_autoreclaimed: !def.autoreclaimable,
+        flammable: def.flammable,
+        indestructible: def.indestructible || stays(&def.dead),
+        dead: turns(&def.dead)
+            .filter(|into| into != name)
+            .unwrap_or_default(),
+        decal: look.decal.clone(),
+        custom,
     };
-    lua_file(&request, file, keys)
+    lua_file(&request, &look.file, &keys)
 }
 
 fn put(folder: &Path, path: &str, bytes: &[u8]) -> Result<(), String> {
@@ -601,7 +887,10 @@ mod tests {
             .into_iter()
             .map(|at| at.own.unwrap_or_default())
             .collect();
-        assert_eq!(owns, ["ta_wreck_1", "ta_lost", "ta_bare", "ta_buoy", ""]);
+        assert_eq!(
+            owns,
+            ["ta_wreck_1", "ta_lost", "ta_bare", "ta_buoy", "ta_oak"]
+        );
         let models: Vec<_> = models.iter().map(|name| name.to_string()).collect();
         import(
             &dir,
@@ -636,6 +925,7 @@ mod tests {
             upright: true,
             floating: false,
             not_autoreclaimed: true,
+            ..Keys::default()
         };
         assert_eq!(wreck.keys, keys);
 
@@ -813,7 +1103,7 @@ mod tests {
     fn a_model_that_would_not_be_whole_is_left_out_and_named() {
         let wanted = ["ta_wreck_1", "ta_lost", "ta_bare", "ta_oak"];
         let made = made("not-whole", &wanted);
-        assert_eq!(made.unread_models, ["ta_bare", "ta_lost"]);
+        assert_eq!(made.unread_models, ["ta_bare", "ta_lost", "ta_oak"]);
         let (found, _) = custom_features::definitions(&made.folder);
         assert_eq!(found.len(), 1);
         assert!(!made.folder.join("objects3d/ta_bare.s3o").exists());
@@ -836,6 +1126,110 @@ mod tests {
         for folder in ["features", "objects3d", "unittextures"] {
             assert!(!made.folder.join(folder).exists(), "{folder}");
         }
+    }
+
+    const PLANTS: &str = "\
+[Oak]{category=trees;filename=green;seqname=oak;height=40;blocking=1;reclaimable=1;
+  flamable=1;energy=250;featuredead=Smudge;featureburnt=OakDead;featurereclamate=lost;}
+[OakDead]{category=trees;filename=green;seqname=stump;blocking=1;featuredead=smudge;}
+[Smudge]{category=smudges;filename=green;seqname=dirt;animtrans=1;featuredead=smudge;
+  featurereclamate=smudge;reclaimable=1;}
+[Lost]{category=trees;filename=green;seqname=gone;}
+";
+
+    /// A map with an oak and a smudge.
+    fn planted(tag: &str, models: &[&str]) -> Imported {
+        let dir = temp_dir(tag);
+        for folder in ["features", "anims", "palettes"] {
+            std::fs::create_dir_all(dir.join("game").join(folder)).unwrap();
+        }
+        put_game(&dir, "features/all.tdf", PLANTS);
+        let pictures = gaf(&[("oak", 200), ("stump", 70), ("dirt", 30)]);
+        put_game(&dir, "anims/green.gaf", pictures);
+        let names = ["oak", "smudge"];
+        let at = [(10, 10, 0), (20, 10, 1)];
+        let map = with_features(tnt(64, |_, _| 90), 128, &names, &at);
+        put_game(&dir, "maps/a.tnt", map);
+        let models: Vec<_> = models.iter().map(|name| name.to_string()).collect();
+        import(
+            &dir,
+            "Made",
+            &dir.join("game"),
+            "maps/a.tnt",
+            None,
+            Fit::Pad,
+            &models,
+            &|_| {},
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn a_picture_ships_as_a_model_with_what_it_turns_into() {
+        let made = planted("pictures", &["ta_oak", "ta_smudge"]);
+        assert_eq!(made.unread_models, Vec::<String>::new());
+        // The smudge is on the ground's own texture where the map has it.
+        let mark = &made.painted["ta_smudge"];
+        assert_eq!(made.painted.len(), 1);
+        assert!(made.mark_pictures.contains_key(&mark.picture));
+        // Its picture is 4 by 2, with its anchor at 1 and 0.
+        assert_eq!((mark.x, mark.z), (1.0, 1.0));
+
+        let (found, errors) = custom_features::definitions(&made.folder);
+        assert_eq!(errors, Vec::<String>::new());
+        let names: Vec<_> = found.iter().map(|one| one.name.as_str()).collect();
+        assert_eq!(names, ["ta_oak", "ta_oakdead", "ta_smudge"]);
+        let [oak, burnt, smudge] = &found[..] else {
+            unreachable!();
+        };
+        assert!(oak.blocking && oak.reclaimable && oak.keys.flammable && oak.keys.upright);
+        assert_eq!((oak.height, oak.energy), (40.0, 250.0));
+        assert_eq!(oak.keys.dead, "ta_smudge");
+        // What the game has no picture of is nothing to turn into.
+        let custom = BTreeMap::from([("ta_burnt".to_string(), "ta_oakdead".to_string())]);
+        assert_eq!(oak.keys.custom, custom);
+        assert_eq!(burnt.keys.dead, "ta_smudge");
+        // One that turns into itself stays.
+        assert!(smudge.keys.indestructible && !smudge.reclaimable);
+        assert_eq!((smudge.keys.dead.as_str(), &smudge.object), ("", &None));
+        let (decal, ..) = smudge.keys.decal.as_ref().unwrap();
+        assert!(made.folder.join("unittextures").join(decal).exists());
+        for file in [SCENERY, "LuaGaia/main.lua", "LuaGaia/draw.lua"] {
+            let text = std::fs::read_to_string(made.folder.join(file)).unwrap();
+            assert!(placer::is_ours(&text), "{file}");
+        }
+
+        let bytes = std::fs::read(made.folder.join("objects3d/ta_oak.s3o")).unwrap();
+        let model = coilbox_s3o::read(&bytes).unwrap();
+        let open = |name: &str| {
+            let path = made.folder.join("unittextures").join(name);
+            image::open(path).unwrap().into_rgba8()
+        };
+        let (colours, mask) = (open(&model.texture1), open(&model.texture2));
+        assert!(colours.pixels().all(|pixel| pixel.0[3] == 0));
+        // The first card's corners are the picture's: all of one grey but for the
+        // clear pixel at its top left.
+        let vertices = &model.root.vertices;
+        let corners = [0, 1, 2, 3].map(|n| vertices[n].uv.map(|at| at * mask.width() as f32));
+        let [left, top] = corners[0];
+        let pixel = (corners[2][0] - left) / 4.0;
+        let at = |x: f32, y: f32| {
+            let on = [left + (x + 0.5) * pixel, top + (y + 0.5) * pixel].map(|at| at as u32);
+            let [r, g, b, _] = colours.get_pixel(on[0], on[1]).0;
+            ([r, g, b], mask.get_pixel(on[0], on[1]).0[3])
+        };
+        assert_eq!(at(0.0, 0.0).1, 0);
+        for (x, y) in [(1.0, 0.0), (3.0, 0.0), (0.0, 1.0), (3.0, 1.0)] {
+            assert_eq!(at(x, y), ([200; 3], 255), "{x} {y}");
+        }
+    }
+
+    #[test]
+    fn a_painted_feature_is_made_only_where_another_turns_into_it() {
+        let made = planted("painted", &["ta_smudge"]);
+        assert_eq!(made.painted.len(), 1);
+        assert_eq!(made.unread_models, Vec::<String>::new());
+        assert!(!made.folder.join("features").exists());
     }
 
     #[test]

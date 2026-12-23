@@ -27,13 +27,15 @@ const GROUND_MAX_METAL = "0.1";
 /**
  * TA painted its light and shadow into the art, from the west. So the engine's
  * sun comes from there too, and shades the ground much less than it would by
- * default, or a slope is lit twice. It is high, because the engine darkens the
- * floor under water where it leans more than about 70 degrees from the sun. The
- * two colours together draw level ground exactly as bright as the art.
+ * default, or a slope is lit twice. The shadows TA painted for its upright lamps
+ * and gas plants, whose heights it gives, fall about 0.4 of the height east and
+ * 0.3 north, and so do the ones this sun casts. It is high, because the engine
+ * darkens the floor under water where it leans more than about 70 degrees from the
+ * sun. The two colours together draw level ground exactly as bright as the art.
  */
 const LIGHT: Partial<MapinfoDraft> = {
-  sunDir: ["-1", "3", "0"],
-  groundAmbientColor: "#e1e1e1",
+  sunDir: ["-0.4", "1", "0.3"],
+  groundAmbientColor: "#e6e6e6",
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
@@ -254,11 +256,20 @@ export function taMapDoc(
   made: TaImported,
   scenery: readonly MapFeature[] = [],
 ): MapDoc | null {
+  const { painted } = made;
+  const isPainted = ({ name }: MapFeature) => Object.hasOwn(painted, name);
   const features = [
     ...made.vents.map((at) => ({ ...marked(at), name: GEO_VENT, rot: 0 })),
-    ...scenery,
+    ...scenery.filter((feature) => !isPainted(feature)),
   ];
-  const { spots, groundMarks, markPictures } = made;
+  const { spots, markPictures } = made;
+  const groundMarks = [
+    ...made.groundMarks,
+    ...scenery.filter(isPainted).map(({ name, x, z }) => {
+      const mark = painted[name];
+      return { picture: mark.picture, x: x + mark.x, z: z + mark.z };
+    }),
+  ];
   if (spots.length + features.length + groundMarks.length === 0) return null;
   return {
     ...emptyMapDoc(),

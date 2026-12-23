@@ -29,6 +29,7 @@ const bare: TaImported = {
   vents: [],
   groundMarks: [],
   markPictures: {},
+  painted: {},
   unreadMarks: 0,
   unreadModels: [],
   gravity: null,
@@ -42,8 +43,8 @@ const bare: TaImported = {
 };
 
 const light = {
-  sunDir: ["-1", "3", "0"],
-  groundAmbientColor: "#e1e1e1",
+  sunDir: ["-0.4", "1", "0.3"],
+  groundAmbientColor: "#e6e6e6",
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
@@ -82,6 +83,18 @@ describe("taMapDoc", () => {
       { picture: "marks/vent1.png", x: 664, z: 166 },
       { picture: "marks/ore1.png", x: 185, z: 343.5 },
     ]);
+  });
+
+  it("puts scenery that TA paints on the ground there", () => {
+    const doc = taMapDoc(
+      { ...bare, painted: { ta_scar: { picture: "ta_scar", x: 2, z: -3 } } },
+      [
+        { name: "ta_scar", x: 100, z: 200, rot: 0 },
+        { name: "ta_tree", x: 10, z: 20, rot: 0 },
+      ],
+    );
+    expect(doc?.features.map((f) => f.name)).toEqual(["ta_tree"]);
+    expect(doc?.groundMarks).toEqual([{ picture: "ta_scar", x: 102, z: 197 }]);
   });
 
   it("is made for a map of rich ground with marks alone", () => {

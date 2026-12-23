@@ -41,18 +41,20 @@ There is no largest map size. If either side would be more than 64 map size unit
 
 ## 3. Replace the trees and rocks
 
-The trees, bushes and rocks in Total Annihilation are flat pictures, and Recoil uses 3D models. You can put features from one of your installed games in their place.
+You can keep Total Annihilation's own trees, rocks and buildings, or put features from one of your installed games in their place.
 
-Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so they come across as they are. So do the walls, wrecks and stone units of TA: Kingdoms. Coilbox converts each one from your own copy of the game, with its textures, and puts it in the map. Any game then shows them.
+Recoil uses 3D models, and most of Total Annihilation's scenery is flat pictures. Coilbox makes a model from each picture in your own copy of the game. From the angle Total Annihilation's camera had, the model looks the same as the picture, pixel for pixel. From the north you see sides the picture never showed. Coilbox puts the front's picture there again, turned round and at the same size.
 
-1. Under Trees and rocks, choose a game in Features from. Pick the game the map is for, because the map will need that game to show its features.
+Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so coilbox converts them as they are. So are the walls, wrecks and stone units of TA: Kingdoms. All of this goes in the map, so any game shows it.
+
+1. If you want a game's features, choose the game in Features from under Trees and rocks. Pick the game the map is for, because the map will need that game to show its features.
 2. Look at each kind, such as Trees, Shrubs or Rocks. The number beside it is how many the map has.
-3. Choose what replaces it: Features, Grass or None. A kind that the original game has 3D models of also has TA's own. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
+3. Choose what replaces it: TA's own, Features, Grass or None. In a TA: Kingdoms map, only a kind with 3D models has TA's own. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
 4. To thin a kind out, lower its Share (%). At 50, about half of them stay.
 
-Wrecks, heaps, dragon's teeth, walls and stone units start as TA's own, and foliage starts as Grass. TA: Kingdoms does not say what kind its wrecks and stone units are, so they are both under Other. Every other kind starts as None, so none of a game's features are on the map until you choose them.
+Every kind starts as TA's own where there is one. In TA: Kingdoms maps, foliage starts as Grass and every other kind without 3D models as None. TA: Kingdoms does not say what kind its wrecks and stone units are, so they are both under Other. None of a game's features are on the map until you choose them.
 
-The count beside Create project shows how many features and grass cells you will get. If no game is installed, the project is made without trees and rocks, and you can still keep Total Annihilation's own models.
+The count beside Create project shows how many features and grass cells you will get. You need no game installed to keep Total Annihilation's own.
 
 <!-- Picture owed: the Trees and rocks part of the drawer for Coast to Coast with Beyond All Reason in Features from, at least one kind set to Features with its types listed, Foliage set to Grass if the map has any, and the feature and grass count beside Create project. Save as /screenshots/import-ta-map/03-trees-and-rocks.jpg -->
 
@@ -86,7 +88,9 @@ From here the steps are the same as for any other map. [Make a map from start to
 - Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal. The carved disc of each stone is on the ground, and it stays with its spot when you move it. The star on it glows and fades in a match as it did in the game. The 3D view on the Compile page shows it at its brightest.
 - Geothermal vents.
 - The pictures Total Annihilation draws on the ground at each deposit and vent, copied from your own game into the project's `marks` folder. They stay with their metal spot or vent when you move it. A spot made from several touching deposits keeps the picture of each.
-- Wrecks, heaps of wreckage and dragon's teeth, and the walls, wrecks and stone units of TA: Kingdoms, as 3D models at the same places. They keep their size, metal, energy and health, and block units where they did. Floating dragon's teeth float.
+- Trees, rocks, buildings, wrecks and the rest of the scenery you left as TA's own, as 3D models at the same places. They keep their size, metal, energy and health, and block units where they did. Floating dragon's teeth float. A tree that burns becomes its burnt picture, and one that is destroyed or reclaimed leaves the mark it did in Total Annihilation. Gas plants sway.
+- Scars, smudges and holes, painted into the ground picture. Units cannot reclaim them.
+- The walls, wrecks and stone units of TA: Kingdoms, as 3D models in the same way.
 - Gravity, tidal strength and wind. Wind is divided by 200 to suit Recoil.
 - Areas units cannot move through: the empty space on some Total Annihilation maps, and the cliffs marked impassable in TA: Kingdoms. In the new map, empty space is still ground that you can see. It is not a hole.
 - Damage from acid and lava.
@@ -95,7 +99,7 @@ With Pad, the mirrored ground gets copies of trees and rocks. It does not get co
 
 ## What is replaced
 
-- Trees, bushes and rocks become features or grass, as you chose in the drawer.
+- Any kind of scenery you set to Features or Grass.
 - Water looks as Total Annihilation painted it, light shallows and all. The painting on the sea floor is the sea, so it stays. Recoil's own water goes over it and tints units in the water, as Total Annihilation does. The import adjusts the floor to keep its painted colours under that tint, and turns off Recoil's waves, reflection and foam. It also puts a shader file in the project's `shaders` folder that holds the surface still, because Recoil has no setting for that. If you change Water on the Compile page, the colour of the sea changes too. A map with nothing below sea level has no water.
 - Past the edge of the map is black, as in Total Annihilation. Recoil draws its sky there, and some games draw a mirrored copy of the map. The import puts two more shader files in the `shaders` folder for this, and a `nomapedgewidget.txt` that asks those games to draw nothing. If you set Plane colour under Water, Recoil draws water over the black.
 - Lava keeps its painted art in the same way. The project also gets a lava settings file, so Beyond All Reason shows lava there and not its green acid. You can remove the file under Files on the Compile page.

@@ -225,6 +225,11 @@ function shade(
         "#include <alphamap_fragment>",
         "diffuseColor.a = texture2D( alphaMap, vAlphaMapUv ).a;",
       );
+      // Its red is light the model gives off by itself.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * texture2D( alphaMap, vAlphaMapUv ).r;",
+      );
     }
   };
   // Without a key of its own three reuses the unpatched program it compiled for
