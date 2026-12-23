@@ -17545,6 +17545,10 @@ msgstr "エクスポート先のゲームフォルダーを選択"
 msgid "Choose video"
 msgstr "動画を選択"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Choose what replaces each kind."
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Choose where to write the .sdd"
@@ -55662,6 +55666,10 @@ msgstr ""
 msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr ""
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map will need {gameName} to show these features."
+msgstr ""
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
@@ -58060,10 +58068,6 @@ msgstr "このゲームにはその名前のユニットがないため、ボタ
 #, fuzzy
 msgid "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
 msgstr "このゲームにはそのユニットが 1 つもありません：{list}。ここに配置できるものはないため、別のゲームか、このゲームの別バージョン用です。"
-
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "This game has nothing for these."
-msgstr ""
 
 #: src/content/pages/components/states.tsx
 #, fuzzy

@@ -1,22 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
 import type { TaScenery } from "./bindings";
-import { firstSwaps, matchTypes, placeScenery, type Swap } from "./taScenery";
-
-const type = (
-  name: string,
-  footprint = 1,
-  object: string | null = `${name}.s3o`,
-): PickerFeature => ({
-  name,
-  object: object ?? undefined,
-  footprintX: footprint,
-  footprintZ: footprint,
-  metal: 0,
-  energy: 0,
-  reclaimable: true,
-  blocking: true,
-});
+import { firstSwaps, placeScenery, type Swap } from "./taScenery";
 
 const kind = (name: string, footprint = 1) => ({
   name,
@@ -115,64 +99,22 @@ describe("a kind named for a part of every object", () => {
       places: [{ kind: 0, x: 8, z: 8 }],
       dropped: 0,
     };
-    expect(matchTypes(odd.kinds[0], [type("oak")], new Set())).toEqual([]);
     expect(placeScenery(odd, {})).toEqual({ features: [], grass: [] });
-    const swaps = firstSwaps(odd.kinds, [], new Set());
+    const swaps = firstSwaps(odd.kinds);
     expect(placeScenery(odd, swaps)).toEqual({ features: [], grass: [] });
   });
 });
 
 describe("first choices", () => {
-  const none = new Set<string>();
-
-  it("matches whole words of the name or the model", () => {
-    const game = [
-      type("treetype0", 1, "fir_tree.s3o"),
-      type("psp_street_lamp_e"),
-      type("ad0_green_01", 1, "trees/pine01.s3o"),
-      type("armclaw_rockteeth"),
-      type("oak_dead"),
-    ];
-    expect(matchTypes(kind("trees"), game, none)).toEqual([
-      "ad0_green_01",
-      "treetype0",
-    ]);
-    expect(matchTypes(kind("rocks"), game, none)).toEqual([]);
-  });
-
-  it("never takes remains, a type with no model, a vent or a long name", () => {
-    const game = [
-      type("armcom_rock"),
-      type("rock_flat", 1, null),
-      type("geovent", 1, "rock.s3o"),
-      type(`rock_${"a".repeat(30)}`),
-    ];
-    expect(matchTypes(kind("rocks"), game, new Set(["armcom"]))).toEqual([]);
-  });
-
-  it("takes the four nearest the kind's footprint", () => {
-    const game = ["a", "b", "c", "d", "e"].map((n) => type(`rock_${n}`));
-    game.push(type("rock_big", 4), type("rock_middle", 3));
-    expect(matchTypes(kind("rocks", 4), game, none)).toEqual([
-      "rock_big",
-      "rock_middle",
-      "rock_a",
-      "rock_b",
-    ]);
-  });
-
-  it("starts foliage as grass and a kind with no match as None", () => {
+  it("starts foliage as grass and every other kind as None", () => {
+    const none = { to: "none", types: [], share: 100 };
     expect(
-      firstSwaps(
-        [kind("trees"), kind("rocks"), kind("foliage"), kind("cars")],
-        [type("oak")],
-        none,
-      ),
+      firstSwaps([kind("trees"), kind("rocks"), kind("foliage"), kind("cars")]),
     ).toEqual({
-      trees: { to: "features", types: ["oak"], share: 100 },
-      rocks: { to: "none", types: [], share: 100 },
+      trees: none,
+      rocks: none,
       foliage: { to: "grass", types: [], share: 100 },
-      cars: { to: "none", types: [], share: 100 },
+      cars: none,
     });
   });
 });
