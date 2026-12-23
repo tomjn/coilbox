@@ -765,6 +765,8 @@ export interface TaImported {
   description: string | null;
   /** The world the map is painted as, such as "Red Planet". */
   planet: string | null;
+  /** The picture of the sky in the map's `maps/`, for a world that has one. */
+  skyBox: string | null;
   /** In team order. */
   starts: TaPoint[];
   /** `metal` is what an extractor on the spot takes each second. */

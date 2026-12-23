@@ -20,6 +20,7 @@ use crate::mapinfo_write::FLAT_DETAIL;
 use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_place::{self, Point, Scenery, Spot, Weather};
+use crate::ta_sky;
 use crate::ta_water::{self, Sea, Water};
 
 /// Pixels of ground picture in a map size unit.
@@ -116,6 +117,8 @@ pub struct Imported {
     pub description: Option<String>,
     /// The world the map is painted as, such as "Red Planet".
     pub planet: Option<String>,
+    /// The picture of the sky in the project's `maps/`, for a world that has one.
+    pub sky_box: Option<&'static str>,
 }
 
 /// What a map's `.ota` says about it.
@@ -450,6 +453,10 @@ pub fn import(
     let defs = ta_place::feature_defs(&files)?;
     let places = ta_place::places(&read_map, &defs, ota.as_ref(), &fitted);
     let details = details(install.game(), ota.as_ref());
+    let in_space = details
+        .planet
+        .as_deref()
+        .is_some_and(|planet| planet.eq_ignore_ascii_case("metal"));
     let mut sea = Sea::new(read_map.sea_level.min(255), ota.as_ref());
     at(Stage::Read, 1.0);
 
@@ -464,6 +471,10 @@ pub fn import(
         }
         if sea.water().is_some() {
             write_flat_water(&folder.join("maps"))?;
+            write_still_water(folder)?;
+        }
+        if in_space {
+            ta_sky::write_space(&folder.join("maps"))?;
         }
         write_flat_detail(&folder.join("maps"))?;
         let heightmap = folder.join("heightmap.png");
@@ -503,6 +514,7 @@ pub fn import(
         name: details.name,
         description: details.description,
         planet: details.planet,
+        sky_box: in_space.then_some(ta_sky::SPACE),
     })
 }
 
@@ -558,6 +570,16 @@ fn write_flat_water(maps: &Path) -> Result<(), String> {
     )
 }
 
+/// The engine moves its water up and down, and a map can stop it only with a
+/// shader of its own.
+fn write_still_water(folder: &Path) -> Result<(), String> {
+    let shaders = folder.join("shaders").join("GLSL");
+    let shader = include_str!("../assets/still_water.glsl");
+    std::fs::create_dir_all(&shaders)
+        .and_then(|()| std::fs::write(shaders.join("BumpWaterVS.glsl"), shader))
+        .map_err(|e| format!("could not write shaders/GLSL/BumpWaterVS.glsl: {e}"))
+}
+
 fn write_bar_lava(folder: &Path) -> Result<(), String> {
     let config = folder.join("mapconfig");
     std::fs::create_dir_all(&config)
@@ -581,6 +603,16 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea) -> Result<(), String> {
     Ok(())
 }
 
+/// The colour type of a ground picture this size. `mapcompile` crashes on more
+/// than 2^30 bytes of RGB, where it turns it into RGBA, but takes RGBA as it is.
+fn texture_colour(width: usize, height: usize) -> png::ColorType {
+    if width * height * 3 > 1 << 30 {
+        png::ColorType::Rgba
+    } else {
+        png::ColorType::Rgb
+    }
+}
+
 fn write_texture(
     path: &Path,
     ground: &mut CorrectedGround,
@@ -594,10 +626,11 @@ fn write_texture(
     // The rows of the TA map that the band being written takes from.
     let mut first = 0;
     let mut band = Vec::new();
+    let colour = texture_colour(width, height);
     write_png(
         path,
         (width as u32, height as u32),
-        png::ColorType::Rgb,
+        colour,
         png::BitDepth::Eight,
         |y, row| {
             if y % BAND == 0 {
@@ -613,9 +646,12 @@ fn write_texture(
             }
             let z = fitted.down.pixel(y as usize);
             let source = &band[(z - first) * source_stride..];
-            for (pixel, &from) in row.as_chunks_mut::<3>().0.iter_mut().zip(&columns) {
-                pixel.copy_from_slice(&source[from..from + 3]);
-                sea.paint(ground.height_at((from / 3) as f32, z as f32), pixel);
+            let channels = colour.samples();
+            for (out, &from) in row.chunks_exact_mut(channels).zip(&columns) {
+                let mut pixel = [source[from], source[from + 1], source[from + 2]];
+                sea.paint(ground.height_at((from / 3) as f32, z as f32), &mut pixel);
+                out[..3].copy_from_slice(&pixel);
+                out[3..].fill(255);
             }
             Ok(())
         },
@@ -731,6 +767,13 @@ mod tests {
 
     fn run(dir: &Path, map: &str, fit: Fit) -> Result<Imported, String> {
         import(dir, "Made", &dir.join("game"), map, None, fit, &|_| {})
+    }
+
+    #[test]
+    fn a_ground_picture_too_big_for_the_compiler_as_rgb_is_rgba() {
+        // The biggest that compiled as RGB, and the smallest that crashed.
+        assert_eq!(texture_colour(18432, 18432), png::ColorType::Rgb);
+        assert_eq!(texture_colour(19456, 18432), png::ColorType::Rgba);
     }
 
     #[test]
@@ -980,6 +1023,8 @@ mod tests {
         assert_eq!((water.lava, water.damage), (false, None));
         assert!(wet.folder.join("maps").join(FLAT_WATER).is_file());
         assert!(!dry.folder.join("maps").join(FLAT_WATER).exists());
+        assert!(wet.folder.join("shaders/GLSL/BumpWaterVS.glsl").is_file());
+        assert!(!dry.folder.join("shaders").exists());
     }
 
     #[test]
@@ -1050,6 +1095,10 @@ mod tests {
         );
         assert_eq!(planet("blank", "planet=;"), None);
         assert_eq!(planet("bare", ""), None);
+        let metal = with_ota(&dir, "metal", &flat, "planet=Metal;");
+        let sky = metal.sky_box.unwrap();
+        assert!(metal.folder.join("maps").join(sky).is_file());
+        assert_eq!(with_ota(&dir, "ice", &flat, "planet=Ice;").sky_box, None);
     }
 
     #[test]

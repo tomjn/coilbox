@@ -501,11 +501,12 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       expect.objectContaining({
         minHeight: -85,
         maxHeight: 170,
+        exactTiles: true,
         mapinfo: {
           name: "Coast to Coast",
           description: "Weak tides. Based on a Total Annihilation map.",
-          sunDir: ["-1", "1", "0"],
-          groundAmbientColor: "#f8f8f8",
+          sunDir: ["-1", "3", "0"],
+          groundAmbientColor: "#e1e1e1",
           groundDiffuseColor: "#595959",
           groundShadowDensity: "0.3",
           groundSpecularColor: "#000000",

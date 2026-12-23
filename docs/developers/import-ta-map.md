@@ -92,10 +92,10 @@ With Pad, the mirrored ground gets copies of trees and rocks. It does not get co
 ## What is replaced
 
 - Trees, bushes and rocks become features or grass, as you chose in the drawer.
-- Water looks as Total Annihilation painted it, light shallows and all. The painting on the sea floor is the sea, so it stays. Recoil's own water goes over it and tints units in the water, as Total Annihilation does. The import adjusts the floor to keep its painted colours under that tint, and turns off Recoil's waves, reflection and foam. If you change Water on the Compile page, the colour of the sea changes too. A map with nothing below sea level has no water.
+- Water looks as Total Annihilation painted it, light shallows and all. The painting on the sea floor is the sea, so it stays. Recoil's own water goes over it and tints units in the water, as Total Annihilation does. The import adjusts the floor to keep its painted colours under that tint, and turns off Recoil's waves, reflection and foam. It also puts a shader file in the project's `shaders` folder that holds the surface still, because Recoil has no setting for that. If you change Water on the Compile page, the colour of the sea changes too. A map with nothing below sea level has no water.
 - Lava keeps its painted art in the same way. The project also gets a lava settings file, so Beyond All Reason shows lava there and not its green acid. You can remove the file under Files on the Compile page.
 - Light comes from the west and shades the ground softly, because Total Annihilation painted sunlight and shadow into the art.
-- The sky, fog and clouds suit the map's world, such as amber cloud in a dark olive sky over lava and a black one over a moon. If coilbox does not know the world, the map has Recoil's own blue sky. That includes every TA: Kingdoms map without lava.
+- The sky, fog and clouds suit the map's world, such as amber cloud in a dark olive sky over lava and a black one over a moon. Core Prime gets a picture of black space with stars and a violet sun, which is `maps/space.dds` in the project. If coilbox does not know the world, the map has Recoil's own blue sky. That includes every TA: Kingdoms map without lava.
 
 ## What is lost
 

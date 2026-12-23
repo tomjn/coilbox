@@ -27,12 +27,13 @@ const GROUND_MAX_METAL = "0.1";
 /**
  * TA painted its light and shadow into the art, from the west. So the engine's
  * sun comes from there too, and shades the ground much less than it would by
- * default, or a slope is lit twice. The two colours together draw level ground
- * exactly as bright as the art.
+ * default, or a slope is lit twice. It is high, because the engine darkens the
+ * floor under water where it leans more than about 70 degrees from the sun. The
+ * two colours together draw level ground exactly as bright as the art.
  */
 const LIGHT: Partial<MapinfoDraft> = {
-  sunDir: ["-1", "1", "0"],
-  groundAmbientColor: "#f8f8f8",
+  sunDir: ["-1", "3", "0"],
+  groundAmbientColor: "#e1e1e1",
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
@@ -125,10 +126,12 @@ const SKIES: Record<string, Sky> = {
     cloudDensity: "0.5",
     fogStart: "0.6",
   },
-  // Core Prime, from TA's own pictures: space, with a violet sun and no cloud.
+  // Core Prime, from TA's own pictures: black space. The stars and the violet sun
+  // are in a picture the import makes (`ta_sky.rs`), and this is what shows if
+  // the picture is taken out.
   metal: {
-    skyColor: "#04030c",
-    fogColor: "#19152e",
+    skyColor: "#000004",
+    fogColor: "#05040c",
     cloudColor: "#000000",
     cloudDensity: "0",
     fogStart: "0.6",
@@ -218,7 +221,12 @@ const SURFACE_GAIN = 1 / 0.4;
  * the floor. The import painted the floor for this tint and this light
  * (`ta_water.rs`), so a change to either changes the colour of the sea.
  */
-function water(made: NonNullable<TaImported["water"]>) {
+function water(made: NonNullable<TaImported["water"]>, fogColor?: string) {
+  // How much of what is under it the engine's surface covers.
+  const cover = 0.1 + 0.1 * made.alpha;
+  const fog = fogColor
+    ?.match(/[\da-f]{2}/gi)
+    ?.map((part) => Number.parseInt(part, 16));
   const colour = (key: string, parts: number[]): OtherEdit => ({
     path: ["water", key],
     kind: "float3",
@@ -226,7 +234,15 @@ function water(made: NonNullable<TaImported["water"]>) {
   });
   const info: Partial<MapinfoDraft> = {
     waterSurfaceAlpha: made.alpha.toFixed(2),
-    waterPlaneColor: hex(made.colour),
+    // What shows past the map's edge is under the tint too, and the engine's own
+    // sky draws it half in the colour of the fog.
+    waterPlaneColor: hex(
+      made.colour.map((part, i) => {
+        const under = (part - cover * made.tint[i]) / (1 - cover);
+        const shown = fog ? 2 * under - fog[i] : under;
+        return Math.min(255, Math.max(0, shown));
+      }),
+    ),
     other: [
       ...NO_WATER_EFFECTS,
       // Here and not in the Water section, whose colours stop at 1.
@@ -257,11 +273,20 @@ export function taMapDoc(
 
 /** What the map's own files say, as the map info starts with it. */
 export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
+  const above = sky(made);
   const info: Partial<MapinfoDraft> = {
     ...LIGHT,
-    ...sky(made),
-    ...(made.water && water(made.water)),
+    ...above,
+    // A picture of the sky has no fog in it.
+    ...(made.water &&
+      water(made.water, made.skyBox ? undefined : above?.fogColor)),
   };
+  if (made.skyBox) {
+    info.other = [
+      ...(info.other ?? []),
+      { path: ["atmosphere", "skyBox"], kind: "text", raw: made.skyBox },
+    ];
+  }
   if (made.starts.length > 0) {
     info.startRows = made.starts.map((at) => ({
       x: String(at.x),

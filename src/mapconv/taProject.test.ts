@@ -23,6 +23,7 @@ const bare: TaImported = {
   name: null,
   description: null,
   planet: null,
+  skyBox: null,
   starts: [],
   spots: [],
   vents: [],
@@ -37,8 +38,8 @@ const bare: TaImported = {
 };
 
 const light = {
-  sunDir: ["-1", "1", "0"],
-  groundAmbientColor: "#f8f8f8",
+  sunDir: ["-1", "3", "0"],
+  groundAmbientColor: "#e1e1e1",
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
@@ -80,8 +81,9 @@ describe("taMapinfo", () => {
     const form = toMapinfoForm({ ...defaultMapinfoDraft, ...taMapinfo(bare) });
     const [ambient] = form.groundAmbientColor ?? [0];
     const [diffuse] = form.groundDiffuseColor ?? [0];
-    // The sun is at 45 degrees, and the engine draws ground at 210 of 255.
-    const drawn = ((ambient + diffuse * Math.SQRT1_2) * 210) / 255;
+    const [x, y, z] = form.sunDir ?? [0, 1, 0];
+    // The engine draws ground at 210 of 255.
+    const drawn = ((ambient + (diffuse * y) / Math.hypot(x, y, z)) * 210) / 255;
     expect(drawn).toBeCloseTo(1, 2);
   });
 
@@ -95,12 +97,12 @@ describe("taMapinfo", () => {
   };
 
   it.each([
-    ["Red Planet", sea],
-    ["Lava", { ...sea, lava: true, damage: 100 }],
-  ])("gives %s water that only tints", (planet, water) => {
+    ["Red Planet", sea, "#0820b0"],
+    ["Lava", { ...sea, lava: true, damage: 100 }, "#9c32c9"],
+  ])("gives %s water that only tints", (planet, water, plane) => {
     const info = taMapinfo({ ...bare, planet, water });
     const form = toMapinfoForm({ ...defaultMapinfoDraft, ...info });
-    expect(info.waterPlaneColor).toBe("#362a69");
+    expect(info.waterPlaneColor).toBe(plane);
     expect(form.waterSurfaceAlpha).toBe(4);
     expect(form.waterDamage).toBe(water.damage ?? undefined);
     // Other settings hold what these fields cannot.
@@ -119,6 +121,19 @@ describe("taMapinfo", () => {
       surfaceColor: [0, 0.2745, 0.902],
       baseColor: [2.4286, 1.6191, 1.3647],
     });
+  });
+
+  it("names the picture of the sky beside the water's settings", () => {
+    const info = taMapinfo({ ...bare, skyBox: "space.dds", water: sea });
+    expect(info.other).toContainEqual({
+      path: ["atmosphere", "skyBox"],
+      kind: "text",
+      raw: "space.dds",
+    });
+    expect(info.other?.length).toBeGreaterThan(5);
+    // No fog to allow for past the map's edge.
+    expect(info.waterPlaneColor).toBe("#6c3876");
+    expect(taMapinfo({ ...bare, skyBox: "space.dds" }).other).toHaveLength(1);
   });
 
   const skyOf = (made: Partial<TaImported>) => {
@@ -171,7 +186,7 @@ describe("taMapinfo", () => {
 
   it("gives Core Prime and Rougpelt the skies of the game's own pictures", () => {
     expect(skyOf({ planet: "Metal" })).toMatchObject({
-      skyColor: [0.016, 0.012, 0.047],
+      skyColor: [0, 0, 0.016],
       cloudDensity: 0,
     });
     expect(skyOf({ planet: "Red Planet" })).toMatchObject({

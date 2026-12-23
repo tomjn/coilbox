@@ -27,10 +27,6 @@ const COVER_STEP: f32 = 0.1;
 /// control it runs from 0 to 1, which halves every distance. Measured in the
 /// engine as 6.
 const SURFACE_DEPTH: f32 = 6.0;
-/// Elmos the surface moves up and down.
-const SWELL: f32 = 3.0;
-/// Entries of [`Paint::covers`] for an elmo of depth.
-const COVERS: usize = 16;
 /// Elmos of depth over which the engine goes from the light of the ground to
 /// `baseColor` (`SMF_SHALLOW_WATER_DEPTH` in `SMFFragProg.glsl`).
 const LIGHT_DEPTH: f32 = 10.0;
@@ -97,8 +93,6 @@ pub struct Sea {
 struct Paint {
     /// How much the surface covers in deep water.
     cover: f32,
-    /// [`average_cover`] down to where the swell no longer matters.
-    covers: Vec<f32>,
     tint: [f32; 3],
     /// The light deep under water, where 1 is that of level ground.
     light: [f32; 3],
@@ -129,7 +123,6 @@ impl Sea {
             deep: false,
             paint: Paint {
                 cover: TINT_COVER,
-                covers: Vec::new(),
                 tint: TINT,
                 light: [1.0; 3],
             },
@@ -185,14 +178,7 @@ impl Sea {
             };
             even.max(floor(bright[channel], channel) / 255.0)
         });
-        self.paint = Paint {
-            cover,
-            covers: (0..=(SURFACE_DEPTH + SWELL) as usize * COVERS)
-                .map(|at| average_cover(cover, at as f32 / COVERS as f32))
-                .collect(),
-            tint,
-            light,
-        };
+        self.paint = Paint { cover, tint, light };
     }
 
     /// Paints a pixel of floor `height` high.
@@ -200,9 +186,7 @@ impl Sea {
         let Some(depth) = self.depth(height) else {
             return;
         };
-        let covers = &self.paint.covers;
-        let at = (depth * COVERS as f32) as usize;
-        let cover = covers.get(at).copied().unwrap_or(self.paint.cover);
+        let cover = cover(self.paint.cover, depth);
         for (channel, value) in pixel.iter_mut().enumerate() {
             let floor = (f32::from(*value) - cover * self.paint.tint[channel]) / (1.0 - cover);
             *value = (floor / self.light(channel, depth)).round() as u8;
@@ -261,22 +245,10 @@ fn nearest_tint(cover: f32, dark: [f32; 3], bright: [f32; 3]) -> (f32, [f32; 3])
 }
 
 /// How much of what is `depth` under water a surface covers, where it covers
-/// `deep` of what is deep under it, averaged over the swell. The engine moves the
-/// surface up and down by `3 * cos(a) * sin(b)`, which no setting stops
-/// (`BumpWaterVS.glsl`), so in shallow water the tint comes and goes. Where the
-/// surface drops below the floor there is none.
-fn average_cover(deep: f32, depth: f32) -> f32 {
-    const STEPS: usize = 24;
-    let turn = |step| std::f32::consts::TAU * step as f32 / STEPS as f32;
-    let covers = (0..STEPS * STEPS).map(|at| {
-        let level = depth + SWELL * turn(at / STEPS).cos() * turn(at % STEPS).sin();
-        if level > 0.0 {
-            COVER_STEP + (deep - COVER_STEP) * (level / SURFACE_DEPTH).min(1.0)
-        } else {
-            0.0
-        }
-    });
-    covers.sum::<f32>() / (STEPS * STEPS) as f32
+/// `deep` of what is deep under it. The map stills the surface with a shader of
+/// its own (`write_still_water` in `ta_import.rs`), so this holds all the time.
+fn cover(deep: f32, depth: f32) -> f32 {
+    COVER_STEP + (deep - COVER_STEP) * (depth / SURFACE_DEPTH).min(1.0)
 }
 
 #[cfg(test)]
@@ -284,15 +256,10 @@ mod tests {
     use super::*;
 
     /// What the engine draws of a painted pixel, by `SMFFragProg.glsl` and then
-    /// `BumpWaterFS.glsl`, with the surface `swell` above where it rests.
-    fn drawn(sea: &Sea, depth: f32, swell: f32, painted: [u8; 3]) -> [f32; 3] {
+    /// `BumpWaterFS.glsl`.
+    fn drawn(sea: &Sea, depth: f32, painted: [u8; 3]) -> [f32; 3] {
         let water = sea.water().unwrap();
-        let level = depth + swell;
-        let cover = if level > 0.0 {
-            0.1 + 0.1 * water.alpha * (level / 6.0).min(1.0)
-        } else {
-            0.0
-        };
+        let cover = 0.1 + 0.1 * water.alpha * (depth / 6.0).min(1.0);
         [0, 1, 2].map(|c| {
             let deep = water.base[c] * INTENSITY;
             let light = 1.0 + (deep - 1.0) * (depth / 10.0).min(1.0);
@@ -323,14 +290,11 @@ mod tests {
                 for depth in [10.0, 50.0] {
                     let mut painted = pixel;
                     sea.paint(100.0 - depth, &mut painted);
-                    for swell in [-3.0, 0.0, 3.0] {
-                        let drawn = drawn(&sea, depth, swell, painted);
-                        for (drawn, art) in drawn.into_iter().zip(pixel) {
-                            assert!(
-                                (drawn - f32::from(art)).abs() <= 1.0,
-                                "{pixel:?} at {depth}: {drawn} for {art}"
-                            );
-                        }
+                    for (drawn, art) in drawn(&sea, depth, painted).into_iter().zip(pixel) {
+                        assert!(
+                            (drawn - f32::from(art)).abs() <= 1.0,
+                            "{pixel:?} at {depth}: {drawn} for {art}"
+                        );
                     }
                 }
             }
@@ -338,23 +302,15 @@ mod tests {
     }
 
     #[test]
-    fn a_shallow_floor_is_drawn_as_the_art_was_on_average() {
+    fn a_shallow_floor_is_drawn_as_the_art_was() {
         let shallow = [98, 58, 121];
         let sea = settled(&[([63, 36, 101], 9), (shallow, 1)]);
-        for depth in [1.0, 2.0, 4.0, 5.5] {
+        for depth in [0.0, 1.0, 2.0, 4.0, 5.5, 8.0] {
             let mut painted = shallow;
             sea.paint(100.0 - depth, &mut painted);
-            let mut sum = [0.0; 3];
-            for step in 0..400 {
-                let (a, b) = (step % 20, step / 20);
-                let turn = |at| std::f32::consts::TAU * at as f32 / 20.0;
-                let swell = 3.0 * turn(a).cos() * turn(b).sin();
-                let drawn = drawn(&sea, depth, swell, painted);
-                (0..3).for_each(|c| sum[c] += drawn[c] / 400.0);
-            }
-            for (drawn, art) in sum.into_iter().zip(shallow) {
+            for (drawn, art) in drawn(&sea, depth, painted).into_iter().zip(shallow) {
                 assert!(
-                    (drawn - f32::from(art)).abs() < 2.0,
+                    (drawn - f32::from(art)).abs() <= 1.0,
                     "{depth}: {drawn} for {art}"
                 );
             }
