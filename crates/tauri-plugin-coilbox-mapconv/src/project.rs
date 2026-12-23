@@ -87,7 +87,7 @@ fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
 fn picture_size(width: u32, height: u32) -> Result<(u32, u32), String> {
     let side = |units: u32| {
         // A ground picture's side is a multiple of 1024px, which is two units.
-        if units < 2 || units % 2 != 0 {
+        if units < 2 || !units.is_multiple_of(2) {
             return Err(format!(
                 "a map side of {units} is not an even number of at least 2"
             ));
@@ -398,7 +398,7 @@ mod tests {
         let dir = temp_dir("unreadable");
         let src = dir.join("t.png");
         std::fs::write(&src, b"pixels").unwrap();
-        std::fs::set_permissions(&src, std::fs::Permissions::from_mode(0)).unwrap();
+        std::fs::set_permissions(&src, std::fs::Permissions::from_mode(0o000)).unwrap();
         assert!(create_project(&dir, "Half", &src).is_err());
         assert!(!dir.join("Half").exists());
     }
