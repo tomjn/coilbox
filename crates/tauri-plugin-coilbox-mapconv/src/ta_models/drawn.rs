@@ -262,7 +262,7 @@ fn every_model_of_a_real_install_is_drawn_as_ta_draws_it() {
     let owns = names(&map, &defs);
     let project = out.join("project");
     let wanted: Vec<String> = owns.values().cloned().collect();
-    let unread = write(&project, &files, &map, &defs, &wanted).unwrap();
+    let unread = write(&project, &files, &map, &defs, &wanted, &Default::default()).unwrap();
     assert_eq!((unread, wanted.len()), (Vec::<String>::new(), used.len()));
 
     let sheet = image::open(project.join("unittextures").join(TEXTURE))

@@ -96,6 +96,22 @@ impl Gaf {
             .find(|sequence| sequence.name.eq_ignore_ascii_case(name))
     }
 
+    /// For how many ticks of 1/30 of a second the game shows frame `number` of
+    /// `sequence`. `None` if the sequence has no such frame.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the list of frames is past the end of the file.
+    pub fn ticks(&self, sequence: &Sequence, number: usize) -> Result<Option<u32>, Error> {
+        if number >= sequence.frames {
+            return Ok(None);
+        }
+        let count = number as u64 + 1;
+        let list = records::<8>(&self.bytes, "list of frames", sequence.list, count)?;
+        let [.., a, b, c, d] = list[number];
+        Ok(Some(u32::from_le_bytes([a, b, c, d])))
+    }
+
     /// Frame `number` of `sequence`, counting from 0, with its layers drawn
     /// into it. `None` if the sequence has no such frame or the frame has no
     /// width or height.
@@ -367,6 +383,9 @@ mod tests {
         assert_eq!(first(gaf(1, &[flat])).unwrap(), None);
         let gaf = Gaf::read(gaf(0, &[])).unwrap();
         assert_eq!(gaf.sequence("Tree"), None);
+        let gaf = Gaf::read(super::tests::gaf(1, &[])).unwrap();
+        assert_eq!(gaf.ticks(&gaf.sequences()[0], 0).unwrap(), Some(10));
+        assert_eq!(gaf.ticks(&gaf.sequences()[0], 1).unwrap(), None);
     }
 
     #[test]

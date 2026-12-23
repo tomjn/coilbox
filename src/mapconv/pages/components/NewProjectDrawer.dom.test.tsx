@@ -120,6 +120,7 @@ const imported = vi.fn(async (_args: unknown) => ({
   groundMarks: [],
   markPictures: {},
   unreadMarks: 0,
+  painted: {},
   unreadModels: [] as string[],
   gravity: null as number | null,
   tidalStrength: null,
@@ -513,9 +514,9 @@ describe("NewProjectDrawer Total Annihilation map", () => {
         mapinfo: {
           name: "Coast to Coast",
           description: "Weak tides. Based on a Total Annihilation map.",
-          sunDir: ["-1", "1", "0"],
+          sunDir: ["-0.4", "1", "0.3"],
           groundAmbientColor: "#d9d9d9",
-          groundDiffuseColor: "#595959",
+          groundDiffuseColor: "#474747",
           groundShadowDensity: "0.3",
           groundSpecularColor: "#000000",
         },
@@ -569,6 +570,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     groundMarks: [],
     markPictures: {},
     unreadMarks: 0,
+    painted: {},
     unreadModels: [],
     gravity: 112,
     tidalStrength: null,
@@ -825,6 +827,16 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       expect(screen.getAllByRole("combobox")).toHaveLength(2);
     });
     expect(names()).toEqual(["ta_armrl_dead", "ta_dragonsteeth"]);
+  });
+
+  it("loses nothing with no game when TA has all of the scenery", async () => {
+    woods();
+    for (const place of m.scenery.places) place.own = "ta_tree2";
+    m.games = [];
+    openTa();
+    fireEvent.click(await tile("Lava"));
+    await screen.findByText("4 features, 0 grass cells");
+    expect(screen.queryByText(/No game is installed/)).toBeNull();
   });
 
   it("makes the project with no game installed", async () => {

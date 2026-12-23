@@ -1,6 +1,6 @@
 /**
  * What takes the place of a Total Annihilation map's scenery (#6439): TA's own
- * 3D models where it has them (#6500), the game's features or grass, kind by
+ * 3D models (#6500) and pictures (#6496), the game's features or grass, kind by
  * kind. A kind is the `category` of TA's definition.
  */
 import { hashString, mulberry32 } from "@/conquest/rng";
@@ -20,14 +20,14 @@ export interface Swap {
 /** Elmos along a side of a grass map cell. */
 const GRASS_CELL = 32;
 
-/** The names of the kinds that TA has 3D models of. */
+/** The names of the kinds that the import can make as TA has them. */
 export function ownKinds({ kinds, places }: TaScenery): Set<string> {
   return new Set(
     places.filter((at) => at.own !== null).map((at) => kinds[at.kind].name),
   );
 }
 
-/** The first choice for each kind, by its name: TA's own models where there are
+/** The first choice for each kind, by its name: TA's own scenery where there is
  *  any. Coilbox picks none of a game's features (#6493). Ground cover starts as
  *  grass, which is not one, and every kind starts with all of its places. */
 export function firstSwaps(scenery: TaScenery): Record<string, Swap> {
@@ -71,7 +71,8 @@ export function placeScenery(
     if (swap.to === "own") {
       if (own === null) continue;
       models.add(own);
-      // TA stands every model of a map the way it was made.
+      // TA stands every model of a map the way it was made, and draws every
+      // picture from the south.
       features.push({ name: own, x, z, rot: 0 });
     } else if (swap.to === "grass") {
       const cell: [number, number] = [

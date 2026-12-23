@@ -109,6 +109,9 @@ pub struct Imported {
     /// Kinds of deposit and vent with no mark, because their picture could not
     /// be read.
     pub unread_marks: usize,
+    /// The mark that each feature asked for leaves on the ground where TA paints it
+    /// there, by its name. The project has no such feature.
+    pub painted: BTreeMap<String, Mark>,
     /// The features asked for whose TA model could not be made, which the project
     /// does not have.
     pub unread_models: Vec<String>,
@@ -487,13 +490,13 @@ pub fn import(
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
     let ota = ota(&files, map);
     let defs = ta_place::feature_defs(&files)?;
-    let arts = ta_marks::read(&files, &read_map, &defs);
+    let mut arts = ta_marks::read(&files, &read_map, &defs);
     let places = ta_place::places(&read_map, &defs, &arts, ota.as_ref(), &fitted);
     let details = details(install.game(), ota.as_ref());
     let mut sea = Sea::new(read_map.sea_level.min(255), ota.as_ref());
     at(Stage::Read, 1.0);
 
-    let (texture, heightmap, metalmap, typemap, mark_pictures, unread_models, folder) =
+    let (texture, heightmap, metalmap, typemap, mark_pictures, painted, unread_models, folder) =
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
             write_texture(&texture, &mut ground, &fitted, &mut sea, &|done| {
@@ -512,8 +515,10 @@ pub fn import(
             };
             let metalmap = cells("metalmap.png", places.metal_map.as_ref())?;
             let typemap = cells("typemap.png", places.type_map.as_ref())?;
+            let painted = ta_models::marks(&files, &read_map, &defs, models, &mut arts);
             let mark_pictures = arts.write(folder)?;
-            let unread_models = ta_models::write(folder, &files, &read_map, &defs, models)?;
+            let unread_models =
+                ta_models::write(folder, &files, &read_map, &defs, models, &painted)?;
             at(Stage::Ground, 1.0);
             let folder = folder.to_path_buf();
             Ok((
@@ -522,6 +527,7 @@ pub fn import(
                 metalmap,
                 typemap,
                 mark_pictures,
+                painted,
                 unread_models,
                 folder,
             ))
@@ -546,6 +552,7 @@ pub fn import(
         ground_marks: places.ground_marks,
         mark_pictures,
         unread_marks: arts.unread,
+        painted,
         unread_models,
         weather: places.weather,
         metalmap,

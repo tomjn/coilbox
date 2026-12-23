@@ -23,6 +23,7 @@ const bare: TaImported = {
   vents: [],
   groundMarks: [],
   markPictures: {},
+  painted: {},
   unreadMarks: 0,
   unreadModels: [],
   gravity: null,
@@ -36,9 +37,9 @@ const bare: TaImported = {
 };
 
 const light = {
-  sunDir: ["-1", "1", "0"],
+  sunDir: ["-0.4", "1", "0.3"],
   groundAmbientColor: "#d9d9d9",
-  groundDiffuseColor: "#595959",
+  groundDiffuseColor: "#474747",
   groundShadowDensity: "0.3",
   groundSpecularColor: "#000000",
 };
@@ -78,6 +79,18 @@ describe("taMapDoc", () => {
     ]);
   });
 
+  it("puts scenery that TA paints on the ground there", () => {
+    const doc = taMapDoc(
+      { ...bare, painted: { ta_scar: { picture: "ta_scar", x: 2, z: -3 } } },
+      [
+        { name: "ta_scar", x: 100, z: 200, rot: 0 },
+        { name: "ta_tree", x: 10, z: 20, rot: 0 },
+      ],
+    );
+    expect(doc?.features.map((f) => f.name)).toEqual(["ta_tree"]);
+    expect(doc?.groundMarks).toEqual([{ picture: "ta_scar", x: 102, z: 197 }]);
+  });
+
   it("is made for a map of rich ground with marks alone", () => {
     const groundMarks = [{ picture: "ore1", x: 900, z: 800 }];
     expect(taMapDoc({ ...bare, groundMarks })?.groundMarks).toEqual(
@@ -110,7 +123,7 @@ describe("taMapinfo", () => {
     expect(info.waterDamage).toBeUndefined();
     expect(info.waterSurfaceAlpha).toBeUndefined();
     expect(toMapinfoForm({ ...defaultMapinfoDraft, ...info })).toMatchObject({
-      sunDir: [-1, 1, 0],
+      sunDir: [-0.4, 1, 0.3],
       groundShadowDensity: 0.3,
     });
   });
