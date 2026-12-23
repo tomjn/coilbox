@@ -1322,15 +1322,15 @@ pub(crate) mod tests {
     #[test]
     fn lava_is_a_terrain_type_of_its_own_and_acid_is_not() {
         let dir = temp_dir("lava_types");
-        // The west half is sea, and the first cell of the hill slopes into it. The
-        // void is a cell of each.
+        // The west half is sea, and its last cell slopes up to the hill. The void is a
+        // cell of each.
         let shore = tnt(64, |x, _| if x < 64 { 0 } else { 200 });
         let map = with_features(shore, 128, &[], &[(10, 10, 0xfffc), (90, 10, 0xfffc)]);
         let types = |made: &Imported| {
             let picture = image::open(made.typemap.as_ref().unwrap()).unwrap();
             assert_eq!((picture.width(), picture.height()), (128, 128));
             let picture = picture.into_luma8();
-            [(9, 10), (10, 10), (64, 50), (70, 50), (90, 10)]
+            [(9, 10), (10, 10), (63, 50), (64, 50), (90, 10)]
                 .map(|(x, y)| picture.get_pixel(x, y).0[0])
         };
         let lava = with_ota(&dir, "lava", &map, "lavaworld=1;");
@@ -1338,12 +1338,6 @@ pub(crate) mod tests {
         assert!(lava.void);
         let acid = with_ota(&dir, "acid", &map, "waterdoesdamage=1;\nwaterdamage=6;");
         assert_eq!(types(&acid), [0, 1, 0, 0, 1]);
-
-        let flat = tnt(40, |_, _| 0);
-        let lava = with_ota(&dir, "sea", &flat, "lavaworld=1;");
-        assert!(lava.typemap.is_some() && !lava.void);
-        let acid = with_ota(&dir, "bath", &flat, "waterdoesdamage=1;\nwaterdamage=6;");
-        assert_eq!(acid.typemap, None);
     }
 
     #[test]
@@ -1368,6 +1362,7 @@ pub(crate) mod tests {
         let dir = temp_dir("bar_lava");
         let flat = tnt(40, |_, _| 0);
         let made = with_ota(&dir, "lava", &flat, "lavaworld=1;");
+        assert!(made.typemap.is_some() && !made.void);
         let lava = SpringLua::new(made.folder)
             .unwrap()
             .include_value("mapconfig/lava.lua")
@@ -1380,6 +1375,7 @@ pub(crate) mod tests {
 
         let acid = with_ota(&dir, "acid", &flat, "waterdoesdamage=1;\nwaterdamage=6;");
         assert!(!acid.folder.join("mapconfig/lava.lua").exists());
+        assert_eq!(acid.typemap, None);
     }
 
     #[test]
