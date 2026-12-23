@@ -135,7 +135,7 @@ struct Details {
 }
 
 /// The map's `.ota`, where it has one that reads.
-fn ota(files: &Files, map: &str) -> Option<Document> {
+pub(crate) fn ota(files: &Files, map: &str) -> Option<Document> {
     let ota = format!("{}.ota", &map[..map.len() - ".tnt".len()]);
     let bytes = files.read(&ota).ok()??;
     coilbox_tdf::parse(&coilbox_tdf::decode(&bytes).0).ok()
@@ -159,16 +159,16 @@ fn details(game: Game, ota: Option<&Document>) -> Details {
     }
 }
 
-fn file_stem(map: &str) -> &str {
+pub(crate) fn file_stem(map: &str) -> &str {
     let name = map.rsplit('/').next().unwrap_or(map);
     &name[..name.len() - ".tnt".len()]
 }
 
-fn open(folder: &Path) -> Result<Install, String> {
+pub(crate) fn open(folder: &Path) -> Result<Install, String> {
     Install::open(folder).map_err(|e| e.to_string())
 }
 
-fn read(files: &Files, path: &str) -> Result<Vec<u8>, String> {
+pub(crate) fn read(files: &Files, path: &str) -> Result<Vec<u8>, String> {
     files
         .read(path)
         .map_err(|e| e.to_string())?
@@ -214,52 +214,72 @@ fn is_map(path: &str) -> bool {
     path.to_ascii_lowercase().ends_with(".tnt")
 }
 
-/// The maps of the game folder `folder`, by name. Their minimaps are written to
-/// `cache`, where there is one. A TA:K folder's mission archives are looked in
-/// too.
-pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
-    let install = open(folder)?;
-    let mut listing = Listing {
-        maps: Vec::new(),
-        unread: 0,
-        reason: None,
-    };
+/// Where a game folder's maps are.
+pub(crate) struct Paths {
+    /// Each map's path, and which of `archives` holds it.
+    pub maps: Vec<(Option<usize>, String)>,
+    /// TA:K's mission archives, by name.
+    pub archives: Vec<(String, Archive)>,
+    /// Why each mission archive that would not open did not.
+    pub unread: Vec<String>,
+}
+
+/// The maps of `install`, which is the game folder `folder`. A TA:K folder's
+/// mission archives are looked in too.
+pub(crate) fn map_paths(install: &Install, folder: &Path) -> Result<Paths, String> {
     let kingdoms = install.game() == Game::Kingdoms;
     let folders: &[&str] = if kingdoms {
         &["maps", "missions"]
     } else {
         &["maps"]
     };
-    // Each map's path, and which of `archives` holds it.
-    let mut paths: Vec<(Option<usize>, String)> = Vec::new();
+    let mut found = Paths {
+        maps: Vec::new(),
+        archives: Vec::new(),
+        unread: Vec::new(),
+    };
     for inside in folders {
         let files = install.files(inside).map_err(|e| e.to_string())?;
-        paths.extend(
+        found.maps.extend(
             files
                 .into_iter()
                 .filter(|path| is_map(path))
                 .map(|path| (None, path)),
         );
     }
-    let mut archives: Vec<(String, Archive)> = Vec::new();
     if kingdoms {
-        for (name, path) in missions(&install, folder)? {
+        for (name, path) in missions(install, folder)? {
             match Archive::open(&path) {
                 Ok(archive) => {
                     let maps = archive.entries().iter().map(|entry| entry.path());
-                    paths.extend(
+                    found.maps.extend(
                         maps.filter(|path| is_map(path))
-                            .map(|path| (Some(archives.len()), path.to_string())),
+                            .map(|path| (Some(found.archives.len()), path.to_string())),
                     );
-                    archives.push((name, archive));
+                    found.archives.push((name, archive));
                 }
-                Err(e) => {
-                    listing.unread += 1;
-                    listing.reason.get_or_insert(format!("{name}: {e}"));
-                }
+                Err(e) => found.unread.push(format!("{name}: {e}")),
             }
         }
     }
+    Ok(found)
+}
+
+/// The maps of the game folder `folder`, by name. Their minimaps are written to
+/// `cache`, where there is one. A TA:K folder's mission archives are looked in
+/// too.
+pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
+    let install = open(folder)?;
+    let Paths {
+        maps: paths,
+        archives,
+        unread,
+    } = map_paths(&install, folder)?;
+    let mut listing = Listing {
+        maps: Vec::new(),
+        unread: unread.len(),
+        reason: unread.into_iter().next(),
+    };
     // With no palette the maps still list, without their pictures.
     let palette = install
         .read("palettes/palette.pal")
@@ -323,13 +343,17 @@ pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
 /// TA:K's colours for a map: those of the kingdom its `.ota` names.
 fn kingdom_palette(files: &Files, ota: Option<&Document>) -> Option<Palette> {
     let pair = ota?.lookup(&["GlobalHeader", "kingdom"]).ok().flatten()?;
-    let kingdom = pair.value.trim();
-    // It goes into a path.
+    pcx_palette(files, pair.value.trim())
+}
+
+/// The colours of `palettes/{name}.pcx`. `name` comes from a file, so it has to
+/// be a plain one to go into a path.
+pub(crate) fn pcx_palette(files: &Files, name: &str) -> Option<Palette> {
     let plain = |c: char| c.is_ascii_alphanumeric() || c == '_';
-    if kingdom.is_empty() || !kingdom.chars().all(plain) {
+    if name.is_empty() || !name.chars().all(plain) {
         return None;
     }
-    let bytes = files.read(&format!("palettes/{kingdom}.pcx")).ok()??;
+    let bytes = files.read(&format!("palettes/{name}.pcx")).ok()??;
     Palette::read_pcx(&bytes).ok()
 }
 
@@ -650,13 +674,13 @@ fn write_cells(path: &Path, fitted: &Fitted, bytes: &[u8]) -> Result<PathBuf, St
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use coilbox_springlua::SpringLua;
 
     const SEA: u32 = 75;
 
-    fn temp_dir(tag: &str) -> PathBuf {
+    pub(crate) fn temp_dir(tag: &str) -> PathBuf {
         let dir =
             std::env::temp_dir().join(format!("coilbox-mapconv-ta-{}-{tag}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -670,7 +694,7 @@ mod tests {
 
     /// A TA map of `tiles` by `tiles` ground tiles. Each column of tiles is one
     /// grey, ten times its number, and `height` gives each cell's height.
-    fn tnt(tiles: usize, height: impl Fn(usize, usize) -> u8) -> Vec<u8> {
+    pub(crate) fn tnt(tiles: usize, height: impl Fn(usize, usize) -> u8) -> Vec<u8> {
         let cells = tiles * 2;
         let mut out = vec![0; 64];
         let grid = out.len();
@@ -705,7 +729,7 @@ mod tests {
         out
     }
 
-    fn put(dir: &Path, path: &str, bytes: impl AsRef<[u8]>) {
+    pub(crate) fn put(dir: &Path, path: &str, bytes: impl AsRef<[u8]>) {
         std::fs::write(dir.join("game").join(path), bytes).unwrap();
     }
 
@@ -1055,7 +1079,7 @@ mod tests {
 
     /// `tnt` of `cells` cells a side with the features `names`, one at each of
     /// `at`, given as column, row and number.
-    fn with_features(
+    pub(crate) fn with_features(
         mut tnt: Vec<u8>,
         cells: usize,
         names: &[&str],
@@ -1080,7 +1104,7 @@ mod tests {
 
     /// A `.gaf` of one raw frame a sequence, each 4 by 2 of one colour with its
     /// anchor at (1, 0) and its first pixel clear.
-    fn gaf(sequences: &[(&str, u8)]) -> Vec<u8> {
+    pub(crate) fn gaf(sequences: &[(&str, u8)]) -> Vec<u8> {
         let each = 40 + 8 + 24 + 8;
         let first = 12 + sequences.len() * 4;
         let mut out: Vec<u8> = [0x10100, sequences.len() as u32, 0]

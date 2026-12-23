@@ -32,6 +32,7 @@ mod sidecar;
 mod smf;
 mod splat;
 mod start_boxes;
+pub mod ta_catalogue;
 mod ta_fit;
 mod ta_import;
 mod ta_marks;

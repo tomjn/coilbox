@@ -22,7 +22,7 @@ const MAX_PIXELS: usize = 64 * 1024 * 1024;
 
 /// How solid a picture is that TA draws through its `palette.alp`, which holds
 /// the colour half way between any two.
-const HALF: u8 = 128;
+pub(crate) const HALF: u8 = 128;
 
 /// A picture of a deposit or a vent.
 #[derive(Debug, Clone, PartialEq)]
@@ -97,7 +97,7 @@ impl Arts {
 }
 
 /// A feature's name as part of a path, not yet in `taken`. It comes from a map.
-fn file_name(name: &str, taken: &HashSet<String>) -> String {
+pub(crate) fn file_name(name: &str, taken: &HashSet<String>) -> String {
     let clean: String = name
         .to_ascii_lowercase()
         .chars()
@@ -145,7 +145,7 @@ fn draw(under: &mut Art, over: &Frame, alpha: u8, palette: &Palette, anchor: (i3
 
 /// One picture of `layers`, the lowest first, each with how solid it is. TA
 /// puts all their anchors on the same place.
-fn join(name: String, layers: &[(Frame, u8)], palette: &Palette) -> Option<Art> {
+pub(crate) fn join(name: String, layers: &[(Frame, u8)], palette: &Palette) -> Option<Art> {
     let most = |side: fn(&Frame) -> i32| layers.iter().map(|(frame, _)| side(frame)).max();
     let anchor = (most(|frame| frame.anchor.0)?, most(|frame| frame.anchor.1)?);
     let right = most(|frame| frame.width as i32 - frame.anchor.0)?;

@@ -42,6 +42,17 @@ const WIND_SCALE: f64 = 200.0;
 /// One feature as `features/**/*.tdf` defines it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FeatureDef {
+    /// The `.tdf` that defines it.
+    pub tdf: String,
+    pub description: String,
+    /// The world it was drawn for, such as `lush`, as the file has it.
+    pub world: String,
+    pub height: u32,
+    /// Whether units have to go round it.
+    pub blocking: bool,
+    pub reclaimable: bool,
+    pub energy: u32,
+    pub damage: u32,
     pub metal: u32,
     pub indestructible: bool,
     pub geothermal: bool,
@@ -60,6 +71,11 @@ pub struct FeatureDef {
     /// ground.
     pub animtrans: bool,
     pub shadtrans: bool,
+    /// Whether TA plays the picture's frames, rather than showing the first.
+    pub animating: bool,
+    /// The `.3do` in `objects3d` that it is drawn as, without the ending, or
+    /// nothing for one that is a picture.
+    pub object: String,
 }
 
 impl FeatureDef {
@@ -263,11 +279,11 @@ fn table<'a>(table: &'a BTreeMap<String, Node>, key: &str) -> Option<&'a BTreeMa
     }
 }
 
-/// Adds the definitions of one `.tdf` to `found`, by name in lower case. A name
+/// Adds the definitions of the `.tdf` at `path` to `found`, by name in lower case. A name
 /// already there stays, so the first file in the game's order wins.
-fn define(found: &mut HashMap<String, FeatureDef>, bytes: &[u8]) {
+fn define(found: &mut HashMap<String, FeatureDef>, path: &str, bytes: &[u8]) {
     // A file that will not parse is one mod's mistake, and the rest still load.
-    let Ok(document) = coilbox_tdf::parse(&coilbox_tdf::decode(bytes).0) else {
+    let Ok(document) = coilbox_tdf::parse_ta(&coilbox_tdf::decode(bytes).0) else {
         return;
     };
     for (name, node) in document.tree() {
@@ -278,6 +294,14 @@ fn define(found: &mut HashMap<String, FeatureDef>, bytes: &[u8]) {
         let words = |key| text(&keys, key).unwrap_or_default().to_string();
         let side = |key| (value(key) as usize).clamp(1, MAX_FOOTPRINT);
         found.entry(name).or_insert_with(|| FeatureDef {
+            tdf: path.to_string(),
+            description: words("description"),
+            world: words("world"),
+            height: value("height"),
+            blocking: value("blocking") != 0,
+            reclaimable: value("reclaimable") != 0,
+            energy: value("energy"),
+            damage: value("damage"),
             metal: value("metal"),
             indestructible: value("indestructible") != 0,
             geothermal: value("geothermal") != 0,
@@ -291,6 +315,8 @@ fn define(found: &mut HashMap<String, FeatureDef>, bytes: &[u8]) {
             seqnameshad: words("seqnameshad"),
             animtrans: value("animtrans") != 0,
             shadtrans: value("shadtrans") != 0,
+            animating: value("animating") != 0,
+            object: words("object"),
         });
     }
 }
@@ -303,7 +329,7 @@ pub fn feature_defs(files: &Files) -> Result<HashMap<String, FeatureDef>, String
             continue;
         }
         if let Ok(Some(bytes)) = files.read(&path) {
-            define(&mut found, &bytes);
+            define(&mut found, &path, &bytes);
         }
     }
     Ok(found)
@@ -703,7 +729,7 @@ mod tests {
 
     fn defs() -> HashMap<String, FeatureDef> {
         let mut found = HashMap::new();
-        define(&mut found, DEFS.as_bytes());
+        define(&mut found, "a.tdf", DEFS.as_bytes());
         found
     }
 
@@ -840,6 +866,7 @@ mod tests {
         let mut found = HashMap::new();
         define(
             &mut found,
+            "a.tdf",
             b"[huge]{footprintx=4294967295;footprintz=100000;metal=1;indestructible=1;}",
         );
         assert_eq!(found["huge"].footprint, (MAX_FOOTPRINT, MAX_FOOTPRINT));
@@ -1054,6 +1081,7 @@ mod tests {
         let mut found = defs();
         define(
             &mut found,
+            "a.tdf",
             b"[Oak]{category=Trees;}[pine]{category=trees;}[bare]{}\
               [slab]{category=rocks;footprintx=2;footprintz=2;}",
         );
@@ -1121,10 +1149,11 @@ mod tests {
     #[test]
     fn the_first_definition_wins_and_a_bad_file_is_skipped() {
         let mut found = HashMap::new();
-        define(&mut found, b"[Metal]{metal=1;}");
-        define(&mut found, b"[broken]{");
-        define(&mut found, b"[METAL]{metal=2;}[other]{metal=12x;}");
+        define(&mut found, "a.tdf", b"[Metal]{metal=1;}");
+        define(&mut found, "b.tdf", b"[broken]{");
+        define(&mut found, "c.tdf", b"[METAL]{metal=2;}[other]{metal=12x;}");
         assert_eq!(found["metal"].metal, 1);
+        assert_eq!(found["metal"].tdf, "a.tdf");
         assert_eq!(found["other"].metal, 12);
         assert_eq!(found.len(), 2);
     }
