@@ -35,24 +35,24 @@ Total Annihilation never showed the last 32 pixels on the right of a map, or the
 
 The top of a map can have a strip with no art. When the size already fits, coilbox fills that strip by mirroring the ground below it.
 
-There is no largest map size. If either side would be more than 64 map size units, the drawer warns you that the map may run out of memory. You can still create the project.
+There is no largest map size. If either side would be more than 64 map size units, the drawer warns you that the map may run out of memory. Metal Factions runs out of memory while loading a map of about 38 by 38 or more, so you get a warning from there up too. You can still create the project.
 
 <!-- Picture owed: the drawer's fields with Coast to Coast selected and Fit showing both Crop and Pad with their sizes, Pad chosen. Save as /screenshots/import-ta-map/02-fit.jpg -->
 
 ## 3. Replace the trees and rocks
 
-You can keep Total Annihilation's own trees, rocks and buildings, or put features from one of your installed games in their place.
+You can keep the original trees, rocks and buildings of Total Annihilation or TA: Kingdoms, or put features from one of your installed games in their place.
 
-Recoil uses 3D models, and most of Total Annihilation's scenery is flat pictures. Coilbox makes a model from each picture in your own copy of the game. From the angle Total Annihilation's camera had, the model looks the same as the picture, pixel for pixel. From the north you see sides the picture never showed. Coilbox puts the front's picture there again, turned round and at the same size.
+Recoil uses 3D models, and most of the scenery in both games is flat pictures. Coilbox makes a model from each picture in your own copy of the game. From the angle the original camera had, the model looks the same as the picture, pixel for pixel. From the north you see sides the picture never showed. Coilbox puts the front's picture there again, turned round and at the same size.
 
 Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so coilbox converts them as they are. So are the walls, wrecks and stone units of TA: Kingdoms. All of this goes in the map, so any game shows it.
 
 1. If you want a game's features, choose the game in Features from under Trees and rocks. Pick the game the map is for, because the map will need that game to show its features.
 2. Look at each kind, such as Trees, Shrubs or Rocks. The number beside it is how many the map has.
-3. Choose what replaces it: TA's own, Features, Grass or None. In a TA: Kingdoms map, only a kind with 3D models has TA's own. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
+3. Choose what replaces it: TA's own, Features, Grass or None. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
 4. To thin a kind out, lower its Share (%). At 50, about half of them stay.
 
-Every kind starts as TA's own where there is one. In TA: Kingdoms maps, foliage starts as Grass and every other kind without 3D models as None. TA: Kingdoms does not say what kind its wrecks and stone units are, so they are both under Other. None of a game's features are on the map until you choose them.
+Every kind starts as TA's own where there is one. Where there is none, foliage starts as Grass and any other kind as None. TA: Kingdoms does not say what kind its wrecks and stone units are, so they are both under Other. None of a game's features are on the map until you choose them.
 
 The count beside Create project shows how many features and grass cells you will get. You need no game installed to keep Total Annihilation's own.
 
@@ -88,8 +88,8 @@ From here the steps are the same as for any other map. [Make a map from start to
 - Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal. The carved disc of each stone is on the ground, and it stays with its spot when you move it. The star on it glows and fades in a match as it did in the game. The 3D view on the Compile page shows it at its brightest.
 - Geothermal vents.
 - The pictures Total Annihilation draws on the ground at each deposit and vent, copied from your own game into the project's `marks` folder. They stay with their metal spot or vent when you move it. A spot made from several touching deposits keeps the picture of each.
-- Trees, rocks, buildings, wrecks and the rest of the scenery you left as TA's own, as 3D models at the same places. They keep their size, metal, energy and health, and block units where they did. Floating dragon's teeth float. A tree that burns becomes its burnt picture, and one that is destroyed or reclaimed leaves the mark it did in Total Annihilation. Gas plants sway.
-- Scars, smudges and holes, painted into the ground picture. Units cannot reclaim them.
+- Trees, rocks, buildings, wrecks and the rest of the scenery you left as TA's own, as 3D models at the same places. They keep their size, metal, energy and health, and block units where they did. Floating dragon's teeth float. A tree that burns becomes its burnt picture, and one that is destroyed or reclaimed leaves the mark it did in Total Annihilation. Gas plants sway. Most trees from TA: Kingdoms cannot be reclaimed, because in that game a reclaimed tree is still there.
+- Scars, smudges, holes and the twigs a dead tree leaves, painted into the ground picture. Units cannot reclaim them.
 - The walls, wrecks and stone units of TA: Kingdoms, as 3D models in the same way.
 - Gravity, tidal strength and wind. Wind is divided by 200 to suit Recoil.
 - Areas units cannot move through: the empty space on some Total Annihilation maps, and the cliffs marked impassable in TA: Kingdoms. In the new map, empty space is still ground that you can see. It is not a hole.

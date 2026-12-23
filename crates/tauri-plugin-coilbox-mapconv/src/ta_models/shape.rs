@@ -15,9 +15,11 @@ use coilbox_ta::Frame;
 use super::form::Form;
 
 mod dish;
+mod kingdoms;
 mod upright;
 
 pub use dish::Dish;
+pub use kingdoms::tree;
 use upright::Upright;
 
 /// How far TA's painted shadows fall to the east for each pixel of height. Its
@@ -141,6 +143,36 @@ struct Mask {
 }
 
 impl Mask {
+    fn of(frame: &Frame) -> Self {
+        Self {
+            width: frame.width,
+            height: frame.height,
+            drawn: frame.pixels.iter().map(Option::is_some).collect(),
+        }
+    }
+
+    /// The middle of pixel number `at`.
+    fn middle(&self, at: usize) -> [f32; 2] {
+        [at % self.width, at / self.width].map(|at| at as f32 + 0.5)
+    }
+
+    /// The edges of what is drawn, from the left and top to past the right and
+    /// bottom.
+    fn edges(&self) -> [f32; 4] {
+        let on = || (0..self.drawn.len()).filter(|&at| self.drawn[at]);
+        let (xs, ys) = (
+            || on().map(|at| at % self.width),
+            || on().map(|at| at / self.width),
+        );
+        let past = |at: Option<usize>| at.map_or(0.0, |at| at as f32 + 1.0);
+        [
+            xs().min().unwrap_or(0) as f32,
+            ys().min().unwrap_or(0) as f32,
+            past(xs().max()),
+            past(ys().max()),
+        ]
+    }
+
     fn get(&self, x: i32, y: i32) -> bool {
         x >= 0
             && y >= 0
@@ -1381,11 +1413,7 @@ fn by_outline(picture: &Picture, shadow: &Frame, most: f32) -> Option<f32> {
 /// The shape of `form` with `frame` laid on it, for something `height` tall in
 /// TA whose painted shadow is `shadow`. Nothing for a frame with no pixels.
 pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> Mesh {
-    let mask = Mask {
-        width: frame.width,
-        height: frame.height,
-        drawn: frame.pixels.iter().map(Option::is_some).collect(),
-    };
+    let mask = Mask::of(frame);
     let mut mesh = Mesh::default();
     if !mask.drawn.contains(&true) {
         return mesh;
@@ -1399,21 +1427,6 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
         drawn: parts.iter().map(|part| *part == Some(number)).collect(),
         ..mask
     };
-    // Its edges, from the left and top to past the right and bottom.
-    let edges = |mask: &Mask| {
-        let on = || (0..mask.drawn.len()).filter(|&at| mask.drawn[at]);
-        let (xs, ys) = (
-            || on().map(|at| at % mask.width),
-            || on().map(|at| at / mask.width),
-        );
-        let past = |at: Option<usize>| at.map_or(0.0, |at| at as f32 + 1.0);
-        [
-            xs().min().unwrap_or(0) as f32,
-            ys().min().unwrap_or(0) as f32,
-            past(xs().max()),
-            past(ys().max()),
-        ]
-    };
     // The middle of its pixels.
     let centre = |mask: &Mask| {
         let (sum, count) = (0..mask.drawn.len())
@@ -1426,7 +1439,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
 
     match form {
         Form::Tree => {
-            let edges = edges(&mask);
+            let edges = mask.edges();
             let trunk = anchor[0].clamp(edges[0], edges[2]);
             picture.cards(&mut mesh, edges, TREE, trunk);
         }
@@ -1435,11 +1448,11 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             let (parts, count) = mask.parts(1);
             for number in 0..count {
                 let strand = of(&parts, number);
-                picture.cards(&mut mesh, edges(&strand), 1.0, centre(&strand));
+                picture.cards(&mut mesh, strand.edges(), 1.0, centre(&strand));
             }
         }
         Form::Hug => {
-            let [left, top, right, bottom] = edges(&mask);
+            let [left, top, right, bottom] = mask.edges();
             let middle = [(left + right) / 2.0, (top + bottom) / 2.0];
             let reach = ((right - left).hypot(bottom - top) / 2.0).max(1.0);
             picture.wrap(&mut mesh, &mask, Back::None, CELLS, &|[x, y]| {
@@ -1525,7 +1538,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
                     let height = if form == Form::Tower && has_skirt(&whole, anchor) {
                         height
                     } else {
-                        height.max(2.0 * (anchor[1] - edges(&whole)[1]))
+                        height.max(2.0 * (anchor[1] - whole.edges()[1]))
                     };
                     let levels = levels(&whole, anchor, height, false);
                     picture.wrap(&mut mesh, &mine, Back::Inside, CELLS, &|on| {
@@ -1536,7 +1549,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
                 }
                 // TA's files give rocks as little as half the height that they show,
                 // and none is further from front to back than it is wide.
-                let [left, top, right, bottom] = edges(&whole);
+                let [left, top, right, bottom] = whole.edges();
                 let round = 2.0 * (bottom - top - (right - left));
                 let height = match form {
                     Form::Tower | Form::Stalagmite => height.max(round),
@@ -1580,7 +1593,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
         }
         Form::Coral => {
             // As tall as half to 1.4 times what the picture shows of it.
-            let [_, top, _, bottom] = edges(&mask);
+            let [_, top, _, bottom] = mask.edges();
             let closed = mask.closed(1);
             let choices: Vec<Upright> = (0..=16)
                 .map(|n| Upright::of(&closed, (bottom - top) * (0.5 + 0.9 * n as f32 / 16.0)))
@@ -1593,6 +1606,13 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
         }
         Form::Rails => rails(&picture, &mut mesh),
         Form::Dish(dish) => dish.mesh(&picture, &mut mesh),
+        Form::Rocks => kingdoms::rocks(&picture, &mut mesh, height),
+        Form::Slim => kingdoms::slim(&picture, &mut mesh, height),
+        Form::Rooted => kingdoms::rooted(&picture, &mut mesh),
+        Form::Leafy => kingdoms::leafy(&picture, &mut mesh),
+        Form::Crown => kingdoms::crown(&picture, &mut mesh, frame, shadow),
+        Form::Cone => kingdoms::cone(&picture, &mut mesh, height),
+        Form::Stones => kingdoms::stones(&picture, &mut mesh, height),
     }
     mesh.trimmed()
 }
@@ -1617,7 +1637,7 @@ fn balloon(picture: &Picture, mesh: &mut Mesh) {
             .collect(),
         ..*mask
     };
-    let (ball, stalk) = (part(true), part(false));
+    let (ball, stalk_mask) = (part(true), part(false));
     let shape = Ball::of(&ball);
     let middle = 2.0 * (picture.anchor[1] - shape.middle[1]).max(0.0);
     let round = 0.894;
@@ -1626,19 +1646,44 @@ fn balloon(picture: &Picture, mesh: &mut Mesh) {
         ((middle + front).max(0.0), (middle + back).max(0.0))
     };
     picture.wrap(mesh, &ball, Back::Same, PLAYED_CELLS, &through);
+    stalk(
+        picture,
+        mesh,
+        &ball,
+        &stalk_mask,
+        shape.middle,
+        middle,
+        0.7 * shape.half,
+    );
+}
+
+/// What holds up `ball`, whose middle shows at `to` and is `middle` high: the
+/// pixels of `stalk`, which are all below it, and the rest of the way to `short`
+/// under the middle.
+fn stalk(
+    picture: &Picture,
+    mesh: &mut Mesh,
+    ball: &Mask,
+    stalk: &Mask,
+    to: [f32; 2],
+    middle: f32,
+    short: f32,
+) {
+    let mask = picture.mask;
     let rows = || (0..mask.height).filter(|&y| !stalk.runs(y).is_empty());
     let columns = || (0..mask.width).filter(|&x| stalk.column(x).is_some());
     if let (Some(left), Some(right), Some(foot)) =
         (columns().next(), columns().next_back(), rows().next_back())
     {
+        let end = rows().next().unwrap_or(foot);
         let edges = [left, end, right + 1, foot + 1].map(|at| at as f32);
         let trunk = (edges[0] + edges[2]) / 2.0;
         picture.cards(mesh, edges, 1.0, trunk);
         // From TA's camera the ball hides where the stalk goes into it. The rest
         // of the way up shows the stalk's top again, upside down.
-        let rise = middle - 0.7 * shape.half - 2.0 * (edges[3] - edges[1]);
+        let rise = middle - short - 2.0 * (edges[3] - edges[1]);
         let shown = (rise / 2.0).min(edges[3] - edges[1]);
-        let to = shape.middle[0];
+        let to = to[0];
         // As wide as the ball can hide it, up to half the stalk.
         let hidden = |wide: f32| {
             (0..=rise as usize).all(|up| {
@@ -1743,7 +1788,14 @@ mod tests {
         }
     }
 
-    const FORMS: [Form; 13] = [
+    const FORMS: [Form; 20] = [
+        Form::Rocks,
+        Form::Slim,
+        Form::Rooted,
+        Form::Leafy,
+        Form::Crown,
+        Form::Cone,
+        Form::Stones,
         Form::Stalagmite,
         Form::Tree,
         Form::Balloon,

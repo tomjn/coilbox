@@ -6,6 +6,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 /** A side longer than this, in map size units, is warned about. */
 const WARN_UNITS = 64;
+/**
+ * The most ground, in square map size units, that Metal Factions can load. Its
+ * `map_terrain_type_override.lua` makes a table of 272 bytes for each square of
+ * 8 elmos, 4096 to a unit, and the engine frees none of them until it is done.
+ * The engine stops Lua at 1536 MiB, which leaves room for 1,417 units once the
+ * 30 MB the game already holds is taken off. In v2.58 a map of 36 by 38 loads
+ * and one of 38 by 38 does not.
+ */
+const METAL_FACTIONS_AREA = 1417;
 /** Ground picture pixels in one map size unit. */
 const UNIT_PIXELS = 512;
 
@@ -41,7 +50,7 @@ export function SideField({
   );
 }
 
-/** Says what a very large map costs. It does not stop the author. */
+/** Says what a large map costs. It does not stop the author. */
 export function SizeWarning({
   width,
   height,
@@ -50,7 +59,9 @@ export function SizeWarning({
   height: number;
 }) {
   const { i18n } = useLingui();
-  if (width <= WARN_UNITS && height <= WARN_UNITS) return null;
+  const large = width > WARN_UNITS || height > WARN_UNITS;
+  const metalFactions = width * height > METAL_FACTIONS_AREA;
+  if (!large && !metalFactions) return null;
   const across = width * UNIT_PIXELS;
   const down = height * UNIT_PIXELS;
   // Uncompressed, three bytes a pixel.
@@ -63,13 +74,23 @@ export function SizeWarning({
     <Alert className="p-2.5">
       <AlertTriangle size={14} />
       <AlertDescription className="text-xs">
-        <p>
-          <Trans>
-            This map may run out of memory while it is compiled or played. Its
-            ground picture is {acrossText} by {downText} pixels, which takes{" "}
-            {gigabytes} GB of memory uncompressed.
-          </Trans>
-        </p>
+        {large && (
+          <p>
+            <Trans>
+              This map may run out of memory while it is compiled or played. Its
+              ground picture is {acrossText} by {downText} pixels, which takes{" "}
+              {gigabytes} GB of memory uncompressed.
+            </Trans>
+          </p>
+        )}
+        {metalFactions && (
+          <p>
+            <Trans>
+              This map is too large for Metal Factions, which runs out of memory
+              while loading it.
+            </Trans>
+          </p>
+        )}
       </AlertDescription>
     </Alert>
   );

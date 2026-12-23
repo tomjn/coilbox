@@ -536,7 +536,7 @@ pub fn import(
             };
             let metalmap = cells("metalmap.png", places.metal_map.as_ref())?;
             let typemap = cells("typemap.png", places.type_map.as_ref())?;
-            let painted = ta_models::marks(&files, &read_map, &defs, models, &mut arts);
+            let painted = ta_models::marks(&files, &read_map, &world, &defs, models, &mut arts);
             let mark_pictures = arts.write(folder)?;
             let unread_models =
                 ta_models::write(folder, &files, &read_map, &world, &defs, models, &painted)?;
@@ -1579,6 +1579,82 @@ pub(crate) mod tests {
         assert_eq!((grey(100), grey(1000)), (50, 150));
     }
 
+    const TAK_TREES: &[u8] = b"[Oak]{world=zhon;category=trees;filename=green;seqname=oak;\
+        blocking=1;height=20;reclaimable=1;featuredead=Twigs;featurereclamate=Oak;}\
+        [Twigs]{world=zhon;category=trees;filename=green;seqname=dirt;indestructible=1;}\
+        [Menhir]{world=zhon;category=mana;filename=green;seqname=stone;blocking=1;height=20;}";
+
+    #[test]
+    fn a_kingdoms_maps_scenery_is_in_the_colours_of_its_kingdom() {
+        let dir = temp_dir("tak-scenery");
+        // The map's own colours, and those of the kingdom's features.
+        let pcx = |shift: u8| {
+            let mut bytes = vec![12];
+            bytes.extend((0..=255u8).flat_map(|n| [n.wrapping_add(shift), 0, 0]));
+            bytes
+        };
+        put(
+            &dir,
+            "data.hpi",
+            archive(&[
+                ("terrain", "00000001.jpg", jpg(50)),
+                ("terrain", "00000002.jpg", jpg(150)),
+                ("features", "all.tdf", TAK_TREES.to_vec()),
+                (
+                    "anims",
+                    "green.gaf",
+                    gaf(&[("oak", 200), ("dirt", 30), ("stone", 90)]),
+                ),
+                ("palettes", "zhon.pcx", pcx(0)),
+                ("palettes", "zhon_features.pcx", pcx(5)),
+            ]),
+        );
+        let names = ["OAK", "twigs", "menhir"];
+        let at = [(20, 20, 0), (40, 20, 1), (20, 40, 2)];
+        put(&dir, "maps/pits.tnt", tak_map_of(&names, &at));
+        put(&dir, "maps/pits.ota", TAK_OTA);
+        // With no `.ota` the features say which kingdom it is.
+        put(&dir, "maps/bare.tnt", tak_map_of(&names, &at));
+        let game = dir.join("game");
+        for map in ["pits", "bare"] {
+            let path = format!("maps/{map}.tnt");
+            let found = scenery(&game, &path, None, Fit::Pad).unwrap();
+            let owns: std::collections::BTreeMap<_, _> = found
+                .places
+                .iter()
+                .map(|at| (found.kinds[at.kind].name.as_str(), at.own.is_some()))
+                .collect();
+            let expected = [("mana", true), ("trees", true)];
+            assert_eq!(owns, std::collections::BTreeMap::from(expected));
+
+            let wanted = ["ta_oak", "ta_twigs", "ta_menhir"].map(str::to_string);
+            let made = import(&dir, map, &game, &path, None, Fit::Pad, &wanted, &|_| {}).unwrap();
+            assert_eq!(made.unread_models, Vec::<String>::new());
+            // The twigs are part of the ground, in the kingdom's colours.
+            let mark = &made.mark_pictures[&made.painted["ta_twigs"].picture];
+            let mark = image::open(made.folder.join(mark)).unwrap().into_rgba8();
+            assert_eq!(mark.get_pixel(1, 0).0, [35, 0, 0, 255]);
+            for (name, red) in [("ta_oak", 205), ("ta_menhir", 95)] {
+                let bytes = std::fs::read(made.folder.join(format!("objects3d/{name}.s3o")));
+                let model = coilbox_s3o::read(&bytes.unwrap()).unwrap();
+                let sheet = made.folder.join("unittextures").join(&model.texture1);
+                let sheet = image::open(sheet).unwrap().into_rgba8();
+                let [u, v] = model.root.vertices[0]
+                    .uv
+                    .map(|at| at * sheet.width() as f32);
+                assert_eq!(
+                    sheet.get_pixel(u as u32 + 1, v as u32 + 1).0,
+                    [red, 0, 0, 0]
+                );
+            }
+            // A tree that is reclaimed into itself stays.
+            let (defs, errors) = crate::custom_features::definitions(&made.folder);
+            assert_eq!(errors, Vec::<String>::new());
+            let oak = defs.iter().find(|def| def.name == "ta_oak").unwrap();
+            assert!(!oak.reclaimable && oak.keys.dead == "ta_twigs");
+        }
+    }
+
     #[test]
     fn a_missing_picture_stops_the_import_and_leaves_no_folder() {
         let dir = temp_dir("tak-missing");
@@ -1721,6 +1797,17 @@ pub(crate) mod tests {
                 listed.name, listed.width, listed.height, listed.players, listed.thumb
             );
             let archive = listed.archive.as_deref();
+            let places = scenery(&game, &listed.path, archive, Fit::Pad)
+                .unwrap()
+                .places;
+            // Every picture the map places can be made.
+            let mut wanted: Vec<String> = places
+                .iter()
+                .map(|at| at.own.clone().expect("a feature that is not made"))
+                .collect();
+            wanted.sort();
+            wanted.dedup();
+            let started = std::time::Instant::now();
             let made = import(
                 &out,
                 stem,
@@ -1728,10 +1815,17 @@ pub(crate) mod tests {
                 &listed.path,
                 archive,
                 Fit::Pad,
-                &[],
+                &wanted,
                 &|_| {},
             )
             .unwrap();
+            assert_eq!(made.unread_models, Vec::<String>::new());
+            println!(
+                "  {} features of {} kinds in {:?}",
+                places.len(),
+                wanted.len(),
+                started.elapsed()
+            );
             println!(
                 "  {} by {}, offset {} {}, {} starts, {} spots, {} vents, type map {}, {} dropped, {:?}",
                 made.width,
