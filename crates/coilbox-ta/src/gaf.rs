@@ -323,7 +323,7 @@ mod tests {
     fn a_compressed_frame_is_clear_only_where_it_skips() {
         // Skip 2, repeat colour 9 twice, then copy 9, 0 and 5. The next row is
         // short, and the last runs over.
-        let rows = vec![
+        let rows = [
             vec![7, 0, 2 << 1 | 1, 1 << 2 | 2, 9, 2 << 2, 9, 0, 5],
             vec![2, 0, 2, 4],
             vec![2, 0, 63 << 2 | 2, 1],

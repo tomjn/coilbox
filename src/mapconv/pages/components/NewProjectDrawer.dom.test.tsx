@@ -587,9 +587,9 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     imported.mockResolvedValueOnce(places);
     const onCreated = await make();
     expect(written.mock.calls[0][0].folder).toBe("/maps/Coast");
-    expect(JSON.parse(written.mock.calls[0][0].text).metalSpots).toEqual(
-      places.spots,
-    );
+    expect(JSON.parse(written.mock.calls[0][0].text).metalSpots).toEqual([
+      { x: 184, z: 344, metal: 2.007 },
+    ]);
     expect(written.mock.invocationCallOrder[0]).toBeLessThan(
       onCreated.mock.invocationCallOrder[0],
     );
