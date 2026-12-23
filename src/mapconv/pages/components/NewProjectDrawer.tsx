@@ -221,9 +221,12 @@ export function NewProjectDrawer({
         map: taMap.path,
         archive: taMap.archive,
         fit: taFit,
+        models: scenery?.models ?? [],
         onProgress,
       });
-      const features = scenery?.features ?? [];
+      const features = (scenery?.features ?? []).filter(
+        (feature) => !made.unreadModels.includes(feature.name),
+      );
       // The Compile page reads this once, as it opens, so it is written first.
       const doc = taMapDoc(made, features);
       if (doc) {
@@ -278,6 +281,16 @@ export function NewProjectDrawer({
             one: "# picture of a metal spot or vent couldn't be read and was left out.",
             other:
               "# pictures of metal spots and vents couldn't be read and were left out.",
+          }),
+          level: "info",
+        });
+      }
+      if (made.unreadModels.length > 0) {
+        void notify({
+          title: plural(made.unreadModels.length, {
+            one: "# of Total Annihilation's models couldn't be read and was left out.",
+            other:
+              "# of Total Annihilation's models couldn't be read and were left out.",
           }),
           level: "info",
         });

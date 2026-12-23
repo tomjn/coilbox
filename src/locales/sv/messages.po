@@ -921,6 +921,11 @@ msgstr "{0, plural, one {# av dem har ett inspelat spår, som också tas bort oc
 msgid "{0, plural, one {# of them has a stored analysis, which is deleted too and frees another {analysisFreed}.} other {# of them have a stored analysis, which is deleted too and frees another {analysisFreed}.}}"
 msgstr "{0, plural, one {# av dem har en sparad analys, som också tas bort och frigör ytterligare {analysisFreed}.} other {# av dem har en sparad analys, som också tas bort och frigör ytterligare {analysisFreed}.}}"
 
+#. placeholder {0}: made.unreadModels.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
+msgstr ""
+
 #. placeholder {0}: counts.plain
 #. placeholder {0}: sum.options
 #: src/play/ChobbyPresetsView.tsx
@@ -13504,6 +13509,10 @@ msgstr "argument ändrade i {version}"
 msgid "Arm lift"
 msgstr "Armlyft"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Arm wrecks"
+msgstr ""
+
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
 msgid "Armed at the start"
@@ -20144,6 +20153,10 @@ msgstr "Kopierar {name}…"
 #, fuzzy
 msgid "Copying the output over the game is not enough on its own: the engine tries <0>.3do</0> before <1>.s3o</1> for a unit whose <2>objectname</2> has no extension, so it keeps loading the old models while both are there. The original <3>.3do</3> files have to go, and any unit definition that spells <4>.3do</4> in its <5>objectname</5> has to lose it too."
 msgstr "Att kopiera utdata över spelet räcker inte i sig: motorn provar <0>.3do</0> före <1>.s3o</1> för en enhet vars <2>objectname</2> saknar filändelse, så den fortsätter att läsa in de gamla modellerna så länge båda finns. De ursprungliga <3>.3do</3>-filerna måste bort, och varje enhetsdefinition som skriver <4>.3do</4> i sitt <5>objectname</5> måste också bli av med den."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Core wrecks"
+msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -28207,6 +28220,10 @@ msgstr "Hälsan i fara"
 #, fuzzy
 msgid "health fraction"
 msgstr "hälsoandel"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Heaps of wreckage"
+msgstr ""
 
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
@@ -52680,6 +52697,10 @@ msgstr "System"
 
 #: src/notify/NotificationsSettings.tsx
 msgid "System permission"
+msgstr ""
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "TA's own"
 msgstr ""
 
 #: src/content/pages/components/MatchStatsChart.tsx

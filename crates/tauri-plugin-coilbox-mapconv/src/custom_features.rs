@@ -46,6 +46,20 @@ pub struct Definition {
     pub owned: bool,
     /// The file's path under the map's root.
     pub file: String,
+    #[serde(skip)]
+    pub keys: Keys,
+}
+
+/// What a definition coilbox wrote can say besides what the form shows. An edit
+/// keeps it.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Keys {
+    /// It stands straight up on a slope.
+    pub upright: bool,
+    /// It stays at the height it was put at in water.
+    pub floating: bool,
+    /// Units told to reclaim an area leave it.
+    pub not_autoreclaimed: bool,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -335,6 +349,11 @@ fn definition(name: &str, def: &Value, owned: bool, file: &str) -> Definition {
         damage: number("damage", 0.0),
         owned,
         file: file.to_string(),
+        keys: Keys {
+            upright: flag("upright", false),
+            floating: flag("floating", false),
+            not_autoreclaimed: !flag("autoreclaimable", true),
+        },
     }
 }
 
@@ -613,7 +632,15 @@ fn quoted(text: &str) -> String {
     out
 }
 
-fn lua_file(r: &Request, object: &str) -> String {
+pub(crate) fn lua_file(r: &Request, object: &str, keys: Keys) -> String {
+    let more: String = [
+        (keys.upright, "\tupright = true,\n"),
+        (keys.floating, "\tfloating = true,\n"),
+        (keys.not_autoreclaimed, "\tautoreclaimable = false,\n"),
+    ]
+    .into_iter()
+    .filter_map(|(set, line)| set.then_some(line))
+    .collect();
     format!(
         "{MARKER}\n\
          local featureDef = {{\n\
@@ -628,6 +655,7 @@ fn lua_file(r: &Request, object: &str) -> String {
          \tmetal = {metal},\n\
          \tenergy = {energy},\n\
          \tdamage = {damage},\n\
+         {more}\
          }}\n\
          return lowerkeys({{ [featureDef.name] = featureDef }})\n",
         name = quoted(&r.name),
@@ -844,7 +872,7 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
 
     writes.push(Write {
         target: lua_target.unwrap_or_else(|| features.join(&lua_name)),
-        bytes: lua_file(r, &object).into_bytes(),
+        bytes: lua_file(r, &object, edited.map(|d| d.keys).unwrap_or_default()).into_bytes(),
     });
     for write in &writes {
         if let Some(parent) = write.target.parent() {
@@ -961,6 +989,7 @@ mod tests {
                 damage: 100.0,
                 owned: true,
                 file: "features/my_rock.lua".into(),
+                keys: Keys::default(),
             }]
         );
         let model = &project.models["rock.s3o"];
@@ -1017,6 +1046,14 @@ mod tests {
         request.texture1.clear();
         request.texture2.clear();
         request.metal = 25.0;
+        // Keys the form does not show, which it has to leave alone.
+        let file = map.join("features/my_rock.lua");
+        let lua = std::fs::read_to_string(&file).unwrap();
+        let lua = lua.replace(
+            "\theight",
+            "\tupright = true,\n\tautoreclaimable = false,\n\theight",
+        );
+        std::fs::write(&file, lua).unwrap();
         save(&map, &request, &["my_rock".into()]).unwrap();
         assert!(!map.join("features/my_rock.lua").exists());
         let (all, errors) = definitions(&map);
@@ -1024,6 +1061,14 @@ mod tests {
         assert_eq!(all.len(), 1);
         assert_eq!((all[0].name.as_str(), all[0].metal), ("old_stone", 25.0));
         assert_eq!(all[0].object.as_deref(), Some("rock.s3o"));
+        assert_eq!(
+            all[0].keys,
+            Keys {
+                upright: true,
+                floating: false,
+                not_autoreclaimed: true,
+            }
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -774,6 +774,11 @@ msgstr "{0, plural, one {# of them has a recorded track, which is deleted too an
 msgid "{0, plural, one {# of them has a stored analysis, which is deleted too and frees another {analysisFreed}.} other {# of them have a stored analysis, which is deleted too and frees another {analysisFreed}.}}"
 msgstr "{0, plural, one {# of them has a stored analysis, which is deleted too and frees another {analysisFreed}.} other {# of them have a stored analysis, which is deleted too and frees another {analysisFreed}.}}"
 
+#. placeholder {0}: made.unreadModels.length
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
+msgstr "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
+
 #. placeholder {0}: counts.plain
 #. placeholder {0}: sum.options
 #: src/play/ChobbyPresetsView.tsx
@@ -11196,6 +11201,10 @@ msgstr "arguments changed in {version}"
 msgid "Arm lift"
 msgstr "Arm lift"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Arm wrecks"
+msgstr "Arm wrecks"
+
 #: src/scenario/pages/components/TriggerPanel.tsx
 msgid "Armed at the start"
 msgstr "Armed at the start"
@@ -16726,6 +16735,10 @@ msgstr "Copying {name}…"
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "Copying the output over the game is not enough on its own: the engine tries <0>.3do</0> before <1>.s3o</1> for a unit whose <2>objectname</2> has no extension, so it keeps loading the old models while both are there. The original <3>.3do</3> files have to go, and any unit definition that spells <4>.3do</4> in its <5>objectname</5> has to lose it too."
 msgstr "Copying the output over the game is not enough on its own: the engine tries <0>.3do</0> before <1>.s3o</1> for a unit whose <2>objectname</2> has no extension, so it keeps loading the old models while both are there. The original <3>.3do</3> files have to go, and any unit definition that spells <4>.3do</4> in its <5>objectname</5> has to lose it too."
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Core wrecks"
+msgstr "Core wrecks"
 
 #: src/lego/pages/components/ViewKey.tsx
 msgid "Corners"
@@ -23458,6 +23471,10 @@ msgstr "Health at risk"
 #: src/scenario/triggerTypes.ts
 msgid "health fraction"
 msgstr "health fraction"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Heaps of wreckage"
+msgstr "Heaps of wreckage"
 
 #: src/multiplayer/RelayIndicator.tsx
 msgid "Heard from in the last 15 seconds"
@@ -43791,6 +43808,10 @@ msgstr "System"
 #: src/notify/NotificationsSettings.tsx
 msgid "System permission"
 msgstr "System permission"
+
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "TA's own"
+msgstr "TA's own"
 
 #: src/content/pages/components/MatchStatsChart.tsx
 #: src/workshop/pages/components/CompiledLuaPanel.tsx

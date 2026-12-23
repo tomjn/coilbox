@@ -785,6 +785,8 @@ export interface TaImported {
   markPictures: Record<string, string>;
   /** Kinds of deposit and vent whose picture could not be read. */
   unreadMarks: number;
+  /** The `models` asked for that could not be made. */
+  unreadModels: string[];
   /** Null where the map's `.ota` does not say. */
   gravity: number | null;
   tidalStrength: number | null;
@@ -826,6 +828,9 @@ export const mcImportTaMap = defineCommand<
     map: string;
     archive: string | null;
     fit: TaFit;
+    /** The features to make of TA's own models, by their `own` in
+     *  {@link TaScenery}. */
+    models: string[];
     onProgress: Channel<TaImportProgress>;
   },
   TaImported
@@ -839,8 +844,9 @@ export interface TaScenery {
     count: number;
     footprint: [number, number];
   }[];
-  /** Places in the new map. `kind` is a number in `kinds`. */
-  places: (TaPoint & { kind: number })[];
+  /** Places in the new map. `kind` is a number in `kinds`. `own` is the feature
+   *  the import can make of TA's own model there, or null for a picture. */
+  places: (TaPoint & { kind: number; own: string | null })[];
   /** Features the crop left outside the map. */
   dropped: number;
 }
