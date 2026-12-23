@@ -14552,6 +14552,10 @@ msgstr "Choose the game folder to export into"
 msgid "Choose video"
 msgstr "Choose video"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Choose what replaces each kind."
+msgstr "Choose what replaces each kind."
+
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "Choose where to write the .sdd"
 msgstr "Choose where to write the .sdd"
@@ -46299,6 +46303,10 @@ msgstr "The map was not made. {reason}"
 msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr "The map was saved, but the conquest was not started. {reason}"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map will need {gameName} to show these features."
+msgstr "The map will need {gameName} to show these features."
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr "the map's colour image · each side a multiple of 1024px"
@@ -48290,10 +48298,6 @@ msgstr "This game has no unit of that name, so the button would do nothing."
 #: src/blueprint/units.ts
 msgid "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
 msgstr "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
-
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "This game has nothing for these."
-msgstr "This game has nothing for these."
 
 #: src/content/pages/components/states.tsx
 msgid "This game is missing something it depends on"

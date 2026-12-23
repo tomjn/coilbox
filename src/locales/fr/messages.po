@@ -17531,6 +17531,10 @@ msgstr "Choisir le dossier du jeu où exporter"
 msgid "Choose video"
 msgstr "Choisir une vidéo"
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "Choose what replaces each kind."
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Choose where to write the .sdd"
@@ -55643,6 +55647,10 @@ msgstr ""
 msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr ""
 
+#: src/mapconv/pages/components/TaSceneryFields.tsx
+msgid "The map will need {gameName} to show these features."
+msgstr ""
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
@@ -58041,10 +58049,6 @@ msgstr "Ce jeu n’a pas d’unité de ce nom, le bouton ne ferait donc rien."
 #, fuzzy
 msgid "This game has none of its units: {list}. Nothing in it can be placed here, so it belongs to another game or another version of this one."
 msgstr "Ce jeu n’a aucune de ses unités : {list}. Rien ici ne peut y être placé, il appartient donc à un autre jeu ou à une autre version de celui-ci."
-
-#: src/mapconv/pages/components/TaSceneryFields.tsx
-msgid "This game has nothing for these."
-msgstr ""
 
 #: src/content/pages/components/states.tsx
 #, fuzzy
