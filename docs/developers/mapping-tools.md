@@ -4,7 +4,7 @@ Mapping tools is where you make a map for the engine. You start a project, shape
 
 Coilbox compiles maps with SpringMapConvNG, which comes with coilbox, so there is nothing else to install.
 
-This page says what each part of the tools is for and what it writes. To follow one map from start to finish, read [Make a map from start to finish](make-a-map.md). If you use PyMapConv today, [Coming from PyMapConv](from-pymapconv.md) says where each of its options is in coilbox. The detail of the map format belongs to the engine's own guides, listed under [Map making guides](#map-making-guides) at the end.
+This page says what each part of the tools is for and what it writes. To follow one map from start to finish, read [Make a map from start to finish](make-a-map.md). To start from a Total Annihilation or TA: Kingdoms map, read [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). If you use PyMapConv today, [Coming from PyMapConv](from-pymapconv.md) says where each of its options is in coilbox. The detail of the map format belongs to the engine's own guides, listed under [Map making guides](#map-making-guides) at the end.
 
 ## Turn on Mapping tools
 
@@ -40,10 +40,19 @@ Under Start from, choose one of these:
 - Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels.
 - Blank map starts from flat ground of one colour. Choose the Width and Height in map size units, the Ground colour and the Ground height above the sea.
 - Generated land makes hills, valleys and sea for you, with a preview beside the form. Choose the Planet, the Land layout, a Seed, and how high the Highest ground and how deep the Deepest sea are.
+- Total Annihilation or TA: Kingdoms map starts from a map in your own copy of either game. See [Turn a Total Annihilation map into a Recoil map](import-ta-map.md) for the steps, and for what comes across and what does not.
 
-Select Create project. The map opens on the Compile page. Map info starts empty, so give the map a Name and a Version there before you package it.
+For a Total Annihilation or TA: Kingdoms map, fill in these fields:
 
-A blank map or generated land comes with a heightmap made for the heights you chose, so Disable height clamping is on. Generated land also writes the ground detail textures after its first compile.
+- Game folder is the folder the game is installed in. Its maps are listed on the right, with a search box. Select one.
+- Map name starts as the name of the map you select.
+- Fit appears when a side of the map is not a multiple of 1024 pixels. Pad extends the map to the next size up by mirroring its edges. Crop trims it to the next size down.
+- Features from, under Trees and rocks, is the installed game whose features replace the map's flat trees and rocks.
+- Each kind of tree or rock has a choice of Features, Grass or None. Share (%) is how many of that kind to keep.
+
+Select Create project. The map opens on the Compile page. Before you package it, give the map a Name and a Version in Map info. For a Total Annihilation or TA: Kingdoms map, the Name and Description are already filled in, so you only need to add a Version.
+
+A blank map or generated land comes with a heightmap made for the heights you chose, and an imported map comes with one made for its own heights, so Disable height clamping is on. Generated land also writes the ground detail textures after its first compile.
 
 The project folder holds `coilbox-map.json`. It keeps what you place on the map: metal spots, start boxes, features and map options. It travels with the folder, so copy the whole folder to move a project to another computer.
 
