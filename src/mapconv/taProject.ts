@@ -189,9 +189,6 @@ function sky({ planet, water }: TaImported): Sky | undefined {
   return known ?? (water?.lava ? SKIES.lava : undefined);
 }
 
-const hex = (colour: number[]) =>
-  `#${colour.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
-
 /**
  * What the engine's water does by default and TA's never did: haze, waves,
  * highlights, caustics, reflection, foam, and bending what is under it by the
@@ -222,13 +219,11 @@ const SURFACE_GAIN = 1 / 0.4;
  * The engine's water as TA's: a plain tint over whatever is under it, a unit or
  * the floor. The import painted the floor for this tint and this light
  * (`ta_water.rs`), so a change to either changes the colour of the sea.
+ *
+ * There is no `planeColor`, because with one the engine draws water past the
+ * map's edge, where the import makes it black (`write_black_edge`).
  */
-function water(made: NonNullable<TaImported["water"]>, fogColor?: string) {
-  // How much of what is under it the engine's surface covers.
-  const cover = 0.1 + 0.1 * made.alpha;
-  const fog = fogColor
-    ?.match(/[\da-f]{2}/gi)
-    ?.map((part) => Number.parseInt(part, 16));
+function water(made: NonNullable<TaImported["water"]>) {
   const colour = (key: string, parts: number[]): OtherEdit => ({
     path: ["water", key],
     kind: "float3",
@@ -236,15 +231,6 @@ function water(made: NonNullable<TaImported["water"]>, fogColor?: string) {
   });
   const info: Partial<MapinfoDraft> = {
     waterSurfaceAlpha: made.alpha.toFixed(2),
-    // What shows past the map's edge is under the tint too, and the engine's own
-    // sky draws it half in the colour of the fog.
-    waterPlaneColor: hex(
-      made.colour.map((part, i) => {
-        const under = (part - cover * made.tint[i]) / (1 - cover);
-        const shown = fog ? 2 * under - fog[i] : under;
-        return Math.min(255, Math.max(0, shown));
-      }),
-    ),
     other: [
       ...NO_WATER_EFFECTS,
       // Here and not in the Water section, whose colours stop at 1.
@@ -296,13 +282,10 @@ export function taMapDoc(
 
 /** What the map's own files say, as the map info starts with it. */
 export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
-  const above = sky(made);
   const info: Partial<MapinfoDraft> = {
     ...LIGHT,
-    ...above,
-    // A picture of the sky has no fog in it.
-    ...(made.water &&
-      water(made.water, made.skyBox ? undefined : above?.fogColor)),
+    ...sky(made),
+    ...(made.water && water(made.water)),
   };
   if (made.skyBox) {
     info.other = [
