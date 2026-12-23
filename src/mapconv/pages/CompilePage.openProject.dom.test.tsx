@@ -23,7 +23,11 @@ const m = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
 }));
 
-vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/MapPreview3D", () => ({
+  MapPreview3D: (p: { skyboxSrc?: string | null }) => (
+    <p>sky: {p.skyboxSrc ?? "generated"}</p>
+  ),
+}));
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("@picoframe/frame", async () => {
   const { useState } = await import("react");
@@ -47,7 +51,10 @@ vi.mock("../bindings", () => ({
   mcReadMapinfo: async () => ({}),
   mcReadMapinfoForm: async () => ({ form: null }),
   mcReadMapinfoSettings: async () => ({ settings: [] }),
-  mcReadSkybox: async () => ({ dataUrl: null }),
+  // Only beside a mapinfo.lua, which a project has in its output folder.
+  mcReadSkybox: async ({ path }: { path: string }) => ({
+    dataUrl: path === ONE.outDir ? "data:one" : null,
+  }),
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
   mcImageInfo: async ({ path }: { path: string }) => ({
@@ -252,5 +259,20 @@ describe("opening a project after another", () => {
     await open("One");
     expect(m.draft.mapinfo).toEqual(ONE.mapinfo);
     expect(m.draft.ground).toEqual(ONE.ground);
+  });
+
+  it("shows the sky named by the mapinfo.lua in its output folder", async () => {
+    // The 3D view needs heights.
+    m.draft = {
+      ...ONE,
+      advanced: { ...defaultAdvanced, heightmap: "/maps/One/h.png" },
+    };
+    render(
+      <MemoryRouter>
+        <CompilePage />
+      </MemoryRouter>,
+    );
+    await settle();
+    expect(screen.getByText("sky: data:one")).toBeTruthy();
   });
 });

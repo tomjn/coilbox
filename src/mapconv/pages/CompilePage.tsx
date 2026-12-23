@@ -1062,6 +1062,11 @@ export default function CompilePage() {
           },
         }),
       );
+      // The file names the map's picture of the sky, which a new project has
+      // had no file to name until now.
+      mcReadSkybox({ path: compiled.outDir })
+        .then((r) => setSkyboxSrc(r.dataUrl ?? null))
+        .catch(() => {});
       return true;
     } catch (e) {
       setMapinfoError(errorText(e));
@@ -1340,8 +1345,12 @@ export default function CompilePage() {
     if (!maintexture) return;
     let live = true;
     mcReadSkybox({ path: maintexture })
-      .then((r) => {
-        if (live) setSkyboxSrc(r.dataUrl ?? null);
+      .then(async (r) => {
+        // A project has its mapinfo.lua in the output folder.
+        const found =
+          r.dataUrl ??
+          (outDir ? (await mcReadSkybox({ path: outDir })).dataUrl : null);
+        if (live) setSkyboxSrc(found ?? null);
       })
       .catch(() => {});
     mcReadMapinfo({ path: maintexture })

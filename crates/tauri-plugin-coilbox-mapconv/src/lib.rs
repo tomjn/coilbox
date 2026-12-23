@@ -39,6 +39,7 @@ mod ta_import;
 mod ta_marks;
 mod ta_models;
 mod ta_place;
+mod ta_sky;
 mod ta_water;
 mod vent_mark;
 
