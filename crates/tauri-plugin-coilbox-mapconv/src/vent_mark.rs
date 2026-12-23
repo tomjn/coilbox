@@ -1,8 +1,11 @@
-//! The mark stamped on the ground texture at each geothermal vent (issue
-//! #6087), as PyMapConv paints one: one picture pixel for each texture pixel,
-//! centred on the vent, pure white left out and the rest blended by alpha.
+//! The marks stamped on the ground texture: the author's picture at each
+//! geothermal vent (issue #6087), and the pictures that metal spots and vents
+//! carry with them (#6497). One picture pixel is one texture pixel, blended by
+//! alpha. The author's picture is left out where it is pure white, as PyMapConv
+//! does. The others are not, because Total Annihilation's have white in them.
 
-use std::path::{Path, PathBuf};
+use std::collections::HashMap;
+use std::path::{Component, Path, PathBuf};
 
 use image::{imageops, DynamicImage, ImageBuffer, Pixel, RgbaImage};
 use serde::{Deserialize, Serialize};
@@ -17,11 +20,20 @@ pub const WRITTEN_FILE: &str = "coilbox-texture.png";
 /// smaller, so only a picture that is probably the wrong file is scaled down.
 const PREVIEW_MAX: u32 = 1024;
 
-/// A vent's place in elmos, which are also the texture's pixels.
-#[derive(Debug, Clone, Deserialize)]
+/// The middle of a mark in elmos, which are also the texture's pixels.
+#[derive(Debug, Clone, Copy, Deserialize)]
 pub struct Vent {
     pub x: f64,
     pub z: f64,
+}
+
+/// A mark with a picture of its own.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Mark {
+    /// The picture's path inside the project's folder.
+    pub picture: String,
+    #[serde(flatten)]
+    pub at: Vent,
 }
 
 /// What Compile stamps.
@@ -29,9 +41,12 @@ pub struct Vent {
 pub struct Stamp {
     /// The project's folder, which the stamped texture is written to.
     pub folder: String,
-    /// The vent picture's path.
-    pub picture: String,
+    /// The path of the picture for `vents`.
+    pub picture: Option<String>,
     pub vents: Vec<Vent>,
+    /// In the order they are drawn, so a later one is on top.
+    #[serde(default)]
+    pub marks: Vec<Mark>,
 }
 
 /// The picture as the 3D view draws it.
@@ -52,7 +67,29 @@ fn read(path: &Path) -> Result<DynamicImage, String> {
     crate::open_image(path).map_err(|e| format!("could not read {}: {e}", path.display()))
 }
 
-/// The picture with its pure white pixels made clear.
+/// The file at `path` in the project's `folder`. The path is in the project's
+/// document, which can come from someone else, so one that leaves the folder is
+/// refused.
+fn inside(folder: &Path, path: &str) -> Result<PathBuf, String> {
+    let refuse = || format!("the picture {path} is not in the project's folder");
+    let parts = |part| matches!(part, Component::Normal(_));
+    // A backslash is part of a name on some systems and a folder on others.
+    if path.is_empty() || path.contains('\\') || !Path::new(path).components().all(parts) {
+        return Err(refuse());
+    }
+    let whole = |path: &Path| {
+        std::fs::canonicalize(path).map_err(|e| format!("could not read {}: {e}", path.display()))
+    };
+    let file = whole(&folder.join(path))?;
+    // A link can leave it too.
+    if file.starts_with(whole(folder)?) {
+        Ok(file)
+    } else {
+        Err(refuse())
+    }
+}
+
+/// The author's vent picture, with its pure white pixels made clear.
 fn load_picture(path: &Path) -> Result<RgbaImage, String> {
     let mut picture = read(path)?.into_rgba8();
     for pixel in picture.pixels_mut() {
@@ -63,9 +100,13 @@ fn load_picture(path: &Path) -> Result<RgbaImage, String> {
     Ok(picture)
 }
 
-/// Read the picture for the 3D view.
-pub fn preview(path: &Path) -> Result<Preview, String> {
-    let mut picture = load_picture(path)?;
+/// Read the picture for the 3D view: the author's vent picture at `path`, or
+/// with a `folder` the picture of a mark at `path` in that project.
+pub fn preview(path: &str, folder: Option<&Path>) -> Result<Preview, String> {
+    let mut picture = match folder {
+        Some(folder) => read(&inside(folder, path)?)?.into_rgba8(),
+        None => load_picture(Path::new(path))?,
+    };
     let (width, height) = picture.dimensions();
     // Multiplied before scaling, so a clear pixel adds no colour to its
     // neighbours.
@@ -89,15 +130,15 @@ pub fn preview(path: &Path) -> Result<Preview, String> {
     })
 }
 
-/// Blend `picture` onto `texture` with its centre on `vent`, leaving out what
+/// Blend `picture` onto `texture` with its centre on `at`, leaving out what
 /// falls outside. Only the colour changes, so a hole in the texture stays one.
-fn stamp<P: Pixel<Subpixel = u8>>(
+pub(crate) fn stamp<P: Pixel<Subpixel = u8>>(
     texture: &mut ImageBuffer<P, Vec<u8>>,
     picture: &RgbaImage,
-    vent: &Vent,
+    at: Vent,
 ) {
-    let left = (vent.x - f64::from(picture.width()) / 2.0).round() as i64;
-    let top = (vent.z - f64::from(picture.height()) / 2.0).round() as i64;
+    let left = (at.x - f64::from(picture.width()) / 2.0).round() as i64;
+    let top = (at.z - f64::from(picture.height()) / 2.0).round() as i64;
     for (px, py, over) in picture.enumerate_pixels() {
         let alpha = u16::from(over[3]);
         let (Ok(x), Ok(y)) = (
@@ -119,7 +160,7 @@ fn stamp<P: Pixel<Subpixel = u8>>(
 }
 
 /// Write [`WRITTEN_FILE`] from `source` and answer its path. The texture is
-/// read and written once however many vents there are.
+/// read and written once however many marks there are.
 fn write(wanted: &Stamp, source: &Path) -> Result<PathBuf, String> {
     let folder = Path::new(&wanted.folder);
     coilbox_portable::refuse_read_only(folder)?;
@@ -127,22 +168,42 @@ fn write(wanted: &Stamp, source: &Path) -> Result<PathBuf, String> {
     let same = |p: &Path| std::fs::canonicalize(p).ok();
     if same(&path).is_some_and(|p| Some(p) == same(source)) {
         return Err(format!(
-            "the main texture is {WRITTEN_FILE}, which the vent marks are written to. Choose your own texture."
+            "the main texture is {WRITTEN_FILE}, which the marks are written to. Choose your own texture."
         ));
     }
-    let picture = load_picture(Path::new(&wanted.picture))?;
+    let vent = match &wanted.picture {
+        Some(picture) if !wanted.vents.is_empty() => Some(load_picture(Path::new(picture))?),
+        _ => None,
+    };
+    let mut pictures: HashMap<&str, RgbaImage> = HashMap::new();
+    for mark in &wanted.marks {
+        if !pictures.contains_key(mark.picture.as_str()) {
+            let picture = read(&inside(folder, &mark.picture)?)?.into_rgba8();
+            pictures.insert(&mark.picture, picture);
+        }
+    }
+    let stamps: Vec<(&RgbaImage, Vent)> = vent
+        .iter()
+        .flat_map(|picture| wanted.vents.iter().map(move |&at| (picture, at)))
+        .chain(
+            wanted
+                .marks
+                .iter()
+                .map(|mark| (&pictures[mark.picture.as_str()], mark.at)),
+        )
+        .collect();
     let source = read(source)?;
     // Transparent pixels are holes in the ground, so they are written back.
     let texture = if source.color().has_alpha() {
         let mut texture = source.into_rgba8();
-        for vent in &wanted.vents {
-            stamp(&mut texture, &picture, vent);
+        for (picture, at) in stamps {
+            stamp(&mut texture, picture, at);
         }
         DynamicImage::from(texture)
     } else {
         let mut texture = source.into_rgb8();
-        for vent in &wanted.vents {
-            stamp(&mut texture, &picture, vent);
+        for (picture, at) in stamps {
+            stamp(&mut texture, picture, at);
         }
         DynamicImage::from(texture)
     };
@@ -153,13 +214,14 @@ fn write(wanted: &Stamp, source: &Path) -> Result<PathBuf, String> {
 }
 
 /// The compile's options with the texture `mapcompile` is to read: the stamped
-/// copy when there is a vent to mark, and the author's own file otherwise.
+/// copy when there is something to mark, and the author's own file otherwise.
 pub fn apply(
     mut opts: CompileOpts,
     wanted: Option<Stamp>,
     out_dir: &Path,
 ) -> Result<CompileOpts, String> {
-    let Some(wanted) = wanted.filter(|w| !w.vents.is_empty()) else {
+    let marked = |w: &Stamp| !w.marks.is_empty() || (w.picture.is_some() && !w.vents.is_empty());
+    let Some(wanted) = wanted.filter(marked) else {
         return Ok(opts);
     };
     // `mapcompile` runs in `out_dir`, so a relative path starts there.
@@ -211,8 +273,9 @@ mod tests {
     fn wanted(dir: &Path, vents: &[(f64, f64)]) -> Stamp {
         Stamp {
             folder: dir.to_string_lossy().into_owned(),
-            picture: dir.join("vent.png").to_string_lossy().into_owned(),
+            picture: Some(dir.join("vent.png").to_string_lossy().into_owned()),
             vents: vents.iter().map(|&(x, z)| Vent { x, z }).collect(),
+            marks: Vec::new(),
         }
     }
 
@@ -263,7 +326,7 @@ mod tests {
     fn alpha_blends_the_mark_into_the_texture() {
         let mut texture = RgbImage::from_pixel(1, 1, Rgb(GREEN));
         let picture = RgbaImage::from_pixel(1, 1, Rgba([255, 0, 0, 51]));
-        stamp(&mut texture, &picture, &Vent { x: 0.5, z: 0.5 });
+        stamp(&mut texture, &picture, Vent { x: 0.5, z: 0.5 });
         assert_eq!(texture.get_pixel(0, 0).0, [51, 204, 0]);
     }
 
@@ -315,12 +378,105 @@ mod tests {
     fn the_preview_is_clear_where_the_picture_is_white() {
         let dir = folder("preview");
         sources(&dir);
-        let seen = preview(&dir.join("vent.png")).unwrap();
+        let seen = preview(&dir.join("vent.png").to_string_lossy(), None).unwrap();
         assert_eq!((seen.width, seen.height), (6, 4));
         assert_eq!((seen.preview_width, seen.preview_height), (6, 4));
         assert_eq!(seen.pixels[0..4], [0, 0, 0, 0]);
         // Row 1, column 1.
         assert_eq!(seen.pixels[28..32], [255, 0, 0, 255]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// `marks` as Compile sends them, over vents with no picture.
+    fn marked(dir: &Path, marks: &[(&str, f64, f64)]) -> Stamp {
+        serde_json::from_value(serde_json::json!({
+            "folder": dir.to_string_lossy(),
+            "vents": [],
+            "marks": marks
+                .iter()
+                .map(|(picture, x, z)| serde_json::json!({ "picture": picture, "x": x, "z": z }))
+                .collect::<Vec<_>>(),
+        }))
+        .unwrap()
+    }
+
+    /// A square picture of one colour, in the project's `marks` folder.
+    fn square(dir: &Path, name: &str, side: u32, colour: [u8; 3]) -> String {
+        std::fs::create_dir_all(dir.join("marks")).unwrap();
+        RgbImage::from_pixel(side, side, Rgb(colour))
+            .save(dir.join("marks").join(name))
+            .unwrap();
+        format!("marks/{name}")
+    }
+
+    fn stamped(dir: &Path) -> RgbImage {
+        image::open(dir.join(WRITTEN_FILE)).unwrap().into_rgb8()
+    }
+
+    #[test]
+    fn each_mark_has_its_own_picture_and_a_move_takes_it_along() {
+        let dir = folder("marks");
+        sources(&dir);
+        let red = square(&dir, "red.png", 2, RED);
+        let blue = square(&dir, "blue.png", 2, [0, 0, 255]);
+        let texture = std::fs::read(dir.join("texture.png")).unwrap();
+        let given = marked(&dir, &[(&red, 3.0, 3.0), (&blue, 10.0, 5.0)]);
+        let out = apply(opts(), Some(given), &dir).unwrap();
+        assert_eq!(dash_t(&out), dir.join(WRITTEN_FILE).to_string_lossy());
+        let first = stamped(&dir);
+        assert_eq!(red_pixels(&first), [(2, 2), (3, 2), (2, 3), (3, 3)]);
+        assert_eq!(first.get_pixel(9, 4).0, [0, 0, 255]);
+
+        let given = marked(&dir, &[(&red, 13.0, 13.0), (&blue, 10.0, 5.0)]);
+        apply(opts(), Some(given), &dir).unwrap();
+        let moved = stamped(&dir);
+        assert_eq!(red_pixels(&moved), [(12, 12), (13, 12), (12, 13), (13, 13)]);
+        assert_eq!(moved.get_pixel(2, 2).0, GREEN);
+        assert_eq!(texture, std::fs::read(dir.join("texture.png")).unwrap());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn white_is_stamped_in_a_mark_and_a_later_mark_is_on_top() {
+        let dir = folder("white");
+        sources(&dir);
+        let white = square(&dir, "white.png", 2, [255; 3]);
+        let red = square(&dir, "red.png", 2, RED);
+        let mut given = marked(&dir, &[(&white, 5.0, 5.0), (&red, 5.0, 6.0)]);
+        // The author's own vent picture goes in with them, its border clear.
+        given.picture = Some(dir.join("vent.png").to_string_lossy().into_owned());
+        given.vents = vec![Vent { x: 12.0, z: 12.0 }];
+        apply(opts(), Some(given), &dir).unwrap();
+        let written = stamped(&dir);
+        assert_eq!(written.get_pixel(4, 4).0, [255; 3]);
+        assert_eq!(written.get_pixel(4, 5).0, RED);
+        assert_eq!(written.get_pixel(9, 10).0, GREEN);
+        assert_eq!(written.get_pixel(11, 11).0, RED);
+        let seen = preview(&white, Some(&dir)).unwrap();
+        assert_eq!(seen.pixels[..4], [255; 4]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_picture_outside_the_project_is_refused() {
+        let dir = folder("outside");
+        sources(&dir);
+        let project = dir.join("project");
+        std::fs::create_dir_all(&project).unwrap();
+        let whole = dir.join("vent.png").to_string_lossy().into_owned();
+        for path in [
+            "../vent.png",
+            "marks/../../vent.png",
+            "..\\vent.png",
+            &whole,
+            "",
+        ] {
+            let given = marked(&project, &[(path, 8.0, 8.0)]);
+            let error = apply(opts(), Some(given), &dir).unwrap_err();
+            assert!(error.contains("not in the project"), "{path}: {error}");
+            assert!(preview(path, Some(&project)).is_err(), "{path}");
+        }
+        assert!(!project.join(WRITTEN_FILE).exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -330,7 +486,7 @@ mod tests {
         RgbImage::from_pixel(2048, 512, Rgb(RED))
             .save(dir.join("large.png"))
             .unwrap();
-        let seen = preview(&dir.join("large.png")).unwrap();
+        let seen = preview(&dir.join("large.png").to_string_lossy(), None).unwrap();
         assert_eq!((seen.width, seen.height), (2048, 512));
         assert_eq!((seen.preview_width, seen.preview_height), (1024, 256));
         assert_eq!(seen.pixels.len(), 1024 * 256 * 4);
