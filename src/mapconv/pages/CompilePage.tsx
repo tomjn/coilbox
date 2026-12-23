@@ -101,6 +101,7 @@ import {
   mcWriteSplats,
   mcWriteStartBoxes,
 } from "../bindings";
+import { hasOwnSky } from "../coilboxSky";
 import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
@@ -542,6 +543,22 @@ export default function CompilePage() {
   // section reads its list again.
   const [filesVersion, setFilesVersion] = useState(0);
   const filesChanged = () => setFilesVersion((v) => v + 1);
+  // The sky the output folder's mapinfo.lua names, read again after a write.
+  const [outSky, setOutSky] = useState<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
+  useEffect(() => {
+    setOutSky(null);
+    if (!outDir) return;
+    let live = true;
+    mcReadMapinfo({ path: outDir })
+      .then((info) => {
+        if (live) setOutSky(info.skyBox ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [outDir, filesVersion]);
   const mapsRoot = useWriteRoot("maps");
   const [probe, setProbe] = useState<{
     available: boolean;
@@ -3363,7 +3380,7 @@ export default function CompilePage() {
                   >
                     <FileText /> <Trans>Write mapinfo.lua</Trans>
                   </Button>
-                  {!skyboxSrc && (
+                  {!hasOwnSky(appearance?.skyBox) && !hasOwnSky(outSky) && (
                     <Button
                       variant="ghost"
                       size="sm"
