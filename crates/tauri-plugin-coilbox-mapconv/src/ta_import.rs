@@ -110,8 +110,8 @@ pub struct Imported {
     pub ground_marks: Vec<Mark>,
     /// The path in the project of each picture the marks name.
     pub mark_pictures: BTreeMap<String, String>,
-    /// Kinds of deposit and vent with no mark, because their picture could not
-    /// be read.
+    /// Kinds of deposit, stone and vent with no mark, because their picture could
+    /// not be read.
     pub unread_marks: usize,
     /// The mark that each feature asked for leaves on the ground where TA paints it
     /// there, by its name. The project has no such feature.
@@ -497,7 +497,7 @@ pub fn import(
     let ota = ota(&files, map);
     let defs = ta_place::feature_defs(&files)?;
     let world = world(&files, ota.as_ref(), &read_map, &defs);
-    let mut arts = ta_marks::read(&files, &read_map, &defs);
+    let mut arts = ta_marks::read(&files, &read_map, &world, &defs);
     let places = ta_place::places(&read_map, &defs, &arts, ota.as_ref(), &fitted);
     let details = details(install.game(), ota.as_ref());
     let in_space = details
@@ -1234,26 +1234,44 @@ pub(crate) mod tests {
     /// A `.gaf` of one raw frame a sequence, each 4 by 2 of one colour with its
     /// anchor at (1, 0) and its first pixel clear.
     pub(crate) fn gaf(sequences: &[(&str, u8)]) -> Vec<u8> {
-        let each = 40 + 8 + 24 + 8;
-        let first = 12 + sequences.len() * 4;
+        let played: Vec<_> = sequences
+            .iter()
+            .map(|(name, colour)| (*name, std::slice::from_ref(colour)))
+            .collect();
+        gaf_played(&played)
+    }
+
+    /// The same with a frame for each of a sequence's colours.
+    fn gaf_played(sequences: &[(&str, &[u8])]) -> Vec<u8> {
+        const FRAME: usize = 24 + 8;
         let mut out: Vec<u8> = [0x10100, sequences.len() as u32, 0]
             .into_iter()
-            .chain((0..sequences.len()).map(|n| (first + n * each) as u32))
             .flat_map(u32::to_le_bytes)
             .collect();
-        for (n, (name, colour)) in sequences.iter().enumerate() {
-            let at = (first + n * each) as u32;
-            out.extend([1, 0, 1, 0, 0, 0, 0, 0]);
+        let mut next = out.len() + sequences.len() * 4;
+        for (_, colours) in sequences {
+            out.extend((next as u32).to_le_bytes());
+            next += 40 + colours.len() * (8 + FRAME);
+        }
+        for (name, colours) in sequences {
+            out.extend((colours.len() as u16).to_le_bytes());
+            out.extend([1, 0, 0, 0, 0, 0]);
             let end = out.len() + 32;
             out.extend(name.as_bytes());
             out.resize(end, 0);
-            out.extend((at + 48).to_le_bytes());
-            out.extend(1u32.to_le_bytes());
-            out.extend([4, 0, 2, 0, 1, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0]);
-            out.extend((at + 72).to_le_bytes());
-            out.extend(0u32.to_le_bytes());
-            out.push(9);
-            out.extend([*colour; 7]);
+            let first = out.len() + colours.len() * 8;
+            for n in 0..colours.len() {
+                out.extend(((first + n * FRAME) as u32).to_le_bytes());
+                out.extend(1u32.to_le_bytes());
+            }
+            for colour in *colours {
+                let pixels = (out.len() + 24) as u32;
+                out.extend([4, 0, 2, 0, 1, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0]);
+                out.extend(pixels.to_le_bytes());
+                out.extend(0u32.to_le_bytes());
+                out.push(9);
+                out.extend([*colour; 7]);
+            }
         }
         out
     }
@@ -1595,6 +1613,54 @@ pub(crate) mod tests {
         assert_eq!(listing.maps[0].thumb, None);
     }
 
+    #[test]
+    fn a_sacred_stones_disc_is_in_the_colours_of_the_maps_kingdom() {
+        let dir = temp_dir("tak-stone");
+        // The kingdom's colours for its ground, and those for its features.
+        let pcx = |shift: u8| {
+            let mut bytes = vec![12];
+            bytes.extend((0..=255u8).flat_map(|n| [n.wrapping_add(shift), 0, 0]));
+            bytes
+        };
+        let stone = "[stone]{footprintx=2;footprintz=2;sacredsite=1.5;world=Zhon;\
+                     filename=ZonMana;seqname=Disc;animating=1;}";
+        put(
+            &dir,
+            "data.hpi",
+            archive(&[
+                ("terrain", "00000001.jpg", jpg(50)),
+                ("terrain", "00000002.jpg", jpg(150)),
+                ("features", "stone.tdf", stone.into()),
+                (
+                    "anims",
+                    "zonmana.gaf",
+                    gaf_played(&[("disc", &[40, 90, 60])]),
+                ),
+                ("palettes", "zhon.pcx", pcx(0)),
+                ("palettes", "zhon_features.pcx", pcx(5)),
+            ]),
+        );
+        put(&dir, "maps/pits.tnt", tak_map());
+        put(&dir, "maps/pits.ota", TAK_OTA);
+        // With no `.ota` the features say which kingdom it is.
+        put(&dir, "maps/bare.tnt", tak_map());
+        for map in ["pits", "bare"] {
+            let path = format!("maps/{map}.tnt");
+            let game = dir.join("game");
+            let made = import(&dir, map, &game, &path, None, Fit::Pad, &[], &|_| {}).unwrap();
+            assert_eq!(made.unread_marks, 0);
+            let mark = Mark {
+                picture: "stone".to_string(),
+                x: 1.0,
+                z: 1.0,
+            };
+            assert_eq!(made.spots[0].marks, [mark]);
+            let disc = made.folder.join(&made.mark_pictures["stone"]);
+            let disc = image::open(disc).unwrap().into_rgba8();
+            assert_eq!(disc.get_pixel(1, 0).0, [95, 0, 0, 255], "{map}");
+        }
+    }
+
     /// Lists a real TA:K folder and imports every map in it. The projects stay
     /// in `COILBOX_TA_IMPORT_OUT`, where one is set, each map's ground beside
     /// them both corrected and as painted, to be looked at.
@@ -1741,11 +1807,29 @@ pub(crate) mod tests {
         }
     }
 
+    /// The brightest frame of each disc in the TA:K demo, counting from 0, as
+    /// measured from the pictures without [`ta_marks`].
+    const GLOW: [(&str, usize); 12] = [
+        ("aramana01", 3),
+        ("aramana02", 6),
+        ("aramana03", 9),
+        ("tarmana01", 5),
+        ("tarmana02", 5),
+        ("tarmana03", 5),
+        ("vermana01", 4),
+        ("vermana02", 4),
+        ("vermana03", 5),
+        ("zonmana01", 6),
+        ("zonmana02", 5),
+        ("zonmana03", 5),
+    ];
+
     /// A picture as TA's own files give it, with the pixel its corner goes on.
     type Drawn = (i64, i64, coilbox_ta::Frame, bool);
 
-    /// The deposits and vents of `map` in the order TA draws them, worked out
-    /// from the game's files without [`ta_place::places`] or [`ta_marks`].
+    /// The deposits, stones and vents of `map` in the order TA draws them, worked out
+    /// from the game's files without [`ta_place::places`] or [`ta_marks`]. A stone
+    /// is at the brightest of its glow.
     fn as_ta_draws(files: &Files, map: &Map, fitted: &Fitted) -> Vec<Drawn> {
         let defs = ta_place::feature_defs(files).unwrap();
         let mut gafs = BTreeMap::new();
@@ -1758,7 +1842,7 @@ pub(crate) mod tests {
             let Some(def) = defs.get(&name) else {
                 continue;
             };
-            if !def.geothermal && def.deposit().is_none() {
+            if !def.geothermal && def.deposit().is_none() && def.sacred.is_none() {
                 continue;
             }
             let gaf = gafs.entry(def.filename.to_lowercase()).or_insert_with(|| {
@@ -1767,6 +1851,12 @@ pub(crate) mod tests {
             });
             let (x, z) = ((cell % map.width) as i64, (cell / map.width) as i64);
             let (across, down) = def.footprint;
+            let shown = if def.sacred.is_some() {
+                let glow = GLOW.iter().find(|(disc, _)| *disc == name);
+                glow.expect("a disc of the demo's").1
+            } else {
+                0
+            };
             let half = [
                 (&def.seqnameshad, def.shadtrans),
                 (&def.seqname, def.animtrans),
@@ -1774,7 +1864,7 @@ pub(crate) mod tests {
             for (sequence, half) in half {
                 let frame = gaf
                     .sequence(sequence)
-                    .and_then(|sequence| gaf.frame(sequence, 0).unwrap());
+                    .and_then(|sequence| gaf.frame(sequence, shown).unwrap());
                 if let Some(frame) = frame {
                     let left = x * 16 + across as i64 * 8 + fitted.across.offset as i64;
                     let top = z * 16 + down as i64 * 8 + fitted.down.offset as i64;
@@ -1887,7 +1977,7 @@ pub(crate) mod tests {
                 let map = Map::read(&read(&files, path).unwrap()).unwrap();
                 let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
                 let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
-                let arts = ta_marks::read(&files, &map, &defs);
+                let arts = ta_marks::read(&files, &map, "", &defs);
                 assert_eq!(arts.unread, 0, "{path}");
                 let ota = ota(&files, path);
                 let places = ta_place::places(&map, &defs, &arts, ota.as_ref(), &fitted);
@@ -1957,157 +2047,221 @@ pub(crate) mod tests {
         assert_eq!(wrong, 0);
     }
 
-    /// Imports maps of a real install and stamps their marks as Compile does.
-    /// The stamped textures go in `COILBOX_TA_IMPORT_OUT`, with a sheet for each
-    /// map: a place of the import on the left, and on the right the same place
-    /// as TA shows it, from its own art and pictures.
+    /// Imports the map at `path` and stamps its marks as Compile does, and checks
+    /// them against the game's own pictures. The stamped texture goes in `out`,
+    /// with a sheet that shows up to `each` places of every picture: the import on
+    /// the left, and on the right the same place as the game shows it, from its
+    /// own art and pictures. Answers how many pixels went through `table`.
+    fn stamp_real_map(
+        (game, out): (&Path, &Path),
+        (path, archive): (&str, Option<&str>),
+        (palette, table): (&Palette, &[u8]),
+        each: usize,
+    ) -> usize {
+        const SIDE: u32 = 144;
+        const ZOOM: u32 = 3;
+        let stem = file_stem(path);
+        let install = open(game).unwrap();
+        let held = mission(&install, game, archive).unwrap();
+        let files = Files {
+            install: &install,
+            mission: held.as_ref(),
+        };
+        let made = import(out, stem, game, path, archive, Fit::Pad, &[], &|_| {}).unwrap();
+        let marks = in_order(&made.spots, &made.vents, &made.ground_marks);
+        let author = std::fs::read(&made.texture).unwrap();
+        let wanted = serde_json::from_value(serde_json::json!({
+            "folder": made.folder,
+            "vents": [],
+            "marks": marks
+                .iter()
+                .map(|mark| serde_json::json!({
+                    "picture": made.mark_pictures[&mark.picture],
+                    "x": mark.x,
+                    "z": mark.z,
+                }))
+                .collect::<Vec<_>>(),
+        }))
+        .unwrap();
+        let opts = serde_json::from_value(serde_json::json!({
+            "maintexture": made.texture,
+            "outSuffix": "m",
+        }))
+        .unwrap();
+        crate::vent_mark::apply(opts, Some(wanted), &made.folder).unwrap();
+        assert_eq!(author, std::fs::read(&made.texture).unwrap());
+        let stamped = made.folder.join(crate::vent_mark::WRITTEN_FILE);
+        let stamped = image::open(stamped).unwrap().into_rgb8();
+
+        let mut map = Map::read(&read(&files, path).unwrap()).unwrap();
+        let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
+        let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
+        // The same picture from TA's frames, on the import's own ground.
+        let mut expected = image::open(&made.texture).unwrap().into_rgb8();
+        let drawn = as_ta_draws(&files, &map, &fitted);
+        let mixed = draw(&mut expected, palette, table, &drawn);
+        assert_eq!(differ(&stamped, &expected), 0, "{stem}");
+
+        // TA's screen: the art as painted, and each feature half the
+        // ground's height further up.
+        let shift = |x: f64, z: f64| {
+            let x = (x - f64::from(made.offset_x)) as usize / 16;
+            let z = (z - f64::from(made.offset_z)) as usize / 16;
+            i64::from(map.heights[z * map.width + x]) / 2
+        };
+        let owners: Vec<(f64, f64, &str)> = made
+            .spots
+            .iter()
+            .map(|spot| (spot.x, spot.z, &spot.marks))
+            .chain(made.vents.iter().map(|vent| (vent.x, vent.z, &vent.marks)))
+            .filter_map(|(x, z, marks)| Some((x, z, marks.first()?.picture.as_str())))
+            .collect();
+        let lifted: Vec<Drawn> = drawn
+            .into_iter()
+            .map(|(left, top, frame, half)| {
+                let x = (left + i64::from(frame.anchor.0)) as f64;
+                let z = (top + i64::from(frame.anchor.1)) as f64;
+                (left, top - shift(x, z), frame, half)
+            })
+            .collect();
+        let mut shown: BTreeMap<&str, Vec<(f64, f64, i64)>> = BTreeMap::new();
+        // A crop at the map's north edge would not be of the same place.
+        let clear = |at: &&(f64, f64, &str)| at.1 > 200.0;
+        for &(x, z, picture) in owners.iter().filter(clear).chain(&owners) {
+            let places = shown.entry(picture).or_default();
+            if places.len() < each && !places.iter().any(|at| (at.0, at.1) == (x, z)) {
+                places.push((x, z, shift(x, z)));
+            }
+        }
+        let shown: Vec<_> = shown
+            .into_iter()
+            .flat_map(|(picture, places)| places.into_iter().map(move |at| (picture, at)))
+            .collect();
+        map.heights.fill(0);
+        let reader = |path: &str| files.read(path);
+        let mut ground = CorrectedGround::new(&map, &reader, GroundOptions::default()).unwrap();
+        let mut pixels = vec![0; width * height * 3];
+        ground.rows(0..height, &mut pixels).unwrap();
+        let painted = image::RgbImage::from_raw(width as u32, height as u32, pixels).unwrap();
+        let mut screen = image::RgbImage::from_fn(stamped.width(), stamped.height(), |x, y| {
+            let (x, y) = (
+                fitted.across.pixel(x as usize),
+                fitted.down.pixel(y as usize),
+            );
+            *painted.get_pixel(x as u32, y as u32)
+        });
+        draw(&mut screen, palette, table, &lifted);
+
+        let crop = |of: &image::RgbImage, x: f64, z: f64| {
+            let at = |at: f64, size: u32| {
+                (at - f64::from(SIDE / 2)).clamp(0.0, f64::from(size - SIDE)) as u32
+            };
+            let (left, top) = (at(x, of.width()), at(z, of.height()));
+            let part = image::imageops::crop_imm(of, left, top, SIDE, SIDE).to_image();
+            image::imageops::resize(
+                &part,
+                SIDE * ZOOM,
+                SIDE * ZOOM,
+                image::imageops::FilterType::Nearest,
+            )
+        };
+        let across = 2;
+        let cell = SIDE * ZOOM + 8;
+        let count = shown.len() as u32;
+        let mut sheet = image::RgbImage::from_pixel(
+            (cell * 2 + 24) * across,
+            cell * count.div_ceil(across),
+            image::Rgb([255; 3]),
+        );
+        for (i, (picture, (x, z, up))) in shown.into_iter().enumerate() {
+            let i = i as u32;
+            let (left, top) = ((i % across) * (cell * 2 + 24), i / across * cell);
+            println!(
+                "{stem} row {} pair {}: {picture} at {x}, {z}",
+                i / across,
+                i % across
+            );
+            let ours = crop(&stamped, x, z);
+            let theirs = crop(&screen, x, z - up as f64);
+            // The game's picture has one height for all of it, the spot's, so
+            // the ground is the same only where it is level.
+            println!(
+                "  {} of {} pixels differ",
+                differ(&ours, &theirs) as u32 / ZOOM.pow(2),
+                SIDE * SIDE
+            );
+            image::imageops::replace(&mut sheet, &ours, left.into(), top.into());
+            image::imageops::replace(&mut sheet, &theirs, (left + cell).into(), top.into());
+        }
+        sheet.save(out.join(format!("{stem}-spots.png"))).unwrap();
+        let joined = made.spots.iter().filter(|spot| spot.marks.len() > 1);
+        println!(
+            "{stem}: {} spots, {} of them joined, {} vents, {} pictures",
+            made.spots.len(),
+            joined.count(),
+            made.vents.len(),
+            made.mark_pictures.len()
+        );
+        mixed
+    }
+
+    /// Stamps the marks of maps of a real install. The textures and sheets go in
+    /// `COILBOX_TA_IMPORT_OUT`.
     #[test]
     #[ignore = "needs COILBOX_TA_INSTALL, a Total Annihilation folder"]
     fn stamps_the_marks_of_real_maps() {
-        const SIDE: u32 = 144;
-        const ZOOM: u32 = 3;
         let game = PathBuf::from(std::env::var("COILBOX_TA_INSTALL").unwrap());
         let out = std::env::var("COILBOX_TA_IMPORT_OUT")
             .map(PathBuf::from)
             .unwrap_or_else(|_| temp_dir("stamped"));
         let install = open(&game).unwrap();
-        let files = Files {
-            install: &install,
-            mission: None,
-        };
         let palette = install.read("palettes/palette.pal").unwrap().unwrap();
         let palette = Palette::read(&palette).unwrap();
         let table = install.read("palettes/palette.alp").unwrap().unwrap();
         for stem in ["lava highground", "exp1cc08", "lava run"] {
             let path = format!("maps/{stem}.tnt");
-            if files.read(&path).unwrap().is_none() {
+            if install.read(&path).unwrap().is_none() {
                 println!("{stem}: not in this install");
                 continue;
             }
-            let made = import(&out, stem, &game, &path, None, Fit::Pad, &[], &|_| {}).unwrap();
-            let marks = in_order(&made.spots, &made.vents, &made.ground_marks);
-            let author = std::fs::read(&made.texture).unwrap();
-            let wanted = serde_json::from_value(serde_json::json!({
-                "folder": made.folder,
-                "vents": [],
-                "marks": marks
-                    .iter()
-                    .map(|mark| serde_json::json!({
-                        "picture": made.mark_pictures[&mark.picture],
-                        "x": mark.x,
-                        "z": mark.z,
-                    }))
-                    .collect::<Vec<_>>(),
-            }))
-            .unwrap();
-            let opts = serde_json::from_value(serde_json::json!({
-                "maintexture": made.texture,
-                "outSuffix": "m",
-            }))
-            .unwrap();
-            crate::vent_mark::apply(opts, Some(wanted), &made.folder).unwrap();
-            assert_eq!(author, std::fs::read(&made.texture).unwrap());
-            let stamped = made.folder.join(crate::vent_mark::WRITTEN_FILE);
-            let stamped = image::open(stamped).unwrap().into_rgb8();
-
-            let mut map = Map::read(&read(&files, &path).unwrap()).unwrap();
-            let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
-            let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
-            // The same picture from TA's frames, on the import's own ground.
-            let mut expected = image::open(&made.texture).unwrap().into_rgb8();
-            let drawn = as_ta_draws(&files, &map, &fitted);
-            let mixed = draw(&mut expected, &palette, &table, &drawn);
+            let mixed = stamp_real_map((&game, &out), (&path, None), (&palette, &table), 1);
             println!("{stem}: {mixed} pixels mixed by palette.alp");
             // Only this one has the vent that TA draws half see-through.
             assert_eq!(mixed > 0, stem == "lava run", "{stem}");
-            assert_eq!(differ(&stamped, &expected), 0, "{stem}");
+        }
+    }
 
-            // TA's screen: the art as painted, and each feature half the
-            // ground's height further up.
-            let shift = |x: f64, z: f64| {
-                let x = (x - f64::from(made.offset_x)) as usize / 16;
-                let z = (z - f64::from(made.offset_z)) as usize / 16;
-                i64::from(map.heights[z * map.width + x]) / 2
+    /// Stamps the discs of every map of a real TA:K folder. The textures and
+    /// sheets go in `COILBOX_TA_IMPORT_OUT`.
+    #[test]
+    #[ignore = "needs COILBOX_TAK_INSTALL, a TA: Kingdoms folder"]
+    fn stamps_the_stones_of_real_kingdoms_maps() {
+        let game = PathBuf::from(std::env::var("COILBOX_TAK_INSTALL").unwrap());
+        let out = std::env::var("COILBOX_TA_IMPORT_OUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| temp_dir("stamped-tak"));
+        let install = open(&game).unwrap();
+        for listed in list(&game, None).unwrap().maps {
+            let archive = listed.archive.as_deref();
+            let held = mission(&install, &game, archive).unwrap();
+            let files = Files {
+                install: &install,
+                mission: held.as_ref(),
             };
-            let owners: Vec<(f64, f64, &str)> = made
-                .spots
-                .iter()
-                .map(|spot| (spot.x, spot.z, &spot.marks))
-                .chain(made.vents.iter().map(|vent| (vent.x, vent.z, &vent.marks)))
-                .filter_map(|(x, z, marks)| Some((x, z, marks.first()?.picture.as_str())))
-                .collect();
-            let lifted: Vec<Drawn> = drawn
-                .into_iter()
-                .map(|(left, top, frame, half)| {
-                    let x = (left + i64::from(frame.anchor.0)) as f64;
-                    let z = (top + i64::from(frame.anchor.1)) as f64;
-                    (left, top - shift(x, z), frame, half)
-                })
-                .collect();
-            let mut shown = std::collections::BTreeMap::new();
-            // A crop at the map's north edge would not be of the same place.
-            let clear = |at: &&(f64, f64, &str)| at.1 > 200.0;
-            for &(x, z, picture) in owners.iter().filter(clear).chain(&owners) {
-                shown.entry(picture).or_insert((x, z, shift(x, z)));
-            }
-            map.heights.fill(0);
-            let reader = |path: &str| files.read(path);
-            let mut ground = CorrectedGround::new(&map, &reader, GroundOptions::default()).unwrap();
-            let mut pixels = vec![0; width * height * 3];
-            ground.rows(0..height, &mut pixels).unwrap();
-            let painted = image::RgbImage::from_raw(width as u32, height as u32, pixels).unwrap();
-            let mut screen = image::RgbImage::from_fn(stamped.width(), stamped.height(), |x, y| {
-                let (x, y) = (
-                    fitted.across.pixel(x as usize),
-                    fitted.down.pixel(y as usize),
-                );
-                *painted.get_pixel(x as u32, y as u32)
-            });
-            draw(&mut screen, &palette, &table, &lifted);
-
-            let crop = |of: &image::RgbImage, x: f64, z: f64| {
-                let at = |at: f64, size: u32| {
-                    (at - f64::from(SIDE / 2)).clamp(0.0, f64::from(size - SIDE)) as u32
-                };
-                let (left, top) = (at(x, of.width()), at(z, of.height()));
-                let part = image::imageops::crop_imm(of, left, top, SIDE, SIDE).to_image();
-                image::imageops::resize(
-                    &part,
-                    SIDE * ZOOM,
-                    SIDE * ZOOM,
-                    image::imageops::FilterType::Nearest,
-                )
-            };
-            let across = 2;
-            let cell = SIDE * ZOOM + 8;
-            let count = shown.len() as u32;
-            let mut sheet = image::RgbImage::from_pixel(
-                (cell * 2 + 24) * across,
-                cell * count.div_ceil(across),
-                image::Rgb([255; 3]),
+            let ota = ota(&files, &listed.path).unwrap();
+            let kingdom = ota.lookup(&["GlobalHeader", "kingdom"]).unwrap().unwrap();
+            let kingdom = kingdom.value.trim();
+            println!("{}: {kingdom}", listed.path);
+            let palette = files.read(&format!("palettes/{kingdom}_features.pcx"));
+            let palette = Palette::read_pcx(&palette.unwrap().unwrap()).unwrap();
+            // No stone is half see-through, so the table is not looked at.
+            let mixed = stamp_real_map(
+                (&game, &out),
+                (&listed.path, archive),
+                (&palette, &[]),
+                usize::MAX,
             );
-            for (i, (picture, (x, z, up))) in shown.into_iter().enumerate() {
-                let i = i as u32;
-                let (left, top) = ((i % across) * (cell * 2 + 24), i / across * cell);
-                println!(
-                    "{stem} row {} pair {}: {picture} at {x}, {z}",
-                    i / across,
-                    i % across
-                );
-                let ours = crop(&stamped, x, z);
-                let theirs = crop(&screen, x, z - up as f64);
-                image::imageops::replace(&mut sheet, &ours, left.into(), top.into());
-                image::imageops::replace(&mut sheet, &theirs, (left + cell).into(), top.into());
-            }
-            sheet.save(out.join(format!("{stem}-spots.png"))).unwrap();
-            let joined = made.spots.iter().filter(|spot| spot.marks.len() > 1);
-            println!(
-                "{stem}: {} spots, {} of them joined, {} vents, {} pictures",
-                made.spots.len(),
-                joined.count(),
-                made.vents.len(),
-                made.mark_pictures.len()
-            );
+            assert_eq!(mixed, 0);
         }
     }
 }

@@ -785,7 +785,7 @@ export interface TaImported {
   groundMarks: TaMark[];
   /** The path in the project of each picture the marks name. */
   markPictures: Record<string, string>;
-  /** Kinds of deposit and vent whose picture could not be read. */
+  /** Kinds of deposit, sacred stone and vent whose picture could not be read. */
   unreadMarks: number;
   /** The mark each of the `models` asked for leaves on the ground, where TA
    *  paints it there. The project has no feature of that name. */
