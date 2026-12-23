@@ -43,14 +43,14 @@ There is no largest map size. If either side would be more than 64 map size unit
 
 The trees, bushes and rocks in Total Annihilation are flat pictures, and Recoil uses 3D models. You can put features from one of your installed games in their place.
 
-Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so they come across as they are. Coilbox converts each one from your own copy of the game, with its textures, and puts it in the map. Any game then shows them.
+Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so they come across as they are. So do the walls, wrecks and stone units of TA: Kingdoms. Coilbox converts each one from your own copy of the game, with its textures, and puts it in the map. Any game then shows them.
 
 1. Under Trees and rocks, choose a game in Features from. Pick the game the map is for, because the map will need that game to show its features.
 2. Look at each kind, such as Trees, Shrubs or Rocks. The number beside it is how many the map has.
-3. Choose what replaces it: Features, Grass or None. A kind that Total Annihilation has 3D models of also has TA's own. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
+3. Choose what replaces it: Features, Grass or None. A kind that the original game has 3D models of also has TA's own. With Features, you pick the game's features to use, and coilbox mixes the types you pick.
 4. To thin a kind out, lower its Share (%). At 50, about half of them stay.
 
-Wrecks, heaps and dragon's teeth start as TA's own, and foliage starts as Grass. Every other kind starts as None, so none of a game's features are on the map until you choose them.
+Wrecks, heaps, dragon's teeth, walls and stone units start as TA's own, and foliage starts as Grass. TA: Kingdoms does not say what kind its wrecks and stone units are, so they are both under Other. Every other kind starts as None, so none of a game's features are on the map until you choose them.
 
 The count beside Create project shows how many features and grass cells you will get. If no game is installed, the project is made without trees and rocks, and you can still keep Total Annihilation's own models.
 
@@ -86,7 +86,7 @@ From here the steps are the same as for any other map. [Make a map from start to
 - Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal.
 - Geothermal vents.
 - The pictures Total Annihilation draws on the ground at each deposit and vent, copied from your own game into the project's `marks` folder. They stay with their metal spot or vent when you move it. A spot made from several touching deposits keeps the picture of each.
-- Wrecks, heaps of wreckage and dragon's teeth, as 3D models at the same places. They keep their size, metal, energy and health, and block units where they did. Floating dragon's teeth float.
+- Wrecks, heaps of wreckage and dragon's teeth, and the walls, wrecks and stone units of TA: Kingdoms, as 3D models at the same places. They keep their size, metal, energy and health, and block units where they did. Floating dragon's teeth float.
 - Gravity, tidal strength and wind. Wind is divided by 200 to suit Recoil.
 - Areas units cannot move through: the empty space on some Total Annihilation maps, and the cliffs marked impassable in TA: Kingdoms. In the new map, empty space is still ground that you can see. It is not a hole.
 - Damage from acid and lava.

@@ -1,19 +1,23 @@
 //! Total Annihilation's own 3D scenery in an imported map (#6500): its wrecks,
-//! heaps and dragon's teeth. Each `.3do` the author keeps is made into an
+//! heaps and dragon's teeth, and TA: Kingdoms' walls, wrecks and units turned to
+//! stone (#6512). Each `.3do` the author keeps is made into an
 //! `.s3o` that the map carries, with its textures and a feature definition, from
 //! the player's own copy of the game. The map then shows them in any game.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
+use coilbox_3do::Texture;
 use coilbox_3do_convert::{pack, palette_tiles, tile_names, to_s3o_with, Rect, Rects, Tile};
-use coilbox_ta::{Files, Frame, Gaf, Map, Palette};
+use coilbox_ta::{Files, Frame, Gaf, Game, Map, Palette};
+use coilbox_tdf::Node;
 use image::{Rgba, RgbaImage};
 
 use crate::custom_features::{lua_file, Keys, Request};
 use crate::features::MAX_NAME_BYTES;
 use crate::placer;
 use crate::ta_catalogue::colours;
+use crate::ta_import::pcx_palette;
 use crate::ta_place::FeatureDef;
 
 #[cfg(test)]
@@ -25,6 +29,10 @@ const PREFIX: &str = "ta_";
 
 /// The one texture that all of a map's models share.
 const TEXTURE: &str = "ta_models.png";
+
+/// The second texture, which says where the first has holes. Only a map with a
+/// hole has it.
+const MASK: &str = "ta_models_mask.png";
 
 /// How many times larger each texture is drawn on the sheet, and the pixels of
 /// its own edge around it, the best first. TA shows a texture's pixels as they
@@ -114,19 +122,53 @@ fn textures(files: &Files, wanted: &BTreeSet<String>) -> Result<BTreeMap<String,
     Ok(found)
 }
 
-/// The picture of `frame`. The alpha of a model's texture is where the player's
-/// colour goes, and scenery has none. Three pixels of all the scenery's textures
-/// are in the colour that a `.gaf` keeps for clear, and each takes the colour
-/// nearest to it in its row, since a hole there would show the ground.
-fn picture(frame: &Frame, palette: &Palette) -> RgbaImage {
-    RgbaImage::from_fn(frame.width as u32, frame.height as u32, |x, y| {
-        let row = &frame.pixels[y as usize * frame.width..][..frame.width];
-        let colour = (0..frame.width)
-            .filter_map(|at| Some((at.abs_diff(x as usize), row[at]?)))
+/// The number of the colour that TA: Kingdoms does not draw where a model's
+/// texture has it, so that what is behind shows. TA draws them all.
+fn hole(files: &Files) -> Option<u8> {
+    /// What the game takes where its file does not say.
+    const USUAL: u8 = 5;
+    if files.install.game() == Game::TotalAnnihilation {
+        return None;
+    }
+    let bytes = files.read("gamedata/render.tdf").ok().flatten();
+    let named = bytes
+        .and_then(|bytes| coilbox_tdf::parse_ta(&coilbox_tdf::decode(&bytes).0).ok())
+        .and_then(|document| {
+            let pair = document
+                .lookup(&["RENDERINFO", "transparentcolor"])
+                .ok()??;
+            pair.value.trim().parse().ok()
+        });
+    Some(named.unwrap_or(USUAL))
+}
+
+/// The picture of `frame`, with an alpha of 255 where there is nothing to draw:
+/// where a TA: Kingdoms texture has the colour `hole`. The colour there is the
+/// nearest drawn one, as the engine mixes it into the edge.
+///
+/// In TA nothing is a hole. Three pixels of all its scenery's textures are in the
+/// colour that a `.gaf` keeps for clear, and they are drawn in the nearest one
+/// too, since a hole there would show the ground.
+fn picture(frame: &Frame, palette: &Palette, hole: Option<u8>) -> RgbaImage {
+    let drawn = |x: usize, y: usize| {
+        frame.pixels[y * frame.width + x].filter(|&colour| Some(colour) != hole)
+    };
+    let in_row = |x: u32, y: usize| {
+        (0..frame.width)
+            .filter_map(|at| Some((at.abs_diff(x as usize), drawn(at, y)?)))
             .min_by_key(|&(away, _)| away)
-            .map_or(0, |(_, colour)| colour);
+            .map(|(_, colour)| colour)
+    };
+    // The rows with something drawn.
+    let rows: Vec<usize> = (0..frame.height)
+        .filter(|&y| in_row(0, y).is_some())
+        .collect();
+    RgbaImage::from_fn(frame.width as u32, frame.height as u32, |x, y| {
+        let row = rows.iter().min_by_key(|row| row.abs_diff(y as usize));
+        let colour = row.and_then(|&row| in_row(x, row)).unwrap_or(0);
         let [r, g, b] = palette.0[usize::from(colour)];
-        Rgba([r, g, b, 0])
+        let open = hole.is_some() && drawn(x as usize, y as usize).is_none();
+        Rgba([r, g, b, if open { 255 } else { 0 }])
     })
 }
 
@@ -167,13 +209,116 @@ fn sheet(tiles: &[Tile]) -> Result<(RgbaImage, Rects), String> {
     Err(problem)
 }
 
+/// One of TA: Kingdoms' sides. The first three letters of a model's name say
+/// which it belongs to, and it is in that side's colours on every map.
+struct Side {
+    /// In lower case.
+    prefix: String,
+    /// `None` where the game does not have the file.
+    palette: Option<Palette>,
+    /// What is on every face of a unit that is turned to stone, under a name that
+    /// no texture has.
+    stone: Option<(String, Frame)>,
+}
+
+/// The sides of the game in its own order. TA has none.
+fn sides(files: &Files) -> Vec<Side> {
+    let bytes = files.read("gamedata/sidedata.tdf").ok().flatten();
+    let Some(document) = bytes
+        .filter(|_| files.install.game() == Game::Kingdoms)
+        .and_then(|bytes| coilbox_tdf::parse_ta(&coilbox_tdf::decode(&bytes).0).ok())
+    else {
+        return Vec::new();
+    };
+    let tree = document.tree();
+    (0..)
+        .map_while(|n| match tree.get(&format!("side{n}")) {
+            Some(Node::Table(keys)) => Some(keys),
+            _ => None,
+        })
+        .map(|keys| {
+            let word = |key: &str| match keys.get(key) {
+                Some(Node::Value(value)) => value.trim().to_ascii_lowercase(),
+                _ => String::new(),
+            };
+            // It names a `.pal`, and the game reads the `.pcx`.
+            let palette = word("palette");
+            let palette = palette.rsplit_once('.').map_or(&*palette, |(name, _)| name);
+            let (gaf, sequence) = (word("stonegaf"), word("stoneanim"));
+            let stone = files
+                .read(&format!("anims/{gaf}.gaf"))
+                .ok()
+                .flatten()
+                .and_then(|bytes| Gaf::read(bytes).ok())
+                .and_then(|gaf| gaf.frame(gaf.sequence(&sequence)?, 0).ok().flatten());
+            Side {
+                prefix: word("nameprefix"),
+                palette: pcx_palette(files, palette),
+                stone: stone.map(|frame| (format!("/stone/{gaf}/{sequence}"), frame)),
+            }
+        })
+        .collect()
+}
+
+/// Puts the texture called `name` on every face of `piece` and those below it,
+/// the plain coloured ones too.
+fn cover(piece: &mut coilbox_3do::Piece, name: &str) {
+    for face in &mut piece.primitives {
+        face.texture = Texture::Name(name.to_string());
+    }
+    for child in &mut piece.children {
+        cover(child, name);
+    }
+}
+
+/// How far above the ground the lowest face of a TA: Kingdoms model is put. It
+/// moves the model half a pixel up the game's screen.
+const CLEAR: f32 = 1.0;
+
+/// Raises `model` until the ground hides none of the faces that the game's camera
+/// sees. The game draws the ground first and all of a model over it, and much of
+/// its rubble is level with the ground or a little under it.
+fn lift(model: &mut coilbox_3do::Model) {
+    fn lowest(piece: &coilbox_3do::Piece, above: f32) -> f32 {
+        let base = above + piece.offset[1];
+        let faces = piece
+            .primitives
+            .iter()
+            // The camera is to the south, twice as high up as it is far away.
+            .filter(|face| 2.0 * face.normal[1] + face.normal[2] > 0.0)
+            .map(|face| {
+                let heights = face
+                    .indices
+                    .iter()
+                    .map(|&at| piece.vertices[at as usize][1]);
+                base + heights.fold(f32::MIN, f32::max)
+            });
+        faces
+            .chain(piece.children.iter().map(|child| lowest(child, base)))
+            .fold(f32::MAX, f32::min)
+    }
+    let up = (CLEAR - lowest(&model.root, 0.0)).max(0.0);
+    model.root.offset[1] += up;
+    model.mid[1] += up;
+}
+
+/// A model that is wanted, by its name in TA in lower case and whether it is
+/// turned to stone.
+type Wanted = (String, bool);
+
+fn wanted_model(def: &FeatureDef) -> Wanted {
+    (def.object.to_ascii_lowercase(), def.stone)
+}
+
 /// Makes the features in `wanted`, which are [`names`] of `map`, in the project
 /// `folder`. Answers those it could not make whole, such as one with a texture
-/// the game does not have, and those are not written.
+/// the game does not have, and those are not written. `world` is the map's, as
+/// [`colours`] has it.
 pub fn write(
     folder: &Path,
     files: &Files,
     map: &Map,
+    world: &str,
     defs: &HashMap<String, FeatureDef>,
     wanted: &[String],
 ) -> Result<Vec<String>, String> {
@@ -186,28 +331,65 @@ pub fn write(
         return Ok(Vec::new());
     }
 
-    let mut models: BTreeMap<String, coilbox_3do::Model> = BTreeMap::new();
+    let kingdoms = files.install.game() == Game::Kingdoms;
+    let sides = sides(files);
+    // The game draws a model that is no side's in the colours of the map's trees.
+    let own_colours = colours(files, world).map(|(palette, _)| palette);
+    // The colours that the models are in, each once. A texture is on the sheet
+    // for each of them that it is seen in.
+    let mut palettes: Vec<&Palette> = Vec::new();
+    let mut models: BTreeMap<Wanted, (usize, coilbox_3do::Model)> = BTreeMap::new();
+    let mut frames: BTreeMap<String, Frame> = BTreeMap::new();
     for (_, def) in &wanted {
-        let object = def.object.to_ascii_lowercase();
+        let (object, stone) = wanted_model(def);
+        let side = sides
+            .iter()
+            .rfind(|side| object.get(..3).unwrap_or(&object) == side.prefix);
+        let palette = side.map_or(own_colours.as_ref(), |side| side.palette.as_ref());
         let model = files
             .read(&format!("objects3d/{object}.3do"))
             .ok()
             .flatten()
             .and_then(|bytes| coilbox_3do::read_two_sided(&bytes).ok());
-        if let Some(model) = model {
-            models.insert(object, model);
+        let (Some(palette), Some(mut model)) = (palette, model) else {
+            continue;
+        };
+        let picture = side.and_then(|side| side.stone.as_ref());
+        if let Some((name, frame)) = picture.filter(|_| stone) {
+            cover(&mut model.root, name);
+            frames.insert(name.clone(), frame.clone());
         }
+        if kingdoms {
+            lift(&mut model);
+        }
+        let number = palettes
+            .iter()
+            .position(|known| *known == palette)
+            .unwrap_or_else(|| {
+                palettes.push(palette);
+                palettes.len() - 1
+            });
+        models.insert((object, stone), (number, model));
     }
-    let needed = models.values().flat_map(tile_names).collect();
+    let needed = models
+        .values()
+        .flat_map(|(_, model)| tile_names(model))
+        .filter(|name| !frames.contains_key(name))
+        .collect();
+    frames.extend(textures(files, &needed)?);
+    let hole = hole(files);
     let mut tiles: BTreeMap<String, RgbaImage> = BTreeMap::new();
-    if let Some((palette, _)) = colours(files, "") {
-        for (name, frame) in textures(files, &needed)? {
-            tiles.insert(name, picture(&frame, &palette));
-        }
-        for model in models.values() {
-            for tile in palette_tiles(model, Some(&palette.0)) {
-                tiles.insert(tile.name, tile.image);
+    for (number, model) in models.values() {
+        let palette = palettes[*number];
+        for name in tile_names(model) {
+            if let Some(frame) = frames.get(&name) {
+                tiles
+                    .entry(format!("{number}/{name}"))
+                    .or_insert_with(|| picture(frame, palette, hole));
             }
+        }
+        for tile in palette_tiles(model, Some(&palette.0)) {
+            tiles.insert(format!("{number}/{}", tile.name), tile.image);
         }
     }
     let tiles: Vec<Tile> = tiles
@@ -215,40 +397,68 @@ pub fn write(
         .map(|(name, image)| Tile { name, image })
         .collect();
 
-    // By object, the name of each model's file.
-    let mut made: HashMap<String, String> = HashMap::new();
+    // The name of each model's file.
+    let mut made: HashMap<Wanted, String> = HashMap::new();
     if !tiles.is_empty() {
-        let (picture, rects) = sheet(&tiles)?;
+        let (mut picture, all) = sheet(&tiles)?;
+        // The engine takes the alpha of the first texture for the player's colour,
+        // and that of the second for what to draw.
+        let mut mask = picture.clone();
+        for (colour, mask) in picture.pixels_mut().zip(mask.pixels_mut()) {
+            *mask = Rgba([0, 0, 0, 255 - colour[3]]);
+            colour[3] = 0;
+        }
+        let masked = mask.pixels().any(|pixel| pixel[3] == 0);
+        let mut rects = vec![Rects::new(); palettes.len()];
+        for (name, rect) in all {
+            let (number, name) = name.split_once('/').expect("each name has a number");
+            let number: usize = number.parse().expect("each name has a number");
+            rects[number].insert(name.to_string(), rect);
+        }
         let mut taken = HashSet::new();
-        for (object, model) in &models {
-            let converted = to_s3o_with(model, &rects, TEXTURE, CUTS)?;
+        for (wanted, (number, model)) in &models {
+            let mut converted = to_s3o_with(model, &rects[*number], TEXTURE, CUTS)?;
             // Faces with no colour would be grey.
             if converted.palette_faces > 0 {
                 continue;
             }
+            if masked {
+                converted.model.texture2 = MASK.to_string();
+            }
             let bytes = coilbox_s3o::write(&converted.model).map_err(|e| e.to_string())?;
-            let name = safe_name(object, &taken);
+            let (object, stone) = wanted;
+            let name = match stone {
+                true => safe_name(&format!("{object}_stone"), &taken),
+                false => safe_name(object, &taken),
+            };
             let file = format!("{name}.s3o");
             put(folder, &format!("objects3d/{file}"), &bytes)?;
             taken.insert(name);
-            made.insert(object.clone(), file);
+            made.insert(wanted.clone(), file);
         }
         if !made.is_empty() {
-            let bytes = coilbox_3do_convert::encode_sheet(&picture)
-                .ok_or("could not write the models' texture")?;
-            put(folder, &format!("unittextures/{TEXTURE}"), &bytes)?;
+            for (image, name) in [(&picture, TEXTURE), (&mask, MASK)] {
+                if name == TEXTURE || masked {
+                    let bytes = coilbox_3do_convert::encode_sheet(image)
+                        .ok_or("could not write the models' texture")?;
+                    put(folder, &format!("unittextures/{name}"), &bytes)?;
+                }
+            }
         }
     }
 
     let mut unread = Vec::new();
     let mut floats = false;
     for (own, def) in wanted {
-        let Some(file) = made.get(&def.object.to_ascii_lowercase()) else {
+        let Some(file) = made.get(&wanted_model(def)) else {
             unread.push(own);
             continue;
         };
         floats |= def.floats;
-        let lua = definition(&own, def, file);
+        // What units walk over in TA: Kingdoms is flat rubble and the fallen, and
+        // a slope would bury half of it.
+        let upright = !kingdoms || def.blocking;
+        let lua = definition(&own, def, file, upright);
         put(folder, &format!("features/{own}.lua"), lua.as_bytes())?;
     }
     if floats {
@@ -259,8 +469,8 @@ pub fn write(
 }
 
 /// The definition of the feature `name`, drawn as the model in `file`, with what
-/// TA's own says.
-fn definition(name: &str, def: &FeatureDef, file: &str) -> String {
+/// TA's own says. The engine tips one that is not `upright` to the slope it is on.
+fn definition(name: &str, def: &FeatureDef, file: &str, upright: bool) -> String {
     let request = Request {
         name: name.to_string(),
         description: def.description.clone(),
@@ -275,8 +485,7 @@ fn definition(name: &str, def: &FeatureDef, file: &str) -> String {
         ..Request::default()
     };
     let keys = Keys {
-        // The engine tips a feature to the slope it is on, and TA does not.
-        upright: true,
+        upright,
         floating: def.floats,
         not_autoreclaimed: !def.autoreclaimable,
     };
@@ -297,7 +506,9 @@ mod tests {
     use super::*;
     use crate::custom_features;
     use crate::ta_fit::Fit;
-    use crate::ta_import::tests::{gaf, put as put_game, temp_dir, tnt, with_features};
+    use crate::ta_import::tests::{
+        archive, gaf, jpg, put as put_game, tak_map_of, temp_dir, tnt, with_features,
+    };
     use crate::ta_import::{import, scenery, Imported};
 
     /// A `.3do` of one piece that is a square, 32 by 32, for each of `faces`,
@@ -448,8 +659,153 @@ mod tests {
                 assert_eq!(sheet.get_pixel(x, y).0, [grey, grey, grey, 0]);
             }
         }
+        // TA draws every pixel, so there is nothing to say about holes.
+        assert_eq!(model.texture2, "");
+        assert!(!made.folder.join("unittextures").join(MASK).exists());
         // As large as in TA, and north still north.
         assert_eq!(vertices[0].pos, [-16.0, 0.0, -16.0]);
+        assert!(!made.folder.join("LuaGaia").exists());
+    }
+
+    const KINGDOMS_DEFS: &str = "\
+[AraWall]{category=Wall;object=ARAWALL;blocking=1;height=55;nodrawundergray=1;}
+[Zon_dead]{object=zontroll_dead;}
+[Ara_stone]{object=araarch;isstone=1;}
+[Ara]{object=araarch;}
+[Nobody]{object=wreck2x2;}
+[Tar_stone]{object=tarzom;isstone=1;}
+[Cre_dead]{object=creblob;}
+[Glass]{object=araglass;}
+";
+    const SIDES: &str = "\
+[SIDE0]{nameprefix=ARA;palette=ara_textures.pal;stonegaf=ara_stone;stoneanim=basiliskstone;}
+[SIDE1]{nameprefix=ZON;palette=zon_textures.pal;}
+[SIDE2]{nameprefix=TAR;palette=ara_textures.pal;stonegaf=lost;stoneanim=lost;}
+[SIDE3]{nameprefix=CRE;palette=lost.pal;}
+";
+
+    #[test]
+    fn a_kingdoms_model_is_in_the_colours_of_its_own_side() {
+        let dir = temp_dir("kingdoms-models");
+        // Red says whose colours they are, and green which one.
+        let pcx = |red: u8| {
+            let mut bytes = vec![12];
+            bytes.extend((0..=255u8).flat_map(|n| [red, n, 0]));
+            bytes
+        };
+        let faces = || model(&[Ok("metal3a"), Err(77)]);
+        // The colour of holes, in a texture and as a plain colour.
+        let glass = model(&[Ok("glass"), Err(60)]);
+        let objects = [
+            "arawall.3do",
+            "araarch.3do",
+            "zontroll_dead.3do",
+            "wreck2x2.3do",
+            "tarzom.3do",
+            "creblob.3do",
+        ];
+        let mut inside = vec![
+            ("terrain", "00000001.jpg", jpg(50)),
+            ("terrain", "00000002.jpg", jpg(150)),
+            ("features", "all.tdf", KINGDOMS_DEFS.into()),
+            ("gamedata", "sidedata.tdf", SIDES.into()),
+            (
+                "gamedata",
+                "render.tdf",
+                b"[RENDERINFO]{transparentcolor=60;}".to_vec(),
+            ),
+            ("textures", "a.gaf", gaf(&[("METAL3A", 200), ("glass", 60)])),
+            ("objects3d", "araglass.3do", glass),
+            ("anims", "ara_stone.gaf", gaf(&[("basiliskstone", 50)])),
+            ("palettes", "ara_textures.pcx", pcx(1)),
+            ("palettes", "zon_textures.pcx", pcx(2)),
+            ("palettes", "zhon_features.pcx", pcx(3)),
+        ];
+        inside.extend(objects.map(|name| ("objects3d", name, faces())));
+        put_game(&dir, "data.hpi", archive(&inside));
+        let names = [
+            "arawall",
+            "zon_dead",
+            "ara_stone",
+            "ara",
+            "nobody",
+            "tar_stone",
+            "cre_dead",
+            "glass",
+        ];
+        let at: Vec<_> = (0..names.len())
+            .map(|n| (10 + 5 * n, 10, n as u16))
+            .collect();
+        put_game(&dir, "maps/a.tnt", tak_map_of(&names, &at));
+        put_game(&dir, "maps/a.ota", "[GlobalHeader]{kingdom=zhon;}");
+        let game = dir.join("game");
+        let places = scenery(&game, "maps/a.tnt", None, Fit::Pad).unwrap().places;
+        // The map is padded, so some have copies.
+        let owns: BTreeSet<String> = places.into_iter().map(|at| at.own.unwrap()).collect();
+        assert_eq!(owns, names.map(|name| format!("ta_{name}")).into());
+        let owns: Vec<String> = owns.into_iter().collect();
+        let made = import(
+            &dir,
+            "Made",
+            &game,
+            "maps/a.tnt",
+            None,
+            Fit::Pad,
+            &owns,
+            &|_| {},
+        )
+        .unwrap();
+        // Its side is known, and has no colours.
+        assert_eq!(made.unread_models, ["ta_cre_dead"]);
+
+        let open = |name: &str| {
+            let picture = image::open(made.folder.join("unittextures").join(name));
+            picture.unwrap().into_rgba8()
+        };
+        let (sheet, mask) = (open(TEXTURE), open(MASK));
+        let side = sheet.width() as f32;
+        let (found, _) = custom_features::definitions(&made.folder);
+        // The middle of each face, with whether the engine draws it for the alpha.
+        let colours: BTreeMap<&str, Vec<[u8; 4]>> = found
+            .iter()
+            .map(|def| {
+                let object = def.object.as_ref().unwrap();
+                let bytes = std::fs::read(made.folder.join("objects3d").join(object)).unwrap();
+                let model = coilbox_s3o::read(&bytes).unwrap();
+                assert_eq!(model.texture2, MASK);
+                // Its lowest face was level with the ground.
+                assert_eq!(model.root.offset, [0.0, CLEAR, 0.0]);
+                let faces = model.root.vertices.chunks(4).map(|face| {
+                    let [x, y] =
+                        [0, 1].map(|n| face.iter().map(|v| v.uv[n]).sum::<f32>() / 4.0 * side);
+                    let [r, g, b, _] = sheet.get_pixel(x as u32, y as u32).0;
+                    [r, g, b, mask.get_pixel(x as u32, y as u32)[3]]
+                });
+                (def.name.as_str(), faces.collect())
+            })
+            .collect();
+        let ara = vec![[1, 200, 0, 255], [1, 77, 0, 255]];
+        let expected = [
+            ("ta_arawall", ara.clone()),
+            ("ta_ara", ara.clone()),
+            // The stone is on the plain coloured face too.
+            ("ta_ara_stone", vec![[1, 50, 0, 255]; 2]),
+            // The game has no such picture, and then shows the unit's own.
+            ("ta_tar_stone", ara),
+            ("ta_zon_dead", vec![[2, 200, 0, 255], [2, 77, 0, 255]]),
+            // On no side, so in the colours of the map's own trees.
+            ("ta_nobody", vec![[3, 200, 0, 255], [3, 77, 0, 255]]),
+            // Only a texture has holes.
+            ("ta_glass", vec![[1, 0, 0, 0], [1, 60, 0, 255]]),
+        ];
+        assert_eq!(colours, BTreeMap::from(expected));
+
+        // A wall has the key that makes a feature of TA float.
+        let wall = found.iter().find(|def| def.name == "ta_arawall").unwrap();
+        assert!(wall.blocking && !wall.keys.floating);
+        // Units walk over the fallen, which lie on the slope they are on.
+        let fallen = found.iter().find(|def| def.name == "ta_zon_dead").unwrap();
+        assert!(wall.keys.upright && !fallen.keys.upright);
         assert!(!made.folder.join("LuaGaia").exists());
     }
 
