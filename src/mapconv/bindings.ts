@@ -496,8 +496,8 @@ export const mcReadMapinfoSettings = defineCommand<
 >("coilbox-mapconv", "mc_read_mapinfo_settings");
 
 /**
- * Write a generated sky into a compiled map as `skybox.jpg` in its `maps/`
- * folder and point `atmosphere.skyBox` at it. Refused when `mapinfo.lua` already names
+ * Write a generated sky into a compiled map as `generated_sky.dds` in its
+ * `maps/` folder and point `atmosphere.skyBox` at it. Refused when `mapinfo.lua` already names
  * another skybox.
  */
 export const mcWriteSkybox = defineCommand<

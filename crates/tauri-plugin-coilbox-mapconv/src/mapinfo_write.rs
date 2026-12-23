@@ -681,8 +681,11 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
 
 /// What `atmosphere.skyBox` is set to for a sky coilbox generates. The engine
 /// reads the skybox from `maps/<skyBox>` (`rts/Rendering/Env/ISky.cpp`), so the
-/// file is `maps/skybox.jpg` beside `mapinfo.lua`.
-pub const GENERATED_SKYBOX: &str = "skybox.jpg";
+/// file is `maps/generated_sky.dds` beside `mapinfo.lua`.
+pub const GENERATED_SKYBOX: &str = "generated_sky.dds";
+
+/// What it was set to before #6510, for a flat picture of the sky.
+const OLD_GENERATED_SKYBOX: &str = "skybox.jpg";
 
 /// What [`write_skybox`] wrote.
 #[derive(Debug)]
@@ -692,10 +695,10 @@ pub struct SkyboxWritten {
     pub mapinfo_changed: bool,
 }
 
-/// Write a generated sky into the map in `dir` as `maps/skybox.jpg`, and point
-/// `atmosphere.skyBox` at it.
+/// Write a generated sky into the map in `dir` as
+/// `maps/generated_sky.dds`, and point `atmosphere.skyBox` at it.
 ///
-/// `jpeg` must be a 2:1 JPEG, the shape the engine reads as a panorama. A map
+/// `jpeg` must be a 2:1 JPEG, a panorama. It is written as a cube map. A map
 /// whose `mapinfo.lua` already names another skybox is refused rather than
 /// having its own sky replaced.
 pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
@@ -707,7 +710,7 @@ pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
         .map_err(|e| format!("the sky is not a readable JPEG: {e}"))?;
     if img.width() != 2 * img.height() {
         return Err(format!(
-            "the sky is {}x{}, but the engine reads a panorama as twice as wide as it is tall",
+            "the sky is {}x{}, but a panorama is twice as wide as it is tall",
             img.width(),
             img.height()
         ));
@@ -722,7 +725,12 @@ pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
     let named = mapinfo::eval_appearance(dir, &src)
         .unwrap_or_else(|| mapinfo::parse_appearance(&src))
         .sky_box;
-    let own = |n: &String| n.trim().is_empty() || n.eq_ignore_ascii_case(GENERATED_SKYBOX);
+    let own = |n: &String| {
+        n.trim().is_empty()
+            || [GENERATED_SKYBOX, OLD_GENERATED_SKYBOX]
+                .iter()
+                .any(|ours| n.eq_ignore_ascii_case(ours))
+    };
     if let Some(name) = named.filter(|n| !own(n)) {
         return Err(format!(
             "mapinfo.lua already names the skybox {name}, so the generated sky was not written"
@@ -748,7 +756,7 @@ pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
     let sky_tmp = maps.join(format!("{GENERATED_SKYBOX}.tmp"));
     let info_tmp = dir.join("mapinfo.lua.tmp");
     let mapinfo_changed = after != src;
-    let staged = std::fs::write(&sky_tmp, jpeg)
+    let staged = std::fs::write(&sky_tmp, crate::sky_cube::from_panorama(&img.into_rgb8()))
         .map_err(|e| format!("could not write {}: {e}", sky_tmp.display()))
         .and_then(|()| {
             if mapinfo_changed {
@@ -795,10 +803,17 @@ mod tests {
         let dir = temp_dir("sky");
         write(&opts(&dir)).unwrap();
         let w = write_skybox(&dir, &jpeg(64, 32)).unwrap();
-        assert_eq!(w.path, dir.join("maps").join("skybox.jpg"));
+        assert_eq!(w.path, dir.join("maps").join("generated_sky.dds"));
         assert!(w.mapinfo_changed);
-        assert_eq!(std::fs::read(&w.path).unwrap(), jpeg(64, 32));
-        assert_eq!(eval(&dir)["atmosphere"]["skyBox"], "skybox.jpg");
+        // Six faces as tall as the picture, in its colour.
+        let sky = std::fs::read(&w.path).unwrap();
+        assert_eq!(sky.len(), 128 + 6 * 32 * 32 * 4);
+        for pixel in sky[128..].as_chunks::<4>().0 {
+            for (part, wanted) in pixel.iter().zip([200, 80, 40, 255]) {
+                assert!(part.abs_diff(wanted) <= 2, "{pixel:?}");
+            }
+        }
+        assert_eq!(eval(&dir)["atmosphere"]["skyBox"], "generated_sky.dds");
         // Writing it again replaces the picture and leaves mapinfo.lua alone.
         assert!(!write_skybox(&dir, &jpeg(64, 32)).unwrap().mapinfo_changed);
     }
@@ -825,7 +840,19 @@ mod tests {
         )
         .unwrap();
         write_skybox(&dir, &jpeg(64, 32)).unwrap();
-        assert_eq!(eval(&dir)["atmosphere"]["skyBox"], "skybox.jpg");
+        assert_eq!(eval(&dir)["atmosphere"]["skyBox"], "generated_sky.dds");
+    }
+
+    #[test]
+    fn a_flat_sky_written_before_is_replaced() {
+        let dir = temp_dir("old-sky");
+        std::fs::write(
+            dir.join("mapinfo.lua"),
+            "return { atmosphere = { skyBox = \"skybox.jpg\" } }",
+        )
+        .unwrap();
+        assert!(write_skybox(&dir, &jpeg(64, 32)).unwrap().mapinfo_changed);
+        assert_eq!(eval(&dir)["atmosphere"]["skyBox"], "generated_sky.dds");
     }
 
     #[test]
