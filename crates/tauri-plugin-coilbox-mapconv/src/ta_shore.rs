@@ -84,8 +84,7 @@ impl Shore<'_> {
             .zip(self.art)
             .map(|(depth, &pixel)| {
                 let colour = step(pixel);
-                (0.0..=DEEPEST).contains(depth)
-                    && dry[colour] / dry_count as f32 > wet[colour] / wet_count as f32
+                *depth >= 0.0 && dry[colour] / dry_count as f32 > wet[colour] / wet_count as f32
             })
             .collect()
     }
