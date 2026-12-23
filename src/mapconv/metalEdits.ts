@@ -223,6 +223,26 @@ export function withMarks<T extends { marks?: Mark[] }>(
   });
 }
 
+/** Whether the two lists have the same amounts at the same places. Marks do not
+ *  count, because a layout file has none. */
+export function sameMetal(a: MetalSpot[], b: MetalSpot[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every(
+      (s, i) => s.x === b[i].x && s.z === b[i].z && s.metal === b[i].metal,
+    )
+  );
+}
+
+/** `found`, spots with no marks, each with those of the spot of `spots` that is
+ *  at the same place. */
+export function keepMarks(found: MetalSpot[], spots: MetalSpot[]): MetalSpot[] {
+  return found.map((s) => {
+    const marks = spots.find((old) => near(old, s))?.marks;
+    return marks ? { ...s, marks } : s;
+  });
+}
+
 /** The middle amount, or the mean of the two in the middle. Zero for no spots. */
 export function medianMetal(spots: MetalSpot[]): number {
   if (spots.length === 0) return 0;

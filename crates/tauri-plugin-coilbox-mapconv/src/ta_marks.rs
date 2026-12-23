@@ -10,19 +10,26 @@ use coilbox_ta::{Feature, Files, Frame, Gaf, Game, Map, Palette};
 use serde::Serialize;
 
 use crate::project::write_png;
+use crate::ta_blend::Blend;
 use crate::ta_place::FeatureDef;
 
-/// The folder of the project that holds the pictures.
-pub const FOLDER: &str = "marks";
+/// The folder of the project that holds the pictures. Compile stamps them on the
+/// texture and the game never reads them, so its name starts with a dot, which
+/// keeps it out of the map's package.
+pub const FOLDER: &str = ".marks";
+
+/// The file in [`FOLDER`] that says how half see-through pictures mix with the
+/// ground. A picture's name has no dot in it, so none is called this.
+pub const BLEND_FILE: &str = "half.mix.png";
 
 /// The most pixels all of a map's pictures hold together. The most any map of a
 /// full install uses is 15 deposit pictures and 10 vent pictures, each under
 /// 200 a side.
 const MAX_PIXELS: usize = 64 * 1024 * 1024;
 
-/// How solid a picture is that TA draws through its `palette.alp`, which holds
-/// the colour half way between any two.
-pub(crate) const HALF: u8 = 128;
+/// How solid a picture is that TA draws through its `palette.alp` (see
+/// [`Blend`]).
+pub const HALF: u8 = 128;
 
 /// A picture of a deposit or a vent.
 #[derive(Debug, Clone, PartialEq)]
@@ -47,6 +54,8 @@ pub struct Arts {
     of: HashMap<String, usize>,
     /// Kinds of deposit and vent whose picture could not be read.
     pub unread: usize,
+    /// How the half see-through ones mix with the ground, where there are any.
+    blend: Option<Blend>,
 }
 
 /// A picture on the ground.
@@ -67,6 +76,12 @@ impl Arts {
         self.list.get(at)
     }
 
+    /// How the half see-through pictures mix with the ground.
+    #[cfg(test)]
+    pub fn blend(&self) -> Option<&Blend> {
+        self.blend.as_ref()
+    }
+
     /// Writes the pictures into the project `folder`, and answers each one's
     /// path in it by its name.
     pub fn write(&self, folder: &Path) -> Result<BTreeMap<String, String>, String> {
@@ -74,6 +89,9 @@ impl Arts {
             let marks = folder.join(FOLDER);
             std::fs::create_dir_all(&marks)
                 .map_err(|e| format!("could not make {}: {e}", marks.display()))?;
+            if let Some(blend) = &self.blend {
+                blend.write(&marks.join(BLEND_FILE))?;
+            }
         }
         self.list
             .iter()
@@ -121,8 +139,16 @@ pub(crate) fn file_name(name: &str, taken: &HashSet<String>) -> String {
         .expect("there are more numbers than pictures")
 }
 
-/// Draws `over` on `under` in the palette's colours, `alpha` solid.
-fn draw(under: &mut Art, over: &Frame, alpha: u8, palette: &Palette, anchor: (i32, i32)) {
+/// Draws `over` on `under` in the palette's colours, `alpha` solid. Where both
+/// are half see-through the colours are averaged, because what TA shows there
+/// depends on the ground. No feature of TA's own is.
+fn draw(
+    under: &mut Art,
+    over: &Frame,
+    alpha: u8,
+    (palette, blend): (&Palette, &Blend),
+    anchor: (i32, i32),
+) {
     // `join` made room for every frame, so neither is below 0.
     let left = (anchor.0 - over.anchor.0) as usize;
     let top = (anchor.1 - over.anchor.1) as usize;
@@ -133,10 +159,17 @@ fn draw(under: &mut Art, over: &Frame, alpha: u8, palette: &Palette, anchor: (i3
         let (x, y) = (left + at % over.width, top + at / over.width);
         let at = (y * under.width + x) * 4;
         let pixel = &mut under.pixels[at..at + 4];
+        let new = palette.0[usize::from(colour)];
+        if alpha == HALF && pixel[3] == 255 {
+            if let Some(mixed) = blend.mix(new, [pixel[0], pixel[1], pixel[2]]) {
+                pixel[..3].copy_from_slice(&mixed);
+                continue;
+            }
+        }
         let (over, behind) = (u32::from(alpha), u32::from(pixel[3]));
         let shown = behind * (255 - over) / 255;
         let solid = over + shown;
-        for (out, new) in pixel.iter_mut().zip(palette.0[usize::from(colour)]) {
+        for (out, new) in pixel.iter_mut().zip(new) {
             *out = ((u32::from(new) * over + u32::from(*out) * shown) / solid) as u8;
         }
         pixel[3] = solid as u8;
@@ -145,7 +178,11 @@ fn draw(under: &mut Art, over: &Frame, alpha: u8, palette: &Palette, anchor: (i3
 
 /// One picture of `layers`, the lowest first, each with how solid it is. TA
 /// puts all their anchors on the same place.
-pub(crate) fn join(name: String, layers: &[(Frame, u8)], palette: &Palette) -> Option<Art> {
+pub(crate) fn join(
+    name: String,
+    layers: &[(Frame, u8)],
+    colours: (&Palette, &Blend),
+) -> Option<Art> {
     let most = |side: fn(&Frame) -> i32| layers.iter().map(|(frame, _)| side(frame)).max();
     let anchor = (most(|frame| frame.anchor.0)?, most(|frame| frame.anchor.1)?);
     let right = most(|frame| frame.width as i32 - frame.anchor.0)?;
@@ -166,7 +203,7 @@ pub(crate) fn join(name: String, layers: &[(Frame, u8)], palette: &Palette) -> O
         pixels: vec![0; width * height * 4],
     };
     for (frame, alpha) in layers {
-        draw(&mut art, frame, *alpha, palette, anchor);
+        draw(&mut art, frame, *alpha, colours, anchor);
     }
     Some(art)
 }
@@ -213,6 +250,11 @@ pub fn read(files: &Files, map: &Map, defs: &HashMap<String, FeatureDef>) -> Art
         .ok()
         .flatten()
         .and_then(|bytes| Palette::read(&bytes).ok());
+    let colours = palette.map(|palette| {
+        let table = files.read("palettes/palette.alp").ok().flatten();
+        let blend = Blend::from_game(&palette, table.as_deref());
+        (palette, blend)
+    });
     let mut open: Option<(String, Option<Gaf>)> = None;
     // Features that show the same picture share it.
     let mut same: HashMap<(String, [String; 2], [bool; 2]), usize> = HashMap::new();
@@ -237,7 +279,7 @@ pub fn read(files: &Files, map: &Map, defs: &HashMap<String, FeatureDef>) -> Art
             open = Some((file, gaf));
         }
         let gaf = open.as_ref().and_then(|(_, gaf)| gaf.as_ref());
-        let (Some(gaf), Some(palette)) = (gaf, &palette) else {
+        let (Some(gaf), Some((palette, blend))) = (gaf, &colours) else {
             arts.unread += 1;
             continue;
         };
@@ -256,7 +298,7 @@ pub fn read(files: &Files, map: &Map, defs: &HashMap<String, FeatureDef>) -> Art
         if layers.is_empty() {
             continue;
         }
-        let art = join(file_name(&name, &taken), &layers, palette)
+        let art = join(file_name(&name, &taken), &layers, (palette, blend))
             .filter(|art| held + art.width * art.height <= MAX_PIXELS);
         let Some(art) = art else {
             arts.unread += 1;
@@ -267,6 +309,10 @@ pub fn read(files: &Files, map: &Map, defs: &HashMap<String, FeatureDef>) -> Art
         same.insert(look, arts.list.len());
         arts.of.insert(name, arts.list.len());
         arts.list.push(art);
+    }
+    let see_through = |art: &Art| art.pixels.as_chunks::<4>().0.iter().any(|p| p[3] == HALF);
+    if arts.list.iter().any(see_through) {
+        arts.blend = colours.map(|(_, blend)| blend);
     }
     arts
 }
@@ -285,10 +331,12 @@ pub(crate) mod tests {
             pixels: vec![Some(1); size.0 * size.1],
         };
         let palette = Palette([[7; 3]; 256]);
+        let blend = Blend::from_game(&palette, Some(&[0; 256 * 256]));
+        let colours = (&palette, &blend);
         Arts {
             list: names
                 .iter()
-                .map(|name| join(name.to_string(), &[(frame.clone(), 255)], &palette).unwrap())
+                .map(|name| join(name.to_string(), &[(frame.clone(), 255)], colours).unwrap())
                 .collect(),
             of: names
                 .iter()
@@ -296,6 +344,7 @@ pub(crate) mod tests {
                 .map(|(at, name)| (name.to_string(), at))
                 .collect(),
             unread: 0,
+            blend: None,
         }
     }
 
@@ -312,13 +361,18 @@ pub(crate) mod tests {
         Palette(std::array::from_fn(|n| [n as u8; 3]))
     }
 
+    /// Every mix of the greys is 33.
+    fn table() -> Blend {
+        Blend::from_game(&grey(), Some(&[33; 256 * 256]))
+    }
+
     #[test]
     fn layers_share_an_anchor_and_a_shadow_is_half_solid() {
         // The shadow's pixel is two left of the anchor, and the picture's on it.
         let art = join(
             "a".to_string(),
             &[(dot((2, 0), 0), HALF), (dot((0, 0), 200), 255)],
-            &grey(),
+            (&grey(), &table()),
         )
         .unwrap();
         assert_eq!((art.width, art.height), (3, 1));
@@ -327,10 +381,10 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_half_solid_picture_lets_its_shadow_through() {
+    fn a_half_solid_picture_shows_its_solid_shadow_by_the_table() {
         let layers = [(dot((0, 0), 0), 255), (dot((0, 0), 200), HALF)];
-        let art = join("a".to_string(), &layers, &grey()).unwrap();
-        assert_eq!(art.pixels, [100, 100, 100, 255]);
+        let art = join("a".to_string(), &layers, (&grey(), &table())).unwrap();
+        assert_eq!(art.pixels, [33, 33, 33, 255]);
     }
 
     #[test]

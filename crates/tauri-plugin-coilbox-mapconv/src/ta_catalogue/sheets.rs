@@ -63,7 +63,13 @@ fn write_art(path: &Path, art: &Art) -> Result<(), String> {
     )
 }
 
-fn write_sheet(path: &Path, arts: &[&Art], places: &[Place], height: usize) -> Result<(), String> {
+fn write_sheet(
+    path: &Path,
+    arts: &[&Art],
+    places: &[Place],
+    height: usize,
+    blend: &Blend,
+) -> Result<(), String> {
     let width = arts
         .iter()
         .map(|art| art.width + 2 * GAP)
@@ -72,10 +78,16 @@ fn write_sheet(path: &Path, arts: &[&Art], places: &[Place], height: usize) -> R
     for (art, place) in arts.iter().zip(places) {
         for (at, pixel) in art.pixels.as_chunks::<4>().0.iter().enumerate() {
             let (x, y) = (place.left + at % art.width, place.top + at / art.width);
-            let [red, green, blue, alpha] = pixel.map(u32::from);
-            let under = &mut pixels[(y * width + x) * 3..];
-            for (out, colour) in under.iter_mut().zip([red, green, blue]) {
-                *out = ((colour * alpha + u32::from(*out) * (255 - alpha)) / 255) as u8;
+            let [red, green, blue, alpha] = *pixel;
+            let under = &mut pixels[(y * width + x) * 3..][..3];
+            // A picture is clear, solid or half see-through, and no other.
+            let shown = match alpha {
+                0 => None,
+                HALF => blend.mix([red, green, blue], BACKDROP),
+                _ => Some([red, green, blue]),
+            };
+            if let Some(shown) = shown {
+                under.copy_from_slice(&shown);
             }
         }
     }
@@ -121,10 +133,10 @@ pub fn write(folder: &Path, out: &Path) -> Result<Survey, String> {
         install: &install,
         mission: None,
     };
-    let palettes: BTreeMap<&str, Palette> = survey
+    let palettes: BTreeMap<&str, (Palette, Blend)> = survey
         .worlds
         .keys()
-        .filter_map(|world| Some((world.as_str(), palette(&files, world)?)))
+        .filter_map(|world| Some((world.as_str(), colours(&files, world)?)))
         .collect();
     let mut taken = HashSet::new();
     let names: Vec<String> = survey
@@ -138,7 +150,7 @@ pub fn write(folder: &Path, out: &Path) -> Result<Survey, String> {
         .collect();
     let groups = groups(&survey.features);
     let drawn = write_pictures(&survey, &names, &palettes, out)?;
-    let sheets = write_worlds(&survey, &names, &groups, &drawn, out)?;
+    let sheets = write_worlds(&survey, &names, &groups, &drawn, &palettes, out)?;
     write_table(&survey, &names, &groups, &sheets, out)?;
     Ok(survey)
 }
@@ -148,7 +160,7 @@ pub fn write(folder: &Path, out: &Path) -> Result<Survey, String> {
 fn write_pictures(
     survey: &Survey,
     names: &[String],
-    palettes: &BTreeMap<&str, Palette>,
+    palettes: &BTreeMap<&str, (Palette, Blend)>,
     out: &Path,
 ) -> Result<Vec<Option<Art>>, String> {
     for inside in ["pictures", "drawn"] {
@@ -159,7 +171,7 @@ fn write_pictures(
     let mut drawn = Vec::new();
     for (used, file) in survey.features.iter().zip(names) {
         let Described { def, look, .. } = &used.feature;
-        let Some(palette) = palettes.get(used.main_world()) else {
+        let Some((palette, blend)) = palettes.get(used.main_world()) else {
             drawn.push(None);
             continue;
         };
@@ -168,7 +180,7 @@ fn write_pictures(
             (&look.picture, def.animtrans, ""),
         ];
         let solid = |half: bool| if half { HALF } else { 255 };
-        let art = |layers: &[(Frame, u8)]| join(file.clone(), layers, palette);
+        let art = |layers: &[(Frame, u8)]| join(file.clone(), layers, (palette, blend));
         for (frames, half, kind) in kinds {
             for (number, frame) in frames.iter().enumerate() {
                 let Some(frame) = frame else {
@@ -207,6 +219,7 @@ fn write_worlds(
     names: &[String],
     groups: &[Option<usize>],
     drawn: &[Option<Art>],
+    palettes: &BTreeMap<&str, (Palette, Blend)>,
     out: &Path,
 ) -> Result<Vec<Vec<String>>, String> {
     let mut on = vec![Vec::new(); survey.features.len()];
@@ -235,7 +248,10 @@ fn write_worlds(
         }
         let file = file_name(world, &HashSet::new());
         let arts: Vec<_> = shown.iter().map(|(_, art)| *art).collect();
-        write_sheet(&out.join(format!("{file}.png")), &arts, &places, height)?;
+        if let Some((_, blend)) = palettes.get(world.as_str()) {
+            let path = out.join(format!("{file}.png"));
+            write_sheet(&path, &arts, &places, height, blend)?;
+        }
 
         let mut page = format!(
             "<!doctype html><meta charset=\"utf-8\"><title>{0}</title><style>\

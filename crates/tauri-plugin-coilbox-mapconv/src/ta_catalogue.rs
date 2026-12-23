@@ -10,6 +10,7 @@ use std::thread;
 
 use coilbox_ta::{Feature, Files, Frame, Gaf, Game, Map, Palette};
 
+use crate::ta_blend::Blend;
 use crate::ta_import::{map_paths, open, ota, pcx_palette, read, Paths};
 use crate::ta_place::{feature_defs, FeatureDef};
 
@@ -238,13 +239,23 @@ pub fn describe<'a>(
     found
 }
 
-/// The colours a world's features are drawn in. TA has one set. TA:K has one
-/// for each kingdom's features, apart from the one for its units.
-pub fn palette(files: &Files, world: &str) -> Option<Palette> {
-    match files.install.game() {
-        Game::TotalAnnihilation => Palette::read(&files.read("palettes/palette.pal").ok()??).ok(),
-        Game::Kingdoms => pcx_palette(files, &format!("{world}_features")),
-    }
+/// The colours a world's features are drawn in, and how those half see-through
+/// mix with the ground. TA has one set. TA:K has one for each kingdom's
+/// features, apart from the one for its units.
+pub fn colours(files: &Files, world: &str) -> Option<(Palette, Blend)> {
+    let (palette, table) = match files.install.game() {
+        Game::TotalAnnihilation => {
+            let bytes = files.read("palettes/palette.pal").ok()??;
+            (Palette::read(&bytes).ok()?, "palette".to_string())
+        }
+        Game::Kingdoms => {
+            let name = format!("{world}_features");
+            (pcx_palette(files, &name)?, name)
+        }
+    };
+    let table = files.read(&format!("palettes/{table}.alp")).ok().flatten();
+    let blend = Blend::from_game(&palette, table.as_deref());
+    Some((palette, blend))
 }
 
 /// The world `defs` were drawn for, going by what most of them say, under the

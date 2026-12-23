@@ -11,6 +11,8 @@ use image::{imageops, DynamicImage, ImageBuffer, Pixel, RgbaImage};
 use serde::{Deserialize, Serialize};
 
 use crate::sidecar::CompileOpts;
+use crate::ta_blend::Blend;
+use crate::ta_marks;
 
 /// The stamped texture Compile writes, in the project's folder. The author's
 /// own texture is never touched.
@@ -132,10 +134,12 @@ pub fn preview(path: &str, folder: Option<&Path>) -> Result<Preview, String> {
 
 /// Blend `picture` onto `texture` with its centre on `at`, leaving out what
 /// falls outside. Only the colour changes, so a hole in the texture stays one.
+/// With a `blend`, what is half see-through is mixed as Total Annihilation does.
 pub(crate) fn stamp<P: Pixel<Subpixel = u8>>(
     texture: &mut ImageBuffer<P, Vec<u8>>,
     picture: &RgbaImage,
     at: Vent,
+    blend: Option<&Blend>,
 ) {
     let left = (at.x - f64::from(picture.width()) / 2.0).round() as i64;
     let top = (at.z - f64::from(picture.height()) / 2.0).round() as i64;
@@ -151,12 +155,29 @@ pub(crate) fn stamp<P: Pixel<Subpixel = u8>>(
             continue;
         }
         let under = texture.get_pixel_mut(x, y).channels_mut();
+        if over[3] == ta_marks::HALF {
+            let (over, ground) = ([over[0], over[1], over[2]], [under[0], under[1], under[2]]);
+            if let Some(mixed) = blend.and_then(|blend| blend.mix(over, ground)) {
+                under[..3].copy_from_slice(&mixed);
+                continue;
+            }
+        }
         for channel in 0..3 {
             let mixed =
                 u16::from(over[channel]) * alpha + u16::from(under[channel]) * (255 - alpha);
             under[channel] = ((mixed + 127) / 255) as u8;
         }
     }
+}
+
+/// How the pictures an import put in the project mix with the ground, where any
+/// of them is half see-through.
+fn read_blend(folder: &Path) -> Result<Option<Blend>, String> {
+    let path = format!("{}/{}", ta_marks::FOLDER, ta_marks::BLEND_FILE);
+    if !folder.join(&path).is_file() {
+        return Ok(None);
+    }
+    Blend::read(&inside(folder, &path)?).map(Some)
 }
 
 /// Write [`WRITTEN_FILE`] from `source` and answer its path. The texture is
@@ -182,28 +203,31 @@ fn write(wanted: &Stamp, source: &Path) -> Result<PathBuf, String> {
             pictures.insert(&mark.picture, picture);
         }
     }
-    let stamps: Vec<(&RgbaImage, Vent)> = vent
+    let blend = if wanted.marks.is_empty() {
+        None
+    } else {
+        read_blend(folder)?
+    };
+    let stamps: Vec<(&RgbaImage, Vent, Option<&Blend>)> = vent
         .iter()
-        .flat_map(|picture| wanted.vents.iter().map(move |&at| (picture, at)))
-        .chain(
-            wanted
-                .marks
-                .iter()
-                .map(|mark| (&pictures[mark.picture.as_str()], mark.at)),
-        )
+        .flat_map(|picture| wanted.vents.iter().map(move |&at| (picture, at, None)))
+        .chain(wanted.marks.iter().map(|mark| {
+            let picture = &pictures[mark.picture.as_str()];
+            (picture, mark.at, blend.as_ref())
+        }))
         .collect();
     let source = read(source)?;
     // Transparent pixels are holes in the ground, so they are written back.
     let texture = if source.color().has_alpha() {
         let mut texture = source.into_rgba8();
-        for (picture, at) in stamps {
-            stamp(&mut texture, picture, at);
+        for (picture, at, blend) in stamps {
+            stamp(&mut texture, picture, at, blend);
         }
         DynamicImage::from(texture)
     } else {
         let mut texture = source.into_rgb8();
-        for (picture, at) in stamps {
-            stamp(&mut texture, picture, at);
+        for (picture, at, blend) in stamps {
+            stamp(&mut texture, picture, at, blend);
         }
         DynamicImage::from(texture)
     };
@@ -326,7 +350,7 @@ mod tests {
     fn alpha_blends_the_mark_into_the_texture() {
         let mut texture = RgbImage::from_pixel(1, 1, Rgb(GREEN));
         let picture = RgbaImage::from_pixel(1, 1, Rgba([255, 0, 0, 51]));
-        stamp(&mut texture, &picture, Vent { x: 0.5, z: 0.5 });
+        stamp(&mut texture, &picture, Vent { x: 0.5, z: 0.5 }, None);
         assert_eq!(texture.get_pixel(0, 0).0, [51, 204, 0]);
     }
 
@@ -454,6 +478,38 @@ mod tests {
         assert_eq!(written.get_pixel(11, 11).0, RED);
         let seen = preview(&white, Some(&dir)).unwrap();
         assert_eq!(seen.pixels[..4], [255; 4]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_half_see_through_mark_is_mixed_by_the_games_table() {
+        let dir = folder("mixed");
+        sources(&dir);
+        let marks = dir.join(ta_marks::FOLDER);
+        std::fs::create_dir_all(&marks).unwrap();
+        // Red is colour 1 and the ground's green colour 2. Every mix is blue.
+        let mut palette = coilbox_ta::Palette([[0; 3]; 256]);
+        palette.0[1..4].copy_from_slice(&[RED, GREEN, [0, 0, 255]]);
+        let path = format!("{}/vent.png", ta_marks::FOLDER);
+        RgbaImage::from_fn(3, 1, |x, _| match x {
+            0 => Rgba([255, 0, 0, ta_marks::HALF]),
+            1 => Rgba([255, 0, 0, 255]),
+            // Not a colour of the game's.
+            _ => Rgba([200, 0, 0, ta_marks::HALF]),
+        })
+        .save(dir.join(&path))
+        .unwrap();
+        let stamp = || {
+            apply(opts(), Some(marked(&dir, &[(&path, 8.5, 8.5)])), &dir).unwrap();
+            let written = stamped(&dir);
+            [7, 8, 9].map(|x| written.get_pixel(x, 8).0)
+        };
+        // Without the table it is an average.
+        assert_eq!(stamp(), [[128, 127, 0], RED, [100, 127, 0]]);
+        Blend::from_game(&palette, Some(&[3; 256 * 256]))
+            .write(&marks.join(ta_marks::BLEND_FILE))
+            .unwrap();
+        assert_eq!(stamp(), [[0, 0, 255], RED, [100, 127, 0]]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
