@@ -128,6 +128,7 @@ const imported = vi.fn(async (_args: unknown) => ({
   maxWind: null,
   metalmap: null,
   typemap: null as string | null,
+  void: false,
   water: null,
   dropped: 0,
 }));
