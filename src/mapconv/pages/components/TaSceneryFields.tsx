@@ -8,13 +8,7 @@ import { useGameUnits } from "@/content/useGameUnits";
 import { errorText } from "@/lib/helpers";
 import { useGameFeatures } from "@/lib/mapFeatures/useGameFeatures";
 import { mcTaScenery, type TaFit, type TaScenery } from "../../bindings";
-import {
-  firstSwaps,
-  looksFor,
-  matchTypes,
-  placeScenery,
-  type Swap,
-} from "../../taScenery";
+import { firstSwaps, placeScenery, type Swap } from "../../taScenery";
 import { useFeatureGame } from "../../useCompileFeatures";
 import { CommitField, parseNumber } from "./CommitField";
 import { TypeList } from "./ScatterFields";
@@ -83,6 +77,7 @@ export function TaSceneryFields({
     [gameUnits.units],
   );
 
+  const { gameName } = game;
   const scenery = read?.scenery;
   const noGame = game.answered && game.games.length === 0;
   const unread = noGame && (!!game.error || game.cancelled);
@@ -101,10 +96,10 @@ export function TaSceneryFields({
   }>({ key: "", swaps: {} });
   const swaps = useMemo<Record<string, Swap>>(
     () => ({
-      ...firstSwaps(scenery?.kinds ?? [], defs.features, units),
+      ...firstSwaps(scenery?.kinds ?? []),
       ...(edits.key === editsKey ? edits.swaps : {}),
     }),
-    [scenery, defs.features, units, edits, editsKey],
+    [scenery, edits, editsKey],
   );
   const change = (kind: string, more: Partial<Swap>) =>
     setEdits((held) => ({
@@ -203,6 +198,13 @@ export function TaSceneryFields({
           disabled={disabled}
         />
       </Field>
+      <p role="status" className="text-xs text-muted-foreground">
+        {placed && placed.features.length > 0 ? (
+          <Trans>The map will need {gameName} to show these features.</Trans>
+        ) : (
+          <Trans>Choose what replaces each kind.</Trans>
+        )}
+      </p>
       {scenery.dropped > 0 && (
         <p className="text-xs text-muted-foreground">
           {plural(scenery.dropped, {
@@ -215,11 +217,6 @@ export function TaSceneryFields({
         const swap = swaps[kind.name];
         const name = names.get(kind.name) ?? kind.name;
         const count = kind.count.toLocaleString();
-        const unmatched =
-          looksFor(kind.name) &&
-          swap.types.length === 0 &&
-          swap.to !== "grass" &&
-          matchTypes(kind, defs.features, units).length === 0;
         return (
           <fieldset
             key={kind.name}
@@ -261,11 +258,6 @@ export function TaSceneryFields({
                 </div>
               )}
             </div>
-            {unmatched && (
-              <p className="text-xs text-muted-foreground">
-                <Trans>This game has nothing for these.</Trans>
-              </p>
-            )}
             {swap.to === "features" && (
               <TypeList
                 features={defs.features}
