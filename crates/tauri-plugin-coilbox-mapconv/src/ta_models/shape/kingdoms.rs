@@ -2,12 +2,14 @@
 //! as its camera sees them, and painted the whole shadow of most of them. The
 //! shadow is a second view of the thing, which says how its branches go.
 
+use std::f32::consts::{FRAC_PI_2, TAU};
+
 use coilbox_ta::Frame;
 
 use super::super::form::Form;
 use super::{
-    levels, stalk, through_levels, Back, Ball, Corner, Mask, Mesh, Picture, Upright, CELLS,
-    FRONT_STEEP, HUG, STEEP,
+    levels, stalk, through_levels, Back, Ball, Corner, Mask, Mesh, Picture, Through, Upright,
+    CELLS, FRONT_STEEP, HUG, STEEP,
 };
 use crate::ta_catalogue::upright;
 
@@ -249,6 +251,12 @@ fn core(mask: &Mask, reach: f32) -> Mask {
     }
 }
 
+/// Half the height of a head of leaves, over half its picture's.
+const HEAD_ROUND: f32 = 0.894;
+/// How far its front comes out to TA's camera, as a part of what a ball's does.
+/// The leaves on the north of it are drawn out less than on a ball.
+const HEAD_FRONT: f32 = 0.7;
+
 /// A round head of leaves on a trunk, or a ball with spikes on the ground. The
 /// head is a ball, and what sticks out of its edge is on two crossed cards
 /// through its middle, so that it is ragged from every side.
@@ -265,14 +273,14 @@ pub(super) fn leafy(picture: &Picture, mesh: &mut Mesh) {
     } else {
         &head
     });
-    let round = 0.894;
-    let middle = (2.0 * (picture.anchor[1] - shape.middle[1])).max(round * shape.half);
+    let middle = (2.0 * (picture.anchor[1] - shape.middle[1])).max(HEAD_ROUND * shape.half);
     let through = |on| {
-        let (front, back) = shape.pierced_to(round, [FRONT_STEEP, STEEP], on);
+        let (front, back) = head_through(&shape, on);
         ((middle + front).max(0.0), (middle + back).max(0.0))
     };
     if solid.drawn.contains(&true) {
-        picture.wrap(mesh, &solid, Back::Round, CELLS, &through);
+        picture.wrap(mesh, &solid, Back::Inside, CELLS, &through);
+        leaves_behind(picture, mesh, &solid, &shape, middle);
     }
     discs(picture, mesh, head.edges(), shape.middle, middle);
     stalk(
@@ -284,6 +292,80 @@ pub(super) fn leafy(picture: &Picture, mesh: &mut Mesh) {
         middle,
         0.7 * shape.half,
     );
+}
+
+/// Where the line of sight goes into the head and comes out, from the height of
+/// its middle.
+fn head_through(ball: &Ball, on: [f32; 2]) -> Through {
+    let (front, back) = ball.pierced_to(HEAD_ROUND, [FRONT_STEEP, STEEP], on);
+    let (near, far) = ball.pierced(HEAD_ROUND, on);
+    let middle = (near + far) / 2.0;
+    (middle + HEAD_FRONT * (front - middle), back)
+}
+
+/// The half of the head that TA's camera does not see. It shows the front's
+/// leaves, laid round it from the place that a camera as high in the north would
+/// have in its middle, so that none is drawn out towards an edge.
+fn leaves_behind(picture: &Picture, mesh: &mut Mesh, solid: &Mask, ball: &Ball, middle: f32) {
+    const AROUND: u32 = 48;
+    const RINGS: u32 = 14;
+    /// How large the leaves are, as a part of the front's. Any smaller and more
+    /// of them have to be shown twice.
+    const SIZE: f32 = 1.25;
+    let half = HEAD_ROUND * ball.half;
+    // The slope of the line of sight, as its parts up and along.
+    let (up, along) = (
+        (1.0 - HEAD_ROUND * HEAD_ROUND / 4.0).sqrt(),
+        HEAD_ROUND / 2.0,
+    );
+    let whole = solid.closed(2);
+    let inside = |mask: &Mask, way: [f32; 2], far: usize| {
+        let [x, y] = [0, 1].map(|n| (ball.middle[n] + way[n] * far as f32).floor() as i32);
+        mask.get(x, y)
+    };
+    let from = mesh.corners.len() as u32;
+    for ring in 0..=RINGS {
+        let (away, out) = (FRAC_PI_2 * ring as f32 / RINGS as f32).sin_cos();
+        for n in 0..AROUND {
+            let (down, across) = (TAU * n as f32 / AROUND as f32).sin_cos();
+            let way = [across, down];
+            let reach = ball.reach_to(way);
+            let last = (0..reach as usize + 2).rfind(|&far| inside(solid, way, far));
+            let far = (out * reach).min(last.unwrap_or(0) as f32);
+            let at = [0, 1].map(|n| ball.middle[n] + way[n] * far);
+            // The place on a ball of 1, up and to the south.
+            let tall = -along * down * out - up * away;
+            let south = up * down * out - along * away;
+            // The first ring is the edge of the front.
+            let height = if ring == 0 {
+                head_through(ball, at).0
+            } else {
+                half * tall
+            };
+            // The same with north for south, from TA's camera.
+            let turn = (up * tall - along * south).clamp(-1.0, 1.0).acos();
+            let side = [across * out, -along * tall - up * south];
+            let long = side[0].hypot(side[1]).max(0.001);
+            let way = side.map(|n| n / long);
+            // To the edge of the leaves, and back again.
+            let reach = ball.reach_to(way);
+            let clear = (0..reach as usize + 2).find(|&far| !inside(&whole, way, far));
+            let edge = 0.92 * clear.map_or(reach, |far| far as f32);
+            let far = turn * reach / SIZE;
+            let far = far.min(2.0 * edge - far).max(-edge);
+            mesh.corners.push(Corner {
+                on: [0, 1].map(|n| ball.middle[n] + way[n] * far),
+                ..picture.place(at, (middle + height).max(0.0))
+            });
+        }
+    }
+    for ring in 0..RINGS {
+        for n in 0..AROUND {
+            let [a, b] = [n, (n + 1) % AROUND].map(|n| from + ring * AROUND + n);
+            mesh.turned_away([a, b, b + AROUND]);
+            mesh.turned_away([a, b + AROUND, a + AROUND]);
+        }
+    }
 }
 
 /// The part `edges` of the picture on two cards through the place that shows at
@@ -484,6 +566,47 @@ mod tests {
         // Bare branches over a trunk as thick as a small head of leaves.
         let bare = |x: f32, y: f32| star(x, y) || (x - 50.0).hypot(y - 70.0) < 20.0;
         assert_eq!(tree(&frame((100, 100), (50, 75), bare)), Form::Rooted);
+    }
+
+    #[test]
+    fn leaves_are_not_drawn_out_on_the_back_of_a_tree() {
+        let tree = frame((120, 150), (60, 147), |x, y| {
+            (x - 60.0).hypot(y - 60.0) < 58.0 || ((x - 60.0).abs() < 5.0 && y > 60.0)
+        });
+        let made = mesh(Form::Leafy, &tree, None, 140.0);
+        // Seen from the north, 40 degrees up.
+        let (sin, cos) = 40f32.to_radians().sin_cos();
+        let (mut all, mut drawn_out) = (0.0, 0.0);
+        for face in made.indices.as_chunks::<3>().0 {
+            let [a, b, c] = face.map(|n| made.corners[n as usize]);
+            let [u, v] = [b, c].map(|to| [0, 1, 2].map(|n| to.at[n] - a.at[n]));
+            let [p, q] = [b, c].map(|to| [0, 1].map(|n| to.on[n] - a.on[n]));
+            let normal = [
+                u[1] * v[2] - u[2] * v[1],
+                u[2] * v[0] - u[0] * v[2],
+                u[0] * v[1] - u[1] * v[0],
+            ];
+            let shown = normal[1] * sin - normal[2] * cos;
+            // Not the trunk, nor the cards.
+            if shown <= 0.0 || normal[0].abs() < 0.01 || a.at[1] < 60.0 {
+                continue;
+            }
+            all += shown;
+            // The most that a pixel is drawn out, over the least.
+            let dot = |a: [f32; 3], b: [f32; 3]| (0..3).map(|n| a[n] * b[n]).sum::<f32>();
+            let turn = p[0] * q[1] - p[1] * q[0];
+            let across = [0, 1, 2].map(|n| (u[n] * q[1] - v[n] * p[1]) / turn);
+            let down = [0, 1, 2].map(|n| (v[n] * p[0] - u[n] * q[0]) / turn);
+            let (xx, yy, xy) = (dot(across, across), dot(down, down), dot(across, down));
+            let spread = ((xx - yy).powi(2) + 4.0 * xy * xy).sqrt();
+            let most = (xx + yy + spread) / (xx + yy - spread).max(1e-6);
+            if turn.abs() < 1e-3 || most.sqrt() > 3.0 {
+                drawn_out += shown;
+            }
+        }
+        let share = drawn_out / all;
+        // The round back that rocks have draws out 0.18 of it, and this 0.02.
+        assert!(share < 0.05, "{share}");
     }
 
     #[test]
