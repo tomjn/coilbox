@@ -4,7 +4,7 @@
 //! part of the ground art, so an imported map keeps each as a mark that follows
 //! its metal spot or vent.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
 use coilbox_ta::{Feature, Files, Frame, Gaf, Map, Palette};
@@ -14,6 +14,7 @@ use crate::project::write_png;
 use crate::ta_blend::Blend;
 use crate::ta_catalogue::colours;
 use crate::ta_place::FeatureDef;
+use crate::ta_water::Paint;
 
 /// The folder of the project that holds the pictures. Compile stamps them on the
 /// texture and the game never reads them, so its name starts with a dot, which
@@ -23,6 +24,10 @@ pub const FOLDER: &str = ".marks";
 /// The file in [`FOLDER`] that says how half see-through pictures mix with the
 /// ground. A picture's name has no dot in it, so none is called this.
 pub const BLEND_FILE: &str = "half.mix.png";
+
+/// The file in [`FOLDER`] that says how to put a mark under water, as [`SeaMarks`].
+/// Only a map with a sea has it.
+pub const SEA_FILE: &str = "sea.json";
 
 /// What follows a picture's name in the file of its [`Glow`]'s frames, one under
 /// the other, and in the file of their [`GlowTimes`].
@@ -69,6 +74,17 @@ struct Glow {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct GlowTimes {
     pub ticks: Vec<u32>,
+}
+
+/// What Compile needs to know of an imported map's sea to stamp a mark in it.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct SeaMarks {
+    /// What the floor is painted for, and so what a mark on it has to be.
+    pub paint: Paint,
+    /// The paths of the pictures that show the sea with what is in it. Core
+    /// Contingency's deposits under water do, in the colours of the sea around
+    /// them.
+    pub of_sea: BTreeSet<String>,
 }
 
 /// The pictures of a map's deposits, sacred stones and vents.
@@ -168,6 +184,15 @@ impl Arts {
             })
             .collect()
     }
+}
+
+/// Writes how Compile is to stamp marks in the sea into the project `folder`.
+pub fn write_sea(folder: &Path, sea: &SeaMarks) -> Result<(), String> {
+    let marks = folder.join(FOLDER);
+    let path = marks.join(SEA_FILE);
+    std::fs::create_dir_all(&marks)
+        .and_then(|()| std::fs::write(&path, serde_json::json!(sea).to_string()))
+        .map_err(|e| format!("could not write {}: {e}", path.display()))
 }
 
 fn write_picture(path: &Path, size: (usize, usize), pixels: &[u8]) -> Result<(), String> {

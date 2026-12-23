@@ -21,7 +21,7 @@ use crate::mapinfo_write::FLAT_DETAIL;
 use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_catalogue::world;
 use crate::ta_fit::{self, Fit, Fitted};
-use crate::ta_marks::{self, Mark};
+use crate::ta_marks::{self, Mark, SeaMarks};
 use crate::ta_models;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
 use crate::ta_sky;
@@ -537,6 +537,22 @@ pub fn import(
             let typemap = cells("typemap.png", places.type_map.as_ref())?;
             let painted = ta_models::marks(&files, &read_map, &world, &defs, models, &mut arts);
             let mark_pictures = arts.write(folder)?;
+            if let Some(paint) = sea.painted_for() {
+                let names = ta_models::names(&read_map, &defs);
+                let of_sea = ta_place::of_sea(&read_map, &defs)
+                    .iter()
+                    .filter_map(|name| {
+                        let own = names.get(name).and_then(|own| painted.get(own));
+                        let picture = match own {
+                            Some(mark) => &mark.picture,
+                            None => &arts.get(name)?.name,
+                        };
+                        mark_pictures.get(picture).cloned()
+                    })
+                    .collect();
+                let paint = paint.clone();
+                ta_marks::write_sea(folder, &SeaMarks { paint, of_sea })?;
+            }
             let unread_models =
                 ta_models::write(folder, &files, &read_map, &world, &defs, models, &painted)?;
             at(Stage::Ground, 1.0);
@@ -1128,6 +1144,42 @@ pub(crate) mod tests {
         assert!(!dry.folder.join("maps").join(FLAT_WATER).exists());
         assert!(wet.folder.join("shaders/GLSL/BumpWaterVS.glsl").is_file());
         assert!(!dry.folder.join("shaders").exists());
+    }
+
+    #[test]
+    fn a_picture_of_the_sea_is_told_from_one_of_land() {
+        let dir = temp_dir("aqua");
+        std::fs::create_dir_all(dir.join("game/features")).unwrap();
+        std::fs::create_dir_all(dir.join("game/anims")).unwrap();
+        let metal = "metal=200;indestructible=1;filename=ore;";
+        let defs = format!("[Aqua]{{{metal}seqname=one;}}[ore]{{{metal}seqname=two;}}");
+        put(&dir, "features/ore.tdf", defs);
+        put(&dir, "anims/ore.gaf", gaf(&[("one", 90), ("two", 80)]));
+        // The west half is sea. One of each lies on the wrong side.
+        let shore = tnt(64, |x, _| if x < 64 { 0 } else { 200 });
+        let at = [
+            (10, 10, 0),
+            (20, 20, 0),
+            (90, 10, 0),
+            (90, 20, 1),
+            (90, 40, 1),
+            (20, 40, 1),
+        ];
+        let map = with_features(shore, 128, &["aqua", "ore"], &at);
+        put(&dir, "maps/shore.tnt", &map);
+        let made = run(&dir, "maps/shore.tnt", Fit::Pad).unwrap();
+        let sea = |made: &Imported| {
+            let path = made.folder.join(ta_marks::FOLDER).join(ta_marks::SEA_FILE);
+            std::fs::read(path)
+                .ok()
+                .map(|bytes| serde_json::from_slice::<SeaMarks>(&bytes).unwrap())
+        };
+        let of_sea = sea(&made).unwrap().of_sea;
+        assert_eq!(Vec::from_iter(of_sea), [".marks/aqua.png"]);
+
+        std::fs::remove_dir_all(&made.folder).unwrap();
+        put(&dir, "maps/dry.tnt", drained(map));
+        assert!(sea(&run(&dir, "maps/dry.tnt", Fit::Pad).unwrap()).is_none());
     }
 
     #[test]
@@ -2191,7 +2243,13 @@ pub(crate) mod tests {
                         x: mark.x,
                         z: mark.z,
                     };
-                    crate::vent_mark::stamp(&mut ours, &pictures[&mark.picture], at, arts.blend());
+                    crate::vent_mark::stamp(
+                        &mut ours,
+                        &pictures[&mark.picture],
+                        at,
+                        arts.blend(),
+                        None,
+                    );
                 }
                 let mut ta = blank;
                 draw(
