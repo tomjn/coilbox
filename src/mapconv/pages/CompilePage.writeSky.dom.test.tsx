@@ -1,0 +1,188 @@
+// @vitest-environment happy-dom
+/**
+ * The Compile page offers Write sky unless the map has a sky picture of its own
+ * (issue #6521).
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  settings: {} as Record<string, unknown>,
+  skyBox: undefined as string | undefined,
+}));
+
+vi.mock("./components/MapPreview3D", () => ({ MapPreview3D: () => null }));
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    // The store the frame would keep, held in the test so a write can be read.
+    useSetting: (key: string, fallback: unknown) => {
+      const [value, set] = useState(m.settings[key] ?? fallback);
+      return [
+        value,
+        (next: unknown) => {
+          m.settings[key] = next;
+          set(next);
+        },
+      ];
+    },
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  // Only the output folder's mapinfo.lua names the sky.
+  mcReadMapinfo: async ({ path }: { path: string }) => ({
+    skyBox: path === "/out" ? m.skyBox : undefined,
+  }),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcCancel: async () => {},
+  mcImageInfo: async () => ({ width: 512, height: 512 }),
+  mcHeightField: async () => {
+    throw new Error("no backend");
+  },
+  mcCompile: async () => ({ smfPath: "/out/maps/m.smf", outSuffix: "m" }),
+  mcInstallMap: async () => ({ installed: true }),
+  mcOpenPath: async () => {},
+  mcPackMap: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcWriteMapinfo: async () => ({}),
+  mcReadMapDoc: async () => ({ text: null }),
+  mcReadMetalLayout: async () => ({ spots: [] }),
+  mcWriteMapDoc: async () => {},
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+  invoke: async () => {
+    throw new Error("no backend");
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  };
+  return { useCompileFeatures: () => none };
+});
+vi.mock("../drafts", async () => {
+  const { useState } = await import("react");
+  return { useCompileDraft: () => useState(m.draft) };
+});
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
+}));
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+// The texture field reads the map's size, which the preview waits for.
+vi.mock("./components/PathField", async () => {
+  const { useEffect } = await import("react");
+  return {
+    PathField: ({
+      onInfo,
+    }: {
+      onInfo?: (info: { width: number; height: number }) => void;
+    }) => {
+      useEffect(() => onInfo?.({ width: 512, height: 512 }), [onInfo]);
+      return null;
+    },
+  };
+});
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+const DRAFT = {
+  maintexture: "/m/texture.png",
+  outDir: "/out",
+  outSuffix: "m",
+  advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
+  mapinfo: { startRows: [] },
+};
+
+afterEach(() => {
+  cleanup();
+  m.settings = {};
+});
+
+/** Compiles the map and opens the menu of files to write. */
+async function writeMenu(skyBox?: string) {
+  m.draft = DRAFT;
+  m.skyBox = skyBox;
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+  const compile = screen.getByRole("button", { name: "Compile" });
+  await waitFor(() => expect(compile.hasAttribute("disabled")).toBe(false));
+  fireEvent.click(compile);
+  fireEvent.click(await screen.findByRole("button", { name: /^Write$/ }));
+  await screen.findByRole("button", { name: "Write mapinfo.lua" });
+  // Lets the read of the sky's name finish.
+  await act(async () => {});
+}
+
+const writeSky = () => screen.queryByRole("button", { name: "Write sky" });
+
+describe("the Write sky button", () => {
+  it.each([undefined, "generated_sky.dds", "skybox.jpg"])(
+    "is there when the map's sky is %s",
+    async (skyBox) => {
+      await writeMenu(skyBox);
+      expect(writeSky()).toBeTruthy();
+    },
+  );
+
+  it("is not there when the map has a sky picture of its own", async () => {
+    await writeMenu("spacey.dds");
+    expect(writeSky()).toBeNull();
+  });
+});

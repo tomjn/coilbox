@@ -9,8 +9,11 @@ import type { MapAppearance } from "./bindings";
  * sky is then drawn with the direction's y flipped (`uvFlip` in `SkyBox.cpp`),
  * so for a world direction the row is `acos(y) / π`. PNG and JPG load with the
  * image's top row first (`IL_ORIGIN_UPPER_LEFT` in `Bitmap.cpp`), so the top
- * row is straight up. DDS files are flipped on load, which is why only PNG and
- * JPG are written here.
+ * row is straight up.
+ *
+ * On a Mac the engine's own conversion comes out black, so a sky written into
+ * a map is made into a cube map by `sky_cube.rs`, which samples the panorama
+ * the same way (#6510).
  *
  * World axes are the engine's: x east, y up, z south. The preview's three.js
  * scene uses the same axes, and three's equirectangular mapping samples the
@@ -32,13 +35,10 @@ export const ENGINE_SKY_DEFAULTS = {
   sunDir: [0, 1, 2] as Vec3,
 };
 
-/** The size written into a map. The engine makes cube faces as tall as the
+/** The size a map's sky is made from. The cube map's faces are as tall as the
  * image, so this gives 1024 pixel faces. */
 export const PANORAMA_WIDTH = 2048;
 export const PANORAMA_HEIGHT = 1024;
-
-/** The name written into `atmosphere.skyBox`. The file is `maps/skybox.jpg`. */
-export const GENERATED_SKYBOX = "skybox.jpg";
 
 /** The world direction the centre of pixel (`col`, `row`) shows. */
 export function panoramaDirection(
@@ -179,7 +179,8 @@ export function generateSkyPanorama(
   return px;
 }
 
-/** The generated sky as JPEG bytes, ready to be `maps/skybox.jpg`. */
+/** The generated sky as JPEG bytes, for `mcWriteSkybox` to make a cube
+ * map from. */
 export async function panoramaJpeg(
   app: MapAppearance | null | undefined,
 ): Promise<Uint8Array> {
