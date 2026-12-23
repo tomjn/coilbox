@@ -763,6 +763,8 @@ export interface TaImported {
   maxHeight: number;
   name: string | null;
   description: string | null;
+  /** The world the map is painted as, such as "Red Planet". */
+  planet: string | null;
   /** In team order. */
   starts: TaPoint[];
   /** `metal` is what an extractor on the spot takes each second. */

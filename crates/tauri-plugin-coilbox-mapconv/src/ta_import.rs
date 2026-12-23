@@ -114,6 +114,8 @@ pub struct Imported {
     /// From the map's `.ota`, where it has one.
     pub name: Option<String>,
     pub description: Option<String>,
+    /// The world the map is painted as, such as "Red Planet".
+    pub planet: Option<String>,
 }
 
 /// What a map's `.ota` says about it.
@@ -122,6 +124,7 @@ struct Details {
     name: Option<String>,
     description: Option<String>,
     players: Option<String>,
+    planet: Option<String>,
 }
 
 /// The map's `.ota`, where it has one that reads.
@@ -145,6 +148,7 @@ fn details(game: Game, ota: Option<&Document>) -> Details {
         // TA:K's is a line for its lobby, such as "6 X 6  4 Player  16MB".
         description: value("missiondescription").filter(|_| game == Game::TotalAnnihilation),
         players: value("numplayers"),
+        planet: value("planet"),
     }
 }
 
@@ -497,6 +501,7 @@ pub fn import(
         dropped: places.dropped,
         name: details.name,
         description: details.description,
+        planet: details.planet,
     })
 }
 
@@ -1012,6 +1017,19 @@ mod tests {
             damage("sea", "waterdoesdamage=0;\nwaterdamage=100;"),
             (false, None)
         );
+    }
+
+    #[test]
+    fn a_map_says_which_world_it_is_painted_as() {
+        let dir = temp_dir("planet");
+        let flat = tnt(40, |_, _| 0);
+        let planet = |name, ota| with_ota(&dir, name, &flat, ota).planet;
+        assert_eq!(
+            planet("mars", "planet=Red Planet;").as_deref(),
+            Some("Red Planet")
+        );
+        assert_eq!(planet("blank", "planet=;"), None);
+        assert_eq!(planet("bare", ""), None);
     }
 
     #[test]
