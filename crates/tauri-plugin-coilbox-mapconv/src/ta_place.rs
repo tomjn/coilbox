@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use coilbox_ta::{Feature, Files, Map};
+use coilbox_ta::{Feature, Files, Game, Map};
 use coilbox_tdf::{Document, Node};
 use serde::Serialize;
 
@@ -55,7 +55,8 @@ pub struct FeatureDef {
     /// Whether units told to reclaim an area take it too.
     pub autoreclaimable: bool,
     /// Whether it is on top of the water. Only the floating dragon's teeth have
-    /// the key that says so, `nodrawundergray`.
+    /// the key that says so, `nodrawundergray`. TA:K's walls have it too, and
+    /// stand on the ground: there it only hides them in the fog of war.
     pub floats: bool,
     pub energy: u32,
     pub damage: u32,
@@ -82,6 +83,8 @@ pub struct FeatureDef {
     /// The `.3do` in `objects3d` that it is drawn as, without the ending, or
     /// nothing for one that is a picture.
     pub object: String,
+    /// Whether it is a TA:K unit turned to stone, which has the unit's own model.
+    pub stone: bool,
 }
 
 impl FeatureDef {
@@ -337,6 +340,7 @@ pub(crate) fn define(found: &mut HashMap<String, FeatureDef>, path: &str, bytes:
             shadtrans: value("shadtrans") != 0,
             animating: value("animating") != 0,
             object: words("object"),
+            stone: value("isstone") != 0,
         });
     }
 }
@@ -350,6 +354,11 @@ pub fn feature_defs(files: &Files) -> Result<HashMap<String, FeatureDef>, String
         }
         if let Ok(Some(bytes)) = files.read(&path) {
             define(&mut found, &path, &bytes);
+        }
+    }
+    if files.install.game() == Game::Kingdoms {
+        for def in found.values_mut() {
+            def.floats = false;
         }
     }
     Ok(found)
