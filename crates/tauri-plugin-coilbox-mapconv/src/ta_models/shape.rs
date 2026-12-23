@@ -14,6 +14,10 @@ use coilbox_ta::Frame;
 
 use super::form::Form;
 
+mod upright;
+
+use upright::Upright;
+
 /// How far TA's painted shadows fall to the east for each pixel of height. Its
 /// upright lamps and gas plants, which say their true height, give 0.36 to 0.47.
 const SHADOW_EAST: f32 = 0.4;
@@ -56,8 +60,18 @@ const RAIL_DEPTH: f32 = 8.0;
 /// times as tall and leans a little to the north.
 const TREE: f32 = 0.7;
 
-/// The rows of faces on the back of something.
-const BACK_ROWS: usize = 8;
+/// How many pixels in from the outline the picture on a back starts. TA draws a
+/// dark or a white line there, which belongs to the front.
+const RIM: f32 = 1.5;
+
+/// How steep the edges of the front and the back of a rock are, for [`bulge`]. TA
+/// draws the far edge dark, and a steep front would spread that over the north.
+const FRONT_STEEP: f32 = 1.8;
+const STEEP: f32 = 2.5;
+
+/// How far out from its middle the picture on the back of a rock goes. The rest is
+/// the dark side that TA painted, which would be most of what shows there.
+const ROUND_RIM: f32 = 0.7;
 
 /// One corner of a face.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -86,6 +100,23 @@ impl Mesh {
         if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) >= -0.01 {
             self.indices.extend(face);
         }
+    }
+
+    /// Drops the corners that no face has.
+    fn trimmed(self) -> Self {
+        let mut numbers = vec![None; self.corners.len()];
+        let mut corners = Vec::new();
+        let indices = self
+            .indices
+            .into_iter()
+            .map(|n| {
+                *numbers[n as usize].get_or_insert_with(|| {
+                    corners.push(self.corners[n as usize]);
+                    corners.len() as u32 - 1
+                })
+            })
+            .collect();
+        Self { corners, indices }
     }
 
     fn face(&mut self, corners: &[Corner; 4], both: bool) {
@@ -220,6 +251,26 @@ impl Mask {
             }
         }
         runs
+    }
+
+    /// The number of the pixel at `on`, or of the nearest there is.
+    fn at(&self, [x, y]: [f32; 2]) -> usize {
+        let [column, row] = [(x, self.width), (y, self.height)]
+            .map(|(at, side)| (at.max(0.0) as usize).min(side - 1));
+        row * self.width + column
+    }
+
+    /// How many of some places spread over a face of the picture are clear.
+    fn clear_in(&self, [a, b, c]: [[f32; 2]; 3]) -> usize {
+        const PARTS: usize = 6;
+        (0..=PARTS)
+            .flat_map(|i| (0..=PARTS - i).map(move |j| (i, j)))
+            .filter(|&(i, j)| {
+                let (i, j) = (i as f32 / PARTS as f32, j as f32 / PARTS as f32);
+                let on = [0, 1].map(|n| a[n] + (b[n] - a[n]) * i + (c[n] - a[n]) * j);
+                !self.get(on[0].floor() as i32, on[1].floor() as i32)
+            })
+            .count()
     }
 
     /// Every pixel well inside the outline, or what there is of a thin thing.
@@ -358,9 +409,23 @@ enum Back {
     None,
     /// The other side of a thing that is off the ground, with the same pixels.
     Same,
-    /// The back of a thing that stands on the ground. TA never drew it, so at
-    /// each height it shows what the front has there.
+    /// The back of a thing that stands on the ground. TA never drew it, so it is
+    /// the front turned round: at each height it shows what the front has there,
+    /// as large as the front does.
     Standing,
+    /// The inside of the front, for a spire whose own back is made by
+    /// [`Picture::north_half`]. It is what shows in any gap between the two.
+    Inside,
+    /// The back of a rock. It has the front's picture as large as the front does,
+    /// from near its edge inwards.
+    Round,
+}
+
+impl Back {
+    /// Whether the back is the far side of the line of sight through each pixel.
+    fn is_far_side(self) -> bool {
+        !matches!(self, Self::None | Self::Inside)
+    }
 }
 
 /// Where the picture is to be laid.
@@ -504,7 +569,20 @@ impl Picture<'_> {
             }
         }
         let count = heights.len() as u32;
-        if back == Back::Same {
+        let shown = match back {
+            Back::Standing => self.mirrored(mine, through),
+            Back::Round => rounded(mine),
+            Back::None | Back::Inside | Back::Same => Vec::new(),
+        };
+        // What the back shows behind `on`, going by its pixel's.
+        let behind = |on: [f32; 2]| {
+            let at = mine.at(on);
+            shown.get(at).map_or(on, |to| {
+                let from = [at % width, at / width].map(|at| at as f32 + 0.5);
+                [0, 1].map(|n| to[n] + on[n] - from[n])
+            })
+        };
+        if back.is_far_side() {
             // A little inside the outline, or its edge would be cut away.
             let inner = mine.inner();
             let to = |[x, y]: [f32; 2]| {
@@ -515,9 +593,13 @@ impl Picture<'_> {
             let backs: Vec<Corner> = mesh.corners[from as usize..]
                 .iter()
                 .zip(&heights)
-                .map(|(front, &(_, back))| Corner {
-                    on: to(front.on),
-                    ..self.place(front.on, back)
+                .map(|(front, &(_, far))| Corner {
+                    on: match back {
+                        // The same cut-out as the front, with its holes.
+                        Back::Standing => behind(front.on),
+                        _ => to(behind(front.on)),
+                    },
+                    ..self.place(front.on, far)
                 })
                 .collect();
             mesh.corners.extend(backs);
@@ -545,18 +627,186 @@ impl Picture<'_> {
             } else {
                 mesh.indices.extend([a, b, c, a, c, d].map(|n| from + n));
             }
-            if back == Back::Same {
+            if back == Back::Inside && high - low <= jump(step) {
+                mesh.indices.extend([a, c, b, a, d, c].map(|n| from + n));
+            }
+            if back.is_far_side() {
                 for turned in [[a, c, b], [a, d, c]] {
-                    mesh.turned_away(turned.map(|n| from + count + n));
+                    let own = turned.map(|n| mesh.corners[(from + n) as usize].on);
+                    let face = turned.map(|n| from + count + n);
+                    let shown = face.map(|n| mesh.corners[n as usize].on);
+                    // One that goes past the outline would have a hole, so it has
+                    // the front's own pixels.
+                    if mine.clear_in(shown) <= mine.clear_in(own) {
+                        mesh.turned_away(face);
+                        continue;
+                    }
+                    let next = mesh.corners.len() as u32;
+                    for (n, on) in face.into_iter().zip(own) {
+                        let corner = mesh.corners[n as usize];
+                        mesh.corners.push(Corner { on, ..corner });
+                    }
+                    mesh.turned_away([next, next + 1, next + 2]);
                 }
             }
         }
-        if back == Back::Standing {
-            self.stand(mesh, mine, &across, through);
-        }
         if back != Back::None {
-            self.rim(mesh, mine, step, back == Back::Same, through);
+            self.rim(mesh, mine, step, back, &behind, through);
         }
+    }
+
+    /// The side of a round thing that TA's camera does not see: at each of its
+    /// `levels` the front's own edge and pixels, turned to the north.
+    fn north_half(&self, mesh: &mut Mesh, mine: &Mask, levels: &[Level]) {
+        const ROUND: usize = 16;
+        /// How wide the rings are. A face that cannot be used, such as one past a
+        /// notch in the outline, is taken from the next. Each has another behind
+        /// it, so that no gap between two can be seen through.
+        const RINGS: &[f32] = &[1.0, 0.92, 0.8, 0.6, 0.4];
+        let inner = mine.inner();
+        let step = levels.len().div_ceil(CELLS).max(1);
+        let last = levels.len() - 1;
+        let rows: Vec<&Level> = (0..last)
+            .step_by(step)
+            .chain([last])
+            .map(|n| &levels[n])
+            .collect();
+        let from = mesh.corners.len() as u32;
+        let front = self.nearness(mesh, mine);
+        // The least height of the front at and around a place on the picture.
+        let before = |[x, y]: [f32; 2]| {
+            (-1..=1)
+                .flat_map(|down| (-1..=1).map(move |across| (across, down)))
+                .map(|(across, down)| (x.floor() as i32 + across, y.floor() as i32 + down))
+                .filter(|&(x, y)| mine.get(x, y))
+                .map(|(x, y)| {
+                    let near = front[y as usize * mine.width + x as usize];
+                    (near - (y as f32 + 0.5 - self.anchor[1])) / 2.5
+                })
+                .fold(f32::MAX, f32::min)
+        };
+        for (ring, level) in RINGS
+            .iter()
+            .flat_map(|ring| rows.iter().map(move |level| (ring, level)))
+        {
+            for n in 0..=ROUND {
+                let (sin, cos) = (std::f32::consts::PI * n as f32 / ROUND as f32).sin_cos();
+                let (sin, x) = (ring * sin, level.middle + ring * level.half * cos);
+                let foot = self.anchor[1] - level.height / 2.0;
+                let at = mine.at([x, foot + level.south * sin]);
+                let to = inner[at].unwrap_or(at);
+                // No further than the picture shows in that column.
+                let column = (x.max(0.0) as usize).min(mine.width - 1);
+                let top = mine
+                    .column(column)
+                    .map_or(foot, |(top, _)| top as f32 + 0.5);
+                let y = (foot - level.north * sin).max(top).min(foot);
+                // Just behind the front, which then hides it. The top edge meets it.
+                let height = if level.height == levels[last].height {
+                    level.height
+                } else {
+                    level.height.min(before([x, y]) - 1.0).max(0.0)
+                };
+                mesh.corners.push(Corner {
+                    on: [to % mine.width, to / mine.width].map(|at| at as f32 + 0.5),
+                    ..self.place([x, y], height)
+                });
+            }
+        }
+        let wide = ROUND as u32 + 1;
+        let whole = rows.len() as u32 * wide;
+        let faces = (0..rows.len() as u32 - 1)
+            .flat_map(|row| (0..ROUND as u32).map(move |n| from + row * wide + n))
+            .flat_map(|a| [[a, a + 1, a + wide + 1], [a, a + wide + 1, a + wide]]);
+        for face in faces {
+            let usable = (0..RINGS.len() as u32)
+                .map(|ring| face.map(|n| n + ring * whole))
+                .filter(|&face| {
+                    let on = face.map(|n| mesh.corners[n as usize].on);
+                    let seen = self.seen(mesh, face, mine);
+                    mine.clear_in(on) == 0
+                        && seen
+                            .into_iter()
+                            .all(|(at, near)| mine.drawn[at] && near < front[at])
+                })
+                .take(2);
+            let usable: Vec<[u32; 3]> = usable.collect();
+            mesh.indices.extend(usable.into_iter().flatten());
+        }
+    }
+
+    /// The pixels whose middles TA's camera sees in a face, and how near to it the
+    /// face is there. None where the face is turned away.
+    fn seen(&self, mesh: &Mesh, face: [u32; 3], mine: &Mask) -> Vec<(usize, f32)> {
+        let at = face.map(|n| {
+            let [x, y, z] = mesh.corners[n as usize].at;
+            let on = [x + self.anchor[0], z - y / 2.0 + self.anchor[1]];
+            (on, 2.0 * y + z)
+        });
+        let side = |p: [f32; 2], q: [f32; 2], r: [f32; 2]| {
+            (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        };
+        let [a, b, c] = at.map(|(on, _)| on);
+        let area = side(a, b, c);
+        if area >= 0.0 {
+            return Vec::new();
+        }
+        let ends = |n: usize, most: usize| {
+            let low = a[n].min(b[n]).min(c[n]).max(0.0) as usize;
+            let high = a[n].max(b[n]).max(c[n]).max(0.0).ceil() as usize;
+            low..high.min(most)
+        };
+        ends(1, mine.height)
+            .flat_map(|y| ends(0, mine.width).map(move |x| (x, y)))
+            .filter_map(|(x, y)| {
+                let on = [x as f32 + 0.5, y as f32 + 0.5];
+                let parts = [side(b, c, on), side(c, a, on), side(a, b, on)].map(|p| p / area);
+                let inside = parts.iter().all(|&part| part >= -1e-3);
+                let near = (0..3).map(|n| parts[n] * at[n].1).sum();
+                inside.then_some((y * mine.width + x, near))
+            })
+            .collect()
+    }
+
+    /// How near to TA's camera the mesh is at each pixel.
+    fn nearness(&self, mesh: &Mesh, mine: &Mask) -> Vec<f32> {
+        let mut nearest = vec![f32::MIN; mine.drawn.len()];
+        for &face in mesh.indices.as_chunks::<3>().0 {
+            for (at, near) in self.seen(mesh, face, mine) {
+                nearest[at] = nearest[at].max(near);
+            }
+        }
+        nearest
+    }
+
+    /// For each pixel, the place on the picture that the front has at the height
+    /// at which the line of sight through the pixel comes out of the back.
+    fn mirrored(&self, mine: &Mask, through: &dyn Fn([f32; 2]) -> Through) -> Vec<[f32; 2]> {
+        let whole = mine.closed(4);
+        let nearest = whole.nearest(true);
+        let mut down = vec![0.0; mine.drawn.len()];
+        for x in 0..mine.width {
+            for [top, end] in whole.rows(x) {
+                let sights: Vec<Through> = (top..end)
+                    .map(|y| through([x as f32 + 0.5, y as f32 + 0.5]))
+                    .collect();
+                let last = sights.len() - 1;
+                for (n, &(_, back)) in sights.iter().enumerate() {
+                    // The first row below that is as low, and not the line that TA
+                    // draws round a thing.
+                    let to = (n..=last).find(|&to| sights[to].0 <= back);
+                    let to = to.unwrap_or(last) as f32;
+                    let to = to.max(n as f32 + RIM).min(last as f32);
+                    down[(top + n) * mine.width + x] = to - n as f32;
+                }
+            }
+        }
+        (0..down.len())
+            .map(|at| {
+                let [x, y] = [at % mine.width, at / mine.width].map(|at| at as f32 + 0.5);
+                [x, y + nearest[at].map_or(0.0, |to| down[to])]
+            })
+            .collect()
     }
 
     /// Closes the edge of the front, and with `both` of the back. A round side is
@@ -566,7 +816,8 @@ impl Picture<'_> {
         mesh: &mut Mesh,
         mine: &Mask,
         step: usize,
-        both: bool,
+        kind: Back,
+        behind: &dyn Fn([f32; 2]) -> [f32; 2],
         through: &dyn Fn([f32; 2]) -> Through,
     ) {
         let inner = mine.inner();
@@ -589,7 +840,14 @@ impl Picture<'_> {
                         inside[1].clamp(0.0, mine.height as f32),
                     ];
                     let (front, back) = through(here);
-                    let edge = self.place(here, (front + back) / 2.0);
+                    // The camera looks almost along a side that goes down from the
+                    // north edge, so a back with a picture of its own has all of it.
+                    let north = match kind {
+                        Back::Standing | Back::Round => (-dx / long).max(0.0),
+                        Back::None | Back::Inside | Back::Same => 0.0,
+                    };
+                    let middle = (front + back) / 2.0;
+                    let edge = self.place(here, middle + (front - middle) * north);
                     let (front, back) = through(inside);
                     [edge, self.place(inside, front), self.place(inside, back)]
                 })
@@ -603,11 +861,10 @@ impl Picture<'_> {
                 if high - low <= 2.0 * jump(step) {
                     mesh.face(&[a, d, c, b], false);
                 }
-                if both {
+                if kind.is_far_side() {
                     let from = mesh.corners.len() as u32;
                     mesh.corners.extend([a, e, f, d].map(|corner| {
-                        let [x, y] = corner.on.map(|at| at as usize);
-                        let at = y.min(mine.height - 1) * mine.width + x.min(mine.width - 1);
+                        let at = mine.at(behind(corner.on));
                         let to = inner[at].unwrap_or(at);
                         let on = [to % mine.width, to / mine.width].map(|at| at as f32 + 0.5);
                         Corner { on, ..corner }
@@ -617,97 +874,6 @@ impl Picture<'_> {
                     }
                 }
             }
-        }
-    }
-
-    /// The back of what stands on the ground, at the columns `across`: rows of
-    /// faces from the foot of each run of pixels up to the edge the camera sees.
-    fn stand(
-        &self,
-        mesh: &mut Mesh,
-        mine: &Mask,
-        across: &[f32],
-        through: &dyn Fn([f32; 2]) -> Through,
-    ) {
-        let whole = mine.closed(4);
-        let columns = || (0..whole.width).filter(|&x| whole.column(x).is_some());
-        let (Some(first), Some(last)) = (columns().next(), columns().next_back()) else {
-            return;
-        };
-        // From the first column with a pixel to the last.
-        let (left, right) = (first as f32, last as f32 + 1.0);
-        let inside = across.iter().copied().filter(|&x| x > left && x < right);
-        let lines = std::iter::once(left).chain(inside).chain([right]);
-        let inner = mine.inner();
-        // The runs of the last line: their rows, and the first of their corners.
-        let mut before: Vec<([usize; 2], u32)> = Vec::new();
-        for x in lines {
-            let column = (x as usize).clamp(first, last);
-            let mut runs = Vec::new();
-            for [top, foot] in whole.rows(column) {
-                let from = mesh.corners.len() as u32;
-                self.wall(mesh, mine, &inner, x, column, [top, foot], through);
-                for &(other, start) in &before {
-                    // Side by side.
-                    if other[0] < foot && top < other[1] {
-                        for row in 0..BACK_ROWS as u32 {
-                            let (a, b) = (start + row, from + row);
-                            mesh.turned_away([a, a + 1, b + 1]);
-                            mesh.turned_away([a, b + 1, b]);
-                        }
-                    }
-                }
-                runs.push(([top, foot], from));
-            }
-            before = runs;
-        }
-    }
-
-    /// The corners of one run's back, at `x` in the `column`, from its foot up.
-    #[allow(clippy::too_many_arguments)]
-    fn wall(
-        &self,
-        mesh: &mut Mesh,
-        mine: &Mask,
-        inner: &[Option<usize>],
-        x: f32,
-        column: usize,
-        [top, foot]: [usize; 2],
-        through: &dyn Fn([f32; 2]) -> Through,
-    ) {
-        // What the camera sees there and where that ends.
-        let steps: Vec<(f32, Through)> = (2 * top..=2 * foot)
-            .rev()
-            .map(|y| y as f32 / 2.0)
-            .map(|y| (y, through([x, y])))
-            .collect();
-        let middle = |(_, (front, back)): (f32, Through)| (front + back) / 2.0;
-        // Up to where the front's last pixels are, which is a little inside the
-        // edge, or a gap shows between the two.
-        let last = steps[steps.len() - 1];
-        let highest = middle(last).max(through([x, last.0 + 0.75]).0);
-        let lowest = middle(steps[0]).min(highest);
-        let end = steps[steps.len() - 1].0;
-        for row in 0..=BACK_ROWS {
-            let height = lowest + (highest - lowest) * row as f32 / BACK_ROWS as f32;
-            let out = steps
-                .iter()
-                .find(|(_, (_, back))| *back >= height && *back > 0.0)
-                .map_or(end, |(y, _)| *y);
-            let shown = steps
-                .iter()
-                .filter(|(y, _)| mine.get(column as i32, *y as i32))
-                .find(|(_, (front, _))| *front >= height)
-                .map_or(end, |(y, _)| *y);
-            let shown = (shown as usize).min(mine.height - 1) * mine.width + column;
-            let shown = inner[shown].unwrap_or(shown);
-            mesh.corners.push(Corner {
-                on: [
-                    (shown % mine.width) as f32 + 0.5,
-                    (shown / mine.width) as f32 + 0.5,
-                ],
-                ..self.place([x, out], height)
-            });
         }
     }
 }
@@ -733,6 +899,42 @@ fn cover(covered: &mut [bool], width: usize, [a, b, c]: [[f32; 2]; 3]) {
             }
         }
     }
+}
+
+/// For each pixel, the place on the picture that the back of a round thing shows
+/// where the line of sight through the pixel comes out.
+fn rounded(mine: &Mask) -> Vec<[f32; 2]> {
+    let ball = Ball::of(mine);
+    (0..mine.drawn.len())
+        .map(|at| {
+            let on = [at % mine.width, at / mine.width].map(|at| at as f32 + 0.5);
+            let away = [0, 1].map(|n| on[n] - ball.middle[n]);
+            let reach = ball.reach_to(away);
+            let out = away[0].hypot(away[1]) / reach;
+            if out < 0.01 {
+                return on;
+            }
+            // From the edge to its middle, as far as it is over the side.
+            let bend = (STEEP * STEEP - 1.0) / (STEEP * STEEP + 1.0);
+            let all = bend.asin() + (1.0 - bend) * STEEP.hypot(1.0);
+            let far = if out < bend {
+                out.asin() / all
+            } else {
+                1.0 - (1.0 - out.min(1.0)) * STEEP.hypot(1.0) / all
+            };
+            // As large as on the front, and on past the middle.
+            let to = ROUND_RIM - (1.0 - far) * all;
+            [0, 1].map(|n| ball.middle[n] + away[n] * to.max(-ROUND_RIM) / out)
+        })
+        .collect()
+}
+
+/// How thick a ball is `out` from its middle, both as parts of the most. Its edge
+/// is no steeper than `steep`, or the picture's last pixels would be smeared over
+/// a wide band.
+fn bulge(out: f32, steep: f32) -> f32 {
+    let round = (1.0 - out * out).max(0.0).sqrt();
+    round.min(steep * (1.0 - out).max(0.0))
 }
 
 /// How far `x` is along a quarter circle, for a rounded edge.
@@ -792,14 +994,20 @@ impl Ball {
         }
     }
 
-    /// Where the line of sight goes into it and comes out, from the height of its
-    /// middle. `round` is half its height over half the picture's.
-    fn pierced(&self, round: f32, [x, y]: [f32; 2]) -> Through {
-        let (dx, dy) = (x - self.middle[0], y - self.middle[1]);
+    /// How far the outline is from the middle, the way `dx` and `dy` go.
+    fn reach_to(&self, [dx, dy]: [f32; 2]) -> f32 {
         let turn = (dy.atan2(dx) / TAU).rem_euclid(1.0) * 48.0 - 0.5;
         let (first, part) = (turn.floor(), turn - turn.floor());
         let reach = |n: f32| self.reach[n.rem_euclid(48.0) as usize % 48];
-        let reach = reach(first) * (1.0 - part) + reach(first + 1.0) * part;
+        reach(first) * (1.0 - part) + reach(first + 1.0) * part
+    }
+
+    /// Where the line of sight goes into it and comes out, from the height of its
+    /// middle. `round` is half its height over half the picture's, and `front` and
+    /// `back` are for [`bulge`].
+    fn pierced_to(&self, round: f32, [front, back]: [f32; 2], [x, y]: [f32; 2]) -> Through {
+        let (dx, dy) = (x - self.middle[0], y - self.middle[1]);
+        let reach = self.reach_to([dx, dy]);
         let out = dx.hypot(dy) / reach;
         let up = -dy / reach.max(0.1);
         // Half the ball's height is `h`, and half its depth comes from `h` and
@@ -807,13 +1015,18 @@ impl Ball {
         let h = round * self.half;
         let deep = (1.0 - round * round / 4.0).max(0.0).sqrt();
         let middle = up.clamp(-1.0, 1.0) * round * h / 2.0;
-        let thick = deep * h * (1.0 - out * out).max(0.0).sqrt();
-        (middle + thick, middle - thick)
+        let thick = |steep: f32| deep * h * bulge(out, steep);
+        (middle + thick(front), middle - thick(back))
     }
 
-    /// The same for one with its outline's lowest edge on the ground.
+    /// The same for a whole ball.
+    fn pierced(&self, round: f32, on: [f32; 2]) -> Through {
+        self.pierced_to(round, [f32::MAX; 2], on)
+    }
+
+    /// The same for a rock with its outline's lowest edge on the ground.
     fn through(&self, round: f32, on: [f32; 2]) -> Through {
-        let (front, back) = self.pierced(round, on);
+        let (front, back) = self.pierced_to(round, [FRONT_STEEP, STEEP], on);
         let middle = round * round * self.half / 2.0;
         ((middle + front).max(0.0), (middle + back).max(0.0))
     }
@@ -1009,6 +1222,47 @@ fn walls(mask: &Mask, depths: &[f32], most: f32) -> impl Fn([f32; 2]) -> Through
     }
 }
 
+/// The number of pixels from the first to the last of each row that has any.
+fn widths(mask: &Mask) -> Vec<usize> {
+    (0..mask.height)
+        .map(|y| mask.runs(y))
+        .filter_map(|runs| Some(runs.last()?.1 - runs[0].0))
+        .collect()
+}
+
+/// Whether it goes up from something wide and flat around the anchor, as a spire
+/// of crystal does.
+fn has_skirt(mask: &Mask, anchor: [f32; 2]) -> bool {
+    let wide = widths(mask);
+    let most = |rows: &[usize]| rows.iter().copied().max().unwrap_or(0);
+    let last = (0..mask.height).rfind(|&y| !mask.runs(y).is_empty());
+    let south = last.map_or(0.0, |last| last as f32 + 1.0 - anchor[1]);
+    most(&wide) > 2 * most(&wide[..=wide.len() / 4]) && south * 5.0 > wide.len() as f32
+}
+
+/// Whether it is a broad cone that stands straight up from the anchor.
+fn is_cone(mask: &Mask, anchor: [f32; 2]) -> bool {
+    let all = widths(mask).into_iter().max().unwrap_or(0);
+    let Some(first) = mask.drawn.iter().position(|&on| on) else {
+        return false;
+    };
+    let aside = ((first % mask.width) as f32 - anchor[0]).abs();
+    aside * 8.0 < all as f32
+        && all * 2 > widths(mask).len()
+        && (has_skirt(mask, anchor) || tapers(mask))
+}
+
+/// Whether it is taller than it is wide and comes to a point, as a stalagmite does.
+fn tapers(mask: &Mask) -> bool {
+    // Without the gaps between the parts of a group.
+    let wide: Vec<usize> = (0..mask.height)
+        .map(|y| mask.runs(y).iter().map(|(from, to)| to - from).sum())
+        .filter(|&wide| wide > 0)
+        .collect();
+    let most = wide.iter().copied().max().unwrap_or(0);
+    wide.len() > most && wide[wide.len() / 10] * 2 < most
+}
+
 /// The best of `choices` for the picture's painted shadow: the one whose own
 /// shadow goes as far east. `usual` where TA painted none.
 fn by_shadow(
@@ -1137,13 +1391,12 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
                 }),
             };
             for (part, ball) in &balls {
-                picture.wrap(&mut mesh, part, Back::Standing, CELLS, &|on| {
+                picture.wrap(&mut mesh, part, Back::Round, CELLS, &|on| {
                     ball.through(round, on)
                 });
             }
         }
-        Form::Tower | Form::Block => {
-            let square = if form == Form::Block { 4 } else { 2 };
+        Form::Tower | Form::Stalagmite | Form::Block => {
             let height = match shadow {
                 Some(shadow) if form == Form::Block => {
                     let below = anchor[1] - shadow.anchor.1 as f32;
@@ -1177,27 +1430,46 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
                 if !mine.drawn.contains(&true) {
                     continue;
                 }
-                if Some(number) == main {
-                    let levels = levels(&whole, anchor, height, form == Form::Block);
-                    picture.wrap(&mut mesh, &mine, Back::Standing, CELLS, &|on| {
-                        through_levels(&levels, anchor, square, on)
+                let is_round = match form {
+                    Form::Stalagmite => tapers(&whole),
+                    Form::Tower => is_cone(&whole, anchor),
+                    _ => false,
+                };
+                if Some(number) == main && is_round {
+                    // A point has no depth, so all that shows of it is height.
+                    let height = if form == Form::Tower && has_skirt(&whole, anchor) {
+                        height
+                    } else {
+                        height.max(2.0 * (anchor[1] - edges(&whole)[1]))
+                    };
+                    let levels = levels(&whole, anchor, height, false);
+                    picture.wrap(&mut mesh, &mine, Back::Inside, CELLS, &|on| {
+                        through_levels(&levels, anchor, 2, on)
                     });
-                } else {
-                    let through = walls(&whole, &whole.depths(), height);
-                    picture.wrap(&mut mesh, &mine, Back::Standing, CELLS, &through);
+                    picture.north_half(&mut mesh, &mine, &levels);
+                    continue;
                 }
+                // TA's files give rocks as little as half the height that they show,
+                // and none is further from front to back than it is wide.
+                let [left, top, right, bottom] = edges(&whole);
+                let round = 2.0 * (bottom - top - (right - left));
+                let height = match form {
+                    Form::Tower | Form::Stalagmite => height.max(round),
+                    _ => height,
+                };
+                let solid = Upright::of(&whole, height);
+                picture.wrap(&mut mesh, &mine, Back::Standing, CELLS, &|on| {
+                    solid.through(on)
+                });
             }
         }
         Form::Vehicle => {
             let closed = mask.closed(4);
-            let at = |height: f32| levels(&closed, anchor, height, true);
             // Their files give up to twice the height their pictures have.
-            let choices: Vec<Vec<Level>> = (0..=16)
-                .map(|n| at(height * (0.25 + 0.75 * n as f32 / 16.0)))
+            let choices: Vec<Upright> = (0..=16)
+                .map(|n| Upright::of(&closed, height * (0.25 + 0.75 * n as f32 / 16.0)))
                 .collect();
-            let through = |share: f32, on: [f32; 2]| {
-                through_levels(&choices[(share * 16.0) as usize], anchor, 4, on)
-            };
+            let through = |share: f32, on: [f32; 2]| choices[(share * 16.0) as usize].through(on);
             let share = by_shadow(&picture, shadow, (0.0, 1.0), 0.5, &through);
             picture.wrap(&mut mesh, &mask, Back::Standing, CELLS, &|on| {
                 through(share, on)
@@ -1213,26 +1485,27 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             picture.wrap(&mut mesh, &mask, Back::Same, CELLS, &|[x, y]| {
                 let at = (y as usize).min(mask.height - 1) * mask.width
                     + (x as usize).min(mask.width - 1);
-                (0.5 + 9.0 * round(depths[at] / 5.0), 0.0)
+                // Round, and on the ground.
+                let thick = 4.5 * round(depths[at] / 5.0);
+                (5.0 + thick, 5.0 - thick)
             });
         }
         Form::Coral => {
-            let depths = mask.depths();
-            let [.., bottom] = edges(&mask);
-            // Round branches on a slope that rises to the north.
-            let through = |lean: f32, [x, y]: [f32; 2]| {
-                let at = (y as usize).min(mask.height - 1) * mask.width
-                    + (x as usize).min(mask.width - 1);
-                let middle = 2.0 * lean * (bottom - y).max(0.0);
-                let thick = (1.0 + lean) * 3.6 * depths[at].sqrt();
-                (middle + thick, (middle - thick).max(0.0))
-            };
-            let lean = by_shadow(&picture, shadow, (0.2, 0.6), 0.4, &through);
-            picture.wrap(&mut mesh, &mask, Back::Same, CELLS, &|on| through(lean, on));
+            // As tall as half to 1.4 times what the picture shows of it.
+            let [_, top, _, bottom] = edges(&mask);
+            let closed = mask.closed(1);
+            let choices: Vec<Upright> = (0..=16)
+                .map(|n| Upright::of(&closed, (bottom - top) * (0.5 + 0.9 * n as f32 / 16.0)))
+                .collect();
+            let through = |share: f32, on: [f32; 2]| choices[(share * 16.0) as usize].through(on);
+            let share = by_shadow(&picture, shadow, (0.0, 1.0), 0.5, &through);
+            picture.wrap(&mut mesh, &mask, Back::Standing, CELLS, &|on| {
+                through(share, on)
+            });
         }
         Form::Rails => rails(&picture, &mut mesh),
     }
-    mesh
+    mesh.trimmed()
 }
 
 /// A gas plant: a ball on a stalk. TA drew it from its camera, where a ball is a
@@ -1381,7 +1654,8 @@ mod tests {
         }
     }
 
-    const FORMS: [Form; 12] = [
+    const FORMS: [Form; 13] = [
+        Form::Stalagmite,
         Form::Tree,
         Form::Balloon,
         Form::Strands,
@@ -1409,14 +1683,15 @@ mod tests {
 
     #[test]
     fn tas_camera_sees_the_picture_and_nothing_else() {
-        for form in FORMS {
-            let frame = odd();
+        let pictures = FORMS.map(|form| (form, odd(), [30.0, 70.0]));
+        let spire = (Form::Tower, spire(), [40.0, 90.0]);
+        for (form, frame, anchor) in pictures.into_iter().chain([spire]) {
             let mesh = mesh(form, &frame, None, 60.0);
             assert!(!mesh.indices.is_empty(), "{form:?}");
             assert!(mesh.corners.iter().all(|c| c.at[1] >= 0.0), "{form:?}");
             let seen = |corner: &Corner| {
                 let [x, y, z] = corner.at;
-                [x + 30.0, 70.0 + z - y / 2.0]
+                [x + anchor[0], anchor[1] + z - y / 2.0]
             };
             // What the camera sees at each pixel: the nearest face that is turned
             // to it, by how near that is.
@@ -1526,6 +1801,69 @@ mod tests {
         assert!(low < high && low > 5.0, "{low} {high}");
         let said = tall(&mesh(Form::Boulders, &rock, None, 30.0));
         assert!((said - 30.0).abs() < 4.0, "{said}");
+    }
+
+    /// A tall cone on a wide flat foot, with its anchor under the top.
+    fn spire() -> Frame {
+        frame((80, 120), (40, 90), |x, y| {
+            let foot = ((x - 40.0) / 38.0).hypot((y - 90.0) / 28.0) < 1.0;
+            foot || (y < 90.0 && (x - 40.0).abs() < 1.0 + y / 9.0)
+        })
+    }
+
+    #[test]
+    fn a_back_shows_what_the_front_has_at_the_same_height() {
+        // A box 30 wide and 80 tall, whose roof shows as 20 rows.
+        let house = frame((30, 60), (15, 50), |_, _| true);
+        let made = mesh(Form::Block, &house, None, 80.0);
+        let north = made
+            .corners
+            .iter()
+            .map(|c| c.at[2])
+            .fold(f32::MAX, f32::min);
+        let wall = made
+            .corners
+            .iter()
+            .filter(|c| c.at[2] < north + 1.0 && (10.0..70.0).contains(&c.at[1]))
+            // Its corners are cut off.
+            .filter(|c| (11.0..19.0).contains(&c.on[0]));
+        assert!(wall.clone().next().is_some());
+        for corner in wall {
+            let front = 60.0 - corner.at[1] / 2.0;
+            assert!((corner.on[1] - front).abs() < 3.0, "{corner:?} {front}");
+        }
+    }
+
+    #[test]
+    fn a_spire_has_no_gap_in_its_back_and_looks_right_to_tas_camera() {
+        let made = mesh(Form::Tower, &spire(), None, 150.0);
+        // What a camera in the north, 40 degrees up, sees of it.
+        let (sin, cos) = 40f32.to_radians().sin_cos();
+        let mut covered = vec![false; 200 * 300];
+        for face in made.indices.as_chunks::<3>().0 {
+            let face = face.map(|n| {
+                let [x, y, z] = made.corners[n as usize].at;
+                [100.0 - x, 200.0 - z * sin - y * cos]
+            });
+            cover(&mut covered, 200, face);
+        }
+        let (mut gaps, mut seen) = (0, 0);
+        for row in covered.chunks(200).filter(|row| row.contains(&true)) {
+            let first = row.iter().position(|&on| on).unwrap_or(0);
+            let last = row.iter().rposition(|&on| on).unwrap_or(0);
+            seen += last + 1 - first;
+            gaps += row[first..=last].iter().filter(|&&on| !on).count();
+        }
+        assert!(gaps * 100 < seen, "{gaps} of {seen}");
+    }
+
+    #[test]
+    fn a_coral_with_no_height_stands_up() {
+        let coral = frame((40, 50), (20, 40), |x, y| {
+            (x - 20.0).abs() < 4.0 || (y - 20.0).abs() < 4.0
+        });
+        let made = tall(&mesh(Form::Coral, &coral, None, 0.0));
+        assert!(made > 30.0, "{made}");
     }
 
     #[test]

@@ -24,7 +24,9 @@ pub enum Form {
     Coral,
     /// Something round that narrows to its top, on a foot around the anchor.
     Tower,
-    /// The same with corners, such as a building.
+    /// The same for a rock that stands up, which can lean or have several points.
+    Stalagmite,
+    /// A tower with corners, such as a building.
     Block,
     /// A car or a truck, as tall as its painted shadow says.
     Vehicle,
@@ -65,17 +67,17 @@ pub fn form(def: &FeatureDef, picture: &Frame) -> Form {
         "shrubs" if upright => Form::Tree,
         "gasplants" => Form::Balloon,
         "kelp" => Form::Strands,
-        "shrubs" | "plants" | "anemones" | "aquacorals" | "foliage" | "craters" | "scars"
-        | "smudges" | "holes" => Form::Hug,
+        "shrubs" | "plants" | "anemones" | "foliage" | "craters" | "scars" | "smudges"
+        | "holes" => Form::Hug,
         "tracks" => Form::Rails,
         "pipes" => Form::Tubes,
         "barriers" | "ruin" => Form::Walls,
         // One with its anchor low in the picture stands up from there.
         "rocks" if def.height > 10 && picture.anchor.1 * 5 >= picture.height as i32 * 3 => {
-            Form::Tower
+            Form::Stalagmite
         }
         "rocks" => Form::Boulders,
-        "corals" => Form::Coral,
+        "corals" | "aquacorals" => Form::Coral,
         "cars" | "trucks" => Form::Vehicle,
         "buildings" | "building" if def.height > 10 => Form::Block,
         "buildings" | "building" | "spires" | "machines" | "monuments" | "nodes" => solid,

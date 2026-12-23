@@ -43,7 +43,7 @@ There is no largest map size. If either side would be more than 64 map size unit
 
 You can keep Total Annihilation's own trees, rocks and buildings, or put features from one of your installed games in their place.
 
-Recoil uses 3D models, and most of Total Annihilation's scenery is flat pictures. Coilbox makes a model from each picture in your own copy of the game. From the angle Total Annihilation's camera had, the model looks the same as the picture, pixel for pixel. From the north you see sides the picture never showed, and coilbox fills those in by stretching what the front shows.
+Recoil uses 3D models, and most of Total Annihilation's scenery is flat pictures. Coilbox makes a model from each picture in your own copy of the game. From the angle Total Annihilation's camera had, the model looks the same as the picture, pixel for pixel. From the north you see sides the picture never showed. Coilbox puts the front's picture there again, turned round and at the same size.
 
 Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so coilbox converts them as they are. All of this goes in the map, so any game shows it.
 
