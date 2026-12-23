@@ -263,7 +263,7 @@ function finite(s: string): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
-/** A number from 0 to 1, as the water opacity field allows. */
+/** A number from 0 to 1. */
 function opacity(s: string): number | undefined {
   const n = finite(s);
   return n !== undefined && n >= 0 && n <= 1 ? n : undefined;
@@ -342,7 +342,7 @@ export function toMapinfoForm(d: MapinfoDraft): MapinfoForm {
     groundAmbientColor: hexToRgb(d.groundAmbientColor),
     groundDiffuseColor: hexToRgb(d.groundDiffuseColor),
     waterSurfaceColor: hexToRgb(d.waterSurfaceColor),
-    waterSurfaceAlpha: opacity(d.waterSurfaceAlpha),
+    waterSurfaceAlpha: nonNegative(d.waterSurfaceAlpha),
     terrainHardness: finite(d.terrainHardness),
     // One slot per row. A row with a missing coordinate is null, not dropped,
     // because the slot's position is the team number the writer uses.
