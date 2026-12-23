@@ -16,7 +16,8 @@ use coilbox_ta::{
 use coilbox_tdf::Document;
 use serde::Serialize;
 
-use crate::project::{new_project_folder, write_png};
+use crate::mapinfo_write::FLAT_DETAIL;
+use crate::project::{new_project_folder, write_flat_png, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_place::{self, Point, Scenery, Spot, Weather};
 use crate::ta_water::{self, Sea, Water};
@@ -459,6 +460,7 @@ pub fn import(
         if sea.water().is_some_and(|water| water.lava) {
             write_bar_lava(folder)?;
         }
+        write_flat_detail(&folder.join("maps"))?;
         let heightmap = folder.join("heightmap.png");
         write_heightmap(&heightmap, &ground, &fitted)?;
         let cells = |file: &str, bytes: Option<&Vec<u8>>| {
@@ -546,6 +548,20 @@ fn in_new_folder<T>(
     write(&folder).inspect_err(|_| {
         let _ = std::fs::remove_dir_all(&folder);
     })
+}
+
+/// TA has no detail texture, and a map that names none gets the engine's grain.
+/// The ground shader adds `texture * 2 - 1` to the art (`SMFFragProg.glsl`), so
+/// grey 127 is within half a level of adding nothing. It is the engine's own
+/// stand-in for a detail texture it cannot read (`SMFReadMap.cpp`).
+fn write_flat_detail(maps: &Path) -> Result<(), String> {
+    write_flat_png(
+        &maps.join(FLAT_DETAIL),
+        (1, 1),
+        png::ColorType::Rgb,
+        png::BitDepth::Eight,
+        &[127; 3],
+    )
 }
 
 fn write_bar_lava(folder: &Path) -> Result<(), String> {
@@ -866,6 +882,36 @@ mod tests {
             "This map is 40 by 40. The largest map coilbox makes is 32 by 32."
         );
         assert!(!dir.join("Made").exists());
+    }
+
+    #[test]
+    fn an_imported_map_names_a_flat_detail_texture() {
+        let dir = temp_dir("detail");
+        put(&dir, "maps/flat.tnt", drained(tnt(40, |_, _| 0)));
+        let made = run(&dir, "maps/flat.tnt", Fit::Pad).unwrap();
+        // Where the project compiles to, with a stand-in for what it writes.
+        let maps = made.folder.join("maps");
+        std::fs::write(maps.join("made.smf"), b"stand-in").unwrap();
+        crate::mapinfo_write::write(&crate::mapinfo_write::WriteOpts {
+            out_dir: maps.to_string_lossy().into(),
+            out_suffix: "made".into(),
+            min_height: Some(-75.0),
+            max_height: Some(180.0),
+            info: Default::default(),
+            seed_from: None,
+            other: Vec::new(),
+        })
+        .unwrap();
+
+        let src = std::fs::read_to_string(maps.join("mapinfo.lua")).unwrap();
+        let info = SpringLua::new(&maps)
+            .unwrap()
+            .eval_expr_value(&format!("(function()\n{src}\nend)()"), "mapinfo.lua")
+            .unwrap();
+        assert_eq!(info["resources"]["detailTex"], FLAT_DETAIL);
+        let picture = image::open(maps.join(FLAT_DETAIL)).unwrap().into_rgb8();
+        assert!(picture.pixels().all(|pixel| pixel.0 == [127; 3]));
+        assert!(!maps.join("mapinfo.lua.tmp").exists());
     }
 
     #[test]
