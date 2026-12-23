@@ -17,6 +17,7 @@ const bare: TaImported = {
   maxHeight: 180,
   name: null,
   description: null,
+  planet: null,
   starts: [],
   spots: [],
   vents: [],
@@ -35,6 +36,7 @@ const light = {
   groundAmbientColor: "#d9d9d9",
   groundDiffuseColor: "#595959",
   groundShadowDensity: "0.3",
+  groundSpecularColor: "#000000",
 };
 
 describe("taMapDoc", () => {
@@ -93,6 +95,84 @@ describe("taMapinfo", () => {
       waterAbsorb: ["0", "0", "0"],
       waterDamage: "100",
     });
+  });
+
+  const skyOf = (made: Partial<TaImported>) => {
+    const info = taMapinfo({ ...bare, ...made });
+    const {
+      skyColor,
+      fogColor,
+      cloudColor,
+      cloudDensity,
+      fogStart,
+      fogEnd,
+      groundSpecularColor,
+    } = toMapinfoForm({ ...defaultMapinfoDraft, ...info });
+    // The ground must not shine on any world.
+    expect(groundSpecularColor).toEqual([0, 0, 0]);
+    return {
+      skyColor,
+      fogColor,
+      cloudColor,
+      cloudDensity,
+      fogStart,
+      fogEnd,
+    };
+  };
+  const lavaSky = {
+    skyColor: [0.29, 0.071, 0.024],
+    fogColor: [0.471, 0.204, 0.102],
+    cloudColor: [0.314, 0.251, 0.227],
+    cloudDensity: 0.6,
+    fogStart: 0.3,
+    fogEnd: undefined,
+  };
+
+  it("gives a lava world a dark red sky and smoke", () => {
+    expect(skyOf({ planet: "Lava" })).toEqual(lavaSky);
+    // A map that names no world is one by its lava.
+    expect(
+      skyOf({ water: { colour: [200, 60, 0], lava: true, damage: 100 } }),
+    ).toEqual(lavaSky);
+  });
+
+  it("gives a moon a black sky with no cloud", () => {
+    expect(skyOf({ planet: "Lunar" })).toEqual({
+      skyColor: [0, 0, 0.016],
+      fogColor: [0.047, 0.047, 0.063],
+      cloudColor: [0, 0, 0],
+      cloudDensity: 0,
+      fogStart: 0.7,
+      fogEnd: undefined,
+    });
+  });
+
+  it("goes by the world's name before its lava, which Slate has too", () => {
+    const slate = skyOf({
+      planet: "Slate",
+      water: { colour: [220, 235, 245], lava: true, damage: 100 },
+    });
+    expect(slate).toEqual({
+      skyColor: [0.263, 0.353, 0.416],
+      fogColor: [0.541, 0.608, 0.651],
+      cloudColor: [0.463, 0.51, 0.541],
+      cloudDensity: 0.55,
+      fogStart: 0.35,
+      fogEnd: undefined,
+    });
+  });
+
+  it("leaves the sky of a world it does not know to the engine", () => {
+    const none = {
+      skyColor: undefined,
+      fogColor: undefined,
+      cloudColor: undefined,
+      cloudDensity: undefined,
+      fogStart: undefined,
+      fogEnd: undefined,
+    };
+    expect(skyOf({ planet: "Cheese" })).toEqual(none);
+    expect(skyOf({})).toEqual(none);
   });
 
   it("carries the starts, weather, metal rules and void type", () => {

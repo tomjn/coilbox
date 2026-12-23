@@ -16,7 +16,8 @@ use coilbox_ta::{
 use coilbox_tdf::Document;
 use serde::Serialize;
 
-use crate::project::{in_new_folder, write_png};
+use crate::mapinfo_write::FLAT_DETAIL;
+use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_place::{self, Point, Scenery, Spot, Weather};
 use crate::ta_water::{self, Sea, Water};
@@ -111,6 +112,8 @@ pub struct Imported {
     /// From the map's `.ota`, where it has one.
     pub name: Option<String>,
     pub description: Option<String>,
+    /// The world the map is painted as, such as "Red Planet".
+    pub planet: Option<String>,
 }
 
 /// What a map's `.ota` says about it.
@@ -119,6 +122,7 @@ struct Details {
     name: Option<String>,
     description: Option<String>,
     players: Option<String>,
+    planet: Option<String>,
 }
 
 /// The map's `.ota`, where it has one that reads.
@@ -142,6 +146,7 @@ fn details(game: Game, ota: Option<&Document>) -> Details {
         // TA:K's is a line for its lobby, such as "6 X 6  4 Player  16MB".
         description: value("missiondescription").filter(|_| game == Game::TotalAnnihilation),
         players: value("numplayers"),
+        planet: value("planet"),
     }
 }
 
@@ -454,6 +459,7 @@ pub fn import(
         if sea.water().is_some_and(|water| water.lava) {
             write_bar_lava(folder)?;
         }
+        write_flat_detail(&folder.join("maps"))?;
         let heightmap = folder.join("heightmap.png");
         write_heightmap(&heightmap, &ground, &fitted)?;
         let cells = |file: &str, bytes: Option<&Vec<u8>>| {
@@ -490,6 +496,7 @@ pub fn import(
         dropped: places.dropped,
         name: details.name,
         description: details.description,
+        planet: details.planet,
     })
 }
 
@@ -517,6 +524,20 @@ pub fn scenery(
 fn fitted(width: usize, height: usize, north: usize, choice: Fit) -> Result<Fitted, String> {
     ta_fit::fit(width, height, north, choice)
         .ok_or_else(|| "This map is too small to crop. Pad it instead.".to_string())
+}
+
+/// TA has no detail texture, and a map that names none gets the engine's grain.
+/// The ground shader adds `texture * 2 - 1` to the art (`SMFFragProg.glsl`), so
+/// grey 127 is within half a level of adding nothing. It is the engine's own
+/// stand-in for a detail texture it cannot read (`SMFReadMap.cpp`).
+fn write_flat_detail(maps: &Path) -> Result<(), String> {
+    write_flat_png(
+        &maps.join(FLAT_DETAIL),
+        (1, 1),
+        png::ColorType::Rgb,
+        png::BitDepth::Eight,
+        &[127; 3],
+    )
 }
 
 fn write_bar_lava(folder: &Path) -> Result<(), String> {
@@ -836,6 +857,36 @@ mod tests {
     }
 
     #[test]
+    fn an_imported_map_names_a_flat_detail_texture() {
+        let dir = temp_dir("detail");
+        put(&dir, "maps/flat.tnt", drained(tnt(40, |_, _| 0)));
+        let made = run(&dir, "maps/flat.tnt", Fit::Pad).unwrap();
+        // Where the project compiles to, with a stand-in for what it writes.
+        let maps = made.folder.join("maps");
+        std::fs::write(maps.join("made.smf"), b"stand-in").unwrap();
+        crate::mapinfo_write::write(&crate::mapinfo_write::WriteOpts {
+            out_dir: maps.to_string_lossy().into(),
+            out_suffix: "made".into(),
+            min_height: Some(-75.0),
+            max_height: Some(180.0),
+            info: Default::default(),
+            seed_from: None,
+            other: Vec::new(),
+        })
+        .unwrap();
+
+        let src = std::fs::read_to_string(maps.join("mapinfo.lua")).unwrap();
+        let info = SpringLua::new(&maps)
+            .unwrap()
+            .eval_expr_value(&format!("(function()\n{src}\nend)()"), "mapinfo.lua")
+            .unwrap();
+        assert_eq!(info["resources"]["detailTex"], FLAT_DETAIL);
+        let picture = image::open(maps.join(FLAT_DETAIL)).unwrap().into_rgb8();
+        assert!(picture.pixels().all(|pixel| pixel.0 == [127; 3]));
+        assert!(!maps.join("mapinfo.lua.tmp").exists());
+    }
+
+    #[test]
     fn a_failed_write_leaves_no_folder() {
         let dir = temp_dir("failed");
         let failed: Result<(), String> = in_new_folder(&dir, "Made", |folder| {
@@ -933,6 +984,19 @@ mod tests {
             damage("sea", "waterdoesdamage=0;\nwaterdamage=100;"),
             (false, None)
         );
+    }
+
+    #[test]
+    fn a_map_says_which_world_it_is_painted_as() {
+        let dir = temp_dir("planet");
+        let flat = tnt(40, |_, _| 0);
+        let planet = |name, ota| with_ota(&dir, name, &flat, ota).planet;
+        assert_eq!(
+            planet("mars", "planet=Red Planet;").as_deref(),
+            Some("Red Planet")
+        );
+        assert_eq!(planet("blank", "planet=;"), None);
+        assert_eq!(planet("bare", ""), None);
     }
 
     #[test]

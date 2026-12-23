@@ -251,7 +251,7 @@ fn write_generated(
 }
 
 /// Write a PNG whose every pixel is `pixel`.
-fn write_flat_png(
+pub(crate) fn write_flat_png(
     path: &Path,
     size: (u32, u32),
     colour: png::ColorType,
