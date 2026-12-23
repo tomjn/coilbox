@@ -1062,6 +1062,11 @@ export default function CompilePage() {
           },
         }),
       );
+      // The file names the map's picture of the sky, which a new project has
+      // had no file to name until now.
+      mcReadSkybox({ path: maintexture })
+        .then((r) => setSkyboxSrc(r.dataUrl ?? null))
+        .catch(() => {});
       return true;
     } catch (e) {
       setMapinfoError(errorText(e));
