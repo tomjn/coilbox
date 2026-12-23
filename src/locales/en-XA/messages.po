@@ -883,11 +883,6 @@ msgstr ""
 msgid "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 msgstr ""
 
-#. placeholder {0}: problems.length
-#: src/mapconv/pages/components/ProblemsButton.tsx
-msgid "{0, plural, one {# problem} other {# problems}}"
-msgstr ""
-
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "{0, plural, one {# projectile} other {# projectiles}}"
@@ -34423,6 +34418,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Package format"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Package options"
 msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx

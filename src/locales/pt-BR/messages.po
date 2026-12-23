@@ -1047,11 +1047,6 @@ msgstr "{0, plural, one {# predefinição adicionada. Carregue-a em Um jogador �
 msgid "{0, plural, one {# problem in `home`} other {# problems in `home`}}"
 msgstr "{0, plural, one {# problema em `home`} other {# problemas em `home`}}"
 
-#. placeholder {0}: problems.length
-#: src/mapconv/pages/components/ProblemsButton.tsx
-msgid "{0, plural, one {# problem} other {# problems}}"
-msgstr ""
-
 #. placeholder {0}: counts.projectiles
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -41422,6 +41417,10 @@ msgstr "pacote {rapidPackage} via {rapidTag}"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Package format"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Package options"
 msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx

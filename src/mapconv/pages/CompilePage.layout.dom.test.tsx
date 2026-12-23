@@ -247,13 +247,14 @@ describe("the action bar", () => {
   it("keeps the actions on a compiled map off until there is one", async () => {
     setup();
     await compileReady();
-    for (const name of [/^Write$/, /^Package$/, /^Install$/, /Show in folder/])
+    for (const name of [/^Write$/, /^Package$/])
       expect(button(name).disabled).toBe(true);
 
     m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
     fireEvent.click(button(/^Compile$/));
     await waitFor(() => expect(button(/^Package$/).disabled).toBe(false));
     expect(button(/^Write$/).disabled).toBe(false);
+    fireEvent.click(button(/^Package options$/));
     expect(button(/Show in folder/).disabled).toBe(false);
     // Install takes the packaged archive.
     expect(button(/^Install$/).disabled).toBe(true);

@@ -50,6 +50,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ButtonGroup } from "@/components/ui/button-group";
 import {
   Popover,
   PopoverAnchor,
@@ -223,7 +224,12 @@ import {
   PlayabilityPanel,
 } from "./components/PlayabilityPanel";
 import { ProblemsButton } from "./components/ProblemsButton";
-import { PublishButton, type PublishState } from "./components/PublishButton";
+import {
+  PublishItem,
+  PublishPopover,
+  type PublishState,
+  PublishStatus,
+} from "./components/PublishButton";
 import {
   clampColumn,
   clampRow,
@@ -438,6 +444,11 @@ export default function CompilePage() {
   );
   const [outputOpen, setOutputOpen] = useState(false);
   const [writeMenuOpen, setWriteMenuOpen] = useState(false);
+  const [packageMenuOpen, setPackageMenuOpen] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
+  // Publish and the Replace prompt open over Package once its menu has shut.
+  const packageGroup = useRef<HTMLDivElement>(null);
+  const packageArrow = useRef<HTMLButtonElement>(null);
   const [toolId, setToolId] = useState(SELECT_TOOL_ID);
   // The Metal tool's selection, the amount a new spot is given, and the spots
   // the project's own layout file offers.
@@ -474,6 +485,7 @@ export default function CompilePage() {
   // Test play is changing the map's files or the installed archive.
   const testing = test.state === "running" && test.step !== "launch";
   const [publish, setPublish] = useState<PublishState>({ state: "idle" });
+  const publishStopping = useRef(false);
   // Publish is changing the map's files or the installed archive, until the
   // upload, which only reads the installed one.
   const publishing = publish.state === "running" && publish.step !== "upload";
@@ -520,7 +532,7 @@ export default function CompilePage() {
   const [packaging, setPackaging] = useState(false);
   const [packageFormat, setPackageFormat] = useSetting<PackageFormat>(
     "mapconv.packageFormat",
-    "sdz",
+    "sd7",
   );
   const [packResult, setPackResult] = useState<{
     path: string;
@@ -2311,6 +2323,12 @@ export default function CompilePage() {
         ? t`Compiled at ${formatTime(result.at, { timeStyle: "short" })}`
         : t`Not compiled yet`;
 
+  /** Focus goes back to the arrow, unless something else has taken it. */
+  function leavePackagePopover(e: Event) {
+    e.preventDefault();
+    if (document.activeElement === document.body) packageArrow.current?.focus();
+  }
+
   /** What Test play and Publish both run. */
   const stages = {
     upToDate,
@@ -3294,24 +3312,25 @@ export default function CompilePage() {
             )}
           </div>
 
-          {/* The action bar */}
-          <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-card px-3 py-2">
-            {/* A line of its own, so a long one does not move the buttons. */}
-            {testStatus && (
-              <span
-                role="status"
-                className={
-                  testFailure
-                    ? "w-full text-xs text-destructive"
-                    : "w-full text-xs text-muted-foreground"
-                }
-              >
-                {testStatus}
-              </span>
-            )}
+          {/* Lines of their own, so a long one does not move the buttons. */}
+          {testStatus && (
+            <p
+              role="status"
+              className={`shrink-0 border-t border-border bg-card px-3 py-1.5 text-xs ${
+                testFailure ? "text-destructive" : "text-muted-foreground"
+              }`}
+            >
+              {testStatus}
+            </p>
+          )}
+          <PublishStatus state={publish} stopping={publishStopping} />
+          {/* The action bar. It never wraps: the run state gives way instead. */}
+          <div className="flex shrink-0 items-center gap-1 border-t border-border bg-card px-3 py-2 @lg:gap-2">
             <Button
               variant="ghost"
               size="sm"
+              className="min-w-18 shrink"
+              title={runState}
               onClick={() => setOutputOpen((o) => !o)}
               aria-expanded={outputOpen}
               aria-controls="compile-output"
@@ -3323,14 +3342,14 @@ export default function CompilePage() {
               ) : result ? (
                 <CheckCircle2 className="text-emerald-600 dark:text-emerald-400" />
               ) : null}
-              {runState}
+              <span className="truncate">{runState}</span>
               {outputOpen ? <ChevronDown /> : <ChevronUp />}
             </Button>
             <ProblemsButton problems={problems} onShow={showProblem} />
             <span className="mr-auto" />
             {make.preview && (
               <>
-                <span className="text-xs text-muted-foreground">
+                <span className="min-w-0 truncate text-xs text-muted-foreground">
                   <Trans>Symmetry preview</Trans>
                 </span>
                 <Button size="sm" onClick={() => void keepMirrored()}>
@@ -3347,30 +3366,35 @@ export default function CompilePage() {
               </>
             )}
             {/* A preview takes the place of what builds the map, which would
-                build it unmirrored, so the bar stays one row (issue #6197).
-                Hidden, not removed, so each keeps what it was told. */}
-            <div
-              className="contents"
-              hidden={
-                !!make.preview &&
-                test.state !== "running" &&
-                publish.state !== "running"
-              }
-            >
-              {running ? (
+                build it unmirrored, so the bar stays one row (issue #6197). */}
+            {running ? (
+              <BarTip tip={t`Cancel`}>
                 <Button size="sm" variant="outline" onClick={cancel}>
-                  <Square /> <Trans>Cancel</Trans>
+                  <Square />{" "}
+                  <BarLabel keep>
+                    <Trans>Cancel</Trans>
+                  </BarLabel>
                 </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  variant={result ? "outline" : "default"}
-                  onClick={run}
-                  disabled={!canRun || make.busy === "write"}
-                >
-                  <Play className="fill-current" /> <Trans>Compile</Trans>
-                </Button>
-              )}
+              </BarTip>
+            ) : (
+              !make.preview && (
+                <BarTip tip={t`Compile`}>
+                  <Button
+                    size="sm"
+                    variant={result ? "outline" : "default"}
+                    onClick={run}
+                    disabled={!canRun || make.busy === "write"}
+                  >
+                    <Play className="fill-current" />{" "}
+                    <BarLabel keep>
+                      <Trans>Compile</Trans>
+                    </BarLabel>
+                  </Button>
+                </BarTip>
+              )
+            )}
+            {/* Hidden, not removed, so each keeps what it was told. */}
+            <div className="contents" hidden={!!make.preview}>
               <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
                 <BarTip tip={t`Write`}>
                   <PopoverTrigger asChild>
@@ -3499,65 +3523,147 @@ export default function CompilePage() {
                   )}
                 </PopoverContent>
               </Popover>
-              <BarTip
-                tip={
-                  releaseBlocked
-                    ? t`Fix the errors in the problems list to package the map.`
-                    : t`Package`
-                }
-              >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={packageMap}
-                  disabled={
-                    !result ||
-                    releaseBlocked ||
-                    testing ||
-                    publishing ||
-                    packaging ||
-                    writingMapinfo ||
-                    writingSky ||
-                    writingSplats ||
-                    writingPlacer ||
-                    writingBoxes ||
-                    writingOptions ||
-                    writingLayout ||
-                    installing
+            </div>
+            {/* Kept while Test play or Publish runs, since what they ask opens
+                over it. */}
+            <div
+              className="contents"
+              hidden={
+                !!make.preview &&
+                test.state !== "running" &&
+                publish.state !== "running"
+              }
+            >
+              <ButtonGroup ref={packageGroup}>
+                <BarTip
+                  tip={
+                    releaseBlocked
+                      ? t`Fix the errors in the problems list to package the map.`
+                      : t`Package`
                   }
                 >
-                  {packaging ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Package />
-                  )}{" "}
-                  <BarLabel>
-                    <Trans>Package</Trans>
-                  </BarLabel>
-                </Button>
-              </BarTip>
-              <OptionSelect
-                size="sm"
-                className="w-20"
-                ariaLabel={t`Package format`}
-                value={packageFormat}
-                onValueChange={(next) => {
-                  // The archive packaged before is the other kind.
-                  clearPackage();
-                  setPackageFormat(next as PackageFormat);
-                }}
-                disabled={testing || publishing || packaging || installing}
-                options={[
-                  { value: "sdz", label: ".sdz" },
-                  { value: "sd7", label: ".sd7" },
-                ]}
-              />
-              <PublishButton
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-r-none"
+                    onClick={packageMap}
+                    disabled={
+                      !result ||
+                      releaseBlocked ||
+                      testing ||
+                      publishing ||
+                      packaging ||
+                      writingMapinfo ||
+                      writingSky ||
+                      writingSplats ||
+                      writingPlacer ||
+                      writingBoxes ||
+                      writingOptions ||
+                      writingLayout ||
+                      installing
+                    }
+                  >
+                    {packaging || installing || uploading ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <Package />
+                    )}{" "}
+                    <BarLabel>
+                      <Trans>Package</Trans>
+                    </BarLabel>
+                  </Button>
+                </BarTip>
+                <Popover
+                  open={packageMenuOpen}
+                  onOpenChange={setPackageMenuOpen}
+                >
+                  <PopoverTrigger asChild ref={packageArrow}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={t`Package options`}
+                    >
+                      <ChevronUp />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    side="top"
+                    align="end"
+                    className="flex w-56 flex-col gap-1 p-1"
+                    onCloseAutoFocus={leavePackagePopover}
+                  >
+                    <Field label={t`Package format`} className="p-2">
+                      <OptionSelect
+                        size="sm"
+                        value={packageFormat}
+                        onValueChange={(next) => {
+                          // The archive packaged before is the other kind.
+                          clearPackage();
+                          setPackageFormat(next as PackageFormat);
+                        }}
+                        disabled={
+                          testing || publishing || packaging || installing
+                        }
+                        options={[
+                          { value: "sd7", label: ".sd7" },
+                          { value: "sdz", label: ".sdz" },
+                        ]}
+                      />
+                    </Field>
+                    <PublishItem
+                      ready={canRun}
+                      compiled={result !== null}
+                      blocked={releaseBlocked}
+                      busy={uploading}
+                      onOpen={() => {
+                        setPackageMenuOpen(false);
+                        setPublishOpen(true);
+                      }}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start"
+                      onClick={() => {
+                        setPackageMenuOpen(false);
+                        void installMap(false);
+                      }}
+                      disabled={
+                        !packResult ||
+                        installing ||
+                        testing ||
+                        uploading ||
+                        !mapsRoot.path
+                      }
+                    >
+                      <PackageCheck /> <Trans>Install</Trans>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start"
+                      disabled={!result}
+                      onClick={() => {
+                        setPackageMenuOpen(false);
+                        if (result)
+                          mcOpenPath({ path: result.outDir }).catch(() => {});
+                      }}
+                    >
+                      <FolderOpen /> <Trans>Show in folder</Trans>
+                    </Button>
+                  </PopoverContent>
+                </Popover>
+              </ButtonGroup>
+              <PublishPopover
+                open={publishOpen}
+                onOpenChange={setPublishOpen}
+                anchor={packageGroup}
+                onCloseAutoFocus={leavePackagePopover}
+                stopping={publishStopping}
                 stages={stages}
                 state={publish}
                 onState={setPublish}
                 ready={canRun}
-                compiled={result !== null}
                 blocked={releaseBlocked}
                 map={{
                   name: mapinfo.name,
@@ -3578,36 +3684,13 @@ export default function CompilePage() {
                   if (!o) answerReplace(false);
                 }}
               >
-                <BarTip tip={t`Install`}>
-                  <PopoverAnchor asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => void installMap(false)}
-                      disabled={
-                        !packResult ||
-                        installing ||
-                        testing ||
-                        uploading ||
-                        !mapsRoot.path
-                      }
-                    >
-                      {installing ? (
-                        <Loader2 className="animate-spin" />
-                      ) : (
-                        <PackageCheck />
-                      )}{" "}
-                      <BarLabel>
-                        <Trans>Install</Trans>
-                      </BarLabel>
-                    </Button>
-                  </PopoverAnchor>
-                </BarTip>
+                <PopoverAnchor virtualRef={packageGroup} />
                 {packResult && result && (
                   <PopoverContent
                     align="start"
                     side="top"
                     className="flex w-80 flex-col gap-3"
+                    onCloseAutoFocus={leavePackagePopover}
                   >
                     <div className="flex flex-col gap-1">
                       <h3 className="break-words text-sm font-medium">
@@ -3648,22 +3731,8 @@ export default function CompilePage() {
                   </PopoverContent>
                 )}
               </Popover>
-              <BarTip tip={t`Show in folder`}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!result}
-                  onClick={() => {
-                    if (result)
-                      mcOpenPath({ path: result.outDir }).catch(() => {});
-                  }}
-                >
-                  <FolderOpen />{" "}
-                  <BarLabel>
-                    <Trans>Show in folder</Trans>
-                  </BarLabel>
-                </Button>
-              </BarTip>
+            </div>
+            <div className="contents" hidden={!!make.preview}>
               <TestPlayButton
                 stages={stages}
                 state={test}
