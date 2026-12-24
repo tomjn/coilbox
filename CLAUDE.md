@@ -126,4 +126,8 @@ On this machine mbx manages the build folders. `cargo` on PATH is the mbx shim, 
 
 To free disk, run `mbx gc`. Preview it with `mbx gc --dry-run`. It removes the least recently used incremental state and build folders first and keeps anything a running build holds. Do not delete anything under `target/` by hand, and do not run `cargo clean` or `scripts/sweep-target.pl`, which throw away builds mbx is tracking.
 
+mbx keeps 10% of the disk free by default, which is about 45 GiB here. Below that it deletes build folders as soon as no build is using them, as often as every five minutes, so nearly every build compiles all its dependencies again. Check `df -h ~` before a full Rust build or a new worktree that will build Rust. If less than that is free, tell the user, because `mbx gc` cannot fix it: it only deletes more build folders. Each checkout that builds the whole workspace needs over 20 GB of its own.
+
+If cargo prints `RUSTC_WRAPPER is already set to sccache; deferring to it, so this build is not cached`, mbx is sharing no compiled work between checkouts. Tell the user rather than changing their shell setup.
+
 mbx also runs `mbx gc --automatic` when the disk runs low, and it can delete a whole build folder while you work. A build that fails on missing files may be that, so check `pgrep -f "mbx gc"` before blaming the code.
