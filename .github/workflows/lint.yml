@@ -11,6 +11,12 @@ on:
   push:
     branches: [main]
 
+# A new push to a pull request stops the run for the commit it replaces. Each
+# commit on main has a group of its own, so no run there is ever cancelled.
+concurrency:
+  group: lint-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Every job sets timeout-minutes. GitHub's default is six hours, and a runner
 # that wedges on an apt install holds the pull request's checks pending for all
 # of it. These limits are several times the observed run times, so a healthy but
@@ -20,10 +26,15 @@ jobs:
   # Which jobs a pull request's files can affect (scripts/ci-changes.sh). A
   # pull request is checked out as a merge commit whose first parent is the
   # base branch, so diffing the two lists the pull request's changes. A push to
-  # main runs every job, which also keeps main's caches saved.
+  # main that adds one commit, a merge or a squash, is diffed the same way. Any
+  # other push runs every job, because its first parent is not what main was.
+  # Skipping Rust on main leaves its caches alone. Their keys follow Cargo.lock
+  # and the toolchain, and a change to Cargo.lock runs the Rust jobs.
   #
   # The macOS jobs are the ones worth skipping: macOS runners can queue past
-  # their limit when GitHub is short of them (#5577). So map-fixtures runs only
+  # their limit when GitHub is short of them (#5577). It is the arm64 ones that
+  # run short, so these jobs use an Intel Mac, and an arm64 Linux runner covers
+  # the processor that Apple silicon shares with it. map-fixtures also runs only
   # when vitest finds a golden test the change reaches through its imports.
   changes:
     runs-on: ubuntu-22.04
@@ -38,8 +49,10 @@ jobs:
         with:
           fetch-depth: 2
       - id: filter
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then
+          if [ "${{ github.event_name }}" = pull_request ] || [ "$(git rev-parse HEAD^1)" = "$BEFORE" ]; then
             git diff --name-only HEAD^1 HEAD | scripts/ci-changes.sh | tee -a "$GITHUB_OUTPUT"
           else
             printf 'rust=true\nlua=true\ncompat=true\ngolden=true\n' | tee -a "$GITHUB_OUTPUT"
@@ -152,7 +165,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-26-intel, ubuntu-22.04-arm, windows-latest]
     steps:
       - uses: actions/checkout@v7
       # Exact semver keeps setup-bun off api.github.com (see release.yml).
@@ -244,11 +257,30 @@ jobs:
   # Clippy compiles the #[cfg(test)] modules but never runs them, so a wrong
   # Rust test would otherwise pass forever. The setup steps match rust-lint's,
   # and the comments there explain them.
+  #
+  # Two runners share the crates. `libraries` has every crate named coilbox-*
+  # and the map converter, whose tests take longest, and builds neither the app
+  # crate nor the sidecars. `app` is the whole workspace without those, so a new
+  # crate is always tested by one of them.
   rust-test:
+    name: rust-test (${{ matrix.part }})
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: libraries
+            crates: -p 'coilbox-*' -p tauri-plugin-coilbox-mapconv
+          - part: app
+            crates: --workspace --exclude 'coilbox-*' --exclude tauri-plugin-coilbox-mapconv
+    # A panic names its file and line without debug info, and nobody attaches a
+    # debugger here. Leaving it out makes the build and the cache smaller.
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -258,16 +290,19 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
       - uses: Swatinem/rust-cache@v2
         with:
-          key: profile-dev
+          key: profile-dev-${{ matrix.part }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
       - name: Placeholder mapconv resource dir
+        if: matrix.part == 'app'
         run: mkdir -p src-tauri/mapconv
       - name: Placeholder pr-downloader resource dir
+        if: matrix.part == 'app'
         run: mkdir -p src-tauri/prdownloader
       - name: Build unitsync worker and relay agent sidecars
+        if: matrix.part == 'app'
         run: bash scripts/build-sidecars.sh --profile dev coilbox-unitsync-worker coilbox-relay-agent
       # nextest runs every test binary at once, where `cargo test` runs them
       # one after another. It does not run doctests, and CI skips them on
@@ -275,7 +310,7 @@ jobs:
       # rebuilding every crate to find that out. Locally, `cargo test
       # --workspace` still runs any doctest that gets added.
       - name: Cargo nextest
-        run: cargo nextest run --workspace
+        run: cargo nextest run ${{ matrix.crates }}
 
   # The message for a missing WebView2 runtime is Win32 code that only compiles
   # on Windows, and none of the jobs above build the app there, so a compile
@@ -328,7 +363,7 @@ jobs:
   # Multiplayer on a compat mutator rests on every player writing the same
   # files (issue #4563). This builds the checked-in fixture game into a mutator
   # twice, from every manifest, compares the two builds file by file, and
-  # uploads a SHA-256 per file. compat-builds-match then compares the three
+  # uploads a SHA-256 per file. compat-builds-match then compares the four
   # lists, which catches an encoder or line ending difference between systems.
   #
   # It is a job of its own so a flaky platform shows as its own red check.
@@ -345,7 +380,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-latest, windows-latest]
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-26-intel, windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -368,7 +403,7 @@ jobs:
           path: ${{ runner.temp }}/compat-hashes.txt
           if-no-files-found: error
 
-  # Fails when the three lists differ, and names the lines that do.
+  # Fails when the four lists differ, and names the lines that do.
   compat-builds-match:
     needs: compat-identical-builds
     runs-on: ubuntu-22.04
@@ -380,10 +415,10 @@ jobs:
       - name: The lists match
         run: |
           set -eu
-          test "$(ls -d compat-hashes-* | wc -l)" -eq 3
+          test "$(ls -d compat-hashes-* | wc -l)" -eq 4
           test -s compat-hashes-ubuntu-22.04/compat-hashes.txt
           status=0
-          for os in macos-latest windows-latest; do
+          for os in ubuntu-22.04-arm macos-26-intel windows-latest; do
             diff -u compat-hashes-ubuntu-22.04/compat-hashes.txt "compat-hashes-$os/compat-hashes.txt" || status=1
           done
           exit "$status"
