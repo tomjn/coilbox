@@ -5,22 +5,34 @@
 //! The first faces south and has the picture as TA shows it. A card that ran from
 //! north to south would show a camera in the south its edge: a thin pale line down
 //! the middle of a crown, or a spike above it (#6575, #6586). So the two for the east
-//! and the west are turned, with their backs to the south. The one for the north is
-//! bent in the middle, so that its edge does not show from the east or the west.
+//! and the west are turned, with their backs to the south.
+//!
+//! The one for the south would show its own edge to the east and the west. TA's camera
+//! sees the same picture wherever on its line of sight a pixel is, so this card is
+//! made of upright strips, each with its outer end nearer to that camera. They turn
+//! their backs to a camera in the east or the west. The card for the north is bent in
+//! the middle to do the same.
 
 use super::{Corner, Mask, Mesh, Picture};
 
-/// How far the cards for the east and the west are turned, in degrees. A camera less
-/// far round than this from the south sees neither.
-const TURN: f32 = 35.0;
+/// How far the cards for the east and the west are turned, in degrees. A camera up to
+/// 40 degrees round from the south sees neither, as [`LEVEL`] tilts them a little.
+const TURN: f32 = 45.0;
 
 /// Turned, a card would seem to slope to a camera in the east that looks down on it.
 /// So it is this much higher for each elmo nearer to there.
-const LEVEL: f32 = 0.4;
+const LEVEL: f32 = 0.8;
 
 /// How far to the south each half of the card for the north goes, for each elmo out
 /// from the middle.
 const BEND: f32 = 0.36;
+
+/// How wide the strips of the card for the south are, how far each goes on behind the
+/// one further in so that no gap shows between them, and how much nearer it gets for
+/// each pixel out. All are in pixels of the picture.
+const STRIP: usize = 3;
+const BEHIND: usize = 4;
+const NEARER: f32 = 0.3;
 
 /// How far from the trunk the cards can cross, as a part of the width of the
 /// picture, and how many pixels taller a column has to be for each pixel that it
@@ -46,7 +58,28 @@ pub(super) fn cards(
     stand: &dyn Fn(f32) -> [f32; 2],
 ) {
     let crossing = middle - picture.anchor[0];
-    mesh.cut(mine, false, &|on| picture.place(on, stand(on[1])[0]));
+    let part = |of: &dyn Fn(usize) -> bool| Mask {
+        drawn: (0..mine.drawn.len())
+            .map(|at| mine.drawn[at] && of(at % mine.width))
+            .collect(),
+        ..*mine
+    };
+    let [left, _, right, _] = mine.edges().map(|at| at as usize);
+    let centre = (middle.round().max(0.0) as usize).clamp(left, right);
+    let west = (left..centre).rev().step_by(STRIP).map(|last| {
+        let inner = (last + 1 + BEHIND).min(centre);
+        ((last + 1).saturating_sub(STRIP)..inner, inner)
+    });
+    let east = (centre..right).step_by(STRIP).map(|first| {
+        let inner = first.saturating_sub(BEHIND).max(centre);
+        (inner..first + STRIP, inner)
+    });
+    for (strip, inner) in west.chain(east) {
+        mesh.cut(&part(&|x| strip.contains(&x)), false, &|on| {
+            let nearer = NEARER * (on[0] - inner as f32).abs();
+            picture.place(on, stand(on[1])[0] + 2.0 * nearer)
+        });
+    }
     for east in [1.0, -1.0] {
         mesh.cut(mine, false, &|on| {
             let ([up, south], [x, z]) = (stand(on[1]), turned(east, east * (middle - on[0])));
@@ -57,19 +90,13 @@ pub(super) fn cards(
         });
     }
     for west in [true, false] {
-        let half = Mask {
-            drawn: (0..mine.drawn.len())
-                .map(|at| mine.drawn[at] && (mine.middle(at)[0] < middle) == west)
-                .collect(),
-            ..*mine
-        };
-        mesh.cut(&half, true, &|on| {
+        mesh.cut(&part(&|x| (x < centre) == west), true, &|on| {
             let [up, south] = stand(on[1]);
             Corner {
                 at: [
                     on[0] - picture.anchor[0],
                     up,
-                    south + BEND * (on[0] - middle).abs(),
+                    south + BEND * (on[0] - centre as f32).abs(),
                 ],
                 on,
             }

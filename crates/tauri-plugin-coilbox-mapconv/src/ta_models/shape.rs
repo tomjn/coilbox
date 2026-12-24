@@ -13,6 +13,7 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 use coilbox_ta::Frame;
 
 use super::form::Form;
+use crate::ta_water::DEEPEST;
 
 mod cast;
 mod crossed;
@@ -77,6 +78,9 @@ const RAIL_DEPTH: f32 = 8.0;
 const TREE: f32 = 0.7;
 const TREE_LEANS: std::ops::RangeInclusive<u8> = 10..=17;
 const TREE_ALIKE: f32 = 0.2;
+
+/// The most that kelp is tall, so that it stays under water where the sea is deepest.
+const KELP: f32 = 0.9 * DEEPEST as f32;
 
 /// How tall a barrier or a vehicle can be, as a part of the narrow side of its
 /// picture. The picture of one that runs north to south does not say how much of
@@ -1522,7 +1526,10 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             let (parts, count) = mask.parts(1);
             for number in 0..count {
                 let strand = of(&parts, number);
-                let stand = leaning(&picture, strand.edges()[3], 1.0);
+                let [_, top, _, foot] = strand.edges();
+                // One that is too tall leans, and shows TA's camera the same.
+                let lean = (KELP / (2.0 * (foot - top))).min(1.0);
+                let stand = leaning(&picture, foot, lean);
                 cards(&picture, &mut mesh, &strand, centre(&strand), &stand);
             }
         }
@@ -2292,7 +2299,7 @@ mod tests {
             .collect()
     }
 
-    /// The height of what TA's camera sees.
+    /// The height of what TA's camera sees. The strips of a card make it up to 5 more.
     pub(super) fn front(mesh: &Mesh) -> f32 {
         let faces = facing(mesh, [0.0, TAS_CAMERA]);
         faces.iter().flatten().map(|c| c.at[1]).fold(0.0, f32::max)
@@ -2302,17 +2309,38 @@ mod tests {
     fn a_camera_in_the_south_sees_only_the_first_card_of_a_tree() {
         let tree = crown();
         let made = mesh(Form::Tree, &tree, None, 0.0);
-        for turn in [-34.0, -15.0, 0.0, 15.0, 34.0] {
+        for turn in [-40.0, -15.0, 0.0, 15.0, 40.0] {
             for down in [15.0, 35.0, 55.0, TAS_CAMERA, 80.0] {
                 let seen = facing(&made, [turn, down]);
                 assert!(!seen.is_empty());
-                for corner in seen.iter().flatten() {
-                    // As TA's camera has it.
-                    let [x, y, z] = corner.at;
-                    let on = [x + 45.0, z - y / 2.0 + 88.0];
-                    let off = (on[0] - corner.on[0]).hypot(on[1] - corner.on[1]);
-                    assert!(off < 0.01, "{turn} {down}: {corner:?}");
-                }
+                let first = seen.iter().all(is_first);
+                assert!(first, "{turn} {down}");
+            }
+        }
+    }
+
+    /// Whether a face of [`crown`] is on the card for the south, which has each pixel
+    /// where TA's camera has it.
+    fn is_first(face: &[Corner; 3]) -> bool {
+        face.iter().all(|corner| {
+            let [x, y, z] = corner.at;
+            let on = [x + 45.0, z - y / 2.0 + 88.0];
+            (on[0] - corner.on[0]).hypot(on[1] - corner.on[1]) < 0.01
+        })
+    }
+
+    /// It would be a thin blade across the crown (#6586).
+    #[test]
+    fn a_camera_in_the_east_does_not_see_the_first_card_of_a_tree_edge_on() {
+        let made = mesh(Form::Tree, &crown(), None, 0.0);
+        for down in [15.0, 30.0, 45.0] {
+            for (turn, side) in [(80.0, 1.0), (90.0, 1.0), (100.0, 1.0), (-90.0, -1.0)] {
+                let seen = facing(&made, [turn, down]);
+                assert!(!seen.is_empty());
+                // The far half is behind the card for the east.
+                let near = |face: &[Corner; 3]| face.iter().any(|c| side * c.at[0] > 36.0);
+                let blade = seen.iter().any(|face| is_first(face) && near(face));
+                assert!(!blade, "{turn} {down}");
             }
         }
     }
@@ -2395,13 +2423,13 @@ mod tests {
         let lean = |shadow: Option<&Frame>| front(&mesh(Form::Tree, &tree, shadow, 0.0)) / 114.0;
         let straight = lean(Some(&shadow(1.0)));
         // As straight as any can be.
-        assert!((straight - 0.85).abs() < 0.01, "{straight}");
+        assert!((straight - 0.85).abs() < 0.04, "{straight}");
         let bent = lean(Some(&shadow(0.6)));
-        assert!((bent - 0.6).abs() < 0.11, "{bent}");
-        assert!((lean(None) - TREE).abs() < 0.01);
+        assert!((bent - 0.6).abs() < 0.13, "{bent}");
+        assert!((lean(None) - TREE).abs() < 0.04);
         // Nothing like the tree's own.
         let other = frame((8, 8), (60, 4), |_, _| true);
-        assert!((lean(Some(&other)) - TREE).abs() < 0.01);
+        assert!((lean(Some(&other)) - TREE).abs() < 0.04);
     }
 
     #[test]
@@ -2424,6 +2452,14 @@ mod tests {
         let between = |c: &Corner| (4.0..19.0).contains(&c.on[0]);
         assert!(!made.corners.iter().any(between));
         // Twice the pixels it shows, as it stands straight up.
-        assert_eq!(front(&made), 20.0);
+        assert!((20.0..25.0).contains(&front(&made)));
+        // A tall one leans, or it would stick out of the water.
+        let tall = mesh(
+            Form::Strands,
+            &frame((3, 50), (1, 45), |_, _| true),
+            None,
+            250.0,
+        );
+        assert!(super::tests::tall(&tall) < f32::from(DEEPEST), "{tall:?}");
     }
 }

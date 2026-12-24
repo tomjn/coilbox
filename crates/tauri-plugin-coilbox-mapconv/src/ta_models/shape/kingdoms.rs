@@ -490,7 +490,7 @@ mod tests {
         for height in [60.0, 100.0] {
             let made = mesh(Form::Slim, &pole, None, height);
             let tall = front(&made);
-            assert!((tall - height).abs() < 0.01, "{tall}");
+            assert!((0.0..5.0).contains(&(tall - height)), "{tall}");
         }
     }
 }
