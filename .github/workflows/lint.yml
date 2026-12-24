@@ -180,6 +180,29 @@ jobs:
       - name: Map generator fixtures
         run: bun run test Golden.test --testTimeout=60000
 
+  # Throwaway branch only. The action's download steps with a 1 second limit, so
+  # the default mirror always loses and the fallback always runs.
+  apt-fallback:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      PACKAGES: libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
+    steps:
+      - run: |
+          read -ra packages <<< "$PACKAGES"
+          download() {
+            sudo "$@" apt-get update &&
+              sudo "$@" apt-get install -y --download-only "${packages[@]}"
+          }
+          if ! download timeout 1; then
+            echo "::warning::The default apt mirror failed or was too slow, so it is being skipped."
+            sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+            download
+          fi
+          mkdir -p ~/apt-packages
+          cp /var/cache/apt/archives/*.deb ~/apt-packages/
+          sudo apt-get install -y --no-download "${packages[@]}"
+
   # The mission runtime and the blueprint widget are Lua the engine runs, so
   # neither the frontend nor the Rust job compiles them and a break would
   # otherwise reach a game. The suites need luajit and nothing else. The engine harness
