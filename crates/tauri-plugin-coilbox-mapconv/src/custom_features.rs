@@ -77,10 +77,6 @@ pub(crate) const BY_GAME: &str = "ta_model";
 pub(crate) const SOLID: &str = "solid";
 pub(crate) const CARD: &str = "card";
 
-/// The custom key that has Beyond All Reason read the glow, the metal and the roughness
-/// of a feature from its second texture, and not use its own for all.
-pub(crate) const BAR_READS_MASK: &str = "cuspbr";
-
 /// The file of the map that chooses as a match loads.
 pub(crate) const CHOICE: &str = "mapconfig/coilbox_ta_models.lua";
 
@@ -679,15 +675,12 @@ fn quoted(text: &str) -> String {
 }
 
 pub(crate) fn lua_file(r: &Request, object: &str, keys: &Keys) -> String {
-    let object = match keys.custom.get(BY_GAME).map(String::as_str) {
-        Some(kind @ (SOLID | CARD)) => {
-            format!(
-                "VFS.Include({}).{kind} .. {}",
-                quoted(CHOICE),
-                quoted(object)
-            )
-        }
-        _ => quoted(object),
+    let choice = format!("VFS.Include({})", quoted(CHOICE));
+    let by_game = keys.custom.get(BY_GAME).map(String::as_str);
+    let by_game = by_game.filter(|kind| [SOLID, CARD].contains(kind));
+    let object = match by_game {
+        Some(kind) => format!("{choice}.{kind} .. {}", quoted(object)),
+        None => quoted(object),
     };
     let mut more: String = [
         (keys.upright, "\tupright = true,\n"),
@@ -712,11 +705,15 @@ pub(crate) fn lua_file(r: &Request, object: &str, keys: &Keys) -> String {
         );
     }
     if !keys.custom.is_empty() {
-        let custom: String = keys
+        let mut custom: String = keys
             .custom
             .iter()
             .map(|(key, value)| format!("\t\t[{}] = {},\n", quoted(key), quoted(value)))
             .collect();
+        if by_game.is_some() {
+            // Only for a game whose shader is to light it by its second texture.
+            custom += &format!("\t\tcuspbr = {choice}.cuspbr,\n");
+        }
         more += &format!("\tcustomParams = {{\n{custom}\t}},\n");
     }
     format!(
@@ -951,7 +948,6 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
     if !r.model.is_empty() {
         // The author's own model is the same in every game.
         keys.custom.remove(BY_GAME);
-        keys.custom.remove(BAR_READS_MASK);
     }
     writes.push(Write {
         target: lua_target.unwrap_or_else(|| features.join(&lua_name)),

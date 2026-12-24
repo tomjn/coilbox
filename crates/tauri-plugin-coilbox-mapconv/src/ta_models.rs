@@ -14,9 +14,7 @@ use coilbox_ta::{Files, Frame, Gaf, Game, Map, Palette};
 use coilbox_tdf::Node;
 use image::{Rgba, RgbaImage};
 
-use crate::custom_features::{
-    lua_file, Keys, Request, BAR_READS_MASK, BY_GAME, CARD, CHOICE, SOLID,
-};
+use crate::custom_features::{lua_file, Keys, Request, BY_GAME, CARD, CHOICE, SOLID};
 use crate::features::MAX_NAME_BYTES;
 use crate::placer;
 use crate::ta_catalogue::{colours, describe};
@@ -904,7 +902,6 @@ fn definition(
     }
     if let Some(kind) = look.by_game {
         custom.insert(BY_GAME.to_string(), kind.to_string());
-        custom.insert(BAR_READS_MASK.to_string(), "yes".to_string());
         brings.choice = true;
     }
     brings.floating |= def.floats;
@@ -1344,11 +1341,7 @@ mod tests {
         assert_eq!(oak.keys.dead, "ta_smudge");
         // What the game has no picture of is nothing to turn into.
         // Beyond All Reason's own trees have a key that would tint it.
-        let custom = [
-            ("ta_burnt", "ta_oakdead"),
-            (BY_GAME, CARD),
-            (BAR_READS_MASK, "yes"),
-        ];
+        let custom = [("ta_burnt", "ta_oakdead"), (BY_GAME, CARD)];
         let custom = custom.map(|(key, value)| (key.to_string(), value.to_string()));
         assert_eq!(oak.keys.custom, BTreeMap::from(custom));
         assert!(smudge.keys.custom.is_empty());
@@ -1390,8 +1383,9 @@ mod tests {
         }
     }
 
-    /// The model that the game with only the gadget `text` in `file` gets.
-    fn model_in_a_game(folder: &Path, name: &str, file: &str, text: &str) -> String {
+    /// The model that the game with only the gadget `text` in `file` gets, and whether it
+    /// is told to light it by its second texture.
+    fn in_a_game(folder: &Path, name: &str, file: &str, text: &str) -> (String, bool) {
         let gadgets = folder.join("luarules/gadgets");
         std::fs::create_dir_all(&gadgets).unwrap();
         std::fs::write(gadgets.join(file), text).unwrap();
@@ -1401,7 +1395,7 @@ mod tests {
         let one = found.into_iter().find(|one| one.name == name).unwrap();
         let object = one.object.unwrap();
         assert!(folder.join("objects3d").join(&object).is_file(), "{object}");
-        object
+        (object, one.keys.custom.contains_key("cuspbr"))
     }
 
     #[test]
@@ -1419,7 +1413,7 @@ mod tests {
             ("a.lua", String::new(), "ta_plain/", ""),
             (
                 "cus_gl4.lua",
-                "or (featureDef.customParams and featureDef.customParams.cuspbr)".to_string(),
+                "include/cus_gl4_editor_features.lua".to_string(),
                 "ta_bar/",
                 "ta_bar/",
             ),
@@ -1431,9 +1425,12 @@ mod tests {
                 "",
             ),
         ] {
-            let model = |name| model_in_a_game(&made.folder, name, file, &text);
-            assert_eq!(model("ta_oak"), format!("{card}ta_oak.s3o"), "{text}");
-            assert_eq!(model("ta_barrier"), format!("{solid}ta_barrier.s3o"));
+            let one = |name| in_a_game(&made.folder, name, file, &text);
+            let (oak, barrier) = (one("ta_oak"), one("ta_barrier"));
+            assert_eq!(oak.0, format!("{card}ta_oak.s3o"), "{text}");
+            assert_eq!(barrier.0, format!("{solid}ta_barrier.s3o"));
+            // Other games know the key too, and it would change how they light it.
+            assert_eq!([oak.1, barrier.1], [card == "ta_bar/"; 2], "{text}");
         }
         // Coilbox reads the map with no game.
         let (found, _) = custom_features::definitions(&made.folder);
@@ -1455,18 +1452,17 @@ mod tests {
             ..Request::default()
         };
         custom_features::save(folder, &request, &[]).unwrap();
-        let in_a_game = || model_in_a_game(folder, "my_oak", "a.lua", "");
-        assert_eq!(in_a_game(), "ta_plain/ta_oak.s3o");
+        let model = || in_a_game(folder, "my_oak", "a.lua", "").0;
+        assert_eq!(model(), "ta_plain/ta_oak.s3o");
 
         let own = folder.join("own.s3o");
         std::fs::copy(folder.join("objects3d/ta_oak.s3o"), &own).unwrap();
         request.model = own.to_string_lossy().into_owned();
         request.replaces = Some("my_oak".to_string());
         custom_features::save(folder, &request, &[]).unwrap();
-        assert_eq!(in_a_game(), "own.s3o");
-        let (found, _) = custom_features::definitions(folder);
-        let own = found.iter().find(|one| one.name == "my_oak").unwrap();
-        assert!(!own.keys.custom.contains_key(BAR_READS_MASK));
+        assert_eq!(model(), "own.s3o");
+        let text = std::fs::read_to_string(folder.join("features/my_oak.lua")).unwrap();
+        assert!(!text.contains("VFS.Include"), "{text}");
     }
 
     #[test]

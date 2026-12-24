@@ -26,6 +26,11 @@ const TURN: f32 = 45.0;
 /// So it is this much higher for each elmo nearer to there.
 const LEVEL: f32 = 0.4;
 
+/// How much of the lean of the first card those two have. The import's sun is nearly in
+/// line with the one for the west, and if that stood straight, its shadow would be a
+/// spike across the ground in front of the trunk.
+const SIDE: f32 = 0.3;
+
 /// How far to the north each half of the card for the north goes, for each elmo out
 /// from the middle.
 const BEND: f32 = 0.36;
@@ -63,7 +68,7 @@ pub(super) fn above(wide: f32) -> f32 {
 /// The first card shows each row at just its height, wherever that is.
 ///
 /// The card for the north leans to the south, as the first leans to the north, and the
-/// others stand straight. If all leaned to the north, a camera that looks down from
+/// others lean less. If all leaned to the north alike, a camera that looks down from
 /// there would see each nearly edge on, like the legs of a spider.
 pub(super) fn cards(
     picture: &Picture,
@@ -97,9 +102,13 @@ pub(super) fn cards(
     }
     for east in [1.0, -1.0] {
         picture.cut(mesh, mine, COARSE, false, &|on| {
-            let (up, [x, z]) = (stand(on[1])[0], turned(east, east * (middle - on[0])));
+            let ([up, south], [x, z]) = (stand(on[1]), turned(east, east * (middle - on[0])));
             Corner {
-                at: [crossing + x, up + LEVEL * east * x, foot + z],
+                at: [
+                    crossing + x,
+                    up + LEVEL * east * x,
+                    foot + SIDE * (south - foot) + z,
+                ],
                 on,
             }
         });

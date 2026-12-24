@@ -19,8 +19,9 @@ local ANY = { solid = "", card = "" }
 local PLAIN = { solid = "", card = "ta_plain/" }
 -- The same, with a weaker glow for a game that lights its units more.
 local LIT = { solid = "ta_lit/", card = "ta_lit/" }
--- Cut to the outline, with a glow that its shader shows as TA's own colours.
-local BAR = { solid = "ta_bar/", card = "ta_bar/" }
+-- Cut to the outline, with a glow that Beyond All Reason's shader shows as TA's own
+-- colours. It reads that from a feature's own second texture only with this key.
+local BAR = { solid = "ta_bar/", card = "ta_bar/", cuspbr = "yes" }
 
 -- A gadget needs one of these to draw features with a shader of its own.
 local OWN_SHADER = {
@@ -37,10 +38,10 @@ local function choose()
 	if light:find("unitAmbientColor = {0.7", 1, true) then
 		return LIT
 	end
-	-- Beyond All Reason draws a feature with this key by its own second texture. Games
-	-- with an older copy of its shader do not know the key.
+	-- Games with a copy of its shader do not have this part of it, and light their
+	-- features in ways of their own.
 	local shader = VFS.LoadFile("luarules/gadgets/cus_gl4.lua") or ""
-	if shader:find("customParams.cuspbr", 1, true) then
+	if shader:find("cus_gl4_editor_features", 1, true) then
 		return BAR
 	end
 	local gadgets = VFS.DirList("luarules/gadgets/", "*.lua", nil, true)
