@@ -88,6 +88,18 @@ export const PAINTED_SEA_CHUNK = `
   }`;
 
 /**
+ * Lights a deep painted floor as level ground, whatever its slope, for after the
+ * ground's own normal. The engine does the same up to a slope that no floor the
+ * import makes goes past (`level_floor` in `ta_water.rs`).
+ */
+export const PAINTED_SEA_NORMAL_CHUNK = `
+float seaFade = seaOn > 0.5
+  ? clamp( -( seaFloor.x + texture2D( reliefMap, vMapUv ).x * seaFloor.y ) / ${LIGHT_DEPTH}.0, 0.0, 1.0 )
+  : 0.0;
+normal = normalize( mix( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz, seaFade ) );
+`;
+
+/**
  * The mean colour of a painted sea as it is shown, which is the colour the import
  * gives the map's water. {@link outerSea} cannot always reach it: a dark sea under
  * a pale sky would need a `planeColor` below 0. `pixels` is the ground's picture as
