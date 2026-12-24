@@ -3532,7 +3532,17 @@ mod tests {
                 ],
             );
         };
+        // Links are cleared at the names the two write, so the lists must hold them all.
+        let unknown = |dir: &Path| {
+            let mut names: Vec<_> = std::fs::read_dir(dir)
+                .unwrap()
+                .map(|e| e.unwrap().file_name().into_string().unwrap())
+                .collect();
+            names.retain(|name| !sidecar::compiled_files("rt").contains(name));
+            names
+        };
         compile_from(&src, &first);
+        assert!(unknown(&first).is_empty(), "{:?}", unknown(&first));
         for name in ["rt.smf", "rt.smt"] {
             std::fs::copy(first.join(name), second.join(name)).unwrap();
         }
@@ -3546,6 +3556,9 @@ mod tests {
                 "rt.smf",
             ],
         );
+        for name in unknown(&second) {
+            assert!(sidecar::DECOMPILED_FILES.contains(&name.as_str()), "{name}");
+        }
         write_metal_png(&second, "rt.smf").unwrap();
         let third = root.join("third");
         std::fs::create_dir_all(&third).unwrap();
