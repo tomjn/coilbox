@@ -638,6 +638,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     metalmap: null,
     typemap: "/maps/Coast/typemap.png",
     water: null,
+    void: false,
     dropped: 2,
   };
   async function make(choose?: () => Promise<void>) {
