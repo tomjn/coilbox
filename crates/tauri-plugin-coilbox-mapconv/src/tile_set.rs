@@ -1,0 +1,1339 @@
+//! Terrain tiles, squares of ground with heights and art that maps are built
+//! from, and the sets they are kept in (issue #6443). The format is written down
+//! in `docs/reference/terrain-tiles.md`.
+//!
+//! A set is a folder with a `tileset.json` and two PNGs for each tile. The tiles
+//! a project uses are copied into it in the same form, so [`read`] serves an
+//! installed set, a bundled one and a project's own copy.
+//!
+//! A set can come from a stranger, as a zip or inside a project, so every path in
+//! its JSON is checked before it is opened.
+
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fmt::Display;
+use std::fs;
+use std::io::{BufReader, Write};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, PoisonError};
+
+use coilbox_portable::{refuse_read_only, valid_id, write_replacing};
+use coilbox_unzip::{unpack, Limits, Package};
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+use tauri::{AppHandle, Runtime};
+
+use crate::project::{check_picture_size, write_png};
+use crate::vent_mark;
+
+/// The file that makes a folder a tile set.
+pub const SET_FILE: &str = "tileset.json";
+
+/// The version this coilbox writes.
+pub const VERSION: u32 = 1;
+
+/// The folder in a project that holds its own copies of the tiles it uses. Its
+/// name starts with a dot so that Package leaves it out of the map.
+pub const PROJECT_FOLDER: &str = ".tiles";
+
+/// A tile's sides are multiples of this many elmos.
+pub const GRID: u32 = 128;
+
+/// The folder in a project's copy that holds the pictures of vents' marks.
+const MARKS_FOLDER: &str = "marks";
+
+/// Where a set is put together before it takes its place among the others.
+const STAGING_FOLDER: &str = ".staging";
+
+const PACKAGE: Package = Package {
+    noun: "tile set",
+    manifest: SET_FILE,
+    extensions: &["json", "png", "txt"],
+};
+
+/// A tile set, as `tileset.json` holds it. A field this version does not know is
+/// kept in `rest`, here and in each part, and written back.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TileSet {
+    /// A file from a newer coilbox keeps its own number.
+    pub version: u32,
+    /// Also the name of the folder the set is installed in.
+    pub id: String,
+    pub name: String,
+    /// The pictures that features' marks use, by name, each a path in the set.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub mark_pictures: BTreeMap<String, String>,
+    #[serde(flatten)]
+    pub rest: Map<String, Value>,
+    #[serde(default)]
+    pub tiles: Vec<Tile>,
+}
+
+/// One tile. Lengths are in elmos.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Tile {
+    /// Unique in the set, ignoring letter case.
+    pub id: String,
+    pub name: String,
+    pub world: String,
+    pub size_x: u32,
+    pub size_z: u32,
+    /// The path in the set of the heights, a 16-bit grey PNG with a sample for
+    /// each 8 elmos and the far edge.
+    pub heights: String,
+    /// The path in the set of the ground picture, an 8-bit RGB PNG with a pixel
+    /// for each elmo.
+    pub picture: String,
+    /// How far the tile's base is above the engine's water. The base is the most
+    /// common height along the edges that is above the water, or the most common
+    /// of any when none is. See [`most_common_edge`].
+    pub base_height: f64,
+    /// The height from the base that 0 in the heights stands for.
+    pub lowest: f64,
+    /// The height from the base that 65535 in the heights stands for.
+    pub highest: f64,
+    /// Set when the picture of the ground under water is the sea itself: `water`,
+    /// `acid`, `lava` or `cloud`, or a kind a newer coilbox knows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sea: Option<String>,
+    /// Whether sun and shadow are painted into the picture.
+    #[serde(default)]
+    pub painted_light: bool,
+    #[serde(default)]
+    pub features: Vec<Feature>,
+    /// Where the tile came from.
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub licence: String,
+    #[serde(flatten)]
+    pub rest: Map<String, Value>,
+}
+
+/// A feature on a tile, as in `coilbox-map.json`, but with its place from the
+/// tile's north west corner.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Feature {
+    pub name: String,
+    pub x: f64,
+    pub z: f64,
+    /// Degrees.
+    pub rot: f64,
+    /// For a vent, the pictures drawn on the ground there.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub marks: Vec<Mark>,
+    #[serde(flatten)]
+    pub rest: Map<String, Value>,
+}
+
+/// A picture drawn on the ground at a feature. Its place is from the feature.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Mark {
+    /// The picture's name in [`TileSet::mark_pictures`].
+    pub picture: String,
+    pub x: f64,
+    pub z: f64,
+    #[serde(flatten)]
+    pub rest: Map<String, Value>,
+}
+
+impl TileSet {
+    /// A set with no tiles.
+    pub fn new(id: &str, name: &str) -> Self {
+        Self {
+            version: VERSION,
+            id: id.to_string(),
+            name: name.to_string(),
+            mark_pictures: BTreeMap::new(),
+            rest: Map::new(),
+            tiles: Vec::new(),
+        }
+    }
+
+    /// The tile called `id`.
+    pub fn tile(&self, id: &str) -> Option<&Tile> {
+        self.tiles.iter().find(|tile| tile.id == id)
+    }
+
+    /// The path of every picture the set names.
+    fn pictures(&self) -> impl Iterator<Item = &str> {
+        self.tiles
+            .iter()
+            .flat_map(|tile| [&tile.heights, &tile.picture])
+            .chain(self.mark_pictures.values())
+            .map(String::as_str)
+    }
+}
+
+impl Tile {
+    /// How many samples the heights are across and down.
+    pub fn samples(&self) -> (u32, u32) {
+        (self.size_x / 8 + 1, self.size_z / 8 + 1)
+    }
+
+    fn fail(&self, why: impl Display) -> String {
+        format!("Tile \"{}\": {why}", self.id)
+    }
+}
+
+/// The folder of the sets installed for every project.
+pub fn sets_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
+    Ok(coilbox_portable::data_dir(app)?
+        .join("mapconv")
+        .join("tile-sets"))
+}
+
+/// Read and check the set in `folder`. Only the size and kind of each picture
+/// are read, so one that is damaged further in is found when it is decoded.
+///
+/// # Errors
+///
+/// Says what is wrong with the set, naming the tile and the file.
+pub fn read(folder: &Path) -> Result<TileSet, String> {
+    let path = existing(folder, SET_FILE)?;
+    let text =
+        fs::read_to_string(path).map_err(|e| format!("{SET_FILE} could not be read: {e}"))?;
+    let set = parse(&text)?;
+    check(&set)?;
+    check_pictures(folder, &set)?;
+    Ok(set)
+}
+
+/// Check `set` and its pictures in `folder`, and then replace `tileset.json`.
+pub fn write(folder: &Path, set: &TileSet) -> Result<(), String> {
+    check(set)?;
+    check_pictures(folder, set)?;
+    write_json(folder, set)
+}
+
+/// Add a tile to the `set` in `folder`, which is made if it is missing. Its
+/// `heights` and `picture` paths are filled in here. `rows` fills one row of the
+/// picture at a time, three bytes a pixel, from the north.
+///
+/// # Errors
+///
+/// Fails when the id is taken, or when the tile is not valid or cannot be
+/// written. `set` and the set on disk are then as they were.
+pub fn add_tile(
+    folder: &Path,
+    set: &mut TileSet,
+    mut tile: Tile,
+    heights: &[u16],
+    rows: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
+) -> Result<(), String> {
+    (tile.heights, tile.picture) = file_names(&tile.id);
+    let (columns, lines) = tile.samples();
+    if heights.len() as u64 != u64::from(columns) * u64::from(lines) {
+        return Err(tile.fail(format_args!(
+            "there are {} heights, and it needs {columns} by {lines}.",
+            heights.len()
+        )));
+    }
+    with_tile(set, tile, |set, tile| {
+        fs::create_dir_all(folder)
+            .map_err(|e| format!("Could not make the tile set's folder: {e}"))?;
+        let files = [folder.join(&tile.heights), folder.join(&tile.picture)];
+        let remove = || {
+            for file in &files {
+                let _ = fs::remove_file(file);
+            }
+        };
+        // Nothing names these files yet, so what is there is left over.
+        remove();
+        write_heights(&files[0], (columns, lines), heights)
+            .and_then(|()| {
+                write_png(
+                    &files[1],
+                    (tile.size_x, tile.size_z),
+                    png::ColorType::Rgb,
+                    png::BitDepth::Eight,
+                    rows,
+                )
+            })
+            .map_err(|e| tile.fail(e))
+            .and_then(|()| write_json(folder, set))
+            .inspect_err(|_| remove())
+    })
+}
+
+/// The base of a tile whose edges have these heights: the most common one above
+/// `water`, or the most common of any when none is above it. The lower one wins a
+/// tie. `None` when there are no heights.
+///
+/// Counting the seabed too would give two coasts that fit each other different
+/// bases when one of them has more sea along its edges, and then their shores
+/// would not meet.
+pub fn most_common_edge<T: Copy + Ord>(edges: &[T], water: T) -> Option<T> {
+    let mut counts: BTreeMap<T, usize> = BTreeMap::new();
+    for &height in edges {
+        *counts.entry(height).or_default() += 1;
+    }
+    counts
+        .into_iter()
+        .max_by_key(|&(height, count)| (height > water, count, Reverse(height)))
+        .map(|(height, _)| height)
+}
+
+/// What [`install`] did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Installed {
+    /// The set with this id is installed.
+    Done(String),
+    /// A set with this id was there already, and is as it was.
+    Exists(String),
+}
+
+/// Install the set at `source`, a zip or a folder, into `<sets>/<its id>`. One
+/// already there is replaced only when `replace` is set.
+///
+/// # Errors
+///
+/// Says what is wrong with the set. What was installed is then as it was.
+pub fn install(source: &Path, sets: &Path, replace: bool) -> Result<Installed, String> {
+    // The staging folder is cleared by each install, so there is one at a time.
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+    let _guard = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+
+    let staging = sets.join(STAGING_FOLDER);
+    let fail = |e: std::io::Error| format!("Could not prepare the tile sets folder: {e}");
+    if staging.exists() {
+        fs::remove_dir_all(&staging).map_err(fail)?;
+    }
+    fs::create_dir_all(&staging).map_err(fail)?;
+    let installed = stage(source, &staging).and_then(|id| commit(&staging, sets, id, replace));
+    // Gone already when the set took its place.
+    let _ = fs::remove_dir_all(&staging);
+    installed
+}
+
+/// Put the set at `source` in the empty folder `staging` and check it. Answers
+/// its id.
+fn stage(source: &Path, staging: &Path) -> Result<String, String> {
+    if !source.is_dir() {
+        unpack(source, staging, &PACKAGE, Limits::DEFAULT)?;
+        return Ok(read(staging)?.id);
+    }
+    let set = read(source)?;
+    for (name, path) in files(source, &set)? {
+        let to = staging.join(&name);
+        if let Some(parent) = to.parent() {
+            fs::create_dir_all(parent).map_err(|e| format!("Could not copy {name}: {e}"))?;
+        }
+        fs::copy(path, to).map_err(|e| format!("Could not copy {name}: {e}"))?;
+    }
+    write_json(staging, &set)?;
+    Ok(set.id)
+}
+
+/// Move the staged set to its place in `sets`.
+fn commit(staging: &Path, sets: &Path, id: String, replace: bool) -> Result<Installed, String> {
+    let target = sets.join(&id);
+    // The old set waits here while the new one is moved in. One found here was
+    // left by a coilbox that stopped between the two moves.
+    let aside = sets.join(format!(".{id}.old"));
+    let fail = |e: std::io::Error| format!("Could not replace the installed tile set: {e}");
+    if aside.exists() {
+        if target.exists() {
+            fs::remove_dir_all(&aside).map_err(fail)?;
+        } else {
+            fs::rename(&aside, &target).map_err(fail)?;
+        }
+    }
+    let exists = target.exists();
+    if exists && !replace {
+        return Ok(Installed::Exists(id));
+    }
+    if exists {
+        fs::rename(&target, &aside).map_err(fail)?;
+    }
+    if let Err(e) = fs::rename(staging, &target) {
+        if exists {
+            let _ = fs::rename(&aside, &target);
+        }
+        return Err(format!("Could not install the tile set: {e}"));
+    }
+    if exists {
+        let _ = fs::remove_dir_all(&aside);
+    }
+    Ok(Installed::Done(id))
+}
+
+/// Write a zip of the set in `folder` to `dest`: the JSON, the pictures it names
+/// and the text files beside it, such as a licence.
+///
+/// # Errors
+///
+/// Fails when the set is not valid, when it is too large for [`install`] to take
+/// back, or when the zip cannot be written. `dest` is then as it was.
+pub fn export(folder: &Path, dest: &Path) -> Result<(), String> {
+    export_within(folder, dest, Limits::DEFAULT)
+}
+
+fn export_within(folder: &Path, dest: &Path, limits: Limits) -> Result<(), String> {
+    let set = read(folder)?;
+    let mut files = files(folder, &set)?;
+    files.insert(SET_FILE.to_string(), folder.join(SET_FILE));
+    if files.len() > limits.max_entries {
+        return Err(format!(
+            "The tile set has {} files, and a zip of one may hold {} at most.",
+            files.len(),
+            limits.max_entries
+        ));
+    }
+    let mut bytes = 0;
+    for (name, path) in &files {
+        bytes += fs::metadata(path)
+            .map_err(|e| format!("Could not read {name}: {e}"))?
+            .len();
+    }
+    if bytes > limits.max_bytes {
+        return Err(format!(
+            "The tile set is larger than {} MB, the most a zip of one may hold.",
+            limits.max_bytes / (1024 * 1024)
+        ));
+    }
+
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let name = dest
+        .file_name()
+        .ok_or_else(|| format!("Cannot save a zip at {}", dest.display()))?;
+    let partial = dest.with_file_name(format!(
+        ".{}.{}.{}.partial",
+        name.to_string_lossy(),
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    write_zip(&partial, &files)
+        .and_then(|()| {
+            fs::rename(&partial, dest).map_err(|e| format!("Could not save the zip: {e}"))
+        })
+        .inspect_err(|_| {
+            let _ = fs::remove_file(&partial);
+        })
+}
+
+fn write_zip(path: &Path, files: &BTreeMap<String, PathBuf>) -> Result<(), String> {
+    let fail = |e: &dyn Display| format!("Could not write the zip: {e}");
+    let out = fs::File::create(path).map_err(|e| fail(&e))?;
+    let mut zip = zip::ZipWriter::new(std::io::BufWriter::new(out));
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    for (name, source) in files {
+        let mut from = fs::File::open(source).map_err(|e| format!("Could not read {name}: {e}"))?;
+        zip.start_file(name.as_str(), options)
+            .map_err(|e| fail(&e))?;
+        std::io::copy(&mut from, &mut zip).map_err(|e| fail(&e))?;
+    }
+    let mut out = zip.finish().map_err(|e| fail(&e))?;
+    out.flush().map_err(|e| fail(&e))?;
+    out.get_ref().sync_all().map_err(|e| fail(&e))
+}
+
+/// One set found by [`list`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Listed {
+    pub folder: PathBuf,
+    /// Where it came from, as the caller named the folder it is in.
+    pub origin: &'static str,
+    /// The set, or why it cannot be read.
+    pub set: Result<TileSet, String>,
+}
+
+/// The sets in each of `folders`, by folder name. A folder that does not exist
+/// has none.
+pub fn list(folders: &[(&'static str, &Path)]) -> Vec<Listed> {
+    let mut out = Vec::new();
+    for &(origin, dir) in folders {
+        let entries = match fs::read_dir(dir) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => {
+                out.push(Listed {
+                    folder: dir.to_path_buf(),
+                    origin,
+                    set: Err(format!("The tile sets folder could not be read: {e}")),
+                });
+                continue;
+            }
+        };
+        let mut found: Vec<PathBuf> = entries
+            .flatten()
+            .filter(|e| e.file_type().is_ok_and(|kind| kind.is_dir()))
+            .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
+            .map(|e| e.path())
+            .collect();
+        found.sort();
+        out.extend(found.into_iter().map(|folder| Listed {
+            set: read(&folder),
+            origin,
+            folder,
+        }));
+    }
+    out
+}
+
+/// Copy the tile called `id`, and the mark pictures it uses, from the set in
+/// `set_folder` into `project`. A tile the project has already is left as it is,
+/// so a set that is made again does not change the maps built from it.
+///
+/// Answers the folder of the project's copy of the set, which [`read`] takes.
+pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<PathBuf, String> {
+    refuse_read_only(&project.join(PROJECT_FOLDER))?;
+    let source = read(set_folder)?;
+    let mut tile = source
+        .tile(id)
+        .cloned()
+        .ok_or_else(|| format!("The tile set \"{}\" has no tile \"{id}\".", source.name))?;
+
+    let folder = own_folder(&own_folder(project, PROJECT_FOLDER)?, &source.id)?;
+    let mut own = if folder.join(SET_FILE).exists() {
+        read(&folder)?
+    } else {
+        TileSet {
+            mark_pictures: BTreeMap::new(),
+            tiles: Vec::new(),
+            ..source.clone()
+        }
+    };
+    if own.tile(id).is_some() {
+        return Ok(folder);
+    }
+    own.version = own.version.max(source.version);
+
+    let load = |path: &str| {
+        fs::read(existing(set_folder, path)?).map_err(|e| format!("Could not read {path}: {e}"))
+    };
+    let mut copies = Vec::new();
+    let names = file_names(&tile.id);
+    copies.push((names.0.clone(), load(&tile.heights)?));
+    copies.push((names.1.clone(), load(&tile.picture)?));
+    (tile.heights, tile.picture) = names;
+    // The name each mark picture has in the project's copy.
+    let mut renamed: HashMap<String, String> = HashMap::new();
+    for mark in tile.features.iter_mut().flat_map(|f| &mut f.marks) {
+        if let Some(name) = renamed.get(&mark.picture) {
+            mark.picture.clone_from(name);
+            continue;
+        }
+        let bytes = load(&source.mark_pictures[&mark.picture])?;
+        // The project can have another picture of this name, from the set as it
+        // was before. The tiles that use it keep it.
+        let (mut name, mut count) = (mark.picture.clone(), 1);
+        while own.mark_pictures.get(&name).is_some_and(|path| {
+            // One this call adds is not on disk yet.
+            match copies.iter().find(|(added, _)| added == path) {
+                Some((_, theirs)) => *theirs != bytes,
+                None => fs::read(folder.join(path)).map_or(true, |theirs| theirs != bytes),
+            }
+        }) {
+            count += 1;
+            name = format!("{}-{count}", mark.picture);
+        }
+        if !own.mark_pictures.contains_key(&name) {
+            let taken: BTreeSet<_> = own.pictures().map(str::to_lowercase).collect();
+            let path = (1..=taken.len() + 1)
+                .map(|n| format!("{MARKS_FOLDER}/{n}.png"))
+                .find(|path| !taken.contains(path))
+                .expect("there is one more name than there are pictures");
+            own.mark_pictures.insert(name.clone(), path.clone());
+            copies.push((path, bytes));
+        }
+        renamed.insert(std::mem::replace(&mut mark.picture, name.clone()), name);
+    }
+
+    with_tile(&mut own, tile, |own, _| {
+        if copies.len() > 2 {
+            own_folder(&folder, MARKS_FOLDER)?;
+        }
+        for (path, bytes) in &copies {
+            write_replacing(&folder.join(path), bytes)
+                .map_err(|e| format!("Could not copy {path} into the project: {e}"))?;
+        }
+        write_json(&folder, own)
+    })?;
+    Ok(folder)
+}
+
+/// The folder called `name` in `parent`, made if it is missing. A project can
+/// come from someone else, so a link is refused: it could lead anywhere.
+fn own_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
+    let folder = parent.join(name);
+    if let Err(e) = fs::create_dir(&folder) {
+        if !fs::symlink_metadata(&folder).is_ok_and(|m| m.is_dir()) {
+            return Err(if e.kind() == std::io::ErrorKind::AlreadyExists {
+                format!("{} is not a folder.", folder.display())
+            } else {
+                format!("Could not make {}: {e}", folder.display())
+            });
+        }
+    }
+    Ok(folder)
+}
+
+/// The files of the tile called `id`: its heights and its picture.
+fn file_names(id: &str) -> (String, String) {
+    // An id has no dot in it, so no tile's picture has another's heights' name.
+    (format!("{id}.height.png"), format!("{id}.png"))
+}
+
+/// Put `tile` in `set`, check the two together and `save` them. `set` is as it
+/// was when either fails.
+fn with_tile(
+    set: &mut TileSet,
+    tile: Tile,
+    save: impl FnOnce(&TileSet, &Tile) -> Result<(), String>,
+) -> Result<(), String> {
+    let taken = set
+        .pictures()
+        .find(|path| {
+            path.eq_ignore_ascii_case(&tile.heights) || path.eq_ignore_ascii_case(&tile.picture)
+        })
+        .map(|path| tile.fail(format_args!("the set uses {path} for something else.")));
+    set.tiles.push(tile);
+    // The check of the set comes first, because it says when the id is taken.
+    check(set)
+        .and_then(|()| taken.map_or(Ok(()), Err))
+        .and_then(|()| save(set, &set.tiles[set.tiles.len() - 1]))
+        .inspect_err(|_| {
+            set.tiles.pop();
+        })
+}
+
+fn write_heights(path: &Path, size: (u32, u32), heights: &[u16]) -> Result<(), String> {
+    let grey = png::ColorType::Grayscale;
+    write_png(path, size, grey, png::BitDepth::Sixteen, |y, row| {
+        let from = y as usize * size.0 as usize;
+        // PNG holds a 16-bit sample high byte first.
+        for (out, word) in row.as_chunks_mut::<2>().0.iter_mut().zip(&heights[from..]) {
+            *out = word.to_be_bytes();
+        }
+        Ok(())
+    })
+}
+
+fn write_json(folder: &Path, set: &TileSet) -> Result<(), String> {
+    let fail = |e: &dyn Display| format!("Could not write {SET_FILE}: {e}");
+    let mut text = serde_json::to_string_pretty(set).map_err(|e| fail(&e))?;
+    text.push('\n');
+    write_replacing(&folder.join(SET_FILE), text.as_bytes()).map_err(|e| fail(&e))
+}
+
+/// The set in the text of a `tileset.json`. Each tile is read on its own, so an
+/// error can name it.
+fn parse(text: &str) -> Result<TileSet, String> {
+    let mut whole: Map<String, Value> =
+        serde_json::from_str(text).map_err(|e| format!("{SET_FILE} is not valid: {e}"))?;
+    let Some(Value::Array(tiles)) = whole.remove("tiles") else {
+        return Err(format!("{SET_FILE} has no list of tiles."));
+    };
+    let mut set: TileSet = serde_json::from_value(Value::Object(whole))
+        .map_err(|e| format!("{SET_FILE} is not valid: {e}"))?;
+    for (at, tile) in tiles.into_iter().enumerate() {
+        let name = match tile.get("id").and_then(Value::as_str) {
+            Some(id) => format!("\"{id}\""),
+            None => format!("number {}", at + 1),
+        };
+        set.tiles
+            .push(serde_json::from_value(tile).map_err(|e| format!("Tile {name}: {e}"))?);
+    }
+    Ok(set)
+}
+
+/// Check everything about `set` that can be told without its pictures.
+fn check(set: &TileSet) -> Result<(), String> {
+    if set.version == 0 {
+        return Err("The tile set's version must be 1 or more.".to_string());
+    }
+    let id_rule = "must be made of letters, digits and hyphens";
+    if !valid_id(&set.id) {
+        return Err(format!("The tile set's id \"{}\" {id_rule}.", set.id));
+    }
+    for (name, path) in &set.mark_pictures {
+        check_path(path).map_err(|e| format!("Mark picture \"{name}\": {e}"))?;
+    }
+    let mut ids = BTreeSet::new();
+    for tile in &set.tiles {
+        let fail = |why: String| Err(tile.fail(why));
+        if !valid_id(&tile.id) {
+            return fail(format!("its id {id_rule}."));
+        }
+        if !ids.insert(tile.id.to_ascii_lowercase()) {
+            return fail("another tile has the same id. Letter case does not count.".to_string());
+        }
+        let (x, z) = (tile.size_x, tile.size_z);
+        if [x, z].iter().any(|&n| n == 0 || !n.is_multiple_of(GRID)) {
+            return fail(format!(
+                "its size is {x} by {z} elmos, and each side must be a multiple of {GRID}."
+            ));
+        }
+        check_picture_size((x, z)).map_err(|e| tile.fail(e))?;
+        let (base, lowest, highest) = (tile.base_height, tile.lowest, tile.highest);
+        if ![base + lowest, base + highest, highest - lowest]
+            .iter()
+            .all(|n| n.is_finite())
+        {
+            return fail("baseHeight, lowest and highest must be ordinary numbers.".to_string());
+        }
+        if highest < lowest {
+            return fail(format!(
+                "its highest, {highest}, is below its lowest, {lowest}."
+            ));
+        }
+        check_path(&tile.heights).map_err(|e| tile.fail(e))?;
+        check_path(&tile.picture).map_err(|e| tile.fail(e))?;
+        for feature in &tile.features {
+            let marks = feature.marks.iter().flat_map(|mark| [mark.x, mark.z]);
+            if !marks
+                .chain([feature.x, feature.z, feature.rot])
+                .all(f64::is_finite)
+            {
+                return fail(format!(
+                    "the place of its feature {} must be ordinary numbers.",
+                    feature.name
+                ));
+            }
+            for mark in &feature.marks {
+                if !set.mark_pictures.contains_key(&mark.picture) {
+                    return fail(format!(
+                        "its feature {} uses the mark picture \"{}\", which the set does not have.",
+                        feature.name, mark.picture
+                    ));
+                }
+            }
+        }
+    }
+    // Two such files are one on some computers.
+    let mut paths: HashMap<String, &str> = HashMap::new();
+    for path in set.pictures() {
+        if let Some(other) = paths.insert(path.to_lowercase(), path) {
+            if other != path {
+                return Err(format!(
+                    "The pictures {other} and {path} differ only in letter case."
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Refuse a path that leaves the set's folder, or that a zip of the set would
+/// not carry. `coilbox_unzip` skips hidden files and every kind but these.
+fn check_path(path: &str) -> Result<(), String> {
+    let plain = |part: &str| {
+        !part.is_empty()
+            && !part.starts_with('.')
+            && part != "__MACOSX"
+            && !part.contains(|c: char| c == '\\' || c == ':' || c.is_control())
+    };
+    if !path.split('/').all(plain) {
+        return Err(format!("the path {path:?} must lead to a file in the set."));
+    }
+    if !path.to_ascii_lowercase().ends_with(".png") {
+        return Err(format!("{path} is not a PNG."));
+    }
+    Ok(())
+}
+
+/// The file at `path` in `folder`, when it is there and no link leads out.
+fn existing(folder: &Path, path: &str) -> Result<PathBuf, String> {
+    if !folder.join(path).is_file() {
+        return Err(format!("{path} is missing."));
+    }
+    // Its message is about a project's folder. The file is there, so a link that
+    // leads out is what is left to refuse.
+    vent_mark::inside(folder, path).map_err(|_| format!("{path} leads outside its folder."))
+}
+
+/// Check that every picture of `set` is in `folder`, and that each has the size
+/// and the kind it must have. Nothing is decoded, because a small file can claim
+/// to be a huge picture.
+fn check_pictures(folder: &Path, set: &TileSet) -> Result<(), String> {
+    use png::{BitDepth, ColorType};
+    for (name, path) in &set.mark_pictures {
+        header(folder, path)
+            .and_then(|found| check_picture_size(found.0))
+            .map_err(|e| format!("Mark picture \"{name}\": {e}"))?;
+    }
+    for tile in &set.tiles {
+        let grey = (tile.samples(), ColorType::Grayscale, BitDepth::Sixteen);
+        let colour = ((tile.size_x, tile.size_z), ColorType::Rgb, BitDepth::Eight);
+        for (path, want, kind) in [
+            (&tile.heights, grey, "a 16-bit grey PNG"),
+            (&tile.picture, colour, "an 8-bit RGB PNG"),
+        ] {
+            let found = header(folder, path).map_err(|e| tile.fail(e))?;
+            let ((w, h), (want_w, want_h)) = (found.0, want.0);
+            if (w, h) != (want_w, want_h) {
+                return Err(tile.fail(format_args!(
+                    "{path} is {w} by {h} pixels, and it must be {want_w} by {want_h}."
+                )));
+            }
+            if found != want {
+                return Err(tile.fail(format_args!("{path} is not {kind}.")));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The size and the kind that the PNG at `path` in `folder` says it is.
+fn header(
+    folder: &Path,
+    path: &str,
+) -> Result<((u32, u32), png::ColorType, png::BitDepth), String> {
+    let file = fs::File::open(existing(folder, path)?)
+        .map_err(|e| format!("{path} could not be read: {e}"))?;
+    let mut decoder = png::Decoder::new(BufReader::new(file));
+    let info = decoder
+        .read_header_info()
+        .map_err(|e| format!("{path} could not be read: {e}"))?;
+    Ok(((info.width, info.height), info.color_type, info.bit_depth))
+}
+
+/// The files that go with the set in `folder`, by their paths in it: the pictures
+/// it names and the text files beside its JSON.
+fn files(folder: &Path, set: &TileSet) -> Result<BTreeMap<String, PathBuf>, String> {
+    let mut out = BTreeMap::new();
+    for path in set.pictures() {
+        out.insert(path.to_string(), existing(folder, path)?);
+    }
+    let fail = |e: std::io::Error| format!("Could not read the tile set's folder: {e}");
+    for entry in fs::read_dir(folder).map_err(fail)? {
+        let entry = entry.map_err(fail)?;
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
+        };
+        // A link is not a file here, so it is left out.
+        if entry.file_type().map_err(fail)?.is_file()
+            && name.to_ascii_lowercase().ends_with(".txt")
+            && !name.starts_with('.')
+        {
+            out.insert(name, entry.path());
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_dir::temp_dir;
+    use serde_json::json;
+
+    fn tile(id: &str, size_x: u32, size_z: u32) -> Tile {
+        serde_json::from_value(json!({
+            "id": id, "name": id, "world": "Test", "sizeX": size_x, "sizeZ": size_z,
+            "heights": "", "picture": "", "baseHeight": 2.1, "lowest": -54.3, "highest": 165.7
+        }))
+        .unwrap()
+    }
+
+    /// Heights with every byte different from its neighbour's, so a swap shows.
+    fn heights(tile: &Tile) -> Vec<u16> {
+        let (w, h) = tile.samples();
+        (0..w * h).map(|i| (i * 257 + 3) as u16).collect()
+    }
+
+    fn row(y: u32, row: &mut [u8]) -> Result<(), String> {
+        for (x, out) in row.iter_mut().enumerate() {
+            *out = (x as u32 * 7 + y * 3) as u8;
+        }
+        Ok(())
+    }
+
+    fn add(folder: &Path, set: &mut TileSet, tile: Tile) -> Result<(), String> {
+        let heights = heights(&tile);
+        add_tile(folder, set, tile, &heights, row)
+    }
+
+    /// A set called `demo` in a new folder: a square tile, one that is not and has
+    /// a vent with a mark, and a licence.
+    fn demo() -> (PathBuf, TileSet) {
+        let folder = temp_dir("tile-set");
+        let mut set = TileSet::new("demo", "Demo");
+        fs::create_dir(folder.join("marks")).unwrap();
+        image::RgbaImage::new(4, 4)
+            .save(folder.join("marks/vent.png"))
+            .unwrap();
+        set.mark_pictures
+            .insert("vent".to_string(), "marks/vent.png".to_string());
+        add(&folder, &mut set, tile("hill", 128, 128)).unwrap();
+        let mut coast = tile("coast", 256, 128);
+        coast.sea = Some("water".to_string());
+        coast.painted_light = true;
+        coast.source = "Made for a test".to_string();
+        coast.licence = "CC0".to_string();
+        coast.features = serde_json::from_value(json!([{
+            "name": "GeoVent", "x": 100.1, "z": 20, "rot": 90,
+            "marks": [{ "picture": "vent", "x": 1, "z": -2 }]
+        }]))
+        .unwrap();
+        add(&folder, &mut set, coast).unwrap();
+        fs::write(folder.join("LICENCE.txt"), "CC0").unwrap();
+        (folder, set)
+    }
+
+    /// Change the JSON of the set in `folder` without the checks of [`write`].
+    fn edit(folder: &Path, change: impl FnOnce(&mut Value)) {
+        let path = folder.join(SET_FILE);
+        let mut json = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        change(&mut json);
+        fs::write(path, json.to_string()).unwrap();
+    }
+
+    #[track_caller]
+    fn refused(folder: &Path, parts: &[&str]) {
+        let error = read(folder).unwrap_err();
+        for part in parts {
+            assert!(error.contains(part), "{part:?} is not in {error:?}");
+        }
+    }
+
+    /// Every file under `dir` and what is in it.
+    fn contents(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+        fn walk(dir: &Path, root: &Path, out: &mut BTreeMap<PathBuf, Vec<u8>>) {
+            for entry in fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    walk(&path, root, out);
+                } else {
+                    let name = path.strip_prefix(root).unwrap().to_path_buf();
+                    out.insert(name, fs::read(path).unwrap());
+                }
+            }
+        }
+        let mut out = BTreeMap::new();
+        walk(dir, dir, &mut out);
+        out
+    }
+
+    fn zip_of(files: &[(&str, &[u8])]) -> PathBuf {
+        let path = temp_dir("tile-set-zip").join("set.zip");
+        let mut zip = zip::ZipWriter::new(fs::File::create(&path).unwrap());
+        for (name, bytes) in files {
+            zip.start_file(*name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(bytes).unwrap();
+        }
+        zip.finish().unwrap();
+        path
+    }
+
+    #[test]
+    fn a_set_written_and_read_back_is_the_same() {
+        let (folder, set) = demo();
+        assert_eq!(read(&folder).unwrap(), set);
+        write(&folder, &set).unwrap();
+        assert_eq!(read(&folder).unwrap(), set);
+        for tile in &set.tiles {
+            let words = image::open(folder.join(&tile.heights)).unwrap();
+            assert_eq!(words.into_luma16().into_raw(), heights(tile));
+            let picture = image::open(folder.join(&tile.picture)).unwrap().into_rgb8();
+            assert_eq!(picture.dimensions(), (tile.size_x, tile.size_z));
+            let mut want = vec![0; tile.size_x as usize * 3];
+            for (y, got) in picture.into_raw().chunks_exact(want.len()).enumerate() {
+                row(y as u32, &mut want).unwrap();
+                assert_eq!(got, want);
+            }
+        }
+    }
+
+    #[test]
+    fn a_set_exported_and_installed_is_the_same() {
+        let (folder, set) = demo();
+        let zip = temp_dir("tile-set-zip").join("demo.zip");
+        export(&folder, &zip).unwrap();
+        for source in [&zip, &folder] {
+            let sets = temp_dir("tile-sets");
+            let done = Installed::Done("demo".to_string());
+            assert_eq!(install(source, &sets, false).unwrap(), done);
+            assert_eq!(read(&sets.join("demo")).unwrap(), set);
+            assert_eq!(contents(&sets.join("demo")), contents(&folder));
+            // Nothing else is left behind.
+            assert_eq!(fs::read_dir(&sets).unwrap().count(), 1);
+        }
+    }
+
+    #[test]
+    fn an_export_too_large_to_install_is_refused() {
+        let (folder, _) = demo();
+        let dest = temp_dir("tile-set-zip").join("demo.zip");
+        fs::write(&dest, "old").unwrap();
+        for limits in [
+            Limits {
+                max_entries: 6,
+                ..Limits::DEFAULT
+            },
+            Limits {
+                max_bytes: 100,
+                ..Limits::DEFAULT
+            },
+        ] {
+            assert!(export_within(&folder, &dest, limits).is_err());
+        }
+        assert_eq!(contents(dest.parent().unwrap()).len(), 1);
+        assert_eq!(fs::read(&dest).unwrap(), b"old");
+        let seven = Limits {
+            max_entries: 7,
+            ..Limits::DEFAULT
+        };
+        export_within(&folder, &dest, seven).unwrap();
+    }
+
+    #[test]
+    fn a_missing_picture_is_refused_by_name() {
+        for name in ["coast.png", "coast.height.png"] {
+            let (folder, _) = demo();
+            fs::remove_file(folder.join(name)).unwrap();
+            refused(&folder, &["\"coast\"", name, "missing"]);
+        }
+        let (folder, _) = demo();
+        fs::remove_file(folder.join("marks/vent.png")).unwrap();
+        refused(&folder, &["\"vent\"", "marks/vent.png", "missing"]);
+    }
+
+    #[test]
+    fn a_picture_of_the_wrong_size_or_kind_is_refused_by_name() {
+        use image::{DynamicImage, ImageBuffer};
+        for (name, picture, why) in [
+            (
+                "hill.png",
+                DynamicImage::new_rgb8(127, 128),
+                "127 by 128 pixels, and it must be 128 by 128",
+            ),
+            (
+                "hill.height.png",
+                DynamicImage::new_luma16(16, 17),
+                "16 by 17 pixels, and it must be 17 by 17",
+            ),
+            (
+                "hill.height.png",
+                DynamicImage::new_luma8(17, 17),
+                "16-bit grey",
+            ),
+            (
+                "hill.png",
+                DynamicImage::ImageRgba8(ImageBuffer::new(128, 128)),
+                "8-bit RGB",
+            ),
+        ] {
+            let (folder, _) = demo();
+            picture.save(folder.join(name)).unwrap();
+            refused(&folder, &["\"hill\"", name, why]);
+        }
+        let (folder, _) = demo();
+        fs::write(folder.join("hill.png"), "not a picture").unwrap();
+        refused(&folder, &["\"hill\"", "hill.png"]);
+    }
+
+    /// The settings that #6592 adds are such a field.
+    #[test]
+    fn unknown_fields_and_values_survive_a_save() {
+        let (folder, _) = demo();
+        let settings = json!({ "sun": [0.5, 1], "water": { "damage": 3 } });
+        edit(&folder, |set| {
+            set["version"] = json!(2);
+            set["settings"] = settings.clone();
+            set["tiles"][1]["sea"] = json!("honey");
+            set["tiles"][1]["edges"] = json!([1, null, "a"]);
+            set["tiles"][1]["features"][0]["team"] = json!(4);
+            set["tiles"][1]["features"][0]["marks"][0]["turn"] = json!(5);
+        });
+        let before: Value =
+            serde_json::from_slice(&fs::read(folder.join(SET_FILE)).unwrap()).unwrap();
+        let mut set = read(&folder).unwrap();
+        write(&folder, &set).unwrap();
+        let after: Value =
+            serde_json::from_slice(&fs::read(folder.join(SET_FILE)).unwrap()).unwrap();
+        assert_eq!(before, after);
+
+        add(&folder, &mut set, tile("third", 128, 128)).unwrap();
+        let project = temp_dir("tile-project");
+        let own = read(&copy_to_project(&folder, "coast", &project).unwrap()).unwrap();
+        assert_eq!((own.version, &own.rest["settings"]), (2, &settings));
+        assert_eq!(own.tiles[0].rest, set.tiles[1].rest);
+    }
+
+    #[test]
+    fn a_zip_whose_paths_lead_outside_is_refused() {
+        let root = temp_dir("tile-sets");
+        let sets = root.join("sets");
+        let zip = zip_of(&[(SET_FILE, b"{}"), ("../escape.png", b"x")]);
+        assert!(install(&zip, &sets, false).unwrap_err().contains("outside"));
+        assert!(contents(&root).is_empty());
+    }
+
+    #[test]
+    fn a_path_that_leaves_the_folder_is_refused() {
+        let outside = temp_dir("tile-outside");
+        image::RgbImage::new(128, 128)
+            .save(outside.join("x.png"))
+            .unwrap();
+        let absolute = outside.join("x.png").to_string_lossy().into_owned();
+        for path in ["../x.png", &absolute, "a\\x.png", ".x.png", "a//x.png", ""] {
+            for field in ["picture", "heights"] {
+                let (folder, _) = demo();
+                edit(&folder, |set| set["tiles"][0][field] = json!(path));
+                refused(&folder, &["\"hill\"", "must lead to a file in the set"]);
+                let sets = temp_dir("tile-sets");
+                assert!(install(&folder, &sets, false).is_err());
+                assert!(contents(&sets).is_empty());
+            }
+            let (folder, _) = demo();
+            edit(&folder, |set| set["markPictures"]["vent"] = json!(path));
+            refused(&folder, &["\"vent\"", "must lead to a file in the set"]);
+        }
+        let (folder, _) = demo();
+        edit(&folder, |set| {
+            set["tiles"][0]["picture"] = json!("LICENCE.txt")
+        });
+        refused(&folder, &["\"hill\"", "not a PNG"]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_that_leaves_the_folder_is_refused() {
+        use std::os::unix::fs::symlink;
+        let (other, _) = demo();
+        let (folder, _) = demo();
+        fs::remove_file(folder.join("hill.png")).unwrap();
+        symlink(other.join("hill.png"), folder.join("hill.png")).unwrap();
+        refused(&folder, &["\"hill\"", "hill.png", "outside"]);
+
+        let (folder, _) = demo();
+        fs::remove_file(folder.join(SET_FILE)).unwrap();
+        symlink(other.join(SET_FILE), folder.join(SET_FILE)).unwrap();
+        refused(&folder, &["outside"]);
+
+        // A linked text file is left behind rather than followed.
+        let (folder, _) = demo();
+        symlink(other.join("LICENCE.txt"), folder.join("secret.txt")).unwrap();
+        let sets = temp_dir("tile-sets");
+        install(&folder, &sets, false).unwrap();
+        assert!(!sets.join("demo/secret.txt").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_project_whose_tiles_folder_is_a_link_is_refused() {
+        let (folder, _) = demo();
+        for linked in [".tiles", ".tiles/demo", ".tiles/demo/marks"] {
+            let (project, outside) = (temp_dir("tile-project"), temp_dir("tile-outside"));
+            let link = project.join(linked);
+            fs::create_dir_all(link.parent().unwrap()).unwrap();
+            std::os::unix::fs::symlink(&outside, &link).unwrap();
+            let error = copy_to_project(&folder, "coast", &project).unwrap_err();
+            assert!(error.contains("is not a folder"), "{error}");
+            assert!(contents(&outside).is_empty());
+        }
+    }
+
+    #[test]
+    fn a_size_that_cannot_be_is_refused_before_the_picture_is_opened() {
+        for (size, why) in [
+            (0, "multiple of 128"),
+            (100, "multiple of 128"),
+            (32_768, "too large"),
+            (u32::MAX - 127, "too large"),
+        ] {
+            let (folder, _) = demo();
+            fs::remove_file(folder.join("hill.png")).unwrap();
+            edit(&folder, |set| {
+                set["tiles"][0]["sizeX"] = json!(size);
+                set["tiles"][0]["sizeZ"] = json!(size);
+            });
+            refused(&folder, &["\"hill\"", why]);
+        }
+    }
+
+    #[test]
+    fn a_mark_picture_that_claims_to_be_huge_is_refused() {
+        let (folder, _) = demo();
+        let path = folder.join("marks/vent.png");
+        let mut encoder = png::Encoder::new(fs::File::create(path).unwrap(), 65_536, 65_536);
+        encoder.set_color(png::ColorType::Rgba);
+        // Only the header is written.
+        drop(encoder.write_header().unwrap());
+        refused(&folder, &["\"vent\"", "too large"]);
+    }
+
+    #[test]
+    fn fields_that_cannot_be_are_refused() {
+        type Change = fn(&mut Value);
+        let cases: [(Change, &str); 11] = [
+            (|set| set["version"] = json!(0), "version"),
+            (|set| set["id"] = json!("../demo"), "id"),
+            (|set| set["tiles"] = json!({}), "no list of tiles"),
+            (|set| set["tiles"][1]["id"] = json!("HILL"), "\"HILL\""),
+            (|set| set["tiles"][1]["id"] = json!("a/b"), "\"a/b\""),
+            (|set| set["tiles"][1]["world"] = json!(3), "\"coast\""),
+            (|set| set["tiles"][1]["id"] = json!(3), "number 2"),
+            (
+                |set| set["tiles"][1]["highest"] = json!(-60),
+                "below its lowest",
+            ),
+            (
+                |set| {
+                    set["tiles"][1]["lowest"] = json!(-1e308);
+                    set["tiles"][1]["highest"] = json!(1e308);
+                },
+                "ordinary numbers",
+            ),
+            (
+                |set| set["tiles"][1]["features"][0]["marks"][0]["picture"] = json!("x"),
+                "mark picture \"x\"",
+            ),
+            (
+                |set| set["tiles"][1]["picture"] = json!("HILL.png"),
+                "only in letter case",
+            ),
+        ];
+        for (change, why) in cases {
+            let (folder, _) = demo();
+            edit(&folder, change);
+            refused(&folder, &[why]);
+        }
+        let (folder, mut set) = demo();
+        set.tiles[1].features[0].x = f64::NAN;
+        assert!(write(&folder, &set).unwrap_err().contains("GeoVent"));
+        read(&folder).unwrap();
+    }
+
+    #[test]
+    fn the_base_is_the_most_common_edge_height_above_the_water() {
+        // More of the edge is seabed than land.
+        assert_eq!(most_common_edge(&[0, 0, 0, 86, 86, 90], 84), Some(86));
+        // A height at the water is not above it.
+        assert_eq!(most_common_edge(&[84, 84, 84, 90], 84), Some(90));
+        // All under water.
+        assert_eq!(most_common_edge(&[0, 40, 40], 84), Some(40));
+        assert_eq!(most_common_edge(&[90, 86, 90, 86], 84), Some(86));
+        assert_eq!(most_common_edge(&[], 84), None);
+    }
+
+    #[test]
+    fn a_flat_tile_is_accepted() {
+        let (folder, mut set) = demo();
+        let mut flat = tile("flat", 128, 128);
+        (flat.lowest, flat.highest) = (0.0, 0.0);
+        add_tile(&folder, &mut set, flat, &[0; 17 * 17], row).unwrap();
+        assert_eq!(read(&folder).unwrap(), set);
+    }
+
+    #[test]
+    fn a_broken_set_is_listed_with_the_reason() {
+        let sets = temp_dir("tile-sets");
+        let (folder, set) = demo();
+        install(&folder, &sets, false).unwrap();
+        fs::create_dir(sets.join("broken")).unwrap();
+        fs::create_dir(sets.join(".hidden")).unwrap();
+        let missing = sets.join("nowhere");
+        let found = list(&[("bundled", &missing), ("installed", &sets)]);
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[0].folder, sets.join("broken"));
+        assert!(found[0].set.as_ref().unwrap_err().contains(SET_FILE));
+        assert_eq!(found[1].set.as_ref(), Ok(&set));
+        assert_eq!(found[1].origin, "installed");
+    }
+
+    #[test]
+    fn a_set_is_replaced_only_when_asked() {
+        let sets = temp_dir("tile-sets");
+        let (folder, mut set) = demo();
+        install(&folder, &sets, false).unwrap();
+        let old = contents(&sets);
+
+        set.name = "Newer".to_string();
+        write(&folder, &set).unwrap();
+        let exists = Installed::Exists("demo".to_string());
+        assert_eq!(install(&folder, &sets, false).unwrap(), exists);
+        assert_eq!(contents(&sets), old);
+
+        // The JSON of a good set with none of its pictures.
+        let json = fs::read(folder.join(SET_FILE)).unwrap();
+        assert!(install(&zip_of(&[(SET_FILE, &json)]), &sets, true).is_err());
+        assert_eq!(contents(&sets), old);
+
+        install(&folder, &sets, true).unwrap();
+        assert_eq!(read(&sets.join("demo")).unwrap(), set);
+        assert_eq!(fs::read_dir(&sets).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_set_left_aside_by_a_stopped_install_comes_back() {
+        let sets = temp_dir("tile-sets");
+        let (folder, _) = demo();
+        install(&folder, &sets, false).unwrap();
+        let old = contents(&sets);
+        fs::rename(sets.join("demo"), sets.join(".demo.old")).unwrap();
+        let exists = Installed::Exists("demo".to_string());
+        assert_eq!(install(&folder, &sets, false).unwrap(), exists);
+        assert_eq!(contents(&sets), old);
+    }
+
+    #[test]
+    fn a_projects_copy_of_a_tile_does_not_change() {
+        let project = temp_dir("tile-project");
+        let (folder, mut set) = demo();
+        let copy = copy_to_project(&folder, "coast", &project).unwrap();
+        assert_eq!(copy, project.join(".tiles/demo"));
+        let own = read(&copy).unwrap();
+        assert_eq!(own.tiles.len(), 1);
+        assert_eq!(own.tiles[0], set.tiles[1]);
+        for name in ["coast.png", "coast.height.png"] {
+            let bytes = |dir: &Path| fs::read(dir.join(name)).unwrap();
+            assert_eq!(bytes(&copy), bytes(&folder));
+        }
+
+        // The set is made again with another tile and another mark picture.
+        let before = contents(&project);
+        set.tiles[1].base_height = 40.0;
+        set.tiles[0].features = set.tiles[1].features.clone();
+        image::RgbaImage::new(8, 8)
+            .save(folder.join("marks/vent.png"))
+            .unwrap();
+        write(&folder, &set).unwrap();
+        copy_to_project(&folder, "coast", &project).unwrap();
+        assert_eq!(contents(&project), before);
+
+        copy_to_project(&folder, "hill", &project).unwrap();
+        let own = read(&copy).unwrap();
+        let size = |id: &str| {
+            let mark = &own.tile(id).unwrap().features[0].marks[0].picture;
+            image::image_dimensions(copy.join(&own.mark_pictures[mark])).unwrap()
+        };
+        assert_eq!((size("coast"), size("hill")), ((4, 4), (8, 8)));
+        assert!(copy_to_project(&folder, "valley", &project).is_err());
+    }
+
+    #[test]
+    fn a_tile_that_cannot_be_added_leaves_the_set_as_it_was() {
+        let (folder, mut set) = demo();
+        let (was, files) = (set.clone(), contents(&folder));
+        let new = tile("new", 128, 128);
+        let words = heights(&new);
+        let stop = |y, row: &mut [u8]| match y {
+            50 => Err("stopped".to_string()),
+            _ => self::row(y, row),
+        };
+        let error = add_tile(&folder, &mut set, new.clone(), &words, stop).unwrap_err();
+        assert!(error.contains("\"new\"") && error.contains("stopped"));
+        let short = add_tile(&folder, &mut set, new, &words[1..], row).unwrap_err();
+        assert!(short.contains("288 heights"), "{short}");
+        let taken = add(&folder, &mut set, tile("HILL", 128, 128)).unwrap_err();
+        assert!(taken.contains("same id"), "{taken}");
+        assert_eq!(set, was);
+        assert_eq!(contents(&folder), files);
+
+        // Another tile uses the file this one would be written to.
+        fs::rename(folder.join("hill.png"), folder.join("new.png")).unwrap();
+        set.tiles[0].picture = "new.png".to_string();
+        write(&folder, &set).unwrap();
+        let error = add(&folder, &mut set, tile("new", 128, 128)).unwrap_err();
+        assert!(error.contains("something else"), "{error}");
+        assert_eq!(read(&folder).unwrap(), set);
+    }
+}

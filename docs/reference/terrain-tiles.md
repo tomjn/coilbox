@@ -1,0 +1,148 @@
+# Terrain tile format
+
+A terrain tile is a square or oblong piece of ground, with heights and a picture, that a map can be built from. Tiles are kept in tile sets. The format is not tied to one game, so anyone can make a set.
+
+Coilbox has no screen for tile sets yet. This page is the format that the screens will read and write.
+
+## Layout
+
+A tile set is a folder, or a zip of one.
+
+```
+archipelago/
+  tileset.json                       the set and its tiles
+  caldera-caldera-c04.height.png     a tile's heights
+  caldera-caldera-c04.png            the same tile's picture
+  marks/vent.png                     a picture drawn on the ground at a vent
+  LICENCE.txt                        optional
+```
+
+Coilbox names the files after the tile's id, as here. A set made elsewhere can use other names and folders.
+
+- Installed sets are in `<data_dir>/mapconv/tile-sets/<set id>/`.
+- A project has its own copy of each tile it uses, in `.tiles/<set id>/` in the project's folder. The copy is a tile set of its own that holds only those tiles, so the project opens on a computer without the set. Installing a newer set does not change the copy. Package leaves `.tiles` out of the map.
+
+## Example
+
+The numbers here are made up.
+
+```json
+{
+  "version": 1,
+  "id": "ta-archipelago",
+  "name": "Archipelago",
+  "markPictures": { "vent": "marks/vent.png" },
+  "tiles": [
+    {
+      "id": "caldera-caldera-c04",
+      "name": "caldera-c04",
+      "world": "Archipelago",
+      "sizeX": 512,
+      "sizeZ": 512,
+      "heights": "caldera-caldera-c04.height.png",
+      "picture": "caldera-caldera-c04.png",
+      "baseHeight": 2,
+      "lowest": -54,
+      "highest": 165,
+      "sea": "water",
+      "paintedLight": true,
+      "features": [
+        {
+          "name": "GeoVent",
+          "x": 100,
+          "z": 220,
+          "rot": 0,
+          "marks": [{ "picture": "vent", "x": 0, "z": 0 }]
+        }
+      ],
+      "source": "Total Annihilation, sections/archipelago/caldera/caldera-c04.sct",
+      "licence": ""
+    }
+  ]
+}
+```
+
+## The set
+
+| Field | Needed | What it is |
+|---|---|---|
+| `version` | Yes | The version of the format, a whole number. This page describes version 1. |
+| `id` | Yes | Letters, digits and hyphens. It is also the name of the folder the set is installed in. |
+| `name` | Yes | What the author sees. |
+| `tiles` | Yes | The list of tiles. It can be empty. |
+| `markPictures` | No | The pictures that marks use, by name. Each is the path of a PNG in the set. |
+
+## A tile
+
+Lengths and heights are in elmos, the engine's unit of distance.
+
+| Field | Needed | What it is |
+|---|---|---|
+| `id` | Yes | Letters, digits and hyphens. No two tiles in a set can have ids that differ only in letter case. |
+| `name` | Yes | What the author sees. |
+| `world` | Yes | The kind of land, such as Greenworld or Lava. |
+| `sizeX`, `sizeZ` | Yes | The size from west to east and from north to south. Each is a multiple of 128, and they can differ. |
+| `heights` | Yes | The path of the heights. |
+| `picture` | Yes | The path of the picture. |
+| `baseHeight` | Yes | How far the tile's base is above the engine's water, which is at 0. It is below 0 for a tile of deep sea. |
+| `lowest`, `highest` | Yes | The heights that 0 and 65535 stand for, measured from the base. |
+| `sea` | No | What the sea in the picture is: `water`, `acid`, `lava` or `cloud`. Leave it out when the picture shows the ground itself under the water, or when there is no sea. |
+| `paintedLight` | No | `true` when sun and shadow are painted into the picture. Such a tile looks wrong when it is turned. |
+| `features` | No | The features that belong to the tile, such as trees. |
+| `source` | No | Where the tile came from, as text. |
+| `licence` | No | The tile's licence, as text. |
+
+A tile has no metal spots. How much metal a map has, and where, is for its author to decide.
+
+### Base height
+
+The base is the height a tile is placed by. It is the most common height along the tile's edges that is above the water. If no part of the edges is above the water, it is the most common height along them.
+
+The seabed is not counted because two coasts that fit each other can have different amounts of it along their edges. They would then get different bases, and their shores would not meet.
+
+### Heights
+
+`heights` is a 16-bit greyscale PNG. It has one sample for each 8 elmos, plus one for the far edge, so it is `sizeX / 8 + 1` wide and `sizeZ / 8 + 1` high. A tile of 512 by 512 elmos has 65 by 65 samples.
+
+A sample's height above the engine's water is:
+
+```
+baseHeight + lowest + sample / 65535 * (highest - lowest)
+```
+
+`highest` cannot be below `lowest`. For a flat tile they are equal, and every sample is 0.
+
+Tiles that share one `lowest` and `highest` have equal samples where their heights are equal. Use one range for a whole set if its edges must match exactly.
+
+### Picture
+
+`picture` is an 8-bit RGB PNG, with no transparency and one pixel for each elmo. It is `sizeX` by `sizeZ` pixels. Each pixel lies on the ground directly below it when the map is seen from above, so art drawn at an angle has to be straightened first.
+
+Store the picture as it should look in the game. Two changes belong to compiling the map, and must not be made in the tile:
+
+- Fitting the colours to the map file's compressed blocks. Each block is 4 by 4 pixels and must be fitted after all painting is done.
+- Repainting the seabed to allow for the engine's tint. The tint depends on the map's water settings and on the depth.
+
+Art from Total Annihilation is therefore stored as that game shows it, with its speckle.
+
+### Features
+
+A feature is written as in a project's `coilbox-map.json`. `name` is its definition name and `rot` is in degrees. `x` and `z` are its distance from the tile's north west corner. All four are needed.
+
+A geothermal vent can have `marks`, the pictures drawn on the ground around it. In a mark, `picture` is a name in the set's `markPictures`, and `x` and `z` are the distance from the vent to the middle of the picture.
+
+## Fields coilbox does not know
+
+Coilbox keeps a field it does not know when it saves a set, on the set and on each tile, feature and mark. It also keeps a `sea` it does not know and a `version` above 1. A set saved by a newer coilbox is not damaged by an older one.
+
+## What coilbox refuses
+
+Coilbox refuses the whole set when any part of it is wrong, and names the tile.
+
+- A picture that is missing, or has the wrong size or kind.
+- A size that is not a multiple of 128, or a picture of 1,073,741,824 pixels or more.
+- A path that is not a `.png` file inside the set. Paths use `/`, are relative to the set's folder, and cannot use `..`, a link that leads outside, or a name that starts with a dot.
+- Two paths that differ only in letter case.
+- A mark that uses a picture the set does not have.
+
+A zip can hold 1,024 files and 256 MB unpacked. Coilbox takes only `.json`, `.png` and `.txt` files from it, and refuses a zip with a path that leads outside its folder. Exporting a set writes its JSON, the pictures it names and the text files beside `tileset.json`.

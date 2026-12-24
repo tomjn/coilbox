@@ -318,6 +318,10 @@ export default defineConfig({
               text: "Match stats format",
               link: "/reference/match-stats-format",
             },
+            {
+              text: "Terrain tile format",
+              link: "/reference/terrain-tiles",
+            },
           ],
         },
       ],
