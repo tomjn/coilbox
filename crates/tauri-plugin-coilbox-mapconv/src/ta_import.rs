@@ -24,6 +24,7 @@ use crate::ta_catalogue::world;
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark, SeaMarks};
 use crate::ta_models;
+use crate::ta_overlap;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
 use crate::ta_shore::{self, Colours, Shore, SQUARE};
 use crate::ta_sky;
@@ -138,6 +139,8 @@ pub struct Imported {
     /// The mark that each feature asked for leaves on the ground where TA paints it
     /// there, by its name. The project has no such feature.
     pub painted: BTreeMap<String, Mark>,
+    /// The places of scenery on ground the import raised, and how far each moves.
+    pub moved: Vec<Moved>,
     /// The features asked for whose TA model could not be made, which the project
     /// does not have.
     pub unread_models: Vec<String>,
@@ -164,6 +167,15 @@ pub struct Imported {
     pub space: bool,
     /// The picture of the sky in the project's `maps/`, for a world that has one.
     pub sky_box: Option<&'static str>,
+}
+
+/// A place that [`scenery`] gives, and how much further south the thing there goes
+/// so that it stays with the art under it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Moved {
+    pub x: f64,
+    pub z: f64,
+    pub by: f64,
 }
 
 /// What a map's `.ota` says about it.
@@ -567,7 +579,9 @@ pub fn import<'a>(
         install: &install,
         mission: held.as_ref(),
     };
-    let read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
+    let mut read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
+    let defs = ta_place::feature_defs(&files)?;
+    ta_overlap::keep_shown(&mut read_map, &defs);
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
     let reader = |path: &str| files.read(path);
     let mut ground = CorrectedGround::new(&read_map, &reader, GroundOptions::default())
@@ -575,10 +589,9 @@ pub fn import<'a>(
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
     check_picture_size((fitted.across.size as u32, fitted.down.size as u32))?;
     let ota = ota(&files, map);
-    let defs = ta_place::feature_defs(&files)?;
     let world = world(&files, ota.as_ref(), &read_map, &defs);
     let mut arts = ta_marks::read(&files, &read_map, &world, &defs);
-    let places = ta_place::places(&read_map, &defs, &arts, ota.as_ref(), &fitted);
+    let mut places = ta_place::places(&read_map, &defs, &arts, ota.as_ref(), &fitted);
     let details = details(install.game(), ota.as_ref());
     let in_space = details
         .planet
@@ -589,10 +602,28 @@ pub fn import<'a>(
     at(Stage::Read, 1.0);
 
     let mut space = false;
+    let mut moved = Vec::new();
     let (texture, heightmap, metalmap, typemap, mark_pictures, painted, unread_models, folder) =
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
             space = survey(&mut ground, &mut sea, sea_level)?;
+            let spots = places.spots.iter_mut().map(|spot| (spot.x, &mut spot.z));
+            let vents = places.vents.iter_mut().map(|vent| (vent.x, &mut vent.z));
+            let marks = places.ground_marks.iter_mut();
+            let marks = marks.map(|mark| (mark.x, &mut mark.z));
+            for (x, z) in spots.chain(vents).chain(marks) {
+                *z += with_ground(&ground, &fitted, x, *z);
+            }
+            let scenery = ta_place::scenery(&read_map, &defs, &fitted).places;
+            moved = scenery
+                .into_iter()
+                .map(|at| Moved {
+                    x: at.x,
+                    z: at.z,
+                    by: with_ground(&ground, &fitted, at.x, at.z),
+                })
+                .filter(|moved| moved.by != 0.0)
+                .collect();
             write_texture(&texture, &mut ground, &fitted, &sea, &|done| {
                 at(Stage::Ground, done)
             })?;
@@ -686,6 +717,7 @@ pub fn import<'a>(
         mark_pictures,
         unread_marks: arts.unread,
         painted,
+        moved,
         unread_models,
         weather: places.weather,
         metalmap,
@@ -720,10 +752,11 @@ pub fn scenery<'a>(
         install: &install,
         mission: held.as_ref(),
     };
-    let read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
+    let mut read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
     let fitted = fitted(width, height, read_map.north_strip(), choice)?;
     let defs = ta_place::feature_defs(&files)?;
+    ta_overlap::keep_shown(&mut read_map, &defs);
     let world = world(&files, ota(&files, map).as_ref(), &read_map, &defs);
     let mut found = ta_place::scenery(&read_map, &defs, &fitted);
     let mut placed: Vec<BTreeMap<&str, usize>> = vec![BTreeMap::new(); found.kinds.len()];
@@ -752,6 +785,19 @@ pub fn scenery<'a>(
 fn fitted(width: usize, height: usize, north: usize, choice: Fit) -> Result<Fitted, String> {
     ta_fit::fit(width, height, north, choice)
         .ok_or_else(|| "This map is too small to crop. Pad it instead.".to_string())
+}
+
+/// How far south a thing at a place in the new map has to move to stay with the
+/// art, where [`survey`] raised the ground under it. In mirrored ground that is north.
+fn with_ground(ground: &CorrectedGround, fitted: &Fitted, x: f64, z: f64) -> f64 {
+    let pixel = |at: f64| at.max(0.0) as usize;
+    let row = fitted.down.pixel(pixel(z));
+    let by = f64::from(ground.moved_south(fitted.across.pixel(pixel(x)), row));
+    if fitted.down.pixel(pixel(z) + 1) < row {
+        -by
+    } else {
+        by
+    }
 }
 
 /// TA has no detail texture, and a map that names none gets the engine's grain.
@@ -1325,6 +1371,54 @@ pub(crate) mod tests {
         let under = |x, z| u32::from(heights.get_pixel(x, z).0[0]) < SEA * 257;
         assert!((0..12).all(|z| under(20, z)), "the sea is gone");
         assert!((0..12).all(|z| !under(200, z)), "the hill is gone");
+    }
+
+    #[test]
+    fn what_stands_on_a_raised_sea_floor_moves_with_the_art() {
+        let dir = temp_dir("moved");
+        std::fs::create_dir_all(dir.join("game/features")).unwrap();
+        let defs = "[coral]{category=corals;filename=a;}\
+                    [ore]{metal=200;indestructible=1;}[pit]{geothermal=1;}";
+        put(&dir, "features/a.tdf", defs);
+        // A sea 75 deep in the west, whose floor the import raises to 52.
+        let shore = tnt(64, |x, _| if x < 64 { 0 } else { 200 });
+        let at = [(10, 60, 0), (100, 60, 0), (20, 60, 1), (30, 60, 2)];
+        let map = with_features(shore, 128, &["coral", "ore", "pit"], &at);
+        put(&dir, "maps/deep.tnt", map);
+        let made = run(&dir, "maps/deep.tnt", Fit::Pad).unwrap();
+        let place = |x: f64| x * 16.0 + 8.0;
+        // Half of the 23 it was raised. The coral on land stays.
+        let moved = Moved {
+            x: place(10.0),
+            z: place(60.0),
+            by: 11.5,
+        };
+        assert_eq!(made.moved, [moved]);
+        assert_eq!(
+            (made.spots[0].x, made.spots[0].z),
+            (place(20.0), place(60.0) + 11.5)
+        );
+        assert_eq!(
+            (made.vents[0].x, made.vents[0].z),
+            (place(30.0), place(60.0) + 11.5)
+        );
+    }
+
+    #[test]
+    fn scenery_in_mirrored_ground_moves_the_other_way() {
+        let dir = temp_dir("mirrored");
+        std::fs::create_dir_all(dir.join("game/features")).unwrap();
+        put(
+            &dir,
+            "features/a.tdf",
+            "[coral]{category=corals;filename=a;}",
+        );
+        let map = with_features(tnt(40, |_, _| 0), 80, &["coral"], &[(40, 5, 0)]);
+        put(&dir, "maps/deep.tnt", map);
+        let made = run(&dir, "maps/deep.tnt", Fit::Pad).unwrap();
+        let north = f64::from(made.offset_z);
+        let by: Vec<_> = made.moved.iter().map(|at| (at.z - north, at.by)).collect();
+        assert_eq!(by, [(88.0, 11.5), (-88.0, -11.5)]);
     }
 
     #[test]
@@ -2684,12 +2778,29 @@ pub(crate) mod tests {
         let stamped = image::open(stamped).unwrap().into_rgb8();
 
         let mut map = Map::read(&read(&files, path).unwrap()).unwrap();
+        ta_overlap::keep_shown(&mut map, &ta_place::feature_defs(&files).unwrap());
         let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
         let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
         // The same picture from TA's frames, on the import's own ground.
         let mut expected = image::open(&made.texture).unwrap().into_rgb8();
         let drawn = as_ta_draws(&files, &map, &fitted);
-        let mixed = draw(&mut expected, palette, table, &drawn);
+        // Where the import raised the sea floor, they are where its art went.
+        let reader = |path: &str| files.read(path);
+        let mut ground = CorrectedGround::new(&map, &reader, GroundOptions::default()).unwrap();
+        let level = map.sea_level.min(255);
+        let mut sea = Sea::new(level, ota(&files, path).as_ref());
+        survey(&mut ground, &mut sea, level).unwrap();
+        let on_import: Vec<Drawn> = drawn
+            .iter()
+            .map(|(left, top, frame, half)| {
+                let x = (left + i64::from(frame.anchor.0)) as f64;
+                let z = (top + i64::from(frame.anchor.1)) as f64;
+                let top = *top as f64 + with_ground(&ground, &fitted, x, z);
+                (*left, top.round() as i64, frame.clone(), *half)
+            })
+            .collect();
+        drop(ground);
+        let mixed = draw(&mut expected, palette, table, &on_import);
         assert_eq!(differ(&stamped, &expected), 0, "{stem}");
 
         // TA's screen: the art as painted, and each feature half the

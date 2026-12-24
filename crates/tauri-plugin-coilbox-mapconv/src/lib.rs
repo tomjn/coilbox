@@ -40,6 +40,7 @@ mod ta_glow;
 mod ta_import;
 mod ta_marks;
 mod ta_models;
+mod ta_overlap;
 mod ta_place;
 mod ta_shore;
 mod ta_sky;

@@ -31,6 +31,7 @@ const bare: TaImported = {
   groundMarks: [],
   markPictures: {},
   painted: {},
+  moved: [],
   unreadMarks: 0,
   unreadModels: [],
   gravity: null,
@@ -107,6 +108,28 @@ describe("taMapDoc", () => {
     );
     expect(doc?.features.map((f) => f.name)).toEqual(["ta_tree"]);
     expect(doc?.groundMarks).toEqual([{ picture: "ta_scar", x: 102, z: 197 }]);
+  });
+
+  it("moves scenery with the ground the import raised under it", () => {
+    const doc = taMapDoc(
+      {
+        ...bare,
+        moved: [
+          { x: 100, z: 200, by: 11.5 },
+          { x: 10, z: 20, by: -4 },
+        ],
+        painted: { ta_scar: { picture: "ta_scar", x: 2, z: -3 } },
+      },
+      [
+        { name: "ta_scar", x: 100, z: 200, rot: 0 },
+        { name: "ta_kelp", x: 10, z: 20, rot: 0 },
+        { name: "ta_kelp", x: 10, z: 21, rot: 0 },
+      ],
+    );
+    expect(doc?.features.map((f) => f.z)).toEqual([16, 21]);
+    expect(doc?.groundMarks).toEqual([
+      { picture: "ta_scar", x: 102, z: 208.5 },
+    ]);
   });
 
   it("is made for a map of rich ground with marks alone", () => {
