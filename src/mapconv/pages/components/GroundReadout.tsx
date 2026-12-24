@@ -1,6 +1,3 @@
-/** A height to a tenth. Terrain tiles can end the range on any fraction. */
-const short = (height: number) => Math.round(height * 10) / 10;
-
 /**
  * The note at the bottom left of the 3D preview (issue #6071). With the pointer
  * over the ground it reads out the position, height and slope there, and
@@ -29,8 +26,8 @@ export function GroundReadout({
   groundAt,
   worldWidth,
   worldHeight,
-  minHeight,
-  maxHeight,
+  minHeight: low,
+  maxHeight: high,
 }: {
   handle: MapScene3D;
   groundAt: ((pos: MapPoint) => number) | null;
@@ -39,6 +36,10 @@ export function GroundReadout({
   minHeight: number;
   maxHeight: number;
 }) {
+  // To a tenth, because terrain tiles can end the range on any fraction.
+  const [minHeight, maxHeight] = [low, high].map(
+    (height) => Math.round(height * 10) / 10,
+  );
   const [reading, setReading] = useState<Reading | null>(null);
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export function GroundReadout({
         </Trans>
       ) : (
         <Trans>
-          height {short(minHeight)} → {short(maxHeight)}
+          height {minHeight} → {maxHeight}
         </Trans>
       )}
     </p>
