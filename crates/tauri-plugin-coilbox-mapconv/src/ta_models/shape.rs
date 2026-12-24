@@ -14,17 +14,21 @@ use coilbox_ta::Frame;
 
 use super::form::Form;
 
+mod cast;
+mod crossed;
 mod dish;
 mod kingdoms;
 mod upright;
 
+use cast::fitted;
+pub use cast::SUN;
 pub use dish::Dish;
 pub use kingdoms::tree;
 use upright::Upright;
 
 /// How far TA's painted shadows fall to the east for each pixel of height. Its
 /// upright lamps and gas plants, which say their true height, give 0.36 to 0.47.
-const SHADOW_EAST: f32 = 0.4;
+const SHADOW_EAST: f32 = SUN[0];
 
 /// How much lower than the thing itself the picture shows the shadow of its top,
 /// for each pixel of height: half the height, less the 0.28 that the shadow
@@ -62,8 +66,30 @@ const RAIL_DEPTH: f32 = 8.0;
 
 /// How far a tree's cards are from straight up. TA drew its trees face on, so
 /// one that stood straight would be twice as tall as it looks. This one is 1.4
-/// times as tall and leans a little to the north.
+/// times as tall and leans a little to the north. TA's shadow says how far each
+/// tree leans, unless less than [`TREE_ALIKE`] of it can be matched. The shadows of
+/// trees are ragged, and no two flat cards match one well.
+///
+/// The leans are in twentieths. The shadows of pines say that they stand straight,
+/// but a wood of trees twice as tall as TA shows them looks like a field of spears.
 const TREE: f32 = 0.7;
+const TREE_LEANS: std::ops::RangeInclusive<u8> = 10..=17;
+const TREE_ALIKE: f32 = 0.2;
+
+/// How tall a barrier or a vehicle can be, as a part of the narrow side of its
+/// picture. The picture of one that runs north to south does not say how much of
+/// it is height, and TA's files give some of them four times what their shadows
+/// show (#6571).
+const BARRIER: f32 = 0.9;
+const VEHICLE: f32 = 0.8;
+
+/// How many pixels a vehicle shows from top to bottom, roof and front, for each
+/// pixel that counts as its narrow side.
+const VEHICLE_SHOWN: f32 = 1.4;
+
+/// How much of the shadow of a barrier or a vehicle has to match TA's for its height
+/// to be the one that matched.
+const SOLID_ALIKE: f32 = 0.5;
 
 /// How many pixels in from the outline the picture on a back starts. TA draws a
 /// dark or a white line there, which belongs to the front.
@@ -1509,9 +1535,13 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
 
     match form {
         Form::Tree => {
-            let edges = mask.edges();
-            let trunk = anchor[0].clamp(edges[0], edges[2]);
-            picture.cards(&mut mesh, edges, TREE, trunk);
+            let leans = TREE_LEANS.map(|n| f32::from(n) / 20.0);
+            let usual = (TREE, TREE_ALIKE);
+            mesh = fitted(&picture, shadow, leans, usual, &|lean| {
+                let mut mesh = Mesh::default();
+                crossed::tree(&picture, &mut mesh, lean);
+                mesh
+            });
         }
         Form::Balloon => balloon(&picture, &mut mesh),
         Form::Strands => {
@@ -1634,16 +1664,29 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
                 });
             }
         }
-        Form::Vehicle => {
-            let closed = mask.closed(4);
-            // Their files give up to twice the height their pictures have.
-            let choices: Vec<Upright> = (0..=16)
-                .map(|n| Upright::of(&closed, height * (0.25 + 0.75 * n as f32 / 16.0)))
-                .collect();
-            let through = |share: f32, on: [f32; 2]| choices[(share * 16.0) as usize].through(on);
-            let share = by_shadow(&picture, shadow, (0.0, 1.0), 0.5, &through);
-            picture.wrap(&mut mesh, &mask, Back::Standing, CELLS, &|on| {
-                through(share, on)
+        Form::Vehicle | Form::Barrier => {
+            let [left, top, right, bottom] = mask.edges();
+            let (wide, shown) = (right - left, bottom - top);
+            let most = match form {
+                Form::Barrier => BARRIER * wide.min(shown),
+                _ => VEHICLE * wide.min(shown / VEHICLE_SHOWN),
+            };
+            // TA's files never give one less than it has.
+            let most = height.min(most).max(1.0);
+            let heights = (4..=16).map(|n| most * n as f32 / 16.0);
+            let closed = mask.closed(if form == Form::Barrier { 2 } else { 4 });
+            let depths = closed.depths();
+            mesh = fitted(&picture, shadow, heights, (most, SOLID_ALIKE), &|tall| {
+                let mut mesh = Mesh::default();
+                if form == Form::Barrier {
+                    let through = walls(&closed, &depths, tall);
+                    picture.wrap(&mut mesh, &mask, Back::Standing, CELLS, &through);
+                } else {
+                    let solid = Upright::of(&closed, tall);
+                    let through = |on: [f32; 2]| solid.through(on);
+                    picture.wrap(&mut mesh, &mask, Back::Standing, CELLS, &through);
+                }
+                mesh
             });
         }
         Form::Walls => {
@@ -1858,7 +1901,7 @@ mod tests {
         }
     }
 
-    const FORMS: [Form; 20] = [
+    const FORMS: [Form; 21] = [
         Form::Rocks,
         Form::Slim,
         Form::Rooted,
@@ -1876,6 +1919,7 @@ mod tests {
         Form::Tower,
         Form::Block,
         Form::Vehicle,
+        Form::Barrier,
         Form::Walls,
         Form::Tubes,
         Form::Rails,
@@ -2142,6 +2186,174 @@ mod tests {
         });
         let made = tall(&mesh(Form::Coral, &coral, None, 0.0));
         assert!(made > 30.0, "{made}");
+    }
+
+    /// How far a mesh goes from west to east, up, and from north to south.
+    fn size(mesh: &Mesh) -> [f32; 3] {
+        [0, 1, 2].map(|n| {
+            let at = mesh.corners.iter().map(|c| c.at[n]);
+            at.clone().fold(f32::MIN, f32::max) - at.fold(f32::MAX, f32::min)
+        })
+    }
+
+    #[test]
+    fn a_barrier_that_runs_north_to_south_lies_along_the_ground() {
+        let barrier = frame((18, 84), (9, 42), |_, _| true);
+        let [_, tall, long] = size(&mesh(Form::Barrier, &barrier, None, 80.0));
+        assert!(tall < 20.0 && long > 60.0, "{tall} {long}");
+    }
+
+    #[test]
+    fn a_car_or_a_truck_does_not_stand_on_end() {
+        let car = frame((18, 12), (9, 6), |_, _| true);
+        let [_, tall, deep] = size(&mesh(Form::Vehicle, &car, None, 14.0));
+        assert!(tall <= deep, "{tall} {deep}");
+
+        let truck = frame((35, 66), (17, 40), |_, _| true);
+        // Of a box 42 tall, which is as tall as TA's file says.
+        let shadow = frame((60, 66), (17, 40), |x, y| {
+            let up = (x - 35.0).max(0.0) / SUN[0];
+            up < 42.0 && y < 66.0 - SUN[1] * up
+        });
+        for shadow in [None, Some(&shadow)] {
+            let [wide, tall, long] = size(&mesh(Form::Vehicle, &truck, shadow, 42.0));
+            assert!(tall <= wide && tall < long, "{wide} {tall} {long}");
+        }
+    }
+
+    #[test]
+    fn a_vehicle_is_as_tall_as_its_shadow_says_where_that_is_lower() {
+        let truck = frame((40, 60), (20, 40), |_, _| true);
+        let shadow = |tall: f32| {
+            frame((60, 60), (20, 40), move |x, y| {
+                let up = (x - 40.0).max(0.0) / SUN[0];
+                let north = SUN[1] * up;
+                // Half of its height is what the picture shows of its front.
+                x > 40.0 && up < tall && y > tall / 2.0 - north && y < 60.0 - north
+            })
+        };
+        let made =
+            |tall| super::tests::tall(&mesh(Form::Vehicle, &truck, Some(&shadow(tall)), 60.0));
+        let (low, high) = (made(12.0), made(30.0));
+        // The shape's corners are cut off, so its shadow is a little short, and most
+        // for a low one.
+        assert!((12.0..24.0).contains(&low), "{low}");
+        assert!(
+            (high - 30.0).abs() < 4.0 && low + 8.0 < high,
+            "{low} {high}"
+        );
+    }
+
+    /// A round crown with a dip above its trunk, which is not in the middle.
+    fn crown() -> Frame {
+        frame((100, 90), (45, 88), |x, y| {
+            let left = (x - 28.0).hypot(y - 34.0) < 27.0;
+            let right = (x - 68.0).hypot(y - 36.0) < 30.0;
+            left || right || ((x - 45.0).abs() < 3.0 && y > 50.0 && y < 88.0)
+        })
+    }
+
+    /// The drawn pixels of a mesh's faces that are at `keep`, as where each shows
+    /// across and down to a camera `turn` degrees round from the south and `down`
+    /// degrees above the ground.
+    fn shown(
+        mesh: &Mesh,
+        frame: &Frame,
+        [turn, down]: [f32; 2],
+        keep: impl Fn(&[Corner; 3]) -> bool,
+    ) -> Vec<[f32; 2]> {
+        let mask = Mask::of(frame);
+        let ((ts, tc), (ds, dc)) = (turn.to_radians().sin_cos(), down.to_radians().sin_cos());
+        let faces = mesh.indices.as_chunks::<3>().0;
+        let faces = faces
+            .iter()
+            .map(|face| face.map(|n| mesh.corners[n as usize]));
+        const PARTS: usize = 240;
+        faces
+            .filter(keep)
+            .flat_map(|face| {
+                let parts = (0..=PARTS).flat_map(|i| (0..=PARTS - i).map(move |j| (i, j)));
+                parts.map(move |(i, j)| {
+                    let (i, j) = (i as f32 / PARTS as f32, j as f32 / PARTS as f32);
+                    let mix = |of: [f32; 3]| of[0] + (of[1] - of[0]) * i + (of[2] - of[0]) * j;
+                    let at = [0, 1, 2].map(|n| mix(face.map(|corner| corner.at[n])));
+                    (at, [0, 1].map(|n| mix(face.map(|corner| corner.on[n]))))
+                })
+            })
+            .filter(|(_, on)| mask.get(on[0].floor() as i32, on[1].floor() as i32))
+            .map(|([x, y, z], _)| {
+                let (x, z) = (x * tc - z * ts, x * ts + z * tc);
+                [x, z * ds - y * dc]
+            })
+            .collect()
+    }
+
+    /// Whether a face is on the card that runs from north to south.
+    fn is_edge_on(face: &[Corner; 3]) -> bool {
+        face.iter().all(|corner| corner.at[0] == face[0].at[0])
+    }
+
+    #[test]
+    fn no_spike_sticks_out_of_a_tree() {
+        let tree = crown();
+        let made = mesh(Form::Tree, &tree, None, 0.0);
+        let ends = |of: &[[f32; 2]]| {
+            let down = of.iter().map(|at| at[1]);
+            (
+                down.clone().fold(f32::MAX, f32::min),
+                down.fold(f32::MIN, f32::max),
+            )
+        };
+        for down in [35.0, 45.0, 55.0, 63.0] {
+            let second = shown(&made, &tree, [0.0, down], is_edge_on);
+            let middle = second[0][0];
+            let mut first = shown(&made, &tree, [0.0, down], |face| !is_edge_on(face));
+            first.retain(|at| (at[0] - middle).abs() < 3.0);
+            let ((top, foot), (high, low)) = (ends(&first), ends(&second));
+            assert!(
+                high > top - 2.0 && low < foot + 2.0,
+                "{down}: {high} {top}, {low} {foot}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_tree_is_not_a_board_from_the_side() {
+        let tree = crown();
+        let made = mesh(Form::Tree, &tree, None, 0.0);
+        let wide = |turn: f32| {
+            let shown = shown(&made, &tree, [turn, 30.0], |_| true);
+            let across = shown.iter().map(|at| at[0]);
+            across.clone().fold(f32::MIN, f32::max) - across.fold(f32::MAX, f32::min)
+        };
+        let (south, east) = (wide(0.0), wide(90.0));
+        assert!(east >= 0.4 * south, "{south} {east}");
+    }
+
+    #[test]
+    fn a_tree_leans_as_its_shadow_says() {
+        let tree = frame((30, 60), (15, 58), |x, y| (x - 15.0).abs() < y / 5.0);
+        // Of a flat tree that leans by `lean`, on the ground.
+        let shadow = |lean: f32| {
+            frame((120, 100), (15, 90), move |x, y| {
+                (0..240).any(|n| {
+                    let row = n as f32 / 4.0;
+                    let up = 2.0 * lean * (60.0 - row);
+                    let falls = 92.0 - (60.0 - row) + up / 2.0 - SUN[1] * up;
+                    (falls - y).abs() < 0.5 && (x - SUN[0] * up - 15.0).abs() < row / 5.0
+                })
+            })
+        };
+        let lean = |shadow: Option<&Frame>| tall(&mesh(Form::Tree, &tree, shadow, 0.0)) / 120.0;
+        let straight = lean(Some(&shadow(1.0)));
+        // As straight as any can be.
+        assert!((straight - 0.85).abs() < 0.01, "{straight}");
+        let bent = lean(Some(&shadow(0.6)));
+        assert!((bent - 0.6).abs() < 0.11, "{bent}");
+        assert!((lean(None) - TREE).abs() < 0.01);
+        // Nothing like the tree's own.
+        let other = frame((8, 8), (60, 4), |_, _| true);
+        assert!((lean(Some(&other)) - TREE).abs() < 0.01);
     }
 
     #[test]

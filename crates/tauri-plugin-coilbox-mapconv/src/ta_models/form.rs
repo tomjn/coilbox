@@ -23,7 +23,8 @@ pub enum Form {
     /// A rounded rock for each separate part.
     Boulders,
     /// A clump of round branches, as tall as its painted shadow says. TA's files
-    /// give corals no height, or all the same one.
+    /// give corals no height, or all the same one. Their `aquacorals` are not these,
+    /// but flat patches on the sea floor.
     Coral,
     /// Something round that narrows to its top, on a foot around the anchor.
     Tower,
@@ -31,9 +32,13 @@ pub enum Form {
     Stalagmite,
     /// A tower with corners, such as a building.
     Block,
-    /// A car or a truck, as tall as its painted shadow says.
+    /// A car or a truck, as tall as its painted shadow says, up to what its
+    /// picture has room for.
     Vehicle,
-    /// Low things with upright sides, such as a barrier or a ruin.
+    /// A barrier along a street. The same picture can be of something long or of
+    /// something tall, so it is no taller than it is wide.
+    Barrier,
+    /// Low things with upright sides, such as a ruin.
     Walls,
     /// Pipes on the ground.
     Tubes,
@@ -64,13 +69,12 @@ impl Form {
     ///
     /// Beyond All Reason draws the cards as it draws its own trees, which sway and
     /// each have their own size and tint. A row of barriers or rails would come
-    /// apart.
+    /// apart, and low plants would turn pink or yellow.
     pub fn is_cards(self) -> bool {
         match self {
             Self::Tree
             | Self::Balloon
             | Self::Strands
-            | Self::Hug
             | Self::Slim
             | Self::Rooted
             | Self::Leafy
@@ -80,7 +84,9 @@ impl Form {
             | Self::Tower
             | Self::Stalagmite
             | Self::Block
+            | Self::Hug
             | Self::Vehicle
+            | Self::Barrier
             | Self::Walls
             | Self::Tubes
             | Self::Rails
@@ -130,17 +136,18 @@ pub fn form(def: &FeatureDef, picture: &Frame) -> Form {
         "shrubs" if upright => Form::Tree,
         "gasplants" => Form::Balloon,
         "kelp" => Form::Strands,
-        "shrubs" | "plants" | "anemones" | "foliage" | "craters" | "scars" | "smudges"
-        | "holes" => Form::Hug,
+        "shrubs" | "plants" | "anemones" | "aquacorals" | "foliage" | "craters" | "scars"
+        | "smudges" | "holes" => Form::Hug,
         "tracks" => Form::Rails,
         "pipes" => Form::Tubes,
-        "barriers" | "ruin" => Form::Walls,
+        "barriers" => Form::Barrier,
+        "ruin" => Form::Walls,
         // One with its anchor low in the picture stands up from there.
         "rocks" if def.height > 10 && picture.anchor.1 * 5 >= picture.height as i32 * 3 => {
             Form::Stalagmite
         }
         "rocks" => Form::Boulders,
-        "corals" | "aquacorals" => Form::Coral,
+        "corals" => Form::Coral,
         "cars" | "trucks" => Form::Vehicle,
         "buildings" | "building" if def.height > 10 => Form::Block,
         "buildings" | "building" | "spires" | "machines" | "monuments" | "nodes" => solid,
@@ -161,5 +168,34 @@ pub fn kingdoms_form(def: &FeatureDef, picture: &Frame) -> Form {
         "trees" => tree(picture),
         "rocks" => Form::Rocks,
         _ => Form::Stones,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::*;
+    use crate::ta_place::define;
+
+    #[test]
+    fn a_coral_patch_lies_on_the_sea_floor_and_a_coral_stands_up() {
+        let picture = Frame {
+            width: 40,
+            height: 50,
+            anchor: (20, 40),
+            pixels: vec![Some(1); 40 * 50],
+        };
+        let of = |category: &str, height: u32| {
+            let tdf = format!("[one]{{category={category};height={height};blocking=1;}}");
+            let mut defs = HashMap::new();
+            define(&mut defs, "features/water/one.tdf", tdf.as_bytes());
+            form(&defs["one"], &picture)
+        };
+        assert_eq!(of("aquacorals", 1), Form::Hug);
+        assert_eq!(of("corals", 0), Form::Coral);
+        assert_eq!(of("corals", 120), Form::Coral);
+        // Beyond All Reason's tree shader would tint a low plant.
+        assert!(!Form::Hug.is_cards() && Form::Tree.is_cards());
     }
 }
