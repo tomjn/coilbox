@@ -860,8 +860,9 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<boo
     }
     sea.settle();
     let mut raised = shore.raise(&land, sea);
+    ground.set_heights(raised.clone());
     sea.level_floor(ground.samples().0, &mut raised);
-    ground.set_heights(raised);
+    ground.lift(raised);
     Ok(space)
 }
 
