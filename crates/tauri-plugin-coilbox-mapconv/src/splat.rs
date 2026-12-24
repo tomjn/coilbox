@@ -1401,10 +1401,7 @@ mod tests {
     use super::*;
 
     fn temp_dir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("coilbox-splat-{}-{tag}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        dir
+        crate::test_dir::temp_dir(&format!("coilbox-splat-{tag}-"))
     }
 
     /// Mean absolute difference per channel between two columns (or rows).
