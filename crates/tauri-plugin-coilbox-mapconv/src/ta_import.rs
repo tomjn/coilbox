@@ -2778,6 +2778,7 @@ pub(crate) mod tests {
         let stamped = image::open(stamped).unwrap().into_rgb8();
 
         let mut map = Map::read(&read(&files, path).unwrap()).unwrap();
+        ta_overlap::keep_shown(&mut map, &ta_place::feature_defs(&files).unwrap());
         let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
         let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
         // The same picture from TA's frames, on the import's own ground.
