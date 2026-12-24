@@ -1117,6 +1117,8 @@ async fn mc_compile<R: Runtime>(
     let reg = reg.inner().clone();
     let cwd = out_dir.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
+        // `mapcompile` runs in `out_dir`, so a relative path starts there.
+        project::check_picture(&cwd.join(&opts.maintexture))?;
         let opts = metal_image::apply(opts, metal_image, &cwd)?;
         ta_glow::write(archive::archive_root(&cwd), vent_mark.as_ref())?;
         let opts = vent_mark::apply(opts, vent_mark, &cwd)?;

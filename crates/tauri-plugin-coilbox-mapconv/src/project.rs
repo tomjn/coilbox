@@ -3,6 +3,7 @@
 //! into, ready for the Compile page. The pictures of a blank project and
 //! of generated land are written here rather than copied.
 
+use crate::heightmap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -11,6 +12,9 @@ const UNIT_PIXELS: u32 = 512;
 /// The middle of a 16-bit heightmap, so there is as much room to lower a blank
 /// map's ground as to raise it.
 const MIDDLE: u16 = 32768;
+/// `mapcompile` holds the ground picture as RGBA and fails at 2^32 bytes of it,
+/// which is this many pixels (issue #6533).
+const TOO_MANY_PIXELS: u64 = 1 << 30;
 
 #[derive(Debug, PartialEq)]
 pub struct Created {
@@ -32,6 +36,8 @@ pub fn create_project(parent: &Path, name: &str, texture: &Path) -> Result<Creat
         .and_then(|e| e.to_str())
         .map(str::to_lowercase)
         .ok_or_else(|| format!("{} has no file extension", texture.display()))?;
+
+    check_picture(texture)?;
 
     in_new_folder(parent, name, |folder| {
         let dest = folder.join(format!("texture.{ext}"));
@@ -82,8 +88,24 @@ fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
     Ok(folder)
 }
 
+/// Refuses a ground picture `mapcompile` cannot hold.
+pub(crate) fn check_picture_size((w, h): (u32, u32)) -> Result<(), String> {
+    if u64::from(w) * u64::from(h) < TOO_MANY_PIXELS {
+        return Ok(());
+    }
+    Err(format!(
+        "The ground picture is {w} × {h}px, which is too large to compile. It must have fewer than 1,073,741,824 pixels."
+    ))
+}
+
+/// [`check_picture_size`] for the picture at `path`. One that cannot be read is
+/// left for `mapcompile` to report.
+pub fn check_picture(path: &Path) -> Result<(), String> {
+    heightmap::dimensions(path).map_or(Ok(()), check_picture_size)
+}
+
 /// The ground picture's size in pixels for a map of `width` by `height` map
-/// size units. There is no largest map, only what a PNG's sides can say.
+/// size units.
 fn picture_size(width: u32, height: u32) -> Result<(u32, u32), String> {
     let side = |units: u32| {
         // A ground picture's side is a multiple of 1024px, which is two units.
@@ -92,12 +114,12 @@ fn picture_size(width: u32, height: u32) -> Result<(u32, u32), String> {
                 "a map side of {units} is not an even number of at least 2"
             ));
         }
-        u32::try_from(u64::from(units) * u64::from(UNIT_PIXELS))
-            .ok()
-            .filter(|&pixels| pixels <= i32::MAX as u32)
-            .ok_or_else(|| format!("a map side of {units} is more than a picture can hold"))
+        // Too many units for 32 bits is too large a picture either way.
+        Ok(units.saturating_mul(UNIT_PIXELS))
     };
-    Ok((side(width)?, side(height)?))
+    let size = (side(width)?, side(height)?);
+    check_picture_size(size)?;
+    Ok(size)
 }
 
 /// Bytes of 16-bit heights, one per 8 elmos, under a ground picture of `size`.
@@ -386,9 +408,50 @@ mod tests {
     }
 
     #[test]
+    fn a_map_the_compiler_cannot_hold_is_refused() {
+        // SpringMapConvNG 1.4.4 compiles 64 by 62 and 64 by 48.
+        for (width, height) in [(64, 62), (62, 64), (64, 48), (128, 30), (510, 8)] {
+            assert!(picture_size(width, height).is_ok(), "{width}x{height}");
+        }
+        let dir = temp_dir("too-large");
+        for (width, height) in [(64, 64), (128, 32), (66, 64), (u32::MAX - 1, u32::MAX - 1)] {
+            let e = create_blank_project(&dir, "Huge", width, height, [0; 3]).unwrap_err();
+            assert!(e.contains("too large to compile"), "{e}");
+            assert!(!dir.join("Huge").exists());
+        }
+    }
+
+    /// A PNG that says it is `width` by `height` and holds no pixels.
+    fn png_header(path: &Path, width: u32, height: u32) {
+        let file = std::fs::File::create(path).unwrap();
+        let mut writer = png::Encoder::new(file, width, height)
+            .write_header()
+            .unwrap();
+        writer.write_chunk(png::chunk::IDAT, &[]).unwrap();
+    }
+
+    #[test]
+    fn a_picture_the_compiler_cannot_hold_is_refused() {
+        let dir = temp_dir("too-large-picture");
+        let huge = dir.join("huge.png");
+        png_header(&huge, 32768, 32768);
+        let e = create_project(&dir, "Huge", &huge).unwrap_err();
+        assert_eq!(
+            e,
+            "The ground picture is 32768 × 32768px, which is too large to compile. It must have fewer than 1,073,741,824 pixels."
+        );
+        assert!(!dir.join("Huge").exists());
+
+        let largest = dir.join("largest.png");
+        png_header(&largest, 32768, 31744);
+        assert_eq!(heightmap::dimensions(&largest).unwrap(), (32768, 31744));
+        assert_eq!(check_picture(&largest), Ok(()));
+        assert_eq!(check_picture(&dir.join("missing.png")), Ok(()));
+    }
+
+    #[test]
     fn a_byte_count_past_32_bits_is_right() {
-        let size = picture_size(1024, 1024).unwrap();
-        assert_eq!(height_bytes(size), 8_590_196_738);
+        assert_eq!(height_bytes((1 << 19, 1 << 19)), 8_590_196_738);
     }
 
     #[cfg(unix)]

@@ -85,6 +85,23 @@ describe("findProblems", () => {
     );
   });
 
+  it("says when the ground picture is too large to compile", () => {
+    const tooLarge = (width: number, height: number) =>
+      findProblems(good({ texture: { width, height } })).filter((p) =>
+        p.text.includes("too large to compile"),
+      );
+    // A warning, so a map compiled elsewhere can still be packaged.
+    expect(tooLarge(32768, 32768)).toEqual([
+      {
+        level: "warning",
+        text: "The ground picture is 32768 × 32768px, which is too large to compile. It must have fewer than 1,073,741,824 pixels.",
+        where: { section: "texture" },
+        learnMore: "sizes",
+      },
+    ]);
+    expect(tooLarge(32768, 31744)).toEqual([]);
+  });
+
   it("checks the heightmap is an eighth of the ground picture plus one", () => {
     expect(texts({ facts: image("h.png", [128, 129]) })).toEqual([
       "The heightmap is 128 × 129px. This ground picture needs 129 × 129px.",

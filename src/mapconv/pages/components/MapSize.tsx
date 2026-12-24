@@ -1,8 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Input } from "@picoframe/frame";
-import { AlertTriangle } from "lucide-react";
+import { AlertCircle, AlertTriangle } from "lucide-react";
 import { Field } from "@/components/Field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { TOO_MANY_PIXELS, tooLargeToCompile } from "../../groundSize";
 
 /** A side longer than this, in map size units, is warned about. */
 const WARN_UNITS = 64;
@@ -21,6 +22,11 @@ const UNIT_PIXELS = 512;
 /** Whether a map side can be this many map size units. */
 export function validSide(units: number): boolean {
   return Number.isInteger(units) && units >= 2 && units % 2 === 0;
+}
+
+/** Whether a map this many map size units a side is too large to compile. */
+export function tooManyUnits(width: number, height: number): boolean {
+  return tooLargeToCompile(width * UNIT_PIXELS, height * UNIT_PIXELS);
 }
 
 export function SideField({
@@ -50,7 +56,7 @@ export function SideField({
   );
 }
 
-/** Says what a large map costs. It does not stop the author. */
+/** Says what a large map costs, or that it cannot be compiled at all. */
 export function SizeWarning({
   width,
   height,
@@ -59,6 +65,22 @@ export function SizeWarning({
   height: number;
 }) {
   const { i18n } = useLingui();
+  if (tooManyUnits(width, height)) {
+    const most = i18n.number(TOO_MANY_PIXELS / UNIT_PIXELS ** 2);
+    return (
+      <Alert variant="destructive" className="p-2.5">
+        <AlertCircle size={14} />
+        <AlertDescription className="text-xs">
+          <p>
+            <Trans>
+              This map is too large to compile. Its width times its height must
+              be less than {most}.
+            </Trans>
+          </p>
+        </AlertDescription>
+      </Alert>
+    );
+  }
   const large = width > WARN_UNITS || height > WARN_UNITS;
   const metalFactions = width * height > METAL_FACTIONS_AREA;
   if (!large && !metalFactions) return null;

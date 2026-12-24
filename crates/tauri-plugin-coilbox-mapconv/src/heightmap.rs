@@ -72,7 +72,7 @@ pub fn needs_converting(source: &Path, texture: (u32, u32)) -> bool {
     dimensions(source).is_ok_and(|(w, h)| w >= width && h >= height && (w, h) != (width, height))
 }
 
-fn dimensions(path: &Path) -> image::ImageResult<(u32, u32)> {
+pub(crate) fn dimensions(path: &Path) -> image::ImageResult<(u32, u32)> {
     let mut reader = ImageReader::open(path)?.with_guessed_format()?;
     reader.no_limits();
     Ok(reader.into_decoder()?.dimensions())

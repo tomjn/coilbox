@@ -31,6 +31,8 @@ const m = vi.hoisted(() => ({
   picker: "",
   gameFolder: "",
   pickGameFolder: (_folder: string) => {},
+  pickTexture: (_path: string) => {},
+  readTexture: (_size: { width: number; height: number }) => {},
   oaProgram: null as { path: string; version: string } | null,
   oaFolder: null as string | null,
   maps: {} as Record<string, unknown[]>,
@@ -178,11 +180,17 @@ vi.mock("./PathField", () => ({
     label,
     value,
     onChange,
+    onInfo,
   }: {
     label: string;
     value: string;
     onChange: (path: string) => void;
+    onInfo?: (size: { width: number; height: number }) => void;
   }) => {
+    if (label === "Texture") {
+      m.pickTexture = onChange;
+      if (onInfo) m.readTexture = onInfo;
+    }
     if (label === "Location") m.picker = value;
     if (label === "Game folder") {
       m.gameFolder = value;
@@ -232,7 +240,8 @@ describe("NewProjectDrawer blank map", () => {
     fireEvent.change(mapName(), { target: { value: "Big" } });
     for (const [value, disabled] of [
       ["34", false],
-      ["1024", false],
+      ["510", false],
+      ["512", true],
       ["3", true],
       ["0", true],
       ["", true],
@@ -258,9 +267,9 @@ describe("NewProjectDrawer blank map", () => {
   });
 
   it.each([
-    ["64", "64", null],
-    ["66", "64", "33,792 by 32,768 pixels, which takes 3.3 GB"],
-    ["64", "66", "32,768 by 33,792 pixels, which takes 3.3 GB"],
+    ["64", "62", null],
+    ["66", "62", "33,792 by 31,744 pixels, which takes 3.2 GB"],
+    ["62", "66", "31,744 by 33,792 pixels, which takes 3.2 GB"],
   ])("warns above 64 only: %s by %s", async (width, height, says) => {
     openBlank();
     fireEvent.change(mapName(), { target: { value: "Big" } });
@@ -271,6 +280,47 @@ describe("NewProjectDrawer blank map", () => {
     else expect(warning).toBeNull();
     await vi.waitFor(() => expect(createButton().disabled).toBe(false));
   });
+
+  it.each([
+    ["64", "64", true],
+    ["128", "32", true],
+    ["64", "62", false],
+    ["80", "50", false],
+  ])(
+    "refuses a map the compiler cannot hold: %s by %s",
+    async (width, height, refused) => {
+      openBlank();
+      fireEvent.change(mapName(), { target: { value: "Big" } });
+      size("Width", width);
+      size("Height", height);
+      const why = screen.queryByText(/too large to compile/);
+      if (refused) expect(why?.textContent).toContain("less than 4,096.");
+      else expect(why).toBeNull();
+      await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+      expect(createButton().disabled).toBe(refused);
+    },
+  );
+
+  it.each([
+    [32768, 32768, true],
+    [32768, 31744, false],
+  ])(
+    "refuses a ground picture the compiler cannot hold: %s by %s",
+    async (width, height, refused) => {
+      openBlank();
+      fireEvent.click(screen.getByRole("radio", { name: "Image files" }));
+      fireEvent.change(mapName(), { target: { value: "Big" } });
+      await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+      act(() => m.pickTexture("/art/big.png"));
+      expect(createButton().disabled).toBe(false);
+      act(() => m.readTexture({ width, height }));
+      expect(!!screen.queryByText(/too large to compile/)).toBe(refused);
+      expect(createButton().disabled).toBe(refused);
+      act(() => m.pickTexture("/art/small.png"));
+      expect(screen.queryByText(/too large to compile/)).toBeNull();
+      expect(createButton().disabled).toBe(false);
+    },
+  );
 
   it.each([
     ["36", "38", false],
@@ -445,6 +495,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
         map("Coast to Coast", { needsFit: true, crop: [6, 2], pad: [8, 4] }),
         map("Lava: Highground"),
         map("Seven Islands", { crop: [40, 40], pad: [40, 40] }),
+        map("Vast", { needsFit: true, crop: [64, 62], pad: [64, 64] }),
       ],
     };
     imported.mockClear();
@@ -515,6 +566,17 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     await screen.findByText(/multiple of 1024 pixels/);
     screen.getByText(/^Crop makes the map smaller/);
     screen.getByText(/^Pad makes the map larger/);
+  });
+
+  it("refuses the fit that is too large to compile", async () => {
+    openTa();
+    fireEvent.click(await screen.findByRole("button", { name: /Vast/ }));
+    screen.getByText(/too large to compile/);
+    await act(async () => {});
+    expect(createButton().disabled).toBe(true);
+    fireEvent.click(screen.getByRole("radio", { name: /Crop/ }));
+    expect(screen.queryByText(/too large to compile/)).toBeNull();
+    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
   });
 
   it("accepts a 40 by 40 map, and says Metal Factions cannot load it", async () => {

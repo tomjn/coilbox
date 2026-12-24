@@ -35,7 +35,9 @@ Total Annihilation never showed the last 32 pixels on the right of a map, or the
 
 The top of a map can have a strip with no art. When the size already fits, coilbox fills that strip by mirroring the ground below it.
 
-There is no largest map size. If either side would be more than 64 map size units, the drawer warns you that the map may run out of memory. Metal Factions runs out of memory while loading a map of about 38 by 38 or more, so you get a warning from there up too. You can still create the project.
+A map's width times its height must be less than 4,096, because coilbox cannot compile a ground picture of 1,073,741,824 pixels or more. So 64 by 62 works and 64 by 64 does not. If Pad makes the map too large, choose Crop.
+
+If either side would be more than 64 map size units, the drawer warns you that the map may run out of memory. Metal Factions runs out of memory while loading a map of about 38 by 38 or more, so you get a warning from there up too. You can still create the project.
 
 <!-- Picture owed: the drawer's fields with Coast to Coast selected and Fit showing both Crop and Pad with their sizes, Pad chosen. Save as /screenshots/import-ta-map/02-fit.jpg -->
 

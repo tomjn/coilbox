@@ -45600,6 +45600,10 @@ msgstr ""
 msgid "the ground"
 msgstr ""
 
+#: src/mapconv/groundSize.ts
+msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "The ground under the building is levelled when it goes up. Only matters for a building."
 msgstr ""
@@ -48613,6 +48617,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/MapSize.tsx
 msgid "This map is too large for Metal Factions, which runs out of memory while loading it."
+msgstr ""
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "This map is too large to compile. Its width times its height must be less than {most}."
 msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx

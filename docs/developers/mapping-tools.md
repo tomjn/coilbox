@@ -35,7 +35,9 @@ Each card shows a picture of the map, its name, its folder, and whether you made
 
 Start a new project opens a drawer. Give the map a name and pick a Location. Coilbox makes a folder with the map's name inside the Location, and the compiled map goes in a `maps` folder inside that.
 
-There is no largest map size. If either side is more than 64 map size units, New project warns you that the map may run out of memory when you compile or play it. Metal Factions runs out of memory while loading a map of about 38 by 38 or more, so you get a warning from there up too. You can still create the project.
+A map's width times its height must be less than 4,096, because coilbox cannot compile a ground picture of 1,073,741,824 pixels or more. So 64 by 62 works and 64 by 64 does not. New project does not create a larger one, and says why.
+
+If either side is more than 64 map size units, New project warns you that the map may run out of memory when you compile or play it. Metal Factions runs out of memory while loading a map of about 38 by 38 or more, so you get a warning from there up too. You can still create the project.
 
 Under Start from, choose one of these:
 

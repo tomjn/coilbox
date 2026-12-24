@@ -27,6 +27,7 @@ import {
 import { useMapconvConfig } from "../../config";
 import { mapSamples } from "../../generatedLand";
 import { buildLandOffThread } from "../../generatedLandJobs";
+import { tooLargeText, tooLargeToCompile } from "../../groundSize";
 import { serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
 import { outsideProjects } from "../../newProjectLocation";
@@ -41,7 +42,7 @@ import {
   landScale,
 } from "./GeneratedLand";
 import { ColourField } from "./MapinfoOptions";
-import { SideField, SizeWarning, validSide } from "./MapSize";
+import { SideField, SizeWarning, tooManyUnits, validSide } from "./MapSize";
 import { PathField } from "./PathField";
 import {
   folderName,
@@ -106,6 +107,11 @@ export function NewProjectDrawer({
   const [name, setName] = useState("");
   const [parent, setParent] = useState("");
   const [texture, setTexture] = useState("");
+  /** The texture's size in pixels, or null until it is read. */
+  const [picture, setPicture] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
   const [from, setFrom] = useState<StartFrom>("images");
   const [width, setWidth] = useState("8");
   const [height, setHeight] = useState("8");
@@ -131,6 +137,7 @@ export function NewProjectDrawer({
     setName("");
     setParent("");
     setTexture("");
+    setPicture(null);
     setFrom("images");
     setWidth("8");
     setHeight("8");
@@ -185,6 +192,11 @@ export function NewProjectDrawer({
   const taFit: TaFit = taMap?.crop ? fit : "pad";
   const taSize = taMap && ((taFit === "crop" && taMap.crop) || taMap.pad);
 
+  function pickTexture(path: string) {
+    setTexture(path);
+    setPicture(null);
+  }
+
   function pickTaFolder(folder: string) {
     setPickedTa(folder);
     setTaMap(null);
@@ -200,12 +212,15 @@ export function NewProjectDrawer({
   const groundHeight = Number(ground);
   const units = { width: Number(width), height: Number(height) };
   const sized = validSide(units.width) && validSide(units.height);
+  const fits = sized && !tooManyUnits(units.width, units.height);
+  const pictureTooLarge =
+    picture && tooLargeToCompile(picture.width, picture.height);
   const scale = landScale(land, units);
   const ready = {
-    images: texture !== "",
-    blank: sized && Number.isFinite(groundHeight) && groundHeight > 0,
-    generated: sized && scale !== null,
-    ta: taMap !== null && scenery !== null,
+    images: texture !== "" && !pictureTooLarge,
+    blank: fits && Number.isFinite(groundHeight) && groundHeight > 0,
+    generated: fits && scale !== null,
+    ta: taSize !== null && !tooManyUnits(...taSize) && scenery !== null,
   }[from];
   const nameError = name.includes("..")
     ? t`The engine cannot load a map with two dots in a row in its name.`
@@ -564,7 +579,8 @@ export function NewProjectDrawer({
                   label={t`Texture`}
                   hint={t`the map's colour image · each side a multiple of 1024px`}
                   value={texture}
-                  onChange={setTexture}
+                  onChange={pickTexture}
+                  onInfo={setPicture}
                   disabled={creating}
                   filters={[
                     {
@@ -583,6 +599,14 @@ export function NewProjectDrawer({
                   defaultPath={cfg.lastTextureDir}
                   preview
                 />
+              )}
+              {from === "images" && picture && pictureTooLarge && (
+                <Alert variant="destructive" className="p-2.5">
+                  <AlertCircle size={14} />
+                  <AlertDescription className="text-xs">
+                    <p>{tooLargeText(picture.width, picture.height)}</p>
+                  </AlertDescription>
+                </Alert>
               )}
               {from === "blank" && (
                 <>
