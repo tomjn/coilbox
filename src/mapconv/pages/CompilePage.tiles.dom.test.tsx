@@ -225,7 +225,6 @@ const placed = (id: string, tile: string, x: number) => ({
 // The problems list waits for the ground and then for itself, 400 ms each, and a busy
 // machine takes seconds over that.
 configure({ asyncUtilTimeout: 15_000 });
-vi.setConfig({ testTimeout: 60_000 });
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
