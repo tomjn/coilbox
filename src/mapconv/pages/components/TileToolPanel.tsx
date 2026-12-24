@@ -1,0 +1,639 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Button, cn, Input } from "@picoframe/frame";
+import { open } from "@tauri-apps/plugin-dialog";
+import {
+  AlertCircle,
+  ArrowDownToLine,
+  ArrowUpToLine,
+  Loader2,
+  MoreHorizontal,
+  Search,
+  Trash2,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ConfirmPopover } from "@/components/ConfirmPopover";
+import { OptionSelect } from "@/components/OptionSelect";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { errorText } from "@/lib/helpers";
+import { visibleRowWindow } from "@/lib/rowVirtualize";
+import {
+  mcInstallTileSet,
+  mcRemoveTileSet,
+  type TileInfo,
+} from "../../bindings";
+import { tilePicture } from "../../tilePictures";
+import { useMirror } from "../../useMirror";
+import { tileKey } from "../../useProjectTiles";
+import { BarTip } from "./BarTip";
+import { CommitField, parseNumber } from "./CommitField";
+import { TileMakerDrawer } from "./TileMakerDrawer";
+import { type ChosenTile, IN_PROJECT, useTileTool } from "./tileToolContext";
+
+/** The filter's choice for tiles of any size. */
+const ANY = "any";
+
+const COLUMNS = 3;
+/** The height of a row of tiles in pixels, pinned so that only those on screen are
+ *  mounted. The largest Total Annihilation set has 183 tiles. */
+const ROW_HEIGHT = 136;
+const OVERSCAN = 1;
+
+/** The Tiles tool's panel (issue #6445): the tray of tiles, and what can be done with
+ *  the ones that are selected on the map. */
+export function TileToolPanel() {
+  const tool = useTileTool();
+  const { symmetry, mirror } = useMirror();
+  const [makerOpen, setMakerOpen] = useState(false);
+  const { sets, error } = tool.installed;
+  const none = sets?.length === 0 && tool.inProject.length === 0;
+  return (
+    <div className="space-y-4">
+      {tool.whyNot && <Problem>{tool.whyNot}</Problem>}
+      {error && <Problem>{error}</Problem>}
+      {sets === null ? (
+        <p role="status" className="flex items-center gap-2 text-sm">
+          <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
+          <Trans>Reading the tile sets…</Trans>
+        </p>
+      ) : none ? (
+        <EmptyTray onMake={() => setMakerOpen(true)} />
+      ) : (
+        <Tray onMake={() => setMakerOpen(true)} />
+      )}
+      {tool.error && <Problem>{tool.error}</Problem>}
+      {mirror && symmetry !== "none" && !none && (
+        <p className="text-xs text-muted-foreground">
+          <Trans>Tiles are not mirrored.</Trans>
+        </p>
+      )}
+      <Selection />
+      {makerOpen && <TileMakerDrawer onClose={() => setMakerOpen(false)} />}
+    </div>
+  );
+}
+
+function Problem({ children }: { children: string }) {
+  return (
+    <Alert variant="destructive" className="p-2.5">
+      <AlertCircle size={14} />
+      <AlertDescription className="text-xs">
+        <p className="break-words">{children}</p>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+/** The label of the button that opens the drawer, which says how far a run has got. */
+function MakeLabel() {
+  const { running, done } = useTileTool().maker;
+  const percent = Math.floor(done * 100);
+  return running ? (
+    <>
+      <Loader2 className="motion-safe:animate-spin" />
+      <Trans>Making tiles, {percent}%</Trans>
+    </>
+  ) : (
+    <Trans>Make tiles from Total Annihilation</Trans>
+  );
+}
+
+function EmptyTray({ onMake }: { onMake: () => void }) {
+  const adding = useAddSet();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <Button size="sm" onClick={onMake}>
+        <MakeLabel />
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={adding.busy}
+        onClick={() => void adding.pick()}
+      >
+        <Trans>Add tile set</Trans>
+      </Button>
+      {adding.error && <Problem>{adding.error}</Problem>}
+    </div>
+  );
+}
+
+/** Installs a set from a file, and asks before it takes the place of another. */
+function useAddSet(onAdded?: (id: string) => void) {
+  const { t } = useLingui();
+  const { refresh } = useTileTool().installed;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [asking, setAsking] = useState<{ source: string; id: string } | null>(
+    null,
+  );
+  async function add(source: string, replace: boolean) {
+    setError(null);
+    setBusy(true);
+    try {
+      const { id, installed } = await mcInstallTileSet({ source, replace });
+      setAsking(installed ? null : { source, id });
+      if (!installed) return;
+      await refresh();
+      onAdded?.(id);
+    } catch (e) {
+      setAsking(null);
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return {
+    busy,
+    error,
+    asking,
+    cancel: () => setAsking(null),
+    replace: () => asking && void add(asking.source, true),
+    pick: async () => {
+      const source = await open({
+        title: t`Add tile set`,
+        multiple: false,
+        filters: [{ name: t`Tile sets`, extensions: ["zip"] }],
+      });
+      if (typeof source === "string") await add(source, false);
+    },
+  };
+}
+
+function Tray({ onMake }: { onMake: () => void }) {
+  const { t } = useLingui();
+  const tool = useTileTool();
+  const { installed, inProject, chosen } = tool;
+  const sets = installed.sets ?? [];
+  const [picked, setPicked] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [size, setSize] = useState(ANY);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const adding = useAddSet(setPicked);
+  const theirs = sets.find(({ id }) => id === adding.asking?.id);
+  const existing = theirs?.set?.name ?? adding.asking?.id ?? "";
+  async function remove(id: string) {
+    setRemoveError(null);
+    try {
+      await mcRemoveTileSet({ id });
+      if (chosen && !chosen.own && chosen.set === id) tool.choose(null);
+      await installed.refresh();
+    } catch (e) {
+      setRemoveError(errorText(e));
+    }
+  }
+
+  const options = [
+    ...sets.map(({ id, set }) => ({ value: id, label: set?.name ?? id })),
+    ...(inProject.length > 0
+      ? [{ value: IN_PROJECT, label: t`In this project` }]
+      : []),
+  ];
+  // The chosen set can have been removed.
+  const wanted = picked ?? chosen?.set;
+  const current =
+    options.find((option) => option.value === wanted)?.value ??
+    options[0].value;
+  const set = sets.find(({ id }) => id === current);
+  const tiles = useMemo<ChosenTile[]>(
+    () =>
+      current === IN_PROJECT
+        ? inProject.map((one) => ({ ...one, own: true }))
+        : (set?.set?.tiles ?? []).map((tile) => ({
+            own: false,
+            set: current,
+            tile,
+          })),
+    [current, inProject, set],
+  );
+  const sizes = useMemo(() => {
+    const all = new Map(
+      tiles.map(({ tile }) => [
+        sizeText(tile),
+        { area: tile.sizeX * tile.sizeZ, across: tile.sizeX },
+      ]),
+    );
+    return [...all]
+      .sort(([, a], [, b]) => a.area - b.area || a.across - b.across)
+      .map(([text]) => text);
+  }, [tiles]);
+  const ofSize = sizes.includes(size) ? size : ANY;
+  const wantedName = query.trim().toLowerCase();
+  const found = tiles.filter(
+    ({ tile }) =>
+      tile.name.toLowerCase().includes(wantedName) &&
+      (ofSize === ANY || sizeText(tile) === ofSize),
+  );
+  const licences = [
+    ...new Set(tiles.map(({ tile }) => tile.licence).filter(Boolean)),
+  ];
+  const isChosen = (one: ChosenTile) =>
+    !!chosen &&
+    chosen.own === one.own &&
+    chosen.set === one.set &&
+    chosen.tile.id === one.tile.id;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        <OptionSelect
+          className="min-w-0 flex-1"
+          ariaLabel={t`Tile set`}
+          value={current}
+          onValueChange={setPicked}
+          options={options}
+        />
+        <SetMenu
+          adding={adding}
+          onMake={onMake}
+          onRemove={remove}
+          set={
+            set && {
+              id: set.id,
+              name: set.set?.name ?? set.id,
+              tiles: tiles.length,
+            }
+          }
+        />
+      </div>
+      {adding.asking && (
+        <ReplaceSet
+          name={existing}
+          busy={adding.busy}
+          onCancel={adding.cancel}
+          onReplace={adding.replace}
+        />
+      )}
+      {adding.error && <Problem>{adding.error}</Problem>}
+      {removeError && <Problem>{removeError}</Problem>}
+      {set?.error ? (
+        <Problem>{set.error}</Problem>
+      ) : (
+        <>
+          <div className="flex gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label={t`Search tiles`}
+                placeholder={t`Search tiles`}
+                className="pl-9"
+              />
+            </div>
+            {sizes.length > 1 && (
+              <OptionSelect
+                className="w-36 shrink-0"
+                ariaLabel={t`Size in elmos`}
+                value={ofSize}
+                onValueChange={setSize}
+                options={[
+                  { value: ANY, label: t`Any size` },
+                  ...sizes.map((text) => ({ value: text, label: text })),
+                ]}
+              />
+            )}
+          </div>
+          {found.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              <Trans>No tiles match.</Trans>
+            </p>
+          ) : (
+            <TileGrid
+              // Back to the top for another list.
+              key={`${current}|${ofSize}|${wantedName}`}
+              tiles={found}
+              isChosen={isChosen}
+              onPick={(one) => tool.choose(isChosen(one) ? null : one)}
+            />
+          )}
+          {licences.length > 0 && (
+            <p className="break-words text-xs text-muted-foreground">
+              <Trans>Licence: {licences.join(", ")}</Trans>
+            </p>
+          )}
+          <BarTip
+            tip={
+              !chosen
+                ? t`Choose a tile to fill the map with.`
+                : tool.canFill === false
+                  ? t`The edges of this tile are not all at one height, so copies of it would not join.`
+                  : t`Cover the map with this tile, under the tiles you placed.`
+            }
+          >
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!tool.canFill || tool.busy || !!tool.whyNot}
+              onClick={tool.fill}
+            >
+              <Trans>Fill the map</Trans>
+            </Button>
+          </BarTip>
+        </>
+      )}
+    </div>
+  );
+}
+
+const sizeText = ({ sizeX, sizeZ }: TileInfo) => `${sizeX} × ${sizeZ}`;
+
+/** What can be done with tile sets, behind the button beside the choice of one. */
+function SetMenu({
+  set,
+  adding,
+  onMake,
+  onRemove,
+}: {
+  /** The installed set that is shown, if one is. */
+  set?: { id: string; name: string; tiles: number };
+  adding: ReturnType<typeof useAddSet>;
+  onMake: () => void;
+  onRemove: (id: string) => Promise<void>;
+}) {
+  const { t } = useLingui();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const name = set?.name ?? "";
+  const item = "w-full justify-start";
+  return (
+    <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="icon" aria-label={t`Tile set options`}>
+          {adding.busy ? (
+            <Loader2 className="motion-safe:animate-spin" />
+          ) : (
+            <MoreHorizontal />
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        className="flex w-auto flex-col gap-1 p-1"
+        aria-label={t`Tile set options`}
+      >
+        <Button
+          variant="ghost"
+          size="sm"
+          className={item}
+          onClick={() => {
+            setMenuOpen(false);
+            onMake();
+          }}
+        >
+          <MakeLabel />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className={item}
+          onClick={() => {
+            setMenuOpen(false);
+            void adding.pick();
+          }}
+        >
+          <Trans>Add tile set</Trans>
+        </Button>
+        {set && (
+          <ConfirmPopover
+            triggerProps={{
+              variant: "ghost",
+              size: "sm",
+              className: item,
+            }}
+            heading={t`Remove ${name}?`}
+            description={
+              <Trans>
+                Its {set.tiles} tiles leave the tray. Maps that use them keep
+                their own copies.
+              </Trans>
+            }
+            confirmLabel={t`Remove set`}
+            busyLabel={t`Removing…`}
+            onConfirm={async () => {
+              await onRemove(set.id);
+              setMenuOpen(false);
+            }}
+          >
+            <Trans>Remove {name}</Trans>
+          </ConfirmPopover>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function ReplaceSet({
+  name,
+  busy,
+  onCancel,
+  onReplace,
+}: {
+  name: string;
+  busy: boolean;
+  onCancel: () => void;
+  onReplace: () => void;
+}) {
+  return (
+    <Alert variant="warning" className="p-2.5">
+      <AlertCircle size={14} />
+      <AlertDescription className="text-xs">
+        <p>
+          <Trans>{name} is installed already. Replace it?</Trans>
+        </p>
+        <div className="mt-2 flex gap-2">
+          <Button size="sm" variant="outline" onClick={onCancel}>
+            <Trans>Cancel</Trans>
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            disabled={busy}
+            onClick={onReplace}
+          >
+            <Trans>Replace</Trans>
+          </Button>
+        </div>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
+function TileGrid({
+  tiles,
+  isChosen,
+  onPick,
+}: {
+  tiles: ChosenTile[];
+  isChosen: (tile: ChosenTile) => boolean;
+  onPick: (tile: ChosenTile) => void;
+}) {
+  const { t } = useLingui();
+  const { folder } = useTileTool();
+  const box = useRef<HTMLDivElement>(null);
+  const [scroll, setScroll] = useState(0);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if (!box.current) return;
+    const watch = new ResizeObserver(([entry]) =>
+      setHeight(entry.contentRect.height),
+    );
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, []);
+  const rows = Math.ceil(tiles.length / COLUMNS);
+  const { start, end } = visibleRowWindow(
+    scroll,
+    height,
+    rows,
+    ROW_HEIGHT,
+    OVERSCAN,
+  );
+  return (
+    <div
+      ref={box}
+      className="max-h-[26rem] overflow-y-auto rounded-md border border-border"
+      onScroll={(e) => setScroll(e.currentTarget.scrollTop)}
+    >
+      <ul
+        aria-label={t`Tiles`}
+        className="grid grid-cols-3"
+        style={{
+          paddingTop: start * ROW_HEIGHT,
+          paddingBottom: (rows - end) * ROW_HEIGHT,
+          gridAutoRows: ROW_HEIGHT,
+        }}
+      >
+        {tiles.slice(start * COLUMNS, end * COLUMNS).map((one) => {
+          const { set, tile, own } = one;
+          const on = isChosen(one);
+          return (
+            <li key={tileKey(set, tile.id)} className="min-w-0 p-1">
+              <button
+                type="button"
+                aria-pressed={on}
+                title={tile.name}
+                onClick={() => onPick(one)}
+                className={cn(
+                  "flex size-full flex-col items-center overflow-hidden rounded-md border px-1 pb-1 text-center transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring",
+                  on ? "border-primary bg-accent" : "border-transparent",
+                )}
+              >
+                <TilePicture
+                  folder={own ? folder : undefined}
+                  set={set}
+                  tile={tile}
+                />
+                <span className="w-full truncate text-xs">{tile.name}</span>
+                <span className="text-[11px] text-muted-foreground">
+                  {sizeText(tile)}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function TilePicture({
+  folder,
+  set,
+  tile,
+}: {
+  folder?: string;
+  set: string;
+  tile: TileInfo;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    tilePicture({ folder, set, tile })
+      .then((drawn) => {
+        if (live) setUrl(drawn);
+      })
+      .catch(() => {
+        if (live) setFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [folder, set, tile]);
+  if (failed)
+    return (
+      <span className="flex min-h-0 w-full flex-1 items-center justify-center text-destructive">
+        <AlertCircle className="size-5" aria-hidden />
+      </span>
+    );
+  return url ? (
+    <img src={url} alt="" className="min-h-0 w-full flex-1 object-contain" />
+  ) : (
+    <span aria-hidden className="min-h-0 w-full flex-1" />
+  );
+}
+
+/** The fields and buttons for the tiles selected on the map. */
+function Selection() {
+  const { t } = useLingui();
+  const tool = useTileTool();
+  const { selected } = tool;
+  if (selected.length === 0) return null;
+  const one = selected.length === 1 ? selected[0] : undefined;
+  const fault = one && tool.faultOf(one);
+  const count = selected.length;
+  const commit = (set: (n: number) => void) => (text: string) => {
+    const n = parseNumber(text);
+    if (n !== null) set(n);
+  };
+  return (
+    <div className="space-y-3 border-t border-border pt-4">
+      <p className="truncate text-sm font-medium">
+        {one ? tool.nameOf(one) : t`${count} tiles selected`}
+      </p>
+      {fault && <Problem>{fault}</Problem>}
+      {one && (
+        <div className="grid grid-cols-3 gap-3">
+          <CommitField
+            label={t`X`}
+            value={String(one.x)}
+            onCommit={commit((x) => tool.move({ x }))}
+          />
+          <CommitField
+            label={t`Z`}
+            value={String(one.z)}
+            onCommit={commit((z) => tool.move({ z }))}
+          />
+          <CommitField
+            label={t`Height`}
+            value={String(Math.round(one.height * 100) / 100)}
+            onCommit={commit(tool.setHeight)}
+          />
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => tool.restack("front")}
+        >
+          <ArrowUpToLine /> <Trans>Bring to front</Trans>
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => tool.restack("back")}
+        >
+          <ArrowDownToLine /> <Trans>Send to back</Trans>
+        </Button>
+        <Button size="sm" variant="outline" onClick={tool.remove}>
+          <Trash2 /> <Trans>Delete</Trans>
+        </Button>
+      </div>
+    </div>
+  );
+}

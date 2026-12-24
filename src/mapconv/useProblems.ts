@@ -32,6 +32,7 @@ export function useProblems({
   featuresFile,
   heights,
   heightmapError,
+  tileFaults,
   outDir,
   outSuffix,
   folder,
@@ -48,6 +49,7 @@ export function useProblems({
   | "featuresInSmf"
   | "heights"
   | "heightmapError"
+  | "tileFaults"
 > & {
   /** The features file the compile will take, empty for none. */
   featuresFile: string;
@@ -192,6 +194,7 @@ export function useProblems({
           missing: current?.missing ?? [],
           heights,
           heightmapError,
+          tileFaults,
           cutOff,
         }),
       );
@@ -209,6 +212,7 @@ export function useProblems({
     current,
     heights,
     heightmapError,
+    tileFaults,
     cutOff,
   ]);
   return problems;

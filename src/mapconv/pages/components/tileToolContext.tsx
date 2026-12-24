@@ -1,0 +1,106 @@
+/**
+ * What the Tiles tool's panel needs from the Compile page beyond the map document
+ * (issue #6445): the installed tile sets, the tile a click places, the selection and
+ * what the panel's buttons do. The page owns it, because the 3D view reads the same
+ * selection and choice.
+ */
+
+import { createContext, useContext } from "react";
+
+import type { InstalledSet, TaTileSetsMade, TileInfo } from "../../bindings";
+import type { PlacedTile } from "../../mapDoc";
+
+/** The tray's choice of set that stands for the tiles the project has. No set can have
+ *  this id. */
+export const IN_PROJECT = ".project";
+
+/** A tile chosen in the tray. */
+export interface ChosenTile {
+  /** From the project's own copies, and not an installed set. */
+  own: boolean;
+  set: string;
+  tile: TileInfo;
+}
+
+export interface TileSets {
+  /** Null until they have been read. */
+  sets: InstalledSet[] | null;
+  error: string | null;
+  refresh: () => Promise<void>;
+}
+
+/** The run that makes tile sets, kept while its drawer is shut. */
+export interface TileMaker {
+  running: boolean;
+  /** From 0 to 1. */
+  done: number;
+  made: TaTileSetsMade | null;
+  error: string | null;
+  run: (from: { source: string; games: string[]; replace: boolean }) => void;
+  /** Forget what the last run said. */
+  reset: () => void;
+}
+
+export interface TileToolState {
+  folder: string;
+  installed: TileSets;
+  maker: TileMaker;
+  /** The tiles the project has copies of. */
+  inProject: { set: string; tile: TileInfo }[];
+  chosen: ChosenTile | null;
+  choose: (tile: ChosenTile | null) => void;
+  /** Why no tile can be placed, or null. */
+  whyNot: string | null;
+  /** Why the last tile could not be placed. */
+  error: string | null;
+  /** The placed tiles that are selected. */
+  selected: PlacedTile[];
+  /** Why a placed tile cannot be read, or null. */
+  faultOf: (tile: PlacedTile) => string | null;
+  nameOf: (tile: PlacedTile) => string;
+  move: (to: { x?: number; z?: number }) => void;
+  setHeight: (height: number) => void;
+  restack: (to: "front" | "back") => void;
+  remove: () => void;
+  /** Whether the chosen tile can cover the map, null while that is not known. */
+  canFill: boolean | null;
+  fill: () => void;
+  /** A tile is being copied into the project. */
+  busy: boolean;
+}
+
+const nothing = () => {};
+
+const NONE: TileToolState = {
+  folder: "",
+  installed: { sets: null, error: null, refresh: async () => {} },
+  maker: {
+    running: false,
+    done: 0,
+    made: null,
+    error: null,
+    run: nothing,
+    reset: nothing,
+  },
+  inProject: [],
+  chosen: null,
+  choose: nothing,
+  whyNot: null,
+  error: null,
+  selected: [],
+  faultOf: () => null,
+  nameOf: () => "",
+  move: nothing,
+  setHeight: nothing,
+  restack: nothing,
+  remove: nothing,
+  canFill: null,
+  fill: nothing,
+  busy: false,
+};
+
+const Context = createContext<TileToolState>(NONE);
+
+export const TileToolProvider = Context.Provider;
+
+export const useTileTool = () => useContext(Context);

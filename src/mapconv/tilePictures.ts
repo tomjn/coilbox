@@ -1,0 +1,200 @@
+/**
+ * Terrain tiles as the 3D view and the tray draw them: the small picture and the
+ * heights of each, a mesh made from them, and the picture of one in the tray
+ * (issue #6445).
+ */
+
+import * as THREE from "three";
+import { mapconvThumbUrl } from "@/lib/assetUrl";
+import { borrowRenderer, returnRenderer } from "@/lib/keptRenderer";
+import { mcTileView, type TileInfo } from "./bindings";
+import { TILE_GRID } from "./tileGround";
+import type { TileRelief } from "./tileHeights";
+
+/** A tile that has been loaded. */
+export interface TileView {
+  image: HTMLImageElement;
+  relief: TileRelief;
+}
+
+/** Which copy of a tile: that of the project in `folder`, or the installed one. */
+export interface TileSource {
+  folder?: string;
+  set: string;
+  tile: TileInfo;
+}
+
+/** The longest side in pixels of the ground in the 3D view. */
+const GROUND_PIXELS = 2048;
+
+/** The pixels of a square's side on the view's ground, for a map of this many squares.
+ *  A whole number, or the edges of squares would blend. */
+export function squarePixels(across: number, down: number): number {
+  const fits = Math.floor(GROUND_PIXELS / Math.max(across, down, 1));
+  return Math.min(TILE_GRID, Math.max(1, fits));
+}
+
+/** The power of 2 of elmos to a pixel that gives `pixels` or a little more for `elmos`. */
+export function stepFor(elmos: number, pixels: number): number {
+  return 2 ** Math.max(0, Math.floor(Math.log2(elmos / pixels)));
+}
+
+const views = new Map<string, Promise<TileView>>();
+
+const keyOf = ({ folder, set, tile }: TileSource, step: number) =>
+  JSON.stringify([folder ?? null, set, tile.id, step]);
+
+async function loadImage(url: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  // The ground is read back from the canvas it is drawn on.
+  image.crossOrigin = "anonymous";
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
+async function load(source: TileSource, step: number): Promise<TileView> {
+  const { folder, set, tile } = source;
+  const files = await mcTileView({ folder, set, tile: tile.id, step });
+  const [image, bytes] = await Promise.all([
+    loadImage(mapconvThumbUrl(files.picture)),
+    fetch(mapconvThumbUrl(files.heights)).then((r) => r.arrayBuffer()),
+  ]);
+  const { columns, rows } = files;
+  if (bytes.byteLength !== columns * rows * 2)
+    throw new Error("the heights in the cache are not those of the tile");
+  const { lowest, highest } = tile;
+  const words = new Uint16Array(bytes);
+  return { image, relief: { words, columns, lowest, highest } };
+}
+
+/** A tile with `step` elmos to a pixel, loaded once. */
+export function tileView(source: TileSource, step: number): Promise<TileView> {
+  const key = keyOf(source, step);
+  let view = views.get(key);
+  if (!view) {
+    view = load(source, step);
+    view.catch(() => views.delete(key));
+    views.set(key, view);
+  }
+  return view;
+}
+
+/** Gives a project's new copy of a tile the view of the one it was copied from. */
+export function shareView(from: TileSource, to: TileSource, step: number) {
+  const view = views.get(keyOf(from, step));
+  if (view) views.set(keyOf(to, step), view);
+}
+
+/** Forgets what was loaded of a project's copies, or of the installed sets, because the
+ *  files can have changed. */
+export function forgetViews(folder?: string) {
+  const start = JSON.stringify([folder ?? null]).slice(0, -1);
+  for (const key of views.keys())
+    if (key.startsWith(`${start},`)) views.delete(key);
+  if (folder === undefined) pictures.clear();
+}
+
+/** Most squares along a side of a tile's mesh, which is all of them for a tile of 1,024
+ *  elmos. */
+const MESH_SQUARES = 128;
+
+/** A tile's ground, with its north west corner at 0, 0 and its base at height 0.
+ *  `scale` is the scene's units to an elmo. */
+export function tileGeometry(
+  { sizeX, sizeZ }: Pick<TileInfo, "sizeX" | "sizeZ">,
+  relief: TileRelief,
+  scale: number,
+): THREE.BufferGeometry {
+  const across = Math.min(MESH_SQUARES, sizeX / 8);
+  const down = Math.min(MESH_SQUARES, sizeZ / 8);
+  const geometry = new THREE.PlaneGeometry(
+    sizeX * scale,
+    sizeZ * scale,
+    across,
+    down,
+  );
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate((sizeX * scale) / 2, 0, (sizeZ * scale) / 2);
+  const position = geometry.attributes.position;
+  for (let at = 0; at < position.count; at++) {
+    const x = ((at % (across + 1)) * sizeX) / across;
+    const z = (Math.floor(at / (across + 1)) * sizeZ) / down;
+    position.setY(at, heightOn(relief, x, z) * scale);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** How far a tile's ground is above its base, at the sample nearest a place on it. */
+export function heightOn(relief: TileRelief, x: number, z: number): number {
+  const { words, columns, lowest, highest } = relief;
+  const word = words[Math.round(z / 8) * columns + Math.round(x / 8)];
+  return lowest + (word / 65535) * (highest - lowest);
+}
+
+export function tileTexture({ image }: TileView): THREE.Texture {
+  const texture = new THREE.Texture(image);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** The side of a tray picture in pixels, for a screen with two to a CSS pixel. */
+const PICTURE_PIXELS = 208;
+
+const pictures = new Map<string, Promise<string>>();
+
+/** Draws a tile as seen from the south, which is how the 3D view opens. */
+function draw({ tile }: TileSource, view: TileView): string {
+  const renderer = borrowRenderer(
+    "tile-pictures",
+    () => new THREE.WebGLRenderer({ antialias: true, alpha: true }),
+  );
+  const longest = Math.max(tile.sizeX, tile.sizeZ);
+  const geometry = tileGeometry(tile, view.relief, 1 / longest);
+  const texture = tileTexture(view);
+  const material = new THREE.MeshStandardMaterial({
+    map: texture,
+    roughness: 1,
+  });
+  try {
+    geometry.computeBoundingBox();
+    const middle = new THREE.Vector3();
+    geometry.boundingBox?.getCenter(middle);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.Mesh(geometry, material));
+    scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.9);
+    sun.position.set(-1, 1.6, 0.6);
+    scene.add(sun);
+    const camera = new THREE.OrthographicCamera(-0.7, 0.7, 0.7, -0.7, 0, 10);
+    camera.position.set(middle.x + 1.1, middle.y + 2.4, middle.z + 2);
+    camera.lookAt(middle);
+    renderer.setPixelRatio(1);
+    renderer.setSize(PICTURE_PIXELS, PICTURE_PIXELS, false);
+    renderer.setClearColor(0x000000, 0);
+    renderer.render(scene, camera);
+    // Read in the same task as the draw, before the buffer is discarded.
+    return renderer.domElement.toDataURL("image/png");
+  } finally {
+    geometry.dispose();
+    texture.dispose();
+    material.dispose();
+    returnRenderer("tile-pictures", renderer);
+  }
+}
+
+/** The tray's picture of a tile, drawn once a session. */
+export function tilePicture(source: TileSource): Promise<string> {
+  const { tile } = source;
+  const step = stepFor(Math.max(tile.sizeX, tile.sizeZ), PICTURE_PIXELS);
+  const key = keyOf(source, step);
+  let picture = pictures.get(key);
+  if (!picture) {
+    picture = tileView(source, step).then((view) => draw(source, view));
+    picture.catch(() => pictures.delete(key));
+    pictures.set(key, picture);
+  }
+  return picture;
+}
