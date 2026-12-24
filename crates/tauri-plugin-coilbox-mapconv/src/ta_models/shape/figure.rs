@@ -23,6 +23,12 @@ const TOP: f32 = 1.5;
 const TOP_ROWS: f32 = 1.1;
 const MOST_TOP: f32 = 15.0;
 
+/// How many times as many it is for the head of something wider than it is tall, such as a
+/// figure that kneels. TA looks right down on that, so its picture is mostly depth. The
+/// head starts in this part of its rows.
+const SQUAT: f32 = 1.8;
+const HEAD: f32 = 0.2;
+
 /// How far back it goes for each pixel across where it is a side and not the back.
 const STEEP: f32 = 1.5;
 
@@ -62,13 +68,20 @@ impl Figure {
             .map(|(depth, half)| 4.0 * DEEP * half * bulge(1.0 - depth / half.max(1.0), SIDES))
             .collect();
         // Going by the top of a part, and not of each tooth of a wheel.
+        let [left, top, right, foot_row] = mask.edges();
+        let head = if right - left > 1.3 * (foot_row - top) {
+            top + HEAD * (foot_row - top)
+        } else {
+            0.0
+        };
         let blunt = mask.closed(6);
         let wide = halves(&blunt, &blunt.depths());
         let mut drop = vec![0.0; half.len()];
         for x in 0..mask.width {
             for [top, foot] in blunt.rows(x) {
+                let squat = if (top as f32) < head { SQUAT } else { 1.0 };
                 for at in (top..foot).map(|y| y * mask.width + x) {
-                    let rows = (TOP_ROWS * wide[at]).min(MOST_TOP);
+                    let rows = squat * (TOP_ROWS * wide[at]).min(MOST_TOP);
                     drop[at] = TOP * (rows - (at / mask.width - top) as f32).max(0.0);
                 }
             }
@@ -92,6 +105,15 @@ impl Figure {
             up.max(0.0) + at(&self.front),
             (up - at(&self.back)).max(0.0),
         )
+    }
+}
+
+impl Figure {
+    /// How far the back goes north at the column `x` of the picture and `up` from the
+    /// ground, if it stood straight.
+    pub fn deep(&self, x: f32, up: f32) -> f32 {
+        let on = [x, self.foot - up / self.rise];
+        between(&self.back, self.width, self.height, on) / 2.0
     }
 }
 
