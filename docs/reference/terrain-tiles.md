@@ -148,9 +148,9 @@ Coilbox keeps a field it does not know when it saves a set, on the set and on ea
 
 ## What coilbox refuses
 
-Coilbox refuses the whole set when any part of it is wrong, and names the tile.
+Coilbox refuses the whole set when any part of it is wrong, and names the tile. It is less strict with a project's own copy. There, a damaged tile stops the map from compiling only while it is placed.
 
-- A picture that is missing, or has the wrong size or kind.
+- A picture that is missing, is interlaced, or has the wrong size or kind.
 - A size that is not a multiple of 128, or a picture of 1,073,741,824 pixels or more.
 - A path that is not a `.png` file inside the set. Paths use `/`, are relative to the set's folder, and cannot use `..`, a link that leads outside, or a name that starts with a dot.
 - Two paths that differ only in letter case.

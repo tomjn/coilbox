@@ -1,0 +1,406 @@
+{
+  "about": "How terrain tiles share a map of 1024 by 1024 elmos. Lengths are in elmos. A tile has one height along its edges and one inside them, both from the water. An owner is a tile's number in the list, with a row of text for each row of squares of 128 and a dot for the author's ground. A sample is x, z, owner and height, with -1 for the author's ground.",
+  "layouts": [
+    {
+      "name": "a tile has its edges, and the author's ground the rest",
+      "ground": 10,
+      "tiles": [
+        {
+          "x": 128,
+          "z": 256,
+          "sizeX": 256,
+          "sizeZ": 128,
+          "inside": 20,
+          "edge": 15
+        }
+      ],
+      "owners": [
+        "........",
+        "........",
+        ".00.....",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ],
+      "samples": [
+        [128, 256, 0, 15],
+        [120, 256, -1, 10],
+        [136, 264, 0, 20],
+        [256, 320, 0, 20],
+        [384, 384, 0, 15],
+        [392, 384, -1, 10]
+      ]
+    },
+    {
+      "name": "the later of two tiles is on top, also on the line they share",
+      "ground": 10,
+      "tiles": [
+        {
+          "x": 0,
+          "z": 0,
+          "sizeX": 384,
+          "sizeZ": 384,
+          "inside": 20,
+          "edge": 15
+        },
+        {
+          "x": 256,
+          "z": 128,
+          "sizeX": 256,
+          "sizeZ": 128,
+          "inside": 30,
+          "edge": 25
+        }
+      ],
+      "owners": [
+        "000.....",
+        "0011....",
+        "000.....",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ],
+      "samples": [
+        [256, 128, 1, 25],
+        [256, 192, 1, 25],
+        [256, 256, 1, 25],
+        [248, 192, 0, 20],
+        [264, 192, 1, 30],
+        [384, 128, 1, 25],
+        [384, 64, 0, 15],
+        [384, 320, 0, 15],
+        [256, 64, 0, 20]
+      ]
+    },
+    {
+      "name": "the same two the other way round",
+      "ground": 10,
+      "tiles": [
+        {
+          "x": 256,
+          "z": 128,
+          "sizeX": 256,
+          "sizeZ": 128,
+          "inside": 30,
+          "edge": 25
+        },
+        { "x": 0, "z": 0, "sizeX": 384, "sizeZ": 384, "inside": 20, "edge": 15 }
+      ],
+      "owners": [
+        "111.....",
+        "1110....",
+        "111.....",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ],
+      "samples": [
+        [256, 192, 1, 20],
+        [384, 192, 1, 15],
+        [392, 192, 0, 30],
+        [384, 128, 1, 15],
+        [392, 128, 0, 25]
+      ]
+    },
+    {
+      "name": "tiles hang over each side and corner, and one is off the map",
+      "ground": 10,
+      "tiles": [
+        {
+          "x": -128,
+          "z": -128,
+          "sizeX": 256,
+          "sizeZ": 256,
+          "inside": 20,
+          "edge": 15
+        },
+        {
+          "x": 896,
+          "z": -128,
+          "sizeX": 256,
+          "sizeZ": 256,
+          "inside": 21,
+          "edge": 16
+        },
+        {
+          "x": -128,
+          "z": 896,
+          "sizeX": 256,
+          "sizeZ": 256,
+          "inside": 22,
+          "edge": 17
+        },
+        {
+          "x": 896,
+          "z": 896,
+          "sizeX": 256,
+          "sizeZ": 256,
+          "inside": 23,
+          "edge": 18
+        },
+        {
+          "x": 384,
+          "z": -128,
+          "sizeX": 128,
+          "sizeZ": 256,
+          "inside": 24,
+          "edge": 19
+        },
+        {
+          "x": 1024,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 99,
+          "edge": 99
+        },
+        {
+          "x": -256,
+          "z": 256,
+          "sizeX": 256,
+          "sizeZ": 128,
+          "inside": 99,
+          "edge": 99
+        }
+      ],
+      "owners": [
+        "0..4...1",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "2......3"
+      ],
+      "samples": [
+        [0, 0, 0, 20],
+        [128, 0, 0, 15],
+        [1024, 0, 1, 21],
+        [0, 1024, 2, 22],
+        [1024, 1024, 3, 23],
+        [448, 0, 4, 24],
+        [384, 0, 4, 19],
+        [1024, 128, 1, 16],
+        [0, 256, -1, 10],
+        [1024, 1000, 3, 23]
+      ]
+    },
+    {
+      "name": "a trench between raised ground is filled, also where three squares meet",
+      "ground": 10,
+      "tiles": [
+        {
+          "x": 128,
+          "z": 128,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 5,
+          "edge": -40
+        },
+        {
+          "x": 256,
+          "z": 128,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 7,
+          "edge": -40
+        }
+      ],
+      "owners": [
+        "........",
+        ".01.....",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ],
+      "samples": [
+        [256, 192, 1, 5],
+        [128, 192, 0, 5],
+        [384, 192, 1, 7],
+        [256, 128, 1, 5],
+        [192, 128, 0, 5],
+        [128, 128, 0, 5]
+      ]
+    },
+    {
+      "name": "four raised tiles meet with no hole",
+      "ground": 10,
+      "tiles": [
+        {
+          "x": 0,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 5,
+          "edge": -40
+        },
+        {
+          "x": 128,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 6,
+          "edge": -40
+        },
+        {
+          "x": 0,
+          "z": 128,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 7,
+          "edge": -40
+        },
+        {
+          "x": 128,
+          "z": 128,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 8,
+          "edge": -40
+        }
+      ],
+      "owners": [
+        "01......",
+        "23......",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ],
+      "samples": [
+        [128, 64, 1, 5],
+        [64, 128, 2, 5],
+        [128, 192, 3, 7],
+        [192, 128, 3, 6],
+        [128, 128, 3, 5]
+      ]
+    },
+    {
+      "name": "a shore and a join above the water stay as they are",
+      "ground": 10,
+      "tiles": [
+        {
+          "x": 0,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 5,
+          "edge": -40
+        },
+        {
+          "x": 128,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": -45,
+          "edge": -40
+        },
+        {
+          "x": 0,
+          "z": 256,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 5,
+          "edge": 1
+        },
+        {
+          "x": 128,
+          "z": 256,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 5,
+          "edge": 1
+        }
+      ],
+      "owners": [
+        "01......",
+        "........",
+        "23......",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ],
+      "samples": [[128, 64, 1, -40], [256, 64, 1, -40], [128, 320, 3, 1]]
+    },
+    {
+      "name": "a trench between land and shallows is filled to the shallows",
+      "ground": 10,
+      "tiles": [
+        {
+          "x": 0,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 0.5,
+          "edge": -40
+        },
+        {
+          "x": 128,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": -8,
+          "edge": -40
+        }
+      ],
+      "owners": [
+        "01......",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ],
+      "samples": [[128, 64, 1, -8], [256, 64, 1, -8]]
+    },
+    {
+      "name": "a trench in the floor of the sea is filled to the deeper side",
+      "ground": -50,
+      "tiles": [
+        {
+          "x": 0,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": -20,
+          "edge": -40
+        },
+        {
+          "x": 128,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": -30,
+          "edge": -40
+        }
+      ],
+      "owners": [
+        "01......",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ],
+      "samples": [[128, 64, 1, -30], [256, 64, 1, -40]]
+    }
+  ]
+}

@@ -48,6 +48,7 @@ mod ta_tiles;
 mod ta_water;
 #[cfg(test)]
 mod test_dir;
+mod tile_ground;
 pub mod tile_set;
 mod vent_mark;
 
@@ -73,6 +74,21 @@ use tauri::{
 
 /// Cancel flags for runs done in this process, such as mirroring, by run id.
 type CancelFlags = Arc<Mutex<HashMap<String, Arc<AtomicBool>>>>;
+
+/// Whether the author has cancelled a compile.
+#[derive(Clone, Default)]
+struct Cancel(Arc<AtomicBool>);
+
+impl Cancel {
+    /// Fails once the run is cancelled.
+    fn check(&self) -> Result<(), String> {
+        if self.0.load(Ordering::SeqCst) {
+            Err("run was cancelled".to_string())
+        } else {
+            Ok(())
+        }
+    }
+}
 
 /// Running children keyed by frontend-supplied run id, so `mc_cancel` can kill a
 /// run in flight. A run removes its own entry when it finishes reaping.
@@ -153,6 +169,7 @@ fn run_blocking(
     run_id: String,
     reg: SharedRegistry,
     on_log: Channel<LogLine>,
+    cancel: &Cancel,
 ) -> Result<(std::process::ExitStatus, Option<String>), String> {
     let mut cmd = coilbox_proc::command(&bin);
     cmd.args(&args)
@@ -168,6 +185,11 @@ fn run_blocking(
     let stdout = child.stdout.take();
     let stderr = child.stderr.take();
     reg.lock().unwrap().insert(run_id.clone(), child);
+    // One cancelled before the child was there for `mc_cancel` to find.
+    if let Err(e) = cancel.check() {
+        kill(&reg, &run_id);
+        return Err(e);
+    }
 
     let out_log = on_log.clone();
     let out_handle = stdout.map(|s| std::thread::spawn(move || stream_pipe(s, "out", out_log)));
@@ -1092,6 +1114,54 @@ async fn mc_read_vent_mark(path: String, folder: Option<String>) -> CliResult {
     }
 }
 
+/// What Compile makes from a project before `mapcompile` runs.
+struct Made {
+    metal_image: Option<metal_image::Placed>,
+    vent_mark: Option<vent_mark::Stamp>,
+    height_convert: Option<heightmap::Convert>,
+    tiles: Option<tile_ground::Placed>,
+}
+
+/// Writes the files of `made` and answers the options that name them. `mapcompile`
+/// runs in `cwd`, so a relative path starts there.
+fn prepare(
+    opts: CompileOpts,
+    made: Made,
+    cwd: &Path,
+    cancel: &Cancel,
+) -> Result<CompileOpts, String> {
+    let Made {
+        metal_image,
+        vent_mark,
+        mut height_convert,
+        tiles,
+    } = made;
+    project::check_picture(&cwd.join(&opts.maintexture))?;
+    // Before the options name other files than the author's own.
+    minimap::check_lobby_pictures(&opts, cwd)?;
+    let mut opts = metal_image::apply(opts, metal_image, cwd)?;
+    if tiles
+        .as_ref()
+        .is_some_and(|placed| !placed.tiles.is_empty())
+    {
+        // The tiles go on the converted heights.
+        opts = heightmap::apply(opts, height_convert.take(), cwd)?;
+        cancel.check()?;
+        opts = tile_ground::apply(opts, tiles.as_ref(), cwd, cancel)?;
+    }
+    ta_glow::write(archive::archive_root(cwd), vent_mark.as_ref())?;
+    // After the tiles, so that the marks are on them.
+    let opts = vent_mark::apply(opts, vent_mark, cwd)?;
+    cancel.check()?;
+    // After the vent marks, which write a new main texture.
+    let opts = mip_holes::apply(opts, cwd)?;
+    cancel.check()?;
+    let opts = minimap::apply(opts, cwd)?;
+    minimap::check_lobby_pictures(&opts, cwd)?;
+    // After the check above, which is about the author's own files.
+    heightmap::apply(opts, height_convert, cwd)
+}
+
 /// `mc_compile` — run `mapcompile` in `out_dir`, streaming output. Success means
 /// exit 0 AND `<out_dir>/<outSuffix>.smf` exists.
 #[tauri::command]
@@ -1099,10 +1169,12 @@ async fn mc_read_vent_mark(path: String, folder: Option<String>) -> CliResult {
 async fn mc_compile<R: Runtime>(
     app: AppHandle<R>,
     reg: State<'_, SharedRegistry>,
+    flags: State<'_, CancelFlags>,
     opts: CompileOpts,
     metal_image: Option<metal_image::Placed>,
     vent_mark: Option<vent_mark::Stamp>,
     height_convert: Option<heightmap::Convert>,
+    tiles: Option<tile_ground::Placed>,
     out_dir: String,
     run_id: String,
     on_log: Channel<LogLine>,
@@ -1121,21 +1193,20 @@ async fn mc_compile<R: Runtime>(
     let suffix = opts.out_suffix.clone();
     let reg = reg.inner().clone();
     let cwd = out_dir.clone();
+    let cancel = Cancel::default();
+    let run = run_id.clone();
+    flags.lock().unwrap().insert(run.clone(), cancel.0.clone());
     let result = tauri::async_runtime::spawn_blocking(move || {
-        // `mapcompile` runs in `out_dir`, so a relative path starts there.
-        project::check_picture(&cwd.join(&opts.maintexture))?;
-        let opts = metal_image::apply(opts, metal_image, &cwd)?;
-        ta_glow::write(archive::archive_root(&cwd), vent_mark.as_ref())?;
-        let opts = vent_mark::apply(opts, vent_mark, &cwd)?;
-        // After the vent marks, which write a new main texture.
-        let opts = mip_holes::apply(opts, &cwd)?;
-        let opts = minimap::apply(opts, &cwd)?;
-        minimap::check_lobby_pictures(&opts, &cwd)?;
-        // After the check above, which is about the author's own files.
-        let opts = heightmap::apply(opts, height_convert, &cwd)?;
+        let made = Made {
+            metal_image,
+            vent_mark,
+            height_convert,
+            tiles,
+        };
+        let opts = prepare(opts, made, &cwd, &cancel)?;
         let args = build_compile_args(&opts);
         let log = on_log.clone();
-        let done = run_blocking(bin, args, Some(cwd.clone()), run_id, reg, on_log)?;
+        let done = run_blocking(bin, args, Some(cwd.clone()), run_id, reg, on_log, &cancel)?;
         if done.0.success() && cwd.join(format!("{}.smf", opts.out_suffix)).exists() {
             // The map is built, so a picture that cannot be written is said in
             // the output rather than failing the compile.
@@ -1149,6 +1220,7 @@ async fn mc_compile<R: Runtime>(
         Ok::<_, String>(done)
     })
     .await;
+    flags.lock().unwrap().remove(&run);
 
     Ok(match result {
         Ok(Ok((status, _))) => {
@@ -2383,6 +2455,7 @@ async fn mc_decompile<R: Runtime>(
                 run_id.clone(),
                 reg.clone(),
                 on_log.clone(),
+                &Cancel::default(),
             )?;
             match status.success() {
                 true => Ok(()),
@@ -2422,19 +2495,26 @@ async fn mc_cancel(
     flags: State<'_, CancelFlags>,
     run_id: String,
 ) -> Result<CliResult, ()> {
-    if let Some(flag) = flags.lock().unwrap().get(&run_id) {
-        flag.store(true, Ordering::Relaxed);
-        return Ok(CliResult::ok(json!({ "cancelled": true })));
+    // The flag first, so that a child started after this look for one sees it.
+    let flagged = flags.lock().unwrap().get(&run_id).cloned();
+    if let Some(flag) = &flagged {
+        flag.store(true, Ordering::SeqCst);
     }
-    let child = reg.lock().unwrap().remove(&run_id);
-    Ok(match child {
-        Some(mut c) => {
-            let _ = c.kill();
-            let _ = c.wait();
-            CliResult::ok(json!({ "cancelled": true }))
-        }
-        None => CliResult::ok(json!({ "cancelled": false })),
-    })
+    let killed = kill(&reg, &run_id);
+    Ok(CliResult::ok(
+        json!({ "cancelled": killed || flagged.is_some() }),
+    ))
+}
+
+/// Stops the child of a run, and answers whether it had one.
+fn kill(reg: &SharedRegistry, run_id: &str) -> bool {
+    let child = reg.lock().unwrap().remove(run_id);
+    let Some(mut child) = child else {
+        return false;
+    };
+    let _ = child.kill();
+    let _ = child.wait();
+    true
 }
 
 /// `mc_mirror_images` writes a mirrored `-sym` copy beside each source image
@@ -2666,6 +2746,30 @@ mod tests {
             }
         }
         out
+    }
+
+    /// Cancel can come after the files are prepared and before `mapcompile` starts, when
+    /// there is no child to stop yet.
+    #[cfg(unix)]
+    #[test]
+    fn a_run_cancelled_before_its_child_starts_does_not_go_on() {
+        let cancel = Cancel::default();
+        cancel.0.store(true, Ordering::SeqCst);
+        let reg = SharedRegistry::default();
+        let start = std::time::Instant::now();
+        let error = run_blocking(
+            PathBuf::from("sleep"),
+            vec!["60".to_string()],
+            None,
+            "run".to_string(),
+            reg.clone(),
+            Channel::new(|_| Ok(())),
+            &cancel,
+        )
+        .unwrap_err();
+        assert_eq!(error, "run was cancelled");
+        assert!(reg.lock().unwrap().is_empty());
+        assert!(start.elapsed().as_secs() < 60, "it waited for the child");
     }
 
     #[test]

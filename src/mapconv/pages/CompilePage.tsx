@@ -686,12 +686,21 @@ export default function CompilePage() {
   async function compileInputs(): Promise<string | null> {
     const opts = buildOpts();
     const ventMark = ventStamp();
+    const tiles = placedTiles();
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
       opts.maintexture,
       ventMark?.picture,
       ...new Set(ventMark?.marks.map((m) => `${docFolder}/${m.picture}`)),
+      ...new Set(
+        // The names that coilbox gives the pictures of a project's own copy.
+        tiles?.tiles.flatMap(({ set, tile }) =>
+          ["tileset.json", `${tile}.png`, `${tile}.height.png`].map(
+            (file) => `${docFolder}/.tiles/${set}/${file}`,
+          ),
+        ),
+      ),
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
@@ -704,6 +713,7 @@ export default function CompilePage() {
         placed,
         metalPlaced,
         ventMark,
+        tiles,
         stamps,
       ]);
     } catch {
@@ -752,6 +762,13 @@ export default function CompilePage() {
     const marks = placedMarks(mapDoc.doc);
     if (!docFolder || vents.length + marks.length === 0) return undefined;
     return { folder: docFolder, picture, vents, marks };
+  }
+
+  /** The terrain tiles Compile puts on copies of the heightmap and texture. */
+  function placedTiles() {
+    const tiles = mapDoc.doc.tiles ?? [];
+    if (!docFolder || tiles.length === 0) return undefined;
+    return { folder: docFolder, tiles };
   }
 
   /** Compiles the map. Resolves to null when it failed. */
@@ -811,6 +828,7 @@ export default function CompilePage() {
         heightConvert: opts.heightmap
           ? { folder: docFolder, filter: advanced.heightFilter }
           : undefined,
+        tiles: placedTiles(),
         outDir,
         runId,
         onLog,

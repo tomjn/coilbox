@@ -1,0 +1,741 @@
+//! The heightmap and the ground picture of a map with terrain tiles placed on it
+//! (issue #6445). Compile reads these two files in place of the author's own, which
+//! are the ground under the tiles and are never changed.
+//!
+//! Tiles sit on a grid of 128 elmos, and so do their sides, so each square of the
+//! grid shows one thing: the last tile in the list that covers it, or the author's
+//! ground. [`Owners`] works that out first, and all else follows from it.
+//! `src/mapconv/tileGround.ts` has the same rules for the 3D view, and
+//! `shared/tile-layouts.json` tests both.
+
+use std::collections::BTreeMap;
+use std::ops::Range;
+use std::path::{Path, PathBuf};
+
+use coilbox_portable::valid_id;
+use image::DynamicImage;
+use serde::{Deserialize, Serialize};
+
+use crate::heightmap::{self, Words};
+use crate::project::write_png;
+use crate::sidecar::CompileOpts;
+use crate::tile_set::{self, OwnSet, Part, Tile, GRID};
+use crate::Cancel;
+
+/// The heightmap that Compile reads when there are tiles, in the project's folder.
+pub const HEIGHT_FILE: &str = "coilbox-tiles-height.png";
+
+/// The ground picture that Compile reads when there are tiles.
+pub const GROUND_FILE: &str = "coilbox-tiles-ground.png";
+
+/// What the two were made from, beside them, so an unchanged project does not write
+/// them again.
+pub(crate) const RECORD_FILE: &str = "coilbox-tiles.json";
+
+/// Raise this when the same project would give other files than before.
+const VERSION: u32 = 1;
+
+/// The pixels of a side of a square.
+const SQUARE: usize = GRID as usize;
+/// The bytes of a square of a tile's picture.
+const SQUARE_BYTES: usize = SQUARE * SQUARE * 3;
+/// The height samples from one side of a square to the other.
+const STEP: usize = SQUARE / 8;
+
+/// `mapcompile` takes a ground picture whose sides are multiples of this.
+const PICTURE_STEP: u32 = 1024;
+
+/// The most colours that a picture from a game with a palette has.
+const PALETTE: usize = 256;
+
+/// Squares painted at once, which is 12 MB of them.
+const AT_ONCE: usize = 256;
+
+/// Under this alpha `mapcompile` makes a pixel clear.
+const SOLID: u8 = 128;
+
+/// A tile on the map, as `coilbox-map.json` has it.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct PlacedTile {
+    pub id: String,
+    /// The folder in the project's `.tiles`.
+    pub set: String,
+    /// The tile's id in that set.
+    pub tile: String,
+    /// The north west corner in elmos. It can be off the map.
+    pub x: f64,
+    pub z: f64,
+    /// How far above the water the tile's base is.
+    pub height: f64,
+}
+
+/// The tiles that Compile is to put on the ground.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Placed {
+    /// The project's folder, which the two files are written to.
+    pub folder: String,
+    /// From the bottom to the top.
+    pub tiles: Vec<PlacedTile>,
+}
+
+impl PlacedTile {
+    /// How an error names it.
+    fn fail(&self, why: impl std::fmt::Display) -> String {
+        format!("Tile \"{}\" of the set \"{}\": {why}", self.tile, self.set)
+    }
+
+    /// The square its north west corner is on.
+    fn corner(&self) -> Result<(i64, i64), String> {
+        let square = |name: &str, at: f64| {
+            let side = f64::from(GRID);
+            if at % side == 0.0 {
+                // Past this, every tile is off the map.
+                let far = f64::from(u32::MAX);
+                Ok((at / side).clamp(-far, far) as i64)
+            } else {
+                Err(self.fail(format_args!(
+                    "its {name} is {at}, and it must be a multiple of {GRID}."
+                )))
+            }
+        };
+        Ok((square("x", self.x)?, square("z", self.z)?))
+    }
+}
+
+/// The squares that a tile covers. Some can be off the map.
+struct Cover {
+    /// The column and row of its north west square.
+    corner: (i64, i64),
+    /// How many squares it has across and down.
+    size: (u32, u32),
+}
+
+impl Cover {
+    /// The squares it covers on a map `squares` wide or high, along that side.
+    fn along(from: i64, size: u32, squares: usize) -> Range<usize> {
+        let on_map = |at: i64| at.clamp(0, squares as i64) as usize;
+        on_map(from)..on_map(from + i64::from(size))
+    }
+}
+
+/// Which of the placed tiles each square of the map shows, by its number in the list.
+/// `None` is the author's ground.
+struct Owners {
+    across: usize,
+    down: usize,
+    squares: Vec<Option<usize>>,
+}
+
+impl Owners {
+    fn new((across, down): (usize, usize), tiles: &[&Cover]) -> Self {
+        let mut squares = vec![None; across * down];
+        for (tile, cover) in tiles.iter().enumerate() {
+            let columns = Cover::along(cover.corner.0, cover.size.0, across);
+            for row in Cover::along(cover.corner.1, cover.size.1, down) {
+                squares[row * across..][columns.clone()].fill(Some(tile));
+            }
+        }
+        Self {
+            across,
+            down,
+            squares,
+        }
+    }
+
+    /// The owner of the square at this column and row.
+    fn at(&self, column: usize, row: usize) -> Option<usize> {
+        self.squares[row * self.across + column]
+    }
+
+    /// The one or two squares that a sample is on, along a side of `squares`.
+    fn touching(sample: usize, squares: usize) -> Range<usize> {
+        sample.div_ceil(STEP).saturating_sub(1)..(sample / STEP + 1).min(squares)
+    }
+
+    /// The tile that a height sample is taken from. One on a line between squares is
+    /// from the last tile in the list among them.
+    fn of_sample(&self, x: usize, z: usize) -> Option<usize> {
+        let columns = Self::touching(x, self.across);
+        Self::touching(z, self.down)
+            .flat_map(|row| columns.clone().map(move |column| (column, row)))
+            .filter_map(|(column, row)| self.at(column, row))
+            .max()
+    }
+
+    /// Whether different tiles meet at a sample, west and east of it, or north and
+    /// south.
+    fn joins(&self, x: usize, z: usize) -> (bool, bool) {
+        let columns = Self::touching(x, self.across);
+        let rows = Self::touching(z, self.down);
+        let differ = |a: (usize, usize), b: (usize, usize)| self.at(a.0, a.1) != self.at(b.0, b.1);
+        let (west, east) = (columns.start, columns.end - 1);
+        let (north, south) = (rows.start, rows.end - 1);
+        (
+            rows.clone().any(|row| differ((west, row), (east, row))),
+            columns
+                .clone()
+                .any(|column| differ((column, north), (column, south))),
+        )
+    }
+
+    /// The samples across the map.
+    fn columns(&self) -> usize {
+        self.across * STEP + 1
+    }
+
+    /// Fills the trenches where tiles join, in `heights` above the water (#6603).
+    ///
+    /// A tile's edge stays under water where the land beside it was raised, because one
+    /// tile cannot know what it will be placed beside. So a sample on a join that is
+    /// under water, and lower than the ground on both sides of it, is raised to the
+    /// lower of the two. At a real shore the join is no lower than the sea floor beside
+    /// it, so that stays.
+    fn fill_trenches(&self, heights: &mut [f64]) {
+        let columns = self.columns();
+        let corner = |x: usize, z: usize| x.is_multiple_of(STEP) && z.is_multiple_of(STEP);
+        let filled = |heights: &[f64], x: usize, z: usize| {
+            let at = z * columns + x;
+            let height = heights[at];
+            let between = |a: usize, b: usize| {
+                let low = heights[a].min(heights[b]);
+                (height < 0.0 && height < low).then_some(low)
+            };
+            let (across, down) = self.joins(x, z);
+            let across = across.then(|| between(at - 1, at + 1)).flatten();
+            let down = down.then(|| between(at - columns, at + columns)).flatten();
+            let raised = across
+                .into_iter()
+                .chain(down)
+                .fold(height, |a: f64, b| a.max(b));
+            (raised > height).then_some((at, raised))
+        };
+        // The corners of squares come last, because the samples beside them are on
+        // joins too.
+        for corners in [false, true] {
+            for z in 0..=self.down * STEP {
+                let along = if z.is_multiple_of(STEP) { 1 } else { STEP };
+                for x in (0..columns).step_by(along) {
+                    if corner(x, z) != corners {
+                        continue;
+                    }
+                    if let Some((at, raised)) = filled(heights, x, z) {
+                        heights[at] = raised;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A square of the map that shows a tile.
+struct Shown {
+    /// The number of the tile in the list.
+    placed: usize,
+    /// The column and row of the square on the map.
+    on_map: (usize, usize),
+    /// The column and row of the same square on the tile.
+    on_tile: (usize, usize),
+}
+
+/// The heights of `source` as `mapcompile` reads them for a map of `columns` by `rows`
+/// samples. `compiledHeightGrid` in `sourceHeights.ts` is the same for the view.
+fn compiled(source: &Words, (columns, rows): (usize, usize), noclamp: bool) -> Vec<u16> {
+    let (width, height) = (source.width() as usize, source.height() as usize);
+    let taken = |at: usize, count: usize, length: usize| (at * length / count) as u32;
+    let mut words: Vec<u16> = (0..rows)
+        .flat_map(|z| (0..columns).map(move |x| (x, z)))
+        .map(|(x, z)| {
+            let at = (taken(x, columns, width), taken(z, rows, height));
+            source.get_pixel(at.0, at.1).0[0]
+        })
+        .collect();
+    if noclamp {
+        return words;
+    }
+    let low = words.iter().copied().min().unwrap_or(0);
+    let range = f32::from(words.iter().copied().max().unwrap_or(0) - low);
+    for word in &mut words {
+        *word = if range > 0.0 {
+            (f32::from(*word - low) / range * 65535.0) as u16
+        } else {
+            0
+        };
+    }
+    words
+}
+
+/// The height that `word` stands for, where 0 is `low` and 65535 is `high`.
+fn height_of(word: u16, (low, high): (f64, f64)) -> f64 {
+    low + f64::from(word) / 65535.0 * (high - low)
+}
+
+/// The ground picture, for tiles to be drawn on.
+struct Ground {
+    size: (u32, u32),
+    /// 4 where the author's picture can have holes, and otherwise 3.
+    channels: usize,
+    pixels: Vec<u8>,
+}
+
+impl Ground {
+    fn new(picture: DynamicImage) -> Self {
+        let size = (picture.width(), picture.height());
+        let (channels, pixels) = if picture.color().has_alpha() {
+            let picture = picture.into_rgba8();
+            if picture.pixels().any(|pixel| pixel[3] >= SOLID) {
+                (4, picture.into_raw())
+            } else {
+                // `mapcompile` reads a picture that is clear everywhere as solid, but
+                // beside a tile this one would be holes.
+                (3, DynamicImage::from(picture).into_rgb8().into_raw())
+            }
+        } else {
+            (3, picture.into_rgb8().into_raw())
+        };
+        Self {
+            size,
+            channels,
+            pixels,
+        }
+    }
+
+    /// Puts the picture of a square, three bytes a pixel, at this column and row.
+    fn put(&mut self, (column, row): (usize, usize), square: &[u8]) {
+        let stride = self.size.0 as usize * self.channels;
+        let left = column * SQUARE * self.channels;
+        for (line, pixels) in square.as_chunks::<{ SQUARE * 3 }>().0.iter().enumerate() {
+            let out = &mut self.pixels[(row * SQUARE + line) * stride + left..];
+            let out = out[..SQUARE * self.channels].chunks_exact_mut(self.channels);
+            for (out, pixel) in out.zip(pixels.as_chunks::<3>().0) {
+                out[..3].copy_from_slice(pixel);
+                out[3..].fill(255);
+            }
+        }
+    }
+
+    fn write(&self, path: &Path, cancel: &Cancel) -> Result<(), String> {
+        let colour = if self.channels == 4 {
+            png::ColorType::Rgba
+        } else {
+            png::ColorType::Rgb
+        };
+        write_png(path, self.size, colour, png::BitDepth::Eight, |y, row| {
+            row.copy_from_slice(&self.pixels[y as usize * row.len()..][..row.len()]);
+            cancel.check()
+        })
+    }
+}
+
+/// Whether the picture of `tile` can be from a game with a palette, whose speckle
+/// `fit_blocks` was made to keep. This reads all of it, so it finds any damage.
+fn has_palette(set: &OwnSet, tile: &Tile, cancel: &Cancel) -> Result<bool, String> {
+    // A bit for each colour there is.
+    let mut seen = vec![0u64; 1 << 18];
+    let mut count = 0;
+    set.rows(tile, Part::Picture, |_, row| {
+        for &[red, green, blue] in row.as_chunks::<3>().0 {
+            let colour = usize::from(red) << 16 | usize::from(green) << 8 | usize::from(blue);
+            let (word, bit) = (&mut seen[colour / 64], 1 << (colour % 64));
+            count += usize::from(*word & bit == 0);
+            *word |= bit;
+        }
+        cancel.check()
+    })?;
+    Ok(count <= PALETTE)
+}
+
+/// Draws the squares that show `tile` on the ground. The picture is read a row at a
+/// time and only what shows is kept, because a small file can claim to be huge.
+fn draw(
+    ground: &mut Ground,
+    set: &OwnSet,
+    tile: &Tile,
+    shown: &[Shown],
+    cancel: &Cancel,
+) -> Result<(), String> {
+    let palette = has_palette(set, tile, cancel)?;
+    let mut bands: BTreeMap<usize, Vec<&Shown>> = BTreeMap::new();
+    for square in shown {
+        bands.entry(square.on_tile.1).or_default().push(square);
+    }
+    // The columns of squares kept of the band being read, and their pictures.
+    let mut columns: Vec<usize> = Vec::new();
+    let mut art: Vec<u8> = Vec::new();
+    set.rows(tile, Part::Picture, |y, row| {
+        cancel.check()?;
+        let (band, line) = (y / SQUARE, y % SQUARE);
+        let Some(shown) = bands.get(&band) else {
+            return Ok(());
+        };
+        if line == 0 {
+            columns = shown.iter().map(|square| square.on_tile.0).collect();
+            columns.sort_unstable();
+            columns.dedup();
+            art.resize(columns.len() * SQUARE_BYTES, 0);
+        }
+        let length = SQUARE * 3;
+        for (square, column) in art
+            .as_chunks_mut::<SQUARE_BYTES>()
+            .0
+            .iter_mut()
+            .zip(&columns)
+        {
+            square[line * length..][..length].copy_from_slice(&row[column * length..][..length]);
+        }
+        if line + 1 == SQUARE {
+            let art = |square: &Shown| {
+                let at = columns.partition_point(|&column| column < square.on_tile.0);
+                &art[at * SQUARE_BYTES..][..SQUARE_BYTES]
+            };
+            for shown in shown.chunks(AT_ONCE) {
+                paint(ground, shown, art, palette);
+            }
+        }
+        Ok(())
+    })
+}
+
+/// Draws the squares `shown` on the ground from their pictures in `art`.
+fn paint<'a>(
+    ground: &mut Ground,
+    shown: &[&Shown],
+    art: impl Fn(&Shown) -> &'a [u8],
+    palette: bool,
+) {
+    let mut squares: Vec<u8> = shown
+        .iter()
+        .flat_map(|square| art(square))
+        .copied()
+        .collect();
+    // Each square is whole blocks, and after this nothing may paint on them but marks.
+    if palette {
+        coilbox_ta::fit_blocks(&mut squares, SQUARE, 3);
+    }
+    for (square, shown) in squares.as_chunks::<SQUARE_BYTES>().0.iter().zip(shown) {
+        ground.put(shown.on_map, square);
+    }
+}
+
+/// The project's copies of the sets that `tiles` are from, by their folders' names.
+fn read_sets<'a>(
+    folder: &Path,
+    tiles: &'a [PlacedTile],
+) -> Result<BTreeMap<&'a str, OwnSet>, String> {
+    let mut sets = BTreeMap::new();
+    for tile in tiles {
+        for id in [&tile.set, &tile.tile] {
+            if !valid_id(id) {
+                return Err(tile.fail(format_args!("\"{id}\" is not an id.")));
+            }
+        }
+        if !sets.contains_key(tile.set.as_str()) {
+            let set = tile_set::read_own(folder, &tile.set).map_err(|e| tile.fail(e))?;
+            sets.insert(tile.set.as_str(), set);
+        }
+    }
+    Ok(sets)
+}
+
+/// A placed tile with the set it is from.
+struct Found<'a> {
+    placed: &'a PlacedTile,
+    set: &'a OwnSet,
+    tile: &'a Tile,
+    cover: Cover,
+}
+
+impl<'a> Found<'a> {
+    fn new(placed: &'a PlacedTile, set: &'a OwnSet) -> Result<Self, String> {
+        let corner = placed.corner()?;
+        let tile = set.tile(&placed.tile).map_err(|e| placed.fail(e))?;
+        let ends = [tile.lowest, tile.highest].map(|end| (placed.height + end) as f32);
+        if !ends.iter().all(|end| end.is_finite()) {
+            return Err(placed.fail(format_args!("its height cannot be {}.", placed.height)));
+        }
+        Ok(Self {
+            placed,
+            set,
+            tile,
+            cover: Cover {
+                corner,
+                size: (tile.size_x / GRID, tile.size_z / GRID),
+            },
+        })
+    }
+}
+
+/// What the two files are made from. Any change to it makes them again.
+#[derive(Serialize)]
+struct MadeFrom<'a> {
+    version: u32,
+    /// The author's ground picture and heightmap.
+    sources: &'a [PathBuf; 2],
+    /// Every file read, with its stamp.
+    files: BTreeMap<PathBuf, String>,
+    tiles: &'a [PlacedTile],
+    range: (f64, f64),
+    noclamp: bool,
+}
+
+#[derive(Deserialize, Serialize)]
+struct Record {
+    /// [`MadeFrom`] as text, because a number can change when JSON is read back.
+    made_from: String,
+    /// The heights that the words 0 and 65535 of the heightmap stand for.
+    range: (f64, f64),
+    /// The stamps of the two files, so one changed since is written again.
+    written: [String; 2],
+}
+
+fn stamp(path: &Path) -> Result<String, String> {
+    crate::file_stamp(path).ok_or_else(|| format!("could not read {}", path.display()))
+}
+
+/// The options with the two files in place of the author's own. `opts` has the
+/// heightmap that `heightmap::apply` answered. With no tiles nothing changes.
+///
+/// # Errors
+///
+/// Stops at a tile that is missing or damaged, and names it, because a map with land
+/// missing looks finished. Stops too when the run is cancelled. The two files are then as
+/// they were.
+pub fn apply(
+    mut opts: CompileOpts,
+    placed: Option<&Placed>,
+    out_dir: &Path,
+    cancel: &Cancel,
+) -> Result<CompileOpts, String> {
+    let Some(placed) = placed.filter(|placed| !placed.tiles.is_empty()) else {
+        return Ok(opts);
+    };
+    let need = |what: &str| format!("Placed tiles need a {what}, and there is none.");
+    let source = opts.heightmap.as_ref().ok_or_else(|| need("Heightmap"))?;
+    let range = (
+        opts.minh.ok_or_else(|| need("Min height"))?,
+        opts.maxh.ok_or_else(|| need("Max height"))?,
+    );
+    // `mapcompile` runs in `out_dir`, so a relative path starts there.
+    let sources = [out_dir.join(&opts.maintexture), out_dir.join(source)];
+    let folder = Path::new(&placed.folder);
+    coilbox_portable::refuse_read_only(folder)?;
+    let paths = [GROUND_FILE, HEIGHT_FILE].map(|name| folder.join(name));
+    for source in &sources {
+        for (path, name) in paths.iter().zip([GROUND_FILE, HEIGHT_FILE]) {
+            if heightmap::same_file(source, path) {
+                return Err(format!(
+                    "{name} is where the ground with its tiles is written. Choose your own file."
+                ));
+            }
+        }
+    }
+
+    let sets = read_sets(folder, &placed.tiles)?;
+    let found = placed
+        .tiles
+        .iter()
+        .map(|tile| Found::new(tile, &sets[tile.set.as_str()]))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut files = BTreeMap::new();
+    let read = found.iter().flat_map(|found| {
+        let names = [tile_set::SET_FILE, &found.tile.heights, &found.tile.picture];
+        names.map(|name| found.set.folder.join(name))
+    });
+    for path in sources.iter().cloned().chain(read) {
+        let stamp = stamp(&path)?;
+        files.insert(path, stamp);
+    }
+    let made_from = serde_json::to_string(&MadeFrom {
+        version: VERSION,
+        sources: &sources,
+        files,
+        tiles: &placed.tiles,
+        range,
+        noclamp: opts.noclamp,
+    })
+    .map_err(|e| e.to_string())?;
+
+    let record_path = folder.join(RECORD_FILE);
+    let last: Option<Record> = std::fs::read(&record_path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok());
+    let same = |last: &Record| {
+        let mut written = paths.iter().zip(&last.written);
+        last.made_from == made_from
+            && written.all(|(path, stamp)| crate::file_stamp(path).as_ref() == Some(stamp))
+    };
+    let range = if let Some(last) = last.filter(same) {
+        last.range
+    } else {
+        let range = write(&found, &sources, range, opts.noclamp, &paths, cancel)
+            // One raised inside a tile's picture has the tile's name in front of it.
+            .map_err(|e| cancel.check().err().unwrap_or(e))?;
+        let record = Record {
+            made_from,
+            range,
+            written: [stamp(&paths[0])?, stamp(&paths[1])?],
+        };
+        let json = serde_json::to_vec(&record).map_err(|e| e.to_string())?;
+        coilbox_portable::write_replacing(&record_path, &json)
+            .map_err(|e| format!("could not write {}: {e}", record_path.display()))?;
+        range
+    };
+
+    let [ground, heights] = paths.map(|path| path.to_string_lossy().into_owned());
+    opts.maintexture = ground;
+    opts.heightmap = Some(heights);
+    (opts.minh, opts.maxh) = (Some(range.0), Some(range.1));
+    // The author's heights are stretched already.
+    opts.noclamp = true;
+    // Smaller pictures of the author's ground would show it from far away in place of
+    // the tiles. `mapcompile` makes its own.
+    (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
+    Ok(opts)
+}
+
+/// Writes the ground picture and the heightmap to `paths`, and answers the heights
+/// that 0 and 65535 stand for.
+fn write(
+    found: &[Found],
+    [picture, heightmap]: &[PathBuf; 2],
+    range: (f64, f64),
+    noclamp: bool,
+    paths: &[PathBuf; 2],
+    cancel: &Cancel,
+) -> Result<(f64, f64), String> {
+    let size = heightmap::dimensions(picture)
+        .map_err(|e| format!("could not read {}: {e}", picture.display()))?;
+    if size.0 % PICTURE_STEP != 0 || size.1 % PICTURE_STEP != 0 {
+        return Err(format!(
+            "The ground picture is {} × {}px. Each side must be a multiple of {PICTURE_STEP}.",
+            size.0, size.1
+        ));
+    }
+    let squares = (size.0 as usize / SQUARE, size.1 as usize / SQUARE);
+    let covers: Vec<&Cover> = found.iter().map(|found| &found.cover).collect();
+    let owners = Owners::new(squares, &covers);
+    // By tile, so that one placed many times is read once.
+    let mut shown: BTreeMap<(&str, &str), Vec<Shown>> = BTreeMap::new();
+    for row in 0..owners.down {
+        for column in 0..owners.across {
+            let Some(at) = owners.at(column, row) else {
+                continue;
+            };
+            let Found { placed, cover, .. } = &found[at];
+            let inside = |on_map: usize, from: i64| (on_map as i64 - from) as usize;
+            shown
+                .entry((&placed.set, &placed.tile))
+                .or_default()
+                .push(Shown {
+                    placed: at,
+                    on_map: (column, row),
+                    on_tile: (inside(column, cover.corner.0), inside(row, cover.corner.1)),
+                });
+        }
+    }
+
+    let samples = (owners.columns(), owners.down * STEP + 1);
+    let words = compiled(&heightmap::read(heightmap, size)?, samples, noclamp);
+    let (words, range) = combine(&owners, found, &shown, words, range, cancel)?;
+
+    let mut ground = Ground::new(
+        crate::open_image(picture)
+            .map_err(|e| format!("could not read {}: {e}", picture.display()))?,
+    );
+    for shown in shown.values() {
+        let Found {
+            placed, set, tile, ..
+        } = &found[shown[0].placed];
+        draw(&mut ground, set, tile, shown, cancel).map_err(|e| placed.fail(e))?;
+    }
+
+    let partial = paths.each_ref().map(|path| path.with_extension("partial"));
+    ground
+        .write(&partial[0], cancel)
+        .and_then(|()| {
+            tile_set::write_heights(&partial[1], (samples.0 as u32, samples.1 as u32), &words)
+        })
+        .and_then(|()| {
+            let mut moves = partial.iter().zip(paths);
+            moves.try_for_each(|(from, to)| {
+                std::fs::rename(from, to)
+                    .map_err(|e| format!("could not write {}: {e}", to.display()))
+            })
+        })
+        .inspect_err(|_| {
+            for path in &partial {
+                let _ = std::fs::remove_file(path);
+            }
+        })?;
+    Ok(range)
+}
+
+/// Puts the heights of the tiles in `words`, the author's own. Answers them with the
+/// range they are now on, which is wider where a tile is higher or lower than the
+/// author's `range`. Where it is not, the author's words are as they were.
+fn combine(
+    owners: &Owners,
+    found: &[Found],
+    shown: &BTreeMap<(&str, &str), Vec<Shown>>,
+    mut words: Vec<u16>,
+    range: (f64, f64),
+    cancel: &Cancel,
+) -> Result<(Vec<u16>, (f64, f64)), String> {
+    let columns = owners.columns();
+    let mut heights: Vec<f64> = words.iter().map(|&word| height_of(word, range)).collect();
+    // Which samples are a tile's.
+    let mut of_tile = vec![false; words.len()];
+    for shown in shown.values() {
+        let Found {
+            placed, set, tile, ..
+        } = &found[shown[0].placed];
+        let across = tile.samples().0 as usize;
+        let mut art = Vec::new();
+        set.rows(tile, Part::Heights, |_, row| {
+            let row = row.as_chunks::<2>().0;
+            art.extend(row.iter().map(|&word| u16::from_be_bytes(word)));
+            cancel.check()
+        })
+        .map_err(|e| placed.fail(e))?;
+        for square in shown {
+            let base = found[square.placed].placed.height;
+            let range = (base + tile.lowest, base + tile.highest);
+            for z in 0..=STEP {
+                for x in 0..=STEP {
+                    let on = |square: (usize, usize)| (square.0 * STEP + x, square.1 * STEP + z);
+                    let (to, from) = (on(square.on_map), on(square.on_tile));
+                    if owners.of_sample(to.0, to.1) == Some(square.placed) {
+                        let at = to.1 * columns + to.0;
+                        heights[at] = height_of(art[from.1 * across + from.0], range);
+                        of_tile[at] = true;
+                    }
+                }
+            }
+        }
+    }
+    owners.fill_trenches(&mut heights);
+
+    let (low, high) = heights
+        .iter()
+        .zip(&of_tile)
+        .filter(|(_, &of_tile)| of_tile)
+        .fold(
+            (range.0.min(range.1), range.0.max(range.1)),
+            |(low, high), (&height, _)| (low.min(height), high.max(height)),
+        );
+    let same = (low, high) == range;
+    for ((word, height), of_tile) in words.iter_mut().zip(heights).zip(of_tile) {
+        if of_tile || !same {
+            let share = (height - low) / (high - low);
+            // Ground that is all at one height has no share.
+            *word = if share.is_finite() {
+                (share * 65535.0).round() as u16
+            } else {
+                0
+            };
+        }
+    }
+    Ok((words, (low, high)))
+}
+
+#[cfg(test)]
+mod tests;

@@ -66,6 +66,19 @@ export interface MapFeature extends MapPoint {
   marks?: Mark[];
 }
 
+/** A terrain tile placed on the map. `x` and `z` are its north west corner, each a
+ *  multiple of 128. It can be off the map, because a tile can hang over the edge. */
+export interface PlacedTile extends MapPoint {
+  /** Unique in the document. */
+  id: string;
+  /** The tile set, whose copy is in `.tiles/<set>/` in the project's folder. */
+  set: string;
+  /** The tile's id in that copy. */
+  tile: string;
+  /** How far above the water the tile's base stands, in elmos. */
+  height: number;
+}
+
 export interface MapDoc {
   /** The file's format version. A file from a newer coilbox keeps its own. */
   version: number;
@@ -90,6 +103,8 @@ export interface MapDoc {
   markPictures?: Record<string, string>;
   /** Marks on no spot or vent. Their places are on the map. */
   groundMarks?: Mark[];
+  /** The terrain tiles on the map, from the bottom to the top. */
+  tiles?: PlacedTile[];
   /** The map's options, written as `mapoptions.lua`. Absent until edited, and
    *  nothing is written. */
   mapOptions?: MapOption[];
@@ -309,6 +324,17 @@ function feature(v: unknown, path: string): MapFeature {
   };
 }
 
+function placedTile(v: unknown, path: string): PlacedTile {
+  const raw = record(v, path);
+  return {
+    ...point(raw, path),
+    id: text(raw.id, `${path}.id`),
+    set: text(raw.set, `${path}.set`),
+    tile: text(raw.tile, `${path}.tile`),
+    height: number(raw.height, `${path}.height`),
+  };
+}
+
 function mapOption(v: unknown, path: string): MapOption {
   const raw = record(v, path);
   const field = (from: Record<string, unknown>, key: string, at: string) =>
@@ -421,6 +447,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.groundMarks === undefined
           ? {}
           : { groundMarks: each(top.groundMarks, "groundMarks", mark) }),
+        ...(top.tiles === undefined
+          ? {}
+          : { tiles: each(top.tiles, "tiles", placedTile) }),
       },
     };
   } catch (e) {

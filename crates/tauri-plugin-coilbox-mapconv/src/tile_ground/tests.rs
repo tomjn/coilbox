@@ -1,0 +1,768 @@
+use std::fs;
+
+use image::{Luma, Rgb, RgbImage, Rgba, RgbaImage};
+use serde_json::{json, Value};
+
+use super::*;
+use crate::test_dir::temp_dir;
+use crate::tile_set::TileSet;
+use crate::{minimap, prepare, vent_mark, Made};
+
+/// The side of the test map in pixels, and in height samples.
+const SIDE: u32 = 1024;
+const SAMPLES: u32 = SIDE / 8 + 1;
+
+/// The author's ground has more colours than a palette, and no two rows are alike.
+fn ground(x: u32, y: u32) -> [u8; 3] {
+    [(x / 4) as u8, (y / 4) as u8, (x ^ y) as u8]
+}
+
+fn words(x: u32, z: u32) -> u16 {
+    (x * 300 + z * 200) as u16
+}
+
+/// The colour of a tile's picture, from the number of the tile.
+fn art(tile: u8, x: u32, y: u32) -> [u8; 3] {
+    [200 + tile, (x / 8) as u8, (y / 8) as u8]
+}
+
+/// Adds a tile to the project's set `demo`. Its heights go from `lowest` in the west to
+/// `highest` in the east.
+fn add(
+    project: &Path,
+    id: &str,
+    (across, down): (u32, u32),
+    (lowest, highest): (f64, f64),
+    art: impl Fn(u32, u32) -> [u8; 3],
+) {
+    let folder = project.join(".tiles/demo");
+    let mut set = if folder.exists() {
+        tile_set::read(&folder).unwrap()
+    } else {
+        TileSet::new("demo", "Demo")
+    };
+    let tile: Tile = serde_json::from_value(json!({
+        "id": id, "name": id, "world": "Test", "sizeX": across, "sizeZ": down,
+        "heights": "", "picture": "", "baseHeight": 0, "lowest": lowest, "highest": highest,
+    }))
+    .unwrap();
+    let (columns, rows) = tile.samples();
+    let heights: Vec<u16> = (0..rows)
+        .flat_map(|_| (0..columns).map(|x| (x * 65535 / (columns - 1)) as u16))
+        .collect();
+    tile_set::add_tile(&folder, &mut set, tile, &heights, |y, row| {
+        for (x, pixel) in row.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+            *pixel = art(x as u32, y);
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
+/// A project with ground from 0 to 100 elmos and two tiles: `hill`, 256 square and from
+/// 10 to 50 high, and `flat`, 128 square at 20.
+fn project() -> PathBuf {
+    let folder = temp_dir("tile-ground");
+    RgbImage::from_fn(SIDE, SIDE, |x, y| Rgb(ground(x, y)))
+        .save(folder.join("texture.png"))
+        .unwrap();
+    Words::from_fn(SAMPLES, SAMPLES, |x, z| Luma([words(x, z)]))
+        .save(folder.join("heightmap.png"))
+        .unwrap();
+    add(&folder, "hill", (256, 256), (10.0, 50.0), |x, y| {
+        art(1, x, y)
+    });
+    add(&folder, "flat", (128, 128), (20.0, 20.0), |x, y| {
+        art(2, x, y)
+    });
+    folder
+}
+
+fn opts() -> CompileOpts {
+    serde_json::from_value(json!({
+        "maintexture": "texture.png", "outSuffix": "m", "heightmap": "heightmap.png",
+        "minh": 0, "maxh": 100, "noclamp": true,
+    }))
+    .unwrap()
+}
+
+/// Tiles of the set `demo`, each with its x, z and height.
+fn placed(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> Placed {
+    let tiles: Vec<Value> = tiles
+        .iter()
+        .enumerate()
+        .map(|(n, (tile, x, z, height))| {
+            json!({
+                "id": format!("t{n}"), "set": "demo", "tile": tile,
+                "x": x, "z": z, "height": height, "label": "kept by the document",
+            })
+        })
+        .collect();
+    serde_json::from_value(json!({ "folder": folder, "tiles": tiles })).unwrap()
+}
+
+fn run(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> CompileOpts {
+    apply(
+        opts(),
+        Some(&placed(folder, tiles)),
+        folder,
+        &Cancel::default(),
+    )
+    .unwrap()
+}
+
+/// The two files that a compile with some options reads.
+struct Written {
+    ground: RgbImage,
+    words: Words,
+    range: (f64, f64),
+}
+
+impl Written {
+    fn of(opts: &CompileOpts) -> Self {
+        Self {
+            ground: image::open(&opts.maintexture).unwrap().into_rgb8(),
+            words: image::open(opts.heightmap.as_ref().unwrap())
+                .unwrap()
+                .into_luma16(),
+            range: (opts.minh.unwrap(), opts.maxh.unwrap()),
+        }
+    }
+
+    /// Checks the height in elmos of a sample, to within one step of the file.
+    #[track_caller]
+    fn near(&self, x: u32, z: u32, wanted: f64) {
+        let step = (self.range.1 - self.range.0) / 65535.0;
+        let found = height_of(self.words.get_pixel(x, z)[0], self.range);
+        assert!(
+            (found - wanted).abs() <= step,
+            "{found} at {x}, {z} is not {wanted}"
+        );
+    }
+}
+
+fn fitted(across: u32, down: u32, art: impl Fn(u32, u32) -> [u8; 3]) -> RgbImage {
+    let mut picture = RgbImage::from_fn(across, down, |x, y| Rgb(art(x, y)));
+    coilbox_ta::fit_blocks(&mut picture, across as usize, 3);
+    picture
+}
+
+#[test]
+fn a_tile_is_where_it_was_placed_and_the_authors_ground_is_elsewhere() {
+    let folder = project();
+    let sources = || ["texture.png", "heightmap.png"].map(|n| fs::read(folder.join(n)).unwrap());
+    let before = sources();
+    let written = Written::of(&run(&folder, &[("hill", 256, 512, 5.0)]));
+
+    let hill = fitted(256, 256, |x, y| art(1, x, y));
+    for (x, y, pixel) in written.ground.enumerate_pixels() {
+        let inside = (256..512).contains(&x) && (512..768).contains(&y);
+        let want = if inside {
+            hill.get_pixel(x - 256, y - 512).0
+        } else {
+            ground(x, y)
+        };
+        assert_eq!(pixel.0, want, "{x}, {y}");
+    }
+    // No tile is outside the author's range, so that and the words stay.
+    assert_eq!(written.range, (0.0, 100.0));
+    for (x, z, word) in written.words.enumerate_pixels() {
+        if (32..=64).contains(&x) && (64..=96).contains(&z) {
+            written.near(x, z, 15.0 + f64::from(x - 32) / 32.0 * 40.0);
+        } else {
+            assert_eq!(word[0], words(x, z), "{x}, {z}");
+        }
+    }
+    assert_eq!(before, sources());
+    assert!(!folder.join("coilbox-tiles-ground.partial").exists());
+}
+
+#[test]
+fn a_tall_or_deep_tile_widens_the_range_and_the_authors_ground_stays_as_high() {
+    let folder = project();
+    let tiles = [("hill", 0, 0, 300.0), ("flat", 512, 512, -80.0)];
+    let written = Written::of(&run(&folder, &tiles));
+    assert_eq!(written.range, (-60.0, 350.0));
+    written.near(0, 5, 310.0);
+    written.near(32, 5, 350.0);
+    written.near(70, 70, -60.0);
+    for (x, z) in [(128, 0), (100, 128), (3, 90)] {
+        written.near(x, z, height_of(words(x, z), (0.0, 100.0)));
+    }
+}
+
+/// `compiledHeightGrid` answers these for the same grid, in `terrainLayers.test.ts`.
+#[test]
+fn the_authors_heights_are_resized_and_stretched_as_mapcompile_does() {
+    let small = Words::from_fn(3, 2, |x, z| Luma([(1000 + x * 500 + z * 3000) as u16]));
+    let resized = [
+        1000, 1000, 1500, 1500, 2000, 1000, 1000, 1500, 1500, 2000, 4000, 4000, 4500, 4500, 5000,
+    ];
+    assert_eq!(compiled(&small, (5, 3), true), resized);
+    let stretched = [
+        0, 0, 8191, 8191, 16383, 0, 0, 8191, 8191, 16383, 49151, 49151, 57343, 57343, 65535,
+    ];
+    assert_eq!(compiled(&small, (5, 3), false), stretched);
+    let level = Words::from_pixel(3, 3, Luma([500]));
+    assert_eq!(compiled(&level, (3, 3), false), [0; 9]);
+}
+
+#[test]
+fn clamping_moves_the_authors_ground_and_no_tile() {
+    let folder = project();
+    // From 13107 to 26214, a fifth and two fifths of all there is.
+    Words::from_fn(SAMPLES, SAMPLES, |x, _| {
+        Luma([(13107 + x * 13107 / 128) as u16])
+    })
+    .save(folder.join("heightmap.png"))
+    .unwrap();
+    let mut given = opts();
+    given.noclamp = false;
+    let tiles = placed(&folder, &[("flat", 0, 0, 0.0)]);
+    let out = apply(given, Some(&tiles), &folder, &Cancel::default()).unwrap();
+    assert!(out.noclamp);
+    let written = Written::of(&out);
+    written.near(128, 60, 100.0);
+    written.near(0, 60, 0.0);
+    written.near(5, 5, 20.0);
+}
+
+/// The layouts that `tileGround.test.ts` tests the view's rules with.
+#[test]
+fn the_shared_layouts_have_the_owners_and_heights_they_should() {
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Area {
+        x: i64,
+        z: i64,
+        size_x: u32,
+        size_z: u32,
+        inside: f64,
+        edge: f64,
+    }
+    #[derive(Deserialize)]
+    struct Layout {
+        name: String,
+        ground: f64,
+        tiles: Vec<Area>,
+        owners: Vec<String>,
+        samples: Vec<(usize, usize, i64, f64)>,
+    }
+    #[derive(Deserialize)]
+    struct Layouts {
+        layouts: Vec<Layout>,
+    }
+    let text = include_str!("../../../../shared/tile-layouts.json");
+    let Layouts { layouts } = serde_json::from_str(text).unwrap();
+    assert!(!layouts.is_empty());
+    for layout in layouts {
+        let covers: Vec<Cover> = layout
+            .tiles
+            .iter()
+            .map(|area| Cover {
+                corner: (area.x / 128, area.z / 128),
+                size: (area.size_x / 128, area.size_z / 128),
+            })
+            .collect();
+        let owners = Owners::new((8, 8), &covers.iter().collect::<Vec<_>>());
+        let shown = |row| {
+            let square = |column| owners.at(column, row);
+            let text = (0..8).map(|column| square(column).map_or(".".into(), |n| n.to_string()));
+            text.collect::<String>()
+        };
+        let rows: Vec<String> = (0..8).map(shown).collect();
+        assert_eq!(rows, layout.owners, "{}", layout.name);
+
+        let columns = owners.columns();
+        let height = |at: usize| {
+            let (x, z) = (at % columns, at / columns);
+            let Some(tile) = owners.of_sample(x, z).map(|n| &layout.tiles[n]) else {
+                return layout.ground;
+            };
+            let edge = |at: usize, from: i64, size: u32| {
+                let at = at as i64 * 8 - from;
+                at == 0 || at == i64::from(size)
+            };
+            if edge(x, tile.x, tile.size_x) || edge(z, tile.z, tile.size_z) {
+                tile.edge
+            } else {
+                tile.inside
+            }
+        };
+        let mut heights: Vec<f64> = (0..columns * columns).map(height).collect();
+        owners.fill_trenches(&mut heights);
+        let found: Vec<_> = layout
+            .samples
+            .iter()
+            .map(|&(x, z, ..)| {
+                let owner = owners.of_sample(x / 8, z / 8).map_or(-1, |n| n as i64);
+                (x, z, owner, heights[z / 8 * columns + x / 8])
+            })
+            .collect();
+        assert_eq!(found, layout.samples, "{}", layout.name);
+    }
+}
+
+#[test]
+fn the_later_of_two_tiles_shows_in_both_files() {
+    let folder = project();
+    let tiles = [("hill", 0, 0, 0.0), ("flat", 128, 128, 5.0)];
+    let written = Written::of(&run(&folder, &tiles));
+    written.near(16, 20, 25.0);
+    written.near(15, 20, 10.0 + 15.0 / 32.0 * 40.0);
+    assert_eq!(written.ground.get_pixel(130, 130)[0], 202);
+    assert_eq!(written.ground.get_pixel(127, 130)[0], 201);
+}
+
+/// #6603. The edges of the two tiles are deep, and the ground inside them is not.
+#[test]
+fn a_trench_between_two_tiles_is_not_in_the_heightmap() {
+    let folder = project();
+    let path = folder.join(".tiles/demo");
+    let mut set = tile_set::read(&path).unwrap();
+    let deck = Tile {
+        id: "deck".to_string(),
+        lowest: -50.0,
+        highest: 5.0,
+        ..set.tile("flat").unwrap().clone()
+    };
+    let edge = |n: u32| n == 0 || n == 16;
+    let heights: Vec<u16> = (0..17 * 17)
+        .map(|at| {
+            if edge(at % 17) || edge(at / 17) {
+                0
+            } else {
+                u16::MAX
+            }
+        })
+        .collect();
+    tile_set::add_tile(&path, &mut set, deck, &heights, |_, _| Ok(())).unwrap();
+    let written = Written::of(&run(
+        &folder,
+        &[("deck", 512, 512, 0.0), ("deck", 640, 512, 0.0)],
+    ));
+    for z in 64..=80 {
+        written.near(80, z, 5.0);
+    }
+}
+
+#[test]
+fn a_tile_over_the_edge_of_the_map_is_cut_there() {
+    let folder = project();
+    let hill = fitted(256, 256, |x, y| art(1, x, y));
+    for (x, z) in [
+        (-128, 384),
+        (896, 384),
+        (384, -128),
+        (384, 896),
+        (-128, -128),
+        (896, -128),
+        (-128, 896),
+        (896, 896),
+    ] {
+        let written = Written::of(&run(&folder, &[("hill", x, z, 0.0)]));
+        for (px, py, pixel) in written.ground.enumerate_pixels() {
+            let (on_x, on_y) = (px as i32 - x, py as i32 - z);
+            let inside = (0..256).contains(&on_x) && (0..256).contains(&on_y);
+            let want = if inside {
+                hill.get_pixel(on_x as u32, on_y as u32).0
+            } else {
+                ground(px, py)
+            };
+            assert_eq!(pixel.0, want, "{px}, {py} with the tile at {x}, {z}");
+        }
+        for (sx, sz, word) in written.words.enumerate_pixels() {
+            let (on_x, on_z) = (sx as i32 - x / 8, sz as i32 - z / 8);
+            if (0..=32).contains(&on_x) && (0..=32).contains(&on_z) {
+                written.near(sx, sz, 10.0 + f64::from(on_x) / 32.0 * 40.0);
+            } else {
+                assert_eq!(word[0], words(sx, sz));
+            }
+        }
+    }
+    // One wholly off it changes nothing.
+    let written = Written::of(&run(&folder, &[("hill", 1024, 0, 900.0)]));
+    assert_eq!(written.range, (0.0, 100.0));
+    let mut pixels = written.ground.enumerate_pixels();
+    assert!(pixels.all(|(x, y, pixel)| pixel.0 == ground(x, y)));
+}
+
+#[test]
+fn only_a_picture_with_a_palette_is_fitted() {
+    // Speckle, which a block of the map file cannot hold as it is.
+    let speckle = |x: u32, y: u32| {
+        let n = (x * 7 + y * 13) % 16;
+        [(n * 16) as u8, ((n * 5) % 16 * 16) as u8, 90]
+    };
+    let colours = |count: u32| {
+        move |x: u32, y: u32| {
+            let n = (x + y * 128) % count;
+            [n as u8, (n / 256 * 40) as u8, (n * 91) as u8]
+        }
+    };
+    let folder = project();
+    let level = (0.0, 0.0);
+    add(&folder, "speckle", (128, 128), level, speckle);
+    add(&folder, "most", (128, 128), level, colours(256));
+    add(&folder, "photo", (128, 128), level, colours(257));
+    let tiles = [
+        ("speckle", 0, 0, 5.0),
+        ("most", 128, 0, 5.0),
+        ("photo", 256, 0, 5.0),
+    ];
+    let written = Written::of(&run(&folder, &tiles));
+    let shown = |x: u32| image::imageops::crop_imm(&written.ground, x, 0, 128, 128).to_image();
+    let plain =
+        |art: &dyn Fn(u32, u32) -> [u8; 3]| RgbImage::from_fn(128, 128, |x, y| Rgb(art(x, y)));
+    assert_eq!(shown(0), fitted(128, 128, speckle));
+    assert_ne!(shown(0), plain(&speckle));
+    assert_eq!(shown(128), fitted(128, 128, colours(256)));
+    assert_eq!(shown(256), plain(&colours(257)));
+}
+
+#[test]
+fn a_tile_closes_a_hole_in_the_ground() {
+    let folder = project();
+    let save = |solid_from: u32| {
+        RgbaImage::from_fn(SIDE, SIDE, |x, y| {
+            let [r, g, b] = ground(x, y);
+            Rgba([r, g, b, if x >= solid_from { 255 } else { 0 }])
+        })
+        .save(folder.join("texture.png"))
+        .unwrap();
+        let out = run(&folder, &[("flat", 0, 0, 0.0)]);
+        image::open(&out.maintexture).unwrap()
+    };
+    let written = save(300).into_rgba8();
+    assert_eq!(written.get_pixel(5, 5)[3], 255);
+    assert_eq!(written.get_pixel(5, 200)[3], 0);
+    assert_eq!(written.get_pixel(400, 200)[3], 255);
+    // One that is clear everywhere is solid to `mapcompile`, and has to stay so.
+    assert!(!save(SIDE).color().has_alpha());
+}
+
+fn made(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> Made {
+    Made {
+        metal_image: None,
+        vent_mark: None,
+        height_convert: Some(serde_json::from_value(json!({ "folder": folder })).unwrap()),
+        tiles: Some(placed(folder, tiles)),
+    }
+}
+
+#[test]
+fn a_mark_is_stamped_on_the_tile() {
+    let folder = project();
+    RgbImage::from_pixel(8, 8, Rgb([1, 2, 3]))
+        .save(folder.join("vent.png"))
+        .unwrap();
+    let mut made = made(&folder, &[("flat", 0, 0, 0.0)]);
+    let stamp = json!({
+        "folder": folder, "picture": folder.join("vent.png"),
+        "vents": [{ "x": 64, "z": 64 }],
+    });
+    made.vent_mark = Some(serde_json::from_value::<vent_mark::Stamp>(stamp).unwrap());
+    let out = prepare(opts(), made, &folder, &Cancel::default()).unwrap();
+    let texture = image::open(&out.maintexture).unwrap().into_rgb8();
+    assert_eq!(texture.get_pixel(64, 64).0, [1, 2, 3]);
+    assert_eq!(texture.get_pixel(20, 64)[0], 202);
+    assert_eq!(texture.get_pixel(500, 64).0, ground(500, 64));
+}
+
+#[test]
+fn the_authors_mips_are_used_only_without_tiles() {
+    let folder = project();
+    RgbImage::new(512, 512)
+        .save(folder.join("mip1.png"))
+        .unwrap();
+    let mut given = opts();
+    given.mip1 = Some("mip1.png".to_string());
+    let without = prepare(
+        given.clone(),
+        made(&folder, &[]),
+        &folder,
+        &Cancel::default(),
+    )
+    .unwrap();
+    assert_eq!(without.mip1.as_deref(), Some("mip1.png"));
+    let with = prepare(
+        given,
+        made(&folder, &[("flat", 0, 0, 0.0)]),
+        &folder,
+        &Cancel::default(),
+    )
+    .unwrap();
+    assert_eq!((with.mip1, with.mip2, with.mip3), (None, None, None));
+}
+
+#[test]
+fn a_project_with_no_tiles_compiles_its_own_files() {
+    let folder = project();
+    let mut want = opts();
+    let minimap = folder.join(minimap::WRITTEN_FILE);
+    want.minimap = Some(minimap.to_string_lossy().into_owned());
+    for tiles in [None, Some(placed(&folder, &[]))] {
+        let made = Made {
+            tiles,
+            ..made(&folder, &[])
+        };
+        let out = prepare(opts(), made, &folder, &Cancel::default()).unwrap();
+        assert_eq!(format!("{out:?}"), format!("{want:?}"));
+        assert!(!folder.join(HEIGHT_FILE).exists());
+    }
+}
+
+#[test]
+fn a_raw_heightmap_goes_under_the_tiles() {
+    let folder = project();
+    let bytes: Vec<u8> = (0..SAMPLES * SAMPLES)
+        .flat_map(|at| words(at % SAMPLES, at / SAMPLES).to_le_bytes())
+        .collect();
+    fs::write(folder.join("heights.raw"), bytes).unwrap();
+    let mut given = opts();
+    given.heightmap = Some("heights.raw".to_string());
+    let made = made(&folder, &[("flat", 0, 0, 0.0)]);
+    let written = Written::of(&prepare(given, made, &folder, &Cancel::default()).unwrap());
+    written.near(3, 3, 20.0);
+    assert_eq!(written.words.get_pixel(90, 40)[0], words(90, 40));
+}
+
+#[test]
+fn a_lobby_picture_does_not_replace_the_authors_heightmap() {
+    let folder = project();
+    let mut given = opts();
+    given.out_suffix = "heightmap".to_string();
+    let made = made(&folder, &[("flat", 0, 0, 0.0)]);
+    let error = prepare(given, made, &folder, &Cancel::default()).unwrap_err();
+    assert!(
+        error.contains("heightmap.png is one of your source files"),
+        "{error}"
+    );
+}
+
+/// Changes a project with two tiles, and checks that the compile then stops with `why`
+/// and writes nothing.
+#[track_caller]
+fn refused(why: &[&str], change: impl FnOnce(&Path, &mut CompileOpts, &mut Placed)) {
+    let folder = project();
+    let mut placed = placed(&folder, &[("flat", 512, 0, 0.0), ("hill", 0, 0, 0.0)]);
+    let mut given = opts();
+    change(&folder, &mut given, &mut placed);
+    let error = apply(given, Some(&placed), &folder, &Cancel::default()).unwrap_err();
+    for part in why {
+        assert!(error.contains(part), "{part:?} is not in {error:?}");
+    }
+    let left: Vec<_> = fs::read_dir(&folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| name.starts_with("coilbox-"))
+        .collect();
+    assert!(left.is_empty(), "{left:?} was written");
+}
+
+/// Cuts a file short where its pixels are, so that its header still reads.
+fn cut(path: &Path) {
+    let bytes = fs::read(path).unwrap();
+    fs::write(path, &bytes[..bytes.len() / 2]).unwrap();
+}
+
+const HILL: &str = "Tile \"hill\" of the set \"demo\"";
+
+#[test]
+fn a_tile_whose_files_cannot_be_used_stops_the_compile_and_is_named() {
+    refused(
+        &["\"hill\" of the set \"other\"", "no copy"],
+        |_, _, placed| placed.tiles[1].set = "other".to_string(),
+    );
+    refused(
+        &["\"valley\" of the set \"demo\"", "does not have it"],
+        |_, _, placed| placed.tiles[1].tile = "valley".to_string(),
+    );
+    for name in ["hill.png", "hill.height.png"] {
+        refused(&[HILL, name, "missing"], |folder, _, _| {
+            fs::remove_file(folder.join(".tiles/demo").join(name)).unwrap();
+        });
+        refused(&[HILL, name, "could not be read"], |folder, _, _| {
+            cut(&folder.join(".tiles/demo").join(name));
+        });
+    }
+    refused(&[HILL, "8 by 8 pixels"], |folder, _, _| {
+        let path = folder.join(".tiles/demo/hill.png");
+        RgbImage::new(8, 8).save(path).unwrap();
+    });
+}
+
+#[test]
+fn a_placement_that_cannot_be_is_refused_by_name() {
+    for id in ["../demo", "", ".demo", "a/b"] {
+        refused(&["is not an id"], |_, _, placed| {
+            placed.tiles[1].set = id.to_string();
+        });
+        refused(&["is not an id"], |_, _, placed| {
+            placed.tiles[1].tile = id.to_string();
+        });
+    }
+    for at in [64.0, 0.5, f64::NAN, f64::INFINITY] {
+        refused(&[HILL, "its x is", "multiple of 128"], |_, _, placed| {
+            placed.tiles[1].x = at;
+        });
+        refused(&[HILL, "its z is", "multiple of 128"], |_, _, placed| {
+            placed.tiles[1].z = at;
+        });
+    }
+    for height in [f64::NAN, f64::NEG_INFINITY, 1e300] {
+        refused(&[HILL, "its height cannot be"], |_, _, placed| {
+            placed.tiles[1].height = height;
+        });
+    }
+    // Far away is off the map, and no more than that.
+    let folder = project();
+    let mut far = placed(&folder, &[("hill", 0, 0, 0.0)]);
+    (far.tiles[0].x, far.tiles[0].z) = (128.0 * 1e30, -128.0 * 1e30);
+    apply(opts(), Some(&far), &folder, &Cancel::default()).unwrap();
+}
+
+#[test]
+fn what_tiles_need_is_named_when_it_is_not_there() {
+    refused(&["Heightmap"], |_, opts, _| opts.heightmap = None);
+    refused(&["Min height"], |_, opts, _| opts.minh = None);
+    refused(&["Max height"], |_, opts, _| opts.maxh = None);
+    refused(&["1000 × 1024px", "multiple of 1024"], |folder, _, _| {
+        let path = folder.join("texture.png");
+        RgbImage::new(1000, 1024).save(path).unwrap();
+    });
+}
+
+#[cfg(unix)]
+#[test]
+fn a_tiles_folder_that_is_a_link_is_refused() {
+    for linked in [".tiles", ".tiles/demo"] {
+        refused(&["is not a folder"], |folder, _, _| {
+            let away = temp_dir("tile-outside").join("moved");
+            fs::rename(folder.join(linked), &away).unwrap();
+            std::os::unix::fs::symlink(&away, folder.join(linked)).unwrap();
+        });
+    }
+}
+
+#[test]
+fn a_file_written_here_is_not_taken_for_the_authors_own() {
+    for name in [HEIGHT_FILE, GROUND_FILE] {
+        let folder = project();
+        run(&folder, &[("flat", 0, 0, 0.0)]);
+        let was = fs::read(folder.join(name)).unwrap();
+        let mut given = opts();
+        if name == HEIGHT_FILE {
+            given.heightmap = Some(name.to_string());
+        } else {
+            given.maintexture = name.to_string();
+        }
+        let tiles = placed(&folder, &[("hill", 0, 0, 0.0)]);
+        let error = apply(given, Some(&tiles), &folder, &Cancel::default()).unwrap_err();
+        assert!(error.contains(name), "{error}");
+        assert_eq!(fs::read(folder.join(name)).unwrap(), was);
+    }
+}
+
+#[test]
+fn a_damaged_tile_that_is_not_placed_does_not_stop_a_compile() {
+    for damage in [
+        (|path: &Path| fs::remove_file(path).unwrap()) as fn(&Path),
+        cut,
+    ] {
+        let folder = project();
+        damage(&folder.join(".tiles/demo/hill.png"));
+        run(&folder, &[("flat", 0, 0, 0.0)]);
+    }
+}
+
+#[test]
+fn the_files_are_written_again_only_when_something_changed() {
+    let folder = project();
+    let tiles = [("hill", 0, 0, 0.1), ("flat", 512, 512, 0.0)];
+    let first = run(&folder, &tiles);
+    let stamps = || [GROUND_FILE, HEIGHT_FILE].map(|name| stamp(&folder.join(name)).unwrap());
+    // Longer than the clock of a file takes to move on.
+    let wait = || std::thread::sleep(std::time::Duration::from_millis(20));
+    let was = stamps();
+    wait();
+    let again = run(&folder, &tiles);
+    assert_eq!(stamps(), was);
+    assert_eq!(format!("{first:?}"), format!("{again:?}"));
+
+    let changed = |what: &str, act: &dyn Fn()| {
+        let was = stamps();
+        wait();
+        act();
+        assert_ne!(stamps(), was, "{what}");
+    };
+    changed("moved", &|| {
+        run(&folder, &[("hill", 128, 0, 0.1), tiles[1]]);
+    });
+    changed("reordered", &|| {
+        run(&folder, &[tiles[1], ("hill", 128, 0, 0.1)]);
+    });
+    changed("another range", &|| {
+        let mut given = opts();
+        given.maxh = Some(120.0);
+        apply(
+            given,
+            Some(&placed(&folder, &tiles)),
+            &folder,
+            &Cancel::default(),
+        )
+        .unwrap();
+    });
+    changed("a new heightmap", &|| {
+        Words::new(SAMPLES, SAMPLES)
+            .save(folder.join("heightmap.png"))
+            .unwrap();
+        run(&folder, &tiles);
+    });
+    let path = folder.join(HEIGHT_FILE);
+    fs::write(&path, "x").unwrap();
+    let written = Written::of(&run(&folder, &tiles));
+    written.near(20, 20, 10.1 + 20.0 / 32.0 * 40.0);
+}
+
+/// A project can come from a stranger, who can put a link where a file will be written.
+#[cfg(unix)]
+#[test]
+fn a_link_where_a_file_is_written_is_replaced_and_not_followed() {
+    let folder = project();
+    let theirs = temp_dir("tile-ground-link").join("theirs.txt");
+    let names = [
+        "coilbox-tiles-ground.partial",
+        "coilbox-tiles-height.partial",
+        GROUND_FILE,
+        HEIGHT_FILE,
+        RECORD_FILE,
+    ];
+    fs::write(&theirs, "not yours").unwrap();
+    for name in names {
+        std::os::unix::fs::symlink(&theirs, folder.join(name)).unwrap();
+    }
+    let written = Written::of(&run(&folder, &[("flat", 0, 0, 0.0)]));
+    written.near(3, 3, 20.0);
+    assert_eq!(fs::read_to_string(&theirs).unwrap(), "not yours");
+    for name in [GROUND_FILE, HEIGHT_FILE, RECORD_FILE] {
+        let found = fs::symlink_metadata(folder.join(name)).unwrap();
+        assert!(found.is_file(), "{name} is still a link");
+    }
+}
+
+#[test]
+fn a_cancelled_compile_stops_while_the_tiles_are_drawn() {
+    let folder = project();
+    let cancel = Cancel::default();
+    cancel.0.store(true, std::sync::atomic::Ordering::SeqCst);
+    let tiles = placed(&folder, &[("flat", 0, 0, 0.0)]);
+    let error = apply(opts(), Some(&tiles), &folder, &cancel).unwrap_err();
+    assert_eq!(error, "run was cancelled");
+    let made = made(&folder, &[("flat", 0, 0, 0.0)]);
+    let error = prepare(opts(), made, &folder, &cancel).unwrap_err();
+    assert_eq!(error, "run was cancelled");
+    for name in [GROUND_FILE, HEIGHT_FILE, RECORD_FILE] {
+        assert!(!folder.join(name).exists(), "{name} was written");
+    }
+}

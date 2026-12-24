@@ -7,6 +7,7 @@ import type {
   UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
+import type { PlacedTile } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
 
 /**
@@ -322,6 +323,12 @@ export const mcCompile = defineCommand<
      * into `folder` and compiled in place of `opts.heightmap`.
      */
     heightConvert?: { folder: string; filter: HeightFilter };
+    /**
+     * The terrain tiles, from the bottom to the top. With any,
+     * `coilbox-tiles-height.png` and `coilbox-tiles-ground.png` are written into
+     * `folder` and compiled in place of the author's heightmap and texture.
+     */
+    tiles?: { folder: string; tiles: PlacedTile[] };
     outDir: string;
     runId: string;
     onLog: Channel<LogLine>;
