@@ -363,7 +363,7 @@ fn a_pack_with_colours_of_its_own_is_still_a_pack() {
     let red = [[200, 10, 10]; 3];
     put(&pack, "palettes/palette.pal", palette(red));
     put(&pack, "sections/mars/a.sct", &flat);
-    let error = make(&pack, &[pack.clone()], &sets, false, &|_| {}).unwrap_err();
+    let error = make(&pack, std::slice::from_ref(&pack), &sets, false, &|_| {}).unwrap_err();
     assert!(error.contains("needs a copy of Total Annihilation"));
     let games = [pack.clone(), game];
     let made = make(&pack, &games, &sets, true, &|_| {}).unwrap();

@@ -303,7 +303,7 @@ impl Ground {
     fn put(&mut self, (column, row): (usize, usize), square: &[u8]) {
         let stride = self.size.0 as usize * self.channels;
         let left = column * SQUARE * self.channels;
-        for (line, pixels) in square.chunks_exact(SQUARE * 3).enumerate() {
+        for (line, pixels) in square.as_chunks::<{ SQUARE * 3 }>().0.iter().enumerate() {
             let out = &mut self.pixels[(row * SQUARE + line) * stride + left..];
             let out = out[..SQUARE * self.channels].chunks_exact_mut(self.channels);
             for (out, pixel) in out.zip(pixels.as_chunks::<3>().0) {
@@ -366,7 +366,12 @@ fn draw(ground: &mut Ground, set: &OwnSet, tile: &Tile, shown: &[Shown]) -> Resu
             art.resize(columns.len() * SQUARE_BYTES, 0);
         }
         let length = SQUARE * 3;
-        for (square, column) in art.chunks_exact_mut(SQUARE_BYTES).zip(&columns) {
+        for (square, column) in art
+            .as_chunks_mut::<SQUARE_BYTES>()
+            .0
+            .iter_mut()
+            .zip(&columns)
+        {
             square[line * length..][..length].copy_from_slice(&row[column * length..][..length]);
         }
         if line + 1 == SQUARE {
@@ -397,7 +402,7 @@ fn paint<'a>(
     if palette {
         coilbox_ta::fit_blocks(&mut squares, SQUARE, 3);
     }
-    for (square, shown) in squares.chunks_exact(SQUARE_BYTES).zip(shown) {
+    for (square, shown) in squares.as_chunks::<SQUARE_BYTES>().0.iter().zip(shown) {
         ground.put(shown.on_map, square);
     }
 }
