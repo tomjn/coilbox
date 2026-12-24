@@ -149,7 +149,7 @@ pub struct Weather {
 pub struct Places {
     /// In team order.
     pub starts: Vec<Point>,
-    /// Empty where the ground is rich, as [`Places::metal_map`] has the metal.
+    /// Empty where [`Places::metal_map`] has the metal.
     pub spots: Vec<Spot>,
     pub vents: Vec<Vent>,
     /// The pictures of deposits, stones and vents that are not on a spot or a
@@ -157,7 +157,8 @@ pub struct Places {
     /// onto the map from just outside it.
     pub ground_marks: Vec<Mark>,
     pub weather: Weather,
-    /// The even metal map of rich ground, one byte a cell, north row first.
+    /// The even metal map of rich ground, or of a map with no spots, one byte a cell,
+    /// north row first.
     pub metal_map: Option<Vec<u8>>,
     /// The terrain type map: 1 over void, 0 elsewhere. `None` with no void.
     pub type_map: Option<Vec<u8>>,
@@ -203,8 +204,8 @@ pub struct Scenery {
 
 /// The scenery of `map` in the new map `fitted`. TA draws it at the ground's
 /// true position, so it is not moved as the ground art is. Padded and mirrored
-/// ground gets copies. A feature whose ground is a mirrored fill, in the strip
-/// at the north or an edge TA hides, is left out: the fill has its own copies.
+/// ground gets copies. A feature whose ground is a mirrored fill, in
+/// an edge TA hides, is left out: the fill has its own copies.
 pub fn scenery(map: &Map, defs: &HashMap<String, FeatureDef>, fitted: &Fitted) -> Scenery {
     let named: Vec<Option<&FeatureDef>> = map
         .feature_names
@@ -739,10 +740,12 @@ pub fn places(
             }
         }
     }
-    if rich {
+    // A map needs metal somewhere: Metal Factions cannot start on one with none
+    // (#6587).
+    if rich || kept.is_empty() {
         // TA's own metal, cell for cell: the ground's, and each deposit's over
         // it. Deposits are not copied into mirrored ground, as spots are not.
-        let ground = surface.min(255) as u8;
+        let ground = surface.clamp(1, 255) as u8;
         let mut bytes: Vec<u8> = shown(map, fitted)
             .map(|cell| match map.features[cell] {
                 Feature::Void => 0,
@@ -760,9 +763,12 @@ pub fn places(
             }
         }
         out.metal_map = Some(bytes);
-        let own = pictures.values();
-        out.ground_marks
-            .extend(own.filter_map(|&(art, at)| on_ground(art, at, fitted)));
+        // With no spots they are there already.
+        if rich {
+            let own = pictures.values();
+            out.ground_marks
+                .extend(own.filter_map(|&(art, at)| on_ground(art, at, fitted)));
+        }
     } else {
         out.spots = kept;
     }
@@ -1091,6 +1097,26 @@ mod tests {
         let poor = header(&schema(0, "Network 1", 55, &[(1, 8, 8)]));
         let found = places(&map, &defs(), Some(&poor), &whole(160, Fit::Pad));
         assert_eq!((found.metal_map, found.spots.len()), (None, 1));
+    }
+
+    #[test]
+    fn a_map_with_no_deposits_has_the_metal_of_its_ground() {
+        let metal = |at: &[(usize, usize, u16)], surface: Option<u32>, fit| {
+            let ota = surface.map(|metal| header(&schema(0, "Network 1", metal, &[(1, 900, 900)])));
+            let map = map(160, &["metal"], at, &[(100, 50)]);
+            let arts = arts(&["metal"], (40, 40), (20, 20));
+            let found = super::places(&map, &defs(), &arts, ota.as_ref(), &whole(160, fit));
+            assert_eq!(found.spots, []);
+            let bytes = found.metal_map.unwrap();
+            let void = bytes.iter().filter(|&&byte| byte == 0).count();
+            (bytes[0], void, found.ground_marks.len())
+        };
+        assert_eq!(metal(&[], Some(7), Fit::Pad), (7, 1, 0));
+        // The one deposit is cut off, and the edge of its picture is not.
+        assert_eq!(metal(&[(13, 80, 0)], Some(7), Fit::Crop), (7, 1, 1));
+        // With nothing to go by there is still some, for a game to start on.
+        assert_eq!(metal(&[], Some(0), Fit::Pad), (1, 1, 0));
+        assert_eq!(metal(&[], None, Fit::Pad), (1, 1, 0));
     }
 
     fn mark(picture: &str, x: f64, z: f64) -> Mark {

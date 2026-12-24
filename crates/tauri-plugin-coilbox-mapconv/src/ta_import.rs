@@ -25,7 +25,7 @@ use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark, SeaMarks};
 use crate::ta_models;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
-use crate::ta_shore::{Shore, SQUARE};
+use crate::ta_shore::{self, Colours, Shore, SQUARE};
 use crate::ta_sky;
 use crate::ta_water::{self, Sea, Water};
 
@@ -143,7 +143,7 @@ pub struct Imported {
     pub unread_models: Vec<String>,
     #[serde(flatten)]
     pub weather: Weather,
-    /// The metal map of ground that has metal all over, instead of spots.
+    /// The metal map of ground that has metal all over, or of a map with no spots.
     pub metalmap: Option<PathBuf>,
     /// The terrain type map, with type 1 over the void and type 2 over lava, where
     /// the map has either.
@@ -848,7 +848,8 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<boo
         heights: ground.heights().to_vec(),
         art: &art,
     };
-    let land = shore.land();
+    let colours = shore.colours();
+    let land = shore.land(colours.as_ref());
     let dark = seen
         .iter()
         .filter(|(_, _, pixel)| pixel.iter().all(|&part| part < SPACE_BELOW));
@@ -860,10 +861,60 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<boo
     }
     sea.settle();
     let mut raised = shore.raise(&land, sea);
-    ground.set_heights(raised.clone());
     sea.level_floor(ground.samples().0, &mut raised);
     ground.lift(raised);
+    if sea.painted_for().is_some() {
+        mend_shore(ground, sea, level, colours.as_ref())?;
+    }
     Ok(space)
+}
+
+/// Raises the cells at the shore that the engine would still draw in the wrong
+/// colours (#6589). The art moves with them, so the shore stays where TA draws it.
+fn mend_shore(
+    ground: &mut CorrectedGround,
+    sea: &Sea,
+    level: u32,
+    colours: Option<&Colours>,
+) -> Result<(), String> {
+    let (width, height) = ground.size();
+    let columns = ground.samples().0;
+    let every = || (0..height).step_by(BAND as usize);
+    let mut tops: Vec<usize> = every().collect();
+    let mut band = Vec::new();
+    // Once to bring deep ground up to where the art shows whether it is land, once to
+    // raise that, and once for what the moved art then shows.
+    for _ in 0..3 {
+        let mut wrong = Vec::new();
+        for &top in &tops {
+            let end = height.min(top + BAND as usize);
+            band.resize((end - top) * width * 3, 0);
+            ground
+                .rows(top..end, &mut band)
+                .map_err(|e| e.to_string())?;
+            let pixels = band.as_chunks::<3>().0;
+            let at = |x: usize, z: usize| ground.height_at(x as f32, z as f32);
+            let found =
+                ta_shore::wrong_corners(pixels, top, columns, level as f32, colours, sea, at);
+            wrong.extend(found);
+        }
+        if wrong.is_empty() {
+            break;
+        }
+        let mut heights = ground.heights().to_vec();
+        for &(sample, to) in &wrong {
+            heights[sample] = heights[sample].max(to);
+        }
+        sea.level_floor(columns, &mut heights);
+        let moved = |&top: &usize| {
+            let first = top / SPACING * columns;
+            let last = (height.min(top + BAND as usize) / SPACING + 1) * columns;
+            ground.heights()[first..last] != heights[first..last]
+        };
+        tops = every().filter(moved).collect();
+        ground.lift(heights);
+    }
+    Ok(())
 }
 
 /// The colour type of a ground picture this size. `mapcompile` turns RGB into
@@ -1257,6 +1308,23 @@ pub(crate) mod tests {
         assert_eq!(texture.dimensions(), (1024, 1024));
         // Column 112 of the TA map is in the fourth tile.
         assert_eq!(texture.get_pixel(0, 0).0, [30; 3]);
+    }
+
+    /// The strip at the north keeps the sea it has, beside a hill with no art there.
+    #[test]
+    fn the_sea_at_the_north_edge_is_not_mirrored_over() {
+        let dir = temp_dir("north");
+        let hill = |x: usize, z: usize| match (x, z) {
+            (0..64, 0..8) => 0,
+            _ => 120,
+        };
+        put(&dir, "maps/north.tnt", tnt(64, hill));
+        let made = run(&dir, "maps/north.tnt", Fit::Pad).unwrap();
+        assert_eq!((made.width, made.height, made.offset_z), (4, 4, 0));
+        let heights = image::open(&made.heightmap).unwrap().into_luma16();
+        let under = |x, z| u32::from(heights.get_pixel(x, z).0[0]) < SEA * 257;
+        assert!((0..12).all(|z| under(20, z)), "the sea is gone");
+        assert!((0..12).all(|z| !under(200, z)), "the hill is gone");
     }
 
     #[test]

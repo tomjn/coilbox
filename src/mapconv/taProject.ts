@@ -19,10 +19,9 @@ const SPOT_MAX_METAL = "1";
 
 /**
  * `maxMetal` where the whole ground is metal. The bytes are TA's own, and an
- * extractor covers some 123 cells here against the 9 of TA's. This has not been
- * tried in a game.
+ * extractor covers some 123 cells here against the 9 of TA's.
  */
-const GROUND_MAX_METAL = "0.1";
+const GROUND_MAX_METAL = "0.073";
 
 /**
  * TA painted its light and shadow into the art, from the west. So the engine's
