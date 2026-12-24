@@ -6,9 +6,11 @@
 //!
 //! [`pack_map`] goes the other way and writes a compiled map's `.sdz` or `.sd7`.
 
+use std::fs::File;
 use std::path::{Path, PathBuf};
 
 use crate::luapatch::{apply, dir_lists, string_literals, DirList, Key, Mode, Val};
+use crate::project_files::{self, Aside};
 
 /// What [`pack_map`] wrote.
 #[derive(Debug)]
@@ -39,6 +41,10 @@ impl Format {
 }
 
 /// Extract `archive` into `dest`, dispatching on the file extension.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the folder is beside the archive or new, and what goes in it is checked"
+)]
 pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
     std::fs::create_dir_all(dest).map_err(|e| format!("could not create extract dir: {e}"))?;
     let ext = archive
@@ -52,13 +58,21 @@ pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
                 std::fs::File::open(archive).map_err(|e| format!("could not open archive: {e}"))?;
             let mut zip =
                 zip::ZipArchive::new(file).map_err(|e| format!("invalid zip/sdz: {e}"))?;
-            // `extract` resolves each entry via enclosed_name, guarding against
-            // path-traversal ("zip slip").
+            // `extract` refuses an entry that would leave `dest`, by its name or
+            // through a link that is there already.
             zip.extract(dest)
                 .map_err(|e| format!("failed to extract sdz: {e}"))
         }
-        "sd7" | "7z" => sevenz_rust2::decompress_file(archive, dest)
-            .map_err(|e| format!("failed to extract sd7: {e}")),
+        // This refuses only a name that would leave `dest`.
+        "sd7" | "7z" => {
+            sevenz_rust2::decompress_file_with_extract_fn(archive, dest, |entry, reader, path| {
+                project_files::make_folder(dest, path.parent().unwrap_or(dest))
+                    .and_then(|()| project_files::clear_links([path.clone()]))
+                    .map_err(|e| sevenz_rust2::Error::Other(e.into()))?;
+                sevenz_rust2::default_entry_extract_fn(entry, reader, path)
+            })
+            .map_err(|e| format!("failed to extract sd7: {e}"))
+        }
         other => Err(format!("unsupported archive type: .{other}")),
     }
 }
@@ -297,6 +311,7 @@ fn referenced_files(
         {
             continue;
         }
+        project_files::refuse_way_out(root, &source)?;
         if archive_path.to_ascii_lowercase().ends_with(".lua") {
             let text = std::fs::read_to_string(&source)
                 .map_err(|e| format!("could not read {}: {e}", source.display()))?;
@@ -419,11 +434,16 @@ pub(crate) struct Contents {
 /// `maps/`, and any file the `mapinfo.lua` refers to at the path the engine looks
 /// for it, along with the files those Lua files refer to. The folders beside
 /// `maps/` and `mapoptions.lua` are added too (see [`beside_maps`]).
+///
+/// A named file that a link takes out of the map is refused. A project from someone
+/// else could otherwise put a file of the author's in the package they share.
 pub(crate) fn contents(dir: &Path, name: &str) -> Result<Contents, String> {
     if name.contains(['/', '\\']) || name == "." || name == ".." {
         return Err(format!("\"{name}\" is not a usable map name"));
     }
+    let root = archive_root(dir);
     let mapinfo_path = dir.join("mapinfo.lua");
+    project_files::refuse_way_out(root, &mapinfo_path)?;
     let src = match std::fs::read_to_string(&mapinfo_path) {
         Ok(src) => Some(src),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
@@ -452,6 +472,7 @@ pub(crate) fn contents(dir: &Path, name: &str) -> Result<Contents, String> {
         for file in [format!("{name}.smf"), format!("{name}.smt")] {
             let source = dir.join(&file);
             if source.is_file() {
+                project_files::refuse_way_out(root, &source)?;
                 entries.push(Entry {
                     archive_path: format!("maps/{file}"),
                     source,
@@ -472,7 +493,7 @@ pub(crate) fn contents(dir: &Path, name: &str) -> Result<Contents, String> {
     if let Some(info) = &mapinfo {
         add(referenced_files(dir, info, name, &mut missing)?);
     }
-    if archive_root(dir).is_dir() {
+    if root.is_dir() {
         add(beside_maps(dir)?);
     }
     Ok(Contents {
@@ -515,30 +536,24 @@ pub fn pack_map(dir: &Path, name: &str, format: Format) -> Result<Packed, String
 
     let ext = format.extension();
     let archive = dir.join(format!("{name}.{ext}"));
-    let tmp = dir.join(format!("{name}.{ext}.tmp"));
     let mut files = Vec::new();
-    let written = match format {
-        Format::Sdz => write_zip(&tmp, &mut files, &contents),
-        Format::Sd7 => write_7z(&tmp, &mut files, &contents),
-    };
-    if let Err(e) = written {
-        let _ = std::fs::remove_file(&tmp);
-        return Err(e);
-    }
-    std::fs::rename(&tmp, &archive).map_err(|e| {
-        let _ = std::fs::remove_file(&tmp);
-        format!("could not replace {}: {e}", archive.display())
+    let mut aside = Aside::default();
+    aside.add(archive_root(dir), &archive, |file| {
+        match format {
+            Format::Sdz => write_zip(file, &mut files, &contents),
+            Format::Sd7 => write_7z(file, &mut files, &contents),
+        }
+        .map_err(|e| format!("could not write {}: {e}", archive.display()))
     })?;
+    aside.put_in_place()?;
     Ok(Packed {
         path: archive,
         files,
     })
 }
 
-fn write_zip(tmp: &Path, files: &mut Vec<String>, contents: &Contents) -> Result<(), String> {
+fn write_zip(file: &mut File, files: &mut Vec<String>, contents: &Contents) -> Result<(), String> {
     use zip::write::SimpleFileOptions;
-    let file = std::fs::File::create(tmp)
-        .map_err(|e| format!("could not create {}: {e}", tmp.display()))?;
     let mut zip = zip::ZipWriter::new(file);
     let deflated =
         SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
@@ -572,18 +587,16 @@ fn write_zip(tmp: &Path, files: &mut Vec<String>, contents: &Contents) -> Result
             if is_smt { stored } else { deflated },
         )?;
     }
-    zip.finish()
-        .map_err(|e| format!("could not finish {}: {e}", tmp.display()))?;
+    zip.finish().map_err(|e| format!("could not finish: {e}"))?;
     Ok(())
 }
 
 /// Each file is compressed on its own (non-solid), so the engine and coilbox
 /// can read one without unpacking those before it. `push_archive_entry` does
 /// that, where `push_archive_entries` would make a solid block.
-fn write_7z(tmp: &Path, files: &mut Vec<String>, contents: &Contents) -> Result<(), String> {
+fn write_7z(file: &mut File, files: &mut Vec<String>, contents: &Contents) -> Result<(), String> {
     use sevenz_rust2::{ArchiveEntry, ArchiveWriter};
-    let mut archive = ArchiveWriter::create(tmp)
-        .map_err(|e| format!("could not create {}: {e}", tmp.display()))?;
+    let mut archive = ArchiveWriter::new(file).map_err(|e| format!("could not start: {e}"))?;
     let mut add = |entry: &str, from: Option<&mut dyn std::io::Read>| -> Result<(), String> {
         archive
             .push_archive_entry(ArchiveEntry::new_file(entry), from)
@@ -608,7 +621,7 @@ fn write_7z(tmp: &Path, files: &mut Vec<String>, contents: &Contents) -> Result<
     }
     archive
         .finish()
-        .map_err(|e| format!("could not finish {}: {e}", tmp.display()))?;
+        .map_err(|e| format!("could not finish: {e}"))?;
     Ok(())
 }
 
@@ -1387,6 +1400,93 @@ mod tests {
         }
         let info = std::fs::read_to_string(from_sd7.join("mapinfo.lua")).unwrap();
         assert!(info.contains("mapfile = \"maps/MyMap.smf\""), "{info}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_package_goes_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = compiled_dir("links");
+        let outside = Outside::new();
+        for (format, name) in [(Format::Sdz, "MyMap.sdz"), (Format::Sd7, "MyMap.sd7")] {
+            outside.link(&dir, &[name, &format!("{name}.tmp")]);
+            pack_map(&dir, "MyMap", format).unwrap();
+            outside.is_replaced(&dir, &[name]);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A project from someone else must not put the author's files in the package.
+    #[cfg(unix)]
+    #[test]
+    fn a_named_file_that_a_link_takes_out_of_the_map_is_refused() {
+        use crate::project_files::links::Outside;
+        let outside = Outside::holding("return {}");
+        for (name, info) in [
+            ("maps/sky.dds", LOOSE_INFO),
+            ("MyMap.smt", LOOSE_INFO),
+            ("mapinfo.lua", LOOSE_INFO),
+            (
+                "cfg/a.lua",
+                "local a = VFS.Include(\"cfg/a.lua\")\nreturn { mapfile = \"MyMap.smf\" }",
+            ),
+            (
+                "cfg/a.lua",
+                "local a = VFS.DirList(\"cfg\", \"*.lua\")\nreturn { mapfile = \"MyMap.smf\" }",
+            ),
+        ] {
+            let dir = compiled_dir("named-link");
+            std::fs::write(dir.join("mapinfo.lua"), info).unwrap();
+            outside.link(&dir, &[name]);
+            let e = pack_map(&dir, "MyMap", Format::Sdz).unwrap_err();
+            assert!(e.contains(&format!("{name} is a link")), "{e}");
+            assert!(!dir.join("MyMap.sdz").exists());
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+        let dir = compiled_dir("named-link");
+        std::fs::write(
+            dir.join("mapinfo.lua"),
+            "local a = VFS.Include(\"cfg/theirs\")\nreturn { mapfile = \"MyMap.smf\" }",
+        )
+        .unwrap();
+        outside.link_folder(&dir, "cfg");
+        let e = pack_map(&dir, "MyMap", Format::Sdz).unwrap_err();
+        assert!(e.contains("cfg is a link"), "{e}");
+        // One that stays in the map is packed.
+        std::fs::remove_file(dir.join("cfg")).unwrap();
+        std::fs::write(
+            dir.join("mapinfo.lua"),
+            "return { mapfile = \"MyMap.smf\", a = \"other.dds\" }",
+        )
+        .unwrap();
+        std::os::unix::fs::symlink("maps/sky.dds", dir.join("other.dds")).unwrap();
+        let packed = pack_map(&dir, "MyMap", Format::Sdz).unwrap();
+        assert!(packed.files.contains(&"other.dds".to_string()));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_archive_is_not_extracted_through_a_link() {
+        use crate::project_files::links::Outside;
+        let dir = compiled_dir("extract-links");
+        let outside = Outside::new();
+        for format in [Format::Sdz, Format::Sd7] {
+            let packed = pack_map(&dir, "MyMap", format).unwrap().path;
+            let into = dir.join(format!("file-{}", format.extension()));
+            outside.link(&into, &["maps/MyMap.smt"]);
+            // A zip is refused, and for a 7z the link is replaced.
+            let done = extract_archive(&packed, &into);
+            assert_eq!(done.is_ok(), format == Format::Sd7, "{done:?}");
+            outside.is_untouched();
+
+            let into = dir.join(format!("folder-{}", format.extension()));
+            std::fs::create_dir(&into).unwrap();
+            outside.link_folder(&into, "maps");
+            assert!(extract_archive(&packed, &into).is_err());
+            outside.is_untouched();
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

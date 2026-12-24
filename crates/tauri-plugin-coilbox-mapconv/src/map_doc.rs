@@ -5,6 +5,9 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::archive::archive_root;
+use crate::project_files;
+
 /// The file's name inside the project folder.
 pub const FILE_NAME: &str = "coilbox-map.json";
 
@@ -22,18 +25,13 @@ pub fn read(folder: &Path) -> Result<Option<String>, String> {
     }
 }
 
-/// Replace the file with `text`. The text goes to a `.tmp` file first and is
+/// Replace the file with `text`. The text goes to a file beside it first and is
 /// renamed over the real one, so a crash mid write leaves the old file whole.
 /// Refused when the folder is in a read only content folder or the bundle.
 pub fn write(folder: &Path, text: &str) -> Result<PathBuf, String> {
     coilbox_portable::refuse_read_only(folder)?;
     let path = path_in(folder);
-    let tmp = folder.join(format!("{FILE_NAME}.tmp"));
-    std::fs::write(&tmp, text).map_err(|e| format!("could not write {}: {e}", tmp.display()))?;
-    std::fs::rename(&tmp, &path).map_err(|e| {
-        let _ = std::fs::remove_file(&tmp);
-        format!("could not replace {}: {e}", path.display())
-    })?;
+    project_files::write(archive_root(folder), &path, text)?;
     Ok(path)
 }
 
@@ -58,8 +56,9 @@ mod tests {
         let path = write(&dir, text).unwrap();
         assert_eq!(path, dir.join(FILE_NAME));
         assert_eq!(read(&dir).unwrap().as_deref(), Some(text));
-        assert!(
-            !dir.join(format!("{FILE_NAME}.tmp")).exists(),
+        assert_eq!(
+            std::fs::read_dir(&dir).unwrap().count(),
+            1,
             "the temporary file is renamed away"
         );
         let _ = std::fs::remove_dir_all(&dir);
@@ -89,8 +88,11 @@ mod tests {
         coilbox_portable::set_read_only_roots(Vec::new());
         let err = result.unwrap_err();
         assert!(err.contains("read only"), "{err}");
-        assert!(!dir.join(FILE_NAME).exists(), "nothing was written");
-        assert!(!dir.join(format!("{FILE_NAME}.tmp")).exists());
+        assert_eq!(
+            std::fs::read_dir(&dir).unwrap().count(),
+            0,
+            "nothing was written"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -99,5 +101,20 @@ mod tests {
         let dir = temp_dir("no-folder").join("gone");
         let err = write(&dir, "{}").unwrap_err();
         assert!(err.contains("could not write"), "{err}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_is_replaced_and_a_linked_maps_folder_is_refused() {
+        use crate::project_files::links::Outside;
+        let dir = temp_dir("links");
+        let outside = Outside::new();
+        outside.link(&dir, &[FILE_NAME, "coilbox-map.json.tmp"]);
+        write(&dir, "{}").unwrap();
+        outside.is_replaced(&dir, &[FILE_NAME]);
+        outside.link_folder(&dir, "maps");
+        assert!(write(&dir.join("maps"), "{}").is_err());
+        outside.is_untouched();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

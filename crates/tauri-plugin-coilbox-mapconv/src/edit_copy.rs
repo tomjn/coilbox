@@ -12,6 +12,7 @@ use coilbox_springlua::SpringLua;
 
 use crate::luapatch::{apply, Key, Mode, Val};
 use crate::mapinfo::lua_string;
+use crate::project_files;
 
 const SUFFIX: &str = "-edit";
 
@@ -51,6 +52,8 @@ pub fn mark_as_edit(root: &Path) -> Result<Option<String>, String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(format!("could not read {}: {e}", path.display())),
     };
+    // Its text would otherwise be copied into the map.
+    project_files::refuse_way_out(root, &path)?;
     let version = edit_version(&version_in(root, &src)?);
     let patched = apply(
         &src,
@@ -62,8 +65,7 @@ pub fn mark_as_edit(root: &Path) -> Result<Option<String>, String> {
     if version_in(root, &patched)? != version {
         return Err("the new version did not read back from mapinfo.lua".into());
     }
-    std::fs::write(&path, patched)
-        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    project_files::write(root, &path, patched)?;
     Ok(Some(version))
 }
 
@@ -125,5 +127,16 @@ mod tests {
         let dir = temp_dir("none");
         assert_eq!(mark_as_edit(&dir).unwrap(), None);
         assert!(!dir.join("mapinfo.lua").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_mapinfo_is_not_copied_or_changed() {
+        use crate::project_files::links::Outside;
+        let dir = temp_dir("links");
+        let outside = Outside::holding("return { version = \"1\" }\n");
+        outside.link(&dir, &["mapinfo.lua"]);
+        assert!(mark_as_edit(&dir).unwrap_err().contains("is a link"));
+        outside.is_untouched();
     }
 }

@@ -1,7 +1,7 @@
 //! What the Decompile page takes out of a map without `mapdecompile`, which
 //! always writes the ground picture, and the maps a folder holds (issue #6094).
 
-use crate::{archive, smf};
+use crate::{archive, project_files, smf};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
@@ -49,6 +49,10 @@ pub fn list_maps(folder: &Path) -> Result<Vec<PathBuf>, String> {
 
 /// Copy the `.smf` at `source` into `dest`, with its tile files when the ground
 /// picture is wanted. Returns the copy.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the folder it is copied to is new"
+)]
 pub fn copy_smf(source: &Path, dest: &Path, take: Take) -> Result<PathBuf, String> {
     let name = source.file_name().ok_or("invalid map filename")?;
     std::fs::create_dir_all(dest)
@@ -72,21 +76,25 @@ pub fn copy_smf(source: &Path, dest: &Path, take: Take) -> Result<PathBuf, Strin
     Ok(copied)
 }
 
-fn save_grey(path: PathBuf, (width, height, bytes): (u32, u32, Vec<u8>)) -> Result<(), String> {
-    image::GrayImage::from_raw(width, height, bytes)
-        .ok_or("the map layer is the wrong size")?
-        .save(&path)
-        .map_err(|e| format!("could not write {}: {e}", path.display()))
+/// Write `picture` as `name` in `directory`, which may be from someone else's map.
+pub(crate) fn save(
+    directory: &Path,
+    name: &str,
+    picture: impl Into<image::DynamicImage>,
+) -> Result<(), String> {
+    project_files::save_picture(directory, &directory.join(name), picture)
 }
 
 fn write_minimap(directory: &Path, smf_path: &Path) -> Result<(), String> {
     let blocks = smf::read_smf_minimap(smf_path)?;
     let mut pixels = vec![0u8; 1024 * 1024 * 4];
     texpresso::Format::Bc1.decompress(&blocks, 1024, 1024, &mut pixels);
-    image::RgbaImage::from_raw(1024, 1024, pixels)
-        .ok_or("the minimap is the wrong size")?
-        .save(directory.join("minimap.png"))
-        .map_err(|e| format!("could not write minimap.png: {e}"))
+    let picture = image::RgbaImage::from_raw(1024, 1024, pixels);
+    save(
+        directory,
+        "minimap.png",
+        picture.ok_or("the minimap is the wrong size")?,
+    )
 }
 
 fn write_heightmap(directory: &Path, smf_path: &Path) -> Result<(), String> {
@@ -97,14 +105,16 @@ fn write_heightmap(directory: &Path, smf_path: &Path) -> Result<(), String> {
         .iter()
         .map(|w| u16::from_le_bytes(*w))
         .collect();
-    image::ImageBuffer::<image::Luma<u16>, Vec<u16>>::from_raw(
+    let picture = image::ImageBuffer::<image::Luma<u16>, Vec<u16>>::from_raw(
         at.info.mapx as u32 + 1,
         at.info.mapy as u32 + 1,
         words,
+    );
+    save(
+        directory,
+        "heightmap.png",
+        picture.ok_or("the heightmap is the wrong size")?,
     )
-    .ok_or("the heightmap is the wrong size")?
-    .save(directory.join("heightmap.png"))
-    .map_err(|e| format!("could not write heightmap.png: {e}"))
 }
 
 /// Write `features.txt` as `mapcompile` reads it, grouped by name as
@@ -120,8 +130,7 @@ fn write_features(directory: &Path, smf_path: &Path) -> Result<(), String> {
             format!("{} {:.6} {:.6} {:.6} {degrees:.6}\n", f.name, f.x, f.y, f.z)
         })
         .collect();
-    std::fs::write(directory.join("features.txt"), text)
-        .map_err(|e| format!("could not write features.txt: {e}"))
+    project_files::write(directory, &directory.join("features.txt"), text)
 }
 
 /// Write what `take` asks for, ground picture aside, from `directory/mapfile`
@@ -134,9 +143,12 @@ pub fn write_layers(directory: &Path, mapfile: &str, take: Take) -> Result<(), S
         return Ok(());
     }
     write_heightmap(directory, &smf_path)?;
-    save_grey(
-        directory.join("typemap.png"),
-        smf::read_smf_types(&smf_path)?,
+    let (width, height, bytes) = smf::read_smf_types(&smf_path)?;
+    let types = image::GrayImage::from_raw(width, height, bytes);
+    save(
+        directory,
+        "typemap.png",
+        types.ok_or("the map layer is the wrong size")?,
     )?;
     write_features(directory, &smf_path)
 }

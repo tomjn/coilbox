@@ -4,6 +4,7 @@
 //! of generated land are written here rather than copied.
 
 use crate::heightmap;
+use crate::project_files;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -41,8 +42,7 @@ pub fn create_project(parent: &Path, name: &str, texture: &Path) -> Result<Creat
 
     in_new_folder(parent, name, |folder| {
         let dest = folder.join(format!("texture.{ext}"));
-        std::fs::copy(texture, &dest)
-            .map_err(|e| format!("could not copy the texture into {}: {e}", folder.display()))?;
+        project_files::copy(folder, texture, &dest)?;
         Ok(Created {
             folder: folder.to_path_buf(),
             texture: dest,
@@ -63,7 +63,11 @@ pub(crate) fn in_new_folder<T>(
     })
 }
 
-/// Make `<parent>/<name>/maps` and hand back `<parent>/<name>`.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the author chose where, and the folder is new"
+)]
+/// Make `<parent>/<name>/maps`, which must not be there, and hand back `<parent>/<name>`.
 fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
     let name = name.trim();
     if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\']) {

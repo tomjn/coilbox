@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use crate::archive::{archive_root, contents, is_left_out};
 use crate::placer;
+use crate::project_files;
 
 /// The folders under the map's root that files can be added to and removed from.
 const ADD_FOLDERS: [&str; 9] = [
@@ -93,8 +94,8 @@ fn in_add_folder(path: &str) -> bool {
     })
 }
 
-/// A linked folder is left out of the package and may lead out of the map, so
-/// nothing is written or removed through one.
+/// A linked folder is left out of the package, also when it leads to another folder of
+/// the map, so nothing is added or removed through one.
 fn refuse_linked(root: &Path, folder: &Path) -> Result<(), String> {
     for part in folder.ancestors().take_while(|p| *p != root) {
         if part.symlink_metadata().is_ok_and(|m| m.is_symlink()) {
@@ -143,29 +144,13 @@ pub fn add(dir: &Path, folder: &str, sources: &[PathBuf], replace: bool) -> Resu
     }
     if replace || out.existing.is_empty() {
         for (source, dest, rel) in copies {
-            copy(source, &dest)?;
+            // A file copied onto itself keeps its contents.
+            project_files::copy(root, source, &dest)?;
             out.added.push(rel);
         }
     }
     out.needs_handlers = placer::needs_handlers(root);
     Ok(out)
-}
-
-/// Copy through a file beside `dest` and rename it over, so a link at `dest` is
-/// replaced rather than written through, and a file copied onto itself keeps its
-/// contents. The name starts with a dot, so a package made meanwhile skips it.
-fn copy(source: &Path, dest: &Path) -> Result<(), String> {
-    let parent = dest.parent().ok_or("a file needs a folder")?;
-    let name = dest.file_name().unwrap_or_default().to_string_lossy();
-    let tmp = parent.join(format!(".{name}.coilbox-tmp"));
-    std::fs::create_dir_all(parent)
-        .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
-    std::fs::copy(source, &tmp)
-        .and_then(|_| std::fs::rename(&tmp, dest))
-        .map_err(|e| {
-            let _ = std::fs::remove_file(&tmp);
-            format!("could not copy {}: {e}", source.display())
-        })
 }
 
 /// Delete the file the package holds at `path`, which must be in one of the
@@ -179,7 +164,7 @@ pub fn remove(dir: &Path, path: &str) -> Result<(), String> {
     coilbox_portable::refuse_read_only(root)?;
     let file = placer::on_disk(root, &rel);
     refuse_linked(root, file.parent().unwrap_or(root))?;
-    std::fs::remove_file(&file).map_err(|e| format!("could not remove {}: {e}", file.display()))
+    project_files::remove(root, &file)
 }
 
 #[cfg(test)]
@@ -361,6 +346,24 @@ mod tests {
         assert!(add(&maps, "sounds", &[root.join("picked/a.wav")], false).is_err());
         assert!(remove(&maps, "sounds/keep.wav").is_err());
         assert!(root.join("outside/keep.wav").exists());
+        done(&maps);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_a_file_is_added_is_replaced_and_one_removed_is_only_unlinked() {
+        use crate::project_files::links::Outside;
+        let maps = project("file-links");
+        let root = maps.parent().unwrap();
+        put(root, "picked/a.lua", "return 1");
+        let outside = Outside::new();
+        outside.link(root, &["mapconfig/a.lua", "mapconfig/.a.lua.coilbox-tmp"]);
+        add(&maps, "mapconfig", &[root.join("picked/a.lua")], true).unwrap();
+        outside.is_replaced(root, &["mapconfig/a.lua"]);
+        outside.link(root, &["mapconfig/a.lua"]);
+        remove(&maps, "mapconfig/a.lua").unwrap();
+        assert!(!root.join("mapconfig/a.lua").exists());
+        outside.is_untouched();
         done(&maps);
     }
 }

@@ -19,6 +19,7 @@ use serde_json::Value;
 
 use crate::archive::archive_root;
 use crate::placer::{is_ours, on_disk, read_text, remove_ours, write_ours, Placement, MARKER};
+use crate::project_files;
 
 /// Where the layout lives under a map's root.
 const LAYOUT_FILE: &str = "mapconfig/map_metal_layout.lua";
@@ -132,8 +133,7 @@ pub fn clear(root: &Path) -> Result<Placement, String> {
     }
     coilbox_portable::refuse_read_only(root)?;
     remove_ours(root, LAYOUT_FILE, &mut out)?;
-    // `remove_dir` leaves a folder that still holds something.
-    let _ = std::fs::remove_dir(on_disk(root, "mapconfig"));
+    project_files::remove_empty_folder(root, &on_disk(root, "mapconfig"));
     Ok(out)
 }
 
@@ -271,6 +271,22 @@ mod tests {
         let dir = project("off", None);
         write(&dir, &[placed(5.0, 6.0, 7.0)]).unwrap();
         assert_eq!(clear(&dir).unwrap().removed, [LAYOUT_FILE]);
+        assert!(!dir.join("mapconfig").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_layout_goes_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = project("links", None);
+        let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
+        outside.link(&dir, &[LAYOUT_FILE]);
+        write(&dir, &[placed(1.0, 2.0, 3.0)]).unwrap();
+        outside.is_replaced(&dir, &[LAYOUT_FILE]);
+        outside.link(&dir, &[LAYOUT_FILE]);
+        clear(&dir).unwrap();
+        outside.is_untouched();
         assert!(!dir.join("mapconfig").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }

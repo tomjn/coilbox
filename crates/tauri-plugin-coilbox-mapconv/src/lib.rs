@@ -4,6 +4,9 @@
 //! over a Tauri [`Channel`]. Results are returned as a [`CliResult`] envelope,
 //! matching every other picoframe plugin.
 
+// Tests write what they read in folders of their own.
+#![cfg_attr(test, allow(clippy::disallowed_methods))]
+
 mod archive;
 mod custom_features;
 mod decompile;
@@ -13,6 +16,10 @@ mod features;
 mod files;
 mod heightmap;
 mod inspect;
+#[expect(
+    clippy::disallowed_methods,
+    reason = "it writes in a content folder, not a project"
+)]
 mod install;
 mod luapatch;
 mod map_doc;
@@ -28,6 +35,7 @@ mod mip_holes;
 mod mirror;
 mod placer;
 mod project;
+mod project_files;
 mod sidecar;
 mod sky_cube;
 mod smf;
@@ -37,18 +45,42 @@ mod ta_blend;
 pub mod ta_catalogue;
 mod ta_fit;
 mod ta_glow;
+#[expect(
+    clippy::disallowed_methods,
+    reason = "it writes in a folder it has just made"
+)]
 mod ta_import;
+#[expect(
+    clippy::disallowed_methods,
+    reason = "it writes in a folder it has just made"
+)]
 mod ta_marks;
+#[expect(
+    clippy::disallowed_methods,
+    reason = "it writes in a folder it has just made"
+)]
 mod ta_models;
 mod ta_overlap;
 mod ta_place;
 mod ta_shore;
+#[expect(
+    clippy::disallowed_methods,
+    reason = "it writes in a folder it has just made"
+)]
 mod ta_sky;
+#[expect(
+    clippy::disallowed_methods,
+    reason = "it writes in coilbox's own folder"
+)]
 mod ta_tiles;
 mod ta_water;
 #[cfg(test)]
 mod test_dir;
 mod tile_ground;
+#[expect(
+    clippy::disallowed_methods,
+    reason = "coilbox's own folder. In a project it writes through own_folder and write_replacing"
+)]
 pub mod tile_set;
 mod vent_mark;
 
@@ -683,6 +715,10 @@ fn height_words(path: &str, max: u32) -> Result<(u32, u32, Vec<u8>), String> {
 /// needs and the PNG cannot answer. A hit needs both, so a cache clean that took
 /// the picture re-decodes rather than answering with a name pointing at nothing.
 /// Inlining is the fallback for no cache dir or a failed write.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
 fn image_info_cached(
     path: &str,
     max: u32,
@@ -751,6 +787,10 @@ fn image_info_cached(
 /// Two files per key, for the reason the thumbnail path has two: `<key>-hf.bin`
 /// is the words and `<key>-hf.json` is the grid they are on, which a hit needs
 /// and the bytes cannot answer on their own.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
 fn height_words_cached(
     path: &str,
     max: u32,
@@ -867,6 +907,10 @@ fn image_grid(
 /// [`image_grid`]'s bytes in the cache under `<key>-g<w>x<h><channel><filter>.bin`,
 /// by file name. A cache file of the wrong length is a write that did not
 /// finish.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
 fn image_grid_cached(
     path: &str,
     width: u32,
@@ -934,6 +978,10 @@ async fn mc_image_grid<R: Runtime>(
 
 /// The compiled map's metal map in the cache under `<key>-smfm.bin`, by file
 /// name. A cache file of the wrong length is a write that did not finish.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
 fn metal_cached(
     path: &str,
     metal: &smf::SmfMetal,
@@ -960,6 +1008,10 @@ fn metal_cached(
 /// `metalFile` is left out when the metal map does not lie inside the file or
 /// could not be read, and `metalError` says why in the second case, so the panel
 /// can say there is none to read.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
 fn smf_heights_cached(path: &str, cache_dir: Option<&Path>) -> Result<serde_json::Value, String> {
     // The header first, so a missing or broken map says so rather than
     // anything about the cache.
@@ -1075,8 +1127,7 @@ async fn mc_convert_heightmap<R: Runtime>(
                 .ok_or("no cache directory to write the heightmap to")?
                 .join("mapconv-heightmap"),
         };
-        std::fs::create_dir_all(&folder)
-            .map_err(|e| format!("could not create {}: {e}", folder.display()))?;
+        make_output(&folder)?;
         heightmap::convert(Path::new(&source), (width, height), filter, &folder)
     })
     .await;
@@ -1122,6 +1173,16 @@ struct Made {
     tiles: Option<tile_ground::Placed>,
 }
 
+/// Makes `folder`, which a map compiles into. The author chose the project that it is
+/// in, but a `maps/` in the project can be a link that came with it.
+fn make_output(folder: &Path) -> Result<(), String> {
+    let root = archive::archive_root(folder);
+    #[expect(clippy::disallowed_methods, reason = "the author chose this folder")]
+    let made = std::fs::create_dir_all(root);
+    made.map_err(|e| format!("could not create {}: {e}", root.display()))?;
+    project_files::make_folder(root, folder)
+}
+
 /// Writes the files of `made` and answers the options that name them. `mapcompile`
 /// runs in `cwd`, so a relative path starts there.
 fn prepare(
@@ -1136,6 +1197,10 @@ fn prepare(
         mut height_convert,
         tiles,
     } = made;
+    make_output(cwd)?;
+    if let Some(tiles) = &tiles {
+        make_output(Path::new(&tiles.folder))?;
+    }
     project::check_picture(&cwd.join(&opts.maintexture))?;
     // Before the options name other files than the author's own.
     minimap::check_lobby_pictures(&opts, cwd)?;
@@ -1159,7 +1224,10 @@ fn prepare(
     let opts = minimap::apply(opts, cwd)?;
     minimap::check_lobby_pictures(&opts, cwd)?;
     // After the check above, which is about the author's own files.
-    heightmap::apply(opts, height_convert, cwd)
+    let opts = heightmap::apply(opts, height_convert, cwd)?;
+    let written = sidecar::compiled_files(&opts.out_suffix);
+    project_files::clear_links(written.map(|name| cwd.join(name)))?;
+    Ok(opts)
 }
 
 /// `mc_compile` — run `mapcompile` in `out_dir`, streaming output. Success means
@@ -1186,9 +1254,6 @@ async fn mc_compile<R: Runtime>(
     let out_dir = PathBuf::from(&out_dir);
     if let Err(e) = coilbox_portable::refuse_read_only(&out_dir) {
         return Ok(CliResult::err(e));
-    }
-    if let Err(e) = std::fs::create_dir_all(&out_dir) {
-        return Ok(CliResult::err(format!("could not create output dir: {e}")));
     }
     let suffix = opts.out_suffix.clone();
     let reg = reg.inner().clone();
@@ -2225,10 +2290,12 @@ fn write_metal_png(directory: &Path, mapfile: &str) -> Result<(), String> {
     let at = smf::locate_smf_heights(&smf_path)?;
     let metal = at.metal.ok_or("the SMF has no metal map inside it")?;
     let bytes = smf::read_smf_metal(&smf_path, &metal)?;
-    image::GrayImage::from_raw(metal.width as u32, metal.height as u32, bytes)
-        .ok_or("the metal map is the wrong size")?
-        .save(directory.join("metalmap.png"))
-        .map_err(|e| format!("could not write metalmap.png: {e}"))
+    let picture = image::GrayImage::from_raw(metal.width as u32, metal.height as u32, bytes);
+    decompile::save(
+        directory,
+        "metalmap.png",
+        picture.ok_or("the metal map is the wrong size")?,
+    )
 }
 
 /// Write `vegmap.png` in `directory` from the `.smf`'s grass map, which
@@ -2249,17 +2316,14 @@ fn write_grass_png(directory: &Path, mapfile: &str) -> Result<(), String> {
     let coloured = grass.iter().any(|&v| misread(v));
     let image = image::GrayImage::from_raw(width, height, grass)
         .ok_or("the grass map is the wrong size")?;
-    let path = directory.join("vegmap.png");
-    if coloured {
-        image::RgbImage::from_fn(width, height, |x, y| {
-            let v = image.get_pixel(x, y)[0];
-            image::Rgb([v, v, v + u8::from(misread(v))])
-        })
-        .save(path)
-    } else {
-        image.save(path)
+    if !coloured {
+        return decompile::save(directory, "vegmap.png", image);
     }
-    .map_err(|e| format!("could not write vegmap.png: {e}"))
+    let picture = image::RgbImage::from_fn(width, height, |x, y| {
+        let v = image.get_pixel(x, y)[0];
+        image::Rgb([v, v, v + u8::from(misread(v))])
+    });
+    decompile::save(directory, "vegmap.png", picture)
 }
 
 /// Resolve the decompile target into a `(directory, mapfile)` pair, extracting a
@@ -2278,6 +2342,7 @@ fn prepare_decompile(
     // tree) is used in place — no extraction, just locate the inner `.smf`.
     let smf = if input.is_dir() {
         let smf = archive::find_smf(input).ok_or("no .smf found inside the directory")?;
+        project_files::refuse_way_out(input, smf.parent().unwrap_or(input))?;
         log(format!("Found map {}", smf.display()));
         smf
     } else {
@@ -2310,6 +2375,7 @@ fn prepare_decompile(
                     Err(e) => format!("Could not mark the copy as an edit: {e}"),
                 });
                 let smf = archive::find_smf(&dest).ok_or("no .smf found inside the archive")?;
+                project_files::refuse_way_out(&dest, smf.parent().unwrap_or(&dest))?;
                 log(format!("Found map {}", smf.display()));
                 smf
             }
@@ -2368,7 +2434,11 @@ fn decompile_map(
     let into = output.map(|o| own_folder(o, input)).transpose()?;
     let done = prepare_decompile(input, into.as_deref(), take, log).and_then(|(dir, mapfile)| {
         match sidecar {
-            Some(run) => run(&dir, &mapfile)?,
+            Some(run) => {
+                let written = sidecar::DECOMPILED_FILES.map(|name| dir.join(name));
+                project_files::clear_links(written)?;
+                run(&dir, &mapfile)?;
+            }
             None => decompile::write_layers(&dir, &mapfile, take)?,
         }
         if take != Take::Minimap {
@@ -4161,5 +4231,80 @@ mod tests {
             );
         }
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn links_where_a_decompile_writes_are_not_followed() {
+        use crate::project_files::links::Outside;
+        let outside = Outside::new();
+        let dir = temp_dir("decompile-links");
+        let mapfile = square_smf(&dir);
+        let names = sidecar::DECOMPILED_FILES;
+        outside.link(&dir, &names);
+        // As `mapdecompile` does, it follows links.
+        let run = |dir: &Path, _: &str| {
+            for name in names {
+                std::fs::write(dir.join(name), "layer").unwrap();
+            }
+            Ok(())
+        };
+        decompile_map(&dir, None, Take::Everything, &|_| {}, Some(&run)).unwrap();
+        outside.is_replaced(&dir, &names);
+
+        outside.link(&dir, &["metalmap.png"]);
+        write_info_maps(&dir, &mapfile).unwrap();
+        outside.is_replaced(&dir, &["metalmap.png"]);
+        let grass = grass_smf(&dir, 8, Some(&[0, 255]));
+        outside.link(&dir, &["vegmap.png"]);
+        write_grass_png(&dir, &grass).unwrap();
+        outside.is_replaced(&dir, &["vegmap.png"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_map_in_a_linked_folder_is_not_decompiled_there() {
+        use crate::project_files::links::Outside;
+        let dir = temp_dir("decompile-folder-link");
+        let outside = Outside::new();
+        square_smf(&outside.folder);
+        outside.link_folder(&dir, "maps");
+        let run = |_: &Path, _: &str| -> Result<(), String> { panic!("it ran") };
+        let done = decompile_map(&dir, None, Take::Everything, &|_| {}, Some(&run));
+        assert!(done.unwrap_err().contains("maps is a link"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// `mapcompile` follows a link at the names it writes.
+    #[cfg(unix)]
+    #[test]
+    fn a_compile_does_not_follow_links_to_its_output() {
+        use crate::project_files::links::Outside;
+        let dir = temp_dir("compile-links");
+        image::RgbImage::new(1024, 1024)
+            .save(dir.join("texture.png"))
+            .unwrap();
+        let opts: CompileOpts = serde_json::from_value(json!({
+            "maintexture": dir.join("texture.png"),
+            "outSuffix": "m",
+        }))
+        .unwrap();
+        let made = || Made {
+            metal_image: None,
+            vent_mark: None,
+            height_convert: None,
+            tiles: None,
+        };
+        let outside = Outside::new();
+        outside.link(&dir, &["m.smf", "m.smt"]);
+        prepare(opts.clone(), made(), &dir, &Cancel::default()).unwrap();
+        assert!(!dir.join("m.smf").exists() && !dir.join("m.smt").exists());
+
+        outside.link_folder(&dir, "maps");
+        let done = prepare(opts, made(), &dir.join("maps"), &Cancel::default());
+        assert!(done.unwrap_err().contains("maps is a link"));
+        outside.is_untouched();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
