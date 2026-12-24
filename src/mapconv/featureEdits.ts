@@ -156,21 +156,19 @@ function editFeatures(
 ): FeatureEdit {
   const chosen = valid(features, indices);
   if (chosen.length === 0) return { features, selected: [] };
-  // The author's own from now on, so the tile it came with no longer moves it.
-  const own = ({ tile: _, ...feature }: MapFeature): MapFeature => feature;
   // The selected are themselves, never another's copy.
   const taken = new Set(chosen);
   const next: (MapFeature | null)[] = [...features];
   const extra: MapFeature[] = [];
   for (const index of chosen) {
     const old = features[index];
-    const moved = own(change(old));
+    const moved = change(old);
     next[index] = moved;
     const found = copiesAt(features, index, taken, rule);
     const copies = copiesOf(moved, rule);
     if (found.length === copies.length) {
       found.forEach((at, i) => {
-        if (at !== null) next[at] = { ...own(features[at]), ...copies[i] };
+        if (at !== null) next[at] = { ...features[at], ...copies[i] };
       });
     } else {
       for (const at of found) if (at !== null) next[at] = null;

@@ -156,8 +156,8 @@ export function useProjectTiles(
   const sizeOf = useCallback((placed: PlacedTile): TileSize => {
     const key = tileKey(placed.set, placed.tile);
     const [sizeX, sizeZ] = library.current?.damaged.get(key)?.size ?? [
-      TILE_GRID,
-      TILE_GRID,
+      placed.sizeX ?? TILE_GRID,
+      placed.sizeZ ?? TILE_GRID,
     ];
     return library.current?.tiles.get(key)?.tile ?? { sizeX, sizeZ };
   }, []);

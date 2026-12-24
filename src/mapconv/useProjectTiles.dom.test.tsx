@@ -96,4 +96,10 @@ it("says what is wrong with a tile by the names in the tray, and what to do", as
     sizeX: 256,
     sizeZ: 128,
   });
+  // Its own record of it is what is left once the project's copy is lost.
+  const lost = { ...placed("lost", "x"), sizeX: 512, sizeZ: 384 };
+  expect(result.current.sizeOf(lost)).toMatchObject({
+    sizeX: 512,
+    sizeZ: 384,
+  });
 });

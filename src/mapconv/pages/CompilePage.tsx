@@ -170,7 +170,7 @@ import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
 import type { TestStepId } from "../testPlay";
-import { raiseTiles } from "../tileEdits";
+import { raiseTiles, withAuthorsFeatures } from "../tileEdits";
 import {
   type CompileFeatures,
   useCompileFeatures,
@@ -1615,10 +1615,14 @@ export default function CompilePage() {
     }
   }, [docFolder, writesLayout]);
   const history = useStepHistory();
-  function changeDoc(next: MapDoc) {
-    if (!mapDoc.ready || next === mapDoc.doc) return;
+  /** Changes the document as one step. The Tiles tool looks after its tiles' features
+   *  itself. */
+  function changeTiles(next: MapDoc) {
     if (mapDoc.change(next))
       history.push({ undo: mapDoc.undo, redo: mapDoc.redo });
+  }
+  function changeDoc(next: MapDoc) {
+    changeTiles(withAuthorsFeatures(mapDoc.doc, next));
   }
   // A step from another map or folder would change this one.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -2191,7 +2195,7 @@ export default function CompilePage() {
     groundAt,
     folder: docFolder,
     doc: mapDoc.doc,
-    change: changeDoc,
+    change: changeTiles,
     library,
     ground: tileGround,
     whyNot: !docFolder
