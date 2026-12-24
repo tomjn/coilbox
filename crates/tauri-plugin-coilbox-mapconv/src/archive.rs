@@ -823,6 +823,7 @@ mod tests {
         for name in [
             crate::tile_ground::GROUND_FILE,
             crate::tile_ground::HEIGHT_FILE,
+            crate::tile_ground::VIEW_FILE,
             crate::tile_ground::RECORD_FILE,
         ] {
             // The project's folder can be the one the map is compiled into.

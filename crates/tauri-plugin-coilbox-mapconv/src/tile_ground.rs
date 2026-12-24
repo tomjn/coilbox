@@ -26,6 +26,10 @@ use crate::Cancel;
 /// The heightmap that Compile reads when there are tiles, in the project's folder.
 pub const HEIGHT_FILE: &str = "coilbox-tiles-height.png";
 
+/// The same heights for what reads them while the author works. Compile's own file is
+/// left alone, because `mapcompile` reads that after [`apply`] is done.
+pub const VIEW_FILE: &str = "coilbox-tiles-view.png";
+
 /// The ground picture that Compile reads when there are tiles.
 pub const GROUND_FILE: &str = "coilbox-tiles-ground.png";
 
@@ -55,8 +59,7 @@ const AT_ONCE: usize = 256;
 /// Under this alpha `mapcompile` makes a pixel clear.
 const SOLID: u8 = 128;
 
-/// Held while the two files are written, because Compile can start while the view's
-/// heights are being saved.
+/// Held while files are written here, because two runs would use the same partial ones.
 fn one_at_a_time() -> MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
     LOCK.lock().unwrap_or_else(PoisonError::into_inner)
@@ -538,13 +541,7 @@ pub fn apply(
     coilbox_portable::refuse_read_only(folder)?;
     let paths = [GROUND_FILE, HEIGHT_FILE].map(|name| folder.join(name));
     for source in &sources {
-        for (path, name) in paths.iter().zip([GROUND_FILE, HEIGHT_FILE]) {
-            if heightmap::same_file(source, path) {
-                return Err(format!(
-                    "{name} is where the ground with its tiles is written. Choose your own file."
-                ));
-            }
-        }
+        refuse_written(source, folder)?;
     }
 
     let _guard = one_at_a_time();
@@ -623,12 +620,9 @@ pub fn write_heights(
 ) -> Result<(PathBuf, (f64, f64)), String> {
     let folder = Path::new(&placed.folder);
     coilbox_portable::refuse_read_only(folder)?;
-    let path = folder.join(HEIGHT_FILE);
-    if heightmap::same_file(source, &path) {
-        return Err(format!(
-            "{HEIGHT_FILE} is where the ground with its tiles is written. Choose your own file."
-        ));
-    }
+    refuse_written(source, folder)?;
+    crate::make_output(folder)?;
+    let path = folder.join(VIEW_FILE);
     let _guard = one_at_a_time();
     let sets = read_sets(folder, &placed.tiles)?;
     let found = find(&placed.tiles, &sets)?;
@@ -636,23 +630,29 @@ pub fn write_heights(
     let (words, range) = land.heights(&found, source, range, noclamp, &Cancel::default())?;
     let partial = path.with_extension("partial");
     land.save_heights(&partial, &words)
-        .and_then(|()| put_heights(&partial, &path))
+        .and_then(|()| put(&partial, &path))
         .inspect_err(|_| {
             let _ = std::fs::remove_file(&partial);
         })?;
     Ok((path, range))
 }
 
-/// Moves the heightmap written at `partial` to `path`, unless that holds the same one.
-/// Compile then sees that nothing changed, and does not draw the ground again.
-fn put_heights(partial: &Path, path: &Path) -> Result<(), String> {
-    let fail = |e: std::io::Error| format!("could not write {}: {e}", path.display());
-    let written = std::fs::read(partial).map_err(fail)?;
-    let is_file = std::fs::symlink_metadata(path).is_ok_and(|found| found.is_file());
-    if is_file && std::fs::read(path).is_ok_and(|there| there == written) {
-        return std::fs::remove_file(partial).map_err(fail);
+/// Refuses a file that is written here as the author's own, or the tiles would be put on
+/// ground that has them.
+fn refuse_written(source: &Path, folder: &Path) -> Result<(), String> {
+    for name in [GROUND_FILE, HEIGHT_FILE, VIEW_FILE] {
+        if heightmap::same_file(source, &folder.join(name)) {
+            return Err(format!(
+                "{name} is where the ground with its tiles is written. Choose your own file."
+            ));
+        }
     }
-    std::fs::rename(partial, path).map_err(fail)
+    Ok(())
+}
+
+/// Moves the file written at `partial` to `path`.
+fn put(partial: &Path, path: &Path) -> Result<(), String> {
+    std::fs::rename(partial, path).map_err(|e| format!("could not write {}: {e}", path.display()))
 }
 
 /// What each part of the map shows.
@@ -754,11 +754,8 @@ fn write(
     ground
         .write(&partial[0], cancel)
         .and_then(|()| land.save_heights(&partial[1], &words))
-        .and_then(|()| {
-            std::fs::rename(&partial[0], &paths[0])
-                .map_err(|e| format!("could not write {}: {e}", paths[0].display()))
-        })
-        .and_then(|()| put_heights(&partial[1], &paths[1]))
+        .and_then(|()| put(&partial[0], &paths[0]))
+        .and_then(|()| put(&partial[1], &paths[1]))
         .inspect_err(|_| {
             for path in &partial {
                 let _ = std::fs::remove_file(path);
