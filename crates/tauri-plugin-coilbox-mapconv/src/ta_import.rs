@@ -18,6 +18,7 @@ use coilbox_tdf::Document;
 use serde::Serialize;
 
 use crate::mapinfo_write::FLAT_DETAIL;
+use crate::placer::{self, Placement};
 use crate::project::{in_new_folder, write_flat_png, write_png};
 use crate::ta_catalogue::world;
 use crate::ta_fit::{self, Fit, Fitted};
@@ -36,6 +37,14 @@ const BAND: u32 = 512;
 const MINIMAP_SIDE: usize = 252;
 /// Pixels of a ground tile.
 const TILE: usize = 32;
+/// Pixels between the samples of a heightmap.
+const SPACING: usize = 8;
+/// The terrain type of lava, where that of void is 1.
+const LAVA: u8 = 2;
+/// What stops building where [`LAVA`] or the void is.
+const UNBUILDABLE: &str = "LuaGaia/Gadgets/coilbox_ta_unbuildable.lua";
+const UNBUILDABLE_LUA: &str =
+    include_str!("../../../lua/ta-unbuildable/luagaia/gadgets/coilbox_ta_unbuildable.lua");
 /// The normal map of an imported map's water, in the project's `maps/`.
 const FLAT_WATER: &str = "flat_water.png";
 
@@ -124,8 +133,11 @@ pub struct Imported {
     pub weather: Weather,
     /// The metal map of ground that has metal all over, instead of spots.
     pub metalmap: Option<PathBuf>,
-    /// The terrain type map, with type 1 over the void, where the map has any.
+    /// The terrain type map, with type 1 over the void and type 2 over lava, where
+    /// the map has either.
     pub typemap: Option<PathBuf>,
+    /// Whether the map has void.
+    pub void: bool,
     /// `None` for a map with nothing under the sea level.
     pub water: Option<Water>,
     /// Starts, deposits, stones and vents the crop left outside the map.
@@ -536,7 +548,22 @@ pub fn import(
                     .transpose()
             };
             let metalmap = cells("metalmap.png", places.metal_map.as_ref())?;
-            let typemap = cells("typemap.png", places.type_map.as_ref())?;
+            let types = if sea.water().is_some_and(|water| water.lava) {
+                let void = places.type_map.as_deref();
+                Some(lava_types(&ground, &fitted, read_map.sea_level, void))
+            } else {
+                places.type_map.clone()
+            };
+            let typemap = cells("typemap.png", types.as_ref())?;
+            if typemap.is_some() {
+                placer::write_ours(
+                    folder,
+                    UNBUILDABLE,
+                    UNBUILDABLE_LUA,
+                    &mut Placement::default(),
+                )?;
+                placer::write_handlers(folder)?;
+            }
             let painted = ta_models::marks(&files, &read_map, &world, &defs, models, &mut arts);
             let mark_pictures = arts.write(folder)?;
             if let Some(paint) = sea.painted_for() {
@@ -596,6 +623,7 @@ pub fn import(
         weather: places.weather,
         metalmap,
         typemap,
+        void: places.type_map.is_some(),
         water: sea.water(),
         dropped: places.dropped,
         name: details.name,
@@ -810,8 +838,6 @@ fn write_texture(
 }
 
 fn write_heightmap(path: &Path, ground: &CorrectedGround, fitted: &Fitted) -> Result<(), String> {
-    /// Pixels between the samples of a heightmap.
-    const SPACING: usize = 8;
     let (columns, rows) = (
         fitted.across.size / SPACING + 1,
         fitted.down.size / SPACING + 1,
@@ -835,6 +861,34 @@ fn write_heightmap(path: &Path, ground: &CorrectedGround, fitted: &Fitted) -> Re
             Ok(())
         },
     )
+}
+
+/// The terrain type map `void`, with [`LAVA`] over each cell that is partly
+/// under the sea level (#6550). Only aircraft cross lava in TA, and the engine lets
+/// everything that floats or wades into any sea.
+fn lava_types(
+    ground: &CorrectedGround,
+    fitted: &Fitted,
+    level: u32,
+    void: Option<&[u8]>,
+) -> Vec<u8> {
+    let (width, height) = (fitted.across.size / 16, fitted.down.size / 16);
+    let (columns, _) = ground.samples();
+    // A height of 1 is 257 in a heightmap whose 65535 is 255.
+    let under = |x: usize, y: usize| {
+        let at = fitted.down.sample(y, SPACING) * columns + fitted.across.sample(x, SPACING);
+        u32::from(ground.heights()[at]) < level * 257
+    };
+    (0..width * height)
+        .map(|cell| {
+            // A cell is two squares of the heightmap wide, so three samples.
+            let (x, y) = (cell % width * 2, cell / width * 2);
+            match void.map_or(0, |void| void[cell]) {
+                0 if (y..=y + 2).any(|y| (x..=x + 2).any(|x| under(x, y))) => LAVA,
+                kind => kind,
+            }
+        })
+        .collect()
 }
 
 /// Writes a grey picture of one byte for each 16 pixels of the ground, and
@@ -1280,6 +1334,27 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn lava_is_a_terrain_type_of_its_own_and_acid_is_not() {
+        let dir = temp_dir("lava_types");
+        // The west half is sea, and its last cell slopes up to the hill. The void is a
+        // cell of each.
+        let shore = tnt(64, |x, _| if x < 64 { 0 } else { 200 });
+        let map = with_features(shore, 128, &[], &[(10, 10, 0xfffc), (90, 10, 0xfffc)]);
+        let types = |made: &Imported| {
+            let picture = image::open(made.typemap.as_ref().unwrap()).unwrap();
+            assert_eq!((picture.width(), picture.height()), (128, 128));
+            let picture = picture.into_luma8();
+            [(9, 10), (10, 10), (63, 50), (64, 50), (90, 10)]
+                .map(|(x, y)| picture.get_pixel(x, y).0[0])
+        };
+        let lava = with_ota(&dir, "lava", &map, "lavaworld=1;");
+        assert_eq!(types(&lava), [2, 1, 2, 0, 1]);
+        assert!(lava.void);
+        let acid = with_ota(&dir, "acid", &map, "waterdoesdamage=1;\nwaterdamage=6;");
+        assert_eq!(types(&acid), [0, 1, 0, 0, 1]);
+    }
+
+    #[test]
     fn a_map_says_which_world_it_is_painted_as() {
         let dir = temp_dir("planet");
         let flat = tnt(40, |_, _| 0);
@@ -1301,6 +1376,9 @@ pub(crate) mod tests {
         let dir = temp_dir("bar_lava");
         let flat = tnt(40, |_, _| 0);
         let made = with_ota(&dir, "lava", &flat, "lavaworld=1;");
+        assert!(made.typemap.is_some() && !made.void);
+        assert!(made.folder.join(UNBUILDABLE).exists());
+        assert!(made.folder.join("LuaGaia/main.lua").exists());
         let lava = SpringLua::new(made.folder)
             .unwrap()
             .include_value("mapconfig/lava.lua")
@@ -1313,6 +1391,8 @@ pub(crate) mod tests {
 
         let acid = with_ota(&dir, "acid", &flat, "waterdoesdamage=1;\nwaterdamage=6;");
         assert!(!acid.folder.join("mapconfig/lava.lua").exists());
+        assert_eq!(acid.typemap, None);
+        assert!(!acid.folder.join("LuaGaia").exists());
     }
 
     #[test]
