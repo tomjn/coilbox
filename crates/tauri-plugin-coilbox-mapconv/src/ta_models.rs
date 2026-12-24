@@ -342,6 +342,30 @@ fn cover(piece: &mut coilbox_3do::Piece, name: &str) {
     }
 }
 
+/// Turns `model` half way round, to face as the games show it on a map.
+///
+/// Both games negate x and z in the model of a feature after they read it
+/// (`TotalA.exe` at 0x4cb590, `Kingdoms Demo.exe` at 0x556200) and draw it with no
+/// other turn, at x across the screen and -z down it. So a corner is at -x east and
+/// z south, where [`coilbox_3do`] and the engine have it at x and -z.
+fn turn(model: &mut coilbox_3do::Model) {
+    fn round(at: &mut [f32; 3]) {
+        at[0] = -at[0];
+        at[2] = -at[2];
+    }
+    fn turn_piece(piece: &mut coilbox_3do::Piece) {
+        round(&mut piece.offset);
+        piece.vertices.iter_mut().for_each(round);
+        for face in &mut piece.primitives {
+            round(&mut face.normal);
+            face.vertex_normals.iter_mut().for_each(round);
+        }
+        piece.children.iter_mut().for_each(turn_piece);
+    }
+    round(&mut model.mid);
+    turn_piece(&mut model.root);
+}
+
 /// How far above the ground the lowest face of a TA: Kingdoms model is put. It
 /// moves the model half a pixel up the game's screen.
 const CLEAR: f32 = 1.0;
@@ -537,6 +561,7 @@ fn convert<'a>(
             cover(&mut model.root, name);
             frames.insert(name.clone(), frame.clone());
         }
+        turn(&mut model);
         if kingdoms {
             lift(&mut model);
         }
@@ -1020,8 +1045,9 @@ mod tests {
         // TA draws every pixel, so there is nothing to say about holes.
         assert_eq!(model.texture2, "");
         assert!(!made.folder.join("unittextures").join(MASK).exists());
-        // As large as in TA, and north still north.
-        assert_eq!(vertices[0].pos, [-16.0, 0.0, -16.0]);
+        // As large as in TA. The file's first corner is at -16, 16, and TA shows it
+        // in the south east.
+        assert_eq!(vertices[0].pos, [16.0, 0.0, 16.0]);
         assert!(!made.folder.join("LuaGaia").exists());
     }
 
