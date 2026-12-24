@@ -511,6 +511,8 @@ struct Look {
     file: String,
     /// It leans with the slope it is on.
     leans: bool,
+    /// Its second texture says that parts of it are not drawn.
+    cut_out: bool,
     /// How many pictures it plays, and for how many ticks of 1/30 of a second
     /// each shows.
     frames: usize,
@@ -522,6 +524,8 @@ struct Look {
 #[derive(Default)]
 struct Converted {
     models: BTreeMap<Wanted, coilbox_s3o::Model>,
+    /// Those of them with a hole.
+    cut_out: BTreeSet<Wanted>,
     /// The colours, with an alpha of 255 for a hole, as [`picture`] has it.
     sheet: RgbaImage,
 }
@@ -598,6 +602,15 @@ fn convert<'a>(
             tiles.insert(format!("{number}/{}", tile.name), tile.image);
         }
     }
+    let has_hole = |tile: &RgbaImage| tile.pixels().any(|pixel| pixel[3] == 255);
+    let cut_out: BTreeSet<Wanted> = models
+        .iter()
+        .filter(|(_, (number, model))| {
+            let mut names = tile_names(model).into_iter();
+            names.any(|name| tiles.get(&format!("{number}/{name}")).is_some_and(has_hole))
+        })
+        .map(|(wanted, _)| wanted.clone())
+        .collect();
     let tiles: Vec<Tile> = tiles
         .into_iter()
         .map(|(name, image)| Tile { name, image })
@@ -607,7 +620,6 @@ fn convert<'a>(
     }
 
     let (sheet, on_sheet) = sheet(&tiles)?;
-    let masked = sheet.pixels().any(|pixel| pixel[3] == 255);
     let mut rects = vec![Rects::new(); palettes.len()];
     for (name, rect) in on_sheet {
         let (number, name) = name.split_once('/').expect("each name has a number");
@@ -621,13 +633,14 @@ fn convert<'a>(
         if converted.palette_faces > 0 {
             continue;
         }
-        if masked {
+        if !cut_out.is_empty() {
             converted.model.texture2 = MASK.to_string();
         }
         made.insert(wanted, converted.model);
     }
     Ok(Converted {
         models: made,
+        cut_out,
         sheet,
     })
 }
@@ -644,6 +657,7 @@ fn write_models(
     let kingdoms = files.install.game() == Game::Kingdoms;
     let Converted {
         models,
+        cut_out,
         sheet: mut picture,
     } = convert(files, world, all.values().copied())?;
     // The name of each model's file.
@@ -665,17 +679,18 @@ fn write_models(
             *mask = Rgba([0, 0, 0, 255 - colour[3]]);
             colour[3] = 0;
         }
-        let masked = mask.pixels().any(|pixel| pixel[3] == 0);
         put_texture(folder, TEXTURE, &picture)?;
-        if masked {
+        if !cut_out.is_empty() {
             put_texture(folder, MASK, &mask)?;
         }
     }
     Ok(all
         .iter()
         .filter_map(|(name, def)| {
+            let wanted = wanted_model(def);
             let look = Look {
-                file: made.get(&wanted_model(def))?.clone(),
+                file: made.get(&wanted)?.clone(),
+                cut_out: cut_out.contains(&wanted),
                 // What units walk over in TA: Kingdoms is flat rubble and the
                 // fallen, and an upright one on a slope would be half buried.
                 leans: kingdoms && !def.blocking,
@@ -737,6 +752,7 @@ fn write_pictures(
         };
         let look = Look {
             leans: form == Form::Hug,
+            cut_out: form.is_cards(),
             frames: frames.len(),
             ticks: one.look.ticks,
             ..Look::default()
@@ -855,6 +871,11 @@ fn definition(
         custom.insert("ta_ticks".to_string(), look.ticks.max(1).to_string());
     }
     brings.scenery |= !custom.is_empty();
+    // Beyond All Reason and games with its shaders cut nothing out without this,
+    // and the clear parts then hide what is behind them.
+    if look.cut_out {
+        custom.insert("treeshader".to_string(), "yes".to_string());
+    }
     brings.floating |= def.floats;
     let keys = Keys {
         // The engine tips a feature to the slope it is on, and TA does not.
@@ -1060,6 +1081,7 @@ mod tests {
 [Tar_stone]{object=tarzom;isstone=1;}
 [Cre_dead]{object=creblob;}
 [Glass]{object=araglass;}
+[Plain]{object=araplain;}
 ";
     const SIDES: &str = "\
 [SIDE0]{nameprefix=ARA;palette=ara_textures.pal;stonegaf=ara_stone;stoneanim=basiliskstone;}
@@ -1100,6 +1122,7 @@ mod tests {
             ),
             ("textures", "a.gaf", gaf(&[("METAL3A", 200), ("glass", 60)])),
             ("objects3d", "araglass.3do", glass),
+            ("objects3d", "araplain.3do", model(&[Err(77)])),
             ("anims", "ara_stone.gaf", gaf(&[("basiliskstone", 50)])),
             ("palettes", "ara_textures.pcx", pcx(1)),
             ("palettes", "zon_textures.pcx", pcx(2)),
@@ -1116,6 +1139,7 @@ mod tests {
             "tar_stone",
             "cre_dead",
             "glass",
+            "plain",
         ];
         let at: Vec<_> = (0..names.len())
             .map(|n| (10 + 5 * n, 10, n as u16))
@@ -1182,8 +1206,14 @@ mod tests {
             ("ta_nobody", vec![[3, 200, 0, 255], [3, 77, 0, 255]]),
             // Only a texture has holes.
             ("ta_glass", vec![[1, 0, 0, 0], [1, 60, 0, 255]]),
+            ("ta_plain", vec![[1, 77, 0, 255]]),
         ];
         assert_eq!(colours, BTreeMap::from(expected));
+        // They share a mask, and each texture here has a clear pixel at a corner.
+        for def in &found {
+            let cut_out = def.keys.custom.contains_key("treeshader");
+            assert_eq!(cut_out, def.name != "ta_plain", "{}", def.name);
+        }
 
         // A wall has the key that makes a feature of TA float.
         let wall = found.iter().find(|def| def.name == "ta_arawall").unwrap();
@@ -1230,9 +1260,10 @@ mod tests {
 [Smudge]{category=smudges;filename=green;seqname=dirt;animtrans=1;featuredead=smudge;
   featurereclamate=smudge;reclaimable=1;}
 [Lost]{category=trees;filename=green;seqname=gone;}
+[Barrier]{category=barriers;filename=green;seqname=oak;height=40;blocking=1;}
 ";
 
-    /// A map with an oak and a smudge.
+    /// A map with an oak, a smudge and a barrier.
     fn planted(tag: &str, models: &[&str]) -> Imported {
         let dir = temp_dir(tag);
         for folder in ["features", "anims", "palettes"] {
@@ -1241,8 +1272,8 @@ mod tests {
         put_game(&dir, "features/all.tdf", PLANTS);
         let pictures = gaf(&[("oak", 200), ("stump", 70), ("dirt", 30)]);
         put_game(&dir, "anims/green.gaf", pictures);
-        let names = ["oak", "smudge"];
-        let at = [(10, 10, 0), (20, 10, 1)];
+        let names = ["oak", "smudge", "barrier"];
+        let at = [(10, 10, 0), (20, 10, 1), (30, 10, 2)];
         let map = with_features(tnt(64, |_, _| 90), 128, &names, &at);
         put_game(&dir, "maps/a.tnt", map);
         let models: Vec<_> = models.iter().map(|name| name.to_string()).collect();
@@ -1281,8 +1312,11 @@ mod tests {
         assert_eq!((oak.height, oak.energy), (40.0, 250.0));
         assert_eq!(oak.keys.dead, "ta_smudge");
         // What the game has no picture of is nothing to turn into.
-        let custom = BTreeMap::from([("ta_burnt".to_string(), "ta_oakdead".to_string())]);
-        assert_eq!(oak.keys.custom, custom);
+        let custom = [("ta_burnt", "ta_oakdead"), ("treeshader", "yes")];
+        let custom = custom.map(|(key, value)| (key.to_string(), value.to_string()));
+        assert_eq!(oak.keys.custom, BTreeMap::from(custom));
+        // A picture painted on the ground has no model to cut out.
+        assert!(smudge.keys.custom.is_empty());
         assert_eq!(burnt.keys.dead, "ta_smudge");
         // One that turns into itself stays.
         assert!(smudge.keys.indestructible && !smudge.reclaimable);
@@ -1317,6 +1351,14 @@ mod tests {
         for (x, y) in [(1.0, 0.0), (3.0, 0.0), (0.0, 1.0), (3.0, 1.0)] {
             assert_eq!(at(x, y), ([200; 3], 255), "{x} {y}");
         }
+    }
+
+    #[test]
+    fn a_solid_shape_is_not_drawn_as_a_tree() {
+        let made = planted("solid", &["ta_barrier"]);
+        let (found, _) = custom_features::definitions(&made.folder);
+        assert!(found[0].object.is_some());
+        assert!(found[0].keys.custom.is_empty());
     }
 
     #[test]
