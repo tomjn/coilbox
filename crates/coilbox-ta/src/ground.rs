@@ -73,13 +73,57 @@ pub struct CorrectedGround<'a> {
     width: usize,
     height: usize,
     heights: Vec<u16>,
-    /// How far [`CorrectedGround::lift`] raised each sample, or empty.
+    /// How far [`CorrectedGround::lift`] raised each sample, or empty. For a tile, those
+    /// along the edges are the same as the next ones in.
     lifts: Vec<u16>,
     north_strip: usize,
     /// The row that each pixel of the north strip takes its colour from. That is
     /// its own row where it has art.
     fill: Vec<u16>,
+    /// For a tile, in place of `fill`.
+    tile: Option<Tile>,
     art: Art<'a>,
+}
+
+/// How the art of a tile moves. See [`CorrectedGround::tile`].
+struct Tile {
+    height: usize,
+    /// The height whose art stays where it is, in 256ths.
+    base: usize,
+    /// The row that each pixel within reach of the north or the south edge takes
+    /// its colour from, for the rows of [`ends`].
+    fill: Vec<u32>,
+}
+
+impl Tile {
+    /// The row of the art that ground `high` up at row `z` shows, which may be
+    /// outside the tile. `high` is in 256ths.
+    fn source(&self, z: usize, high: usize) -> isize {
+        // The nearest row, as in `fill_rows`.
+        ((z * 512 + self.base + 256) as isize - high as isize).div_euclid(512)
+    }
+
+    /// The part of `fill` for row `z`, or nothing for a row between the ends.
+    fn filled(&self, z: usize, width: usize) -> &[u32] {
+        let mut from = 0;
+        for end in ends(self.height) {
+            if end.contains(&z) {
+                return &self.fill[from + (z - end.start) * width..][..width];
+            }
+            from += end.len() * width;
+        }
+        &[]
+    }
+}
+
+/// The rows of a tile `height` high that are near enough to its north and south
+/// edges to need art from past them.
+fn ends(height: usize) -> [Range<usize>; 2] {
+    let north = MAX_SHIFT.min(height);
+    [
+        0..north,
+        height.saturating_sub(MAX_SHIFT).max(north)..height,
+    ]
 }
 
 enum Art<'a> {
@@ -139,12 +183,84 @@ impl<'a> CorrectedGround<'a> {
             map,
             width,
             height,
-            heights: heightmap(map, width / CELL, height / CELL),
+            heights: heightmap(map, width / CELL, height / CELL, false),
             lifts: Vec::new(),
             north_strip,
             fill: fill(map, width, height, north_strip),
+            tile: None,
             art,
         })
+    }
+
+    /// The same for a `map` that is a piece of ground to join to others. The art of
+    /// ground `base` high stays where it is, and the rest moves by half its height
+    /// above or below that, so level ground at the edges still meets the next piece.
+    /// The heights along the edges are the map's own.
+    ///
+    /// Art from past the north or the south edge is filled in as
+    /// [`CorrectedGround::north_strip`] says. That itself is 0 here.
+    ///
+    /// # Errors
+    ///
+    /// As [`CorrectedGround::new`] does.
+    pub fn tile(
+        map: &'a Map,
+        base: u8,
+        read: ReadFile<'a>,
+        options: GroundOptions,
+    ) -> Result<Self, Error> {
+        let ground = Self::new(map, read, options)?;
+        let mut ground = Self {
+            heights: heightmap(map, ground.width / CELL, ground.height / CELL, true),
+            north_strip: 0,
+            fill: Vec::new(),
+            tile: Some(Tile {
+                height: ground.height,
+                base: usize::from(base) * 256,
+                fill: Vec::new(),
+            }),
+            ..ground
+        };
+        ground.fill_tile();
+        Ok(ground)
+    }
+
+    /// Works out where the ends of a tile take their colours from. The heights
+    /// decide which pixels have no art, so this follows each change to them.
+    fn fill_tile(&mut self) {
+        let Some(tile) = &mut self.tile else {
+            return;
+        };
+        let (map, height) = (self.map, self.height);
+        let sample_columns = self.width / SAMPLE + 1;
+        let sea = map.sea_level as usize * 256;
+        let mut fill = Vec::new();
+        for rows in ends(height) {
+            let from = fill.len();
+            fill.resize(from + rows.len() * self.width, 0);
+            // As far as the mirror image of any of the rows can be.
+            let near = rows.start.saturating_sub(MAX_SHIFT)..(rows.end + MAX_SHIFT).min(height);
+            for x in 0..self.width {
+                let high =
+                    |z| painted_height(map, x, z) + lift_at(&self.lifts, sample_columns, x, z);
+                let column: Vec<usize> = near.clone().map(high).collect();
+                let has_art = |row: usize| {
+                    let source = tile.source(near.start + row, column[row]);
+                    (0..height as isize).contains(&source)
+                };
+                for (line, z) in rows.clone().enumerate() {
+                    let row = z - near.start;
+                    let taken = if has_art(row) {
+                        None
+                    } else {
+                        mirror_like(&column, sea, row, has_art, true)
+                    };
+                    let taken = near.start + taken.unwrap_or(row);
+                    fill[from + line * self.width + x] = taken as u32;
+                }
+            }
+        }
+        tile.fill = fill;
     }
 
     /// The picture's width and height in pixels.
@@ -180,6 +296,31 @@ impl<'a> CorrectedGround<'a> {
             *lift += new.checked_sub(*old).expect("the ground was lowered");
         }
         self.heights = heights;
+        if self.tile.is_some() {
+            // The edges of a tile may be held where the ground inside was raised. The
+            // art there moves with that ground, or it would be torn along the edge.
+            let (columns, rows) = self.samples();
+            let inside = |at: usize, count: usize| at.clamp(1, count - 2);
+            for z in 0..rows {
+                for x in 0..columns {
+                    self.lifts[z * columns + x] =
+                        self.lifts[inside(z, rows) * columns + inside(x, columns)];
+                }
+            }
+            self.fill_tile();
+        }
+    }
+
+    /// Moves the base of a tile to `base`, on the scale of
+    /// [`CorrectedGround::heights`]. Call it before a [`CorrectedGround::lift`] that
+    /// raises the ground at the base, whose art then stays where it is.
+    ///
+    /// # Panics
+    ///
+    /// Panics if this is not a tile.
+    pub fn set_base(&mut self, base: u16) {
+        let tile = self.tile.as_mut().expect("only a tile has a base");
+        tile.base = usize::from(base) * 256 / 257;
     }
 
     /// How many rows at the north edge have some pixel with no art to take,
@@ -267,6 +408,11 @@ impl<'a> CorrectedGround<'a> {
         if rows.is_empty() {
             return Ok(());
         }
+        if let Some(tile) = self.tile.take() {
+            let filled = self.fill_tile_rows(&tile, rows, out, even);
+            self.tile = Some(tile);
+            return filled;
+        }
         let first = rows.start.saturating_sub(MAX_SHIFT);
         // Those of the strip can take from further south than they are.
         let fill = self.fill.get(rows.start * self.width..).unwrap_or(&[]);
@@ -286,6 +432,39 @@ impl<'a> CorrectedGround<'a> {
                     // The nearest row, because a blend of two would blur the art.
                     let row = (from + 256) / 512;
                     let at = (row - first) * stride + x * 3;
+                    pixel.copy_from_slice(&source[at..at + 3]);
+                }
+            }
+        });
+        Ok(())
+    }
+
+    /// [`CorrectedGround::fill_rows`] for a tile.
+    fn fill_tile_rows(
+        &mut self,
+        tile: &Tile,
+        rows: Range<usize>,
+        out: &mut [u8],
+        even: bool,
+    ) -> Result<(), Error> {
+        let (width, stride) = (self.width, self.width * 3);
+        let taken = rows.clone().flat_map(|z| tile.filled(z, width));
+        let (low, high) = taken.fold((rows.start, rows.end - 1), |(low, high), &row| {
+            (low.min(row as usize), high.max(row as usize))
+        });
+        let first = low.saturating_sub(MAX_SHIFT);
+        let last = (high + MAX_SHIFT).min(self.height - 1);
+        let source = self.source(first..last + 1, even)?;
+        let (map, lifts, columns) = (self.map, &self.lifts, self.samples().0);
+        in_bands(out, stride, |band, out| {
+            for (z, out) in (rows.start + band..).zip(out.chunks_exact_mut(stride)) {
+                let fill = tile.filled(z, width);
+                for (x, pixel) in out.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+                    let z = fill.get(x).map_or(z, |&row| row as usize);
+                    let high = painted_height(map, x, z) + lift_at(lifts, columns, x, z);
+                    // A column that is all too high or too low has no art to take.
+                    let row = tile.source(z, high).clamp(first as isize, last as isize);
+                    let at = (row as usize - first) * stride + x * 3;
                     pixel.copy_from_slice(&source[at..at + 3]);
                 }
             }
@@ -558,19 +737,7 @@ fn fill(map: &Map, width: usize, height: usize, strip: usize) -> Vec<u16> {
         let column: Vec<usize> = (0..rows).map(|z| painted_height(map, x, z)).collect();
         let has_art = |z: usize| z * 512 >= column[z];
         for z in (0..strip).filter(|&z| !has_art(z)) {
-            let own = column[z];
-            let like = |row: usize| {
-                if own <= sea {
-                    column[row] <= own
-                } else {
-                    column[row] > sea
-                }
-            };
-            let same_side = |row: usize| (column[row] <= sea) == (own <= sea);
-            let row = mirror(z, rows, |row| has_art(row) && like(row))
-                .or_else(|| mirror(z, rows, |row| has_art(row) && same_side(row)))
-                .or_else(|| mirror(z, rows, has_art));
-            if let Some(row) = row {
+            if let Some(row) = mirror_like(&column, sea, z, has_art, false) {
                 out[z * width + x] = row as u16;
             }
         }
@@ -578,9 +745,42 @@ fn fill(map: &Map, width: usize, height: usize, strip: usize) -> Vec<u16> {
     out
 }
 
+/// The place in a `column` of heights that `at`, which has no art, takes its colour
+/// from. Ground on the same side of the sea comes first.
+fn mirror_like(
+    column: &[usize],
+    sea: usize,
+    at: usize,
+    has_art: impl Fn(usize) -> bool,
+    by_side: bool,
+) -> Option<usize> {
+    let (own, rows) = (column[at], column.len());
+    let like = |row: usize| {
+        if own <= sea {
+            column[row] <= own
+        } else {
+            column[row] > sea
+        }
+    };
+    let same_side = |row: usize| (column[row] <= sea) == (own <= sea);
+    let same = |row: usize| has_art(row) && same_side(row);
+    let best = |row: usize| has_art(row) && like(row);
+    // One row over and over is a streak, so a tile takes the mirror image even where
+    // that is a little shallower than the pixel.
+    let image = |row: usize| if by_side { same(row) } else { best(row) };
+    mirror(at, rows, best, image)
+        .or_else(|| mirror(at, rows, same, same))
+        .or_else(|| mirror(at, rows, &has_art, &has_art))
+}
+
 /// The mirror image of `at`, of `count`, in the nearest edge of those that `fits`
-/// takes, or that edge where `fits` does not take the image.
-fn mirror(at: usize, count: usize, fits: impl Fn(usize) -> bool) -> Option<usize> {
+/// takes, or that edge where `image_fits` does not take the image.
+fn mirror(
+    at: usize,
+    count: usize,
+    fits: impl Fn(usize) -> bool,
+    image_fits: impl Fn(usize) -> bool,
+) -> Option<usize> {
     let (edge, image) = (1..count).find_map(|away| {
         let south = Some(at + away).filter(|&row| row < count && fits(row));
         let north = || at.checked_sub(away).filter(|&row| fits(row));
@@ -588,7 +788,7 @@ fn mirror(at: usize, count: usize, fits: impl Fn(usize) -> bool) -> Option<usize
             .map(|edge| (edge, Some(edge + away - 1)))
             .or_else(|| north().map(|edge| (edge, (edge + 1).checked_sub(away))))
     })?;
-    let image = image.filter(|&row| row < count && fits(row));
+    let image = image.filter(|&row| row < count && image_fits(row));
     Some(image.unwrap_or(edge))
 }
 
@@ -597,8 +797,9 @@ fn mirror(at: usize, count: usize, fits: impl Fn(usize) -> bool) -> Option<usize
 /// A byte says the true height is within half a unit of it, so the grid is
 /// blurred and each sample then held to that. Slopes lose their steps, and a
 /// cliff can lose no more than one unit. A sample also stays on its own side of
-/// the sea level, where the sea level itself is under water.
-fn heightmap(map: &Map, columns: usize, rows: usize) -> Vec<u16> {
+/// the sea level, where the sea level itself is under water. With `hold_edges` the
+/// cells along the edges stay at their bytes.
+fn heightmap(map: &Map, columns: usize, rows: usize, hold_edges: bool) -> Vec<u16> {
     let sea = map.sea_level as f32;
     let bytes: Vec<u8> = map
         .heights
@@ -609,9 +810,14 @@ fn heightmap(map: &Map, columns: usize, rows: usize) -> Vec<u16> {
         .collect();
     let bounds: Vec<(f32, f32)> = bytes
         .iter()
-        .map(|&byte| {
+        .enumerate()
+        .map(|(cell, &byte)| {
             let under = u32::from(byte) <= map.sea_level;
             let byte = f32::from(byte);
+            let (x, z) = (cell % columns, cell / columns);
+            if hold_edges && (x == 0 || z == 0 || x + 1 == columns || z + 1 == rows) {
+                return (byte, byte);
+            }
             let high = (byte + 0.5).min(255.0);
             (
                 (byte - 0.5).max(0.0),

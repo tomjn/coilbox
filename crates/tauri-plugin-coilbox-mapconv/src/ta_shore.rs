@@ -7,7 +7,7 @@
 //! The numbers here were measured on the 211 maps with a sea in TA and its two
 //! expansions.
 
-use crate::ta_water::Sea;
+use crate::ta_water::{Edges, Sea};
 
 /// Pixels of a side of the squares that the art is averaged in. There are two of
 /// them, each way, between the samples of a heightmap.
@@ -51,6 +51,64 @@ const JUST_UNDER: f32 = 1.0;
 pub struct Colours {
     dry: Vec<f32>,
     wet: Vec<f32>,
+}
+
+/// The colours counted so far, of a map or of all the tiles of a world.
+pub struct Seen {
+    dry: Vec<f32>,
+    wet: Vec<f32>,
+    dry_count: usize,
+    wet_count: usize,
+    squares: usize,
+}
+
+impl Default for Seen {
+    fn default() -> Self {
+        let none = vec![0.0; STEPS.pow(3)];
+        Self {
+            dry: none.clone(),
+            wet: none,
+            dry_count: 0,
+            wet_count: 0,
+            squares: 0,
+        }
+    }
+}
+
+impl Seen {
+    /// The colours of dry ground and of the sea floor, or `None` where there is no
+    /// coast to learn them from.
+    pub fn colours(self) -> Option<Colours> {
+        if self.wet_count == 0 || self.dry_count * 100 < self.squares * LEAST_DRY {
+            return None;
+        }
+        let share = |seen: Vec<f32>, count: usize| {
+            let spread = spread(seen).into_iter();
+            spread.map(|n| n / count as f32).collect()
+        };
+        Some(Colours {
+            dry: share(self.dry, self.dry_count),
+            wet: share(self.wet, self.wet_count),
+        })
+    }
+}
+
+/// Counts for the colours next to each, which are as likely.
+fn spread(mut seen: Vec<f32>) -> Vec<f32> {
+    for stride in [1, STEPS, STEPS * STEPS] {
+        let from = seen.clone();
+        for (colour, value) in seen.iter_mut().enumerate() {
+            let along = colour / stride % STEPS;
+            *value *= 2.0;
+            if along > 0 {
+                *value += from[colour - stride];
+            }
+            if along + 1 < STEPS {
+                *value += from[colour + stride];
+            }
+        }
+    }
+    seen
 }
 
 impl Colours {
@@ -167,57 +225,26 @@ impl Shore<'_> {
             .collect()
     }
 
-    /// The colours of dry ground and of the sea floor, or `None` for a map with no
-    /// coast to learn them from.
-    pub fn colours(&self) -> Option<Colours> {
-        let depths: Vec<f32> = (0..self.art.len())
-            .map(|square| self.level - self.height(square))
-            .collect();
-        let (dry, dry_count) = self.count(&depths, |depth| depth < -DRY);
-        let (wet, wet_count) = self.count(&depths, |depth| depth > WET);
-        if wet_count == 0 || dry_count * 100 < self.art.len() * LEAST_DRY {
-            return None;
-        }
-        let share = |seen: Vec<f32>, count| seen.iter().map(|n| n / count as f32).collect();
-        Some(Colours {
-            dry: share(dry, dry_count),
-            wet: share(wet, wet_count),
-        })
-    }
-
-    /// How common each colour is where `at` takes the depth, and how many squares
-    /// that is.
-    fn count(&self, depths: &[f32], at: impl Fn(f32) -> bool) -> (Vec<f32>, usize) {
-        let mut seen = vec![0.0; STEPS.pow(3)];
-        let mut count = 0;
-        for (&depth, &pixel) in depths.iter().zip(self.art) {
-            if at(depth) {
-                seen[step(pixel)] += 1.0;
-                count += 1;
+    /// Adds the colours of dry ground and of the sea floor to `seen`.
+    pub fn count(&self, seen: &mut Seen) {
+        for (square, &pixel) in self.art.iter().enumerate() {
+            let depth = self.level - self.height(square);
+            if depth < -DRY {
+                seen.dry[step(pixel)] += 1.0;
+                seen.dry_count += 1;
+            } else if depth > WET {
+                seen.wet[step(pixel)] += 1.0;
+                seen.wet_count += 1;
             }
         }
-        // Spread to the colours next to each, which are as likely.
-        for stride in [1, STEPS, STEPS * STEPS] {
-            let from = seen.clone();
-            for (colour, value) in seen.iter_mut().enumerate() {
-                let along = colour / stride % STEPS;
-                *value *= 2.0;
-                if along > 0 {
-                    *value += from[colour - stride];
-                }
-                if along + 1 < STEPS {
-                    *value += from[colour + stride];
-                }
-            }
-        }
-        (seen, count)
+        seen.squares += self.art.len();
     }
 
     /// Raises the squares of `land` that the sea cannot be painted to show, and
     /// answers the heights. Each time round raises one corner of every square
     /// that is still under water, first the nearest and then the deepest, so that
     /// no more of the water beside it is lost than has to be.
-    pub fn raise(mut self, land: &[bool], sea: &Sea) -> Vec<u16> {
+    pub fn raise(mut self, land: &[bool], sea: &Sea, edges: Edges) -> Vec<u16> {
         let raised = ((self.level + RAISED).min(255.0) * 257.0).ceil() as u16;
         let deepest = ((self.level - DEEPEST).max(0.0) * 257.0) as u16;
         let mut squares: Vec<usize> = (0..land.len()).filter(|&square| land[square]).collect();
@@ -228,7 +255,10 @@ impl Shore<'_> {
                 .iter()
                 .filter_map(|&square| {
                     let corners = self.corners(square).map(|(sample, _)| sample);
-                    let can = |sample: &usize| (deepest..raised).contains(&self.heights[*sample]);
+                    let can = |sample: &usize| {
+                        (deepest..raised).contains(&self.heights[*sample])
+                            && !edges.hold(self.columns, self.heights.len(), *sample)
+                    };
                     let nearest = Some(corners[0]).filter(can);
                     nearest.or_else(|| {
                         let rest = corners.into_iter().filter(can);
@@ -263,6 +293,10 @@ mod tests {
     /// The depths left of a map 2 cells high, where each sample from the west is
     /// as deep as `depths` says and `art` colours each square from the west.
     fn left(depths: &[f32], art: impl Fn(usize) -> [u8; 3]) -> Vec<f32> {
+        left_with(Edges::Free, depths, art)
+    }
+
+    fn left_with(edges: Edges, depths: &[f32], art: impl Fn(usize) -> [u8; 3]) -> Vec<f32> {
         let columns = depths.len();
         let across = (columns - 1) * 2;
         let heights = |depth: &f32| ((LEVEL - depth) * 257.0) as u16;
@@ -273,7 +307,9 @@ mod tests {
             heights: depths.iter().map(heights).collect::<Vec<_>>().repeat(3),
             art: &art,
         };
-        let land = shore.land(shore.colours().as_ref());
+        let mut seen = Seen::default();
+        shore.count(&mut seen);
+        let land = shore.land(seen.colours().as_ref());
         let mut sea = Sea::new(LEVEL as u32, None);
         for (square, &pixel) in art.iter().enumerate() {
             if !land[square] {
@@ -281,7 +317,7 @@ mod tests {
             }
         }
         sea.settle();
-        let heights = shore.raise(&land, &sea);
+        let heights = shore.raise(&land, &sea, edges);
         assert_eq!(heights[..columns], heights[columns * 2..]);
         let depth = |&height: &u16| LEVEL - f32::from(height) / 257.0;
         heights[columns..columns * 2].iter().map(depth).collect()
@@ -323,6 +359,20 @@ mod tests {
         });
         near(&shore[..10], &[-20.0; 10]);
         near(&shore[10..15], &[-0.5, -0.5, 12.0, 6.0, 50.0]);
+    }
+
+    #[test]
+    fn grass_under_water_is_not_raised_on_a_held_edge() {
+        // Grass over the first sample in the water and over the last three.
+        let depths = [&coast(&[4.0])[..], &[4.0; 4]].concat();
+        let art = |square| match square {
+            0..22 | 63.. => GRASS,
+            _ => DEEP,
+        };
+        let held = left_with(Edges::Held, &depths, art);
+        near(&held[10..11], &[-0.5]);
+        near(&held[32..], &[-0.5, -0.5, 4.0]);
+        near(&left(&depths, art)[32..], &[-0.5; 3]);
     }
 
     #[test]

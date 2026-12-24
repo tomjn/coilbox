@@ -44,6 +44,7 @@ mod ta_overlap;
 mod ta_place;
 mod ta_shore;
 mod ta_sky;
+mod ta_tiles;
 mod ta_water;
 #[cfg(test)]
 mod test_dir;
@@ -2045,6 +2046,35 @@ async fn mc_import_ta_map(
     }
 }
 
+/// `mc_make_ta_tile_sets` makes a tile set for each world of the sections in
+/// `source`, a Total Annihilation folder or a pack of sections (#6444), and installs
+/// them for every project. A pack takes its colours from the first of the folders
+/// `games` that has the game.
+#[tauri::command]
+async fn mc_make_ta_tile_sets<R: Runtime>(
+    app: AppHandle<R>,
+    source: PathBuf,
+    games: Vec<PathBuf>,
+    replace: bool,
+    on_progress: Channel<ta_tiles::Progress>,
+) -> CliResult {
+    let sets = match tile_set::sets_dir(&app) {
+        Ok(sets) => sets,
+        Err(e) => return CliResult::err(e),
+    };
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        ta_tiles::make(&source, &games, &sets, replace, &|p| {
+            let _ = on_progress.send(p);
+        })
+    })
+    .await;
+    match result {
+        Ok(Ok(made)) => CliResult::ok(json!(made)),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("tile set task failed: {e}")),
+    }
+}
+
 /// `mc_create_blank_project` starts a flat map: it makes `<parent>/<name>` and
 /// writes a ground picture in `colour` and a level heightmap into it. Returns
 /// `{ folder, texture, heightmap }`.
@@ -2578,6 +2608,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_create_generated_project,
             mc_list_ta_maps,
             mc_import_ta_map,
+            mc_make_ta_tile_sets,
             mc_ta_scenery,
             mc_read_map_doc,
             mc_write_map_doc,

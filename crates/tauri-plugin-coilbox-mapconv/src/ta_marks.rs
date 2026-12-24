@@ -37,7 +37,7 @@ pub const GLOW_TIMES: &str = ".glow.json";
 /// The most pixels all of a map's pictures hold together. The most any map of a
 /// full install uses is 15 deposit pictures and 10 vent pictures, each under
 /// 200 a side.
-const MAX_PIXELS: usize = 64 * 1024 * 1024;
+pub const MAX_PIXELS: usize = 64 * 1024 * 1024;
 
 /// How solid a picture is that TA draws through its `palette.alp` (see
 /// [`Blend`]).

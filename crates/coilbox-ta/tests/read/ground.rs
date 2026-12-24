@@ -149,6 +149,179 @@ fn art_moves_with_ground_that_is_lifted() {
     assert_eq!(moved, [0.0, 0.0, 10.0, 10.0]);
 }
 
+/// The picture of a tile, one grey for each pixel.
+fn tile_picture(ground: &mut CorrectedGround) -> Vec<u8> {
+    let (width, height) = ground.size();
+    let mut out = vec![0; width * height * 3];
+    ground.rows(0..height, &mut out).unwrap();
+    out.as_chunks::<3>().0.iter().map(|p| p[0]).collect()
+}
+
+#[test]
+fn a_tile_keeps_its_edges_and_has_its_paint_on_its_hill() {
+    let block = |x, z| (6..10).contains(&x) && (6..10).contains(&z);
+    let edge = |x, z| x == 0 || z == 0 || x == 15 || z == 15;
+    let height = |x: usize, z: usize| match (block(x, z), edge(x, z)) {
+        (true, _) => 54,
+        // Not level, so that smoothing would change it.
+        (_, true) => 30 + (x * 3 + z) as u8 % 2,
+        _ => 30,
+    };
+    let paint = |x, z| u8::from((96..=144).contains(&x) && (84..=132).contains(&z));
+    let map = map([16, 16], 0, height, paint);
+    let mut ground = CorrectedGround::tile(&map, 30, &palette, AS_PAINTED).unwrap();
+    let wide = ground.samples().0;
+    let at = |x: usize, z: usize| ground.heights()[z * wide + x];
+    for cell in 0..16 {
+        for (x, z) in [(cell, 0), (cell, 15), (0, cell), (15, cell)] {
+            // The last cells are at the far edge too.
+            let sample = |n: usize| if n == 15 { 32 } else { n * 2 };
+            let want = u16::from(height(x, z)) * 257;
+            assert_eq!(at(sample(x), sample(z)), want, "{x}, {z}");
+        }
+    }
+    let out = tile_picture(&mut ground);
+    for z in 0..256 {
+        for x in 0..256 {
+            let value = out[z * 256 + x];
+            if (96..=144).contains(&x) && (96..=144).contains(&z) {
+                assert_eq!(value, GREYS[1], "the hill at {x}, {z}");
+            } else if !(80..160).contains(&x) || !(80..160).contains(&z) {
+                assert_eq!(value, GREYS[0], "level ground at {x}, {z}");
+            }
+        }
+    }
+}
+
+#[test]
+fn level_ground_at_the_base_of_a_tile_keeps_its_art() {
+    let paint = |x, z| ((x / 3 + z / 5) % 4) as u8;
+    for height in [0, 40, 255] {
+        // Long enough for the rows between the ends to be tried too.
+        let map = map([8, 40], 0, |_, _| height, paint);
+        let mut ground = CorrectedGround::tile(&map, height, &palette, AS_PAINTED).unwrap();
+        let out = tile_picture(&mut ground);
+        for (at, &value) in out.iter().enumerate() {
+            assert_eq!(value, GREYS[usize::from(paint(at % 128, at / 128))]);
+        }
+    }
+}
+
+/// Sea floor is painted 1 and land 2. The base is the land's.
+#[test]
+fn the_ends_of_a_tile_fill_from_their_own_side_of_the_sea() {
+    // In the west a dip by the south edge, and in the east a hill by the north
+    // edge, each with the other side of the sea next to it.
+    let heights = |x: usize, z: usize| match (x < 8, z) {
+        (true, 24..) => 20,
+        (false, 0..8) => 160,
+        (false, 8..16) => 20,
+        _ => 80,
+    };
+    // Where the camera saw each: the dip 30 south, and the hill 40 north.
+    let paint = |x: usize, z: usize| match (x < 128, z) {
+        (true, 414..) => 1,
+        (false, 88..286) => 1,
+        _ => 2,
+    };
+    let map = map([16, 32], 50, heights, paint);
+    let mut ground = CorrectedGround::tile(&map, 80, &palette, AS_PAINTED).unwrap();
+    let out = tile_picture(&mut ground);
+    // Not the slopes, which the camera did not see all of.
+    for z in 385..512 {
+        assert_eq!(out[z * 256 + 40], GREYS[1], "the dip at {z}");
+    }
+    for z in 0..=112 {
+        assert_eq!(out[z * 256 + 200], GREYS[2], "the hill at {z}");
+    }
+}
+
+#[test]
+fn the_art_at_a_held_edge_moves_with_the_ground_inside() {
+    let paint = |x, z| ((x / 3 + z / 5) % 4) as u8;
+    let map = map([8, 32], 0, |_, _| 40, paint);
+    let mut ground = CorrectedGround::tile(&map, 40, &palette, AS_PAINTED).unwrap();
+    let (wide, high) = ground.samples();
+    let held = |x: usize, z: usize| x == 0 || z == 0 || x + 1 == wide || z + 1 == high;
+    let raised = (0..wide * high).map(|at| {
+        let height = if held(at % wide, at / wide) { 40 } else { 60 };
+        height * 257
+    });
+    ground.lift(raised.collect());
+    let out = tile_picture(&mut ground);
+    for z in 10..512 {
+        for x in 0..128 {
+            let from = usize::from(paint(x, z - 10));
+            assert_eq!(out[z * 128 + x], GREYS[from], "{x}, {z}");
+        }
+    }
+    assert_eq!(ground.height_at(0.0, 200.0), 40.0);
+}
+
+#[test]
+fn a_tile_is_filled_with_no_streaks_where_the_floor_is_uneven() {
+    // The floor gets deeper by 1 at the south edge, and its art comes from past it.
+    let height = |_, z: usize| if z < 28 { 20 } else { 19 };
+    let map = map([8, 32], 50, height, |_, z| (z % 4) as u8);
+    let mut ground = CorrectedGround::tile(&map, 80, &palette, AS_PAINTED).unwrap();
+    let out = tile_picture(&mut ground);
+    for z in 440..511 {
+        // A row can meet its own image once.
+        let row = |z: usize| out[z * 128];
+        assert!(row(z - 1) != row(z) || row(z) != row(z + 1), "{z}");
+    }
+}
+
+#[test]
+fn a_tile_whose_floor_is_raised_keeps_the_art_of_level_floor_still() {
+    let paint = |x, z| ((x / 3 + z / 5) % 4) as u8;
+    // The floor is level, and the south half has a bank 20 up.
+    let map = map([8, 32], 100, |_, z| if z < 16 { 10 } else { 30 }, paint);
+    let mut ground = CorrectedGround::tile(&map, 10, &palette, AS_PAINTED).unwrap();
+    let before = tile_picture(&mut ground);
+    // All of it to the depth of 52. The bank has less far to go.
+    ground.set_base(48 * 257);
+    ground.lift(vec![48 * 257; ground.heights().len()]);
+    let after = tile_picture(&mut ground);
+    for z in 0..512 {
+        for x in 0..128 {
+            let art = GREYS[usize::from(paint(x, z))];
+            assert_eq!(after[z * 128 + x], art, "{x}, {z}");
+            if z < 240 {
+                assert_eq!(before[z * 128 + x], art, "{x}, {z}");
+            }
+        }
+    }
+    // The bank's art was 10 further north until the rest was as high.
+    assert_eq!(before[400 * 128], GREYS[usize::from(paint(0, 390))]);
+}
+
+#[test]
+fn the_rows_of_a_tile_can_be_asked_for_in_any_pieces() {
+    let map = map(
+        [8, 40],
+        90,
+        |x, z| ((x * 37 + z * 11) % 200) as u8,
+        |x, z| ((x * x + z * 7) % 4) as u8,
+    );
+    let mut ground = CorrectedGround::tile(&map, 60, &palette, AS_PAINTED).unwrap();
+    let whole = tile_picture(&mut ground);
+    for rows in [0..1, 100..300, 126..130, 511..513, 5..640, 639..640] {
+        let mut piece = vec![0; rows.len() * 128 * 3];
+        ground.rows(rows.clone(), &mut piece).unwrap();
+        let piece: Vec<u8> = piece.as_chunks::<3>().0.iter().map(|p| p[0]).collect();
+        assert!(piece == whole[rows.start * 128..rows.end * 128], "{rows:?}");
+    }
+}
+
+#[test]
+fn a_tile_with_no_art_for_a_column_still_has_a_picture() {
+    // 128 pixels high and 255 above its base, so the art is all north of it.
+    let map = map([8, 8], 0, |_, _| 255, |_, _| 1);
+    let mut ground = CorrectedGround::tile(&map, 0, &palette, AS_PAINTED).unwrap();
+    assert_eq!(tile_picture(&mut ground), [GREYS[1]; 128 * 128]);
+}
+
 #[test]
 fn half_a_pixel_takes_one_row_and_blends_none() {
     let map = map([8, 8], 0, |_, _| 41, |_, z| (z % 2) as u8);
