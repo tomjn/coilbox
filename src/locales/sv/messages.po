@@ -54725,6 +54725,10 @@ msgstr "Spelet anger det här fältet när det laddas. Dess egna filer lämnar d
 msgid "The game stopped unexpectedly"
 msgstr "Spelet stoppade oväntat"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "The game this map is for is not in {pickedGame}."
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "The game this replay was recorded on, {recordedGame}, is not installed. The analysis will use {gameUsed}, another version of it."
@@ -59926,6 +59930,10 @@ msgstr "Totalt"
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Total {total}"
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Total Annihilation or TA: Kingdoms folder"
 msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx

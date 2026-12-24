@@ -18,6 +18,12 @@ Mapping tools is hidden until you turn it on. Open Settings, then General, and u
 
 Each map in the list shows its minimap, name, size and number of players. Sizes are in map size units, and one unit is 512 pixels of ground. A TA: Kingdoms folder also lists the maps inside its `.kmp` mission archives.
 
+### A downloaded map outside the game folder
+
+You can also pick the folder of a map you downloaded as loose files. That is the folder with `maps` inside it, such as `Documents/Open Annihilation/Maps/archicrystal1`. Pick one map's folder, not the folder that holds them all.
+
+Coilbox takes the map's own files first and everything else from your copy of the game. It looks for the game in the folder you last imported from, then in the one Open Annihilation uses. If the game is in neither, a second field appears for you to pick its folder.
+
 <!-- Picture owed: the Start a new project drawer with Total Annihilation or TA: Kingdoms map chosen, the Game folder filled in, "coast" typed in the search box and Coast to Coast selected in the list. Save as /screenshots/import-ta-map/01-choose-map.jpg -->
 
 The map's name goes into Map name. You can change it. Coilbox makes a folder of that name inside Location.

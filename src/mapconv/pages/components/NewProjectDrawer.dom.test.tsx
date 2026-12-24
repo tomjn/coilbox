@@ -36,6 +36,10 @@ const m = vi.hoisted(() => ({
   oaProgram: null as { path: string; version: string } | null,
   oaFolder: null as string | null,
   maps: {} as Record<string, unknown[]>,
+  /** The folders that hold only maps, and the one that holds the game. */
+  loose: [] as string[],
+  installed: "",
+  pickTaGame: null as ((folder: string) => void) | null,
   games: [] as { name: string }[],
   scanError: null as string | null,
   features: [] as Record<string, unknown>[],
@@ -158,11 +162,17 @@ vi.mock("@/lib/assetUrl", () => ({
   mapconvThumbUrl: (file: string) => `thumb:${file}`,
 }));
 vi.mock("../../bindings", () => ({
-  mcListTaMaps: async ({ folder }: { folder: string }) => ({
-    maps: m.maps[folder] ?? [],
-    unread: 0,
-    reason: null,
-  }),
+  mcListTaMaps: async (from: { folder: string; games: string[] }) => {
+    const loose = m.loose.includes(from.folder);
+    const found = loose && from.games.includes(m.installed);
+    return {
+      maps: m.maps[from.folder] ?? [],
+      game: found ? m.installed : null,
+      needsGame: loose && !found,
+      unread: 0,
+      reason: null,
+    };
+  },
   mcImportTaMap: (args: unknown) => imported(args),
   mcTaScenery: async () => m.scenery,
   mcWriteGrassCells: (args: unknown) => grassed(args),
@@ -196,6 +206,8 @@ vi.mock("./PathField", () => ({
       m.gameFolder = value;
       m.pickGameFolder = onChange;
     }
+    if (label === "Total Annihilation or TA: Kingdoms folder")
+      m.pickTaGame = onChange;
     return null;
   },
 }));
@@ -485,6 +497,9 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     m.gameFolder = "";
     m.oaProgram = null;
     m.oaFolder = null;
+    m.loose = ["/loose"];
+    m.installed = "/ta";
+    m.pickTaGame = null;
     m.games = [{ name: "Game" }];
     m.scanError = null;
     m.features = [];
@@ -497,6 +512,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
         map("Seven Islands", { crop: [40, 40], pad: [40, 40] }),
         map("Vast", { needsFit: true, crop: [64, 62], pad: [64, 64] }),
       ],
+      "/loose": [map("Archi")],
     };
     imported.mockClear();
     written.mockClear();
@@ -1041,6 +1057,52 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     openTa();
     await tile("Lava");
     expect(m.gameFolder).toBe("/ta");
+  });
+
+  async function importLoose(game: string) {
+    const onCreated = openTa();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    act(() => m.pickGameFolder("/loose"));
+    fireEvent.click(await tile("Archi"));
+    return async () => {
+      await vi.waitFor(() => expect(createButton().disabled).toBe(false));
+      fireEvent.click(createButton());
+      await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+      expect(imported).toHaveBeenCalledWith(
+        expect.objectContaining({ folder: "/loose", game }),
+      );
+      expect(m.setConfig).toHaveBeenLastCalledWith(
+        expect.objectContaining({ lastTaFolder: game }),
+      );
+    };
+  }
+
+  it("reads a folder of maps over the game folder used last", async () => {
+    const create = await importLoose("/ta");
+    await create();
+    expect(m.pickTaGame).toBeNull();
+  });
+
+  it("reads a folder of maps over Open Annihilation's game", async () => {
+    m.config = { lastOutDir: "/maps", rememberDirs: true };
+    m.oaProgram = { path: "/oa", version: "1" };
+    m.oaFolder = "/oa-ta";
+    m.installed = "/oa-ta";
+    const create = await importLoose("/oa-ta");
+    await create();
+    expect(m.pickTaGame).toBeNull();
+  });
+
+  it("asks for the game of a folder of maps when none is known", async () => {
+    m.config = { lastOutDir: "/maps", rememberDirs: true };
+    const create = await importLoose("/ta");
+    await vi.waitFor(() => expect(m.pickTaGame).not.toBeNull());
+    expect(createButton().disabled).toBe(true);
+    act(() => m.pickTaGame?.("/empty"));
+    await screen.findByText("The game this map is for is not in /empty.");
+    expect(createButton().disabled).toBe(true);
+    act(() => m.pickTaGame?.("/ta"));
+    await create();
   });
 });
 

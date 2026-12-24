@@ -1945,11 +1945,20 @@ async fn mc_create_generated_project(
 
 /// `mc_list_ta_maps` lists the maps of the Total Annihilation or TA: Kingdoms
 /// folder `folder` (#6437, #6441), with their minimaps in the thumbnail cache.
+/// Where the folder holds only maps, the first of `games` that has the game they
+/// are for is answered as `game`, for the other two commands (#6562).
 #[tauri::command]
-async fn mc_list_ta_maps<R: Runtime>(app: AppHandle<R>, folder: String) -> CliResult {
+async fn mc_list_ta_maps<R: Runtime>(
+    app: AppHandle<R>,
+    folder: String,
+    games: Vec<PathBuf>,
+) -> CliResult {
     let cache = thumb_cache_dir(&app);
     let result = tauri::async_runtime::spawn_blocking(move || {
-        ta_import::list(Path::new(&folder), cache.as_deref())
+        let folder = Path::new(&folder);
+        let game = ta_import::game_for(folder, &games)?;
+        let game = game.as_deref();
+        ta_import::list(ta_import::Source { folder, game }, cache.as_deref())
     })
     .await;
     match result {
@@ -1965,12 +1974,17 @@ async fn mc_list_ta_maps<R: Runtime>(app: AppHandle<R>, folder: String) -> CliRe
 #[tauri::command]
 async fn mc_ta_scenery(
     folder: String,
+    game: Option<PathBuf>,
     map: String,
     archive: Option<String>,
     fit: ta_fit::Fit,
 ) -> CliResult {
     match tauri::async_runtime::spawn_blocking(move || {
-        ta_import::scenery(Path::new(&folder), &map, archive.as_deref(), fit)
+        let from = ta_import::Source {
+            folder: Path::new(&folder),
+            game: game.as_deref(),
+        };
+        ta_import::scenery(from, &map, archive.as_deref(), fit)
     })
     .await
     {
@@ -1991,6 +2005,7 @@ async fn mc_import_ta_map(
     parent: String,
     name: String,
     folder: String,
+    game: Option<PathBuf>,
     map: String,
     archive: Option<String>,
     fit: ta_fit::Fit,
@@ -2001,10 +2016,14 @@ async fn mc_import_ta_map(
         return CliResult::err(e);
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
+        let from = ta_import::Source {
+            folder: Path::new(&folder),
+            game: game.as_deref(),
+        };
         ta_import::import(
             Path::new(&parent),
             &name,
-            Path::new(&folder),
+            from,
             &map,
             archive.as_deref(),
             fit,
