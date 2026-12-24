@@ -2281,12 +2281,16 @@ mod tests {
             let at = at.map(|c| c.at[2]);
             at.clone().fold(f32::MIN, f32::max) - at.fold(f32::MAX, f32::min)
         };
-        let (body, legs) = (deep(110.0, 140.0), deep(20.0, 60.0));
+        // The body's back slopes down to the legs, and ends a little over 20 up.
+        let (body, legs) = (deep(80.0, 120.0), deep(2.0, 20.0));
         assert!(
             body > 30.0 && legs > 7.0 && legs * 1.5 < body,
             "{body} {legs}"
         );
-        assert!((150.0..195.0).contains(&tall(&made)), "{}", tall(&made));
+        // Its picture is 96 rows, and the top 15 of those are mostly depth.
+        let straight = 2.0 * 96.0 * STATUE;
+        let tall = tall(&made);
+        assert!(tall < straight && tall > straight - 30.0, "{tall}");
     }
 
     #[test]
