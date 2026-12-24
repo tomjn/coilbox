@@ -2783,7 +2783,23 @@ pub(crate) mod tests {
         // The same picture from TA's frames, on the import's own ground.
         let mut expected = image::open(&made.texture).unwrap().into_rgb8();
         let drawn = as_ta_draws(&files, &map, &fitted);
-        let mixed = draw(&mut expected, palette, table, &drawn);
+        // Where the import raised the sea floor, they are where its art went.
+        let reader = |path: &str| files.read(path);
+        let mut ground = CorrectedGround::new(&map, &reader, GroundOptions::default()).unwrap();
+        let level = map.sea_level.min(255);
+        let mut sea = Sea::new(level, ota(&files, path).as_ref());
+        survey(&mut ground, &mut sea, level).unwrap();
+        let on_import: Vec<Drawn> = drawn
+            .iter()
+            .map(|(left, top, frame, half)| {
+                let x = (left + i64::from(frame.anchor.0)) as f64;
+                let z = (top + i64::from(frame.anchor.1)) as f64;
+                let top = *top as f64 + with_ground(&ground, &fitted, x, z);
+                (*left, top.round() as i64, frame.clone(), *half)
+            })
+            .collect();
+        drop(ground);
+        let mixed = draw(&mut expected, palette, table, &on_import);
         assert_eq!(differ(&stamped, &expected), 0, "{stem}");
 
         // TA's screen: the art as painted, and each feature half the
