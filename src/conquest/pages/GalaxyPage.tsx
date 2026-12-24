@@ -42,7 +42,6 @@ import { useRememberOpenedOperation } from "../../operations/returnTo";
 import { useOperationPictureCapture } from "../../operations/useOperationPictureCapture";
 import { usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
-import { useYieldToGame } from "../../play/useYieldToGame";
 import { getProfile } from "../../profile/profile";
 import { conquestSave } from "../bindings";
 import { refreshGalaxies, useConquestState, useGalaxies } from "../conquests";
@@ -462,7 +461,6 @@ function GalaxyScreen({
   handmade?: HandmadeSetup;
 }) {
   const { t } = useLingui();
-  const yieldToGame = useYieldToGame();
   // Null until the land is built and the map is shown.
   const [mapPicture, setMapPicture] = useState<GalaxyCapture | null>(null);
   const {
@@ -659,7 +657,6 @@ function GalaxyScreen({
           spaceMaps={spaceMaps}
           focusNodeId={battleNodeId ?? factionFocus}
           focusBiasX={state ? 0 : 0.13}
-          paused={yieldToGame}
           modelSources={modelSources}
           terrainPixels={terrain.pixels}
           display={display}

@@ -16,9 +16,11 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { useLayoutEffect, useRef } from "react";
-import { Vector3, WebGLCoordinateSystem } from "three";
+import { type Mesh, Vector3, WebGLCoordinateSystem } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
+import { setViewsHeld } from "@/lib/viewHold";
+import { WATER_NAME } from "../../minimapRender";
 import { MapPreview3D } from "./MapPreview3D";
 
 vi.mock("@/lib/useCanvas3D", () => ({
@@ -154,5 +156,62 @@ describe("the camera over a height range made shorter", () => {
     await waitFor(() => expect(camera.position.y).toBeCloseTo(before.y));
     expect(camera.position.distanceTo(before)).toBeCloseTo(0);
     expect(facing()).toBeCloseTo(1);
+  });
+});
+
+describe("the water while a game holds 3D views", () => {
+  afterEach(() => {
+    setViewsHeld(false);
+    vi.unstubAllGlobals();
+  });
+
+  it("is not worked out again until the hold ends", async () => {
+    let queued = new Map<number, FrameRequestCallback>();
+    let ids = 0;
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      queued.set(++ids, cb);
+      return ids;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => queued.delete(id));
+    const frames = (count: number) => {
+      for (let i = 0; i < count; i++) {
+        const due = queued;
+        queued = new Map();
+        for (const cb of due.values()) cb(performance.now());
+      }
+    };
+    let scene: MapScene3D | null = null;
+    render(
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MapPreview3D
+          heightWords={HEIGHTS}
+          minHeight={-20}
+          maxHeight={300}
+          worldWidth={512}
+          worldHeight={512}
+          showSky={false}
+          showClouds={false}
+          onScene={(h) => {
+            scene = h;
+          }}
+        />
+      </PersistentStoreProvider>,
+    );
+    await waitFor(() => expect(scene).not.toBeNull());
+    const water = (scene as unknown as MapScene3D).scene.getObjectByName(
+      WATER_NAME,
+    ) as Mesh;
+    const version = () =>
+      (water.geometry.attributes.position as { version: number }).version;
+
+    const start = version();
+    frames(3);
+    expect(version()).toBe(start + 3);
+    setViewsHeld(true);
+    frames(3);
+    expect(version()).toBe(start + 3);
+    setViewsHeld(false);
+    frames(3);
+    expect(version()).toBe(start + 6);
   });
 });

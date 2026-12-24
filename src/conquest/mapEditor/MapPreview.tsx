@@ -10,7 +10,6 @@ import {
 } from "../../general/display";
 import { usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
-import { useYieldToGame } from "../../play/useYieldToGame";
 import { GalaxyView } from "../galaxy3d/GalaxyView";
 import { MapLoading } from "../galaxy3d/MapLoading";
 import { galaxyPalette } from "../galaxy3d/palette";
@@ -111,7 +110,6 @@ function PreviewView({ doc }: { doc: GalaxyDoc }) {
   const reduceMotion = useReduceMotion();
   const effects = useEffectsEnabled();
   const performanceMode = usePerformanceMode();
-  const yieldToGame = useYieldToGame();
 
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden rounded-md border">
@@ -123,7 +121,6 @@ function PreviewView({ doc }: { doc: GalaxyDoc }) {
         spaceMaps={spaceMaps}
         modelSources={modelSources}
         display={{ reduceMotion, effects, performanceMode }}
-        paused={yieldToGame}
         className="absolute inset-0"
       />
     </div>

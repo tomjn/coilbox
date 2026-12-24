@@ -18,7 +18,6 @@ import {
   usePerformanceMode,
   useReduceMotion,
 } from "../general/display";
-import { useYieldToGame } from "../play/useYieldToGame";
 import {
   mapRunClosedLinks,
   mapRunEmphasis,
@@ -231,7 +230,6 @@ export function RunMapView({
   const effects = useEffectsEnabled();
   const { t } = useLingui();
   const performanceMode = usePerformanceMode();
-  const yieldToGame = useYieldToGame();
 
   const landError = terrain.error;
   useEffect(() => {
@@ -269,7 +267,7 @@ export function RunMapView({
       selectedId={toView(selectedId)}
       onSelect={onViewSelect}
       focusNodeId={toView(focusId)}
-      paused={paused || yieldToGame}
+      paused={paused}
       terrainPixels={terrain.pixels}
       spaceMaps={spaceMaps}
       modelSources={modelSources}

@@ -18,6 +18,7 @@ import {
 import { borrowRenderer, returnRenderer } from "../../lib/keptRenderer";
 import { registerCanvas3D } from "../../lib/renderStats";
 import { drawingPixelRatio } from "../../lib/uiZoom";
+import { onViewsHeld, viewsHeld } from "../../lib/viewHold";
 import { attachWheelRelease } from "../../lib/wheelRelease";
 import { groundHit } from "../../mapconv/pages/components/wheelGate";
 import type { GalaxyDoc, Incursion, NodeStar } from "../model";
@@ -343,9 +344,10 @@ interface GalaxyViewProps {
   modelSources?: PlacedModelSources;
   display?: Partial<GalaxyDisplay>;
   /**
-   * Draw nothing while set, so a game in progress has the GPU to itself.
-   * The scene stays built, and one frame draws when it clears if anything
-   * changed meanwhile.
+   * Draw nothing while set, for a map nobody is looking at. The scene stays
+   * built, and one frame draws when it clears if anything changed meanwhile.
+   * A game in front of coilbox holds the map without this. See
+   * `../../lib/viewHold`.
    */
   paused?: boolean;
   className?: string;
@@ -1792,12 +1794,14 @@ export function GalaxyView({
     // Nothing draws until the scene's shaders are compiled, which the driver
     // does off the main thread where it can (KHR_parallel_shader_compile).
     let compiling = true;
+    const isHeld = () => compiling || pausedRef.current || viewsHeld();
     const holdFrames = () => {
-      const held = compiling || pausedRef.current;
+      const held = isHeld();
       if (held) displayClock.cancel();
       frames.hold(held);
     };
     holdRef.current = holdFrames;
+    const stopWatchingHold = onViewsHeld(holdFrames);
     // A scene rebuilt while paused stays paused.
     holdFrames();
     const holdTiltLimit = tiltHolder(controls);
@@ -2588,7 +2592,7 @@ export function GalaxyView({
       setGlobeLimits(w / h);
       frameBesidePanel(w, h);
       // Held frames draw when they are let go.
-      if (compiling || pausedRef.current) requestRender();
+      if (isHeld()) requestRender();
       else render();
     };
     applyFrameRef.current = resize;
@@ -2623,6 +2627,7 @@ export function GalaxyView({
       shadersCompiled();
       drawPictureRef.current = null;
       unregisterStats();
+      stopWatchingHold();
       frames.cancel();
       displayClock.cancel();
       observer?.disconnect();

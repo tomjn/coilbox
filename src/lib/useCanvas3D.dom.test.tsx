@@ -13,13 +13,17 @@
  * rather than the two cleanups being called by hand.
  */
 
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { type RefObject, useEffect, useRef } from "react";
 import type * as THREE from "three";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** Just the part of three the hook touches. */
 const drawn = vi.fn();
+/** One call per buffer resize. */
+const sized = vi.fn();
+/** What the renderers are drawing into, null for the screen. */
+let target: object | null = null;
 /** One call per renderer three was asked to make. */
 const made = vi.fn();
 /** One call per context given back to the browser. */
@@ -42,7 +46,12 @@ vi.mock("three", () => ({
       return { isContextLost: () => taken.has(this.number) };
     }
     setPixelRatio() {}
-    setSize() {}
+    setSize() {
+      sized();
+    }
+    getRenderTarget() {
+      return target;
+    }
     setClearColor() {}
     setScissorTest(on: boolean) {
       this.scissorTest = on;
@@ -61,7 +70,9 @@ vi.mock("three", () => ({
   },
 }));
 
+import { textureArrived } from "./textureArrival";
 import { releaseParkedRenderers, useCanvas3D } from "./useCanvas3D";
+import { drawWhileHeld, setViewsHeld } from "./viewHold";
 
 beforeEach(() => {
   releaseParkedRenderers();
@@ -345,5 +356,99 @@ describe("useCanvas3D", () => {
     expect(made).not.toHaveBeenCalled();
     view.rerender(<Gated ready={true} />);
     expect(made).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useCanvas3D while a game holds 3D views", () => {
+  const size = { width: 0 };
+  let resized: (() => void) | undefined;
+
+  beforeEach(() => {
+    // Views left up by the tests above would draw on a release too.
+    cleanup();
+    size.width = 400;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
+      () => size.width,
+    );
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(300);
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    setViewsHeld(false);
+    target = null;
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  /** A view on screen and drawn, with a hold on. */
+  function held() {
+    renders.length = 0;
+    const view = render(<Counted n={0} />);
+    expect(drawn).toHaveBeenCalled();
+    setViewsHeld(true);
+    drawn.mockClear();
+    sized.mockClear();
+    return view;
+  }
+
+  it("drops every draw to the screen, and draws once when let go", () => {
+    const view = held();
+    renders[0]();
+    textureArrived();
+    expect(drawn).not.toHaveBeenCalled();
+    setViewsHeld(false);
+    expect(drawn).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it("draws nothing when let go if nothing asked", () => {
+    const view = held();
+    setViewsHeld(false);
+    expect(drawn).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
+  it("lets a draw into a render target through", () => {
+    const view = held();
+    target = {};
+    renders[0]();
+    expect(drawn).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it("lets a picture asked for by coilbox through", () => {
+    const view = held();
+    drawWhileHeld(() => renders[0]());
+    expect(drawn).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it("leaves the buffer alone on a resize until let go", () => {
+    const view = held();
+    size.width = 500;
+    resized?.();
+    expect(sized).not.toHaveBeenCalled();
+    setViewsHeld(false);
+    expect(sized).toHaveBeenCalledTimes(1);
+    expect(drawn).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it("draws nothing when let go for a view that went during the hold", () => {
+    const view = held();
+    renders[0]();
+    view.unmount();
+    setViewsHeld(false);
+    expect(drawn).not.toHaveBeenCalled();
   });
 });

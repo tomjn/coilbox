@@ -12,6 +12,7 @@ import { useState } from "react";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { setViewsHeld } from "@/lib/viewHold";
 import type { InventoryRef } from "../../inventory";
 import { type LegoProject, newProject } from "../../model";
 import type { LegoPartInfo, LoadedPack } from "../../pack";
@@ -408,6 +409,20 @@ describe("a shape", () => {
     motion.reduce = true;
     show({ kind: "shape", id: "cylinder" });
     expect(frames).not.toHaveBeenCalled();
+  });
+
+  it("stops turning the preview while a game holds 3D views", () => {
+    const cancelled = vi.spyOn(window, "cancelAnimationFrame");
+    show({ kind: "shape", id: "cylinder" });
+    frames.mockClear();
+    try {
+      setViewsHeld(true);
+      expect(cancelled).toHaveBeenCalledWith(1);
+      expect(frames).not.toHaveBeenCalled();
+    } finally {
+      setViewsHeld(false);
+    }
+    expect(frames).toHaveBeenCalledTimes(1);
   });
 
   it("offers Add in the builder only", () => {

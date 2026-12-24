@@ -14,7 +14,6 @@ import {
 } from "../../general/display";
 import { usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
-import { useYieldToGame } from "../../play/useYieldToGame";
 import type { Campaign } from "../model";
 import type { MissionState } from "../progress";
 import {
@@ -101,7 +100,6 @@ export function CampaignMapView({
   const reduceMotion = useReduceMotion();
   const effects = useEffectsEnabled();
   const performanceMode = usePerformanceMode();
-  const yieldToGame = useYieldToGame();
   const { t } = useLingui();
 
   const landError = terrain.error;
@@ -141,7 +139,6 @@ export function CampaignMapView({
       easeOutFrom={easeOutFrom}
       focusBiasX={focusBiasX}
       frameLeft={frameLeft}
-      paused={yieldToGame}
       terrainPixels={terrain.pixels}
       modelSources={modelSources}
       display={{ reduceMotion, effects, performanceMode }}

@@ -64,7 +64,6 @@ vi.mock("../../general/display", () => ({
   useEffectsEnabled: () => true,
   usePerformanceMode: () => false,
 }));
-vi.mock("../../play/useYieldToGame", () => ({ useYieldToGame: () => false }));
 vi.mock("../galaxy3d/MapLoading", () => ({
   MapLoading: ({ label }: { label: string }) => <p>{label}</p>,
 }));
@@ -215,7 +214,6 @@ describe("the editor's preview", () => {
     expect(props.owners).toEqual({ a: "red", b: "blue" });
     expect(props.playerFactionId).toBe("red");
     expect(props.terrainPixels).toBeUndefined();
-    expect(props.paused).toBe(false);
     expect(props.display).toEqual({
       reduceMotion: false,
       effects: true,
