@@ -2309,7 +2309,7 @@ mod tests {
     fn a_camera_in_the_south_sees_only_the_first_card_of_a_tree() {
         let tree = crown();
         let made = mesh(Form::Tree, &tree, None, 0.0);
-        for turn in [-40.0, -15.0, 0.0, 15.0, 40.0] {
+        for turn in [-37.0, -15.0, 0.0, 15.0, 37.0] {
             for down in [15.0, 35.0, 55.0, TAS_CAMERA, 80.0] {
                 let seen = facing(&made, [turn, down]);
                 assert!(!seen.is_empty());
@@ -2334,7 +2334,7 @@ mod tests {
     fn a_camera_in_the_east_does_not_see_the_first_card_of_a_tree_edge_on() {
         let made = mesh(Form::Tree, &crown(), None, 0.0);
         for down in [15.0, 30.0, 45.0] {
-            for (turn, side) in [(80.0, 1.0), (90.0, 1.0), (100.0, 1.0), (-90.0, -1.0)] {
+            for (turn, side) in [(75.0, 1.0), (90.0, 1.0), (105.0, 1.0), (-90.0, -1.0)] {
                 let seen = facing(&made, [turn, down]);
                 assert!(!seen.is_empty());
                 // The far half is behind the card for the east.

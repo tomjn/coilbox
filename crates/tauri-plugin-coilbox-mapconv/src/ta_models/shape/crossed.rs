@@ -16,8 +16,8 @@
 use super::{Corner, Mask, Mesh, Picture};
 
 /// How far the cards for the east and the west are turned, in degrees. A camera up to
-/// 40 degrees round from the south sees neither, as [`LEVEL`] tilts them a little.
-const TURN: f32 = 45.0;
+/// 37 degrees round from the south sees neither, as [`LEVEL`] tilts them a little.
+const TURN: f32 = 42.0;
 
 /// Turned, a card would seem to slope to a camera in the east that looks down on it.
 /// So it is this much higher for each elmo nearer to there.
@@ -31,8 +31,8 @@ const BEND: f32 = 0.36;
 /// one further in so that no gap shows between them, and how much nearer it gets for
 /// each pixel out. All are in pixels of the picture.
 const STRIP: usize = 3;
-const BEHIND: usize = 4;
-const NEARER: f32 = 0.3;
+const BEHIND: usize = 10;
+const NEARER: f32 = 0.36;
 
 /// How far from the trunk the cards can cross, as a part of the width of the
 /// picture, and how many pixels taller a column has to be for each pixel that it
@@ -66,18 +66,21 @@ pub(super) fn cards(
     };
     let [left, _, right, _] = mine.edges().map(|at| at as usize);
     let centre = (middle.round().max(0.0) as usize).clamp(left, right);
-    let west = (left..centre).rev().step_by(STRIP).map(|last| {
-        let inner = (last + 1 + BEHIND).min(centre);
-        ((last + 1).saturating_sub(STRIP)..inner, inner)
+    // Something thin has one strip to each side.
+    let wide = if right - left > BEHIND { STRIP } else { BEHIND };
+    // The part of each strip that shows starts at the plane that `stand` gives.
+    let west = (left..centre).rev().step_by(wide).map(|last| {
+        let from = (last + 1).saturating_sub(wide);
+        (from..(last + 1 + BEHIND).min(centre), last + 1, -1.0)
     });
-    let east = (centre..right).step_by(STRIP).map(|first| {
-        let inner = first.saturating_sub(BEHIND).max(centre);
-        (inner..first + STRIP, inner)
+    let east = (centre..right).step_by(wide).map(|first| {
+        let from = first.saturating_sub(BEHIND).max(centre);
+        (from..first + wide, first, 1.0)
     });
-    for (strip, inner) in west.chain(east) {
+    for (strip, start, out) in west.chain(east) {
         mesh.cut(&part(&|x| strip.contains(&x)), false, &|on| {
-            let nearer = NEARER * (on[0] - inner as f32).abs();
-            picture.place(on, stand(on[1])[0] + 2.0 * nearer)
+            let nearer = NEARER * out * (on[0] - start as f32);
+            picture.place(on, (stand(on[1])[0] + 2.0 * nearer).max(0.0))
         });
     }
     for east in [1.0, -1.0] {
