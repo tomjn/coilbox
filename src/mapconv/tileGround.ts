@@ -80,8 +80,8 @@ export function sampleOwner(owners: SquareOwners, x: number, z: number) {
  *
  * A tile's edge stays under water where the land beside it was raised, because one tile
  * cannot know what it will be placed beside. So a sample on a join that is under water,
- * and lower than the ground on both sides of it, is raised to the lower of the two. One
- * with land on one side and sea on the other is a shore, and stays.
+ * and lower than the ground on both sides of it, is raised to the lower of the two. At a
+ * real shore the join is no lower than the sea floor beside it, so that stays.
  */
 export function fillTrenches(
   owners: SquareOwners,
@@ -102,8 +102,7 @@ export function fillTrenches(
     let raised = height;
     const between = (a: number, b: number) => {
       const low = Math.min(a, b);
-      if (height < 0 && height < low && a < 0 === b < 0)
-        raised = Math.max(raised, low);
+      if (height < 0 && height < low) raised = Math.max(raised, low);
     };
     if (nw !== ne || sw !== se) between(heights[at - 1], heights[at + 1]);
     if (nw !== sw || ne !== se)

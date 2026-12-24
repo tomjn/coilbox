@@ -187,8 +187,8 @@ impl Owners {
     /// A tile's edge stays under water where the land beside it was raised, because one
     /// tile cannot know what it will be placed beside. So a sample on a join that is
     /// under water, and lower than the ground on both sides of it, is raised to the
-    /// lower of the two. One with land on one side and sea on the other is a shore, and
-    /// stays.
+    /// lower of the two. At a real shore the join is no lower than the sea floor beside
+    /// it, so that stays.
     fn fill_trenches(&self, heights: &mut [f64]) {
         let columns = self.columns();
         let corner = |x: usize, z: usize| x.is_multiple_of(STEP) && z.is_multiple_of(STEP);
@@ -196,9 +196,8 @@ impl Owners {
             let at = z * columns + x;
             let height = heights[at];
             let between = |a: usize, b: usize| {
-                let (a, b) = (heights[a], heights[b]);
-                let low = a.min(b);
-                (height < 0.0 && height < low && (a < 0.0) == (b < 0.0)).then_some(low)
+                let low = heights[a].min(heights[b]);
+                (height < 0.0 && height < low).then_some(low)
             };
             let (across, down) = self.joins(x, z);
             let across = across.then(|| between(at - 1, at + 1)).flatten();

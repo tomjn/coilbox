@@ -304,7 +304,7 @@
           "z": 0,
           "sizeX": 128,
           "sizeZ": 128,
-          "inside": -30,
+          "inside": -45,
           "edge": -40
         },
         {
@@ -335,6 +335,39 @@
         "........"
       ],
       "samples": [[128, 64, 1, -40], [256, 64, 1, -40], [128, 320, 3, 1]]
+    },
+    {
+      "name": "a trench between land and shallows is filled to the shallows",
+      "ground": 10,
+      "tiles": [
+        {
+          "x": 0,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": 0.5,
+          "edge": -40
+        },
+        {
+          "x": 128,
+          "z": 0,
+          "sizeX": 128,
+          "sizeZ": 128,
+          "inside": -8,
+          "edge": -40
+        }
+      ],
+      "owners": [
+        "01......",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ],
+      "samples": [[128, 64, 1, -8], [256, 64, 1, -8]]
     },
     {
       "name": "a trench in the floor of the sea is filled to the deeper side",
