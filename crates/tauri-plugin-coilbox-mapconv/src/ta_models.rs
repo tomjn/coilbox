@@ -25,6 +25,7 @@ use crate::ta_place::FeatureDef;
 mod camera;
 mod form;
 mod pictures;
+mod shaded;
 mod shape;
 
 #[cfg(test)]
@@ -34,6 +35,7 @@ mod shown;
 
 use form::{form, is_decal, is_mark, kingdoms_form, Form};
 use pictures::Drawing;
+use shaded::Shades;
 
 /// What the names of the features, models and textures start with, so that none
 /// takes the place of one in the game. The floating features gadget looks for it.
@@ -42,9 +44,12 @@ const PREFIX: &str = "ta_";
 /// The one texture that all of a map's models share.
 const TEXTURE: &str = "ta_models.png";
 
-/// The second texture, which says where the first has holes. Only a map with a
-/// hole has it.
+/// The second texture, which says where the first has holes. One of TA: Kingdoms' maps
+/// has it only if there is a hole.
 const MASK: &str = "ta_models_mask.png";
+
+/// The sheet's name, for [`pictures::textures`].
+const MODELS: &str = "ta_models";
 
 /// How many times larger each texture is drawn on the sheet, and the pixels of
 /// its own edge around it, the best first. TA shows a texture's pixels as they
@@ -81,6 +86,8 @@ fn safe_name(name: &str, taken: &HashSet<String>) -> String {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
         .collect();
+    // Beyond All Reason gives what has these in its name the looks of its own wrecks.
+    let clean = clean.replace("_dead", "dead").replace("_heap", "heap");
     (1..)
         .map(|n: u32| match n {
             1 => String::new(),
@@ -216,10 +223,11 @@ fn picture(frame: &Frame, palette: &Palette, hole: Option<u8>) -> RgbaImage {
     })
 }
 
-/// `tiles` on one sheet, and where on it a face finds each: its very edges.
-fn sheet(tiles: &[Tile]) -> Result<(RgbaImage, Rects), String> {
+/// `tiles` on one sheet in the first of `sizes` that they fit in, which are of
+/// [`SIZES`], and where on it a face finds each: its very edges.
+fn sheet(tiles: &[Tile], sizes: &[(u32, u32)]) -> Result<(RgbaImage, Rects), String> {
     let mut problem = String::new();
-    for (scale, room) in SIZES {
+    for &(scale, room) in sizes {
         let large: Vec<Tile> = tiles
             .iter()
             .map(|Tile { name, image }| {
@@ -540,6 +548,8 @@ struct Converted {
     cut_out: BTreeSet<Wanted>,
     /// The colours, with an alpha of 255 for a hole, as [`picture`] has it.
     sheet: RgbaImage,
+    /// TA's own light is painted on them.
+    shaded: bool,
 }
 
 /// Converts the models of those of `defs` that have one. One that cannot be made
@@ -547,10 +557,27 @@ struct Converted {
 fn convert<'a>(
     files: &Files,
     world: &str,
+    defs: impl Iterator<Item = &'a FeatureDef> + Clone,
+) -> Result<Converted, String> {
+    let mut problem = String::new();
+    for detail in shaded::DETAIL {
+        match convert_at(files, world, defs.clone(), detail) {
+            Ok(converted) => return Ok(converted),
+            Err(e) => problem = e,
+        }
+    }
+    Err(problem)
+}
+
+fn convert_at<'a>(
+    files: &Files,
+    world: &str,
     defs: impl Iterator<Item = &'a FeatureDef>,
+    detail: f32,
 ) -> Result<Converted, String> {
     let kingdoms = files.install.game() == Game::Kingdoms;
     let sides = sides(files);
+    let shades = Shades::of(files);
     // The game draws a model that is no side's in the colours of the map's trees.
     let own_colours = colours(files, world).map(|(palette, _)| palette);
     // The colours that the models are in, each once. A texture is on the sheet
@@ -581,6 +608,9 @@ fn convert<'a>(
         if kingdoms {
             lift(&mut model);
         }
+        if shades.is_some() {
+            shaded::shade(&mut model, detail);
+        }
         let number = palettes
             .iter()
             .position(|known| *known == palette)
@@ -596,6 +626,13 @@ fn convert<'a>(
     let needed = models
         .values()
         .flat_map(|(_, model)| tile_names(model))
+        .filter_map(|name| match shades {
+            Some(_) => match shaded::parts(&name)?.2 {
+                Texture::Name(name) => Some(name),
+                Texture::Palette(_) => None,
+            },
+            None => Some(name),
+        })
         .filter(|name| !frames.contains_key(name))
         .collect();
     frames.extend(textures(files, &needed)?);
@@ -604,11 +641,16 @@ fn convert<'a>(
     for (number, model) in models.values() {
         let palette = palettes[*number];
         for name in tile_names(model) {
-            if let Some(frame) = frames.get(&name) {
-                tiles
-                    .entry(format!("{number}/{name}"))
-                    .or_insert_with(|| picture(frame, palette, hole));
+            let key = format!("{number}/{name}");
+            if tiles.contains_key(&key) {
+                continue;
             }
+            let plain = |frame: &Frame, palette: &Palette| picture(frame, palette, hole);
+            let tile = match &shades {
+                Some(shades) => shades.tile(&name, &frames, palette, plain),
+                None => frames.get(&name).map(|frame| plain(frame, palette)),
+            };
+            tiles.extend(tile.map(|tile| (key, tile)));
         }
         for tile in palette_tiles(model, Some(&palette.0)) {
             tiles.insert(format!("{number}/{}", tile.name), tile.image);
@@ -631,7 +673,13 @@ fn convert<'a>(
         return Ok(Converted::default());
     }
 
-    let (sheet, on_sheet) = sheet(&tiles)?;
+    // Shaded ones are finer than TA's pixels already.
+    let sizes = if shades.is_some() {
+        &SIZES[1..]
+    } else {
+        &SIZES
+    };
+    let (sheet, on_sheet) = sheet(&tiles, sizes)?;
     let mut rects = vec![Rects::new(); palettes.len()];
     for (name, rect) in on_sheet {
         let (number, name) = name.split_once('/').expect("each name has a number");
@@ -645,8 +693,11 @@ fn convert<'a>(
         if converted.palette_faces > 0 {
             continue;
         }
-        if !cut_out.is_empty() {
+        if shades.is_some() || !cut_out.is_empty() {
             converted.model.texture2 = MASK.to_string();
+        }
+        if shades.is_some() {
+            pictures::unlit(&mut converted.model.root);
         }
         made.insert(wanted, converted.model);
     }
@@ -654,6 +705,7 @@ fn convert<'a>(
         models: made,
         cut_out,
         sheet,
+        shaded: shades.is_some(),
     })
 }
 
@@ -671,6 +723,7 @@ fn write_models(
         models,
         cut_out,
         sheet: mut picture,
+        shaded,
     } = convert(files, world, all.values().copied())?;
     // The name of each model's file.
     let mut made: HashMap<Wanted, String> = HashMap::new();
@@ -681,9 +734,23 @@ fn write_models(
             false => object.clone(),
         };
         let file = put_model(folder, &name, model, taken)?;
+        if shaded {
+            let [colours, _, lit, bar, _] = pictures::textures(MODELS);
+            let lit = coilbox_s3o::Model {
+                texture2: lit,
+                ..model.clone()
+            };
+            for (place, model) in [(LIT, lit), (BAR, pictures::for_bar(model, colours, bar))] {
+                let bytes = coilbox_s3o::write(&model).map_err(|e| e.to_string())?;
+                put(folder, &format!("objects3d/{place}/{file}"), &bytes)?;
+            }
+        }
         made.insert(wanted.clone(), file);
     }
-    if !made.is_empty() {
+    if !made.is_empty() && shaded {
+        picture.pixels_mut().for_each(|p| p[3] = 255 - p[3]);
+        put_sheet(folder, MODELS, &pictures::Sheet::of_wrecks(&picture))?;
+    } else if !made.is_empty() {
         // The engine takes the alpha of the first texture for the player's colour,
         // and that of the second for what to draw.
         let mut mask = picture.clone();
@@ -703,6 +770,7 @@ fn write_models(
             let look = Look {
                 file: made.get(&wanted)?.clone(),
                 cut_out: cut_out.contains(&wanted),
+                by_game: shaded.then_some(SOLID),
                 // What units walk over in TA: Kingdoms is flat rubble and the
                 // fallen, and an upright one on a slope would be half buried.
                 leans: kingdoms && !def.blocking,
@@ -812,11 +880,7 @@ fn write_pictures(
         *wrote = true;
     }
     for (number, sheet) in sheets.iter().enumerate() {
-        let [colours, mask, lit, bar] = pictures::textures(number);
-        put_texture(folder, &colours, &sheet.colours)?;
-        put_texture(folder, &mask, &sheet.mask)?;
-        put_texture(folder, &lit, &sheet.lit)?;
-        put_texture(folder, &bar, &sheet.bar)?;
+        put_sheet(folder, &pictures::sheet_name(number), sheet)?;
     }
     for (name, at, look) in of {
         if wrote[at] {
@@ -842,9 +906,28 @@ fn put_model(
     Ok(file)
 }
 
+fn put_sheet(folder: &Path, name: &str, sheet: &pictures::Sheet) -> Result<(), String> {
+    let [colours, mask, lit, bar, bar_colours] = pictures::textures(name);
+    put_texture(folder, &colours, &sheet.colours)?;
+    put_texture(folder, &mask, &sheet.mask)?;
+    put_texture(folder, &lit, &sheet.lit)?;
+    put_texture(folder, &bar, &sheet.bar)?;
+    match &sheet.bar_colours {
+        Some(own) => put_texture(folder, &bar_colours, own),
+        None => Ok(()),
+    }
+}
+
+/// Writes `image` as small as a `.png` gets. TA's pictures have few colours in no
+/// smooth order, for which no filter is best.
 fn put_texture(folder: &Path, file: &str, image: &RgbaImage) -> Result<(), String> {
-    let bytes = coilbox_3do_convert::encode_sheet(image)
-        .ok_or_else(|| format!("could not write the texture {file}"))?;
+    use image::codecs::png::{CompressionType, FilterType, PngEncoder};
+    let mut bytes = Vec::new();
+    let small =
+        PngEncoder::new_with_quality(&mut bytes, CompressionType::Best, FilterType::NoFilter);
+    image
+        .write_with_encoder(small)
+        .map_err(|e| format!("could not write the texture {file}: {e}"))?;
     put(folder, &format!("unittextures/{file}"), &bytes)
 }
 
@@ -1002,7 +1085,10 @@ mod tests {
 ";
 
     fn made(tag: &str, models: &[&str]) -> Imported {
-        let dir = temp_dir(tag);
+        made_in(temp_dir(tag), models)
+    }
+
+    fn made_in(dir: std::path::PathBuf, models: &[&str]) -> Imported {
         for folder in ["features", "objects3d", "textures"] {
             std::fs::create_dir_all(dir.join("game").join(folder)).unwrap();
         }
@@ -1100,6 +1186,60 @@ mod tests {
         assert!(!made.folder.join("LuaGaia").exists());
     }
 
+    #[test]
+    fn a_model_has_tas_light_painted_on_it_and_none_of_the_engines() {
+        let dir = temp_dir("shaded");
+        std::fs::create_dir_all(dir.join("game/palettes")).unwrap();
+        // Each colour is as much darker as its shade is far from the last.
+        let table: Vec<u8> = (0..32u8)
+            .flat_map(|shade| (0..=255u8).map(move |colour| colour.saturating_sub(31 - shade)))
+            .collect();
+        put_game(&dir, "palettes/palette.shd", table);
+        let made = made_in(dir, &["ta_wreck_1"]);
+        let (found, _) = custom_features::definitions(&made.folder);
+        let choice = BTreeMap::from([(BY_GAME.to_string(), SOLID.to_string())]);
+        assert_eq!(found[0].keys.custom, choice);
+        assert!(made.folder.join(CHOICE).exists());
+
+        let read = |place: &str| {
+            let bytes = std::fs::read(made.folder.join("objects3d").join(place)).unwrap();
+            coilbox_s3o::read(&bytes).unwrap()
+        };
+        let names = pictures::textures(MODELS);
+        assert_eq!(names[..2], [TEXTURE, MASK]);
+        let models = [
+            read("ta_tank.s3o"),
+            read("ta_lit/ta_tank.s3o"),
+            read("ta_bar/ta_tank.s3o"),
+        ];
+        for (model, mask) in models.iter().zip(&names[1..4]) {
+            assert_eq!((&model.texture1, &model.texture2), (&names[0], mask));
+            let mask = image::open(made.folder.join("unittextures").join(mask)).unwrap();
+            // Nothing is a hole.
+            assert!(mask.into_rgba8().pixels().all(|pixel| pixel[3] == 255));
+        }
+        for model in &models[..2] {
+            let mut normals = model.root.vertices.iter().map(|corner| corner.normal);
+            assert!(normals.all(|normal| normal == [0.0, -1.0, 0.0]));
+        }
+        // Both faces look up, which is shade 27.
+        let sheet = image::open(made.folder.join("unittextures").join(TEXTURE));
+        let sheet = sheet.unwrap().into_rgba8();
+        let greys = models[0].root.vertices.chunks(4).map(|face| {
+            let [x, y] = [0, 1].map(|n| face.iter().map(|v| v.uv[n]).sum::<f32>() / 4.0);
+            let at = |part: f32| (part * sheet.width() as f32) as u32;
+            sheet.get_pixel(at(x), at(y)).0
+        });
+        assert!(greys.eq([[196, 196, 196, 0], [73, 73, 73, 0]]));
+    }
+
+    #[test]
+    fn no_name_has_what_beyond_all_reason_knows_its_wrecks_by() {
+        let taken = HashSet::new();
+        assert_eq!(safe_name("ARMBULL_dead", &taken), "ta_armbulldead");
+        assert_eq!(safe_name("armbull_heap", &taken), "ta_armbullheap");
+    }
+
     const KINGDOMS_DEFS: &str = "\
 [AraWall]{category=Wall;object=ARAWALL;blocking=1;height=55;nodrawundergray=1;}
 [Zon_dead]{object=zontroll_dead;}
@@ -1178,8 +1318,9 @@ mod tests {
         let places = scenery(&game, "maps/a.tnt", None, Fit::Pad).unwrap().places;
         // The map is padded, so some have copies.
         let offered: BTreeSet<String> = places.into_iter().filter_map(|at| at.own).collect();
-        let owns = names.map(|name| format!("ta_{name}"));
-        let can_be_made = owns.iter().filter(|own| *own != "ta_cre_dead");
+        // Beyond All Reason would take a name with `_dead` in it for a wreck of its own.
+        let owns = names.map(|name| format!("ta_{}", name.replace("_dead", "dead")));
+        let can_be_made = owns.iter().filter(|own| *own != "ta_credead");
         assert_eq!(offered, can_be_made.cloned().collect());
         let made = import(
             &dir,
@@ -1193,7 +1334,7 @@ mod tests {
         )
         .unwrap();
         // Its side is known, and has no colours.
-        assert_eq!(made.unread_models, ["ta_cre_dead"]);
+        assert_eq!(made.unread_models, ["ta_credead"]);
 
         let open = |name: &str| {
             let picture = image::open(made.folder.join("unittextures").join(name));
@@ -1229,7 +1370,7 @@ mod tests {
             ("ta_ara_stone", vec![[1, 50, 0, 255]; 2]),
             // The game has no such picture, and then shows the unit's own.
             ("ta_tar_stone", ara),
-            ("ta_zon_dead", vec![[2, 200, 0, 255], [2, 77, 0, 255]]),
+            ("ta_zondead", vec![[2, 200, 0, 255], [2, 77, 0, 255]]),
             // On no side, so in the colours of the map's own trees.
             ("ta_nobody", vec![[3, 200, 0, 255], [3, 77, 0, 255]]),
             // Only a texture has holes.
@@ -1247,7 +1388,7 @@ mod tests {
         let wall = found.iter().find(|def| def.name == "ta_arawall").unwrap();
         assert!(wall.blocking && !wall.keys.floating);
         // Units walk over the fallen, which lie on the slope they are on.
-        let fallen = found.iter().find(|def| def.name == "ta_zon_dead").unwrap();
+        let fallen = found.iter().find(|def| def.name == "ta_zondead").unwrap();
         assert!(wall.keys.upright && !fallen.keys.upright);
         assert!(!made.folder.join("LuaGaia").exists());
     }
