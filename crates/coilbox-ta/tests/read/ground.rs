@@ -153,7 +153,7 @@ fn art_moves_with_ground_that_is_lifted() {
 fn half_a_pixel_takes_one_row_and_blends_none() {
     let map = map([8, 8], 0, |_, _| 41, |_, z| (z % 2) as u8);
     let out = picture(&map, GroundOptions::default());
-    for (z, row) in out.chunks_exact(128).enumerate().skip(22) {
+    for (z, row) in out.as_chunks::<128>().0.iter().enumerate().skip(22) {
         let first = row[0];
         assert!(GREYS[..2].contains(&first), "{z}: {first}");
         assert!(row.iter().all(|&value| value == first), "{z}");
