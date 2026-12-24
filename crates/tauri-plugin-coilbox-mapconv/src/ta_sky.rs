@@ -62,7 +62,7 @@ fn place(face: usize, [x, y, z]: [f32; 3]) -> Option<(f32, f32)> {
         4 => (z, x, -y),
         _ => (-z, -x, -y),
     };
-    (ahead > 0.1).then(|| (across / ahead, down / ahead))
+    (ahead > 0.1).then_some((across / ahead, down / ahead))
 }
 
 fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {

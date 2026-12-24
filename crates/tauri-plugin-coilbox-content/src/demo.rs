@@ -1338,7 +1338,7 @@ fn account_id(value: Option<&str>) -> Option<u32> {
 /// `None` for a match with no measured duration, because the division has no
 /// answer there rather than a very large one.
 fn apm(num_commands: i32, duration_sec: u32) -> Option<f32> {
-    (duration_sec > 0).then(|| num_commands as f32 * 60.0 / duration_sec as f32)
+    (duration_sec > 0).then_some(num_commands as f32 * 60.0 / duration_sec as f32)
 }
 
 /// Parse an ally team's `startrect*` keys into a normalized box, or `None` when
