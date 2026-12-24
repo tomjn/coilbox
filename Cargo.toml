@@ -101,6 +101,32 @@ opt-level = 3
 [profile.dev.package.coilbox-ta]
 opt-level = 3
 
+# So does importing one, and its tests import whole maps. The crates after it read,
+# compress and checksum the pictures.
+[profile.dev.package.tauri-plugin-coilbox-mapconv]
+opt-level = 3
+
+[profile.dev.package.image]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.fdeflate]
+opt-level = 3
+
+[profile.dev.package.flate2]
+opt-level = 3
+
+[profile.dev.package.zlib-rs]
+opt-level = 3
+
+[profile.dev.package.crc32fast]
+opt-level = 3
+
+[profile.dev.package.simd-adler32]
+opt-level = 3
+
 [workspace.dependencies]
 # SHA-256 is where a render key spends its time, and every `source_hash` coilbox
 # uploads goes through it too, so the five members that hash share one
