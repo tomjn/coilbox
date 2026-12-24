@@ -38,8 +38,12 @@ pub enum Form {
     /// A barrier along a street. The same picture can be of something long or of
     /// something tall, so it is no taller than it is wide.
     Barrier,
-    /// Low things with upright sides, such as a ruin.
+    /// Low things with upright sides.
     Walls,
+    /// The fallen blocks of a ruin, which lie on the ground.
+    Rubble,
+    /// A statue, which stands at the anchor.
+    Statue,
     /// Pipes on the ground.
     Tubes,
     /// A raised track.
@@ -124,7 +128,8 @@ pub fn form(def: &FeatureDef, picture: &Frame) -> Form {
         "tracks" => Form::Rails,
         "pipes" => Form::Tubes,
         "barriers" => Form::Barrier,
-        "ruin" => Form::Walls,
+        "ruin" => Form::Rubble,
+        "monuments" if def.height > 10 => Form::Statue,
         // One with its anchor low in the picture stands up from there.
         "rocks" if def.height > 10 && picture.anchor.1 * 5 >= picture.height as i32 * 3 => {
             Form::Stalagmite

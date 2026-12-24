@@ -19,6 +19,7 @@ mod cast;
 mod crossed;
 mod cut;
 mod dish;
+mod figure;
 mod kingdoms;
 mod upright;
 
@@ -27,6 +28,7 @@ pub use cast::SUN;
 use crossed::{cards, leaning};
 use cut::CLEAR;
 pub use dish::Dish;
+use figure::{Figure, Rubble};
 pub use kingdoms::tree;
 use upright::Upright;
 
@@ -47,6 +49,17 @@ const LOWEST_BUILDING: f32 = 15.0;
 /// plant plays, as it has 20.
 const CELLS: usize = 40;
 const PLAYED_CELLS: usize = 8;
+
+/// The same for rubble, whose blocks are 10 to 16 pixels wide, and for a statue.
+const FINE_CELLS: usize = 80;
+
+/// How tall a statue can be, in twentieths of what it is when it stands straight. Its
+/// shadow says which.
+const STATUE_LEANS: std::ops::RangeInclusive<u8> = 14..=20;
+
+/// The same where the shadow cannot be matched. Those of TA's two commanders fit this as
+/// well as a height of 1, which looks stretched from the side.
+const STATUE: f32 = 0.85;
 
 /// How far apart in height the corners of a face can be before they are taken
 /// for two things one behind the other. An upright wall rises 2 for each of the
@@ -506,6 +519,8 @@ enum Back {
     /// The back of a rock. It has the middle of the front's picture all over, as
     /// large as the front does.
     Round,
+    /// The back and the sides of a statue, with a picture that goes round them.
+    Wound,
 }
 
 impl Back {
@@ -635,7 +650,7 @@ impl Picture<'_> {
         }
         let count = heights.len() as u32;
         let shown = match back {
-            Back::Standing => self.mirrored(mine, through),
+            Back::Standing | Back::Wound => self.mirrored(mine, through),
             Back::Round => self.papered(mine, through),
             Back::None | Back::Inside | Back::Same => Vec::new(),
         };
@@ -661,7 +676,7 @@ impl Picture<'_> {
                 .map(|(front, &(_, far))| Corner {
                     on: match back {
                         // The same cut-out as the front, with its holes.
-                        Back::Standing => behind(front.on),
+                        Back::Standing | Back::Wound => behind(front.on),
                         _ => to(behind(front.on)),
                     },
                     ..self.place(front.on, far)
@@ -698,7 +713,17 @@ impl Picture<'_> {
             if back.is_far_side() {
                 for turned in [[a, c, b], [a, d, c]] {
                     let own = turned.map(|n| mesh.corners[(from + n) as usize].on);
-                    let face = turned.map(|n| from + count + n);
+                    let mut face = turned.map(|n| from + count + n);
+                    if back == Back::Wound {
+                        let corners = face.map(|n| mesh.corners[n as usize]);
+                        let down = [0, 1, 2].map(|n| corners[n].on[1] - own[n][1]);
+                        let shown = self.wound(mine, own, down, through);
+                        let next = mesh.corners.len() as u32;
+                        for (corner, on) in corners.into_iter().zip(shown) {
+                            mesh.corners.push(Corner { on, ..corner });
+                        }
+                        face = [next, next + 1, next + 2];
+                    }
                     let shown = face.map(|n| mesh.corners[n as usize].on);
                     // One that goes past the outline would have a hole, so it has
                     // the front's own pixels.
@@ -1003,7 +1028,7 @@ impl Picture<'_> {
                     // The camera looks almost along a side that goes down from the
                     // north edge, so a back with a picture of its own has all of it.
                     let north = match kind {
-                        Back::Standing | Back::Round => (-dx / long).max(0.0),
+                        Back::Standing | Back::Round | Back::Wound => (-dx / long).max(0.0),
                         Back::None | Back::Inside | Back::Same => 0.0,
                     };
                     let middle = (front + back) / 2.0;
@@ -1693,6 +1718,23 @@ fn laid(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32, plain: b
             let through = walls(&closed, &closed.depths(), height);
             picture.wrap(&mut mesh, &mask, Back::Standing, CELLS, &through);
         }
+        Form::Rubble => {
+            let rubble = Rubble::of(&mask);
+            let through = |on: [f32; 2]| rubble.through(on);
+            picture.wrap(&mut mesh, &mask, Back::Wound, FINE_CELLS, &through);
+        }
+        Form::Statue => {
+            let make = |upright: f32| {
+                let mut mesh = Mesh::default();
+                let figure = Figure::of(&mask, anchor[1], upright);
+                let through = |on: [f32; 2]| figure.through(on);
+                picture.wrap(&mut mesh, &mask, Back::Wound, FINE_CELLS, &through);
+                mesh
+            };
+            let choices = STATUE_LEANS.map(|n| f32::from(n) / 20.0);
+            let usual = (STATUE, SOLID_ALIKE);
+            mesh = make(fitted(&picture, shadow, choices, usual, &make));
+        }
         Form::Tubes => {
             let depths = mask.depths();
             picture.wrap(&mut mesh, &mask, Back::Same, CELLS, &|[x, y]| {
@@ -1915,7 +1957,9 @@ mod tests {
         }
     }
 
-    const FORMS: [Form; 21] = [
+    const FORMS: [Form; 23] = [
+        Form::Rubble,
+        Form::Statue,
         Form::Rocks,
         Form::Slim,
         Form::Rooted,
@@ -2198,6 +2242,51 @@ mod tests {
         });
         let made = tall(&mesh(Form::Block, &picture, Some(&shadow), 300.0));
         assert!((made - 100.0).abs() < 10.0, "{made}");
+    }
+
+    #[test]
+    fn the_blocks_of_a_ruin_lie_on_the_ground() {
+        // One right behind the other.
+        let ruin = frame((40, 60), (20, 30), |x, y| {
+            (x - 20.0).abs() < 8.0 && ((y - 12.0).abs() < 8.0 || (y - 45.0).abs() < 8.0)
+        });
+        let made = mesh(Form::Rubble, &ruin, None, 15.0);
+        let blocks = [true, false].map(|north| {
+            let own = made.corners.iter().filter(|c| (c.on[1] < 28.0) == north);
+            own.map(|c| c.at[1])
+                .fold((f32::MAX, 0.0f32), |(low, high), at| {
+                    (low.min(at), high.max(at))
+                })
+        });
+        for (low, high) in blocks {
+            assert!(low < 0.5 && (6.0..12.0).contains(&high), "{low} {high}");
+        }
+        assert!((blocks[0].1 - blocks[1].1).abs() < 1.0, "{blocks:?}");
+    }
+
+    #[test]
+    fn a_statue_is_as_deep_as_it_is_wide_and_its_legs_are_thinner() {
+        // A body 60 wide on two legs 14 wide.
+        let statue = frame((80, 100), (40, 96), |x, y| {
+            let body = (x - 40.0).abs() < 30.0 && y < 50.0;
+            let leg = ((x - 40.0).abs() - 18.0).abs() < 7.0 && y < 96.0;
+            body || leg
+        });
+        let made = mesh(Form::Statue, &statue, None, 240.0);
+        let deep = |low: f32, high: f32| {
+            let at = made
+                .corners
+                .iter()
+                .filter(|c| (low..high).contains(&c.at[1]));
+            let at = at.map(|c| c.at[2]);
+            at.clone().fold(f32::MIN, f32::max) - at.fold(f32::MAX, f32::min)
+        };
+        let (body, legs) = (deep(110.0, 140.0), deep(20.0, 60.0));
+        assert!(
+            body > 30.0 && legs > 7.0 && legs * 1.5 < body,
+            "{body} {legs}"
+        );
+        assert!((150.0..195.0).contains(&tall(&made)), "{}", tall(&made));
     }
 
     #[test]
