@@ -290,15 +290,35 @@ pub(crate) fn write_flat_png(
 
 /// Write a PNG a row at a time, each filled by `fill`, because a whole map's
 /// ground picture may not fit in memory.
+///
+/// It is written beside `path` and takes its place when it is whole. A link at `path` is
+/// replaced and never followed, because a project can come from a stranger.
 pub(crate) fn write_png(
     path: &Path,
+    size: (u32, u32),
+    colour: png::ColorType,
+    depth: png::BitDepth,
+    fill: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
+) -> Result<(), String> {
+    let fail = |e: std::io::Error| format!("could not write {}: {e}", path.display());
+    let (partial, file) = coilbox_portable::new_beside(path).map_err(fail)?;
+    encode_png(path, file, size, colour, depth, fill)
+        .and_then(|()| std::fs::rename(&partial, path).map_err(fail))
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&partial);
+        })
+}
+
+/// The part of [`write_png`] that fills `file`. An error names `path`.
+fn encode_png(
+    path: &Path,
+    file: std::fs::File,
     (width, height): (u32, u32),
     colour: png::ColorType,
     depth: png::BitDepth,
     mut fill: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
 ) -> Result<(), String> {
     let fail = |e: &dyn std::fmt::Display| format!("could not write {}: {e}", path.display());
-    let file = std::fs::File::create(path).map_err(|e| fail(&e))?;
     // Kept here and flushed below: dropping it would lose a full disk's error.
     let mut out = std::io::BufWriter::new(file);
     let mut encoder = png::Encoder::new(&mut out, width, height);

@@ -694,8 +694,11 @@ export default function CompilePage() {
       ventMark?.picture,
       ...new Set(ventMark?.marks.map((m) => `${docFolder}/${m.picture}`)),
       ...new Set(
-        tiles?.tiles.map(
-          ({ set }) => `${docFolder}/.tiles/${set}/tileset.json`,
+        // The names that coilbox gives the pictures of a project's own copy.
+        tiles?.tiles.flatMap(({ set, tile }) =>
+          ["tileset.json", `${tile}.png`, `${tile}.height.png`].map(
+            (file) => `${docFolder}/.tiles/${set}/${file}`,
+          ),
         ),
       ),
     ].filter((p): p is string => !!p);

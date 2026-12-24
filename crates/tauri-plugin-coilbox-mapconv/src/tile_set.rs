@@ -413,13 +413,13 @@ impl OwnSet {
     ///
     /// # Errors
     ///
-    /// Fails where the picture is damaged. The rows before that have been given to
-    /// `each`.
+    /// Fails where the picture is damaged, or as soon as `each` does. The rows before
+    /// that have been given to `each`.
     pub fn rows(
         &self,
         tile: &Tile,
         part: Part,
-        mut each: impl FnMut(usize, &[u8]),
+        mut each: impl FnMut(usize, &[u8]) -> Result<(), String>,
     ) -> Result<(), String> {
         let path = tile.path(part);
         let fail = |e: &dyn Display| format!("{path} could not be read: {e}");
@@ -430,7 +430,7 @@ impl OwnSet {
         tile.check_header(part, reader.info())?;
         for y in 0..reader.info().height as usize {
             match reader.next_row().map_err(|e| fail(&e))? {
-                Some(row) => each(y, row.data()),
+                Some(row) => each(y, row.data())?,
                 None => return Err(fail(&"it ends too soon")),
             }
         }
@@ -1655,6 +1655,48 @@ mod tests {
         install(&folder, &sets, true).unwrap();
         assert_eq!(read(&sets.join("demo")).unwrap(), set);
         assert_eq!(fs::read_dir(&sets).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_set_is_removed_by_its_id_alone() {
+        let (folder, _) = demo();
+        let sets = temp_dir("tile-remove");
+        install(&folder, &sets, false).unwrap();
+        fs::create_dir(sets.join(".demo.old")).unwrap();
+        for id in ["..", "", "a/b", ".demo.old"] {
+            assert!(remove(&sets, id).unwrap_err().contains("is not the id"));
+        }
+        assert!(is_installed(&sets, "demo"));
+        remove(&sets, "demo").unwrap();
+        assert!(!is_installed(&sets, "demo"));
+        remove(&sets, "demo").unwrap();
+    }
+
+    #[test]
+    fn a_projects_tiles_are_listed_with_what_is_wrong() {
+        let (folder, set) = demo();
+        let project = temp_dir("tile-own");
+        assert!(list_own(&project).unwrap().is_empty());
+        for tile in &set.tiles {
+            copy_to_project(&folder, &tile.id, &project).unwrap();
+        }
+        let bad = &set.tiles[0];
+        let own = project.join(PROJECT_FOLDER).join("demo");
+        fs::remove_file(own.join(file_names(&bad.id).1)).unwrap();
+        fs::create_dir(project.join(PROJECT_FOLDER).join("empty")).unwrap();
+
+        let listed = list_own(&project).unwrap();
+        assert_eq!(listed.len(), 2);
+        assert_eq!(
+            (listed[0].0.as_str(), listed[1].0.as_str()),
+            ("demo", "empty")
+        );
+        assert!(listed[1].1.is_err());
+        let own = listed[0].1.as_ref().unwrap();
+        assert_eq!(own.set.tiles.len(), set.tiles.len() - 1);
+        let damaged = &own.damaged[&bad.id];
+        assert_eq!(damaged.size, Some((bad.size_x, bad.size_z)));
+        assert!(damaged.why.contains(".png"), "{}", damaged.why);
     }
 
     #[test]

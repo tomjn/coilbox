@@ -362,6 +362,25 @@ fn replace_with(
     path: &Path,
     write: impl FnOnce(&mut std::fs::File) -> std::io::Result<()>,
 ) -> std::io::Result<()> {
+    let (partial, mut file) = new_beside(path)?;
+    write(&mut file)
+        .and_then(|()| file.sync_all())
+        .and_then(|()| {
+            // Windows does not rename an open file.
+            drop(file);
+            std::fs::rename(&partial, path)
+        })
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&partial);
+        })
+}
+
+/// Make a new empty file beside `path`, to be written and then renamed over it.
+///
+/// A folder can come from a stranger, with a link where a file is about to be written.
+/// Nothing that is there already is opened, so a link is never followed, and the rename
+/// replaces a link at `path` rather than the file it leads to.
+pub fn new_beside(path: &Path) -> std::io::Result<(PathBuf, std::fs::File)> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let name = path.file_name().ok_or_else(|| {
         std::io::Error::new(
@@ -369,23 +388,23 @@ fn replace_with(
             "the path has no file name",
         )
     })?;
-    let mut partial_name = OsString::from(".");
-    partial_name.push(name);
-    partial_name.push(format!(
-        ".{}.{}.tmp",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ));
-    let partial = path.with_file_name(partial_name);
-    std::fs::File::create(&partial)
-        .and_then(|mut file| {
-            write(&mut file)?;
-            file.sync_all()
-        })
-        .and_then(|()| std::fs::rename(&partial, path))
-        .inspect_err(|_| {
-            let _ = std::fs::remove_file(&partial);
-        })
+    loop {
+        let mut partial_name = OsString::from(".");
+        partial_name.push(name);
+        partial_name.push(format!(
+            ".{}.{}.tmp",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let partial = path.with_file_name(partial_name);
+        match std::fs::File::create_new(&partial) {
+            Ok(file) => return Ok((partial, file)),
+            // Left by a run that had this process id, or put there. The next number is
+            // tried.
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e),
+        }
+    }
 }
 
 /// Guess a MIME type from a file extension, covering the media a distribution can

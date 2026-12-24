@@ -102,7 +102,13 @@ fn placed(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> Placed {
 }
 
 fn run(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> CompileOpts {
-    apply(opts(), Some(&placed(folder, tiles)), folder).unwrap()
+    apply(
+        opts(),
+        Some(&placed(folder, tiles)),
+        folder,
+        &Cancel::default(),
+    )
+    .unwrap()
 }
 
 /// The two files that a compile with some options reads.
@@ -213,7 +219,7 @@ fn clamping_moves_the_authors_ground_and_no_tile() {
     let mut given = opts();
     given.noclamp = false;
     let tiles = placed(&folder, &[("flat", 0, 0, 0.0)]);
-    let out = apply(given, Some(&tiles), &folder).unwrap();
+    let out = apply(given, Some(&tiles), &folder, &Cancel::default()).unwrap();
     assert!(out.noclamp);
     let written = Written::of(&out);
     written.near(128, 60, 100.0);
@@ -456,7 +462,7 @@ fn a_mark_is_stamped_on_the_tile() {
         "vents": [{ "x": 64, "z": 64 }],
     });
     made.vent_mark = Some(serde_json::from_value::<vent_mark::Stamp>(stamp).unwrap());
-    let out = prepare(opts(), made, &folder).unwrap();
+    let out = prepare(opts(), made, &folder, &Cancel::default()).unwrap();
     let texture = image::open(&out.maintexture).unwrap().into_rgb8();
     assert_eq!(texture.get_pixel(64, 64).0, [1, 2, 3]);
     assert_eq!(texture.get_pixel(20, 64)[0], 202);
@@ -471,9 +477,21 @@ fn the_authors_mips_are_used_only_without_tiles() {
         .unwrap();
     let mut given = opts();
     given.mip1 = Some("mip1.png".to_string());
-    let without = prepare(given.clone(), made(&folder, &[]), &folder).unwrap();
+    let without = prepare(
+        given.clone(),
+        made(&folder, &[]),
+        &folder,
+        &Cancel::default(),
+    )
+    .unwrap();
     assert_eq!(without.mip1.as_deref(), Some("mip1.png"));
-    let with = prepare(given, made(&folder, &[("flat", 0, 0, 0.0)]), &folder).unwrap();
+    let with = prepare(
+        given,
+        made(&folder, &[("flat", 0, 0, 0.0)]),
+        &folder,
+        &Cancel::default(),
+    )
+    .unwrap();
     assert_eq!((with.mip1, with.mip2, with.mip3), (None, None, None));
 }
 
@@ -488,7 +506,7 @@ fn a_project_with_no_tiles_compiles_its_own_files() {
             tiles,
             ..made(&folder, &[])
         };
-        let out = prepare(opts(), made, &folder).unwrap();
+        let out = prepare(opts(), made, &folder, &Cancel::default()).unwrap();
         assert_eq!(format!("{out:?}"), format!("{want:?}"));
         assert!(!folder.join(HEIGHT_FILE).exists());
     }
@@ -504,7 +522,7 @@ fn a_raw_heightmap_goes_under_the_tiles() {
     let mut given = opts();
     given.heightmap = Some("heights.raw".to_string());
     let made = made(&folder, &[("flat", 0, 0, 0.0)]);
-    let written = Written::of(&prepare(given, made, &folder).unwrap());
+    let written = Written::of(&prepare(given, made, &folder, &Cancel::default()).unwrap());
     written.near(3, 3, 20.0);
     assert_eq!(written.words.get_pixel(90, 40)[0], words(90, 40));
 }
@@ -515,7 +533,7 @@ fn a_lobby_picture_does_not_replace_the_authors_heightmap() {
     let mut given = opts();
     given.out_suffix = "heightmap".to_string();
     let made = made(&folder, &[("flat", 0, 0, 0.0)]);
-    let error = prepare(given, made, &folder).unwrap_err();
+    let error = prepare(given, made, &folder, &Cancel::default()).unwrap_err();
     assert!(
         error.contains("heightmap.png is one of your source files"),
         "{error}"
@@ -530,7 +548,7 @@ fn refused(why: &[&str], change: impl FnOnce(&Path, &mut CompileOpts, &mut Place
     let mut placed = placed(&folder, &[("flat", 512, 0, 0.0), ("hill", 0, 0, 0.0)]);
     let mut given = opts();
     change(&folder, &mut given, &mut placed);
-    let error = apply(given, Some(&placed), &folder).unwrap_err();
+    let error = apply(given, Some(&placed), &folder, &Cancel::default()).unwrap_err();
     for part in why {
         assert!(error.contains(part), "{part:?} is not in {error:?}");
     }
@@ -601,7 +619,7 @@ fn a_placement_that_cannot_be_is_refused_by_name() {
     let folder = project();
     let mut far = placed(&folder, &[("hill", 0, 0, 0.0)]);
     (far.tiles[0].x, far.tiles[0].z) = (128.0 * 1e30, -128.0 * 1e30);
-    apply(opts(), Some(&far), &folder).unwrap();
+    apply(opts(), Some(&far), &folder, &Cancel::default()).unwrap();
 }
 
 #[test]
@@ -640,7 +658,7 @@ fn a_file_written_here_is_not_taken_for_the_authors_own() {
             given.maintexture = name.to_string();
         }
         let tiles = placed(&folder, &[("hill", 0, 0, 0.0)]);
-        let error = apply(given, Some(&tiles), &folder).unwrap_err();
+        let error = apply(given, Some(&tiles), &folder, &Cancel::default()).unwrap_err();
         assert!(error.contains(name), "{error}");
         assert_eq!(fs::read(folder.join(name)).unwrap(), was);
     }
@@ -687,7 +705,13 @@ fn the_files_are_written_again_only_when_something_changed() {
     changed("another range", &|| {
         let mut given = opts();
         given.maxh = Some(120.0);
-        apply(given, Some(&placed(&folder, &tiles)), &folder).unwrap();
+        apply(
+            given,
+            Some(&placed(&folder, &tiles)),
+            &folder,
+            &Cancel::default(),
+        )
+        .unwrap();
     });
     changed("a new heightmap", &|| {
         Words::new(SAMPLES, SAMPLES)
@@ -699,4 +723,72 @@ fn the_files_are_written_again_only_when_something_changed() {
     fs::write(&path, "x").unwrap();
     let written = Written::of(&run(&folder, &tiles));
     written.near(20, 20, 10.1 + 20.0 / 32.0 * 40.0);
+}
+
+/// A project can come from a stranger, who can put a link where a file will be written.
+#[cfg(unix)]
+#[test]
+fn a_link_where_a_file_is_written_is_replaced_and_not_followed() {
+    let folder = project();
+    let theirs = temp_dir("tile-ground-link").join("theirs.txt");
+    let names = [
+        "coilbox-tiles-ground.partial",
+        "coilbox-tiles-height.partial",
+        GROUND_FILE,
+        HEIGHT_FILE,
+        RECORD_FILE,
+    ];
+    fs::write(&theirs, "not yours").unwrap();
+    for name in names {
+        std::os::unix::fs::symlink(&theirs, folder.join(name)).unwrap();
+    }
+    let written = Written::of(&run(&folder, &[("flat", 0, 0, 0.0)]));
+    written.near(3, 3, 20.0);
+    assert_eq!(fs::read_to_string(&theirs).unwrap(), "not yours");
+    for name in [GROUND_FILE, HEIGHT_FILE, RECORD_FILE] {
+        let found = fs::symlink_metadata(folder.join(name)).unwrap();
+        assert!(found.is_file(), "{name} is still a link");
+    }
+}
+
+#[test]
+fn a_cancelled_compile_stops_while_the_tiles_are_drawn() {
+    let folder = project();
+    let cancel = Cancel::default();
+    cancel.0.store(true, std::sync::atomic::Ordering::SeqCst);
+    let tiles = placed(&folder, &[("flat", 0, 0, 0.0)]);
+    let error = apply(opts(), Some(&tiles), &folder, &cancel).unwrap_err();
+    assert_eq!(error, "run was cancelled");
+    let made = made(&folder, &[("flat", 0, 0, 0.0)]);
+    let error = prepare(opts(), made, &folder, &cancel).unwrap_err();
+    assert_eq!(error, "run was cancelled");
+    for name in [GROUND_FILE, HEIGHT_FILE, RECORD_FILE] {
+        assert!(!folder.join(name).exists(), "{name} was written");
+    }
+}
+
+#[test]
+fn the_heights_written_alone_are_those_that_compile_writes() {
+    let folder = project();
+    let tiles = placed(
+        &folder,
+        &[("hill", 128, 0, 80.0), ("flat", -128, 256, -30.0)],
+    );
+    let alone = || {
+        let source = folder.join("heightmap.png");
+        write_heights(&tiles, &source, (SIDE, SIDE), (0.0, 100.0), true).unwrap()
+    };
+    let (path, range) = alone();
+    let first = fs::read(&path).unwrap();
+    let compile = || apply(opts(), Some(&tiles), &folder, &Cancel::default()).unwrap();
+    let out = compile();
+    assert_eq!(fs::read(&path).unwrap(), first);
+    assert_eq!((out.minh, out.maxh), (Some(range.0), Some(range.1)));
+
+    // The view saves the same heights again, and the ground is not drawn again for it.
+    let stamp = |name: &str| crate::file_stamp(folder.join(name)).unwrap();
+    let before = [GROUND_FILE, HEIGHT_FILE].map(stamp);
+    alone();
+    compile();
+    assert_eq!([GROUND_FILE, HEIGHT_FILE].map(stamp), before);
 }

@@ -73,6 +73,7 @@ pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View
             // PNG holds a sample high byte first.
             let samples = row.as_chunks::<2>().0.iter();
             words.extend(samples.flat_map(|&[high, low]| [low, high]));
+            Ok(())
         })?;
         save(&view.heights, &words)?;
     }
@@ -104,6 +105,7 @@ fn small_picture(set: &OwnSet, tile: &Tile, step: u32) -> Result<Vec<u8>, String
                 *sum = [0; 3];
             }
         }
+        Ok(())
     })?;
     let picture = image::RgbImage::from_raw(width, height, pixels)
         .ok_or_else(|| "its picture ends too soon.".to_string())?;
@@ -112,4 +114,73 @@ fn small_picture(set: &OwnSet, tile: &Tile, step: u32) -> Result<Vec<u8>, String
         .write_to(&mut png, image::ImageFormat::Png)
         .map_err(|e| format!("Could not encode the small picture: {e}"))?;
     Ok(png.into_inner())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_dir::temp_dir;
+    use crate::tile_set::{self, TileSet};
+    use serde_json::json;
+
+    /// A set in a folder with one tile of 256 by 128 elmos, whose picture is 100 on the
+    /// even columns and 201 on the others.
+    fn demo() -> OwnSet {
+        let folder = temp_dir("tile-view");
+        let tile: Tile = serde_json::from_value(json!({
+            "id": "hill", "name": "Hill", "world": "Demo", "sizeX": 256, "sizeZ": 128,
+            "heights": "", "picture": "", "baseHeight": 0, "lowest": 0, "highest": 9,
+        }))
+        .unwrap();
+        let heights: Vec<u16> = (0..33 * 17).collect();
+        let mut set = TileSet::new("demo", "Demo");
+        tile_set::add_tile(&folder, &mut set, tile, &heights, |_, row| {
+            for (x, pixel) in row.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+                *pixel = [if x % 2 == 0 { 100 } else { 201 }; 3];
+            }
+            Ok(())
+        })
+        .unwrap();
+        tile_set::read_tile(folder, "hill").unwrap()
+    }
+
+    #[test]
+    fn a_view_has_the_average_colours_and_every_height() {
+        let set = demo();
+        let cache = temp_dir("tile-view-cache");
+        let tile = set.tile("hill").unwrap();
+        let view = view(&set, tile, 8, &cache).unwrap();
+        assert_eq!((view.columns, view.rows), (33, 17));
+        let picture = image::open(cache.join(&view.picture)).unwrap().into_rgb8();
+        assert_eq!(picture.dimensions(), (32, 16));
+        assert!(picture.pixels().all(|pixel| pixel.0 == [151; 3]));
+        let bytes = fs::read(cache.join(&view.heights)).unwrap();
+        let words: Vec<u16> = bytes
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&pair| u16::from_le_bytes(pair))
+            .collect();
+        assert_eq!(words, (0..33 * 17).collect::<Vec<u16>>());
+    }
+
+    #[test]
+    fn a_picture_cut_short_is_an_error() {
+        let set = demo();
+        let path = set.folder.join("hill.png");
+        let bytes = fs::read(&path).unwrap();
+        fs::write(&path, &bytes[..bytes.len() / 2]).unwrap();
+        let cache = temp_dir("tile-view-cache");
+        let error = view(&set, set.tile("hill").unwrap(), 1, &cache).unwrap_err();
+        assert!(error.contains("hill.png could not be read"), "{error}");
+    }
+
+    #[test]
+    fn a_square_of_the_grid_is_whole_pixels_even_on_a_huge_tile() {
+        let mut tile = demo().set.tiles[0].clone();
+        assert_eq!(step(&tile, 5), 8);
+        assert_eq!(step(&tile, 4000), 128);
+        tile.size_x = 128 * 1024;
+        assert_eq!(step(&tile, 1), 64);
+    }
 }

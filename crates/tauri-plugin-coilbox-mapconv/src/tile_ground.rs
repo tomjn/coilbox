@@ -21,6 +21,7 @@ use crate::heightmap::{self, Words};
 use crate::project::write_png;
 use crate::sidecar::CompileOpts;
 use crate::tile_set::{self, OwnSet, Part, Tile, GRID};
+use crate::Cancel;
 
 /// The heightmap that Compile reads when there are tiles, in the project's folder.
 pub const HEIGHT_FILE: &str = "coilbox-tiles-height.png";
@@ -320,7 +321,7 @@ impl Ground {
         }
     }
 
-    fn write(&self, path: &Path) -> Result<(), String> {
+    fn write(&self, path: &Path, cancel: &Cancel) -> Result<(), String> {
         let colour = if self.channels == 4 {
             png::ColorType::Rgba
         } else {
@@ -328,14 +329,14 @@ impl Ground {
         };
         write_png(path, self.size, colour, png::BitDepth::Eight, |y, row| {
             row.copy_from_slice(&self.pixels[y as usize * row.len()..][..row.len()]);
-            Ok(())
+            cancel.check()
         })
     }
 }
 
 /// Whether the picture of `tile` can be from a game with a palette, whose speckle
 /// `fit_blocks` was made to keep. This reads all of it, so it finds any damage.
-fn has_palette(set: &OwnSet, tile: &Tile) -> Result<bool, String> {
+fn has_palette(set: &OwnSet, tile: &Tile, cancel: &Cancel) -> Result<bool, String> {
     // A bit for each colour there is.
     let mut seen = vec![0u64; 1 << 18];
     let mut count = 0;
@@ -346,14 +347,21 @@ fn has_palette(set: &OwnSet, tile: &Tile) -> Result<bool, String> {
             count += usize::from(*word & bit == 0);
             *word |= bit;
         }
+        cancel.check()
     })?;
     Ok(count <= PALETTE)
 }
 
 /// Draws the squares that show `tile` on the ground. The picture is read a row at a
 /// time and only what shows is kept, because a small file can claim to be huge.
-fn draw(ground: &mut Ground, set: &OwnSet, tile: &Tile, shown: &[Shown]) -> Result<(), String> {
-    let palette = has_palette(set, tile)?;
+fn draw(
+    ground: &mut Ground,
+    set: &OwnSet,
+    tile: &Tile,
+    shown: &[Shown],
+    cancel: &Cancel,
+) -> Result<(), String> {
+    let palette = has_palette(set, tile, cancel)?;
     let mut bands: BTreeMap<usize, Vec<&Shown>> = BTreeMap::new();
     for square in shown {
         bands.entry(square.on_tile.1).or_default().push(square);
@@ -362,9 +370,10 @@ fn draw(ground: &mut Ground, set: &OwnSet, tile: &Tile, shown: &[Shown]) -> Resu
     let mut columns: Vec<usize> = Vec::new();
     let mut art: Vec<u8> = Vec::new();
     set.rows(tile, Part::Picture, |y, row| {
+        cancel.check()?;
         let (band, line) = (y / SQUARE, y % SQUARE);
         let Some(shown) = bands.get(&band) else {
-            return;
+            return Ok(());
         };
         if line == 0 {
             columns = shown.iter().map(|square| square.on_tile.0).collect();
@@ -390,6 +399,7 @@ fn draw(ground: &mut Ground, set: &OwnSet, tile: &Tile, shown: &[Shown]) -> Resu
                 paint(ground, shown, art, palette);
             }
         }
+        Ok(())
     })
 }
 
@@ -505,11 +515,13 @@ fn stamp(path: &Path) -> Result<String, String> {
 /// # Errors
 ///
 /// Stops at a tile that is missing or damaged, and names it, because a map with land
-/// missing looks finished. The two files are then as they were.
+/// missing looks finished. Stops too when the run is cancelled. The two files are then as
+/// they were.
 pub fn apply(
     mut opts: CompileOpts,
     placed: Option<&Placed>,
     out_dir: &Path,
+    cancel: &Cancel,
 ) -> Result<CompileOpts, String> {
     let Some(placed) = placed.filter(|placed| !placed.tiles.is_empty()) else {
         return Ok(opts);
@@ -569,7 +581,9 @@ pub fn apply(
     let range = if let Some(last) = last.filter(same) {
         last.range
     } else {
-        let range = write(&found, &sources, range, opts.noclamp, &paths)?;
+        let range = write(&found, &sources, range, opts.noclamp, &paths, cancel)
+            // One raised inside a tile's picture has the tile's name in front of it.
+            .map_err(|e| cancel.check().err().unwrap_or(e))?;
         let record = Record {
             made_from,
             range,
@@ -619,7 +633,7 @@ pub fn write_heights(
     let sets = read_sets(folder, &placed.tiles)?;
     let found = find(&placed.tiles, &sets)?;
     let land = Land::new(&found, size)?;
-    let (words, range) = land.heights(&found, source, range, noclamp)?;
+    let (words, range) = land.heights(&found, source, range, noclamp, &Cancel::default())?;
     let partial = path.with_extension("partial");
     land.save_heights(&partial, &words)
         .and_then(|()| put_heights(&partial, &path))
@@ -634,7 +648,8 @@ pub fn write_heights(
 fn put_heights(partial: &Path, path: &Path) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("could not write {}: {e}", path.display());
     let written = std::fs::read(partial).map_err(fail)?;
-    if std::fs::read(path).is_ok_and(|there| there == written) {
+    let is_file = std::fs::symlink_metadata(path).is_ok_and(|found| found.is_file());
+    if is_file && std::fs::read(path).is_ok_and(|there| there == written) {
         return std::fs::remove_file(partial).map_err(fail);
     }
     std::fs::rename(partial, path).map_err(fail)
@@ -696,10 +711,11 @@ impl<'a> Land<'a> {
         source: &Path,
         range: (f64, f64),
         noclamp: bool,
+        cancel: &Cancel,
     ) -> Result<(Vec<u16>, (f64, f64)), String> {
         let source = heightmap::read(source, self.size)?;
         let words = compiled(&source, self.samples(), noclamp);
-        combine(&self.owners, found, &self.shown, words, range)
+        combine(&self.owners, found, &self.shown, words, range, cancel)
     }
 
     fn save_heights(&self, path: &Path, words: &[u16]) -> Result<(), String> {
@@ -716,11 +732,12 @@ fn write(
     range: (f64, f64),
     noclamp: bool,
     paths: &[PathBuf; 2],
+    cancel: &Cancel,
 ) -> Result<(f64, f64), String> {
     let size = heightmap::dimensions(picture)
         .map_err(|e| format!("could not read {}: {e}", picture.display()))?;
     let land = Land::new(found, size)?;
-    let (words, range) = land.heights(found, heightmap, range, noclamp)?;
+    let (words, range) = land.heights(found, heightmap, range, noclamp, cancel)?;
 
     let mut ground = Ground::new(
         crate::open_image(picture)
@@ -730,12 +747,12 @@ fn write(
         let Found {
             placed, set, tile, ..
         } = &found[shown[0].placed];
-        draw(&mut ground, set, tile, shown).map_err(|e| placed.fail(e))?;
+        draw(&mut ground, set, tile, shown, cancel).map_err(|e| placed.fail(e))?;
     }
 
     let partial = paths.each_ref().map(|path| path.with_extension("partial"));
     ground
-        .write(&partial[0])
+        .write(&partial[0], cancel)
         .and_then(|()| land.save_heights(&partial[1], &words))
         .and_then(|()| {
             std::fs::rename(&partial[0], &paths[0])
@@ -759,6 +776,7 @@ fn combine(
     shown: &BTreeMap<(&str, &str), Vec<Shown>>,
     mut words: Vec<u16>,
     range: (f64, f64),
+    cancel: &Cancel,
 ) -> Result<(Vec<u16>, (f64, f64)), String> {
     let columns = owners.columns();
     let mut heights: Vec<f64> = words.iter().map(|&word| height_of(word, range)).collect();
@@ -773,6 +791,7 @@ fn combine(
         set.rows(tile, Part::Heights, |_, row| {
             let row = row.as_chunks::<2>().0;
             art.extend(row.iter().map(|&word| u16::from_be_bytes(word)));
+            cancel.check()
         })
         .map_err(|e| placed.fail(e))?;
         for square in shown {
