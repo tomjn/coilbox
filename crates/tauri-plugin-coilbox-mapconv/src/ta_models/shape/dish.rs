@@ -266,6 +266,7 @@ mod tests {
             let picture = Picture {
                 mask: &mask,
                 anchor,
+                plain: false,
             };
             let mut mesh = Mesh::default();
             dish.mesh(&picture, &mut mesh);
