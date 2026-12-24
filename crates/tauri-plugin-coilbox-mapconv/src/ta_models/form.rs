@@ -69,13 +69,12 @@ impl Form {
     ///
     /// Beyond All Reason draws the cards as it draws its own trees, which sway and
     /// each have their own size and tint. A row of barriers or rails would come
-    /// apart.
+    /// apart, and low plants would turn pink or yellow.
     pub fn is_cards(self) -> bool {
         match self {
             Self::Tree
             | Self::Balloon
             | Self::Strands
-            | Self::Hug
             | Self::Slim
             | Self::Rooted
             | Self::Leafy
@@ -85,7 +84,9 @@ impl Form {
             | Self::Tower
             | Self::Stalagmite
             | Self::Block
+            | Self::Hug
             | Self::Vehicle
+            | Self::Barrier
             | Self::Walls
             | Self::Tubes
             | Self::Rails

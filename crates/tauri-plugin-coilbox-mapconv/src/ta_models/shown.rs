@@ -42,11 +42,12 @@ struct Sheets {
 }
 
 impl Form {
-    /// Whether it is a solid that nothing in TA's worlds has standing up.
+    /// Whether it lies on the ground in all of TA's worlds. A boulder can be a thin
+    /// stone on its edge.
     fn is_low(self) -> bool {
         matches!(
             self,
-            Self::Boulders | Self::Vehicle | Self::Barrier | Self::Walls | Self::Tubes | Self::Hug
+            Self::Vehicle | Self::Barrier | Self::Walls | Self::Tubes | Self::Hug
         )
     }
 }
