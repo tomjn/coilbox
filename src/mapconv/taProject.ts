@@ -212,6 +212,9 @@ function sky({ kingdoms, planet, space, water }: TaImported): Sky {
   return space ? SKIES.lunar : SKIES["green planet"];
 }
 
+/** Whether the map's lava is the white cloud of Slate's maps, such as Temblor's. */
+const isCloud = ({ planet }: TaImported) => planet?.toLowerCase() === "slate";
+
 const hex = (colour: number[]) =>
   `#${colour.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
 
@@ -353,20 +356,21 @@ export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
     info.extractorRadius = EXTRACTOR_RADIUS;
     info.maxMetal = made.metalmap === null ? SPOT_MAX_METAL : GROUND_MAX_METAL;
   }
-  // Type 1 of the type map is ground nothing can cross: TA's space, or TA:K's
-  // cliffs.
-  if (made.typemap !== null) {
-    info.terrainRows = [
-      {
-        ...emptyTerrainRow,
-        index: "1",
-        name: made.kingdoms ? "Impassable" : "Void",
-        tank: "0",
-        kbot: "0",
-        hover: "0",
-        ship: "0",
-      },
-    ];
-  }
+  // The types of the type map that only aircraft can cross: 1 is TA's space, or
+  // TA:K's cliffs, and 2 is lava.
+  const uncrossable: MapinfoDraft["terrainRows"] = [];
+  const add = (index: string, name: string) =>
+    uncrossable.push({
+      ...emptyTerrainRow,
+      index,
+      name,
+      tank: "0",
+      kbot: "0",
+      hover: "0",
+      ship: "0",
+    });
+  if (made.void) add("1", made.kingdoms ? "Impassable" : "Void");
+  if (made.water?.lava) add("2", isCloud(made) ? "Cloud" : "Lava");
+  if (uncrossable.length > 0) info.terrainRows = uncrossable;
   return info;
 }

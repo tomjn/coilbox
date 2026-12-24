@@ -804,8 +804,11 @@ export interface TaImported {
   maxWind: number | null;
   /** The metal map of ground that has metal all over, instead of spots. */
   metalmap: string | null;
-  /** The terrain type map, with type 1 over the void, where there is any. */
+  /** The terrain type map, with type 1 over the void and type 2 over lava,
+   *  where there is either. */
   typemap: string | null;
+  /** Whether the map has void. */
+  void: boolean;
   /**
    * The engine's water over the sea, which the art on its floor is painted for.
    * `colour` is the average of the art and `tint` what the surface adds, both

@@ -39,6 +39,7 @@ const bare: TaImported = {
   maxWind: null,
   metalmap: null,
   typemap: null,
+  void: false,
   water: null,
   dropped: 0,
 };
@@ -297,6 +298,7 @@ describe("taMapinfo", () => {
       minWind: 2.5,
       maxWind: 17.5,
       typemap: "/maps/Made/typemap.png",
+      void: true,
     });
     const form = toMapinfoForm({ ...defaultMapinfoDraft, ...info });
     expect(form).toMatchObject({
@@ -311,6 +313,28 @@ describe("taMapinfo", () => {
         { index: 1, name: "Void", tank: 0, kbot: 0, hover: 0, ship: 0 },
       ],
     });
+  });
+
+  it("lets only aircraft over lava, and anything into acid", () => {
+    const types = (over: Partial<TaImported>) =>
+      toMapinfoForm({
+        ...defaultMapinfoDraft,
+        ...taMapinfo({ ...bare, ...over }),
+      }).terrainTypes;
+    const none = { tank: 0, kbot: 0, hover: 0, ship: 0 };
+    const typemap = "/maps/Made/typemap.png";
+    const lava = { ...sea, lava: true, damage: 100 };
+    expect(types({ typemap, water: lava })).toMatchObject([
+      { index: 2, name: "Lava", ...none },
+    ]);
+    expect(types({ typemap, planet: "Slate", water: lava })).toMatchObject([
+      { index: 2, name: "Cloud", ...none },
+    ]);
+    expect(types({ typemap, void: true, water: lava })).toMatchObject([
+      { index: 1, name: "Void", ...none },
+      { index: 2, name: "Lava", ...none },
+    ]);
+    expect(types({ water: { ...sea, damage: 6 } })).toBeUndefined();
   });
 
   it("gives metal ground a lower maxMetal", () => {

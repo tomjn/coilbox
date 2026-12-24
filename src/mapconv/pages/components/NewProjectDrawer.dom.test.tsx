@@ -129,6 +129,7 @@ const imported = vi.fn(async (_args: unknown) => ({
   maxWind: null,
   metalmap: null,
   typemap: null as string | null,
+  void: false,
   water: null,
   dropped: 0,
 }));
@@ -642,6 +643,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     metalmap: null,
     typemap: "/maps/Coast/typemap.png",
     water: null,
+    void: false,
     dropped: 2,
   };
   async function make(choose?: () => Promise<void>) {
