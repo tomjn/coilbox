@@ -144,6 +144,9 @@ fn art_moves_with_ground_that_is_lifted() {
         }
     }
     assert_eq!(ground.height_at(5.0, 200.0), 60.0);
+    // What stood on it moves by half of that. On the slope it goes up it.
+    let moved = [30, 128, 133, 200].map(|z| ground.moved_south(5, z));
+    assert_eq!(moved, [0.0, 0.0, 10.0, 10.0]);
 }
 
 #[test]

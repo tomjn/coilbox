@@ -801,6 +801,9 @@ export interface TaImported {
   /** The mark each of the `models` asked for leaves on the ground, where TA
    *  paints it there. The project has no feature of that name. */
   painted: Record<string, TaMark>;
+  /** The places in {@link TaScenery} on ground the import raised, and how much
+   *  further south the thing there goes. */
+  moved: { x: number; z: number; by: number }[];
   /** The `models` asked for that could not be made. */
   unreadModels: string[];
   /** Null where the map's `.ota` does not say. */
