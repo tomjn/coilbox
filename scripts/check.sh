@@ -45,9 +45,10 @@ cargo_lane() {
   run_check cargo-clippy cargo clippy --all-targets -- -D warnings
   # Clippy compiles the #[cfg(test)] modules but never runs them, so without
   # this a Rust test can be wrong for as long as it still compiles. nextest is
-  # what CI runs. It skips doctests, so those get a run of their own.
+  # what CI runs. It skips doctests, so those get a run of their own, which
+  # compiles nothing while no doc comment holds one.
   run_check cargo-nextest cargo nextest run --workspace
-  run_check cargo-doctest cargo test --workspace --doc
+  run_check cargo-doctest bun scripts/doctests.mjs
 }
 
 # Fail when a translatable string was added, changed or removed without
