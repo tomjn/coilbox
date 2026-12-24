@@ -16,7 +16,7 @@ use std::fs;
 use std::io::{BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use coilbox_portable::{refuse_read_only, valid_id, write_replacing};
 use coilbox_unzip::{unpack, Limits, Package};
@@ -25,6 +25,7 @@ use serde_json::{Map, Value};
 use tauri::{AppHandle, Runtime};
 
 use crate::project::{check_picture_size, write_png};
+use crate::ta_marks::MAX_PIXELS;
 use crate::vent_mark;
 
 /// The file that makes a folder a tile set.
@@ -45,6 +46,13 @@ const MARKS_FOLDER: &str = "marks";
 
 /// Where a set is put together before it takes its place among the others.
 const STAGING_FOLDER: &str = ".staging";
+
+/// Taken by everything that changes a set, so that one change is not lost to another.
+/// [`install`] clears the staging folder, so there is one of those at a time too.
+fn one_at_a_time() -> MutexGuard<'static, ()> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    LOCK.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 const PACKAGE: Package = Package {
     noun: "tile set",
@@ -193,17 +201,20 @@ pub fn sets_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
 ///
 /// Says what is wrong with the set, naming the tile and the file.
 pub fn read(folder: &Path) -> Result<TileSet, String> {
-    let path = existing(folder, SET_FILE)?;
-    let text =
-        fs::read_to_string(path).map_err(|e| format!("{SET_FILE} could not be read: {e}"))?;
-    let set = parse(&text)?;
+    let set = parse(&json_text(folder)?)?;
     check(&set)?;
     check_pictures(folder, &set)?;
     Ok(set)
 }
 
+fn json_text(folder: &Path) -> Result<String, String> {
+    let path = existing(folder, SET_FILE)?;
+    fs::read_to_string(path).map_err(|e| format!("{SET_FILE} could not be read: {e}"))
+}
+
 /// Check `set` and its pictures in `folder`, and then replace `tileset.json`.
 pub fn write(folder: &Path, set: &TileSet) -> Result<(), String> {
+    let _guard = one_at_a_time();
     check(set)?;
     check_pictures(folder, set)?;
     write_json(folder, set)
@@ -215,8 +226,9 @@ pub fn write(folder: &Path, set: &TileSet) -> Result<(), String> {
 ///
 /// # Errors
 ///
-/// Fails when the id is taken, or when the tile is not valid or cannot be
-/// written. `set` and the set on disk are then as they were.
+/// Fails when the id is taken, when `set` is not the set on disk, or when the
+/// tile is not valid or cannot be written. `set` and the set on disk are then as
+/// they were.
 pub fn add_tile(
     folder: &Path,
     set: &mut TileSet,
@@ -235,18 +247,24 @@ pub fn add_tile(
     with_tile(set, tile, |set, tile| {
         fs::create_dir_all(folder)
             .map_err(|e| format!("Could not make the tile set's folder: {e}"))?;
+        // Written under other names first, because this is slow, and nothing else can
+        // change a set while the lock is held.
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let number = NEXT.fetch_add(1, Ordering::Relaxed);
+        let partial = [0, 1].map(|n| {
+            let name = format!(".{}.{number}.{n}.partial", std::process::id());
+            folder.join(name)
+        });
         let files = [folder.join(&tile.heights), folder.join(&tile.picture)];
-        let remove = || {
-            for file in &files {
+        let remove = |files: &[PathBuf]| {
+            for file in files {
                 let _ = fs::remove_file(file);
             }
         };
-        // Nothing names these files yet, so what is there is left over.
-        remove();
-        write_heights(&files[0], (columns, lines), heights)
+        write_heights(&partial[0], (columns, lines), heights)
             .and_then(|()| {
                 write_png(
-                    &files[1],
+                    &partial[1],
                     (tile.size_x, tile.size_z),
                     png::ColorType::Rgb,
                     png::BitDepth::Eight,
@@ -254,9 +272,39 @@ pub fn add_tile(
                 )
             })
             .map_err(|e| tile.fail(e))
-            .and_then(|()| write_json(folder, set))
-            .inspect_err(|_| remove())
+            .and_then(|()| {
+                let _guard = one_at_a_time();
+                check_unchanged(folder, set)?;
+                // The set does not name these files yet, so what is there is left over.
+                partial
+                    .iter()
+                    .zip(&files)
+                    .try_for_each(|(from, to)| fs::rename(from, to))
+                    .map_err(|e| tile.fail(e))
+                    .and_then(|()| write_json(folder, set))
+                    .inspect_err(|_| remove(&files))
+            })
+            .inspect_err(|_| remove(&partial))
     })
+}
+
+/// Refuse to add the last tile of `set` when the set in `folder` is not the rest
+/// of it. The caller would replace tiles it does not know of.
+fn check_unchanged(folder: &Path, set: &TileSet) -> Result<(), String> {
+    let mut before = set.clone();
+    before.tiles.pop();
+    let same = if folder.join(SET_FILE).exists() {
+        parse(&json_text(folder)?)? == before
+    } else {
+        before.tiles.is_empty()
+    };
+    if same {
+        return Ok(());
+    }
+    Err(format!(
+        "The tile set \"{}\" has changed since it was read, so nothing was added to it.",
+        set.name
+    ))
 }
 
 /// The base of a tile whose edges have these heights: the most common one above
@@ -293,10 +341,7 @@ pub enum Installed {
 ///
 /// Says what is wrong with the set. What was installed is then as it was.
 pub fn install(source: &Path, sets: &Path, replace: bool) -> Result<Installed, String> {
-    // The staging folder is cleared by each install, so there is one at a time.
-    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
-    let _guard = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
-
+    let _guard = one_at_a_time();
     let staging = sets.join(STAGING_FOLDER);
     let fail = |e: std::io::Error| format!("Could not prepare the tile sets folder: {e}");
     if staging.exists() {
@@ -331,16 +376,12 @@ fn stage(source: &Path, staging: &Path) -> Result<String, String> {
 /// Move the staged set to its place in `sets`.
 fn commit(staging: &Path, sets: &Path, id: String, replace: bool) -> Result<Installed, String> {
     let target = sets.join(&id);
-    // The old set waits here while the new one is moved in. One found here was
-    // left by a coilbox that stopped between the two moves.
+    // The old set waits here while the new one is moved in.
     let aside = sets.join(format!(".{id}.old"));
     let fail = |e: std::io::Error| format!("Could not replace the installed tile set: {e}");
+    put_back(sets, &id).map_err(fail)?;
     if aside.exists() {
-        if target.exists() {
-            fs::remove_dir_all(&aside).map_err(fail)?;
-        } else {
-            fs::rename(&aside, &target).map_err(fail)?;
-        }
+        fs::remove_dir_all(&aside).map_err(fail)?;
     }
     let exists = target.exists();
     if exists && !replace {
@@ -359,6 +400,16 @@ fn commit(staging: &Path, sets: &Path, id: String, replace: bool) -> Result<Inst
         let _ = fs::remove_dir_all(&aside);
     }
     Ok(Installed::Done(id))
+}
+
+/// Move the set `id` back to its place in `sets`, if an install that stopped
+/// between its two moves, or could not undo the first, left it aside.
+fn put_back(sets: &Path, id: &str) -> std::io::Result<()> {
+    let (aside, target) = (sets.join(format!(".{id}.old")), sets.join(id));
+    if aside.exists() && !target.exists() {
+        fs::rename(aside, target)?;
+    }
+    Ok(())
 }
 
 /// Write a zip of the set in `folder` to `dest`: the JSON, the pictures it names
@@ -443,10 +494,20 @@ pub struct Listed {
 }
 
 /// The sets in each of `folders`, by folder name. A folder that does not exist
-/// has none.
+/// has none. A set that a stopped [`install`] left aside is put back first.
 pub fn list(folders: &[(&'static str, &Path)]) -> Vec<Listed> {
     let mut out = Vec::new();
     for &(origin, dir) in folders {
+        for id in left_aside(dir) {
+            let _guard = one_at_a_time();
+            if let Err(e) = put_back(dir, &id) {
+                out.push(Listed {
+                    folder: dir.join(format!(".{id}.old")),
+                    origin,
+                    set: Err(format!("The tile set could not be put back: {e}")),
+                });
+            }
+        }
         let entries = match fs::read_dir(dir) {
             Ok(entries) => entries,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
@@ -475,12 +536,33 @@ pub fn list(folders: &[(&'static str, &Path)]) -> Vec<Listed> {
     out
 }
 
+/// The ids of the sets in `dir` that are aside and not in their place.
+fn left_aside(dir: &Path) -> Vec<String> {
+    let entries = fs::read_dir(dir).into_iter().flatten().flatten();
+    entries
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            let id = name.strip_prefix('.')?.strip_suffix(".old")?;
+            (valid_id(id) && !dir.join(id).exists()).then(|| id.to_string())
+        })
+        .collect()
+}
+
+/// What [`copy_to_project`] did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Copied {
+    /// The project's copy of the set, which [`read`] takes.
+    pub folder: PathBuf,
+    /// Whether the project already had another tile with this id, and kept it. The
+    /// set was made again since, or it is another set with the same id.
+    pub kept_other: bool,
+}
+
 /// Copy the tile called `id`, and the mark pictures it uses, from the set in
 /// `set_folder` into `project`. A tile the project has already is left as it is,
 /// so a set that is made again does not change the maps built from it.
-///
-/// Answers the folder of the project's copy of the set, which [`read`] takes.
-pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<PathBuf, String> {
+pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Copied, String> {
+    let _guard = one_at_a_time();
     refuse_read_only(&project.join(PROJECT_FOLDER))?;
     let source = read(set_folder)?;
     let mut tile = source
@@ -498,8 +580,12 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Pa
             ..source.clone()
         }
     };
-    if own.tile(id).is_some() {
-        return Ok(folder);
+    if let Some(kept) = own.tile(id) {
+        let same = same_tile((&folder, &own, kept), (set_folder, &source, &tile))?;
+        return Ok(Copied {
+            folder,
+            kept_other: !same,
+        });
     }
     own.version = own.version.max(source.version);
 
@@ -554,7 +640,39 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Pa
         }
         write_json(&folder, own)
     })?;
-    Ok(folder)
+    Ok(Copied {
+        folder,
+        kept_other: false,
+    })
+}
+
+/// Whether two tiles are the same but for the names of their pictures. Each comes
+/// with its set and the folder that is in.
+fn same_tile(a: (&Path, &TileSet, &Tile), b: (&Path, &TileSet, &Tile)) -> Result<bool, String> {
+    let split = |(_, set, tile): (&Path, &TileSet, &Tile)| {
+        let mut tile = tile.clone();
+        let mut paths = vec![
+            std::mem::take(&mut tile.heights),
+            std::mem::take(&mut tile.picture),
+        ];
+        for mark in tile.features.iter_mut().flat_map(|f| &mut f.marks) {
+            paths.push(set.mark_pictures[&std::mem::take(&mut mark.picture)].clone());
+        }
+        (tile, paths)
+    };
+    let ((one, ones), (other, others)) = (split(a), split(b));
+    if one != other {
+        return Ok(false);
+    }
+    let load = |folder: &Path, path: &str| {
+        fs::read(existing(folder, path)?).map_err(|e| format!("Could not read {path}: {e}"))
+    };
+    for (one, other) in ones.iter().zip(&others) {
+        if load(a.0, one)? != load(b.0, other)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// The folder called `name` in `parent`, made if it is missing. A project can
@@ -719,16 +837,18 @@ fn check(set: &TileSet) -> Result<(), String> {
     Ok(())
 }
 
+/// Whether `coilbox_unzip` takes a file or a folder with this name.
+fn is_plain(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('.')
+        && name != "__MACOSX"
+        && !name.contains(|c: char| c == '\\' || c == ':' || c.is_control())
+}
+
 /// Refuse a path that leaves the set's folder, or that a zip of the set would
 /// not carry. `coilbox_unzip` skips hidden files and every kind but these.
 fn check_path(path: &str) -> Result<(), String> {
-    let plain = |part: &str| {
-        !part.is_empty()
-            && !part.starts_with('.')
-            && part != "__MACOSX"
-            && !part.contains(|c: char| c == '\\' || c == ':' || c.is_control())
-    };
-    if !path.split('/').all(plain) {
+    if !path.split('/').all(is_plain) {
         return Err(format!("the path {path:?} must lead to a file in the set."));
     }
     if !path.to_ascii_lowercase().ends_with(".png") {
@@ -752,10 +872,17 @@ fn existing(folder: &Path, path: &str) -> Result<PathBuf, String> {
 /// to be a huge picture.
 fn check_pictures(folder: &Path, set: &TileSet) -> Result<(), String> {
     use png::{BitDepth, ColorType};
+    let mut pixels = 0;
     for (name, path) in &set.mark_pictures {
-        header(folder, path)
-            .and_then(|found| check_picture_size(found.0))
-            .map_err(|e| format!("Mark picture \"{name}\": {e}"))?;
+        let ((w, h), ..) =
+            header(folder, path).map_err(|e| format!("Mark picture \"{name}\": {e}"))?;
+        pixels += u64::from(w) * u64::from(h);
+        if pixels > MAX_PIXELS as u64 {
+            return Err(format!(
+                "Mark picture \"{name}\" makes the mark pictures too large. Together they can \
+                 have {MAX_PIXELS} pixels."
+            ));
+        }
     }
     for tile in &set.tiles {
         let grey = (tile.samples(), ColorType::Grayscale, BitDepth::Sixteen);
@@ -809,7 +936,7 @@ fn files(folder: &Path, set: &TileSet) -> Result<BTreeMap<String, PathBuf>, Stri
         // A link is not a file here, so it is left out.
         if entry.file_type().map_err(fail)?.is_file()
             && name.to_ascii_lowercase().ends_with(".txt")
-            && !name.starts_with('.')
+            && is_plain(&name)
         {
             out.insert(name, entry.path());
         }
@@ -1052,7 +1179,8 @@ mod tests {
 
         add(&folder, &mut set, tile("third", 128, 128)).unwrap();
         let project = temp_dir("tile-project");
-        let own = read(&copy_to_project(&folder, "coast", &project).unwrap()).unwrap();
+        let copied = copy_to_project(&folder, "coast", &project).unwrap();
+        let own = read(&copied.folder).unwrap();
         assert_eq!((own.version, &own.rest["settings"]), (2, &settings));
         assert_eq!(own.tiles[0].rest, set.tiles[1].rest);
     }
@@ -1272,20 +1400,32 @@ mod tests {
         let exists = Installed::Exists("demo".to_string());
         assert_eq!(install(&folder, &sets, false).unwrap(), exists);
         assert_eq!(contents(&sets), old);
+
+        fs::rename(sets.join("demo"), sets.join(".demo.old")).unwrap();
+        let found = list(&[("installed", &sets)]);
+        assert_eq!(found.len(), 1);
+        assert!(found[0].set.is_ok());
+        assert_eq!(contents(&sets), old);
     }
 
     #[test]
     fn a_projects_copy_of_a_tile_does_not_change() {
         let project = temp_dir("tile-project");
         let (folder, mut set) = demo();
-        let copy = copy_to_project(&folder, "coast", &project).unwrap();
-        assert_eq!(copy, project.join(".tiles/demo"));
-        let own = read(&copy).unwrap();
+        let copied = |kept_other| Copied {
+            folder: project.join(".tiles/demo"),
+            kept_other,
+        };
+        let copy = |id: &str| copy_to_project(&folder, id, &project);
+        assert_eq!(copy("coast").unwrap(), copied(false));
+        assert_eq!(copy("coast").unwrap(), copied(false));
+        let own_folder = project.join(".tiles/demo");
+        let own = read(&own_folder).unwrap();
         assert_eq!(own.tiles.len(), 1);
         assert_eq!(own.tiles[0], set.tiles[1]);
         for name in ["coast.png", "coast.height.png"] {
             let bytes = |dir: &Path| fs::read(dir.join(name)).unwrap();
-            assert_eq!(bytes(&copy), bytes(&folder));
+            assert_eq!(bytes(&own_folder), bytes(&folder));
         }
 
         // The set is made again with another tile and another mark picture.
@@ -1296,17 +1436,110 @@ mod tests {
             .save(folder.join("marks/vent.png"))
             .unwrap();
         write(&folder, &set).unwrap();
-        copy_to_project(&folder, "coast", &project).unwrap();
+        assert_eq!(copy("coast").unwrap(), copied(true));
         assert_eq!(contents(&project), before);
 
-        copy_to_project(&folder, "hill", &project).unwrap();
-        let own = read(&copy).unwrap();
+        assert_eq!(copy("hill").unwrap(), copied(false));
+        let own = read(&own_folder).unwrap();
         let size = |id: &str| {
             let mark = &own.tile(id).unwrap().features[0].marks[0].picture;
-            image::image_dimensions(copy.join(&own.mark_pictures[mark])).unwrap()
+            image::image_dimensions(own_folder.join(&own.mark_pictures[mark])).unwrap()
         };
         assert_eq!((size("coast"), size("hill")), ((4, 4), (8, 8)));
-        assert!(copy_to_project(&folder, "valley", &project).is_err());
+        assert!(copy("valley").is_err());
+    }
+
+    /// Another set with the same id, whose tile differs only in its picture.
+    #[test]
+    fn a_kept_tile_with_another_picture_is_told_apart() {
+        let project = temp_dir("tile-project");
+        let (folder, _) = demo();
+        copy_to_project(&folder, "coast", &project).unwrap();
+        for (name, other) in [
+            ("coast.png", image::DynamicImage::new_rgb8(256, 128)),
+            ("marks/vent.png", image::DynamicImage::new_rgba8(5, 5)),
+        ] {
+            let (folder, _) = demo();
+            other.save(folder.join(name)).unwrap();
+            let copied = copy_to_project(&folder, "coast", &project).unwrap();
+            assert!(copied.kept_other, "{name}");
+        }
+    }
+
+    #[test]
+    fn tiles_copied_at_once_are_all_kept() {
+        let project = temp_dir("tile-project");
+        let folder = temp_dir("tile-set");
+        let mut set = TileSet::new("demo", "Demo");
+        let ids: Vec<String> = (0..12).map(|n| format!("tile-{n}")).collect();
+        for id in &ids {
+            add(&folder, &mut set, tile(id, 128, 128)).unwrap();
+        }
+        std::thread::scope(|scope| {
+            for id in &ids {
+                scope.spawn(|| copy_to_project(&folder, id, &project).unwrap());
+            }
+        });
+        let own = read(&project.join(".tiles/demo")).unwrap();
+        assert_eq!(own.tiles.len(), ids.len());
+    }
+
+    #[test]
+    fn a_tile_is_not_added_to_a_set_that_has_changed() {
+        let (folder, mut set) = demo();
+        let mut stale = set.clone();
+        add(&folder, &mut set, tile("third", 128, 128)).unwrap();
+        let files = contents(&folder);
+        let mut other_id = set.clone();
+        other_id.id = "other".to_string();
+        for other in [&mut stale, &mut TileSet::new("demo", "Demo"), &mut other_id] {
+            let was = other.clone();
+            let error = add(&folder, other, tile("fourth", 128, 128)).unwrap_err();
+            assert!(error.contains("has changed"), "{error}");
+            assert_eq!(*other, was);
+            assert_eq!(contents(&folder), files);
+        }
+        // Nor to one whose folder is gone.
+        assert!(add(&temp_dir("tile-set"), &mut set, tile("fourth", 128, 128)).is_err());
+        add(&folder, &mut set, tile("fourth", 128, 128)).unwrap();
+        assert_eq!(read(&folder).unwrap(), set);
+    }
+
+    #[test]
+    fn a_text_file_no_zip_can_hold_is_left_out() {
+        let (folder, _) = demo();
+        let zip = temp_dir("tile-set-zip").join("demo.zip");
+        #[cfg(unix)]
+        for name in ["a:b.txt", "a\\b.txt"] {
+            fs::write(folder.join(name), "x").unwrap();
+        }
+        export(&folder, &zip).unwrap();
+        let sets = temp_dir("tile-sets");
+        install(&zip, &sets, false).unwrap();
+        assert!(sets.join("demo/LICENCE.txt").exists());
+        assert!(!["", "a:b.txt", "a\\b.txt"]
+            .iter()
+            .any(|name| is_plain(name)));
+    }
+
+    #[test]
+    fn mark_pictures_that_are_huge_together_are_refused() {
+        let (folder, _) = demo();
+        for name in ["a", "b"] {
+            let path = folder.join(format!("marks/{name}.png"));
+            // Each is more than half of what all of them can have.
+            let mut encoder = png::Encoder::new(fs::File::create(path).unwrap(), 8192, 4097);
+            encoder.set_color(png::ColorType::Rgba);
+            drop(encoder.write_header().unwrap());
+        }
+        edit(&folder, |set| {
+            set["markPictures"]["a"] = json!("marks/a.png")
+        });
+        read(&folder).unwrap();
+        edit(&folder, |set| {
+            set["markPictures"]["b"] = json!("marks/b.png")
+        });
+        refused(&folder, &["too large"]);
     }
 
     #[test]
