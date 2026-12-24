@@ -509,7 +509,7 @@ fn make_set(
 fn load(files: Files, path: &str, level: u8) -> Result<(Map, u8), String> {
     let section = Section::read(&read(&files, path)?).map_err(|e| e.to_string())?;
     let size = [section.tiles.width(), section.tiles.height()].map(|side| side * TILE_SIZE);
-    if size.iter().any(|side| side % GRID as usize != 0) {
+    if size.iter().any(|side| !side.is_multiple_of(GRID as usize)) {
         return Err(format!(
             "it is {} by {} pixels, and each side has to be a multiple of {GRID}.",
             size[0], size[1]

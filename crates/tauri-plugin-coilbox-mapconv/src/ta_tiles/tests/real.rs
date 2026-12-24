@@ -64,7 +64,7 @@ fn report_edges(sets: &Path, set: &TileSet) {
         for (edge, inside) in across.chain(down) {
             let [edge, inside] = [edge, inside].map(|(x, z)| got.at(x, z));
             samples += 1;
-            shallow += usize::from(edge < 0.0 && edge >= -24.0);
+            shallow += usize::from((-24.0..0.0).contains(&edge));
             steps += 1;
             let drop = (edge.min(0.0) - inside.min(0.0)).abs();
             steep += usize::from(drop > 8.0 * 0.9 + 0.1);
@@ -103,7 +103,7 @@ impl Fits {
     /// it does not fit them.
     fn joins(&self, chosen: &[usize], at: usize) -> Option<f64> {
         let place = chosen.len();
-        let west = (place % self.side > 0).then(|| self.across[chosen[place - 1]][at]);
+        let west = (!place.is_multiple_of(self.side)).then(|| self.across[chosen[place - 1]][at]);
         let north = place
             .checked_sub(self.side)
             .map(|above| self.down[chosen[above]][at]);
