@@ -41,7 +41,7 @@ const STEEPEST: f32 = 0.9;
 /// engine draws a shadow on it, down to black. Most submarines of Metal Factions
 /// v2.58 and Beyond All Reason test-32317 reach no further down than this. The rest
 /// lie on the floor, as they do in any shallow sea.
-const DEEPEST: u16 = 52;
+pub const DEEPEST: u16 = 52;
 /// Elmos between the samples of a heightmap, and what one elmo is in them.
 const SPACING: f32 = 8.0;
 const ELMO: u16 = 257;

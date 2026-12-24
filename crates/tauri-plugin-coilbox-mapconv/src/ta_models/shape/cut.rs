@@ -1,0 +1,201 @@
+//! Cuts a flat picture to the outline of what is drawn on it (#6584). A game whose
+//! shader draws the clear parts too, as Beyond All Reason's does, then has next to
+//! none of them to draw.
+
+use super::{Corner, Mask, Mesh};
+
+/// The most that the faces of a picture can show of its clear parts, for each drawn
+/// pixel. The solid shapes have 0.01 to 0.06. More of it takes fewer faces, for a side
+/// that is seldom looked at.
+pub(super) const CLEAR: f32 = 0.06;
+pub(super) const COARSE: f32 = 0.12;
+
+/// How many clear pixels joining two parts may add, the cheapest first.
+const COSTS: [f32; 9] = [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 16.0];
+
+/// Some columns side by side with one run of drawn pixels in each, and the four
+/// sided face over them: where its top and its foot are at its left and right ends.
+struct Part {
+    from: usize,
+    tops: Vec<f32>,
+    feet: Vec<f32>,
+    drawn: f32,
+    clear: f32,
+    ends: [[f32; 2]; 2],
+}
+
+impl Part {
+    fn of(from: usize, tops: Vec<f32>, feet: Vec<f32>, drawn: f32) -> Self {
+        let upper = line(&tops);
+        let lower = line(&feet.iter().map(|y| -y).collect::<Vec<f32>>());
+        let ends = [0, 1].map(|end| [upper[end], -lower[end]]);
+        let wide = tops.len() as f32;
+        let area = wide * (ends[0][1] - ends[0][0] + ends[1][1] - ends[1][0]) / 2.0;
+        Self {
+            from,
+            tops,
+            feet,
+            drawn,
+            clear: area - drawn,
+            ends,
+        }
+    }
+
+    fn to(&self) -> usize {
+        self.from + self.tops.len()
+    }
+
+    /// Whether its slopes go far past what is drawn, as thin spikes.
+    fn is_spiked(&self) -> bool {
+        const PAST: f32 = 1.5;
+        let top = self.tops.iter().copied().fold(f32::MAX, f32::min) - PAST;
+        let foot = self.feet.iter().copied().fold(f32::MIN, f32::max) + PAST;
+        self.ends.iter().any(|end| end[0] < top || end[1] > foot)
+    }
+
+    /// The two as one part, if they meet: side by side, or one right above the other.
+    fn with(&self, next: &Self) -> Option<Self> {
+        let drawn = self.drawn + next.drawn;
+        if self.to() == next.from {
+            let last = self.tops.len() - 1;
+            let meet = self.tops[last] < next.feet[0] && next.tops[0] < self.feet[last];
+            let both = |a: &[f32], b: &[f32]| [a, b].concat();
+            let (tops, feet) = (both(&self.tops, &next.tops), both(&self.feet, &next.feet));
+            return meet
+                .then(|| Self::of(self.from, tops, feet, drawn))
+                .filter(|joined| !joined.is_spiked());
+        }
+        let above = self.from == next.from
+            && self.to() == next.to()
+            && self
+                .feet
+                .iter()
+                .zip(&next.tops)
+                .all(|(foot, top)| foot <= top);
+        above.then(|| Self::of(self.from, self.tops.clone(), next.feet.clone(), drawn))
+    }
+}
+
+/// The two ends of the straight line that is above each of `tops`, which are one
+/// column wide each, with the least room in between. Up is less.
+fn line(tops: &[f32]) -> [f32; 2] {
+    let corners = tops
+        .iter()
+        .enumerate()
+        .flat_map(|(x, &top)| [[x as f32, top], [x as f32 + 1.0, top]]);
+    let mut hull: Vec<[f32; 2]> = Vec::new();
+    for next in corners {
+        while let [.., a, b] = hull[..] {
+            let turn = (b[0] - a[0]) * (next[1] - a[1]) - (b[1] - a[1]) * (next[0] - a[0]);
+            if turn > 0.0 {
+                break;
+            }
+            hull.pop();
+        }
+        hull.push(next);
+    }
+    let wide = tops.len() as f32;
+    let after = hull.iter().position(|at| at[0] > wide / 2.0).unwrap_or(1);
+    let ([x0, y0], [x1, y1]) = (hull[after - 1], hull[after]);
+    let rise = (y1 - y0) / (x1 - x0);
+    [y0 - rise * x0, y0 + rise * (wide - x0)]
+}
+
+/// The drawn columns of `mask` as few parts.
+fn parts(mask: &Mask, clear: f32) -> Vec<Part> {
+    let mut parts: Vec<Option<Part>> = Vec::new();
+    // The numbers of the parts that start at each column.
+    let mut starts: Vec<Vec<usize>> = vec![Vec::new(); mask.width + 1];
+    for (x, starts) in starts.iter_mut().enumerate().take(mask.width) {
+        for [top, foot] in mask.rows(x) {
+            starts.push(parts.len());
+            let (top, foot) = (top as f32, foot as f32);
+            parts.push(Some(Part::of(x, vec![top], vec![foot], foot - top)));
+        }
+    }
+    let mut left = clear * mask.drawn.iter().filter(|&&on| on).count() as f32;
+    for cost in COSTS {
+        for x in 0..mask.width {
+            for n in 0..starts[x].len() {
+                let at = starts[x][n];
+                while let Some(part) = &parts[at] {
+                    let joined = starts[part.to()]
+                        .iter()
+                        .chain(&starts[x])
+                        .filter(|&&next| next != at)
+                        .filter_map(|&next| {
+                            let other = parts[next].as_ref()?;
+                            let joined = part.with(other)?;
+                            Some((joined.clear - part.clear - other.clear, next, joined))
+                        })
+                        .min_by(|a, b| a.0.total_cmp(&b.0));
+                    let Some((more, next, joined)) = joined else {
+                        break;
+                    };
+                    if more > cost || more > left {
+                        break;
+                    }
+                    left -= more;
+                    parts[next] = None;
+                    parts[at] = Some(joined);
+                }
+            }
+        }
+        for starts in &mut starts {
+            starts.retain(|&at| parts[at].is_some());
+        }
+    }
+    parts.into_iter().flatten().collect()
+}
+
+/// Four sided faces that cover each drawn pixel of `mask` and little else, each from
+/// its top left corner round by its foot.
+fn faces(mask: &Mask, clear: f32) -> Vec<[[f32; 2]; 4]> {
+    // Thin things that stand up take fewer the other way round.
+    let turned = Mask {
+        width: mask.height,
+        height: mask.width,
+        drawn: (0..mask.drawn.len())
+            .map(|at| mask.drawn[at % mask.height * mask.width + at / mask.height])
+            .collect(),
+    };
+    let (upright, level) = (parts(mask, clear), parts(&turned, clear));
+    let ends = |part: &Part| [part.from as f32, part.to() as f32];
+    if upright.len() <= level.len() {
+        return upright
+            .iter()
+            .map(|part| {
+                let ([left, right], [[a, b], [c, d]]) = (ends(part), part.ends);
+                [[left, a], [left, b], [right, d], [right, c]]
+            })
+            .collect();
+    }
+    level
+        .iter()
+        .map(|part| {
+            let ([top, foot], [[a, b], [c, d]]) = (ends(part), part.ends);
+            [[a, top], [c, foot], [d, foot], [b, top]]
+        })
+        .collect()
+}
+
+impl Mesh {
+    /// Adds what `mask` has of the picture, cut to its outline but for `clear` of it.
+    /// `place` says where each place on the picture is. It shows on the side that has
+    /// the picture the right way round, or on the other if it is `turned`.
+    pub(super) fn cut(
+        &mut self,
+        mask: &Mask,
+        clear: f32,
+        turned: bool,
+        place: &dyn Fn([f32; 2]) -> Corner,
+    ) {
+        for face in faces(mask, clear) {
+            let mut corners = face.map(place);
+            if turned {
+                corners.reverse();
+            }
+            self.face(&corners);
+        }
+    }
+}

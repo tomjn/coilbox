@@ -11,24 +11,23 @@ use super::{Mesh, Picture};
 /// `src/mapconv/taProject.ts` sets the same sun.
 pub const SUN: [f32; 2] = [0.4, 0.3];
 
-/// The mesh that `make` makes of the one of `choices` whose shadow is most like the
-/// painted one, or of `usual` where at best less than `least` of the two is the same.
+/// The one of `choices` for which `make` makes the mesh whose shadow is most like the
+/// painted one, or `usual` where at best less than `least` of the two is the same.
 pub(super) fn fitted(
     picture: &Picture,
     shadow: Option<&Frame>,
     choices: impl Iterator<Item = f32>,
     (usual, least): (f32, f32),
     make: &dyn Fn(f32) -> Mesh,
-) -> Mesh {
+) -> f32 {
     shadow
         .and_then(|shadow| {
             choices
-                .map(make)
-                .map(|mesh| (alike(&mesh, picture, shadow), mesh))
+                .map(|choice| (alike(&make(choice), picture, shadow), choice))
                 .max_by(|(a, _), (b, _)| a.total_cmp(b))
         })
         .filter(|(like, _)| *like >= least)
-        .map_or_else(|| make(usual), |(_, mesh)| mesh)
+        .map_or(usual, |(_, choice)| choice)
 }
 
 /// How much of the painted shadow and of the one that `mesh` casts is in both, up to

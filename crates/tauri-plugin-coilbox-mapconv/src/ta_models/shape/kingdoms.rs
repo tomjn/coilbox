@@ -6,8 +6,8 @@ use coilbox_ta::Frame;
 
 use super::super::form::Form;
 use super::{
-    levels, stalk, through_levels, Back, Ball, Corner, Mask, Mesh, Picture, Upright, CELLS,
-    FRONT_STEEP, HUG, STEEP,
+    cards, leaning, levels, stalk, through_levels, Back, Ball, Mask, Mesh, Picture, Upright, CELLS,
+    CLEAR, FRONT_STEEP, HUG, STEEP,
 };
 use crate::ta_catalogue::upright;
 
@@ -143,40 +143,27 @@ pub(super) fn slim(picture: &Picture, mesh: &mut Mesh, height: f32) {
     let edges = picture.mask.edges();
     let lean = (height / (2.0 * (edges[3] - edges[1]))).clamp(0.5, 1.0);
     let trunk = picture.anchor[0].clamp(edges[0], edges[2]);
-    picture.cards(mesh, edges, lean, trunk);
-}
-
-/// Two crossed cards that stand up straight at the anchor. What the picture
-/// shows below it is in front, on the ground.
-pub(super) fn rooted(picture: &Picture, mesh: &mut Mesh) {
-    let [left, top, right, bottom] = picture.mask.edges();
-    let foot = picture.anchor[1].clamp(top, bottom);
-    upright_cards(picture, mesh, [left, top, right, foot]);
-    if foot < bottom {
-        let corners = [[left, foot], [left, bottom], [right, bottom], [right, foot]];
-        // Above uneven ground.
-        let up = |row: f32| if row > foot { HUG } else { 0.0 };
-        mesh.face(&corners.map(|on| picture.place(on, up(on[1]))), true);
-    }
-}
-
-/// The part `edges` of the picture on two crossed cards that stand up straight
-/// at the anchor.
-fn upright_cards(picture: &Picture, mesh: &mut Mesh, [left, top, right, foot]: [f32; 4]) {
-    if top >= foot {
-        return;
-    }
-    let corners = [[left, top], [left, foot], [right, foot], [right, top]];
-    let up = |on: [f32; 2]| 2.0 * (picture.anchor[1] - on[1]).max(0.0);
-    mesh.face(&corners.map(|on| picture.place(on, up(on))), true);
-    let trunk = picture.anchor[0].clamp(left, right);
-    mesh.face(
-        &corners.map(|on| Corner {
-            at: [trunk - picture.anchor[0], up(on), on[0] - trunk],
-            on,
-        }),
-        true,
+    cards(
+        picture,
+        mesh,
+        picture.mask,
+        trunk,
+        &leaning(picture, edges[3], lean),
     );
+}
+
+/// Crossed cards that stand up straight at the anchor. What the picture shows below
+/// it is in front, on the ground.
+pub(super) fn rooted(picture: &Picture, mesh: &mut Mesh) {
+    let mask = picture.mask;
+    let [left, top, right, bottom] = mask.edges();
+    let foot = picture.anchor[1].clamp(top, bottom);
+    let (above, below) = split(mask, foot as usize);
+    let trunk = picture.anchor[0].clamp(left, right);
+    cards(picture, mesh, &above, trunk, &leaning(picture, foot, 1.0));
+    // Above uneven ground.
+    let up = |row: f32| if row > foot { HUG } else { 0.0 };
+    mesh.cut(&below, CLEAR, false, &|on| picture.place(on, up(on[1])));
 }
 
 /// Standing stones, each at most `height` tall. One that leans on another is one
@@ -274,7 +261,13 @@ pub(super) fn leafy(picture: &Picture, mesh: &mut Mesh) {
     if solid.drawn.contains(&true) {
         picture.wrap(mesh, &solid, Back::Round, CELLS, &through);
     }
-    discs(picture, mesh, head.edges(), shape.middle, middle);
+    // What sticks out faces the camera, and rises by this much for each row to be as
+    // large as the ball. None of it is in the ground.
+    let up = |row: f32| (middle + round * (shape.middle[1] - row)).max(0.0);
+    let south = picture.place(shape.middle, middle).at[2];
+    cards(picture, mesh, &head, shape.middle[0], &|row| {
+        [up(row), south]
+    });
     stalk(
         picture,
         mesh,
@@ -283,31 +276,6 @@ pub(super) fn leafy(picture: &Picture, mesh: &mut Mesh) {
         shape.middle,
         middle,
         0.7 * shape.half,
-    );
-}
-
-/// The part `edges` of the picture on two cards through the place that shows at
-/// `middle` and is `height` up. The first faces TA's camera, and the other is
-/// upright and seen edge on.
-fn discs(
-    picture: &Picture,
-    mesh: &mut Mesh,
-    [left, top, right, bottom]: [f32; 4],
-    middle: [f32; 2],
-    height: f32,
-) {
-    let corners = [[left, top], [left, bottom], [right, bottom], [right, top]];
-    // One that faces the camera and is as large as the ball rises this much for
-    // each row. None of it is in the ground.
-    let up = |on: [f32; 2]| (height + 0.894 * (middle[1] - on[1])).max(0.0);
-    mesh.face(&corners.map(|on| picture.place(on, up(on))), true);
-    let at = picture.place(middle, height).at;
-    mesh.face(
-        &corners.map(|on| Corner {
-            at: [at[0], up(on), at[2] + on[0] - middle[0]],
-            on,
-        }),
-        true,
     );
 }
 
@@ -368,10 +336,19 @@ pub(super) fn crown(picture: &Picture, mesh: &mut Mesh, frame: &Frame, shadow: O
     // Its trunk is behind the branches. The camera sees the same pixels on it as
     // on them.
     let half = (0.04 * mask.width as f32).max(2.0);
-    let [left, _, right, bottom] = mask.edges();
+    let [left, _, right, _] = mask.edges();
     let at = picture.anchor[0].clamp(left + half, right - half);
-    let post = [at - half, shape.middle[1], at + half, foot.min(bottom)];
-    upright_cards(picture, mesh, post);
+    let post = Mask {
+        drawn: (0..mask.drawn.len())
+            .map(|pixel| {
+                let [x, y] = mask.middle(pixel);
+                let within = (x - at).abs() <= half && y > shape.middle[1] && y < foot;
+                mask.drawn[pixel] && within
+            })
+            .collect(),
+        ..*mask
+    };
+    cards(picture, mesh, &post, at, &leaning(picture, foot, 1.0));
     if trunk.drawn.contains(&true) {
         stalk(picture, mesh, &head, &trunk, shape.middle, 0.0, 2.0);
     }
@@ -444,7 +421,7 @@ pub(super) fn cone(picture: &Picture, mesh: &mut Mesh, height: f32) {
 
 #[cfg(test)]
 mod tests {
-    use super::super::mesh;
+    use super::super::{mesh, tests::front};
     use super::*;
 
     fn frame(
@@ -512,8 +489,8 @@ mod tests {
         let pole = frame((10, 50), (5, 50), |_, _| true);
         for height in [60.0, 100.0] {
             let made = mesh(Form::Slim, &pole, None, height);
-            let tall = made.corners.iter().map(|c| c.at[1]).fold(0.0, f32::max);
-            assert!((tall - height).abs() < 0.01, "{tall}");
+            let tall = front(&made);
+            assert!((0.0..5.0).contains(&(tall - height)), "{tall}");
         }
     }
 }
