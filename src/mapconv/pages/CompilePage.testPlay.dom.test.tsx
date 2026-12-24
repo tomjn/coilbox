@@ -351,7 +351,9 @@ describe("Test play", () => {
     await press();
     await ended();
     expect(m.compiled.at(-1)?.tiles).toEqual({ folder: "/m", tiles: m.tiles });
-    expect(m.stamped).toContain("/m/.tiles/demo/tileset.json");
+    // One replaced under the same name is another map too.
+    for (const file of ["tileset.json", "hill.png", "hill.height.png"])
+      expect(m.stamped).toContain(`/m/.tiles/demo/${file}`);
     await press();
     await ended();
     expect(m.compiled).toHaveLength(1);
