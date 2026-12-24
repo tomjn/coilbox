@@ -19,7 +19,7 @@ use serde::Serialize;
 
 use crate::mapinfo_write::FLAT_DETAIL;
 use crate::placer::{self, Placement};
-use crate::project::{in_new_folder, write_flat_png, write_png};
+use crate::project::{check_picture_size, in_new_folder, write_flat_png, write_png};
 use crate::ta_catalogue::world;
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark, SeaMarks};
@@ -514,6 +514,7 @@ pub fn import(
     let mut ground = CorrectedGround::new(&read_map, &reader, GroundOptions::default())
         .map_err(|e| format!("{map}: {e}"))?;
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
+    check_picture_size((fitted.across.size as u32, fitted.down.size as u32))?;
     let ota = ota(&files, map);
     let defs = ta_place::feature_defs(&files)?;
     let world = world(&files, ota.as_ref(), &read_map, &defs);
@@ -795,8 +796,9 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<boo
     Ok(space)
 }
 
-/// The colour type of a ground picture this size. `mapcompile` crashes on more
-/// than 2^30 bytes of RGB, where it turns it into RGBA, but takes RGBA as it is.
+/// The colour type of a ground picture this size. `mapcompile` turns RGB into
+/// RGBA, which took a 20480 square picture from 1.8 GB of memory to 3.1 GB, and
+/// before SpringMapConvNG 1.4.4 crashed on more than 2^30 bytes of RGB.
 fn texture_colour(width: usize, height: usize) -> png::ColorType {
     if width * height * 3 > 1 << 30 {
         png::ColorType::Rgba
