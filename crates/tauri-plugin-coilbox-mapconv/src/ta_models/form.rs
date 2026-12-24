@@ -170,3 +170,32 @@ pub fn kingdoms_form(def: &FeatureDef, picture: &Frame) -> Form {
         _ => Form::Stones,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::*;
+    use crate::ta_place::define;
+
+    #[test]
+    fn a_coral_patch_lies_on_the_sea_floor_and_a_coral_stands_up() {
+        let picture = Frame {
+            width: 40,
+            height: 50,
+            anchor: (20, 40),
+            pixels: vec![Some(1); 40 * 50],
+        };
+        let of = |category: &str, height: u32| {
+            let tdf = format!("[one]{{category={category};height={height};blocking=1;}}");
+            let mut defs = HashMap::new();
+            define(&mut defs, "features/water/one.tdf", tdf.as_bytes());
+            form(&defs["one"], &picture)
+        };
+        assert_eq!(of("aquacorals", 1), Form::Hug);
+        assert_eq!(of("corals", 0), Form::Coral);
+        assert_eq!(of("corals", 120), Form::Coral);
+        // Beyond All Reason's tree shader would tint a low plant.
+        assert!(!Form::Hug.is_cards() && Form::Tree.is_cards());
+    }
+}
