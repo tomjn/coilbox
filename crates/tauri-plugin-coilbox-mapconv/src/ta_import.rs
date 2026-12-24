@@ -36,9 +36,9 @@ const BAND: u32 = 512;
 const MINIMAP_SIDE: usize = 252;
 /// Pixels of a ground tile.
 const TILE: usize = 32;
-/// A pixel with no channel this bright is as dark as TA painted space. Of the maps of
-/// a full TA install only an asteroid field has more than half its art so dark, and
-/// the next darkest, which are of Core Prime, have under a fifth.
+/// A pixel with no channel this bright is as dark as painted space. A third party map
+/// of an asteroid field has two thirds of its art so dark. No map of a full TA install
+/// has a fifth.
 const SPACE_BELOW: u8 = 16;
 /// The normal map of an imported map's water, in the project's `maps/`.
 const FLAT_WATER: &str = "flat_water.png";
@@ -1295,12 +1295,12 @@ pub(crate) mod tests {
     #[test]
     fn a_map_that_is_mostly_near_black_is_of_space() {
         let dir = temp_dir("space");
-        // Paints the first `dark` of 40 columns of tiles so dark, and the rest grey.
-        let space = |name, dark: usize, grey| {
+        // Paints the first `columns` of 40 columns of tiles `dark`, and the rest 90.
+        let space = |name, columns: usize, dark| {
             let mut map = tnt(40, |_, _| 0);
             let graphics = map.len() - 40 * 1024;
             map[graphics..].fill(90);
-            map[graphics..][..dark * 1024].fill(grey);
+            map[graphics..][..columns * 1024].fill(dark);
             with_ota(&dir, name, &map, "").space
         };
         assert!(space("asteroids", 24, 15));
