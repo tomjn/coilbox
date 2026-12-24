@@ -7,7 +7,7 @@ use coilbox_ta::Frame;
 use super::super::form::Form;
 use super::{
     cards, leaning, levels, stalk, through_levels, Back, Ball, Mask, Mesh, Picture, Upright, CELLS,
-    FRONT_STEEP, HUG, STEEP,
+    CLEAR, FRONT_STEEP, HUG, STEEP,
 };
 use crate::ta_catalogue::upright;
 
@@ -163,7 +163,7 @@ pub(super) fn rooted(picture: &Picture, mesh: &mut Mesh) {
     cards(picture, mesh, &above, trunk, &leaning(picture, foot, 1.0));
     // Above uneven ground.
     let up = |row: f32| if row > foot { HUG } else { 0.0 };
-    mesh.cut(&below, false, &|on| picture.place(on, up(on[1])));
+    mesh.cut(&below, CLEAR, false, &|on| picture.place(on, up(on[1])));
 }
 
 /// Standing stones, each at most `height` tall. One that leans on another is one

@@ -430,7 +430,7 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
                 on_end.push(format!("{} {form:?} {size:.0?}", feature.name));
             }
             let clear = clear(model, sheets);
-            if form.is_cut() && clear > 0.1 {
+            if form.is_cut() && clear > 0.12 {
                 dark.push(format!("{} {form:?} {clear:.2}", feature.name));
             }
             index += &format!(

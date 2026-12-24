@@ -13,6 +13,7 @@
 //! their backs to a camera in the east or the west. The card for the north is bent in
 //! the middle to do the same.
 
+use super::cut::{CLEAR, COARSE};
 use super::{Corner, Mask, Mesh, Picture};
 
 /// How far the cards for the east and the west are turned, in degrees. A camera up to
@@ -27,10 +28,11 @@ const LEVEL: f32 = 0.8;
 /// from the middle.
 const BEND: f32 = 0.36;
 
-/// How wide the strips of the card for the south are, how far each goes on behind the
-/// one further in so that no gap shows between them, and how much nearer it gets for
-/// each pixel out. All are in pixels of the picture.
-const STRIP: usize = 3;
+/// The most strips that the card for the south has and the least that each is wide,
+/// how far each goes on behind the one further in so that no gap shows between them,
+/// and how much nearer it gets for each pixel out. All are in pixels of the picture.
+const STRIPS: usize = 8;
+const NARROWEST: usize = 5;
 const BEHIND: usize = 7;
 const NEARER: f32 = 0.25;
 
@@ -66,8 +68,7 @@ pub(super) fn cards(
     };
     let [left, _, right, _] = mine.edges().map(|at| at as usize);
     let centre = (middle.round().max(0.0) as usize).clamp(left, right);
-    // Something thin has one strip to each side.
-    let wide = if right - left > BEHIND { STRIP } else { BEHIND };
+    let wide = ((right - left) / STRIPS).max(NARROWEST);
     // The part of each strip that shows starts at the plane that `stand` gives.
     let west = (left..centre).rev().step_by(wide).map(|last| {
         let from = (last + 1).saturating_sub(wide);
@@ -78,13 +79,13 @@ pub(super) fn cards(
         (from..first + wide, first, 1.0)
     });
     for (strip, start, out) in west.chain(east) {
-        mesh.cut(&part(&|x| strip.contains(&x)), false, &|on| {
+        mesh.cut(&part(&|x| strip.contains(&x)), CLEAR, false, &|on| {
             let nearer = NEARER * out * (on[0] - start as f32);
             picture.place(on, (stand(on[1])[0] + 2.0 * nearer).max(0.0))
         });
     }
     for east in [1.0, -1.0] {
-        mesh.cut(mine, false, &|on| {
+        mesh.cut(mine, COARSE, false, &|on| {
             let ([up, south], [x, z]) = (stand(on[1]), turned(east, east * (middle - on[0])));
             Corner {
                 at: [crossing + x, up + LEVEL * east * x, south + z],
@@ -93,7 +94,7 @@ pub(super) fn cards(
         });
     }
     for west in [true, false] {
-        mesh.cut(&part(&|x| (x < centre) == west), true, &|on| {
+        mesh.cut(&part(&|x| (x < centre) == west), COARSE, true, &|on| {
             let [up, south] = stand(on[1]);
             Corner {
                 at: [

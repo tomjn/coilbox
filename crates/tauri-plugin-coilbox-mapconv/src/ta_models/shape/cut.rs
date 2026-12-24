@@ -5,8 +5,10 @@
 use super::{Corner, Mask, Mesh};
 
 /// The most that the faces of a picture can show of its clear parts, for each drawn
-/// pixel. The solid shapes have 0.01 to 0.06.
-const CLEAR: f32 = 0.06;
+/// pixel. The solid shapes have 0.01 to 0.06. More of it takes fewer faces, for a side
+/// that is seldom looked at.
+pub(super) const CLEAR: f32 = 0.06;
+pub(super) const COARSE: f32 = 0.12;
 
 /// How many clear pixels joining two parts may add, the cheapest first.
 const COSTS: [f32; 9] = [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 16.0];
@@ -100,7 +102,7 @@ fn line(tops: &[f32]) -> [f32; 2] {
 }
 
 /// The drawn columns of `mask` as few parts.
-fn parts(mask: &Mask) -> Vec<Part> {
+fn parts(mask: &Mask, clear: f32) -> Vec<Part> {
     let mut parts: Vec<Option<Part>> = Vec::new();
     // The numbers of the parts that start at each column.
     let mut starts: Vec<Vec<usize>> = vec![Vec::new(); mask.width + 1];
@@ -111,7 +113,7 @@ fn parts(mask: &Mask) -> Vec<Part> {
             parts.push(Some(Part::of(x, vec![top], vec![foot], foot - top)));
         }
     }
-    let mut left = CLEAR * mask.drawn.iter().filter(|&&on| on).count() as f32;
+    let mut left = clear * mask.drawn.iter().filter(|&&on| on).count() as f32;
     for cost in COSTS {
         for x in 0..mask.width {
             for n in 0..starts[x].len() {
@@ -148,7 +150,7 @@ fn parts(mask: &Mask) -> Vec<Part> {
 
 /// Four sided faces that cover each drawn pixel of `mask` and little else, each from
 /// its top left corner round by its foot.
-fn faces(mask: &Mask) -> Vec<[[f32; 2]; 4]> {
+fn faces(mask: &Mask, clear: f32) -> Vec<[[f32; 2]; 4]> {
     // Thin things that stand up take fewer the other way round.
     let turned = Mask {
         width: mask.height,
@@ -157,7 +159,7 @@ fn faces(mask: &Mask) -> Vec<[[f32; 2]; 4]> {
             .map(|at| mask.drawn[at % mask.height * mask.width + at / mask.height])
             .collect(),
     };
-    let (upright, level) = (parts(mask), parts(&turned));
+    let (upright, level) = (parts(mask, clear), parts(&turned, clear));
     let ends = |part: &Part| [part.from as f32, part.to() as f32];
     if upright.len() <= level.len() {
         return upright
@@ -178,11 +180,17 @@ fn faces(mask: &Mask) -> Vec<[[f32; 2]; 4]> {
 }
 
 impl Mesh {
-    /// Adds what `mask` has of the picture, cut to its outline. `place` says where each
-    /// place on the picture is. It shows on the side that has the picture the right way
+    /// Adds what `mask` has of the picture, cut to its outline but for `clear` of it.
+    /// `place` says where each place on the picture is. It shows on the side that has the picture the right way
     /// round, or on the other if it is `turned`.
-    pub(super) fn cut(&mut self, mask: &Mask, turned: bool, place: &dyn Fn([f32; 2]) -> Corner) {
-        for face in faces(mask) {
+    pub(super) fn cut(
+        &mut self,
+        mask: &Mask,
+        clear: f32,
+        turned: bool,
+        place: &dyn Fn([f32; 2]) -> Corner,
+    ) {
+        for face in faces(mask, clear) {
             let mut corners = face.map(place);
             if turned {
                 corners.reverse();

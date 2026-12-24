@@ -25,6 +25,7 @@ mod upright;
 use cast::fitted;
 pub use cast::SUN;
 use crossed::{cards, leaning};
+use cut::CLEAR;
 pub use dish::Dish;
 pub use kingdoms::tree;
 use upright::Upright;
@@ -1537,7 +1538,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             let [left, top, right, bottom] = mask.edges();
             let middle = [(left + right) / 2.0, (top + bottom) / 2.0];
             let reach = ((right - left).hypot(bottom - top) / 2.0).max(1.0);
-            mesh.cut(&mask, false, &|on| {
+            mesh.cut(&mask, CLEAR, false, &|on| {
                 let out = (on[0] - middle[0]).hypot(on[1] - middle[1]) / reach;
                 let height = HUG + HUG_RISE * (out.min(1.0) * FRAC_PI_2).cos();
                 picture.place(on, height)
@@ -1820,10 +1821,10 @@ fn stalk(
                 let part = (on[1] - edges[1]) / shown;
                 post(on, [wide * (on[0] - trunk) + part * (to - trunk), 0.0])
             };
-            mesh.cut(&top, true, &front);
-            mesh.cut(&top, false, &front);
+            mesh.cut(&top, CLEAR, true, &front);
+            mesh.cut(&top, CLEAR, false, &front);
             for east in [1.0, -1.0] {
-                mesh.cut(&top, true, &|on| {
+                mesh.cut(&top, CLEAR, true, &|on| {
                     let along = east * wide * (trunk - on[0]);
                     post(on, crossed::turned(east, along))
                 });
@@ -2390,7 +2391,7 @@ mod tests {
         ] {
             for picture in [&leaves, &crown(), &odd()] {
                 let clear = clear(&mesh(form, picture, None, 60.0), picture);
-                assert!(clear < 0.1, "{form:?} {clear}");
+                assert!(clear < 0.12, "{form:?} {clear}");
             }
         }
     }
