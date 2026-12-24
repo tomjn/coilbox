@@ -33,13 +33,11 @@ on:
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
-  pull_request:
-    paths: [.github/workflows/release-cache.yml]
 
 # Two primes running at once would compile the same thing twice and race each
 # other to the same key.
 concurrency:
-  group: release-cache-${{ github.ref }}
+  group: release-cache
   cancel-in-progress: true
 
 jobs:
