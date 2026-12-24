@@ -14,6 +14,8 @@ use std::io::{BufWriter, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use crate::project_files::Aside;
+
 /// The names are the ones `symmetry.ts` uses.
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -298,7 +300,7 @@ fn copy_name(source: &Path, taken: &[PathBuf]) -> PathBuf {
 
 /// A file that fails its writes once the run is cancelled.
 struct Cancellable<'a> {
-    file: BufWriter<File>,
+    file: BufWriter<&'a mut File>,
     cancel: &'a AtomicBool,
 }
 
@@ -322,14 +324,13 @@ impl Seek for Cancellable<'_> {
 
 fn save(
     picture: &DynamicImage,
-    to: &Path,
+    file: &mut File,
     as_name: &Path,
     cancel: &AtomicBool,
 ) -> Result<(), String> {
     let could_not =
         |e: &dyn std::fmt::Display| format!("could not write {}: {e}", as_name.display());
     let format = ImageFormat::from_path(as_name).map_err(|e| could_not(&e))?;
-    let file = File::create(to).map_err(|e| could_not(&e))?;
     let mut out = Cancellable {
         file: BufWriter::new(file),
         cancel,
@@ -359,7 +360,7 @@ pub fn write_copies(
     progress: &dyn Fn(Progress),
 ) -> Result<Vec<PathBuf>, String> {
     let mut names: Vec<PathBuf> = Vec::new();
-    let mut parts: Vec<PathBuf> = Vec::new();
+    let mut aside = Aside::default();
     let done = (|| {
         for (index, source) in sources.iter().enumerate() {
             if cancel.load(Ordering::Relaxed) {
@@ -374,9 +375,9 @@ pub fn write_copies(
                 index: index + 1,
                 total: sources.len(),
             });
-            if let Some(dir) = path.parent() {
-                coilbox_portable::refuse_read_only(dir)?;
-            }
+            // The author chose the file, so also the folder it is in.
+            let dir = path.parent().unwrap_or(Path::new(""));
+            coilbox_portable::refuse_read_only(dir)?;
             let mut picture = crate::open_source(path)?;
             mirror(&mut picture, rule, source.heights.then_some(blend), cancel).map_err(
                 |e| match e.as_str() {
@@ -385,30 +386,15 @@ pub fn write_copies(
                 },
             )?;
             let name = copy_name(path, &names);
-            let mut part = name.clone().into_os_string();
-            part.push(".part");
-            parts.push(part.into());
-            save(&picture, &parts[index], &name, cancel)?;
+            aside.add(dir, &name, |file| save(&picture, file, &name, cancel))?;
             names.push(name);
         }
-        for (part, name) in parts.iter().zip(&names) {
-            std::fs::rename(part, name)
-                .map_err(|e| format!("could not write {}: {e}", name.display()))?;
-        }
-        Ok(())
+        aside.put_in_place()
     })();
     match done {
         Ok(()) => Ok(names),
-        Err(e) => {
-            for part in &parts {
-                let _ = std::fs::remove_file(part);
-            }
-            Err(if cancel.load(Ordering::Relaxed) {
-                CANCELLED.to_string()
-            } else {
-                e
-            })
-        }
+        Err(_) if cancel.load(Ordering::Relaxed) => Err(CANCELLED.to_string()),
+        Err(e) => Err(e),
     }
 }
 
@@ -424,6 +410,10 @@ pub struct Preview {
 
 /// Draw what [`write_copies`] would write, shrunk to the longest edges in
 /// `max` (ground, then heights), into `cache` under names holding `name`.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
 pub fn preview(
     texture: &Path,
     heightmap: &Path,
@@ -665,5 +655,20 @@ mod tests {
         });
         assert_eq!(result.unwrap_err(), CANCELLED);
         assert_eq!(listing(dir.path()), ["height.png", "texture.png"]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_beside_a_source_is_not_written_through() {
+        use crate::project_files::links::Outside;
+        let dir = crate::test_dir::temp_dir("coilbox-mirror-links");
+        let sources = sources(&dir);
+        let outside = Outside::new();
+        // A link to nothing has a name that looks free.
+        std::os::unix::fs::symlink(outside.folder.join("new"), dir.join("texture-sym.png"))
+            .unwrap();
+        outside.link(&dir, &["texture-sym.png.part", "height-sym.png.part"]);
+        write_copies(&sources, WEST, FLAT, &AtomicBool::new(false), &|_| {}).unwrap();
+        outside.is_replaced(&dir, &["texture-sym.png", "height-sym.png"]);
     }
 }

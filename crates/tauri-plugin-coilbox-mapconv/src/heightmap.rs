@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 use image::{ImageBuffer, ImageDecoder, ImageReader, Luma};
 use serde::{Deserialize, Serialize};
 
+use crate::archive::archive_root;
+use crate::project_files;
 use crate::sidecar::CompileOpts;
 
 /// The converted heightmap, in the project's folder.
@@ -255,19 +257,6 @@ pub(crate) fn same_file(a: &Path, b: &Path) -> bool {
     )
 }
 
-/// Write `bytes` to `path` in one step, so a reader never sees half of it.
-fn replace(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    let mut part = path.as_os_str().to_owned();
-    part.push(format!(".{:?}.part", std::thread::current().id()));
-    let part = PathBuf::from(part);
-    std::fs::write(&part, bytes)
-        .and_then(|()| std::fs::rename(&part, path))
-        .map_err(|e| {
-            let _ = std::fs::remove_file(&part);
-            format!("could not write {}: {e}", path.display())
-        })
-}
-
 /// Make [`WRITTEN_FILE`] in `folder` from `source` for a texture of `texture`
 /// pixels, unless the one there was made from the same file, unchanged, with the
 /// same filter. Answers its path.
@@ -320,10 +309,10 @@ pub fn convert(
     words
         .write_to(&mut png, image::ImageFormat::Png)
         .map_err(|e| format!("could not encode the heightmap: {e}"))?;
-    replace(&path, &png.into_inner())?;
+    project_files::write(archive_root(folder), &path, png.into_inner())?;
     record.written = crate::file_stamp(&path).unwrap_or_default();
     let json = serde_json::to_vec(&record).map_err(|e| e.to_string())?;
-    replace(&record_path, &json)?;
+    project_files::write(archive_root(folder), &record_path, json)?;
     Ok(path)
 }
 
@@ -509,6 +498,19 @@ mod tests {
         image::GrayImage::new(64, 64).save(&source).unwrap();
         assert!(convert(&source, (64, 64), Filter::Nearest, &dir).is_err());
         assert_eq!(image::open(&source).unwrap().width(), 64);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_heights_or_their_record_go_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = folder("links");
+        let source = spike(&dir);
+        let outside = Outside::new();
+        outside.link(&dir, &[WRITTEN_FILE, RECORD_FILE]);
+        convert(&source, (16, 16), Filter::Nearest, &dir).unwrap();
+        outside.is_replaced(&dir, &[WRITTEN_FILE, RECORD_FILE]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

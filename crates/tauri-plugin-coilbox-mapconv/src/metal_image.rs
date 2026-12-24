@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use crate::archive::archive_root;
+use crate::project_files;
 use crate::sidecar::CompileOpts;
 
 /// The metal map Compile writes, in the project's folder. The author's own
@@ -47,9 +49,7 @@ fn write(placed: &Placed) -> Result<PathBuf, String> {
         image.put_pixel(x, y, image::Luma([byte]));
     }
     let path = folder.join(WRITTEN_FILE);
-    image
-        .save(&path)
-        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    project_files::save_picture(archive_root(folder), &path, image)?;
     Ok(path)
 }
 
@@ -71,8 +71,7 @@ fn write_red(source: &Path, out_dir: &Path) -> Result<Option<PathBuf>, String> {
         image::Luma([rgb.get_pixel(x, y)[0]])
     });
     let path = out_dir.join(RED_FILE);
-    red.save(&path)
-        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    project_files::save_picture(archive_root(out_dir), &path, red)?;
     Ok(Some(path))
 }
 
@@ -202,6 +201,30 @@ mod tests {
         };
         assert!(apply(opts(), Some(placed), &dir).is_err());
         assert!(!dir.join(WRITTEN_FILE).exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_metal_goes_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = folder("links");
+        let outside = Outside::new();
+        outside.link(&dir, &[WRITTEN_FILE, RED_FILE]);
+        let placed = Placed {
+            folder: dir.to_string_lossy().into_owned(),
+            width: 4,
+            height: 2,
+            cells: vec![],
+        };
+        apply(opts(), Some(placed), &dir).unwrap();
+        image::RgbImage::from_pixel(2, 1, image::Rgb([255, 0, 0]))
+            .save(dir.join("metalmap.png"))
+            .unwrap();
+        let mut given = opts();
+        given.metalmap = Some("metalmap.png".into());
+        apply(given, None, &dir).unwrap();
+        outside.is_replaced(&dir, &[WRITTEN_FILE, RED_FILE]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

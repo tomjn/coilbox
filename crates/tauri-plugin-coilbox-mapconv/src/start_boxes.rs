@@ -13,6 +13,7 @@ use serde::Deserialize;
 use crate::placer::{
     is_ours, on_disk, quoted, read_text, remove_ours, write_ours, Placement, MARKER,
 };
+use crate::project_files;
 
 /// A point as `coilbox-map.json` keeps it, in elmos.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
@@ -117,8 +118,7 @@ pub fn clear(root: &Path) -> Result<Placement, String> {
     }
     coilbox_portable::refuse_read_only(root)?;
     remove_ours(root, MAP_FILE, &mut out)?;
-    // `remove_dir` leaves a folder that still holds something.
-    let _ = std::fs::remove_dir(on_disk(root, "mapconfig"));
+    project_files::remove_empty_folder(root, &on_disk(root, "mapconfig"));
     Ok(out)
 }
 
@@ -238,6 +238,21 @@ mod tests {
         assert_eq!(out.removed, [MAP_FILE]);
         assert!(!dir.join("mapconfig").exists());
         assert_eq!(read(&dir, &game()).unwrap(), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_boxes_go_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = project("links");
+        let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
+        outside.link(&dir, &[MAP_FILE]);
+        write(&dir, &[west()]).unwrap();
+        outside.is_replaced(&dir, &[MAP_FILE]);
+        outside.link(&dir, &[MAP_FILE]);
+        clear(&dir).unwrap();
+        outside.is_untouched();
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

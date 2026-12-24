@@ -22,6 +22,7 @@ use serde_json::Value;
 
 use crate::archive::archive_root;
 use crate::metal_layout::entries;
+use crate::project_files;
 
 /// Where the feature placer's list lives under a map's root.
 pub const PLACER_FILE: &str = "mapconfig/featureplacer/config.lua";
@@ -319,7 +320,7 @@ pub fn write_file(folder: &Path, features: &[Authored]) -> Result<PathBuf, Strin
     let text = lines(features)?;
     coilbox_portable::refuse_read_only(folder)?;
     let path = folder.join(WRITTEN_FILE);
-    std::fs::write(&path, text).map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    project_files::write(archive_root(folder), &path, text)?;
     Ok(path)
 }
 
@@ -643,6 +644,18 @@ mod tests {
         assert_eq!(read.features.len(), 1);
         assert_eq!(read.errors.len(), 1);
         assert!(read.errors[0].contains("config.lua"), "{:?}", read.errors);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_features_go_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = project("links");
+        let outside = Outside::new();
+        outside.link(&dir, &[WRITTEN_FILE]);
+        write_file(&dir, &[]).unwrap();
+        outside.is_replaced(&dir, &[WRITTEN_FILE]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
