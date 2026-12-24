@@ -735,12 +735,12 @@ fn write_models(
         };
         let file = put_model(folder, &name, model, taken)?;
         if shaded {
-            let [_, _, lit, bar] = pictures::textures(MODELS);
+            let [colours, _, lit, bar, _] = pictures::textures(MODELS);
             let lit = coilbox_s3o::Model {
                 texture2: lit,
                 ..model.clone()
             };
-            for (place, model) in [(LIT, lit), (BAR, pictures::for_bar(model, bar))] {
+            for (place, model) in [(LIT, lit), (BAR, pictures::for_bar(model, colours, bar))] {
                 let bytes = coilbox_s3o::write(&model).map_err(|e| e.to_string())?;
                 put(folder, &format!("objects3d/{place}/{file}"), &bytes)?;
             }
@@ -907,11 +907,15 @@ fn put_model(
 }
 
 fn put_sheet(folder: &Path, name: &str, sheet: &pictures::Sheet) -> Result<(), String> {
-    let [colours, mask, lit, bar] = pictures::textures(name);
+    let [colours, mask, lit, bar, bar_colours] = pictures::textures(name);
     put_texture(folder, &colours, &sheet.colours)?;
     put_texture(folder, &mask, &sheet.mask)?;
     put_texture(folder, &lit, &sheet.lit)?;
-    put_texture(folder, &bar, &sheet.bar)
+    put_texture(folder, &bar, &sheet.bar)?;
+    match &sheet.bar_colours {
+        Some(own) => put_texture(folder, &bar_colours, own),
+        None => Ok(()),
+    }
 }
 
 /// Writes `image` as small as a `.png` gets. TA's pictures have few colours in no
@@ -1208,7 +1212,7 @@ mod tests {
             read("ta_lit/ta_tank.s3o"),
             read("ta_bar/ta_tank.s3o"),
         ];
-        for (model, mask) in models.iter().zip(&names[1..]) {
+        for (model, mask) in models.iter().zip(&names[1..4]) {
             assert_eq!((&model.texture1, &model.texture2), (&names[0], mask));
             let mask = image::open(made.folder.join("unittextures").join(mask)).unwrap();
             // Nothing is a hole.

@@ -35,21 +35,21 @@ const BAR_ROUGH: u8 = 255;
 /// The glow that Beyond All Reason needs to show a pixel as bright as it is, for some
 /// brightnesses. Its shader makes what is dark darker and what is bright brighter. These
 /// were read off a chart of greys in the game, with its bloom on as it is by default, and
-/// then raised by 0.03. The chart was further away than its contact shadows reach, and
+/// then raised by 0.015. The chart was further away than its contact shadows reach, and
 /// those still take a little light from what [`to_viewer`] turns out of them.
 const BAR_GLOW: [(f32, f32); 12] = [
-    (0.0, 0.53),
-    (12.0, 0.48),
-    (24.0, 0.43),
-    (36.0, 0.37),
-    (50.0, 0.31),
-    (64.0, 0.27),
-    (80.0, 0.24),
-    (96.0, 0.2),
-    (112.0, 0.18),
-    (128.0, 0.163),
-    (144.0, 0.15),
-    (255.0, 0.15),
+    (0.0, 0.515),
+    (12.0, 0.465),
+    (24.0, 0.415),
+    (36.0, 0.355),
+    (50.0, 0.295),
+    (64.0, 0.255),
+    (80.0, 0.225),
+    (96.0, 0.185),
+    (112.0, 0.165),
+    (128.0, 0.148),
+    (144.0, 0.135),
+    (255.0, 0.135),
 ];
 
 /// The same for wrecks. They are black and white in small patches, which the game's
@@ -63,11 +63,31 @@ const BAR_WRECK_GLOW: [(f32, f32); 5] = [
     (255.0, 0.25),
 ];
 
+fn brightness([r, g, b]: [f32; 3]) -> f32 {
+    0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/// How strong the colours are that Beyond All Reason gets, of 1 for TA's own. Its shader
+/// makes them stronger. A leaf that is as bright as it should be was then a seventh too
+/// green, and had a sixth too little red.
+const BAR_STRENGTH: f32 = 0.7;
+
+/// `colour` for Beyond All Reason to show as it is. It is as bright as before.
+fn bar_colour(colour: [u8; 3]) -> [u8; 3] {
+    let colour = colour.map(f32::from);
+    let bright = brightness(colour);
+    if bright == 0.0 {
+        return [0; 3];
+    }
+    let soft = colour.map(|c| (c / bright).powf(BAR_STRENGTH));
+    let again = bright / brightness(soft);
+    soft.map(|c| (c * again).round().min(255.0) as u8)
+}
+
 /// The red of the second texture for Beyond All Reason, for a pixel of this colour, by
 /// one of the tables above.
 fn bar_glow(table: &[(f32, f32)], colour: [u8; 3]) -> u8 {
-    let [r, g, b] = colour.map(f32::from);
-    let bright = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    let bright = brightness(colour.map(f32::from));
     let next = table.iter().position(|&(at, _)| at >= bright);
     let next = next.unwrap_or(table.len() - 1).max(1);
     let ((from, low), (to, high)) = (table[next - 1], table[next]);
@@ -168,15 +188,24 @@ pub struct Sheet {
     pub lit: RgbaImage,
     /// The same with the light for Beyond All Reason.
     pub bar: RgbaImage,
+    /// The colours for Beyond All Reason, if it needs its own.
+    pub bar_colours: Option<RgbaImage>,
 }
 
 impl Sheet {
     /// The textures of `image`, which is clear where nothing is drawn, for pictures.
     fn of(image: &RgbaImage) -> Self {
-        Self::with(image, &BAR_GLOW)
+        let own = map(image, |[r, g, b, _]| {
+            let [r, g, b] = bar_colour([r, g, b]);
+            [r, g, b, 0]
+        });
+        Self {
+            bar_colours: Some(own),
+            ..Self::with(image, &BAR_GLOW)
+        }
     }
 
-    /// The same for wrecks.
+    /// The same for wrecks, which are as good as grey.
     pub fn of_wrecks(image: &RgbaImage) -> Self {
         Self::with(image, &BAR_WRECK_GLOW)
     }
@@ -189,13 +218,14 @@ impl Sheet {
                 [bar_glow(glow, [r, g, b]), 0, BAR_ROUGH, a]
             }),
             colours: map(image, |[r, g, b, _]| [r, g, b, 0]),
+            bar_colours: None,
         }
     }
 }
 
 /// The names of the textures of the sheet `name`, in the order of [`Sheet`].
-pub fn textures(name: &str) -> [String; 4] {
-    ["", "_mask", "_mask_lit", "_mask_bar"].map(|end| format!("{name}{end}.png"))
+pub fn textures(name: &str) -> [String; 5] {
+    ["", "_mask", "_mask_lit", "_mask_bar", "_bar"].map(|end| format!("{name}{end}.png"))
 }
 
 /// The name of picture sheet `number`.
@@ -381,7 +411,7 @@ fn map(image: &RgbaImage, change: impl Fn([u8; 4]) -> [u8; 4]) -> RgbaImage {
 fn models(
     drawing: &Drawing,
     packed: &Packed,
-    [colours, mask, lit, bar]: [String; 4],
+    [colours, mask, lit, bar, bar_colours]: [String; 5],
     scale: u32,
     room: u32,
 ) -> Option<Models> {
@@ -419,7 +449,7 @@ fn models(
         texture2: lit,
         ..plain.as_ref().unwrap_or(&any).clone()
     };
-    let bar = for_bar(&any, bar);
+    let bar = for_bar(&any, bar_colours, bar);
     Some(Models {
         any,
         plain,
@@ -428,9 +458,10 @@ fn models(
     })
 }
 
-/// `model` with its light for Beyond All Reason, in the texture `texture2`.
-pub fn for_bar(model: &Model, texture2: String) -> Model {
+/// `model` with its textures for Beyond All Reason, and its corners as it needs them.
+pub fn for_bar(model: &Model, texture1: String, texture2: String) -> Model {
     let mut model = Model {
+        texture1,
         texture2,
         ..model.clone()
     };
@@ -564,10 +595,20 @@ mod tests {
     }
 
     #[test]
+    fn a_colour_is_weaker_and_as_bright_for_beyond_all_reason() {
+        assert_eq!(bar_colour([0, 0, 0]), [0, 0, 0]);
+        assert_eq!(bar_colour([90, 90, 90]), [90, 90, 90]);
+        let [r, g, b] = bar_colour([51, 90, 24]);
+        assert!(r > 51 && g < 90 && b > 24, "{r} {g} {b}");
+        let of = |colour: [u8; 3]| brightness(colour.map(f32::from));
+        assert!((of([r, g, b]) - of([51, 90, 24])).abs() < 1.0);
+    }
+
+    #[test]
     fn what_is_dark_glows_more_in_beyond_all_reason() {
         let glow: Vec<u8> = (0..=255).map(|n| bar_glow(&BAR_GLOW, [n; 3])).collect();
         assert!(glow.is_sorted_by(|a, b| a >= b));
-        assert_eq!((glow[0], glow[80], glow[255]), (135, 61, 38));
+        assert_eq!((glow[0], glow[80], glow[255]), (131, 57, 34));
     }
 
     #[test]
@@ -609,14 +650,14 @@ mod tests {
         for corner in tree.bar.root.walk().iter().flat_map(|p| &p.vertices) {
             assert!((dot(corner.normal, sun) - SOME_SUN).abs() < 0.001);
         }
-        let [colours, mask, lit, bar] = textures(&sheet_name(0));
-        for (one, second) in [
-            (&tree.any, &mask),
-            (plain, &mask),
-            (&tree.lit, &lit),
-            (&tree.bar, &bar),
+        let [colours, mask, lit, bar, bar_colours] = textures(&sheet_name(0));
+        for (one, first, second) in [
+            (&tree.any, &colours, &mask),
+            (plain, &colours, &mask),
+            (&tree.lit, &colours, &lit),
+            (&tree.bar, &bar_colours, &bar),
         ] {
-            assert_eq!((&one.texture1, &one.texture2), (&colours, second));
+            assert_eq!((&one.texture1, &one.texture2), (first, second));
             let size = |model: &Model| (model.radius, model.height, model.mid);
             assert_eq!(size(one), size(&tree.any));
         }
