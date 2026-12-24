@@ -1477,6 +1477,11 @@ msgstr "{0, plural, one {Прибрано # доріжку, звільнено {
 msgid "{0, plural, one {Removes # runtime file from the folder coilbox no longer writes to, then installs again into the game's own.} other {Removes # runtime files from the folder coilbox no longer writes to, then installs again into the game's own.}}"
 msgstr "{0, plural, one {Видаляє # файл середовища з папки, у яку coilbox більше не пише, а потім встановлює знову у власну папку гри.} few {Видаляє # файли середовища з папки, у яку coilbox більше не пише, а потім встановлює знову у власну папку гри.} many {Видаляє # файлів середовища з папки, у яку coilbox більше не пише, а потім встановлює знову у власну папку гри.} other {Видаляє # файлу середовища з папки, у яку coilbox більше не пише, а потім встановлює знову у власну папку гри.}}"
 
+#. placeholder {0}: made.exists.length
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "{0, plural, one {Replace this tile set? Maps that use it keep their own copies.} other {Replace these tile sets? Maps that use them keep their own copies.}}"
+msgstr ""
+
 #. placeholder {0}: w.contributing
 #: src/content/mapImage.ts
 #, fuzzy
@@ -5641,10 +5646,6 @@ msgstr "{name} буде видалено з диска, і його доведе
 #, fuzzy
 msgid "{name} is in a battle with a password"
 msgstr "{name} у матчі з паролем"
-
-#: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "{name} is installed already. Replace it?"
-msgstr ""
 
 #: src/campaign/units.ts
 #, fuzzy
@@ -11571,6 +11572,10 @@ msgstr ""
 msgid "Add a start unit for {participantName}"
 msgstr "Додати стартовий юніт для {participantName}"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Add a tile set from a zip"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Add a turret with its barrel and muzzle flare, and the aiming and recoil presets"
@@ -17471,7 +17476,7 @@ msgid "Choose a team-colour mask"
 msgstr "Вибрати маску кольору команди"
 
 #: src/mapconv/pages/components/mapTools.tsx
-msgid "Choose a terrain tile and click the map to place it. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several."
+msgid "Choose a terrain tile and click the map to place it. Press Escape to stop placing. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several."
 msgstr ""
 
 #: src/lego/pages/components/TexturePicker.tsx
@@ -30883,7 +30888,7 @@ msgstr ""
 
 #. placeholder {0}: set.tiles
 #: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Its {0} tiles leave the tray. Maps that use them keep their own copies."
+msgid "Its {0} tiles will go from the tray. Maps that use them keep their own copies."
 msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
@@ -33423,12 +33428,9 @@ msgstr "Створення доріжки з запису."
 msgid "Making tiles"
 msgstr ""
 
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Making tiles, {percent}%"
-msgstr ""
-
-#: src/mapconv/pages/components/TileMakerDrawer.tsx
-msgid "Making tiles…"
 msgstr ""
 
 #: src/placement/BlueprintOnMap.tsx
@@ -44197,6 +44199,10 @@ msgstr "Прочитати {label} як Lua"
 msgid "Read a file…"
 msgstr "Прочитати файл…"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Read again"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Read and stored, but the engine only implements harvesting for metal."
@@ -46027,6 +46033,10 @@ msgstr "Замінити"
 #, fuzzy
 msgid "Replace {0}?"
 msgstr "Замінити {0}?"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Replace {name}? Maps that use it keep their own copies."
+msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
@@ -48502,7 +48512,6 @@ msgstr "розділ"
 msgid "Section"
 msgstr ""
 
-#: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/workshop/pages/components/CommandPalette.tsx
 #, fuzzy
 msgid "Sections"
@@ -53245,6 +53254,10 @@ msgstr "Твердість рельєфу"
 msgid "Terrain is not deformable"
 msgstr ""
 
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "Terrain sections"
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric."
 msgstr ""
@@ -55026,6 +55039,14 @@ msgstr "Висота, яку бойовий вертоліт тримає над
 msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
 msgstr ""
 
+#: src/mapconv/tilePictures.ts
+msgid "The heights of the tile {name} are damaged."
+msgstr ""
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The heights of the tile {tile} from {set} are damaged. Delete it or place it again."
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "The home page shows no start card: {startIssue}."
@@ -56290,6 +56311,14 @@ msgstr "Зображення обмежене матчами, де було за
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "зображення не має форми, у яку вписується контур цього юніта, – це помилка coilbox, а не гри."
 
+#: src/mapconv/tilePictures.ts
+msgid "The picture of the tile {name} is damaged."
+msgstr ""
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The picture of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "The picture under unitpics/. With none, the engine looks for one named after the unit."
@@ -56379,8 +56408,8 @@ msgstr "Проєкт уже має ефект з назвою {0}."
 msgid "the project folder is made inside this one"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "The project has no copy of it."
+#: src/mapconv/useProjectTiles.ts
+msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 msgstr ""
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
@@ -57074,10 +57103,6 @@ msgstr ""
 msgid "The terrain comes from the map's own height data."
 msgstr "Рельєф береться з власних даних про висоти мапи."
 
-#: src/mapconv/problems.ts
-msgid "The terrain tile {tile} of {set} cannot be used: {why}"
-msgstr ""
-
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
 msgid "The test mutator brings {conditionCount} conditions and {actionCount} actions"
@@ -57096,6 +57121,18 @@ msgstr ""
 #, fuzzy
 msgid "The texture is in a file the game did not start with, so relaunch to see it."
 msgstr "Текстура у файлі, з яким гра не запускалася, тож перезапустіть, щоб її побачити."
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} cannot be used: {why}"
+msgstr ""
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} is missing its heights. Delete it or place it again."
+msgstr ""
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} is missing its picture. Delete it or place it again."
+msgstr ""
 
 #: src/multiplayer/battles/hostBattle.ts
 #, fuzzy
@@ -57710,10 +57747,6 @@ msgstr "Ці спорядження однакові."
 #, fuzzy
 msgid "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
 msgstr "Ці матчі мають різні розстановки, тож позиції тут не розбито за командами, і рахунок позиції не враховує команду, у якій вона була. Виберіть розстановку вище, щоб розбити їх."
-
-#: src/mapconv/pages/components/TileMakerDrawer.tsx
-msgid "These sets are installed already. Replace them?"
-msgstr ""
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -59816,6 +59849,10 @@ msgstr ""
 #. placeholder {0}: authorHeights.error
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Tiles need the map's heights: {0}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Tiles need the size of the ground picture, which has not been read."
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx

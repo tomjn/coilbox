@@ -1255,6 +1255,11 @@ msgstr "{0, plural, one {Removed # track, freeing {freed}} other {Removed # trac
 msgid "{0, plural, one {Removes # runtime file from the folder coilbox no longer writes to, then installs again into the game's own.} other {Removes # runtime files from the folder coilbox no longer writes to, then installs again into the game's own.}}"
 msgstr "{0, plural, one {Removes # runtime file from the folder coilbox no longer writes to, then installs again into the game's own.} other {Removes # runtime files from the folder coilbox no longer writes to, then installs again into the game's own.}}"
 
+#. placeholder {0}: made.exists.length
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "{0, plural, one {Replace this tile set? Maps that use it keep their own copies.} other {Replace these tile sets? Maps that use them keep their own copies.}}"
+msgstr "{0, plural, one {Replace this tile set? Maps that use it keep their own copies.} other {Replace these tile sets? Maps that use them keep their own copies.}}"
+
 #. placeholder {0}: w.contributing
 #: src/content/mapImage.ts
 msgid "{0, plural, one {Replays: {matches} of this map. # has something on this layer, {events}{inWindow}.} other {Replays: {matches} of this map. # have something on this layer, {events}{inWindow}.}}"
@@ -4684,10 +4689,6 @@ msgstr "{name} is deleted from disk and you would have to download it again. Rep
 #: src/multiplayer/follow/FollowIndicator.tsx
 msgid "{name} is in a battle with a password"
 msgstr "{name} is in a battle with a password"
-
-#: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "{name} is installed already. Replace it?"
-msgstr "{name} is installed already. Replace it?"
 
 #: src/campaign/units.ts
 msgid "{name} is not attached."
@@ -9588,6 +9589,10 @@ msgstr "Add a skin"
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Add a start unit for {participantName}"
 msgstr "Add a start unit for {participantName}"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Add a tile set from a zip"
+msgstr "Add a tile set from a zip"
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Add a turret with its barrel and muzzle flare, and the aiming and recoil presets"
@@ -14514,8 +14519,8 @@ msgid "Choose a team-colour mask"
 msgstr "Choose a team-colour mask"
 
 #: src/mapconv/pages/components/mapTools.tsx
-msgid "Choose a terrain tile and click the map to place it. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several."
-msgstr "Choose a terrain tile and click the map to place it. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several."
+msgid "Choose a terrain tile and click the map to place it. Press Escape to stop placing. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several."
+msgstr "Choose a terrain tile and click the map to place it. Press Escape to stop placing. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several."
 
 #: src/lego/pages/components/TexturePicker.tsx
 msgid "Choose a texture"
@@ -25702,8 +25707,8 @@ msgstr "Items"
 
 #. placeholder {0}: set.tiles
 #: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Its {0} tiles leave the tray. Maps that use them keep their own copies."
-msgstr "Its {0} tiles leave the tray. Maps that use them keep their own copies."
+msgid "Its {0} tiles will go from the tray. Maps that use them keep their own copies."
+msgstr "Its {0} tiles will go from the tray. Maps that use them keep their own copies."
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 msgid "its {list}, deleted from disk"
@@ -27807,13 +27812,10 @@ msgstr "Making the track from the recording."
 msgid "Making tiles"
 msgstr "Making tiles"
 
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Making tiles, {percent}%"
 msgstr "Making tiles, {percent}%"
-
-#: src/mapconv/pages/components/TileMakerDrawer.tsx
-msgid "Making tiles…"
-msgstr "Making tiles…"
 
 #: src/placement/BlueprintOnMap.tsx
 #: src/scenario/pages/components/ScenarioMapScene.tsx
@@ -36761,6 +36763,10 @@ msgstr "Read {label} as Lua"
 msgid "Read a file…"
 msgstr "Read a file…"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Read again"
+msgstr "Read again"
+
 #: src/content/unitFieldNotes.ts
 msgid "Read and stored, but the engine only implements harvesting for metal."
 msgstr "Read and stored, but the engine only implements harvesting for metal."
@@ -38287,6 +38293,10 @@ msgstr "Replace"
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Replace {0}?"
 msgstr "Replace {0}?"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Replace {name}? Maps that use it keep their own copies."
+msgstr "Replace {name}? Maps that use it keep their own copies."
 
 #: src/workshop/pages/components/CloneActions.tsx
 msgid "Replace {replacedKey}"
@@ -40349,7 +40359,6 @@ msgstr "section"
 msgid "Section"
 msgstr "Section"
 
-#: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/workshop/pages/components/CommandPalette.tsx
 msgid "Sections"
 msgstr "Sections"
@@ -44317,6 +44326,10 @@ msgstr "Terrain hardness"
 msgid "Terrain is not deformable"
 msgstr "Terrain is not deformable"
 
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "Terrain sections"
+msgstr "Terrain sections"
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric."
 msgstr "Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric."
@@ -45799,6 +45812,14 @@ msgstr "The height a gunship holds above the ground."
 msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
 msgstr "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
 
+#: src/mapconv/tilePictures.ts
+msgid "The heights of the tile {name} are damaged."
+msgstr "The heights of the tile {name} are damaged."
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The heights of the tile {tile} from {set} are damaged. Delete it or place it again."
+msgstr "The heights of the tile {tile} from {set} are damaged. Delete it or place it again."
+
 #: src/profile/health.ts
 msgid "The home page shows no start card: {startIssue}."
 msgstr "The home page shows no start card: {startIssue}."
@@ -46889,6 +46910,14 @@ msgstr "The picture is limited to the matches where {position} was taken, and to
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 
+#: src/mapconv/tilePictures.ts
+msgid "The picture of the tile {name} is damaged."
+msgstr "The picture of the tile {name} is damaged."
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The picture of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "The picture of the tile {tile} from {set} is damaged. Delete it or place it again."
+
 #: src/content/unitFieldNotes.ts
 msgid "The picture under unitpics/. With none, the engine looks for one named after the unit."
 msgstr "The picture under unitpics/. With none, the engine looks for one named after the unit."
@@ -46962,9 +46991,9 @@ msgstr "The project already has an effect called {0}."
 msgid "the project folder is made inside this one"
 msgstr "the project folder is made inside this one"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "The project has no copy of it."
-msgstr "The project has no copy of it."
+#: src/mapconv/useProjectTiles.ts
+msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
+msgstr "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 msgid "The project's weapon library is empty. Add weapons from the Weapons button at the top of the page."
@@ -47536,10 +47565,6 @@ msgstr "The Targets switch draws a thin line from each unit to what it is shooti
 msgid "The terrain comes from the map's own height data."
 msgstr "The terrain comes from the map's own height data."
 
-#: src/mapconv/problems.ts
-msgid "The terrain tile {tile} of {set} cannot be used: {why}"
-msgstr "The terrain tile {tile} of {set} cannot be used: {why}"
-
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "The test mutator brings {conditionCount} conditions and {actionCount} actions"
 msgstr "The test mutator brings {conditionCount} conditions and {actionCount} actions"
@@ -47555,6 +47580,18 @@ msgstr "The texture has not been read yet, so the metal map cannot be drawn."
 #: src/lego/sandboxReload.ts
 msgid "The texture is in a file the game did not start with, so relaunch to see it."
 msgstr "The texture is in a file the game did not start with, so relaunch to see it."
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} cannot be used: {why}"
+msgstr "The tile {tile} from {set} cannot be used: {why}"
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} is missing its heights. Delete it or place it again."
+msgstr "The tile {tile} from {set} is missing its heights. Delete it or place it again."
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} is missing its picture. Delete it or place it again."
+msgstr "The tile {tile} from {set} is missing its picture. Delete it or place it again."
 
 #: src/multiplayer/battles/hostBattle.ts
 msgid "The title cannot contain a tab or another control character."
@@ -48066,10 +48103,6 @@ msgstr "These loadouts are the same."
 #: src/content/pages/components/MapRecords.tsx
 msgid "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
 msgstr "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
-
-#: src/mapconv/pages/components/TileMakerDrawer.tsx
-msgid "These sets are installed already. Replace them?"
-msgstr "These sets are installed already. Replace them?"
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 msgid "These sums differ from the damage figures in the match chart. The engine's own total counts each hit as the health its target was already missing, up to the size of the hit, so the first hit on an undamaged unit adds nothing to it."
@@ -49805,6 +49838,10 @@ msgstr "Tiles are not mirrored."
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Tiles need the map's heights: {0}"
 msgstr "Tiles need the map's heights: {0}"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Tiles need the size of the ground picture, which has not been read."
+msgstr "Tiles need the size of the ground picture, which has not been read."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "tiles to compare in modes 2 & 4; default 64"
