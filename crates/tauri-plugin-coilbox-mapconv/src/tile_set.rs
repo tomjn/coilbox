@@ -330,13 +330,13 @@ impl OwnSet {
     ///
     /// # Errors
     ///
-    /// Fails where the picture is damaged. The rows before that have been given to
-    /// `each`.
+    /// Fails where the picture is damaged, or as soon as `each` does. The rows before
+    /// that have been given to `each`.
     pub fn rows(
         &self,
         tile: &Tile,
         part: Part,
-        mut each: impl FnMut(usize, &[u8]),
+        mut each: impl FnMut(usize, &[u8]) -> Result<(), String>,
     ) -> Result<(), String> {
         let path = tile.path(part);
         let fail = |e: &dyn Display| format!("{path} could not be read: {e}");
@@ -347,7 +347,7 @@ impl OwnSet {
         tile.check_header(part, reader.info())?;
         for y in 0..reader.info().height as usize {
             match reader.next_row().map_err(|e| fail(&e))? {
-                Some(row) => each(y, row.data()),
+                Some(row) => each(y, row.data())?,
                 None => return Err(fail(&"it ends too soon")),
             }
         }
