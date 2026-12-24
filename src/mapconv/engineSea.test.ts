@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TaImported } from "./bindings";
-import { outerSea, paintedSea } from "./engineSea";
+import { meanSea, outerSea, paintedSea } from "./engineSea";
 import {
   defaultMapinfoDraft,
   toMapinfoForm,
@@ -64,6 +64,37 @@ describe("outerSea", () => {
     expect(
       outerSea({ waterPlaneColor: [0, 0, 1], voidWater: true }, false),
     ).toBeNull();
+  });
+});
+
+describe("meanSea", () => {
+  const painted = {
+    light: [2, 1, 1] as [number, number, number],
+    tint: [0, 0, 1] as [number, number, number],
+    cover: 0.5,
+  };
+  const pixels = new Uint8ClampedArray([
+    ...[102, 51, 0, 255],
+    ...[51, 51, 0, 255],
+    ...[255, 255, 255, 255],
+  ]);
+
+  it("averages what is under water as the engine shows it", () => {
+    const heights = [-50, -5, 0];
+    // The second is half way to the full light, and at five sixths of the tint.
+    const cover = 0.1 + (0.4 * 5) / 6;
+    near(
+      meanSea(painted, pixels, 3, (x) => heights[x]),
+      [
+        (102 + 51 * 1.5 * (1 - cover)) / 2,
+        (25.5 + 51 * (1 - cover)) / 2,
+        (127.5 + 255 * cover) / 2,
+      ],
+    );
+  });
+
+  it("has no answer for a dry map", () => {
+    expect(meanSea(painted, pixels, 3, () => 1)).toBeNull();
   });
 });
 

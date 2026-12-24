@@ -23,6 +23,7 @@ import { groundHeight, type HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
 import type { MapAppearance } from "../../bindings";
 import {
+  meanSea,
   outerSea,
   PAINTED_SEA_CHUNK,
   PAINTED_SEA_UNIFORMS,
@@ -272,6 +273,9 @@ const sheetOpacity = (alpha: number | null | undefined) =>
 /** How far from the middle of the map the sea past its edge goes. */
 const OUTER_SEA = BASE * 50;
 
+/** Pixels each way of the picture the colour of a painted sea is averaged from. */
+const SEA_SAMPLES = 256;
+
 /** Whether the map starts its fog further off than the engine draws. */
 const clearOfFog = (appearance?: MapAppearance | null) =>
   (appearance?.fogStart ?? 0) >= 1;
@@ -318,6 +322,9 @@ type Stage = {
   setSky: (sky: THREE.Texture | null) => void;
   /** Light the map from this appearance's sun, and draw it in the built sky. */
   setSun: (appearance?: MapAppearance | null) => void;
+  /** Give the sea past the edge the colour of the map's own, where the map's
+   *  floor is painted. `heightAt` takes fractions of the map's sides. */
+  matchOuterSea: (heightAt: (u: number, v: number) => number) => void;
 };
 
 /** A map's colour splats as the shader takes them: the four patterns, the
@@ -395,6 +402,21 @@ function pictureField(image: unknown): HeightField | null {
   context.drawImage(image, 0, 0);
   const pixels = context.getImageData(0, 0, width, height).data;
   return { width, height, samples: samplesFromPixels(pixels, width, height) };
+}
+
+/** The ground's picture at a size to average it from, north at the top, or null
+ * when it cannot be drawn into a canvas. */
+function smallPicture(image: unknown): ImageData | null {
+  if (!(image instanceof HTMLImageElement || image instanceof ImageBitmap)) {
+    return null;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = SEA_SAMPLES;
+  canvas.height = SEA_SAMPLES;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) return null;
+  context.drawImage(image, 0, 0, SEA_SAMPLES, SEA_SAMPLES);
+  return context.getImageData(0, 0, SEA_SAMPLES, SEA_SAMPLES);
 }
 
 /**
@@ -1100,8 +1122,10 @@ uniform vec2 wPlane;`,
         };
         // The sea past the edge of the map, shown and hidden with the water. Its
         // colour is on the scale of the sea it meets, which is the picture's own
-        // on a painted floor and linear on the sheet.
-        const outer = outerSea(appearance, !!skyboxSrc);
+        // on a painted floor and linear on the sheet. Without a sky the canvas is
+        // see-through past the map, so it has none.
+        let outerSeaMat: THREE.MeshStandardMaterial | undefined;
+        const outer = showSky ? outerSea(appearance, !!skyboxSrc) : null;
         if (outer) {
           const outerGeo = outerSeaGeometry(planeW, planeH, OUTER_SEA);
           const outerMat = new THREE.MeshStandardMaterial({
@@ -1113,6 +1137,7 @@ uniform vec2 wPlane;`,
             metalness: 0,
           });
           waterMesh.add(new THREE.Mesh(outerGeo, outerMat));
+          outerSeaMat = outerMat;
           disposables.push(outerGeo, outerMat);
         }
 
@@ -1610,6 +1635,18 @@ uniform vec2 wPlane;`,
           captureReflection();
           render();
         };
+        const matchOuterSea: Stage["matchOuterSea"] = (heightAt) => {
+          if (cancelled || !painted || !outerSeaMat) return;
+          const pixels = smallPicture(material.map?.image);
+          if (!pixels) return;
+          const { data, width, height } = pixels;
+          const mean = meanSea(painted, data, width, (x, y) =>
+            heightAt((x + 0.5) / width, (y + 0.5) / height),
+          );
+          if (!mean) return;
+          outerSeaMat.color.setRGB(...mean, THREE.SRGBColorSpace);
+          render();
+        };
         // The canvas fits the camera and draws the first frame once this
         // returns, so the bare stage is on screen straight away.
         setStage({
@@ -1635,6 +1672,7 @@ uniform vec2 wPlane;`,
           setDetailNormal,
           setSky,
           setSun,
+          matchOuterSea,
         });
       }
 
@@ -1970,6 +2008,13 @@ uniform vec2 wPlane;`,
   // The map's features, standing on the ground that is drawn. Built again
   // when the ground or the features change, and not for a wireframe render.
   const groundOn = ground && ground.stage === stage ? ground : null;
+  useEffect(() => {
+    if (!groundOn || !colourOn) return;
+    const { field, min, max } = groundOn;
+    groundOn.stage.matchOuterSea((u, v) =>
+      groundHeight(field, u, v, 1, 1, min, max),
+    );
+  }, [groundOn, colourOn]);
   const onGroundRef = useRef(onGround);
   onGroundRef.current = onGround;
   const groundReader = useMemo(() => {

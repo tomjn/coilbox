@@ -12,6 +12,11 @@ const FLOOR_GAIN = 210 / 255;
  * `surfaceAlpha`, and what each 1 of that adds (`BumpWaterFS.glsl`). */
 const COVER_STEP = 0.1;
 
+/** Elmos of depth over which the light on the floor, and what `surfaceAlpha` adds,
+ * come in. As in `ta_water.rs`. */
+const LIGHT_DEPTH = 10;
+const SURFACE_DEPTH = 6;
+
 /**
  * What the engine does to the floor of a sea imported from Total Annihilation,
  * which the import paints to come out right under it (`ta_water.rs`). On the
@@ -73,13 +78,41 @@ uniform vec3 seaTint;
 uniform float seaCover;`;
 
 /**
- * Draws `raw`, the floor's own colour, as the engine shows it: lit over the first
- * 10 elmos of depth and tinted over the first 6, as `Paint::shown` in
- * `ta_water.rs`. `seaFloor` is the lowest height and the range above it, in elmos.
+ * Draws `raw`, the floor's own colour, as the engine shows it. `seaFloor` is the lowest height and the range above it, in elmos.
  */
 export const PAINTED_SEA_CHUNK = `
   float seaDepth = -( seaFloor.x + texture2D( reliefMap, vMapUv ).x * seaFloor.y );
   if ( seaOn > 0.5 && seaDepth > 0.0 ) {
-    raw *= mix( vec3( 1.0 ), seaLight, min( seaDepth / 10.0, 1.0 ) );
-    raw = mix( raw, seaTint, mix( ${COVER_STEP}, seaCover, min( seaDepth / 6.0, 1.0 ) ) );
+    raw *= mix( vec3( 1.0 ), seaLight, min( seaDepth / ${LIGHT_DEPTH}.0, 1.0 ) );
+    raw = mix( raw, seaTint, mix( ${COVER_STEP}, seaCover, min( seaDepth / ${SURFACE_DEPTH}.0, 1.0 ) ) );
   }`;
+
+/**
+ * The mean colour of a painted sea as it is shown, which is the colour the import
+ * gives the map's water. {@link outerSea} cannot always reach it: a dark sea under
+ * a pale sky would need a `planeColor` below 0. `pixels` is the ground's picture as
+ * RGBA, `width` pixels across, and `heightAt` the ground's height in elmos at one
+ * of them. Null where nothing is under water.
+ */
+export function meanSea(
+  { light, tint, cover }: PaintedSea,
+  pixels: Uint8ClampedArray,
+  width: number,
+  heightAt: (x: number, y: number) => number,
+): Rgb | null {
+  const sum: Rgb = [0, 0, 0];
+  let count = 0;
+  for (let i = 0; i < pixels.length / 4; i++) {
+    const depth = -heightAt(i % width, Math.floor(i / width));
+    if (depth <= 0) continue;
+    count++;
+    const lit = Math.min(depth / LIGHT_DEPTH, 1);
+    const covered =
+      COVER_STEP + (cover - COVER_STEP) * Math.min(depth / SURFACE_DEPTH, 1);
+    for (const c of [0, 1, 2]) {
+      const floor = (pixels[i * 4 + c] / 255) * (1 + (light[c] - 1) * lit);
+      sum[c] += floor * (1 - covered) + tint[c] * covered;
+    }
+  }
+  return count > 0 ? scaled(sum, 1 / count) : null;
+}
