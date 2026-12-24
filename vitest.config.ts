@@ -22,6 +22,10 @@ export default defineConfig({
     // 4 dropped `environmentMatchGlobs`, so a directory rule would mean a second
     // project rather than a pattern.
     environment: "node",
+    // A wall clock limit, so it also counts time spent waiting for a core.
+    // Vitest's 5 seconds failed sound tests whenever the machine was busy. 60 is
+    // what the slow map tests already set for themselves.
+    testTimeout: 60_000,
     // Activates the source locale, so a `t` call in a plain module works.
     setupFiles: ["./src/vitest.runtime.setup.ts", "./src/i18n/vitest.setup.ts"],
     // `.tsx` for the tests that render a component, which write JSX rather than
