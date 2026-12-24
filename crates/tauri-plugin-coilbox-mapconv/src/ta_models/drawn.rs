@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
+use coilbox_s3o::{Model, Piece};
 use coilbox_ta::{Files, Gaf, Ground, Map, Palette, PictureGrid};
 use image::{imageops, Rgb, RgbImage, RgbaImage};
 
@@ -32,7 +33,8 @@ fn from_ta(
     up: f32,
 ) -> Canvas {
     let int = |at: usize| i32::from_le_bytes(bytes[at..at + 4].try_into().unwrap());
-    let place = |at: usize| [int(at), int(at + 4), -int(at + 8)].map(|n| n as f32 / 65536.0);
+    // The game negates x and z as it reads the file, and draws -z downwards.
+    let place = |at: usize| [-int(at), int(at + 4), int(at + 8)].map(|n| n as f32 / 65536.0);
     let mut canvas = Canvas::new();
     let mut left = vec![(0, [0.0, up, 0.0], true)];
     while let Some((piece, parent, root)) = left.pop() {
@@ -97,7 +99,26 @@ fn apart(a: &Canvas, b: &Canvas) -> (f64, f64) {
             _ => one += 1.0,
         }
     }
-    (one / (both + one), colour / both)
+    // Neither has a pixel of a model that is all turned away from the camera.
+    (
+        one / f64::max(both + one, 1.0),
+        colour / f64::max(both, 1.0),
+    )
+}
+
+/// `model` facing the other way.
+fn turned(model: &Model) -> Model {
+    fn turn(piece: &mut Piece) {
+        piece.offset = piece.offset.map(|n| -n);
+        piece.offset[1] = -piece.offset[1];
+        for vertex in &mut piece.vertices {
+            vertex.pos = [-vertex.pos[0], vertex.pos[1], -vertex.pos[2]];
+        }
+        piece.children.iter_mut().for_each(turn);
+    }
+    let mut model = model.clone();
+    turn(&mut model.root);
+    model
 }
 
 /// An 8 bit `.pcx`, such as a unit's build picture.
@@ -223,6 +244,8 @@ fn every_model_of_a_real_kingdoms_install_is_drawn_as_the_game_draws_it() {
         });
         sides.insert(side, number);
     }
+    // How far off every model is as it is, and facing the other way.
+    let (mut off, mut off_turned) = (0.0, 0.0);
     for (name, def) in modelled {
         let object = def.object.to_ascii_lowercase();
         let (palette, textures) = &sets[sides[&object[..3]]];
@@ -239,6 +262,8 @@ fn every_model_of_a_real_kingdoms_install_is_drawn_as_the_game_draws_it() {
         let ta = from_ta(&source, textures, palette, picture, up);
         let own = draw(&model, &sheet);
         let (outline, colour) = apart(&ta, &own);
+        off += outline;
+        off_turned += apart(&ta, &draw(&turned(&model), &sheet)).0;
         println!(
             "{name}: {outline:.4} of pixels in one only, colours {colour:.2} apart, up {up:.2}"
         );
@@ -252,6 +277,8 @@ fn every_model_of_a_real_kingdoms_install_is_drawn_as_the_game_draws_it() {
             None,
         );
     }
+    println!("in one only, of all: {off:.2}, and turned round {off_turned:.2}");
+    assert!(off < off_turned);
 }
 
 #[test]
@@ -306,6 +333,8 @@ fn every_model_of_a_real_install_is_drawn_as_ta_draws_it() {
     let mut seen_models = BTreeSet::new();
     let mut results = BTreeMap::new();
     let mut triangles = Vec::new();
+    // How far off every model is as it is, and facing the other way.
+    let (mut off, mut off_turned) = (0.0, 0.0);
     for used in &used {
         let object = used.feature.def.object.to_ascii_lowercase();
         if !seen_models.insert(object.clone()) {
@@ -325,6 +354,8 @@ fn every_model_of_a_real_install_is_drawn_as_ta_draws_it() {
         triangles.push((count, object.clone()));
         let own = draw(&model, &sheet);
         results.insert(object.clone(), apart(&ta, &own));
+        off += results[&object].0;
+        off_turned += apart(&ta, &draw(&turned(&model), &sheet)).0;
         let icon = files
             .read(&format!(
                 "unitpics/{}.pcx",
@@ -343,6 +374,8 @@ fn every_model_of_a_real_install_is_drawn_as_ta_draws_it() {
             icon,
         );
     }
+    println!("in one only, of all: {off:.2}, and turned round {off_turned:.2}");
+    assert!(off < off_turned);
     triangles.sort();
     println!("triangles, the most: {:?}", triangles.last());
     let mean =
