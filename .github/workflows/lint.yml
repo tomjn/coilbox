@@ -11,6 +11,12 @@ on:
   push:
     branches: [main]
 
+# A new push to a pull request stops the run for the commit it replaces. Each
+# commit on main has a group of its own, so no run there is ever cancelled.
+concurrency:
+  group: lint-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Every job sets timeout-minutes. GitHub's default is six hours, and a runner
 # that wedges on an apt install holds the pull request's checks pending for all
 # of it. These limits are several times the observed run times, so a healthy but
