@@ -276,7 +276,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: profile-dev-${{ matrix.part }}
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: true
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
@@ -295,7 +295,12 @@ jobs:
       # rebuilding every crate to find that out. Locally, `cargo test
       # --workspace` still runs any doctest that gets added.
       - name: Cargo nextest
-        run: cargo nextest run ${{ matrix.crates }}
+        run: cargo nextest run --timings ${{ matrix.crates }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: timings-${{ matrix.part }}
+          path: target/cargo-timings/*.html
 
   # The message for a missing WebView2 runtime is Win32 code that only compiles
   # on Windows, and none of the jobs above build the app there, so a compile
