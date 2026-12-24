@@ -23,7 +23,7 @@ const TURN: f32 = 42.0;
 /// So it is this much higher for each elmo nearer to there.
 const LEVEL: f32 = 0.8;
 
-/// How far to the south each half of the card for the north goes, for each elmo out
+/// How far to the north each half of the card for the north goes, for each elmo out
 /// from the middle.
 const BEND: f32 = 0.36;
 
@@ -31,8 +31,8 @@ const BEND: f32 = 0.36;
 /// one further in so that no gap shows between them, and how much nearer it gets for
 /// each pixel out. All are in pixels of the picture.
 const STRIP: usize = 3;
-const BEHIND: usize = 10;
-const NEARER: f32 = 0.36;
+const BEHIND: usize = 7;
+const NEARER: f32 = 0.25;
 
 /// How far from the trunk the cards can cross, as a part of the width of the
 /// picture, and how many pixels taller a column has to be for each pixel that it
@@ -99,7 +99,7 @@ pub(super) fn cards(
                 at: [
                     on[0] - picture.anchor[0],
                     up,
-                    south + BEND * (on[0] - centre as f32).abs(),
+                    south - BEND * (on[0] - centre as f32).abs(),
                 ],
                 on,
             }

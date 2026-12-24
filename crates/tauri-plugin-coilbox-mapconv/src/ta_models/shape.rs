@@ -2331,16 +2331,19 @@ mod tests {
 
     /// It would be a thin blade across the crown (#6586).
     #[test]
-    fn a_camera_in_the_east_does_not_see_the_first_card_of_a_tree_edge_on() {
+    fn a_camera_in_the_east_sees_no_card_of_a_tree_edge_on() {
         let made = mesh(Form::Tree, &crown(), None, 0.0);
         for down in [15.0, 30.0, 45.0] {
-            for (turn, side) in [(75.0, 1.0), (90.0, 1.0), (105.0, 1.0), (-90.0, -1.0)] {
+            for (turn, side) in [(90.0, 1.0), (100.0, 1.0), (-90.0, -1.0), (-100.0, -1.0)] {
                 let seen = facing(&made, [turn, down]);
                 assert!(!seen.is_empty());
-                // The far half is behind the card for the east.
-                let near = |face: &[Corner; 3]| face.iter().any(|c| side * c.at[0] > 36.0);
-                let blade = seen.iter().any(|face| is_first(face) && near(face));
-                assert!(!blade, "{turn} {down}");
+                // The cards for the south and the north have each column where the
+                // picture does. Their far half is behind the card for the east.
+                let blade = |face: &&[Corner; 3]| {
+                    let across = |c: &Corner| (c.at[0] + 45.0 - c.on[0]).abs() < 0.01;
+                    face.iter().all(across) && face.iter().any(|c| side * c.at[0] > 36.0)
+                };
+                assert_eq!(seen.iter().find(blade), None, "{turn} {down}");
             }
         }
     }
