@@ -26,18 +26,21 @@ const GROUND_MAX_METAL = "0.1";
 
 /**
  * TA painted its light and shadow into the art, from the west. So the engine's
- * sun comes from there too, and shades the ground much less than it would by
- * default, or a slope is lit twice. The shadows TA painted for its upright lamps
+ * sun comes from there too. The shadows TA painted for its upright lamps
  * and gas plants, whose heights it gives, fall about 0.4 of the height east and
- * 0.3 north, and so do the ones this sun casts. It is high, because the engine
- * darkens the floor under water where it leans more than about 70 degrees from the
- * sun. The two colours together draw level ground exactly as bright as the art.
+ * 0.3 north, and so do the ones this sun casts.
+ *
+ * The two colours together draw level ground exactly as bright as the art. The
+ * engine's shadow only takes the diffuse light away, so that has to be strong enough
+ * for a tree's shadow to show: here it leaves 0.6 of the ground's brightness, where
+ * TA leaves about half (#6573). More diffuse light would shade slopes more, which
+ * TA's art has the light of already.
  */
 const LIGHT: Partial<MapinfoDraft> = {
   sunDir: ["-0.4", "1", "0.3"],
-  groundAmbientColor: "#e6e6e6",
-  groundDiffuseColor: "#595959",
-  groundShadowDensity: "0.3",
+  groundAmbientColor: "#bababa",
+  groundDiffuseColor: "#8a8a8a",
+  groundShadowDensity: "1",
   groundSpecularColor: "#000000",
 };
 

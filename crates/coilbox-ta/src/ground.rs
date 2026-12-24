@@ -79,6 +79,8 @@ pub struct CorrectedGround<'a> {
     width: usize,
     height: usize,
     heights: Vec<u16>,
+    /// How far [`CorrectedGround::lift`] raised each sample, or empty.
+    lifts: Vec<u16>,
     north_strip: usize,
     art: Art<'a>,
 }
@@ -135,6 +137,7 @@ impl<'a> CorrectedGround<'a> {
             width,
             height,
             heights: heightmap(map, width / CELL, height / CELL),
+            lifts: Vec::new(),
             north_strip: map.north_strip(),
             art,
         })
@@ -166,6 +169,24 @@ impl<'a> CorrectedGround<'a> {
     /// Panics if `heights` is not as long as [`CorrectedGround::heights`].
     pub fn set_heights(&mut self, heights: Vec<u16>) {
         assert_eq!(heights.len(), self.heights.len(), "wrong number of samples");
+        self.heights = heights;
+    }
+
+    /// Raises the ground to `heights`, and moves the art to suit. From the game's
+    /// camera the picture looks as it did, where after
+    /// [`CorrectedGround::set_heights`] it would be stretched over the new shape.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `heights` is not as long as [`CorrectedGround::heights`], or is
+    /// lower anywhere.
+    pub fn lift(&mut self, heights: Vec<u16>) {
+        assert_eq!(heights.len(), self.heights.len(), "wrong number of samples");
+        self.lifts = heights
+            .iter()
+            .zip(&self.heights)
+            .map(|(new, old)| new.checked_sub(*old).expect("the ground was lowered"))
+            .collect();
         self.heights = heights;
     }
 
@@ -216,13 +237,17 @@ impl<'a> CorrectedGround<'a> {
         }
         let first = rows.start.saturating_sub(MAX_SHIFT);
         let source = self.source(first..rows.end)?;
-        let map = self.map;
+        let (map, columns) = (self.map, self.samples().0);
+        let lifts = &self.lifts;
         in_bands(out, stride, |band, out| {
             for (z, out) in (rows.start + band..).zip(out.chunks_exact_mut(stride)) {
                 for (x, pixel) in out.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                     // In 512ths of a pixel, so that half of a height between
                     // samples is exact.
                     let from = (z * 512).saturating_sub(painted_height(map, x, z));
+                    // By the north edge there is no art so far north, so what there is
+                    // is stretched.
+                    let from = from - lift_at(lifts, columns, x, z).min(from / 2);
                     let (row, part) = (from / 512, from % 512);
                     let at = (row - first) * stride + x * 3;
                     for (channel, value) in pixel.iter_mut().enumerate() {
@@ -450,6 +475,20 @@ fn painted_height(map: &Map, x: usize, z: usize) -> usize {
     let top = at(west, north) * (CELL - across) + at(east, north) * across;
     let bottom = at(west, south) * (CELL - across) + at(east, south) * across;
     top * (CELL - down) + bottom * down
+}
+
+/// How far the ground was raised at a pixel, in 256ths.
+fn lift_at(lifts: &[u16], columns: usize, x: usize, z: usize) -> usize {
+    if lifts.is_empty() {
+        return 0;
+    }
+    let (first, across, down) = (z / SAMPLE * columns + x / SAMPLE, x % SAMPLE, z % SAMPLE);
+    let row = |at: usize| {
+        usize::from(lifts[at]) * (SAMPLE - across) + usize::from(lifts[at + 1]) * across
+    };
+    let sum = row(first) * (SAMPLE - down) + row(first + columns) * down;
+    // One unit of height is 257 in a sample.
+    sum * 256 / (SAMPLE * SAMPLE * 257)
 }
 
 impl Map {

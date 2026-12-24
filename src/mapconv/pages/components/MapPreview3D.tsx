@@ -27,6 +27,7 @@ import {
   meanSea,
   outerSea,
   PAINTED_SEA_CHUNK,
+  PAINTED_SEA_NORMAL_CHUNK,
   PAINTED_SEA_UNIFORMS,
   paintedSea,
 } from "../../engineSea";
@@ -1004,7 +1005,7 @@ float dntsMix = 0.0;
             )
             .replace(
               "#include <normal_fragment_maps>",
-              `#include <normal_fragment_maps>${GROUND_NORMAL_CHUNK}`,
+              `#include <normal_fragment_maps>${GROUND_NORMAL_CHUNK}${PAINTED_SEA_NORMAL_CHUNK}`,
             );
         };
         disposables.push(material);
