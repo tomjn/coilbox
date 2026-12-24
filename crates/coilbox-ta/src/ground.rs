@@ -213,6 +213,22 @@ impl<'a> CorrectedGround<'a> {
         top * (1.0 - down) + bottom * down
     }
 
+    /// How many pixels south a thing on the ground at a pixel has to move for the
+    /// game's camera to see it where it did before [`CorrectedGround::lift`].
+    pub fn moved_south(&self, x: usize, z: usize) -> f32 {
+        let lift = lift_at(&self.lifts, self.samples().0, x, z) as f32 / 256.0;
+        if lift == 0.0 {
+            return 0.0;
+        }
+        let seen = |z: f32| z - self.height_at(x as f32, z) / 2.0;
+        let before = seen(z as f32) + lift / 2.0;
+        let halves = (0..=2 * MAX_SHIFT).map(|half| half as f32 / 2.0);
+        let south = halves
+            .take_while(|south| z as f32 + south < self.height as f32)
+            .find(|south| seen(z as f32 + south) >= before);
+        south.unwrap_or(0.0)
+    }
+
     /// Fills `out` with rows of the picture, as red, green and blue.
     ///
     /// The work is shared between threads. Ask for many rows at once, up to
