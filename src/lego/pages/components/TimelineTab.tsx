@@ -52,6 +52,7 @@ import {
 } from "@/components/ui/tooltip";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import { useReduceMotion } from "../../../general/display";
 import {
   actionHooks,
@@ -282,7 +283,7 @@ function ActionTimeline({
   useEffect(
     () => () => {
       clearTimeout(timer.current);
-      cancelAnimationFrame(frameRequest.current);
+      cancelViewFrame(frameRequest.current);
     },
     [],
   );
@@ -344,15 +345,15 @@ function ActionTimeline({
    */
   function play(from: number) {
     clearTimeout(timer.current);
-    cancelAnimationFrame(frameRequest.current);
+    cancelViewFrame(frameRequest.current);
     const start = () => {
       onScriptTimeline(baked);
       onScriptPausedChange(from > 0);
       onScriptFrameChange(from);
       onPlayingChange(true);
       if (from <= 0) return;
-      frameRequest.current = requestAnimationFrame(() => {
-        frameRequest.current = requestAnimationFrame(() =>
+      frameRequest.current = requestViewFrame(() => {
+        frameRequest.current = requestViewFrame(() =>
           onScriptPausedChange(false),
         );
       });
@@ -368,7 +369,7 @@ function ActionTimeline({
 
   /** Pauses where the run has got to, with the unit held in the pose there. */
   function pause() {
-    cancelAnimationFrame(frameRequest.current);
+    cancelViewFrame(frameRequest.current);
     setHeldFrame(rulerFrame(view, scriptFrame));
     settle();
   }
@@ -376,7 +377,7 @@ function ActionTimeline({
   function seek(frame: number) {
     const to = Math.min(Math.max(frame, 0), view.end);
     clearTimeout(timer.current);
-    cancelAnimationFrame(frameRequest.current);
+    cancelViewFrame(frameRequest.current);
     setHeldFrame(to);
     if (playing) {
       if (!active) onRunReplaced();

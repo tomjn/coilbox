@@ -31,6 +31,7 @@ import { Field } from "@/components/Field";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { formatFixed } from "@/lib/format";
 import { useCanvas3D } from "@/lib/useCanvas3D";
+import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import { attachWheelRelease } from "@/lib/wheelRelease";
 import { boxHit } from "@/mapconv/pages/components/wheelGate";
 import { useReduceMotion } from "../../../general/display";
@@ -858,9 +859,9 @@ function Preview({
       let frame = 0;
       const turn = () => {
         controls.update();
-        frame = requestAnimationFrame(turn);
+        frame = requestViewFrame(turn);
       };
-      if (spin) frame = requestAnimationFrame(turn);
+      if (spin) frame = requestViewFrame(turn);
 
       return {
         render,
@@ -870,7 +871,7 @@ function Preview({
         },
         dispose: () => {
           showRef.current = null;
-          cancelAnimationFrame(frame);
+          cancelViewFrame(frame);
           detachWheel();
           controls.removeEventListener("change", render);
           controls.dispose();

@@ -21,6 +21,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { UnitModelResult } from "@/content/bindings";
 import { buildModel } from "@/content/unitModel";
 import { useCanvas3D } from "@/lib/useCanvas3D";
+import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import { useReduceMotion } from "../../../general/display";
 import type { UnitPreviewConfig } from "../../model";
 import { clampSpin } from "../../slots";
@@ -161,9 +162,9 @@ function UnitSpinner({
         const tick = () => {
           controls.update();
           render();
-          frame = requestAnimationFrame(tick);
+          frame = requestViewFrame(tick);
         };
-        frame = requestAnimationFrame(tick);
+        frame = requestViewFrame(tick);
       }
 
       return {
@@ -186,7 +187,7 @@ function UnitSpinner({
           controls.update();
         },
         dispose: () => {
-          cancelAnimationFrame(frame);
+          cancelViewFrame(frame);
           controls.removeEventListener("change", render);
           controls.dispose();
           built.dispose();

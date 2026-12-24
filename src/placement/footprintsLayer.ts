@@ -40,6 +40,7 @@ import {
   unjudged,
 } from "@/blueprint/footprint";
 import type { MapScene3D } from "@/lib/mapScene";
+import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import { animates, arrivals, eased, fadeAt, pulseAt } from "./arrivals";
 import type { Point } from "./geometry";
 import { worldToScene } from "./scene";
@@ -675,11 +676,11 @@ export function createFootprintsLayer(
     frame = null;
     const busy = apply(performance.now());
     handle.render();
-    if (busy) frame = requestAnimationFrame(step);
+    if (busy) frame = requestViewFrame(step);
   };
 
   const clear = () => {
-    if (frame !== null && animates) cancelAnimationFrame(frame);
+    if (frame !== null && animates) cancelViewFrame(frame);
     frame = null;
     for (const square of drawn.values()) drop(square);
     for (const square of leaving) drop(square);
@@ -737,8 +738,7 @@ export function createFootprintsLayer(
 
       const busy = apply(now);
       handle.render();
-      if (busy && animates && frame === null)
-        frame = requestAnimationFrame(step);
+      if (busy && animates && frame === null) frame = requestViewFrame(step);
     },
     dispose: () => {
       clear();

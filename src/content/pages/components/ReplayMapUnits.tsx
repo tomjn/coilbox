@@ -9,6 +9,7 @@ import {
   NOT_INSTALLED_PICTURE_CLASS,
   NotInstalledStripes,
 } from "@/hub/assets/NotInstalledStripes";
+import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import type { DemoInfo, ReplayTrackHeader } from "../../bindings";
 import { playerTeam } from "../../matchStats";
 import {
@@ -788,8 +789,8 @@ function UnitsView({
         };
       },
       env: {
-        requestFrame: (callback) => requestAnimationFrame(callback),
-        cancelFrame: (id) => cancelAnimationFrame(id),
+        requestFrame: requestViewFrame,
+        cancelFrame: cancelViewFrame,
       },
       onStatus: setStatus,
       onPainted: (_frame, counts) => {

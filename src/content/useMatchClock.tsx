@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useSearchParams } from "react-router";
+import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import { FRAMES_PER_SECOND } from "./chatClock";
 import { createReplayClock, type ReplayClock } from "./replayMapView/clock";
 import {
@@ -178,8 +179,8 @@ export function MatchClockProvider({
       clock,
       header: range,
       env: {
-        requestFrame: (callback) => requestAnimationFrame(callback),
-        cancelFrame: (id) => cancelAnimationFrame(id),
+        requestFrame: requestViewFrame,
+        cancelFrame: cancelViewFrame,
       },
       onSettled: (frame) => {
         settled.set(frame);

@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useRef } from "react";
+import { cancelViewFrame, requestViewFrame, viewNow } from "@/lib/viewHold";
 import type { LegoProject } from "../../model";
 import type { LoadedPack } from "../../pack";
 import type { RawGeometry } from "../../rawGeometry";
@@ -95,7 +96,7 @@ export function useScriptFrameStepping(
     showBaked(state, packRef.current, rawRef.current, projectRef.current);
     let raf = 0;
     let elapsed = 0;
-    let last = performance.now();
+    let last = viewNow();
     let wasPaused = false;
 
     const tick = (now: number) => {
@@ -149,12 +150,12 @@ export function useScriptFrameStepping(
         }
         state.render();
       }
-      raf = requestAnimationFrame(tick);
+      raf = requestViewFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    raf = requestViewFrame(tick);
 
     return () => {
-      cancelAnimationFrame(raf);
+      cancelViewFrame(raf);
       const current = sceneRef.current;
       if (!current) return;
       restoreFromPlayback(current);

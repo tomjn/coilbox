@@ -16,6 +16,7 @@ import {
   Vector3,
 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setViewsHeld } from "../../lib/viewHold";
 import type { GalaxyDoc } from "../model";
 import type { GalaxyCapture } from "./GalaxyView";
 import type { PlacedModelSources } from "./placedModelLoaders";
@@ -514,6 +515,35 @@ describe("GalaxyView baking the ground", () => {
     for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
     expect(prepare).toHaveBeenCalledTimes(1);
     expect(h.terrainBuilds).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws nothing while a game holds 3D views, and catches up once", async () => {
+    const prepare = vi.fn().mockReturnValue(false);
+    h.terrainBuilds.mockReturnValue({ prepare });
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push(cb);
+      return queued.length;
+    });
+    setViewsHeld(true);
+    try {
+      render(
+        <GalaxyView
+          galaxy={{ ...galaxy, models: undefined }}
+          playerFactionId="a"
+          owners={{}}
+          terrainPixels={terrainPixels}
+          display={{ reduceMotion: true, effects: false }}
+        />,
+      );
+      await act(async () => {});
+      expect(queued).toHaveLength(0);
+      expect(prepare).not.toHaveBeenCalled();
+    } finally {
+      setViewsHeld(false);
+    }
+    for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
+    expect(prepare).toHaveBeenCalledTimes(1);
   });
 });
 

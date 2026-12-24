@@ -13,6 +13,11 @@
  *
  * What stays with the view: the scene, the camera, orbit controls, gizmos and
  * any animation loop. Those are interaction and content, not canvas lifetime.
+ *
+ * Nothing here draws to the screen while a game is in front of coilbox (issue
+ * #6563), and a view that missed a draw gets one when the hold ends. That stops
+ * the draw but not the work before it, so a view's own loop has to ask for its
+ * frames with `requestViewFrame` from `./viewHold`.
  */
 
 import {
@@ -26,6 +31,7 @@ import * as THREE from "three";
 import { registerCanvas3D } from "./renderStats";
 import { onTextureArrived } from "./textureArrival";
 import { drawingPixelRatio } from "./uiZoom";
+import { drawsHeld, onViewsHeld } from "./viewHold";
 
 /** The canvas the build is handed, and what it can ask of it afterwards. */
 export interface Canvas3D {
@@ -82,6 +88,8 @@ interface Pooled {
   drawing: Set<object>;
   /** What it now refuses to draw. */
   letGo: WeakSet<object>;
+  /** Whether a draw or a resize was dropped because views are held. */
+  missed: boolean;
 }
 
 /** Renderers no view has, most recently parked last. */
@@ -97,6 +105,7 @@ function makePooled(): Pooled {
     owned: false,
     drawing: new Set(),
     letGo: new WeakSet(),
+    missed: false,
   };
   // A scene's own layers draw on it after it has been let go, from a passive
   // effect cleanup React runs once the next scene is built, and the renderer
@@ -107,6 +116,12 @@ function makePooled(): Pooled {
   const draw = renderer.render.bind(renderer);
   renderer.render = (scene, camera) => {
     if (!pooled.owned || pooled.letGo.has(scene)) return;
+    // A draw into a render target goes through a hold. It is a step in making
+    // something, such as a water reflection, and nothing would make it again.
+    if (drawsHeld() && renderer.getRenderTarget() === null) {
+      pooled.missed = true;
+      return;
+    }
     pooled.drawing.add(scene);
     draw(scene, camera);
   };
@@ -140,6 +155,7 @@ function takeRenderer(): Pooled {
 function parkRenderer(one: Pooled): void {
   one.owned = false;
   one.drawing.clear();
+  one.missed = false;
   one.renderer.domElement.remove();
   parked.push(one);
 }
@@ -212,6 +228,14 @@ export function useCanvas3D(
     const resize = () => {
       const { clientWidth, clientHeight } = host;
       if (clientWidth === 0 || clientHeight === 0) return;
+      if (drawsHeld()) {
+        // The view hears of its size, so what it works out from it is right.
+        // The buffer waits, because sizing it blanks a canvas that may still
+        // be on show beside the game.
+        pooled.missed = true;
+        live.scene?.resize(clientWidth, clientHeight);
+        return;
+      }
       // Read the ratio every time rather than once at build: UI zoom changes it
       // (see `./uiZoom`), and a buffer left at the old one is the blurry model.
       ratio = drawingPixelRatio();
@@ -239,6 +263,11 @@ export function useCanvas3D(
     // A texture the view is already drawing with is a change like any other,
     // and the only one three does not report to whoever is drawing.
     const stopWatchingTextures = onTextureArrived(render);
+    const stopWatchingHold = onViewsHeld(() => {
+      if (drawsHeld() || !pooled.missed) return;
+      pooled.missed = false;
+      resize();
+    });
     // A browser that is over its limit of live contexts takes one back from the
     // oldest view. three reinitialises on restore, but nothing draws until
     // something asks, so a restored canvas would stay blank. Registered after
@@ -250,6 +279,7 @@ export function useCanvas3D(
       liveRef.current = null;
       live.dropScene?.(false);
       stopWatchingTextures();
+      stopWatchingHold();
       window.removeEventListener("resize", onWindowResize);
       renderer.domElement.removeEventListener("webglcontextrestored", render);
       observer.disconnect();

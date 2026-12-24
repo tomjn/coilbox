@@ -46,7 +46,6 @@ vi.mock("../../play/config", () => ({
     loading: false,
   }),
 }));
-vi.mock("../../play/useYieldToGame", () => ({ useYieldToGame: () => true }));
 vi.mock("../../general/display", () => ({
   useEffectsEnabled: () => true,
   usePerformanceMode: () => false,
@@ -138,7 +137,6 @@ describe("CampaignMapView", () => {
       focusNodeId: "a",
       focusBiasX: 0.2,
       className: "stage",
-      paused: true,
       display: { reduceMotion: true, effects: true, performanceMode: false },
     });
     expect(shown().onSelect).toBe(onSelect);

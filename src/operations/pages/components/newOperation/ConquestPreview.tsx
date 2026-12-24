@@ -23,7 +23,6 @@ import {
   usePerformanceMode,
   useReduceMotion,
 } from "../../../../general/display";
-import { useYieldToGame } from "../../../../play/useYieldToGame";
 
 /** A map that has been built and has its land, ready to be drawn. */
 interface Drawn {
@@ -90,7 +89,6 @@ export function ConquestPreview({
   const reduceMotion = useReduceMotion();
   const effects = useEffectsEnabled();
   const performanceMode = usePerformanceMode();
-  const yieldToGame = useYieldToGame();
 
   return (
     <div className={cn("absolute inset-0", themed && "bg-[#05070f]")}>
@@ -102,7 +100,6 @@ export function ConquestPreview({
           playerFactionId={setup.factionId || themed.playerFactionId}
           inertIds={inertIds}
           spaceMaps={spaceMaps}
-          paused={yieldToGame}
           modelSources={modelSources}
           terrainPixels={drawn?.pixels}
           display={{ reduceMotion, effects, performanceMode }}

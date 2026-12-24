@@ -10,6 +10,7 @@
 import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
+import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import {
   decimationFor,
   type Relief,
@@ -118,11 +119,11 @@ export function easeRelief(
     // Slow at both ends, so a wall does not start and stop as a block.
     const eased = at * at * (3 - 2 * at);
     drawRelief(handle, relief, change, range, eased);
-    if (at < 1) frame = requestAnimationFrame(step);
+    if (at < 1) frame = requestViewFrame(step);
   };
   step();
   return () => {
-    if (frame !== null) cancelAnimationFrame(frame);
+    if (frame !== null) cancelViewFrame(frame);
     frame = null;
     // Left on the finished ground, never part way.
     drawRelief(handle, relief, change, range);

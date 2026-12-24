@@ -15,6 +15,7 @@
  */
 
 import { type Registered, registeredCanvases } from "./renderStats";
+import { cancelViewFrame, requestViewFrame } from "./viewHold";
 
 /** How often each label's number is replaced. */
 const PERIOD_MS = 1000;
@@ -102,12 +103,12 @@ export function showFrameRates(): () => void {
       one.drawingMs = 0;
       one.since = now;
     }
-    handle = requestAnimationFrame(tick);
+    handle = requestViewFrame(tick);
   };
-  handle = requestAnimationFrame(tick);
+  handle = requestViewFrame(tick);
 
   return () => {
-    cancelAnimationFrame(handle);
+    cancelViewFrame(handle);
     for (const [canvas, one] of tracked) detachLabel(canvas.host, one);
     tracked.clear();
   };
