@@ -293,7 +293,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: profile-dev-${{ matrix.part }}
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: true
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
@@ -394,7 +394,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: profile-dev
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: true
       - name: Build the fixture twice and hash the files
         env:
           COILBOX_COMPAT_HASH_LIST: ${{ runner.temp }}/compat-hashes.txt
