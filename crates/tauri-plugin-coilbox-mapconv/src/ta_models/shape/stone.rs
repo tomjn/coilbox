@@ -38,9 +38,9 @@ const MIXED: f32 = 0.3;
 
 /// A line of the front is what is darker or brighter than the mean this far round it. How
 /// strong they are, from 0 to 1, and the least and the most they change the stone.
-const NEAR_BY: i32 = 9;
-const LINES: f32 = 0.85;
-const CHANGE: [f32; 2] = [0.55, 1.5];
+const NEAR_BY: i32 = 13;
+const LINES: f32 = 0.9;
+const CHANGE: [f32; 2] = [0.64, 1.6];
 
 /// A pixel of the front is lit if it is this bright, as a part of its brightest.
 const BRIGHT: f32 = 0.38;
@@ -161,7 +161,7 @@ impl Mesh {
             });
             // On a side they would be drawn out into streaks.
             let long = own.iter().map(|n| n * n).sum::<f32>().sqrt().max(1e-6);
-            let lines = (-own[2] / long).max(0.0).powi(2);
+            let lines = (-1.4 * own[2] / long).clamp(0.0, 1.0);
             for n in 0..3 {
                 let from = self.indices[number * 3 + n] as usize;
                 self.indices[number * 3 + n] = self.corners.len() as u32;
