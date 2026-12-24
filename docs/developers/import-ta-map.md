@@ -39,7 +39,7 @@ Choose Crop if you do not want mirrored ground around the map. Choose Pad if a s
 
 Total Annihilation never showed the last 32 pixels on the right of a map, or the last 128 at the bottom. Crop takes those first, and Pad does not mirror them. If they are all that is over, coilbox removes them and Fit does not appear.
 
-The top of a map can have a strip with no art. When the size already fits, coilbox fills that strip by mirroring the ground below it.
+Hills at the top of a map can have a strip with no art, which Total Annihilation never showed. coilbox fills it by mirroring the ground next to it.
 
 A map's width times its height must be less than 4,096, because coilbox cannot compile a ground picture of 1,073,741,824 pixels or more. So 64 by 62 works and 64 by 64 does not. If Pad makes the map too large, choose Crop.
 
@@ -93,9 +93,9 @@ From here the steps are the same as for any other map. [Make a map from start to
 ## What comes across
 
 - The ground picture. Total Annihilation painted it for a tilted camera, so coilbox moves the art to line up with the hills. It also smooths the speckled colours.
-- The heights. Slopes are smoothed and cliffs stay steep. Min height and Max height follow the original sea level, so water sits where it did before. On some maps the land at the water's edge was a little below sea level, which did not show in Total Annihilation. Where Recoil's water would discolour that land, coilbox raises it just above the water.
+- The heights. Slopes are smoothed and cliffs stay steep. Min height and Max height follow the original sea level, so water sits where it did before. On some maps the land at the water's edge was a little below sea level, which did not show in Total Annihilation. Where Recoil's water would discolour that land, coilbox raises it just above the water. On maps of reefs it does the same with the white foam round their tips.
 - Start positions.
-- Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal. The carved disc of each stone is on the ground, and it stays with its spot when you move it. The star on it glows and fades in a match as it did in the game. The 3D view on the Compile page shows it at its brightest.
+- Metal deposits, as metal spots with the amounts they had in Total Annihilation. A map whose bare ground is rich in metal gets metal all over instead of spots. So does a map with no deposits, at the small amount its bare ground gave in Total Annihilation. In TA: Kingdoms, sacred stones become metal spots, and a stronger stone gives more metal. The carved disc of each stone is on the ground, and it stays with its spot when you move it. The star on it glows and fades in a match as it did in the game. The 3D view on the Compile page shows it at its brightest.
 - Geothermal vents.
 - The pictures Total Annihilation draws on the ground at each deposit and vent, copied from your own game into the project's `marks` folder. They stay with their metal spot or vent when you move it. One that you move into the sea is tinted by the water, as a unit is. Core Contingency's own underwater deposits are painted in the colours of the sea, so they look as they did in the game. A spot made from several touching deposits keeps the picture of each.
 - Trees, rocks, buildings, wrecks and the rest of the scenery you left as TA's own, as 3D models at the same places. They keep their size, metal, energy and health, and block units where they did. Floating dragon's teeth float. A tree that burns becomes its burnt picture, and one that is destroyed or reclaimed leaves the mark it did in Total Annihilation. Gas plants sway. Most trees from TA: Kingdoms cannot be reclaimed, because in that game a reclaimed tree is still there.

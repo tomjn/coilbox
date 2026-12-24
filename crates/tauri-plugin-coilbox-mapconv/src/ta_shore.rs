@@ -33,6 +33,93 @@ const RAISED: f32 = 0.5;
 /// Steps of each of red, green and blue that colours are counted in.
 const STEPS: usize = 32;
 
+/// Pixels between the samples of a heightmap, along a side of a cell.
+const CELL: usize = 8;
+/// A pixel of a cell is wrong if a colour is further from TA's than this, from 0 to 255.
+const WRONG: u8 = 8;
+/// The wrong pixels, of the 64 in a cell, for which it is raised.
+const ENOUGH: u32 = 6;
+/// Ground deeper than this is raised to [`JUST_UNDER`] first, because the art
+/// moves with it and may then show the sea.
+const SHALLOW: f32 = 4.0;
+/// Foam deeper than this stays, because ships may sail over it.
+const FOAM: f32 = 10.0;
+/// How far under water that ground is raised to.
+const JUST_UNDER: f32 = 1.0;
+
+/// How common each colour is on dry ground and on the sea floor.
+pub struct Colours {
+    dry: Vec<f32>,
+    wet: Vec<f32>,
+}
+
+impl Colours {
+    /// Whether a colour is more common on dry ground than on the sea floor.
+    fn land(&self, pixel: [u8; 3]) -> bool {
+        let colour = step(pixel);
+        self.dry[colour] > self.wet[colour]
+    }
+}
+
+/// The corners of the cells that the engine still draws wrong once [`Shore::raise`] has
+/// been over them (#6589), with the height each needs, from the rows of pixels
+/// that start with `top`. `height` is the ground's height at a pixel.
+///
+/// The engine draws nothing brighter than white under its tint, so sand in shallow
+/// water comes out lilac, and nothing as dark as a grassy bank. Only the colours of
+/// land count, or the sparks of a sea of lava would be raised as islands. A map of
+/// reefs has no coast to learn those from, and there the white foam round its tips
+/// counts.
+pub fn wrong_corners(
+    pixels: &[[u8; 3]],
+    top: usize,
+    columns: usize,
+    level: f32,
+    colours: Option<&Colours>,
+    sea: &Sea,
+    height: impl Fn(usize, usize) -> f32,
+) -> Vec<(usize, u16)> {
+    let width = (columns - 1) * CELL;
+    let mut found = Vec::new();
+    for (row, cells) in pixels.chunks_exact(width * CELL).enumerate() {
+        let row = top / CELL + row;
+        for column in 0..columns - 1 {
+            let corner = |x: usize, z: usize| ((column + x) * CELL, (row + z) * CELL);
+            let corners = [corner(0, 0), corner(1, 0), corner(0, 1), corner(1, 1)];
+            if corners.iter().all(|&(x, z)| height(x, z) > level) {
+                continue;
+            }
+            let mut wrong = 0;
+            for (z, line) in cells.chunks_exact(width).enumerate() {
+                for (x, &pixel) in line[column * CELL..][..CELL].iter().enumerate() {
+                    let at = height(column * CELL + x, row * CELL + z);
+                    let is_wrong = match colours {
+                        Some(colours) => sea.off(at, pixel) > WRONG && colours.land(pixel),
+                        None => !sea.lava() && level - at < FOAM && sea.too_dark(at, pixel) > WRONG,
+                    };
+                    wrong += u32::from(is_wrong);
+                }
+            }
+            if wrong < ENOUGH {
+                continue;
+            }
+            for (x, z) in corners {
+                let own = height(x, z);
+                let to = if own < level - SHALLOW {
+                    level - JUST_UNDER
+                } else {
+                    level + RAISED
+                };
+                if own < to {
+                    let to = (to.min(255.0) * 257.0).ceil() as u16;
+                    found.push((z / CELL * columns + x / CELL, to));
+                }
+            }
+        }
+    }
+    found
+}
+
 /// The heights and the art of a map.
 pub struct Shore<'a> {
     pub level: f32,
@@ -68,30 +155,39 @@ impl Shore<'_> {
             .sum()
     }
 
-    /// Which squares are land under water. It is land where the colour is more
-    /// common on the map's dry ground than on its sea floor.
-    pub fn land(&self) -> Vec<bool> {
+    /// Which squares are land under water, by the map's `colours`.
+    pub fn land(&self, colours: Option<&Colours>) -> Vec<bool> {
+        let Some(colours) = colours else {
+            return vec![false; self.art.len()];
+        };
+        let wet = |square| self.height(square) <= self.level;
+        let squares = self.art.iter().enumerate();
+        squares
+            .map(|(square, &pixel)| wet(square) && colours.land(pixel))
+            .collect()
+    }
+
+    /// The colours of dry ground and of the sea floor, or `None` for a map with no
+    /// coast to learn them from.
+    pub fn colours(&self) -> Option<Colours> {
         let depths: Vec<f32> = (0..self.art.len())
             .map(|square| self.level - self.height(square))
             .collect();
-        let (dry, dry_count) = self.colours(&depths, |depth| depth < -DRY);
-        let (wet, wet_count) = self.colours(&depths, |depth| depth > WET);
+        let (dry, dry_count) = self.count(&depths, |depth| depth < -DRY);
+        let (wet, wet_count) = self.count(&depths, |depth| depth > WET);
         if wet_count == 0 || dry_count * 100 < self.art.len() * LEAST_DRY {
-            return vec![false; self.art.len()];
+            return None;
         }
-        depths
-            .iter()
-            .zip(self.art)
-            .map(|(depth, &pixel)| {
-                let colour = step(pixel);
-                *depth >= 0.0 && dry[colour] / dry_count as f32 > wet[colour] / wet_count as f32
-            })
-            .collect()
+        let share = |seen: Vec<f32>, count| seen.iter().map(|n| n / count as f32).collect();
+        Some(Colours {
+            dry: share(dry, dry_count),
+            wet: share(wet, wet_count),
+        })
     }
 
     /// How common each colour is where `at` takes the depth, and how many squares
     /// that is.
-    fn colours(&self, depths: &[f32], at: impl Fn(f32) -> bool) -> (Vec<f32>, usize) {
+    fn count(&self, depths: &[f32], at: impl Fn(f32) -> bool) -> (Vec<f32>, usize) {
         let mut seen = vec![0.0; STEPS.pow(3)];
         let mut count = 0;
         for (&depth, &pixel) in depths.iter().zip(self.art) {
@@ -177,7 +273,7 @@ mod tests {
             heights: depths.iter().map(heights).collect::<Vec<_>>().repeat(3),
             art: &art,
         };
-        let land = shore.land();
+        let land = shore.land(shore.colours().as_ref());
         let mut sea = Sea::new(LEVEL as u32, None);
         for (square, &pixel) in art.iter().enumerate() {
             if !land[square] {
@@ -249,6 +345,85 @@ mod tests {
             let depths = coast(&[depth, depth]);
             let shore = left(&depths, |square| if square < 21 { GRASS } else { DEEP });
             near(&shore, &depths);
+        }
+    }
+
+    const SAND: [u8; 3] = [245, 240, 225];
+    const FOAM: [u8; 3] = [250, 250, 255];
+    const SEA: [u8; 3] = [32, 82, 126];
+
+    /// The corners [`wrong_corners`] finds, as column and row, on a map 6 cells wide
+    /// and 3 high whose floor is `depth` down and whose pixels are `art`. The sand and the
+    /// sea are what the map has on land and under water.
+    fn wrong(
+        depth: f32,
+        coast: bool,
+        lava: bool,
+        art: impl Fn(usize, usize) -> [u8; 3],
+    ) -> Vec<(usize, usize, f32)> {
+        let ota = coilbox_tdf::parse("[GlobalHeader]{lavaworld=1;}").unwrap();
+        let mut sea = Sea::new(LEVEL as u32, lava.then_some(&ota));
+        (0..100).for_each(|_| sea.count(20.0, SEA));
+        sea.settle();
+        let known = |own: &[[u8; 3]]| {
+            let mut seen = vec![0.0; STEPS.pow(3)];
+            own.iter().for_each(|&pixel| seen[step(pixel)] = 1.0);
+            seen
+        };
+        let colours = Colours {
+            dry: known(&[SAND, GRASS]),
+            wet: known(&[SEA, FOAM]),
+        };
+        let pixels: Vec<_> = (0..48 * 24).map(|at| art(at % 48, at / 48)).collect();
+        let colours = coast.then_some(&colours);
+        let mut found = wrong_corners(&pixels, 8, 7, LEVEL, colours, &sea, |_, _| LEVEL - depth);
+        found.sort_unstable();
+        found.dedup();
+        let place = |(at, to): (usize, u16)| (at % 7, at / 7, f32::from(to) / 257.0 - LEVEL);
+        found.into_iter().map(place).collect()
+    }
+
+    /// `pixel` over the first `across` pixels of the cell in column 2 and row 2, and sea
+    /// elsewhere.
+    fn patch(pixel: [u8; 3], across: usize) -> impl Fn(usize, usize) -> [u8; 3] {
+        move |x, z| {
+            let inside = (16..16 + across).contains(&x) && (8..16).contains(&z);
+            if inside {
+                pixel
+            } else {
+                SEA
+            }
+        }
+    }
+
+    #[test]
+    fn sand_in_shallow_water_is_raised_out_of_it() {
+        // Part of a cell, which starts in the second row of the map's cells.
+        let found = wrong(3.0, true, false, patch(SAND, 3));
+        let corners: Vec<_> = found.iter().map(|&(x, z, _)| (x, z)).collect();
+        assert_eq!(corners, [(2, 2), (3, 2), (2, 3), (3, 3)]);
+        assert!(found.iter().all(|&(_, _, to)| (0.49..0.52).contains(&to)));
+        // The odd pixel does not show.
+        assert_eq!(wrong(3.0, true, false, |x, z| patch(SAND, 1)(x, z * 2)), []);
+    }
+
+    #[test]
+    fn a_deep_bank_is_raised_to_just_under_water_first() {
+        let found = wrong(30.0, true, false, patch(GRASS, 8));
+        assert_eq!(found.len(), 4);
+        assert!(found.iter().all(|&(_, _, to)| (-1.01..-0.98).contains(&to)));
+    }
+
+    #[test]
+    fn foam_is_raised_only_on_a_map_with_no_coast_and_never_in_lava() {
+        assert_eq!(wrong(3.0, true, false, patch(FOAM, 8)), []);
+        assert_eq!(wrong(3.0, false, false, patch(FOAM, 8)).len(), 4);
+        assert_eq!(wrong(3.0, false, true, patch(FOAM, 8)), []);
+        // Ships may sail over it here.
+        assert_eq!(wrong(11.0, false, false, patch(FOAM, 8)), []);
+        // Nor is plain sea, on any of them.
+        for coast in [true, false] {
+            assert_eq!(wrong(3.0, coast, false, |_, _| SEA), []);
         }
     }
 

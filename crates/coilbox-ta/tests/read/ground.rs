@@ -110,7 +110,8 @@ fn flat_ground_moves_by_half_its_height() {
     let out = picture(&map, AS_PAINTED);
     for z in 0..128 {
         for x in 0..128 {
-            let from = usize::from(paint(x, z.max(20) - 20));
+            // The first 20 rows have no art, and mirror those below.
+            let from = usize::from(paint(x, if z < 20 { 19 - z } else { z - 20 }));
             assert_eq!(out[z * 128 + x], GREYS[from], "{x}, {z}");
         }
     }
@@ -124,6 +125,9 @@ fn art_moves_with_ground_that_is_lifted() {
     let wide = ground.samples().0;
     // The south half is lifted by 20, and slopes down to the rest.
     let lifted = |at: usize| if at / wide < 17 { 40 * 257 } else { 60 * 257 };
+    // In two goes, which add up.
+    let half = |at: usize| if at / wide < 17 { 40 * 257 } else { 50 * 257 };
+    ground.lift((0..ground.heights().len()).map(half).collect());
     ground.lift((0..ground.heights().len()).map(lifted).collect());
     let mut out = vec![0; 128 * 256 * 3];
     ground.rows(0..256, &mut out).unwrap();
@@ -202,6 +206,31 @@ fn the_north_strip_is_as_deep_as_the_art_that_is_missing() {
     assert_eq!(strip(|_, _| 0), 0);
     assert_eq!(strip(|_, _| 255), 128);
     assert_eq!(strip(|x, z| if x == 3 && z < 6 { 60 } else { 0 }), 30);
+}
+
+/// The sea is painted 1, as far as row 24 of the art, and grass south of it 2.
+#[test]
+fn the_strip_keeps_the_art_it_has_and_fills_the_rest_from_its_like() {
+    // A deep sea in the west, a hill in the middle, and in the east a bank under
+    // water with deep sea north of it.
+    let heights = |x: usize, z: usize| match (x, z) {
+        (0..8, _) => 0,
+        (8..16, _) => 120,
+        (_, 0) => 0,
+        _ => 64,
+    };
+    let map = map([24, 32], 75, heights, |_, z| if z < 24 { 1 } else { 2 });
+    let out = picture(&map, AS_PAINTED);
+    let at = |x: usize, z: usize| out[z * 384 + x];
+    for z in 0..60 {
+        // The sea shows in every row, though the hill beside it has no art there.
+        assert_eq!(at(40, z), GREYS[if z < 24 { 1 } else { 2 }], "sea at {z}");
+        // The hill's art starts at row 60, and what is north mirrors it.
+        let from = 59 - z;
+        assert_eq!(at(180, z), GREYS[if from < 24 { 1 } else { 2 }], "{z}");
+    }
+    // The bank has no art from row 5 to 31, and takes the sea of what is as deep.
+    assert!((0..32).all(|z| at(340, z) == GREYS[1]));
 }
 
 #[test]
