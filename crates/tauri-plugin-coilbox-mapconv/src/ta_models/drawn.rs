@@ -316,7 +316,8 @@ fn every_model_of_a_real_kingdoms_install_is_drawn_as_the_game_draws_it() {
         let picture = stone.then(|| &textures["basiliskstone"]);
         let source = bytes.unwrap().unwrap();
         let end = if stone { "_stone" } else { "" };
-        let bytes = std::fs::read(project.join(format!("objects3d/ta_{object}{end}.s3o")));
+        let file = safe_name(&format!("{object}{end}"), &Default::default());
+        let bytes = std::fs::read(project.join(format!("objects3d/{file}.s3o")));
         let model = coilbox_s3o::read(&bytes.unwrap()).unwrap();
         // The game draws a model over the ground, and here it is lifted out of it.
         let up = model.root.offset[1] - coilbox_3do::read(&source).unwrap().root.offset[1];
