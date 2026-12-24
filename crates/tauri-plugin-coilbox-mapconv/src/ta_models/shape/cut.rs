@@ -1,8 +1,9 @@
 //! Cuts a flat picture to the outline of what is drawn on it (#6584). A game whose
 //! shader draws the clear parts too, as Beyond All Reason's does, then has next to
-//! none of them to draw.
+//! none of them to draw. A game that leaves them out gets the same cards as plain
+//! rectangles, which are far fewer faces (#6574).
 
-use super::{Corner, Mask, Mesh};
+use super::{Corner, Mask, Mesh, Picture};
 
 /// The most that the faces of a picture can show of its clear parts, for each drawn
 /// pixel. The solid shapes have 0.01 to 0.06. More of it takes fewer faces, for a side
@@ -179,23 +180,83 @@ fn faces(mask: &Mask, clear: f32) -> Vec<[[f32; 2]; 4]> {
         .collect()
 }
 
-impl Mesh {
-    /// Adds what `mask` has of the picture, cut to its outline but for `clear` of it.
-    /// `place` says where each place on the picture is. It shows on the side that has
-    /// the picture the right way round, or on the other if it is `turned`.
+/// How far, in elmos, a plain rectangle can be from where the card is.
+const BENT: f32 = 2.5;
+
+impl Picture<'_> {
+    /// Adds what `mask` has of the picture, cut to its outline but for `clear` of it, or
+    /// as plain rectangles. `place` says where each place on the picture is. It shows on
+    /// the side that has the picture the right way round, or on the other if it is
+    /// `turned`.
     pub(super) fn cut(
-        &mut self,
+        &self,
+        mesh: &mut Mesh,
         mask: &Mask,
         clear: f32,
         turned: bool,
         place: &dyn Fn([f32; 2]) -> Corner,
     ) {
-        for face in faces(mask, clear) {
+        let mut faces = faces(mask, clear);
+        if self.plain {
+            let plain = self.rectangles(mask, place);
+            if plain.len() < faces.len() {
+                faces = plain;
+            }
+        }
+        for face in faces {
             let mut corners = face.map(place);
             if turned {
                 corners.reverse();
             }
-            self.face(&corners);
+            mesh.face(&corners);
         }
+    }
+
+    /// Few rectangles that cover each drawn pixel of `mask` and no other pixel that the
+    /// picture draws, as [`faces`] has them. A card that is bent gets more.
+    fn rectangles(&self, mask: &Mask, place: &dyn Fn([f32; 2]) -> Corner) -> Vec<[[f32; 2]; 4]> {
+        let mut found = Vec::new();
+        let mut left = vec![[0, 0, mask.width, mask.height]];
+        while let Some([x0, y0, x1, y1]) = left.pop() {
+            let part = Mask {
+                drawn: (0..mask.drawn.len())
+                    .map(|at| {
+                        let (x, y) = (at % mask.width, at / mask.width);
+                        mask.drawn[at] && (x0..x1).contains(&x) && (y0..y1).contains(&y)
+                    })
+                    .collect(),
+                ..*mask
+            };
+            if !part.drawn.contains(&true) {
+                continue;
+            }
+            let [x0, y0, x1, y1] = part.edges().map(|at| at as usize);
+            let is_other = |at: usize| self.mask.drawn[at] && !mask.drawn[at];
+            let others = (y0..y1).any(|y| (x0..x1).any(|x| is_other(y * mask.width + x)));
+            let face = [[x0, y0], [x0, y1], [x1, y1], [x1, y0]].map(|on| on.map(|at| at as f32));
+            // How far the middle of a line across the face is from where it would be.
+            let bend = |a: usize, b: usize| {
+                let middle = [0, 1].map(|n| (face[a][n] + face[b][n]) / 2.0);
+                let (a, b, middle) = (place(face[a]).at, place(face[b]).at, place(middle).at);
+                let off = (0..3).map(|n| (middle[n] - (a[n] + b[n]) / 2.0).powi(2));
+                off.sum::<f32>().sqrt()
+            };
+            let across = bend(0, 3).max(bend(1, 2));
+            let down = bend(0, 1).max(bend(3, 2)).max(bend(0, 2)).max(bend(1, 3));
+            let (wide, high) = (x1 - x0, y1 - y0);
+            if !others && across.max(down) <= BENT {
+                found.push(face);
+                continue;
+            }
+            let upright = if others { wide >= high } else { across > down };
+            if (upright && wide > 1) || high < 2 {
+                let middle = x0 + wide / 2;
+                left.extend([[x0, y0, middle, y1], [middle, y0, x1, y1]]);
+            } else {
+                let middle = y0 + high / 2;
+                left.extend([[x0, y0, x1, middle], [x0, middle, x1, y1]]);
+            }
+        }
+        found
     }
 }

@@ -8,7 +8,7 @@ use coilbox_ta::{Frame, Palette};
 use image::{Rgba, RgbaImage};
 
 use super::form::Form;
-use super::shape::{mesh, Mesh};
+use super::shape::{mesh, plain, Mesh};
 use super::SIZES;
 
 /// The most sheets a map's pictures are put on before they are drawn smaller.
@@ -20,6 +20,14 @@ const MOST_SHEETS: usize = 4;
 /// are: every normal points down, where no sun reaches, and this adds to the
 /// engine's default ambient light of 0.4 to make 1.
 const GLOW: u8 = 153;
+
+/// The same for Metal Factions, which sets an ambient light of 0.7.
+const LIT_GLOW: u8 = 77;
+
+/// The blue of the second texture. The engine and Beyond All Reason leave it alone for
+/// these. Games with an older copy of its shader take it for how rough a thing is, and
+/// 0 is a mirror.
+const ROUGH: u8 = 200;
 
 /// A feature's picture, to be made into a model.
 pub struct Drawing {
@@ -38,14 +46,25 @@ pub struct Sheet {
     pub colours: RgbaImage,
     /// Where to draw, in the alpha, and the light in the red.
     pub mask: RgbaImage,
+    /// The same with the light for Metal Factions.
+    pub lit: RgbaImage,
 }
 
-/// The names of the textures of sheet `number`.
-pub fn textures(number: usize) -> [String; 2] {
-    [
-        format!("ta_pictures_{}.png", number + 1),
-        format!("ta_pictures_{}_mask.png", number + 1),
-    ]
+/// The names of the textures of sheet `number`, in the order of [`Sheet`].
+pub fn textures(number: usize) -> [String; 3] {
+    ["", "_mask", "_mask_lit"].map(|end| format!("ta_pictures_{}{end}.png", number + 1))
+}
+
+/// The models of one drawing. The game that plays the map gets one of them. They have
+/// the same size, and all show TA's camera the same.
+pub struct Models {
+    /// For any game: its cards are cut to their outline.
+    pub any: Model,
+    /// For a game with the engine's own shader, if it has cards: they are plain
+    /// rectangles.
+    pub plain: Option<Model>,
+    /// For Metal Factions. Its cards are plain too, and it gives off less light.
+    pub lit: Model,
 }
 
 /// `frame` drawn `scale` times as large, with `room` clear pixels round it.
@@ -147,12 +166,12 @@ fn arrange(tiles: &[Vec<Tile>], most: usize) -> Option<Vec<(usize, Packed)>> {
     Some(sheets)
 }
 
-/// The model of each of `drawings`, in their order, and the sheets they use. A
+/// The models of each of `drawings`, in their order, and the sheets they use. A
 /// drawing with no pixels is `None`.
 pub fn draw(
     drawings: &[Drawing],
     palette: &Palette,
-) -> Result<(Vec<Option<Model>>, Vec<Sheet>), String> {
+) -> Result<(Vec<Option<Models>>, Vec<Sheet>), String> {
     for (scale, room) in SIZES {
         // More than fits at any arrangement is not worth drawing first.
         let pixels: usize = drawings
@@ -184,13 +203,14 @@ pub fn draw(
             .enumerate()
             .map(|(at, drawing)| {
                 let number = sheets.iter().position(|(end, _)| at < *end)?;
-                model(drawing, &sheets[number].1, textures(number), scale, room)
+                models(drawing, &sheets[number].1, textures(number), scale, room)
             })
             .collect();
         let sheets = sheets
             .into_iter()
             .map(|(_, Packed { image, .. })| Sheet {
-                mask: map(&image, |[.., a]| [GLOW, 0, 0, a]),
+                mask: map(&image, |[.., a]| [GLOW, 0, ROUGH, a]),
+                lit: map(&image, |[.., a]| [LIT_GLOW, 0, ROUGH, a]),
                 colours: map(&image, |[r, g, b, _]| [r, g, b, 0]),
             })
             .collect();
@@ -205,19 +225,59 @@ fn map(image: &RgbaImage, change: impl Fn([u8; 4]) -> [u8; 4]) -> RgbaImage {
     })
 }
 
+fn models(
+    drawing: &Drawing,
+    packed: &Packed,
+    [colours, mask, lit]: [String; 3],
+    scale: u32,
+    room: u32,
+) -> Option<Models> {
+    let meshes = |of: fn(Form, &Frame, Option<&Frame>, f32) -> Mesh| -> Vec<Mesh> {
+        let frames = drawing.frames.iter();
+        frames
+            .map(|frame| of(drawing.form, frame, drawing.shadow.as_ref(), drawing.height))
+            .collect()
+    };
+    let any = model(
+        drawing,
+        packed,
+        meshes(mesh),
+        [&colours, &mask],
+        scale,
+        room,
+    )?;
+    let plain = drawing.form.has_cards().then(|| {
+        let made = model(
+            drawing,
+            packed,
+            meshes(plain),
+            [&colours, &mask],
+            scale,
+            room,
+        )?;
+        // The same size, whatever is clear at the edges.
+        Some(Model {
+            root: made.root,
+            ..any.clone()
+        })
+    });
+    let plain = plain.flatten();
+    let lit = Model {
+        texture2: lit,
+        ..plain.as_ref().unwrap_or(&any).clone()
+    };
+    Some(Models { any, plain, lit })
+}
+
 fn model(
     drawing: &Drawing,
     packed: &Packed,
-    [texture1, texture2]: [String; 2],
+    meshes: Vec<Mesh>,
+    [texture1, texture2]: [&str; 2],
     scale: u32,
     room: u32,
 ) -> Option<Model> {
     let side = packed.image.width() as f32;
-    let meshes: Vec<Mesh> = drawing
-        .frames
-        .iter()
-        .map(|frame| mesh(drawing.form, frame, drawing.shadow.as_ref(), drawing.height))
-        .collect();
     let all = || meshes.iter().flat_map(|mesh| &mesh.corners).map(|c| c.at);
     all().next()?;
     let ends = |n: usize| {
@@ -274,8 +334,8 @@ fn model(
         radius,
         height: ends[1].1,
         mid,
-        texture1,
-        texture2,
+        texture1: texture1.to_string(),
+        texture2: texture2.to_string(),
         root,
     })
 }
@@ -302,4 +362,61 @@ pub fn decal(frame: &Frame, palette: &Palette) -> (RgbaImage, u32, u32) {
         Rgba([r, g, b, if drawn { crate::ta_marks::HALF } else { 0 }])
     });
     (image, across, along)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_picture_is_as_bright_as_ta_has_it_in_the_light_of_each_game() {
+        for (ambient, glow) in [(0.4, GLOW), (0.7, LIT_GLOW)] {
+            let bright: f32 = ambient + f32::from(glow) / 255.0;
+            assert!((bright - 1.0).abs() < 0.01, "{bright}");
+        }
+    }
+
+    #[test]
+    fn the_models_of_a_picture_differ_only_in_their_light_and_their_cards() {
+        let round = |x: f32, y: f32| (x - 20.0).hypot(y - 20.0) < 19.0;
+        let frame = Frame {
+            width: 40,
+            height: 40,
+            anchor: (20, 38),
+            pixels: (0..1600)
+                .map(|at| round((at % 40) as f32, (at / 40) as f32).then_some(1))
+                .collect(),
+        };
+        let drawing = |name: &str, form| Drawing {
+            name: name.to_string(),
+            form,
+            frames: vec![frame.clone()],
+            shadow: None,
+            height: 30.0,
+        };
+        let drawings = [drawing("rock", Form::Boulders), drawing("tree", Form::Tree)];
+        let palette = Palette([[90, 80, 70]; 256]);
+        let (models, sheets) = draw(&drawings, &palette).unwrap();
+        let [Some(rock), Some(tree)] = &models[..] else {
+            panic!("both are drawn");
+        };
+        assert!(rock.plain.is_none());
+        assert_eq!(rock.any.root, rock.lit.root);
+        let plain = tree.plain.as_ref().unwrap();
+        assert_eq!(plain.root, tree.lit.root);
+        assert!(plain.root.indices.len() < tree.any.root.indices.len());
+        let [colours, mask, lit] = textures(0);
+        for (one, second) in [(&tree.any, &mask), (plain, &mask), (&tree.lit, &lit)] {
+            assert_eq!((&one.texture1, &one.texture2), (&colours, second));
+            let size = |model: &Model| (model.radius, model.height, model.mid);
+            assert_eq!(size(one), size(&tree.any));
+        }
+        let [sheet] = &sheets[..] else {
+            panic!("one sheet is enough");
+        };
+        for (a, b) in sheet.mask.pixels().zip(sheet.lit.pixels()) {
+            assert_eq!((a[0], b[0]), (GLOW, LIT_GLOW));
+            assert_eq!(a.0[1..], b.0[1..]);
+        }
+    }
 }

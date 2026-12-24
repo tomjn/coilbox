@@ -520,6 +520,8 @@ struct Picture<'a> {
     mask: &'a Mask,
     /// The anchor, in pixels from the top left corner.
     anchor: [f32; 2],
+    /// Its cards are plain rectangles, and not cut to the outline.
+    plain: bool,
 }
 
 impl Picture<'_> {
@@ -1489,6 +1491,16 @@ fn by_outline(picture: &Picture, shadow: &Frame, most: f32) -> Option<f32> {
 /// The shape of `form` with `frame` laid on it, for something `height` tall in
 /// TA whose painted shadow is `shadow`. Nothing for a frame with no pixels.
 pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> Mesh {
+    laid(form, frame, shadow, height, false)
+}
+
+/// The same with each card as plain rectangles, for a shader that leaves out what is
+/// clear. Every pixel is where [`mesh`] has it.
+pub fn plain(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> Mesh {
+    laid(form, frame, shadow, height, true)
+}
+
+fn laid(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32, plain: bool) -> Mesh {
     let mask = Mask::of(frame);
     let mut mesh = Mesh::default();
     if !mask.drawn.contains(&true) {
@@ -1498,6 +1510,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
     let picture = Picture {
         mask: &mask,
         anchor,
+        plain,
     };
     let of = |parts: &[Option<usize>], number: usize| Mask {
         drawn: parts.iter().map(|part| *part == Some(number)).collect(),
@@ -1539,7 +1552,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             let [left, top, right, bottom] = mask.edges();
             let middle = [(left + right) / 2.0, (top + bottom) / 2.0];
             let reach = ((right - left).hypot(bottom - top) / 2.0).max(1.0);
-            mesh.cut(&mask, CLEAR, false, &|on| {
+            picture.cut(&mut mesh, &mask, CLEAR, false, &|on| {
                 let out = (on[0] - middle[0]).hypot(on[1] - middle[1]) / reach;
                 let height = HUG + HUG_RISE * (out.min(1.0) * FRAC_PI_2).cos();
                 picture.place(on, height)
@@ -1822,10 +1835,10 @@ fn stalk(
                 let part = (on[1] - edges[1]) / shown;
                 post(on, [wide * (on[0] - trunk) + part * (to - trunk), 0.0])
             };
-            mesh.cut(&top, CLEAR, true, &front);
-            mesh.cut(&top, CLEAR, false, &front);
+            picture.cut(mesh, &top, CLEAR, true, &front);
+            picture.cut(mesh, &top, CLEAR, false, &front);
             for east in [1.0, -1.0] {
-                mesh.cut(&top, CLEAR, true, &|on| {
+                picture.cut(mesh, &top, CLEAR, true, &|on| {
                     let along = east * wide * (trunk - on[0]);
                     post(on, crossed::turned(east, along))
                 });
@@ -1926,6 +1939,10 @@ mod tests {
         Form::Rails,
     ];
 
+    /// A shape with its cards cut to the outline, and with plain ones.
+    type Of = fn(Form, &Frame, Option<&Frame>, f32) -> Mesh;
+    const BOTH: [Of; 2] = [mesh, plain];
+
     /// A blob with an arm, a hole and a speck.
     fn odd() -> Frame {
         frame((61, 90), (30, 70), |x, y| {
@@ -1949,8 +1966,10 @@ mod tests {
             });
             (Form::Dish(dish), picture, [50.0, 100.0])
         });
-        for (form, frame, anchor) in pictures.into_iter().chain([spire]).chain(dishes) {
-            let mesh = mesh(form, &frame, None, 60.0);
+        let pictures = pictures.into_iter().chain([spire]).chain(dishes);
+        for ((form, frame, anchor), of) in pictures.flat_map(|one| BOTH.map(|of| (one.clone(), of)))
+        {
+            let mesh = of(form, &frame, None, 60.0);
             assert!(!mesh.indices.is_empty(), "{form:?}");
             let above = facing(&mesh, [0.0, TAS_CAMERA]);
             assert!(above.iter().flatten().all(|c| c.at[1] >= 0.0), "{form:?}");
@@ -2016,9 +2035,9 @@ mod tests {
 
     #[test]
     fn every_drawn_pixel_is_on_a_face_turned_to_tas_camera() {
-        for form in FORMS {
+        for (form, of) in FORMS.into_iter().flat_map(|form| BOTH.map(|of| (form, of))) {
             let frame = odd();
-            let mesh = mesh(form, &frame, None, 60.0);
+            let mesh = of(form, &frame, None, 60.0);
             let mut covered = vec![false; frame.pixels.len()];
             for face in mesh.indices.as_chunks::<3>().0 {
                 let face = face.map(|n| {
@@ -2394,6 +2413,45 @@ mod tests {
                 let clear = clear(&mesh(form, picture, None, 60.0), picture);
                 assert!(clear < 0.12, "{form:?} {clear}");
             }
+        }
+    }
+
+    /// Its south card was once of 12 strips, which looked like the teeth of a comb from
+    /// the south east (#6586).
+    #[test]
+    fn a_plain_tree_is_one_rectangle_for_each_side_or_half() {
+        let made = plain(Form::Tree, &crown(), None, 0.0);
+        assert_eq!(made.indices.len(), 6 * 6);
+        for form in FORMS {
+            let [cut, plain] = BOTH.map(|of| of(form, &crown(), None, 60.0).indices.len());
+            match form {
+                // All that is flat of this one is its trunk, which is a rectangle.
+                Form::Crown => assert_eq!(plain, cut),
+                _ => assert_eq!(plain < cut, form.has_cards(), "{form:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn a_plain_card_does_not_show_what_is_on_another() {
+        // Two strands that slope past each other.
+        let kelp = frame((40, 40), (20, 38), |x, y| {
+            (y - x).abs() < 3.0 || y > x + 9.0
+        });
+        let mask = Mask::of(&kelp);
+        let (parts, count) = mask.parts(1);
+        assert_eq!(count, 2);
+        let made = plain(Form::Strands, &kelp, None, 60.0);
+        for face in made.indices.as_chunks::<3>().0 {
+            let on = face.map(|n| made.corners[n as usize].on);
+            let seen: std::collections::BTreeSet<_> = (0..40)
+                .flat_map(|i| (0..40 - i).map(move |j| [i, j].map(|n| (n as f32 + 0.33) / 40.0)))
+                .map(|[i, j]| {
+                    [0, 1].map(|n| on[0][n] + (on[1][n] - on[0][n]) * i + (on[2][n] - on[0][n]) * j)
+                })
+                .filter_map(|on| parts[mask.at(on)])
+                .collect();
+            assert!(seen.len() < 2, "{on:?}");
         }
     }
 

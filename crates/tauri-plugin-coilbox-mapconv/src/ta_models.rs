@@ -14,7 +14,7 @@ use coilbox_ta::{Files, Frame, Gaf, Game, Map, Palette};
 use coilbox_tdf::Node;
 use image::{Rgba, RgbaImage};
 
-use crate::custom_features::{lua_file, Keys, Request};
+use crate::custom_features::{lua_file, Keys, Request, BY_GAME, CARD, CHOICE, SOLID};
 use crate::features::MAX_NAME_BYTES;
 use crate::placer;
 use crate::ta_catalogue::{colours, describe};
@@ -66,6 +66,12 @@ const FLOATING_LUA: &str =
 const SCENERY: &str = "LuaGaia/Gadgets/coilbox_ta_scenery.lua";
 const SCENERY_LUA: &str =
     include_str!("../../../lua/ta-scenery/luagaia/gadgets/coilbox_ta_scenery.lua");
+
+/// Which of a picture's models the game gets, and the folders in `objects3d/` of those
+/// that are not for every game.
+const CHOICE_LUA: &str = include_str!("../../../lua/ta-scenery/mapconfig/coilbox_ta_models.lua");
+const PLAIN: &str = "ta_plain";
+const LIT: &str = "ta_lit";
 
 /// `name` as a feature's name or a file's, not yet in `taken`.
 fn safe_name(name: &str, taken: &HashSet<String>) -> String {
@@ -463,6 +469,9 @@ pub fn write(
     if brings.scenery {
         put(folder, SCENERY, SCENERY_LUA.as_bytes())?;
     }
+    if brings.choice {
+        put(folder, CHOICE, CHOICE_LUA.as_bytes())?;
+    }
     if brings.floating || brings.scenery {
         placer::write_handlers(folder)?;
     }
@@ -513,6 +522,8 @@ struct Look {
     leans: bool,
     /// Its second texture says that parts of it are not drawn.
     cut_out: bool,
+    /// The game chooses between its models: [`SOLID`] or [`CARD`].
+    by_game: Option<&'static str>,
     /// How many pictures it plays, and for how many ticks of 1/30 of a second
     /// each shows.
     frames: usize,
@@ -752,6 +763,7 @@ fn write_pictures(
         };
         let look = Look {
             leans: form == Form::Hug,
+            by_game: Some(if form.has_cards() { CARD } else { SOLID }),
             frames: frames.len(),
             ticks: one.look.ticks,
             ..Look::default()
@@ -783,17 +795,25 @@ fn write_pictures(
     }
     let (models, sheets) = pictures::draw(&drawings, &palette)?;
     let mut wrote = vec![false; models.len()];
-    for ((drawing, model), wrote) in drawings.iter().zip(&models).zip(&mut wrote) {
-        if let Some(model) = model {
+    for ((drawing, models), wrote) in drawings.iter().zip(&models).zip(&mut wrote) {
+        let Some(models) = models else {
+            continue;
+        };
+        let any = ("objects3d".to_string(), &models.any);
+        let plain = models.plain.as_ref();
+        let plain = plain.map(|model| (format!("objects3d/{PLAIN}"), model));
+        let lit = (format!("objects3d/{LIT}"), &models.lit);
+        for (place, model) in [any, lit].into_iter().chain(plain) {
             let bytes = coilbox_s3o::write(model).map_err(|e| e.to_string())?;
-            put(folder, &format!("objects3d/{}.s3o", drawing.name), &bytes)?;
-            *wrote = true;
+            put(folder, &format!("{place}/{}.s3o", drawing.name), &bytes)?;
         }
+        *wrote = true;
     }
     for (number, sheet) in sheets.iter().enumerate() {
-        let [colours, mask] = pictures::textures(number);
+        let [colours, mask, lit] = pictures::textures(number);
         put_texture(folder, &colours, &sheet.colours)?;
         put_texture(folder, &mask, &sheet.mask)?;
+        put_texture(folder, &lit, &sheet.lit)?;
     }
     for (name, at, look) in of {
         if wrote[at] {
@@ -825,9 +845,10 @@ fn put_texture(folder: &Path, file: &str, image: &RgbaImage) -> Result<(), Strin
     put(folder, &format!("unittextures/{file}"), &bytes)
 }
 
-/// Which gadgets the features need.
+/// Which files the features need.
 #[derive(Default)]
 struct Brings {
+    choice: bool,
     floating: bool,
     scenery: bool,
 }
@@ -875,6 +896,10 @@ fn definition(
     // so what is made from a picture is cut to its outline instead (#6584).
     if look.cut_out {
         custom.insert("treeshader".to_string(), "yes".to_string());
+    }
+    if let Some(kind) = look.by_game {
+        custom.insert(BY_GAME.to_string(), kind.to_string());
+        brings.choice = true;
     }
     brings.floating |= def.floats;
     let keys = Keys {
@@ -1313,7 +1338,8 @@ mod tests {
         assert_eq!(oak.keys.dead, "ta_smudge");
         // What the game has no picture of is nothing to turn into.
         // Beyond All Reason's own trees have a key that would tint it.
-        let custom = [("ta_burnt".to_string(), "ta_oakdead".to_string())];
+        let custom = [("ta_burnt", "ta_oakdead"), (BY_GAME, CARD)];
+        let custom = custom.map(|(key, value)| (key.to_string(), value.to_string()));
         assert_eq!(oak.keys.custom, BTreeMap::from(custom));
         assert!(smudge.keys.custom.is_empty());
         assert_eq!(burnt.keys.dead, "ta_smudge");
@@ -1352,6 +1378,75 @@ mod tests {
         for (x, y) in [(1.0, 0.0), (3.0, 0.0), (0.0, 1.0), (3.0, 1.0)] {
             assert_eq!(at(x, y), ([200; 3], 255), "{x} {y}");
         }
+    }
+
+    /// The model that the game with only the gadget `text` in `file` gets.
+    fn model_in_a_game(folder: &Path, name: &str, file: &str, text: &str) -> String {
+        let gadgets = folder.join("luarules/gadgets");
+        std::fs::create_dir_all(&gadgets).unwrap();
+        std::fs::write(gadgets.join(file), text).unwrap();
+        let (found, errors) = custom_features::definitions(folder);
+        assert_eq!(errors, Vec::<String>::new());
+        std::fs::remove_dir_all(folder.join("luarules")).unwrap();
+        let one = found.into_iter().find(|one| one.name == name).unwrap();
+        let object = one.object.unwrap();
+        assert!(folder.join("objects3d").join(&object).is_file(), "{object}");
+        object
+    }
+
+    #[test]
+    fn each_game_gets_the_model_that_suits_its_light_and_its_shader() {
+        let made = planted("by-game", &["ta_oak", "ta_barrier"]);
+        const LIGHT: &str = "map_terrain_type_override.lua";
+        let set = |light: &str| {
+            format!("Spring.SetSunLighting({{unitAmbientColor = {{{light}, {light}, {light}}}}})")
+        };
+        for (file, text, card, solid) in [
+            // Metal Factions, and the same if it stopped setting the light.
+            (LIGHT, set("0.7"), "ta_lit/", "ta_lit/"),
+            (LIGHT, set("0.4"), "ta_plain/", ""),
+            // The engine draws its features, and then a gadget of its own does.
+            ("a.lua", String::new(), "ta_plain/", ""),
+            (
+                "cus_gl4.lua",
+                "Spring.SetFeatureEngineDrawMask(id, 0)".to_string(),
+                "",
+                "",
+            ),
+        ] {
+            let model = |name| model_in_a_game(&made.folder, name, file, &text);
+            assert_eq!(model("ta_oak"), format!("{card}ta_oak.s3o"), "{text}");
+            assert_eq!(model("ta_barrier"), format!("{solid}ta_barrier.s3o"));
+        }
+        // Coilbox reads the map with no game.
+        let (found, _) = custom_features::definitions(&made.folder);
+        let objects = found.iter().filter_map(|one| one.object.as_deref());
+        let shared = |object: &str| !object.contains('/');
+        assert!(objects.clone().count() > 1 && objects.clone().all(shared));
+    }
+
+    #[test]
+    fn an_edit_in_the_form_keeps_the_choice_and_a_model_of_its_own_ends_it() {
+        let made = planted("by-game-edit", &["ta_oak"]);
+        let folder = &made.folder;
+        let mut request = Request {
+            name: "my_oak".to_string(),
+            footprint_x: 2,
+            footprint_z: 2,
+            metal: 9.0,
+            replaces: Some("ta_oak".to_string()),
+            ..Request::default()
+        };
+        custom_features::save(folder, &request, &[]).unwrap();
+        let in_a_game = || model_in_a_game(folder, "my_oak", "a.lua", "");
+        assert_eq!(in_a_game(), "ta_plain/ta_oak.s3o");
+
+        let own = folder.join("own.s3o");
+        std::fs::copy(folder.join("objects3d/ta_oak.s3o"), &own).unwrap();
+        request.model = own.to_string_lossy().into_owned();
+        request.replaces = Some("my_oak".to_string());
+        custom_features::save(folder, &request, &[]).unwrap();
+        assert_eq!(in_a_game(), "own.s3o");
     }
 
     #[test]

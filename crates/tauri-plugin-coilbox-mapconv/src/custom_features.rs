@@ -71,6 +71,15 @@ pub struct Keys {
     pub custom: BTreeMap<String, String>,
 }
 
+/// The custom key of a feature whose model goes by the game (#6574), and what it can
+/// be: which of the answers of [`CHOICE`] names the model's folder.
+pub(crate) const BY_GAME: &str = "ta_model";
+pub(crate) const SOLID: &str = "solid";
+pub(crate) const CARD: &str = "card";
+
+/// The file of the map that chooses as a match loads.
+pub(crate) const CHOICE: &str = "mapconfig/coilbox_ta_models.lua";
+
 #[derive(Debug, Default, Serialize)]
 pub struct Project {
     pub features: Vec<Definition>,
@@ -666,6 +675,16 @@ fn quoted(text: &str) -> String {
 }
 
 pub(crate) fn lua_file(r: &Request, object: &str, keys: &Keys) -> String {
+    let object = match keys.custom.get(BY_GAME).map(String::as_str) {
+        Some(kind @ (SOLID | CARD)) => {
+            format!(
+                "VFS.Include({}).{kind} .. {}",
+                quoted(CHOICE),
+                quoted(object)
+            )
+        }
+        _ => quoted(object),
+    };
     let mut more: String = [
         (keys.upright, "\tupright = true,\n"),
         (keys.floating, "\tfloating = true,\n"),
@@ -715,7 +734,6 @@ pub(crate) fn lua_file(r: &Request, object: &str, keys: &Keys) -> String {
          return lowerkeys({{ [featureDef.name] = featureDef }})\n",
         name = quoted(&r.name),
         description = quoted(&r.description),
-        object = quoted(object),
         x = r.footprint_x,
         z = r.footprint_z,
         height = r.height,
@@ -925,14 +943,14 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
         writes.extend(plan(&textures, wanted, bytes, replaceable(wanted))?);
     }
 
+    let mut keys = edited.map(|d| d.keys.clone()).unwrap_or_default();
+    if !r.model.is_empty() {
+        // The author's own model is the same in every game.
+        keys.custom.remove(BY_GAME);
+    }
     writes.push(Write {
         target: lua_target.unwrap_or_else(|| features.join(&lua_name)),
-        bytes: lua_file(
-            r,
-            &object,
-            &edited.map(|d| d.keys.clone()).unwrap_or_default(),
-        )
-        .into_bytes(),
+        bytes: lua_file(r, &object, &keys).into_bytes(),
     });
     for write in &writes {
         if let Some(parent) = write.target.parent() {

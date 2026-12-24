@@ -78,13 +78,14 @@ fn faces(model: &Model) -> Vec<[([f32; 3], [f32; 2]); 3]> {
 }
 
 /// Draws `model` with its shadow under it, cut to what is drawn, or to `size`
-/// with the feature's place at its anchor.
+/// with the feature's place at its anchor. Answers the number of the face that shows
+/// at each pixel too.
 fn draw(
     model: &Model,
     sheets: &Sheets,
     camera: &Camera,
     size: Option<((usize, usize), (i32, i32))>,
-) -> (RgbImage, Vec<bool>) {
+) -> (RgbImage, Vec<Option<usize>>) {
     let faces = faces(model);
     let cast = |[x, y, z]: [f32; 3]| [x + SUN[0] * y, 0.0, z - SUN[1] * y];
     let ends = |n: usize| {
@@ -103,11 +104,11 @@ fn draw(
         ((side(left, x1), side(top, y1)), (left, top))
     });
     let mut picture = RgbImage::from_pixel(width as u32, height as u32, Rgb(BACK));
-    let mut filled = vec![false; width * height];
+    let mut filled = vec![None; width * height];
     let mut near = vec![f32::MIN; width * height];
     let side = sheets.colours.width() as f32;
     for shadow in [true, false] {
-        for face in &faces {
+        for (number, face) in faces.iter().enumerate() {
             let at = face.map(|(at, _)| camera(if shadow { cast(at) } else { at }));
             let at = at.map(|[x, y, near]| [x + left as f32, y + top as f32, near]);
             let [a, b, c] = at;
@@ -143,7 +144,7 @@ fn draw(
                         picture.put_pixel(x as u32, y as u32, Rgb(BACK.map(|c| c / 2)));
                     } else if deep > near[n] {
                         near[n] = deep;
-                        filled[n] = true;
+                        filled[n] = Some(number);
                         let [r, g, b, _] = sheets.colours.get_pixel(uv[0], uv[1]).0;
                         picture.put_pixel(x as u32, y as u32, Rgb([r, g, b]));
                     }
@@ -152,6 +153,43 @@ fn draw(
         }
     }
     (picture, filled)
+}
+
+/// How much of what shows of `model`, from all sides and from two heights, is on faces
+/// seen so nearly edge on that their picture is squeezed to a third or less. Then it is
+/// streaks, and where such faces lie side by side they look like a comb (#6586).
+fn squeezed(model: &Model, sheets: &Sheets) -> f32 {
+    const LEAST: f32 = 3.0;
+    let faces = faces(model);
+    let (mut all, mut thin) = (0, 0);
+    for (turn, down) in (0..24).flat_map(|n| [30.0, 55.0].map(|down| (15.0 * n as f32, down))) {
+        let camera = camera(turn, down);
+        let is_thin: Vec<bool> = faces
+            .iter()
+            .map(|face| {
+                let [a, b, c] = face.map(|(at, uv)| (camera(at), uv));
+                let side = |p: ([f32; 3], [f32; 2])| {
+                    let on = [p.0[0] - a.0[0], p.0[1] - a.0[1]];
+                    (on, [p.1[0] - a.1[0], p.1[1] - a.1[1]])
+                };
+                let ((p, up), (q, uq)) = (side(b), side(c));
+                // The picture's two ways, as they go across and down the screen.
+                let area = up[0] * uq[1] - up[1] * uq[0];
+                let across = [0, 1].map(|n| (p[n] * uq[1] - q[n] * up[1]) / area);
+                let along = [0, 1].map(|n| (q[n] * up[0] - p[n] * uq[0]) / area);
+                let sum: f32 = across.iter().chain(&along).map(|n| n * n).sum();
+                let turned = (across[0] * along[1] - across[1] * along[0]).abs();
+                // The most over the least that it is stretched, from their squares.
+                let most = (sum + (sum * sum - 4.0 * turned * turned).max(0.0).sqrt()) / 2.0;
+                most > LEAST * turned
+            })
+            .collect();
+        for number in draw(model, sheets, &camera, None).1.into_iter().flatten() {
+            all += 1;
+            thin += usize::from(is_thin[number]);
+        }
+    }
+    thin as f32 / all as f32
 }
 
 /// The part of the area of `model`'s faces where its picture is clear.
@@ -339,6 +377,7 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
     let (mut count, mut pixels, mut lost, mut extra, mut wrong) = (0, 0, 0, 0, 0);
     let mut played = 0;
     let mut most = (0, String::new());
+    let mut combed: Vec<f32> = Vec::new();
     let (mut on_end, mut dark) = (Vec::new(), Vec::new());
     for (world, here) in &worlds {
         if only.as_ref().is_some_and(|only| only != world) {
@@ -384,12 +423,12 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
             for (at, colour) in frame.pixels.iter().enumerate() {
                 let on = ((at % frame.width) as u32, (at / frame.width) as u32);
                 pixels += usize::from(colour.is_some());
-                lost += usize::from(colour.is_some() && !filled[at]);
-                extra += usize::from(colour.is_none() && filled[at]);
+                lost += usize::from(colour.is_some() && filled[at].is_none());
+                extra += usize::from(colour.is_none() && filled[at].is_some());
                 let differs =
                     colour.is_some() && ta.get_pixel(on.0, on.1) != same.get_pixel(on.0, on.1);
                 wrong += usize::from(differs);
-                off += usize::from(differs || (colour.is_none() && filled[at]));
+                off += usize::from(differs || (colour.is_none() && filled[at].is_some()));
             }
             // The rest of the pictures it plays.
             for (n, frame) in feature.look.picture.iter().flatten().enumerate().skip(1) {
@@ -406,8 +445,8 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
                 played += 1;
                 for (at, colour) in frame.pixels.iter().enumerate() {
                     let on = ((at % frame.width) as u32, (at / frame.width) as u32);
-                    lost += usize::from(colour.is_some() && !filled[at]);
-                    extra += usize::from(colour.is_none() && filled[at]);
+                    lost += usize::from(colour.is_some() && filled[at].is_none());
+                    extra += usize::from(colour.is_none() && filled[at].is_some());
                     wrong += usize::from(
                         colour.is_some() && ta.get_pixel(on.0, on.1) != same.get_pixel(on.0, on.1),
                     );
@@ -433,6 +472,9 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
             if form.is_cut() && clear > 0.12 {
                 dark.push(format!("{} {form:?} {clear:.2}", feature.name));
             }
+            if form == Form::Tree {
+                combed.push(squeezed(model, sheets));
+            }
             index += &format!(
                 "{}: {form:?}, {tall:.0} tall, TA says {says}, {triangles} triangles, {:.0}% clear, {off} pixels off\n",
                 feature.name,
@@ -456,6 +498,12 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
     println!("{count} models, {pixels} pixels: {lost} lost, {extra} extra, {wrong} not the same");
     println!("and {played} more pictures that are played");
     println!("the most triangles: {most:?}");
+    let trees = combed.len() as f32;
+    let combed = combed.iter().sum::<f32>() / trees.max(1.0);
+    println!(
+        "{:.1}% of what shows of {trees} trees is squeezed",
+        combed * 100.0
+    );
     assert_eq!((lost, extra, wrong), (0, 0, 0));
     assert_eq!(
         on_end,
