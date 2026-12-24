@@ -18,16 +18,21 @@ use super::cut::{CLEAR, COARSE};
 use super::{Corner, Mask, Mesh, Picture};
 
 /// How far the cards for the east and the west are turned, in degrees. A camera up to
-/// 37 degrees round from the south sees neither, as [`LEVEL`] tilts them a little.
-const TURN: f32 = 42.0;
+/// 40 degrees round from the south sees neither, which is about as far as one that looks
+/// north has a tree at the edge of its view.
+const TURN: f32 = 45.0;
 
 /// Turned, a card would seem to slope to a camera in the east that looks down on it.
 /// So it is this much higher for each elmo nearer to there.
-const LEVEL: f32 = 0.8;
+const LEVEL: f32 = 0.4;
 
 /// How far to the north each half of the card for the north goes, for each elmo out
 /// from the middle.
 const BEND: f32 = 0.36;
+
+/// The most that it leans to the south, for each elmo up. TA's camera would see a card
+/// that leans by 0.5, and a player's camera one that leans less if it looks down more.
+const BACK: f32 = 0.1;
 
 /// How much nearer to TA's camera each half of the card for the south gets for each
 /// pixel out from the middle. Its edge is hidden from up to 45 degrees above the
@@ -56,6 +61,10 @@ pub(super) fn above(wide: f32) -> f32 {
 /// Adds the part `mine` of the picture on its cards. `stand` says how high a row of
 /// the picture is and how far south, for the cards that cross at the column `middle`.
 /// The first card shows each row at just its height, wherever that is.
+///
+/// The card for the north leans to the south, as the first leans to the north, and the
+/// others stand straight. If all leaned to the north, a camera that looks down from
+/// there would see each nearly edge on, like the legs of a spider.
 pub(super) fn cards(
     picture: &Picture,
     mesh: &mut Mesh,
@@ -70,7 +79,9 @@ pub(super) fn cards(
             .collect(),
         ..*mine
     };
-    let [left, _, right, _] = mine.edges().map(|at| at as usize);
+    let edges = mine.edges();
+    let foot = stand(edges[3])[1];
+    let [left, _, right, _] = edges.map(|at| at as usize);
     let centre = (middle.round().max(0.0) as usize).clamp(left, right);
     for west in [true, false] {
         picture.cut(
@@ -86,9 +97,9 @@ pub(super) fn cards(
     }
     for east in [1.0, -1.0] {
         picture.cut(mesh, mine, COARSE, false, &|on| {
-            let ([up, south], [x, z]) = (stand(on[1]), turned(east, east * (middle - on[0])));
+            let (up, [x, z]) = (stand(on[1])[0], turned(east, east * (middle - on[0])));
             Corner {
-                at: [crossing + x, up + LEVEL * east * x, south + z],
+                at: [crossing + x, up + LEVEL * east * x, foot + z],
                 on,
             }
         });
@@ -105,7 +116,7 @@ pub(super) fn cards(
                     at: [
                         on[0] - picture.anchor[0],
                         up,
-                        south - BEND * (on[0] - centre as f32).abs(),
+                        foot + (foot - south).min(BACK * up) - BEND * (on[0] - centre as f32).abs(),
                     ],
                     on,
                 }
