@@ -2,8 +2,7 @@
 //!
 //! A side of the ground picture must be a multiple of 1024 pixels. A side that
 //! is not is cropped to the multiple below or padded to the one above by
-//! mirroring, each axis by itself. The strip at the north with no art is
-//! filled the same way.
+//! mirroring, each axis by itself.
 
 use serde::Deserialize;
 
@@ -32,23 +31,20 @@ pub struct Axis {
     /// What to add to a place in the TA map to get its place in the new one.
     /// Negative for a crop.
     pub offset: isize,
-    /// The part of the TA map, in pixels, that is kept and mirrored: from
-    /// `first` up to `end`.
-    first: usize,
+    /// The part of the TA map, in pixels, that is kept and mirrored ends here.
     end: usize,
 }
 
 impl Axis {
     /// The TA pixel that pixel `at` of the new side shows.
     pub fn pixel(&self, at: usize) -> usize {
-        let length = (self.end - self.first) as isize;
-        let into = (at as isize - self.offset - self.first as isize).rem_euclid(2 * length);
-        self.first
-            + if into < length {
-                into
-            } else {
-                2 * length - 1 - into
-            } as usize
+        let length = self.end as isize;
+        let into = (at as isize - self.offset).rem_euclid(2 * length);
+        if into < length {
+            into as usize
+        } else {
+            (2 * length - 1 - into) as usize
+        }
     }
 
     /// The new place of the TA place `at`, or nothing when it falls outside
@@ -61,25 +57,24 @@ impl Axis {
     /// Whether the new side's ground at the TA place `at` is the TA map's own,
     /// and not a mirrored fill over it.
     pub fn shows(&self, at: f64) -> bool {
-        (self.first as f64..=self.end as f64).contains(&at)
+        (0.0..=self.end as f64).contains(&at)
     }
 
     /// The places in padded or mirrored ground that show the TA place `at`
     /// again, not counting its own.
     pub fn mirrored(&self, at: f64) -> Vec<f64> {
-        let (first, end) = (self.first as f64, self.end as f64);
-        if !(first..end).contains(&at) {
+        let length = self.end as f64;
+        if !(0.0..length).contains(&at) {
             return Vec::new();
         }
-        let length = end - first;
-        let start = first + self.offset as f64;
+        let start = self.offset as f64;
         let size = self.size as f64;
         // Only a made up map is small enough to be mirrored more than once.
         let times = (size / (2.0 * length)) as i32 + 2;
         (-times..=times)
             .flat_map(|turn| {
                 let line = start + 2.0 * length * f64::from(turn);
-                [line + (at - first), line - (at - first)]
+                [line + at, line - at]
             })
             .filter(|place| (0.0..size).contains(place))
             .filter(|place| !(start..start + length).contains(place))
@@ -89,15 +84,13 @@ impl Axis {
     /// The same for a height sample. Samples are on the lines between cells, so
     /// they mirror about a line and not between two pixels.
     pub fn sample(&self, at: usize, spacing: usize) -> usize {
-        let length = ((self.end - self.first) / spacing) as isize;
-        let first = (self.first / spacing) as isize;
-        let into = (at as isize - self.offset / spacing as isize - first).rem_euclid(2 * length);
-        (first
-            + if into <= length {
-                into
-            } else {
-                2 * length - into
-            }) as usize
+        let length = (self.end / spacing) as isize;
+        let into = (at as isize - self.offset / spacing as isize).rem_euclid(2 * length);
+        if into <= length {
+            into as usize
+        } else {
+            (2 * length - into) as usize
+        }
     }
 }
 
@@ -118,8 +111,8 @@ impl Fitted {
     }
 }
 
-/// Fits ground of `width` by `height` pixels, whose top `north` pixels have no
-/// art. `None` if `fit` is Crop and a side is too short to crop.
+/// Fits ground of `width` by `height` pixels, whose top `north` pixels lack some
+/// of their art. `None` if `fit` is Crop and a side is too short to crop.
 pub fn fit(width: usize, height: usize, north: usize, fit: Fit) -> Option<Fitted> {
     // Sides are multiples of 32, so a strip that is one too leaves every offset
     // a multiple of 16, in line with the heights and the cells.
@@ -140,7 +133,8 @@ fn needs(length: usize, hidden: usize) -> bool {
     over != 0 && (over > hidden || length < STEP)
 }
 
-/// `north` is the strip at the start of the side with no art.
+/// `north` is the strip at the start of the side that lacks some of its art, which a
+/// crop takes before any other shown ground.
 fn axis(length: usize, hidden: usize, north: usize, fit: Fit) -> Option<Axis> {
     let over = length % STEP;
     let (size, offset, end) = if !needs(length, hidden) {
@@ -161,18 +155,9 @@ fn axis(length: usize, hidden: usize, north: usize, fit: Fit) -> Option<Axis> {
         let shown = length.saturating_sub(hidden);
         (size, ((size - length) / 2) as isize, shown)
     };
-    // Only a made up map is so small that this leaves nothing to mirror.
-    let (first, end) = if north < end {
-        (north, end)
-    } else {
-        (0, length)
-    };
-    Some(Axis {
-        size,
-        offset,
-        first,
-        end,
-    })
+    // Only a made up map is so small that nothing of it is shown.
+    let end = if end > 0 { end } else { length };
+    Some(Axis { size, offset, end })
 }
 
 #[cfg(test)]
@@ -207,10 +192,10 @@ mod tests {
         assert_eq!((down.size, down.offset), (2048, -224));
         assert_eq!(down.pixel(0), 224);
         assert_eq!(down.pixel(2047), 2271);
-        // A strip longer than what is left to take is mirrored for the rest.
+        // Some of a strip longer than what is left to take is kept.
         let down = fit(2048, 2048 + 160, 128, Fit::Crop).unwrap().down;
         assert_eq!((down.size, down.offset), (2048, -32));
-        assert_eq!((down.pixel(0), down.pixel(96)), (223, 128));
+        assert_eq!((down.pixel(0), down.pixel(96)), (32, 128));
     }
 
     #[test]
@@ -234,11 +219,6 @@ mod tests {
         assert_eq!(across.sample(32, 8), 0);
         assert_eq!(across.sample(31, 8), 1);
         assert_eq!(across.sample(33, 8), 1);
-        let down = fit(2048, 2048, 64, Fit::Pad).unwrap().down;
-        assert_eq!(down.sample(8, 8), 8);
-        assert_eq!(down.sample(7, 8), 9);
-        assert_eq!(down.pixel(63), 64);
-        assert_eq!(down.pixel(64), 64);
     }
 
     #[test]
@@ -268,7 +248,7 @@ mod tests {
                     // Every new pixel of the kept or mirrored ground is found,
                     // and shows the pixel that was asked about.
                     let mut found = vec![false; side.size];
-                    for pixel in side.first..side.end {
+                    for pixel in 0..side.end {
                         let at = pixel as f64 + 0.5;
                         for place in side.place(at).into_iter().chain(side.mirrored(at)) {
                             assert_eq!(side.pixel(place as usize), pixel, "{length} {north}");

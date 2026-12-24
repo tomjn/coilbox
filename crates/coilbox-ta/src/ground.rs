@@ -82,6 +82,9 @@ pub struct CorrectedGround<'a> {
     /// How far [`CorrectedGround::lift`] raised each sample, or empty.
     lifts: Vec<u16>,
     north_strip: usize,
+    /// The row that each pixel of the north strip takes its colour from. That is
+    /// its own row where it has art.
+    fill: Vec<u16>,
     art: Art<'a>,
 }
 
@@ -132,13 +135,15 @@ impl<'a> CorrectedGround<'a> {
             }
         };
         let (width, height) = (width * TILE_SIZE, height * TILE_SIZE);
+        let north_strip = map.north_strip();
         Ok(Self {
             map,
             width,
             height,
             heights: heightmap(map, width / CELL, height / CELL),
             lifts: Vec::new(),
-            north_strip: map.north_strip(),
+            north_strip,
+            fill: fill(map, width, height, north_strip),
             art,
         })
     }
@@ -161,20 +166,9 @@ impl<'a> CorrectedGround<'a> {
         &self.heights
     }
 
-    /// Puts another heightmap in place of the one worked out. The picture stays as
-    /// it is, because it was painted against the map's own heights.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `heights` is not as long as [`CorrectedGround::heights`].
-    pub fn set_heights(&mut self, heights: Vec<u16>) {
-        assert_eq!(heights.len(), self.heights.len(), "wrong number of samples");
-        self.heights = heights;
-    }
-
     /// Raises the ground to `heights`, and moves the art to suit. From the game's
-    /// camera the picture looks as it did, where after
-    /// [`CorrectedGround::set_heights`] it would be stretched over the new shape.
+    /// camera the picture looks as it did, where art left in place would be stretched
+    /// over the new shape. It can be raised again.
     ///
     /// # Panics
     ///
@@ -182,17 +176,17 @@ impl<'a> CorrectedGround<'a> {
     /// lower anywhere.
     pub fn lift(&mut self, heights: Vec<u16>) {
         assert_eq!(heights.len(), self.heights.len(), "wrong number of samples");
-        self.lifts = heights
-            .iter()
-            .zip(&self.heights)
-            .map(|(new, old)| new.checked_sub(*old).expect("the ground was lowered"))
-            .collect();
+        self.lifts.resize(heights.len(), 0);
+        for (lift, (new, old)) in self.lifts.iter_mut().zip(heights.iter().zip(&self.heights)) {
+            *lift += new.checked_sub(*old).expect("the ground was lowered");
+        }
         self.heights = heights;
     }
 
     /// How many rows at the north edge have some pixel with no art to take,
-    /// because it would come from north of the picture. They repeat the
-    /// picture's first row.
+    /// because it would come from north of the picture. Such a pixel mirrors the
+    /// ground nearest to it in its column that has art and is on the same side of
+    /// the sea level.
     pub fn north_strip(&self) -> usize {
         self.north_strip
     }
@@ -236,12 +230,16 @@ impl<'a> CorrectedGround<'a> {
             return Ok(());
         }
         let first = rows.start.saturating_sub(MAX_SHIFT);
-        let source = self.source(first..rows.end)?;
+        // Those of the strip can take from further south than they are.
+        let fill = self.fill.get(rows.start * self.width..).unwrap_or(&[]);
+        let furthest = fill.iter().max().map_or(0, |&row| usize::from(row) + 1);
+        let source = self.source(first..rows.end.max(furthest))?;
         let (map, columns) = (self.map, self.samples().0);
-        let lifts = &self.lifts;
+        let (lifts, fill, width) = (&self.lifts, &self.fill, self.width);
         in_bands(out, stride, |band, out| {
             for (z, out) in (rows.start + band..).zip(out.chunks_exact_mut(stride)) {
                 for (x, pixel) in out.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+                    let z = fill.get(z * width + x).map_or(z, |&row| row.into());
                     // In 512ths of a pixel, so that half of a height between
                     // samples is exact.
                     let from = (z * 512).saturating_sub(painted_height(map, x, z));
@@ -507,6 +505,56 @@ fn north_strip(map: &Map, width: usize, height: usize) -> usize {
         .rev()
         .find(|&z| (0..width).any(|x| z * 512 < painted_height(map, x, z)))
         .map_or(0, |z| z + 1)
+}
+
+/// The row that each pixel of the first `strip` rows takes its colour from.
+///
+/// The game never shows a pixel with no art, because it is past the top of the
+/// screen. It mirrors the nearest ground that does show, as far as that goes. Ground
+/// under water takes from ground at least as deep, so that a sea does not show
+/// the grass of its shore.
+fn fill(map: &Map, width: usize, height: usize, strip: usize) -> Vec<u16> {
+    let rows = height.min(2 * MAX_SHIFT);
+    let mut out: Vec<u16> = (0..strip)
+        .flat_map(|z| std::iter::repeat_n(z as u16, width))
+        .collect();
+    let sea = map.sea_level as usize * 256;
+    for x in 0..width {
+        let column: Vec<usize> = (0..rows).map(|z| painted_height(map, x, z)).collect();
+        let has_art = |z: usize| z * 512 >= column[z];
+        for z in (0..strip).filter(|&z| !has_art(z)) {
+            let own = column[z];
+            let like = |row: usize| {
+                if own <= sea {
+                    column[row] <= own
+                } else {
+                    column[row] > sea
+                }
+            };
+            let same_side = |row: usize| (column[row] <= sea) == (own <= sea);
+            let row = mirror(z, rows, |row| has_art(row) && like(row))
+                .or_else(|| mirror(z, rows, |row| has_art(row) && same_side(row)))
+                .or_else(|| mirror(z, rows, has_art));
+            if let Some(row) = row {
+                out[z * width + x] = row as u16;
+            }
+        }
+    }
+    out
+}
+
+/// The mirror image of `at`, of `count`, in the nearest edge of those that `fits`
+/// takes, or that edge where `fits` does not take the image.
+fn mirror(at: usize, count: usize, fits: impl Fn(usize) -> bool) -> Option<usize> {
+    let (edge, image) = (1..count).find_map(|away| {
+        let south = Some(at + away).filter(|&row| row < count && fits(row));
+        let north = || at.checked_sub(away).filter(|&row| fits(row));
+        south
+            .map(|edge| (edge, Some(edge + away - 1)))
+            .or_else(|| north().map(|edge| (edge, (edge + 1).checked_sub(away))))
+    })?;
+    let image = image.filter(|&row| row < count && fits(row));
+    Some(image.unwrap_or(edge))
 }
 
 /// The heightmap for `columns` by `rows` cells of the map.
