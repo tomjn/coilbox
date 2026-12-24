@@ -560,14 +560,16 @@ fn left_aside(dir: &Path) -> Vec<String> {
 pub struct Copied {
     /// The project's copy of the set, which [`read`] takes.
     pub folder: PathBuf,
-    /// Whether the project already had another tile with this id, and kept it. The
-    /// set was made again since, or it is another set with the same id.
-    pub kept_other: bool,
+    /// The tile's id in that copy.
+    pub id: String,
 }
 
 /// Copy the tile called `id`, and the mark pictures it uses, from the set in
 /// `set_folder` into `project`. A tile the project has already is left as it is,
 /// so a set that is made again does not change the maps built from it.
+///
+/// Where the project has a different tile with this id, or a damaged one, it keeps
+/// both. The new one gets the id with the next free number, such as `<id>-2`.
 pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Copied, String> {
     let _guard = one_at_a_time();
     refuse_read_only(&project.join(PROJECT_FOLDER))?;
@@ -579,7 +581,10 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
 
     let folder = own_folder(&own_folder(project, PROJECT_FOLDER)?, &source.id)?;
     let mut own = if folder.join(SET_FILE).exists() {
-        read(&folder)?
+        // Not its pictures, or one damaged tile would stop the rest.
+        let own = parse(&json_text(&folder)?)?;
+        check(&own)?;
+        own
     } else {
         TileSet {
             mark_pictures: BTreeMap::new(),
@@ -587,13 +592,22 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
             ..source.clone()
         }
     };
-    if let Some(kept) = own.tile(id) {
-        let same = same_tile((&folder, &own, kept), (set_folder, &source, &tile))?;
-        return Ok(Copied {
-            folder,
-            kept_other: !same,
-        });
+    let (mut own_id, mut count) = (id.to_string(), 1);
+    while let Some(kept) = own
+        .tiles
+        .iter()
+        .find(|tile| tile.id.eq_ignore_ascii_case(&own_id))
+    {
+        if same_tile((&folder, &own, kept), (set_folder, &source, &tile))? {
+            return Ok(Copied {
+                folder,
+                id: kept.id.clone(),
+            });
+        }
+        count += 1;
+        own_id = format!("{id}-{count}");
     }
+    tile.id.clone_from(&own_id);
     own.version = own.version.max(source.version);
 
     let load = |path: &str| {
@@ -647,17 +661,16 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
         }
         write_json(&folder, own)
     })?;
-    Ok(Copied {
-        folder,
-        kept_other: false,
-    })
+    Ok(Copied { folder, id: own_id })
 }
 
-/// Whether two tiles are the same but for the names of their pictures. Each comes
-/// with its set and the folder that is in.
-fn same_tile(a: (&Path, &TileSet, &Tile), b: (&Path, &TileSet, &Tile)) -> Result<bool, String> {
+/// Whether a project's tile is the same as one of a set but for its id and the names
+/// of its pictures. Each comes with its set and the folder that is in. A project's
+/// tile whose pictures cannot be read is not.
+fn same_tile(own: (&Path, &TileSet, &Tile), new: (&Path, &TileSet, &Tile)) -> Result<bool, String> {
     let split = |(_, set, tile): (&Path, &TileSet, &Tile)| {
         let mut tile = tile.clone();
+        tile.id.clear();
         let mut paths = vec![
             std::mem::take(&mut tile.heights),
             std::mem::take(&mut tile.picture),
@@ -667,15 +680,16 @@ fn same_tile(a: (&Path, &TileSet, &Tile), b: (&Path, &TileSet, &Tile)) -> Result
         }
         (tile, paths)
     };
-    let ((one, ones), (other, others)) = (split(a), split(b));
-    if one != other {
+    let ((own_tile, own_paths), (new_tile, new_paths)) = (split(own), split(new));
+    if own_tile != new_tile {
         return Ok(false);
     }
     let load = |folder: &Path, path: &str| {
         fs::read(existing(folder, path)?).map_err(|e| format!("Could not read {path}: {e}"))
     };
-    for (one, other) in ones.iter().zip(&others) {
-        if load(a.0, one)? != load(b.0, other)? {
+    for (own_path, new_path) in own_paths.iter().zip(&new_paths) {
+        let wanted = load(new.0, new_path)?;
+        if load(own.0, own_path).ok() != Some(wanted) {
             return Ok(false);
         }
     }
@@ -1419,13 +1433,13 @@ mod tests {
     fn a_projects_copy_of_a_tile_does_not_change() {
         let project = temp_dir("tile-project");
         let (folder, mut set) = demo();
-        let copied = |kept_other| Copied {
+        let copied = |id: &str| Copied {
             folder: project.join(".tiles/demo"),
-            kept_other,
+            id: id.to_string(),
         };
         let copy = |id: &str| copy_to_project(&folder, id, &project);
-        assert_eq!(copy("coast").unwrap(), copied(false));
-        assert_eq!(copy("coast").unwrap(), copied(false));
+        assert_eq!(copy("coast").unwrap(), copied("coast"));
+        assert_eq!(copy("coast").unwrap(), copied("coast"));
         let own_folder = project.join(".tiles/demo");
         let own = read(&own_folder).unwrap();
         assert_eq!(own.tiles.len(), 1);
@@ -1436,40 +1450,77 @@ mod tests {
         }
 
         // The set is made again with another tile and another mark picture.
-        let before = contents(&project);
+        let before = own.tiles[0].clone();
         set.tiles[1].base_height = 40.0;
         set.tiles[0].features = set.tiles[1].features.clone();
         image::RgbaImage::new(8, 8)
             .save(folder.join("marks/vent.png"))
             .unwrap();
         write(&folder, &set).unwrap();
-        assert_eq!(copy("coast").unwrap(), copied(true));
-        assert_eq!(contents(&project), before);
+        // Both are kept, and the new one is copied once.
+        assert_eq!(copy("coast").unwrap(), copied("coast-2"));
+        assert_eq!(copy("coast").unwrap(), copied("coast-2"));
+        let own = read(&own_folder).unwrap();
+        assert_eq!((own.tiles.len(), own.tile("coast")), (2, Some(&before)));
+        assert_eq!(own.tile("coast-2").unwrap().base_height, 40.0);
 
-        assert_eq!(copy("hill").unwrap(), copied(false));
+        assert_eq!(copy("hill").unwrap(), copied("hill"));
         let own = read(&own_folder).unwrap();
         let size = |id: &str| {
             let mark = &own.tile(id).unwrap().features[0].marks[0].picture;
             image::image_dimensions(own_folder.join(&own.mark_pictures[mark])).unwrap()
         };
         assert_eq!((size("coast"), size("hill")), ((4, 4), (8, 8)));
+        assert_eq!(size("coast-2"), (8, 8));
         assert!(copy("valley").is_err());
     }
 
-    /// Another set with the same id, whose tile differs only in its picture.
+    /// Another set with the same id, whose tile differs only in a picture.
     #[test]
-    fn a_kept_tile_with_another_picture_is_told_apart() {
+    fn a_tile_with_another_picture_is_kept_beside_the_first() {
         let project = temp_dir("tile-project");
         let (folder, _) = demo();
         copy_to_project(&folder, "coast", &project).unwrap();
-        for (name, other) in [
-            ("coast.png", image::DynamicImage::new_rgb8(256, 128)),
-            ("marks/vent.png", image::DynamicImage::new_rgba8(5, 5)),
+        for (name, other, id) in [
+            (
+                "coast.png",
+                image::DynamicImage::new_rgb8(256, 128),
+                "coast-2",
+            ),
+            (
+                "marks/vent.png",
+                image::DynamicImage::new_rgba8(5, 5),
+                "coast-3",
+            ),
         ] {
             let (folder, _) = demo();
             other.save(folder.join(name)).unwrap();
+            for _ in 0..2 {
+                let copied = copy_to_project(&folder, "coast", &project).unwrap();
+                assert_eq!(copied.id, id);
+            }
+            let own = |file: &str| fs::read(project.join(".tiles/demo").join(file)).unwrap();
+            assert_eq!(
+                own(&format!("{id}.png")),
+                fs::read(folder.join("coast.png")).unwrap()
+            );
+        }
+        assert_eq!(read(&project.join(".tiles/demo")).unwrap().tiles.len(), 3);
+    }
+
+    #[test]
+    fn a_tile_can_be_placed_again_when_the_projects_copy_is_damaged() {
+        for damage in [
+            (|path: &Path| fs::remove_file(path).unwrap()) as fn(&Path),
+            |path| fs::write(path, "not a picture").unwrap(),
+        ] {
+            let project = temp_dir("tile-project");
+            let (folder, _) = demo();
             let copied = copy_to_project(&folder, "coast", &project).unwrap();
-            assert!(copied.kept_other, "{name}");
+            damage(&copied.folder.join("coast.png"));
+            for (id, want) in [("coast", "coast-2"), ("coast", "coast-2"), ("hill", "hill")] {
+                assert_eq!(copy_to_project(&folder, id, &project).unwrap().id, want);
+            }
         }
     }
 
