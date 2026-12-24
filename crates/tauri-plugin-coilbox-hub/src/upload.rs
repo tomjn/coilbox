@@ -352,7 +352,7 @@ pub struct AssetUploadProgress {
 /// Percentage `done` is of `total`, or `None` when there is nothing to be a
 /// fraction of.
 fn percent(done: usize, total: usize) -> Option<f64> {
-    (total > 0).then(|| ((done as f64 / total as f64) * 100.0).min(100.0))
+    (total > 0).then_some(((done as f64 / total as f64) * 100.0).min(100.0))
 }
 
 /// Everything about one asset that can be known without asking the hub.

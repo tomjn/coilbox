@@ -300,14 +300,19 @@ export function taMapDoc(
 ): MapDoc | null {
   const { painted } = made;
   const isPainted = ({ name }: MapFeature) => Object.hasOwn(painted, name);
+  const moved = new Map(made.moved.map(({ x, z, by }) => [`${x},${z}`, by]));
+  const placed = scenery.map((feature) => {
+    const by = moved.get(`${feature.x},${feature.z}`);
+    return by === undefined ? feature : { ...feature, z: feature.z + by };
+  });
   const features = [
     ...made.vents.map((at) => ({ ...marked(at), name: GEO_VENT, rot: 0 })),
-    ...scenery.filter((feature) => !isPainted(feature)),
+    ...placed.filter((feature) => !isPainted(feature)),
   ];
   const { spots, markPictures } = made;
   const groundMarks = [
     ...made.groundMarks,
-    ...scenery.filter(isPainted).map(({ name, x, z }) => {
+    ...placed.filter(isPainted).map(({ name, x, z }) => {
       const mark = painted[name];
       return { picture: mark.picture, x: x + mark.x, z: z + mark.z };
     }),
