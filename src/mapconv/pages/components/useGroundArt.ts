@@ -69,7 +69,9 @@ export function useGroundArt(
     const element = document.createElement("canvas");
     element.width = across * side;
     element.height = down * side;
-    const context = element.getContext("2d");
+    // Kept in memory. All of it is uploaded after a change, which takes twice as long
+    // from a canvas on the graphics card.
+    const context = element.getContext("2d", { willReadFrequently: true });
     if (!context) return;
     context.drawImage(
       base.image as CanvasImageSource,
