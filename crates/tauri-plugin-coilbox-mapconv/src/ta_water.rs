@@ -24,14 +24,20 @@ const COVER: std::ops::RangeInclusive<u32> = 21..=50;
 const COVER_STEP: f32 = 0.1;
 /// Elmos of depth over which what `surfaceAlpha` adds comes in. The shader says 3, but
 /// it reads the depth buffer as if it ran from -1 to 1. Where the engine has clip
-/// control it runs from 0 to 1, which halves every distance. Measured in the
-/// engine as 6.
-const SURFACE_DEPTH: f32 = 6.0;
+/// control it runs from 0 to 1, which about halves every distance, and less so the
+/// further off the camera is. Measured in engine 2026.11.08 on slopes under a camera
+/// straight above: 5.9 from 260 elmos up, 5.3 from 866 and 4.3 from 2598. This is for
+/// 866, a height to play at.
+const SURFACE_DEPTH: f32 = 5.3;
 /// Elmos of depth over which the engine goes from the light of the ground to
 /// `baseColor` (`SMF_SHALLOW_WATER_DEPTH` in `SMFFragProg.glsl`).
 const LIGHT_DEPTH: f32 = 10.0;
 /// How bright the engine draws a `baseColor` of 1 (`SMF_INTENSITY_MULT`).
 const INTENSITY: f32 = 210.0 / 255.0;
+/// The sun, and its ambient and diffuse light, of `taProject.ts`.
+const SUN: [f32; 3] = [-0.4, 1.0, 0.3];
+const AMBIENT: f32 = 186.0 / 255.0;
+const DIFFUSE: f32 = 138.0 / 255.0;
 
 /// The most elmos the floor drops for each one along (#6580). The engine darkens a
 /// floor that leans more than 46 degrees from the sun of `taProject.ts`. This is 42
@@ -121,6 +127,11 @@ pub enum Shows {
 impl Paint {
     /// The colour to put on the floor at `depth` for `colour` to be drawn there.
     pub fn put(&self, shows: Shows, depth: f32, colour: [u8; 3]) -> [u8; 3] {
+        self.put_on(1.0, shows, depth, colour)
+    }
+
+    /// The same for a floor whose slope has `slope` of the light of level ground.
+    fn put_on(&self, slope: f32, shows: Shows, depth: f32, colour: [u8; 3]) -> [u8; 3] {
         let cover = cover(self.cover, depth);
         let wanted: [f32; 3] = std::array::from_fn(|channel| {
             let colour = f32::from(colour[channel]);
@@ -128,7 +139,7 @@ impl Paint {
                 Shows::Sea => (colour - cover * self.tint[channel]) / (1.0 - cover),
                 Shows::Land => colour,
             };
-            lit / self.light(channel, depth)
+            lit / self.light(channel, depth, slope)
         });
         // White is the most the floor can be, and a dark sea leaves little blue
         // light. Cut short, white ore is olive. Darkened as a whole to fit, it is
@@ -145,7 +156,7 @@ impl Paint {
     pub fn shown(&self, shows: Shows, depth: f32, floor: [u8; 3]) -> [u8; 3] {
         let cover = cover(self.cover, depth);
         std::array::from_fn(|channel| {
-            let lit = f32::from(floor[channel]) * self.light(channel, depth);
+            let lit = f32::from(floor[channel]) * self.light(channel, depth, 1.0);
             let shown = match shows {
                 Shows::Sea => lit * (1.0 - cover) + cover * self.tint[channel],
                 Shows::Land => lit,
@@ -154,9 +165,10 @@ impl Paint {
         })
     }
 
-    /// The light on the floor at `depth`, where 1 is that of level ground.
-    fn light(&self, channel: usize, depth: f32) -> f32 {
-        1.0 + (self.light[channel] - 1.0) * (depth / LIGHT_DEPTH).min(1.0)
+    /// The light on the floor at `depth`, where 1 is that of level ground. The slope
+    /// of a floor counts for less the deeper it is.
+    fn light(&self, channel: usize, depth: f32, slope: f32) -> f32 {
+        slope + (self.light[channel] - slope) * (depth / LIGHT_DEPTH).min(1.0)
     }
 }
 
@@ -243,10 +255,12 @@ impl Sea {
         self.paint = Paint { cover, tint, light };
     }
 
-    /// Paints a pixel of floor `height` high.
-    pub fn paint(&self, height: f32, pixel: &mut [u8; 3]) {
+    /// Paints a pixel of floor `height` high. `slope` gives the light on its slope
+    /// from [`slope_light`], and is asked for only where that counts.
+    pub fn paint(&self, height: f32, slope: impl FnOnce() -> f32, pixel: &mut [u8; 3]) {
         if let Some(depth) = self.depth(height) {
-            *pixel = self.paint.put(Shows::Sea, depth, *pixel);
+            let slope = if depth < LIGHT_DEPTH { slope() } else { 1.0 };
+            *pixel = self.paint.put_on(slope, Shows::Sea, depth, *pixel);
         }
     }
 
@@ -365,6 +379,38 @@ impl Sea {
     }
 }
 
+/// The light the sun of an imported map gives the ground at each sample of a heightmap
+/// `columns` wide, where 1 is that of level ground.
+pub fn slope_light(columns: usize, heights: &[u16]) -> Vec<f32> {
+    let rows = heights.len() / columns;
+    let height = |x: usize, z: usize| f32::from(heights[z * columns + x]) / f32::from(ELMO);
+    // How far the ground drops for each elmo, from the samples on both sides.
+    let fall = |before: f32, after: f32, apart: usize| (before - after) / (apart as f32 * SPACING);
+    (0..heights.len())
+        .map(|at| {
+            let (x, z) = (at % columns, at / columns);
+            let (west, east) = (x.saturating_sub(1), (x + 1).min(columns - 1));
+            let (north, south) = (z.saturating_sub(1), (z + 1).min(rows - 1));
+            lit([
+                fall(height(west, z), height(east, z), east - west),
+                fall(height(x, north), height(x, south), south - north),
+            ])
+        })
+        .collect()
+}
+
+/// The light on ground that drops by `fall` for each elmo east and south, where 1 is
+/// that of level ground.
+fn lit(fall: [f32; 2]) -> f32 {
+    let light = |[east, south]: [f32; 2]| {
+        let dot = SUN[0] * east + SUN[1] + SUN[2] * south;
+        let sun = SUN.iter().map(|part| part * part).sum::<f32>();
+        let normal = east * east + 1.0 + south * south;
+        AMBIENT + DIFFUSE * (dot / (sun * normal).sqrt()).max(0.0)
+    };
+    light(fall) / light([0.0; 2])
+}
+
 /// The tint nearest to TA's for a surface that covers `cover`, of those that a
 /// floor from `dark` to `bright` can be painted for, and how far off it is.
 fn nearest_tint(cover: f32, dark: [f32; 3], bright: [f32; 3]) -> (f32, [f32; 3]) {
@@ -394,11 +440,8 @@ fn cover(deep: f32, depth: f32) -> f32 {
 mod tests {
     use super::*;
 
-    /// The sun, shadow density and light of `taProject.ts`.
-    const SUN: [f32; 3] = [-0.4, 1.0, 0.3];
+    /// The shadow density of `taProject.ts`.
     const DENSITY: f32 = 1.0;
-    const AMBIENT: f32 = 186.0 / 255.0;
-    const DIFFUSE: f32 = 138.0 / 255.0;
 
     /// What the engine draws of a painted pixel on a level floor in the sun.
     fn drawn(sea: &Sea, depth: f32, painted: [u8; 3]) -> [f32; 3] {
@@ -410,7 +453,7 @@ mod tests {
     /// south, and `shadow` is 1 in full shadow.
     fn drawn_on(sea: &Sea, depth: f32, painted: [u8; 3], fall: [f32; 2], shadow: f32) -> [f32; 3] {
         let water = sea.water().unwrap();
-        let cover = 0.1 + 0.1 * water.alpha * (depth / 6.0).min(1.0);
+        let cover = 0.1 + 0.1 * water.alpha * (depth / 5.3).min(1.0);
         let length = |v: [f32; 3]| v.map(|part| part * part).iter().sum::<f32>().sqrt();
         let normal = [fall[0], 1.0, fall[1]];
         let dot: f32 = SUN.iter().zip(normal).map(|(a, b)| a * b).sum();
@@ -446,7 +489,7 @@ mod tests {
             for pixel in [deep, shallow] {
                 for depth in [10.0, 50.0] {
                     let mut painted = pixel;
-                    sea.paint(100.0 - depth, &mut painted);
+                    sea.paint(100.0 - depth, || 1.0, &mut painted);
                     for (drawn, art) in drawn(&sea, depth, painted).into_iter().zip(pixel) {
                         assert!(
                             (drawn - f32::from(art)).abs() <= 1.0,
@@ -464,12 +507,42 @@ mod tests {
         let sea = settled(&[([63, 36, 101], 9), (shallow, 1)]);
         for depth in [0.0, 1.0, 2.0, 4.0, 5.5, 8.0] {
             let mut painted = shallow;
-            sea.paint(100.0 - depth, &mut painted);
+            sea.paint(100.0 - depth, || 1.0, &mut painted);
             for (drawn, art) in drawn(&sea, depth, painted).into_iter().zip(shallow) {
                 assert!(
                     (drawn - f32::from(art)).abs() <= 1.0,
                     "{depth}: {drawn} for {art}"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn a_shallow_slope_is_drawn_as_the_art_was() {
+        let shallow = [98, 58, 121];
+        let sea = settled(&[([63, 36, 101], 9), (shallow, 1)]);
+        // A slope down to each side, 9 samples wide and as many deep.
+        for fall in [[0.4_f32, 0.0], [-0.4, 0.0], [0.0, 0.4], [0.0, -0.4]] {
+            let height = |at: usize| {
+                let (x, z) = ((at % 9) as f32, (at / 9) as f32);
+                100.0 - (fall[0] * x + fall[1] * z) * SPACING
+            };
+            let heights: Vec<u16> = (0..81)
+                .map(|at| (height(at) * f32::from(ELMO)).round() as u16)
+                .collect();
+            let slopes = slope_light(9, &heights);
+            for depth in [0.5, 2.0, 4.0, 9.0] {
+                for at in [0, 40, 80] {
+                    let mut painted = shallow;
+                    sea.paint(100.0 - depth, || slopes[at], &mut painted);
+                    let drawn = drawn_on(&sea, depth, painted, fall, 0.0);
+                    for (drawn, art) in drawn.into_iter().zip(shallow) {
+                        assert!(
+                            (drawn - f32::from(art)).abs() <= 1.0,
+                            "{fall:?} at {depth}: {drawn} for {art}"
+                        );
+                    }
+                }
             }
         }
     }
@@ -495,7 +568,7 @@ mod tests {
     /// the floor does not change.
     fn unit(sea: &Sea, depth: f32, colour: [u8; 3]) -> [f32; 3] {
         let water = sea.water().unwrap();
-        let cover = 0.1 + 0.1 * water.alpha * (depth / 6.0).min(1.0);
+        let cover = 0.1 + 0.1 * water.alpha * (depth / 5.3).min(1.0);
         [0, 1, 2].map(|c| f32::from(colour[c]) * (1.0 - cover) + water.tint[c] * cover)
     }
 
@@ -556,8 +629,8 @@ mod tests {
         sea.count(50.0, [63, 36, 101]);
         sea.settle();
         let (mut deep, mut land) = ([63, 36, 101], [63, 36, 101]);
-        sea.paint(50.0, &mut deep);
-        sea.paint(101.0, &mut land);
+        sea.paint(50.0, || 1.0, &mut deep);
+        sea.paint(101.0, || 1.0, &mut land);
         assert_eq!((deep, land), ([63, 36, 101], [63, 36, 101]));
     }
 

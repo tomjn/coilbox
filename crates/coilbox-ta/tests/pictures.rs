@@ -32,10 +32,10 @@ fn writes_a_maps_ground() {
     // Flat ground as painted is the art as it is.
     let mut flat = map.clone();
     flat.heights.fill(0);
-    let as_painted = GroundOptions { smoothing: None };
+    let as_painted = GroundOptions::default();
     for (suffix, map, options) in [
         ("uncorrected", &flat, as_painted),
-        ("corrected", &map, GroundOptions::default()),
+        ("corrected", &map, as_painted),
     ] {
         let start = Instant::now();
         let mut ground = CorrectedGround::new(map, &read, options).unwrap();

@@ -15,7 +15,7 @@ const COVER_STEP = 0.1;
 /** Elmos of depth over which the light on the floor, and what `surfaceAlpha` adds,
  * come in. As in `ta_water.rs`. */
 const LIGHT_DEPTH = 10;
-const SURFACE_DEPTH = 6;
+const SURFACE_DEPTH = 5.3;
 
 /**
  * What the engine does to the floor of a sea imported from Total Annihilation,
@@ -84,7 +84,7 @@ export const PAINTED_SEA_CHUNK = `
   float seaDepth = -( seaFloor.x + texture2D( reliefMap, vMapUv ).x * seaFloor.y );
   if ( seaOn > 0.5 && seaDepth > 0.0 ) {
     raw *= mix( vec3( 1.0 ), seaLight, min( seaDepth / ${LIGHT_DEPTH}.0, 1.0 ) );
-    raw = mix( raw, seaTint, mix( ${COVER_STEP}, seaCover, min( seaDepth / ${SURFACE_DEPTH}.0, 1.0 ) ) );
+    raw = mix( raw, seaTint, mix( ${COVER_STEP}, seaCover, min( seaDepth / ${SURFACE_DEPTH}, 1.0 ) ) );
   }`;
 
 /**
