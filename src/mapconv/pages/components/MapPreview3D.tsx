@@ -19,6 +19,7 @@ import {
 } from "@/lib/mapFeatures/featuresLayer";
 import type { MapScene3D } from "@/lib/mapScene";
 import { useCanvas3D } from "@/lib/useCanvas3D";
+import { cancelViewFrame, requestViewFrame, viewNow } from "@/lib/viewHold";
 import { groundHeight, type HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
 import type { MapAppearance } from "../../bindings";
@@ -1409,13 +1410,13 @@ uniform vec2 wPlane;`,
         // rebuild. Skipped entirely under `prefers-reduced-motion`.
         if (!reduceMotion) {
           const animate = () => {
-            animationFrame = requestAnimationFrame(animate);
+            animationFrame = requestViewFrame(animate);
             const spinning = !!controls?.autoRotate;
             // Still water is water like any other, it just never changes, so it
             // is no longer a reason to draw a frame (issue #2292).
             const rippling = !stillWater && !!waterRef.current?.visible;
             if (!spinning && !rippling && !cloudTex) return;
-            if (rippling) rippleWater(performance.now() / 1000);
+            if (rippling) rippleWater(viewNow() / 1000);
             // Drift the overcast slowly across the sky.
             if (cloudTex) {
               cloudTex.offset.x += 0.00002;
@@ -1426,7 +1427,7 @@ uniform vec2 wPlane;`,
             if (spinning) controls?.update();
             else render();
           };
-          animationFrame = requestAnimationFrame(animate);
+          animationFrame = requestViewFrame(animate);
         }
 
         const setRelief: Stage["setRelief"] = (relief) => {
@@ -1601,8 +1602,7 @@ uniform vec2 wPlane;`,
             handedOverRef.current = false;
             onSceneRef.current?.(null);
           }
-          if (animationFrame !== undefined)
-            cancelAnimationFrame(animationFrame);
+          if (animationFrame !== undefined) cancelViewFrame(animationFrame);
           stopWheelGate?.();
           if (controls) {
             if (renderRef.current)

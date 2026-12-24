@@ -47,6 +47,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useCanvas3D } from "@/lib/useCanvas3D";
+import {
+  cancelViewFrame,
+  drawWhileHeld,
+  requestViewFrame,
+} from "@/lib/viewHold";
 import { attachWheelRelease } from "@/lib/wheelRelease";
 import { useReduceMotion } from "../../../general/display";
 import { attachCameraNavigation } from "../../attachCameraNavigation";
@@ -1627,9 +1632,9 @@ export function ModelViewport({
         const tick = () => {
           controls.update();
           render();
-          frame = requestAnimationFrame(tick);
+          frame = requestViewFrame(tick);
         };
-        frame = requestAnimationFrame(tick);
+        frame = requestViewFrame(tick);
       }
 
       // Collision-face dragging, click-to-select, click-to-place-anchor and
@@ -1652,16 +1657,21 @@ export function ModelViewport({
           restoreMode();
           return null;
         }
-        const thumb = captureThumbnail(
-          renderer,
-          scene,
-          root,
-          [state.hoverOverlay, state.anchors, ...state.selectOverlays],
-          shot,
-        );
-        restoreMode();
-        render();
-        return thumb;
+        // Let through a hold, both the shot and the live view put back after it:
+        // a unit is photographed on save, which can come while a game is in
+        // front.
+        return drawWhileHeld(() => {
+          const thumb = captureThumbnail(
+            renderer,
+            scene,
+            root,
+            [state.hoverOverlay, state.anchors, ...state.selectOverlays],
+            shot,
+          );
+          restoreMode();
+          render();
+          return thumb;
+        });
       });
 
       return {
@@ -1673,7 +1683,7 @@ export function ModelViewport({
           pieceEditMaterial.resolution.set(width, height);
         },
         dispose: () => {
-          cancelAnimationFrame(frame);
+          cancelViewFrame(frame);
           detachWheel();
           detachPointerHandlers();
           detachNavigation();

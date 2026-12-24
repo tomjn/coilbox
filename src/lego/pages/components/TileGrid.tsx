@@ -36,6 +36,7 @@ import {
 import * as THREE from "three";
 
 import { useCanvas3D } from "@/lib/useCanvas3D";
+import { cancelViewFrame, requestViewFrame, viewNow } from "@/lib/viewHold";
 import { useReduceMotion } from "../../../general/display";
 import { baseAtlas, type LegoAtlas } from "../../atlas";
 import { buildCompoundHolder } from "../../compoundPreview";
@@ -442,7 +443,7 @@ export function TileGrid({
     if (!state || hoverIndex === null || reduceMotion) return;
 
     let frame = 0;
-    let previous = performance.now();
+    let previous = viewNow();
     let yaw = REST_YAW;
 
     const tick = (now: number) => {
@@ -453,12 +454,12 @@ export function TileGrid({
         state.renderer.render(state.scene, state.camera);
       }
       previous = now;
-      frame = requestAnimationFrame(tick);
+      frame = requestViewFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    frame = requestViewFrame(tick);
 
     return () => {
-      cancelAnimationFrame(frame);
+      cancelViewFrame(frame);
       const object = state.objectByIndex.get(hoverIndex);
       if (object) {
         object.rotation.y = REST_YAW;

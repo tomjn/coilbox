@@ -25,6 +25,7 @@ import {
   prepareTextureAtlas,
 } from "@/content/unitModel";
 import type { MapScene3D } from "@/lib/mapScene";
+import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import type { Rgb } from "@/play/config";
 import { animates, eased, fadeAt } from "./arrivals";
 import { facingToYaw, type Placement } from "./placements";
@@ -285,7 +286,7 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
     frame = null;
     const busy = settle(performance.now());
     handle.render();
-    if (busy) frame = requestAnimationFrame(step);
+    if (busy) frame = requestViewFrame(step);
   };
 
   /** Keep the loop going while anything is still growing or shrinking. The
@@ -293,7 +294,7 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
    *  forever for nothing. */
   const wake = () => {
     const busy = settle(performance.now());
-    if (busy && animates && frame === null) frame = requestAnimationFrame(step);
+    if (busy && animates && frame === null) frame = requestViewFrame(step);
   };
 
   /** Where a unit stands and which way it points, for recognising one that has
@@ -612,7 +613,7 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
     },
     dispose: () => {
       disposed = true;
-      if (frame !== null && animates) cancelAnimationFrame(frame);
+      if (frame !== null && animates) cancelViewFrame(frame);
       frame = null;
       arriving = [];
       leaving = [];

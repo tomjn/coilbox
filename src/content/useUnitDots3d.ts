@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
+import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import type { UnitCircles } from "./replayMapView/circles";
 import { type GroundMarks, NO_MARKS } from "./replayMapView/groundMarks3d";
 import type { UnitIcons } from "./replayMapView/icons";
@@ -111,8 +112,8 @@ export function useUnitDots3d(
       onRing: (ring, overlay) => onRingRef.current?.(ring, overlay),
       onHighlightLost: () => onLostRef.current?.(),
       env: {
-        requestFrame: (callback) => requestAnimationFrame(callback),
-        cancelFrame: (id) => cancelAnimationFrame(id),
+        requestFrame: requestViewFrame,
+        cancelFrame: cancelViewFrame,
       },
     });
     layerRef.current = layer;
