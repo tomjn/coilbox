@@ -49,6 +49,13 @@ pub(super) fn turned(east: f32, along: f32) -> [f32; 2] {
     [east * along * sin, along * cos]
 }
 
+/// The most that any card goes above the height that `stand` gives, for something
+/// `wide` pixels across.
+pub(super) fn above(wide: f32) -> f32 {
+    let strip = (wide / STRIPS as f32).max(BEHIND as f32);
+    (LEVEL * TURN.to_radians().sin() * wide).max(2.0 * NEARER * strip)
+}
+
 /// Adds the part `mine` of the picture on its cards. `stand` says how high a row of
 /// the picture is and how far south, for the cards that cross at the column `middle`.
 /// The first card shows each row at just its height, wherever that is.

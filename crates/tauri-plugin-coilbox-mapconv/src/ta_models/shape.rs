@@ -1527,9 +1527,10 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             let (parts, count) = mask.parts(1);
             for number in 0..count {
                 let strand = of(&parts, number);
-                let [_, top, _, foot] = strand.edges();
+                let [left, top, right, foot] = strand.edges();
                 // One that is too tall leans, and shows TA's camera the same.
-                let lean = (KELP / (2.0 * (foot - top))).min(1.0);
+                let most = (KELP - crossed::above(right - left)).max(1.0);
+                let lean = (most / (2.0 * (foot - top))).min(1.0);
                 let stand = leaning(&picture, foot, lean);
                 cards(&picture, &mut mesh, &strand, centre(&strand), &stand);
             }
@@ -2458,12 +2459,10 @@ mod tests {
         // Twice the pixels it shows, as it stands straight up.
         assert!((20.0..25.0).contains(&front(&made)));
         // A tall one leans, or it would stick out of the water.
-        let tall = mesh(
-            Form::Strands,
-            &frame((3, 50), (1, 45), |_, _| true),
-            None,
-            250.0,
-        );
-        assert!(super::tests::tall(&tall) < f32::from(DEEPEST), "{tall:?}");
+        for wide in [3, 40] {
+            let strand = frame((wide, 50), (1, 45), |x, y| (x - y).abs() < 9.0 || wide == 3);
+            let tall = tall(&mesh(Form::Strands, &strand, None, 250.0));
+            assert!(tall < f32::from(DEEPEST), "{wide} {tall}");
+        }
     }
 }

@@ -181,8 +181,8 @@ fn faces(mask: &Mask, clear: f32) -> Vec<[[f32; 2]; 4]> {
 
 impl Mesh {
     /// Adds what `mask` has of the picture, cut to its outline but for `clear` of it.
-    /// `place` says where each place on the picture is. It shows on the side that has the picture the right way
-    /// round, or on the other if it is `turned`.
+    /// `place` says where each place on the picture is. It shows on the side that has
+    /// the picture the right way round, or on the other if it is `turned`.
     pub(super) fn cut(
         &mut self,
         mask: &Mask,
