@@ -63,6 +63,24 @@ pub enum Form {
     Dish(Dish),
 }
 
+impl Form {
+    /// Whether any of it is flat cards, which a shader that leaves clear parts out
+    /// can have as plain rectangles.
+    pub fn has_cards(self) -> bool {
+        matches!(
+            self,
+            Self::Tree
+                | Self::Balloon
+                | Self::Strands
+                | Self::Hug
+                | Self::Slim
+                | Self::Rooted
+                | Self::Leafy
+                | Self::Crown
+        )
+    }
+}
+
 /// Things TA paints on the ground and nothing can touch. TA: Kingdoms files the
 /// twigs that a tree leaves with its trees.
 fn is_paint(def: &FeatureDef) -> bool {
