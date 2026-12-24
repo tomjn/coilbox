@@ -63,11 +63,11 @@ pub(crate) fn in_new_folder<T>(
     })
 }
 
+/// Make `<parent>/<name>/maps`, which must not be there, and hand back `<parent>/<name>`.
 #[expect(
     clippy::disallowed_methods,
     reason = "the author chose where, and the folder is new"
 )]
-/// Make `<parent>/<name>/maps`, which must not be there, and hand back `<parent>/<name>`.
 fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
     let name = name.trim();
     if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\']) {
