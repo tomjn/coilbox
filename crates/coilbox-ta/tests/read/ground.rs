@@ -117,6 +117,26 @@ fn flat_ground_moves_by_half_its_height() {
 }
 
 #[test]
+fn art_moves_with_ground_that_is_lifted() {
+    let paint = |x, z| ((x / 3 + z / 5) % 4) as u8;
+    let map = map([8, 16], 0, |_, _| 40, paint);
+    let mut ground = CorrectedGround::new(&map, &palette, AS_PAINTED).unwrap();
+    let wide = ground.samples().0;
+    // The south half is lifted by 20, and slopes down to the rest.
+    let lifted = |at: usize| if at / wide < 17 { 40 * 257 } else { 60 * 257 };
+    ground.lift((0..ground.heights().len()).map(lifted).collect());
+    let mut out = vec![0; 128 * 256 * 3];
+    ground.rows(0..256, &mut out).unwrap();
+    for (z, shift) in [(30, 20), (128, 20), (136, 30), (255, 30)] {
+        for x in 0..128 {
+            let from = usize::from(paint(x, z - shift));
+            assert_eq!(out[(z * 128 + x) * 3], GREYS[from], "{x}, {z}");
+        }
+    }
+    assert_eq!(ground.height_at(5.0, 200.0), 60.0);
+}
+
+#[test]
 fn half_a_pixel_blends_two_rows() {
     let map = map([8, 8], 0, |_, _| 41, |_, z| (z % 2) as u8);
     let out = picture(&map, AS_PAINTED);

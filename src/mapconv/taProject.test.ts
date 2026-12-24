@@ -46,9 +46,9 @@ const bare: TaImported = {
 
 const light = {
   sunDir: ["-0.4", "1", "0.3"],
-  groundAmbientColor: "#e6e6e6",
-  groundDiffuseColor: "#595959",
-  groundShadowDensity: "0.3",
+  groundAmbientColor: "#bababa",
+  groundDiffuseColor: "#8a8a8a",
+  groundShadowDensity: "1",
   groundSpecularColor: "#000000",
   fogStart: "10",
   fogEnd: "11",
@@ -135,14 +135,37 @@ describe("taMapinfo", () => {
       }),
     );
 
-  it("draws level ground as bright as TA's art", () => {
+  /**
+   * How bright the engine draws land, where 1 is as the art is (`GetShadeInt` in
+   * `SMFFragProg.glsl`). `normal` is the way the ground faces, and `shadow` is 1 in
+   * full shadow.
+   */
+  const drawn = (normal: [number, number, number], shadow = 0) => {
     const form = toMapinfoForm({ ...defaultMapinfoDraft, ...taMapinfo(bare) });
     const [ambient] = form.groundAmbientColor ?? [0];
     const [diffuse] = form.groundDiffuseColor ?? [0];
-    const [x, y, z] = form.sunDir ?? [0, 1, 0];
-    // The engine draws ground at 210 of 255.
-    const drawn = ((ambient + (diffuse * y) / Math.hypot(x, y, z)) * 210) / 255;
-    expect(drawn).toBeCloseTo(1, 2);
+    const sun = form.sunDir ?? [0, 1, 0];
+    const dot = sun.reduce((sum, part, i) => sum + part * normal[i], 0);
+    const cosine = Math.max(
+      dot / Math.hypot(...sun) / Math.hypot(...normal),
+      0,
+    );
+    const lit = 1 - (form.groundShadowDensity ?? 0) * shadow;
+    return ((ambient + diffuse * cosine * lit) * 210) / 255;
+  };
+
+  it("draws level ground as bright as TA's art", () => {
+    expect(drawn([0, 1, 0])).toBeCloseTo(1, 2);
+  });
+
+  it("casts a shadow about as dark as TA's", () => {
+    // Measured from 0.46 to 0.64 in Open Annihilation.
+    expect(drawn([0, 1, 0], 1)).toBeGreaterThan(0.45);
+    expect(drawn([0, 1, 0], 1)).toBeLessThan(0.62);
+  });
+
+  it("does not blacken a slope of 45 degrees that faces away from the sun", () => {
+    expect(drawn([0.8, 1, -0.6])).toBeGreaterThan(0.7);
   });
 
   const sea: NonNullable<TaImported["water"]> = {
