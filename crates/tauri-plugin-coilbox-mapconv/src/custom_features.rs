@@ -18,6 +18,7 @@ use serde_json::{Map, Value};
 use crate::archive::archive_root;
 use crate::features::MAX_NAME_BYTES;
 use crate::open_image;
+use crate::project_files;
 
 /// The first line of a definition the form wrote.
 pub const MARKER: &str = "-- Written by Coilbox. Edit it with Add your own in the Features tool.";
@@ -418,6 +419,10 @@ fn cached_texture(root: &Path, cache: &Path, name: &str) -> Option<Texture> {
 
 /// Copy the image at `path` into `cache` and answer its file name there.
 /// Without `keep_alpha` a converted copy is opaque.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
 fn cache_file(path: &Path, cache: &Path, keep_alpha: bool) -> Option<String> {
     let bytes = std::fs::read(path).ok()?;
     let mut hash = DefaultHasher::new();
@@ -930,7 +935,10 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
         let source = match (picked.is_empty(), &present) {
             (false, _) => PathBuf::from(picked),
             (true, Some(_)) if !clear => continue,
-            (true, Some(path)) => path.clone(),
+            (true, Some(path)) => {
+                project_files::refuse_way_out(root, path)?;
+                path.clone()
+            }
             (true, None) => return Err(format!("Pick the file for {wanted}.")),
         };
         let from = extension(&source.to_string_lossy());
@@ -954,18 +962,11 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
         bytes: lua_file(r, &object, &keys).into_bytes(),
     });
     for write in &writes {
-        if let Some(parent) = write.target.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|e| format!("could not make {}: {e}", parent.display()))?;
-        }
-        std::fs::write(&write.target, &write.bytes)
-            .map_err(|e| format!("could not write {}: {e}", write.target.display()))?;
+        project_files::write(root, &write.target, &write.bytes)?;
     }
     // A rename leaves the old file behind, defining the old name.
     if let Some(old) = edited.filter(|d| d.name != name) {
-        let path = root.join(&old.file);
-        std::fs::remove_file(&path)
-            .map_err(|e| format!("could not remove {}: {e}", path.display()))?;
+        project_files::remove(root, &root.join(&old.file))?;
     }
     Ok(name)
 }
@@ -1326,6 +1327,53 @@ mod tests {
         let err = save(&map, &second, &[]).unwrap_err();
         assert!(err.contains("rock.tga"), "{err}");
         assert!(!map.join("features/other.lua").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_a_feature_goes_is_replaced_and_its_picture_is_not_copied() {
+        use crate::project_files::links::Outside;
+        let dir = dir("links");
+        let map = dir.join("map");
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        request.replaces = Some("my_rock".into());
+        let names = ["objects3d/rock.s3o", "unittextures/rock.tga"];
+        let outside = Outside::new();
+        outside.link(&map, &names);
+        save(&map, &request, &[]).unwrap();
+        outside.is_replaced(&map, &names);
+
+        // With no file picked, the texture that is there would be copied.
+        outside.link(&map, &["unittextures/rock.tga"]);
+        request.texture1.clear();
+        request.clear_alpha = true;
+        let e = save(&map, &request, &[]).unwrap_err();
+        assert!(e.contains("is a link"), "{e}");
+        outside.is_untouched();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_definition_is_replaced_or_unlinked() {
+        use crate::project_files::links::Outside;
+        let dir = dir("definition-links");
+        let map = dir.join("map");
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        let lua = std::fs::read_to_string(map.join("features/my_rock.lua")).unwrap();
+        let outside = Outside::holding(&lua);
+        request.replaces = Some("my_rock".into());
+        outside.link(&map, &["features/my_rock.lua"]);
+        save(&map, &request, &[]).unwrap();
+        outside.is_replaced(&map, &["features/my_rock.lua"]);
+        outside.link(&map, &["features/my_rock.lua"]);
+        request.name = "stone".into();
+        save(&map, &request, &[]).unwrap();
+        assert!(!map.join("features/my_rock.lua").exists());
+        outside.is_untouched();
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -13,8 +13,10 @@ use coilbox_springlua::SpringLua;
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::archive::archive_root;
 use crate::features::heading_rotation;
 use crate::metal_layout::entries;
+use crate::project_files;
 
 /// The geothermal vent, as `GEO_VENT` in `featureEdits.ts` spells it.
 const GEO_VENT: &str = "GeoVent";
@@ -274,9 +276,7 @@ pub fn write_grass(folder: &Path, image: &Path) -> Result<PathBuf, String> {
     });
     coilbox_portable::refuse_read_only(folder)?;
     let path = folder.join(GRASS_FILE);
-    grass
-        .save(&path)
-        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    project_files::save_picture(archive_root(folder), &path, grass)?;
     Ok(path)
 }
 
@@ -300,9 +300,7 @@ pub fn write_grass_cells(
     }
     coilbox_portable::refuse_read_only(folder)?;
     let path = folder.join(GRASS_FILE);
-    grass
-        .save(&path)
-        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    project_files::save_picture(archive_root(folder), &path, grass)?;
     Ok(path)
 }
 
@@ -521,5 +519,21 @@ mod tests {
         assert_eq!(grass.get_pixel(15, 7).0, [255]);
         assert_eq!(grass.pixels().filter(|p| p.0 == [255]).count(), 2);
         assert!(write_grass_cells(&dir, 16, 8, &[(16, 0)]).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_grass_goes_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = folder("links");
+        let source = map(&dir, 2, 2, &[]);
+        let outside = Outside::new();
+        outside.link(&dir, &[GRASS_FILE]);
+        write_grass(&dir, &source).unwrap();
+        outside.is_replaced(&dir, &[GRASS_FILE]);
+        outside.link(&dir, &[GRASS_FILE]);
+        write_grass_cells(&dir, 2, 2, &[(1, 1)]).unwrap();
+        outside.is_replaced(&dir, &[GRASS_FILE]);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

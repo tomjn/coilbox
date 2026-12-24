@@ -16,6 +16,7 @@ use serde_json::{Map, Value};
 use crate::placer::{
     is_ours, on_disk, quoted, read_text, remove_ours, write_ours, Placement, MARKER,
 };
+use crate::project_files;
 
 const FILE: &str = "mapoptions.lua";
 const TYPES: [&str; 5] = ["bool", "number", "list", "string", "section"];
@@ -351,8 +352,7 @@ pub fn write(root: &Path, options: &[MapOption], take_over: bool) -> Result<Plac
     coilbox_portable::refuse_read_only(root)?;
     if take_over {
         let path = on_disk(root, FILE);
-        std::fs::write(&path, text)
-            .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+        project_files::write(root, &path, text)?;
         out.written.push(FILE.into());
         return Ok(out);
     }
@@ -501,6 +501,24 @@ mod tests {
         write(&dir, &five(), false).unwrap();
         assert_eq!(write(&dir, &[], false).unwrap().removed, [FILE]);
         assert_eq!(read(&dir).unwrap(), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_options_go_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = project("links");
+        let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
+        for take_over in [false, true] {
+            outside.link(&dir, &[FILE]);
+            write(&dir, &five(), take_over).unwrap();
+            outside.is_replaced(&dir, &[FILE]);
+        }
+        outside.link(&dir, &[FILE]);
+        write(&dir, &[], false).unwrap();
+        assert!(!dir.join(FILE).exists());
+        outside.is_untouched();
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

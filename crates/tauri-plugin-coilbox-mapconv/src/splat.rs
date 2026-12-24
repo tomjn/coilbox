@@ -40,7 +40,9 @@ use coilbox_springlua::SpringLua;
 use image::{Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 
+use crate::archive::archive_root;
 use crate::luapatch::{apply, Key, Mode, Val};
+use crate::project_files::{self, Aside};
 use crate::smf;
 
 /// The distribution's channels, in the order the engine pairs them with
@@ -588,6 +590,10 @@ pub fn dnts(kind: Dnts, size: u32) -> RgbaImage {
 }
 
 /// The cached PNG for `kind` under `cache`, made first when it is not there.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
 fn cached_dnts(kind: Dnts, cache: &Path) -> Result<PathBuf, String> {
     let path = cache.join(format!("v{DNTS_VERSION}-{}-{DNTS_SIZE}.png", kind.name()));
     if path.is_file() {
@@ -1167,6 +1173,9 @@ pub fn write_splats(
     }
     let suffix = suffix.trim();
     let info = dir.join("mapinfo.lua");
+    let project = archive_root(dir);
+    // Its text would otherwise be copied into the map.
+    project_files::refuse_way_out(project, &info)?;
     let src = std::fs::read_to_string(&info).map_err(|e| match e.kind() {
         std::io::ErrorKind::NotFound => {
             format!("{} is not there. Write mapinfo.lua first.", info.display())
@@ -1290,75 +1299,43 @@ pub fn write_splats(
     let dist =
         (!has(OwnImage::Distribution) || !has(OwnImage::DetailNormals)).then(|| distribution(&map));
     let maps = crate::archive::maps_dir(dir);
-    std::fs::create_dir_all(&maps)
-        .map_err(|e| format!("could not create {}: {e}", maps.display()))?;
+    // Also when there is nothing to write, because textures are deleted from it below.
+    project_files::make_folder(project, &maps)?;
 
     // Everything is written aside first, so a failure leaves the map as it was.
-    let mut staged: Vec<(PathBuf, PathBuf)> = Vec::new();
-    let stage = |name: &str,
-                 staged: &mut Vec<(PathBuf, PathBuf)>,
-                 write: &dyn Fn(&Path) -> Result<(), String>| {
-        let to = maps.join(name);
-        let tmp = maps.join(format!("{name}.tmp"));
-        staged.push((tmp.clone(), to));
-        write(&tmp)
-    };
-    let result = (|| {
-        if let Some(dist) = &dist {
-            if !has(OwnImage::Distribution) {
-                stage(DISTRIBUTION, &mut staged, &|p| {
-                    dist.save_with_format(p, image::ImageFormat::Png)
-                        .map_err(|e| format!("could not write {}: {e}", p.display()))
-                })?;
-            }
-            if !has(OwnImage::DetailNormals) {
-                let normals = detail_normals(&map, dist, detail_density(&map));
-                stage(DETAIL_NORMALS, &mut staged, &|p| {
-                    std::fs::write(p, dds(&normals))
-                        .map_err(|e| format!("could not write {}: {e}", p.display()))
-                })?;
-            }
-        }
-        // One at a time, because each can take gigabytes while it converts.
-        for (i, (what, name, from, shrink)) in own.iter().enumerate() {
-            progress(Converting {
-                image: *what,
-                index: i + 1,
-                total: own.len(),
-            });
-            stage(name, &mut staged, &|p| {
-                std::fs::write(p, own_dds(from, *shrink, *what)?)
-                    .map_err(|e| format!("could not write {}: {e}", p.display()))
-            })?;
-        }
-        for (name, from) in &copies {
-            stage(name, &mut staged, &|p| {
-                std::fs::copy(from, p)
-                    .map(|_| ())
-                    .map_err(|e| format!("could not write {}: {e}", p.display()))
-            })?;
-        }
-        if after != src {
-            let tmp = dir.join("mapinfo.lua.tmp");
-            std::fs::write(&tmp, &after)
-                .map_err(|e| format!("could not write {}: {e}", tmp.display()))?;
-            staged.push((tmp, info.clone()));
-        }
-        Ok::<(), String>(())
-    })();
-    if let Err(e) = result {
-        for (tmp, _) in &staged {
-            let _ = std::fs::remove_file(tmp);
-        }
-        return Err(e);
-    }
+    let mut aside = Aside::default();
     let mut files = Vec::new();
-    for (tmp, to) in &staged {
-        std::fs::rename(tmp, to).map_err(|e| format!("could not replace {}: {e}", to.display()))?;
-        if to != &info {
-            files.push(to.clone());
+    let mut place = |name: &str| {
+        let path = maps.join(name);
+        files.push(path.clone());
+        path
+    };
+    if let Some(dist) = dist {
+        let normals = (!has(OwnImage::DetailNormals))
+            .then(|| dds(&detail_normals(&map, &dist, detail_density(&map))));
+        if !has(OwnImage::Distribution) {
+            aside.picture(project, &place(DISTRIBUTION), &dist.into())?;
+        }
+        if let Some(normals) = normals {
+            aside.write(project, &place(DETAIL_NORMALS), &normals)?;
         }
     }
+    // One at a time, because each can take gigabytes while it converts.
+    for (i, (what, name, from, shrink)) in own.iter().enumerate() {
+        progress(Converting {
+            image: *what,
+            index: i + 1,
+            total: own.len(),
+        });
+        aside.write(project, &place(name), &own_dds(from, *shrink, *what)?)?;
+    }
+    for (name, from) in &copies {
+        aside.copy(project, from, &place(name))?;
+    }
+    if after != src {
+        aside.write(project, &info, after.as_bytes())?;
+    }
+    aside.put_in_place()?;
     // The textures an earlier run copied in and this one no longer names would
     // still be packaged.
     let dropped = resources
@@ -1384,7 +1361,7 @@ pub fn write_splats(
         .collect();
     for name in WHOLE_MAP_FILES {
         let path = maps.join(name);
-        let written = staged.iter().any(|(_, to)| to == &path);
+        let written = files.contains(&path);
         let source = path.canonicalize().is_ok_and(|p| chosen.contains(&p));
         if !written && !source {
             let _ = std::fs::remove_file(path);
@@ -2237,5 +2214,77 @@ mod tests {
         std::fs::write(dir.join("mapinfo.lua"), "return {}").unwrap();
         let err = write(&dir, &Choices::default()).unwrap_err();
         assert!(err.contains("Compile the map first"), "{err}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn links_where_the_ground_detail_goes_are_not_followed() {
+        use crate::project_files::links::Outside;
+        let (dir, own) = compiled("links");
+        with_alpha(&own.join("moss.png"));
+        let mut choices = Choices::default();
+        choices.layers[1].texture = Source::File;
+        choices.layers[1].file = own.join("moss.png").to_string_lossy().into_owned();
+        let whole = Choices {
+            close_up: own.join("moss.png").to_string_lossy().into_owned(),
+            ..three_images(&own)
+        };
+        let outside = Outside::holding("return {}");
+        for (choices, names) in [
+            (
+                &choices,
+                [
+                    DISTRIBUTION,
+                    DETAIL_NORMALS,
+                    "own_dnts_2_moss.png",
+                    "dnts_grass.png",
+                ],
+            ),
+            (
+                &whole,
+                [
+                    OWN_DISTRIBUTION,
+                    OWN_NORMALS,
+                    OWN_SPECULAR,
+                    "own_closeup_moss.png",
+                ],
+            ),
+        ] {
+            let names = names.map(|name| format!("maps/{name}"));
+            let partial = names.each_ref().map(|name| format!("{name}.tmp"));
+            outside.link(&dir, &names.each_ref().map(String::as_str));
+            outside.link(&dir, &partial.each_ref().map(String::as_str));
+            outside.link(&dir, &["mapinfo.lua.tmp"]);
+            write(&dir, choices).unwrap();
+            outside.is_replaced(&dir, &names.each_ref().map(String::as_str));
+        }
+        // These are no longer wanted, so what is there is deleted.
+        outside.link(
+            &dir,
+            &["maps/own_specular.dds", "maps/own_closeup_moss.png"],
+        );
+        write(&dir, &Choices::default()).unwrap();
+        assert!(!dir.join("maps/own_specular.dds").exists());
+        assert!(!dir.join("maps/own_closeup_moss.png").exists());
+        outside.is_untouched();
+
+        outside.link(&dir, &["mapinfo.lua"]);
+        assert!(write(&dir, &choices)
+            .unwrap_err()
+            .contains("mapinfo.lua is a link"));
+        outside.is_untouched();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn no_ground_detail_is_deleted_from_or_written_in_a_linked_folder() {
+        use crate::project_files::links::Outside;
+        let (dir, _) = compiled("folder-link");
+        let outside = Outside::new();
+        std::fs::write(outside.folder.join(OWN_SPECULAR), "theirs").unwrap();
+        outside.link_folder(&dir, "maps");
+        assert!(write(&dir, &Choices::default()).is_err());
+        std::fs::remove_file(outside.folder.join(OWN_SPECULAR)).expect("it was left");
+        outside.is_untouched();
     }
 }

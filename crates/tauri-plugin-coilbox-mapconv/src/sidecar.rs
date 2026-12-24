@@ -154,6 +154,26 @@ pub fn build_compile_args(o: &CompileOpts) -> Vec<String> {
     a
 }
 
+/// What `mapcompile` writes in the output folder. It follows a link at one.
+pub fn compiled_files(out_suffix: &str) -> [String; 2] {
+    ["smf", "smt"].map(|ext| format!("{out_suffix}.{ext}"))
+}
+
+/// What `mapdecompile` writes beside the `.smf`. It follows a link at one.
+pub const DECOMPILED_FILES: [&str; 11] = [
+    "texture.png",
+    "heightmap.png",
+    "metalmap.png",
+    "typemap.png",
+    "minimap.png",
+    "features.txt",
+    "mip1.png",
+    "mip2.png",
+    "mip3.png",
+    "Makefile",
+    "make.bat",
+];
+
 /// Conventional sibling source files we can auto-prefill from the texture's
 /// folder. Filenames mirror what `mapdecompile` writes (heightmap.png, etc.).
 #[derive(Serialize, Default, Debug, PartialEq)]

@@ -1,0 +1,15 @@
+# This replaces the workspace's clippy.toml for this crate, which has no reqwest.
+#
+# A map project can come from someone else, with a link where coilbox writes. These follow
+# one. `src/project_files.rs` has a safe way to do each.
+disallowed-methods = [
+  { path = "std::fs::write", reason = "it follows a link, use project_files::write" },
+  { path = "std::fs::copy", reason = "it follows a link, use project_files::copy" },
+  { path = "std::fs::File::create", reason = "it follows a link, use project_files::Aside" },
+  { path = "std::fs::create_dir_all", reason = "it follows a link, use project_files::make_folder" },
+  { path = "image::DynamicImage::save", reason = "it follows a link, use project_files::save_picture" },
+  { path = "image::DynamicImage::save_with_format", reason = "it follows a link, use project_files::save_picture" },
+  { path = "image::ImageBuffer::save", reason = "it follows a link, use project_files::save_picture" },
+  { path = "image::ImageBuffer::save_with_format", reason = "it follows a link, use project_files::save_picture" },
+  { path = "sevenz_rust2::ArchiveWriter::create", reason = "it follows a link, use project_files::Aside" },
+]

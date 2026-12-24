@@ -13,7 +13,9 @@ use std::path::{Component, Path, PathBuf};
 use image::{imageops, DynamicImage, ImageBuffer, Pixel, RgbaImage};
 use serde::{Deserialize, Serialize};
 
+use crate::archive::archive_root;
 use crate::heightmap::{self, Words};
+use crate::project_files;
 use crate::sidecar::CompileOpts;
 use crate::ta_blend::Blend;
 use crate::ta_marks::{self, SeaMarks};
@@ -344,9 +346,7 @@ fn write(wanted: &Stamp, opts: &CompileOpts, out_dir: &Path) -> Result<PathBuf, 
         }
         DynamicImage::from(texture)
     };
-    texture
-        .save(&path)
-        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    project_files::save_picture(archive_root(folder), &path, texture)?;
     Ok(path)
 }
 
@@ -730,6 +730,19 @@ mod tests {
         assert_eq!((seen.width, seen.height), (2048, 512));
         assert_eq!((seen.preview_width, seen.preview_height), (1024, 256));
         assert_eq!(seen.pixels.len(), 1024 * 256 * 4);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_marked_texture_goes_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = folder("links");
+        sources(&dir);
+        let outside = Outside::new();
+        outside.link(&dir, &[WRITTEN_FILE]);
+        apply(opts(), Some(wanted(&dir, &[(8.0, 8.0)])), &dir).unwrap();
+        outside.is_replaced(&dir, &[WRITTEN_FILE]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
