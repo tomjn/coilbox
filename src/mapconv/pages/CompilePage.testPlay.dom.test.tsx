@@ -17,6 +17,7 @@ import {
 import { useEffect } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { PlacedTile } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -29,6 +30,9 @@ const m = vi.hoisted(() => ({
   calls: [] as string[],
   launch: vi.fn(),
   formats: [] as string[],
+  tiles: undefined as PlacedTile[] | undefined,
+  compiled: [] as { tiles?: unknown }[],
+  stamped: [] as string[],
 }));
 
 vi.mock("@picoframe/frame", async () => {
@@ -51,10 +55,12 @@ vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
   mcReadSkybox: async () => ({ dataUrl: null }),
-  mcFileStamps: async ({ paths }: { paths: string[] }) => ({
-    stamps: paths.map(() => m.stamp),
-  }),
-  mcCompile: async () => {
+  mcFileStamps: async ({ paths }: { paths: string[] }) => {
+    m.stamped.push(...paths);
+    return { stamps: paths.map(() => m.stamp) };
+  },
+  mcCompile: async (args: { tiles?: unknown }) => {
+    m.compiled.push(args);
     m.calls.push("compile");
     return { smfPath: "/m/m.smf", outSuffix: "m" };
   },
@@ -135,6 +141,17 @@ vi.mock("../drafts", () => ({
     () => {},
   ],
 }));
+vi.mock("../useMapDoc", async () => {
+  const real =
+    await vi.importActual<typeof import("../useMapDoc")>("../useMapDoc");
+  return {
+    // Nothing on the page places a tile yet.
+    useMapDoc: (folder: string | undefined) => {
+      const held = real.useMapDoc(folder);
+      return m.tiles ? { ...held, doc: { ...held.doc, tiles: m.tiles } } : held;
+    },
+  };
+});
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
 }));
@@ -265,6 +282,9 @@ afterEach(() => {
   m.exists = false;
   m.calls = [];
   m.formats = [];
+  m.tiles = undefined;
+  m.compiled = [];
+  m.stamped = [];
   m.launch.mockReset();
 });
 
@@ -317,6 +337,38 @@ describe("Test play", () => {
       ais: [{ shortName: "BARb", team: 1 }],
       players: [{ team: 0 }],
     });
+  });
+
+  it("compiles the terrain tiles, and again when one has moved", async () => {
+    const page = () => (
+      <MemoryRouter>
+        <CompilePage />
+      </MemoryRouter>
+    );
+    const tile = { id: "t1", set: "demo", tile: "hill", z: 0, height: 2 };
+    m.tiles = [{ ...tile, x: 128 }];
+    const { rerender } = render(page());
+    await press();
+    await ended();
+    expect(m.compiled.at(-1)?.tiles).toEqual({ folder: "/m", tiles: m.tiles });
+    expect(m.stamped).toContain("/m/.tiles/demo/tileset.json");
+    await press();
+    await ended();
+    expect(m.compiled).toHaveLength(1);
+
+    m.tiles = [{ ...tile, x: 256 }];
+    rerender(page());
+    await press();
+    await ended();
+    expect(m.compiled).toHaveLength(2);
+    expect(m.compiled[1].tiles).toEqual({ folder: "/m", tiles: m.tiles });
+  });
+
+  it("sends no tiles when there are none", async () => {
+    show();
+    await press();
+    await ended();
+    expect(m.compiled[0].tiles).toBeUndefined();
   });
 
   it("compiles again only when a source file has changed", async () => {

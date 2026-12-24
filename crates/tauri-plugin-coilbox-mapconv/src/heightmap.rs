@@ -248,7 +248,7 @@ fn shrink(source: &Words, width: u32, height: u32, filter: Filter) -> Words {
     })
 }
 
-fn same_file(a: &Path, b: &Path) -> bool {
+pub(crate) fn same_file(a: &Path, b: &Path) -> bool {
     matches!(
         (std::fs::canonicalize(a), std::fs::canonicalize(b)),
         (Ok(a), Ok(b)) if a == b

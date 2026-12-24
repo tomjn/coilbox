@@ -48,6 +48,7 @@ mod ta_tiles;
 mod ta_water;
 #[cfg(test)]
 mod test_dir;
+mod tile_ground;
 pub mod tile_set;
 mod vent_mark;
 
@@ -1092,6 +1093,46 @@ async fn mc_read_vent_mark(path: String, folder: Option<String>) -> CliResult {
     }
 }
 
+/// What Compile makes from a project before `mapcompile` runs.
+struct Made {
+    metal_image: Option<metal_image::Placed>,
+    vent_mark: Option<vent_mark::Stamp>,
+    height_convert: Option<heightmap::Convert>,
+    tiles: Option<tile_ground::Placed>,
+}
+
+/// Writes the files of `made` and answers the options that name them. `mapcompile`
+/// runs in `cwd`, so a relative path starts there.
+fn prepare(opts: CompileOpts, made: Made, cwd: &Path) -> Result<CompileOpts, String> {
+    let Made {
+        metal_image,
+        vent_mark,
+        mut height_convert,
+        tiles,
+    } = made;
+    project::check_picture(&cwd.join(&opts.maintexture))?;
+    // Before the options name other files than the author's own.
+    minimap::check_lobby_pictures(&opts, cwd)?;
+    let mut opts = metal_image::apply(opts, metal_image, cwd)?;
+    if tiles
+        .as_ref()
+        .is_some_and(|placed| !placed.tiles.is_empty())
+    {
+        // The tiles go on the converted heights.
+        opts = heightmap::apply(opts, height_convert.take(), cwd)?;
+        opts = tile_ground::apply(opts, tiles.as_ref(), cwd)?;
+    }
+    ta_glow::write(archive::archive_root(cwd), vent_mark.as_ref())?;
+    // After the tiles, so that the marks are on them.
+    let opts = vent_mark::apply(opts, vent_mark, cwd)?;
+    // After the vent marks, which write a new main texture.
+    let opts = mip_holes::apply(opts, cwd)?;
+    let opts = minimap::apply(opts, cwd)?;
+    minimap::check_lobby_pictures(&opts, cwd)?;
+    // After the check above, which is about the author's own files.
+    heightmap::apply(opts, height_convert, cwd)
+}
+
 /// `mc_compile` — run `mapcompile` in `out_dir`, streaming output. Success means
 /// exit 0 AND `<out_dir>/<outSuffix>.smf` exists.
 #[tauri::command]
@@ -1103,6 +1144,7 @@ async fn mc_compile<R: Runtime>(
     metal_image: Option<metal_image::Placed>,
     vent_mark: Option<vent_mark::Stamp>,
     height_convert: Option<heightmap::Convert>,
+    tiles: Option<tile_ground::Placed>,
     out_dir: String,
     run_id: String,
     on_log: Channel<LogLine>,
@@ -1122,17 +1164,13 @@ async fn mc_compile<R: Runtime>(
     let reg = reg.inner().clone();
     let cwd = out_dir.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
-        // `mapcompile` runs in `out_dir`, so a relative path starts there.
-        project::check_picture(&cwd.join(&opts.maintexture))?;
-        let opts = metal_image::apply(opts, metal_image, &cwd)?;
-        ta_glow::write(archive::archive_root(&cwd), vent_mark.as_ref())?;
-        let opts = vent_mark::apply(opts, vent_mark, &cwd)?;
-        // After the vent marks, which write a new main texture.
-        let opts = mip_holes::apply(opts, &cwd)?;
-        let opts = minimap::apply(opts, &cwd)?;
-        minimap::check_lobby_pictures(&opts, &cwd)?;
-        // After the check above, which is about the author's own files.
-        let opts = heightmap::apply(opts, height_convert, &cwd)?;
+        let made = Made {
+            metal_image,
+            vent_mark,
+            height_convert,
+            tiles,
+        };
+        let opts = prepare(opts, made, &cwd)?;
         let args = build_compile_args(&opts);
         let log = on_log.clone();
         let done = run_blocking(bin, args, Some(cwd.clone()), run_id, reg, on_log)?;

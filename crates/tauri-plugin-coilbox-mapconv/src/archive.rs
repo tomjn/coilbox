@@ -793,7 +793,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// The tiles copied into a project are sources, and can be someone else's art.
+    /// The tiles copied into a project are sources, and can be someone else's art. So
+    /// are the ground and heights that Compile puts them in.
     #[test]
     fn a_projects_tiles_stay_out_of_the_archive() {
         let root = crate::test_dir::temp_dir("mapconv-tiles");
@@ -804,6 +805,15 @@ mod tests {
         }
         std::fs::write(tiles.join("tileset.json"), "{}").unwrap();
         std::fs::write(tiles.join("hill.png"), "x").unwrap();
+        for name in [
+            crate::tile_ground::GROUND_FILE,
+            crate::tile_ground::HEIGHT_FILE,
+            crate::tile_ground::RECORD_FILE,
+        ] {
+            // The project's folder can be the one the map is compiled into.
+            std::fs::write(root.join(name), "x").unwrap();
+            std::fs::write(maps.join(name), "x").unwrap();
+        }
         std::fs::write(root.join("mapconfig/b.lua"), "return {}").unwrap();
         std::fs::write(maps.join("MyMap.smf"), b"spring map file\0dummy").unwrap();
         std::fs::write(maps.join("MyMap.smt"), b"spring tilefile\0").unwrap();
@@ -817,7 +827,7 @@ mod tests {
         assert!(!packed
             .files
             .iter()
-            .any(|f| f.contains("tileset") || f.contains("hill")));
+            .any(|f| f.contains("tiles") || f.contains("hill")));
     }
 
     /// A recompiled map is compiled into the decompiled map's `maps/` folder, so

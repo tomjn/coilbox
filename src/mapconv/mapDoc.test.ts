@@ -79,6 +79,28 @@ describe("parseMapDoc", () => {
     ).toEqual({ error: "startBoxes[0].boxes[0][1].z must be a number" });
   });
 
+  it("reads terrain tiles in order and names a bad one", () => {
+    const tile = { id: "t1", set: "demo", tile: "hill", x: -128, z: 256 };
+    const tiles = [
+      { ...tile, height: 2.5, turn: 90 },
+      { ...tile, id: "t2", height: -4 },
+    ];
+    const parsed = parseMapDoc(JSON.stringify({ ...FULL, tiles }));
+    if (!("doc" in parsed)) throw new Error(parsed.error);
+    expect(parsed.doc.tiles).toEqual(tiles);
+    expect(JSON.parse(serializeMapDoc(parsed.doc)).tiles).toEqual(tiles);
+
+    const bad = (patch: object) =>
+      parseMapDoc(JSON.stringify({ tiles: [tiles[0], { ...tile, ...patch }] }));
+    expect(bad({})).toEqual({ error: "tiles[1].height must be a number" });
+    expect(bad({ height: 1, x: "0" })).toEqual({
+      error: "tiles[1].x must be a number",
+    });
+    expect(bad({ height: 1, set: 4 })).toEqual({
+      error: "tiles[1].set must be text",
+    });
+  });
+
   it("refuses a field of the wrong type", () => {
     expect(parseMapDoc('{"version":0}')).toEqual({
       error: "version must be a whole number, 1 or more",

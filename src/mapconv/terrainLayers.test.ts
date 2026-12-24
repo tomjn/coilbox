@@ -54,6 +54,20 @@ describe("heights from a source heightmap", () => {
     expect(compiledHeightGrid(image, 200, 200, true).words).toBe(image.words);
   });
 
+  // Rust answers the same for this grid, in `tile_ground/tests.rs`.
+  it("are resized to the nearest sample before, and then stretched", () => {
+    const words = Uint16Array.of(1000, 1500, 2000, 4000, 4500, 5000);
+    const small = { words, width: 3, height: 2 };
+    expect([...compiledHeightGrid(small, 5, 3, true).words]).toEqual([
+      1000, 1000, 1500, 1500, 2000, 1000, 1000, 1500, 1500, 2000, 4000, 4000,
+      4500, 4500, 5000,
+    ]);
+    expect([...compiledHeightGrid(small, 5, 3, false).words]).toEqual([
+      0, 0, 8191, 8191, 16383, 0, 0, 8191, 8191, 16383, 49151, 49151, 57343,
+      57343, 65535,
+    ]);
+  });
+
   it("are all zero for a flat image with clamping on", () => {
     const flat = { words: new Uint16Array(9).fill(500), width: 3, height: 3 };
     expect([...compiledHeightGrid(flat, 3, 3, false).words]).toEqual(
