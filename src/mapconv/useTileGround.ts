@@ -22,8 +22,13 @@ import { type ProjectTiles, tileKey } from "./useProjectTiles";
 /** What the view paints on its ground. */
 export interface GroundArt {
   owners: SquareOwners;
-  /** The tiles the owners number, each with its picture. */
-  tiles: (TileArea & { image: HTMLImageElement })[];
+  /** The tiles the owners number, each with its picture, how far above the water its base
+   *  stands and how far it did in its set. */
+  tiles: (TileArea & {
+    image: HTMLImageElement;
+    height: number;
+    baseHeight: number;
+  })[];
 }
 
 /** A placed tile that is not on the ground, and why. */
@@ -108,14 +113,14 @@ export function useTileGround({
   }, [folder, tiles, ready, version, find, step, across, of]);
 
   const laid = useMemo(() => {
-    const out: (LaidTile & { image: HTMLImageElement })[] = [];
+    const out: (LaidTile & GroundArt["tiles"][number])[] = [];
     for (const { set, tile, x, z, height } of tiles) {
       const own = find(set, tile);
       const view = loaded?.get(tileKey(set, tile));
       if (!own || !view || typeof view === "string") continue;
-      const { sizeX, sizeZ } = own.tile;
+      const { sizeX, sizeZ, baseHeight } = own.tile;
       const { relief, image } = view;
-      out.push({ x, z, sizeX, sizeZ, height, relief, image });
+      out.push({ x, z, sizeX, sizeZ, height, baseHeight, relief, image });
     }
     return out;
   }, [tiles, find, loaded]);

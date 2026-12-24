@@ -1,0 +1,504 @@
+// @vitest-environment happy-dom
+/**
+ * The Tiles tool on the Compile page (issue #6445): the empty tray and its drawer,
+ * placing, moving and deleting a tile, and what is said when one cannot be used.
+ *
+ * The 3D view is not here. `useTileEditing` is replaced by a stand-in that keeps the
+ * callbacks the page gives it, so a gesture is sent to the page as the real hook sends
+ * it. The hook has a test of its own.
+ */
+import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { InstalledSet, ProjectSet, TileInfo } from "../bindings";
+import type { MapDoc } from "../mapDoc";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+import type { TileEditing } from "./components/useTileEditing";
+
+const m = vi.hoisted(() => ({
+  draft: {} as Record<string, unknown>,
+  doc: null as object | null,
+  saved: [] as string[],
+  installed: [] as InstalledSet[],
+  project: [] as ProjectSet[],
+  copy: vi.fn(),
+  make: vi.fn(),
+  remove: vi.fn(),
+  viewFails: new Set<string>(),
+  editing: null as null | TileEditing,
+  view: {} as { minHeight: number; maxHeight: number },
+  ranges: [] as string[],
+}));
+
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcReadMapDoc: async () => ({ text: m.doc && JSON.stringify(m.doc) }),
+  mcWriteMapDoc: async ({ text }: { text: string }) => {
+    m.saved.push(text);
+  },
+  mcReadMetalLayout: async () => ({ spots: [] }),
+  mcPackageList: async () => ({ files: [], missing: [] }),
+  mcListTileSets: async () => ({ sets: m.installed }),
+  mcProjectTiles: async () => ({ sets: m.project }),
+  mcCopyTile: m.copy,
+  mcMakeTaTileSets: m.make,
+  mcRemoveTileSet: m.remove,
+  mcWriteTileHeights: async () => ({
+    path: "/m/coilbox-tiles-height.png",
+    minHeight: 0,
+    maxHeight: 1,
+  }),
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("@/play/bindings", async (original) => ({
+  ...(await original<object>()),
+  playOaGameFolder: async () => ({ folder: null }),
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    {
+      defaultCompressionType: 1,
+      lastTextureDir: "",
+      lastTaFolder: "/games/ta",
+    },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+    custom: [],
+    customErrors: [],
+    gameNames: [],
+  };
+  return { useCompileFeatures: () => none };
+});
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [
+    m.draft,
+    ({ advanced }: { advanced: { minh: string; maxh: string } }) => {
+      m.ranges.push(`${advanced.minh},${advanced.maxh}`);
+    },
+  ],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+// Ground of 100 elmos in the middle of its range.
+vi.mock("../sourceHeights", async (original) => {
+  const read = {
+    heights: null,
+    error: null,
+    words: new Uint16Array(129 * 129).fill(32768),
+  };
+  return { ...(await original<object>()), useSourceHeights: () => read };
+});
+// A level tile, but for the one called hill.
+vi.mock("../tilePictures", async (original) => ({
+  ...(await original<object>()),
+  tilePicture: async () => "data:,",
+  tileView: async ({ tile }: { tile: TileInfo }) => {
+    if (m.viewFails.has(tile.id)) throw new Error("the picture is cut short");
+    const columns = tile.sizeX / 8 + 1;
+    const words = new Uint16Array(columns * (tile.sizeZ / 8 + 1));
+    if (tile.id === "hill") words[0] = 65535;
+    const { lowest, highest } = tile;
+    return { image: {}, relief: { words, columns, lowest, highest } };
+  },
+}));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({
+  MapPreview3D: (props: { minHeight: number; maxHeight: number }) => {
+    m.view = props;
+    return null;
+  },
+}));
+vi.mock("./components/useTileEditing", () => ({
+  useTileEditing: (opts: TileEditing) => {
+    m.editing = opts;
+  },
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", async () => {
+  const { useEffect } = await import("react");
+  return {
+    PathField: ({
+      label,
+      value,
+      onInfo,
+    }: {
+      label: string;
+      value: string;
+      onInfo?: (info: { width: number; height: number }) => void;
+    }) => {
+      useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
+      return <input aria-label={label} value={value} readOnly />;
+    },
+  };
+});
+
+const info = (id: string, sizeX = 256, rest: Partial<TileInfo> = {}) => ({
+  id,
+  name: `${id}-01`,
+  world: "Demo",
+  sizeX,
+  sizeZ: 256,
+  baseHeight: 10,
+  lowest: 0,
+  highest: 20,
+  features: [],
+  source: "Hills of Ice, sections/a.sct",
+  licence: "",
+  ...rest,
+});
+const flat = info("flat");
+const hill = info("hill", 512);
+const DEMO: InstalledSet = {
+  id: "demo",
+  set: { id: "demo", name: "Demo", tiles: [flat, hill] },
+};
+const own = (...tiles: TileInfo[]): ProjectSet => ({
+  id: "demo",
+  set: { id: "demo", name: "Demo", tiles },
+  damaged: {},
+});
+const placed = (id: string, tile: string, x: number) => ({
+  id,
+  set: "demo",
+  tile,
+  x,
+  z: 0,
+  height: 10,
+});
+
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
+
+async function setup(open = true) {
+  m.draft = {
+    maintexture: "/m/texture.png",
+    outDir: "/m",
+    outSuffix: "m",
+    advanced: {
+      ...defaultAdvanced,
+      heightmap: "/m/heightmap.png",
+      minh: "0",
+      maxh: "100",
+    },
+    mapinfo: { startRows: [] },
+  };
+  render(
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MemoryRouter>
+        <CompilePage />
+      </MemoryRouter>
+    </PersistentStoreProvider>,
+  );
+  if (!open) return;
+  fireEvent.click(screen.getByRole("button", { name: "Tiles" }));
+  await waitFor(() => expect(m.editing?.active).toBe(true));
+}
+
+const button = (name: string | RegExp) =>
+  screen.getByRole<HTMLButtonElement>("button", { name });
+const panel = () =>
+  within(document.getElementById("compile-tool") as HTMLElement);
+/** What the page last saved of the document. */
+const saved = () => {
+  const text = m.saved.at(-1);
+  return text ? (JSON.parse(text) as MapDoc) : null;
+};
+const savedTiles = () => saved()?.tiles?.map(({ tile, x, z }) => [tile, x, z]);
+const pick = async (name: string) =>
+  fireEvent.click(await panel().findByRole("button", { name: RegExp(name) }));
+/** The tool's gestures, once the chosen tile has been loaded. */
+const gesture = (run: (editing: TileEditing) => void) =>
+  act(async () => run(m.editing as TileEditing));
+const placeAt = async (x: number, z: number) => {
+  await waitFor(() => expect(m.editing?.placing).toBe(true));
+  // The picture that follows the pointer is loaded a moment after the choice.
+  await act(async () => {});
+  await gesture((editing) => editing.onPlace({ x, z }));
+};
+
+afterEach(() => {
+  cleanup();
+  Object.assign(m, {
+    doc: null,
+    saved: [],
+    installed: [],
+    project: [],
+    editing: null,
+    ranges: [],
+  });
+  m.viewFails.clear();
+  m.copy.mockReset();
+  m.make.mockReset();
+  m.remove.mockReset();
+});
+
+describe("the empty tray", () => {
+  it("opens the drawer that makes tiles, with the game's folder filled in", async () => {
+    await setup();
+    m.make.mockResolvedValue({
+      exists: [],
+      sets: [{ id: "demo", name: "Demo" }],
+      leftOut: [{ path: "a/b.sct", reason: "It has no ground." }],
+    });
+    fireEvent.click(
+      await panel().findByRole("button", {
+        name: "Make tiles from Total Annihilation",
+      }),
+    );
+    const drawer = within(await screen.findByRole("dialog"));
+    expect(
+      drawer.getByRole<HTMLInputElement>("textbox", { name: "Game folder" })
+        .value,
+    ).toBe("/games/ta");
+    m.installed = [DEMO];
+    fireEvent.click(drawer.getByRole("button", { name: "Make tiles" }));
+    expect(await drawer.findByText("Made Demo")).toBeTruthy();
+    expect(m.make.mock.lastCall?.[0]).toMatchObject({
+      source: "/games/ta",
+      replace: false,
+    });
+    expect(drawer.getByText("1 section was left out")).toBeTruthy();
+    expect(drawer.getByText("It has no ground.")).toBeTruthy();
+    // The tray has the set as soon as it is made.
+    fireEvent.click(drawer.getAllByRole("button", { name: "Close" })[0]);
+    expect(
+      await panel().findByRole("button", { name: /flat-01/ }),
+    ).toBeTruthy();
+  });
+
+  it("asks before a set is replaced, and says where it came from", async () => {
+    m.installed = [DEMO];
+    m.make.mockResolvedValueOnce({
+      exists: [{ id: "demo", name: "Demo" }],
+      sets: [],
+      leftOut: [],
+    });
+    await setup();
+    fireEvent.click(await panel().findByRole("button", { name: /options/ }));
+    fireEvent.click(button("Make tiles from Total Annihilation"));
+    fireEvent.click(await screen.findByRole("button", { name: "Make tiles" }));
+    expect(await screen.findByText("Demo, from Hills of Ice")).toBeTruthy();
+    expect(m.make).toHaveBeenCalledTimes(1);
+    m.make.mockResolvedValue({ exists: [], sets: [], leftOut: [] });
+    fireEvent.click(button("Replace"));
+    await waitFor(() => expect(m.make).toHaveBeenCalledTimes(2));
+    expect(m.make.mock.lastCall?.[0]).toMatchObject({ replace: true });
+  });
+});
+
+describe("the tray", () => {
+  it("is searched by name and filtered by size", async () => {
+    m.installed = [DEMO];
+    await setup();
+    const tiles = () =>
+      panel()
+        .queryAllByRole("listitem")
+        .map((li) => li.textContent);
+    await waitFor(() =>
+      expect(tiles()).toEqual(["flat-01256 × 256", "hill-01512 × 256"]),
+    );
+    const search = panel().getByRole("textbox", { name: "Search tiles" });
+    fireEvent.change(search, { target: { value: "HILL" } });
+    expect(tiles()).toEqual(["hill-01512 × 256"]);
+    fireEvent.change(search, { target: { value: "lake" } });
+    expect(panel().getByText("No tiles match.")).toBeTruthy();
+  });
+
+  it("asks before a set is removed", async () => {
+    m.installed = [DEMO];
+    await setup();
+    fireEvent.click(await panel().findByRole("button", { name: /options/ }));
+    fireEvent.click(button("Remove Demo"));
+    expect(m.remove).not.toHaveBeenCalled();
+    m.installed = [];
+    fireEvent.click(await screen.findByRole("button", { name: "Remove set" }));
+    await waitFor(() => expect(m.remove).toHaveBeenCalledWith({ id: "demo" }));
+    expect(
+      await panel().findByRole("button", { name: "Add tile set" }),
+    ).toBeTruthy();
+  });
+
+  it("says why a set cannot be read", async () => {
+    m.installed = [{ id: "demo", error: "tileset.json is not valid." }];
+    await setup();
+    expect(await panel().findByText("tileset.json is not valid.")).toBeTruthy();
+  });
+});
+
+describe("a tile", () => {
+  it("is copied into the project and placed, moved and deleted, each one step", async () => {
+    m.installed = [DEMO];
+    // The project had another tile of that name.
+    const copy = { ...flat, id: "flat-2" };
+    m.copy.mockResolvedValue({ set: "demo", tile: copy, markPictures: {} });
+    await setup();
+    await pick("flat");
+    await placeAt(300, 300);
+    expect(m.copy).toHaveBeenCalledWith({
+      set: "demo",
+      tile: "flat",
+      folder: "/m",
+    });
+    await waitFor(() => expect(savedTiles()).toEqual([["flat-2", 128, 128]]));
+    // The copy is known now, so another does not wait for the disk.
+    await placeAt(700, 300);
+    expect(m.copy).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(savedTiles()).toHaveLength(2));
+
+    // The one just placed is selected.
+    const field = panel().getByRole("textbox", { name: "X" });
+    fireEvent.change(field, { target: { value: "130" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    await waitFor(() =>
+      expect(savedTiles()?.[1]).toEqual(["flat-2", 128, 128]),
+    );
+    await gesture((e) => e.onMove({ x: 100, z: -9999 }, e.selected));
+    await waitFor(() =>
+      expect(savedTiles()?.[1]).toEqual(["flat-2", 256, -128]),
+    );
+
+    fireEvent.click(panel().getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(savedTiles()).toHaveLength(1));
+    fireEvent.click(button("Undo"));
+    fireEvent.click(button("Undo"));
+    await waitFor(() =>
+      expect(savedTiles()?.[1]).toEqual(["flat-2", 128, 128]),
+    );
+  });
+
+  it("is not placed when it cannot be copied, and the panel says why", async () => {
+    m.installed = [DEMO];
+    m.copy.mockRejectedValue(new Error("The disk is full."));
+    await setup();
+    await pick("flat");
+    await placeAt(300, 300);
+    expect(await panel().findByText("The disk is full.")).toBeTruthy();
+    expect(m.editing?.tiles).toEqual([]);
+  });
+
+  it("fills the map only when its edges are level", async () => {
+    m.project = [own(flat, hill)];
+    await setup();
+    const fill = () => button("Fill the map");
+    await pick("hill");
+    await act(async () => {});
+    expect(fill().disabled).toBe(true);
+    await pick("flat");
+    await waitFor(() => expect(fill().disabled).toBe(false));
+    fireEvent.click(fill());
+    await waitFor(() => expect(savedTiles()).toHaveLength(16));
+    expect(m.copy).not.toHaveBeenCalled();
+  });
+});
+
+describe("a map with tiles", () => {
+  it("lists one that cannot be read as an error, and Show selects it", async () => {
+    m.doc = {
+      tiles: [
+        placed("t1", "flat", 0),
+        placed("t2", "gone", 256),
+        placed("t3", "gone", 512),
+        placed("t4", "hill", 0),
+      ],
+    };
+    m.project = [own(flat, hill)];
+    m.viewFails.add("hill");
+    await setup(false);
+    fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+    const line = await screen.findByText(
+      /tile gone of demo cannot be used: The project has no copy of it. It is placed 1 more time./,
+    );
+    expect(
+      screen.getByText(/hill of demo cannot be used: the picture is cut short/),
+    ).toBeTruthy();
+    const row = line.closest("li") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button", { name: "Show" }));
+    await waitFor(() => expect(m.editing?.active).toBe(true));
+    expect([...(m.editing?.selected ?? [])]).toEqual(["t2"]);
+  });
+
+  it("cannot be made symmetric yet", async () => {
+    m.doc = { symmetry: "eastWest", tiles: [placed("t1", "flat", 0)] };
+    m.project = [own(flat)];
+    await setup();
+    fireEvent.click(button(/^Symmetry/));
+    expect(
+      (
+        await screen.findByRole<HTMLButtonElement>("button", {
+          name: "Make symmetric",
+        })
+      ).disabled,
+    ).toBe(true);
+    expect(await panel().findByText("Tiles are not mirrored.")).toBeTruthy();
+  });
+
+  it("moves its tiles with the sea level, as one step", async () => {
+    // 5 below its base of -20, so the view's range starts lower than the form's.
+    const deep = { ...placed("t1", "flat", 0), height: -20 };
+    m.doc = { tiles: [deep] };
+    m.project = [own(flat)];
+    await setup();
+    await waitFor(() => expect(m.view.minHeight).toBe(-20));
+    fireEvent.click(screen.getAllByRole("button", { name: /^Terrain/ })[0]);
+    const slider = await screen.findByRole("slider", { name: "Sea level" });
+    expect(slider.getAttribute("aria-valuenow")).toBe("20");
+    fireEvent.keyDown(slider, { key: "ArrowLeft" });
+    await waitFor(() => expect(saved()?.tiles?.[0].height).toBe(-19));
+    await waitFor(() => expect(m.ranges.at(-1)).toBe("1,101"));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.tiles?.[0].height).toBe(-20));
+    await waitFor(() => expect(m.ranges.at(-1)).toBe("0,100"));
+    expect(button("Undo").disabled).toBe(true);
+  });
+});
