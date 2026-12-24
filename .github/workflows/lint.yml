@@ -244,11 +244,30 @@ jobs:
   # Clippy compiles the #[cfg(test)] modules but never runs them, so a wrong
   # Rust test would otherwise pass forever. The setup steps match rust-lint's,
   # and the comments there explain them.
+  #
+  # Two runners share the crates. `libraries` has every crate named coilbox-*
+  # and the map converter, whose tests take longest, and builds neither the app
+  # crate nor the sidecars. `app` is the whole workspace without those, so a new
+  # crate is always tested by one of them.
   rust-test:
+    name: rust-test (${{ matrix.part }})
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: libraries
+            crates: -p 'coilbox-*' -p tauri-plugin-coilbox-mapconv
+          - part: app
+            crates: --workspace --exclude 'coilbox-*' --exclude tauri-plugin-coilbox-mapconv
+    # A panic names its file and line without debug info, and nobody attaches a
+    # debugger here. Leaving it out makes the build and the cache smaller.
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -258,16 +277,19 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
       - uses: Swatinem/rust-cache@v2
         with:
-          key: profile-dev
+          key: profile-dev-${{ matrix.part }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
       - name: Placeholder mapconv resource dir
+        if: matrix.part == 'app'
         run: mkdir -p src-tauri/mapconv
       - name: Placeholder pr-downloader resource dir
+        if: matrix.part == 'app'
         run: mkdir -p src-tauri/prdownloader
       - name: Build unitsync worker and relay agent sidecars
+        if: matrix.part == 'app'
         run: bash scripts/build-sidecars.sh --profile dev coilbox-unitsync-worker coilbox-relay-agent
       # nextest runs every test binary at once, where `cargo test` runs them
       # one after another. It does not run doctests, and CI skips them on
@@ -275,7 +297,7 @@ jobs:
       # rebuilding every crate to find that out. Locally, `cargo test
       # --workspace` still runs any doctest that gets added.
       - name: Cargo nextest
-        run: cargo nextest run --workspace
+        run: cargo nextest run ${{ matrix.crates }}
 
   # The message for a missing WebView2 runtime is Win32 code that only compiles
   # on Windows, and none of the jobs above build the app there, so a compile
