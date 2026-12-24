@@ -27,31 +27,34 @@ export function folderName(name: string): string {
     .replace(/[. ]+$/, "");
 }
 
-/** The maps of the game folder, read again when it changes. */
-export function useTaMaps(folder: string) {
+/** The maps of the folder, read again when it or `games` changes. `games` are
+ * the folders to look for the game in when the folder holds only maps. */
+export function useTaMaps(folder: string, games: string[]) {
   const [read, setRead] = useState<{
-    folder: string;
+    key: string;
     listing?: TaListing;
     error?: string;
-  }>({ folder: "" });
+  }>({ key: "" });
+  const key = [folder, ...games].join("\u0000");
   useEffect(() => {
     if (!folder) return;
     // An answer for a folder the author has since changed is dropped.
     let live = true;
-    setRead({ folder });
-    mcListTaMaps({ folder }).then(
+    const [, ...games] = key.split("\u0000");
+    setRead({ key });
+    mcListTaMaps({ folder, games }).then(
       (listing) => {
-        if (live) setRead({ folder, listing });
+        if (live) setRead({ key, listing });
       },
       (e) => {
-        if (live) setRead({ folder, error: errorText(e) });
+        if (live) setRead({ key, error: errorText(e) });
       },
     );
     return () => {
       live = false;
     };
-  }, [folder]);
-  const current = folder !== "" && read.folder === folder ? read : undefined;
+  }, [folder, key]);
+  const current = folder !== "" && read.key === key ? read : undefined;
   return {
     listing: current?.listing,
     error: current?.error,

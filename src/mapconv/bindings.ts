@@ -734,16 +734,22 @@ export interface TaMap {
 
 export interface TaListing {
   maps: TaMap[];
+  /** The one of the `games` asked with that the maps take the rest of their
+   *  files from. Null for a game folder, which has them all. */
+  game: string | null;
+  /** Whether the folder holds only maps, and none of `games` has their game. */
+  needsGame: boolean;
   /** Maps left out because they could not be read, and why the first was. */
   unread: number;
   reason: string | null;
 }
 
-/** The maps of a Total Annihilation or TA: Kingdoms folder, by name. */
-export const mcListTaMaps = defineCommand<{ folder: string }, TaListing>(
-  "coilbox-mapconv",
-  "mc_list_ta_maps",
-);
+/** The maps of a Total Annihilation or TA: Kingdoms folder, by name. `games`
+ *  are the folders to look for the game in when `folder` holds only maps. */
+export const mcListTaMaps = defineCommand<
+  { folder: string; games: string[] },
+  TaListing
+>("coilbox-mapconv", "mc_list_ta_maps");
 
 export type TaFit = "crop" | "pad";
 
@@ -843,6 +849,8 @@ export const mcImportTaMap = defineCommand<
     parent: string;
     name: string;
     folder: string;
+    /** As {@link mcListTaMaps} answered it. */
+    game: string | null;
     map: string;
     archive: string | null;
     fit: TaFit;
@@ -875,7 +883,13 @@ export interface TaScenery {
 /** A TA map's scenery, placed as {@link mcImportTaMap} with the same `fit`
  *  would place it. */
 export const mcTaScenery = defineCommand<
-  { folder: string; map: string; archive: string | null; fit: TaFit },
+  {
+    folder: string;
+    game: string | null;
+    map: string;
+    archive: string | null;
+    fit: TaFit;
+  },
   TaScenery
 >("coilbox-mapconv", "mc_ta_scenery");
 

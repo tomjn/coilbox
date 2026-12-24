@@ -120,6 +120,8 @@ export function NewProjectDrawer({
   const [land, setLand] = useState<LandFields>(landFieldDefaults);
   /** The TA folder the author picked, or null while they have not. */
   const [pickedTa, setPickedTa] = useState<string | null>(null);
+  /** The game folder the author picked for a folder that holds only maps. */
+  const [pickedGame, setPickedGame] = useState<string | null>(null);
   const [oaFolder, setOaFolder] = useState("");
   const [taMap, setTaMap] = useState<TaMap | null>(null);
   const [fit, setFit] = useState<TaFit>("pad");
@@ -145,6 +147,7 @@ export function NewProjectDrawer({
     setGround("100");
     setLand(landFieldDefaults());
     setPickedTa(null);
+    setPickedGame(null);
     setTaMap(null);
     setFit("pad");
     setNameTyped(false);
@@ -170,8 +173,7 @@ export function NewProjectDrawer({
   }, [open, cfg.lastProjectParent, cfg.lastOutDir]);
 
   const usesOa = !!openAnnihilation;
-  const wantsOa =
-    open && from === "ta" && cfg.lastTaFolder === undefined && usesOa;
+  const wantsOa = open && from === "ta" && usesOa;
   useEffect(() => {
     if (!wantsOa) return;
     let live = true;
@@ -188,7 +190,15 @@ export function NewProjectDrawer({
   }, [wantsOa]);
 
   const taFolder = pickedTa ?? cfg.lastTaFolder ?? oaFolder;
-  const taMaps = useTaMaps(open && from === "ta" ? taFolder : "");
+  // Where the game may be, for a folder that holds only maps (#6562).
+  const taGames =
+    pickedGame !== null ? [pickedGame] : [cfg.lastTaFolder ?? "", oaFolder];
+  const taMaps = useTaMaps(
+    open && from === "ta" ? taFolder : "",
+    [...new Set(taGames)].filter((game) => game && game !== taFolder),
+  );
+  const taGame = taMaps.listing?.game ?? null;
+  const needsGame = !!taMaps.listing?.needsGame;
   const taFit: TaFit = taMap?.crop ? fit : "pad";
   const taSize = taMap && ((taFit === "crop" && taMap.crop) || taMap.pad);
 
@@ -199,6 +209,7 @@ export function NewProjectDrawer({
 
   function pickTaFolder(folder: string) {
     setPickedTa(folder);
+    setPickedGame(null);
     setTaMap(null);
     if (!nameTyped) setName("");
   }
@@ -240,6 +251,7 @@ export function NewProjectDrawer({
       const made = await mcImportTaMap({
         ...at,
         folder: taFolder,
+        game: taGame,
         map: taMap.path,
         archive: taMap.archive,
         fit: taFit,
@@ -400,7 +412,8 @@ export function NewProjectDrawer({
         setCfg({
           ...cfg,
           lastProjectParent: parent,
-          ...(from === "ta" ? { lastTaFolder: taFolder } : {}),
+          // The game's folder, which the next folder of maps may need.
+          ...(from === "ta" ? { lastTaFolder: taGame ?? taFolder } : {}),
         });
       onCreated(made);
       onOpenChange(false);
@@ -497,6 +510,22 @@ export function NewProjectDrawer({
                   defaultPath={taFolder || undefined}
                 />
               )}
+              {from === "ta" && (needsGame || pickedGame !== null) && (
+                <PathField
+                  label={t`Total Annihilation or TA: Kingdoms folder`}
+                  value={pickedGame ?? ""}
+                  onChange={setPickedGame}
+                  disabled={creating}
+                  directory
+                />
+              )}
+              {from === "ta" && needsGame && pickedGame && (
+                <p role="alert" className="text-sm text-destructive">
+                  <Trans>
+                    The game this map is for is not in {pickedGame}.
+                  </Trans>
+                </p>
+              )}
               <Field
                 label={t`Map name`}
                 hint={t`also the project folder's name`}
@@ -538,9 +567,10 @@ export function NewProjectDrawer({
               {from === "ta" && taSize && (
                 <SizeWarning width={taSize[0]} height={taSize[1]} />
               )}
-              {from === "ta" && taMap && (
+              {from === "ta" && taMap && taMaps.listing && !needsGame && (
                 <TaSceneryFields
                   folder={taFolder}
+                  taGame={taGame}
                   map={taMap.path}
                   archive={taMap.archive}
                   fit={taFit}

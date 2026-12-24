@@ -45496,6 +45496,10 @@ msgstr "The game sets this field as it loads. Its own files leave it unset."
 msgid "The game stopped unexpectedly"
 msgstr "The game stopped unexpectedly"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "The game this map is for is not in {pickedGame}."
+msgstr "The game this map is for is not in {pickedGame}."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "The game this replay was recorded on, {recordedGame}, is not installed. The analysis will use {gameUsed}, another version of it."
 msgstr "The game this replay was recorded on, {recordedGame}, is not installed. The analysis will use {gameUsed}, another version of it."
@@ -49835,6 +49839,10 @@ msgstr "Total"
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Total {total}"
 msgstr "Total {total}"
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Total Annihilation or TA: Kingdoms folder"
+msgstr "Total Annihilation or TA: Kingdoms folder"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Total Annihilation or TA: Kingdoms map"
