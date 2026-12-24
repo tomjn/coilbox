@@ -649,10 +649,12 @@ pub struct Listed {
 }
 
 /// The sets in each of `folders`, by folder name. A folder that does not exist
-/// has none. A set that a stopped [`install`] left aside is put back first.
+/// has none. A set that a stopped [`install`] left aside is put back first, and what a
+/// stopped [`make`](crate::ta_tiles::make) left is deleted.
 pub fn list(folders: &[(&'static str, &Path)]) -> Vec<Listed> {
     let mut out = Vec::new();
     for &(origin, dir) in folders {
+        crate::ta_tiles::clear_unfinished(dir);
         for id in left_aside(dir) {
             let _guard = one_at_a_time();
             if let Err(e) = put_back(dir, &id) {

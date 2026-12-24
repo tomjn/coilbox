@@ -10,13 +10,18 @@ fn temp_dir() -> PathBuf {
     test_dir::temp_dir("coilbox-mapconv-ta-tiles-")
 }
 
-/// A folder with the game's colours.
+/// A folder with the files that make it a game.
 fn game_folder() -> PathBuf {
     let dir = temp_dir();
-    let mut palette: Vec<u8> = COLOURS.iter().flat_map(|&[r, g, b]| [r, g, b, 0]).collect();
-    palette.resize(1024, 0);
-    put(&dir, "palettes/palette.pal", palette);
+    put(&dir, "palettes/palette.pal", palette(COLOURS));
+    put(&dir, "gamedata/sidedata.tdf", "");
     dir
+}
+
+fn palette(colours: [[u8; 3]; 3]) -> Vec<u8> {
+    let mut palette: Vec<u8> = colours.iter().flat_map(|&[r, g, b]| [r, g, b, 0]).collect();
+    palette.resize(1024, 0);
+    palette
 }
 
 fn put(dir: &Path, path: &str, bytes: impl AsRef<[u8]>) {
@@ -348,6 +353,126 @@ fn a_pack_does_not_replace_the_sets_of_the_game() {
     assert_eq!(ids(&made.sets), ["pack-ta-moon"]);
     let set = tile_set::read(&sets.join("ta-moon")).unwrap();
     assert!(set.tiles[0].source.starts_with("Total Annihilation"));
+}
+
+#[test]
+fn a_pack_with_colours_of_its_own_is_still_a_pack() {
+    let flat = sct(16, |_, _| 90, |_, _| GRASS);
+    let (game, sets) = (game_folder(), temp_dir());
+    let pack = temp_dir().join("Red Mars");
+    let red = [[200, 10, 10]; 3];
+    put(&pack, "palettes/palette.pal", palette(red));
+    put(&pack, "sections/mars/a.sct", &flat);
+    let error = make(&pack, &[pack.clone()], &sets, false, &|_| {}).unwrap_err();
+    assert!(error.contains("needs a copy of Total Annihilation"));
+    let games = [pack.clone(), game];
+    let made = make(&pack, &games, &sets, true, &|_| {}).unwrap();
+    assert_eq!(ids(&made.sets), ["pack-red-mars-mars"]);
+    let got = Got::read(&sets, "pack-red-mars-mars", "a");
+    assert_eq!(got.picture.get_pixel(9, 9).0, red[0]);
+}
+
+/// A section of one tile over a grid of `across` by `down` tiles.
+fn claims(across: usize, down: usize) -> Vec<u8> {
+    let mut out = vec![0; 28 + 1024];
+    head(&mut out, [1, 28, across, down, 28 + 1024]);
+    out.resize(out.len() + across * down * (2 + 16), 0);
+    out
+}
+
+#[test]
+fn a_very_long_section_is_left_out() {
+    let (game, sets) = (game_folder(), temp_dir());
+    put(&game, "sections/moon/long.sct", claims(516, 4));
+    put(&game, "sections/moon/tall.sct", claims(4, 516));
+    put(&game, "sections/moon/good.sct", claims(4, 4));
+    let made = run(&game, &sets, false).unwrap();
+    assert_eq!(made.left_out.len(), 2);
+    for (out, size) in made.left_out.iter().zip(["16512 by 128", "128 by 16512"]) {
+        assert!(out.reason.contains(size), "{}", out.reason);
+        assert!(out.reason.contains("too large"), "{}", out.reason);
+    }
+}
+
+#[test]
+fn the_pixels_of_all_worlds_are_counted_together() {
+    let (game, sets) = (game_folder(), temp_dir());
+    // Room for one more section of 128 by 128, so one world of the two has none.
+    put(&game, "sections/a/a.sct", claims(4, 4));
+    put(&game, "sections/b/b.sct", claims(4, 4));
+    let source = Source::open(&game, &[]).unwrap();
+    let pixels = AtomicU64::new(TOO_MANY_PIXELS - 128 * 128);
+    let left_out: Vec<_> = source
+        .groups()
+        .iter()
+        .map(|group| make_set(&source, group, &sets.join(&group.id), &pixels, &|_| Ok(())))
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(left_out[0], []);
+    assert!(left_out[1][0].reason.contains("too many sections"));
+}
+
+#[test]
+fn a_name_the_disk_will_not_take_does_not_stop_the_others() {
+    let flat = sct(16, |_, _| 90, |_, _| GRASS);
+    let (game, sets) = (game_folder(), temp_dir());
+    // As long as a name in a folder can be, twice, and alike for all but the end.
+    let long = "x".repeat(250);
+    for name in [
+        &format!("{long}/{long}a"),
+        &format!("{long}/{long}b"),
+        "CON",
+        "com1",
+        "ok",
+    ] {
+        put(&game, &format!("sections/moon/{name}.sct"), &flat);
+    }
+    let world = "w".repeat(250);
+    put(&game, &format!("sections/{world}/a.sct"), &flat);
+    let made = run(&game, &sets, false).unwrap();
+    assert_eq!((made.sets.len(), made.left_out.len()), (2, 0));
+    let set = tile_set::read(&sets.join("ta-moon")).unwrap();
+    let mut found: Vec<_> = set.tiles.iter().map(|tile| tile.id.as_str()).collect();
+    found.sort_unstable();
+    assert_eq!(found[..3], ["ok", "tile-com1", "tile-con"]);
+    assert_eq!(found.len(), 5);
+    assert!(found[3].len() == LONGEST_ID && found[4].len() == LONGEST_ID);
+    let other = made.sets.iter().find(|set| set.id != "ta-moon").unwrap();
+    assert_eq!(other.id.len(), "ta-".len() + LONGEST_ID);
+}
+
+#[test]
+fn packs_with_names_that_look_alike_have_sets_of_their_own() {
+    assert_eq!(id_part("My Pack"), "my-pack");
+    assert_eq!(id_part("my-pack"), "my-pack");
+    let alike = ["my_pack", "my.pack", "my+pack", "мoй", "мир"].map(id_part);
+    let different: HashSet<_> = alike.iter().collect();
+    assert_eq!(different.len(), alike.len(), "{alike:?}");
+    assert!(alike.iter().all(|id| coilbox_portable::valid_id(id)));
+    // It has to be the same each time, or a pack's sets could not be replaced.
+    assert_eq!(alike[0], "my-pack-13db0865");
+}
+
+#[test]
+fn what_a_stopped_run_left_goes_when_the_sets_are_listed() {
+    let sets = temp_dir();
+    let left = sets.join(MAKING_FOLDER).join("ta-moon/a.png");
+    let list = || tile_set::list(&[("installed", &sets)]);
+    // Another test can be making sets, which has the lock for a moment.
+    for _ in 0..500 {
+        put(&sets, ".making/ta-moon/a.png", "x");
+        assert!(list().is_empty());
+        if !left.exists() {
+            break;
+        }
+        thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert!(!sets.join(MAKING_FOLDER).exists());
+    let guard = MAKING.lock().unwrap_or_else(PoisonError::into_inner);
+    put(&sets, ".making/ta-moon/a.png", "x");
+    list();
+    assert!(left.exists());
+    drop(guard);
 }
 
 #[test]

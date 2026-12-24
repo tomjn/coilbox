@@ -12,8 +12,8 @@
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Mutex, PoisonError, TryLockError};
 use std::thread;
 
 use coilbox_ta::{
@@ -30,6 +30,27 @@ use crate::tile_set::{self, Installed, Tile, TileSet, GRID};
 
 /// Where the sets are made, beside the installed ones, before any is installed.
 const MAKING_FOLDER: &str = ".making";
+
+/// Held while sets are made, because the folder they are made in is cleared first.
+static MAKING: Mutex<()> = Mutex::new(());
+
+/// A file that the game cannot start without, as it names the sides. A pack of sections
+/// can have colours of its own, but has no sides.
+const SIDES_FILE: &str = "gamedata/sidedata.tdf";
+
+/// The most pixels a side of a section can have, which is a side of the largest square
+/// map. The longest of the game's own has 2,560. Memory goes by the side, and a small
+/// file can claim to be a very long strip.
+const LONGEST_SIDE: usize = 16_384;
+
+/// The most characters in the id of a tile or in a part of a set's. The longest of the
+/// game's own has 23. A file's name can have 255, and Windows allows a whole path 260.
+const LONGEST_ID: usize = 64;
+
+/// Names that Windows does not allow a file to have, whatever its extension.
+const RESERVED: [&str; 4] = ["con", "prn", "aux", "nul"];
+/// The same, followed by a digit.
+const RESERVED_PORTS: [&str; 2] = ["com", "lpt"];
 
 /// One of the game's worlds. A section does not say where the sea is.
 struct World {
@@ -123,10 +144,22 @@ fn is_section(path: &str) -> bool {
     path.to_ascii_lowercase().ends_with(".sct")
 }
 
+/// Whether `install` is a game, and not a pack that has some of a game's files.
+fn is_game(install: &Install) -> Result<bool, coilbox_ta::Error> {
+    if install.game() == Game::Kingdoms {
+        return install.has_colours();
+    }
+    let sides = install.files("gamedata")?;
+    let sides = sides
+        .iter()
+        .any(|path| path.eq_ignore_ascii_case(SIDES_FILE));
+    Ok(sides && install.has_colours()?)
+}
+
 /// The first of the folders `games` that holds Total Annihilation.
 fn game(games: &[PathBuf]) -> Result<Install, String> {
     let holds = |install: &Install| {
-        install.game() == Game::TotalAnnihilation && install.has_colours().unwrap_or(false)
+        install.game() == Game::TotalAnnihilation && is_game(install).unwrap_or(false)
     };
     let mut found = games.iter().filter_map(|folder| Install::open(folder).ok());
     found.find(holds).ok_or_else(|| {
@@ -156,7 +189,7 @@ impl Source {
             }
         } else {
             let install = open(source)?;
-            if install.has_colours().map_err(|e| e.to_string())? {
+            if is_game(&install).map_err(|e| e.to_string())? {
                 if install.game() == Game::Kingdoms {
                     return Err("TA: Kingdoms has no sections to make tiles from. \
                                 Choose a copy of Total Annihilation."
@@ -222,11 +255,11 @@ impl Source {
             let world = known.map(|world| world.name).or(folder);
             // The game's own sets start with `ta`, so a pack cannot replace one.
             let mut id = match &self.pack {
-                Some(pack) => format!("pack-{}", slug(pack)),
+                Some(pack) => format!("pack-{}", id_part(pack)),
                 None => "ta".to_string(),
             };
             if let Some(folder) = folder {
-                id = format!("{id}-{}", slug(folder));
+                id = format!("{id}-{}", id_part(folder));
             }
             let group = groups.entry(id).or_insert_with_key(|id| Group {
                 id: id.clone(),
@@ -242,7 +275,7 @@ impl Source {
                 known,
                 sections: Vec::new(),
             });
-            let plain = slug(&inside[..inside.len() - ".sct".len()]);
+            let plain = tile_id(&inside[..inside.len() - ".sct".len()]);
             let mut tile = plain.clone();
             for number in 2.. {
                 if taken.insert((group.id.clone(), tile.clone())) {
@@ -288,6 +321,66 @@ fn slug(name: &str) -> String {
     name.chars().map(plain).collect()
 }
 
+/// `plain`, or its start and a number made from `name` where it is too long.
+fn shortened(plain: String, name: &str) -> String {
+    if plain.len() <= LONGEST_ID {
+        return plain;
+    }
+    let number = hash(name);
+    format!("{}-{number}", &plain[..LONGEST_ID - number.len() - 1])
+}
+
+/// The id of the tile from the section at `path` in its world.
+fn tile_id(path: &str) -> String {
+    let id = shortened(slug(path), path);
+    let port = RESERVED_PORTS.iter().any(|port| {
+        let digit = id.strip_prefix(port).map(str::as_bytes);
+        matches!(digit, Some([b'0'..=b'9']))
+    });
+    if port || RESERVED.contains(&id.as_str()) {
+        format!("tile-{id}")
+    } else {
+        id
+    }
+}
+
+/// The part of a set's id for the pack or the world called `name`. Two names that
+/// differ in more than letter case and spaces have different ones, or replacing the
+/// set of one would lose the other's.
+fn id_part(name: &str) -> String {
+    let plain = slug(name);
+    let same = name.to_ascii_lowercase().replace(' ', "-") == plain;
+    if same {
+        shortened(plain, name)
+    } else {
+        shortened(format!("{plain}-{}", hash(name)), name)
+    }
+}
+
+/// Eight characters that stand for `name`, which are the same each time coilbox runs.
+fn hash(name: &str) -> String {
+    // FNV-1a.
+    let number = name.bytes().fold(0x811c_9dc5_u32, |number, byte| {
+        (number ^ u32::from(byte)).wrapping_mul(0x0100_0193)
+    });
+    format!("{number:08x}")
+}
+
+/// Deletes what a run that was stopped left in `sets`, unless one is going on.
+pub fn clear_unfinished(sets: &Path) {
+    let making = sets.join(MAKING_FOLDER);
+    let guard = match MAKING.try_lock() {
+        Ok(guard) => guard,
+        Err(TryLockError::Poisoned(guard)) => guard.into_inner(),
+        Err(TryLockError::WouldBlock) => return,
+    };
+    if making.exists() {
+        // What cannot be deleted is tried again the next time.
+        let _ = fs::remove_dir_all(making);
+    }
+    drop(guard);
+}
+
 /// Makes a tile set in `sets` for each world in `source`, which is a game folder, a
 /// folder of sections or an archive of them. A pack takes its colours from the first
 /// of the folders `games` that has the game.
@@ -307,9 +400,7 @@ pub fn make(
     replace: bool,
     progress: &(dyn Fn(Progress) + Sync),
 ) -> Result<Made, String> {
-    // The folder the sets are made in is cleared each time.
-    static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
-    let _guard = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let _guard = MAKING.lock().unwrap_or_else(PoisonError::into_inner);
 
     let source = Source::open(source, games)?;
     let groups = source.groups();
@@ -367,10 +458,12 @@ fn make_in(
         Ok(())
     };
     let next = AtomicUsize::new(0);
+    // Of all the worlds, because a pack can have any number of them.
+    let pixels = AtomicU64::new(0);
     let work = || {
         let mut out = Vec::new();
         while let Some(group) = groups.get(next.fetch_add(1, Ordering::Relaxed)) {
-            match make_set(source, group, &making.join(&group.id), &step) {
+            match make_set(source, group, &making.join(&group.id), &pixels, &step) {
                 Ok(left_out) => out.extend(left_out),
                 Err(error) => {
                     let mut failed = failed.lock().unwrap_or_else(PoisonError::into_inner);
@@ -424,11 +517,13 @@ impl Group {
 }
 
 /// Makes the set of one world in `folder`, and answers the sections it left out.
-/// `step` is told how many of its steps are done.
+/// `pixels` counts those of every section of the run, and `step` is told how many of
+/// its steps are done.
 fn make_set(
     source: &Source,
     group: &Group,
     folder: &Path,
+    pixels: &AtomicU64,
     step: &dyn Fn(usize) -> Result<(), String>,
 ) -> Result<Vec<LeftOut>, String> {
     let files = source.files();
@@ -438,14 +533,14 @@ fn make_set(
     let mut seen = Seen::default();
     let mut left_out = Vec::new();
     let mut looks = Vec::new();
-    let mut pixels = 0;
     for (path, id) in &group.sections {
         let look = load(files, path, level).and_then(|(map, base)| {
             // What a world's tiles show is held until all are looked at. A small file
             // can claim to be huge, so this says how much of that there can be.
-            pixels += (map.width * map.height) as u64 * 256;
-            if pixels > TOO_MANY_PIXELS {
-                return Err("there are too many sections in this world.".to_string());
+            let own = (map.width * map.height) as u64 * 256;
+            if pixels.fetch_add(own, Ordering::Relaxed) + own > TOO_MANY_PIXELS {
+                pixels.fetch_sub(own, Ordering::Relaxed);
+                return Err("there are too many sections to make at once.".to_string());
             }
             if level == 0 {
                 return Ok(None);
@@ -490,7 +585,7 @@ fn make_set(
         set.rest.insert("settings".to_string(), settings);
     }
     for (path, id, look) in looks {
-        let (map, base) = load(files, path, level)?;
+        let (map, base) = load(files, path, level).map_err(|e| format!("{path}: {e}"))?;
         let mut ground = CorrectedGround::tile(&map, base, &reader, GroundOptions::default())
             .map_err(|e| format!("{path}: {e}"))?;
         let base = sea.limit_depth(u16::from(base) * 257);
@@ -512,6 +607,12 @@ fn load(files: Files, path: &str, level: u8) -> Result<(Map, u8), String> {
     if size.iter().any(|side| !side.is_multiple_of(GRID as usize)) {
         return Err(format!(
             "it is {} by {} pixels, and each side has to be a multiple of {GRID}.",
+            size[0], size[1]
+        ));
+    }
+    if size.iter().any(|&side| side > LONGEST_SIDE) {
+        return Err(format!(
+            "it is {} by {} pixels, which is too large. A side can have {LONGEST_SIDE}.",
             size[0], size[1]
         ));
     }
