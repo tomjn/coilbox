@@ -2315,6 +2315,7 @@ export function useUnitsyncMinimap(
         forceRendering: res.forceRendering,
         skyColor: res.skyColor,
         fogColor: res.fogColor,
+        fogStart: res.fogStart,
         cloudColor: res.cloudColor,
         cloudDensity: res.cloudDensity,
         sunDir: res.sunDir,
