@@ -865,6 +865,40 @@ export const mcImportTaMap = defineCommand<
   TaImported
 >("coilbox-mapconv", "mc_import_ta_map");
 
+/** A tile set, by the id it is installed under. */
+export interface TileSetName {
+  id: string;
+  name: string;
+}
+
+export interface TaTileSetsMade {
+  /** The sets that are installed already. Where there are any and `replace` is off,
+   *  nothing was made. */
+  exists: TileSetName[];
+  sets: TileSetName[];
+  /** The sections that could not be made into tiles. For a pack, also its archives
+   *  that could not be read. */
+  leftOut: { path: string; reason: string }[];
+}
+
+/**
+ * Make a terrain tile set for each world of the sections in Total Annihilation, or
+ * in a pack of them, and install the sets for every project.
+ */
+export const mcMakeTaTileSets = defineCommand<
+  {
+    /** The game's folder, a folder of `.sct` files or of archives of them, or one
+     *  such archive. */
+    source: string;
+    /** Folders to look for the game in, whose colours a pack needs. */
+    games: string[];
+    replace: boolean;
+    /** `done` is from 0 to 1. */
+    onProgress: Channel<{ done: number }>;
+  },
+  TaTileSetsMade
+>("coilbox-mapconv", "mc_make_ta_tile_sets");
+
 /** The trees, rocks and other scenery of a Total Annihilation map. */
 export interface TaScenery {
   /** The features of one TA `category`, the most common first. */

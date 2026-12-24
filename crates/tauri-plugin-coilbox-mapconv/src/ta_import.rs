@@ -26,14 +26,14 @@ use crate::ta_marks::{self, Mark, SeaMarks};
 use crate::ta_models;
 use crate::ta_overlap;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
-use crate::ta_shore::{self, Colours, Shore, SQUARE};
+use crate::ta_shore::{self, Colours, Seen, Shore, SQUARE};
 use crate::ta_sky;
-use crate::ta_water::{self, Sea, Water};
+use crate::ta_water::{self, Edges, Sea, Water};
 
 /// Pixels of ground picture in a map size unit.
 const UNIT_PIXELS: f64 = 512.0;
 /// Rows of the picture made at a time.
-const BAND: u32 = 512;
+pub(crate) const BAND: u32 = 512;
 /// Pixels of the longer side of TA's minimap.
 const MINIMAP_SIDE: usize = 252;
 /// Pixels of a ground tile.
@@ -852,68 +852,123 @@ fn write_bar_lava(folder: &Path) -> Result<(), String> {
     )
 }
 
-/// Shows `sea` the art under water, a pixel in every 7 each way. Then raises the
-/// land that [`Shore`] finds under it, and the floor where it is steep or deep.
-/// TA's tiles are 32 across, so a step that divides them would see the same few
-/// pixels of each. Returns whether the art is mostly space.
-fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<bool, String> {
-    const STEP: usize = 7;
-    let (width, height) = ground.size();
-    let across = width / SQUARE;
-    let mut art = Vec::with_capacity(across * height / SQUARE);
-    let mut seen = Vec::new();
-    let mut band = Vec::new();
-    for top in (0..height).step_by(BAND as usize) {
-        let end = height.min(top + BAND as usize);
-        band.resize((end - top) * width * 3, 0);
-        ground
-            .even_rows(top..end, &mut band)
-            .map_err(|e| e.to_string())?;
-        let (pixels, _) = band.as_chunks::<3>();
-        for rows in pixels.chunks_exact(width * SQUARE) {
-            art.extend((0..across).map(|square| {
-                let mut sum = [0; 3];
-                for row in rows.chunks_exact(width) {
-                    for pixel in &row[square * SQUARE..][..SQUARE] {
-                        for (sum, &value) in sum.iter_mut().zip(pixel) {
-                            *sum += usize::from(value);
+/// What the art of some ground shows, before any of it is raised.
+pub(crate) struct Look {
+    columns: usize,
+    heights: Vec<u16>,
+    /// The average colour of each square of [`SQUARE`] pixels.
+    art: Vec<[u8; 3]>,
+    /// A pixel in every 7 each way, with the ground's height there and its square.
+    /// TA's tiles are 32 across, so a step that divides them would see the same few
+    /// pixels of each.
+    seen: Vec<([u8; 3], f32, u32)>,
+}
+
+impl Look {
+    pub fn at(ground: &mut CorrectedGround) -> Result<Self, String> {
+        const STEP: usize = 7;
+        let (width, height) = ground.size();
+        let across = width / SQUARE;
+        let mut art = Vec::with_capacity(across * height / SQUARE);
+        let mut seen = Vec::new();
+        let mut band = Vec::new();
+        for top in (0..height).step_by(BAND as usize) {
+            let end = height.min(top + BAND as usize);
+            band.resize((end - top) * width * 3, 0);
+            ground
+                .even_rows(top..end, &mut band)
+                .map_err(|e| e.to_string())?;
+            let (pixels, _) = band.as_chunks::<3>();
+            for rows in pixels.chunks_exact(width * SQUARE) {
+                art.extend((0..across).map(|square| {
+                    let mut sum = [0; 3];
+                    for row in rows.chunks_exact(width) {
+                        for pixel in &row[square * SQUARE..][..SQUARE] {
+                            for (sum, &value) in sum.iter_mut().zip(pixel) {
+                                *sum += usize::from(value);
+                            }
                         }
                     }
-                }
-                sum.map(|sum| (sum / (SQUARE * SQUARE)) as u8)
-            }));
+                    sum.map(|sum| (sum / (SQUARE * SQUARE)) as u8)
+                }));
+            }
+            for z in (top..end).filter(|z| z % STEP == 0) {
+                let row = &pixels[(z - top) * width..][..width];
+                let row = row.iter().enumerate().step_by(STEP);
+                seen.extend(row.map(|(x, &pixel)| {
+                    let square = z / SQUARE * across + x / SQUARE;
+                    (pixel, ground.height_at(x as f32, z as f32), square as u32)
+                }));
+            }
         }
-        for z in (top..end).filter(|z| z % STEP == 0) {
-            let row = &pixels[(z - top) * width..][..width];
-            let row = row.iter().enumerate().step_by(STEP);
-            seen.extend(row.map(|(x, &pixel)| (x, z, pixel)));
+        Ok(Self {
+            columns: ground.samples().0,
+            heights: ground.heights().to_vec(),
+            art,
+            seen,
+        })
+    }
+
+    pub fn shore(&self, level: u32) -> Shore<'_> {
+        Shore {
+            level: level as f32,
+            columns: self.columns,
+            heights: self.heights.clone(),
+            art: &self.art,
         }
     }
-    let shore = Shore {
-        level: level as f32,
-        columns: ground.samples().0,
-        heights: ground.heights().to_vec(),
-        art: &art,
-    };
-    let colours = shore.colours();
-    let land = shore.land(colours.as_ref());
-    let dark = seen
-        .iter()
-        .filter(|(_, _, pixel)| pixel.iter().all(|&part| part < SPACE_BELOW));
-    let space = dark.count() * 2 > seen.len();
-    for (x, z, pixel) in seen {
-        if !land[z / SQUARE * across + x / SQUARE] {
-            sea.count(ground.height_at(x as f32, z as f32), pixel);
+
+    /// Shows `sea` the art under water that is not land by `colours`.
+    pub fn count(&self, level: u32, colours: Option<&Colours>, sea: &mut Sea) {
+        let land = self.shore(level).land(colours);
+        for &(pixel, height, square) in &self.seen {
+            if !land[square as usize] {
+                sea.count(height, pixel);
+            }
         }
     }
+
+    fn mostly_space(&self) -> bool {
+        let dark = self
+            .seen
+            .iter()
+            .filter(|(pixel, ..)| pixel.iter().all(|&part| part < SPACE_BELOW));
+        dark.count() * 2 > self.seen.len()
+    }
+}
+
+/// Shows `sea` the art under water, and then raises the shore and the floor. Returns
+/// whether the art is mostly space.
+fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<bool, String> {
+    let look = Look::at(ground)?;
+    let mut seen = Seen::default();
+    look.shore(level).count(&mut seen);
+    let colours = seen.colours();
+    look.count(level, colours.as_ref(), sea);
     sea.settle();
-    let mut raised = shore.raise(&land, sea);
-    sea.level_floor(ground.samples().0, &mut raised);
+    raise_shore(ground, sea, level, &look, colours.as_ref(), Edges::Free)?;
+    Ok(look.mostly_space())
+}
+
+/// Raises the land that [`Shore`] finds under water in `look`, which is of this
+/// ground, and the floor where it is steep or deep. `sea` has to be settled.
+pub(crate) fn raise_shore(
+    ground: &mut CorrectedGround,
+    sea: &Sea,
+    level: u32,
+    look: &Look,
+    colours: Option<&Colours>,
+    edges: Edges,
+) -> Result<(), String> {
+    let shore = look.shore(level);
+    let land = shore.land(colours);
+    let mut raised = shore.raise(&land, sea, edges);
+    sea.level_floor(look.columns, &mut raised, edges);
     ground.lift(raised);
     if sea.painted_for().is_some() {
-        mend_shore(ground, sea, level, colours.as_ref())?;
+        mend_shore(ground, sea, level, colours, edges)?;
     }
-    Ok(space)
+    Ok(())
 }
 
 /// Raises the cells at the shore that the engine would still draw in the wrong
@@ -923,8 +978,10 @@ fn mend_shore(
     sea: &Sea,
     level: u32,
     colours: Option<&Colours>,
+    edges: Edges,
 ) -> Result<(), String> {
     let (width, height) = ground.size();
+    let samples = ground.heights().len();
     let columns = ground.samples().0;
     let every = || (0..height).step_by(BAND as usize);
     let mut tops: Vec<usize> = every().collect();
@@ -943,7 +1000,8 @@ fn mend_shore(
             let at = |x: usize, z: usize| ground.height_at(x as f32, z as f32);
             let found =
                 ta_shore::wrong_corners(pixels, top, columns, level as f32, colours, sea, at);
-            wrong.extend(found);
+            let free = |&(sample, _): &(usize, u16)| !edges.hold(columns, samples, sample);
+            wrong.extend(found.into_iter().filter(free));
         }
         if wrong.is_empty() {
             break;
@@ -952,7 +1010,7 @@ fn mend_shore(
         for &(sample, to) in &wrong {
             heights[sample] = heights[sample].max(to);
         }
-        sea.level_floor(columns, &mut heights);
+        sea.level_floor(columns, &mut heights, edges);
         let moved = |&top: &usize| {
             let first = top / SPACING * columns;
             let last = (height.min(top + BAND as usize) / SPACING + 1) * columns;

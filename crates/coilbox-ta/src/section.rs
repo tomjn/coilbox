@@ -1,5 +1,5 @@
 use crate::bytes::{block, words};
-use crate::{Error, Tiles};
+use crate::{Error, Feature, Ground, Map, Tiles};
 
 /// A `.sct` tile section: a small piece of map that TA's map editor pastes in.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,5 +47,20 @@ impl Section {
                 .map(|cell| cell[0])
                 .collect(),
         })
+    }
+
+    /// The section as a map with nothing on it. A section does not say where the
+    /// sea is, so the caller does. 0 is no sea.
+    pub fn into_map(self, sea_level: u32) -> Map {
+        Map {
+            width: self.tiles.width() * 2,
+            height: self.tiles.height() * 2,
+            sea_level,
+            features: vec![Feature::None; self.heights.len()],
+            heights: self.heights,
+            feature_names: Vec::new(),
+            ground: Ground::Tiles(self.tiles),
+            minimap: None,
+        }
     }
 }
