@@ -223,10 +223,11 @@ fn picture(frame: &Frame, palette: &Palette, hole: Option<u8>) -> RgbaImage {
     })
 }
 
-/// `tiles` on one sheet, and where on it a face finds each: its very edges.
-fn sheet(tiles: &[Tile]) -> Result<(RgbaImage, Rects), String> {
+/// `tiles` on one sheet in the first of `sizes` that they fit in, which are of
+/// [`SIZES`], and where on it a face finds each: its very edges.
+fn sheet(tiles: &[Tile], sizes: &[(u32, u32)]) -> Result<(RgbaImage, Rects), String> {
     let mut problem = String::new();
-    for (scale, room) in SIZES {
+    for &(scale, room) in sizes {
         let large: Vec<Tile> = tiles
             .iter()
             .map(|Tile { name, image }| {
@@ -672,7 +673,13 @@ fn convert_at<'a>(
         return Ok(Converted::default());
     }
 
-    let (sheet, on_sheet) = sheet(&tiles)?;
+    // Shaded ones are finer than TA's pixels already.
+    let sizes = if shades.is_some() {
+        &SIZES[1..]
+    } else {
+        &SIZES
+    };
+    let (sheet, on_sheet) = sheet(&tiles, sizes)?;
     let mut rects = vec![Rects::new(); palettes.len()];
     for (name, rect) in on_sheet {
         let (number, name) = name.split_once('/').expect("each name has a number");

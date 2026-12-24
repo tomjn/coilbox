@@ -53,7 +53,7 @@ The map keeps the original trees, rocks and buildings of Total Annihilation or T
 
 Recoil uses 3D models, and most of the scenery in both games is flat pictures. Coilbox makes a model from each picture in your own copy of the game. From the angle the original camera had, the model looks the same as the picture, pixel for pixel. From the north you see sides the picture never showed. Coilbox puts the front's picture there again, turned round and at the same size.
 
-Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so coilbox converts them as they are. So are the walls, wrecks and stone units of TA: Kingdoms. All of this goes in the map, so any game shows it.
+Wrecks, heaps of wreckage and dragon's teeth are already 3D models in Total Annihilation, so coilbox converts them as they are. So are the walls, wrecks and stone units of TA: Kingdoms. Total Annihilation's own light is painted on its wrecks and teeth, so they look silver and black as they did there, whichever game plays the map. All of this goes in the map, so any game shows it.
 
 To change something:
 
