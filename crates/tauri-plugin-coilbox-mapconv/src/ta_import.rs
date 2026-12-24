@@ -49,6 +49,9 @@ const LAVA: u8 = 2;
 const UNBUILDABLE: &str = "LuaGaia/Gadgets/coilbox_ta_unbuildable.lua";
 const UNBUILDABLE_LUA: &str =
     include_str!("../../../lua/ta-unbuildable/luagaia/gadgets/coilbox_ta_unbuildable.lua");
+const BAR_LAVA_GADGET: &str = "LuaGaia/Gadgets/coilbox_ta_bar_lava.lua";
+const BAR_LAVA_GADGET_LUA: &str =
+    include_str!("../../../lua/ta-bar-lava/luagaia/gadgets/coilbox_ta_bar_lava.lua");
 /// The normal map of an imported map's water, in the project's `maps/`.
 const FLAT_WATER: &str = "flat_water.png";
 
@@ -787,11 +790,19 @@ fn write_still_water(folder: &Path) -> Result<(), String> {
         .map_err(|e| format!("could not write shaders/GLSL/BumpWaterVS.glsl: {e}"))
 }
 
+/// The engine runs the gadget because every lava map has a type map, and so the
+/// handlers written with it.
 fn write_bar_lava(folder: &Path) -> Result<(), String> {
     let config = folder.join("mapconfig");
     std::fs::create_dir_all(&config)
         .and_then(|()| std::fs::write(config.join("lava.lua"), ta_water::BAR_LAVA))
-        .map_err(|e| format!("could not write mapconfig/lava.lua: {e}"))
+        .map_err(|e| format!("could not write mapconfig/lava.lua: {e}"))?;
+    placer::write_ours(
+        folder,
+        BAR_LAVA_GADGET,
+        BAR_LAVA_GADGET_LUA,
+        &mut Placement::default(),
+    )
 }
 
 /// Shows `sea` the art under water, a pixel in every 7 each way, and raises the
@@ -1508,20 +1519,26 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_lava_map_ships_the_file_that_stops_bar_drawing_acid() {
+    fn a_lava_map_puts_away_the_lava_and_acid_of_bar() {
         let dir = temp_dir("bar_lava");
         let flat = tnt(40, |_, _| 0);
         let made = with_ota(&dir, "lava", &flat, "lavaworld=1;");
         assert!(made.typemap.is_some() && !made.void);
         assert!(made.folder.join(UNBUILDABLE).exists());
+        assert!(made.folder.join(BAR_LAVA_GADGET).exists());
         assert!(made.folder.join("LuaGaia/main.lua").exists());
         let lava = SpringLua::new(made.folder)
             .unwrap()
             .include_value("mapconfig/lava.lua")
             .unwrap();
         // BAR's gadget fails as it starts without a tide.
-        assert_eq!(lava["tideRhythm"][0].as_array().map(Vec::len), Some(3));
-        assert_eq!(lava["level"].as_f64(), Some(1.0));
+        let tide = lava["tideRhythm"][0].as_array().unwrap();
+        assert_eq!(tide.len(), 3);
+        // The level the gadget knows, and a tide that never leaves it.
+        assert!(BAR_LAVA_GADGET_LUA.contains("NONE = -99999"));
+        assert_eq!(lava["level"].as_f64(), Some(-99999.0));
+        assert_eq!(tide[0].as_f64(), Some(-99999.0));
+        assert_eq!(tide[1].as_f64(), Some(0.0));
         assert_eq!(lava["grow"].as_f64(), Some(0.0));
         assert_eq!(lava["damage"].as_f64(), Some(0.0));
 
