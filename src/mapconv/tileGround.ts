@@ -12,7 +12,7 @@
 export const TILE_GRID = 128;
 
 /** The height samples from one side of a square to the other. */
-const STEP = TILE_GRID / 8;
+export const STEP = TILE_GRID / 8;
 
 /** The owner of a square that shows the author's ground. */
 export const NO_TILE = -1;
@@ -82,17 +82,22 @@ export function sampleOwner(owners: SquareOwners, x: number, z: number) {
  * cannot know what it will be placed beside. So a sample on a join that is under water,
  * and lower than the ground on both sides of it, is raised to the lower of the two. At a
  * real shore the join is no lower than the sea floor beside it, so that stays.
+ *
+ * With `changed`, only the edges of those squares are looked at, and the rest must have
+ * been filled before. Filling the same edge twice changes nothing.
  */
 export function fillTrenches(
   owners: SquareOwners,
   heights: Float32Array | Float64Array,
+  changed?: readonly number[],
 ): void {
   const { across, down, squares } = owners;
   const columns = across * STEP + 1;
 
-  const filled = (x: number, z: number): number => {
+  const fill = (x: number, z: number) => {
     const at = z * columns + x;
     const height = heights[at];
+    if (height >= 0) return;
     const [west, east] = touching(x, across);
     const [north, south] = touching(z, down);
     const nw = squares[north * across + west];
@@ -100,24 +105,36 @@ export function fillTrenches(
     const sw = squares[south * across + west];
     const se = squares[south * across + east];
     let raised = height;
-    const between = (a: number, b: number) => {
-      const low = Math.min(a, b);
-      if (height < 0 && height < low) raised = Math.max(raised, low);
-    };
-    if (nw !== ne || sw !== se) between(heights[at - 1], heights[at + 1]);
+    if (nw !== ne || sw !== se)
+      raised = Math.max(raised, Math.min(heights[at - 1], heights[at + 1]));
     if (nw !== sw || ne !== se)
-      between(heights[at - columns], heights[at + columns]);
-    return raised;
+      raised = Math.max(
+        raised,
+        Math.min(heights[at - columns], heights[at + columns]),
+      );
+    heights[at] = raised;
   };
 
-  // The corners of squares come last, because the samples beside them are on joins too.
-  for (const corners of [false, true]) {
-    for (let z = 0; z <= down * STEP; z++) {
-      const onLine = z % STEP === 0;
-      for (let x = 0; x < columns; x += onLine ? 1 : STEP) {
-        if ((onLine && x % STEP === 0) !== corners) continue;
-        heights[z * columns + x] = filled(x, z);
-      }
+  const count = changed?.length ?? squares.length;
+  const corner = (n: number) => {
+    const square = changed ? changed[n] : n;
+    return [(square % across) * STEP, Math.floor(square / across) * STEP];
+  };
+  for (let n = 0; n < count; n++) {
+    const [x, z] = corner(n);
+    for (let along = 1; along < STEP; along++) {
+      fill(x + along, z);
+      fill(x + along, z + STEP);
+      fill(x, z + along);
+      fill(x + STEP, z + along);
     }
+  }
+  // The corners of squares come last, because the samples beside them are on joins too.
+  for (let n = 0; n < count; n++) {
+    const [x, z] = corner(n);
+    fill(x, z);
+    fill(x + STEP, z);
+    fill(x, z + STEP);
+    fill(x + STEP, z + STEP);
   }
 }

@@ -99,7 +99,11 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
   const ventMarks = one ? one.marks : marksOf(doc, tool.newMark);
   const chooseMark = (name: string | null) => {
     tool.setNewMark(name);
-    if (one) setFeatures(withMarks(features, selected[0], marksOf(doc, name)));
+    if (!one) return;
+    // The author's own from now on, not its tile's.
+    const { tile: _, ...own } = one;
+    const next = features.with(selected[0], own);
+    setFeatures(withMarks(next, selected[0], marksOf(doc, name)));
   };
 
   return (

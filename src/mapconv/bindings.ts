@@ -7,7 +7,7 @@ import type {
   UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
-import type { PlacedTile } from "./mapDoc";
+import type { MapFeature, PlacedTile } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
 
 /**
@@ -905,6 +905,107 @@ export const mcMakeTaTileSets = defineCommand<
   },
   TaTileSetsMade
 >("coilbox-mapconv", "mc_make_ta_tile_sets");
+
+/** A terrain tile, as a set's `tileset.json` has it. Lengths are in elmos. */
+export interface TileInfo {
+  id: string;
+  name: string;
+  world: string;
+  sizeX: number;
+  sizeZ: number;
+  /** How far the tile's base is above the water. */
+  baseHeight: number;
+  /** What 0 and 65535 in the heights stand for, from the base. */
+  lowest: number;
+  highest: number;
+  /** With places from the tile's north west corner. */
+  features: MapFeature[];
+  /** Where the tile came from. */
+  source: string;
+  licence: string;
+}
+
+export interface TileSet {
+  id: string;
+  name: string;
+  /** The pictures of features' marks by name, each a path in the set. */
+  markPictures?: Record<string, string>;
+  tiles: TileInfo[];
+}
+
+/** A tile set installed for every project, or why it cannot be read. */
+export type InstalledSet =
+  | { id: string; set: TileSet; error?: undefined }
+  | { id: string; set?: undefined; error: string };
+
+export const mcListTileSets = defineCommand<
+  undefined,
+  { sets: InstalledSet[] }
+>("coilbox-mapconv", "mc_list_tile_sets");
+
+/** Install a zip or a folder. `installed` is false when a set of that id is there
+ *  already and `replace` is off. */
+export const mcInstallTileSet = defineCommand<
+  { source: string; replace: boolean },
+  { id: string; installed: boolean }
+>("coilbox-mapconv", "mc_install_tile_set");
+
+/** Remove an installed set. A project keeps its own copies. */
+export const mcRemoveTileSet = defineCommand<{ id: string }, object>(
+  "coilbox-mapconv",
+  "mc_remove_tile_set",
+);
+
+/** A project's copy of a set: the tiles that can be used, and the others by id. */
+export type ProjectSet =
+  | {
+      id: string;
+      set: TileSet;
+      damaged: Record<string, { why: string; size: [number, number] | null }>;
+      error?: undefined;
+    }
+  | { id: string; set?: undefined; error: string };
+
+export const mcProjectTiles = defineCommand<
+  { folder: string },
+  { sets: ProjectSet[] }
+>("coilbox-mapconv", "mc_project_tiles");
+
+/** Copy a tile of an installed set into a project that does not have it, and answer
+ *  it as the project has it. Its id is new when the project has another of that id. */
+export const mcCopyTile = defineCommand<
+  { set: string; tile: string; folder: string },
+  { set: string; tile: TileInfo; markPictures: Record<string, string> }
+>("coilbox-mapconv", "mc_copy_tile");
+
+/** A small picture and the heights of a tile, as files in the thumbnail cache. `folder`
+ *  is the project whose copy is meant, or undefined for the installed set. */
+export const mcTileView = defineCommand<
+  {
+    folder?: string;
+    set: string;
+    tile: string;
+    /** How many elmos a pixel stands for, a power of 2. */
+    step: number;
+  },
+  { picture: string; heights: string; columns: number; rows: number }
+>("coilbox-mapconv", "mc_tile_view");
+
+/** Write the heights of a map with its tiles to `coilbox-tiles-height.png`, for what
+ *  reads them from a file. The heightmap and the range are the author's own. */
+export const mcWriteTileHeights = defineCommand<
+  {
+    tiles: { folder: string; tiles: PlacedTile[] };
+    heightmap: string;
+    /** The map's sides in elmos. */
+    width: number;
+    height: number;
+    minHeight: number;
+    maxHeight: number;
+    noclamp: boolean;
+  },
+  { path: string; minHeight: number; maxHeight: number }
+>("coilbox-mapconv", "mc_write_tile_heights");
 
 /** The trees, rocks and other scenery of a Total Annihilation map. */
 export interface TaScenery {

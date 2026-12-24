@@ -64,6 +64,8 @@ export interface MapFeature extends MapPoint {
   /** For a geothermal vent, the pictures drawn on the ground there, in place of
    *  the document's `ventMark`. */
   marks?: Mark[];
+  /** The id of the terrain tile it came with, until the author edits it. */
+  tile?: string;
 }
 
 /** A terrain tile placed on the map. `x` and `z` are its north west corner, each a
@@ -77,6 +79,8 @@ export interface PlacedTile extends MapPoint {
   tile: string;
   /** How far above the water the tile's base stands, in elmos. */
   height: number;
+  /** Put down by Fill and not changed since, so the next Fill replaces it. */
+  fill?: boolean;
 }
 
 export interface MapDoc {
@@ -321,6 +325,7 @@ function feature(v: unknown, path: string): MapFeature {
     name: text(raw.name, `${path}.name`),
     rot: number(raw.rot, `${path}.rot`),
     ...marks(raw, path),
+    ...(raw.tile === undefined ? {} : { tile: text(raw.tile, `${path}.tile`) }),
   };
 }
 
