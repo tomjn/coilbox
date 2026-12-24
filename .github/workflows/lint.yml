@@ -245,10 +245,12 @@ jobs:
   # Rust test would otherwise pass forever. The setup steps match rust-lint's,
   # and the comments there explain them.
   #
-  # The map converter's tests are most of the test time and need neither the app
-  # crate nor the sidecars, so they have a runner of their own. `rest` is the
-  # whole workspace without that crate, so a new crate is always tested.
+  # Two runners share the crates. `libraries` has every crate named coilbox-*
+  # and the map converter, whose tests take longest, and builds neither the app
+  # crate nor the sidecars. `app` is the whole workspace without those, so a new
+  # crate is always tested by one of them.
   rust-test:
+    name: rust-test (${{ matrix.part }})
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-22.04
@@ -257,10 +259,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - part: mapconv
-            crates: -p tauri-plugin-coilbox-mapconv
-          - part: rest
-            crates: --workspace --exclude tauri-plugin-coilbox-mapconv
+          - part: libraries
+            crates: -p 'coilbox-*' -p tauri-plugin-coilbox-mapconv
+          - part: app
+            crates: --workspace --exclude 'coilbox-*' --exclude tauri-plugin-coilbox-mapconv
     # A panic names its file and line without debug info, and nobody attaches a
     # debugger here. Leaving it out makes the build and the cache smaller.
     env:
@@ -281,13 +283,13 @@ jobs:
         with:
           tool: cargo-nextest
       - name: Placeholder mapconv resource dir
-        if: matrix.part == 'rest'
+        if: matrix.part == 'app'
         run: mkdir -p src-tauri/mapconv
       - name: Placeholder pr-downloader resource dir
-        if: matrix.part == 'rest'
+        if: matrix.part == 'app'
         run: mkdir -p src-tauri/prdownloader
       - name: Build unitsync worker and relay agent sidecars
-        if: matrix.part == 'rest'
+        if: matrix.part == 'app'
         run: bash scripts/build-sidecars.sh --profile dev coilbox-unitsync-worker coilbox-relay-agent
       # nextest runs every test binary at once, where `cargo test` runs them
       # one after another. It does not run doctests, and CI skips them on
