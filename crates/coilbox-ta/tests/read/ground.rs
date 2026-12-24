@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 use std::io::Cursor;
 
-use coilbox_ta::{CorrectedGround, Error, GroundOptions, Map};
+use coilbox_ta::{CorrectedGround, Error, GroundOptions, Map, Smoothing};
 
 use crate::build::words;
 
@@ -60,6 +60,12 @@ fn map(
 }
 
 const AS_PAINTED: GroundOptions = GroundOptions { smoothing: None };
+
+fn smoothed() -> GroundOptions {
+    GroundOptions {
+        smoothing: Some(Smoothing::default()),
+    }
+}
 
 /// The whole picture, as one grey level for each pixel.
 fn picture(map: &Map, options: GroundOptions) -> Vec<u8> {
@@ -144,11 +150,15 @@ fn art_moves_with_ground_that_is_lifted() {
 }
 
 #[test]
-fn half_a_pixel_blends_two_rows() {
+fn half_a_pixel_takes_one_row_and_blends_none() {
     let map = map([8, 8], 0, |_, _| 41, |_, z| (z % 2) as u8);
-    let out = picture(&map, AS_PAINTED);
-    // Halfway between 10 and 200.
-    assert!(out[21 * 128..].iter().all(|&value| value == 105));
+    let out = picture(&map, GroundOptions::default());
+    for (z, row) in out.as_chunks::<128>().0.iter().enumerate().skip(22) {
+        let first = row[0];
+        assert!(GREYS[..2].contains(&first), "{z}: {first}");
+        assert!(row.iter().all(|&value| value == first), "{z}");
+        assert_ne!(first, out[(z - 1) * 128], "{z}");
+    }
 }
 
 #[test]
@@ -240,19 +250,34 @@ fn the_strip_keeps_the_art_it_has_and_fills_the_rest_from_its_like() {
 fn smoothing_keeps_a_hard_line() {
     let paint = |x, z| u8::from(x + z / 3 > 40);
     let map = map([8, 8], 0, |_, _| 0, paint);
-    let out = picture(&map, GroundOptions::default());
+    let out = picture(&map, smoothed());
     assert_eq!(out, picture(&map, AS_PAINTED));
 }
 
 #[test]
 fn smoothing_undoes_a_checkerboard_across_tiles() {
     let map = map([8, 8], 0, |_, _| 0, |x, z| 2 + ((x + z) % 2) as u8);
-    let out = picture(&map, GroundOptions::default());
+    let out = picture(&map, smoothed());
     // Away from the picture's edges, where the window is whole.
     let values: BTreeSet<u8> = (2..126)
         .flat_map(|z| out[z * 128 + 2..z * 128 + 126].iter().copied())
         .collect();
     assert_eq!(values, BTreeSet::from([110]));
+}
+
+#[test]
+fn the_speckle_of_the_art_is_kept_and_can_be_seen_through() {
+    let map = map([8, 8], 0, |_, _| 0, |x, z| 2 + ((x + z) % 2) as u8);
+    let out = picture(&map, GroundOptions::default());
+    for z in 0..128 {
+        for x in 0..128 {
+            assert_eq!(out[z * 128 + x], GREYS[2 + (x + z) % 2], "{x}, {z}");
+        }
+    }
+    let mut ground = CorrectedGround::new(&map, &palette, GroundOptions::default()).unwrap();
+    let mut even = vec![0; 128 * 128 * 3];
+    ground.even_rows(0..128, &mut even).unwrap();
+    assert_eq!(even[(64 * 128 + 64) * 3], 110);
 }
 
 #[test]
