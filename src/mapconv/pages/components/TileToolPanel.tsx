@@ -42,6 +42,9 @@ const COLUMNS = 3;
  *  mounted. The largest Total Annihilation set has 183 tiles. */
 const ROW_HEIGHT = 136;
 const OVERSCAN = 1;
+/** The most the list is high, as its class has it. Taken as its height until it has been
+ *  measured, or every tile of a set would be mounted and drawn first. */
+const LIST_HEIGHT = 328;
 
 /** The Tiles tool's panel (issue #6445): the tray of tiles, and what can be done with
  *  the ones that are selected on the map. */
@@ -475,7 +478,7 @@ function TileGrid({
   const { folder } = useTileTool();
   const box = useRef<HTMLDivElement>(null);
   const [scroll, setScroll] = useState(0);
-  const [height, setHeight] = useState(0);
+  const [height, setHeight] = useState(LIST_HEIGHT);
   useEffect(() => {
     if (!box.current) return;
     const watch = new ResizeObserver(([entry]) =>
@@ -495,7 +498,7 @@ function TileGrid({
   return (
     <div
       ref={box}
-      className="max-h-[26rem] overflow-y-auto rounded-md border border-border"
+      className="max-h-[20.5rem] overflow-y-auto rounded-md border border-border"
       onScroll={(e) => setScroll(e.currentTarget.scrollTop)}
     >
       <ul

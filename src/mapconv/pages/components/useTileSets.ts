@@ -52,7 +52,9 @@ export function useTileSets(wanted: boolean): {
       setDone(0);
       setRunning(true);
       const onProgress = new Channel<{ done: number }>();
-      onProgress.onmessage = (progress) => setDone(progress.done);
+      // By whole percent, because each step of it draws the page again.
+      onProgress.onmessage = (progress) =>
+        setDone(Math.floor(progress.done * 100) / 100);
       try {
         const answer = await mcMakeTaTileSets({ ...from, onProgress });
         if (answer.sets.length > 0) await refresh();

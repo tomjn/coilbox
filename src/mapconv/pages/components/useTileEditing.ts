@@ -232,7 +232,10 @@ export function useTileEditing(opts: TileEditing): void {
         removeBox();
         const here = { x: event.clientX, y: event.clientY };
         const inside = boxSelect(screenPoints(), at, here);
-        now.onSelect(inside.map((i) => now.tiles[i].id));
+        const tiles = inside.map((i) => now.tiles[i]);
+        // The ground that Fill put down is taken only where there is nothing else.
+        const own = tiles.filter((one) => !one.fill);
+        now.onSelect((own.length > 0 ? own : tiles).map((one) => one.id));
         return;
       }
       if (now.placing) {

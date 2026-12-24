@@ -1,3 +1,6 @@
+/** A height to a tenth. Terrain tiles can end the range on any fraction. */
+const short = (height: number) => Math.round(height * 10) / 10;
+
 /**
  * The note at the bottom left of the 3D preview (issue #6071). With the pointer
  * over the ground it reads out the position, height and slope there, and
@@ -96,7 +99,7 @@ export function GroundReadout({
         </Trans>
       ) : (
         <Trans>
-          height {minHeight} → {maxHeight}
+          height {short(minHeight)} → {short(maxHeight)}
         </Trans>
       )}
     </p>

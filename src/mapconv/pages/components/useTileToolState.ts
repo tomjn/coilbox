@@ -280,7 +280,6 @@ export function useTileToolState({
           view,
         };
       });
-      layer.slide(to);
       draw();
     },
     onMove: (by, ids) =>

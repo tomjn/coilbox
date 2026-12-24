@@ -194,6 +194,15 @@ describe("with none chosen", () => {
     expect(document.querySelector("[data-tile-box]")).toBeNull();
   });
 
+  it("leaves the ground that Fill put down out of a box with other tiles", () => {
+    const ground = { ...tile("g", 0, 0), fill: true };
+    const { drag } = mount({ tiles: [ground, ...tiles] });
+    drag([60, 60], [600, 600], { shiftKey: true });
+    expect(calls.onSelect).toHaveBeenLastCalledWith(["a", "c"]);
+    drag([60, 60], [200, 200], { shiftKey: true });
+    expect(calls.onSelect).toHaveBeenLastCalledWith(["g"]);
+  });
+
   it("draws a box from a tile with Shift", () => {
     const { drag } = mount();
     drag([200, 200], [900, 500], { shiftKey: true });

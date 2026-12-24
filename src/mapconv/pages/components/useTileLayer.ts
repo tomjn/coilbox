@@ -45,9 +45,6 @@ export interface OutlinedTile extends MapPoint {
 export interface TileLayer {
   /** Draw these over the ground, and no others. */
   loose: (tiles: LooseTile[]) => void;
-  /** Slide the outlines of the selection by this many elmos, or put them back with
-   *  null. */
-  slide: (by: MapPoint | null) => void;
 }
 
 /** The corners of the line round a tile, on its own ground, two for each piece. */
@@ -73,6 +70,31 @@ function outline(
   ]);
 }
 
+/** Lines over everything else in the scene. */
+function lineOver(handle: MapScene3D, positions: number[], color: number) {
+  const geometry = new LineSegmentsGeometry();
+  geometry.setPositions(positions);
+  const material = new LineMaterial({
+    color,
+    linewidth: OUTLINE_WIDTH,
+    depthTest: false,
+    transparent: true,
+  });
+  const viewport = new THREE.Vector2();
+  handle.renderer.getSize(viewport);
+  material.resolution.copy(viewport);
+  const line = new LineSegments2(geometry, material);
+  // Over the loose tiles.
+  line.renderOrder = 7;
+  line.frustumCulled = false;
+  const free = () => {
+    line.removeFromParent();
+    geometry.dispose();
+    material.dispose();
+  };
+  return { line, free };
+}
+
 export function useTileLayer({
   handle,
   worldWidth,
@@ -84,7 +106,6 @@ export function useTileLayer({
   worldHeight: number;
   outlined: OutlinedTile[];
 }): TileLayer {
-  const selection = useRef<THREE.Group | null>(null);
   const drawn = useRef<((tiles: LooseTile[]) => void) | null>(null);
 
   useEffect(() => {
@@ -105,10 +126,17 @@ export function useTileLayer({
         transparent: true,
       });
       const mesh = new THREE.Mesh(geometry, material);
-      mesh.renderOrder = 5;
       root.add(mesh);
+      const lines = outline(
+        { x: 0, z: 0, size, view, height: 0 },
+        handle.scale,
+        { x: 0, z: 0 },
+      );
+      const round = lineOver(handle, lines, SELECTED);
+      mesh.add(round.line);
       const free = () => {
         mesh.removeFromParent();
+        round.free();
         geometry.dispose();
         texture.dispose();
         material.dispose();
@@ -157,67 +185,26 @@ export function useTileLayer({
 
   useEffect(() => {
     if (!handle || worldWidth <= 0 || outlined.length === 0) return;
-    const groups = [false, true].map((fault) => {
+    const { scale } = handle;
+    const drawn = [false, true].flatMap((fault) => {
       const tiles = outlined.filter((tile) => !!tile.fault === fault);
-      const group = new THREE.Group();
-      group.name = fault ? "map-tile-faults" : "map-tile-selection";
-      if (tiles.length === 0) return { group, free: () => {} };
-      const { scale } = handle;
-      const lines = tiles.flatMap((tile) =>
+      if (tiles.length === 0) return [];
+      const positions = tiles.flatMap((tile) =>
         outline(
           tile,
           scale,
           worldToScene(tile, worldWidth, worldHeight, scale),
         ),
       );
-      const geometry = new LineSegmentsGeometry();
-      geometry.setPositions(lines);
-      const material = new LineMaterial({
-        color: fault ? FAULT : SELECTED,
-        linewidth: OUTLINE_WIDTH,
-        depthTest: false,
-        transparent: true,
-      });
-      const viewport = new THREE.Vector2();
-      handle.renderer.getSize(viewport);
-      material.resolution.copy(viewport);
-      const line = new LineSegments2(geometry, material);
-      // Over the loose tiles.
-      line.renderOrder = 7;
-      line.frustumCulled = false;
-      group.add(line);
-      const free = () => {
-        geometry.dispose();
-        material.dispose();
-      };
-      return { group, free };
+      return lineOver(handle, positions, fault ? FAULT : SELECTED);
     });
-    for (const { group } of groups) handle.scene.add(group);
-    selection.current = groups[0].group;
+    for (const { line } of drawn) handle.scene.add(line);
     handle.render();
     return () => {
-      selection.current = null;
-      for (const { group, free } of groups) {
-        group.removeFromParent();
-        free();
-      }
+      for (const { free } of drawn) free();
       handle.render();
     };
   }, [handle, worldWidth, worldHeight, outlined]);
 
-  return useMemo(
-    () => ({
-      loose: (tiles) => drawn.current?.(tiles),
-      slide: (by) => {
-        if (!handle || !selection.current) return;
-        selection.current.position.set(
-          (by?.x ?? 0) * handle.scale,
-          0,
-          (by?.z ?? 0) * handle.scale,
-        );
-        handle.render();
-      },
-    }),
-    [handle],
-  );
+  return useMemo(() => ({ loose: (tiles) => drawn.current?.(tiles) }), []);
 }

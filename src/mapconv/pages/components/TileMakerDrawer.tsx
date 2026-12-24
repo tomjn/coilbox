@@ -64,13 +64,18 @@ export function TileMakerDrawer({ onClose }: { onClose: () => void }) {
       maker.reset();
       set(value);
     };
+  // The next time starts afresh, but a run goes on.
+  const close = () => {
+    if (!running) maker.reset();
+    onClose();
+  };
   const asks = !running && !!made && made.exists.length > 0;
   const sets = made?.sets.map((set) => set.name) ?? [];
   const setNames = formatList(sets, "conjunction");
   const leftOut = made?.leftOut ?? [];
 
   return (
-    <DialogPrimitive.Root open onOpenChange={(open) => !open && onClose()}>
+    <DialogPrimitive.Root open onOpenChange={(open) => !open && close()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[1px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
@@ -209,15 +214,16 @@ export function TileMakerDrawer({ onClose }: { onClose: () => void }) {
               </LeftOut>
             )}
             {!asks && (
-              <div className="flex justify-end gap-2">
-                {sets.length > 0 && !running && (
-                  <Button type="button" variant="outline" onClick={onClose}>
+              <div className="flex justify-end">
+                {sets.length > 0 && !running ? (
+                  <Button type="button" onClick={close}>
                     <Trans>Close</Trans>
                   </Button>
+                ) : (
+                  <Button type="submit" disabled={running || !source}>
+                    {running ? t`Making tiles…` : t`Make tiles`}
+                  </Button>
                 )}
-                <Button type="submit" disabled={running || !source}>
-                  {running ? t`Making tiles…` : t`Make tiles`}
-                </Button>
               </div>
             )}
           </form>

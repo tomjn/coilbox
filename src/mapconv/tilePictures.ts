@@ -140,8 +140,11 @@ export function tileTexture({ image }: TileView): THREE.Texture {
   return texture;
 }
 
-/** The side of a tray picture in pixels, for a screen with two to a CSS pixel. */
-const PICTURE_PIXELS = 208;
+/** The width of a tray picture in pixels, for a screen with two to a CSS pixel. */
+const PICTURE_PIXELS = 240;
+/** Its height for each pixel of width. A tile seen from above at a slant is wider than
+ *  it is high. */
+const PICTURE_SHAPE = 0.72;
 
 const pictures = new Map<string, Promise<string>>();
 
@@ -168,11 +171,29 @@ function draw({ tile }: TileSource, view: TileView): string {
     const sun = new THREE.DirectionalLight(0xffffff, 1.9);
     sun.position.set(-1, 1.6, 0.6);
     scene.add(sun);
-    const camera = new THREE.OrthographicCamera(-0.7, 0.7, 0.7, -0.7, 0, 10);
+    const camera = new THREE.OrthographicCamera();
+    camera.far = 10;
     camera.position.set(middle.x + 1.1, middle.y + 2.4, middle.z + 2);
     camera.lookAt(middle);
+    camera.updateMatrixWorld();
+    // As large as it goes, whatever its shape and however high its hills are.
+    const seen = geometry.boundingBox?.clone();
+    seen?.applyMatrix4(camera.matrixWorldInverse);
+    const across = Math.max(
+      seen ? seen.max.x : 1,
+      seen ? seen.max.y / PICTURE_SHAPE : 1,
+    );
+    camera.left = -across;
+    camera.right = across;
+    camera.top = across * PICTURE_SHAPE;
+    camera.bottom = -camera.top;
+    camera.updateProjectionMatrix();
     renderer.setPixelRatio(1);
-    renderer.setSize(PICTURE_PIXELS, PICTURE_PIXELS, false);
+    renderer.setSize(
+      PICTURE_PIXELS,
+      Math.round(PICTURE_PIXELS * PICTURE_SHAPE),
+      false,
+    );
     renderer.setClearColor(0x000000, 0);
     renderer.render(scene, camera);
     // Read in the same task as the draw, before the buffer is discarded.
@@ -185,6 +206,22 @@ function draw({ tile }: TileSource, view: TileView): string {
   }
 }
 
+/** Pictures drawn at once, so that a fast scroll does not hold up the view. */
+const AT_ONCE = 4;
+const lanes: Promise<unknown>[] = Array.from({ length: AT_ONCE }, () =>
+  Promise.resolve(),
+);
+let nextLane = 0;
+
+/** Runs `work` once one of the lanes is free. */
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const lane = nextLane;
+  nextLane = (nextLane + 1) % AT_ONCE;
+  const run = lanes[lane].then(work);
+  lanes[lane] = run.catch(() => {});
+  return run;
+}
+
 /** The tray's picture of a tile, drawn once a session. */
 export function tilePicture(source: TileSource): Promise<string> {
   const { tile } = source;
@@ -192,7 +229,9 @@ export function tilePicture(source: TileSource): Promise<string> {
   const key = keyOf(source, step);
   let picture = pictures.get(key);
   if (!picture) {
-    picture = tileView(source, step).then((view) => draw(source, view));
+    picture = inTurn(() =>
+      tileView(source, step).then((view) => draw(source, view)),
+    );
     picture.catch(() => pictures.delete(key));
     pictures.set(key, picture);
   }
