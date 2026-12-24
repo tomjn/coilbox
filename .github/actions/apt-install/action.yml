@@ -1,0 +1,52 @@
+name: Install apt packages
+description: Install Ubuntu packages from a cache, or from a second mirror when the runner's own is slow.
+
+# A runner's default mirror sometimes serves a few kilobytes a second. A
+# download that takes seconds then takes 20 minutes, and apt has no lowest speed
+# to give up at. So a saved copy of the packages is used when there is one, and
+# otherwise the first download gets 90 seconds before the default mirror is
+# dropped. Nine in ten of the installs this replaced took 52 seconds or less.
+
+inputs:
+  packages:
+    description: Package names, separated by spaces
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The packages an install needs depend on what the image already holds, so a
+    # new image gets a new copy.
+    - id: key
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: echo "key=apt-$ImageOS-$ImageVersion-$(echo "$PACKAGES" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/apt-packages
+        key: ${{ steps.key.outputs.key }}
+    - shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+        CACHED: ${{ steps.cache.outputs.cache-hit }}
+      run: |
+        read -ra packages <<< "$PACKAGES"
+        if [ "$CACHED" = true ]; then
+          sudo apt-get install -y --no-download ~/apt-packages/*.deb && exit 0
+          echo "::warning::The saved packages did not install, so they are being downloaded."
+        fi
+
+        download() {
+          sudo "$@" apt-get update &&
+            sudo "$@" apt-get install -y --download-only "${packages[@]}"
+        }
+        if ! download timeout 90; then
+          echo "::warning::The default apt mirror failed or was too slow, so it is being skipped."
+          sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+          download
+        fi
+        mkdir -p ~/apt-packages
+        cp /var/cache/apt/archives/*.deb ~/apt-packages/
+        sudo apt-get install -y --no-download "${packages[@]}"
