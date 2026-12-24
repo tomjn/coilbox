@@ -23,14 +23,49 @@ fn image(canvas: &Canvas) -> RgbImage {
     })
 }
 
-/// The model as TA draws it, from its own files, unlit, and `up` higher. A TA:K
+/// TA's colours, and its table of what each of them is in each shade.
+type Light<'a> = (&'a Palette, &'a [u8]);
+
+/// The shade of each corner of a piece with these corners and faces: the sum of the
+/// light on the average of its faces, cut to a whole number, of which TA takes the last
+/// five bits.
+fn shades(places: &[[f32; 3]], faces: &[Vec<usize>]) -> Vec<f32> {
+    let mut sums = vec![([0.0f32; 3], 0.0f32); places.len()];
+    for face in faces.iter().filter(|face| face.len() > 2) {
+        let [a, b, c] = [places[face[0]], places[face[1]], places[face[2]]];
+        let [b, c] = [b, c].map(|to| -> [f32; 3] { std::array::from_fn(|n| to[n] - a[n]) });
+        // Its corners go round it the way a clock does.
+        let normal = [
+            c[1] * b[2] - c[2] * b[1],
+            c[2] * b[0] - c[0] * b[2],
+            c[0] * b[1] - c[1] * b[0],
+        ];
+        let length = normal.iter().map(|n| n * n).sum::<f32>().sqrt();
+        for &at in face {
+            sums[at].1 += 1.0;
+            for n in 0..3 {
+                sums[at].0[n] += normal[n] / length.max(f32::MIN_POSITIVE);
+            }
+        }
+    }
+    let shade = |(sum, count): ([f32; 3], f32)| {
+        let [east, up, south] = sum.map(|n| n / count);
+        ((3.99 * east - 5.03 * up + 1.245 * south) as i32 & 31) as f32
+    };
+    sums.into_iter().map(shade).collect()
+}
+
+/// The model as TA draws it, from its own files, in `light`, and `up` higher. A TA:K
 /// unit turned to stone has the picture `stone` on every face.
+///
+/// Without a `light` the colours are those of the textures. With one they are numbers.
 fn from_ta(
     bytes: &[u8],
     textures: &HashMap<String, RgbaImage>,
     palette: &Palette,
     stone: Option<&RgbaImage>,
     up: f32,
+    light: Option<Light>,
 ) -> Canvas {
     let int = |at: usize| i32::from_le_bytes(bytes[at..at + 4].try_into().unwrap());
     // The game negates x and z as it reads the file, and draws -z downwards.
@@ -40,32 +75,58 @@ fn from_ta(
     while let Some((piece, parent, root)) = left.pop() {
         let from = place(piece + 16);
         let base: [f32; 3] = std::array::from_fn(|n| parent[n] + from[n]);
+        let corners_of = |number: i32| -> Vec<usize> {
+            let face = int(piece + 40) as usize + number as usize * 32;
+            (0..int(face + 4) as usize)
+                .map(|n| int(face + 12) as usize + n * 2)
+                .map(|at| usize::from(u16::from_le_bytes([bytes[at], bytes[at + 1]])))
+                .collect()
+        };
+        let spots: Vec<[f32; 3]> = (0..int(piece + 4) as usize)
+            .map(|index| place(int(piece + 36) as usize + index * 12))
+            .collect();
+        let all: Vec<Vec<usize>> = (0..int(piece + 8)).map(corners_of).collect();
+        let shade_at = shades(&spots, &all);
         for number in 0..int(piece + 8) {
             // The square under a selected unit.
             if root && int(piece + 12) == number {
                 continue;
             }
             let face = int(piece + 40) as usize + number as usize * 32;
-            let count = int(face + 4) as usize;
-            let corners: Vec<Corner> = (0..count)
-                .map(|n| {
-                    let index = int(face + 12) as usize + n * 2;
-                    let index = usize::from(u16::from_le_bytes([bytes[index], bytes[index + 1]]));
-                    let at = place(int(piece + 36) as usize + index * 12);
-                    let uv = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]][n % 4];
-                    seen(std::array::from_fn(|n| base[n] + at[n]), uv)
+            let on = &all[number as usize];
+            let uvs = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+            let corners: Vec<Corner> = on
+                .iter()
+                .enumerate()
+                .map(|(n, &at)| {
+                    let at = std::array::from_fn(|k| base[k] + spots[at][k]);
+                    seen(at, uvs[n % 4])
                 })
                 .collect();
+            let lit = |u: f32, v: f32, colour: Option<[u8; 3]>| {
+                let (Some([number, ..]), Some((palette, table))) = (colour, light) else {
+                    return colour;
+                };
+                let at = |n: usize| shade_at[on[n]];
+                let shade = if on.len() == 3 {
+                    at(0) * (1.0 - u) + at(1) * (u - v) + at(2) * v
+                } else {
+                    let top = at(0) * (1.0 - u) + at(1) * u;
+                    top * (1.0 - v) + (at(3) * (1.0 - u) + at(2) * u) * v
+                };
+                let shade = shade.clamp(0.0, 31.0) as usize;
+                Some(palette.0[usize::from(table[shade * 256 + usize::from(number)])])
+            };
             let name = int(face + 16) as usize;
             if let Some(stone) = stone {
-                canvas.fill(&corners, |u, v| sample(stone, u, v));
+                canvas.fill(&corners, |u, v| lit(u, v, sample(stone, u, v)));
             } else if name == 0 {
                 let colour = palette.0[int(face) as usize];
-                canvas.fill(&corners, |_, _| Some(colour));
+                canvas.fill(&corners, |u, v| lit(u, v, Some(colour)));
             } else {
                 let end = name + bytes[name..].iter().position(|&b| b == 0).unwrap();
                 let name = String::from_utf8_lossy(&bytes[name..end]).to_lowercase();
-                canvas.fill(&corners, |u, v| sample(&textures[&name], u, v));
+                canvas.fill(&corners, |u, v| lit(u, v, sample(&textures[&name], u, v)));
             }
         }
         if int(piece + 44) > 0 {
@@ -259,7 +320,7 @@ fn every_model_of_a_real_kingdoms_install_is_drawn_as_the_game_draws_it() {
         let model = coilbox_s3o::read(&bytes.unwrap()).unwrap();
         // The game draws a model over the ground, and here it is lifted out of it.
         let up = model.root.offset[1] - coilbox_3do::read(&source).unwrap().root.offset[1];
-        let ta = from_ta(&source, textures, palette, picture, up);
+        let ta = from_ta(&source, textures, palette, picture, up, None);
         let own = draw(&model, &sheet);
         let (outline, colour) = apart(&ta, &own);
         off += outline;
@@ -304,75 +365,83 @@ fn every_model_of_a_real_install_is_drawn_as_ta_draws_it() {
         println!("floats: {name}, {:?} {:?}", def.object, def.filename);
     }
 
-    let map = map_of(used.iter().map(|used| used.feature.name.clone()).collect());
-    let owns = names(&map, &defs);
-    let project = out.join("project");
-    let wanted: Vec<String> = owns.values().cloned().collect();
-    let unread = write(
-        &project,
-        &files,
-        &map,
-        "",
-        &defs,
-        &wanted,
-        &Default::default(),
-    )
-    .unwrap();
-    assert_eq!(unread, Vec::<String>::new());
-    // Those the maps place, and the heaps they turn into.
-    assert!(used
-        .iter()
-        .all(|used| owns.contains_key(&used.feature.name)));
-
-    let sheet = image::open(project.join("unittextures").join(TEXTURE))
-        .unwrap()
-        .into_rgba8();
     let (palette, _) = colours(&files, "").unwrap();
-    let textures = all_textures(&files, &palette, None);
+    // The numbers of the colours, and TA's table of what each is in each shade.
+    let numbers = Palette(std::array::from_fn(|n| [n as u8; 3]));
+    let textures = all_textures(&files, &numbers, None);
+    let table = files.read("palettes/palette.shd").unwrap().unwrap();
 
     let mut seen_models = BTreeSet::new();
     let mut results = BTreeMap::new();
     let mut triangles = Vec::new();
     // How far off every model is as it is, and facing the other way.
     let (mut off, mut off_turned) = (0.0, 0.0);
-    for used in &used {
-        let object = used.feature.def.object.to_ascii_lowercase();
-        if !seen_models.insert(object.clone()) {
-            continue;
+    // No map has them all, and they do not fit on one sheet.
+    for (part, used) in used.chunks(50).enumerate() {
+        let map = map_of(used.iter().map(|used| used.feature.name.clone()).collect());
+        let owns = names(&map, &defs);
+        let project = out.join(format!("project-{part}"));
+        let wanted: Vec<String> = owns.values().cloned().collect();
+        let unread = write(
+            &project,
+            &files,
+            &map,
+            "",
+            &defs,
+            &wanted,
+            &Default::default(),
+        )
+        .unwrap();
+        assert_eq!(unread, Vec::<String>::new());
+        // Those the maps place, and the heaps they turn into.
+        assert!(used
+            .iter()
+            .all(|used| owns.contains_key(&used.feature.name)));
+
+        let sheet = image::open(project.join("unittextures").join(TEXTURE))
+            .unwrap()
+            .into_rgba8();
+        println!("the sheet is {} across", sheet.width());
+        for used in used {
+            let object = used.feature.def.object.to_ascii_lowercase();
+            if !seen_models.insert(object.clone()) {
+                continue;
+            }
+            let ta = from_ta(
+                &files.read(&used.feature.look.model).unwrap().unwrap(),
+                &textures,
+                &numbers,
+                None,
+                0.0,
+                Some((&palette, &table)),
+            );
+            let file = format!("{}.s3o", safe_name(&object, &Default::default()));
+            let bytes = std::fs::read(project.join("objects3d").join(file)).unwrap();
+            let model = coilbox_s3o::read(&bytes).unwrap();
+            let count: usize = model.root.walk().iter().map(|p| p.indices.len() / 3).sum();
+            triangles.push((count, object.clone()));
+            let own = draw(&model, &sheet);
+            results.insert(object.clone(), apart(&ta, &own));
+            off += results[&object].0;
+            off_turned += apart(&ta, &draw(&turned(&model), &sheet)).0;
+            let icon = files
+                .read(&format!(
+                    "unitpics/{}.pcx",
+                    object.trim_end_matches("_dead")
+                ))
+                .ok()
+                .flatten()
+                .and_then(|bytes| pcx(&bytes));
+            save(
+                &out.join(format!("{}.png", used.feature.name)),
+                &[
+                    image(&ta),
+                    image(&own),
+                    image(&draw_lit(&model, &sheet, sun)),
+                ],
+                icon,
+            );
         }
-        let ta = from_ta(
-            &files.read(&used.feature.look.model).unwrap().unwrap(),
-            &textures,
-            &palette,
-            None,
-            0.0,
-        );
-        let file = format!("{}.s3o", safe_name(&object, &Default::default()));
-        let bytes = std::fs::read(project.join("objects3d").join(file)).unwrap();
-        let model = coilbox_s3o::read(&bytes).unwrap();
-        let count: usize = model.root.walk().iter().map(|p| p.indices.len() / 3).sum();
-        triangles.push((count, object.clone()));
-        let own = draw(&model, &sheet);
-        results.insert(object.clone(), apart(&ta, &own));
-        off += results[&object].0;
-        off_turned += apart(&ta, &draw(&turned(&model), &sheet)).0;
-        let icon = files
-            .read(&format!(
-                "unitpics/{}.pcx",
-                object.trim_end_matches("_dead")
-            ))
-            .ok()
-            .flatten()
-            .and_then(|bytes| pcx(&bytes));
-        save(
-            &out.join(format!("{}.png", used.feature.name)),
-            &[
-                image(&ta),
-                image(&own),
-                image(&draw_lit(&model, &sheet, sun)),
-            ],
-            icon,
-        );
     }
     println!("in one only, of all: {off:.2}, and turned round {off_turned:.2}");
     assert!(off < off_turned);
