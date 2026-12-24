@@ -31,9 +31,9 @@ const BEND: f32 = 0.36;
 /// The most strips that the card for the south has and the least that each is wide,
 /// how far each goes on behind the one further in so that no gap shows between them,
 /// and how much nearer it gets for each pixel out. All are in pixels of the picture.
-const STRIPS: usize = 8;
-const NARROWEST: usize = 5;
-const BEHIND: usize = 7;
+const STRIPS: usize = 12;
+const NARROWEST: usize = 4;
+const BEHIND: usize = 14;
 const NEARER: f32 = 0.25;
 
 /// How far from the trunk the cards can cross, as a part of the width of the
