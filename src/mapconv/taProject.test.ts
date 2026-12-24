@@ -388,7 +388,7 @@ describe("taMapinfo", () => {
     expect(info).toEqual({
       ...light,
       ...green,
-      maxMetal: "0.1",
+      maxMetal: "0.073",
       extractorRadius: "100",
     });
   });

@@ -811,7 +811,7 @@ export interface TaImported {
   tidalStrength: number | null;
   minWind: number | null;
   maxWind: number | null;
-  /** The metal map of ground that has metal all over, instead of spots. */
+  /** The metal map of ground that has metal all over, or of a map with no spots. */
   metalmap: string | null;
   /** The terrain type map, with type 1 over the void and type 2 over lava,
    *  where there is either. */
