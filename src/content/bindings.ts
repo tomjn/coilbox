@@ -4999,6 +4999,7 @@ export interface MinimapResult {
   forceRendering?: boolean;
   skyColor?: [number, number, number];
   fogColor?: [number, number, number];
+  fogStart?: number;
   cloudColor?: [number, number, number];
   cloudDensity?: number;
   sunDir?: [number, number, number];

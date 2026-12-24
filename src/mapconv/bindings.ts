@@ -107,6 +107,8 @@ export interface MapAppearance {
   forceRendering?: boolean | null;
   skyColor?: [number, number, number] | null;
   fogColor?: [number, number, number] | null;
+  /** Where the fog starts, where 1 is as far as the engine draws. */
+  fogStart?: number | null;
   cloudColor?: [number, number, number] | null;
   cloudDensity?: number | null;
   sunDir?: [number, number, number] | null;
@@ -775,6 +777,8 @@ export interface TaImported {
   /** The world the map is painted as, such as "Red Planet". For a TA: Kingdoms
    *  map, its kingdom in lower case. */
   planet: string | null;
+  /** Whether the art is mostly the near black of space. */
+  space: boolean;
   /** The picture of the sky in the map's `maps/`, for a world that has one. */
   skyBox: string | null;
   /** In team order. */

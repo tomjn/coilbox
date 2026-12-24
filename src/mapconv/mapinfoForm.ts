@@ -4,7 +4,7 @@ import type {
   MapinfoRead,
   TerrainTypeForm,
 } from "./bindings";
-import type { OtherEdit } from "./mapinfoSettings";
+import { type OtherEdit, settingId } from "./mapinfoSettings";
 
 /**
  * The Compile page's `mapinfo.lua` fields, held as strings so an empty field
@@ -211,7 +211,7 @@ export const COLOUR_DEFAULTS: Record<ColourKey, Rgb> = {
 };
 
 /** The writer's `water.surfaceAlpha` for a new file. */
-const WATER_ALPHA_DEFAULT = 0.55;
+export const WATER_ALPHA_DEFAULT = 0.55;
 
 /** The engine's defaults for the numbers the page writes, for placeholders. */
 export const NUMBER_DEFAULTS = {
@@ -474,31 +474,48 @@ export function readSavedMapinfo(
   return { ...defaultMapinfoDraft, ...current, startRows, waterAbsorb };
 }
 
+/** A colour that Other settings hold, once all three of its parts read. */
+function otherColour(other: OtherEdit[], path: string[]): Rgb | undefined {
+  const raw = other.find(
+    (edit) => settingId(edit.path) === settingId(path),
+  )?.raw;
+  if (!Array.isArray(raw)) return undefined;
+  const [r, g, b] = raw.map(finite);
+  if (r === undefined || g === undefined || b === undefined) return undefined;
+  return [r, g, b];
+}
+
 /**
  * The look the Compile page's preview shows: the source folder's `mapinfo.lua`
  * with the page's own sky, lighting and water overriding it, the values Write
  * mapinfo.lua puts in the compiled map. The page writes its sun colour to
  * `atmosphere.sunColor`, so it colours the sky's sun and not the ground. Water
- * surface values that neither sets are the ones the written map gets.
+ * surface values that neither sets are the ones the written map gets. The import
+ * from Total Annihilation keeps the water colours in `other`, because they go
+ * above 1.
  */
 export function withFormAppearance(
   app: MapAppearance | null,
   form: MapinfoForm,
+  other: OtherEdit[] = [],
 ): MapAppearance {
   const overrides: Partial<MapAppearance> = {
     skyColor: form.skyColor,
     fogColor: form.fogColor,
+    fogStart: form.fogStart,
     skySunColor: form.sunColor,
     sunDir: form.sunDir,
     groundAmbientColor: form.groundAmbientColor,
     groundDiffuseColor: form.groundDiffuseColor,
     // The page writes `water.surfaceColor`, which the reader prefers for `waterColor`.
-    waterColor: form.waterSurfaceColor,
+    waterColor:
+      form.waterSurfaceColor ?? otherColour(other, ["water", "surfaceColor"]),
     waterAlpha: form.waterSurfaceAlpha,
     // `waterColor` above is the surface colour. The plane colour is its own field.
     waterPlaneColor: form.waterPlaneColor,
     waterAbsorb: form.waterAbsorb,
-    waterBaseColor: form.waterBaseColor,
+    waterBaseColor:
+      form.waterBaseColor ?? otherColour(other, ["water", "baseColor"]),
     waterMinColor: form.waterMinColor,
     cloudColor: form.cloudColor,
     cloudDensity: form.cloudDensity,
