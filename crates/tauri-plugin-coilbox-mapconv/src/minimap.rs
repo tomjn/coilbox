@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 
 use image::ImageFormat;
 
+use crate::archive::archive_root;
+use crate::project_files;
 use crate::sidecar::CompileOpts;
 
 /// The minimap Compile writes, in the output folder.
@@ -37,10 +39,7 @@ pub fn write_rendered(folder: &Path, png: &[u8]) -> Result<PathBuf, String> {
         ));
     }
     let path = folder.join(RENDERED_FILE);
-    picture
-        .into_rgb8()
-        .save(&path)
-        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    project_files::save_picture(archive_root(folder), &path, picture.into_rgb8())?;
     Ok(path)
 }
 
@@ -101,11 +100,8 @@ pub fn write_lobby_pictures(opts: &CompileOpts, out_dir: &Path) -> Result<(), St
         if same_file(&path, &source) {
             continue;
         }
-        picture
-            .thumbnail_exact(side, side)
-            .into_rgb8()
-            .save(&path)
-            .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+        let small = picture.thumbnail_exact(side, side).into_rgb8();
+        project_files::save_picture(archive_root(out_dir), &path, small)?;
     }
     Ok(())
 }
@@ -128,11 +124,8 @@ pub fn apply(mut opts: CompileOpts, out_dir: &Path) -> Result<CompileOpts, Strin
     }
     let texture = crate::open_image(&source)
         .map_err(|e| format!("could not read {}: {e}", source.display()))?;
-    texture
-        .thumbnail_exact(SIDE, SIDE)
-        .into_rgb8()
-        .save(&path)
-        .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    let small = texture.thumbnail_exact(SIDE, SIDE).into_rgb8();
+    project_files::save_picture(archive_root(out_dir), &path, small)?;
     opts.minimap = Some(path.to_string_lossy().into_owned());
     Ok(opts)
 }
@@ -281,6 +274,23 @@ mod tests {
         assert!(apply(opts(WRITTEN_FILE, None), &dir).is_err());
         let kept = image::open(dir.join(WRITTEN_FILE)).unwrap();
         assert_eq!(kept.into_rgb8().dimensions(), (2048, 2048));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_a_minimap_or_lobby_picture_goes_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = folder("links");
+        let picture = RgbImage::from_pixel(1024, 1024, Rgb([9, 9, 9]));
+        picture.save(dir.join("texture.png")).unwrap();
+        let names = [WRITTEN_FILE, RENDERED_FILE, "m.jpg", "m.png"];
+        let outside = Outside::new();
+        outside.link(&dir, &names);
+        write_rendered(&dir, &std::fs::read(dir.join("texture.png")).unwrap()).unwrap();
+        let opts = apply(opts("texture.png", None), &dir).unwrap();
+        write_lobby_pictures(&opts, &dir).unwrap();
+        outside.is_replaced(&dir, &names);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 
 use crate::features::{heading, Authored};
+use crate::project_files;
 
 /// The first line of every file coilbox writes here.
 pub(crate) const MARKER: &str =
@@ -86,17 +87,8 @@ pub(crate) fn write_ours(
     if read_text(&path)?.is_some_and(|old| !is_ours(&old)) {
         return Ok(());
     }
-    let parent = path.parent().unwrap_or(root);
-    std::fs::create_dir_all(parent)
-        .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
-    std::fs::write(&path, text).map_err(|e| format!("could not write {}: {e}", path.display()))?;
+    project_files::write(root, &path, text)?;
     out.written.push(rel.into());
-    Ok(())
-}
-
-fn remove(path: &Path, rel: &str, out: &mut Placement) -> Result<(), String> {
-    std::fs::remove_file(path).map_err(|e| format!("could not remove {}: {e}", path.display()))?;
-    out.removed.push(rel.into());
     Ok(())
 }
 
@@ -104,7 +96,8 @@ fn remove(path: &Path, rel: &str, out: &mut Placement) -> Result<(), String> {
 pub(crate) fn remove_ours(root: &Path, rel: &str, out: &mut Placement) -> Result<(), String> {
     let path = on_disk(root, rel);
     if read_text(&path)?.is_some_and(|text| is_ours(&text)) {
-        remove(&path, rel, out)?;
+        project_files::remove(root, &path)?;
+        out.removed.push(rel.into());
     }
     Ok(())
 }
@@ -262,9 +255,8 @@ pub fn clear(root: &Path) -> Result<Placement, String> {
     clear_handlers(root, &mut out)?;
     remove_ours(root, CONFIG, &mut out)?;
     remove_ours(root, SET, &mut out)?;
-    // `remove_dir` leaves a folder that still holds something.
     for rel in ["mapconfig/featureplacer", "mapconfig", GADGETS, "LuaGaia"] {
-        let _ = std::fs::remove_dir(on_disk(root, rel));
+        project_files::remove_empty_folder(root, &on_disk(root, rel));
     }
     Ok(out)
 }
@@ -458,6 +450,29 @@ mod tests {
         assert!(!dir
             .join("LuaGaia/Gadgets/coilbox_feature_placer.lua")
             .exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn links_are_replaced_and_nothing_is_done_in_a_linked_folder() {
+        use crate::project_files::links::Outside;
+        let dir = project("links");
+        // Coilbox replaces only its own files, which the file outside looks like.
+        let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
+        outside.link(&dir, &ALL);
+        write(&dir, &[]).unwrap();
+        outside.is_replaced(&dir, &ALL);
+        outside.link(&dir, &ALL);
+        assert_eq!(clear(&dir).unwrap().removed.len(), ALL.len());
+        outside.is_untouched();
+
+        outside.link_folder(&dir, "LuaGaia");
+        assert!(write(&dir, &[]).is_err());
+        assert!(write_handlers(&dir).is_err());
+        let main = "theirs";
+        assert!(remove_ours(&dir, &format!("LuaGaia/{main}"), &mut Placement::default()).is_err());
+        outside.is_untouched();
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

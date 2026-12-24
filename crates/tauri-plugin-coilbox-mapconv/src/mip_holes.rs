@@ -7,6 +7,8 @@ use std::path::Path;
 
 use image::{imageops, GrayImage, Luma};
 
+use crate::archive::archive_root;
+use crate::project_files;
 use crate::sidecar::CompileOpts;
 
 /// Under this alpha `mapcompile` makes a pixel clear.
@@ -72,9 +74,7 @@ pub fn apply(mut opts: CompileOpts, out_dir: &Path) -> Result<CompileOpts, Strin
             pixel[3] = solid[0];
         }
         let path = out_dir.join(format!("coilbox-mip{level}.png"));
-        picture
-            .save(&path)
-            .map_err(|e| format!("could not write {}: {e}", path.display()))?;
+        project_files::save_picture(archive_root(out_dir), &path, picture)?;
         **mip = Some(path.to_string_lossy().into_owned());
     }
     Ok(opts)
@@ -126,5 +126,22 @@ mod tests {
             let out = apply(opts(), dir).unwrap();
             assert_eq!(out.mip2.as_deref(), Some("far.png"));
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_a_mip_goes_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = crate::test_dir::temp_dir("coilbox-mip-links");
+        RgbaImage::from_fn(64, 64, |x, _| Rgba([9, 9, 9, if x < 32 { 0 } else { 255 }]))
+            .save(dir.join("texture.png"))
+            .unwrap();
+        let mut opts = opts();
+        (opts.mip1, opts.mip2, opts.mip3) = [(); 3].map(|()| Some("texture.png".into())).into();
+        let names = ["coilbox-mip1.png", "coilbox-mip2.png", "coilbox-mip3.png"];
+        let outside = Outside::new();
+        outside.link(&dir, &names);
+        apply(opts, &dir).unwrap();
+        outside.is_replaced(&dir, &names);
     }
 }

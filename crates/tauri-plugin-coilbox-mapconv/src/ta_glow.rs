@@ -9,6 +9,7 @@ use std::path::Path;
 use image::{Rgb, RgbImage, RgbaImage};
 
 use crate::placer::{self, Placement, MARKER};
+use crate::project_files;
 use crate::ta_marks::{GlowTimes, GLOW_FRAMES, GLOW_TIMES};
 use crate::vent_mark::{corner, inside, read, Stamp};
 
@@ -154,9 +155,7 @@ pub fn write(root: &Path, wanted: Option<&Stamp>) -> Result<(), String> {
     coilbox_portable::refuse_read_only(root)?;
     let (sheet, across, cell) = sheet(&glows);
     let path = placer::on_disk(root, TEXTURE);
-    let fail = |e: &dyn std::fmt::Display| format!("could not write {}: {e}", path.display());
-    std::fs::create_dir_all(path.parent().unwrap_or(root)).map_err(|e| fail(&e))?;
-    sheet.save(&path).map_err(|e| fail(&e))?;
+    project_files::save_picture(root, &path, sheet)?;
     let mut out = Placement::default();
     placer::write_ours(root, CONFIG, &config(&glows, across, cell), &mut out)?;
     placer::write_ours(root, GADGET, GADGET_LUA, &mut out)?;
@@ -172,13 +171,11 @@ fn clear(root: &Path) -> Result<(), String> {
     placer::remove_ours(root, CONFIG, &mut out)?;
     let path = placer::on_disk(root, TEXTURE);
     if path.is_file() {
-        std::fs::remove_file(&path)
-            .map_err(|e| format!("could not remove {}: {e}", path.display()))?;
+        project_files::remove(root, &path)?;
     }
     placer::clear_handlers(root, &mut out)?;
-    // `remove_dir` leaves a folder that still holds something.
     for rel in ["mapconfig", "bitmaps", "LuaGaia/Gadgets", "LuaGaia"] {
-        let _ = std::fs::remove_dir(placer::on_disk(root, rel));
+        project_files::remove_empty_folder(root, &placer::on_disk(root, rel));
     }
     Ok(())
 }
@@ -320,6 +317,23 @@ mod tests {
             write(&dir, Some(&stamp)).unwrap();
             assert!(!dir.join(CONFIG).exists(), "{ticks}");
         }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_where_the_glow_goes_is_replaced() {
+        use crate::project_files::links::Outside;
+        let dir = project("links");
+        let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
+        let names = [TEXTURE, CONFIG, GADGET, "LuaGaia/main.lua"];
+        outside.link(&dir, &names);
+        write(&dir, Some(&wanted(&dir, &[(100.0, 50.0)]))).unwrap();
+        outside.is_replaced(&dir, &names);
+        outside.link(&dir, &names);
+        write(&dir, None).unwrap();
+        outside.is_untouched();
+        assert!(!dir.join("bitmaps").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

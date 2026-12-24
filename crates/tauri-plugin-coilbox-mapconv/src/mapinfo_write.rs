@@ -26,8 +26,10 @@ use std::path::{Path, PathBuf};
 use coilbox_springlua::SpringLua;
 use serde::{Deserialize, Serialize};
 
+use crate::archive::archive_root;
 use crate::luapatch::{apply, index_keys, remove, Key, Mode, Val};
 use crate::mapinfo_settings::SettingEdit;
+use crate::project_files::{self, Aside};
 use crate::{mapinfo, mapinfo_read, smf};
 
 /// A team's start position, in elmos.
@@ -587,6 +589,7 @@ pub(crate) fn seed_mapinfo(from: &str) -> Result<Option<(PathBuf, String)>, Stri
     let from = Path::new(from);
     for dir in [Some(from), from.parent()].into_iter().flatten() {
         let path = dir.join("mapinfo.lua");
+        project_files::refuse_way_out(archive_root(dir), &path)?;
         match std::fs::read_to_string(&path) {
             Ok(src) => return Ok(Some((dir.to_path_buf(), src))),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
@@ -608,6 +611,9 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     }
     let dir = PathBuf::from(&opts.out_dir);
     let path = dir.join("mapinfo.lua");
+    let project = archive_root(&dir);
+    // Its text would otherwise be copied into the map.
+    project_files::refuse_way_out(project, &path)?;
     let mut existing = match std::fs::read_to_string(&path) {
         Ok(s) => Some(s),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
@@ -666,11 +672,7 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     // A file started from the seed is new in `dir` even though its text is not.
     let changed = created || existing.as_deref() != Some(after.as_str());
     if changed {
-        let tmp = dir.join("mapinfo.lua.tmp");
-        std::fs::write(&tmp, &after)
-            .map_err(|e| format!("could not write {}: {e}", tmp.display()))?;
-        std::fs::rename(&tmp, &path)
-            .map_err(|e| format!("could not replace {}: {e}", path.display()))?;
+        project_files::write(project, &path, &after)?;
     }
     Ok(Written {
         path,
@@ -716,6 +718,9 @@ pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
         ));
     }
     let info = dir.join("mapinfo.lua");
+    let project = archive_root(dir);
+    // Its text would otherwise be copied into the map.
+    project_files::refuse_way_out(project, &info)?;
     let src = std::fs::read_to_string(&info).map_err(|e| match e.kind() {
         std::io::ErrorKind::NotFound => {
             format!("{} is not there. Write mapinfo.lua first.", info.display())
@@ -747,38 +752,17 @@ pub fn write_skybox(dir: &Path, jpeg: &[u8]) -> Result<SkyboxWritten, String> {
         ));
     }
 
-    let maps = crate::archive::maps_dir(dir);
-    std::fs::create_dir_all(&maps)
-        .map_err(|e| format!("could not create {}: {e}", maps.display()))?;
     // Both files are written aside before either replaces anything, so a
     // failed write or a failed sky rename leaves the map as it was.
-    let path = maps.join(GENERATED_SKYBOX);
-    let sky_tmp = maps.join(format!("{GENERATED_SKYBOX}.tmp"));
-    let info_tmp = dir.join("mapinfo.lua.tmp");
+    let path = crate::archive::maps_dir(dir).join(GENERATED_SKYBOX);
     let mapinfo_changed = after != src;
-    let staged = std::fs::write(&sky_tmp, crate::sky_cube::from_panorama(&img.into_rgb8()))
-        .map_err(|e| format!("could not write {}: {e}", sky_tmp.display()))
-        .and_then(|()| {
-            if mapinfo_changed {
-                std::fs::write(&info_tmp, &after)
-                    .map_err(|e| format!("could not write {}: {e}", info_tmp.display()))?;
-            }
-            Ok(())
-        });
-    if let Err(e) = staged {
-        let _ = std::fs::remove_file(&sky_tmp);
-        let _ = std::fs::remove_file(&info_tmp);
-        return Err(e);
-    }
-    if let Err(e) = std::fs::rename(&sky_tmp, &path) {
-        let _ = std::fs::remove_file(&sky_tmp);
-        let _ = std::fs::remove_file(&info_tmp);
-        return Err(format!("could not replace {}: {e}", path.display()));
-    }
+    let sky = crate::sky_cube::from_panorama(&img.into_rgb8());
+    let mut aside = Aside::default();
+    aside.write(project, &path, &sky)?;
     if mapinfo_changed {
-        std::fs::rename(&info_tmp, &info)
-            .map_err(|e| format!("could not replace {}: {e}", info.display()))?;
+        aside.write(project, &info, after.as_bytes())?;
     }
+    aside.put_in_place()?;
     Ok(SkyboxWritten {
         path,
         mapinfo_changed,
@@ -1440,5 +1424,50 @@ mod tests {
             std::fs::read_to_string(dir.join("mapinfo.lua")).unwrap(),
             src
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn links_where_mapinfo_and_the_sky_go_are_not_followed() {
+        use crate::project_files::links::Outside;
+        let dir = temp_dir("links");
+        let opts = opts(&dir);
+        let outside = Outside::holding("return { name = \"theirs\" }\n");
+        outside.link(
+            &dir,
+            &[
+                "mapinfo.lua.tmp",
+                "maps/generated_sky.dds",
+                "maps/generated_sky.dds.tmp",
+            ],
+        );
+        write(&opts).unwrap();
+        write_skybox(&dir, &jpeg(64, 32)).unwrap();
+        outside.is_replaced(&dir, &["mapinfo.lua", "maps/generated_sky.dds"]);
+
+        // Its text would be copied into the project.
+        outside.link(&dir, &["mapinfo.lua"]);
+        for e in [
+            write(&opts).unwrap_err(),
+            write_skybox(&dir, &jpeg(64, 32)).unwrap_err(),
+            seed_mapinfo(&opts.out_dir).unwrap_err(),
+        ] {
+            assert!(e.contains("mapinfo.lua is a link"), "{e}");
+        }
+        outside.is_untouched();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_sky_is_not_written_in_a_linked_maps_folder() {
+        use crate::project_files::links::Outside;
+        let dir = temp_dir("folder-link");
+        write(&opts(&dir)).unwrap();
+        let outside = Outside::new();
+        outside.link_folder(&dir, "maps");
+        assert!(write_skybox(&dir, &jpeg(64, 32)).is_err());
+        outside.is_untouched();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
