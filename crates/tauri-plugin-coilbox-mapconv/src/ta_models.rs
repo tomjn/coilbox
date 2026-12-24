@@ -914,9 +914,16 @@ fn put_sheet(folder: &Path, name: &str, sheet: &pictures::Sheet) -> Result<(), S
     put_texture(folder, &bar, &sheet.bar)
 }
 
+/// Writes `image` as small as a `.png` gets. TA's pictures have few colours in no
+/// smooth order, for which no filter is best.
 fn put_texture(folder: &Path, file: &str, image: &RgbaImage) -> Result<(), String> {
-    let bytes = coilbox_3do_convert::encode_sheet(image)
-        .ok_or_else(|| format!("could not write the texture {file}"))?;
+    use image::codecs::png::{CompressionType, FilterType, PngEncoder};
+    let mut bytes = Vec::new();
+    let small =
+        PngEncoder::new_with_quality(&mut bytes, CompressionType::Best, FilterType::NoFilter);
+    image
+        .write_with_encoder(small)
+        .map_err(|e| format!("could not write the texture {file}: {e}"))?;
     put(folder, &format!("unittextures/{file}"), &bytes)
 }
 

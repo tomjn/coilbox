@@ -68,7 +68,8 @@ impl Shades {
         }
         let [across, down] = [size[0].min(tile.width()), size[1].min(tile.height())];
         if (across, down) != tile.dimensions() {
-            tile = resize(&tile, across, down, FilterType::Triangle);
+            // TA's own pixels and none between them. The few colours make a small file.
+            tile = resize(&tile, across, down, FilterType::Nearest);
         }
         Some(tile)
     }
