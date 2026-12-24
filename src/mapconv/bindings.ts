@@ -956,12 +956,26 @@ export const mcRemoveTileSet = defineCommand<{ id: string }, object>(
   "mc_remove_tile_set",
 );
 
+/** The two files of a tile. */
+export type TilePart = "heights" | "picture";
+
+/** A tile of a project's copy that cannot be used. */
+export interface DamagedTile {
+  why: string;
+  name: string | null;
+  /** The file that is wrong, if it is one of them. */
+  part: TilePart | null;
+  /** Whether that file is not there. */
+  missing: boolean;
+  size: [number, number] | null;
+}
+
 /** A project's copy of a set: the tiles that can be used, and the others by id. */
 export type ProjectSet =
   | {
       id: string;
       set: TileSet;
-      damaged: Record<string, { why: string; size: [number, number] | null }>;
+      damaged: Record<string, DamagedTile>;
       error?: undefined;
     }
   | { id: string; set?: undefined; error: string };
@@ -988,10 +1002,18 @@ export const mcTileView = defineCommand<
     /** How many elmos a pixel stands for, a power of 2. */
     step: number;
   },
-  { picture: string; heights: string; columns: number; rows: number }
+  | {
+      picture: string;
+      heights: string;
+      columns: number;
+      rows: number;
+      damaged?: undefined;
+    }
+  /** The file of the tile that cannot be read. */
+  | { damaged: TilePart }
 >("coilbox-mapconv", "mc_tile_view");
 
-/** Write the heights of a map with its tiles to `coilbox-tiles-height.png`, for what
+/** Write the heights of a map with its tiles to `coilbox-tiles-view.png`, for what
  *  reads them from a file. The heightmap and the range are the author's own. */
 export const mcWriteTileHeights = defineCommand<
   {

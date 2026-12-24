@@ -4,10 +4,11 @@
  * (issue #6445).
  */
 
+import { t } from "@lingui/core/macro";
 import * as THREE from "three";
 import { mapconvThumbUrl } from "@/lib/assetUrl";
 import { borrowRenderer, returnRenderer } from "@/lib/keptRenderer";
-import { mcTileView, type TileInfo } from "./bindings";
+import { mcTileView, type TileInfo, type TilePart } from "./bindings";
 import { TILE_GRID } from "./tileGround";
 import type { TileRelief } from "./tileHeights";
 
@@ -44,6 +45,20 @@ const views = new Map<string, Promise<TileView>>();
 const keyOf = ({ folder, set, tile }: TileSource, step: number) =>
   JSON.stringify([folder ?? null, set, tile.id, step]);
 
+/** One of a tile's files cannot be read. */
+export class TileDamaged extends Error {
+  constructor(
+    name: string,
+    readonly part: TilePart,
+  ) {
+    super(
+      part === "picture"
+        ? t`The picture of the tile ${name} is damaged.`
+        : t`The heights of the tile ${name} are damaged.`,
+    );
+  }
+}
+
 async function loadImage(url: string): Promise<HTMLImageElement> {
   const image = new Image();
   // The ground is read back from the canvas it is drawn on.
@@ -56,6 +71,7 @@ async function loadImage(url: string): Promise<HTMLImageElement> {
 async function load(source: TileSource, step: number): Promise<TileView> {
   const { folder, set, tile } = source;
   const files = await mcTileView({ folder, set, tile: tile.id, step });
+  if (files.damaged) throw new TileDamaged(tile.name, files.damaged);
   const [image, bytes] = await Promise.all([
     loadImage(mapconvThumbUrl(files.picture)),
     fetch(mapconvThumbUrl(files.heights)).then((r) => r.arrayBuffer()),
@@ -92,7 +108,8 @@ export function forgetViews(folder?: string) {
   const start = JSON.stringify([folder ?? null]).slice(0, -1);
   for (const key of views.keys())
     if (key.startsWith(`${start},`)) views.delete(key);
-  if (folder === undefined) pictures.clear();
+  for (const key of pictures.keys())
+    if (key.startsWith(`${start},`)) pictures.delete(key);
 }
 
 /** Most squares along a side of a tile's mesh, which is all of them for a tile of 1,024

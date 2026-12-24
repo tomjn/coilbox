@@ -16,8 +16,19 @@ import {
   type TileArea,
 } from "./tileGround";
 import { type LaidTile, squaresAlong, TileHeights } from "./tileHeights";
-import { squarePixels, stepFor, type TileView, tileView } from "./tilePictures";
-import { type ProjectTiles, tileKey } from "./useProjectTiles";
+import {
+  squarePixels,
+  stepFor,
+  TileDamaged,
+  type TileView,
+  tileView,
+} from "./tilePictures";
+import {
+  damagedTile,
+  type ProjectTiles,
+  tileKey,
+  unusableTile,
+} from "./useProjectTiles";
 
 /** What the view paints on its ground. */
 export interface GroundArt {
@@ -31,7 +42,7 @@ export interface GroundArt {
   })[];
 }
 
-/** A placed tile that is not on the ground, and why. */
+/** A placed tile that is not on the ground, and what to say about it. */
 export interface TileFault {
   placed: PlacedTile;
   why: string;
@@ -77,7 +88,7 @@ export function useTileGround({
   }>({ of: "", loaded: new Map() });
   const of = `${folder}|${step}`;
   const loaded = views.of === of ? views.loaded : null;
-  const { version, find, faultOf, ready } = library;
+  const { version, find, nameOf, faultOf, ready } = library;
   // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `find` answers has changed
   useEffect(() => {
     if (!ready || across === 0) return;
@@ -92,7 +103,13 @@ export function useTileGround({
           try {
             return [key, await tileView({ folder, set, tile: own.tile }, step)];
           } catch (e) {
-            return [key, errorText(e)];
+            const names = nameOf(set, id);
+            return [
+              key,
+              e instanceof TileDamaged
+                ? damagedTile(names, e.part)
+                : unusableTile(names, errorText(e)),
+            ];
           }
         },
       ),
@@ -110,7 +127,7 @@ export function useTileGround({
     return () => {
       live = false;
     };
-  }, [folder, tiles, ready, version, find, step, across, of]);
+  }, [folder, tiles, ready, version, find, nameOf, step, across, of]);
 
   const laid = useMemo(() => {
     const out: (LaidTile & GroundArt["tiles"][number])[] = [];
@@ -177,7 +194,7 @@ export function useTileGround({
 }
 
 /**
- * Keeps `coilbox-tiles-height.png` as the heights with the tiles, for what reads them
+ * Keeps `coilbox-tiles-view.png` as the heights with the tiles, for what reads them
  * from a file. Written once the ground has sat still.
  */
 export function useTileHeightFile({

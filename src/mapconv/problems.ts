@@ -487,18 +487,17 @@ function tileProblems({ doc, tileFaults, sources }: ProblemInputs): Problem[] {
     else byTile.set(key, [fault]);
   }
   for (const [{ placed, why }, ...rest] of byTile.values()) {
-    const { id, tile, set, x, z } = placed;
+    const { id, x, z } = placed;
     const more = rest.length;
-    const text = t`The terrain tile ${tile} of ${set} cannot be used: ${why}`;
     out.push({
       level: "error",
       text:
         more > 0
-          ? `${text} ${plural(more, {
+          ? `${why} ${plural(more, {
               one: "It is placed # more time.",
               other: "It is placed # more times.",
             })}`
-          : text,
+          : why,
       where: {
         tool: "tiles",
         at: { x: Math.max(0, x), z: Math.max(0, z) },

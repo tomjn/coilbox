@@ -51,6 +51,8 @@ export interface TileToolState {
   choose: (tile: ChosenTile | null) => void;
   /** Why no tile can be placed, or null. */
   whyNot: string | null;
+  /** Whether no tile can be changed yet either. */
+  locked: boolean;
   /** Why the last tile could not be placed. */
   error: string | null;
   /** The placed tiles that are selected. */
@@ -86,6 +88,7 @@ const NONE: TileToolState = {
   chosen: null,
   choose: nothing,
   whyNot: null,
+  locked: true,
   error: null,
   selected: [],
   faultOf: () => null,

@@ -2343,7 +2343,8 @@ fn installed_set<R: Runtime>(app: &AppHandle<R>, id: &str) -> Result<PathBuf, St
 /// `mc_tile_view` writes a small picture of a tile and its heights to the thumbnail
 /// cache, for the 3D view and the tray to draw. The tile is from the copy in the project
 /// `folder`, or from the installed set where there is none. `step` is how many elmos a
-/// pixel stands for.
+/// pixel stands for. It answers the files' names and the size of the heights, or
+/// `{ damaged }` with which of the tile's pictures cannot be read.
 #[tauri::command]
 async fn mc_tile_view<R: Runtime>(
     app: AppHandle<R>,
@@ -2361,15 +2362,18 @@ async fn mc_tile_view<R: Runtime>(
                 None => installed_set(&app, &set)?,
             };
             let set = tile_set::read_tile(from, &tile)?;
-            let view = tile_view::view(&set, set.tile(&tile)?, step, &cache)?;
-            Ok(json!(view))
+            match tile_view::view(&set, set.tile(&tile)?, step, &cache) {
+                Ok(view) => Ok(json!(view)),
+                Err(tile_view::Fault::Damaged(part)) => Ok(json!({ "damaged": part })),
+                Err(tile_view::Fault::Other(why)) => Err(why),
+            }
         })
         .await,
     )
 }
 
 /// `mc_write_tile_heights` writes the heights of the map with its tiles to
-/// `coilbox-tiles-height.png` in the project's folder, and answers
+/// `coilbox-tiles-view.png` in the project's folder, and answers
 /// `{ path, minHeight, maxHeight }`. The heightmap and the range are the author's own,
 /// and `width` and `height` are the map's in elmos.
 #[tauri::command]

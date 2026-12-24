@@ -93,13 +93,16 @@ describe("findProblems", () => {
       good({
         doc: doc({ tiles }),
         sources: sources({ minimap: "coilbox-minimap-3d.png" }),
-        tileFaults: tiles.map((placed) => ({ placed, why: "No picture." })),
+        tileFaults: tiles.map((placed) => ({
+          placed,
+          why: "It has no picture.",
+        })),
       }),
     );
     expect(found).toEqual([
       {
         level: "error",
-        text: "The terrain tile crater of mars cannot be used: No picture. It is placed 1 more time.",
+        text: "It has no picture. It is placed 1 more time.",
         where: { tool: "tiles", at: { x: 0, z: 256 }, tile: "a" },
       },
     ]);

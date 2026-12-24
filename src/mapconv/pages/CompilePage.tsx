@@ -1617,8 +1617,8 @@ export default function CompilePage() {
   const history = useStepHistory();
   function changeDoc(next: MapDoc) {
     if (!mapDoc.ready || next === mapDoc.doc) return;
-    mapDoc.change(next);
-    history.push({ undo: mapDoc.undo, redo: mapDoc.redo });
+    if (mapDoc.change(next))
+      history.push({ undo: mapDoc.undo, redo: mapDoc.redo });
   }
   // A step from another map or folder would change this one.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -1911,11 +1911,7 @@ export default function CompilePage() {
     : readHeights;
   // The terrain tiles, on the author's own ground. The range is the form's as it is
   // now, so that a change of sea level moves the ground and the tiles together.
-  const library = useProjectTiles(
-    docFolder,
-    `${pickId}|${filesVersion}`,
-    t`The project has no copy of it.`,
-  );
+  const library = useProjectTiles(docFolder, `${pickId}|${filesVersion}`);
   const { tiles } = mapDoc.doc;
   const hasTiles = (tiles?.length ?? 0) > 0;
   const authorWords = authorHeights.words;
@@ -2031,15 +2027,15 @@ export default function CompilePage() {
       setMapinfo((m) => ({ ...m, startRows }));
     };
     place(afterFields, afterRows);
-    if (nextDoc !== doc) mapDoc.change(nextDoc);
+    const docStep = mapDoc.change(nextDoc);
     history.push({
       undo: () => {
         place(beforeFields, beforeRows);
-        if (nextDoc !== doc) mapDoc.undo();
+        if (docStep) mapDoc.undo();
       },
       redo: () => {
         place(afterFields, afterRows);
-        if (nextDoc !== doc) mapDoc.redo();
+        if (docStep) mapDoc.redo();
       },
     });
     filesChanged();
@@ -2072,7 +2068,7 @@ export default function CompilePage() {
   /** Writes what the Sea level control was let go at. With tiles on the map they move
    *  as far as the author's ground, or the land would come apart. */
   function commitSeaLevel(next: HeightPair) {
-    if (!tileGround.heights) {
+    if (!hasTiles) {
       changeAdvanced({
         ...advanced,
         minh: String(next.minHeight),
@@ -2081,7 +2077,7 @@ export default function CompilePage() {
       return;
     }
     const { by } = atSea(next);
-    if (by === 0) return;
+    if (by === 0 || !mapDoc.change(raiseTiles(mapDoc.doc, by))) return;
     const before = { minh: advanced.minh, maxh: advanced.maxh };
     const moved = (height: number) =>
       String(Math.round((height + by) * 1000) / 1000);
@@ -2089,7 +2085,6 @@ export default function CompilePage() {
     const place = (range: typeof before) =>
       setAdvanced((a) => ({ ...a, ...range }));
     place(after);
-    mapDoc.change(raiseTiles(mapDoc.doc, by));
     history.push({
       undo: () => {
         place(before);
@@ -2201,9 +2196,11 @@ export default function CompilePage() {
     ground: tileGround,
     whyNot: !docFolder
       ? t`Choose an output folder first.`
-      : authorHeights.error
-        ? t`Tiles need the map's heights: ${authorHeights.error}`
-        : null,
+      : !textureInfo
+        ? t`Tiles need the size of the ground picture, which has not been read.`
+        : authorHeights.error
+          ? t`Tiles need the map's heights: ${authorHeights.error}`
+          : null,
   });
   const selectTiles = tileTool.select;
   // A selection from another project would be of tiles that are not there.
@@ -2710,6 +2707,16 @@ export default function CompilePage() {
                       <AlertCircle size={14} />
                       <AlertDescription className="text-xs">
                         <p className="break-words">{mapDoc.error}</p>
+                        {docUnread && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="mt-2"
+                            onClick={mapDoc.readAgain}
+                          >
+                            <Trans>Read again</Trans>
+                          </Button>
+                        )}
                       </AlertDescription>
                     </Alert>
                   )}

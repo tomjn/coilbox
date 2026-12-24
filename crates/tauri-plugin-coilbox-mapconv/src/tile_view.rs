@@ -24,6 +24,20 @@ pub struct View {
     pub rows: u32,
 }
 
+/// Why there is no view of a tile.
+#[derive(Debug)]
+pub enum Fault {
+    /// One of the tile's pictures cannot be read.
+    Damaged(Part),
+    Other(String),
+}
+
+impl From<String> for Fault {
+    fn from(why: String) -> Self {
+        Self::Other(why)
+    }
+}
+
 /// The elmos to a pixel, near `wanted`. A square of the grid is always whole pixels.
 fn step(tile: &Tile, wanted: u32) -> u32 {
     let mut step = wanted.clamp(1, GRID).next_power_of_two();
@@ -39,7 +53,8 @@ fn step(tile: &Tile, wanted: u32) -> u32 {
 /// # Errors
 ///
 /// Fails where one of the tile's pictures is damaged, or the cache cannot be written.
-pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View, String> {
+#[expect(clippy::disallowed_methods, reason = "these folders are the app's own")]
+pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View, Fault> {
     let step = step(tile, wanted);
     let name = |part: Part, size: u32, end: &str| {
         let path = set.folder.join(tile.path(part));
@@ -74,7 +89,8 @@ pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View
             let samples = row.as_chunks::<2>().0.iter();
             words.extend(samples.flat_map(|&[high, low]| [low, high]));
             Ok(())
-        })?;
+        })
+        .map_err(|_| Fault::Damaged(Part::Heights))?;
         save(&view.heights, &words)?;
     }
     if !kept(&view.picture) {
@@ -85,7 +101,7 @@ pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View
 
 /// The tile's picture with `step` by `step` pixels averaged into one, as a PNG. Read a
 /// row at a time, because a small file can claim to be huge.
-fn small_picture(set: &OwnSet, tile: &Tile, step: u32) -> Result<Vec<u8>, String> {
+fn small_picture(set: &OwnSet, tile: &Tile, step: u32) -> Result<Vec<u8>, Fault> {
     let (width, height) = (tile.size_x / step, tile.size_z / step);
     let step = step as usize;
     let mut sums = vec![[0u32; 3]; width as usize];
@@ -106,9 +122,10 @@ fn small_picture(set: &OwnSet, tile: &Tile, step: u32) -> Result<Vec<u8>, String
             }
         }
         Ok(())
-    })?;
-    let picture = image::RgbImage::from_raw(width, height, pixels)
-        .ok_or_else(|| "its picture ends too soon.".to_string())?;
+    })
+    .map_err(|_| Fault::Damaged(Part::Picture))?;
+    let picture =
+        image::RgbImage::from_raw(width, height, pixels).ok_or(Fault::Damaged(Part::Picture))?;
     let mut png = std::io::Cursor::new(Vec::new());
     picture
         .write_to(&mut png, image::ImageFormat::Png)
@@ -172,7 +189,7 @@ mod tests {
         fs::write(&path, &bytes[..bytes.len() / 2]).unwrap();
         let cache = temp_dir("tile-view-cache");
         let error = view(&set, set.tile("hill").unwrap(), 1, &cache).unwrap_err();
-        assert!(error.contains("hill.png could not be read"), "{error}");
+        assert!(matches!(error, Fault::Damaged(Part::Picture)), "{error:?}");
     }
 
     #[test]

@@ -229,10 +229,15 @@ impl Tile {
 }
 
 /// One of the two pictures of a tile.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Part {
     Heights,
     Picture,
+}
+
+impl Part {
+    const BOTH: [Self; 2] = [Self::Heights, Self::Picture];
 }
 
 /// The folder of the sets installed for every project.
@@ -270,6 +275,11 @@ pub struct OwnSet {
 pub struct Damaged {
     /// What is wrong with it.
     pub why: String,
+    pub name: Option<String>,
+    /// The picture that is wrong, if it is one of them.
+    pub part: Option<Part>,
+    /// Whether there is no file for `part`.
+    pub missing: bool,
     /// Its sides in elmos, where they can be told.
     pub size: Option<(u32, u32)>,
 }
@@ -323,18 +333,33 @@ fn read_usable(folder: PathBuf, only: Option<&str>) -> Result<OwnSet, String> {
             .map(|tile| (tile.size_x, tile.size_z))
             .ok()
             .filter(|&(x, z)| check_size(x, z).is_ok());
+        let name = tile.as_ref().ok().map(|tile| tile.name.clone());
+        let mut part = None;
+        let mut missing = false;
         let checked = tile.and_then(|tile| {
             if set.tile(&tile.id).is_some() {
                 return Err(SAME_ID.to_string());
             }
             check_tile(&set, &tile)?;
-            check_tile_pictures(&folder, &tile)?;
+            for one in Part::BOTH {
+                check_tile_picture(&folder, &tile, one).inspect_err(|_| {
+                    part = Some(one);
+                    missing = !folder.join(tile.path(one)).exists();
+                })?;
+            }
             Ok(tile)
         });
         match (checked, id) {
             (Ok(tile), _) => set.tiles.push(tile),
             (Err(why), Some(id)) => {
-                damaged.insert(id, Damaged { why, size });
+                let bad = Damaged {
+                    why,
+                    name,
+                    part,
+                    missing,
+                    size,
+                };
+                damaged.insert(id, bad);
             }
             // Nothing can ask for one with no id.
             (Err(_), None) => {}
@@ -806,6 +831,7 @@ pub struct Copied {
 pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Copied, String> {
     let _guard = one_at_a_time();
     refuse_read_only(&project.join(PROJECT_FOLDER))?;
+    crate::make_output(project)?;
     let source = read(set_folder)?;
     let mut tile = source
         .tile(id)
@@ -1173,10 +1199,13 @@ fn check_pictures(folder: &Path, set: &TileSet) -> Result<(), String> {
 
 /// The part of [`check_pictures`] that is about one tile.
 fn check_tile_pictures(folder: &Path, tile: &Tile) -> Result<(), String> {
-    for part in [Part::Heights, Part::Picture] {
-        tile.check_header(part, &header(folder, tile.path(part))?)?;
-    }
-    Ok(())
+    Part::BOTH
+        .iter()
+        .try_for_each(|&part| check_tile_picture(folder, tile, part))
+}
+
+fn check_tile_picture(folder: &Path, tile: &Tile, part: Part) -> Result<(), String> {
+    tile.check_header(part, &header(folder, tile.path(part))?)
 }
 
 /// What the PNG at `path` in `folder` says it is.
@@ -1524,6 +1553,13 @@ mod tests {
             assert!(error.contains("is not a folder"), "{error}");
             assert!(contents(&outside).is_empty());
         }
+
+        // The project's own folder is a `maps/` that came with a map.
+        let (root, outside) = (temp_dir("tile-project"), temp_dir("tile-outside"));
+        std::os::unix::fs::symlink(&outside, root.join("maps")).unwrap();
+        let error = copy_to_project(&folder, "coast", &root.join("maps")).unwrap_err();
+        assert!(error.contains("is a link"), "{error}");
+        assert!(contents(&outside).is_empty());
     }
 
     #[test]
@@ -1697,6 +1733,16 @@ mod tests {
         let damaged = &own.damaged[&bad.id];
         assert_eq!(damaged.size, Some((bad.size_x, bad.size_z)));
         assert!(damaged.why.contains(".png"), "{}", damaged.why);
+        assert_eq!(damaged.name.as_ref(), Some(&bad.name));
+        assert_eq!((damaged.part, damaged.missing), (Some(Part::Picture), true));
+
+        fs::write(project.join(".tiles/demo").join(file_names(&bad.id).0), "x").unwrap();
+        let own = read_own(&project, "demo").unwrap();
+        let damaged = &own.damaged[&bad.id];
+        assert_eq!(
+            (damaged.part, damaged.missing),
+            (Some(Part::Heights), false)
+        );
     }
 
     #[test]

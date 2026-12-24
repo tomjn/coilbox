@@ -47,6 +47,7 @@ export function TileMakerDrawer({ onClose }: { onClose: () => void }) {
   const game = picked ?? cfg.lastTaFolder ?? oaFolder;
   const source = from === "game" ? game : pack;
   const { made, running, done, error } = maker;
+  const percent = Math.floor(done * 100);
 
   /** Where the tiles of an installed set came from: the game, or a pack's name. */
   const sourceOf = (id: string) => {
@@ -70,6 +71,8 @@ export function TileMakerDrawer({ onClose }: { onClose: () => void }) {
     onClose();
   };
   const asks = !running && !!made && made.exists.length > 0;
+  const places = made?.exists.map(({ id }) => sourceOf(id)) ?? [];
+  const differ = new Set(places).size > 1;
   const sets = made?.sets.map((set) => set.name) ?? [];
   const setNames = formatList(sets, "conjunction");
   const leftOut = made?.leftOut ?? [];
@@ -106,9 +109,9 @@ export function TileMakerDrawer({ onClose }: { onClose: () => void }) {
               disabled={running}
               directory
             />
-            <Field label={t`Sections`}>
+            <Field label={t`Terrain sections`}>
               <OptionSelect
-                ariaLabel={t`Sections`}
+                ariaLabel={t`Terrain sections`}
                 value={from}
                 onValueChange={change((value) => setFrom(value as From))}
                 disabled={running}
@@ -152,16 +155,18 @@ export function TileMakerDrawer({ onClose }: { onClose: () => void }) {
                 <AlertCircle size={14} />
                 <AlertDescription className="text-xs">
                   <p>
-                    <Trans>
-                      These sets are installed already. Replace them?
-                    </Trans>
+                    {plural(made.exists.length, {
+                      one: "Replace this tile set? Maps that use it keep their own copies.",
+                      other:
+                        "Replace these tile sets? Maps that use them keep their own copies.",
+                    })}
                   </p>
                   <ul className="mt-1 list-disc pl-4">
-                    {made.exists.map(({ id, name }) => {
-                      const place = sourceOf(id);
+                    {made.exists.map(({ id, name }, at) => {
+                      const place = places[at];
                       return (
                         <li key={id}>
-                          {place ? t`${name}, from ${place}` : name}
+                          {differ && place ? t`${name}, from ${place}` : name}
                         </li>
                       );
                     })}
@@ -221,7 +226,7 @@ export function TileMakerDrawer({ onClose }: { onClose: () => void }) {
                   </Button>
                 ) : (
                   <Button type="submit" disabled={running || !source}>
-                    {running ? t`Making tiles…` : t`Make tiles`}
+                    {running ? t`Making tiles, ${percent}%` : t`Make tiles`}
                   </Button>
                 )}
               </div>

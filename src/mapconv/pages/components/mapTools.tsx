@@ -58,7 +58,7 @@ const tilesTool: MapTool = {
     return t`Tiles`;
   },
   get what() {
-    return t`Choose a terrain tile and click the map to place it. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several.`;
+    return t`Choose a terrain tile and click the map to place it. Press Escape to stop placing. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several.`;
   },
   icon: LayoutGrid,
   panel: TileToolPanel,

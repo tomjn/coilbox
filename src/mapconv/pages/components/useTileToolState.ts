@@ -104,7 +104,13 @@ export function useTileToolState({
   now.current = doc;
   const latest = useRef({ change, world, folder, library });
   latest.current = { change, world, folder, library };
-  const edit = (next: MapDoc) => {
+  // With no size, or the project's copies not read yet, every tile would seem to be off
+  // the map, and its features and what Fill put down would be taken away.
+  const locked = worldWidth <= 0 || worldHeight <= 0 || !library.ready;
+  const edit = (change: (doc: MapDoc, world: TileWorld) => MapDoc) => {
+    const { world, library } = latest.current;
+    if (world.width <= 0 || world.height <= 0 || !library.ready) return;
+    const next = change(now.current, world);
     now.current = next;
     latest.current.change(next);
   };
@@ -223,18 +229,16 @@ export function useTileToolState({
   }
 
   const place = (point: MapPoint) => {
-    if (!chosen || !view || whyNot) return;
+    if (!chosen || !view || whyNot || locked) return;
     const at = snapTile(point, chosen.tile, world);
     withCopy(
       chosen,
       (own) => {
-        const { doc: next, id } = placeTile(
-          now.current,
-          { ...own, at },
-          latest.current.world,
-        );
-        edit(next);
-        select([id]);
+        edit((doc, world) => {
+          const placed = placeTile(doc, { ...own, at }, world);
+          select([placed.id]);
+          return placed.doc;
+        });
       },
       loose(crypto.randomUUID(), at, chosen.tile, view),
     );
@@ -242,6 +246,9 @@ export function useTileToolState({
 
   const held = (by: MapPoint, ids: ReadonlySet<string>) =>
     clampTileMove(tiles, ids, onGrid(by), library.sizeOf, world);
+
+  const remove = () =>
+    edit((doc, world) => deleteTiles(doc, selectedIds, world));
 
   useTileEditing({
     handle,
@@ -252,7 +259,7 @@ export function useTileToolState({
     tiles,
     sizeOf: library.sizeOf,
     selected: selectedIds,
-    placing: chosen !== null && !whyNot,
+    placing: chosen !== null && !whyNot && !locked,
     onSelect: select,
     onHover: (point) => {
       if (!point && moving.current.length === 0) return;
@@ -283,8 +290,8 @@ export function useTileToolState({
       draw();
     },
     onMove: (by, ids) =>
-      edit(moveTiles(now.current, ids, held(by, ids), world)),
-    onDelete: () => edit(deleteTiles(now.current, selectedIds, world)),
+      edit((doc, world) => moveTiles(doc, ids, held(by, ids), world)),
+    onDelete: remove,
     onClear: () => choose(null),
   });
 
@@ -296,29 +303,32 @@ export function useTileToolState({
     chosen,
     choose,
     whyNot,
+    locked,
     error,
     selected,
     select,
     faultOf: (tile) =>
       faults.find((fault) => fault.placed.id === tile.id)?.why ?? null,
-    nameOf: ({ set, tile }) => library.find(set, tile)?.tile.name ?? tile,
+    nameOf: ({ set, tile }) => library.nameOf(set, tile).tile,
     move: ({ x, z }) => {
       const [one] = selected;
       if (!one) return;
       const by = { x: (x ?? one.x) - one.x, z: (z ?? one.z) - one.z };
-      edit(moveTiles(now.current, selectedIds, held(by, selectedIds), world));
+      const to = held(by, selectedIds);
+      edit((doc, world) => moveTiles(doc, selectedIds, to, world));
     },
     setHeight: (height) => {
       const [one] = selected;
-      if (one) edit(setTileHeight(now.current, one.id, height, world));
+      if (one) edit((doc, world) => setTileHeight(doc, one.id, height, world));
     },
-    restack: (to) => edit(restackTiles(now.current, selectedIds, to, world)),
-    remove: () => edit(deleteTiles(now.current, selectedIds, world)),
+    restack: (to) =>
+      edit((doc, world) => restackTiles(doc, selectedIds, to, world)),
+    remove,
     canFill: view ? hasLevelEdges(view.relief) : null,
     fill: () => {
-      if (chosen && !whyNot)
+      if (chosen && !whyNot && !locked)
         withCopy(chosen, (own) =>
-          edit(fillMap(now.current, own, latest.current.world)),
+          edit((doc, world) => fillMap(doc, own, world)),
         );
     },
     busy,

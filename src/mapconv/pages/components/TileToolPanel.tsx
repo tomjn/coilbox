@@ -11,7 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ConfirmPopover } from "@/components/ConfirmPopover";
+import { ConfirmQuestion } from "@/components/ConfirmPopover";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -37,14 +37,17 @@ import { type ChosenTile, IN_PROJECT, useTileTool } from "./tileToolContext";
 /** The filter's choice for tiles of any size. */
 const ANY = "any";
 
-const COLUMNS = 3;
+/** The least width of a column of tiles in pixels, and the fewest and most of them. */
+const COLUMN_WIDTH = 96;
+const FEWEST_COLUMNS = 3;
+const MOST_COLUMNS = 6;
 /** The height of a row of tiles in pixels, pinned so that only those on screen are
  *  mounted. The largest Total Annihilation set has 183 tiles. */
-const ROW_HEIGHT = 136;
+const ROW_HEIGHT = 112;
 const OVERSCAN = 1;
-/** The most the list is high, as its class has it. Taken as its height until it has been
- *  measured, or every tile of a set would be mounted and drawn first. */
-const LIST_HEIGHT = 328;
+/** The size of the list until it has been measured, or every tile of a set would be
+ *  mounted and drawn first. */
+const LIST_SIZE = { width: 412, height: 392 };
 
 /** The Tiles tool's panel (issue #6445): the tray of tiles, and what can be done with
  *  the ones that are selected on the map. */
@@ -106,20 +109,23 @@ function MakeLabel() {
 }
 
 function EmptyTray({ onMake }: { onMake: () => void }) {
+  const { t } = useLingui();
   const adding = useAddSet();
   return (
     <div className="flex flex-col items-start gap-2">
       <Button size="sm" onClick={onMake}>
         <MakeLabel />
       </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={adding.busy}
-        onClick={() => void adding.pick()}
-      >
-        <Trans>Add tile set</Trans>
-      </Button>
+      <BarTip tip={t`Add a tile set from a zip`}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={adding.busy}
+          onClick={() => void adding.pick()}
+        >
+          <Trans>Add tile set</Trans>
+        </Button>
+      </BarTip>
       {adding.error && <Problem>{adding.error}</Problem>}
     </div>
   );
@@ -331,7 +337,9 @@ function Tray({ onMake }: { onMake: () => void }) {
             <Button
               size="sm"
               variant="outline"
-              disabled={!tool.canFill || tool.busy || !!tool.whyNot}
+              disabled={
+                !tool.canFill || tool.busy || !!tool.whyNot || tool.locked
+              }
               onClick={tool.fill}
             >
               <Trans>Fill the map</Trans>
@@ -360,10 +368,17 @@ function SetMenu({
 }) {
   const { t } = useLingui();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
   const name = set?.name ?? "";
   const item = "w-full justify-start";
   return (
-    <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+    <Popover
+      open={menuOpen}
+      onOpenChange={(open) => {
+        setAsking(false);
+        setMenuOpen(open);
+      }}
+    >
       <PopoverTrigger asChild>
         <Button variant="outline" size="icon" aria-label={t`Tile set options`}>
           {adding.busy ? (
@@ -378,51 +393,60 @@ function SetMenu({
         className="flex w-auto flex-col gap-1 p-1"
         aria-label={t`Tile set options`}
       >
-        <Button
-          variant="ghost"
-          size="sm"
-          className={item}
-          onClick={() => {
-            setMenuOpen(false);
-            onMake();
-          }}
-        >
-          <MakeLabel />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className={item}
-          onClick={() => {
-            setMenuOpen(false);
-            void adding.pick();
-          }}
-        >
-          <Trans>Add tile set</Trans>
-        </Button>
-        {set && (
-          <ConfirmPopover
-            triggerProps={{
-              variant: "ghost",
-              size: "sm",
-              className: item,
-            }}
-            heading={t`Remove ${name}?`}
-            description={
-              <Trans>
-                Its {set.tiles} tiles leave the tray. Maps that use them keep
-                their own copies.
-              </Trans>
-            }
-            confirmLabel={t`Remove set`}
-            busyLabel={t`Removing…`}
-            onConfirm={async () => {
-              await onRemove(set.id);
-              setMenuOpen(false);
-            }}
-          >
-            <Trans>Remove {name}</Trans>
-          </ConfirmPopover>
+        {asking && set ? (
+          <div className="w-80 p-3">
+            <ConfirmQuestion
+              heading={t`Remove ${name}?`}
+              description={
+                <Trans>
+                  Its {set.tiles} tiles will go from the tray. Maps that use
+                  them keep their own copies.
+                </Trans>
+              }
+              confirmLabel={t`Remove set`}
+              busyLabel={t`Removing…`}
+              onConfirm={() => onRemove(set.id)}
+              onDone={() => {
+                setAsking(false);
+                setMenuOpen(false);
+              }}
+            />
+          </div>
+        ) : (
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              className={item}
+              onClick={() => {
+                setMenuOpen(false);
+                onMake();
+              }}
+            >
+              <MakeLabel />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className={item}
+              onClick={() => {
+                setMenuOpen(false);
+                void adding.pick();
+              }}
+            >
+              <Trans>Add tile set</Trans>
+            </Button>
+            {set && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className={item}
+                onClick={() => setAsking(true)}
+              >
+                <Trans>Remove {name}</Trans>
+              </Button>
+            )}
+          </>
         )}
       </PopoverContent>
     </Popover>
@@ -445,7 +469,7 @@ function ReplaceSet({
       <AlertCircle size={14} />
       <AlertDescription className="text-xs">
         <p>
-          <Trans>{name} is installed already. Replace it?</Trans>
+          <Trans>Replace {name}? Maps that use it keep their own copies.</Trans>
         </p>
         <div className="mt-2 flex gap-2">
           <Button size="sm" variant="outline" onClick={onCancel}>
@@ -478,16 +502,18 @@ function TileGrid({
   const { folder } = useTileTool();
   const box = useRef<HTMLDivElement>(null);
   const [scroll, setScroll] = useState(0);
-  const [height, setHeight] = useState(LIST_HEIGHT);
+  const [{ width, height }, setSize] = useState(LIST_SIZE);
   useEffect(() => {
     if (!box.current) return;
-    const watch = new ResizeObserver(([entry]) =>
-      setHeight(entry.contentRect.height),
-    );
+    const watch = new ResizeObserver(([entry]) => setSize(entry.contentRect));
     watch.observe(box.current);
     return () => watch.disconnect();
   }, []);
-  const rows = Math.ceil(tiles.length / COLUMNS);
+  const columns = Math.min(
+    MOST_COLUMNS,
+    Math.max(FEWEST_COLUMNS, Math.floor(width / COLUMN_WIDTH)),
+  );
+  const rows = Math.ceil(tiles.length / columns);
   const { start, end } = visibleRowWindow(
     scroll,
     height,
@@ -498,19 +524,21 @@ function TileGrid({
   return (
     <div
       ref={box}
-      className="max-h-[20.5rem] overflow-y-auto rounded-md border border-border"
+      // Taller in a tall window, with room left under it for the selected tile.
+      className="max-h-[max(24.5rem,calc(100vh-32rem))] overflow-y-auto rounded-md border border-border"
       onScroll={(e) => setScroll(e.currentTarget.scrollTop)}
     >
       <ul
         aria-label={t`Tiles`}
-        className="grid grid-cols-3"
+        className="grid"
         style={{
+          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
           paddingTop: start * ROW_HEIGHT,
           paddingBottom: (rows - end) * ROW_HEIGHT,
           gridAutoRows: ROW_HEIGHT,
         }}
       >
-        {tiles.slice(start * COLUMNS, end * COLUMNS).map((one) => {
+        {tiles.slice(start * columns, end * columns).map((one) => {
           const { set, tile, own } = one;
           const on = isChosen(one);
           return (
@@ -604,16 +632,19 @@ function Selection() {
           <CommitField
             label={t`X`}
             value={String(one.x)}
+            disabled={tool.locked}
             onCommit={commit((x) => tool.move({ x }))}
           />
           <CommitField
             label={t`Z`}
             value={String(one.z)}
+            disabled={tool.locked}
             onCommit={commit((z) => tool.move({ z }))}
           />
           <CommitField
             label={t`Height`}
             value={String(Math.round(one.height * 100) / 100)}
+            disabled={tool.locked}
             onCommit={commit(tool.setHeight)}
           />
         </div>
@@ -622,6 +653,7 @@ function Selection() {
         <Button
           size="sm"
           variant="outline"
+          disabled={tool.locked}
           onClick={() => tool.restack("front")}
         >
           <ArrowUpToLine /> <Trans>Bring to front</Trans>
@@ -629,11 +661,17 @@ function Selection() {
         <Button
           size="sm"
           variant="outline"
+          disabled={tool.locked}
           onClick={() => tool.restack("back")}
         >
           <ArrowDownToLine /> <Trans>Send to back</Trans>
         </Button>
-        <Button size="sm" variant="outline" onClick={tool.remove}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={tool.locked}
+          onClick={tool.remove}
+        >
           <Trash2 /> <Trans>Delete</Trans>
         </Button>
       </div>

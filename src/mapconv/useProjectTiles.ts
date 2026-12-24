@@ -3,9 +3,15 @@
  * (issue #6445).
  */
 
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { errorText } from "@/lib/helpers";
-import { mcProjectTiles, type TileInfo } from "./bindings";
+import {
+  type DamagedTile,
+  mcProjectTiles,
+  type TileInfo,
+  type TilePart,
+} from "./bindings";
 import type { PlacedTile } from "./mapDoc";
 import type { OwnTile, TileSize } from "./tileEdits";
 import { TILE_GRID } from "./tileGround";
@@ -15,7 +21,9 @@ interface Library {
   folder: string;
   /** By set and tile, as `tileKey` writes them. */
   tiles: Map<string, OwnTile & { set: string }>;
-  damaged: Map<string, { why: string; size?: TileSize }>;
+  damaged: Map<string, DamagedTile>;
+  /** The names of the sets that could be read, by id. */
+  names: Map<string, string>;
   /** Why nothing of a set can be used, by its id. */
   sets: Map<string, string>;
   /** Why none could be read. */
@@ -37,6 +45,7 @@ async function read(folder: string): Promise<Library> {
     folder,
     tiles: new Map(),
     damaged: new Map(),
+    names: new Map(),
     sets: new Map(),
     error: null,
   };
@@ -46,6 +55,7 @@ async function read(folder: string): Promise<Library> {
         out.sets.set(own.id, own.error);
         continue;
       }
+      out.names.set(own.id, own.set.name);
       const markPictures = inProject(own.id, own.set.markPictures);
       for (const tile of own.set.tiles)
         out.tiles.set(tileKey(own.id, tile.id), {
@@ -53,17 +63,39 @@ async function read(folder: string): Promise<Library> {
           tile,
           markPictures,
         });
-      for (const [id, { why, size }] of Object.entries(own.damaged))
-        out.damaged.set(tileKey(own.id, id), {
-          why,
-          ...(size && { size: { sizeX: size[0], sizeZ: size[1] } }),
-        });
+      for (const [id, damaged] of Object.entries(own.damaged))
+        out.damaged.set(tileKey(own.id, id), damaged);
     }
   } catch (e) {
     out.error = errorText(e);
   }
   return out;
 }
+
+/** A tile and its set, by the names that the tray has for them. */
+export interface TileNames {
+  tile: string;
+  set: string;
+}
+
+/** What to say of a placed tile that cannot be used because of one of its files. */
+export function damagedTile(
+  { tile, set }: TileNames,
+  part: TilePart,
+  missing = false,
+): string {
+  if (part === "picture")
+    return missing
+      ? t`The tile ${tile} from ${set} is missing its picture. Delete it or place it again.`
+      : t`The picture of the tile ${tile} from ${set} is damaged. Delete it or place it again.`;
+  return missing
+    ? t`The tile ${tile} from ${set} is missing its heights. Delete it or place it again.`
+    : t`The heights of the tile ${tile} from ${set} are damaged. Delete it or place it again.`;
+}
+
+/** The same for any other reason. */
+export const unusableTile = ({ tile, set }: TileNames, why: string) =>
+  t`The tile ${tile} from ${set} cannot be used: ${why}`;
 
 export interface ProjectTiles {
   /** Whether the project's copies have been read. */
@@ -73,7 +105,8 @@ export interface ProjectTiles {
   find: (set: string, tile: string) => OwnTile | undefined;
   /** What a placed tile covers. One whose size cannot be told is a square of the grid. */
   sizeOf: (placed: PlacedTile) => TileSize;
-  /** Why a placed tile cannot be used, or null. */
+  nameOf: (set: string, tile: string) => TileNames;
+  /** What is wrong with a placed tile that cannot be used, or null. */
   faultOf: (placed: PlacedTile) => string | null;
   /** Every tile that can be used. */
   all: { set: string; tile: TileInfo }[];
@@ -89,8 +122,6 @@ export interface ProjectTiles {
 export function useProjectTiles(
   folder: string,
   revision: string,
-  /** What a tile the project has no copy of is reported as. */
-  missing: string,
 ): ProjectTiles {
   const library = useRef<Library | null>(null);
   const [version, setVersion] = useState(0);
@@ -111,6 +142,11 @@ export function useProjectTiles(
     };
   }, [folder, revision]);
 
+  // The pictures are large, and the next project has no use for them.
+  useEffect(() => {
+    if (folder) return () => forgetViews(folder);
+  }, [folder]);
+
   // They read the ref, so a tile that has just been copied is found at once.
   const find = useCallback(
     (set: string, tile: string) =>
@@ -119,27 +155,36 @@ export function useProjectTiles(
   );
   const sizeOf = useCallback((placed: PlacedTile): TileSize => {
     const key = tileKey(placed.set, placed.tile);
-    return (
-      library.current?.tiles.get(key)?.tile ??
-      library.current?.damaged.get(key)?.size ?? {
-        sizeX: TILE_GRID,
-        sizeZ: TILE_GRID,
-      }
-    );
+    const [sizeX, sizeZ] = library.current?.damaged.get(key)?.size ?? [
+      TILE_GRID,
+      TILE_GRID,
+    ];
+    return library.current?.tiles.get(key)?.tile ?? { sizeX, sizeZ };
+  }, []);
+  const nameOf = useCallback((set: string, tile: string): TileNames => {
+    const now = library.current;
+    const key = tileKey(set, tile);
+    return {
+      tile:
+        now?.tiles.get(key)?.tile.name ?? now?.damaged.get(key)?.name ?? tile,
+      set: now?.names.get(set) ?? set,
+    };
   }, []);
   const faultOf = useCallback(
     (placed: PlacedTile) => {
       const now = library.current;
       const key = tileKey(placed.set, placed.tile);
       if (!now || now.tiles.has(key)) return null;
-      return (
-        now.error ??
-        now.damaged.get(key)?.why ??
-        now.sets.get(placed.set) ??
-        missing
-      );
+      const names = nameOf(placed.set, placed.tile);
+      const damaged = now.damaged.get(key);
+      if (damaged?.part)
+        return damagedTile(names, damaged.part, damaged.missing);
+      const why = now.error ?? damaged?.why ?? now.sets.get(placed.set);
+      if (why) return unusableTile(names, why);
+      const { tile, set } = names;
+      return t`The project has no copy of the tile ${tile} from ${set}. Delete it or place it again.`;
     },
-    [missing],
+    [nameOf],
   );
   const add = useCallback<ProjectTiles["add"]>(
     ({ set, tile, markPictures }) => {
@@ -164,9 +209,10 @@ export function useProjectTiles(
       version,
       find,
       sizeOf,
+      nameOf,
       faultOf,
       add,
       all: own.map(({ set, tile }) => ({ set, tile })),
     };
-  }, [version, find, sizeOf, faultOf, add]);
+  }, [version, find, sizeOf, nameOf, faultOf, add]);
 }

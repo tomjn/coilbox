@@ -11,6 +11,7 @@ import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   act,
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -27,7 +28,11 @@ import type { TileEditing } from "./components/useTileEditing";
 
 const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
-  doc: null as object | null,
+  doc: null as object | string | null,
+  size: { width: 1024, height: 1024 } as {
+    width: number;
+    height: number;
+  } | null,
   saved: [] as string[],
   installed: [] as InstalledSet[],
   project: [] as ProjectSet[],
@@ -48,7 +53,9 @@ vi.mock("../bindings", () => ({
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
-  mcReadMapDoc: async () => ({ text: m.doc && JSON.stringify(m.doc) }),
+  mcReadMapDoc: async () => ({
+    text: typeof m.doc === "string" ? m.doc : m.doc && JSON.stringify(m.doc),
+  }),
   mcWriteMapDoc: async ({ text }: { text: string }) => {
     m.saved.push(text);
   },
@@ -60,7 +67,7 @@ vi.mock("../bindings", () => ({
   mcMakeTaTileSets: m.make,
   mcRemoveTileSet: m.remove,
   mcWriteTileHeights: async () => ({
-    path: "/m/coilbox-tiles-height.png",
+    path: "/m/coilbox-tiles-view.png",
     minHeight: 0,
     maxHeight: 1,
   }),
@@ -172,7 +179,9 @@ vi.mock("./components/PathField", async () => {
       value: string;
       onInfo?: (info: { width: number; height: number }) => void;
     }) => {
-      useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
+      useEffect(() => {
+        if (m.size) onInfo?.(m.size);
+      }, []);
       return <input aria-label={label} value={value} readOnly />;
     },
   };
@@ -192,6 +201,7 @@ const info = (id: string, sizeX = 256, rest: Partial<TileInfo> = {}) => ({
   licence: "",
   ...rest,
 });
+const TREE = { name: "tree", x: 44, z: 8, rot: 0 };
 const flat = info("flat");
 const hill = info("hill", 512);
 const DEMO: InstalledSet = {
@@ -211,6 +221,11 @@ const placed = (id: string, tile: string, x: number) => ({
   z: 0,
   height: 10,
 });
+
+// The problems list waits for the ground and then for itself, 400 ms each, and a busy
+// machine takes seconds over that.
+configure({ asyncUtilTimeout: 15_000 });
+vi.setConfig({ testTimeout: 60_000 });
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
@@ -271,6 +286,7 @@ afterEach(() => {
   cleanup();
   Object.assign(m, {
     doc: null,
+    size: { width: 1024, height: 1024 },
     saved: [],
     installed: [],
     project: [],
@@ -317,10 +333,23 @@ describe("the empty tray", () => {
     ).toBeTruthy();
   });
 
-  it("asks before a set is replaced, and says where it came from", async () => {
-    m.installed = [DEMO];
+  it("asks before sets are replaced, and says where they came from when that differs", async () => {
+    m.installed = [
+      DEMO,
+      {
+        id: "ice",
+        set: {
+          id: "ice",
+          name: "Ice",
+          tiles: [info("a", 256, { source: "Game, b" })],
+        },
+      },
+    ];
     m.make.mockResolvedValueOnce({
-      exists: [{ id: "demo", name: "Demo" }],
+      exists: [
+        { id: "demo", name: "Demo" },
+        { id: "ice", name: "Ice" },
+      ],
       sets: [],
       leftOut: [],
     });
@@ -328,7 +357,12 @@ describe("the empty tray", () => {
     fireEvent.click(await panel().findByRole("button", { name: /options/ }));
     fireEvent.click(button("Make tiles from Total Annihilation"));
     fireEvent.click(await screen.findByRole("button", { name: "Make tiles" }));
-    expect(await screen.findByText("Demo, from Hills of Ice")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Replace these tile sets? Maps that use them keep their own copies.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Demo, from Hills of Ice")).toBeTruthy();
     expect(m.make).toHaveBeenCalledTimes(1);
     m.make.mockResolvedValue({ exists: [], sets: [], leftOut: [] });
     fireEvent.click(button("Replace"));
@@ -361,6 +395,9 @@ describe("the tray", () => {
     fireEvent.click(await panel().findByRole("button", { name: /options/ }));
     fireEvent.click(button("Remove Demo"));
     expect(m.remove).not.toHaveBeenCalled();
+    // It asks in the menu's place.
+    expect(screen.queryByRole("button", { name: "Remove Demo" })).toBeNull();
+    expect(document.activeElement).toBe(button("Cancel"));
     m.installed = [];
     fireEvent.click(await screen.findByRole("button", { name: "Remove set" }));
     await waitFor(() => expect(m.remove).toHaveBeenCalledWith({ id: "demo" }));
@@ -443,6 +480,69 @@ describe("a tile", () => {
 });
 
 describe("a map with tiles", () => {
+  it("is left alone until the size of the map is known", async () => {
+    m.size = null;
+    m.doc = {
+      tiles: [
+        { ...placed("t1", "flat", 0), fill: true },
+        placed("t2", "flat", 256),
+      ],
+      features: [{ name: "tree", x: 300, z: 8, rot: 0, tile: "t2" }],
+    };
+    m.project = [own(info("flat", 256, { features: [TREE] }))];
+    await setup();
+    await pick("flat");
+    expect(panel().getByText(/size of the ground picture/)).toBeTruthy();
+    await gesture((e) => e.onSelect(["t2"]));
+    expect(button("Fill the map").disabled).toBe(true);
+    for (const name of ["Bring to front", "Send to back", "Delete"])
+      expect(
+        panel().getByRole<HTMLButtonElement>("button", { name }).disabled,
+      ).toBe(true);
+    expect(
+      panel().getByRole<HTMLInputElement>("textbox", { name: "Height" })
+        .disabled,
+    ).toBe(true);
+    await gesture((e) => {
+      e.onDelete();
+      e.onMove({ x: 128, z: 0 }, e.selected);
+      e.onPlace({ x: 300, z: 300 });
+    });
+    expect(m.editing?.tiles).toHaveLength(2);
+    expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("has no step for a change that says the same", async () => {
+    m.doc = { tiles: [placed("t1", "flat", 0)] };
+    m.project = [own(flat)];
+    await setup();
+    await waitFor(() => expect(m.editing?.tiles).toHaveLength(1));
+    await gesture((e) => e.onSelect(["t1"]));
+    const height = panel().getByRole<HTMLInputElement>("textbox", {
+      name: "Height",
+    });
+    await waitFor(() => expect(height.disabled).toBe(false));
+    const type = (value: string) => {
+      fireEvent.change(height, { target: { value } });
+      fireEvent.keyDown(height, { key: "Enter" });
+    };
+    type("10.0");
+    expect(button("Undo").disabled).toBe(true);
+    type("12");
+    expect(button("Undo").disabled).toBe(false);
+  });
+
+  it("can be read again once the author has mended the file", async () => {
+    m.doc = "{";
+    await setup(false);
+    const again = await screen.findByRole("button", { name: "Read again" });
+    m.doc = { tiles: [placed("t1", "flat", 0)] };
+    m.project = [own(flat)];
+    fireEvent.click(again);
+    await waitFor(() => expect(m.editing?.tiles).toHaveLength(1));
+    expect(screen.queryByRole("button", { name: "Read again" })).toBeNull();
+  });
+
   it("lists one that cannot be read as an error, and Show selects it", async () => {
     m.doc = {
       tiles: [
@@ -457,10 +557,12 @@ describe("a map with tiles", () => {
     await setup(false);
     fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
     const line = await screen.findByText(
-      /tile gone of demo cannot be used: The project has no copy of it. It is placed 1 more time./,
+      "The project has no copy of the tile gone from Demo. Delete it or place it again. It is placed 1 more time.",
     );
     expect(
-      screen.getByText(/hill of demo cannot be used: the picture is cut short/),
+      await screen.findByText(
+        "The tile hill-01 from Demo cannot be used: the picture is cut short",
+      ),
     ).toBeTruthy();
     const row = line.closest("li") as HTMLElement;
     fireEvent.click(within(row).getByRole("button", { name: "Show" }));
