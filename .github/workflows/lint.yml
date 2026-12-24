@@ -109,14 +109,16 @@ jobs:
         run: git diff --exit-code src/locales
 
   # Vitest is the long tail of the frontend checks, so it runs in its own jobs,
-  # split by file across two shards that run side by side.
+  # split by file across four shards that run side by side. More shards do not
+  # help when several runs overlap, because GitHub runs 20 jobs at once for a
+  # free account and the rest wait.
   vitest:
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       # Exact semver keeps setup-bun off api.github.com (see release.yml).
@@ -134,7 +136,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y luajit
       - name: Vitest
-        run: bun run test --shard=${{ matrix.shard }}/2
+        run: bun run test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       # `bun run test` runs vitest on JavaScriptCore (bunfig.toml), the engine of
       # the macOS and Linux webviews. The Windows webview runs V8, which rounds
       # sin, cos, log and atan2 differently in the last bit, so a generated unit
