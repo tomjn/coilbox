@@ -34,7 +34,7 @@ runs:
       run: |
         read -ra packages <<< "$PACKAGES"
         if [ "$CACHED" = true ]; then
-          sudo apt-get install -y --no-download ~/apt-packages/*.deb && exit 0
+          sudo dpkg -i ~/apt-packages/*.deb && exit 0
           echo "::warning::The saved packages did not install, so they are being downloaded."
         fi
 
