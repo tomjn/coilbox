@@ -160,7 +160,7 @@ pub fn compiled_files(out_suffix: &str) -> [String; 2] {
 }
 
 /// What `mapdecompile` writes beside the `.smf`. It follows a link at one.
-pub const DECOMPILED_FILES: [&str; 9] = [
+pub const DECOMPILED_FILES: [&str; 11] = [
     "texture.png",
     "heightmap.png",
     "metalmap.png",
@@ -170,6 +170,8 @@ pub const DECOMPILED_FILES: [&str; 9] = [
     "mip1.png",
     "mip2.png",
     "mip3.png",
+    "Makefile",
+    "make.bat",
 ];
 
 /// Conventional sibling source files we can auto-prefill from the texture's
