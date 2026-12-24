@@ -5,7 +5,7 @@
 //! water painted into the art stays there, for [`ta_water`] to fit to the engine's
 //! own (#6480).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -83,6 +83,11 @@ pub struct Listed {
 #[serde(rename_all = "camelCase")]
 pub struct Listing {
     pub maps: Vec<Listed>,
+    /// The game that the maps take what they do not have from, where the folder
+    /// holds only maps.
+    pub game: Option<PathBuf>,
+    /// Whether there has to be such a game, and none was given.
+    pub needs_game: bool,
     /// Maps left out because they could not be read, and why the first was.
     pub unread: usize,
     pub reason: Option<String>,
@@ -204,6 +209,51 @@ pub(crate) fn open(folder: &Path) -> Result<Install, String> {
     Install::open(folder).map_err(|e| e.to_string())
 }
 
+/// Where maps are read from: a game folder, or a folder of downloaded maps over
+/// the game folder `game` (#6562).
+#[derive(Clone, Copy)]
+pub struct Source<'a> {
+    pub folder: &'a Path,
+    pub game: Option<&'a Path>,
+}
+
+impl<'a, P: AsRef<Path> + ?Sized> From<&'a P> for Source<'a> {
+    fn from(folder: &'a P) -> Self {
+        Self {
+            folder: folder.as_ref(),
+            game: None,
+        }
+    }
+}
+
+impl Source<'_> {
+    fn open(&self) -> Result<Install, String> {
+        match self.game {
+            Some(game) => Install::over(self.folder, open(game)?).map_err(|e| e.to_string()),
+            None => open(self.folder),
+        }
+    }
+}
+
+/// The first of the folders `games` that has the game the maps in `folder` are
+/// for. `None` if `folder` is a game folder itself, or has no map.
+pub fn game_for(folder: &Path, games: &[PathBuf]) -> Result<Option<PathBuf>, String> {
+    let install = open(folder)?;
+    if install.has_colours().map_err(|e| e.to_string())? {
+        return Ok(None);
+    }
+    let maps = map_paths(&install, folder)?.maps;
+    let game = maps.iter().find_map(|(_, path)| {
+        let bytes = install.read(path).ok()??;
+        Some(MapSummary::read(&bytes).ok()?.game)
+    });
+    let holds = |folder: &Path, game| {
+        Install::open(folder)
+            .is_ok_and(|found| found.game() == game && found.has_colours().unwrap_or(false))
+    };
+    Ok(game.and_then(|game| games.iter().find(|folder| holds(folder, game)).cloned()))
+}
+
 pub(crate) fn read(files: &Files, path: &str) -> Result<Vec<u8>, String> {
     files
         .read(path)
@@ -260,7 +310,8 @@ pub(crate) struct Paths {
     pub unread: Vec<String>,
 }
 
-/// The maps of `install`, which is the game folder `folder`. A TA:K folder's
+/// The maps of `install`, which is the folder `folder`, without those of a game
+/// under it. A TA:K folder's
 /// mission archives are looked in too.
 pub(crate) fn map_paths(install: &Install, folder: &Path) -> Result<Paths, String> {
     let kingdoms = install.game() == Game::Kingdoms;
@@ -275,11 +326,12 @@ pub(crate) fn map_paths(install: &Install, folder: &Path) -> Result<Paths, Strin
         unread: Vec::new(),
     };
     for inside in folders {
-        let files = install.files(inside).map_err(|e| e.to_string())?;
+        let files = install.own_files(inside).map_err(|e| e.to_string())?;
+        let mut seen = HashSet::new();
         found.maps.extend(
             files
                 .into_iter()
-                .filter(|path| is_map(path))
+                .filter(|path| is_map(path) && seen.insert(path.to_ascii_lowercase()))
                 .map(|path| (None, path)),
         );
     }
@@ -301,17 +353,20 @@ pub(crate) fn map_paths(install: &Install, folder: &Path) -> Result<Paths, Strin
     Ok(found)
 }
 
-/// The maps of the game folder `folder`, by name. Their minimaps are written to
+/// The maps of the folder `from`, by name. Their minimaps are written to
 /// `cache`, where there is one. A TA:K folder's mission archives are looked in
 /// too.
-pub fn list(folder: &Path, cache: Option<&Path>) -> Result<Listing, String> {
-    let install = open(folder)?;
+pub fn list<'a>(from: impl Into<Source<'a>>, cache: Option<&Path>) -> Result<Listing, String> {
+    let from = from.into();
+    let install = from.open()?;
     let Paths {
         maps: paths,
         archives,
         unread,
-    } = map_paths(&install, folder)?;
+    } = map_paths(&install, from.folder)?;
     let mut listing = Listing {
+        game: from.game.map(Path::to_path_buf),
+        needs_game: !paths.is_empty() && !install.has_colours().map_err(|e| e.to_string())?,
         maps: Vec::new(),
         unread: unread.len(),
         reason: unread.into_iter().next(),
@@ -488,15 +543,15 @@ fn thumbnail(summary: &MapSummary, palette: &Palette, cache: &Path) -> Option<St
     Some(name)
 }
 
-/// Makes `<parent>/<name>` from the map at `map` in the game folder `folder`,
+/// Makes `<parent>/<name>` from the map at `map` in the folder `from`,
 /// or in its mission archive `archive`. `models` names the features to make of
 /// TA's own models, as [`Stand::own`](ta_place::Stand::own) has them. Nothing is
 /// left behind if it fails.
 #[allow(clippy::too_many_arguments)]
-pub fn import(
+pub fn import<'a>(
     parent: &Path,
     name: &str,
-    folder: &Path,
+    from: impl Into<Source<'a>>,
     map: &str,
     archive: Option<&str>,
     choice: Fit,
@@ -505,8 +560,9 @@ pub fn import(
 ) -> Result<Imported, String> {
     let at = |stage, done| progress(Progress { stage, done });
     at(Stage::Read, 0.0);
-    let install = open(folder)?;
-    let held = mission(&install, folder, archive)?;
+    let from = from.into();
+    let install = from.open()?;
+    let held = mission(&install, from.folder, archive)?;
     let files = Files {
         install: &install,
         mission: held.as_ref(),
@@ -651,14 +707,15 @@ pub fn import(
 
 /// The scenery of the map at `map`, placed as [`import`] with the same fit
 /// places everything else, without correcting the ground.
-pub fn scenery(
-    folder: &Path,
+pub fn scenery<'a>(
+    from: impl Into<Source<'a>>,
     map: &str,
     archive: Option<&str>,
     choice: Fit,
 ) -> Result<Scenery, String> {
-    let install = open(folder)?;
-    let held = mission(&install, folder, archive)?;
+    let from = from.into();
+    let install = from.open()?;
+    let held = mission(&install, from.folder, archive)?;
     let files = Files {
         install: &install,
         mission: held.as_ref(),
@@ -1061,6 +1118,53 @@ pub(crate) mod tests {
             .collect();
         assert_eq!(written, std::slice::from_ref(&name));
         assert!(image::open(dir.join(name)).is_ok());
+    }
+
+    /// A map in a folder of its own, with a feature of its own, and a game
+    /// folder that has another of that name.
+    #[test]
+    fn a_loose_map_takes_what_it_lacks_from_the_game() {
+        let dir = temp_dir("loose");
+        std::fs::create_dir_all(dir.join("game/features")).unwrap();
+        let tree = |what: &str| format!("[tree]{{category={what};footprintx=1;footprintz=1;}}");
+        put(&dir, "features/a.tdf", tree("rocks"));
+        put(&dir, "maps/other.tnt", tnt(40, |_, _| 0));
+        let loose = dir.join("loose");
+        std::fs::create_dir_all(loose.join("maps")).unwrap();
+        std::fs::create_dir_all(loose.join("features")).unwrap();
+        std::fs::write(loose.join("maps/mine.tnt"), tnt(40, |_, _| 0)).unwrap();
+        std::fs::write(loose.join("features/z.tdf"), tree("trees")).unwrap();
+
+        let alone = list(&loose, None).unwrap();
+        assert_eq!(alone.maps.len(), 1);
+        assert!(alone.needs_game);
+
+        let game = dir.join("game");
+        let games = [dir.join("missing"), loose.clone(), game.clone()];
+        assert_eq!(game_for(&loose, &games).unwrap(), Some(game.clone()));
+        assert_eq!(game_for(&loose, &games[..2]).unwrap(), None);
+        // A game folder needs no other, and neither does one with no map.
+        assert_eq!(game_for(&game, &games).unwrap(), None);
+        assert_eq!(game_for(&dir, &games).unwrap(), None);
+
+        let from = Source {
+            folder: &loose,
+            game: Some(&game),
+        };
+        let listing = list(from, None).unwrap();
+        let paths: Vec<_> = listing.maps.iter().map(|m| m.path.as_str()).collect();
+        assert_eq!(paths, ["maps/mine.tnt"]);
+        assert!(!listing.needs_game);
+        let install = from.open().unwrap();
+        let files = Files {
+            install: &install,
+            mission: None,
+        };
+        let defs = ta_place::feature_defs(&files).unwrap();
+        assert_eq!(defs["tree"].category, "trees");
+
+        let path = "maps/mine.tnt";
+        import(&dir, "Made", from, path, None, Fit::Pad, &[], &|_| {}).unwrap();
     }
 
     #[test]

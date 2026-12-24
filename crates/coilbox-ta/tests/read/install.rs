@@ -207,3 +207,44 @@ fn folder_that_is_not_there_is_an_error() {
         Err(Error::Io { .. })
     ));
 }
+
+#[test]
+fn map_folder_wins_over_the_game_under_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let (game, map) = (folder.path().join("game"), folder.path().join("map"));
+    fs::create_dir_all(game.join("features")).unwrap();
+    fs::create_dir_all(map.join("features")).unwrap();
+    fs::write(game.join("who.txt"), "game").unwrap();
+    fs::write(game.join("only.txt"), "game").unwrap();
+    fs::write(game.join("features/a.tdf"), "game").unwrap();
+    fs::write(game.join("features/same.tdf"), "game").unwrap();
+    fs::write(map.join("WHO.txt"), "map").unwrap();
+    fs::write(map.join("features/same.tdf"), "map").unwrap();
+
+    let install = Install::over(&map, Install::open(&game).unwrap()).unwrap();
+    assert_eq!(read(&install, "who.txt"), "map");
+    assert_eq!(read(&install, "only.txt"), "game");
+    let both = ["features/same.tdf", "features/a.tdf"];
+    assert_eq!(install.files("features").unwrap(), both);
+    assert_eq!(install.own_files("features").unwrap(), both[..1]);
+}
+
+#[cfg(unix)]
+#[test]
+fn links_in_a_map_folder_are_not_followed() {
+    use std::os::unix::fs::symlink;
+    let folder = tempfile::tempdir().unwrap();
+    let (game, map) = (folder.path().join("game"), folder.path().join("map"));
+    let secret = folder.path().join("secret");
+    for made in [&game, &map, &secret] {
+        fs::create_dir(made).unwrap();
+    }
+    fs::write(secret.join("file.txt"), "secret").unwrap();
+    symlink(&secret, map.join("features")).unwrap();
+    symlink(secret.join("file.txt"), map.join("file.txt")).unwrap();
+
+    let install = Install::over(&map, Install::open(&game).unwrap()).unwrap();
+    assert!(install.read("file.txt").unwrap().is_none());
+    assert!(install.read("features/file.txt").unwrap().is_none());
+    assert!(install.files("features").unwrap().is_empty());
+}

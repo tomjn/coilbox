@@ -41,6 +41,9 @@ pub struct Skipped {
 ///
 /// The folder is TA:K's if its TA:K archives have more bytes than its TA ones.
 /// Archives of the other game are skipped.
+///
+/// A map kept in a folder of its own can be read over the game, with
+/// [`Install::over`].
 #[derive(Debug)]
 pub struct Install {
     root: PathBuf,
@@ -48,6 +51,10 @@ pub struct Install {
     /// The one that wins comes first.
     archives: Vec<(String, Archive)>,
     skipped: Vec<Skipped>,
+    /// Whether links on disk are followed.
+    links: bool,
+    /// The game that has what this folder does not.
+    base: Option<Box<Install>>,
 }
 
 impl Install {
@@ -61,10 +68,29 @@ impl Install {
     ///
     /// Fails if the folder itself cannot be read.
     pub fn open(root: impl Into<PathBuf>) -> Result<Self, Error> {
-        let root = root.into();
+        Self::open_with(root.into(), true)
+    }
+
+    /// Opens a downloaded map's folder `root`, with each file it does not have
+    /// taken from the game `base`. No link in `root` is followed, because one
+    /// could lead out of it.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the folder itself cannot be read.
+    pub fn over(root: impl Into<PathBuf>, base: Install) -> Result<Self, Error> {
+        let opened = Self::open_with(root.into(), false)?;
+        Ok(Self {
+            game: base.game,
+            base: Some(Box::new(base)),
+            ..opened
+        })
+    }
+
+    fn open_with(root: PathBuf, links: bool) -> Result<Self, Error> {
         let mut archives = Vec::new();
         let mut skipped = Vec::new();
-        for (name, path) in list(&root).map_err(|source| io_error(&root, source))? {
+        for (name, path) in list(&root, links).map_err(|source| io_error(&root, source))? {
             if !TA_ORDER.contains(&extension(&name).as_str()) || !path.is_file() {
                 continue;
             }
@@ -109,6 +135,24 @@ impl Install {
             game,
             archives,
             skipped,
+            links,
+            base: None,
+        })
+    }
+
+    /// Whether the folder has the game's own colours, which no map can be drawn
+    /// without. A folder that holds only a downloaded map does not.
+    ///
+    /// # Errors
+    ///
+    /// Fails if a folder on disk cannot be read.
+    pub fn has_colours(&self) -> Result<bool, Error> {
+        let files = self.files("palettes")?;
+        Ok(match self.game {
+            Game::TotalAnnihilation => files
+                .iter()
+                .any(|path| path.eq_ignore_ascii_case("palettes/palette.pal")),
+            Game::Kingdoms => !files.is_empty(),
         })
     }
 
@@ -117,6 +161,8 @@ impl Install {
     }
 
     /// Each archive with its file name, in the order they are looked through.
+    /// This, [`Install::skipped`] and [`Install::mission_archives`] leave out
+    /// the archives of a game under this folder.
     pub fn archives(&self) -> impl Iterator<Item = (&str, &Archive)> {
         self.archives
             .iter()
@@ -142,7 +188,7 @@ impl Install {
         folders.extend(self.loose("maps")?.into_iter().filter(|path| path.is_dir()));
         let mut found = Vec::new();
         for folder in folders {
-            let files = list(&folder).map_err(|source| io_error(&folder, source))?;
+            let files = list(&folder, self.links).map_err(|source| io_error(&folder, source))?;
             found.extend(
                 files
                     .into_iter()
@@ -175,19 +221,38 @@ impl Install {
                 return Ok(Some(bytes));
             }
         }
-        Ok(None)
+        match &self.base {
+            Some(base) => base.read(path),
+            None => Ok(None),
+        }
     }
 
     /// Every file in `folder` and the folders below it, each path once.
     ///
     /// The order is the game's: loose files, then each archive's in the order
-    /// it stores them. Where two `.tdf` files define the same feature, TA uses
-    /// the one that comes first here.
+    /// it stores them, then those of a game under this folder. Where two `.tdf`
+    /// files define the same feature, TA uses the one that comes first here.
     ///
     /// # Errors
     ///
     /// Fails if a folder on disk cannot be read.
     pub fn files(&self, folder: &str) -> Result<Vec<String>, Error> {
+        let mut found = self.own_files(folder)?;
+        if let Some(base) = &self.base {
+            found.extend(base.files(folder)?);
+        }
+        let mut seen = HashSet::new();
+        found.retain(|path| seen.insert(path.to_ascii_lowercase()));
+        Ok(found)
+    }
+
+    /// As [`Install::files`], without those of a game under this folder. A path
+    /// may come more than once.
+    ///
+    /// # Errors
+    ///
+    /// Fails if a folder on disk cannot be read.
+    pub fn own_files(&self, folder: &str) -> Result<Vec<String>, Error> {
         let folder = key(folder);
         let prefix = if folder.is_empty() {
             folder.clone()
@@ -197,7 +262,7 @@ impl Install {
         let mut found = Vec::new();
         for path in self.loose(&folder)? {
             if path.is_dir() {
-                collect(&path, &prefix, &mut found)?;
+                collect(&path, &prefix, self.links, &mut found)?;
             }
         }
         for (_, archive) in &self.archives {
@@ -210,8 +275,6 @@ impl Install {
                     .map(str::to_string),
             );
         }
-        let mut seen = HashSet::new();
-        found.retain(|path| seen.insert(path.to_ascii_lowercase()));
         Ok(found)
     }
 
@@ -224,7 +287,8 @@ impl Install {
         for part in key(path).split('/').filter(|part| !part.is_empty()) {
             let mut next = Vec::new();
             for folder in found.into_iter().filter(|path| path.is_dir()) {
-                let inside = list(&folder).map_err(|source| io_error(&folder, source))?;
+                let inside =
+                    list(&folder, self.links).map_err(|source| io_error(&folder, source))?;
                 next.extend(
                     inside
                         .into_iter()
@@ -266,12 +330,12 @@ fn refuses(game: Game, name: &str, archive: &Archive) -> Option<Error> {
     }
 }
 
-fn collect(folder: &Path, prefix: &str, found: &mut Vec<String>) -> Result<(), Error> {
-    for (name, path) in list(folder).map_err(|source| io_error(folder, source))? {
+fn collect(folder: &Path, prefix: &str, links: bool, found: &mut Vec<String>) -> Result<(), Error> {
+    for (name, path) in list(folder, links).map_err(|source| io_error(folder, source))? {
         // A link to a folder is left out, because it could lead back here.
         if path.is_dir() {
             if !path.is_symlink() {
-                collect(&path, &format!("{prefix}{name}/"), found)?;
+                collect(&path, &format!("{prefix}{name}/"), links, found)?;
             }
         } else if path.is_file() {
             found.push(format!("{prefix}{name}"));
@@ -281,10 +345,14 @@ fn collect(folder: &Path, prefix: &str, found: &mut Vec<String>) -> Result<(), E
 }
 
 /// What is in a folder, in the order the games list it: by name in upper case.
-fn list(folder: &Path) -> io::Result<Vec<(String, PathBuf)>> {
+/// Without `links`, links are left out.
+fn list(folder: &Path, links: bool) -> io::Result<Vec<(String, PathBuf)>> {
     let mut found = Vec::new();
     for entry in fs::read_dir(folder)? {
         let entry = entry?;
+        if !links && entry.file_type()?.is_symlink() {
+            continue;
+        }
         let name = entry.file_name().to_string_lossy().into_owned();
         found.push((name, entry.path()));
     }
