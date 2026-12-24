@@ -77,6 +77,10 @@ pub(crate) const BY_GAME: &str = "ta_model";
 pub(crate) const SOLID: &str = "solid";
 pub(crate) const CARD: &str = "card";
 
+/// The custom key that has Beyond All Reason read the glow, the metal and the roughness
+/// of a feature from its second texture, and not use its own for all.
+pub(crate) const BAR_READS_MASK: &str = "cuspbr";
+
 /// The file of the map that chooses as a match loads.
 pub(crate) const CHOICE: &str = "mapconfig/coilbox_ta_models.lua";
 
@@ -947,6 +951,7 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
     if !r.model.is_empty() {
         // The author's own model is the same in every game.
         keys.custom.remove(BY_GAME);
+        keys.custom.remove(BAR_READS_MASK);
     }
     writes.push(Write {
         target: lua_target.unwrap_or_else(|| features.join(&lua_name)),

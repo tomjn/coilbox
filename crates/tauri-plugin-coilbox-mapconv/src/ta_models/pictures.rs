@@ -24,10 +24,42 @@ const GLOW: u8 = 153;
 /// The same for Metal Factions, which sets an ambient light of 0.7.
 const LIT_GLOW: u8 = 77;
 
-/// The blue of the second texture. The engine and Beyond All Reason leave it alone for
-/// these. Games with an older copy of its shader take it for how rough a thing is, and
-/// 0 is a mirror.
+/// The blue of the second texture. The engine leaves it alone. Games with an older copy
+/// of Beyond All Reason's shader take it for how rough a thing is, and 0 is a mirror.
 const ROUGH: u8 = 200;
+
+/// The blue for Beyond All Reason itself. Anything less rough reflects the ground, as
+/// the normals point down, and that tints it and changes from moment to moment.
+const BAR_ROUGH: u8 = 255;
+
+/// The glow that Beyond All Reason needs to show a pixel as bright as it is, for some
+/// brightnesses. Its shader makes what is dark darker and what is bright brighter. These
+/// were read off a chart of greys in the game, with its bloom on as it is by default.
+const BAR_GLOW: [(f32, f32); 12] = [
+    (0.0, 0.5),
+    (12.0, 0.45),
+    (24.0, 0.4),
+    (36.0, 0.34),
+    (50.0, 0.28),
+    (64.0, 0.24),
+    (80.0, 0.21),
+    (96.0, 0.17),
+    (112.0, 0.15),
+    (128.0, 0.133),
+    (144.0, 0.12),
+    (255.0, 0.12),
+];
+
+/// The red of the second texture for Beyond All Reason, for a pixel of this colour.
+fn bar_glow(colour: [u8; 3]) -> u8 {
+    let [r, g, b] = colour.map(f32::from);
+    let bright = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    let next = BAR_GLOW.iter().position(|&(at, _)| at >= bright);
+    let next = next.unwrap_or(BAR_GLOW.len() - 1).max(1);
+    let ((from, low), (to, high)) = (BAR_GLOW[next - 1], BAR_GLOW[next]);
+    let glow = low + (high - low) * ((bright - from) / (to - from)).min(1.0);
+    (glow * 255.0).round() as u8
+}
 
 /// A feature's picture, to be made into a model.
 pub struct Drawing {
@@ -48,11 +80,14 @@ pub struct Sheet {
     pub mask: RgbaImage,
     /// The same with the light for Metal Factions.
     pub lit: RgbaImage,
+    /// The same with the light for Beyond All Reason.
+    pub bar: RgbaImage,
 }
 
 /// The names of the textures of sheet `number`, in the order of [`Sheet`].
-pub fn textures(number: usize) -> [String; 3] {
-    ["", "_mask", "_mask_lit"].map(|end| format!("ta_pictures_{}{end}.png", number + 1))
+pub fn textures(number: usize) -> [String; 4] {
+    ["", "_mask", "_mask_lit", "_mask_bar"]
+        .map(|end| format!("ta_pictures_{}{end}.png", number + 1))
 }
 
 /// The models of one drawing. The game that plays the map gets one of them. They have
@@ -65,6 +100,8 @@ pub struct Models {
     pub plain: Option<Model>,
     /// For Metal Factions. Its cards are plain too, and it gives off less light.
     pub lit: Model,
+    /// For Beyond All Reason. Only its light is not that of `any`.
+    pub bar: Model,
 }
 
 /// `frame` drawn `scale` times as large, with `room` clear pixels round it.
@@ -211,6 +248,9 @@ pub fn draw(
             .map(|(_, Packed { image, .. })| Sheet {
                 mask: map(&image, |[.., a]| [GLOW, 0, ROUGH, a]),
                 lit: map(&image, |[.., a]| [LIT_GLOW, 0, ROUGH, a]),
+                bar: map(&image, |[r, g, b, a]| {
+                    [bar_glow([r, g, b]), 0, BAR_ROUGH, a]
+                }),
                 colours: map(&image, |[r, g, b, _]| [r, g, b, 0]),
             })
             .collect();
@@ -228,7 +268,7 @@ fn map(image: &RgbaImage, change: impl Fn([u8; 4]) -> [u8; 4]) -> RgbaImage {
 fn models(
     drawing: &Drawing,
     packed: &Packed,
-    [colours, mask, lit]: [String; 3],
+    [colours, mask, lit, bar]: [String; 4],
     scale: u32,
     room: u32,
 ) -> Option<Models> {
@@ -266,7 +306,16 @@ fn models(
         texture2: lit,
         ..plain.as_ref().unwrap_or(&any).clone()
     };
-    Some(Models { any, plain, lit })
+    let bar = Model {
+        texture2: bar,
+        ..any.clone()
+    };
+    Some(Models {
+        any,
+        plain,
+        lit,
+        bar,
+    })
 }
 
 fn model(
@@ -377,6 +426,13 @@ mod tests {
     }
 
     #[test]
+    fn what_is_dark_glows_more_in_beyond_all_reason() {
+        let glow: Vec<u8> = (0..=255).map(|n| bar_glow([n; 3])).collect();
+        assert!(glow.is_sorted_by(|a, b| a >= b));
+        assert_eq!((glow[0], glow[80], glow[255]), (128, 54, 31));
+    }
+
+    #[test]
     fn the_models_of_a_picture_differ_only_in_their_light_and_their_cards() {
         let round = |x: f32, y: f32| (x - 20.0).hypot(y - 20.0) < 19.0;
         let frame = Frame {
@@ -405,8 +461,14 @@ mod tests {
         let plain = tree.plain.as_ref().unwrap();
         assert_eq!(plain.root, tree.lit.root);
         assert!(plain.root.indices.len() < tree.any.root.indices.len());
-        let [colours, mask, lit] = textures(0);
-        for (one, second) in [(&tree.any, &mask), (plain, &mask), (&tree.lit, &lit)] {
+        assert_eq!(tree.any.root, tree.bar.root);
+        let [colours, mask, lit, bar] = textures(0);
+        for (one, second) in [
+            (&tree.any, &mask),
+            (plain, &mask),
+            (&tree.lit, &lit),
+            (&tree.bar, &bar),
+        ] {
             assert_eq!((&one.texture1, &one.texture2), (&colours, second));
             let size = |model: &Model| (model.radius, model.height, model.mid);
             assert_eq!(size(one), size(&tree.any));
@@ -417,6 +479,10 @@ mod tests {
         for (a, b) in sheet.mask.pixels().zip(sheet.lit.pixels()) {
             assert_eq!((a[0], b[0]), (GLOW, LIT_GLOW));
             assert_eq!(a.0[1..], b.0[1..]);
+        }
+        // They leave out the same.
+        for (a, b) in sheet.mask.pixels().zip(sheet.bar.pixels()) {
+            assert_eq!((b[1], b[2], b[3]), (0, BAR_ROUGH, a[3]));
         }
     }
 }

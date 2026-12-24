@@ -552,7 +552,7 @@ fn every_map_of_a_real_install_fits_its_sheets() {
         for entry in std::fs::read_dir(project.join("unittextures")).unwrap() {
             let entry = entry.unwrap();
             *bytes += entry.metadata().unwrap().len();
-            *sheets += usize::from(entry.file_name().to_string_lossy().contains("_mask"));
+            *sheets += usize::from(entry.file_name().to_string_lossy().contains("_mask."));
         }
         println!(
             "{path}: {count} features, {sheets} sheets, {bytes} bytes, {took:?}, unread {unread:?}"

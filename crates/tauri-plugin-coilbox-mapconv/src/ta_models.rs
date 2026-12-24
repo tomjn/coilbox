@@ -14,7 +14,9 @@ use coilbox_ta::{Files, Frame, Gaf, Game, Map, Palette};
 use coilbox_tdf::Node;
 use image::{Rgba, RgbaImage};
 
-use crate::custom_features::{lua_file, Keys, Request, BY_GAME, CARD, CHOICE, SOLID};
+use crate::custom_features::{
+    lua_file, Keys, Request, BAR_READS_MASK, BY_GAME, CARD, CHOICE, SOLID,
+};
 use crate::features::MAX_NAME_BYTES;
 use crate::placer;
 use crate::ta_catalogue::{colours, describe};
@@ -72,6 +74,7 @@ const SCENERY_LUA: &str =
 const CHOICE_LUA: &str = include_str!("../../../lua/ta-scenery/mapconfig/coilbox_ta_models.lua");
 const PLAIN: &str = "ta_plain";
 const LIT: &str = "ta_lit";
+const BAR: &str = "ta_bar";
 
 /// `name` as a feature's name or a file's, not yet in `taken`.
 fn safe_name(name: &str, taken: &HashSet<String>) -> String {
@@ -803,17 +806,19 @@ fn write_pictures(
         let plain = models.plain.as_ref();
         let plain = plain.map(|model| (format!("objects3d/{PLAIN}"), model));
         let lit = (format!("objects3d/{LIT}"), &models.lit);
-        for (place, model) in [any, lit].into_iter().chain(plain) {
+        let bar = (format!("objects3d/{BAR}"), &models.bar);
+        for (place, model) in [any, lit, bar].into_iter().chain(plain) {
             let bytes = coilbox_s3o::write(model).map_err(|e| e.to_string())?;
             put(folder, &format!("{place}/{}.s3o", drawing.name), &bytes)?;
         }
         *wrote = true;
     }
     for (number, sheet) in sheets.iter().enumerate() {
-        let [colours, mask, lit] = pictures::textures(number);
+        let [colours, mask, lit, bar] = pictures::textures(number);
         put_texture(folder, &colours, &sheet.colours)?;
         put_texture(folder, &mask, &sheet.mask)?;
         put_texture(folder, &lit, &sheet.lit)?;
+        put_texture(folder, &bar, &sheet.bar)?;
     }
     for (name, at, look) in of {
         if wrote[at] {
@@ -899,6 +904,7 @@ fn definition(
     }
     if let Some(kind) = look.by_game {
         custom.insert(BY_GAME.to_string(), kind.to_string());
+        custom.insert(BAR_READS_MASK.to_string(), "yes".to_string());
         brings.choice = true;
     }
     brings.floating |= def.floats;
@@ -1338,7 +1344,11 @@ mod tests {
         assert_eq!(oak.keys.dead, "ta_smudge");
         // What the game has no picture of is nothing to turn into.
         // Beyond All Reason's own trees have a key that would tint it.
-        let custom = [("ta_burnt", "ta_oakdead"), (BY_GAME, CARD)];
+        let custom = [
+            ("ta_burnt", "ta_oakdead"),
+            (BY_GAME, CARD),
+            (BAR_READS_MASK, "yes"),
+        ];
         let custom = custom.map(|(key, value)| (key.to_string(), value.to_string()));
         assert_eq!(oak.keys.custom, BTreeMap::from(custom));
         assert!(smudge.keys.custom.is_empty());
@@ -1409,6 +1419,13 @@ mod tests {
             ("a.lua", String::new(), "ta_plain/", ""),
             (
                 "cus_gl4.lua",
+                "or (featureDef.customParams and featureDef.customParams.cuspbr)".to_string(),
+                "ta_bar/",
+                "ta_bar/",
+            ),
+            // One with an older copy of that.
+            (
+                "cus_gl4.lua",
                 "Spring.SetFeatureEngineDrawMask(id, 0)".to_string(),
                 "",
                 "",
@@ -1447,6 +1464,9 @@ mod tests {
         request.replaces = Some("my_oak".to_string());
         custom_features::save(folder, &request, &[]).unwrap();
         assert_eq!(in_a_game(), "own.s3o");
+        let (found, _) = custom_features::definitions(folder);
+        let own = found.iter().find(|one| one.name == "my_oak").unwrap();
+        assert!(!own.keys.custom.contains_key(BAR_READS_MASK));
     }
 
     #[test]
