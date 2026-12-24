@@ -12,6 +12,7 @@ import { plural, t } from "@lingui/core/macro";
 import { buildMapReport } from "@/content/mapCompatReport";
 import { formatList } from "@/lib/format";
 import type { Inspection } from "./bindings";
+import { tooLargeText, tooLargeToCompile } from "./groundSize";
 import {
   type MapDoc,
   type MapPoint,
@@ -164,6 +165,15 @@ function sizeProblems({
 
   const textureWidth = texture.width;
   const textureHeight = texture.height;
+  if (tooLargeToCompile(textureWidth, textureHeight)) {
+    // Not an error, so a map compiled elsewhere can still be packaged.
+    out.push({
+      level: "warning",
+      text: tooLargeText(textureWidth, textureHeight),
+      where: { section: "texture" },
+      learnMore: "sizes",
+    });
+  }
   if (textureWidth % 1024 !== 0 || textureHeight % 1024 !== 0) {
     out.push({
       level: "warning",
