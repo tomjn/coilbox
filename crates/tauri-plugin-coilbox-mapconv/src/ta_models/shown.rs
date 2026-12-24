@@ -1,7 +1,7 @@
 //! Makes every picture a real install's maps place into a model, and draws each
 //! beside its picture, on a sheet for each world: TA's own picture, the model
-//! from TA's camera, and the model from the south west and the north east at an
-//! angle people play at.
+//! from TA's camera, from the south west and the north east at an angle people play
+//! at, and from low in the east and the south east.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
@@ -10,6 +10,7 @@ use coilbox_s3o::Model;
 use coilbox_ta::{Files, Frame, Map, Palette};
 use image::{imageops, Rgb, RgbImage, RgbaImage};
 
+use super::shape::SUN;
 use super::*;
 use crate::ta_catalogue::{same_pictures, survey, Described, Survey};
 use crate::ta_import::{open, tests::tnt};
@@ -40,6 +41,17 @@ struct Sheets {
     mask: RgbaImage,
 }
 
+impl Form {
+    /// Whether it lies on the ground in all of TA's worlds. A boulder can be a thin
+    /// stone on its edge.
+    fn is_low(self) -> bool {
+        matches!(
+            self,
+            Self::Vehicle | Self::Barrier | Self::Walls | Self::Tubes | Self::Hug
+        )
+    }
+}
+
 /// The faces of `piece` and what is in it, each with its places and where it is
 /// on the texture. Only the first of the pictures it plays.
 fn faces(model: &Model) -> Vec<[([f32; 3], [f32; 2]); 3]> {
@@ -65,8 +77,7 @@ fn draw(
     size: Option<((usize, usize), (i32, i32))>,
 ) -> (RgbImage, Vec<bool>) {
     let faces = faces(model);
-    // The import's sun.
-    let cast = |[x, y, z]: [f32; 3]| [x + 0.4 * y, 0.0, z - 0.3 * y];
+    let cast = |[x, y, z]: [f32; 3]| [x + SUN[0] * y, 0.0, z - SUN[1] * y];
     let ends = |n: usize| {
         faces
             .iter()
@@ -276,7 +287,8 @@ fn every_picture_of_a_real_kingdoms_install_is_drawn_as_ta_draws_it() {
 }
 
 /// Makes and draws the pictures of each world, and checks that no pixel of any
-/// is lost, added or another colour from TA's camera.
+/// is lost, added or another colour from TA's camera, and that nothing which lies
+/// on the ground stands on end.
 fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
     let only = std::env::var("COILBOX_TA_WORLD").ok();
     let out = crate::ta_catalogue::sheets::out_folder();
@@ -290,6 +302,7 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
     let (mut count, mut pixels, mut lost, mut extra, mut wrong) = (0, 0, 0, 0, 0);
     let mut played = 0;
     let mut most = (0, String::new());
+    let mut on_end = Vec::new();
     for (world, here) in &worlds {
         if only.as_ref().is_some_and(|only| only != world) {
             continue;
@@ -370,6 +383,15 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
                 Game::Kingdoms => kingdoms_form(&feature.def, frame),
             };
             let (tall, says) = (model.height, feature.def.height);
+            let size = [0, 1, 2].map(|n| {
+                let at = faces(model).into_iter().flatten().map(|(at, _)| at[n]);
+                at.clone().fold(f32::MIN, f32::max) - at.fold(f32::MAX, f32::min)
+            });
+            let high = size[1] / size[0].min(size[2]).max(1.0);
+            // A thin barrier from west to east is 1.8.
+            if form.is_low() && high > 2.0 {
+                on_end.push(format!("{} {form:?} {size:.0?}", feature.name));
+            }
             index += &format!(
                 "{}: {form:?}, {tall:.0} tall, TA says {says}, {triangles} triangles, {off} pixels off\n",
                 feature.name
@@ -379,6 +401,8 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
                 same,
                 draw(model, sheets, &camera(-30.0, 40.0), None).0,
                 draw(model, sheets, &camera(150.0, 40.0), None).0,
+                draw(model, sheets, &camera(90.0, 15.0), None).0,
+                draw(model, sheets, &camera(45.0, 28.0), None).0,
             ]));
         }
         std::fs::write(folder.join("index.txt"), index).unwrap();
@@ -391,6 +415,11 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
     println!("and {played} more pictures that are played");
     println!("the most triangles: {most:?}");
     assert_eq!((lost, extra, wrong), (0, 0, 0));
+    assert_eq!(
+        on_end,
+        Vec::<String>::new(),
+        "taller than they are wide or deep"
+    );
 }
 
 /// Every map's scenery at once, as one import has it: whether its pictures fit
