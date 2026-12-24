@@ -8,7 +8,7 @@ use coilbox_ta::{Frame, Palette};
 use image::{Rgba, RgbaImage};
 
 use super::form::Form;
-use super::shape::{mesh, plain, Mesh};
+use super::shape::{back, mesh, plain, Mesh, Painted};
 use super::SIZES;
 
 /// The most sheets a map's pictures are put on before they are drawn smaller.
@@ -251,9 +251,9 @@ pub struct Models {
 /// `frame` drawn `scale` times as large, with `room` clear pixels round it.
 /// Clear pixels take the colour of the nearest drawn one, or the engine would
 /// mix black into the edges.
-fn tile(name: String, frame: &Frame, palette: &Palette, scale: u32, room: u32) -> Tile {
+fn tile(name: String, frame: &Painted, scale: u32, room: u32) -> Tile {
     let (width, height) = (frame.width as u32, frame.height as u32);
-    let near = nearest_colours(frame);
+    let near = nearest(&frame.pixels, frame.width);
     let image = RgbaImage::from_fn(
         width * scale + 2 * room,
         height * scale + 2 * room,
@@ -265,7 +265,7 @@ fn tile(name: String, frame: &Frame, palette: &Palette, scale: u32, room: u32) -
             };
             let ((x, in_x), (y, in_y)) = (from(x, width), from(y, height));
             let at = y * frame.width + x;
-            let [r, g, b] = palette.0[usize::from(near[at])];
+            let [r, g, b] = near[at];
             let drawn = in_x && in_y && frame.pixels[at].is_some();
             Rgba([r, g, b, if drawn { 255 } else { 0 }])
         },
@@ -275,24 +275,25 @@ fn tile(name: String, frame: &Frame, palette: &Palette, scale: u32, room: u32) -
 
 /// `frame` in colour, clear where TA draws nothing.
 pub fn whole(frame: &Frame, palette: &Palette) -> RgbaImage {
-    tile(String::new(), frame, palette, 1, 0).image
+    tile(String::new(), &Painted::of(frame, palette), 1, 0).image
 }
 
 /// The colour of each pixel, or of one near it where it is clear.
-fn nearest_colours(frame: &Frame) -> Vec<u8> {
-    let mut colours = frame.pixels.clone();
+fn nearest(pixels: &[Option<[u8; 3]>], width: usize) -> Vec<[u8; 3]> {
+    let mut colours = pixels.to_vec();
+    let height = pixels.len() / width.max(1);
     let mut edge: Vec<usize> = (0..colours.len())
         .filter(|&at| colours[at].is_some())
         .collect();
     while !edge.is_empty() {
         let mut next = Vec::new();
         for at in edge {
-            let (x, y) = (at % frame.width, at / frame.width);
+            let (x, y) = (at % width, at / width);
             let around = [
                 (x > 0).then(|| at - 1),
-                (x + 1 < frame.width).then(|| at + 1),
-                (y > 0).then(|| at - frame.width),
-                (y + 1 < frame.height).then(|| at + frame.width),
+                (x + 1 < width).then(|| at + 1),
+                (y > 0).then(|| at - width),
+                (y + 1 < height).then(|| at + width),
             ];
             for to in around.into_iter().flatten() {
                 if colours[to].is_none() {
@@ -303,7 +304,7 @@ fn nearest_colours(frame: &Frame) -> Vec<u8> {
         }
         edge = next;
     }
-    colours.into_iter().map(|c| c.unwrap_or(0)).collect()
+    colours.into_iter().map(|c| c.unwrap_or_default()).collect()
 }
 
 fn tile_name(drawing: &Drawing, frame: usize) -> String {
@@ -353,11 +354,25 @@ pub fn draw(
     drawings: &[Drawing],
     palette: &Palette,
 ) -> Result<(Vec<Option<Models>>, Vec<Sheet>), String> {
+    // As they go on the sheets, some with a picture for the back.
+    let painted: Vec<Vec<Painted>> = drawings
+        .iter()
+        .map(|drawing| {
+            let frames = drawing.frames.iter();
+            frames
+                .map(|frame| {
+                    let stone = back(drawing.form, frame, drawing.shadow.as_ref());
+                    let front = Painted::of(frame, palette);
+                    stone.map_or(front.clone(), |stone| stone.under(&front))
+                })
+                .collect()
+        })
+        .collect();
     for (scale, room) in SIZES {
         // More than fits at any arrangement is not worth drawing first.
-        let pixels: usize = drawings
+        let pixels: usize = painted
             .iter()
-            .flat_map(|drawing| &drawing.frames)
+            .flatten()
             .map(|frame| {
                 let side = |side: usize| side * scale as usize + 2 * room as usize;
                 side(frame.width) * side(frame.height)
@@ -369,10 +384,11 @@ pub fn draw(
         }
         let tiles: Vec<Vec<Tile>> = drawings
             .iter()
-            .map(|drawing| {
-                let frames = drawing.frames.iter().enumerate();
+            .zip(&painted)
+            .map(|(drawing, painted)| {
+                let frames = painted.iter().enumerate();
                 frames
-                    .map(|(n, frame)| tile(tile_name(drawing, n), frame, palette, scale, room))
+                    .map(|(n, frame)| tile(tile_name(drawing, n), frame, scale, room))
                     .collect()
             })
             .collect();
@@ -550,14 +566,14 @@ pub fn decal(frame: &Frame, palette: &Palette) -> (RgbaImage, u32, u32) {
     };
     let across = half(frame.anchor.0, frame.width);
     let along = half(frame.anchor.1, frame.height);
-    let near = nearest_colours(frame);
+    let near = nearest(&Painted::of(frame, palette).pixels, frame.width);
     let image = RgbaImage::from_fn(across * 32, along * 32, |x, y| {
         let x = (x / 2) as i32 - (across * 8) as i32 + frame.anchor.0;
         let y = (y / 2) as i32 - (along * 8) as i32 + frame.anchor.1;
         let to = |at: i32, side: usize| at.clamp(0, side as i32 - 1);
         let (in_x, in_y) = (to(x, frame.width), to(y, frame.height));
         let at = in_y as usize * frame.width + in_x as usize;
-        let [r, g, b] = palette.0[usize::from(near[at])];
+        let [r, g, b] = near[at];
         let drawn = (in_x, in_y) == (x, y) && frame.pixels[at].is_some();
         Rgba([r, g, b, if drawn { crate::ta_marks::HALF } else { 0 }])
     });
