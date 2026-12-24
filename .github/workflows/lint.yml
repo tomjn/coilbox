@@ -23,7 +23,9 @@ jobs:
   # main runs every job, which also keeps main's caches saved.
   #
   # The macOS jobs are the ones worth skipping: macOS runners can queue past
-  # their limit when GitHub is short of them (#5577). So map-fixtures runs only
+  # their limit when GitHub is short of them (#5577). It is the arm64 ones that
+  # run short, so these jobs use an Intel Mac, and an arm64 Linux runner covers
+  # the processor that Apple silicon shares with it. map-fixtures also runs only
   # when vitest finds a golden test the change reaches through its imports.
   changes:
     runs-on: ubuntu-22.04
@@ -154,7 +156,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-26-intel, ubuntu-22.04-arm, windows-latest]
     steps:
       - uses: actions/checkout@v7
       # Exact semver keeps setup-bun off api.github.com (see release.yml).
@@ -352,7 +354,7 @@ jobs:
   # Multiplayer on a compat mutator rests on every player writing the same
   # files (issue #4563). This builds the checked-in fixture game into a mutator
   # twice, from every manifest, compares the two builds file by file, and
-  # uploads a SHA-256 per file. compat-builds-match then compares the three
+  # uploads a SHA-256 per file. compat-builds-match then compares the four
   # lists, which catches an encoder or line ending difference between systems.
   #
   # It is a job of its own so a flaky platform shows as its own red check.
@@ -369,7 +371,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-latest, windows-latest]
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-26-intel, windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -392,7 +394,7 @@ jobs:
           path: ${{ runner.temp }}/compat-hashes.txt
           if-no-files-found: error
 
-  # Fails when the three lists differ, and names the lines that do.
+  # Fails when the four lists differ, and names the lines that do.
   compat-builds-match:
     needs: compat-identical-builds
     runs-on: ubuntu-22.04
@@ -404,10 +406,10 @@ jobs:
       - name: The lists match
         run: |
           set -eu
-          test "$(ls -d compat-hashes-* | wc -l)" -eq 3
+          test "$(ls -d compat-hashes-* | wc -l)" -eq 4
           test -s compat-hashes-ubuntu-22.04/compat-hashes.txt
           status=0
-          for os in macos-latest windows-latest; do
+          for os in ubuntu-22.04-arm macos-26-intel windows-latest; do
             diff -u compat-hashes-ubuntu-22.04/compat-hashes.txt "compat-hashes-$os/compat-hashes.txt" || status=1
           done
           exit "$status"
