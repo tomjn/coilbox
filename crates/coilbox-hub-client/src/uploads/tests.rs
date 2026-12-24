@@ -1,3 +1,4 @@
+use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -12,11 +13,26 @@ use super::*;
 /// from the wrong place shows up in a comparison.
 const ARCHIVE: &[u8] = b"0123456789";
 
+/// Deletes the folder it names when the test's thread ends, also when the test
+/// fails.
+struct Made(PathBuf);
+
+impl Drop for Made {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+thread_local! {
+    static MADE: RefCell<Vec<Made>> = const { RefCell::new(Vec::new()) };
+}
+
 fn archive_dir(tag: &str) -> PathBuf {
     let dir =
         std::env::temp_dir().join(format!("coilbox-hub-uploads-{}-{tag}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
+    MADE.with_borrow_mut(|made| made.push(Made(dir.clone())));
     dir
 }
 

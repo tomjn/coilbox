@@ -962,7 +962,22 @@ fn unreachable_message(url: &str, timed_out: bool) -> String {
 mod tests {
     use super::*;
     use crate::testing::HubServer;
+    use std::cell::RefCell;
     use std::sync::Mutex;
+
+    /// Deletes the folder it names when the test's thread ends, also when the test
+    /// fails.
+    struct Made(PathBuf);
+
+    impl Drop for Made {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    thread_local! {
+        static MADE: RefCell<Vec<Made>> = const { RefCell::new(Vec::new()) };
+    }
 
     /// A directory of this test's own, cleared first, so a run is not reading what
     /// the last one left.
@@ -971,6 +986,7 @@ mod tests {
             std::env::temp_dir().join(format!("coilbox-hub-upload-{}-{tag}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
+        MADE.with_borrow_mut(|made| made.push(Made(dir.clone())));
         dir
     }
 

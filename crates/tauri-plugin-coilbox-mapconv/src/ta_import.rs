@@ -941,10 +941,9 @@ pub(crate) mod tests {
 
     const SEA: u32 = 75;
 
+    /// A made up game's folder, deleted when the test ends.
     pub(crate) fn temp_dir(tag: &str) -> PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("coilbox-mapconv-ta-{}-{tag}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
+        let dir = crate::test_dir::temp_dir(&format!("coilbox-mapconv-ta-{tag}-"));
         std::fs::create_dir_all(dir.join("game/maps")).unwrap();
         std::fs::create_dir_all(dir.join("game/palettes")).unwrap();
         // Colour n is grey n.

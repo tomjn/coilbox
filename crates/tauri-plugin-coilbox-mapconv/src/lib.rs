@@ -44,6 +44,8 @@ mod ta_place;
 mod ta_shore;
 mod ta_sky;
 mod ta_water;
+#[cfg(test)]
+mod test_dir;
 mod vent_mark;
 
 use base64::Engine as _;

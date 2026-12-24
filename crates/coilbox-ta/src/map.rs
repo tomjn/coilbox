@@ -30,8 +30,8 @@ pub struct Map {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Feature {
     None,
-    /// Ground that units cannot cross, such as a cliff or the space around a
-    /// space map's ground. It is painted like any other.
+    /// Ground that nothing can cross, such as a cliff or the space around a
+    /// space map's ground. It is not a hole. TA draws ordinary tiles there.
     Void,
     /// The feature with this place in [`Map::feature_names`], which has it.
     Named(u16),
