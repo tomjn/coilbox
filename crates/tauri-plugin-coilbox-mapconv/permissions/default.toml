@@ -36,6 +36,7 @@ permissions = [
 "allow-mc-create-generated-project",
   "allow-mc-list-ta-maps",
   "allow-mc-import-ta-map",
+  "allow-mc-make-ta-tile-sets",
   "allow-mc-ta-scenery",
   "allow-mc-read-map-doc",
   "allow-mc-write-map-doc",

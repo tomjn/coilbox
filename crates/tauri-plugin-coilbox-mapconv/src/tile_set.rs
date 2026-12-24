@@ -412,6 +412,13 @@ fn put_back(sets: &Path, id: &str) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Whether a set called `id` is installed in `sets`.
+pub fn is_installed(sets: &Path, id: &str) -> bool {
+    let _guard = one_at_a_time();
+    // One that cannot be put back is still in the way of another.
+    put_back(sets, id).is_err() || sets.join(id).exists()
+}
+
 /// Write a zip of the set in `folder` to `dest`: the JSON, the pictures it names
 /// and the text files beside it, such as a licence.
 ///

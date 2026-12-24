@@ -14,7 +14,7 @@ const UNIT_PIXELS: u32 = 512;
 const MIDDLE: u16 = 32768;
 /// `mapcompile` holds the ground picture as RGBA and fails at 2^32 bytes of it,
 /// which is this many pixels (issue #6533).
-const TOO_MANY_PIXELS: u64 = 1 << 30;
+pub(crate) const TOO_MANY_PIXELS: u64 = 1 << 30;
 
 #[derive(Debug, PartialEq)]
 pub struct Created {
