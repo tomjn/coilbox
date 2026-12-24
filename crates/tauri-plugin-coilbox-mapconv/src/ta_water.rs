@@ -92,6 +92,24 @@ pub struct Water {
     pub damage: Option<f64>,
 }
 
+/// Whether the samples along the edges of some ground may be raised.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Edges {
+    /// Yes, as those of a whole map.
+    Free,
+    /// No, because the ground is a tile whose edges have to meet those of others.
+    /// Only a change that comes out the same for two equal edges is made to them.
+    Held,
+}
+
+impl Edges {
+    /// Whether the sample `at` has to stay, of `count` in rows of `columns`.
+    pub fn hold(self, columns: usize, count: usize, at: usize) -> bool {
+        let (x, last) = (at % columns, count - columns);
+        self == Self::Held && (x == 0 || x + 1 == columns || at < columns || at >= last)
+    }
+}
+
 /// What a map's `.ota` says about its water, and the art found in it so far.
 pub struct Sea {
     level: f32,
@@ -189,9 +207,17 @@ impl Sea {
             lava.then(|| amount.unwrap_or(LAVA_DAMAGE))
         };
         Self {
+            damage,
+            ..Self::at(level, lava)
+        }
+    }
+
+    /// The sea of ground that has no `.ota`.
+    pub fn at(level: u32, lava: bool) -> Self {
+        Self {
             level: level as f32,
             lava,
-            damage,
+            damage: lava.then_some(LAVA_DAMAGE),
             seen: [[0; 256]; 3],
             pixels: 0,
             deep: false,
@@ -268,53 +294,45 @@ impl Sea {
     /// [`DEEPEST`], in the samples of a heightmap `columns` wide. TA's sea hides the
     /// shape of its floor, so nothing is lost. Land is not touched, and no sample
     /// comes out of the water.
-    pub fn level_floor(&self, columns: usize, heights: &mut [u16]) {
+    ///
+    /// Each held edge is made less steep along itself, with its corners left where they
+    /// are, because a corner is part of another edge too. Floor inside that is too
+    /// steep next to the edge is raised, and floor that is deeper on the edge stays so.
+    pub fn level_floor(&self, columns: usize, heights: &mut [u16], edges: Edges) {
         let level = self.level as u16 * ELMO;
-        let step = SPACING * STEEPEST * f32::from(ELMO);
-        let (side, corner) = (step as u16, (step * std::f32::consts::SQRT_2) as u16);
         let mut depths: Vec<u16> = heights
             .iter()
-            .map(|&height| level.saturating_sub(height).min(DEEPEST * ELMO))
+            .map(|&height| level.saturating_sub(self.limit_depth(height)))
             .collect();
-        let mut limit = |at: usize, from: usize, step: u16| {
-            depths[at] = depths[at].min(depths[from] + step);
-        };
-        // Each pass brings the limits from the samples it has been to.
-        for at in 0..heights.len() {
-            let (x, below_first) = (at % columns, at >= columns);
-            if x > 0 {
-                limit(at, at - 1, side);
-            }
-            if below_first {
-                limit(at, at - columns, side);
-                if x > 0 {
-                    limit(at, at - columns - 1, corner);
-                }
-                if x + 1 < columns {
-                    limit(at, at - columns + 1, corner);
+        let count = depths.len();
+        if edges == Edges::Held {
+            let (east, south) = (columns - 1, count - columns);
+            for (first, step, long) in [
+                (0, 1, columns),
+                (south, 1, columns),
+                (0, columns, count / columns),
+                (east, columns, count / columns),
+            ] {
+                let place = |n: usize| first + n * step;
+                let mut along: Vec<u16> = (0..long).map(|n| depths[place(n)]).collect();
+                limit_slope(long, &mut along, |n| n == 0 || n + 1 == long);
+                for (n, depth) in along.into_iter().enumerate() {
+                    depths[place(n)] = depth;
                 }
             }
         }
-        for at in (0..heights.len()).rev() {
-            let (x, above_last) = (at % columns, at + columns < heights.len());
-            if x + 1 < columns {
-                limit(at, at + 1, side);
-            }
-            if above_last {
-                limit(at, at + columns, side);
-                if x > 0 {
-                    limit(at, at + columns - 1, corner);
-                }
-                if x + 1 < columns {
-                    limit(at, at + columns + 1, corner);
-                }
-            }
-        }
+        limit_slope(columns, &mut depths, |at| edges.hold(columns, count, at));
         for (height, depth) in heights.iter_mut().zip(depths) {
             if depth > 0 {
                 *height = level - depth;
             }
         }
+    }
+
+    /// `height`, or the height of floor that is [`DEEPEST`] under water if that is
+    /// higher.
+    pub fn limit_depth(&self, height: u16) -> u16 {
+        height.max((self.level as u16 * ELMO).saturating_sub(DEEPEST * ELMO))
     }
 
     /// How far from `pixel` the engine draws floor `height` high at best, from 0
@@ -376,6 +394,50 @@ impl Sea {
             lava: self.lava,
             damage: self.damage,
         })
+    }
+}
+
+/// Raises each of `depths`, in rows of `columns`, to where the floor from there to the
+/// others is no steeper than [`STEEPEST`], but for those that are `held`.
+fn limit_slope(columns: usize, depths: &mut [u16], held: impl Fn(usize) -> bool) {
+    let step = SPACING * STEEPEST * f32::from(ELMO);
+    let (side, corner) = (step as u16, (step * std::f32::consts::SQRT_2) as u16);
+    let count = depths.len();
+    let mut limit = |at: usize, from: usize, step: u16| {
+        if !held(at) {
+            depths[at] = depths[at].min(depths[from] + step);
+        }
+    };
+    // Each pass brings the limits from the samples it has been to.
+    for at in 0..count {
+        let (x, below_first) = (at % columns, at >= columns);
+        if x > 0 {
+            limit(at, at - 1, side);
+        }
+        if below_first {
+            limit(at, at - columns, side);
+            if x > 0 {
+                limit(at, at - columns - 1, corner);
+            }
+            if x + 1 < columns {
+                limit(at, at - columns + 1, corner);
+            }
+        }
+    }
+    for at in (0..count).rev() {
+        let (x, above_last) = (at % columns, at + columns < count);
+        if x + 1 < columns {
+            limit(at, at + 1, side);
+        }
+        if above_last {
+            limit(at, at + columns, side);
+            if x > 0 {
+                limit(at, at + columns - 1, corner);
+            }
+            if x + 1 < columns {
+                limit(at, at + columns + 1, corner);
+            }
+        }
     }
 }
 
@@ -639,7 +701,7 @@ mod tests {
         let heights = |depth: &f32| ((100.0 - depth) * 257.0) as u16;
         let before: Vec<_> = depths.iter().map(heights).collect();
         let mut after = before.clone();
-        Sea::new(100, None).level_floor(columns, &mut after);
+        Sea::new(100, None).level_floor(columns, &mut after, Edges::Free);
         for (&before, &after) in before.iter().zip(&after) {
             if before >= 100 * 257 {
                 assert_eq!(after, before, "land moved");
@@ -677,13 +739,42 @@ mod tests {
     }
 
     #[test]
+    fn a_held_edge_changes_by_its_own_heights_alone() {
+        let level = |columns: usize, depth: &dyn Fn(usize, usize) -> u16| {
+            let mut heights: Vec<u16> = (0..columns * 20)
+                .map(|at| (100 - depth(at % columns, at / columns)) * 257)
+                .collect();
+            Sea::at(100, false).level_floor(columns, &mut heights, Edges::Held);
+            let depth = |&height: &u16| 100.0 - f32::from(height) / 257.0;
+            heights.iter().map(depth).collect::<Vec<_>>()
+        };
+        // A shore along the west edge. Inside, one is all floor and one is all land.
+        let edge = |z: usize| if z < 6 { 0 } else { 87 };
+        let floor = level(16, &|x, z| if x == 0 { edge(z) } else { 87 });
+        let land = level(24, &|x, z| if x == 0 { edge(z) } else { 0 });
+        for z in 0..20 {
+            assert_eq!(floor[z * 16], land[z * 24], "{z}");
+        }
+        // No deeper than any floor, down a slope from the shore.
+        let near = |a: f32, b: f32| assert!((a - b).abs() < 0.05, "{a} for {b}");
+        near(floor[6 * 16], 7.2);
+        near(floor[12 * 16], 50.4);
+        near(floor[15 * 16], 52.0);
+        // The corner has the depth limit only.
+        near(land[19 * 24], 52.0);
+        near(land[19 * 24 + 1], 0.0);
+        // Inside, the floor is as steep as it can be from the shore.
+        near(floor[3 * 16 + 1], 7.2);
+    }
+
+    #[test]
     fn a_gentle_floor_and_a_map_with_no_sea_stay_as_they_are() {
         let gentle: Vec<f32> = (0..200).map(|at| (at % 20) as f32 * 2.5 - 5.0).collect();
         for (after, before) in levelled(20, &gentle).into_iter().zip(gentle) {
             assert!((after - before).abs() < 0.01, "{after} for {before}");
         }
         let mut heights = vec![0, 40_000, 0, 65_535];
-        Sea::new(0, None).level_floor(2, &mut heights);
+        Sea::new(0, None).level_floor(2, &mut heights, Edges::Free);
         assert_eq!(heights, [0, 40_000, 0, 65_535]);
     }
 
