@@ -261,8 +261,17 @@ pub struct OwnSet {
     pub folder: PathBuf,
     /// The tiles that can be used.
     pub set: TileSet,
-    /// The ids of the others, each with what is wrong with it.
-    pub damaged: BTreeMap<String, String>,
+    /// The others, by id.
+    pub damaged: BTreeMap<String, Damaged>,
+}
+
+/// A tile that cannot be used.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Damaged {
+    /// What is wrong with it.
+    pub why: String,
+    /// Its sides in elmos, where they can be told.
+    pub size: Option<(u32, u32)>,
 }
 
 /// Read the copy that `project` has of the set `id`. Where [`read`] refuses the whole
@@ -273,6 +282,11 @@ pub struct OwnSet {
 ///
 /// Says why nothing of the set can be used.
 pub fn read_own(project: &Path, id: &str) -> Result<OwnSet, String> {
+    read_usable(own_set(project, id)?, None)
+}
+
+/// The folder of the copy that `project` has of the set `id`.
+pub fn own_set(project: &Path, id: &str) -> Result<PathBuf, String> {
     if !valid_id(id) {
         return Err(format!("\"{id}\" is not the id of a tile set."));
     }
@@ -287,10 +301,28 @@ pub fn read_own(project: &Path, id: &str) -> Result<OwnSet, String> {
             Err(_) => return Err("the project has no copy of the set.".to_string()),
         }
     }
+    Ok(folder)
+}
+
+/// The tile `id` of the set in `folder` and none of the others, which are not looked at.
+pub fn read_tile(folder: PathBuf, id: &str) -> Result<OwnSet, String> {
+    read_usable(folder, Some(id))
+}
+
+/// The tiles of the set in `folder` that can be used, or only the one called `only`.
+fn read_usable(folder: PathBuf, only: Option<&str>) -> Result<OwnSet, String> {
     let (mut set, tiles) = parse_each(&json_text(&folder)?)?;
     check_set(&set)?;
     let mut damaged = BTreeMap::new();
     for (id, tile) in tiles {
+        if only.is_some() && id.as_deref() != only {
+            continue;
+        }
+        let size = tile
+            .as_ref()
+            .map(|tile| (tile.size_x, tile.size_z))
+            .ok()
+            .filter(|&(x, z)| check_size(x, z).is_ok());
         let checked = tile.and_then(|tile| {
             if set.tile(&tile.id).is_some() {
                 return Err(SAME_ID.to_string());
@@ -302,7 +334,7 @@ pub fn read_own(project: &Path, id: &str) -> Result<OwnSet, String> {
         match (checked, id) {
             (Ok(tile), _) => set.tiles.push(tile),
             (Err(why), Some(id)) => {
-                damaged.insert(id, why);
+                damaged.insert(id, Damaged { why, size });
             }
             // Nothing can ask for one with no id.
             (Err(_), None) => {}
@@ -315,11 +347,62 @@ pub fn read_own(project: &Path, id: &str) -> Result<OwnSet, String> {
     })
 }
 
+/// A project's copy of a set by its folder's name, or why nothing of it can be used.
+type Own = (String, Result<OwnSet, String>);
+
+/// The sets that `project` has copies of, by folder name, each with what can be used of
+/// it or why nothing can.
+///
+/// # Errors
+///
+/// Fails when the folder of the copies cannot be read, or is a link.
+pub fn list_own(project: &Path) -> Result<Vec<Own>, String> {
+    let folder = project.join(PROJECT_FOLDER);
+    match fs::symlink_metadata(&folder) {
+        Ok(found) if found.is_dir() => {}
+        Ok(_) => return Err(format!("{} is not a folder.", folder.display())),
+        Err(_) => return Ok(Vec::new()),
+    }
+    let entries = fs::read_dir(&folder)
+        .map_err(|e| format!("{} could not be read: {e}", folder.display()))?;
+    let mut ids: Vec<String> = entries
+        .flatten()
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .filter(|name| valid_id(name))
+        .collect();
+    ids.sort();
+    Ok(ids
+        .into_iter()
+        .map(|id| {
+            let set = read_own(project, &id);
+            (id, set)
+        })
+        .collect())
+}
+
+/// Remove the installed set `id`. An id that nothing has is fine.
+pub fn remove(sets: &Path, id: &str) -> Result<(), String> {
+    if !valid_id(id) {
+        return Err(format!("\"{id}\" is not the id of a tile set."));
+    }
+    let _guard = one_at_a_time();
+    // One left aside would come back in its place.
+    for folder in [sets.join(format!(".{id}.old")), sets.join(id)] {
+        match fs::remove_dir_all(&folder) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                return Err(format!("Could not remove the tile set: {e}"));
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 impl OwnSet {
     /// The tile called `id`, or why it cannot be used.
     pub fn tile(&self, id: &str) -> Result<&Tile, String> {
         self.set.tile(id).ok_or_else(|| {
-            let why = self.damaged.get(id).map(String::as_str);
+            let why = self.damaged.get(id).map(|tile| tile.why.as_str());
             why.unwrap_or("the project's copy of the set does not have it.")
                 .to_string()
         })
@@ -985,18 +1068,21 @@ fn check_set(set: &TileSet) -> Result<(), String> {
     Ok(())
 }
 
-/// The part of [`check`] that is about one tile of `set`.
-fn check_tile(set: &TileSet, tile: &Tile) -> Result<(), String> {
-    if !valid_id(&tile.id) {
-        return Err(format!("its id {ID_RULE}."));
-    }
-    let (x, z) = (tile.size_x, tile.size_z);
+fn check_size(x: u32, z: u32) -> Result<(), String> {
     if [x, z].iter().any(|&n| n == 0 || !n.is_multiple_of(GRID)) {
         return Err(format!(
             "its size is {x} by {z} elmos, and each side must be a multiple of {GRID}."
         ));
     }
-    check_picture_size((x, z))?;
+    check_picture_size((x, z))
+}
+
+/// The part of [`check`] that is about one tile of `set`.
+fn check_tile(set: &TileSet, tile: &Tile) -> Result<(), String> {
+    if !valid_id(&tile.id) {
+        return Err(format!("its id {ID_RULE}."));
+    }
+    check_size(tile.size_x, tile.size_z)?;
     let (base, lowest, highest) = (tile.base_height, tile.lowest, tile.highest);
     if ![base + lowest, base + highest, highest - lowest]
         .iter()

@@ -50,6 +50,7 @@ mod ta_water;
 mod test_dir;
 mod tile_ground;
 pub mod tile_set;
+mod tile_view;
 mod vent_mark;
 
 use base64::Engine as _;
@@ -2113,6 +2114,188 @@ async fn mc_make_ta_tile_sets<R: Runtime>(
     }
 }
 
+/// Runs `work` off the main thread. `what` names it in the error for one that panics.
+async fn blocking<T: Send + 'static>(
+    what: &str,
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    match tauri::async_runtime::spawn_blocking(work).await {
+        Ok(done) => done,
+        Err(e) => Err(format!("{what} task failed: {e}")),
+    }
+}
+
+fn answer(done: Result<serde_json::Value, String>) -> CliResult {
+    match done {
+        Ok(value) => CliResult::ok(value),
+        Err(e) => CliResult::err(e),
+    }
+}
+
+/// `mc_list_tile_sets` answers `{ sets }`, the tile sets installed for every project,
+/// each `{ id, set }`, or `{ id, error }` for one that cannot be read (#6445).
+#[tauri::command]
+async fn mc_list_tile_sets<R: Runtime>(app: AppHandle<R>) -> CliResult {
+    answer(
+        blocking("tile set", move || {
+            let dir = tile_set::sets_dir(&app)?;
+            let sets: Vec<_> = tile_set::list(&[("installed", &dir)])
+                .into_iter()
+                .map(|listed| {
+                    let id = listed.folder.file_name().unwrap_or_default();
+                    let id = id.to_string_lossy();
+                    match listed.set {
+                        Ok(set) => json!({ "id": id, "set": set }),
+                        Err(error) => json!({ "id": id, "error": error }),
+                    }
+                })
+                .collect();
+            Ok(json!({ "sets": sets }))
+        })
+        .await,
+    )
+}
+
+/// `mc_install_tile_set` installs the zip or folder at `source` for every project. It
+/// answers `{ id, installed }`, where `installed` is false when a set with that id is
+/// there and `replace` is off.
+#[tauri::command]
+async fn mc_install_tile_set<R: Runtime>(
+    app: AppHandle<R>,
+    source: PathBuf,
+    replace: bool,
+) -> CliResult {
+    answer(
+        blocking("tile set", move || {
+            let dir = tile_set::sets_dir(&app)?;
+            Ok(match tile_set::install(&source, &dir, replace)? {
+                tile_set::Installed::Done(id) => json!({ "id": id, "installed": true }),
+                tile_set::Installed::Exists(id) => json!({ "id": id, "installed": false }),
+            })
+        })
+        .await,
+    )
+}
+
+/// `mc_remove_tile_set` removes an installed set. The copies in projects stay.
+#[tauri::command]
+async fn mc_remove_tile_set<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
+    answer(
+        blocking("tile set", move || {
+            tile_set::remove(&tile_set::sets_dir(&app)?, &id).map(|()| json!({}))
+        })
+        .await,
+    )
+}
+
+/// `mc_project_tiles` answers `{ sets }`, the project's own copies of tiles, each
+/// `{ id, set, damaged }`, or `{ id, error }` for one that nothing can be used of.
+/// `damaged` has the tiles that cannot be used, by id.
+#[tauri::command]
+async fn mc_project_tiles(folder: PathBuf) -> CliResult {
+    answer(
+        blocking("tile", move || {
+            let sets: Vec<_> = tile_set::list_own(&folder)?
+                .into_iter()
+                .map(|(id, own)| match own {
+                    Ok(own) => json!({ "id": id, "set": own.set, "damaged": own.damaged }),
+                    Err(error) => json!({ "id": id, "error": error }),
+                })
+                .collect();
+            Ok(json!({ "sets": sets }))
+        })
+        .await,
+    )
+}
+
+/// `mc_copy_tile` copies a tile of an installed set into the project in `folder`, unless
+/// it is there. It answers `{ set, tile, markPictures }`, with the tile as the project
+/// has it. Its id is another one when the project holds a different tile of that id.
+#[tauri::command]
+async fn mc_copy_tile<R: Runtime>(
+    app: AppHandle<R>,
+    set: String,
+    tile: String,
+    folder: PathBuf,
+) -> CliResult {
+    answer(
+        blocking("tile", move || {
+            let from = installed_set(&app, &set)?;
+            let copied = tile_set::copy_to_project(&from, &tile, &folder)?;
+            let own = tile_set::read_tile(copied.folder, &copied.id)?;
+            Ok(json!({
+                "set": own.set.id,
+                "tile": own.tile(&copied.id)?,
+                "markPictures": own.set.mark_pictures,
+            }))
+        })
+        .await,
+    )
+}
+
+/// The folder of an installed set, whose id comes from the webview.
+fn installed_set<R: Runtime>(app: &AppHandle<R>, id: &str) -> Result<PathBuf, String> {
+    if !coilbox_portable::valid_id(id) {
+        return Err(format!("\"{id}\" is not the id of a tile set."));
+    }
+    Ok(tile_set::sets_dir(app)?.join(id))
+}
+
+/// `mc_tile_view` writes a small picture of a tile and its heights to the thumbnail
+/// cache, for the 3D view and the tray to draw. The tile is from the copy in the project
+/// `folder`, or from the installed set where there is none. `step` is how many elmos a
+/// pixel stands for.
+#[tauri::command]
+async fn mc_tile_view<R: Runtime>(
+    app: AppHandle<R>,
+    folder: Option<PathBuf>,
+    set: String,
+    tile: String,
+    step: u32,
+) -> CliResult {
+    answer(
+        blocking("tile", move || {
+            let cache = thumb_cache_dir(&app)
+                .ok_or_else(|| "There is no cache folder to write the tile to.".to_string())?;
+            let from = match folder {
+                Some(project) => tile_set::own_set(&project, &set)?,
+                None => installed_set(&app, &set)?,
+            };
+            let set = tile_set::read_tile(from, &tile)?;
+            let view = tile_view::view(&set, set.tile(&tile)?, step, &cache)?;
+            Ok(json!(view))
+        })
+        .await,
+    )
+}
+
+/// `mc_write_tile_heights` writes the heights of the map with its tiles to
+/// `coilbox-tiles-height.png` in the project's folder, and answers
+/// `{ path, minHeight, maxHeight }`. The heightmap and the range are the author's own,
+/// and `width` and `height` are the map's in elmos.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn mc_write_tile_heights(
+    tiles: tile_ground::Placed,
+    heightmap: PathBuf,
+    width: u32,
+    height: u32,
+    min_height: f64,
+    max_height: f64,
+    noclamp: bool,
+) -> CliResult {
+    answer(
+        blocking("tile", move || {
+            let range = (min_height, max_height);
+            let size = (width, height);
+            let (path, (low, high)) =
+                tile_ground::write_heights(&tiles, &heightmap, size, range, noclamp)?;
+            Ok(json!({ "path": path, "minHeight": low, "maxHeight": high }))
+        })
+        .await,
+    )
+}
+
 /// `mc_create_blank_project` starts a flat map: it makes `<parent>/<name>` and
 /// writes a ground picture in `colour` and a level heightmap into it. Returns
 /// `{ folder, texture, heightmap }`.
@@ -2647,6 +2830,13 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_list_ta_maps,
             mc_import_ta_map,
             mc_make_ta_tile_sets,
+            mc_list_tile_sets,
+            mc_install_tile_set,
+            mc_remove_tile_set,
+            mc_project_tiles,
+            mc_copy_tile,
+            mc_tile_view,
+            mc_write_tile_heights,
             mc_ta_scenery,
             mc_read_map_doc,
             mc_write_map_doc,
