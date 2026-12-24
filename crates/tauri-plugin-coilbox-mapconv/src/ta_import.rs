@@ -805,10 +805,10 @@ fn write_bar_lava(folder: &Path) -> Result<(), String> {
     )
 }
 
-/// Shows `sea` the art under water, a pixel in every 7 each way, and raises the
-/// land that [`Shore`] finds under it. TA's tiles are 32 across, so a step that
-/// divides them would see the same few pixels of each. Returns whether the art is
-/// mostly space.
+/// Shows `sea` the art under water, a pixel in every 7 each way. Then raises the
+/// land that [`Shore`] finds under it, and the floor where it is steep or deep.
+/// TA's tiles are 32 across, so a step that divides them would see the same few
+/// pixels of each. Returns whether the art is mostly space.
 fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<bool, String> {
     const STEP: usize = 7;
     let (width, height) = ground.size();
@@ -859,7 +859,8 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<boo
         }
     }
     sea.settle();
-    let raised = shore.raise(&land, sea);
+    let mut raised = shore.raise(&land, sea);
+    sea.level_floor(ground.samples().0, &mut raised);
     ground.set_heights(raised);
     Ok(space)
 }

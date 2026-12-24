@@ -33,6 +33,19 @@ const LIGHT_DEPTH: f32 = 10.0;
 /// How bright the engine draws a `baseColor` of 1 (`SMF_INTENSITY_MULT`).
 const INTENSITY: f32 = 210.0 / 255.0;
 
+/// The most elmos the floor drops for each one along (#6580). The engine darkens a
+/// floor that leans more than 46 degrees from the sun of `taProject.ts`. This is 42
+/// degrees, and up to 44 between two of the eight ways a slope is measured.
+const STEEPEST: f32 = 0.9;
+/// The deepest the floor is left, in elmos (#6573). The deeper it is, the darker the
+/// engine draws a shadow on it, down to black. Most submarines of Metal Factions
+/// v2.58 and Beyond All Reason test-32317 reach no further down than this. The rest
+/// lie on the floor, as they do in any shallow sea.
+const DEEPEST: u16 = 52;
+/// Elmos between the samples of a heightmap, and what one elmo is in them.
+const SPACING: f32 = 8.0;
+const ELMO: u16 = 257;
+
 /// TA's maps only say how much water hurts where it does. Lava hurts without
 /// being told to, by this where its `.ota` has no amount: the value of most of
 /// TA's own lava `.ota` files.
@@ -237,6 +250,59 @@ impl Sea {
         }
     }
 
+    /// Raises the floor where it is steeper than [`STEEPEST`] or deeper than
+    /// [`DEEPEST`], in the samples of a heightmap `columns` wide. TA's sea hides the
+    /// shape of its floor, so nothing is lost. Land is not touched, and no sample
+    /// comes out of the water.
+    pub fn level_floor(&self, columns: usize, heights: &mut [u16]) {
+        let level = self.level as u16 * ELMO;
+        let step = SPACING * STEEPEST * f32::from(ELMO);
+        let (side, corner) = (step as u16, (step * std::f32::consts::SQRT_2) as u16);
+        let mut depths: Vec<u16> = heights
+            .iter()
+            .map(|&height| level.saturating_sub(height).min(DEEPEST * ELMO))
+            .collect();
+        let mut limit = |at: usize, from: usize, step: u16| {
+            depths[at] = depths[at].min(depths[from] + step);
+        };
+        // Each pass brings the limits from the samples it has been to.
+        for at in 0..heights.len() {
+            let (x, below_first) = (at % columns, at >= columns);
+            if x > 0 {
+                limit(at, at - 1, side);
+            }
+            if below_first {
+                limit(at, at - columns, side);
+                if x > 0 {
+                    limit(at, at - columns - 1, corner);
+                }
+                if x + 1 < columns {
+                    limit(at, at - columns + 1, corner);
+                }
+            }
+        }
+        for at in (0..heights.len()).rev() {
+            let (x, above_last) = (at % columns, at + columns < heights.len());
+            if x + 1 < columns {
+                limit(at, at + 1, side);
+            }
+            if above_last {
+                limit(at, at + columns, side);
+                if x > 0 {
+                    limit(at, at + columns - 1, corner);
+                }
+                if x + 1 < columns {
+                    limit(at, at + columns + 1, corner);
+                }
+            }
+        }
+        for (height, depth) in heights.iter_mut().zip(depths) {
+            if depth > 0 {
+                *height = level - depth;
+            }
+        }
+    }
+
     /// How far from `pixel` the engine draws floor `height` high at best, from 0
     /// to 255, because no paint is darker than black or brighter than white.
     pub fn off(&self, height: f32, pixel: [u8; 3]) -> u8 {
@@ -312,14 +378,32 @@ fn cover(deep: f32, depth: f32) -> f32 {
 mod tests {
     use super::*;
 
-    /// What the engine draws of a painted pixel, by `SMFFragProg.glsl` and then
-    /// `BumpWaterFS.glsl`.
+    /// The sun, shadow density and light of `taProject.ts`.
+    const SUN: [f32; 3] = [-0.4, 1.0, 0.3];
+    const DENSITY: f32 = 1.0;
+    const AMBIENT: f32 = 186.0 / 255.0;
+    const DIFFUSE: f32 = 138.0 / 255.0;
+
+    /// What the engine draws of a painted pixel on a level floor in the sun.
     fn drawn(sea: &Sea, depth: f32, painted: [u8; 3]) -> [f32; 3] {
+        drawn_on(sea, depth, painted, [0.0, 0.0], 0.0)
+    }
+
+    /// What the engine draws of a painted pixel, by `SMFFragProg.glsl` and then
+    /// `BumpWaterFS.glsl`. `fall` is how far the floor drops for each elmo east and
+    /// south, and `shadow` is 1 in full shadow.
+    fn drawn_on(sea: &Sea, depth: f32, painted: [u8; 3], fall: [f32; 2], shadow: f32) -> [f32; 3] {
         let water = sea.water().unwrap();
         let cover = 0.1 + 0.1 * water.alpha * (depth / 6.0).min(1.0);
+        let length = |v: [f32; 3]| v.map(|part| part * part).iter().sum::<f32>().sqrt();
+        let normal = [fall[0], 1.0, fall[1]];
+        let dot: f32 = SUN.iter().zip(normal).map(|(a, b)| a * b).sum();
+        let cosine = (dot / length(SUN) / length(normal)).max(0.0);
+        let land = (AMBIENT + DIFFUSE * cosine * (1.0 - DENSITY * shadow)) * INTENSITY;
+        let lit = (cosine * 2.0 + 0.4).min(1.0) * (1.0 - (0.2 + 0.01 * depth) * DENSITY * shadow);
         [0, 1, 2].map(|c| {
-            let deep = water.base[c] * INTENSITY;
-            let light = 1.0 + (deep - 1.0) * (depth / 10.0).min(1.0);
+            let deep = water.base[c] * INTENSITY * lit;
+            let light = land + (deep - land) * (depth / 10.0).min(1.0);
             f32::from(painted[c]) * light * (1.0 - cover) + water.tint[c] * cover
         })
     }
@@ -459,5 +543,96 @@ mod tests {
         sea.paint(50.0, &mut deep);
         sea.paint(101.0, &mut land);
         assert_eq!((deep, land), ([63, 36, 101], [63, 36, 101]));
+    }
+
+    /// The depths [`Sea::level_floor`] leaves of `depths`, which are `columns` wide.
+    fn levelled(columns: usize, depths: &[f32]) -> Vec<f32> {
+        let heights = |depth: &f32| ((100.0 - depth) * 257.0) as u16;
+        let before: Vec<_> = depths.iter().map(heights).collect();
+        let mut after = before.clone();
+        Sea::new(100, None).level_floor(columns, &mut after);
+        for (&before, &after) in before.iter().zip(&after) {
+            if before >= 100 * 257 {
+                assert_eq!(after, before, "land moved");
+            } else {
+                assert!((before..100 * 257).contains(&after), "{before} to {after}");
+            }
+        }
+        let depth = |&height: &u16| 100.0 - f32::from(height) / 257.0;
+        after.iter().map(depth).collect()
+    }
+
+    /// An island in the middle of a sea 87 deep, its cliffs straight down.
+    fn island() -> Vec<f32> {
+        let land = |at: usize| (8..14).contains(&(at % 40)) && (10..13).contains(&(at / 40));
+        let depth = |at| if land(at) { -60.0 } else { 87.0 };
+        (0..40 * 30).map(depth).collect()
+    }
+
+    #[test]
+    fn a_floor_is_neither_steep_nor_deep() {
+        let depths = levelled(40, &island());
+        let deepest = depths.iter().copied().fold(0.0, f32::max);
+        assert!((deepest - 52.0).abs() < 0.01, "{deepest}");
+        let wet = |at: usize| depths[at].max(0.0);
+        for at in 0..depths.len() - 40 {
+            for (to, along) in [(at + 1, 8.0), (at + 40, 8.0), (at + 41, 8.0 * 2f32.sqrt())] {
+                if to % 40 != 0 {
+                    let drop = (wet(at) - wet(to)).abs();
+                    assert!(drop <= along * 0.9 + 0.01, "{at} to {to}: {drop}");
+                }
+            }
+        }
+        // As deep as it can be, east of the island.
+        assert!((depths[11 * 40 + 15] - 14.4).abs() < 0.02);
+    }
+
+    #[test]
+    fn a_gentle_floor_and_a_map_with_no_sea_stay_as_they_are() {
+        let gentle: Vec<f32> = (0..200).map(|at| (at % 20) as f32 * 2.5 - 5.0).collect();
+        for (after, before) in levelled(20, &gentle).into_iter().zip(gentle) {
+            assert!((after - before).abs() < 0.01, "{after} for {before}");
+        }
+        let mut heights = vec![0, 40_000, 0, 65_535];
+        Sea::new(0, None).level_floor(2, &mut heights);
+        assert_eq!(heights, [0, 40_000, 0, 65_535]);
+    }
+
+    #[test]
+    fn the_steepest_floor_is_drawn_as_a_level_one_is() {
+        let pixel = [5, 60, 120];
+        let sea = settled(&[(pixel, 1)]);
+        // The steepest that the eight ways allow, all round.
+        let steepest = [[0.9, 0.0], [0.9, 0.9 * (2f32.sqrt() - 1.0)]];
+        for [a, b] in steepest {
+            for fall in [
+                [a, b],
+                [a, -b],
+                [-a, b],
+                [-a, -b],
+                [b, a],
+                [b, -a],
+                [-b, a],
+                [-b, -a],
+            ] {
+                for depth in [10.0, 52.0] {
+                    let level = drawn(&sea, depth, pixel);
+                    assert_eq!(drawn_on(&sea, depth, pixel, fall, 0.0), level, "{fall:?}");
+                }
+            }
+        }
+        // A cliff that leans north east is what the limit is for.
+        let level = drawn(&sea, 52.0, pixel);
+        assert!(drawn_on(&sea, 52.0, pixel, [3.0, -3.0], 0.0)[2] < level[2] * 0.9);
+    }
+
+    #[test]
+    fn a_shadow_on_the_deepest_floor_is_not_black() {
+        let pixel = [20, 78, 124];
+        let sea = settled(&[(pixel, 1)]);
+        let lit = drawn(&sea, 52.0, pixel);
+        let dark = drawn_on(&sea, 52.0, pixel, [0.0; 2], 1.0);
+        let (lit, dark): (f32, f32) = (lit.iter().sum(), dark.iter().sum());
+        assert!((0.45..0.65).contains(&(dark / lit)), "{}", dark / lit);
     }
 }
