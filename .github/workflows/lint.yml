@@ -121,9 +121,9 @@ jobs:
       # compiles. Without the binary, spawnSync returns a null status and the
       # tests fail on a missing dependency rather than a real Lua error.
       - name: Install LuaJIT
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y luajit
+        uses: ./.github/actions/apt-install
+        with:
+          packages: luajit
       - name: Vitest
         run: bun run test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       # `bun run test` runs vitest on JavaScriptCore (bunfig.toml), the engine of
@@ -181,9 +181,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Install LuaJIT
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y luajit
+        uses: ./.github/actions/apt-install
+        with:
+          packages: luajit
       - name: Lua tests
         run: scripts/mission-tests.sh
 
@@ -208,9 +208,9 @@ jobs:
       # links it, so the same system libraries the release build needs are
       # required here too.
       - name: Linux build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
+        uses: ./.github/actions/apt-install
+        with:
+          packages: libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
       - uses: Swatinem/rust-cache@v2
         with:
           key: profile-dev
@@ -276,9 +276,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Linux build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
+        uses: ./.github/actions/apt-install
+        with:
+          packages: libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
       - uses: Swatinem/rust-cache@v2
         with:
           key: profile-dev-${{ matrix.part }}
@@ -377,9 +377,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Linux build dependencies
         if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
+        uses: ./.github/actions/apt-install
+        with:
+          packages: libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
       - uses: Swatinem/rust-cache@v2
         with:
           key: profile-dev

@@ -18,8 +18,8 @@
 #       it on when `vitest list --changed` finds a golden test the change
 #       reaches through its imports, which needs the installed packages.
 #
-# A change to these scripts or to lint.yml runs every job, so the filter is
-# tested by the run it would otherwise skip.
+# A change to these scripts, to lint.yml or to an action it uses runs every
+# job, so the filter is tested by the run it would otherwise skip.
 set -uo pipefail
 
 compat_paths="$(scripts/ci-compat-paths.sh)" || exit 1
@@ -53,7 +53,7 @@ while IFS= read -r file; do
       ;;
   esac
   case "$file" in
-    .github/workflows/lint.yml | scripts/ci-changes.sh | scripts/ci-compat-paths.*)
+    .github/workflows/lint.yml | .github/actions/* | scripts/ci-changes.sh | scripts/ci-compat-paths.*)
       rust=true
       lua=true
       compat=true
