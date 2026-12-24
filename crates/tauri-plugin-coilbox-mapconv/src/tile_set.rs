@@ -185,6 +185,54 @@ impl Tile {
     fn fail(&self, why: impl Display) -> String {
         format!("Tile \"{}\": {why}", self.id)
     }
+
+    /// The path of one of its pictures.
+    pub fn path(&self, part: Part) -> &str {
+        match part {
+            Part::Heights => &self.heights,
+            Part::Picture => &self.picture,
+        }
+    }
+
+    /// What is wrong with the size or the kind of one of its pictures.
+    fn check_header(&self, part: Part, found: &png::Info) -> Result<(), String> {
+        let (want, colour, depth, kind) = match part {
+            Part::Heights => (
+                self.samples(),
+                png::ColorType::Grayscale,
+                png::BitDepth::Sixteen,
+                "a 16-bit grey PNG",
+            ),
+            Part::Picture => (
+                (self.size_x, self.size_z),
+                png::ColorType::Rgb,
+                png::BitDepth::Eight,
+                "an 8-bit RGB PNG",
+            ),
+        };
+        let path = self.path(part);
+        let (width, height) = (found.width, found.height);
+        if (width, height) != want {
+            return Err(format!(
+                "{path} is {width} by {height} pixels, and it must be {} by {}.",
+                want.0, want.1
+            ));
+        }
+        if (found.color_type, found.bit_depth) != (colour, depth) {
+            return Err(format!("{path} is not {kind}."));
+        }
+        if found.interlaced {
+            return Err(format!("{path} is interlaced, and it must not be."));
+        }
+        Ok(())
+    }
+}
+
+/// One of the two pictures of a tile.
+#[derive(Debug, Clone, Copy)]
+pub enum Part {
+    Heights,
+    Picture,
 }
 
 /// The folder of the sets installed for every project.
@@ -205,6 +253,106 @@ pub fn read(folder: &Path) -> Result<TileSet, String> {
     check(&set)?;
     check_pictures(folder, &set)?;
     Ok(set)
+}
+
+/// A project's own copy of a set, in which some tiles can be damaged.
+#[derive(Debug)]
+pub struct OwnSet {
+    pub folder: PathBuf,
+    /// The tiles that can be used.
+    pub set: TileSet,
+    /// The ids of the others, each with what is wrong with it.
+    pub damaged: BTreeMap<String, String>,
+}
+
+/// Read the copy that `project` has of the set `id`. Where [`read`] refuses the whole
+/// set for one bad tile, this answers the good ones, so that a damaged tile does not
+/// stop the others from being used.
+///
+/// # Errors
+///
+/// Says why nothing of the set can be used.
+pub fn read_own(project: &Path, id: &str) -> Result<OwnSet, String> {
+    if !valid_id(id) {
+        return Err(format!("\"{id}\" is not the id of a tile set."));
+    }
+    let mut folder = project.to_path_buf();
+    for name in [PROJECT_FOLDER, id] {
+        folder.push(name);
+        // A project can come from someone else, so a link is refused: it could lead
+        // anywhere.
+        match fs::symlink_metadata(&folder) {
+            Ok(found) if found.is_dir() => {}
+            Ok(_) => return Err(format!("{} is not a folder.", folder.display())),
+            Err(_) => return Err("the project has no copy of the set.".to_string()),
+        }
+    }
+    let (mut set, tiles) = parse_each(&json_text(&folder)?)?;
+    check_set(&set)?;
+    let mut damaged = BTreeMap::new();
+    for (id, tile) in tiles {
+        let checked = tile.and_then(|tile| {
+            if set.tile(&tile.id).is_some() {
+                return Err(SAME_ID.to_string());
+            }
+            check_tile(&set, &tile)?;
+            check_tile_pictures(&folder, &tile)?;
+            Ok(tile)
+        });
+        match (checked, id) {
+            (Ok(tile), _) => set.tiles.push(tile),
+            (Err(why), Some(id)) => {
+                damaged.insert(id, why);
+            }
+            // Nothing can ask for one with no id.
+            (Err(_), None) => {}
+        }
+    }
+    Ok(OwnSet {
+        folder,
+        set,
+        damaged,
+    })
+}
+
+impl OwnSet {
+    /// The tile called `id`, or why it cannot be used.
+    pub fn tile(&self, id: &str) -> Result<&Tile, String> {
+        self.set.tile(id).ok_or_else(|| {
+            let why = self.damaged.get(id).map(String::as_str);
+            why.unwrap_or("the project's copy of the set does not have it.")
+                .to_string()
+        })
+    }
+
+    /// Decode a picture of `tile` a row at a time, from the north, because a small file
+    /// can claim to be a huge picture.
+    ///
+    /// # Errors
+    ///
+    /// Fails where the picture is damaged. The rows before that have been given to
+    /// `each`.
+    pub fn rows(
+        &self,
+        tile: &Tile,
+        part: Part,
+        mut each: impl FnMut(usize, &[u8]),
+    ) -> Result<(), String> {
+        let path = tile.path(part);
+        let fail = |e: &dyn Display| format!("{path} could not be read: {e}");
+        let file = fs::File::open(existing(&self.folder, path)?).map_err(|e| fail(&e))?;
+        let decoder = png::Decoder::new(BufReader::new(file));
+        let mut reader = decoder.read_info().map_err(|e| fail(&e))?;
+        // It can have changed since the set was read.
+        tile.check_header(part, reader.info())?;
+        for y in 0..reader.info().height as usize {
+            match reader.next_row().map_err(|e| fail(&e))? {
+                Some(row) => each(y, row.data()),
+                None => return Err(fail(&"it ends too soon")),
+            }
+        }
+        Ok(())
+    }
 }
 
 fn json_text(folder: &Path) -> Result<String, String> {
@@ -741,7 +889,7 @@ fn with_tile(
         })
 }
 
-fn write_heights(path: &Path, size: (u32, u32), heights: &[u16]) -> Result<(), String> {
+pub(crate) fn write_heights(path: &Path, size: (u32, u32), heights: &[u16]) -> Result<(), String> {
     let grey = png::ColorType::Grayscale;
     write_png(path, size, grey, png::BitDepth::Sixteen, |y, row| {
         let from = y as usize * size.0 as usize;
@@ -763,86 +911,46 @@ fn write_json(folder: &Path, set: &TileSet) -> Result<(), String> {
 /// The set in the text of a `tileset.json`. Each tile is read on its own, so an
 /// error can name it.
 fn parse(text: &str) -> Result<TileSet, String> {
+    let (mut set, tiles) = parse_each(text)?;
+    for (at, (id, tile)) in tiles.into_iter().enumerate() {
+        let name = match id {
+            Some(id) => format!("\"{id}\""),
+            None => format!("number {}", at + 1),
+        };
+        set.tiles
+            .push(tile.map_err(|e| format!("Tile {name}: {e}"))?);
+    }
+    Ok(set)
+}
+
+/// A tile as it was read, or what is wrong with it, with its id where it has one.
+type Parsed = (Option<String>, Result<Tile, String>);
+
+/// The set in the text of a `tileset.json` without its tiles, and each of those.
+fn parse_each(text: &str) -> Result<(TileSet, Vec<Parsed>), String> {
     let mut whole: Map<String, Value> =
         serde_json::from_str(text).map_err(|e| format!("{SET_FILE} is not valid: {e}"))?;
     let Some(Value::Array(tiles)) = whole.remove("tiles") else {
         return Err(format!("{SET_FILE} has no list of tiles."));
     };
-    let mut set: TileSet = serde_json::from_value(Value::Object(whole))
+    let set = serde_json::from_value(Value::Object(whole))
         .map_err(|e| format!("{SET_FILE} is not valid: {e}"))?;
-    for (at, tile) in tiles.into_iter().enumerate() {
-        let name = match tile.get("id").and_then(Value::as_str) {
-            Some(id) => format!("\"{id}\""),
-            None => format!("number {}", at + 1),
-        };
-        set.tiles
-            .push(serde_json::from_value(tile).map_err(|e| format!("Tile {name}: {e}"))?);
-    }
-    Ok(set)
+    let tiles = tiles.into_iter().map(|tile| {
+        let id = tile.get("id").and_then(Value::as_str).map(str::to_string);
+        (id, serde_json::from_value(tile).map_err(|e| e.to_string()))
+    });
+    Ok((set, tiles.collect()))
 }
 
 /// Check everything about `set` that can be told without its pictures.
 fn check(set: &TileSet) -> Result<(), String> {
-    if set.version == 0 {
-        return Err("The tile set's version must be 1 or more.".to_string());
-    }
-    let id_rule = "must be made of letters, digits and hyphens";
-    if !valid_id(&set.id) {
-        return Err(format!("The tile set's id \"{}\" {id_rule}.", set.id));
-    }
-    for (name, path) in &set.mark_pictures {
-        check_path(path).map_err(|e| format!("Mark picture \"{name}\": {e}"))?;
-    }
+    check_set(set)?;
     let mut ids = BTreeSet::new();
     for tile in &set.tiles {
-        let fail = |why: String| Err(tile.fail(why));
-        if !valid_id(&tile.id) {
-            return fail(format!("its id {id_rule}."));
-        }
         if !ids.insert(tile.id.to_ascii_lowercase()) {
-            return fail("another tile has the same id. Letter case does not count.".to_string());
+            return Err(tile.fail(SAME_ID));
         }
-        let (x, z) = (tile.size_x, tile.size_z);
-        if [x, z].iter().any(|&n| n == 0 || !n.is_multiple_of(GRID)) {
-            return fail(format!(
-                "its size is {x} by {z} elmos, and each side must be a multiple of {GRID}."
-            ));
-        }
-        check_picture_size((x, z)).map_err(|e| tile.fail(e))?;
-        let (base, lowest, highest) = (tile.base_height, tile.lowest, tile.highest);
-        if ![base + lowest, base + highest, highest - lowest]
-            .iter()
-            .all(|n| n.is_finite())
-        {
-            return fail("baseHeight, lowest and highest must be ordinary numbers.".to_string());
-        }
-        if highest < lowest {
-            return fail(format!(
-                "its highest, {highest}, is below its lowest, {lowest}."
-            ));
-        }
-        check_path(&tile.heights).map_err(|e| tile.fail(e))?;
-        check_path(&tile.picture).map_err(|e| tile.fail(e))?;
-        for feature in &tile.features {
-            let marks = feature.marks.iter().flat_map(|mark| [mark.x, mark.z]);
-            if !marks
-                .chain([feature.x, feature.z, feature.rot])
-                .all(f64::is_finite)
-            {
-                return fail(format!(
-                    "the place of its feature {} must be ordinary numbers.",
-                    feature.name
-                ));
-            }
-            for mark in &feature.marks {
-                if !set.mark_pictures.contains_key(&mark.picture) {
-                    return fail(format!(
-                        "its feature {} uses the mark picture \"{}\", which the set does not have.",
-                        feature.name, mark.picture
-                    ));
-                }
-            }
-        }
+        check_tile(set, tile).map_err(|e| tile.fail(e))?;
     }
     // Two such files are one on some computers.
     let mut paths: HashMap<String, &str> = HashMap::new();
@@ -851,6 +959,72 @@ fn check(set: &TileSet) -> Result<(), String> {
             if other != path {
                 return Err(format!(
                     "The pictures {other} and {path} differ only in letter case."
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+const ID_RULE: &str = "must be made of letters, digits and hyphens";
+const SAME_ID: &str = "another tile has the same id. Letter case does not count.";
+
+/// The part of [`check`] that is not about its tiles.
+fn check_set(set: &TileSet) -> Result<(), String> {
+    if set.version == 0 {
+        return Err("The tile set's version must be 1 or more.".to_string());
+    }
+    if !valid_id(&set.id) {
+        return Err(format!("The tile set's id \"{}\" {ID_RULE}.", set.id));
+    }
+    for (name, path) in &set.mark_pictures {
+        check_path(path).map_err(|e| format!("Mark picture \"{name}\": {e}"))?;
+    }
+    Ok(())
+}
+
+/// The part of [`check`] that is about one tile of `set`.
+fn check_tile(set: &TileSet, tile: &Tile) -> Result<(), String> {
+    if !valid_id(&tile.id) {
+        return Err(format!("its id {ID_RULE}."));
+    }
+    let (x, z) = (tile.size_x, tile.size_z);
+    if [x, z].iter().any(|&n| n == 0 || !n.is_multiple_of(GRID)) {
+        return Err(format!(
+            "its size is {x} by {z} elmos, and each side must be a multiple of {GRID}."
+        ));
+    }
+    check_picture_size((x, z))?;
+    let (base, lowest, highest) = (tile.base_height, tile.lowest, tile.highest);
+    if ![base + lowest, base + highest, highest - lowest]
+        .iter()
+        .all(|n| n.is_finite())
+    {
+        return Err("baseHeight, lowest and highest must be ordinary numbers.".to_string());
+    }
+    if highest < lowest {
+        return Err(format!(
+            "its highest, {highest}, is below its lowest, {lowest}."
+        ));
+    }
+    check_path(&tile.heights)?;
+    check_path(&tile.picture)?;
+    for feature in &tile.features {
+        let marks = feature.marks.iter().flat_map(|mark| [mark.x, mark.z]);
+        if !marks
+            .chain([feature.x, feature.z, feature.rot])
+            .all(f64::is_finite)
+        {
+            return Err(format!(
+                "the place of its feature {} must be ordinary numbers.",
+                feature.name
+            ));
+        }
+        for mark in &feature.marks {
+            if !set.mark_pictures.contains_key(&mark.picture) {
+                return Err(format!(
+                    "its feature {} uses the mark picture \"{}\", which the set does not have.",
+                    feature.name, mark.picture
                 ));
             }
         }
@@ -892,12 +1066,10 @@ fn existing(folder: &Path, path: &str) -> Result<PathBuf, String> {
 /// and the kind it must have. Nothing is decoded, because a small file can claim
 /// to be a huge picture.
 fn check_pictures(folder: &Path, set: &TileSet) -> Result<(), String> {
-    use png::{BitDepth, ColorType};
     let mut pixels = 0;
     for (name, path) in &set.mark_pictures {
-        let ((w, h), ..) =
-            header(folder, path).map_err(|e| format!("Mark picture \"{name}\": {e}"))?;
-        pixels += u64::from(w) * u64::from(h);
+        let found = header(folder, path).map_err(|e| format!("Mark picture \"{name}\": {e}"))?;
+        pixels += u64::from(found.width) * u64::from(found.height);
         if pixels > MAX_PIXELS as u64 {
             return Err(format!(
                 "Mark picture \"{name}\" makes the mark pictures too large. Together they can \
@@ -906,39 +1078,25 @@ fn check_pictures(folder: &Path, set: &TileSet) -> Result<(), String> {
         }
     }
     for tile in &set.tiles {
-        let grey = (tile.samples(), ColorType::Grayscale, BitDepth::Sixteen);
-        let colour = ((tile.size_x, tile.size_z), ColorType::Rgb, BitDepth::Eight);
-        for (path, want, kind) in [
-            (&tile.heights, grey, "a 16-bit grey PNG"),
-            (&tile.picture, colour, "an 8-bit RGB PNG"),
-        ] {
-            let found = header(folder, path).map_err(|e| tile.fail(e))?;
-            let ((w, h), (want_w, want_h)) = (found.0, want.0);
-            if (w, h) != (want_w, want_h) {
-                return Err(tile.fail(format_args!(
-                    "{path} is {w} by {h} pixels, and it must be {want_w} by {want_h}."
-                )));
-            }
-            if found != want {
-                return Err(tile.fail(format_args!("{path} is not {kind}.")));
-            }
-        }
+        check_tile_pictures(folder, tile).map_err(|e| tile.fail(e))?;
     }
     Ok(())
 }
 
-/// The size and the kind that the PNG at `path` in `folder` says it is.
-fn header(
-    folder: &Path,
-    path: &str,
-) -> Result<((u32, u32), png::ColorType, png::BitDepth), String> {
-    let file = fs::File::open(existing(folder, path)?)
-        .map_err(|e| format!("{path} could not be read: {e}"))?;
+/// The part of [`check_pictures`] that is about one tile.
+fn check_tile_pictures(folder: &Path, tile: &Tile) -> Result<(), String> {
+    for part in [Part::Heights, Part::Picture] {
+        tile.check_header(part, &header(folder, tile.path(part))?)?;
+    }
+    Ok(())
+}
+
+/// What the PNG at `path` in `folder` says it is.
+fn header(folder: &Path, path: &str) -> Result<png::Info<'static>, String> {
+    let fail = |e: &dyn Display| format!("{path} could not be read: {e}");
+    let file = fs::File::open(existing(folder, path)?).map_err(|e| fail(&e))?;
     let mut decoder = png::Decoder::new(BufReader::new(file));
-    let info = decoder
-        .read_header_info()
-        .map_err(|e| format!("{path} could not be read: {e}"))?;
-    Ok(((info.width, info.height), info.color_type, info.bit_depth))
+    decoder.read_header_info().cloned().map_err(|e| fail(&e))
 }
 
 /// The files that go with the set in `folder`, by their paths in it: the pictures
