@@ -56,7 +56,7 @@ impl Form {
     fn is_low(self) -> bool {
         matches!(
             self,
-            Self::Vehicle | Self::Barrier | Self::Walls | Self::Tubes | Self::Hug
+            Self::Vehicle | Self::Barrier | Self::Walls | Self::Rubble | Self::Tubes | Self::Hug
         )
     }
 }
@@ -377,7 +377,7 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
     let (mut count, mut pixels, mut lost, mut extra, mut wrong) = (0, 0, 0, 0, 0);
     let mut played = 0;
     let mut most = (0, String::new());
-    let mut combed: Vec<f32> = Vec::new();
+    let mut combed: BTreeMap<String, Vec<f32>> = BTreeMap::new();
     let (mut on_end, mut dark) = (Vec::new(), Vec::new());
     for (world, here) in &worlds {
         if only.as_ref().is_some_and(|only| only != world) {
@@ -472,8 +472,9 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
             if form.is_cut() && clear > 0.12 {
                 dark.push(format!("{} {form:?} {clear:.2}", feature.name));
             }
-            if form == Form::Tree {
-                combed.push(squeezed(model, sheets));
+            if matches!(form, Form::Tree | Form::Rubble | Form::Statue) {
+                let of = combed.entry(format!("{form:?}")).or_default();
+                of.push(squeezed(model, sheets));
             }
             index += &format!(
                 "{}: {form:?}, {tall:.0} tall, TA says {says}, {triangles} triangles, {:.0}% clear, {off} pixels off\n",
@@ -498,12 +499,14 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
     println!("{count} models, {pixels} pixels: {lost} lost, {extra} extra, {wrong} not the same");
     println!("and {played} more pictures that are played");
     println!("the most triangles: {most:?}");
-    let trees = combed.len() as f32;
-    let combed = combed.iter().sum::<f32>() / trees.max(1.0);
-    println!(
-        "{:.1}% of what shows of {trees} trees is squeezed",
-        combed * 100.0
-    );
+    for (form, squeezed) in combed {
+        let count = squeezed.len() as f32;
+        let mean = squeezed.iter().sum::<f32>() / count;
+        println!(
+            "{:.1}% of what shows of {count} of {form} is squeezed",
+            mean * 100.0
+        );
+    }
     assert_eq!((lost, extra, wrong), (0, 0, 0));
     assert_eq!(
         on_end,
