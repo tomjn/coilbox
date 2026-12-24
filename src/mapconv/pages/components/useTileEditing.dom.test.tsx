@@ -186,6 +186,31 @@ describe("with none chosen", () => {
     expect(calls.onDrag.mock.lastCall?.[0]).toBeNull();
   });
 
+  it("gives the camera back when Escape stops a drag or a box", () => {
+    const { dom, controls } = mount();
+    const release = vi.fn();
+    Object.assign(dom, {
+      setPointerCapture: () => {},
+      hasPointerCapture: () => true,
+      releasePointerCapture: release,
+    });
+    dom.dispatchEvent(pointer("pointerdown", 200, 200));
+    dom.dispatchEvent(pointer("pointermove", 330, 200));
+    expect(controls.enabled).toBe(false);
+    key("Escape");
+    expect(controls.enabled).toBe(true);
+    expect(release).toHaveBeenCalledWith(1);
+    dom.dispatchEvent(pointer("pointerup", 330, 200));
+    expect(calls.onMove).not.toHaveBeenCalled();
+
+    dom.dispatchEvent(pointer("pointerdown", 900, 900));
+    dom.dispatchEvent(pointer("pointermove", 700, 700));
+    expect(document.querySelector("[data-tile-box]")).toBeTruthy();
+    dom.dispatchEvent(pointer("pointercancel", 700, 700));
+    expect(document.querySelector("[data-tile-box]")).toBeNull();
+    expect(controls.enabled).toBe(true);
+  });
+
   it("selects the tiles in a box drawn from bare ground", () => {
     const { drag, controls } = mount();
     drag([60, 60], [600, 600]);

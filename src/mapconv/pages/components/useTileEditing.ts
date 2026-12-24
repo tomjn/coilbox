@@ -83,6 +83,7 @@ export function useTileEditing(opts: TileEditing): void {
     const dom = handle.renderer.domElement;
     const raycaster = new THREE.Raycaster();
     let press: {
+      pointer: number;
       at: ScreenPoint;
       shift: boolean;
       /** The tile the press landed on. */
@@ -159,6 +160,7 @@ export function useTileEditing(opts: TileEditing): void {
       const from = groundUnder(event, pointerOnGround);
       const { tiles, sizeOf } = latest.current;
       press = {
+        pointer: event.pointerId,
         at: { x: event.clientX, y: event.clientY },
         shift: event.shiftKey,
         tile: from ? tileAt(tiles, sizeOf, from) : undefined,
@@ -213,17 +215,19 @@ export function useTileEditing(opts: TileEditing): void {
       latest.current.onDrag(drag.by, drag.ids);
     };
 
-    const release = (event: PointerEvent) => {
+    /** Ends the press, and gives the camera and the pointer back. */
+    const release = () => {
+      if (!press) return;
+      const { pointer } = press;
+      press = null;
       handle.controls.enabled = true;
-      if (dom.hasPointerCapture?.(event.pointerId))
-        dom.releasePointerCapture(event.pointerId);
+      if (dom.hasPointerCapture?.(pointer)) dom.releasePointerCapture(pointer);
     };
 
     const onUp = (event: PointerEvent) => {
       if (!press || event.button !== 0) return;
       const { at, tile, from, travelled } = press;
-      press = null;
-      release(event);
+      release();
       rest();
       const now = latest.current;
       if (drag) {
@@ -251,17 +255,13 @@ export function useTileEditing(opts: TileEditing): void {
     };
 
     const stop = () => {
-      press = null;
+      release();
       removeBox();
       if (!drag) return;
       const { ids } = drag;
       drag = null;
       latest.current.onDrag(null, ids);
       rest();
-    };
-    const onCancel = (event: PointerEvent) => {
-      stop();
-      release(event);
     };
     const onLeave = () => {
       if (!press) latest.current.onHover(null);
@@ -298,7 +298,7 @@ export function useTileEditing(opts: TileEditing): void {
     dom.addEventListener("pointerdown", onDownTaken);
     dom.addEventListener("pointermove", onMove);
     dom.addEventListener("pointerup", onUp);
-    dom.addEventListener("pointercancel", onCancel);
+    dom.addEventListener("pointercancel", stop);
     dom.addEventListener("pointerleave", onLeave);
     window.addEventListener("keydown", onKey, { capture: true });
     return () => {
@@ -306,7 +306,7 @@ export function useTileEditing(opts: TileEditing): void {
       dom.removeEventListener("pointerdown", onDownTaken);
       dom.removeEventListener("pointermove", onMove);
       dom.removeEventListener("pointerup", onUp);
-      dom.removeEventListener("pointercancel", onCancel);
+      dom.removeEventListener("pointercancel", stop);
       dom.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("keydown", onKey, { capture: true });
       stop();
