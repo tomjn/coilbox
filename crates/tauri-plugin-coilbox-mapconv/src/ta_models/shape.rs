@@ -69,8 +69,11 @@ const RAIL_DEPTH: f32 = 8.0;
 /// times as tall and leans a little to the north. TA's shadow says how far each
 /// tree leans, unless less than [`TREE_ALIKE`] of it can be matched. The shadows of
 /// trees are ragged, and no two flat cards match one well.
+///
+/// The leans are in twentieths. The shadows of pines say that they stand straight,
+/// but a wood of trees twice as tall as TA shows them looks like a field of spears.
 const TREE: f32 = 0.7;
-const TREE_LEANS: std::ops::RangeInclusive<u8> = 10..=20;
+const TREE_LEANS: std::ops::RangeInclusive<u8> = 10..=17;
 const TREE_ALIKE: f32 = 0.2;
 
 /// How tall a barrier or a vehicle can be, as a part of the narrow side of its
@@ -2265,7 +2268,7 @@ mod tests {
         let faces = faces
             .iter()
             .map(|face| face.map(|n| mesh.corners[n as usize]));
-        const PARTS: usize = 60;
+        const PARTS: usize = 240;
         faces
             .filter(keep)
             .flat_map(|face| {
@@ -2343,7 +2346,8 @@ mod tests {
         };
         let lean = |shadow: Option<&Frame>| tall(&mesh(Form::Tree, &tree, shadow, 0.0)) / 120.0;
         let straight = lean(Some(&shadow(1.0)));
-        assert!(straight >= 0.95, "{straight}");
+        // As straight as any can be.
+        assert!((straight - 0.85).abs() < 0.01, "{straight}");
         let bent = lean(Some(&shadow(0.6)));
         assert!((bent - 0.6).abs() < 0.11, "{bent}");
         assert!((lean(None) - TREE).abs() < 0.01);
