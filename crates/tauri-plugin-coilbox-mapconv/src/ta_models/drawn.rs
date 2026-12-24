@@ -182,7 +182,7 @@ fn every_model_of_a_real_kingdoms_install_is_drawn_as_the_game_draws_it() {
 
     let map = map_of(modelled.iter().map(|(name, _)| name.to_string()).collect());
     let owns = names(&map, &defs);
-    let project = out.join("project");
+    let project = out.join("project-kingdoms");
     let wanted: Vec<String> = owns.values().cloned().collect();
     let unread = write(
         &project,
