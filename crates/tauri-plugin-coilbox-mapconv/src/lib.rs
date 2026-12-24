@@ -2375,6 +2375,7 @@ fn prepare_decompile(
                     Err(e) => format!("Could not mark the copy as an edit: {e}"),
                 });
                 let smf = archive::find_smf(&dest).ok_or("no .smf found inside the archive")?;
+                project_files::refuse_linked_root(&dest)?;
                 project_files::refuse_way_out(&dest, smf.parent().unwrap_or(&dest))?;
                 log(format!("Found map {}", smf.display()));
                 smf
@@ -2404,7 +2405,7 @@ fn own_folder(output: &Path, input: &Path) -> Result<PathBuf, String> {
     coilbox_portable::refuse_read_only(output)?;
     let name = input.file_stem().ok_or("invalid map filename")?;
     let folder = output.join(name);
-    if folder.exists() {
+    if folder.symlink_metadata().is_ok() {
         return Err(format!("{} is already there", folder.display()));
     }
     Ok(folder)
@@ -4287,6 +4288,42 @@ mod tests {
         let done = decompile_map(&dir, None, Take::Everything, &|_| {}, Some(&run));
         assert!(done.unwrap_err().contains("maps is a link"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_archive_is_not_decompiled_through_a_link_at_its_copy() {
+        use crate::project_files::links::Outside;
+        let outside = Outside::new();
+        for format in [archive::Format::Sdz, archive::Format::Sd7] {
+            let dir = temp_dir(&format!("decompile-root-link-{}", format.extension()));
+            let source = dir.join("source");
+            std::fs::create_dir(&source).unwrap();
+            square_smf(&source);
+            std::fs::write(source.join("square.smt"), "tiles").unwrap();
+            std::fs::write(source.join("mapinfo.lua"), "return {}").unwrap();
+            let packed = archive::pack_map(&source, "square", format).unwrap().path;
+            let input = dir.join(packed.file_name().unwrap());
+            std::fs::rename(packed, &input).unwrap();
+            outside.link_folder(&dir, "square-edit.sdd");
+            let run = |_: &Path, _: &str| -> Result<(), String> { panic!("it ran") };
+            for (take, sidecar) in [
+                (Take::Everything, Some(&run as Sidecar)),
+                (Take::Minimap, None),
+            ] {
+                let done = decompile_map(&input, None, take, &|_| {}, sidecar);
+                assert!(done.unwrap_err().contains("square-edit.sdd is a link"));
+                outside.is_untouched();
+            }
+            // A linked folder in a folder run is not written in either.
+            let into = dir.join("all");
+            std::fs::create_dir(&into).unwrap();
+            outside.link_folder(&into, "square");
+            decompile_map(&input, Some(&into), Take::Minimap, &|_| {}, None).unwrap_err();
+            outside.is_untouched();
+            assert!(into.join("square").symlink_metadata().is_ok());
+            let _ = std::fs::remove_dir_all(&dir);
+        }
     }
 
     /// `mapcompile` follows a link at the names it writes.

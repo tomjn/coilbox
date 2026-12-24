@@ -3,7 +3,8 @@
 //! Such a folder can hold a link at any name. A file here is written beside its place
 //! and then moved there, which replaces a link and leaves what it leads to alone. A
 //! folder that a link takes out of the project is refused, because nothing in it is the
-//! project's. The project's own folder can be a link, because the author chose it.
+//! project's. The project's own folder can be a link if the author chose it, but not if
+//! coilbox made up its name ([`refuse_linked_root`]).
 //!
 //! `clippy.toml` keeps the rest of the crate from writing files any other way.
 
@@ -12,6 +13,8 @@ use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 use image::{DynamicImage, ImageFormat};
+
+use crate::archive::archive_root;
 
 /// The first part of `path`, below `root`, that a link takes out of `root`.
 fn way_out(root: &Path, path: &Path) -> Option<PathBuf> {
@@ -29,11 +32,37 @@ fn way_out(root: &Path, path: &Path) -> Option<PathBuf> {
 /// Refuse a `path` in the project at `root` that a link takes out of the project.
 pub(crate) fn refuse_way_out(root: &Path, path: &Path) -> Result<(), String> {
     way_out(root, path).map_or(Ok(()), |part| {
+        let link = part.display();
+        // An author's content folder can have its `maps/` on another disk.
+        let maps = archive_root(&part) == root && part.is_dir();
+        let how = match fs::canonicalize(&part) {
+            Ok(real) if maps => format!(
+                "If the map is yours, open {} instead. Otherwise replace the link with that folder.",
+                real.display()
+            ),
+            _ => "Replace it with what it leads to.".into(),
+        };
         Err(format!(
-            "{} is a link that leads out of the map's folder. Replace it with what it leads to.",
-            part.display()
+            "{link} is a link that leads out of the map's folder. {how}"
         ))
     })
+}
+
+/// Whether there is a link at `path`. A junction on Windows is one.
+fn is_link(path: &Path) -> bool {
+    path.symlink_metadata().is_ok_and(|m| m.is_symlink())
+}
+
+/// Refuse a link at `root`, the folder of a project whose name coilbox chose. The author
+/// did not choose it, and what is beside it can come from someone else.
+pub(crate) fn refuse_linked_root(root: &Path) -> Result<(), String> {
+    if is_link(root) {
+        return Err(format!(
+            "{} is a link, and the map would be written where it leads. Delete or rename the link first.",
+            root.display()
+        ));
+    }
+    Ok(())
 }
 
 /// Make `folder` in the project at `root`, which must be there, with the folders above
@@ -179,7 +208,7 @@ pub(crate) fn remove_empty_folder(root: &Path, path: &Path) {
 /// and would follow it. Files are left.
 pub(crate) fn clear_links(paths: impl IntoIterator<Item = PathBuf>) -> Result<(), String> {
     for path in paths {
-        if path.symlink_metadata().is_ok_and(|m| m.is_symlink()) {
+        if is_link(&path) {
             // Windows deletes a link to a folder as a folder.
             fs::remove_file(&path)
                 .or_else(|e| fs::remove_dir(&path).map_err(|_| e))
@@ -313,6 +342,19 @@ mod tests {
     }
 
     #[test]
+    fn the_error_for_a_linked_maps_folder_says_where_to_open_the_map() {
+        let (root, outside) = (temp_dir("coilbox-files"), Outside::new());
+        outside.link_folder(&root, "maps");
+        outside.link_folder(&root, "mapconfig");
+        let real = fs::canonicalize(&outside.folder).unwrap();
+        let open = format!("open {} instead", real.display());
+        let refused = |name: &str| refuse_way_out(&root, &root.join(name)).unwrap_err();
+        assert!(refused("maps").contains(&open));
+        assert!(!refused("mapconfig").contains("open "));
+        refuse_way_out(archive_root(&real), &real).unwrap();
+    }
+
+    #[test]
     fn links_that_stay_in_the_project_and_a_linked_project_are_followed() {
         let real = temp_dir("coilbox-files");
         let root = temp_dir("coilbox-files-link").join("project");
@@ -348,5 +390,32 @@ mod tests {
         clear_links(["kept", "file", "folder", "missing"].map(|name| root.join(name))).unwrap();
         assert_eq!(names(&root), ["kept"]);
         outside.is_untouched();
+    }
+}
+
+/// CI's Windows job runs the tests in modules of this name.
+#[cfg(all(test, windows))]
+mod windows_only {
+    use super::*;
+    use crate::test_dir::temp_dir;
+
+    #[test]
+    fn a_junction_is_refused_as_a_link_is() {
+        let (root, outside) = (temp_dir("coilbox-files"), temp_dir("coilbox-outside"));
+        let maps = root.join("maps");
+        // Unlike a link, it needs no special rights.
+        let made = std::process::Command::new("cmd")
+            .args(["/C", "mklink", "/J"])
+            .args([&maps, &outside])
+            .status();
+        assert!(made.unwrap().success());
+        for path in [maps.join("new.txt"), maps.join("deep").join("new.txt")] {
+            let e = write(&root, &path, "mine").unwrap_err();
+            assert!(e.contains("is a link"), "{e}");
+        }
+        assert!(refuse_linked_root(&maps).is_err());
+        assert_eq!(fs::read_dir(&outside).unwrap().count(), 0);
+        clear_links([maps.clone()]).unwrap();
+        assert!(!maps.exists() && outside.is_dir());
     }
 }

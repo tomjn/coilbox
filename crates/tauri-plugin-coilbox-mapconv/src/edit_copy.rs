@@ -46,6 +46,7 @@ fn version_in(root: &Path, src: &str) -> Result<String, String> {
 /// Give the map unpacked in `root` an edit version in its `mapinfo.lua`.
 /// Returns the new version, or `None` when the folder has no `mapinfo.lua`.
 pub fn mark_as_edit(root: &Path) -> Result<Option<String>, String> {
+    project_files::refuse_linked_root(root)?;
     let path = root.join("mapinfo.lua");
     let src = match std::fs::read_to_string(&path) {
         Ok(src) => src,
@@ -138,5 +139,13 @@ mod tests {
         outside.link(&dir, &["mapinfo.lua"]);
         assert!(mark_as_edit(&dir).unwrap_err().contains("is a link"));
         outside.is_untouched();
+
+        let copy = temp_dir("linked-root").join("map-edit.sdd");
+        std::os::unix::fs::symlink(&dir, &copy).unwrap();
+        std::fs::remove_file(dir.join("mapinfo.lua")).unwrap();
+        std::fs::write(dir.join("mapinfo.lua"), "return {}").unwrap();
+        assert!(mark_as_edit(&copy).unwrap_err().contains("is a link"));
+        let src = std::fs::read_to_string(dir.join("mapinfo.lua")).unwrap();
+        assert_eq!(src, "return {}");
     }
 }

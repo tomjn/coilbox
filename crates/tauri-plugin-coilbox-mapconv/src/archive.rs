@@ -40,12 +40,14 @@ impl Format {
     }
 }
 
-/// Extract `archive` into `dest`, dispatching on the file extension.
+/// Extract `archive` into `dest`, dispatching on the file extension. A link at `dest` is
+/// refused, because an archive's folder can hold one at the name coilbox picks.
 #[expect(
     clippy::disallowed_methods,
-    reason = "the folder is beside the archive or new, and what goes in it is checked"
+    reason = "a link at the folder is refused first, and what goes in it is checked"
 )]
 pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
+    project_files::refuse_linked_root(dest)?;
     std::fs::create_dir_all(dest).map_err(|e| format!("could not create extract dir: {e}"))?;
     let ext = archive
         .extension()
@@ -1485,6 +1487,12 @@ mod tests {
             std::fs::create_dir(&into).unwrap();
             outside.link_folder(&into, "maps");
             assert!(extract_archive(&packed, &into).is_err());
+            outside.is_untouched();
+
+            let name = format!("itself-{}", format.extension());
+            outside.link_folder(&dir, &name);
+            let e = extract_archive(&packed, &dir.join(name)).unwrap_err();
+            assert!(e.contains("is a link"), "{e}");
             outside.is_untouched();
         }
         let _ = std::fs::remove_dir_all(&dir);

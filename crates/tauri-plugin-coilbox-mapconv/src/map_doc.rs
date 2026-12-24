@@ -18,6 +18,8 @@ fn path_in(folder: &Path) -> PathBuf {
 /// The file's text, or `None` when the project has none yet.
 pub fn read(folder: &Path) -> Result<Option<String>, String> {
     let path = path_in(folder);
+    // The next save would otherwise copy the outside file into the map.
+    project_files::refuse_way_out(archive_root(folder), &path)?;
     match std::fs::read_to_string(&path) {
         Ok(text) => Ok(Some(text)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
@@ -112,6 +114,8 @@ mod tests {
         outside.link(&dir, &[FILE_NAME, "coilbox-map.json.tmp"]);
         write(&dir, "{}").unwrap();
         outside.is_replaced(&dir, &[FILE_NAME]);
+        outside.link(&dir, &[FILE_NAME]);
+        assert!(read(&dir).unwrap_err().contains("is a link"));
         outside.link_folder(&dir, "maps");
         assert!(write(&dir.join("maps"), "{}").is_err());
         outside.is_untouched();

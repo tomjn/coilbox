@@ -77,7 +77,7 @@ fn new_project_folder(parent: &Path, name: &str) -> Result<PathBuf, String> {
         return Err(format!("{} is not a folder", parent.display()));
     }
     let folder = parent.join(name);
-    if folder.exists() {
+    if folder.symlink_metadata().is_ok() {
         return Err(format!(
             "{} already exists. Pick another name or folder.",
             folder.display()
