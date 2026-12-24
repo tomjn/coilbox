@@ -16,6 +16,7 @@
 //! [`Error`].
 
 mod archive;
+mod blocks;
 mod bytes;
 mod chunk;
 mod error;
@@ -30,6 +31,7 @@ mod section;
 mod tiles;
 
 pub use archive::{Archive, Entry, Version};
+pub use blocks::fit_blocks;
 pub use error::Error;
 pub use files::Files;
 pub use gaf::{Frame, Gaf, Sequence};

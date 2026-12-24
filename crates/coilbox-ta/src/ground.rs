@@ -2,8 +2,7 @@
 //!
 //! Both games drew their ground for a tilted camera: a point at height `h` is
 //! painted `h / 2` pixels north of where it stands. [`CorrectedGround`] moves
-//! the art back, undoes the dithering of TA's palette and scales the heights up
-//! without steps.
+//! the art back and scales the heights up without steps.
 //!
 //! One pixel is one elmo, the engine's world unit, and so is one unit of
 //! height.
@@ -32,8 +31,9 @@ const MAX_DECODED: usize = 256 << 20;
 /// The furthest the art moves: half the largest height, rounded up.
 const MAX_SHIFT: usize = 128;
 
-/// How TA's dithered colours are put back together. Each pixel becomes the mean
-/// of the pixels near it whose colour is close to its own.
+/// How TA's dithered colours are put back together, to learn what colour the ground
+/// is. Each pixel becomes the mean of the pixels near it whose colour is close to its
+/// own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Smoothing {
     /// Pixels looked at on each side, so 2 is a 5 by 5 window.
@@ -52,18 +52,12 @@ impl Default for Smoothing {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// How the picture is made. The default keeps TA's pixels as they are, because its
+/// dithering is the crisp speckle of the ground in the game (#6591).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct GroundOptions {
     /// For TA's maps only. TA:K paints with JPGs, which are left as they are.
     pub smoothing: Option<Smoothing>,
-}
-
-impl Default for GroundOptions {
-    fn default() -> Self {
-        Self {
-            smoothing: Some(Smoothing::default()),
-        }
-    }
 }
 
 /// A map's ground picture and heightmap, corrected for the game's camera.
@@ -92,9 +86,9 @@ enum Art<'a> {
     Tiles {
         tiles: &'a Tiles,
         palette: Box<Palette>,
-        /// 1 for each pair of palette colours that may be averaged, by
-        /// `256 * one + other`, and how far to look.
-        smoothing: Option<(Vec<u8>, usize)>,
+        /// For the picture, and for [`CorrectedGround::even_rows`].
+        smoothing: Option<Close>,
+        even: Close,
     },
     Pictures {
         read: ReadFile<'a>,
@@ -103,6 +97,10 @@ enum Art<'a> {
         decoded: HashMap<u32, Picture>,
     },
 }
+
+/// 1 for each pair of palette colours that may be averaged, by `256 * one + other`, and
+/// how far to look.
+type Close = (Vec<u8>, usize);
 
 impl<'a> CorrectedGround<'a> {
     /// Works out the heights of `map`. `read` supplies `palettes/palette.pal`
@@ -116,13 +114,14 @@ impl<'a> CorrectedGround<'a> {
         let (width, height, art) = match &map.ground {
             Ground::Tiles(tiles) => {
                 let palette = Palette::read(&required(read, "palettes/palette.pal")?)?;
-                let smoothing = options
-                    .smoothing
-                    .map(|smoothing| (close_colours(&palette, smoothing.cutoff), smoothing.radius));
+                let close = |by: Smoothing| (close_colours(&palette, by.cutoff), by.radius);
+                let smoothing = options.smoothing.map(close);
+                let even = close(Smoothing::default());
                 let art = Art::Tiles {
                     tiles,
                     palette: Box::new(palette),
                     smoothing,
+                    even,
                 };
                 (tiles.width(), tiles.height(), art)
             }
@@ -193,6 +192,11 @@ impl<'a> CorrectedGround<'a> {
 
     /// The corrected height at a place in pixels, from 0 to 255.
     pub fn height_at(&self, x: f32, z: f32) -> f32 {
+        self.between(x, z, |sample| f32::from(self.heights[sample]) / 257.0)
+    }
+
+    /// Something known at each sample of the heights, at a place in pixels.
+    pub fn between(&self, x: f32, z: f32, at: impl Fn(usize) -> f32) -> f32 {
         let (columns, rows) = self.samples();
         let along = |at: f32, count: usize| {
             let at = (at / SAMPLE as f32).clamp(0.0, (count - 1) as f32);
@@ -201,7 +205,7 @@ impl<'a> CorrectedGround<'a> {
         };
         let (x, across) = along(x, columns);
         let (z, down) = along(z, rows);
-        let at = |x: usize, z: usize| f32::from(self.heights[z * columns + x]) / 257.0;
+        let at = |x: usize, z: usize| at(z * columns + x);
         let top = at(x, z) * (1.0 - across) + at(x + 1, z) * across;
         let bottom = at(x, z + 1) * (1.0 - across) + at(x + 1, z + 1) * across;
         top * (1.0 - down) + bottom * down
@@ -223,6 +227,24 @@ impl<'a> CorrectedGround<'a> {
     /// Panics if `rows` runs past the picture, or `out` is not three bytes for
     /// each of their pixels.
     pub fn rows(&mut self, rows: Range<usize>, out: &mut [u8]) -> Result<(), Error> {
+        self.fill_rows(rows, out, false)
+    }
+
+    /// The same with TA's dithering averaged out, whatever the options. This is not
+    /// for show. It is to tell what the ground is painted as from.
+    ///
+    /// # Errors
+    ///
+    /// As [`CorrectedGround::rows`] does.
+    ///
+    /// # Panics
+    ///
+    /// As [`CorrectedGround::rows`] does.
+    pub fn even_rows(&mut self, rows: Range<usize>, out: &mut [u8]) -> Result<(), Error> {
+        self.fill_rows(rows, out, true)
+    }
+
+    fn fill_rows(&mut self, rows: Range<usize>, out: &mut [u8], even: bool) -> Result<(), Error> {
         let stride = self.width * 3;
         assert!(rows.end <= self.height, "rows past the end of the picture");
         assert_eq!(out.len(), rows.len() * stride, "wrong size for the rows");
@@ -233,38 +255,30 @@ impl<'a> CorrectedGround<'a> {
         // Those of the strip can take from further south than they are.
         let fill = self.fill.get(rows.start * self.width..).unwrap_or(&[]);
         let furthest = fill.iter().max().map_or(0, |&row| usize::from(row) + 1);
-        let source = self.source(first..rows.end.max(furthest))?;
+        let source = self.source(first..rows.end.max(furthest), even)?;
         let (map, columns) = (self.map, self.samples().0);
         let (lifts, fill, width) = (&self.lifts, &self.fill, self.width);
         in_bands(out, stride, |band, out| {
             for (z, out) in (rows.start + band..).zip(out.chunks_exact_mut(stride)) {
                 for (x, pixel) in out.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                     let z = fill.get(z * width + x).map_or(z, |&row| row.into());
-                    // In 512ths of a pixel, so that half of a height between
-                    // samples is exact.
+                    // In 512ths of a pixel.
                     let from = (z * 512).saturating_sub(painted_height(map, x, z));
                     // By the north edge there is no art so far north, so what there is
                     // is stretched.
                     let from = from - lift_at(lifts, columns, x, z).min(from / 2);
-                    let (row, part) = (from / 512, from % 512);
+                    // The nearest row, because a blend of two would blur the art.
+                    let row = (from + 256) / 512;
                     let at = (row - first) * stride + x * 3;
-                    for (channel, value) in pixel.iter_mut().enumerate() {
-                        let above = usize::from(source[at + channel]);
-                        *value = if part == 0 {
-                            above as u8
-                        } else {
-                            let below = usize::from(source[at + stride + channel]);
-                            ((above * (512 - part) + below * part + 256) / 512) as u8
-                        };
-                    }
+                    pixel.copy_from_slice(&source[at..at + 3]);
                 }
             }
         });
         Ok(())
     }
 
-    /// Rows of the picture as it was painted, with TA's dithering smoothed.
-    fn source(&mut self, rows: Range<usize>) -> Result<Vec<u8>, Error> {
+    /// Rows of the picture as it was painted, smoothed as the options or `even` say.
+    fn source(&mut self, rows: Range<usize>, even: bool) -> Result<Vec<u8>, Error> {
         let (width, height) = (self.width, self.height);
         let stride = width * 3;
         let mut out = vec![0; rows.len() * stride];
@@ -273,10 +287,15 @@ impl<'a> CorrectedGround<'a> {
                 tiles,
                 palette,
                 smoothing,
+                even: table,
             } => {
                 let colours = &palette.0;
                 let tiles: &Tiles = tiles;
-                let smoothing = smoothing.as_ref();
+                let smoothing = if even {
+                    Some(&*table)
+                } else {
+                    smoothing.as_ref()
+                };
                 in_bands(&mut out, stride, |band, out| {
                     let start = rows.start + band;
                     let end = start + out.len() / stride;

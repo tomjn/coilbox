@@ -593,7 +593,8 @@ pub fn import<'a>(
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
             space = survey(&mut ground, &mut sea, sea_level)?;
-            write_texture(&texture, &mut ground, &fitted, &sea, &|done| {
+            let speckled = install.game() == Game::TotalAnnihilation;
+            write_texture(&texture, &mut ground, speckled, &fitted, &sea, &|done| {
                 at(Stage::Ground, done)
             })?;
             if sea.water().is_some_and(|water| water.lava) {
@@ -820,7 +821,7 @@ fn survey(ground: &mut CorrectedGround, sea: &mut Sea, level: u32) -> Result<boo
         let end = height.min(top + BAND as usize);
         band.resize((end - top) * width * 3, 0);
         ground
-            .rows(top..end, &mut band)
+            .even_rows(top..end, &mut band)
             .map_err(|e| e.to_string())?;
         let (pixels, _) = band.as_chunks::<3>();
         for rows in pixels.chunks_exact(width * SQUARE) {
@@ -890,7 +891,7 @@ fn mend_shore(
             let end = height.min(top + BAND as usize);
             band.resize((end - top) * width * 3, 0);
             ground
-                .rows(top..end, &mut band)
+                .even_rows(top..end, &mut band)
                 .map_err(|e| e.to_string())?;
             let pixels = band.as_chunks::<3>().0;
             let at = |x: usize, z: usize| ground.height_at(x as f32, z as f32);
@@ -928,9 +929,12 @@ fn texture_colour(width: usize, height: usize) -> png::ColorType {
     }
 }
 
+/// Writes the ground picture. `speckled` is whether it is TA's dithered art, which
+/// [`coilbox_ta::fit_blocks`] gets through the map format, and not a JPG of TA: Kingdoms.
 fn write_texture(
     path: &Path,
     ground: &mut CorrectedGround,
+    speckled: bool,
     fitted: &Fitted,
     sea: &Sea,
     progress: &dyn Fn(f64),
@@ -938,10 +942,12 @@ fn write_texture(
     let (width, height) = (fitted.across.size, fitted.down.size);
     let source_stride = ground.size().0 * 3;
     let columns: Vec<usize> = (0..width).map(|x| fitted.across.pixel(x) * 3).collect();
-    // The rows of the TA map that the band being written takes from.
-    let mut first = 0;
+    let slopes = ta_water::slope_light(ground.samples().0, ground.heights());
     let mut band = Vec::new();
+    // The rows being written, which `fit_blocks` needs whole blocks of.
+    let mut painted = Vec::new();
     let colour = texture_colour(width, height);
+    let (channels, stride) = (colour.samples(), width * colour.samples());
     write_png(
         path,
         (width as u32, height as u32),
@@ -950,24 +956,32 @@ fn write_texture(
         |y, row| {
             if y % BAND == 0 {
                 progress(f64::from(y) / height as f64);
+                // The rows of the TA map that these take from.
                 let rows =
                     (y as usize..height.min((y + BAND) as usize)).map(|y| fitted.down.pixel(y));
-                first = rows.clone().min().unwrap_or(0);
-                let end = rows.max().map_or(0, |last| last + 1);
+                let first = rows.clone().min().unwrap_or(0);
+                painted.resize(rows.len() * stride, 0);
+                let end = rows.clone().max().map_or(0, |last| last + 1);
                 band.resize((end - first) * source_stride, 0);
                 ground
                     .rows(first..end, &mut band)
                     .map_err(|e| e.to_string())?;
+                for (z, out) in rows.zip(painted.chunks_exact_mut(stride)) {
+                    let source = &band[(z - first) * source_stride..];
+                    for (out, &from) in out.chunks_exact_mut(channels).zip(&columns) {
+                        let mut pixel = [source[from], source[from + 1], source[from + 2]];
+                        let (x, z) = ((from / 3) as f32, z as f32);
+                        let slope = || ground.between(x, z, |sample| slopes[sample]);
+                        sea.paint(ground.height_at(x, z), slope, &mut pixel);
+                        out[..3].copy_from_slice(&pixel);
+                        out[3..].fill(255);
+                    }
+                }
+                if speckled {
+                    coilbox_ta::fit_blocks(&mut painted, width, channels);
+                }
             }
-            let z = fitted.down.pixel(y as usize);
-            let source = &band[(z - first) * source_stride..];
-            let channels = colour.samples();
-            for (out, &from) in row.chunks_exact_mut(channels).zip(&columns) {
-                let mut pixel = [source[from], source[from + 1], source[from + 2]];
-                sea.paint(ground.height_at((from / 3) as f32, z as f32), &mut pixel);
-                out[..3].copy_from_slice(&pixel);
-                out[3..].fill(255);
-            }
+            row.copy_from_slice(&painted[(y % BAND) as usize * stride..][..stride]);
             Ok(())
         },
     )
