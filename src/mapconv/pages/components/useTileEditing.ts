@@ -56,13 +56,18 @@ const STEPS: Record<string, MapPoint> = {
   ArrowDown: { x: 0, z: TILE_GRID },
 };
 
-/** Whether a key press belongs to a field, a list or an open drawer. */
+/** What has a use of its own for the keys: an open drawer or list, a slider, a choice. */
+const KEY_USERS = ["dialog", "listbox", "menu", "slider", "radiogroup"]
+  .map((role) => `[role=${role}]`)
+  .join(", ");
+
+/** Whether a key press belongs to something other than the map. */
 function keyTaken(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return (
     target.isContentEditable ||
     ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
-    target.closest("[role=dialog], [role=listbox], [role=menu]") !== null
+    target.closest(KEY_USERS) !== null
   );
 }
 

@@ -496,9 +496,11 @@ describe("a map with tiles", () => {
     fireEvent.keyDown(slider, { key: "ArrowLeft" });
     await waitFor(() => expect(saved()?.tiles?.[0].height).toBe(-19));
     await waitFor(() => expect(m.ranges.at(-1)).toBe("1,101"));
+    expect(m.view.minHeight).toBe(-19);
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(saved()?.tiles?.[0].height).toBe(-20));
     await waitFor(() => expect(m.ranges.at(-1)).toBe("0,100"));
+    expect([m.view.minHeight, m.view.maxHeight]).toEqual([-20, 100]);
     expect(button("Undo").disabled).toBe(true);
   });
 });

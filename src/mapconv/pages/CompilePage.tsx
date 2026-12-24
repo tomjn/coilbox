@@ -2053,6 +2053,11 @@ export default function CompilePage() {
   };
   // The view's range, which the tiles can make wider than the form's.
   const viewRange: HeightPair = tileGround.heights ?? formHeights;
+  const { minHeight: viewLow, maxHeight: viewHigh } = viewRange;
+  // A key press on the slider gives its preview after its commit, and that one would
+  // stay over whatever the heights became next.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new heights are the trigger
+  useEffect(() => setSeaPreview(null), [viewLow, viewHigh]);
   /** The view's range with the sea where `next` has it, moved by whole elmos so that
    *  the form's heights stay whole. */
   const atSea = (next: HeightPair) => {
@@ -2217,7 +2222,8 @@ export default function CompilePage() {
     const spot = savedSpots[index];
     if (spot) focusOn(spot);
   }
-  function focusOn(point: MapPoint) {
+  /** `radius` is how far round the point to show, in elmos. */
+  function focusOn(point: MapPoint, radius = extractorRadius) {
     if (!sceneHandle) return;
     const { camera, controls, render, scale } = sceneHandle;
     const at = worldToScene(
@@ -2228,7 +2234,7 @@ export default function CompilePage() {
     );
     const distance = Math.min(
       controls.maxDistance,
-      Math.max(controls.minDistance, focusDistance(extractorRadius) * scale),
+      Math.max(controls.minDistance, focusDistance(radius) * scale),
     );
     const height = (groundAt?.(point) ?? 0) * scale;
     const stand = focusCamera(at, distance);
@@ -2379,9 +2385,14 @@ export default function CompilePage() {
   const [shown, setShown] = useState<ProblemPlace | null>(null);
   function showProblem(where: ProblemPlace) {
     if (where.tool) chooseTool(where.tool);
-    if (where.tile) selectTiles([where.tile]);
     if (where.section) setSectionOpen(where.section, true);
-    if (where.at) focusOn(where.at);
+    const tile = tiles?.find((one) => one.id === where.tile);
+    if (tile) {
+      selectTiles([tile.id]);
+      const { sizeX, sizeZ } = library.sizeOf(tile);
+      const middle = { x: tile.x + sizeX / 2, z: tile.z + sizeZ / 2 };
+      focusOn(middle, Math.max(sizeX, sizeZ) / 2);
+    } else if (where.at) focusOn(where.at);
     setShown({ ...where });
   }
   useEffect(() => {

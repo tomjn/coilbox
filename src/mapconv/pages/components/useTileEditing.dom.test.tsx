@@ -236,6 +236,10 @@ describe("the keys on a selection", () => {
     const drawer = document.body.appendChild(document.createElement("div"));
     drawer.setAttribute("role", "dialog");
     key("Escape", drawer.appendChild(document.createElement("button")));
+    const slider = document.body.appendChild(document.createElement("span"));
+    slider.setAttribute("role", "slider");
+    key("ArrowLeft", slider);
+    expect(calls.onMove).not.toHaveBeenCalled();
     expect(calls.onDelete).not.toHaveBeenCalled();
     expect(calls.onClear).not.toHaveBeenCalled();
   });

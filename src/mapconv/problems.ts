@@ -482,7 +482,9 @@ function tileProblems({ doc, tileFaults, sources }: ProblemInputs): Problem[] {
   const byTile = new Map<string, TileFault[]>();
   for (const fault of tileFaults ?? []) {
     const key = `${fault.placed.set}/${fault.placed.tile}`;
-    byTile.set(key, [...(byTile.get(key) ?? []), fault]);
+    const same = byTile.get(key);
+    if (same) same.push(fault);
+    else byTile.set(key, [fault]);
   }
   for (const [{ placed, why }, ...rest] of byTile.values()) {
     const { id, tile, set, x, z } = placed;
