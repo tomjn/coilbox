@@ -5,8 +5,8 @@
  * and one undo step. All of them end in `withTiles`, which keeps the features that came
  * with the tiles in step: a feature of a tile is on the map while the ground under it
  * shows that tile. So one goes when its tile is deleted, covered or hung over the edge,
- * and comes back when it is not. One that the author has edited or deleted is theirs,
- * and is left alone.
+ * and comes back when it is not. One that the author has edited or deleted is theirs. It
+ * is left alone, and its number is kept on the tile so that it does not come back.
  */
 
 import type { TileInfo } from "./bindings";
@@ -34,6 +34,10 @@ export interface TileWorld {
   /** The project's copy of a tile, or undefined for one that cannot be read. */
   find: (set: string, tile: string) => OwnTile | undefined;
 }
+
+/** Closer than this in elmos, two features are in one place. Moving a tile adds up
+ *  fractions in another order than placing it does. */
+const SAME_PLACE = 0.01;
 
 export interface TileSize {
   sizeX: number;
@@ -66,16 +70,62 @@ function shows(tiles: readonly PlacedTile[], world: TileWorld) {
   };
 }
 
-/** The document with `next` as its tiles, and their features to match. */
+/** Which features of the tiles in `doc` the author has taken, by the tile's id: those
+ *  that were before, and those whose ground shows but that are not on the map. */
+function takenFeatures(
+  doc: MapDoc,
+  world: TileWorld,
+  shown: (at: MapPoint) => number,
+): Map<string, number[]> {
+  const there = new Map<string, MapFeature[]>();
+  for (const feature of doc.features) {
+    if (feature.tile === undefined) continue;
+    const same = there.get(feature.tile);
+    if (same) same.push(feature);
+    else there.set(feature.tile, [feature]);
+  }
+  const out = new Map<string, number[]>();
+  tilesOf(doc).forEach((placed, at) => {
+    const taken = [...(placed.taken ?? [])];
+    const left = [...(there.get(placed.id) ?? [])];
+    const own = world.find(placed.set, placed.tile);
+    own?.tile.features.forEach((feature, number) => {
+      if (taken.includes(number)) return;
+      const x = placed.x + feature.x;
+      const z = placed.z + feature.z;
+      if (shown({ x, z }) !== at) return;
+      const found = left.findIndex(
+        (one) =>
+          one.name === feature.name &&
+          Math.abs(one.x - x) < SAME_PLACE &&
+          Math.abs(one.z - z) < SAME_PLACE,
+      );
+      // Two of a kind on one spot are two.
+      if (found >= 0) left.splice(found, 1);
+      else taken.push(number);
+    });
+    if (taken.length > 0) out.set(placed.id, taken);
+  });
+  return out;
+}
+
+/** The document with `wanted` as its tiles, and their features to match. */
 export function withTiles(
   doc: MapDoc,
-  next: PlacedTile[],
+  wanted: PlacedTile[],
   world: TileWorld,
 ): MapDoc {
   const last = tilesOf(doc);
   const was = new Map(last.map((tile, at) => [tile.id, at]));
-  const is = new Map(next.map((tile, at) => [tile.id, at]));
   const shownBefore = shows(last, world);
+  const taken = takenFeatures(doc, world, shownBefore);
+  const next = wanted.map((tile) => {
+    const now = taken.get(tile.id);
+    return now && now.length !== tile.taken?.length
+      ? { ...tile, taken: now }
+      : tile;
+  });
+  const is = new Map(next.map((tile, at) => [tile.id, at]));
   const shownAfter = shows(next, world);
 
   let touched = false;
@@ -109,7 +159,9 @@ export function withTiles(
   next.forEach((placed, to) => {
     const own = world.find(placed.set, placed.tile);
     const from = was.get(placed.id);
-    for (const { marks, ...feature } of own?.tile.features ?? []) {
+    for (const [number, whole] of (own?.tile.features ?? []).entries()) {
+      if (placed.taken?.includes(number)) continue;
+      const { marks, ...feature } = whole;
       const at = { x: placed.x + feature.x, z: placed.z + feature.z };
       if (shownAfter(at) !== to) continue;
       if (from !== undefined) {
@@ -244,6 +296,13 @@ export function clampTileMove(
   return { x: x + 0, z: z + 0 };
 }
 
+/** A tile that the author has changed, which the next Fill leaves. */
+function asOwn(tile: PlacedTile): PlacedTile {
+  if (!tile.fill) return tile;
+  const { fill: _, ...own } = tile;
+  return own;
+}
+
 /** The document with each tile in `ids` changed. */
 function editTiles(
   doc: MapDoc,
@@ -257,9 +316,7 @@ function editTiles(
     doc,
     tiles.map((tile) => {
       if (!ids.has(tile.id)) return tile;
-      // The author's own now, so the next Fill leaves it.
-      const { fill: _, ...own } = change(tile);
-      return own as PlacedTile;
+      return asOwn(change(tile));
     }),
     world,
   );
@@ -308,7 +365,7 @@ export function restackTiles(
   world: TileWorld,
 ): MapDoc {
   const tiles = tilesOf(doc);
-  const moved = tiles.filter((tile) => ids.has(tile.id));
+  const moved = tiles.filter((tile) => ids.has(tile.id)).map(asOwn);
   const rest = tiles.filter((tile) => !ids.has(tile.id));
   const next = to === "front" ? [...rest, ...moved] : [...moved, ...rest];
   return next.every((tile, at) => tile === tiles[at])

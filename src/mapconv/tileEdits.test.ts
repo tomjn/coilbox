@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { TileInfo } from "./bindings";
 import { deleteFeatures, moveFeatures } from "./featureEdits";
-import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
+import {
+  emptyMapDoc,
+  type MapDoc,
+  type MapFeature,
+  parseMapDoc,
+  serializeMapDoc,
+} from "./mapDoc";
 import {
   clampTileMove,
   deleteTiles,
@@ -167,6 +173,12 @@ describe("the order of tiles", () => {
     const again = fillMap(moved, { set: "demo", tile: wood }, world);
     expect(again.tiles).toHaveLength(8 + 2);
     expect(again.tiles?.slice(8).map((tile) => tile.id)).toEqual(["t2", "t1"]);
+    // So does one that was put in front of the others, or behind them.
+    for (const to of ["front", "back"] as const) {
+      const lifted = restackTiles(once, ids("t5"), to, world);
+      const next = fillMap(lifted, { set: "demo", tile: wood }, world);
+      expect(order(next)?.slice(8).sort()).toEqual(["t1", "t5"]);
+    }
   });
 });
 
@@ -228,6 +240,33 @@ describe("the features that come with a tile", () => {
       world,
     );
     expect(spots(fewer)).toEqual([[320, 192]]);
+  });
+
+  it("do not come back once the author has taken them, when their tile is covered and shown", () => {
+    const rule = {
+      symmetry: "none" as const,
+      worldWidth: 1024,
+      worldHeight: 1024,
+      on: false,
+    };
+    // The first is moved and the second deleted.
+    const { features } = moveFeatures(
+      deleteFeatures(placed.features, [1], rule).features,
+      [0],
+      { x: 8, z: 0 },
+      rule,
+    );
+    const covered = place({ ...placed, features }, wood, 128, 128);
+    const shown = deleteTiles(covered, ids("t2"), world);
+    expect(shown.features).toEqual([tree(200, 192)]);
+    // The file keeps it.
+    const read = parseMapDoc(serializeMapDoc(shown));
+    expect("doc" in read && read.doc.tiles?.[0].taken?.sort()).toEqual([0, 1]);
+    const away = moveTiles(shown, ids("t1"), { x: -512, z: 0 }, world);
+    const back = moveTiles(away, ids("t1"), { x: 512, z: 0 }, world);
+    expect(back.features).toEqual([tree(200, 192)]);
+    // Another of the same tile has its own.
+    expect(place(shown, wood, 128, 512).features).toHaveLength(3);
   });
 
   it("bring the pictures of their marks, whatever the sets call them", () => {

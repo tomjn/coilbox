@@ -81,6 +81,9 @@ export interface PlacedTile extends MapPoint {
   height: number;
   /** Put down by Fill and not changed since, so the next Fill replaces it. */
   fill?: boolean;
+  /** The features of the tile, by their numbers in it, that the author has deleted or
+   *  made their own. They do not come back when the tile is covered and shown again. */
+  taken?: number[];
 }
 
 export interface MapDoc {
@@ -337,6 +340,9 @@ function placedTile(v: unknown, path: string): PlacedTile {
     set: text(raw.set, `${path}.set`),
     tile: text(raw.tile, `${path}.tile`),
     height: number(raw.height, `${path}.height`),
+    ...(raw.taken === undefined
+      ? {}
+      : { taken: each(raw.taken, `${path}.taken`, number) }),
   };
 }
 
