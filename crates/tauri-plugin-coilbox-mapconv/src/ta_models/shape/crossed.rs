@@ -1,107 +1,114 @@
-//! A tree as two cards that cross (#6496). The first faces south and has the whole
-//! picture. The second runs from north to south, so that the tree is not a board
-//! from the side.
+//! A flat picture as something that stands up, such as a tree or a strand of kelp
+//! (#6496). It has a card for each side it can be seen from, and each card shows on
+//! one side only.
 //!
-//! From the south the second card shows only its edge. The south end of a level
-//! line on it shows lower than the north end, so a deep card with straight sides
-//! hangs out below the tree and sticks up above it, as a thin spike (#6575). This
-//! one is less deep, tilts towards the camera, and is cut to what the first card
-//! has where they cross.
+//! The first faces south and has the picture as TA shows it. A card that ran from
+//! north to south would show a camera in the south its edge: a thin pale line down
+//! the middle of a crown, or a spike above it (#6575, #6586). So the two for the east
+//! and the west are turned, with their backs to the south. The one for the north is
+//! bent in the middle, so that its edge does not show from the east or the west.
 
 use super::{Corner, Mask, Mesh, Picture};
 
-/// How deep the second card is, as a part of the width of the picture.
-const DEEP: f32 = 0.6;
+/// How far the cards for the east and the west are turned, in degrees. A camera less
+/// far round than this from the south sees neither.
+const TURN: f32 = 35.0;
 
-/// How much higher the second card is for each elmo further south.
-const TILT: f32 = 0.7;
+/// Turned, a card would seem to slope to a camera in the east that looks down on it.
+/// So it is this much higher for each elmo nearer to there.
+const LEVEL: f32 = 0.4;
 
-/// How wide the strips of the second card are, in pixels. Each has its own cut.
-const STRIP: usize = 4;
-
-/// The lowest and the steepest camera that sees no spike, in degrees above the
-/// ground. TA's own is at 63.
-const CAMERAS: [f32; 2] = [35.0, 70.0];
+/// How far to the south each half of the card for the north goes, for each elmo out
+/// from the middle.
+const BEND: f32 = 0.36;
 
 /// How far from the trunk the cards can cross, as a part of the width of the
 /// picture, and how many pixels taller a column has to be for each pixel that it
 /// is away.
-const ASIDE: f32 = 0.25;
-const WORTH: f32 = 1.0;
+const ASIDE: f32 = 0.35;
+const WORTH: f32 = 0.5;
 
-/// The first and past the last drawn row at and beside the column `x`.
-fn span(mask: &Mask, x: usize) -> Option<(f32, f32)> {
-    let near = x.saturating_sub(2)..(x + 3).min(mask.width);
-    let ends = near.filter_map(|x| mask.column(x));
-    ends.map(|(first, last)| (first as f32, last as f32 + 1.0))
-        .reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)))
+/// How far to the east and to the south a place `along` the card for the east is, or
+/// with -1 for `east` the one for the west.
+pub(super) fn turned(east: f32, along: f32) -> [f32; 2] {
+    let (sin, cos) = TURN.to_radians().sin_cos();
+    [east * along * sin, along * cos]
 }
 
-/// A tree that is as tall as `lean` times what would show as the picture's height if
-/// it stood straight. The rest leans back to the north.
+/// Adds the part `mine` of the picture on its cards. `stand` says how high a row of
+/// the picture is and how far south, for the cards that cross at the column `middle`.
+/// The first card shows each row at just its height, wherever that is.
+pub(super) fn cards(
+    picture: &Picture,
+    mesh: &mut Mesh,
+    mine: &Mask,
+    middle: f32,
+    stand: &dyn Fn(f32) -> [f32; 2],
+) {
+    let crossing = middle - picture.anchor[0];
+    mesh.cut(mine, false, &|on| picture.place(on, stand(on[1])[0]));
+    for east in [1.0, -1.0] {
+        mesh.cut(mine, false, &|on| {
+            let ([up, south], [x, z]) = (stand(on[1]), turned(east, east * (middle - on[0])));
+            Corner {
+                at: [crossing + x, up + LEVEL * east * x, south + z],
+                on,
+            }
+        });
+    }
+    for west in [true, false] {
+        let half = Mask {
+            drawn: (0..mine.drawn.len())
+                .map(|at| mine.drawn[at] && (mine.middle(at)[0] < middle) == west)
+                .collect(),
+            ..*mine
+        };
+        mesh.cut(&half, true, &|on| {
+            let [up, south] = stand(on[1]);
+            Corner {
+                at: [
+                    on[0] - picture.anchor[0],
+                    up,
+                    south + BEND * (on[0] - middle).abs(),
+                ],
+                on,
+            }
+        });
+    }
+}
+
+/// Where something flat has each row of the picture, if it stands at the row `foot`
+/// and is as tall as `lean` times what would show as its height if it stood straight.
+/// The rest leans back to the north.
+pub(super) fn leaning(picture: &Picture, foot: f32, lean: f32) -> impl Fn(f32) -> [f32; 2] {
+    let anchor = picture.anchor[1];
+    move |row| {
+        let up = (2.0 * lean * (foot - row)).max(0.0);
+        [up, up / 2.0 + row - anchor]
+    }
+}
+
+/// All of the picture on one card that leans, to compare its shadow with TA's.
+pub(super) fn flat(picture: &Picture, lean: f32) -> Mesh {
+    let [left, top, right, bottom] = picture.mask.edges();
+    let stand = leaning(picture, bottom, lean);
+    let mut mesh = Mesh::default();
+    let corners = [[left, top], [left, bottom], [right, bottom], [right, top]];
+    mesh.face(&corners.map(|on| picture.place(on, stand(on[1])[0])));
+    mesh
+}
+
+/// A tree whose cards cross near its trunk.
 pub(super) fn tree(picture: &Picture, mesh: &mut Mesh, lean: f32) {
     let mask = picture.mask;
-    let [left, top, right, bottom] = mask.edges();
-    let height = |y: f32| 2.0 * lean * (bottom - y);
-    mesh.face(
-        &[[left, top], [left, bottom], [right, bottom], [right, top]]
-            .map(|on| picture.place(on, height(on[1]))),
-        true,
-    );
-
-    // Many crowns have a dip above the trunk, so the cards cross at the tallest
-    // column near it.
+    let [left, _, right, bottom] = mask.edges();
+    // Where the first card is seen edge on, its top is that of the tallest column.
     let trunk = picture.anchor[0].clamp(left, right);
-    let away = |x: usize| (x as f32 + 0.5 - trunk).abs();
-    let columns = (left as usize..right as usize).filter(|&x| away(x) <= ASIDE * (right - left));
-    let tallest = columns
-        .filter_map(|x| Some((x, span(mask, x)?)))
-        .map(|(x, (first, end))| (end - first - WORTH * away(x), x as f32 + 0.5, first, end))
-        .max_by(|a, b| a.0.total_cmp(&b.0));
-    let Some((_, middle, first, end)) = tallest else {
-        return;
-    };
-    // The rows that show between the ends of that column from every camera, on the
-    // line `south` of the crossing.
-    let rows = |south: f32| {
-        CAMERAS.iter().fold((top, bottom), |(from, to), down| {
-            let (sin, cos) = down.to_radians().sin_cos();
-            let row = (1.0 - lean) * sin + 2.0 * lean * cos;
-            let lower = south * (sin - TILT * cos) / row;
-            (from.max(first - lower), to.min(end - lower))
-        })
-    };
-    let south = |x: f32| DEEP * (x - middle);
-    let place = |on: [f32; 2]| {
-        let up = height(on[1]);
-        Corner {
-            at: [
-                middle - picture.anchor[0],
-                (up + TILT * south(on[0])).max(0.0),
-                picture.place(on, up).at[2] + south(on[0]),
-            ],
-            on,
-        }
-    };
-    strips(mesh, [left, right], &|x| rows(south(x)), &place);
-}
-
-/// The part of a card between two columns of the picture, in strips. `rows` says from
-/// which row to which it goes at a column, and `place` where each place on the
-/// picture is.
-fn strips(
-    mesh: &mut Mesh,
-    [left, right]: [f32; 2],
-    rows: &dyn Fn(f32) -> (f32, f32),
-    place: &dyn Fn([f32; 2]) -> Corner,
-) {
-    for x in (left as usize..right as usize).step_by(STRIP) {
-        let ends = [x as f32, ((x + STRIP) as f32).min(right)];
-        let [(top, foot), (next_top, next_foot)] = ends.map(rows);
-        if top < foot && next_top < next_foot {
-            let [from, to] = ends;
-            let corners = [[from, top], [from, foot], [to, next_foot], [to, next_top]];
-            mesh.face(&corners.map(place), true);
-        }
-    }
+    let away = |x: usize| (x as f32 - trunk).abs();
+    let middle = (left as usize..right as usize)
+        .filter(|&x| away(x) <= ASIDE * (right - left))
+        .filter_map(|x| Some((mask.column(x)?.0 as f32 + WORTH * away(x), x as f32)))
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map_or(trunk.round(), |(_, x)| x);
+    cards(picture, mesh, mask, middle, &leaning(picture, bottom, lean));
 }

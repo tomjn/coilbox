@@ -63,41 +63,6 @@ pub enum Form {
     Dish(Dish),
 }
 
-impl Form {
-    /// Whether large parts of its faces are clear. The faces of the others follow
-    /// the picture's outline, and only slivers at their edges are.
-    ///
-    /// Beyond All Reason draws the cards as it draws its own trees, which sway and
-    /// each have their own size and tint. A row of barriers or rails would come
-    /// apart, and low plants would turn pink or yellow.
-    pub fn is_cards(self) -> bool {
-        match self {
-            Self::Tree
-            | Self::Balloon
-            | Self::Strands
-            | Self::Slim
-            | Self::Rooted
-            | Self::Leafy
-            | Self::Crown => true,
-            Self::Boulders
-            | Self::Coral
-            | Self::Tower
-            | Self::Stalagmite
-            | Self::Block
-            | Self::Hug
-            | Self::Vehicle
-            | Self::Barrier
-            | Self::Walls
-            | Self::Tubes
-            | Self::Rails
-            | Self::Rocks
-            | Self::Cone
-            | Self::Stones
-            | Self::Dish(_) => false,
-        }
-    }
-}
-
 /// Things TA paints on the ground and nothing can touch. TA: Kingdoms files the
 /// twigs that a tree leaves with its trees.
 fn is_paint(def: &FeatureDef) -> bool {
@@ -195,7 +160,5 @@ mod tests {
         assert_eq!(of("aquacorals", 1), Form::Hug);
         assert_eq!(of("corals", 0), Form::Coral);
         assert_eq!(of("corals", 120), Form::Coral);
-        // Beyond All Reason's tree shader would tint a low plant.
-        assert!(!Form::Hug.is_cards() && Form::Tree.is_cards());
     }
 }

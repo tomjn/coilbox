@@ -752,7 +752,6 @@ fn write_pictures(
         };
         let look = Look {
             leans: form == Form::Hug,
-            cut_out: form.is_cards(),
             frames: frames.len(),
             ticks: one.look.ticks,
             ..Look::default()
@@ -872,7 +871,8 @@ fn definition(
     }
     brings.scenery |= !custom.is_empty();
     // Beyond All Reason and games with its shaders cut nothing out without this,
-    // and the clear parts then hide what is behind them.
+    // and the clear parts then hide what is behind them. It also tints the feature,
+    // so what is made from a picture is cut to its outline instead (#6584).
     if look.cut_out {
         custom.insert("treeshader".to_string(), "yes".to_string());
     }
@@ -1312,10 +1312,9 @@ mod tests {
         assert_eq!((oak.height, oak.energy), (40.0, 250.0));
         assert_eq!(oak.keys.dead, "ta_smudge");
         // What the game has no picture of is nothing to turn into.
-        let custom = [("ta_burnt", "ta_oakdead"), ("treeshader", "yes")];
-        let custom = custom.map(|(key, value)| (key.to_string(), value.to_string()));
+        // Beyond All Reason's own trees have a key that would tint it.
+        let custom = [("ta_burnt".to_string(), "ta_oakdead".to_string())];
         assert_eq!(oak.keys.custom, BTreeMap::from(custom));
-        // A picture painted on the ground has no model to cut out.
         assert!(smudge.keys.custom.is_empty());
         assert_eq!(burnt.keys.dead, "ta_smudge");
         // One that turns into itself stays.
@@ -1336,12 +1335,14 @@ mod tests {
         };
         let (colours, mask) = (open(&model.texture1), open(&model.texture2));
         assert!(colours.pixels().all(|pixel| pixel.0[3] == 0));
-        // The first card's corners are the picture's: all of one grey but for the
-        // clear pixel at its top left.
-        let vertices = &model.root.vertices;
-        let corners = [0, 1, 2, 3].map(|n| vertices[n].uv.map(|at| at * mask.width() as f32));
-        let [left, top] = corners[0];
-        let pixel = (corners[2][0] - left) / 4.0;
+        // The picture is all of one grey but for the clear pixel at its top left.
+        let ends = |n: usize| {
+            let on = model.root.vertices.iter().map(|vertex| vertex.uv[n]);
+            let on = on.map(|at| at * mask.width() as f32);
+            (on.clone().fold(f32::MAX, f32::min), on.fold(0.0, f32::max))
+        };
+        let ((left, right), (top, _)) = (ends(0), ends(1));
+        let pixel = (right - left) / 4.0;
         let at = |x: f32, y: f32| {
             let on = [left + (x + 0.5) * pixel, top + (y + 0.5) * pixel].map(|at| at as u32);
             let [r, g, b, _] = colours.get_pixel(on[0], on[1]).0;
@@ -1351,14 +1352,6 @@ mod tests {
         for (x, y) in [(1.0, 0.0), (3.0, 0.0), (0.0, 1.0), (3.0, 1.0)] {
             assert_eq!(at(x, y), ([200; 3], 255), "{x} {y}");
         }
-    }
-
-    #[test]
-    fn a_solid_shape_is_not_drawn_as_a_tree() {
-        let made = planted("solid", &["ta_barrier"]);
-        let (found, _) = custom_features::definitions(&made.folder);
-        assert!(found[0].object.is_some());
-        assert!(found[0].keys.custom.is_empty());
     }
 
     #[test]

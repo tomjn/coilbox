@@ -42,6 +42,15 @@ struct Sheets {
 }
 
 impl Form {
+    /// Whether it is flat cards cut to the outline, or stands on some. Beyond All
+    /// Reason draws what is clear on them too.
+    fn is_cut(self) -> bool {
+        matches!(
+            self,
+            Self::Tree | Self::Balloon | Self::Strands | Self::Hug | Self::Slim | Self::Rooted
+        )
+    }
+
     /// Whether it lies on the ground in all of TA's worlds. A boulder can be a thin
     /// stone on its edge.
     fn is_low(self) -> bool {
@@ -143,6 +152,34 @@ fn draw(
         }
     }
     (picture, filled)
+}
+
+/// The part of the area of `model`'s faces where its picture is clear.
+fn clear(model: &Model, sheets: &Sheets) -> f32 {
+    const PARTS: usize = 16;
+    let side = sheets.mask.width() as f32;
+    let (mut clear, mut whole) = (0.0, 0.0);
+    for face in faces(model) {
+        let [a, b, c] = face.map(|(at, _)| at);
+        let to = |p: [f32; 3]| [0, 1, 2].map(|n| p[n] - a[n]);
+        let (b, c) = (to(b), to(c));
+        let cross = [1, 2, 0].map(|n| b[n] * c[(n + 1) % 3] - b[(n + 1) % 3] * c[n]);
+        let area = cross.iter().map(|part| part * part).sum::<f32>().sqrt() / 2.0;
+        let uv = face.map(|(_, uv)| uv);
+        let places = (0..PARTS).flat_map(|i| (0..PARTS - i).map(move |j| (i, j)));
+        let count = (PARTS * (PARTS + 1) / 2) as f32;
+        for (i, j) in places {
+            let [i, j] = [i, j].map(|n| (n as f32 + 1.0 / 3.0) / PARTS as f32);
+            let at =
+                [0, 1].map(|n| uv[0][n] + (uv[1][n] - uv[0][n]) * i + (uv[2][n] - uv[0][n]) * j);
+            let at = at.map(|at| (at.max(0.0) * side).min(side - 1.0) as u32);
+            if sheets.mask.get_pixel(at[0], at[1]).0[3] < 128 {
+                clear += area / count;
+            }
+        }
+        whole += area;
+    }
+    clear / whole
 }
 
 /// TA's picture as it draws it.
@@ -287,8 +324,8 @@ fn every_picture_of_a_real_kingdoms_install_is_drawn_as_ta_draws_it() {
 }
 
 /// Makes and draws the pictures of each world, and checks that no pixel of any
-/// is lost, added or another colour from TA's camera, and that nothing which lies
-/// on the ground stands on end.
+/// is lost, added or another colour from TA's camera, that nothing which lies on the
+/// ground stands on end, and that little of any card is clear.
 fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
     let only = std::env::var("COILBOX_TA_WORLD").ok();
     let out = crate::ta_catalogue::sheets::out_folder();
@@ -302,7 +339,7 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
     let (mut count, mut pixels, mut lost, mut extra, mut wrong) = (0, 0, 0, 0, 0);
     let mut played = 0;
     let mut most = (0, String::new());
-    let mut on_end = Vec::new();
+    let (mut on_end, mut dark) = (Vec::new(), Vec::new());
     for (world, here) in &worlds {
         if only.as_ref().is_some_and(|only| only != world) {
             continue;
@@ -392,9 +429,14 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
             if form.is_low() && high > 2.0 {
                 on_end.push(format!("{} {form:?} {size:.0?}", feature.name));
             }
+            let clear = clear(model, sheets);
+            if form.is_cut() && clear > 0.1 {
+                dark.push(format!("{} {form:?} {clear:.2}", feature.name));
+            }
             index += &format!(
-                "{}: {form:?}, {tall:.0} tall, TA says {says}, {triangles} triangles, {off} pixels off\n",
-                feature.name
+                "{}: {form:?}, {tall:.0} tall, TA says {says}, {triangles} triangles, {:.0}% clear, {off} pixels off\n",
+                feature.name,
+                clear * 100.0,
             );
             pictures.push(beside(&[
                 ta,
@@ -420,6 +462,7 @@ fn draw_all(game: &Path, worlds: BTreeMap<String, Vec<Described>>) {
         Vec::<String>::new(),
         "taller than they are wide or deep"
     );
+    assert_eq!(dark, Vec::<String>::new(), "mostly clear");
 }
 
 /// Every map's scenery at once, as one import has it: whether its pictures fit

@@ -16,12 +16,14 @@ use super::form::Form;
 
 mod cast;
 mod crossed;
+mod cut;
 mod dish;
 mod kingdoms;
 mod upright;
 
 use cast::fitted;
 pub use cast::SUN;
+use crossed::{cards, leaning};
 pub use dish::Dish;
 pub use kingdoms::tree;
 use upright::Upright;
@@ -172,13 +174,10 @@ impl Mesh {
         Self { corners, indices }
     }
 
-    fn face(&mut self, corners: &[Corner; 4], both: bool) {
+    fn face(&mut self, corners: &[Corner; 4]) {
         let from = self.corners.len() as u32;
         self.corners.extend(corners);
         self.indices.extend([0, 1, 2, 0, 2, 3].map(|n| from + n));
-        if both {
-            self.indices.extend([0, 2, 1, 0, 3, 2].map(|n| from + n));
-        }
     }
 }
 
@@ -531,30 +530,6 @@ impl Picture<'_> {
         }
     }
 
-    /// Two flat cards that cross, as tall as `lean` times what would show as the
-    /// picture's height if they stood straight. The first faces south and leans
-    /// back to make up the rest. The second goes through its middle, the column
-    /// `middle`, where TA's camera sees only its edge.
-    fn cards(&self, mesh: &mut Mesh, [left, top, right, bottom]: [f32; 4], lean: f32, middle: f32) {
-        let height = |y: f32| 2.0 * lean * (bottom - y);
-        mesh.face(
-            &[[left, top], [left, bottom], [right, bottom], [right, top]]
-                .map(|on| self.place(on, height(on[1]))),
-            true,
-        );
-        mesh.face(
-            &[[left, top], [left, bottom], [right, bottom], [right, top]].map(|on| Corner {
-                at: [
-                    middle - self.anchor[0],
-                    height(on[1]),
-                    self.place(on, height(on[1])).at[2] + on[0] - middle,
-                ],
-                on,
-            }),
-            true,
-        );
-    }
-
     /// Lays the pixels `mine` on the shape `through`, and gives it a `back`.
     fn wrap(
         &self,
@@ -705,7 +680,7 @@ impl Picture<'_> {
                         let on = mesh.corners[(from + corners[n]) as usize].on;
                         self.place(on, if own { tall[n] } else { level })
                     });
-                    mesh.face(&face, false);
+                    mesh.face(&face);
                 }
             } else {
                 mesh.indices.extend([a, b, c, a, c, d].map(|n| from + n));
@@ -1037,7 +1012,7 @@ impl Picture<'_> {
                 let low = tall.into_iter().fold(f32::MAX, f32::min);
                 let high = tall.into_iter().fold(0.0, f32::max);
                 if high - low <= 2.0 * jump(step) {
-                    mesh.face(&[a, d, c, b], false);
+                    mesh.face(&[a, d, c, b]);
                 }
                 if kind.is_far_side() {
                     let from = mesh.corners.len() as u32;
@@ -1537,28 +1512,28 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
         Form::Tree => {
             let leans = TREE_LEANS.map(|n| f32::from(n) / 20.0);
             let usual = (TREE, TREE_ALIKE);
-            mesh = fitted(&picture, shadow, leans, usual, &|lean| {
-                let mut mesh = Mesh::default();
-                crossed::tree(&picture, &mut mesh, lean);
-                mesh
+            let lean = fitted(&picture, shadow, leans, usual, &|lean| {
+                crossed::flat(&picture, lean)
             });
+            crossed::tree(&picture, &mut mesh, lean);
         }
         Form::Balloon => balloon(&picture, &mut mesh),
         Form::Strands => {
             let (parts, count) = mask.parts(1);
             for number in 0..count {
                 let strand = of(&parts, number);
-                picture.cards(&mut mesh, strand.edges(), 1.0, centre(&strand));
+                let stand = leaning(&picture, strand.edges()[3], 1.0);
+                cards(&picture, &mut mesh, &strand, centre(&strand), &stand);
             }
         }
         Form::Hug => {
             let [left, top, right, bottom] = mask.edges();
             let middle = [(left + right) / 2.0, (top + bottom) / 2.0];
             let reach = ((right - left).hypot(bottom - top) / 2.0).max(1.0);
-            picture.wrap(&mut mesh, &mask, Back::None, CELLS, &|[x, y]| {
-                let out = (x - middle[0]).hypot(y - middle[1]) / reach;
+            mesh.cut(&mask, false, &|on| {
+                let out = (on[0] - middle[0]).hypot(on[1] - middle[1]) / reach;
                 let height = HUG + HUG_RISE * (out.min(1.0) * FRAC_PI_2).cos();
-                (height, height)
+                picture.place(on, height)
             });
         }
         Form::Boulders => {
@@ -1676,7 +1651,7 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
             let heights = (4..=16).map(|n| most * n as f32 / 16.0);
             let closed = mask.closed(if form == Form::Barrier { 2 } else { 4 });
             let depths = closed.depths();
-            mesh = fitted(&picture, shadow, heights, (most, SOLID_ALIKE), &|tall| {
+            let make = |tall: f32| {
                 let mut mesh = Mesh::default();
                 if form == Form::Barrier {
                     let through = walls(&closed, &depths, tall);
@@ -1687,7 +1662,9 @@ pub fn mesh(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32) -> M
                     picture.wrap(&mut mesh, &mask, Back::Standing, CELLS, &through);
                 }
                 mesh
-            });
+            };
+            let usual = (most, SOLID_ALIKE);
+            mesh = make(fitted(&picture, shadow, heights, usual, &make));
         }
         Form::Walls => {
             let closed = mask.closed(2);
@@ -1791,7 +1768,8 @@ fn stalk(
         let end = rows().next().unwrap_or(foot);
         let edges = [left, end, right + 1, foot + 1].map(|at| at as f32);
         let trunk = (edges[0] + edges[2]) / 2.0;
-        picture.cards(mesh, edges, 1.0, trunk);
+        let stand = leaning(picture, edges[3], 1.0);
+        cards(picture, mesh, stalk, trunk, &stand);
         // From TA's camera the ball hides where the stalk goes into it. The rest
         // of the way up shows the stalk's top again, upside down.
         let rise = middle - short - 2.0 * (edges[3] - edges[1]);
@@ -1810,24 +1788,38 @@ fn stalk(
         };
         let wide = [0.5, 0.35, 0.2, 0.1].into_iter().find(|&wide| hidden(wide));
         if let Some(wide) = wide.filter(|_| shown > 0.0) {
-            let from = mesh.corners.len();
-            picture.cards(
-                mesh,
-                [edges[0], edges[1], edges[2], edges[1] + shown],
-                1.0,
-                trunk,
-            );
-            for (n, corner) in mesh.corners[from..].iter_mut().enumerate() {
-                let part = (corner.on[1] - edges[1]) / shown;
-                let south = corner.at[2] - corner.at[1] / 2.0 - corner.on[1];
-                // To the ball's middle. The second card stays edge on.
-                if n < 4 {
-                    let middle = trunk - picture.anchor[0];
-                    corner.at[0] = middle + wide * (corner.at[0] - middle);
-                    corner.at[0] += part * (to - trunk);
+            let shown = shown.ceil();
+            let top = Mask {
+                drawn: (0..stalk.drawn.len())
+                    .map(|at| stalk.drawn[at] && at / mask.width < end + shown as usize)
+                    .collect(),
+                ..*stalk
+            };
+            // A post, with a side for each way that is turned from the south as those
+            // of the stalk are. Its picture is upside down, and so its faces turned.
+            let post = |on: [f32; 2], [east, south]: [f32; 2]| {
+                let part = (on[1] - edges[1]) / shown;
+                Corner {
+                    at: [
+                        trunk - picture.anchor[0] + east,
+                        2.0 * (edges[3] - edges[1]) + part * rise,
+                        edges[3] - picture.anchor[1] + south,
+                    ],
+                    on,
                 }
-                corner.at[1] = 2.0 * (edges[3] - edges[1]) + part * rise;
-                corner.at[2] = corner.at[1] / 2.0 + south + edges[1] - part * rise / 2.0;
+            };
+            // The front and the back go to the ball's middle.
+            let front = |on: [f32; 2]| {
+                let part = (on[1] - edges[1]) / shown;
+                post(on, [wide * (on[0] - trunk) + part * (to - trunk), 0.0])
+            };
+            mesh.cut(&top, true, &front);
+            mesh.cut(&top, false, &front);
+            for east in [1.0, -1.0] {
+                mesh.cut(&top, true, &|on| {
+                    let along = east * wide * (trunk - on[0]);
+                    post(on, crossed::turned(east, along))
+                });
             }
         }
     }
@@ -1951,7 +1943,8 @@ mod tests {
         for (form, frame, anchor) in pictures.into_iter().chain([spire]).chain(dishes) {
             let mesh = mesh(form, &frame, None, 60.0);
             assert!(!mesh.indices.is_empty(), "{form:?}");
-            assert!(mesh.corners.iter().all(|c| c.at[1] >= 0.0), "{form:?}");
+            let above = facing(&mesh, [0.0, TAS_CAMERA]);
+            assert!(above.iter().flatten().all(|c| c.at[1] >= 0.0), "{form:?}");
             let seen = |corner: &Corner| {
                 let [x, y, z] = corner.at;
                 [x + anchor[0], anchor[1] + z - y / 2.0]
@@ -2253,24 +2246,15 @@ mod tests {
         })
     }
 
-    /// The drawn pixels of a mesh's faces that are at `keep`, as where each shows
+    /// The drawn pixels of the faces turned to a camera, as where each shows
     /// across and down to a camera `turn` degrees round from the south and `down`
     /// degrees above the ground.
-    fn shown(
-        mesh: &Mesh,
-        frame: &Frame,
-        [turn, down]: [f32; 2],
-        keep: impl Fn(&[Corner; 3]) -> bool,
-    ) -> Vec<[f32; 2]> {
+    fn shown(mesh: &Mesh, frame: &Frame, [turn, down]: [f32; 2]) -> Vec<[f32; 2]> {
         let mask = Mask::of(frame);
         let ((ts, tc), (ds, dc)) = (turn.to_radians().sin_cos(), down.to_radians().sin_cos());
-        let faces = mesh.indices.as_chunks::<3>().0;
-        let faces = faces
-            .iter()
-            .map(|face| face.map(|n| mesh.corners[n as usize]));
         const PARTS: usize = 240;
-        faces
-            .filter(keep)
+        facing(mesh, [turn, down])
+            .into_iter()
             .flat_map(|face| {
                 let parts = (0..=PARTS).flat_map(|i| (0..=PARTS - i).map(move |j| (i, j)));
                 parts.map(move |(i, j)| {
@@ -2288,32 +2272,95 @@ mod tests {
             .collect()
     }
 
-    /// Whether a face is on the card that runs from north to south.
-    fn is_edge_on(face: &[Corner; 3]) -> bool {
-        face.iter().all(|corner| corner.at[0] == face[0].at[0])
+    /// How far above the ground TA's camera looks from, in degrees.
+    const TAS_CAMERA: f32 = 63.43;
+
+    /// The faces that are turned to a camera, as [`shown`] has it.
+    fn facing(mesh: &Mesh, [turn, down]: [f32; 2]) -> Vec<[Corner; 3]> {
+        let ((ts, tc), (ds, dc)) = (turn.to_radians().sin_cos(), down.to_radians().sin_cos());
+        let to = [ts * dc, ds, tc * dc];
+        let faces = mesh.indices.as_chunks::<3>().0.iter();
+        faces
+            .map(|face| face.map(|n| mesh.corners[n as usize]))
+            .filter(|[a, b, c]| {
+                let side = |p: &Corner| [0, 1, 2].map(|n| p.at[n] - a.at[n]);
+                let (b, c) = (side(b), side(c));
+                let out = [1, 2, 0].map(|n| b[n] * c[(n + 1) % 3] - b[(n + 1) % 3] * c[n]);
+                // The parts of `out` are for the axes 0, 1 and 2 in turn.
+                (0..3).map(|n| out[n] * to[n]).sum::<f32>() > 1e-3
+            })
+            .collect()
+    }
+
+    /// The height of what TA's camera sees.
+    pub(super) fn front(mesh: &Mesh) -> f32 {
+        let faces = facing(mesh, [0.0, TAS_CAMERA]);
+        faces.iter().flatten().map(|c| c.at[1]).fold(0.0, f32::max)
     }
 
     #[test]
-    fn no_spike_sticks_out_of_a_tree() {
+    fn a_camera_in_the_south_sees_only_the_first_card_of_a_tree() {
         let tree = crown();
         let made = mesh(Form::Tree, &tree, None, 0.0);
-        let ends = |of: &[[f32; 2]]| {
-            let down = of.iter().map(|at| at[1]);
-            (
-                down.clone().fold(f32::MAX, f32::min),
-                down.fold(f32::MIN, f32::max),
-            )
-        };
-        for down in [35.0, 45.0, 55.0, 63.0] {
-            let second = shown(&made, &tree, [0.0, down], is_edge_on);
-            let middle = second[0][0];
-            let mut first = shown(&made, &tree, [0.0, down], |face| !is_edge_on(face));
-            first.retain(|at| (at[0] - middle).abs() < 3.0);
-            let ((top, foot), (high, low)) = (ends(&first), ends(&second));
-            assert!(
-                high > top - 2.0 && low < foot + 2.0,
-                "{down}: {high} {top}, {low} {foot}"
-            );
+        for turn in [-34.0, -15.0, 0.0, 15.0, 34.0] {
+            for down in [15.0, 35.0, 55.0, TAS_CAMERA, 80.0] {
+                let seen = facing(&made, [turn, down]);
+                assert!(!seen.is_empty());
+                for corner in seen.iter().flatten() {
+                    // As TA's camera has it.
+                    let [x, y, z] = corner.at;
+                    let on = [x + 45.0, z - y / 2.0 + 88.0];
+                    let off = (on[0] - corner.on[0]).hypot(on[1] - corner.on[1]);
+                    assert!(off < 0.01, "{turn} {down}: {corner:?}");
+                }
+            }
+        }
+    }
+
+    /// The part of the area of a mesh's faces where the picture is clear.
+    fn clear(mesh: &Mesh, frame: &Frame) -> f32 {
+        let mask = Mask::of(frame);
+        let (mut clear, mut whole) = (0.0, 0.0);
+        for face in mesh.indices.as_chunks::<3>().0 {
+            let [a, b, c] = face.map(|n| mesh.corners[n as usize]);
+            let side = |p: Corner| [0, 1, 2].map(|n| p.at[n] - a.at[n]);
+            let (p, q) = (side(b), side(c));
+            let out = [1, 2, 0].map(|n| p[n] * q[(n + 1) % 3] - p[(n + 1) % 3] * q[n]);
+            let area = out.iter().map(|n| n * n).sum::<f32>().sqrt();
+            const PARTS: usize = 30;
+            let places = (0..PARTS).flat_map(|i| (0..PARTS - i).map(move |j| (i, j)));
+            for (i, j) in places {
+                let [i, j] = [i, j].map(|n| (n as f32 + 0.33) / PARTS as f32);
+                let on =
+                    [0, 1].map(|n| a.on[n] + (b.on[n] - a.on[n]) * i + (c.on[n] - a.on[n]) * j);
+                whole += area;
+                if !mask.get(on[0].floor() as i32, on[1].floor() as i32) {
+                    clear += area;
+                }
+            }
+        }
+        clear / whole
+    }
+
+    /// Beyond All Reason draws what is clear as well, as a dark patch.
+    #[test]
+    fn plants_and_trees_are_cut_to_their_outline() {
+        // Leaves of 3 by 2 pixels, none touching another.
+        let leaves = frame((60, 40), (30, 20), |x, y| {
+            let near = (x - 30.0).hypot(y - 20.0) < 19.0;
+            near && (x + 2.0 * (y / 4.0).floor()) % 7.0 < 3.0 && y % 4.0 < 2.0
+        });
+        for form in [
+            Form::Hug,
+            Form::Tree,
+            Form::Strands,
+            Form::Slim,
+            Form::Rooted,
+        ] {
+            for picture in [&leaves, &crown(), &odd()] {
+                let clear = clear(&mesh(form, picture, None, 60.0), picture);
+                assert!(clear < 0.1, "{form:?} {clear}");
+            }
         }
     }
 
@@ -2322,12 +2369,12 @@ mod tests {
         let tree = crown();
         let made = mesh(Form::Tree, &tree, None, 0.0);
         let wide = |turn: f32| {
-            let shown = shown(&made, &tree, [turn, 30.0], |_| true);
+            let shown = shown(&made, &tree, [turn, 30.0]);
             let across = shown.iter().map(|at| at[0]);
             across.clone().fold(f32::MIN, f32::max) - across.fold(f32::MAX, f32::min)
         };
         let (south, east) = (wide(0.0), wide(90.0));
-        assert!(east >= 0.4 * south, "{south} {east}");
+        assert!(east >= 0.7 * south, "{south} {east}");
     }
 
     #[test]
@@ -2344,7 +2391,8 @@ mod tests {
                 })
             })
         };
-        let lean = |shadow: Option<&Frame>| tall(&mesh(Form::Tree, &tree, shadow, 0.0)) / 120.0;
+        // Its first three rows are empty.
+        let lean = |shadow: Option<&Frame>| front(&mesh(Form::Tree, &tree, shadow, 0.0)) / 114.0;
         let straight = lean(Some(&shadow(1.0)));
         // As straight as any can be.
         assert!((straight - 0.85).abs() < 0.01, "{straight}");
@@ -2372,8 +2420,10 @@ mod tests {
             (x < 3.0 && y < 10.0) || (x > 20.0 && x < 22.0 && y > 12.0 && y < 20.0)
         });
         let made = mesh(Form::Strands, &kelp, None, 250.0);
-        assert_eq!(made.corners.len(), 16);
+        // Each is on its own cards, and none hangs between the two.
+        let between = |c: &Corner| (4.0..19.0).contains(&c.on[0]);
+        assert!(!made.corners.iter().any(between));
         // Twice the pixels it shows, as it stands straight up.
-        assert_eq!(tall(&made), 20.0);
+        assert_eq!(front(&made), 20.0);
     }
 }
