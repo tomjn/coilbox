@@ -749,7 +749,7 @@ fn write_models(
     }
     if !made.is_empty() && shaded {
         picture.pixels_mut().for_each(|p| p[3] = 255 - p[3]);
-        put_sheet(folder, MODELS, &pictures::Sheet::of(&picture))?;
+        put_sheet(folder, MODELS, &pictures::Sheet::of_wrecks(&picture))?;
     } else if !made.is_empty() {
         // The engine takes the alpha of the first texture for the player's colour,
         // and that of the second for what to draw.

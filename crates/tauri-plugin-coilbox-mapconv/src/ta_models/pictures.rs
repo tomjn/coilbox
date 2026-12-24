@@ -52,13 +52,25 @@ const BAR_GLOW: [(f32, f32); 12] = [
     (255.0, 0.15),
 ];
 
-/// The red of the second texture for Beyond All Reason, for a pixel of this colour.
-fn bar_glow(colour: [u8; 3]) -> u8 {
+/// The same for wrecks. They are black and white in small patches, which the game's
+/// bloom runs together, so what is dark needs less and what is white more. Read off the
+/// wrecks of AC20 next to TA's own.
+const BAR_WRECK_GLOW: [(f32, f32); 5] = [
+    (0.0, 0.3),
+    (90.0, 0.12),
+    (144.0, 0.11),
+    (200.0, 0.18),
+    (255.0, 0.25),
+];
+
+/// The red of the second texture for Beyond All Reason, for a pixel of this colour, by
+/// one of the tables above.
+fn bar_glow(table: &[(f32, f32)], colour: [u8; 3]) -> u8 {
     let [r, g, b] = colour.map(f32::from);
     let bright = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    let next = BAR_GLOW.iter().position(|&(at, _)| at >= bright);
-    let next = next.unwrap_or(BAR_GLOW.len() - 1).max(1);
-    let ((from, low), (to, high)) = (BAR_GLOW[next - 1], BAR_GLOW[next]);
+    let next = table.iter().position(|&(at, _)| at >= bright);
+    let next = next.unwrap_or(table.len() - 1).max(1);
+    let ((from, low), (to, high)) = (table[next - 1], table[next]);
     let glow = low + (high - low) * ((bright - from) / (to - from)).min(1.0);
     (glow * 255.0).round() as u8
 }
@@ -159,12 +171,23 @@ pub struct Sheet {
 }
 
 impl Sheet {
-    /// The textures of `image`, which is clear where nothing is drawn.
-    pub fn of(image: &RgbaImage) -> Self {
+    /// The textures of `image`, which is clear where nothing is drawn, for pictures.
+    fn of(image: &RgbaImage) -> Self {
+        Self::with(image, &BAR_GLOW)
+    }
+
+    /// The same for wrecks.
+    pub fn of_wrecks(image: &RgbaImage) -> Self {
+        Self::with(image, &BAR_WRECK_GLOW)
+    }
+
+    fn with(image: &RgbaImage, glow: &[(f32, f32)]) -> Self {
         Self {
             mask: map(image, |[.., a]| [GLOW, 0, ROUGH, a]),
             lit: map(image, |[.., a]| [LIT_GLOW, 0, ROUGH, a]),
-            bar: map(image, |[r, g, b, a]| [bar_glow([r, g, b]), 0, BAR_ROUGH, a]),
+            bar: map(image, |[r, g, b, a]| {
+                [bar_glow(glow, [r, g, b]), 0, BAR_ROUGH, a]
+            }),
             colours: map(image, |[r, g, b, _]| [r, g, b, 0]),
         }
     }
@@ -542,7 +565,7 @@ mod tests {
 
     #[test]
     fn what_is_dark_glows_more_in_beyond_all_reason() {
-        let glow: Vec<u8> = (0..=255).map(|n| bar_glow([n; 3])).collect();
+        let glow: Vec<u8> = (0..=255).map(|n| bar_glow(&BAR_GLOW, [n; 3])).collect();
         assert!(glow.is_sorted_by(|a, b| a >= b));
         assert_eq!((glow[0], glow[80], glow[255]), (135, 61, 38));
     }
