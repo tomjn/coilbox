@@ -38,26 +38,22 @@ const INTENSITY: f32 = 210.0 / 255.0;
 /// TA's own lava `.ota` files.
 const LAVA_DAMAGE: f64 = 100.0;
 
-/// `mapconfig/lava.lua` for a lava map (#6476). Beyond All Reason draws green
-/// acid over water that hurts unless the map ships it. `damage` is 0 because
-/// the engine already does the map's water damage, and BAR adds this on top.
-/// `tideRhythm` has to be there, or BAR's lava gadget fails as it starts. The
-/// colours are those of BAR's still red lava maps.
-pub const BAR_LAVA: &str = r#"-- Lava for Beyond All Reason, which draws acid without this file.
+/// `mapconfig/lava.lua` for a lava map (#6476, #6530). Beyond All Reason draws
+/// green acid over water that hurts unless the map ships it, and lava of its own
+/// if it does. This puts that lava at the level the game has for none, which every
+/// part of it that draws or hurts leaves alone, so what shows is the art on the
+/// floor. The gadget beside it turns the engine's water back on, whose tint the art
+/// is painted for. `tideRhythm` has to be there, or BAR's lava gadget fails as it
+/// starts. Its speed is 0, or the lava would leave that level.
+pub const BAR_LAVA: &str = r#"-- Puts away the lava of Beyond All Reason, for the map's own to show. Without
+-- this file the game draws acid.
 return {
-    level = 1,
+    level = -99999,
     grow = 0,
     damage = 0,
-    tideRhythm = { { 0, 9, 5 * 6000 } },
-    tideAmplitude = 0.3,
-    tidePeriod = 1000,
-    coastColor = "vec3(1.0, 0.25, 0.0)",
-    coastLightBoost = 0.3,
-    fogColor = "vec3(1.5, 0.1, 0.0)",
-    fogFactor = 0.01,
-    fogHeight = 15,
-    fogAbove = 4.0,
-    fogDistortion = 2.0,
+    tideRhythm = { { -99999, 0, 5 * 6000 } },
+    tideAmplitude = 0,
+    fogEnabled = false,
 }
 "#;
 
