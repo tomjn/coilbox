@@ -688,6 +688,12 @@ impl Picture<'_> {
                 .collect();
             mesh.corners.extend(backs);
         }
+        if back == Back::Inside {
+            // It has corners of its own, as which way a corner points in Beyond All Reason
+            // goes by its faces, and two that face apart would leave it to chance.
+            let fronts = mesh.corners[from as usize..].to_vec();
+            mesh.corners.extend(fronts);
+        }
         for &at in &used {
             let [a, b, c, d] = cell(at).map(|n| numbers[n].expect("every corner has a number"));
             let corners = [a, b, c, d];
@@ -712,7 +718,8 @@ impl Picture<'_> {
                 mesh.indices.extend([a, b, c, a, c, d].map(|n| from + n));
             }
             if back == Back::Inside && high - low <= jump(step) {
-                mesh.indices.extend([a, c, b, a, d, c].map(|n| from + n));
+                mesh.indices
+                    .extend([a, c, b, a, d, c].map(|n| from + count + n));
             }
             if back.is_far_side() {
                 for turned in [[a, c, b], [a, d, c]] {
@@ -2341,12 +2348,28 @@ mod tests {
         let statue = half_dark();
         let mut palette = coilbox_ta::Palette([[8; 3]; 256]);
         palette.0[1] = [150, 120, 100];
-        let stone = back(Form::Statue, &statue, None).unwrap();
-        let whole = stone.under(&Painted::of(&statue, &palette));
-        assert!(whole.pixels[whole.width * 100..]
-            .iter()
-            .flatten()
-            .all(|&[r, g, b]| r > 20 && r > g && g > b));
+        let painted = |statue: &Frame| {
+            let stone = back(Form::Statue, statue, None).unwrap();
+            stone.under(&Painted::of(statue, &palette))
+        };
+        let whole = painted(&statue);
+        // The same without the dark half. How bright the back is, side by side in parts.
+        let mut lit = statue.clone();
+        lit.pixels.iter_mut().flatten().for_each(|pixel| *pixel = 1);
+        let lit = painted(&lit);
+        let bright = |of: &Painted, part: usize| {
+            let own = (of.width * 100..of.pixels.len()).filter(|at| at % of.width / 10 == part);
+            let own = own.filter_map(|at| of.pixels[at]);
+            let sum: f32 = own.clone().map(|[r, ..]| f32::from(r)).sum();
+            sum / own.count().max(1) as f32
+        };
+        for part in 0..8 {
+            let (own, usual) = (bright(&whole, part), bright(&lit, part));
+            assert!(
+                usual > 25.0 && (own / usual - 1.0).abs() < 0.2,
+                "{part}: {own} {usual}"
+            );
+        }
         // Each face that a camera in the north sees shows that and nothing of the front.
         let made = mesh(Form::Statue, &statue, None, 240.0);
         let seen = facing(&made, [180.0, 0.0]);
@@ -2361,6 +2384,31 @@ mod tests {
                 corner.on[1] > 100.0 && whole.pixels[at].is_some(),
                 "{corner:?}"
             );
+        }
+    }
+
+    #[test]
+    fn no_corner_has_faces_on_both_sides_of_it() {
+        // Beyond All Reason's models point each corner by the sum of its faces.
+        let monument = frame((80, 125), (40, 118), |x, y| {
+            let base = 37.0 - 0.6 * (y - 90.0).abs();
+            ((y - 90.0).abs() < 28.0 && (x - 40.0).abs() < base)
+                || ((x - 40.0).abs() < 17.0 && y > 2.0 && y < 90.0)
+        });
+        for made in [
+            mesh(Form::Statue, &monument, None, 240.0),
+            mesh(Form::Tower, &spire(), None, 150.0),
+        ] {
+            let mut faces = std::collections::HashSet::new();
+            for &[a, b, c] in made.indices.as_chunks::<3>().0 {
+                let turns = [[a, b, c], [b, c, a], [c, a, b]];
+                let first = turns.into_iter().min().unwrap_or_default();
+                faces.insert(first);
+            }
+            let both = faces
+                .iter()
+                .filter(|&&[a, b, c]| faces.contains(&[a, c, b]));
+            assert_eq!(both.count(), 0);
         }
     }
 

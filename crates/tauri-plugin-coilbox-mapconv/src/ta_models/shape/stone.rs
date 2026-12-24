@@ -1,6 +1,7 @@
 //! The back of a statue (#6577). TA never drew one, and the front's picture will not do,
 //! as it would put the shadows that TA painted on the front on the back too. So the back
-//! gets a picture of its own: plain stone in the front's lit colours, shaded by its shape.
+//! gets a picture of its own: stone in the front's lit colours, shaded by its shape, with
+//! only the fine lines of the front, such as round a head or a shoulder.
 
 use std::collections::HashMap;
 
@@ -17,19 +18,29 @@ const LIGHT: [f32; 3] = [-0.45, 0.75, -0.48];
 
 /// How bright the stone is with no light on it, how much the light adds, and how much more
 /// is on what faces up. 1 is as bright as the front's brightest but for a glint.
-const LEAST: f32 = 0.3;
-const LIT: f32 = 0.5;
-const UP: f32 = 0.12;
+const LEAST: f32 = 0.21;
+const LIT: f32 = 0.45;
+const UP: f32 = 0.1;
+
+/// How much the light goes by the shape and not only by which way a face points. More, and
+/// the folds look like stripes in Beyond All Reason.
+const SHAPE: f32 = 0.9;
 
 /// How much darker it is where the back is less deep than round there, such as between a
 /// head and a shoulder, for each elmo, and at the most.
 const CREASE: f32 = 0.05;
-const DARKEST: f32 = 0.4;
+const DARKEST: f32 = 0.28;
 
 /// How much brighter or darker each pixel is, and how much of it is the colour of any lit
 /// pixel of the front and not the mean of them all. TA's own stone has such a grain.
 const GRAIN: f32 = 0.16;
 const MIXED: f32 = 0.3;
+
+/// A line of the front is what is darker or brighter than the mean this far round it. How
+/// strong they are, from 0 to 1, and the least and the most they change the stone.
+const NEAR_BY: i32 = 9;
+const LINES: f32 = 0.85;
+const CHANGE: [f32; 2] = [0.55, 1.5];
 
 /// A pixel of the front is lit if it is this bright, as a part of its brightest.
 const BRIGHT: f32 = 0.38;
@@ -40,7 +51,16 @@ const BRIGHT: f32 = 0.38;
 pub struct Stone {
     width: usize,
     /// Below the rows of the front.
-    light: Vec<Option<f32>>,
+    light: Vec<Option<Lit>>,
+}
+
+/// How light a pixel is, how much of the front's lines it shows, and which pixel of the
+/// front has those.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Lit {
+    light: f32,
+    lines: f32,
+    on: [f32; 2],
 }
 
 /// One side of the back, drawn flat on the picture.
@@ -119,7 +139,7 @@ impl Mesh {
             [(across + margin).min(width as f32 - 0.5), row + margin]
         };
 
-        let mut light = vec![None; width * rows];
+        let mut light: Vec<Option<Lit>> = vec![None; width * rows];
         let mut near = vec![f32::MIN; width * rows];
         for (number, at) in backs {
             let own = outward(at);
@@ -134,6 +154,14 @@ impl Mesh {
                 Side::West
             };
             let places = at.map(|at| on(side, at));
+            // The place on the front that is as high.
+            let shown = [0, 1, 2].map(|n| {
+                let from = self.indices[number * 3 + n] as usize;
+                self.corners[from].on
+            });
+            // On a side they would be drawn out into streaks.
+            let long = own.iter().map(|n| n * n).sum::<f32>().sqrt().max(1e-6);
+            let lines = (-own[2] / long).max(0.0).powi(2);
             for n in 0..3 {
                 let from = self.indices[number * 3 + n] as usize;
                 self.indices[number * 3 + n] = self.corners.len() as u32;
@@ -156,7 +184,7 @@ impl Mesh {
                 };
                 let round = unit([-slope(NEAR, 0.0), -slope(0.0, NEAR), -1.0]);
                 let north = (-own[2]).max(0.0);
-                let normal = unit([0, 1, 2].map(|n| own[n] + 2.0 * north * round[n]));
+                let normal = unit([0, 1, 2].map(|n| own[n] + SHAPE * north * round[n]));
                 let dot: f32 = (0..3).map(|n| normal[n] * LIGHT[n]).sum();
                 const ROUND: f32 = 9.0;
                 let around = [(1.0, 0.0), (0.7, 0.7), (0.0, 1.0), (-0.7, 0.7)];
@@ -201,7 +229,11 @@ impl Mesh {
                 let pixel = y * width + x;
                 if mix(out) > near[pixel] {
                     near[pixel] = mix(out);
-                    light[pixel] = Some(mix(lit));
+                    light[pixel] = Some(Lit {
+                        light: mix(lit),
+                        lines,
+                        on: [0, 1].map(|n| mix(shown.map(|on| on[n]))),
+                    });
                 }
             }
         }
@@ -219,11 +251,7 @@ impl Mesh {
                     at.checked_sub(width),
                     (at + width < held.len()).then_some(at + width),
                 ];
-                let lit = around.into_iter().flatten().filter_map(|at| held[at]);
-                let count = lit.clone().count();
-                if count > 0 {
-                    light[at] = Some(lit.sum::<f32>() / count as f32);
-                }
+                light[at] = around.into_iter().flatten().find_map(|at| held[at]);
             }
         }
         light.drain(..width * height);
@@ -271,6 +299,7 @@ impl Stone {
             let own = full(own);
             [0, 1, 2].map(|n| sum[n] + own[n] / count)
         });
+        let lines = lines(front, most);
         let mut pixels: Vec<Option<[u8; 3]>> = Vec::new();
         for row in front.pixels.chunks(front.width.max(1)) {
             pixels.extend(row);
@@ -278,7 +307,15 @@ impl Stone {
         }
         pixels.extend(self.light.iter().enumerate().map(|(at, light)| {
             let (x, y) = (at % self.width, at / self.width);
-            let light = (*light)? * (1.0 + GRAIN * (2.0 * noise(x, y) - 1.0));
+            let Lit {
+                light,
+                lines: part,
+                on,
+            } = (*light)?;
+            let side = |n: usize, side: usize| (on[n].max(0.0) as usize).min(side - 1);
+            let line = lines[side(1, front.height) * front.width + side(0, front.width)];
+            let light = light * (1.0 + LINES * part * (line - 1.0));
+            let light = light * (1.0 + GRAIN * (2.0 * noise(x, y) - 1.0));
             let any = full(*lit.get((noise(y, x) * (count - 1.0)) as usize)?);
             let own = [0, 1, 2].map(|n| mean[n] + MIXED * (any[n] - mean[n]));
             Some(own.map(|part| (part * light).clamp(0.0, 255.0) as u8))
@@ -289,6 +326,32 @@ impl Stone {
             pixels,
         }
     }
+}
+
+/// How bright each pixel of `front` is next to those around it, which leaves out its large
+/// patches of light and shadow. `most` is how bright it is where it is brightest.
+fn lines(front: &Painted, most: f32) -> Vec<f32> {
+    let (width, height) = (front.width as i32, front.height as i32);
+    let bright = |x: i32, y: i32| {
+        let is_in = x >= 0 && y >= 0 && x < width && y < height;
+        let [r, g, b] = front.pixels[is_in.then_some((y * width + x) as usize)?]?.map(f32::from);
+        // So that the grain of what is nearly black does not count.
+        Some(0.2126 * r + 0.7152 * g + 0.0722 * b + 0.12 * most)
+    };
+    let mean = |x: i32, y: i32, reach: i32| {
+        let around = (y - reach..=y + reach)
+            .flat_map(|y| (x - reach..=x + reach).map(move |x| (x, y)))
+            .filter_map(|(x, y)| bright(x, y));
+        let count = around.clone().count().max(1) as f32;
+        around.sum::<f32>() / count
+    };
+    (0..height)
+        .flat_map(|y| (0..width).map(move |x| (x, y)))
+        .map(|(x, y)| {
+            let [least, most] = CHANGE;
+            (mean(x, y, 1) / mean(x, y, NEAR_BY).max(1.0)).clamp(least, most)
+        })
+        .collect()
 }
 
 /// From 0 to 1, and always the same for a pixel.
