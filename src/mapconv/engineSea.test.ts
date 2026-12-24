@@ -81,8 +81,8 @@ describe("meanSea", () => {
 
   it("averages what is under water as the engine shows it", () => {
     const heights = [-50, -5, 0];
-    // The second is half way to the full light, and at five sixths of the tint.
-    const cover = 0.1 + (0.4 * 5) / 6;
+    // The second is half way to the full light, and the tint is full at 5.3.
+    const cover = 0.1 + (0.4 * 5) / 5.3;
     near(
       meanSea(painted, pixels, 3, (x) => heights[x]),
       [

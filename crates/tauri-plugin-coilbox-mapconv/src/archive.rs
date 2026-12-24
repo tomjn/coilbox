@@ -793,6 +793,33 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
+    /// The tiles copied into a project are sources, and can be someone else's art.
+    #[test]
+    fn a_projects_tiles_stay_out_of_the_archive() {
+        let root = crate::test_dir::temp_dir("mapconv-tiles");
+        let maps = root.join("maps");
+        let tiles = root.join(crate::tile_set::PROJECT_FOLDER).join("demo");
+        for dir in [&maps, &tiles, &root.join("mapconfig")] {
+            std::fs::create_dir_all(dir).unwrap();
+        }
+        std::fs::write(tiles.join("tileset.json"), "{}").unwrap();
+        std::fs::write(tiles.join("hill.png"), "x").unwrap();
+        std::fs::write(root.join("mapconfig/b.lua"), "return {}").unwrap();
+        std::fs::write(maps.join("MyMap.smf"), b"spring map file\0dummy").unwrap();
+        std::fs::write(maps.join("MyMap.smt"), b"spring tilefile\0").unwrap();
+        std::fs::write(
+            maps.join("mapinfo.lua"),
+            "return { mapfile = \"MyMap.smf\" }",
+        )
+        .unwrap();
+        let packed = pack_map(&maps, "MyMap", Format::Sdz).unwrap();
+        assert!(packed.files.contains(&"mapconfig/b.lua".to_string()));
+        assert!(!packed
+            .files
+            .iter()
+            .any(|f| f.contains("tileset") || f.contains("hill")));
+    }
+
     /// A recompiled map is compiled into the decompiled map's `maps/` folder, so
     /// the archive root is the folder above it. A `skyBox` there goes in under
     /// `maps/`, where the engine reads it, and the files the `mapinfo.lua`

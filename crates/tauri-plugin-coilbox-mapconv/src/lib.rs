@@ -47,6 +47,7 @@ mod ta_sky;
 mod ta_water;
 #[cfg(test)]
 mod test_dir;
+pub mod tile_set;
 mod vent_mark;
 
 use base64::Engine as _;

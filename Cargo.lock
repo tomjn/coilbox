@@ -6725,6 +6725,7 @@ dependencies = [
  "coilbox-tdf",
  "coilbox-texture",
  "coilbox-thumb-cache",
+ "coilbox-unzip",
  "image",
  "picoframe-core",
  "png",

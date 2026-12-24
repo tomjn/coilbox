@@ -14,7 +14,9 @@ tauri-plugin = { version = "2", features = ["build"] }
 [dependencies]
 tauri = { version = "2" }
 serde = { workspace = true }
-serde_json = { workspace = true }
+# A tile set's heights must be the same numbers after a save, which serde_json
+# only promises with float_roundtrip.
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 # Generated land arrives from the webview as base64 (#6102).
 base64 = { workspace = true }
 picoframe-core = "0.6.0"
@@ -36,6 +38,8 @@ tauri-plugin-coilbox-unitsync = { path = "../tauri-plugin-coilbox-unitsync" }
 coilbox-startboxes = { path = "../coilbox-startboxes" }
 # Shared dependency-free on-disk byte cache for thumbnails (read-or-compute+write).
 coilbox-thumb-cache = { path = "../coilbox-thumb-cache" }
+# Unpacks a terrain tile set, which can come from a stranger (#6443).
+coilbox-unzip = { path = "../coilbox-unzip" }
 zip = { workspace = true }
 sevenz-rust2 = { workspace = true }
 # Decode source images (texture/heightmap/...) to read true dimensions and build
