@@ -96,6 +96,7 @@ pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View
     if !kept(&view.picture) {
         save(&view.picture, &small_picture(set, tile, step)?)?;
     }
+    crate::sweep_cache(cache, &[&view.picture, &view.heights]);
     Ok(view)
 }
 

@@ -38,6 +38,7 @@ describe("getImageInfo", () => {
       width: 4096,
       height: 4096,
       thumb: "coilbox://localhost/mapconvthumb/abc.png",
+      file: "abc.png",
     });
   });
 
@@ -61,6 +62,24 @@ describe("getImageInfo", () => {
     expect(invoke).toHaveBeenCalledTimes(1);
 
     invalidateImage("/maps/height.png");
+    await getImageInfo("/maps/height.png", 320);
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("getImageInfo after the cache file has gone", () => {
+  it("asks again, and only then", async () => {
+    invoke.mockResolvedValue({ width: 1, height: 1, thumbFile: "abc.png" });
+    let status = 206;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ status })),
+    );
+    await getImageInfo("/maps/height.png", 320);
+    await getImageInfo("/maps/height.png", 320);
+    expect(invoke).toHaveBeenCalledTimes(1);
+
+    status = 404;
     await getImageInfo("/maps/height.png", 320);
     expect(invoke).toHaveBeenCalledTimes(2);
   });

@@ -25,6 +25,7 @@ export const CACHE_LABELS: Record<string, MessageDescriptor> = {
   "coilbox-hub-assets": msg`Unit renders`,
   "coilbox-branding": msg`Branding catalog`,
   "coilbox-branding-images": msg`Branding images`,
+  "mapconv-thumbs": msg`Map tool previews`,
   "coilbox-replay-grids": msg`Replay map pictures`,
   "coilbox-replay-unit-orders": msg`Replay unit totals`,
 };
