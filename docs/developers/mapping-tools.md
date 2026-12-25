@@ -170,7 +170,32 @@ Each box has a Long name and a Short name. Select Add start point, then click in
 
 ### Tiles
 
-The Tiles tool builds the ground from [terrain tiles](../reference/terrain-tiles.md). Choose a tile in the panel, then click the map to place it.
+The Tiles tool builds the ground from [terrain tiles](../reference/terrain-tiles.md), squares of ready made ground. Choose a tile in the panel, then click the map to place it. To follow one map from an empty project to a match, read [Build a map from terrain tiles](map-from-tiles.md).
+
+![The Tiles panel with a plateau selected on the map. Under the tiles are Fill the map and Blend joins, then the X, Z and Height of the plateau and the buttons to turn, order and delete it.](/screenshots/map-from-tiles/09-selected-tile.jpg)
+
+#### Tile sets
+
+The list at the top of the panel chooses the tile set. Temperate comes with coilbox. The button with three dots beside the list has the rest:
+
+- Make tiles from Total Annihilation makes sets from your own copy of the game, or from a pack of terrain sections that somebody made for it.
+- Add tile set adds a set from a zip.
+- Save set as a zip saves Temperate, or a set you cut yourself, to share.
+- Remove takes a set out of the list. Temperate cannot be removed.
+
+A project keeps its own copy of each tile it uses. Removing a set does not change your maps, and In this project in the list still has the tiles.
+
+#### Place, move and turn
+
+- A tile snaps to a grid of 128 elmos. It stays in hand after you place it. Press Escape to put it down.
+- With no tile in hand, click a tile to select it. Shift and drag selects several. Drag to move them, or use the arrow keys. Delete removes them.
+- The four buttons under the tile's name turn and mirror it. `[` and `]` turn it as well. A warning sign appears when light painted into the picture now comes from the wrong side.
+- Where two tiles overlap, Bring to front and Send to back choose which one shows.
+- With a symmetry set and Mirror what I place turned on, the copies follow every change.
+
+Make symmetric does not work on a map with terrain tiles. Set the symmetry before you place them.
+
+#### Height
 
 A tile goes in at the height where its edges meet the tiles beside it, and the preview under the pointer shows it there. To build a second level, raise one tile and place the next ones beside it. A tile goes in at the height stored in its set when:
 
@@ -178,9 +203,37 @@ A tile goes in at the height where its edges meet the tiles beside it, and the p
 - The tiles beside it need different heights. The joins that do not fit are then marked on the map.
 - Meeting them would put some of its land under water, or lift its seabed out. A coast beside raised ground therefore stays at the water.
 
-Cut a tile asks for the Sea when the square has ground under water on a map with a painted sea. Choose the kind of sea that the ground shows, and Compile paints the tile for the water of each map you place it on. Choose None for your own bare ground, which was not painted for the water. The tile then keeps the colours that Compile writes there, and looks as that ground would in the water of the other map. If a tile or a patch with a painted sea is in the same square, it stays painted for the map you cut it from.
+Moving or turning a tile does not change its height. Select one tile to type its Height, or select Match height to raise or lower it to meet the tiles beside it. Where those need different heights, Match height goes by the one it shares the longest edge with. With several tiles selected, Raise by moves them all up, or down with a number below 0.
 
-Moving or turning a tile does not change its height. Select one tile to type its Height, or select Match height to raise or lower it to meet the tiles beside it. Where those need different heights, Match height goes by the one it shares the longest edge with.
+#### Tiles that fit
+
+With no tile in hand, click an empty place beside a tile. The panel then lists the tiles under Fits here, Nearly fits and Other tiles. The one you choose is turned the way it fits.
+
+A pink line on the map marks a join that does not fit, and the list of problems counts them. Blend joins smooths the ground over at each join, up to the width you choose beside it. Turned off, a yellow line marks each join that nearly fits.
+
+#### Fill the map
+
+Fill the map covers the whole map with the tile you chose and the others of its kind, under the tiles you placed. All the edges of the tile must be at one height. Filled ground counts as empty when you look for tiles that fit.
+
+#### Match map to these tiles
+
+Match map to these tiles gives the map the light, sky and water that the tiles were made for. It shows only for a set that says what those are, such as one made from Total Annihilation. Tiles with a painted sea need it to look right.
+
+#### Cut a tile
+
+Cut a tile makes a tile from the map you have open. Select it, then drag a square on the map. A panel opens with the piece:
+
+- Tile set is the set it goes in, or New set.
+- World is the kind of land, such as Temperate.
+- Sea shows when the square has ground under water on a map with a painted sea, and says what kind it is, or None.
+- Base height is the height the tile is placed by.
+- Level the edges brings the edges to one height, over the width you choose.
+- Include features keeps the trees, rocks and vents of the piece. A feature that only this map has is left out.
+- Light painted into the picture says that the picture has shadows in it.
+
+For Sea, choose the kind that the ground shows, and Compile paints the tile for the water of each map you place it on. Choose None for your own bare ground, which was not painted for the water. The tile then keeps the colours that Compile writes there, and looks as that ground would in the water of the other map. If a tile or a patch with a painted sea is in the same square, it stays painted for the map you cut it from.
+
+A tile has no metal spots.
 
 ### Layers
 
