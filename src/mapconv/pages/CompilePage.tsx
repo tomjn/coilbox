@@ -3015,6 +3015,7 @@ export default function CompilePage() {
                       value={advanced}
                       onChange={changeAdvanced}
                       disabled={running}
+                      hasTiles={hasTiles}
                     />
                   </Section>
                   <Section

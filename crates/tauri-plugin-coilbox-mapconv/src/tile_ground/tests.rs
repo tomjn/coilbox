@@ -497,6 +497,21 @@ fn the_authors_mips_are_used_only_without_tiles() {
 }
 
 #[test]
+fn only_a_map_with_tiles_keeps_each_square_of_its_ground() {
+    let folder = project();
+    let threshold = |given: Option<f64>, tiles: &[(&str, i32, i32, f64)]| {
+        let mut opts = opts();
+        opts.th = given;
+        let made = made(&folder, tiles);
+        prepare(opts, made, &folder, &Cancel::default()).unwrap().th
+    };
+    let tiles = [("flat", 0, 0, 0.0)];
+    assert_eq!(threshold(None, &tiles), Some(0.0));
+    assert_eq!(threshold(Some(0.5), &tiles), Some(0.5));
+    assert_eq!(threshold(None, &[]), None);
+}
+
+#[test]
 fn a_project_with_no_tiles_compiles_its_own_files() {
     let folder = project();
     let mut want = opts();
