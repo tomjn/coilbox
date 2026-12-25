@@ -10,7 +10,7 @@
 import { normalRot } from "./featureEdits";
 import type { MapDoc, MapPatch, MapPoint } from "./mapDoc";
 import { copyFolds, type Symmetry } from "./symmetry";
-import { SYMMETRY_WAYS } from "./tileTurn";
+import { SYMMETRY_WAYS, type TileWay } from "./tileTurn";
 
 /** How far in from its edges a new patch fades, in elmos. As the joins of tiles. */
 export const PATCH_BLEND = 32;
@@ -150,6 +150,24 @@ function overlap(a: MapPatch, b: MapPatch): boolean {
   });
 }
 
+/** A patch taken to where `fold` puts its middle, and turned and mirrored as `way` does a
+ *  tile. For a symmetry they are one of `copyFolds` and the same one of `SYMMETRY_WAYS`. */
+export function foldedPatch(
+  patch: MapPatch,
+  fold: (at: MapPoint) => MapPoint,
+  way: TileWay,
+): MapPatch {
+  const { mirror = false, ...rest } = patch;
+  // A patch is mirrored first and then turned, so a mirror turns its angle round.
+  const angle = way.mirror ? -patch.angle : patch.angle;
+  return {
+    ...rest,
+    ...fold({ x: patch.x, z: patch.z }),
+    angle: normalRot(angle + 90 * way.turn),
+    ...(mirror !== way.mirror && { mirror: true }),
+  };
+}
+
 /**
  * A patch as each of its copies is to be, in the order of `copyFolds` and all with its own
  * id. There are none for one that reaches over the axis onto a copy, because each would
@@ -159,18 +177,9 @@ function copiesOf(
   patch: MapPatch,
   { symmetry = "none", width, height }: MapSides,
 ): MapPatch[] {
-  const { mirror = false, ...rest } = patch;
-  const copies = copyFolds(symmetry, width, height).map((fold, n) => {
-    const way = SYMMETRY_WAYS[symmetry][n];
-    // A patch is mirrored first and then turned, so a mirror turns its angle round.
-    const angle = way.mirror ? -patch.angle : patch.angle;
-    return {
-      ...rest,
-      ...fold(patch),
-      angle: normalRot(angle + 90 * way.turn),
-      ...(mirror !== way.mirror && { mirror: true }),
-    };
-  });
+  const copies = copyFolds(symmetry, width, height).map((fold, n) =>
+    foldedPatch(patch, fold, SYMMETRY_WAYS[symmetry][n]),
+  );
   return copies.some((copy) => overlap(copy, patch)) ? [] : copies;
 }
 

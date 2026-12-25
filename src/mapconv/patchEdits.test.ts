@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { emptyMapDoc, type MapPatch } from "./mapDoc";
+import { emptyMapDoc, type MapPatch, type MapPoint } from "./mapDoc";
 import {
   addPatch,
   changedPatch,
   changePatch,
   deletePatch,
   flattenPatch,
+  foldedPatch,
   hasPatchHeights,
   type MapSides,
   patchAt,
@@ -15,6 +16,7 @@ import {
   turnOf,
 } from "./patchEdits";
 import { copyFolds, SYMMETRIES } from "./symmetry";
+import { SYMMETRY_WAYS, UNTURNED } from "./tileTurn";
 
 const MAP = { width: 2048, height: 1024 };
 const patch = (id: string, over: Partial<MapPatch> = {}): MapPatch => ({
@@ -208,6 +210,17 @@ describe("on a map with a symmetry", () => {
       });
     },
   );
+
+  it("folds a patch that is mirrored already, and one that is only moved along", () => {
+    const own = patch("a", { angle: 30, mirror: true });
+    const [fold] = copyFolds("northSouth", 2048, 2048);
+    const [way] = SYMMETRY_WAYS.northSouth;
+    const copy = foldedPatch(own, fold, way);
+    expect(copy).toEqual({ ...patch("a"), z: 1748, angle: 150 });
+    expect(foldedPatch(copy, fold, way)).toEqual(own);
+    const along = ({ x, z }: MapPoint) => ({ x: x + 512, z });
+    expect(foldedPatch(own, along, UNTURNED)).toEqual({ ...own, x: 1012 });
+  });
 
   it("moves, turns and deletes the copy of a patch with it, from either side", () => {
     const { doc } = at();
