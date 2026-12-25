@@ -14,6 +14,8 @@ import { PatchCanvas } from "./patchArt";
 /** A patch that is not on the ground, and why. */
 export interface PatchFault {
   patch: MapPatch;
+  /** Which of its files cannot be read. */
+  part: "picture" | "heights";
   why: string;
 }
 
@@ -51,6 +53,8 @@ export function usePatchArt({
 }): {
   /** Null for a map with no patches. */
   texture: THREE.Texture | null;
+  /** What has been read of the patches' pictures, by path: a picture, or why it cannot be. */
+  pictures: ReadonlyMap<string, HTMLImageElement | string>;
   faults: PatchFault[];
   /** Draw these in place of the document's, for a drag, or those again with null. */
   show: (patches: readonly MapPatch[] | null) => void;
@@ -122,9 +126,11 @@ export function usePatchArt({
     () =>
       patches.flatMap((patch) => {
         const why = pictures.get(patch.picture);
-        return typeof why === "string" ? [{ patch, why }] : [];
+        return typeof why === "string"
+          ? [{ patch, part: "picture" as const, why }]
+          : [];
       }),
     [patches, pictures],
   );
-  return { texture: canvas?.texture ?? null, faults, show };
+  return { texture: canvas?.texture ?? null, pictures, faults, show };
 }

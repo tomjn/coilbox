@@ -9814,6 +9814,10 @@ msgstr "Add from GitHub"
 msgid "Add ground at the sides of the map, or cut ground off. What you have placed stays where it is on the ground."
 msgstr "Add ground at the sides of the map, or cut ground off. What you have placed stays where it is on the ground."
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Add heightmap"
+msgstr "Add heightmap"
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "Add it anyway"
 msgstr "Add it anyway"
@@ -23959,6 +23963,10 @@ msgstr "Hide unit types no longer held"
 msgid "hideSettings id ''{id}'' matches nothing"
 msgstr "hideSettings id ''{id}'' matches nothing"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "High"
+msgstr "High"
+
 #: src/content/engineSettingText.ts
 msgid "High (4096)"
 msgstr "High (4096)"
@@ -24405,6 +24413,10 @@ msgstr "How each match is scaled"
 #: src/workshop/pages/UnitPage.tsx
 msgid "How edits are recorded"
 msgstr "How edits are recorded"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "How far above the sea the darkest and the brightest of the heightmap are, in elmos."
+msgstr "How far above the sea the darkest and the brightest of the heightmap are, in elmos."
 
 #: src/content/unitFieldNotes.ts
 msgid "How far above the unit its line of sight is measured from, so it can see over a rise."
@@ -27804,6 +27816,10 @@ msgstr "Lost, {change} {category}"
 #: src/multiplayer/debriefing.ts
 msgid "Lost, and it counted toward no rating"
 msgstr "Lost, and it counted toward no rating"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Low"
+msgstr "Low"
 
 #: src/content/engineSettingText.ts
 msgid "Low (1024)"
@@ -38298,6 +38314,10 @@ msgstr "Remove from favourites"
 msgid "Remove from queue"
 msgstr "Remove from queue"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Remove heightmap"
+msgstr "Remove heightmap"
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Remove item {n}"
 msgstr "Remove item {n}"
@@ -40851,6 +40871,10 @@ msgstr "Select a folder of maps"
 #: src/operations/pages/NewOperationPage.tsx
 msgid "Select a game"
 msgstr "Select a game"
+
+#: src/mapconv/pages/components/usePatchToolState.ts
+msgid "Select a heightmap"
+msgstr "Select a heightmap"
 
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -46179,6 +46203,10 @@ msgstr "The height a gunship holds above the ground."
 #: src/mapconv/problems.ts
 msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
 msgstr "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
+
+#: src/mapconv/problems.ts
+msgid "The heightmap of the patch {name} cannot be read: {why}"
+msgstr "The heightmap of the patch {name} cannot be read: {why}"
 
 #: src/mapconv/tilePictures.ts
 msgid "The heights of the tile {name} are damaged."

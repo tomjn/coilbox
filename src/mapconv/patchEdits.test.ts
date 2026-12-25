@@ -5,8 +5,11 @@ import {
   changedPatch,
   changePatch,
   deletePatch,
+  flattenPatch,
+  hasPatchHeights,
   patchAt,
   patchCorners,
+  raisePatches,
   reorderPatch,
 } from "./patchEdits";
 
@@ -113,8 +116,27 @@ describe("changedPatch", () => {
     expect(changedPatch(off, { x: -30 }, MAP)).toMatchObject({ x: 0, z: 1050 });
   });
 
+  it("snaps one with heights to the samples of the map", () => {
+    const raised = patch("a", { heights: "h.png", low: 0, high: 9 });
+    expect(changedPatch(raised, { x: 105, z: 57 }, MAP)).toMatchObject({
+      x: 108,
+      z: 58,
+    });
+    const turned = { x: 105, z: 57, angle: 45 };
+    expect(changedPatch(raised, turned, MAP)).toMatchObject({ x: 104, z: 56 });
+    // One that is given a heightmap goes to them, and one that is turned stays.
+    const odd = patch("a", { x: 105, z: 57 });
+    expect(changedPatch(odd, { heights: "h.png" }, MAP)).toMatchObject({
+      x: 108,
+      z: 58,
+    });
+    const side = patch("a", { x: 108, z: 58, heights: "h.png" });
+    for (const angle of [45, 90])
+      expect(changedPatch(side, { angle }, MAP)).toEqual({ ...side, angle });
+  });
+
   it("keeps a field that a later coilbox wrote", () => {
-    const later = { ...patch("a"), heights: ".patches/h.png", low: -4 };
+    const later = { ...patch("a"), since: 3 };
     expect(changedPatch(later, { x: 100 }, MAP)).toEqual({ ...later, x: 100 });
   });
 });
@@ -143,6 +165,27 @@ describe("the list of patches", () => {
     const one = { ...emptyMapDoc(), patches: [patch("a")] };
     expect(deletePatch(one, "a")).toEqual(emptyMapDoc());
     expect("patches" in deletePatch(one, "a")).toBe(false);
+  });
+});
+
+describe("the heights of patches", () => {
+  const raised = patch("a", { heights: "h.png", low: -5, high: 40.5 });
+  const doc = { ...emptyMapDoc(), patches: [raised, patch("b")] };
+
+  it("move with the sea level, and a patch without any stays as it is", () => {
+    expect(raisePatches(doc, 3).patches).toEqual([
+      { ...raised, low: -2, high: 43.5 },
+      patch("b"),
+    ]);
+    const flat = { ...emptyMapDoc(), patches: [patch("b")] };
+    expect(raisePatches(flat, 3)).toBe(flat);
+  });
+
+  it("are taken off one patch", () => {
+    expect(hasPatchHeights(doc)).toBe(true);
+    const next = flattenPatch(doc, "a");
+    expect(next.patches).toEqual([patch("a"), patch("b")]);
+    expect(hasPatchHeights(next)).toBe(false);
   });
 });
 

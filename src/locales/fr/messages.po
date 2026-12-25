@@ -11817,6 +11817,10 @@ msgstr ""
 msgid "Add ground at the sides of the map, or cut ground off. What you have placed stays where it is on the ground."
 msgstr ""
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Add heightmap"
+msgstr ""
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Add it anyway"
@@ -28747,6 +28751,10 @@ msgstr ""
 msgid "hideSettings id ''{id}'' matches nothing"
 msgstr "l’identifiant hideSettings « {id} » ne correspond à rien"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "High"
+msgstr ""
+
 #: src/content/engineSettingText.ts
 msgid "High (4096)"
 msgstr ""
@@ -29288,6 +29296,10 @@ msgstr "Mise à l’échelle de chaque partie"
 #, fuzzy
 msgid "How edits are recorded"
 msgstr "Comment les modifications sont enregistrées"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "How far above the sea the darkest and the brightest of the heightmap are, in elmos."
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -33384,6 +33396,10 @@ msgstr "Perdu, {change} {category}"
 #, fuzzy
 msgid "Lost, and it counted toward no rating"
 msgstr "Perdu, sans effet sur aucun classement"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Low"
+msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "Low (1024)"
@@ -45971,6 +45987,10 @@ msgstr "Retirer des favoris"
 msgid "Remove from queue"
 msgstr "Retirer de la file"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Remove heightmap"
+msgstr ""
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Remove item {n}"
 msgstr ""
@@ -49035,6 +49055,10 @@ msgstr ""
 #, fuzzy
 msgid "Select a game"
 msgstr "Sélectionner un jeu"
+
+#: src/mapconv/pages/components/usePatchToolState.ts
+msgid "Select a heightmap"
+msgstr ""
 
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -55405,6 +55429,10 @@ msgstr "La hauteur qu’un hélicoptère de combat maintient au-dessus du sol."
 
 #: src/mapconv/problems.ts
 msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The heightmap of the patch {name} cannot be read: {why}"
 msgstr ""
 
 #: src/mapconv/tilePictures.ts

@@ -294,6 +294,7 @@ impl Cut {
             tiles: self.tiles.clone(),
             paint: None,
             blend: self.blend,
+            patches: None,
         };
         let source = Source {
             picture: &picture,

@@ -36,6 +36,7 @@ mod mip_holes;
 mod mirror;
 mod patch_files;
 mod patch_ground;
+mod patch_heights;
 mod placer;
 mod project;
 mod project_files;
@@ -1263,7 +1264,10 @@ fn prepare(
     project::check_picture(&cwd.join(&opts.maintexture))?;
     // Before the options name other files than the author's own.
     if let Some(patches) = &patches {
-        patches.check(&cwd.join(&opts.maintexture))?;
+        let heightmap = opts.heightmap.iter();
+        let sources = std::iter::once(&opts.maintexture).chain(heightmap);
+        let sources: Vec<PathBuf> = sources.map(|path| cwd.join(path)).collect();
+        patches.check(&sources)?;
     }
     minimap::check_lobby_pictures(&opts, cwd)?;
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
@@ -1273,6 +1277,10 @@ fn prepare(
         // The tiles go on the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
         cancel.check()?;
+        let tiles = tiles.as_ref().map(|tiles| tile_ground::Placed {
+            patches: patches.clone(),
+            ..tiles.clone()
+        });
         opts = tile_ground::apply(opts, tiles.as_ref(), cwd, cancel)?;
         opts = patch_ground::apply(opts, patches.as_ref(), cwd, cancel)?;
         opts = tile_look::apply_types(opts, look.as_ref(), tiles.as_ref(), cwd)?;
@@ -2560,7 +2568,7 @@ fn damage_or(
     }
 }
 
-/// `mc_write_tile_heights` writes the heights of the map with its tiles to
+/// `mc_write_tile_heights` writes the heights of the map with its tiles and patches to
 /// `coilbox-tiles-view.png` in the project's folder, and answers
 /// `{ path, minHeight, maxHeight }`. The heightmap and the range are the author's own,
 /// and `width` and `height` are the map's in elmos.
@@ -3071,6 +3079,22 @@ async fn mc_read_patch<R: Runtime>(
     .await
 }
 
+/// `mc_read_patch_heights` reads the heightmap at `heights` in the project's folder for the
+/// 3D view. Returns `patch_files::Heights`, its file named under the thumbnail cache.
+#[tauri::command]
+async fn mc_read_patch_heights<R: Runtime>(
+    app: AppHandle<R>,
+    folder: PathBuf,
+    heights: String,
+) -> CliResult {
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the heights to")?;
+        patch_files::heights(&folder, &heights, &cache)
+    })
+    .await
+}
+
 /// `mc_clean_patches` deletes the pictures in the project's `.patches/` that
 /// `coilbox-map.json` does not name. Returns `{ removed }`.
 #[tauri::command]
@@ -3260,6 +3284,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_clean_ground,
             mc_add_patch,
             mc_read_patch,
+            mc_read_patch_heights,
             mc_clean_patches,
             mc_mirror_preview,
             mc_open_path,
