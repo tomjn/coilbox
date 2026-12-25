@@ -91,6 +91,35 @@ impl Canvas {
     }
 }
 
+impl Canvas {
+    /// The same for the engine to lay on the ground with its middle where the model
+    /// stands, as [`super::pictures::decal`] has it.
+    pub fn on_ground(&self) -> Option<(RgbaImage, u32, u32)> {
+        const DOUBLE: usize = SCALE as usize / 2;
+        let half = SIDE / 2;
+        let drawn = || (0..SIDE * SIDE).filter(|&at| self.pixels[at].is_some());
+        let reach = |place: fn(usize) -> usize| {
+            let most = drawn().map(|at| place(at).abs_diff(half) + 1).max()?;
+            Some((most as u32).div_ceil(8 * SCALE as u32))
+        };
+        let (across, along) = (reach(|at| at % SIDE)?, reach(|at| at / SIDE)?);
+        let image = RgbaImage::from_fn(across * 32, along * 32, |x, y| {
+            let at = |at: u32, side: u32| {
+                (half + at as usize * DOUBLE).checked_sub(side as usize * 16 * DOUBLE)
+            };
+            let pixel = at(y, along)
+                .zip(at(x, across))
+                .filter(|&(y, x)| y < SIDE && x < SIDE)
+                .and_then(|(y, x)| self.pixels[y * SIDE + x]);
+            match pixel {
+                Some([r, g, b]) => Rgba([r, g, b, 255]),
+                None => Rgba([0; 4]),
+            }
+        });
+        Some((image, across, along))
+    }
+}
+
 fn between(a: Corner, b: Corner, part: f32) -> Corner {
     std::array::from_fn(|n| a[n] + (b[n] - a[n]) * part)
 }

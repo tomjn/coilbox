@@ -129,6 +129,8 @@ pub fn form(def: &FeatureDef, picture: &Frame) -> Form {
         "pipes" => Form::Tubes,
         "barriers" => Form::Barrier,
         "ruin" => Form::Rubble,
+        // The machines on the roofs of the metal world.
+        "buildings" | "building" if def.height <= 10 => Form::Rubble,
         "monuments" if def.height > 10 => Form::Statue,
         // One with its anchor low in the picture stands up from there.
         "rocks" if def.height > 10 && picture.anchor.1 * 5 >= picture.height as i32 * 3 => {
