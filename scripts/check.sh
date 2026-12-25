@@ -77,7 +77,24 @@ js_lane() {
   run_check mission-tests scripts/mission-tests.sh
 }
 
-cargo_lane &
+# Whether this branch can affect the Rust checks, by the rules CI skips its Rust
+# jobs with. It counts commits since main and uncommitted and untracked files.
+# --no-renames lists a moved file under its old path as well. With no changes,
+# or no origin/main to compare with, the Rust checks run.
+rust_affected() {
+  local base changed
+  base="$(git merge-base origin/main HEAD)" || return 0
+  changed="$(git diff --name-only --no-renames "$base" &&
+    git ls-files --others --exclude-standard)" || return 0
+  [ -n "$changed" ] || return 0
+  ! scripts/ci-changes.sh <<<"$changed" | grep -qx 'rust=false'
+}
+
+if rust_affected; then
+  cargo_lane &
+else
+  echo "skip  cargo checks: no changed file can affect them (scripts/ci-changes.sh)"
+fi
 js_lane &
 wait
 
