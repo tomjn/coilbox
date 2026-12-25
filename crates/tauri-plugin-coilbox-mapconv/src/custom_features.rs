@@ -19,6 +19,7 @@ use crate::archive::archive_root;
 use crate::features::MAX_NAME_BYTES;
 use crate::open_image;
 use crate::project_files;
+use crate::tile_features;
 
 /// The first line of a definition the form wrote.
 pub const MARKER: &str = "-- Written by Coilbox. Edit it with Add your own in the Features tool.";
@@ -633,8 +634,22 @@ fn piece(from: &coilbox_s3o::Piece, texture: Option<&str>) -> Piece {
 /// its terrain tiles, and their models, with the textures copied into `cache`.
 pub fn read(project: &Path, cache: &Path) -> Project {
     let root = archive_root(project);
-    let (features, mut errors) = definitions(root);
-    let roots = vec![root.to_path_buf(); features.len()];
+    let (mut features, mut errors) = definitions(root);
+    // Each definition's place, for its model.
+    let mut roots = vec![root.to_path_buf(); features.len()];
+    // The map's own takes the place of a tile's, as Compile has it.
+    let names: HashSet<String> = features.iter().map(|f| f.name.clone()).collect();
+    match tile_features::shown(project) {
+        Ok(tiles) => {
+            for (feature, folder) in tiles {
+                if !names.contains(&feature.name) {
+                    features.push(feature);
+                    roots.push(folder);
+                }
+            }
+        }
+        Err(e) => errors.push(e),
+    }
     let mut models = BTreeMap::new();
     for (feature, root) in features.iter().zip(&roots) {
         let Some(object) = &feature.object else {
