@@ -118,6 +118,12 @@ local function load(trees, world)
 			GetWind = function()
 				return 10, 0, -20
 			end,
+			GetConfigFloat = function()
+				return 6000
+			end,
+			GetCameraPosition = function()
+				return 0, world.high or 500, 0
+			end,
 			GetGameFrame = function()
 				return world.frame
 			end,
@@ -227,6 +233,11 @@ local fog, unseen = load({ 1 }, { hidden = true })
 fog:Initialize()
 fog:DrawWorld()
 check("a fire out of sight is not drawn", #unseen, 0)
+
+local far, tiny = load({ 1 }, { high = 6100 })
+far:Initialize()
+far:DrawWorld()
+check("nor one too far away for its tree to show", #tiny, 0)
 
 local old, none, logged = load({ 1 }, { old = true })
 old:Initialize()
