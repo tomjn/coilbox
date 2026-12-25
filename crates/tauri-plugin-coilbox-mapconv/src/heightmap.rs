@@ -113,6 +113,25 @@ pub fn read(source: &Path, texture: (u32, u32)) -> Result<Words, String> {
         .map_err(|e| format!("could not read {}: {e}", source.display()))
 }
 
+/// The samples that Compile is given of the heightmap at `source`: those of [`read`], or of
+/// the file that [`convert`] writes for one that is too large.
+pub(crate) fn read_as_compiled(
+    source: &Path,
+    texture: (u32, u32),
+    filter: Filter,
+) -> Result<Words, String> {
+    let words = read(source, texture)?;
+    if is_raw(source) || !needs_converting(source, texture) {
+        return Ok(words);
+    }
+    Ok(shrink(
+        &words,
+        samples(texture.0),
+        samples(texture.1),
+        filter,
+    ))
+}
+
 /// Along one axis, the source pixel at the centre of target sample `at` of
 /// `count`. The samples sit on the corners of the heightmap's squares, so the
 /// first and last are centred on the image's edges.

@@ -331,7 +331,7 @@ pub(crate) fn write_png(
 }
 
 /// The part of [`write_png`] that fills `file`. An error names `path`.
-fn encode_png(
+pub(crate) fn encode_png(
     path: &Path,
     file: impl Write,
     (width, height): (u32, u32),

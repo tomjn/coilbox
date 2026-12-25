@@ -65,6 +65,7 @@ const SOLID: u8 = 128;
 
 mod cut;
 pub(crate) use cut::{cut, Area, Painted, Piece, Source};
+pub(crate) mod seen;
 
 /// Held while files are written here, because two runs would use the same partial ones.
 fn one_at_a_time() -> MutexGuard<'static, ()> {

@@ -25,8 +25,8 @@ pub(crate) const MARKER: &str =
 const GADGET: &str =
     include_str!("../../../lua/feature-placer/luagaia/gadgets/coilbox_feature_placer.lua");
 
-const SET: &str = "mapconfig/featureplacer/set.lua";
-const CONFIG: &str = "mapconfig/featureplacer/config.lua";
+pub(crate) const SET: &str = "mapconfig/featureplacer/set.lua";
+pub(crate) const CONFIG: &str = "mapconfig/featureplacer/config.lua";
 const GADGETS: &str = "LuaGaia/Gadgets";
 const GADGET_NAME: &str = "coilbox_feature_placer.lua";
 /// The engine starts LuaGaia for a map only when both of these load. Without
