@@ -41,7 +41,7 @@ pub const GROUND_FILE: &str = "coilbox-tiles-ground.png";
 pub(crate) const RECORD_FILE: &str = "coilbox-tiles.json";
 
 /// Raise this when the same project would give other files than before.
-const VERSION: u32 = 4;
+const VERSION: u32 = 5;
 
 /// The pixels of a side of a square.
 pub(crate) const SQUARE: usize = GRID as usize;
@@ -499,6 +499,8 @@ struct Floor<'a> {
     heights: Vec<f32>,
     /// The light on the slope at each sample.
     slopes: Vec<f32>,
+    /// How far apart two heights are that differ by one in their words.
+    step: f32,
 }
 
 impl<'a> Floor<'a> {
@@ -512,17 +514,24 @@ impl<'a> Floor<'a> {
             columns,
             slopes: slope_light(columns, &heights),
             heights,
+            step: ((range.1 - range.0).abs() / 65535.0) as f32,
         }
     }
 
     /// Paints what is under water of a square's picture, which is of the tile `found`.
     ///
-    /// What is under the tile's own sea too shows that sea. Its land shows as it is, for
-    /// the water to tint, or a green field put in the sea would look dry.
+    /// What is under the tile's own sea too shows that sea. With no kind of sea it is the
+    /// ground itself, and stays as the author's own does. The tile's land shows as it is,
+    /// for the water to tint, or a green field put in the sea would look dry.
     fn paint(&self, shown: &Shown, found: &Found, picture: &mut [u8]) {
-        let own_sea = found.own_sea().map(|sea| sea as f32);
+        let own_level = found.own_level() as f32;
+        let has_sea = found.tile.sea.is_some();
         self.under_water(shown.on_map, picture, |height, slope, pixel| {
-            let shows = if own_sea.is_some_and(|sea| height <= sea) {
+            // The word for ground at the water's level can stand for a step above or below it.
+            if !has_sea && (height < own_level - self.step || height > -self.step) {
+                return;
+            }
+            let shows = if has_sea && height <= own_level {
                 Shows::Sea
             } else {
                 Shows::Land
@@ -806,10 +815,14 @@ impl<'a> Found<'a> {
         })
     }
 
-    /// Where the tile's own sea level is on the map, in elmos above the map's.
+    /// Where the water that the tile was made for is on the map, in elmos above the map's.
+    fn own_level(&self) -> f64 {
+        self.placed.height - self.tile.base_height
+    }
+
+    /// The same for a tile whose picture shows a sea.
     fn own_sea(&self) -> Option<f64> {
-        let sea = self.placed.height - self.tile.base_height;
-        self.tile.sea.as_ref().map(|_| sea)
+        self.tile.sea.as_ref().map(|_| self.own_level())
     }
 }
 

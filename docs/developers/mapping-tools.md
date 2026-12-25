@@ -178,6 +178,8 @@ A tile goes in at the height where its edges meet the tiles beside it, and the p
 - The tiles beside it need different heights. The joins that do not fit are then marked on the map.
 - Meeting them would put some of its land under water, or lift its seabed out. A coast beside raised ground therefore stays at the water.
 
+Cut a tile asks for the Sea when the square has ground under water on a map with a painted sea. Choose the kind of sea that the ground shows, and Compile paints the tile for the water of each map you place it on. Choose None for your own bare ground, which was not painted for the water. The tile then keeps the colours that Compile writes there, and looks as that ground would in the water of the other map. If a tile or a patch with a painted sea is in the same square, it stays painted for the map you cut it from.
+
 Moving or turning a tile does not change its height. Select one tile to type its Height, or select Match height to raise or lower it to meet the tiles beside it. Where those need different heights, Match height goes by the one it shares the longest edge with.
 
 ### Layers
