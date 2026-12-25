@@ -26,6 +26,7 @@ import { MIN_MAP, NARROW } from "./components/previewLayout";
 const m = vi.hoisted(() => ({
   compile: vi.fn(),
   pack: vi.fn(),
+  save: vi.fn(),
   list: vi.fn(),
   draft: {} as Record<string, unknown>,
   drag: null as null | {
@@ -34,7 +35,9 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
-vi.mock("../bindings", () => ({
+vi.mock("../bindings", async (importOriginal) => ({
+  MAP_OPTION_TYPES: (await importOriginal<typeof import("../bindings")>())
+    .MAP_OPTION_TYPES,
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
   mcReadMapinfoForm: async () => ({ form: null }),
@@ -52,7 +55,7 @@ vi.mock("../bindings", () => ({
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcReadMapOptions: async () => ({ file: null }),
   mcWriteMapOptions: async () => ({ written: [], removed: [], kept: null }),
-  mcWriteMapDoc: async () => {},
+  mcWriteMapDoc: async (write: { text: string }) => m.save(write.text),
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -271,6 +274,29 @@ describe("the settings panel on a page that changes width", () => {
     resize(NARROW - 1);
     expect(shown()).toBe(true);
     expect(document.activeElement).toBe(field);
+  });
+
+  it("saves a field that is being typed in when Escape hides it with its tool", async () => {
+    layOut(NARROW - 1);
+    await compileReady();
+    fireEvent.click(button(/^Paint$/));
+    fireEvent.click(panel().getByRole("heading", { name: "Map options" }));
+    fireEvent.click(button(/^Add option$/));
+    fireEvent.click(button(/^Number$/));
+    // The closed popover gives focus back, which would leave the field for us.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(button(/^Add option$/)),
+    );
+    const key = panel().getByLabelText("Key");
+    key.focus();
+    fireEvent.change(key, { target: { value: "tide" } });
+    fireEvent.keyDown(key, { key: "Escape" });
+    expect(shown()).toBe(false);
+    await waitFor(() =>
+      expect(JSON.parse(m.save.mock.lastCall?.[0]).mapOptions).toMatchObject([
+        { key: "tide" },
+      ]),
+    );
   });
 
   it("has its button with no map to show", () => {

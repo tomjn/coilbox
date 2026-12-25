@@ -2969,6 +2969,7 @@ export default function CompilePage() {
     document.getElementById(id)?.scrollIntoView?.({ block: "nearest" });
   }, [shown]);
 
+  const toolOn = tool.id !== SELECT_TOOL_ID;
   // biome-ignore lint/correctness/useExhaustiveDependencies: toolPutDown only sets state
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -2977,12 +2978,20 @@ export default function CompilePage() {
       const at = e.target;
       if (at instanceof Element && at.closest("[role=dialog],[role=listbox]"))
         return;
+      // A field saves when it is left, and hiding it or its tool is not leaving it.
+      const field = document.activeElement;
+      if (
+        toolOn &&
+        field instanceof HTMLElement &&
+        panelRef.current?.contains(field)
+      )
+        field.blur();
       setToolId(SELECT_TOOL_ID);
       settings.toolPutDown();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [toolOn]);
 
   // A failed action shows its error in the output drawer.
   const failure =
