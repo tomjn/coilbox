@@ -152,9 +152,13 @@ const mean = (values: readonly Values[]): number[] =>
     return first + off / values.length;
   });
 
+/** A height once a trench there is filled up to `inside`. */
+export const filledTo = (own: number, inside: number): number =>
+  own < 0 ? Math.max(own, inside) : own;
+
 /** What a point has once a trench there is filled up to `inside`. */
 const filled = (point: EdgePoint, inside: number): Values =>
-  point.own.map((own) => (own < 0 ? Math.max(own, inside) : own));
+  point.own.map((own) => filledTo(own, inside));
 
 /** The squares that meet at a corner, from the north west to the south east: what each has
  *  there, and the amounts that take them to their mean. */

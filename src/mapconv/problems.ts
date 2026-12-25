@@ -22,6 +22,7 @@ import {
 } from "./mapDoc";
 import type { UnfitReason, UnfitSpot } from "./metalImage";
 import type { CutOff, Heights } from "./playability";
+import type { Join } from "./tileFit";
 import type { LookMismatch } from "./tileLook";
 import type { TileFault } from "./useTileGround";
 
@@ -89,6 +90,8 @@ export interface ProblemInputs {
   featuresInSmf: boolean;
   /** The placed terrain tiles that cannot be read. */
   tileFaults?: TileFault[];
+  /** The joins of terrain tiles that do not fit, or only nearly do. */
+  joins?: Join[];
   /** The worlds of terrain tiles that the map's settings do not suit. */
   looks?: LookMismatch[];
   /** What the map has that units cannot be let cross, where they can. */
@@ -487,7 +490,7 @@ function unfitSpotProblems({ doc, unfitSpots }: ProblemInputs): Problem[] {
 /** One error for each tile that cannot be read, however often it is placed. Compile
  *  stops for them, because a map with land missing looks finished. */
 function tileProblems(inputs: ProblemInputs): Problem[] {
-  const { doc, tileFaults, sources } = inputs;
+  const { doc, tileFaults, joins, sources } = inputs;
   const out: Problem[] = [];
   const byTile = new Map<string, TileFault[]>();
   for (const fault of tileFaults ?? []) {
@@ -512,6 +515,23 @@ function tileProblems(inputs: ProblemInputs): Problem[] {
         tool: "tiles",
         at: { x: Math.max(0, x), z: Math.max(0, z) },
         tile: id,
+      },
+    });
+  }
+  // An author can want a cliff, so this stops nothing.
+  const poor = (joins ?? []).filter(({ fit }) => fit === "not");
+  if (poor.length > 0) {
+    const { from, to } =
+      poor[0].sides.find(({ fit }) => fit === "not") ?? poor[0].sides[0];
+    out.push({
+      level: "warning",
+      text: plural(poor.length, {
+        one: "# join between terrain tiles does not fit.",
+        other: "# joins between terrain tiles do not fit.",
+      }),
+      where: {
+        tool: "tiles",
+        at: { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 },
       },
     });
   }

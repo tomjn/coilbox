@@ -714,6 +714,11 @@ msgstr ""
 msgid "{0, plural, one {# is written as typed, and the game may load it as something else.} other {# are written as typed, and the game may load them as something else.}}"
 msgstr ""
 
+#. placeholder {0}: poor.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# join between terrain tiles does not fit.} other {# joins between terrain tiles do not fit.}}"
+msgstr ""
+
 #. placeholder {0}: tally.count
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "{0, plural, one {# kill} other {# kills}}"
@@ -21518,6 +21523,10 @@ msgstr ""
 msgid "Find other accounts on this IP"
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Finding tiles that fit…"
+msgstr ""
+
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 msgstr ""
@@ -21678,6 +21687,10 @@ msgstr ""
 
 #: src/lego/pages/components/GameFitSection.tsx
 msgid "Fit to the game"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Fits here"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -28276,6 +28289,10 @@ msgstr ""
 msgid "Match found: {queue}"
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Match height"
+msgstr ""
+
 #: src/home/continue.ts
 msgid "Match in progress · hosted by {host}"
 msgstr ""
@@ -29826,6 +29843,10 @@ msgstr ""
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "Nearest whole number"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Nearly fits"
 msgstr ""
 
 #: src/content/pages/components/GameVersionsTab.tsx
@@ -34381,6 +34402,10 @@ msgstr ""
 msgid "Other starts are grouped when they are within {scale} of one another, directly or through others, which is 1/32 of the map's shorter side and the grain of the density layers. Nothing measured says that suits every map, and a group with a wide radius may be more than one position."
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Other tiles"
+msgstr ""
+
 #: src/content/techForest.ts
 msgid "Other units"
 msgstr ""
@@ -36608,6 +36633,10 @@ msgstr ""
 
 #: src/placement/TerrainControls.tsx
 msgid "Raise or level"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Raise or lower this tile to the level ground beside it."
 msgstr ""
 
 #: src/placement/TerrainControls.tsx

@@ -78,6 +78,7 @@ const spies = () => ({
   onSelect: vi.fn<TileEditing["onSelect"]>(),
   onHover: vi.fn<TileEditing["onHover"]>(),
   onPlace: vi.fn<TileEditing["onPlace"]>(),
+  onMark: vi.fn<TileEditing["onMark"]>(),
   onDrag: vi.fn<TileEditing["onDrag"]>(),
   onMove: vi.fn<TileEditing["onMove"]>(),
   onDelete: vi.fn<TileEditing["onDelete"]>(),
@@ -99,6 +100,7 @@ function mount(opts: Partial<TileEditing> = {}) {
       sizeOf: () => ({ sizeX: 256, sizeZ: 256 }),
       selected: new Set<string>(),
       placing: false,
+      marked: false,
       ...calls,
       ...opts,
     },
@@ -236,6 +238,26 @@ describe("with none chosen", () => {
     drag([200, 200], [900, 500], { shiftKey: true });
     expect(calls.onMove).not.toHaveBeenCalled();
     expect(calls.onSelect).toHaveBeenLastCalledWith(["a", "b", "c"]);
+  });
+
+  it("marks where a click was, after what it selects", () => {
+    const { click, drag } = mount();
+    click(900, 900);
+    expect(calls.onMark.mock.lastCall?.[0]?.x).toBeCloseTo(900, 0);
+    expect(calls.onSelect).not.toHaveBeenCalled();
+    click(300, 300);
+    expect(calls.onMark).toHaveBeenCalledTimes(2);
+    expect(calls.onMark.mock.invocationCallOrder[1]).toBeGreaterThan(
+      calls.onSelect.mock.invocationCallOrder[0],
+    );
+    drag([900, 900], [600, 600]);
+    expect(calls.onMark).toHaveBeenCalledTimes(2);
+  });
+
+  it("clears a mark with Escape, before the page sees the key", () => {
+    mount({ marked: true });
+    expect(key("Escape", document.body).defaultPrevented).toBe(true);
+    expect(calls.onClear).toHaveBeenCalledTimes(1);
   });
 
   it("leaves Escape to the page", () => {

@@ -854,6 +854,11 @@ msgstr "{0, plural, other {已丢弃 # 个同名惰性部件。}}"
 msgid "{0, plural, one {# is written as typed, and the game may load it as something else.} other {# are written as typed, and the game may load them as something else.}}"
 msgstr "{0, plural, other {# 个值按输入原样写入，游戏可能会将其加载为其他内容。}}"
 
+#. placeholder {0}: poor.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# join between terrain tiles does not fit.} other {# joins between terrain tiles do not fit.}}"
+msgstr ""
+
 #. placeholder {0}: tally.count
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "{0, plural, one {# kill} other {# kills}}"
@@ -25857,6 +25862,10 @@ msgstr "查找中心缺少的地图"
 msgid "Find other accounts on this IP"
 msgstr "查找此 IP 上的其他账号"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Finding tiles that fit…"
+msgstr ""
+
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 msgstr ""
@@ -26053,6 +26062,10 @@ msgstr "适配步长"
 #, fuzzy
 msgid "Fit to the game"
 msgstr "适配游戏"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Fits here"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -33966,6 +33979,10 @@ msgstr "已找到对局"
 msgid "Match found: {queue}"
 msgstr "已找到对局：{queue}"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Match height"
+msgstr ""
+
 #: src/home/continue.ts
 #, fuzzy
 msgid "Match in progress · hosted by {host}"
@@ -35815,6 +35832,10 @@ msgstr "最近的点位，单位 elmo"
 #, fuzzy
 msgid "Nearest whole number"
 msgstr "最接近的整数"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Nearly fits"
+msgstr ""
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #, fuzzy
@@ -41326,6 +41347,10 @@ msgstr ""
 msgid "Other starts are grouped when they are within {scale} of one another, directly or through others, which is 1/32 of the map's shorter side and the grain of the density layers. Nothing measured says that suits every map, and a group with a wide radius may be more than one position."
 msgstr "其他出生点彼此相距在 {scale} 以内（直接或经由其他出生点）时会被归为一组，这个距离是地图短边的 1/32，也是密度图层的粒度。没有任何测量表明它适合所有地图，半径较大的组可能包含不止一个位置。"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Other tiles"
+msgstr ""
+
 #: src/content/techForest.ts
 #, fuzzy
 msgid "Other units"
@@ -44009,6 +44034,10 @@ msgstr ""
 #, fuzzy
 msgid "Raise or level"
 msgstr "抬高或平整"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Raise or lower this tile to the level ground beside it."
+msgstr ""
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
