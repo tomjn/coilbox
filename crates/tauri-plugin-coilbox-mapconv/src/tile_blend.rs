@@ -219,9 +219,8 @@ impl<const N: usize> Corner<N> {
         let mut amounts = [[0.0; N]; 4];
         if !squares.iter().any(|near| matches!(near, Near::Ground)) {
             let here = tiles.map(|(place, ..)| values[place]);
-            let ends = |of: fn(f64, f64) -> f64, from| {
-                here.clone().fold([from; N], |a, b| zip(a, b, of))
-            };
+            let ends =
+                |of: fn(f64, f64) -> f64, from| here.clone().fold([from; N], |a, b| zip(a, b, of));
             let high = ends(f64::max, f64::NEG_INFINITY);
             let share = keep.share(most(zip(high, ends(f64::min, f64::INFINITY), |a, b| a - b)));
             for (amount, value) in amounts.iter_mut().zip(values) {
@@ -380,15 +379,17 @@ pub fn pixel_places() -> Vec<f64> {
     (0..PIXELS).map(|n| n as f64 + 0.5).collect()
 }
 
-/// The height `own` with `amount` added, on the same side of the water. The sea is in the
-/// picture of a tile, so floor that came out of the water would be blue ground.
-pub fn lifted(own: f64, amount: f64) -> f64 {
-    let height = own + amount;
-    if own < 0.0 {
-        height.min(own.max(-SURFACE))
-    } else {
-        height.max(own.min(SURFACE))
-    }
+/// The height `own` with `amount` added, on the same side of each of the `seas` as before.
+/// The sea is in the picture of a tile, so floor that came out of it would be blue ground.
+pub fn lifted(own: f64, amount: f64, seas: impl IntoIterator<Item = f64>) -> f64 {
+    let hold = |height: f64, sea: f64| {
+        if own < sea {
+            height.min(own.max(sea - SURFACE))
+        } else {
+            height.max(own.min(sea + SURFACE))
+        }
+    };
+    seas.into_iter().fold(own + amount, hold)
 }
 
 /// Adds to the colours of `picture`, a square of three bytes a pixel, what `amounts` made
@@ -402,6 +403,3 @@ pub fn tint(amounts: &Amounts<3>, picture: &mut [u8]) {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

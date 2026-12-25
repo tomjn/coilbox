@@ -21,6 +21,7 @@ use crate::heightmap::{self, Words};
 use crate::project::write_png;
 use crate::sidecar::CompileOpts;
 use crate::ta_water::{slope_light, Paint, Shows};
+use crate::tile_blend::{self, Amounts, Colours, Edge, Heights, Keep, Near};
 use crate::tile_set::{self, OwnSet, Part, Tile, GRID};
 use crate::Cancel;
 
@@ -39,7 +40,7 @@ pub const GROUND_FILE: &str = "coilbox-tiles-ground.png";
 pub(crate) const RECORD_FILE: &str = "coilbox-tiles.json";
 
 /// Raise this when the same project would give other files than before.
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 
 /// The pixels of a side of a square.
 pub(crate) const SQUARE: usize = GRID as usize;
@@ -92,6 +93,24 @@ pub struct Placed {
     /// water does not change the colours of a sea that is in the picture (#6592).
     #[serde(default)]
     pub paint: Option<Paint>,
+    /// How far from a join of two tiles the ground is blended, in elmos. One of
+    /// [`tile_blend::WIDTHS`], and 0 for not at all.
+    #[serde(default)]
+    pub blend: u32,
+}
+
+impl Placed {
+    fn check(&self) -> Result<(), String> {
+        if tile_blend::WIDTHS.contains(&self.blend) {
+            Ok(())
+        } else {
+            Err(format!(
+                "Joins cannot be blended over {} elmos, only over one of {:?}.",
+                self.blend,
+                tile_blend::WIDTHS
+            ))
+        }
+    }
 }
 
 impl PlacedTile {
@@ -161,6 +180,69 @@ impl Owners {
     /// The owner of the square at this column and row.
     fn at(&self, column: usize, row: usize) -> Option<usize> {
         self.squares[row * self.across + column]
+    }
+
+    /// The number of the square at this column and row.
+    fn number(&self, (column, row): (usize, usize)) -> usize {
+        row * self.across + column
+    }
+
+    /// What is at a square and at the eight round it, with what the tiles have round each
+    /// square in `edges`.
+    fn around<'a, const N: usize, const K: usize>(
+        &self,
+        (column, row): (usize, usize),
+        edges: &'a [Option<Edge<N, K>>],
+    ) -> [[Near<'a, N, K>; 3]; 3] {
+        std::array::from_fn(|down| {
+            std::array::from_fn(|across| {
+                // One more than the place, which can be off the map in the north and west.
+                let (x, z) = (column + across, row + down);
+                if x == 0 || z == 0 || x > self.across || z > self.down {
+                    return Near::OffMap;
+                }
+                let at = self.number((x - 1, z - 1));
+                match (self.squares[at], &edges[at]) {
+                    (Some(tile), Some(edge)) => Near::Tile(tile, edge),
+                    _ => Near::Ground,
+                }
+            })
+        })
+    }
+
+    /// Blends the joins of tiles over `width` in `heights` above the water. `edges` is what
+    /// the tiles have round each square, and `sea` answers where a tile's own sea is.
+    fn blend(
+        &self,
+        heights: &mut [f64],
+        width: u32,
+        edges: &[Option<Heights>],
+        sea: impl Fn(usize) -> Option<f64>,
+    ) {
+        let places = tile_blend::sample_places();
+        // A sample between two squares of one tile is come to twice.
+        let own = heights.to_vec();
+        for row in 0..self.down {
+            for column in 0..self.across {
+                let around = self.around((column, row), edges);
+                let (Some(tile), Some(amounts)) = (
+                    self.at(column, row),
+                    Amounts::new(&around, width, Keep::Nothing, &places),
+                ) else {
+                    continue;
+                };
+                for z in 0..=STEP {
+                    for x in 0..=STEP {
+                        let on_map = (column * STEP + x, row * STEP + z);
+                        if self.of_sample(on_map.0, on_map.1) == Some(tile) {
+                            let at = on_map.1 * self.columns() + on_map.0;
+                            let seas = [Some(0.0), sea(tile)].into_iter().flatten();
+                            heights[at] = tile_blend::lifted(own[at], amounts.at(x, z)[0], seas);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// The one or two squares that a sample is on, along a side of `squares`.
@@ -372,9 +454,7 @@ impl<'a> Floor<'a> {
     /// the water to tint, or a green field put in the sea would look dry.
     fn paint(&self, shown: &Shown, found: &Found, picture: &mut [u8]) {
         const CELL: usize = SQUARE / STEP;
-        // Where the tile's own sea level is on the map.
-        let own_sea = (found.placed.height - found.tile.base_height) as f32;
-        let own_sea = found.tile.sea.as_ref().map(|_| own_sea);
+        let own_sea = found.own_sea().map(|sea| sea as f32);
         let first = (shown.on_map.1 * self.columns + shown.on_map.0) * STEP;
         for cell in 0..STEP * STEP {
             let (column, row) = (cell % STEP, cell / STEP);
@@ -409,51 +489,50 @@ impl<'a> Floor<'a> {
     }
 }
 
-/// Whether the picture of `tile` can be from a game with a palette, whose speckle
-/// `fit_blocks` was made to keep. This reads all of it, so it finds any damage.
-fn has_palette(set: &OwnSet, tile: &Tile, cancel: &Cancel) -> Result<bool, String> {
-    // A bit for each colour there is.
-    let mut seen = vec![0u64; 1 << 18];
-    let mut count = 0;
-    set.rows(tile, Part::Picture, |_, row| {
-        for &[red, green, blue] in row.as_chunks::<3>().0 {
-            let colour = usize::from(red) << 16 | usize::from(green) << 8 | usize::from(blue);
-            let (word, bit) = (&mut seen[colour / 64], 1 << (colour % 64));
-            count += usize::from(*word & bit == 0);
-            *word |= bit;
-        }
-        cancel.check()
-    })?;
-    Ok(count <= PALETTE)
+/// A row of squares of a tile's picture, of which only those that show are kept.
+struct Band {
+    /// Their columns on the tile.
+    columns: Vec<usize>,
+    art: Vec<u8>,
 }
 
-/// Draws the squares `shown`, which are all of one picture, on the ground. The picture is
-/// read a row at a time and only what shows is kept, because a small file can claim to be
-/// huge.
-fn draw(
-    ground: &mut Ground,
-    found: &[Found],
+impl Band {
+    /// The picture of a square that shows, three bytes a pixel.
+    fn square(&self, shown: &Shown) -> &[u8] {
+        let on_tile = shown.on_tile.0;
+        let at = self.columns.partition_point(|&column| column < on_tile);
+        &self.art[at * SQUARE_BYTES..][..SQUARE_BYTES]
+    }
+}
+
+/// Reads the picture of a tile, calls `see` with each of its rows, and `done` with each band
+/// that has some of the squares `shown`. It is read a row at a time and only what shows is
+/// kept, because a small file can claim to be huge.
+fn read_bands(
+    Found { set, tile, .. }: &Found,
     shown: &[Shown],
-    floor: Option<&Floor>,
     cancel: &Cancel,
+    mut see: impl FnMut(&[u8]),
+    mut done: impl FnMut(&[&Shown], &Band),
 ) -> Result<(), String> {
-    let Found { set, tile, .. } = &found[shown[0].placed];
-    let palette = has_palette(set, tile, cancel)?;
     let mut bands: BTreeMap<usize, Vec<&Shown>> = BTreeMap::new();
     for square in shown {
         bands.entry(square.on_tile.1).or_default().push(square);
     }
-    // The columns of squares kept of the band being read, and their pictures.
-    let mut columns: Vec<usize> = Vec::new();
-    let mut art: Vec<u8> = Vec::new();
+    let mut kept = Band {
+        columns: Vec::new(),
+        art: Vec::new(),
+    };
     set.rows(tile, Part::Picture, |y, row| {
         cancel.check()?;
+        see(row);
         let (band, line) = (y / SQUARE, y % SQUARE);
         let Some(shown) = bands.get(&band) else {
             return Ok(());
         };
+        let Band { columns, art } = &mut kept;
         if line == 0 {
-            columns = shown.iter().map(|square| square.on_tile.0).collect();
+            *columns = shown.iter().map(|square| square.on_tile.0).collect();
             columns.sort_unstable();
             columns.dedup();
             art.resize(columns.len() * SQUARE_BYTES, 0);
@@ -463,35 +542,121 @@ fn draw(
             .as_chunks_mut::<SQUARE_BYTES>()
             .0
             .iter_mut()
-            .zip(&columns)
+            .zip(&*columns)
         {
             square[line * length..][..length].copy_from_slice(&row[column * length..][..length]);
         }
         if line + 1 == SQUARE {
-            let art = |square: &Shown| {
-                let at = columns.partition_point(|&column| column < square.on_tile.0);
-                &art[at * SQUARE_BYTES..][..SQUARE_BYTES]
-            };
-            for shown in shown.chunks(AT_ONCE) {
-                paint(ground, shown, art, palette, |square, picture| {
-                    if let Some(floor) = floor {
-                        floor.paint(square, &found[square.placed], picture);
-                    }
-                });
-            }
+            done(shown, &kept);
         }
         Ok(())
     })
 }
 
-/// Draws the squares `shown` on the ground from their pictures in `art`, once `sink` has
-/// painted what of each is under water.
+/// The colours that tiles have at their edges, for a width that they are blended over.
+struct Joins {
+    width: u32,
+    /// For each square of the map that shows a tile.
+    edges: Vec<Option<Colours>>,
+    places: Vec<f64>,
+}
+
+impl Joins {
+    fn new(width: u32, owners: &Owners) -> Self {
+        Self {
+            width,
+            edges: vec![None; owners.squares.len()],
+            places: tile_blend::pixel_places(),
+        }
+    }
+
+    /// Blends the picture of a square with those round it.
+    fn blend(&self, owners: &Owners, shown: &Shown, picture: &mut [u8]) {
+        let around = owners.around(shown.on_map, &self.edges);
+        if let Some(amounts) = Amounts::new(&around, self.width, Keep::Alike, &self.places) {
+            tile_blend::tint(&amounts, picture);
+        }
+    }
+}
+
+/// Reads all of a picture, so that any damage is found, and puts the colours at the edges of
+/// the squares `shown` in `joins`. Answers whether it can be from a game with a palette,
+/// whose speckle `fit_blocks` was made to keep.
+fn look_at(
+    found: &[Found],
+    shown: &[Shown],
+    owners: &Owners,
+    joins: &mut Joins,
+    cancel: &Cancel,
+) -> Result<bool, String> {
+    // A bit for each colour there is.
+    let mut seen = vec![0u64; 1 << 18];
+    let mut count = 0;
+    let see = |row: &[u8]| {
+        for &[red, green, blue] in row.as_chunks::<3>().0 {
+            let colour = usize::from(red) << 16 | usize::from(green) << 8 | usize::from(blue);
+            let (word, bit) = (&mut seen[colour / 64], 1 << (colour % 64));
+            count += usize::from(*word & bit == 0);
+            *word |= bit;
+        }
+    };
+    // Nothing of it is kept where nothing is blended.
+    let wanted = if joins.width > 0 { shown } else { &[] };
+    read_bands(
+        &found[shown[0].placed],
+        wanted,
+        cancel,
+        see,
+        |shown, band| {
+            let mut read: BTreeMap<usize, Colours> = BTreeMap::new();
+            for shown in shown {
+                let colours = read
+                    .entry(shown.on_tile.0)
+                    .or_insert_with(|| Colours::read(band.square(shown)));
+                joins.edges[owners.number(shown.on_map)] = Some(colours.clone());
+            }
+        },
+    )?;
+    Ok(count <= PALETTE)
+}
+
+/// Draws the squares `shown`, which are all of one picture, on the ground.
+fn draw(
+    ground: &mut Ground,
+    found: &[Found],
+    shown: &[Shown],
+    palette: bool,
+    change: impl Fn(&Shown, &mut [u8]),
+    cancel: &Cancel,
+) -> Result<(), String> {
+    let read = &found[shown[0].placed];
+    read_bands(
+        read,
+        shown,
+        cancel,
+        |_| (),
+        |shown, band| {
+            for shown in shown.chunks(AT_ONCE) {
+                paint(
+                    ground,
+                    shown,
+                    |square| band.square(square),
+                    palette,
+                    &change,
+                );
+            }
+        },
+    )
+}
+
+/// Draws the squares `shown` on the ground from their pictures in `art`, once `change` has
+/// blended each and painted what of it is under water.
 fn paint<'a>(
     ground: &mut Ground,
     shown: &[&Shown],
     art: impl Fn(&Shown) -> &'a [u8],
     palette: bool,
-    sink: impl Fn(&Shown, &mut [u8]),
+    change: impl Fn(&Shown, &mut [u8]),
 ) {
     let mut squares: Vec<u8> = shown
         .iter()
@@ -504,7 +669,7 @@ fn paint<'a>(
         .iter_mut()
         .zip(shown)
     {
-        sink(shown, square);
+        change(shown, square);
     }
     // Each square is whole blocks, and after this nothing may paint on them but marks.
     if palette {
@@ -561,6 +726,12 @@ impl<'a> Found<'a> {
             },
         })
     }
+
+    /// Where the tile's own sea level is on the map, in elmos above the map's.
+    fn own_sea(&self) -> Option<f64> {
+        let sea = self.placed.height - self.tile.base_height;
+        self.tile.sea.as_ref().map(|_| sea)
+    }
 }
 
 fn find<'a>(
@@ -583,6 +754,7 @@ struct MadeFrom<'a> {
     files: BTreeMap<PathBuf, String>,
     tiles: &'a [PlacedTile],
     paint: Option<&'a Paint>,
+    blend: u32,
     range: (f64, f64),
     noclamp: bool,
 }
@@ -618,6 +790,7 @@ pub fn apply(
     let Some(placed) = placed.filter(|placed| !placed.tiles.is_empty()) else {
         return Ok(opts);
     };
+    placed.check()?;
     if let Some(paint) = &placed.paint {
         paint.check()?;
     }
@@ -654,6 +827,7 @@ pub fn apply(
         files,
         tiles: &placed.tiles,
         paint: placed.paint.as_ref(),
+        blend: placed.blend,
         range,
         noclamp: opts.noclamp,
     })
@@ -671,10 +845,17 @@ pub fn apply(
     let range = if let Some(last) = last.filter(same) {
         last.range
     } else {
-        let paint = placed.paint.as_ref();
-        let range = write(&found, &sources, range, opts.noclamp, paint, &paths, cancel)
-            // One raised inside a tile's picture has the tile's name in front of it.
-            .map_err(|e| cancel.check().err().unwrap_or(e))?;
+        let range = write(
+            placed,
+            &found,
+            &sources,
+            range,
+            opts.noclamp,
+            &paths,
+            cancel,
+        )
+        // One raised inside a tile's picture has the tile's name in front of it.
+        .map_err(|e| cancel.check().err().unwrap_or(e))?;
         let record = Record {
             made_from,
             range,
@@ -712,6 +893,7 @@ pub fn write_heights(
     range: (f64, f64),
     noclamp: bool,
 ) -> Result<(PathBuf, (f64, f64)), String> {
+    placed.check()?;
     let folder = Path::new(&placed.folder);
     coilbox_portable::refuse_read_only(folder)?;
     refuse_written(source, folder)?;
@@ -721,7 +903,8 @@ pub fn write_heights(
     let sets = read_sets(folder, &placed.tiles)?;
     let found = find(&placed.tiles, &sets)?;
     let land = Land::new(&found, size)?;
-    let (words, range) = land.heights(&found, source, range, noclamp, &Cancel::default())?;
+    let (words, range) =
+        land.heights(placed, &found, source, range, noclamp, &Cancel::default())?;
     let partial = path.with_extension("partial");
     land.save_heights(&partial, &words)
         .and_then(|()| put(&partial, &path))
@@ -819,6 +1002,7 @@ impl<'a> Land<'a> {
     /// The heights with the tiles, and what 0 and 65535 stand for.
     fn heights(
         &self,
+        placed: &Placed,
         found: &[Found],
         source: &Path,
         range: (f64, f64),
@@ -827,7 +1011,7 @@ impl<'a> Land<'a> {
     ) -> Result<(Vec<u16>, (f64, f64)), String> {
         let source = heightmap::read(source, self.size)?;
         let words = compiled(&source, self.samples(), noclamp);
-        combine(&self.owners, found, &self.shown, words, range, cancel)
+        combine(self, placed.blend, found, words, range, cancel)
     }
 
     fn save_heights(&self, path: &Path, words: &[u16]) -> Result<(), String> {
@@ -839,28 +1023,42 @@ impl<'a> Land<'a> {
 /// Writes the ground picture and the heightmap to `paths`, and answers the heights
 /// that 0 and 65535 stand for.
 fn write(
+    placed: &Placed,
     found: &[Found],
     [picture, heightmap]: &[PathBuf; 2],
     range: (f64, f64),
     noclamp: bool,
-    paint: Option<&Paint>,
     paths: &[PathBuf; 2],
     cancel: &Cancel,
 ) -> Result<(f64, f64), String> {
     let size = heightmap::dimensions(picture)
         .map_err(|e| format!("could not read {}: {e}", picture.display()))?;
     let land = Land::new(found, size)?;
-    let (words, range) = land.heights(found, heightmap, range, noclamp, cancel)?;
+    let (words, range) = land.heights(placed, found, heightmap, range, noclamp, cancel)?;
 
-    let floor = paint.map(|paint| Floor::new(paint, land.owners.columns(), &words, range));
+    let floor = placed.paint.as_ref();
+    let floor = floor.map(|paint| Floor::new(paint, land.owners.columns(), &words, range));
 
     let mut ground = Ground::new(
         crate::open_image(picture)
             .map_err(|e| format!("could not read {}: {e}", picture.display()))?,
     );
+    // A square is blended with those round it, so the edges of all come first.
+    let mut joins = Joins::new(placed.blend, &land.owners);
+    let named = |shown: &[Shown], e: String| found[shown[0].placed].placed.fail(e);
+    let mut palettes = Vec::new();
     for shown in land.shown.values() {
-        draw(&mut ground, found, shown, floor.as_ref(), cancel)
-            .map_err(|e| found[shown[0].placed].placed.fail(e))?;
+        let palette = look_at(found, shown, &land.owners, &mut joins, cancel);
+        palettes.push(palette.map_err(|e| named(shown, e))?);
+    }
+    let change = |square: &Shown, picture: &mut [u8]| {
+        joins.blend(&land.owners, square, picture);
+        if let Some(floor) = &floor {
+            floor.paint(square, &found[square.placed], picture);
+        }
+    };
+    for (shown, palette) in land.shown.values().zip(palettes) {
+        draw(&mut ground, found, shown, palette, change, cancel).map_err(|e| named(shown, e))?;
     }
 
     let partial = paths.each_ref().map(|path| path.with_extension("partial"));
@@ -877,13 +1075,14 @@ fn write(
     Ok(range)
 }
 
-/// Puts the heights of the tiles in `words`, the author's own. Answers them with the
+/// Puts the heights of the tiles in `words`, the author's own, with their joins blended over
+/// `blend` elmos. Answers them with the
 /// range they are now on, which is wider where a tile is higher or lower than the
 /// author's `range`. Where it is not, the author's words are as they were.
 fn combine(
-    owners: &Owners,
+    Land { owners, shown, .. }: &Land,
+    blend: u32,
     found: &[Found],
-    shown: &BTreeMap<(&str, &str), Vec<Shown>>,
     mut words: Vec<u16>,
     range: (f64, f64),
     cancel: &Cancel,
@@ -892,6 +1091,7 @@ fn combine(
     let mut heights: Vec<f64> = words.iter().map(|&word| height_of(word, range)).collect();
     // Which samples are a tile's.
     let mut of_tile = vec![false; words.len()];
+    let mut edges: Vec<Option<Heights>> = vec![None; owners.squares.len()];
     for shown in shown.values() {
         let Found {
             placed, set, tile, ..
@@ -907,18 +1107,25 @@ fn combine(
         for square in shown {
             let base = found[square.placed].placed.height;
             let range = (base + tile.lowest, base + tile.highest);
+            let height = |x: usize, z: usize| {
+                let (x, z) = (square.on_tile.0 * STEP + x, square.on_tile.1 * STEP + z);
+                height_of(art[z * across + x], range)
+            };
+            edges[owners.number(square.on_map)] = Some(Heights::read(height));
             for z in 0..=STEP {
                 for x in 0..=STEP {
-                    let on = |square: (usize, usize)| (square.0 * STEP + x, square.1 * STEP + z);
-                    let (to, from) = (on(square.on_map), on(square.on_tile));
+                    let to = (square.on_map.0 * STEP + x, square.on_map.1 * STEP + z);
                     if owners.of_sample(to.0, to.1) == Some(square.placed) {
                         let at = to.1 * columns + to.0;
-                        heights[at] = height_of(art[from.1 * across + from.0], range);
+                        heights[at] = height(x, z);
                         of_tile[at] = true;
                     }
                 }
             }
         }
+    }
+    if blend > 0 {
+        owners.blend(&mut heights, blend, &edges, |tile| found[tile].own_sea());
     }
     owners.fill_trenches(&mut heights);
 

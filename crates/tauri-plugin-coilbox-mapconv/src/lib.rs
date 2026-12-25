@@ -72,6 +72,7 @@ mod ta_tiles;
 mod ta_water;
 #[cfg(test)]
 mod test_dir;
+mod tile_blend;
 mod tile_ground;
 mod tile_look;
 #[expect(
