@@ -3712,7 +3712,8 @@ export default function CompilePage() {
                       value={advanced}
                       onChange={changeAdvanced}
                       disabled={running}
-                      hasTiles={hasTiles}
+                      // Compile has the same default for a map with patches.
+                      hasTiles={hasTiles || patchesOf(mapDoc.doc).length > 0}
                     />
                   </Section>
                   <Section

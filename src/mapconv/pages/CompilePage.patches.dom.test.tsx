@@ -383,8 +383,8 @@ it("gives Compile the patches, and what the sea floor is painted for", async () 
   m.doc = { patches: [patch("a")] };
   m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
   m.file = {
-    waterAlpha: 3,
-    waterColor: [0, 0.5, 1],
+    waterSurfaceAlpha: 3,
+    waterSurfaceColor: [0, 0.5, 1],
     waterBaseColor: [1, 1, 1],
   };
   await setup();
