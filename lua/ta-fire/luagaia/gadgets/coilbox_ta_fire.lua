@@ -119,6 +119,8 @@ function gadget:Initialize()
 	local matrices = gl.GetEngineUniformBufferDef and gl.GetEngineUniformBufferDef(0)
 	if not (matrices and gl.CreateShader and gl.GetVBO and gl.GetVAO) then
 		return giveUp("they need OpenGL 4")
+	elseif not Spring.GetFeatureFireTime then
+		return giveUp("they need a newer engine")
 	elseif not makeShader(matrices) then
 		return giveUp("the shader did not compile: " .. tostring(gl.GetShaderLog()))
 	elseif not makeQuad() then

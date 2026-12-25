@@ -78,9 +78,9 @@ local function load(trees, world)
 			GetFeatureDefID = function(id)
 				return id == 3 and 2 or 1
 			end,
-			GetFeatureFireTime = function(id)
+			GetFeatureFireTime = not world.noFires and function(id)
 				return trees[id]
-			end,
+			end or nil,
 			GetFeaturePosition = function(id)
 				if trees[id] then
 					return id, 0, 0
@@ -146,6 +146,12 @@ old:Initialize()
 old:DrawWorld()
 check("without OpenGL 4 there are no flames", #none, 0)
 check("and the log says why", #logged, 1)
+
+local before, dark, said = load({ 1 }, { noFires = true })
+before:Initialize()
+before:DrawWorld()
+check("nor on an engine that does not tell how long a fire has", #dark, 0)
+check("and the log says why too", #said, 1)
 
 local _, _, _, answer = load({}, { synced = true })
 check("nothing runs synced", answer, false)
