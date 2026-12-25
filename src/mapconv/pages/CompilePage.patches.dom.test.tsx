@@ -571,9 +571,11 @@ describe("heights", () => {
     await act(async () => m.editing?.onDrag("a", { x: 80, z: 0 }));
     expect(heightAt(720, 512)).toBeCloseTo(300, 1);
     expect(heightAt(384, 512)).toBeCloseTo(50, 1);
-    // Each further move is for the view alone, and the page is not rendered.
+    // Each further move is for the view alone, and the page is not rendered. Not awaited:
+    // the page renders for its saved settings, its settled heights and its problems 400ms
+    // after it opened, and a wait lets those in on a busy machine.
     const { renders } = m;
-    await act(async () => m.editing?.onDrag("a", { x: 160, z: 0 }));
+    act(() => m.editing?.onDrag("a", { x: 160, z: 0 }));
     expect(heightAt(800, 512)).toBeCloseTo(300, 1);
     expect(m.renders).toBe(renders);
     await act(async () => m.editing?.onDrag("a", null));
