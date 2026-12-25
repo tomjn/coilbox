@@ -373,3 +373,28 @@ fn a_vm_over_its_memory_limit_fails_with_an_error() {
     lua.set_memory_limit(2_000_000).unwrap();
     assert!(lua.eval_value_raw(src, "limited").is_err());
 }
+
+/// What a compiled Lua file starts with.
+const COMPILED: &str = "\u{1b}Lua";
+
+#[test]
+fn every_eval_takes_only_source_text() {
+    let lua = SpringLua::new(fixture("selfcontained")).unwrap();
+    for result in [
+        lua.eval_to::<serde_json::Value>(COMPILED, "compiled"),
+        lua.eval_value(COMPILED, "compiled"),
+        lua.eval_value_raw(COMPILED, "compiled"),
+    ] {
+        let error = result.unwrap_err().to_string();
+        assert!(error.contains("binary chunk"), "{error}");
+    }
+}
+
+#[test]
+fn vfs_include_takes_only_source_text() {
+    let dir = fixture("withinclude");
+    let files = [(dir.join("compiled.lua"), COMPILED.to_string())];
+    let lua = SpringLua::with_files(&dir, files.into_iter().collect()).unwrap();
+    let error = lua.include_value("compiled.lua").unwrap_err().to_string();
+    assert!(error.contains("binary chunk"), "{error}");
+}

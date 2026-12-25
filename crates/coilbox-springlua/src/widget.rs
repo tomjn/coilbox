@@ -15,6 +15,7 @@
 //! where most widgets define it, the info is still read. The game has the real
 //! engine behind those globals, so a stand-in failing is not the widget failing.
 
+use mlua::chunk::ChunkMode;
 use mlua::{Function, StdLib, Table, Value};
 use serde::Serialize;
 
@@ -341,6 +342,7 @@ impl SpringLua {
             .lua
             .load(src)
             .set_name(name)
+            .set_mode(ChunkMode::Text)
             .set_environment(env.clone())
             .into_function()?;
         let ran = chunk.call::<()>(());
@@ -406,6 +408,12 @@ mod tests {
 
     fn read(src: &str) -> std::result::Result<WidgetInfo, String> {
         read_raw(src)?.ok_or_else(|| "no GetInfo".to_string())
+    }
+
+    #[test]
+    fn takes_only_source_text() {
+        let error = read_raw("\u{1b}Lua").unwrap_err();
+        assert!(error.contains("binary chunk"), "{error}");
     }
 
     #[test]

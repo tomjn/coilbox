@@ -195,7 +195,12 @@ impl SpringLua {
     /// the source did not come from an engine-config file whose casing the
     /// engine itself normalises.
     pub fn eval_value_raw(&self, src: &str, name: &str) -> Result<serde_json::Value> {
-        let chunk: Value = self.lua.load(src).set_name(name).eval()?;
+        let chunk: Value = self
+            .lua
+            .load(src)
+            .set_name(name)
+            .set_mode(ChunkMode::Text)
+            .eval()?;
         if chunk.is_nil() {
             return Err(Error::RuntimeError(format!(
                 "{name}: chunk did not return a value"
@@ -223,7 +228,12 @@ impl SpringLua {
     /// be applied to the result: pass `{ ... }`, not `return { ... }`.
     pub fn eval_expr_value(&self, expr: &str, name: &str) -> Result<serde_json::Value> {
         let src = format!("{STRING_KEYS}\nreturn __keys({expr})\n");
-        let chunk: Value = self.lua.load(&src).set_name(name).eval()?;
+        let chunk: Value = self
+            .lua
+            .load(&src)
+            .set_name(name)
+            .set_mode(ChunkMode::Text)
+            .eval()?;
         if chunk.is_nil() {
             return Err(Error::RuntimeError(format!(
                 "{name}: expression did not evaluate to a value"
@@ -235,7 +245,12 @@ impl SpringLua {
     /// Load + evaluate the chunk, require it to return a value, and apply
     /// `lowerkeys`. Shared by both eval entry points.
     fn eval_lowered(&self, src: &str, name: &str) -> Result<Value> {
-        let chunk: Value = self.lua.load(src).set_name(name).eval()?;
+        let chunk: Value = self
+            .lua
+            .load(src)
+            .set_name(name)
+            .set_mode(ChunkMode::Text)
+            .eval()?;
         if chunk.is_nil() {
             return Err(Error::RuntimeError(format!(
                 "{name}: chunk did not return a value"
