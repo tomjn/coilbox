@@ -76,6 +76,7 @@ const m = vi.hoisted(() => ({
     minHeight: number;
     maxHeight: number;
     appearance: MapAppearance;
+    groundArt: { tiles: { x: number }[] } | null;
   },
   ranges: [] as string[],
   /** What the map's features were last read with. */
@@ -1322,22 +1323,50 @@ describe("a map with tiles", () => {
     expect([...(m.editing?.selected ?? [])]).toEqual(["t2"]);
   });
 
-  it("cannot be made symmetric yet", async () => {
-    m.doc = { symmetry: "eastWest", tiles: [placed("t1", "flat", 0)] };
-    m.project = [own(flat)];
-    await setup();
+  /** Opens Symmetry and asks for the preview. */
+  const makeSymmetric = async () => {
+    vi.stubGlobal("fetch", async () => new Response(new Uint16Array([1])));
     fireEvent.click(button(/^Symmetry/));
-    expect(
-      (
-        await screen.findByRole<HTMLButtonElement>("button", {
-          name: "Make symmetric",
-        })
-      ).disabled,
-    ).toBe(true);
+    const start = await screen.findByRole<HTMLButtonElement>("button", {
+      name: "Make symmetric",
+    });
+    await waitFor(() => expect(start.disabled).toBe(false));
+    fireEvent.click(start);
+    return screen.findByRole("button", { name: "Keep" });
+  };
+  const SYM = { files: ["/m/texture-sym.png", "/m/heightmap-sym.png"] };
+
+  it("is made symmetric with its tiles, seen first and as one step", async () => {
+    m.doc = {
+      symmetry: "eastWest",
+      tiles: [placed("t1", "flat", 0), placed("t2", "flat", 640)],
+    };
+    m.project = [own(flat)];
+    m.mirror.mockResolvedValue(SYM);
+    await setup();
+    const shown = () => m.view.groundArt?.tiles.map(({ x }) => x);
+    await waitFor(() => expect(shown()).toEqual([0, 640]));
+    const keep = await makeSymmetric();
+    await waitFor(() => expect(shown()).toEqual([0, 1024 - flat.sizeX]));
+    // Nothing is changed before Keep.
+    expect(m.saved).toEqual([]);
+    fireEvent.click(keep);
+    const tiles = [
+      ["flat", 0, 0],
+      ["flat", 1024 - flat.sizeX, 0],
+    ];
+    await waitFor(() => expect(savedTiles()).toEqual(tiles));
+    fireEvent.click(button("Undo"));
+    await waitFor(() =>
+      expect(savedTiles()).toEqual([
+        ["flat", 0, 0],
+        ["flat", 640, 0],
+      ]),
+    );
+    expect(button("Undo").disabled).toBe(true);
   });
 
-  it("keeps no mirrored copies once a tile is placed, before Keep or while it runs", async () => {
-    vi.stubGlobal("fetch", async () => new Response(new Uint16Array([1])));
+  it("mirrors a tile that is placed while the copies are written", async () => {
     m.doc = {
       symmetry: "eastWest",
       features: [{ name: "tree", x: 10, z: 10, rot: 0 }],
@@ -1351,28 +1380,15 @@ describe("a map with tiles", () => {
       }),
     );
     await setup();
-    fireEvent.click(button(/^Symmetry/));
-    const start = await screen.findByRole<HTMLButtonElement>("button", {
-      name: "Make symmetric",
-    });
-    await waitFor(() => expect(start.disabled).toBe(false));
-    fireEvent.click(start);
-    fireEvent.click(await screen.findByRole("button", { name: "Keep" }));
+    fireEvent.click(await makeSymmetric());
     await waitFor(() => expect(m.mirror).toHaveBeenCalled());
 
     await pick("flat");
     await placeAt(300, 300);
     await waitFor(() => expect(m.editing?.tiles).toHaveLength(2));
-    await act(async () =>
-      finish({ files: ["/m/texture-sym.png", "/m/heightmap-sym.png"] }),
-    );
-    expect(
-      await screen.findByText(/^Terrain tiles cannot be mirrored yet/),
-    ).toBeTruthy();
-    expect(button("Keep").disabled).toBe(true);
-    await waitFor(() => expect(savedTiles()).toHaveLength(2));
-    expect(saved()?.features).toHaveLength(1);
-    expect(m.mirror).toHaveBeenCalledTimes(1);
+    await act(async () => finish(SYM));
+    await waitFor(() => expect(saved()?.features).toHaveLength(2));
+    expect(savedTiles()).toHaveLength(2);
   });
 
   it("moves its tiles with the sea level, as one step", async () => {
@@ -1772,7 +1788,7 @@ describe("picking a world in Sky and light", () => {
     await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
     await pickWorld("Gelidus, ice");
     await waitFor(() => expect(types()).toEqual([]));
-    expect(saved()?.tileLook?.uncrossable).toBeUndefined();
+    await waitFor(() => expect(saved()?.tileLook?.uncrossable).toBeUndefined());
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
     await pickWorld("Temblor, slate");

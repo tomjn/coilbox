@@ -7,7 +7,7 @@ import { hashString, mulberry32, pick } from "../conquest/rng";
 import type { TileEdges, TileInfo } from "./bindings";
 import { EAST, NORTH, SOUTH, sideFit, sidesOf, WEST } from "./tileFit";
 import { TILE_GRID } from "./tileGround";
-import { placeOf, sameWay, sides, type TileWay } from "./tileTurn";
+import { combined, placeOf, sameWay, sides, type TileWay } from "./tileTurn";
 
 export interface FillTile {
   tile: TileInfo;
@@ -103,6 +103,28 @@ function sidesAsStored(way: TileWay) {
   };
 }
 
+const STORED_SIDES = WAYS.map((way) => ({ way, sides: sidesAsStored(way) }));
+const storedSides = (way: TileWay) =>
+  (STORED_SIDES.find((one) => sameWay(one.way, way)) ?? STORED_SIDES[0]).sides;
+
+/** Whether two that are side by side show as a pattern. `b` is east or south of `a`. */
+function alike(a: FillTile, b: FillTile, side: "east" | "south"): boolean {
+  if (a.tile !== b.tile) return false;
+  if (sameWay(a.way, b.way)) return true;
+  const [mine, its] = [storedSides(a.way), storedSides(b.way)];
+  return side === "east" ? mine.east === its.west : mine.south === its.north;
+}
+
+/** What makes the sides of a Fill alike. Places are counted row by row. */
+export interface FillSymmetry {
+  /** Whether a place is on the side that the others are copies of. */
+  isKept: (place: number) => boolean;
+  /** The places of its copies, and how those lie. */
+  copiesOf: (place: number) => { at: number; way: TileWay }[];
+}
+
+const NO_SYMMETRY: FillSymmetry = { isKept: () => true, copiesOf: () => [] };
+
 /**
  * The tiles of a Fill, row by row from the north west. `tiles` stand for each other, and
  * `way` is how the author has the chosen one. `edges` are those of a tile that has no group:
@@ -110,8 +132,8 @@ function sidesAsStored(way: TileWay) {
  *
  * Two copies of a tile that lie the same way are never side by side, and neither are a copy
  * and its own mirror image, which make a shape like a butterfly. Only a tile that can lie
- * one way alone has to break that. The choice goes by the place, so that a map is filled the
- * same way each time.
+ * one way alone has to break that, and one beside the axis of a mirror, which is next to its
+ * own image. The choice goes by the place, so that a map is filled the same way each time.
  */
 export function fillTiles(
   tiles: readonly TileInfo[],
@@ -119,35 +141,60 @@ export function fillTiles(
   columns: number,
   rows: number,
   edges?: TileEdges,
+  { isKept, copiesOf }: FillSymmetry = NO_SYMMETRY,
 ): FillTile[] {
   const all = [...tiles]
     .sort((a, b) => (a.id < b.id ? -1 : 1))
     .flatMap((tile) =>
-      waysOf(tile, way, edges).map((way) => ({
-        tile,
-        way,
-        sides: sidesAsStored(way),
-      })),
+      waysOf(tile, way, edges).map((way): FillTile => ({ tile, way })),
     );
-  const out: typeof all = [];
-  for (let row = 0; row < rows; row++)
-    for (let column = 0; column < columns; column++) {
-      const west = column > 0 ? out[out.length - 1] : undefined;
-      const north = row > 0 ? out[out.length - columns] : undefined;
-      const free = all.filter(
-        (one) =>
-          !(
-            one.tile === west?.tile &&
-            (sameWay(one.way, west.way) || one.sides.west === west.sides.east)
-          ) &&
-          !(
-            one.tile === north?.tile &&
-            (sameWay(one.way, north.way) ||
-              one.sides.north === north.sides.south)
-          ),
-      );
-      const random = mulberry32(hashString(`${column},${row}`));
-      out.push(pick(random, free.length > 0 ? free : all));
-    }
+  const out: FillTile[] = new Array(columns * rows);
+  // Each row goes away from the axis. The other way, the last one would have to go with a
+  // tile on both sides of it, and there can be none that does.
+  const places = Array.from({ length: rows }, (_, row) => {
+    const all = Array.from({ length: columns }, (_, n) => row * columns + n);
+    return isKept(all[columns - 1]) ? all : all.reverse();
+  });
+  for (const place of places.flat()) {
+    if (!isKept(place)) continue;
+    const column = place % columns;
+    const row = Math.floor(place / columns);
+    const copies = copiesOf(place).filter(({ at }) => at !== place);
+    /** One and its copies, by their places. */
+    const withCopies = ({ tile, way }: FillTile) =>
+      new Map<number, FillTile>([
+        [place, { tile, way }],
+        ...copies.map((copy): [number, FillTile] => [
+          copy.at,
+          { tile, way: combined(way, copy.way) },
+        ]),
+      ]);
+    /** Whether any of them shows a pattern with one of `there` beside it. */
+    const clashes = (
+      placed: ReadonlyMap<number, FillTile>,
+      there: (at: number) => FillTile | undefined,
+    ) =>
+      [...placed].some(([at, one]) => {
+        const across = at % columns;
+        const west = across > 0 ? there(at - 1) : undefined;
+        const east = across < columns - 1 ? there(at + 1) : undefined;
+        const north = there(at - columns);
+        const south = there(at + columns);
+        return (
+          (west && alike(west, one, "east")) ||
+          (east && alike(one, east, "east")) ||
+          (north && alike(north, one, "south")) ||
+          (south && alike(one, south, "south"))
+        );
+      });
+    const options = all.map(withCopies);
+    const free = options.filter((placed) => !clashes(placed, (at) => out[at]));
+    const best = free.filter(
+      (placed) => !clashes(placed, (at) => placed.get(at)),
+    );
+    const from = best.length > 0 ? best : free.length > 0 ? free : options;
+    const random = mulberry32(hashString(`${column},${row}`));
+    for (const [at, one] of pick(random, from)) out[at] = one;
+  }
   return out;
 }
