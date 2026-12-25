@@ -84,15 +84,16 @@ export function canShow(
 
 /** How a terrain tile covers a place on the map. */
 export interface TileSea {
-  /** Where the tile's own sea level is on the map, in elmos above the map's. Null for a
-   *  tile that has no sea painted on it. */
-  level: number | null;
+  /** Where the water that the tile was made for is on the map, in elmos above the map's. */
+  level: number;
+  /** Whether its picture shows a sea there, and not the ground itself. */
+  hasSea: boolean;
 }
 
 /** A square of the map as the shader takes it: 0 for the author's ground, 1 for a tile
- *  with no sea and 2 for one with a sea, then that sea's level. */
+ *  with no sea and 2 for one with a sea, then the level of the tile's own water. */
 export const tileSeaTexel = (tile: TileSea | null): [number, number] =>
-  tile ? (tile.level === null ? [1, 0] : [2, tile.level]) : [0, 0];
+  tile ? [tile.hasSea ? 2 : 1, tile.level] : [0, 0];
 
 /**
  * The colour of the sea the engine draws past the map's edge, or null where the
@@ -132,8 +133,9 @@ uniform sampler2D tileSeas;`;
 /**
  * Makes `raw`, the colour of the ground's picture, what Compile puts on the floor where a
  * terrain tile is under water (`Floor::paint` in `tile_ground.rs`). The tile's own sea is
- * to come out as it is in the picture. Its land is for the water to tint, or a field put in
- * the sea would look dry. `tileSeas` has a texel for each square of the map, from
+ * to come out as it is in the picture. With no kind of sea it is the ground itself, and
+ * stays as the author's own does. The tile's land is for the water to tint, or a field put
+ * in the sea would look dry. `tileSeas` has a texel for each square of the map, from
  * {@link tileSeaTexel}, with the north in its first row.
  */
 export const TILE_FLOOR_CHUNK = `
@@ -141,11 +143,13 @@ export const TILE_FLOOR_CHUNK = `
   vec3 floorLight = mix( vec3( 1.0 ), seaLight, clamp( seaDepth / ${LIGHT_DEPTH}.0, 0.0, 1.0 ) );
   float floorCover = mix( ${COVER_STEP}, seaCover, clamp( seaDepth / ${SURFACE_DEPTH}, 0.0, 1.0 ) );
   if ( seaOn > 0.5 && seaDepth > 0.0 ) {
+    float heightStep = seaFloor.y / 65535.0;
     vec2 tileSea = texture2D( tileSeas, vec2( vMapUv.x, 1.0 - vMapUv.y ) ).xy;
     if ( tileSea.x > 1.5 && -seaDepth <= tileSea.y ) {
       raw = ( raw - floorCover * seaTint ) / ( 1.0 - floorCover ) / floorLight;
       raw = clamp( raw, 0.0, 1.0 );
-    } else if ( tileSea.x > 0.5 ) {
+    } else if ( tileSea.x > 1.5 || ( tileSea.x > 0.5 && seaDepth >= heightStep
+      && -seaDepth >= tileSea.y - heightStep ) ) {
       raw /= floorLight;
       raw = min( raw * sqrt( 1.0 / max( 1.0, max( raw.r, max( raw.g, raw.b ) ) ) ), 1.0 );
     }
