@@ -1,0 +1,636 @@
+//! The author's own pictures on part of the ground (issue #6655). Compile reads
+//! [`GROUND_FILE`] in place of the ground picture, which has the terrain tiles by then.
+//!
+//! A patch has any size, any place and any angle, and it can be clear in parts, so it is
+//! drawn by the pixel and not by the square as a tile is. `src/mapconv/patchArt.ts` draws
+//! the same for the 3D view.
+
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::ops::Range;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
+use std::thread;
+
+use image::{imageops, Rgba, RgbaImage};
+use serde::{Deserialize, Serialize};
+
+use crate::ground_picture::{Ground, SOLID};
+use crate::heightmap::{self, Words};
+use crate::project::TOO_MANY_PIXELS;
+use crate::sidecar::CompileOpts;
+use crate::ta_water::{Paint, Shows};
+use crate::tile_blend::fall;
+use crate::tile_ground::{compiled, SQUARE};
+use crate::vent_mark::{inside, Sea};
+use crate::Cancel;
+
+/// The ground picture that Compile reads when there are patches, in the project's folder.
+pub const GROUND_FILE: &str = "coilbox-patches-ground.png";
+
+/// What that was made from, so an unchanged project does not write it again.
+pub(crate) const RECORD_FILE: &str = "coilbox-patches.json";
+
+/// Raise this when the same project would give another file than before.
+const VERSION: u32 = 1;
+
+/// The pixels of a side of a block of the compiled map.
+const BLOCK: usize = 4;
+
+/// The most colours that a picture from a game with a palette has.
+const PALETTE: usize = 256;
+
+/// How many blocks are fitted at once, which is 4 MB of them.
+const AT_ONCE: usize = 1 << 16;
+
+/// A picture on the ground, as `coilbox-map.json` has it. Lengths are in elmos, which are
+/// also the pixels of the ground picture.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Patch {
+    pub name: String,
+    /// The path of the picture in the project's folder.
+    pub picture: String,
+    /// The middle.
+    pub x: f64,
+    pub z: f64,
+    /// The sides before it is turned.
+    pub size_x: f64,
+    pub size_z: f64,
+    /// Degrees clockwise, seen from above with north up.
+    pub angle: f64,
+    /// How far in from its edges it fades, and 0 for a hard edge.
+    pub blend: f64,
+    /// Whether it is mirrored from west to east, which is done before it is turned.
+    #[serde(default)]
+    pub mirror: bool,
+}
+
+impl Patch {
+    /// How an error names it.
+    fn fail(&self, why: impl std::fmt::Display) -> String {
+        format!("Patch \"{}\": {why}", self.name)
+    }
+
+    fn check(&self) -> Result<(), String> {
+        let numbers = [self.x, self.z, self.angle];
+        let right = numbers.iter().all(|n| n.is_finite())
+            && [self.size_x, self.size_z]
+                .iter()
+                .all(|side| side.is_finite() && *side > 0.0)
+            && self.blend.is_finite()
+            && self.blend >= 0.0;
+        if right {
+            Ok(())
+        } else {
+            Err(self.fail("its place or size cannot be used."))
+        }
+    }
+
+    /// The file of its picture, whose size is checked before anything decodes it.
+    fn file(&self, folder: &Path) -> Result<PathBuf, String> {
+        let file = inside(folder, &self.picture).map_err(|e| self.fail(e))?;
+        let (width, height) = heightmap::dimensions(&file)
+            .map_err(|e| self.fail(format_args!("could not read {}: {e}", file.display())))?;
+        if u64::from(width) * u64::from(height) >= TOO_MANY_PIXELS {
+            return Err(self.fail(format_args!(
+                "its picture is {width} × {height}px, which is too large."
+            )));
+        }
+        Ok(file)
+    }
+}
+
+/// The patches that Compile is to put on the ground.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Placed {
+    /// The project's folder.
+    pub folder: String,
+    /// From the bottom to the top.
+    pub patches: Vec<Patch>,
+    /// What the ground under water is painted for, where it is. A patch there is painted
+    /// too, or the water would change its colours.
+    #[serde(default)]
+    pub paint: Option<Paint>,
+}
+
+/// Where a patch lies.
+struct Lie {
+    middle: (f64, f64),
+    size: (f64, f64),
+    cos: f64,
+    sin: f64,
+    mirror: bool,
+    /// How far in from the edges it fades.
+    fade: f64,
+}
+
+impl Lie {
+    fn new(patch: &Patch) -> Self {
+        let angle = patch.angle.rem_euclid(360.0);
+        // The cosine of a right angle is not quite 0.
+        let (sin, cos) = if angle % 90.0 == 0.0 {
+            [(0.0, 1.0), (1.0, 0.0), (0.0, -1.0), (-1.0, 0.0)][(angle / 90.0) as usize % 4]
+        } else {
+            angle.to_radians().sin_cos()
+        };
+        Self {
+            middle: (patch.x, patch.z),
+            size: (patch.size_x, patch.size_z),
+            cos,
+            sin,
+            mirror: patch.mirror,
+            fade: patch.blend.min(patch.size_x.min(patch.size_z) / 2.0),
+        }
+    }
+
+    /// Half the sides of the box round the patch as it lies.
+    fn half_box(&self) -> (f64, f64) {
+        let (width, height) = self.size;
+        let (cos, sin) = (self.cos.abs(), self.sin.abs());
+        (
+            (width * cos + height * sin) / 2.0,
+            (width * sin + height * cos) / 2.0,
+        )
+    }
+
+    /// The columns and rows of pixels it can cover in the part of the ground that starts at
+    /// `origin` and has `size`.
+    fn covers(&self, origin: (u32, u32), size: (u32, u32)) -> (Range<usize>, Range<usize>) {
+        let half = self.half_box();
+        let along = |middle: f64, half: f64, origin: u32, size: u32| {
+            let on_part = |at: f64| (at - f64::from(origin)).clamp(0.0, f64::from(size));
+            on_part((middle - half).floor()) as usize..on_part((middle + half).ceil()) as usize
+        };
+        (
+            along(self.middle.0, half.0, origin.0, size.0),
+            along(self.middle.1, half.1, origin.1, size.1),
+        )
+    }
+
+    /// How far the place `x`, `z` of the map is from the west and the north side of the
+    /// patch before it is mirrored and turned. `None` for a place that is not on it.
+    fn on_patch(&self, x: f64, z: f64) -> Option<(f64, f64)> {
+        let (dx, dz) = (x - self.middle.0, z - self.middle.1);
+        let across = dx * self.cos + dz * self.sin;
+        let down = dz * self.cos - dx * self.sin;
+        let across = if self.mirror { -across } else { across };
+        let (u, v) = (across + self.size.0 / 2.0, down + self.size.1 / 2.0);
+        let on = (0.0..self.size.0).contains(&u) && (0.0..self.size.1).contains(&v);
+        on.then_some((u, v))
+    }
+
+    /// How much of the patch is left at a place on it, for the nearest of its edges.
+    fn share(&self, (u, v): (f64, f64)) -> f64 {
+        if self.fade <= 0.0 {
+            return 1.0;
+        }
+        let edge = u.min(self.size.0 - u).min(v).min(self.size.1 - v);
+        1.0 - fall(edge.max(0.0), self.fade)
+    }
+
+    /// Whether each pixel of a picture of `picture` pixels falls on one pixel of the ground.
+    fn is_exact(&self, picture: (u32, u32)) -> bool {
+        let half = self.half_box();
+        let whole = |n: f64| n.fract() == 0.0;
+        self.cos * self.sin == 0.0
+            && self.size == (f64::from(picture.0), f64::from(picture.1))
+            && whole(self.middle.0 - half.0)
+            && whole(self.middle.1 - half.1)
+    }
+}
+
+/// The picture of a patch.
+struct Picture {
+    /// With an exact one, the colours are as they are in the file. With another, they are
+    /// multiplied by the alpha, so that a clear pixel adds no colour to its neighbours.
+    pixels: RgbaImage,
+    exact: bool,
+    /// Whether it can be from a game with a palette, whose speckle `fit_blocks` was made to
+    /// keep.
+    palette: bool,
+}
+
+/// Multiplies the colours of a picture by its alpha.
+pub(crate) fn premultiply(picture: &mut RgbaImage) {
+    for Rgba([red, green, blue, alpha]) in picture.pixels_mut() {
+        for part in [red, green, blue] {
+            *part = ((u16::from(*part) * u16::from(*alpha) + 127) / 255) as u8;
+        }
+    }
+}
+
+impl Picture {
+    fn new(mut pixels: RgbaImage, lie: &Lie) -> Self {
+        if lie.is_exact(pixels.dimensions()) {
+            let mut colours = HashSet::new();
+            let palette = pixels.pixels().all(|pixel| {
+                colours.insert([pixel[0], pixel[1], pixel[2]]);
+                colours.len() <= PALETTE
+            });
+            return Self {
+                pixels,
+                exact: true,
+                palette,
+            };
+        }
+        premultiply(&mut pixels);
+        // One larger than its place would shimmer if single pixels were taken from it.
+        let side = |pixels: u32, size: f64| f64::from(pixels).min(size.ceil()) as u32;
+        let size = (
+            side(pixels.width(), lie.size.0),
+            side(pixels.height(), lie.size.1),
+        );
+        if size != pixels.dimensions() {
+            pixels = shrunk(&pixels, size);
+        }
+        Self {
+            pixels,
+            exact: false,
+            palette: false,
+        }
+    }
+
+    /// The colour at a place on the patch and how much of it there is, from 0 to 1.
+    fn at(&self, lie: &Lie, (u, v): (f64, f64)) -> ([f64; 3], f64) {
+        let (width, height) = self.pixels.dimensions();
+        if self.exact {
+            let [red, green, blue, alpha] = self.pixels.get_pixel(u as u32, v as u32).0;
+            return ([red, green, blue].map(f64::from), f64::from(alpha) / 255.0);
+        }
+        // The pixels on both sides of the place, and how far it is from the first.
+        let along = |at: f64, size: f64, pixels: u32| {
+            let at = (at / size * f64::from(pixels) - 0.5).clamp(0.0, f64::from(pixels - 1));
+            let first = at as u32;
+            (first, (first + 1).min(pixels - 1), at.fract())
+        };
+        let (west, east, across) = along(u, lie.size.0, width);
+        let (north, south, down) = along(v, lie.size.1, height);
+        let pixel = |x, y| self.pixels.get_pixel(x, y).0.map(f64::from);
+        let mix = |a: [f64; 4], b: [f64; 4], share: f64| -> [f64; 4] {
+            std::array::from_fn(|n| a[n] + (b[n] - a[n]) * share)
+        };
+        let [red, green, blue, alpha] = mix(
+            mix(pixel(west, north), pixel(east, north), across),
+            mix(pixel(west, south), pixel(east, south), across),
+            down,
+        );
+        if alpha <= 0.0 {
+            return ([0.0; 3], 0.0);
+        }
+        let share = alpha / 255.0;
+        ([red, green, blue].map(|part| part / share), share)
+    }
+}
+
+/// `picture` at a smaller size, each pixel the mean of those it stands for.
+pub(crate) fn shrunk(picture: &RgbaImage, (width, height): (u32, u32)) -> RgbaImage {
+    // `thumbnail` adds up the pixels in 32 bits. This many of them along both sides fit.
+    const MOST: u32 = 2048;
+    let steps = |from: u32, to: u32| from.div_ceil(to);
+    if steps(picture.width(), width) <= MOST && steps(picture.height(), height) <= MOST {
+        imageops::thumbnail(picture, width, height)
+    } else {
+        imageops::resize(picture, width, height, imageops::FilterType::Triangle)
+    }
+}
+
+/// The blocks of the ground that are to be fitted, as `coilbox_ta::fit_blocks` does.
+struct Blocks {
+    across: usize,
+    wanted: Vec<bool>,
+}
+
+impl Blocks {
+    fn new(size: (u32, u32)) -> Self {
+        let across = (size.0 as usize).div_ceil(BLOCK);
+        Self {
+            across,
+            wanted: vec![false; across * (size.1 as usize).div_ceil(BLOCK)],
+        }
+    }
+
+    /// Fits them, which is for after everything is painted.
+    fn fit(&self, ground: &mut Ground) {
+        let channels = ground.channels;
+        let stride = ground.size.0 as usize * channels;
+        let line = BLOCK * channels;
+        let wanted: Vec<usize> = (0..self.wanted.len()).filter(|&n| self.wanted[n]).collect();
+        for blocks in wanted.chunks(AT_ONCE) {
+            // One block wide, because `fit_blocks` takes whole rows of them.
+            let places = blocks.iter().flat_map(|block| {
+                let first = block / self.across * BLOCK * stride + block % self.across * line;
+                (0..BLOCK).map(move |row| first + row * stride)
+            });
+            let mut strip: Vec<u8> = places
+                .clone()
+                .flat_map(|at| &ground.pixels[at..at + line])
+                .copied()
+                .collect();
+            coilbox_ta::fit_blocks(&mut strip, BLOCK, channels);
+            for (at, row) in places.zip(strip.chunks_exact(line)) {
+                ground.pixels[at..at + line].copy_from_slice(row);
+            }
+        }
+    }
+}
+
+/// The sea of a map whose floor is painted.
+pub(crate) struct Water {
+    paint: Paint,
+    sea: Sea,
+}
+
+impl Water {
+    /// `words` are the heights as `mapcompile` has them, on `range`, for a ground picture of
+    /// `size`.
+    pub fn new(paint: &Paint, words: Vec<u16>, range: (f64, f64), size: (u32, u32)) -> Self {
+        let (columns, rows) = (size.0 / 8 + 1, size.1 / 8 + 1);
+        let words = Words::from_raw(columns, rows, words).expect("there is a word for each sample");
+        Self {
+            paint: paint.clone(),
+            sea: Sea::new(paint.clone(), BTreeSet::new(), words, range, size),
+        }
+    }
+}
+
+/// Puts `share` of `colour` on a pixel of the ground. `depth` is how deep that is under a
+/// sea whose floor is painted.
+fn mix(pixel: &mut [u8], colour: [f64; 3], share: f64, sea: Option<(&Paint, f32)>) {
+    let hole = pixel.get(3).is_some_and(|&alpha| alpha < SOLID);
+    if hole && share < 0.5 {
+        return;
+    }
+    // The colour that is stored in a hole means nothing.
+    let share = if hole { 1.0 } else { share };
+    let mut under = [pixel[0], pixel[1], pixel[2]];
+    if let Some((paint, depth)) = sea {
+        under = paint.shown(Shows::Sea, depth, under);
+    }
+    let mut mixed: [u8; 3] = std::array::from_fn(|n| {
+        let under = f64::from(under[n]);
+        (under + (colour[n] - under) * share).round() as u8
+    });
+    if let Some((paint, depth)) = sea {
+        mixed = paint.put(Shows::Sea, depth, mixed);
+    }
+    pixel[..3].copy_from_slice(&mixed);
+    if hole {
+        pixel[3] = 255;
+    }
+}
+
+/// Draws a patch on `ground`, which can be a part of the map, and puts in `blocks` which of
+/// those it covers are to be fitted.
+fn draw(
+    ground: &mut Ground,
+    lie: &Lie,
+    picture: &Picture,
+    water: Option<&Water>,
+    blocks: &mut Blocks,
+    cancel: &Cancel,
+) -> Result<(), String> {
+    let origin = origin(ground);
+    let (columns, rows) = lie.covers(origin, ground.size);
+    if columns.is_empty() || rows.is_empty() {
+        return Ok(());
+    }
+    let channels = ground.channels;
+    let stride = ground.size.0 as usize * channels;
+    let band = stride * BLOCK;
+    let bands = rows.start / BLOCK..rows.end.div_ceil(BLOCK);
+    let cores = thread::available_parallelism().map_or(1, usize::from);
+    let share = bands.len().div_ceil(cores);
+
+    // One row of blocks.
+    let draw_band = |row: usize, pixels: &mut [u8], wanted: &mut [bool]| {
+        // How many pixels of each block the patch is on, and how many it covers whole.
+        let mut on = vec![(0u8, 0u8); wanted.len()];
+        for (line, pixels) in pixels.chunks_exact_mut(stride).enumerate() {
+            let y = row * BLOCK + line;
+            if !rows.contains(&y) {
+                continue;
+            }
+            for x in columns.clone() {
+                let map = (x as u32 + origin.0, y as u32 + origin.1);
+                let Some(place) = lie.on_patch(f64::from(map.0) + 0.5, f64::from(map.1) + 0.5)
+                else {
+                    continue;
+                };
+                let (colour, alpha) = picture.at(lie, place);
+                let share = alpha * lie.share(place);
+                if share <= 0.0 {
+                    continue;
+                }
+                let sea = water.and_then(|Water { paint, sea }| {
+                    let depth = sea.depth(map.0, map.1)?;
+                    Some((paint, depth))
+                });
+                mix(&mut pixels[x * channels..][..channels], colour, share, sea);
+                let on = &mut on[x / BLOCK];
+                on.0 += 1;
+                on.1 += u8::from(share >= 1.0);
+            }
+        }
+        for (wanted, (some, whole)) in wanted.iter_mut().zip(on) {
+            if some > 0 {
+                *wanted = picture.palette && usize::from(whole) == BLOCK * BLOCK;
+            }
+        }
+    };
+
+    let last = (bands.end * band).min(ground.pixels.len());
+    let pixels = &mut ground.pixels[bands.start * band..last];
+    let wanted = &mut blocks.wanted[bands.start * blocks.across..bands.end * blocks.across];
+    thread::scope(|scope| {
+        let shares = pixels
+            .chunks_mut(share * band)
+            .zip(wanted.chunks_mut(share * blocks.across));
+        for (n, (pixels, wanted)) in shares.enumerate() {
+            let first = bands.start + n * share;
+            let draw_band = &draw_band;
+            let across = blocks.across;
+            scope.spawn(move || {
+                let bands = pixels.chunks_mut(band).zip(wanted.chunks_mut(across));
+                for (n, (pixels, wanted)) in bands.enumerate() {
+                    if cancel.check().is_err() {
+                        return;
+                    }
+                    draw_band(first + n, pixels, wanted);
+                }
+            });
+        }
+    });
+    cancel.check()
+}
+
+/// The pixel of the map that is in the north west corner of `ground`.
+fn origin(ground: &Ground) -> (u32, u32) {
+    let (column, row) = ground.corner;
+    ((column * SQUARE) as u32, (row * SQUARE) as u32)
+}
+
+impl Placed {
+    /// Refuses what cannot be drawn before anything is written, and `source`, the author's
+    /// ground picture, where it is the file that is written here.
+    pub fn check(&self, source: &Path) -> Result<(), String> {
+        let folder = Path::new(&self.folder);
+        if heightmap::same_file(source, &folder.join(GROUND_FILE)) {
+            return Err(format!(
+                "{GROUND_FILE} is where the ground with its patches is written. Choose your own file."
+            ));
+        }
+        if let Some(paint) = &self.paint {
+            paint.check()?;
+        }
+        self.patches.iter().try_for_each(Patch::check)
+    }
+
+    /// Draws the patches on `ground`, which can be a part of the map. Their pictures are
+    /// read one at a time, because one can be as large as the ground.
+    pub(crate) fn draw(
+        &self,
+        ground: &mut Ground,
+        water: Option<&Water>,
+        cancel: &Cancel,
+    ) -> Result<(), String> {
+        let mut blocks = Blocks::new(ground.size);
+        for patch in &self.patches {
+            patch.check()?;
+            let lie = Lie::new(patch);
+            let file = patch.file(Path::new(&self.folder))?;
+            let (columns, rows) = lie.covers(origin(ground), ground.size);
+            if columns.is_empty() || rows.is_empty() {
+                continue;
+            }
+            let read = crate::open_source(&file).map_err(|e| patch.fail(e))?;
+            let picture = Picture::new(read.into_rgba8(), &lie);
+            draw(ground, &lie, &picture, water, &mut blocks, cancel)?;
+        }
+        blocks.fit(ground);
+        Ok(())
+    }
+}
+
+/// What the file is made from. Any change to it makes it again.
+#[derive(Serialize)]
+struct MadeFrom<'a> {
+    version: u32,
+    source: &'a Path,
+    /// Every file read, with its stamp.
+    files: BTreeMap<PathBuf, String>,
+    patches: &'a [Patch],
+    paint: Option<&'a Paint>,
+    range: Option<(f64, f64)>,
+    noclamp: bool,
+}
+
+#[derive(Deserialize, Serialize)]
+struct Record {
+    /// [`MadeFrom`] as text, because a number can change when JSON is read back.
+    made_from: String,
+    /// The stamp of the file, so one changed since is written again.
+    written: String,
+}
+
+fn stamp(path: &Path) -> Result<String, String> {
+    crate::file_stamp(path).ok_or_else(|| format!("could not read {}", path.display()))
+}
+
+/// The options with the patches on the ground picture. With none, nothing changes.
+///
+/// # Errors
+///
+/// Stops at a patch that is missing or damaged, and names it. Stops too when the run is
+/// cancelled. The file is then as it was.
+pub fn apply(
+    mut opts: CompileOpts,
+    placed: Option<&Placed>,
+    out_dir: &Path,
+    cancel: &Cancel,
+) -> Result<CompileOpts, String> {
+    let Some(placed) = placed.filter(|placed| !placed.patches.is_empty()) else {
+        return Ok(opts);
+    };
+    // `mapcompile` runs in `out_dir`, so a relative path starts there.
+    let source = out_dir.join(&opts.maintexture);
+    placed.check(&source)?;
+    let folder = Path::new(&placed.folder);
+    coilbox_portable::refuse_read_only(folder)?;
+    let path = folder.join(GROUND_FILE);
+    let heights = opts.heightmap.as_ref().map(|heights| out_dir.join(heights));
+    // Without all of these it is not known what is under water, and `mapcompile` says what
+    // is missing.
+    let sea = placed
+        .paint
+        .as_ref()
+        .zip(heights)
+        .zip(opts.minh.zip(opts.maxh));
+
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _guard = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut files = BTreeMap::new();
+    let heights = sea.as_ref().map(|((_, heights), _)| heights.clone());
+    let read = std::iter::once(source.clone()).chain(heights);
+    for file in read {
+        let stamp = stamp(&file)?;
+        files.insert(file, stamp);
+    }
+    for patch in &placed.patches {
+        let file = patch.file(folder)?;
+        let stamp = stamp(&file).map_err(|e| patch.fail(e))?;
+        files.insert(file, stamp);
+    }
+    let made_from = serde_json::to_string(&MadeFrom {
+        version: VERSION,
+        source: &source,
+        files,
+        patches: &placed.patches,
+        paint: placed.paint.as_ref(),
+        range: sea.as_ref().map(|&(_, range)| range),
+        noclamp: opts.noclamp,
+    })
+    .map_err(|e| e.to_string())?;
+
+    let record_path = folder.join(RECORD_FILE);
+    let last: Option<Record> = std::fs::read(&record_path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok());
+    let same = last.is_some_and(|last| {
+        last.made_from == made_from && crate::file_stamp(&path).as_ref() == Some(&last.written)
+    });
+    if !same {
+        let picture = crate::open_image(&source)
+            .map_err(|e| format!("could not read {}: {e}", source.display()))?;
+        let mut ground = Ground::new(picture);
+        let water = sea.and_then(|((paint, heights), range)| {
+            // One that will not read is left for `mapcompile` to say why.
+            let heights = heightmap::read(&heights, ground.size).ok()?;
+            let samples = (
+                ground.size.0 as usize / 8 + 1,
+                ground.size.1 as usize / 8 + 1,
+            );
+            let words = compiled(&heights, samples, opts.noclamp);
+            Some(Water::new(paint, words, range, ground.size))
+        });
+        placed.draw(&mut ground, water.as_ref(), cancel)?;
+        ground.write(&path, cancel)?;
+        let record = Record {
+            made_from,
+            written: stamp(&path)?,
+        };
+        let json = serde_json::to_vec(&record).map_err(|e| e.to_string())?;
+        coilbox_portable::write_replacing(&record_path, &json)
+            .map_err(|e| format!("could not write {}: {e}", record_path.display()))?;
+    }
+
+    opts.maintexture = path.to_string_lossy().into_owned();
+    // As with tiles: smaller pictures of the author's ground would show it from far away in
+    // place of the patches, and at its own threshold `mapcompile` draws one dark square in
+    // place of another.
+    (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
+    opts.th = opts.th.or(Some(0.0));
+    Ok(opts)
+}
+
+#[cfg(test)]
+mod tests;

@@ -19,7 +19,7 @@ use crate::mirror::{Progress, CANCELLED};
 use crate::project::{check_picture_size, encode_png};
 use crate::project_files::{self, Aside};
 use crate::tile_ground::{compiled, height_of, seen, Placed};
-use crate::{map_doc, metal_layout, placer, splat, Cancel};
+use crate::{map_doc, metal_layout, patch_ground, placer, splat, Cancel};
 
 /// The folder in the project that the pictures are written to. A package leaves out names
 /// that start with a dot.
@@ -210,6 +210,8 @@ pub struct Map {
     noclamp: bool,
     #[serde(default)]
     tiles: Option<Placed>,
+    #[serde(default)]
+    patches: Option<patch_ground::Placed>,
 }
 
 impl Map {
@@ -285,7 +287,14 @@ pub fn suggest(map: &Map) -> Result<Sides<NewGround>, String> {
     let placed = map.placed();
     let seen = seen::heights(&placed, words.clone(), size, map.range(), &cancel)?;
     let picture = crate::open_source(&map.texture)?;
-    let colours = seen::side_colours(&placed, picture, words, map.range(), &cancel)?;
+    let colours = seen::side_colours(
+        &placed,
+        map.patches.as_ref(),
+        picture,
+        words,
+        map.range(),
+        &cancel,
+    )?;
     let (columns, rows) = samples(size);
     let mean = |first: usize, step: usize, count: usize| {
         let sum: f64 = (0..count).map(|n| seen[first + n * step]).sum();
@@ -987,7 +996,7 @@ pub fn clean(folder: &Path, named: &[String]) -> Result<Vec<String>, String> {
 }
 
 /// Every text in `value`, keys too.
-fn texts_in(value: &Value, out: &mut BTreeSet<String>) {
+pub(crate) fn texts_in(value: &Value, out: &mut BTreeSet<String>) {
     match value {
         Value::String(text) => {
             out.insert(text.clone());

@@ -34,6 +34,8 @@ mod metal_layout;
 mod minimap;
 mod mip_holes;
 mod mirror;
+mod patch_files;
+mod patch_ground;
 mod placer;
 mod project;
 mod project_files;
@@ -1219,6 +1221,7 @@ struct Made {
     vent_mark: Option<vent_mark::Stamp>,
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
+    patches: Option<patch_ground::Placed>,
     look: Option<tile_look::Look>,
 }
 
@@ -1245,11 +1248,13 @@ fn prepare(
         vent_mark,
         mut height_convert,
         tiles,
+        patches,
         look,
     } = made;
     make_output(cwd)?;
     let folders = [
         tiles.as_ref().map(|tiles| &tiles.folder),
+        patches.as_ref().map(|patches| &patches.folder),
         look.as_ref().map(|look| &look.folder),
     ];
     for folder in folders.into_iter().flatten() {
@@ -1257,20 +1262,25 @@ fn prepare(
     }
     project::check_picture(&cwd.join(&opts.maintexture))?;
     // Before the options name other files than the author's own.
+    if let Some(patches) = &patches {
+        patches.check(&cwd.join(&opts.maintexture))?;
+    }
     minimap::check_lobby_pictures(&opts, cwd)?;
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
     let tiles = tiles.filter(|placed| !placed.tiles.is_empty());
-    if tiles.is_some() || look.is_some() {
+    let patches = patches.filter(|placed| !placed.patches.is_empty());
+    if tiles.is_some() || patches.is_some() || look.is_some() {
         // The tiles go on the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
         cancel.check()?;
         opts = tile_ground::apply(opts, tiles.as_ref(), cwd, cancel)?;
+        opts = patch_ground::apply(opts, patches.as_ref(), cwd, cancel)?;
         opts = tile_look::apply_types(opts, look.as_ref(), tiles.as_ref(), cwd)?;
         cancel.check()?;
     }
     ta_glow::write(archive::archive_root(cwd), vent_mark.as_ref())?;
     tile_look::write(archive::archive_root(cwd), look.as_ref())?;
-    // After the tiles, so that the marks are on them.
+    // After the tiles and the patches, so that the marks are on them.
     let opts = vent_mark::apply(opts, vent_mark, cwd)?;
     cancel.check()?;
     // After the vent marks, which write a new main texture.
@@ -1298,6 +1308,7 @@ async fn mc_compile<R: Runtime>(
     vent_mark: Option<vent_mark::Stamp>,
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
+    patches: Option<patch_ground::Placed>,
     tile_look: Option<tile_look::Look>,
     out_dir: String,
     run_id: String,
@@ -1323,6 +1334,7 @@ async fn mc_compile<R: Runtime>(
             vent_mark,
             height_convert,
             tiles,
+            patches,
             look: tile_look,
         };
         let opts = prepare(opts, made, &cwd, &cancel)?;
@@ -3024,6 +3036,37 @@ async fn mc_clean_ground(folder: PathBuf, named: Vec<String>) -> CliResult {
     .await
 }
 
+/// `mc_add_patch` copies the picture at `source` into the project's `.patches/`, for a
+/// map whose ground picture is `width` by `height`. Returns `patch_files::Added`.
+#[tauri::command]
+async fn mc_add_patch(folder: PathBuf, source: PathBuf, width: u32, height: u32) -> CliResult {
+    blocking_json(move || patch_files::add(&folder, &source, (width, height))).await
+}
+
+/// `mc_read_patch` draws the picture at `picture` in the project's folder at a size for the
+/// 3D view. Returns `patch_files::Preview`, its file named under the thumbnail cache.
+#[tauri::command]
+async fn mc_read_patch<R: Runtime>(
+    app: AppHandle<R>,
+    folder: PathBuf,
+    picture: String,
+) -> CliResult {
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the picture to")?;
+        patch_files::preview(&folder, &picture, &cache)
+    })
+    .await
+}
+
+/// `mc_clean_patches` deletes the pictures in the project's `.patches/` that
+/// `coilbox-map.json` does not name. Returns `{ removed }`.
+#[tauri::command]
+async fn mc_clean_patches(folder: PathBuf) -> CliResult {
+    blocking_json(move || patch_files::clean(&folder).map(|removed| json!({ "removed": removed })))
+        .await
+}
+
 /// `mc_mirror_preview` draws what `mc_mirror_images` would write, at preview
 /// size, without writing into the map (#6103). Returns `{ picture, width,
 /// height, heights }`, the two files named under the thumbnail cache.
@@ -3202,6 +3245,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_ground_sides,
             mc_resize_left,
             mc_clean_ground,
+            mc_add_patch,
+            mc_read_patch,
+            mc_clean_patches,
             mc_mirror_preview,
             mc_open_path,
             mc_open_url
@@ -4821,6 +4867,7 @@ mod tests {
             vent_mark: None,
             height_convert: None,
             tiles: None,
+            patches: None,
             look: None,
         };
         let outside = Outside::new();

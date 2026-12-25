@@ -4,6 +4,7 @@
 use image::DynamicImage;
 
 use super::*;
+use crate::patch_ground::{self, Water};
 
 /// How many pixels in from a side its colour is taken.
 const DEEP: usize = 8;
@@ -29,13 +30,15 @@ pub(crate) fn heights(
     Ok(words.iter().map(|&word| height_of(word, range)).collect())
 }
 
-/// The mean colour along the west, east, north and south sides, as Compile writes them.
+/// The mean colour along the west, east, north and south sides, as Compile writes them with
+/// the tiles and the patches.
 ///
 /// # Errors
 ///
 /// As [`apply`].
 pub(crate) fn side_colours(
     placed: &Placed,
+    patches: Option<&patch_ground::Placed>,
     picture: DynamicImage,
     words: Vec<u16>,
     range: (f64, f64),
@@ -51,6 +54,14 @@ pub(crate) fn side_colours(
     let (words, range) = combine(&land, placed.blend, &found, words, range, cancel)?;
     let floor = placed.paint.as_ref();
     let floor = floor.map(|paint| Floor::new(paint, land.owners.columns(), &words, range));
+    let water = patches
+        .and_then(|patches| patches.paint.as_ref())
+        .map(|paint| {
+            paint.check()?;
+            let size = (picture.width(), picture.height());
+            Ok::<_, String>(Water::new(paint, words.clone(), range, size))
+        })
+        .transpose()?;
     let ground = Ground::new(picture);
     let (across, down) = (land.owners.across, land.owners.down);
     let side = |columns: Range<usize>, rows: Range<usize>, pixels: [Range<usize>; 2]| {
@@ -63,6 +74,9 @@ pub(crate) fn side_colours(
             floor.as_ref(),
             cancel,
         )?;
+        if let Some(patches) = patches {
+            patches.draw(&mut part, water.as_ref(), cancel)?;
+        }
         Ok::<_, String>(part.mean(pixels))
     };
     let (first, last) = (0..DEEP, SQUARE - DEEP..SQUARE);

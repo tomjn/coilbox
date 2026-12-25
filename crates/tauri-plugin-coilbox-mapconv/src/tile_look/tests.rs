@@ -102,6 +102,7 @@ fn compile(
         vent_mark: None,
         height_convert: None,
         tiles: Some(placed(folder, tiles)),
+        patches: None,
         look,
     };
     prepare(shore_opts(), made, folder, &Cancel::default())
@@ -419,6 +420,7 @@ fn a_compile_writes_the_files_where_the_map_is_packed_from() {
         vent_mark: None,
         height_convert: None,
         tiles: None,
+        patches: None,
         look: Some(lava(&folder)),
     };
     let maps = folder.join("maps");
