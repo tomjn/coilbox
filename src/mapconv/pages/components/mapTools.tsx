@@ -40,6 +40,9 @@ export interface MapTool {
   icon: LucideIcon;
   /** Shown above the sections while the tool is on. */
   panel: ComponentType<MapToolPanelProps> | null;
+  /** Whether the panel is as high as the view of the settings, for a list that takes what
+   *  is left of it. */
+  fills?: boolean;
 }
 
 const selectTool: MapTool = {
@@ -64,6 +67,7 @@ const tilesTool: MapTool = {
   },
   icon: LayoutGrid,
   panel: TileToolPanel,
+  fills: true,
 };
 
 const patchesTool: MapTool = {

@@ -17918,6 +17918,7 @@ msgid "Clear record"
 msgstr "清除记录"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
 msgstr ""
 
@@ -22000,7 +22001,7 @@ msgstr "连射中每发之间的间隔"
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lego/pages/components/PosesPopover.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/ToolButtons.tsx
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
@@ -24172,6 +24173,7 @@ msgstr "椭球体"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
 msgstr "elmo"
@@ -34278,7 +34280,7 @@ msgid "Match in progress · hosted by {host}"
 msgstr "对局进行中 · 主机：{host}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Match map to these tiles"
+msgid "Match map"
 msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
@@ -34953,7 +34955,7 @@ msgstr "翻转"
 msgid "Mirror new pieces as you place them"
 msgstr "放置新部件时进行翻转"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Mirror north to south"
 msgstr ""
 
@@ -34962,7 +34964,7 @@ msgstr ""
 msgid "Mirror UVs"
 msgstr "翻转 UV"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Mirror west to east"
 msgstr ""
 
@@ -44133,6 +44135,10 @@ msgstr "恢复游戏的类型"
 #, fuzzy
 msgid "Put back the game's weapon"
 msgstr "恢复游戏的武器"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Put down"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -61222,11 +61228,11 @@ msgstr "旋转全部 {count} 个"
 msgid "Turn all off"
 msgstr "全部关闭"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Turn anticlockwise"
 msgstr ""
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Turn clockwise"
 msgstr ""
 

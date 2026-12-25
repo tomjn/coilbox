@@ -326,6 +326,8 @@ it("shows a tile at the height it is then placed at, and again when that changes
   expect(loose()).toMatchObject([{ x: 128, height: 64 }]);
   await run(() => result.current.tool.select(["t1"]));
   await run(() => result.current.tool.setHeight(90));
+  await run(() => result.current.tool.choose(level));
+  await run(() => editing().onHover({ x: 200, z: 10 }));
   expect(loose()).toMatchObject([{ x: 128, height: 90 }]);
   await run(() => editing().onPlace({ x: 200, z: 10 }));
   expect(heights(result.current.doc)).toEqual([90, 90]);
@@ -452,4 +454,52 @@ it("leaves the height of a tile that is moved, dragged or turned, and Fill at th
   const filled = result.current.doc.tiles?.filter((tile) => tile.fill) ?? [];
   expect(new Set(filled.map(({ height }) => height))).toEqual(new Set([0]));
   expect(filled).toHaveLength(64);
+});
+
+const selected = (tool: { selected: PlacedTile[] }) =>
+  tool.selected.map(({ id }) => id);
+
+it("selects the tile it placed last once it is put down, also one still on its way", async () => {
+  const { result } = await mount([placed("t1", 0)]);
+  await run(() => result.current.tool.select(["t1"]));
+  await run(() => result.current.tool.choose(level));
+  expect(selected(result.current.tool)).toEqual([]);
+  // Nothing has been placed with it.
+  await run(() => editing().onClear());
+  expect(selected(result.current.tool)).toEqual([]);
+
+  const copy = later<void>();
+  copying.until = copy.promise;
+  await run(() => result.current.tool.choose({ ...level, own: false }));
+  await run(() => editing().onPlace({ x: 200, z: 10 }));
+  await run(() => editing().onClear());
+  expect(result.current.tool.chosen).toBeNull();
+  expect(selected(result.current.tool)).toEqual([]);
+  await run(() => copy.settle());
+  expect(selected(result.current.tool)).toEqual(["t2"]);
+});
+
+it("leaves alone what the author did while a tile was on its way", async () => {
+  const copy = later<void>();
+  copying.until = copy.promise;
+  const { result } = await mount([placed("t1", 0)]);
+  await run(() => result.current.tool.choose({ ...level, own: false }));
+  await run(() => editing().onPlace({ x: 200, z: 10 }));
+  await run(() => editing().onSelect(["t1"]));
+  expect(result.current.tool.chosen).toBeNull();
+  await run(() => copy.settle());
+  expect(result.current.doc.tiles).toHaveLength(2);
+  expect(selected(result.current.tool)).toEqual(["t1"]);
+});
+
+it("puts a tile down for what is dragged or boxed on the map, and not for an empty box", async () => {
+  const { result } = await mount([placed("t1", 0), placed("t2", 512)]);
+  await run(() => result.current.tool.choose(level));
+  await run(() => editing().onHover({ x: 600, z: 600 }));
+  await run(() => editing().onSelect([]));
+  expect(result.current.tool.chosen).toBe(level);
+  await run(() => editing().onSelect(["t1", "t2"]));
+  expect(result.current.tool.chosen).toBeNull();
+  expect(selected(result.current.tool)).toEqual(["t1", "t2"]);
+  expect(loose()).toEqual([]);
 });

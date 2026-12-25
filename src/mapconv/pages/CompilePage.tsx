@@ -3822,9 +3822,21 @@ export default function CompilePage() {
                   {tool.panel && (
                     <div
                       id="compile-tool"
-                      className="rounded-md border border-border bg-card p-4"
+                      className={cn(
+                        "rounded-md border border-border bg-card p-4",
+                        // The heading of the next section shows under it.
+                        tool.fills &&
+                          "flex min-h-[calc(100%-3.5rem)] flex-col p-3",
+                      )}
                     >
-                      <h2 className="mb-3 text-sm font-medium">{tool.label}</h2>
+                      <h2
+                        className={cn(
+                          "mb-3 text-sm font-medium",
+                          tool.fills && "sr-only",
+                        )}
+                      >
+                        {tool.label}
+                      </h2>
                       <BoxToolProvider value={boxTool}>
                         <FeatureToolProvider value={featureTool}>
                           <MeasureToolProvider value={measureTool}>

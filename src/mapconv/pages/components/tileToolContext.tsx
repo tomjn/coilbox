@@ -11,6 +11,7 @@ import type { InstalledSet, TaTileSetsMade, TileInfo } from "../../bindings";
 import type { PlacedTile } from "../../mapDoc";
 import { type BlendWidth, DEFAULT_BLEND } from "../../tileBlend";
 import type { CutMap } from "../../tileCut";
+import type { TileSize } from "../../tileEdits";
 import type { Opening } from "../../tileFit";
 import type { TileArea } from "../../tileGround";
 import { type TileWay, UNTURNED } from "../../tileTurn";
@@ -75,8 +76,10 @@ export interface TileToolState {
   cut: CutTool;
   /** The tiles the project has copies of. */
   inProject: { set: string; tile: TileInfo }[];
+  /** The tile in hand, which a click places. None is while tiles are selected. */
   chosen: ChosenTile | null;
-  /** `way` is how it is to lie, or as it is stored. */
+  /** Takes a tile in hand, with `way` how it is to lie, or as it is stored. Null puts it
+   *  down, and selects the one it placed last. */
   choose: (tile: ChosenTile | null, way?: TileWay) => void;
   /** The empty place that the tray finds tiles for, or null. */
   opening: Opening | null;
@@ -91,9 +94,13 @@ export interface TileToolState {
   error: string | null;
   /** The placed tiles that are selected. */
   selected: PlacedTile[];
+  /** Selects these, which puts down a tile in hand. */
+  select: (ids: string[]) => void;
   /** Why a placed tile cannot be read, or null. */
   faultOf: (tile: PlacedTile) => string | null;
   nameOf: (tile: PlacedTile) => string;
+  /** The ground a placed tile covers as it lies. */
+  sizeOf: (tile: PlacedTile) => TileSize;
   /** How far the joins of tiles are blended, in elmos. */
   blend: BlendWidth;
   setBlend: (blend: BlendWidth) => void;
@@ -161,8 +168,10 @@ const NONE: TileToolState = {
   locked: true,
   error: null,
   selected: [],
+  select: nothing,
   faultOf: () => null,
   nameOf: () => "",
+  sizeOf: () => ({ sizeX: 0, sizeZ: 0 }),
   blend: DEFAULT_BLEND,
   setBlend: () => {},
   canMatch: () => false,

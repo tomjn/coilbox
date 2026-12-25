@@ -5,19 +5,23 @@ import {
   AlertCircle,
   ArrowDownToLine,
   ArrowUpToLine,
-  FlipHorizontal2,
-  FlipVertical2,
+  Blend as BlendIcon,
   FoldVertical,
   Loader2,
   MoreHorizontal,
-  RotateCcw,
-  RotateCw,
   Scissors,
   Search,
-  Trash2,
   TriangleAlert,
 } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ConfirmQuestion } from "@/components/ConfirmPopover";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -46,19 +50,14 @@ import {
   trayGroups,
 } from "../../tileFit";
 import { type TileSource, tilePicture } from "../../tilePictures";
-import {
-  ANTICLOCKWISE,
-  CLOCKWISE,
-  NORTH_TO_SOUTH,
-  type TileWay,
-  WEST_TO_EAST,
-  wrongLight,
-} from "../../tileTurn";
+import { sides, type TileWay, wrongLight } from "../../tileTurn";
 import { tileKey } from "../../useProjectTiles";
 import { BarTip } from "./BarTip";
-import { CommitField, parseNumber } from "./CommitField";
 import { TileCutDrawer } from "./TileCutDrawer";
 import { TileMakerDrawer } from "./TileMakerDrawer";
+import { DeleteButton, PutDownButton, ToolButton } from "./ToolButtons";
+import { ToolField } from "./ToolField";
+import { TurnButtons } from "./TurnButtons";
 import { type ChosenTile, IN_PROJECT, useTileTool } from "./tileToolContext";
 import { useTileEdges } from "./useTileEdges";
 
@@ -79,31 +78,48 @@ const HEADING_HEIGHT = 32;
  *  mounted and drawn first. */
 const LIST_SIZE = { width: 412, height: 392 };
 
-/** The Tiles tool's panel (issue #6445): the tray of tiles, and what can be done with
- *  the ones that are selected on the map. */
+/** The box that the list of tiles is in. It takes the height that the panel has left, and
+ *  its tiles do not count for how high the panel is. */
+const LIST_BOX =
+  "min-h-56 shrink-0 grow basis-0 rounded-md border border-border contain-size @[30rem]:col-start-1 @[30rem]:row-span-2 @[30rem]:row-start-1 @[30rem]:min-h-40";
+
+/** A choice as high as the buttons beside it. */
+const LOW = "px-2 text-xs data-[size=default]:h-7";
+
+/** The Tiles tool's panel (issue #6445): the tray of tiles, and what can be done with the
+ *  one in hand or the ones that are selected on the map. */
 export function TileToolPanel() {
   const tool = useTileTool();
   const [makerOpen, setMakerOpen] = useState(false);
   const { sets, error } = tool.installed;
   const none = sets?.length === 0 && tool.inProject.length === 0;
   return (
-    <div className="space-y-4">
+    <div className="@container flex grow flex-col gap-2">
       {tool.whyNot && <Problem>{tool.whyNot}</Problem>}
       {error && <Problem>{error}</Problem>}
-      {sets === null ? (
-        <p role="status" className="flex items-center gap-2 text-sm">
-          <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
-          <Trans>Reading the tile sets…</Trans>
-        </p>
-      ) : none ? (
-        <EmptyTray onMake={() => setMakerOpen(true)} />
-      ) : (
-        <Tray onMake={() => setMakerOpen(true)} />
-      )}
-      <Chosen />
       {tool.error && <Problem>{tool.error}</Problem>}
-      {!none && sets !== null && <Blend />}
-      <Selection />
+      {sets === null || none ? (
+        <>
+          {none ? (
+            <EmptyTray onMake={() => setMakerOpen(true)} />
+          ) : (
+            <p role="status" className="flex items-center gap-2 text-sm">
+              <Loader2
+                className="size-4 motion-safe:animate-spin"
+                aria-hidden
+              />
+              <Trans>Reading the tile sets…</Trans>
+            </p>
+          )}
+          <Chosen />
+          <Selection />
+        </>
+      ) : (
+        <Tray onMake={() => setMakerOpen(true)}>
+          <Chosen />
+          <Selection />
+        </Tray>
+      )}
       {makerOpen && <TileMakerDrawer onClose={() => setMakerOpen(false)} />}
       {tool.cut.piece && <TileCutDrawer piece={tool.cut.piece} />}
     </div>
@@ -153,6 +169,34 @@ function Blend() {
   );
 }
 
+/** Opens the choice of how joins are blended, which is one for the whole map. */
+function BlendButton() {
+  const { t } = useLingui();
+  return (
+    <Popover>
+      <BarTip tip={t`Blend joins`}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-7"
+            aria-label={t`Blend joins`}
+          >
+            <BlendIcon />
+          </Button>
+        </PopoverTrigger>
+      </BarTip>
+      <PopoverContent
+        align="end"
+        className="w-72 px-3 py-2"
+        aria-label={t`Blend joins`}
+      >
+        <Blend />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function Problem({ children }: { children: string }) {
   return (
     <Alert variant="destructive" className="p-2.5">
@@ -183,23 +227,18 @@ function CutButton() {
   const { t } = useLingui();
   const { cut } = useTileTool();
   return (
-    <BarTip
-      tip={
+    <ToolButton
+      icon={Scissors}
+      label={t`Cut a tile`}
+      what={
         cut.can
           ? t`Drag a square on the map to make a tile of it. Press Escape to stop.`
           : t`Cutting a tile needs a ground picture, a heightmap and its height range.`
       }
-    >
-      <Button
-        size="sm"
-        variant={cut.on ? "secondary" : "outline"}
-        aria-pressed={cut.on}
-        disabled={!cut.can}
-        onClick={() => cut.setOn(!cut.on)}
-      >
-        <Scissors /> <Trans>Cut a tile</Trans>
-      </Button>
-    </BarTip>
+      pressed={cut.on}
+      disabled={!cut.can}
+      onClick={() => cut.setOn(!cut.on)}
+    />
   );
 }
 
@@ -269,7 +308,14 @@ function useAddSet(onAdded?: (id: string) => void) {
   };
 }
 
-function Tray({ onMake }: { onMake: () => void }) {
+function Tray({
+  onMake,
+  children,
+}: {
+  onMake: () => void;
+  /** What is shown under the list. */
+  children: ReactNode;
+}) {
   const { t } = useLingui();
   const tool = useTileTool();
   const { installed, inProject, chosen, cut } = tool;
@@ -377,61 +423,64 @@ function Tray({ onMake }: { onMake: () => void }) {
   const matching = current === IN_PROJECT ? chosen?.set : current;
 
   return (
-    <div className="space-y-3">
-      <div className="flex gap-2">
-        <OptionSelect
-          className="min-w-0 flex-1"
-          ariaLabel={t`Tile set`}
-          value={current}
-          onValueChange={setPicked}
-          options={options}
-        />
-        <SetMenu
-          adding={adding}
-          onMake={onMake}
-          onRemove={remove}
-          onSave={saveZip}
-          set={
-            set && {
-              id: set.id,
-              name: set.set?.name ?? set.id,
-              tiles: tiles.length,
-              // One that cannot be read cannot be saved.
-              canSave: !!set.set && (set.bundled || canCutInto(set.id)),
-              canRemove: !set.bundled,
+    // In a wide panel, as under the map, the list is on the left and the rest beside it.
+    <div className="flex grow flex-col gap-2 @[30rem]:grid @[30rem]:grid-cols-2 @[30rem]:grid-rows-[auto_1fr]">
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex gap-1">
+          <OptionSelect
+            className={cn("min-w-0 flex-1", LOW)}
+            ariaLabel={t`Tile set`}
+            value={current}
+            onValueChange={setPicked}
+            options={options}
+          />
+          <BlendButton />
+          <CutButton />
+          <SetMenu
+            adding={adding}
+            licences={licences}
+            onMake={onMake}
+            onRemove={remove}
+            onSave={saveZip}
+            set={
+              set && {
+                id: set.id,
+                name: set.set?.name ?? set.id,
+                tiles: tiles.length,
+                // One that cannot be read cannot be saved.
+                canSave: !!set.set && (set.bundled || canCutInto(set.id)),
+                canRemove: !set.bundled,
+              }
             }
-          }
-        />
-      </div>
-      <CutButton />
-      {adding.asking && (
-        <ReplaceSet
-          name={existing}
-          busy={adding.busy}
-          onCancel={adding.cancel}
-          onReplace={adding.replace}
-        />
-      )}
-      {adding.error && <Problem>{adding.error}</Problem>}
-      {problem && <Problem>{problem}</Problem>}
-      {set?.error ? (
-        <Problem>{set.error}</Problem>
-      ) : (
-        <>
-          <div className="flex gap-2">
+          />
+        </div>
+        {adding.asking && (
+          <ReplaceSet
+            name={existing}
+            busy={adding.busy}
+            onCancel={adding.cancel}
+            onReplace={adding.replace}
+          />
+        )}
+        {adding.error && <Problem>{adding.error}</Problem>}
+        {problem && <Problem>{problem}</Problem>}
+        {set?.error ? (
+          <Problem>{set.error}</Problem>
+        ) : (
+          <div className="flex gap-1">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label={t`Search tiles`}
                 placeholder={t`Search tiles`}
-                className="pl-9"
+                className="h-7 pr-2 pl-7 text-xs"
               />
             </div>
             {sizes.length > 1 && (
               <OptionSelect
-                className="w-36 shrink-0"
+                className={cn("w-28 shrink-0", LOW)}
                 ariaLabel={t`Size in elmos`}
                 value={ofSize}
                 onValueChange={setSize}
@@ -442,31 +491,37 @@ function Tray({ onMake }: { onMake: () => void }) {
               />
             )}
           </div>
-          {found.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              <Trans>No tiles match.</Trans>
-            </p>
-          ) : (
-            <TileGrid
-              // Back to the top for another list.
-              key={`${current}|${ofSize}|${wantedName}|${at}`}
-              groups={groups}
-              finding={finding}
-              isChosen={isChosen}
-              onPick={(one) => {
-                if (isChosen(one)) return tool.choose(null);
-                const spot = spots?.get(one);
-                // Nothing is gained by turning a tile that fits no way.
-                const turned = spot && spot.fit !== "not";
-                tool.choose(one, turned ? spot.way : undefined);
-              }}
-            />
-          )}
-          {licences.length > 0 && (
-            <p className="break-words text-xs text-muted-foreground">
-              <Trans>Licence: {licences.join(", ")}</Trans>
-            </p>
-          )}
+        )}
+      </div>
+      {!set?.error &&
+        (found.length === 0 ? (
+          <p
+            className={cn(
+              LIST_BOX,
+              "flex items-center justify-center text-sm text-muted-foreground",
+            )}
+          >
+            <Trans>No tiles match.</Trans>
+          </p>
+        ) : (
+          <TileGrid
+            // Back to the top for another list.
+            key={`${current}|${ofSize}|${wantedName}|${at}`}
+            groups={groups}
+            finding={finding}
+            isChosen={isChosen}
+            onPick={(one) => {
+              if (isChosen(one)) return tool.choose(null);
+              const spot = spots?.get(one);
+              // Nothing is gained by turning a tile that fits no way.
+              const turned = spot && spot.fit !== "not";
+              tool.choose(one, turned ? spot.way : undefined);
+            }}
+          />
+        ))}
+      <div className="flex min-w-0 flex-col gap-2">
+        {children}
+        {!set?.error && (
           <div className="flex flex-wrap gap-2">
             <BarTip
               tip={
@@ -482,6 +537,7 @@ function Tray({ onMake }: { onMake: () => void }) {
               <Button
                 size="sm"
                 variant="outline"
+                className="h-7"
                 disabled={
                   !tool.canFill || tool.busy || !!tool.whyNot || tool.locked
                 }
@@ -500,18 +556,19 @@ function Tray({ onMake }: { onMake: () => void }) {
                 <Button
                   size="sm"
                   variant="outline"
+                  className="h-7"
                   disabled={
                     !!tool.whyNot || tool.locked || tool.unread !== null
                   }
                   onClick={() => tool.match(matching)}
                 >
-                  <Trans>Match map to these tiles</Trans>
+                  <Trans>Match map</Trans>
                 </Button>
               </BarTip>
             )}
           </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -552,11 +609,13 @@ function useSpots(tiles: ChosenTile[]): {
   return { spots, finding: wanted && !ready };
 }
 
-const sizeText = ({ sizeX, sizeZ }: TileInfo) => `${sizeX} × ${sizeZ}`;
+const sizeText = ({ sizeX, sizeZ }: Pick<TileInfo, "sizeX" | "sizeZ">) =>
+  `${sizeX} × ${sizeZ}`;
 
 /** What can be done with tile sets, behind the button beside the choice of one. */
 export function SetMenu({
   set,
+  licences = [],
   adding,
   onMake,
   onSave,
@@ -570,6 +629,8 @@ export function SetMenu({
     canSave: boolean;
     canRemove: boolean;
   };
+  /** The licences of its tiles. */
+  licences?: string[];
   adding: ReturnType<typeof useAddSet>;
   onMake: () => void;
   onSave: (id: string) => Promise<void>;
@@ -589,7 +650,12 @@ export function SetMenu({
       }}
     >
       <PopoverTrigger asChild>
-        <Button variant="outline" size="icon" aria-label={t`Tile set options`}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-7"
+          aria-label={t`Tile set options`}
+        >
           {adding.busy ? (
             <Loader2 className="motion-safe:animate-spin" />
           ) : (
@@ -669,6 +735,11 @@ export function SetMenu({
                 <Trans>Remove {name}</Trans>
               </Button>
             )}
+            {licences.length > 0 && (
+              <p className="max-w-64 break-words border-t border-border px-3 pt-2 pb-1 text-xs text-muted-foreground">
+                <Trans>Licence: {licences.join(", ")}</Trans>
+              </p>
+            )}
           </>
         )}
       </PopoverContent>
@@ -728,7 +799,8 @@ function TileGrid({
   const { t } = useLingui();
   const box = useRef<HTMLDivElement>(null);
   const [scroll, setScroll] = useState(0);
-  const [{ width, height }, setSize] = useState(LIST_SIZE);
+  const [size, setSize] = useState<typeof LIST_SIZE | null>(null);
+  const { width, height } = size ?? LIST_SIZE;
   useEffect(() => {
     if (!box.current) return;
     const watch = new ResizeObserver(([entry]) => setSize(entry.contentRect));
@@ -745,9 +817,12 @@ function TileGrid({
     not: t`Other tiles`,
   };
   let top = 0;
+  let chosenAt = -1;
   const shown = groups.map((group) => {
     const rows = Math.ceil(group.tiles.length / columns);
     const heading = group.fit ? HEADING_HEIGHT : 0;
+    const n = group.tiles.findIndex(isChosen);
+    if (n >= 0) chosenAt = top + heading + Math.floor(n / columns) * ROW_HEIGHT;
     const { start, end } = visibleRowWindow(
       scroll - top - heading,
       height,
@@ -764,12 +839,27 @@ function TileGrid({
       end: Math.min(end, rows),
     };
   });
+  // The part for a tile opens under the list, which could hide the one that was picked.
+  const last = useRef<{ at: number; height: number } | null>(null);
+  const covered = groups[0].fit ? HEADING_HEIGHT : 0;
+  useLayoutEffect(() => {
+    const list = box.current;
+    if (!list || !size) return;
+    const was = last.current;
+    last.current = { at: chosenAt, height: size.height };
+    if (!was || chosenAt < 0) return;
+    if (chosenAt === was.at && size.height >= was.height) return;
+    const least = chosenAt + ROW_HEIGHT - size.height;
+    list.scrollTop = Math.min(
+      chosenAt - covered,
+      Math.max(least, list.scrollTop),
+    );
+  }, [chosenAt, size, covered]);
   const line = "flex items-center gap-2 bg-card px-2 text-sm font-medium";
   return (
     <div
       ref={box}
-      // Taller in a tall window, with room left under it for the selected tile.
-      className="max-h-[max(24.5rem,calc(100vh-32rem))] overflow-y-auto rounded-md border border-border"
+      className={cn(LIST_BOX, "overflow-y-auto overscroll-contain")}
       onScroll={(e) => setScroll(e.currentTarget.scrollTop)}
     >
       {finding && (
@@ -837,9 +927,8 @@ function TrayTile({
         )}
       >
         <TilePicture folder={own ? folder : undefined} set={set} tile={tile} />
-        <span className="w-full truncate text-xs">{tile.name}</span>
-        <span className="text-[11px] text-muted-foreground">
-          {sizeText(tile)}
+        <span className="line-clamp-2 w-full shrink-0 break-words text-[11px] leading-tight">
+          {tile.name}
         </span>
       </button>
     </li>
@@ -883,95 +972,69 @@ function TilePicture({
   );
 }
 
-/** The name of a tile or tiles, with a sign when the light painted in them is wrong. */
-function TileHeading({ name, light }: { name: string; light: string | null }) {
+/** The box for the tile in hand or the ones selected: what they are, a sign when the light
+ *  painted in them is wrong, and `end`, the button that puts them down. */
+function TilePart({
+  name,
+  size,
+  light,
+  end,
+  children,
+}: {
+  name: string;
+  size?: string;
+  light: string | null;
+  end: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex items-center gap-2">
-      <p className="min-w-0 truncate text-sm font-medium">{name}</p>
-      {light && (
-        <BarTip tip={light}>
-          <TriangleAlert
-            size={15}
-            role="img"
-            aria-label={light}
-            className="shrink-0 text-amber-600 dark:text-amber-400"
-          />
-        </BarTip>
-      )}
+    <div className="space-y-1.5 rounded-md border border-border p-2">
+      <div className="flex items-center gap-2">
+        <p className="min-w-0 truncate text-sm font-medium">{name}</p>
+        {size && (
+          <span className="shrink-0 text-xs text-muted-foreground">{size}</span>
+        )}
+        {light && (
+          <BarTip tip={light}>
+            <TriangleAlert
+              size={15}
+              role="img"
+              aria-label={light}
+              className="shrink-0 text-amber-600 dark:text-amber-400"
+            />
+          </BarTip>
+        )}
+        <span className="-my-1 -mr-1 ml-auto shrink-0">{end}</span>
+      </div>
+      {children}
     </div>
   );
 }
 
-/** Buttons that turn and mirror tiles. `why` says why one of them is off. */
-function TurnButtons({
-  name,
-  disabled,
-  why = () => null,
-  onTurn,
-}: {
-  /** What they turn, for a screen reader. */
-  name: string;
-  disabled?: boolean;
-  why?: (way: TileWay) => string | null;
-  onTurn: (way: TileWay) => void;
-}) {
-  const { t } = useLingui();
-  const ways = [
-    {
-      way: ANTICLOCKWISE,
-      icon: RotateCcw,
-      label: t`Turn anticlockwise`,
-      key: "]",
-    },
-    { way: CLOCKWISE, icon: RotateCw, label: t`Turn clockwise`, key: "[" },
-    {
-      way: WEST_TO_EAST,
-      // Named after its line, which goes from north to south.
-      icon: FlipVertical2,
-      label: t`Mirror west to east`,
-    },
-    {
-      way: NORTH_TO_SOUTH,
-      icon: FlipHorizontal2,
-      label: t`Mirror north to south`,
-    },
-  ];
-  return (
-    <fieldset className="flex gap-2" aria-label={name}>
-      {ways.map(({ way, icon: Icon, label, key }) => {
-        const off = why(way);
-        return (
-          <BarTip key={label} tip={off ?? (key ? `${label} (${key})` : label)}>
-            <Button
-              size="icon"
-              variant="outline"
-              aria-label={label}
-              disabled={disabled || off !== null}
-              onClick={() => onTurn(way)}
-            >
-              <Icon />
-            </Button>
-          </BarTip>
-        );
-      })}
-    </fieldset>
-  );
-}
-
-/** How the tile that the pointer carries will lie. */
+/** The tile in hand, as it will lie. */
 function Chosen() {
   const { t } = useLingui();
-  const { chosen, way, turnChosen } = useTileTool();
+  const { chosen, choose, way, turnChosen } = useTileTool();
   if (!chosen) return null;
   const { tile } = chosen;
   const light = wrongLight(tile, way)
     ? t`The light painted in this tile now comes from the wrong side.`
     : null;
   return (
-    <div className="space-y-2">
-      <TileHeading name={tile.name} light={light} />
+    <TilePart
+      name={tile.name}
+      size={sizeText(sides(tile, way))}
+      light={light}
+      end={
+        <PutDownButton
+          label={t`Put down`}
+          keyName="Esc"
+          onClick={() => choose(null)}
+        />
+      }
+    >
       <TurnButtons name={t`Turn the next tile`} onTurn={turnChosen} />
-    </div>
+    </TilePart>
   );
 }
 
@@ -983,11 +1046,8 @@ function Selection() {
   if (selected.length === 0) return null;
   const one = selected.length === 1 ? selected[0] : undefined;
   const fault = one && tool.faultOf(one);
+  const size = one && tool.sizeOf(one);
   const count = selected.length;
-  const commit = (set: (n: number) => void) => (text: string) => {
-    const n = parseNumber(text);
-    if (n !== null) set(n);
-  };
   const light = !selected.some(tool.wrongLight)
     ? null
     : one
@@ -1002,90 +1062,85 @@ function Selection() {
     );
   };
   return (
-    <div className="space-y-3 border-t border-border pt-4">
-      <TileHeading
-        name={one ? tool.nameOf(one) : t`${count} tiles selected`}
-        light={light}
-      />
+    <TilePart
+      name={one ? tool.nameOf(one) : t`${count} tiles selected`}
+      size={size && !size.guessed ? sizeText(size) : undefined}
+      light={light}
+      end={
+        <PutDownButton
+          label={t`Clear selection`}
+          onClick={() => tool.select([])}
+        />
+      }
+    >
       {fault && <Problem>{fault}</Problem>}
-      {one && (
-        <div className="grid grid-cols-3 gap-3">
-          <CommitField
+      {one ? (
+        <div className="grid grid-cols-[1fr_1fr_1.7fr] gap-1">
+          <ToolField
             label={t`X`}
             value={String(one.x)}
             disabled={tool.locked}
-            onCommit={commit((x) => tool.move({ x }))}
+            onCommit={(x) => tool.move({ x })}
           />
-          <CommitField
+          <ToolField
             label={t`Z`}
             value={String(one.z)}
             disabled={tool.locked}
-            onCommit={commit((z) => tool.move({ z }))}
+            onCommit={(z) => tool.move({ z })}
           />
-          <CommitField
+          <ToolField
             label={t`Height`}
+            unit={t`elmos`}
             value={String(Math.round(one.height * 100) / 100)}
             disabled={tool.locked}
-            onCommit={commit(tool.setHeight)}
+            onCommit={tool.setHeight}
           />
         </div>
-      )}
-      {!one && (
-        <div className="grid grid-cols-3 gap-3">
-          <CommitField
+      ) : (
+        <div className="max-w-44">
+          <ToolField
             label={t`Raise by`}
+            unit={t`elmos`}
             value=""
             disabled={tool.locked}
-            onCommit={commit(tool.raise)}
+            onCommit={tool.raise}
           />
         </div>
       )}
-      <TurnButtons
-        name={t`Turn the selected tiles`}
-        disabled={tool.locked}
-        why={whyNoTurn}
-        onTurn={tool.turn}
-      />
-      <div className="flex flex-wrap gap-2">
-        {tool.canMatchHeight && (
-          <BarTip
-            tip={t`Raise or lower this tile to meet the tiles beside it.`}
-          >
-            <Button
-              size="sm"
-              variant="outline"
+      <div className="flex flex-wrap gap-1.5">
+        <TurnButtons
+          name={t`Turn the selected tiles`}
+          disabled={tool.locked}
+          why={whyNoTurn}
+          onTurn={tool.turn}
+        />
+        <div className="flex gap-0.5">
+          {tool.canMatchHeight && (
+            <ToolButton
+              icon={FoldVertical}
+              label={t`Match height`}
+              what={t`Raise or lower this tile to meet the tiles beside it.`}
               disabled={tool.locked}
               onClick={tool.matchHeight}
-            >
-              <FoldVertical /> <Trans>Match height</Trans>
-            </Button>
-          </BarTip>
-        )}
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={tool.locked}
-          onClick={() => tool.restack("front")}
-        >
-          <ArrowUpToLine /> <Trans>Bring to front</Trans>
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={tool.locked}
-          onClick={() => tool.restack("back")}
-        >
-          <ArrowDownToLine /> <Trans>Send to back</Trans>
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={tool.locked}
-          onClick={tool.remove}
-        >
-          <Trash2 /> <Trans>Delete</Trans>
-        </Button>
+            />
+          )}
+          <ToolButton
+            icon={ArrowUpToLine}
+            label={t`Bring to front`}
+            disabled={tool.locked}
+            onClick={() => tool.restack("front")}
+          />
+          <ToolButton
+            icon={ArrowDownToLine}
+            label={t`Send to back`}
+            disabled={tool.locked}
+            onClick={() => tool.restack("back")}
+          />
+        </div>
+        <span className="ml-auto">
+          <DeleteButton disabled={tool.locked} onClick={tool.remove} />
+        </span>
       </div>
-    </div>
+    </TilePart>
   );
 }
