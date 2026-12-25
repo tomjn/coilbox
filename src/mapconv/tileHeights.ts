@@ -24,10 +24,10 @@ import {
   type SquareOwners,
   STEP,
   sampleOwner,
-  squareOfSample,
   squareOwners,
   TILE_GRID,
   type TileArea,
+  touching,
 } from "./tileGround";
 
 /** A tile's heights: `columns` samples from west to east, row by row from the north. */
@@ -120,7 +120,8 @@ export class TileHeights {
     if (own.length === 0) return this.result;
     // A square is blended with the eight round it.
     const changed = this.blend > 0 ? this.withNear(own) : own;
-    for (const square of changed) this.lay(square);
+    for (const square of changed) this.layInside(square);
+    this.layLines(changed);
     this.edges.clear();
     this.amounts.clear();
     fillTrenches(owners, this.elmos, changed);
@@ -220,27 +221,113 @@ export class TileHeights {
         each(z * this.author.width + x, x, z);
   }
 
-  /** Puts what a square shows in the heights, before any trench is filled. */
-  private lay(square: number) {
-    this.samples(square, (at, x, z) => {
-      const owner = sampleOwner(this.owners, x, z);
-      const tile = this.tiles[owner];
-      if (!tile) {
-        this.elmos[at] = this.authorHeight(at);
-        return;
+  /** What a square answers at a sample on it, where its tile's own height is `own`. */
+  private answer(square: number, own: number, x: number, z: number): number {
+    const amounts = this.blend === 0 ? null : this.added(square);
+    if (!amounts) return own;
+    const west = (square % this.across) * STEP;
+    const north = Math.floor(square / this.across) * STEP;
+    const { sea } = this.tiles[this.owners.squares[square]];
+    return lifted(own, amountAt(amounts, x - west, z - north, 0), sea);
+  }
+
+  /** Puts what a square shows in the heights, but for its edges. */
+  private layInside(square: number) {
+    const west = (square % this.across) * STEP;
+    const north = Math.floor(square / this.across) * STEP;
+    const tile = this.tiles[this.owners.squares[square]];
+    for (let z = north + 1; z < north + STEP; z++)
+      for (let x = west + 1; x < west + STEP; x++) {
+        const at = z * this.author.width + x;
+        this.elmos[at] = tile
+          ? this.answer(
+              square,
+              heightAt(tile, x - tile.x / 8, z - tile.z / 8),
+              x,
+              z,
+            )
+          : this.authorHeight(at);
       }
-      const own = heightAt(tile, x - tile.x / 8, z - tile.z / 8);
-      this.elmos[at] = own;
-      if (this.blend === 0) return;
-      // One on a line can be of the tile across it.
-      const of = squareOfSample(this.owners, x, z, owner);
-      const amounts = this.added(of);
-      if (!amounts) return;
-      const west = (of % this.across) * STEP;
-      const north = Math.floor(of / this.across) * STEP;
-      const amount = amountAt(amounts, x - west, z - north, 0);
-      this.elmos[at] = lifted(own, amount, tile.sea);
-    });
+  }
+
+  /** Puts what is on the edges of these squares in the heights, before any trench is
+   *  filled. */
+  private layLines(squares: readonly number[]) {
+    const { across, down } = this;
+    const all = new Set(squares);
+    for (const square of squares) {
+      const column = square % across;
+      const west = column * STEP;
+      const north = Math.floor(square / across) * STEP;
+      for (let n = 0; n < STEP; n++) {
+        this.layLine(west + n, north);
+        this.layLine(west, north + n);
+      }
+      // The square across the line does it, where it is one of them.
+      if (column === across - 1 || !all.has(square + 1))
+        for (let n = 0; n <= STEP; n++) this.layLine(west + STEP, north + n);
+      if (square >= across * (down - 1) || !all.has(square + across))
+        for (let n = 0; n <= STEP; n++) this.layLine(west + n, north + STEP);
+    }
+  }
+
+  /**
+   * A sample on a line of the grid. Blended, it is the mean of what the squares of tiles
+   * that it is on answer, or the order of the list would show where two of them cannot be
+   * brought to one height, as at the water (#6644). A tile has as many shares as it has
+   * squares there.
+   */
+  private layLine(x: number, z: number) {
+    const { across, squares } = this.owners;
+    const at = z * this.author.width + x;
+    const on = this.tileSquares(x, z);
+    if (on.length === 0) {
+      this.elmos[at] = this.authorHeight(at);
+      return;
+    }
+    const tileOf = (square: number) => this.tiles[squares[square]];
+    const height = (square: number, x: number, z: number) => {
+      const tile = tileOf(square);
+      return heightAt(tile, x - tile.x / 8, z - tile.z / 8);
+    };
+    if (this.blend === 0) {
+      const last = on.reduce((a, b) => (squares[b] > squares[a] ? b : a));
+      this.elmos[at] = height(last, x, z);
+      return;
+    }
+    // A trench between two tiles counts as filled, as it does for the amounts.
+    let floor = Number.NEGATIVE_INFINITY;
+    if (on.some((square) => squares[square] !== squares[on[0]]))
+      floor = Math.min(
+        ...on.map((square) => {
+          const west = (square % across) * STEP;
+          const north = Math.floor(square / across) * STEP;
+          const inside = (at: number, from: number) =>
+            Math.min(from + STEP - 1, Math.max(from + 1, at));
+          return height(square, inside(x, west), inside(z, north));
+        }),
+      );
+    let sum = 0;
+    for (const square of on) {
+      const own = height(square, x, z);
+      const from = own < 0 ? Math.max(own, floor) : own;
+      sum += this.answer(square, from, x, z);
+    }
+    this.elmos[at] = sum / on.length;
+  }
+
+  /** The squares that a sample is on and that show a tile. */
+  private tileSquares(x: number, z: number): number[] {
+    const { across, down, squares } = this.owners;
+    const [west, east] = touching(x, across);
+    const [north, south] = touching(z, down);
+    const on: number[] = [];
+    for (let row = north; row <= south; row++)
+      for (let column = west; column <= east; column++) {
+        const square = row * across + column;
+        if (squares[square] !== NO_TILE) on.push(square);
+      }
+    return on;
   }
 
   /** Finds the lowest and highest sample of the squares in `changed` and round them,

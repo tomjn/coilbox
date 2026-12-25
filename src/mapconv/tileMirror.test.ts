@@ -54,7 +54,10 @@ const wood = info("wood", 256, 128, [
   { ...tree(128, 64), name: "pine" },
   { ...tree(0, 64), name: "bush" },
 ]);
-const all = [long, small, wood];
+/** Land in the west and sea in the east. */
+const shore = info("shore", 128, 128);
+const coast = info("coast", 128, 256);
+const all = [long, small, wood, shore, coast];
 
 const world = (symmetry: Symmetry): TileWorld => ({
   ...{ width: MAP, height: MAP, symmetry },
@@ -109,13 +112,20 @@ describe("the ways of a symmetry", () => {
 });
 
 /** Ground that is alike no two ways round. */
-const relief = ({ sizeX, sizeZ }: TileInfo): TileRelief => {
+const relief = ({ id, sizeX, sizeZ }: TileInfo): TileRelief => {
   const columns = sizeX / 8 + 1;
   const words = new Uint16Array(columns * (sizeZ / 8 + 1));
   words.forEach((_, at) => {
     words[at] = (at * 7919 + 13) % 65536;
   });
-  return { words, columns, lowest: 0, highest: 40 };
+  if (id !== "shore" && id !== "coast")
+    return { words, columns, lowest: 0, highest: 40 };
+  words.forEach((word, at) => {
+    const [x, z] = [at % columns, Math.floor(at / columns)];
+    // The shore slants, so that no edge of it is the same from both ends.
+    words[at] = word / 8 + (x + z / 3 < 9 ? 50000 : 0);
+  });
+  return { words, columns, lowest: -50, highest: 40 };
 };
 const reliefs = new Map(all.map((tile) => [tile.id, relief(tile)]));
 
@@ -123,7 +133,7 @@ const reliefs = new Map(all.map((tile) => [tile.id, relief(tile)]));
 function samples(doc: MapDoc, on: TileWorld, blend: BlendWidth) {
   const side = MAP / 8 + 1;
   const words = new Uint16Array(side * side);
-  const ground = heightsOf({ words, width: side, height: side }, 0, 100);
+  const ground = heightsOf({ words, width: side, height: side }, -60, 100);
   const laid = (doc.tiles ?? []).map((tile) => ({
     ...{ x: tile.x, z: tile.z, height: tile.height },
     ...on.sizeOf(tile),
@@ -147,7 +157,7 @@ function apart(doc: MapDoc, kind: Symmetry, blend: BlendWidth) {
       });
       if (!same) found.push({ x, z });
     }
-  expect(ground).toBeGreaterThan(1000);
+  expect(ground).toBeGreaterThan(500);
   return found;
 }
 
@@ -167,8 +177,8 @@ function layout(kind: Symmetry): MapDoc {
     : place(doc, small, 384, z + 128, on);
 }
 
-/** Whether a place is where a tile and its own copy meet, on one side as on the other only
- *  if their edges are alike. */
+/** Whether a place is where a tile and its own copy meet. Not blended, the later one has
+ *  it, and that is not the same one on each side. */
 const ownJoin = (kind: Symmetry, { x, z }: { x: number; z: number }) =>
   (kind === "centre" && x === 512 && z >= 384 && z <= 640) ||
   (kind === "quarterTurn" &&
@@ -179,14 +189,39 @@ describe("both sides of a map", () => {
   it.each(KINDS)("have equal heights once blended, %s", (kind) => {
     const doc = layout(kind);
     expect(doc.tiles).toHaveLength(5 * (folds(kind).length + 1));
-    const off = apart(doc, kind, 32);
-    // A join is not blended where it ends at the author's ground, so the later tile has
-    // the last of it.
-    const end = (at: number) => at < 384 + 32 || at > 640 - 32;
-    for (const at of off) {
-      expect(ownJoin(kind, at)).toBe(true);
-      expect(end(at.x) || end(at.z)).toBe(true);
-    }
+    expect(apart(doc, kind, 32)).toEqual([]);
+  });
+
+  it.each([UNTURNED, CLOCKWISE, WEST_TO_EAST])(
+    "have them where the land of a tile meets the sea of its copy, %o",
+    (way) => {
+      for (const kind of ["centre", "quarterTurn"] as const) {
+        const tile = kind === "centre" ? coast : shore;
+        const doc = place(emptyMapDoc(), tile, 384, 384, world(kind), way);
+        const ring = folds(kind).length + 1;
+        expect(doc.tiles).toHaveLength(ring);
+        for (const blend of [16, 64] as const)
+          expect(apart(doc, kind, blend)).toEqual([]);
+      }
+    },
+  );
+
+  it("have them where copies touch at a corner alone", () => {
+    const on = world("diagonal");
+    const doc = place(emptyMapDoc(), shore, 384, 512, on);
+    const more = place(doc, small, 256, 512, on);
+    expect(more.tiles).toHaveLength(4);
+    expect(apart(more, "diagonal", 32)).toEqual([]);
+  });
+
+  it("have them where a tile was put on the copy of another", () => {
+    const on = world("eastWest");
+    const first = place(emptyMapDoc(), coast, 128, 256, on);
+    const beside = place(first, shore, 256, 256, on);
+    // Its copy is there already, before the tiles beside it.
+    const doc = place(beside, coast, 768, 256, on, WEST_TO_EAST);
+    expect(doc.tiles).toHaveLength(5);
+    expect(apart(doc, "eastWest", 32)).toEqual([]);
   });
 
   it.each(KINDS)(

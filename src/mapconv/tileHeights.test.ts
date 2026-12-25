@@ -161,6 +161,23 @@ describe("the heights of blended tiles", () => {
     expect(blended).toBeGreaterThan(50);
   });
 
+  it.each([-50, -6, 0])("have no notch at a trench at %i", (depth) => {
+    const deck = level(0, 0, 128, 128, 0);
+    const words = deck.relief.words.map((_, at) =>
+      [0, 16].includes(at % 17) || at < 17 || at >= 272 ? 0 : 65535,
+    );
+    deck.relief = { words, columns: 17, lowest: depth, highest: 5 };
+    const high = level(128, 0, 128, 1024, 25);
+    for (const tiles of [
+      [deck, high],
+      [high, deck],
+    ]) {
+      const out = fresh(author(-100, 100), tiles, 32);
+      // It counts as ground of 5, so the two meet in the middle.
+      expect(elmos(out, 16, 8)).toBeCloseTo(depth < 0 ? 15 : 12.5, 1);
+    }
+  });
+
   it("do not carry a tile over its own sea, which is not the map's", () => {
     // Lowered by 20, so its shore is at -20.
     const low = { ...level(0, 0, 128, 1024, -22), sea: -20 };
