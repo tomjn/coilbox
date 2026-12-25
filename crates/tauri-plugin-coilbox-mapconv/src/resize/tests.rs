@@ -838,15 +838,19 @@ fn what_cannot_be_moved_is_named() {
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, text).unwrap();
     }
-    let found = left(&out).unwrap();
+    let found = left(&out, &root).unwrap();
     assert_eq!(
         found.places,
         [metal_layout::LAYOUT_FILE, "mapconfig/featureplacer/set.lua"]
     );
     assert_eq!(found.scripts, ["LuaGaia/Gadgets/lava.lua"]);
     assert_eq!(found.pictures, ["shine.dds (resources.specularTex)"]);
-    assert!(found.detail);
-    assert_eq!(left(&temp_dir("resize-none")).unwrap(), Left::default());
+    assert!(found.detail && !found.painted_light);
+    let none = temp_dir("resize-none");
+    assert_eq!(left(&none, &none).unwrap(), Left::default());
+    // An import is known by its own folder, wherever its map is written.
+    fs::create_dir(root.join(ta_marks::FOLDER)).unwrap();
+    assert!(left(&none, &root).unwrap().painted_light);
 }
 
 #[test]

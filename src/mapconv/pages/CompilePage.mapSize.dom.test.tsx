@@ -33,6 +33,7 @@ const m = vi.hoisted(() => ({
   clean: vi.fn(),
   cancel: vi.fn(),
   left: {} as Record<string, unknown>,
+  leftOf: null as { folder: string } | null,
   drafts: [] as Record<string, unknown>[],
   inFile: null as unknown,
   form: null as unknown,
@@ -88,7 +89,10 @@ vi.mock("../bindings", () => ({
   mcCompile: async () => ({ smfPath: "/x/m.smf", outSuffix: "m" }),
   mcResizeImages: m.resize,
   mcGroundSides: m.sides,
-  mcResizeLeft: async () => m.left,
+  mcResizeLeft: async (of: { folder: string }) => {
+    m.leftOf = of;
+    return m.left;
+  },
   mcCleanGround: m.clean,
   mcCancel: m.cancel,
 }));
@@ -829,6 +833,22 @@ describe("Map size", () => {
         expect(draft().mapinfo.startRows).toEqual([{ x: "10", z: "20" }]),
       );
       expect(draft().maintexture).toBe("/m/texture.png");
+    });
+
+    it("stays in the project when the map goes to another's folder", async () => {
+      await open();
+      fireEvent.click(
+        screen.getByRole("button", { name: "Compile into another project" }),
+      );
+      await waitFor(() =>
+        expect(m.leftOf).toEqual({ outDir: "/x", folder: "/m" }),
+      );
+      await choose("New ground", "Copy of the map");
+      await waitFor(() => expect(apply().disabled).toBe(false));
+      fireEvent.click(apply());
+      await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
+      expect(m.resize.mock.lastCall?.[0].map.folder).toBe("/m");
+      expect(m.clean.mock.lastCall?.[0].folder).toBe("/m");
     });
 
     it("stops at an odd gap, and says when the map stops being symmetric", async () => {

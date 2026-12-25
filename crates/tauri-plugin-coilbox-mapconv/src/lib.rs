@@ -3041,8 +3041,8 @@ async fn mc_ground_sides(map: resize::Map) -> CliResult {
 /// `mc_resize_left` names what a new size of the map leaves where it is, as
 /// `resize::Left`.
 #[tauri::command]
-async fn mc_resize_left(out_dir: PathBuf) -> CliResult {
-    blocking_json(move || resize::left(&out_dir)).await
+async fn mc_resize_left(out_dir: PathBuf, folder: PathBuf) -> CliResult {
+    blocking_json(move || resize::left(&out_dir, &folder)).await
 }
 
 /// `mc_clean_ground` deletes the pictures in the project's `.ground/` that neither

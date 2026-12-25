@@ -2705,6 +2705,7 @@ export default function CompilePage() {
     others: wholeMapFiles(advanced, groundDetail),
     symmetry,
     outDir,
+    folder: docFolder,
     revision: filesVersion,
     open: openSections.size === true,
   });

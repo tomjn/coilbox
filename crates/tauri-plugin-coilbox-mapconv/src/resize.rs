@@ -1015,16 +1015,14 @@ pub struct Left {
 /// The folders whose Lua runs in a match or gives places to what does.
 const SCRIPT_FOLDERS: [&str; 4] = ["LuaGaia", "LuaRules", "LuaUI", "mapconfig"];
 
-/// Finds [`Left`] for the map that compiles into `out_dir`.
-pub fn left(out_dir: &Path) -> Result<Left, String> {
+/// Finds [`Left`] for the map of the project in `folder` that compiles into `out_dir`.
+pub fn left(out_dir: &Path, folder: &Path) -> Result<Left, String> {
     let root = archive_root(out_dir);
     let is_authors = |path: &Path| {
         Ok::<_, String>(placer::read_text(path)?.is_some_and(|text| !placer::is_ours(&text)))
     };
     let mut out = Left {
-        painted_light: [out_dir, root]
-            .iter()
-            .any(|folder| folder.join(ta_marks::FOLDER).is_dir()),
+        painted_light: folder.join(ta_marks::FOLDER).is_dir(),
         ..Left::default()
     };
     let mut known = HashSet::new();

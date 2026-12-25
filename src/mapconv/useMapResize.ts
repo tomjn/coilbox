@@ -102,6 +102,7 @@ export function useMapResize({
   others,
   symmetry,
   outDir,
+  folder,
   revision,
   open,
 }: {
@@ -113,6 +114,8 @@ export function useMapResize({
   /** The symmetry that the map has, `none` where its shape rules the chosen one out. */
   symmetry: Symmetry;
   outDir: string;
+  /** The project's folder, which can be another one. */
+  folder: string;
   /** Moves when the map's folder has other files in it. */
   revision: number;
   /** Whether the panel is open. Nothing is read before. */
@@ -182,7 +185,7 @@ export function useMapResize({
     setLeft(null);
     if (!open || !outDir) return;
     let live = true;
-    mcResizeLeft({ outDir })
+    mcResizeLeft({ outDir, folder })
       .then((r) => {
         if (live) setLeft(r);
       })
@@ -190,7 +193,7 @@ export function useMapResize({
     return () => {
       live = false;
     };
-  }, [open, outDir, revision]);
+  }, [open, outDir, folder, revision]);
 
   const suggestedSame =
     found && growing.length > 0

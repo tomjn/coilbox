@@ -1733,10 +1733,10 @@ export interface ResizeLeft {
   paintedLight: boolean;
 }
 
-export const mcResizeLeft = defineCommand<{ outDir: string }, ResizeLeft>(
-  "coilbox-mapconv",
-  "mc_resize_left",
-);
+export const mcResizeLeft = defineCommand<
+  { outDir: string; folder: string },
+  ResizeLeft
+>("coilbox-mapconv", "mc_resize_left");
 
 /**
  * Delete the pictures of `mcResizeImages` in the project's `.ground/` that neither
