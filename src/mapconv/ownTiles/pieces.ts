@@ -18,14 +18,17 @@ const several = (
   kind: Kind,
   size = 512,
   patches: readonly number[] = [8, 5],
-): Piece[] =>
-  Array.from({ length: count }, (_, i) => ({
-    id: count > 1 ? `${id}-${i + 1}` : id,
-    name: count > 1 ? `${name} ${i + 1}` : name,
+): Piece[] => {
+  // A piece with no others of its kind has no number.
+  const one = count === 1;
+  return Array.from({ length: count }, (_, i) => ({
+    id: one ? id : `${id}-${i + 1}`,
+    name: one ? name : `${name} ${i + 1}`,
     kind,
     size,
     patches,
   }));
+};
 
 export const PIECES: readonly Piece[] = [
   ...several(6, "level", "Level ground", "level").map((piece, i) => ({
