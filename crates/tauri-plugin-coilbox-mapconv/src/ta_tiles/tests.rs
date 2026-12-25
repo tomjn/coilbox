@@ -457,7 +457,7 @@ fn packs_with_names_that_look_alike_have_sets_of_their_own() {
 fn what_a_stopped_run_left_goes_when_the_sets_are_listed() {
     let sets = temp_dir();
     let left = sets.join(MAKING_FOLDER).join("ta-moon/a.png");
-    let list = || tile_set::list(&[("installed", &sets)]);
+    let list = || tile_set::list(&sets, &[]);
     // Another test can be making sets, which has the lock for a moment.
     for _ in 0..500 {
         put(&sets, ".making/ta-moon/a.png", "x");

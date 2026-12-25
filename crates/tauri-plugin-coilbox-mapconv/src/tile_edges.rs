@@ -44,11 +44,7 @@ fn rounded(value: f64, digits: i32) -> f64 {
 /// Fails where one of the tile's pictures is damaged, or the cache cannot be written.
 #[expect(clippy::disallowed_methods, reason = "this folder is the app's own")]
 pub fn edges(set: &OwnSet, tile: &Tile, cache: &Path) -> Result<Edges, Fault> {
-    let key = |part: Part| {
-        let path = set.folder.join(tile.path(part));
-        crate::thumb_cache_key(&path.to_string_lossy(), 0)
-            .ok_or_else(|| format!("{} could not be read.", tile.path(part)))
-    };
+    let key = |part: Part| set.cache_key(tile.path(part), 0);
     // The range of the heights is in the set and not in the files.
     let range = format!("{:x}-{:x}", tile.lowest.to_bits(), tile.highest.to_bits());
     let name = format!(

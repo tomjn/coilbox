@@ -955,6 +955,9 @@ export interface TileInfo {
   sea?: string;
   /** Sun and shadow are painted into the picture. */
   paintedLight?: boolean;
+  /** Tiles of a set with the same word here, the same size and the same base stand for
+   *  each other in a Fill. */
+  group?: string;
   /** With places from the tile's north west corner. */
   features: MapFeature[];
   /** Where the tile came from. */
@@ -972,10 +975,12 @@ export interface TileSet {
   settings?: unknown;
 }
 
-/** A tile set installed for every project, or why it cannot be read. */
-export type InstalledSet =
-  | { id: string; set: TileSet; error?: undefined }
-  | { id: string; set?: undefined; error: string };
+/** A tile set installed for every project, or why it cannot be read. One that is
+ *  `bundled` came with coilbox and cannot be removed. */
+export type InstalledSet = { id: string; bundled?: true } & (
+  | { set: TileSet; error?: undefined }
+  | { set?: undefined; error: string }
+);
 
 export const mcListTileSets = defineCommand<
   undefined,

@@ -202,7 +202,7 @@ describe("the order of tiles", () => {
       place(emptyMapDoc(), vent, 0, 0),
       {
         set: "demo",
-        tile: flat,
+        tiles: [flat],
       },
       world,
     );
@@ -211,16 +211,29 @@ describe("the order of tiles", () => {
     expect(new Set(order(once)).size).toBe(17);
     // One of them moved is the author's, and stays.
     const moved = moveTiles(once, ids("t2"), { x: 128, z: 0 }, world);
-    const again = fillMap(moved, { set: "demo", tile: wood }, world);
+    const again = fillMap(moved, { set: "demo", tiles: [wood] }, world);
     expect(again.tiles).toHaveLength(8 + 2);
     expect(again.tiles?.slice(8).map((tile) => tile.id)).toEqual(["t2", "t1"]);
     // So does one that was put in front of the others, or behind them.
     for (const to of ["front", "back"] as const) {
       const lifted = restackTiles(once, ids("t5"), to, world);
-      const next = fillMap(lifted, { set: "demo", tile: wood }, world);
+      const next = fillMap(lifted, { set: "demo", tiles: [wood] }, world);
       expect(order(next)?.slice(8).sort()).toEqual(["t1", "t5"]);
     }
   });
+});
+
+it("fills to the edges of the map with a tile that does not divide it", () => {
+  const long = info("long", [384, 128]);
+  const filled = fillMap(emptyMapDoc(), { set: "demo", tiles: [long] }, world);
+  const covered = new Set<string>();
+  for (const tile of filled.tiles ?? [])
+    for (let x = tile.x; x < tile.x + 384; x += 128)
+      covered.add(`${x} ${tile.z}`);
+  for (let x = 0; x < world.width; x += 128)
+    for (let z = 0; z < world.height; z += 128)
+      expect(covered.has(`${x} ${z}`)).toBe(true);
+  expect(fillMap(filled, { set: "demo", tiles: [] }, world)).toBe(filled);
 });
 
 describe("the features that come with a tile", () => {
@@ -523,7 +536,11 @@ describe("turning tiles", () => {
   });
 
   it("makes ground that Fill put down the author's, and leaves the rest", () => {
-    const filled = fillMap(emptyMapDoc(), { set: "demo", tile: flat }, world);
+    const filled = fillMap(
+      emptyMapDoc(),
+      { set: "demo", tiles: [flat] },
+      world,
+    );
     const turned = turnTiles(filled, ids("t2"), CLOCKWISE, world);
     expect(turned.tiles?.filter((tile) => !tile.fill)).toEqual([
       expect.objectContaining({ id: "t2", turn: 1 }),
@@ -534,7 +551,7 @@ describe("turning tiles", () => {
   it("fills the map with a tile that lies as it was chosen", () => {
     const filled = fillMap(
       emptyMapDoc(),
-      { set: "demo", tile: wood, way: CLOCKWISE },
+      { set: "demo", tiles: [{ ...wood, paintedLight: true }], way: CLOCKWISE },
       world,
     );
     expect(filled.tiles).toHaveLength(8);

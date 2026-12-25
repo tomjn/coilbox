@@ -26,8 +26,8 @@
 ; freshly-extracted ones move in cleanly.
 ;
 ; The read-only data resources (the branding catalog seed, the mission runtime, the
-; blueprint widget, the Lua licence notice and the lego parts pack) go one level
-; further down, into `.coilbox\resources`. That
+; blueprint widget, the Lua licence notice, the lego parts pack and the terrain
+; tiles) go one level further down, into `.coilbox\resources`. That
 ; folder belongs to the installer, so tucking them away cannot collide with the
 ; paths a distribution fills in itself — `.coilbox\legoparts` is the documented
 ; place to drop a replacement parts pack, and an update must not delete it.
@@ -55,6 +55,9 @@
 
   RMDir /r "$INSTDIR\.coilbox\resources\legoparts"
   Rename "$INSTDIR\legoparts" "$INSTDIR\.coilbox\resources\legoparts"
+
+  RMDir /r "$INSTDIR\.coilbox\resources\tilesets"
+  Rename "$INSTDIR\tilesets" "$INSTDIR\.coilbox\resources\tilesets"
 
   RMDir /r "$INSTDIR\.coilbox\resources\blueprint-widget"
   Rename "$INSTDIR\blueprint-widget" "$INSTDIR\.coilbox\resources\blueprint-widget"
