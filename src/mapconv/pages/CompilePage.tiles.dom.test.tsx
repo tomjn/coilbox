@@ -39,6 +39,7 @@ const m = vi.hoisted(() => ({
   copy: vi.fn(),
   make: vi.fn(),
   remove: vi.fn(),
+  mirror: vi.fn(),
   viewFails: new Set<string>(),
   editing: null as null | TileEditing,
   view: {} as { minHeight: number; maxHeight: number },
@@ -66,6 +67,13 @@ vi.mock("../bindings", () => ({
   mcCopyTile: m.copy,
   mcMakeTaTileSets: m.make,
   mcRemoveTileSet: m.remove,
+  mcMirrorPreview: async () => ({
+    picture: "mirror.png",
+    width: 1,
+    height: 1,
+    heights: "mirror.bin",
+  }),
+  mcMirrorImages: m.mirror,
   mcWriteTileHeights: async () => ({
     path: "/m/coilbox-tiles-view.png",
     minHeight: 0,
@@ -296,6 +304,8 @@ afterEach(() => {
   m.copy.mockReset();
   m.make.mockReset();
   m.remove.mockReset();
+  m.mirror.mockReset();
+  vi.unstubAllGlobals();
 });
 
 describe("the empty tray", () => {
@@ -601,6 +611,45 @@ describe("a map with tiles", () => {
       ).disabled,
     ).toBe(true);
     expect(await panel().findByText("Tiles are not mirrored.")).toBeTruthy();
+  });
+
+  it("keeps no mirrored copies once a tile is placed, before Keep or while it runs", async () => {
+    vi.stubGlobal("fetch", async () => new Response(new Uint16Array([1])));
+    m.doc = {
+      symmetry: "eastWest",
+      features: [{ name: "tree", x: 10, z: 10, rot: 0 }],
+    };
+    m.installed = [DEMO];
+    m.copy.mockResolvedValue({ set: "demo", tile: flat, markPictures: {} });
+    let finish = (_: { files: string[] }) => {};
+    m.mirror.mockReturnValue(
+      new Promise((done) => {
+        finish = done;
+      }),
+    );
+    await setup();
+    fireEvent.click(button(/^Symmetry/));
+    const start = await screen.findByRole<HTMLButtonElement>("button", {
+      name: "Make symmetric",
+    });
+    await waitFor(() => expect(start.disabled).toBe(false));
+    fireEvent.click(start);
+    fireEvent.click(await screen.findByRole("button", { name: "Keep" }));
+    await waitFor(() => expect(m.mirror).toHaveBeenCalled());
+
+    await pick("flat");
+    await placeAt(300, 300);
+    await waitFor(() => expect(m.editing?.tiles).toHaveLength(1));
+    await act(async () =>
+      finish({ files: ["/m/texture-sym.png", "/m/heightmap-sym.png"] }),
+    );
+    expect(
+      await screen.findByText(/^Terrain tiles cannot be mirrored yet/),
+    ).toBeTruthy();
+    expect(button("Keep").disabled).toBe(true);
+    await waitFor(() => expect(savedTiles()).toHaveLength(1));
+    expect(saved()?.features).toHaveLength(1);
+    expect(m.mirror).toHaveBeenCalledTimes(1);
   });
 
   it("moves its tiles with the sea level, as one step", async () => {
