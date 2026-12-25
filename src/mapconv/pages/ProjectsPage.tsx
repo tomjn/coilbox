@@ -157,6 +157,7 @@ export default function ProjectsPage() {
       name: p.name,
       kind: "compile",
       previewPath: p.texture,
+      compiledPicture: undefined,
       compileOpts,
       outDir,
     });
@@ -345,7 +346,11 @@ function joinPath(dir: string, name: string): string {
  *  compile writes the same file again, and the command keeps the small copy. */
 function ProjectThumb({ paths, name }: { paths: string[]; name: string }) {
   const { t } = useLingui();
-  const [thumb, setThumb] = useState<string | null>(null);
+  const [thumb, setThumb] = useState<{
+    src: string;
+    width: number;
+    height: number;
+  } | null>(null);
   const [failed, setFailed] = useState(false);
 
   const asked = JSON.stringify(paths);
@@ -356,10 +361,10 @@ function ProjectThumb({ paths, name }: { paths: string[]; name: string }) {
     mcCardPicture({ paths: JSON.parse(asked) })
       .then((picture) => {
         if (!active) return;
-        const { thumbFile } = picture;
+        const { thumbFile, width, height } = picture;
         const src = thumbFile ? mapconvThumbUrl(thumbFile) : picture.thumb;
-        setThumb(src);
-        setFailed(src === null);
+        setThumb(src ? { src, width, height } : null);
+        setFailed(!src);
       })
       .catch(() => {
         if (active) setFailed(true);
@@ -370,12 +375,24 @@ function ProjectThumb({ paths, name }: { paths: string[]; name: string }) {
   }, [asked]);
 
   if (thumb) {
+    // Stretched to the map's shape first, because a minimap is square whatever its map is,
+    // and that fills the card.
+    const { src, width, height } = thumb;
     return (
-      <img
-        src={thumb}
-        alt={t`${name} preview`}
-        className="h-32 w-full border-b border-border object-cover"
-      />
+      <svg
+        role="img"
+        aria-label={t`${name} preview`}
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="xMidYMid slice"
+        className="h-32 w-full border-b border-border"
+      >
+        <image
+          href={src}
+          width={width}
+          height={height}
+          preserveAspectRatio="none"
+        />
+      </svg>
     );
   }
   return (

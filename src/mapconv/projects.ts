@@ -139,10 +139,14 @@ export function useMapProjects() {
           ...existing,
           name: input.name,
           kind: input.kind,
-          // Don't clobber a remembered value when the caller omits it.
+          // Don't clobber a remembered value when the caller omits it. New project gives
+          // no compiled picture on purpose, for a folder that had another project.
           compileOpts: input.compileOpts ?? existing.compileOpts,
           previewPath: input.previewPath ?? existing.previewPath,
-          compiledPicture: input.compiledPicture ?? existing.compiledPicture,
+          compiledPicture:
+            "compiledPicture" in input
+              ? input.compiledPicture
+              : existing.compiledPicture,
           outDir: input.outDir ?? existing.outDir,
           lastUsedAt: now,
         }

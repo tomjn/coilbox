@@ -98,14 +98,20 @@ describe("the cards", () => {
       async ({ paths: [path] }: { paths: string[] }) => {
         if (path.startsWith("/Broken")) throw new Error("no");
         return path.startsWith("/Isle")
-          ? { thumbFile: "isle.png", thumb: null }
-          : { thumbFile: null, thumb: null };
+          ? { thumbFile: "isle.png", thumb: null, width: 16, height: 8 }
+          : { thumbFile: null, thumb: null, width: 0, height: 0 };
       },
     );
     show();
-    const picture = await screen.findByAltText("Isle preview");
-    expect(picture.getAttribute("src")).toContain("isle.png");
-    expect(screen.queryByAltText("Bare preview")).toBeNull();
+    const picture = await screen.findByLabelText("Isle preview");
+    const image = picture.querySelector("image");
+    expect(image?.getAttribute("href")).toContain("isle.png");
+    // Drawn in the shape of its map, which the card then crops.
+    expect(picture.getAttribute("viewBox")).toBe("0 0 16 8");
+    expect(image?.getAttribute("width")).toBe("16");
+    expect(image?.getAttribute("height")).toBe("8");
+    expect(image?.getAttribute("preserveAspectRatio")).toBe("none");
+    expect(screen.queryByLabelText("Bare preview")).toBeNull();
     await waitFor(() =>
       expect(document.querySelector(".animate-spin")).toBeNull(),
     );
@@ -116,12 +122,12 @@ describe("the cards", () => {
     extra.listed = [listed("Isle")];
     extra.cardPicture.mockResolvedValue({ thumbFile: "1.png", thumb: null });
     show();
-    await screen.findByAltText("Isle preview");
+    await screen.findByLabelText("Isle preview");
     cleanup();
     extra.cardPicture.mockResolvedValue({ thumbFile: "2.png", thumb: null });
     show();
-    const picture = await screen.findByAltText("Isle preview");
-    expect(picture.getAttribute("src")).toContain("2.png");
+    const picture = await screen.findByLabelText("Isle preview");
+    expect(picture.innerHTML).toContain("2.png");
   });
 });
 

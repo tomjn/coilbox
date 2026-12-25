@@ -868,7 +868,29 @@ fn card_picture(paths: &[String], cache_dir: Option<&Path>) -> Option<ThumbResul
                 .ok_or_else(|| format!("{path} is too large to read for a card"))
         })
         .ok()
+        .map(|picture| match minimap_shape(Path::new(path)) {
+            Some((width, height)) => ThumbResult {
+                width,
+                height,
+                ..picture
+            },
+            None => picture,
+        })
     })
+}
+
+/// The size in squares of the map that `picture` is a minimap of: a lobby picture
+/// beside its `.smf`, or the `minimap.png` of a decompiled map. A minimap is square
+/// whatever the shape of its map.
+fn minimap_shape(picture: &Path) -> Option<(u32, u32)> {
+    let smf = if picture.file_name()? == "minimap.png" {
+        find_smf_near(&[picture.parent()?.to_path_buf()])?
+    } else {
+        picture.with_extension("smf")
+    };
+    let info = smf::read_smf_info(&smf).ok()?;
+    let side = |squares: i32| u32::try_from(squares).ok().filter(|&side| side > 0);
+    Some((side(info.mapx)?, side(info.mapy)?))
 }
 
 /// A card's picture from the copy of `path` that the 3D preview left in the cache.
@@ -1210,7 +1232,8 @@ async fn mc_image_info<R: Runtime>(app: AppHandle<R>, path: String, max: Option<
 }
 
 /// `mc_card_picture` answers the picture of a project's card, from the first of
-/// `paths` that has one, as `mc_image_info` does. Both fields are null where none has.
+/// `paths` that has one, as `mc_image_info` does. Both `thumbFile` and `thumb` are null
+/// where none has. `width` and `height` are the shape to draw it in.
 #[tauri::command]
 async fn mc_card_picture<R: Runtime>(app: AppHandle<R>, paths: Vec<String>) -> CliResult {
     let cache_dir = thumb_cache_dir(&app);
@@ -1219,8 +1242,14 @@ async fn mc_card_picture<R: Runtime>(app: AppHandle<R>, paths: Vec<String>) -> C
             .await;
     match result {
         Ok(picture) => {
+            let (width, height) = picture.as_ref().map_or((0, 0), |t| (t.width, t.height));
             let (file, inline) = picture.map_or((None, None), |t| (t.file, t.data_url));
-            CliResult::ok(json!({ "thumbFile": file, "thumb": inline }))
+            CliResult::ok(json!({
+                "thumbFile": file,
+                "thumb": inline,
+                "width": width,
+                "height": height,
+            }))
         }
         Err(e) => CliResult::err(format!("image task failed: {e}")),
     }
@@ -3870,6 +3899,26 @@ mod tests {
         assert!(card_picture(std::slice::from_ref(&gone), Some(&cache)).is_none());
         let shown = card_picture(&[gone, source(&dir)], Some(&cache)).unwrap();
         assert_eq!((shown.width, shown.height), (64, 32));
+    }
+
+    #[test]
+    fn a_card_draws_a_square_minimap_in_the_shape_of_its_map() {
+        let dir = temp_dir("card-shape");
+        let shape = |file: &str| {
+            let path = dir.join(file);
+            image::RgbImage::new(16, 16).save(&path).unwrap();
+            let paths = [path.to_string_lossy().into_owned()];
+            let shown = card_picture(&paths, Some(&dir.join("cache"))).unwrap();
+            (shown.width, shown.height)
+        };
+        assert_eq!(shape("grass.jpg"), (16, 16), "there is no map beside it");
+        // A map of 8 by 4 squares.
+        grass_smf(&dir, 8, None);
+        assert_eq!(shape("grass.jpg"), (8, 4));
+        assert_eq!(shape("minimap.png"), (8, 4));
+        assert_eq!(shape("texture.png"), (16, 16));
+        grass_smf(&dir, 0, None);
+        assert_eq!(shape("grass.jpg"), (16, 16));
     }
 
     #[test]

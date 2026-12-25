@@ -230,10 +230,15 @@ export const mcImageInfo = defineCommand<
 
 /** The picture of a project's card, from the first of `paths` that has one and needs no
  *  large file read. `thumbFile` and `thumb` are as in {@link mcImageInfo}, and both are
- *  null where there is no picture. */
+ *  null where there is no picture. `width` and `height` are the shape to draw it in. */
 export const mcCardPicture = defineCommand<
   { paths: string[] },
-  { thumbFile: string | null; thumb: string | null }
+  {
+    thumbFile: string | null;
+    thumb: string | null;
+    width: number;
+    height: number;
+  }
 >("coilbox-mapconv", "mc_card_picture");
 
 /**
