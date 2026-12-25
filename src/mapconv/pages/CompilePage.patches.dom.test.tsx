@@ -360,6 +360,28 @@ describe("the panel", () => {
     expect(m.saved).toHaveLength(last);
   });
 
+  it("refuses a size that is of no use on the map", async () => {
+    m.doc = { patches: [patch("a")] };
+    await setup();
+    fireEvent.click(await panel().findByRole("button", { name: "Photo a" }));
+    const value = (label: string) =>
+      panel().getByLabelText<HTMLInputElement>(label).value;
+    // Twice the diagonal of a map of 1024 by 1024 is 2896.3.
+    for (const [label, was] of [
+      ["Width", "200"],
+      ["Depth", "100"],
+    ]) {
+      type(label, "99999999");
+      expect(value(label)).toBe(was);
+      type(label, "2897");
+      expect(value(label)).toBe(was);
+    }
+    expect(button("Undo").disabled).toBe(true);
+    // A patch can reach over the edges.
+    type("Width", "2896");
+    expect(value("Width")).toBe("2896");
+  });
+
   it("lists the top patch first, and moves one up and down", async () => {
     m.doc = { patches: [patch("a"), patch("b")] };
     await setup();

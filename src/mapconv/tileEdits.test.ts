@@ -369,7 +369,7 @@ describe("the features that come with a tile", () => {
     const features = placed.features.map((feature, at) =>
       at === 0 ? { ...feature, x: 200 } : feature,
     );
-    const covered = place({ ...placed, features }, wood, 128, 128);
+    const covered = place({ ...placed, features }, grove, 128, 128);
     expect(covered.features).toContainEqual(tree(200, 192));
     const shown = deleteTiles(covered, ids("t2"), world);
     expect(spots(shown).sort()).toEqual([

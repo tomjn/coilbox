@@ -113,9 +113,8 @@ Steps 5 and 6 of [Make a map from start to finish](make-a-map.md) say more about
 
 ## 8. Play it
 
-1. Open Map info in the panel. Type a Name and a Version, such as 1.0.
-2. Select the arrow beside Test play. Choose the Game and the AI to play Against.
-3. Select Test play.
+1. Select the arrow beside Test play. Choose the Game and the AI to play Against.
+2. Select Test play.
 
 Coilbox compiles the map, installs it and starts a match. Send a tank up the ramp.
 

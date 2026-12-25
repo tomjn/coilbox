@@ -21,6 +21,7 @@ import {
   missingMarkPictures,
 } from "./mapDoc";
 import type { UnfitSpot } from "./metalImage";
+import { largestSide, patchesOf } from "./patchEdits";
 import type { CutOff, Heights } from "./playability";
 import type { Join } from "./tileFit";
 import type { LookMismatch } from "./tileLook";
@@ -557,8 +558,9 @@ function tileProblems(inputs: ProblemInputs): Problem[] {
   return out;
 }
 
-/** One error for each file of a patch that cannot be read, which Compile stops for. */
-function patchProblems({ doc, patchFaults, sources }: ProblemInputs) {
+/** One error for each file of a patch that cannot be read, which Compile stops for, and a
+ *  warning for each patch of a size that its fields refuse. */
+function patchProblems({ doc, patchFaults, sources, texture }: ProblemInputs) {
   const out = (patchFaults ?? []).map(({ patch, part, why }): Problem => {
     const { id, name, x, z } = patch;
     return {
@@ -570,6 +572,14 @@ function patchProblems({ doc, patchFaults, sources }: ProblemInputs) {
       where: { tool: "patches", at: { x, z }, patch: id },
     };
   });
+  const largest = texture ? largestSide(texture) : Number.POSITIVE_INFINITY;
+  for (const { id, name, x, z, sizeX, sizeZ } of patchesOf(doc))
+    if (Math.max(sizeX, sizeZ) > largest)
+      out.push({
+        level: "warning",
+        text: t`The patch ${name} is far larger than the map.`,
+        where: { tool: "patches", at: { x, z }, patch: id },
+      });
   // The one drawn from the 3D view has the patches in it.
   const minimap = sources.minimap.trim();
   if (doc.patches?.length && minimap && !minimap.endsWith(RENDERED_MINIMAP))
