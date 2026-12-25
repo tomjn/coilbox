@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { emptyMapDoc, type MapDoc } from "./mapDoc";
-import { type KeepRule, mirrorDoc, mirrorStartRows } from "./mirrorPlaced";
+import {
+  type KeepRule,
+  keptSide,
+  mirrorDoc,
+  mirrorStartRows,
+  sidesOf,
+} from "./mirrorPlaced";
+import {
+  mirrored,
+  mirroredFeature,
+  mirroredMarks,
+  SYMMETRIES,
+} from "./symmetry";
 
 const WEST: KeepRule = {
   symmetry: "eastWest",
@@ -139,4 +151,55 @@ describe("mirroring marks", () => {
       { picture: "a", x: 974, z: 60 },
     ]);
   });
+});
+
+describe("mirrorDoc under every kind", () => {
+  it.each(SYMMETRIES.filter((kind) => kind !== "none"))(
+    "puts spots, features and marks where the tools do with %s",
+    (symmetry) => {
+      const marks = [{ picture: "a", x: -30, z: 4 }];
+      const spots = [100, 512, 700].flatMap((x) =>
+        [200, 512, 900].map((z) => ({ x, z, metal: 2, marks })),
+      );
+      const features = spots.map(({ x, z }, n) => ({
+        ...{ name: "tree", x, z, rot: n * 45.5, marks },
+      }));
+      const groundMarks = spots.map(({ x, z }) => ({ picture: "a", x, z }));
+      for (const keep of sidesOf(symmetry)) {
+        const rule = { ...WEST, symmetry, keep };
+        const kept = <T extends { x: number; z: number }>(all: T[]) =>
+          all.filter((one) => keptSide(one, rule));
+        const turned = (one: { x: number; z: number }) =>
+          mirroredMarks({ ...one, marks }, symmetry, 1024, 1024);
+        const made = mirrorDoc(
+          { ...emptyMapDoc(), metalSpots: spots, features, groundMarks },
+          rule,
+        );
+        expect(made.metalSpots).toEqual([
+          ...kept(spots),
+          ...kept(spots).flatMap((spot) =>
+            mirrored(spot, symmetry, 1024, 1024).map((at, n) => ({
+              ...{ ...spot, ...at, marks: turned(spot)[n] },
+            })),
+          ),
+        ]);
+        expect(made.features).toEqual([
+          ...kept(features),
+          ...kept(features).flatMap((one) =>
+            mirroredFeature(one, symmetry, 1024, 1024).map((at, n) => ({
+              ...{ ...one, ...at, marks: turned(one)[n] },
+            })),
+          ),
+        ]);
+        expect(made.groundMarks).toEqual([
+          ...kept(groundMarks),
+          ...kept(groundMarks).flatMap((one) =>
+            mirrored(one, symmetry, 1024, 1024).map((at) => ({
+              ...{ picture: "a", ...at },
+            })),
+          ),
+        ]);
+      }
+    },
+  );
 });

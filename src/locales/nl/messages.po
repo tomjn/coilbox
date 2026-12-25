@@ -1021,6 +1021,11 @@ msgstr "{0, plural, one {# paar plekken ligt dichter bij elkaar dan de extractor
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr "{0, plural, one {# onvolledig bestand} other {# onvolledige bestanden}}"
 
+#. placeholder {0}: over.patches
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{0, plural, one {# patch reaches over the edge and also lies on the other part of the new map.} other {# patches reach over the edge and also lie on the other part of the new map.}}"
+msgstr ""
+
 #. placeholder {0}: lost.patches
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "{0, plural, one {# patch} other {# patches}}"
@@ -1189,6 +1194,11 @@ msgstr "{0, plural, one {# starteenheid ging verloren in dit tijdvak.} other {# 
 #, fuzzy
 msgid "{0, plural, one {# starting unit was lost.} other {# starting units were lost.}}"
 msgstr "{0, plural, one {# starteenheid ging verloren.} other {# starteenheden gingen verloren.}}"
+
+#. placeholder {0}: over.tiles
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{0, plural, one {# terrain tile reaches over the edge and also lies on the other part of the new map.} other {# terrain tiles reach over the edge and also lie on the other part of the new map.}}"
+msgstr ""
 
 #. placeholder {0}: lost.tiles
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -8306,6 +8316,10 @@ msgstr "{unread, plural, one {# wedstrijd nog niet gelezen.} other {# wedstrijde
 msgid "{unread, plural, one {# match whose replay could not be read.} other {# matches whose replay could not be read.}}"
 msgstr "{unread, plural, one {# wedstrijd waarvan de replay niet kon worden gelezen.} other {# wedstrijden waarvan de replay niet kon worden gelezen.}}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{unread, plural, one {# terrain tile cannot be read, so it is not copied.} other {# terrain tiles cannot be read, so they are not copied.}}"
+msgstr ""
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
 msgid "{unreadable, plural, one {# other entry is in this file that coilbox cannot read. Nothing here writes to the file, so it stays exactly as it is.} other {# other entries are in this file that coilbox cannot read. Nothing here writes to the file, so they stay exactly as they are.}}"
@@ -13523,6 +13537,10 @@ msgstr "Pas er hieronder een toe."
 #, fuzzy
 msgid "Apply saved layout {number}: {allies}"
 msgstr "Opgeslagen indeling {number} toepassen: {allies}"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Apply sets Symmetry to {is}."
+msgstr ""
 
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #, fuzzy
@@ -20285,6 +20303,10 @@ msgstr "Lua kopiëren"
 #, fuzzy
 msgid "Copy of {title}"
 msgstr "Kopie van {title}"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Copy of the map"
+msgstr ""
 
 #: src/play/pages/EngineLogSection.tsx
 #, fuzzy
@@ -27659,6 +27681,10 @@ msgstr "spellen of kaarten"
 msgid "Games: {games}"
 msgstr ""
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Gap"
+msgstr ""
+
 #: src/lego/bodyPlans.ts
 #, fuzzy
 msgid "Gap between leg pairs"
@@ -28284,6 +28310,7 @@ msgstr ""
 msgid "half the texture's size"
 msgstr ""
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
 msgid "Half turn"
 msgstr ""
@@ -29493,6 +29520,10 @@ msgstr "Hoe de weergave {view} de eenheid tekent: {modeName}"
 #, fuzzy
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
 msgstr "Hoe de tegeltextuur van de <0>.smt</0> wordt gecomprimeerd — een afweging tussen bestandsgrootte, snelheid en kwaliteit:<1/>1 — geen (grootste bestand, snelste build)<2/>2 — snel (vergelijkt de laatste N tegels)<3/>3 — extreem (vergelijkt de hele kaart, kleinst, erg traag)<4/>4 — hoge kwaliteit, snel (aanbevolen)"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "How the copy lies"
+msgstr ""
 
 #: src/content/index.ts
 #, fuzzy
@@ -32480,6 +32511,10 @@ msgstr "Niveau {n}"
 msgid "Level area"
 msgstr "Gebied egaliseren"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Level ground"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Level the edges"
 msgstr ""
@@ -32631,6 +32666,10 @@ msgstr "Haalt de mist weg boven een zone voor een team, een ingestelde tijd of d
 #, fuzzy
 msgid "Light"
 msgstr "Licht"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Light and shadow painted into the ground fall the wrong way on the copy."
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -33926,6 +33965,10 @@ msgstr "Kaartgrootte"
 msgid "Map size units to add"
 msgstr ""
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "map size units, 0 for none"
+msgstr ""
+
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Map sizes"
@@ -34895,6 +34938,10 @@ msgstr ""
 
 #: src/mapconv/symmetryText.ts
 msgid "Mirror: top to bottom"
+msgstr ""
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Mirrored"
 msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
@@ -36418,6 +36465,10 @@ msgstr "Nieuwe spellen"
 #, fuzzy
 msgid "new games go here"
 msgstr "nieuwe spellen komen hier"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "New ground"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -40546,6 +40597,10 @@ msgstr "Eén opzichzelfstaand bestand met ingesloten afbeeldingen: groter, maar 
 #, fuzzy
 msgid "one team"
 msgstr "één team"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "One unit is {UNIT} elmos."
+msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "One unit is {UNIT} elmos. Type a minus to cut ground off, such as -2."
@@ -46367,6 +46422,10 @@ msgstr "Verplaatst {name} van ouder {from} naar {to}."
 msgid "Reparents {name} from the unit to {to}."
 msgstr "Verplaatst {name} van de eenheid naar ouder {to}."
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Repeated as it is"
+msgstr ""
+
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
 msgid "repeats"
@@ -50846,6 +50905,7 @@ msgstr "Sluit de deuren als het bouwen stopt, en een actie die één keer speelt
 #: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
 msgid "Side"
 msgstr "Factie"
@@ -55355,6 +55415,10 @@ msgstr "De spellenscan is mislukt, dus het is niet bekend wat er geïnstalleerd 
 msgid "The games scan failed, so there is nothing to match the filter against. unitsync said: {scanError}"
 msgstr "De spellenscan is mislukt, dus er is niets om het filter mee te vergelijken. unitsync zei: {scanError}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The gap must be 0 or an even number of units."
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "The generated map styles stay on: {mapsIssue}."
@@ -56351,6 +56415,10 @@ msgstr ""
 msgid "The map will need {gameName} to show these features."
 msgstr ""
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The map would have {teams} start positions. The engine reads no more than {MOST_TEAMS}."
+msgstr ""
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
@@ -56656,6 +56724,10 @@ msgstr ""
 
 #: src/campaign/importCampaign.ts
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
+msgstr ""
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The new map is not symmetric. Apply changes Symmetry from {was} to None."
 msgstr ""
 
 #: src/widgets/pages/WidgetUpdate.tsx

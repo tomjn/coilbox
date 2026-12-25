@@ -9,13 +9,8 @@ import type { MirrorKeep } from "./bindings";
 import { sideNames } from "./boxEdits";
 import type { MapDoc, MapPoint, Mark, StartBox } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
-import {
-  copyFolds,
-  mirrored,
-  mirroredFeature,
-  mirroredMarks,
-  type Symmetry,
-} from "./symmetry";
+import { copiedThing, symmetryCopies } from "./placedCopies";
+import { copyFolds, mirrored, type Symmetry } from "./symmetry";
 
 /** The sides, halves or quarters each kind can keep, the default first. */
 export function sidesOf(symmetry: Symmetry): readonly MirrorKeep[] {
@@ -82,15 +77,16 @@ function mirroredList<T extends MapPoint>(
   return [...kept, ...kept.flatMap(copies)];
 }
 
-const near = (a: MapPoint, b: MapPoint) =>
+/** Whether two places are one, within an elmo. */
+export const near = (a: MapPoint, b: MapPoint) =>
   Math.abs(a.x - b.x) <= 1 && Math.abs(a.z - b.z) <= 1;
 
 const whole = (p: MapPoint) => ({ x: Math.round(p.x), z: Math.round(p.z) });
 
-const sameShape = (a: MapPoint[], b: MapPoint[]) =>
+export const sameShape = (a: MapPoint[], b: MapPoint[]) =>
   a.length === b.length && a.every((c) => b.some((o) => near(c, o)));
 
-const middle = (shape: MapPoint[]) => ({
+export const middle = (shape: MapPoint[]) => ({
   x: shape.reduce((sum, c) => sum + c.x, 0) / shape.length,
   z: shape.reduce((sum, c) => sum + c.z, 0) / shape.length,
 });
@@ -157,30 +153,24 @@ function mirroredBoxes(boxes: StartBox[], rule: KeepRule): StartBox[] {
 /** The document with everything placed made symmetric, or `doc` itself when
  *  that changes nothing. */
 export function mirrorDoc(doc: MapDoc, rule: KeepRule): MapDoc {
-  const { symmetry, worldWidth: w, worldHeight: h } = rule;
-  const copy = <T extends MapPoint & { marks?: Mark[] }>(
-    item: T,
-    places: MapPoint[],
-  ): T[] => {
-    const marks = mirroredMarks(item, symmetry, w, h);
-    return places.map((place, i) => ({
-      ...item,
-      ...place,
-      ...(marks[i] && { marks: marks[i] }),
-    }));
-  };
+  const copies = symmetryCopies(
+    rule.symmetry,
+    rule.worldWidth,
+    rule.worldHeight,
+  );
+  // One on the axis is its own copy.
+  const copy = <T extends MapPoint & { rot?: number; marks?: Mark[] }>(
+    thing: T,
+  ): T[] =>
+    copies
+      .map((one) => copiedThing(thing, one))
+      .filter(({ x, z }) => x !== thing.x || z !== thing.z);
   const next: MapDoc = {
     ...doc,
-    metalSpots: mirroredList(doc.metalSpots, rule, (spot) =>
-      copy(spot, mirrored(spot, symmetry, w, h)),
-    ),
-    features: mirroredList(doc.features, rule, (feature) =>
-      copy(feature, mirroredFeature(feature, symmetry, w, h)),
-    ),
+    metalSpots: mirroredList(doc.metalSpots, rule, copy),
+    features: mirroredList(doc.features, rule, copy),
     ...(doc.groundMarks && {
-      groundMarks: mirroredList(doc.groundMarks, rule, (mark) =>
-        mirrored(mark, symmetry, w, h).map((place) => ({ ...mark, ...place })),
-      ),
+      groundMarks: mirroredList(doc.groundMarks, rule, copy),
     }),
     startBoxes: mirroredBoxes(doc.startBoxes, rule),
   };

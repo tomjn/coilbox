@@ -64,7 +64,7 @@ export const NOTHING_LOST: Lost = {
   teams: 0,
 };
 
-const isOn = (at: MapPoint, map: Resized["from"]) =>
+export const isOn = (at: MapPoint, map: Resized["from"]) =>
   at.x >= 0 && at.z >= 0 && at.x <= map.width && at.z <= map.height;
 
 const moved = <T extends MapPoint>(at: T, by: MapPoint): T => ({
@@ -135,15 +135,18 @@ const areaOf = (polygon: readonly MapPoint[]) =>
     }, 0),
   ) / 2;
 
-/** Whether any of a patch as it lies is on a map. The box round a turned one can be where the
+/** Whether any of a patch as it lies is on a map, or on a part of one. The box round a turned one can be where the
  *  patch is not. */
-const showsOn = (patch: MapPatch, { width, height }: Resized["from"]) =>
+export const showsOn = (
+  patch: MapPatch,
+  { x = 0, z = 0, width, height }: Resized["from"] & Partial<MapPoint>,
+) =>
   areaOf(
     clipped(patchCorners(patch), [
-      { axis: "x", edge: 0, sign: 1 },
-      { axis: "z", edge: 0, sign: 1 },
-      { axis: "x", edge: width, sign: -1 },
-      { axis: "z", edge: height, sign: -1 },
+      { axis: "x", edge: x, sign: 1 },
+      { axis: "z", edge: z, sign: 1 },
+      { axis: "x", edge: x + width, sign: -1 },
+      { axis: "z", edge: z + height, sign: -1 },
     ]),
   ) > 0;
 
@@ -244,7 +247,7 @@ export function resizeDoc(
 type StartRows = NonNullable<MapinfoDraft["startRows"]>;
 
 /** Where a row starts its team, or null where it leaves that to mapinfo.lua. */
-function startOf({ x, z }: StartRows[number]): MapPoint | null {
+export function startOf({ x, z }: StartRows[number]): MapPoint | null {
   const reads = (text: string) =>
     text.trim() !== "" && Number.isFinite(Number(text));
   return reads(x) && reads(z) ? { x: Number(x), z: Number(z) } : null;

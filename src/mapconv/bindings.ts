@@ -1666,6 +1666,18 @@ export type WholeMapFile =
   | "detailNormals"
   | "specular";
 
+/** How the copy lies that a map is extended with. `turned` is by half a turn. */
+export type ExtensionWay = "mirrored" | "turned" | "repeated";
+
+/** The copy of itself that a map is extended with. */
+export interface Extension {
+  /** Where the copy goes. */
+  side: keyof Sides<unknown>;
+  way: ExtensionWay;
+  /** The map size units between the map and its copy, an even number. */
+  gap: number;
+}
+
 /** What `mcResizeImages` wrote. */
 export interface GrownMap {
   files: Partial<Record<WholeMapFile | "texture" | "heightmap", string>>;
@@ -1680,7 +1692,8 @@ export interface GrownMap {
 /**
  * Write the map's files with ground added at its sides into `.ground/` in the project,
  * leaving the originals. `add` is in map size units, below 0 to cut ground off, and `ease` is how far the new ground
- * takes to reach its own height, in elmos. `mcCancel` with the same `runId` stops it,
+ * takes to reach its own height, in elmos. With `copy`, the map gets a copy of itself in place
+ * of those three. `mcCancel` with the same `runId` stops it,
  * leaving no file.
  */
 export const mcResizeImages = defineCommand<
@@ -1691,6 +1704,7 @@ export const mcResizeImages = defineCommand<
       ground: Sides<NewGround>;
       ease: number;
       others: Partial<Record<WholeMapFile, string>>;
+      copy?: Extension;
     };
     runId: string;
     onProgress: Channel<MirrorProgress>;
@@ -1714,12 +1728,15 @@ export interface ResizeLeft {
   pictures: string[];
   /** Whether Write ground detail has written pictures over the whole map. */
   detail: boolean;
+  /** Whether the map was imported from Total Annihilation, whose ground has light painted in
+   *  it. */
+  paintedLight: boolean;
 }
 
-export const mcResizeLeft = defineCommand<{ outDir: string }, ResizeLeft>(
-  "coilbox-mapconv",
-  "mc_resize_left",
-);
+export const mcResizeLeft = defineCommand<
+  { outDir: string; folder: string },
+  ResizeLeft
+>("coilbox-mapconv", "mc_resize_left");
 
 /**
  * Delete the pictures of `mcResizeImages` in the project's `.ground/` that neither
