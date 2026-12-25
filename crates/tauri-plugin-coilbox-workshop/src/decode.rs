@@ -6,9 +6,9 @@
 //! of a battle's mod options, back out. What it hands back is honest about
 //! what it found rather than forcing everything into one shape:
 //!
-//!  - A slot that decodes to a plain Lua table (`{ ... }`, no calls, no
-//!    control flow) is **data**. It is safe to actually evaluate for its
-//!    structure, and the frontend can offer it as new units in a project.
+//!  - A slot that decodes to a plain Lua table (`{ ... }` holding only data)
+//!    is **data**. `lua_table.rs` reads its structure, and the frontend can
+//!    offer it as new units in a project.
 //!  - A slot that decodes to a sequence of Lua statements is a **program**.
 //!    A `tweakdefs` block full of loops and conditionals is not read back
 //!    into any editable store: it is shown as Lua and nothing here ever runs
@@ -17,31 +17,28 @@
 //!    parse at all, is **unrecognised**: still shown, never executed, never
 //!    offered as structured data.
 //!
-//! Two safety decisions worth stating up front, because `coilbox-springlua`
-//! documents two sandbox holes of its own (no canonicalisation, no
-//! allocation cap) and this is the first place in the app that runs a
-//! stranger's payload through it rather than a project the local user typed:
+//! A payload comes from whoever set up the battle, so none of it ever runs:
 //!
-//!  1. **Size is checked before anything touches the VM.** A payload longer
-//!     than `tweak_pack::PAYLOAD_CAP` (the same ceiling the packer enforces on
-//!     the way out) is refused outright: not decoded, not parsed, not run.
-//!  2. **A block is compiled, never executed.** [`parses_as_block`] reuses
-//!     `preflight.rs`'s own trick of defining the body inside a closure that
-//!     is never called (`local check = function() ... end`), so a syntax
-//!     check can never run a loop or a side effect. **A table is only
-//!     actually evaluated once it has passed [`looks_like_a_plain_table`]**,
-//!     which refuses anything containing a `(` outside a string literal.
-//!     Lua never needs one to write a data literal, arrays, strings, numbers
-//!     and nested tables all read without one, so a `(` anywhere else means
-//!     a function is being called or an expression is being grouped, which
-//!     is exactly the "program disguised as an expression" case the
-//!     instruction cap alone does not rule out overallocating.
+//!  1. **Size is checked first.** A payload longer than
+//!     `tweak_pack::PAYLOAD_CAP` (the same ceiling the packer enforces on the
+//!     way out) is refused outright: not decoded and not parsed.
+//!  2. **A block is compiled, never executed.** [`SpringLua::check_syntax`]
+//!     loads the text and drops the result.
+//!  3. **A table is read, never evaluated.** [`lua_table::read`] works on the
+//!     text alone, and takes nothing but data.
 
+use crate::lua_table;
 use crate::tweak_pack::PAYLOAD_CAP;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use coilbox_springlua::SpringLua;
 use serde::Serialize;
 use std::collections::BTreeMap;
+
+/// How much memory the syntax check may use, in bytes.
+///
+/// A slot filled to `PAYLOAD_CAP` took at most 184 KiB to compile when it was
+/// measured, and sixty of them compiled in one VM held to 1 MiB.
+const MEMORY_LIMIT: usize = 8 << 20;
 
 /// Which BAR mod option a slot's key names, read the same way
 /// `deliveryRoutes.ts`'s `TWEAK_KEY` does: `tweak(defs|units)(\d+)?`.
@@ -78,8 +75,8 @@ pub struct DecodedSlot {
     /// `"table"`, `"block"` or `"unrecognised"`. See this module's own doc
     /// comment for what each means. Only set once `lua` is.
     pub form: Option<String>,
-    /// The decoded structure, only when `form` is `"table"` and it was
-    /// actually safe to evaluate. Absent for a block, never guessed at.
+    /// The decoded structure, only when `form` is `"table"`. Absent for a
+    /// block, never guessed at.
     pub table: Option<serde_json::Value>,
     /// Why decoding stopped short, in the user's own terms. Absent on a
     /// clean decode, even one classified `"unrecognised"`: that form is not
@@ -123,6 +120,7 @@ fn is_pasted_key(key: &str) -> bool {
 /// complaint about every key that was never a tweak slot.
 pub fn decode_many(entries: &BTreeMap<String, String>) -> Result<DecodedTweakSet, String> {
     let lua = SpringLua::new(std::env::temp_dir())
+        .and_then(|lua| lua.set_memory_limit(MEMORY_LIMIT).map(|()| lua))
         .map_err(|e| format!("Could not start the Lua syntax check: {e}"))?;
 
     let mut out = DecodedTweakSet::default();
@@ -210,18 +208,15 @@ pub fn decode_one(lua: &SpringLua, key_hint: &str, raw: &str) -> DecodedSlot {
         }
     };
 
-    let (manifest, body) = split_leading_comment(&text);
-    let trimmed = body.trim();
-    let is_block = parses_as_block(lua, trimmed);
-    let (form, table) = if !is_block && looks_like_a_plain_table(trimmed) {
-        match lua.eval_expr_value(trimmed, &key) {
-            Ok(value) if value.is_object() => ("table", Some(value)),
-            _ => ("unrecognised", None),
-        }
-    } else if is_block {
+    let manifest = leading_comment(&text);
+    // The whole text, comments included, as the game reads it.
+    let (form, table) = if lua.check_syntax(&text, &key).is_ok() {
         ("block", None)
     } else {
-        ("unrecognised", None)
+        match lua_table::read(&text) {
+            Some(value) if value.is_object() => ("table", Some(value)),
+            _ => ("unrecognised", None),
+        }
     };
 
     DecodedSlot {
@@ -299,109 +294,25 @@ fn slot_kind_and_index(key: &str) -> (SlotKind, Option<usize>) {
 }
 
 /// A leading `--[[ ... ]]` block comment, or a leading run of `--` line
-/// comments, whichever the text opens with, and everything after it. This is
-/// where NuttyB's packer leaves the manifest naming its source files, and it
-/// is read off the raw text before classification so it is captured whether
-/// the payload turns out to be data or a program.
+/// comments, whichever the text opens with. This is where NuttyB's packer
+/// leaves the manifest naming its source files.
 ///
-/// The remainder matters as much as the comment: a table literal behind a
-/// manifest is still a table literal, and classifying the text with the
-/// comment still attached would see it start with `--` and refuse it. The
-/// safety guards then run against that remainder, so nothing inside a
-/// comment can talk its way past them.
-fn split_leading_comment(lua: &str) -> (Option<String>, &str) {
+/// Only a title for the slot. It does not follow every rule Lua has for
+/// comments, so nothing else may go by where it says a comment ends.
+fn leading_comment(lua: &str) -> Option<String> {
     let trimmed = lua.trim_start();
     if let Some(rest) = trimmed.strip_prefix("--[[") {
-        let Some(end) = rest.find("]]") else {
-            return (None, trimmed);
-        };
-        let body = rest[..end].trim();
-        let after = rest[end + 2..].trim_start();
-        return ((!body.is_empty()).then(|| body.to_string()), after);
+        let body = rest[..rest.find("]]")?].trim();
+        return (!body.is_empty()).then(|| body.to_string());
     }
-    let mut lines = Vec::new();
-    let mut consumed = 0;
-    for chunk in trimmed.split_inclusive('\n') {
-        let text = chunk.trim();
-        if text.is_empty() {
-            consumed += chunk.len();
-            continue;
-        }
-        match text.strip_prefix("--") {
-            Some(comment) => {
-                lines.push(comment.trim().to_string());
-                consumed += chunk.len();
-            }
-            None => break,
-        }
-    }
-    let rest = trimmed[consumed..].trim_start();
-    if lines.is_empty() {
-        return (None, trimmed);
-    }
-    (Some(lines.join("\n")), rest)
-}
-
-/// Whether `src` compiles as a sequence of Lua statements, without ever
-/// running one of them: the source is written as an uncalled closure's body
-/// (`local check = function() <src> end`), the same trick `preflight.rs`'s
-/// `check_files_parse` already uses. Lua's parser has to read the whole
-/// function body to compile the chunk at all, so a syntax error inside it
-/// still surfaces, but nothing inside ever executes because `check` is never
-/// invoked.
-fn parses_as_block(lua: &SpringLua, src: &str) -> bool {
-    let wrapped = format!("local check = function()\n{src}\nend\nreturn {{ ok = check ~= nil }}\n");
-    lua.eval_value_raw(&wrapped, "decoded-block-check").is_ok()
-}
-
-/// Whether `src` is a plain Lua table literal safe to actually evaluate for
-/// its data, rather than merely a syntax check. See this module's own doc
-/// comment for why the `(` scan is the load-bearing part: a real data
-/// literal never needs one, so its presence outside a string means a
-/// function is being called or an expression is being grouped, and the
-/// sandbox's own instruction cap does not rule out that call overallocating
-/// (`coilbox-springlua`'s documented "no allocation cap" hole).
-fn looks_like_a_plain_table(src: &str) -> bool {
-    let trimmed = src.trim();
-    if !trimmed.starts_with('{') || !trimmed.ends_with('}') {
-        return false;
-    }
-    !blank_out_strings(trimmed).contains('(')
-}
-
-/// Replace the contents of every double-quoted string with spaces, so a
-/// modder's own text (which may legally contain any character, `(` included)
-/// is never mistaken for Lua syntax. Lua single-quoted and long-bracket
-/// strings are not tracked, matching `tweak_pack::minify_lua`'s own scope: this
-/// crate never writes either, and neither is expected from a well-formed
-/// data table produced the way this project's own compiler writes one.
-fn blank_out_strings(src: &str) -> String {
-    let mut out = String::with_capacity(src.len());
-    let mut chars = src.chars().peekable();
-    let mut in_string = false;
-    while let Some(c) = chars.next() {
-        if in_string {
-            if c == '\\' {
-                out.push(' ');
-                if chars.next().is_some() {
-                    out.push(' ');
-                }
-                continue;
-            }
-            if c == '"' {
-                in_string = false;
-                out.push('"');
-                continue;
-            }
-            out.push(' ');
-            continue;
-        }
-        if c == '"' {
-            in_string = true;
-        }
-        out.push(c);
-    }
-    out
+    let lines: Vec<&str> = trimmed
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .map_while(|line| line.strip_prefix("--"))
+        .map(str::trim)
+        .collect();
+    (!lines.is_empty()).then(|| lines.join("\n"))
 }
 
 #[cfg(test)]
@@ -489,33 +400,52 @@ mod tests {
         assert_eq!(slot_kind_and_index("pasted"), (SlotKind::Unknown, None));
     }
 
-    // -- split_leading_comment ---------------------------------------------
+    // -- leading_comment ---------------------------------------------------
 
     #[test]
     fn a_block_comment_manifest_is_read_off_the_head() {
         let text = "--[[ Source: alpha.lua, beta.lua ]]\ndo x = 1 end";
-        let (manifest, rest) = split_leading_comment(text);
-        assert_eq!(manifest.as_deref(), Some("Source: alpha.lua, beta.lua"));
-        assert_eq!(rest, "do x = 1 end");
+        assert_eq!(
+            leading_comment(text).as_deref(),
+            Some("Source: alpha.lua, beta.lua")
+        );
     }
 
     #[test]
     fn a_run_of_line_comments_is_joined() {
         let text = "-- Source: alpha.lua\n-- Source: beta.lua\ndo x = 1 end";
-        let (manifest, rest) = split_leading_comment(text);
         assert_eq!(
-            manifest.as_deref(),
+            leading_comment(text).as_deref(),
             Some("Source: alpha.lua\nSource: beta.lua")
         );
-        assert_eq!(rest, "do x = 1 end");
     }
 
     #[test]
-    fn no_leading_comment_is_none_and_leaves_the_text_alone() {
-        assert_eq!(
-            split_leading_comment("do x = 1 end"),
-            (None, "do x = 1 end")
-        );
+    fn no_leading_comment_is_none() {
+        assert_eq!(leading_comment("do x = 1 end"), None);
+    }
+
+    /// Comments end where Lua ends them, and the table is the one Lua reads.
+    #[test]
+    fn a_table_after_any_kind_of_comment_is_the_one_lua_reads() {
+        for text in [
+            // A long comment that opens after a line comment.
+            "-- a\n--[[ b\n{ x = 1 } --]] { x = 2 }",
+            // A long comment with `=` in its brackets.
+            "--[==[ a\n{ x = 1 } --]==] { x = 2 }",
+            // A line comment that ends in a bare carriage return.
+            "-- a\r{ x = 2 }",
+            "-- a\r{ x = 2,\n--[[ b ]] y = 3 }",
+        ] {
+            let lua = lua();
+            let slot = decode_one(&lua, "tweakunits", &URL_SAFE_NO_PAD.encode(text));
+            let evaluated = lua.eval_expr_value(text, "table").expect("a table");
+            assert_eq!(evaluated["x"], serde_json::json!(2), "{text}");
+            assert_eq!(slot.form.as_deref(), Some("table"), "{text}");
+            assert_eq!(slot.table, Some(evaluated), "{text}");
+        }
+        // Lua sees two tables here, which is not one table.
+        assert_eq!(form_of("-- a\r{ x = 1 }\n{ x = 2 }"), "unrecognised");
     }
 
     /// NuttyB's own shape: a manifest comment, then the data table. The
@@ -578,34 +508,91 @@ mod tests {
         assert!(slot.table.is_none());
     }
 
-    // -- looks_like_a_plain_table ------------------------------------------
+    // -- nothing in a payload runs -------------------------------------------
 
-    #[test]
-    fn a_plain_table_literal_is_recognised() {
-        assert!(looks_like_a_plain_table(
-            "{ [\"armcom\"] = { maxDamage = 9000 } }"
-        ));
+    /// The form a payload decodes to, after checking that decoding it did not
+    /// set the global these tests write to.
+    fn form_of(text: &str) -> String {
+        let lua = lua();
+        let slot = decode_one(&lua, "tweakdefs", &URL_SAFE_NO_PAD.encode(text));
+        let after = lua
+            .eval_value_raw("return { ran = ran ~= nil }", "after")
+            .expect("the globals");
+        assert_eq!(after["ran"], serde_json::json!(false), "{text} ran");
+        assert!(slot.error.is_none());
+        assert_eq!(slot.lua.as_deref(), Some(text), "the text is still shown");
+        assert_eq!(slot.table.is_some(), slot.form.as_deref() == Some("table"));
+        slot.form.expect("a form")
     }
 
-    /// The load-bearing case: a table whose value is a function call, hidden
-    /// behind a parenthesis, must never be evaluated for real.
     #[test]
-    fn a_table_hiding_a_call_behind_a_paren_is_refused() {
-        assert!(!looks_like_a_plain_table("{ x = (function() end)() }"));
-        assert!(!looks_like_a_plain_table("{ x = string.rep(\"a\", 9) }"));
+    fn a_program_is_not_run() {
+        assert_eq!(form_of("ran = true"), "block");
     }
 
-    /// A parenthesis inside a modder's own string must not trip the guard: it
-    /// is data, not syntax.
+    #[test]
+    fn an_unmatched_end_is_not_a_program() {
+        assert_eq!(
+            form_of("end ran = true local _ = function()"),
+            "unrecognised"
+        );
+    }
+
+    #[test]
+    fn a_table_with_a_call_in_it_is_not_read_as_data() {
+        for text in [
+            "{ x = (function() ran = true end)() }",
+            "{ x = string.rep(\"a\", 9) }",
+            "{ y = (\"a\"):upper() }",
+        ] {
+            assert_eq!(form_of(text), "unrecognised", "{text}");
+        }
+    }
+
+    #[test]
+    fn a_quote_inside_a_string_does_not_hide_a_call() {
+        assert_eq!(
+            form_of("{ x = '\"', y = string.rep(\"a\", 9) }"),
+            "unrecognised"
+        );
+    }
+
+    #[test]
+    fn a_quote_inside_a_long_comment_does_not_hide_a_call() {
+        assert_eq!(
+            form_of("{ --[[ \" ]] y = string.rep(\"a\", 9) }"),
+            "unrecognised"
+        );
+    }
+
+    #[test]
+    fn a_quote_inside_a_line_comment_does_not_hide_a_call() {
+        assert_eq!(
+            form_of("{ -- \"\n y = string.rep(\"a\", 9) }"),
+            "unrecognised"
+        );
+    }
+
+    #[test]
+    fn a_call_with_a_string_and_no_paren_is_not_read_as_data() {
+        assert_eq!(form_of("{ y = string.upper\"a\" }"), "unrecognised");
+        assert_eq!(form_of("{ y = string.upper[[a]] }"), "unrecognised");
+    }
+
+    #[test]
+    fn a_call_with_a_table_and_no_paren_is_not_read_as_data() {
+        assert_eq!(form_of("{ y = f{1} }"), "unrecognised");
+        assert_eq!(form_of("{ y = unpack{1} }"), "unrecognised");
+    }
+
     #[test]
     fn a_paren_inside_a_string_is_not_mistaken_for_a_call() {
-        assert!(looks_like_a_plain_table("{ x = \"(not a call)\" }"));
+        assert_eq!(form_of("{ x = \"(not a call)\" }"), "table");
     }
 
     #[test]
-    fn something_that_is_not_a_table_at_all_is_refused() {
-        assert!(!looks_like_a_plain_table("do x = 1 end"));
-        assert!(!looks_like_a_plain_table("SomeGlobal()"));
+    fn a_compiled_chunk_is_not_a_program() {
+        assert_eq!(form_of("\u{1b}LuaQ"), "unrecognised");
     }
 
     // -- decode_one: classification -----------------------------------------
@@ -671,6 +658,24 @@ mod tests {
     }
 
     // -- decode_many ----------------------------------------------------
+
+    /// Every slot a game has, `tweakdefs` and `tweakunits` with their 29
+    /// numbers each, filled to the cap, still fits the memory limit.
+    #[test]
+    fn a_full_set_of_full_slots_decodes() {
+        let text = "function a()end ".repeat(PAYLOAD_CAP * 3 / 4 / 16);
+        let payload = URL_SAFE_NO_PAD.encode(text);
+        assert_eq!(payload.len(), PAYLOAD_CAP);
+        let all = (0..30)
+            .flat_map(|n| [format!("tweakdefs{n}"), format!("tweakunits{n}")])
+            .map(|key| (key, payload.clone()))
+            .collect();
+        let set = decode_many(&all).expect("decode");
+        assert_eq!(set.tweakdefs.len() + set.tweakunits.len(), 60);
+        for slot in set.tweakdefs.iter().chain(&set.tweakunits) {
+            assert_eq!(slot.form.as_deref(), Some("block"), "{}", slot.key);
+        }
+    }
 
     #[test]
     fn decode_many_buckets_by_kind_and_orders_by_slot() {

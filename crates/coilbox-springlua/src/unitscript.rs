@@ -28,6 +28,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
 
+use mlua::chunk::ChunkMode;
 use mlua::thread::ThreadStatus;
 use mlua::{
     FromLuaMulti, Function, Lua, LuaOptions, LuaSerdeExt, MultiValue, StdLib, Table, Thread, Value,
@@ -467,6 +468,7 @@ impl Run {
 
         lua.load(script)
             .set_name(name)
+            .set_mode(ChunkMode::Text)
             .exec()
             .map_err(|e| describe(&e))?;
 
@@ -3231,7 +3233,12 @@ fn install_include(
                 ));
                 return Ok(MultiValue::new());
             };
-            match lua.load(source.as_str()).set_name(&name).into_function() {
+            let chunk = lua
+                .load(source.as_str())
+                .set_name(&name)
+                .set_mode(ChunkMode::Text)
+                .into_function();
+            match chunk {
                 Ok(chunk) => chunk.call::<MultiValue>(()),
                 Err(error) => {
                     state.borrow_mut().model.note(format!(

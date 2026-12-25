@@ -4,7 +4,7 @@
  * the rail's undo.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
@@ -87,6 +87,14 @@ const NO_JOINS: Join[] = [];
 export const POOR = 0xff2d95;
 export const NEARLY = 0xfacc15;
 const MARK = 0x67e8f9;
+
+/** One spell of a tile in hand. */
+interface Hold {
+  /** The tile it placed last, by its id. */
+  last: string | null;
+  /** The author put it down, and has not selected or picked anything since. */
+  down: boolean;
+}
 
 /** Where a tile stands, by its north west corner. */
 type Stand = MapPoint & { height: number };
@@ -173,7 +181,6 @@ export function useTileToolState({
   cutMap: (() => CutMap) | null;
 }): TileToolState & {
   looks: SetLooks;
-  select: (ids: string[]) => void;
   /** The joins on the map that do not fit, or only nearly do. */
   joins: Join[];
 } {
@@ -195,12 +202,13 @@ export function useTileToolState({
       seaOf: ({ set, tile }) => find(set, tile)?.tile.sea,
     };
   }, [sets, find, setOf, version]);
-  const [picked, select] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
   const [chosen, setChosen] = useState<ChosenTile | null>(null);
   const [way, setWay] = useState(UNTURNED);
+  const hold = useRef<Hold>({ last: null, down: false });
   const [error, setError] = useState<string | null>(null);
 
-  // A selection from before an undo can name tiles that are not there.
+  // The selection still names what an undo took away until the effect below has run.
   const selected = useMemo(() => {
     const ids = new Set(picked);
     return tiles.filter((tile) => ids.has(tile.id));
@@ -220,6 +228,16 @@ export function useTileToolState({
   // The document as the last change here left it, which a render may not show yet.
   const now = useRef(doc);
   now.current = doc;
+  // The id of a tile that an undo took away is given to the next one that is added.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a change to the tiles is the trigger
+  useEffect(() => {
+    const ids = new Set(now.current.tiles?.map(({ id }) => id));
+    const { last } = hold.current;
+    if (last && !ids.has(last)) hold.current.last = null;
+    setPicked((was) =>
+      was.every((id) => ids.has(id)) ? was : was.filter((id) => ids.has(id)),
+    );
+  }, [tiles]);
   const latest = useRef({ change, world, folder, library });
   latest.current = { change, world, folder, library };
   // A change after the page is gone would be saved over what the author does next.
@@ -503,12 +521,19 @@ export function useTileToolState({
    *  that have not been read are waited for, as those of a tile placed a moment ago may not
    *  have been. One in `unreadable` has none. */
   function land(
-    placing: { set: string; tile: TileInfo; at: MapPoint; way: TileWay },
+    placing: {
+      set: string;
+      tile: TileInfo;
+      at: MapPoint;
+      way: TileWay;
+      /** The tile in hand that it was placed with. */
+      by: Hold;
+    },
     unreadable: ReadonlySet<string> = NONE,
   ): undefined | Promise<void> {
     const { library } = latest.current;
     if (hasLeft()) return;
-    const { set, tile, at, way } = placing;
+    const { set, tile, at, way, by } = placing;
     const placed = namesOf(now.current.tiles ?? NO_TILES);
     const sources = [
       { folder, set, tile },
@@ -540,19 +565,39 @@ export function useTileToolState({
       const height =
         edges && meetingHeight(ground, { set, tile, edges }, at, way);
       const placed = placeTile(doc, { ...placing, height }, world);
-      select([placed.id]);
+      by.last = placed.id;
+      // It was still on its way when the author put the tile down.
+      if (by.down && by === hold.current) setPicked([placed.id]);
       return placed.doc;
     });
   }
 
+  // A tile is in hand, or tiles are selected, and never both. So the keys and the panel
+  // act on the one thing that the panel names.
   function choose(next: ChosenTile | null, way = UNTURNED) {
-    if (next) cut.setOn(false);
+    if (next) {
+      cut.setOn(false);
+      hold.current = { last: null, down: false };
+      setPicked([]);
+    } else if (chosen) {
+      hold.current.down = true;
+      const { last } = hold.current;
+      setPicked(last ? [last] : []);
+    }
     setChosen(next);
     setWay(way);
     setError(null);
     moving.current = [];
     draw();
   }
+  /** Selects these tiles, or none, which puts down the one in hand. */
+  const select = useCallback((ids: string[]) => {
+    hold.current = { last: null, down: false };
+    setPicked(ids);
+    setChosen(null);
+    moving.current = [];
+    drawnBy.current.loose(waiting.current);
+  }, []);
 
   /** The chosen tile with its north west corner at `at`, and then its copies. */
   const chosenAt = (at: Stand, key: string): LooseTile[] => {
@@ -621,9 +666,10 @@ export function useTileToolState({
     const at = goesTo(point);
     if (!at) return;
     setMark(null);
+    const by = hold.current;
     withCopies(
       [chosen],
-      (set, [tile]) => land({ set, tile, at, way }),
+      (set, [tile]) => land({ set, tile, at, way, by }),
       chosenAt(at, crypto.randomUUID()),
     );
   };
@@ -645,7 +691,10 @@ export function useTileToolState({
     selected: selectedIds,
     placing: chosen !== null && !whyNot && !locked,
     marked: opening !== null,
-    onSelect: select,
+    // A box round nothing leaves a tile in hand.
+    onSelect: (ids) => {
+      if (ids.length > 0 || !chosen) select(ids);
+    },
     onHover: carry,
     onPlace: place,
     onMark: markAt,
@@ -728,6 +777,7 @@ export function useTileToolState({
     faultOf: (tile) =>
       faults.find((fault) => fault.placed.id === tile.id)?.why ?? null,
     nameOf: ({ set, tile }) => library.nameOf(set, tile).tile,
+    sizeOf: library.sizeOf,
     move: ({ x, z }) => {
       const [one] = selected;
       if (!one) return;

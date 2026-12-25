@@ -138,12 +138,9 @@ fn lua_root() -> std::path::PathBuf {
 /// route delivers a game with none of the project's changes in it and no
 /// error a player can see.
 ///
-/// The Lua is wrapped in a function body rather than run directly, matching
-/// the integration test this mirrors (`tests/generated_lua_runs.rs`): a
-/// `modinfo.lua` returns a table and `gamedata/unitdefs_post.lua` returns
-/// nothing, so running either as a top-level chunk answers the wrong
-/// question. Whether the source compiles at all is the same question for
-/// both, and a function body answers only that.
+/// The Lua is compiled and not run. A `modinfo.lua` returns a table and
+/// `gamedata/unitdefs_post.lua` returns nothing, and whether the source
+/// compiles is the same question for both.
 ///
 /// A mutator's language file (issue #2743) is JSON rather than Lua, and a
 /// game reads it with a JSON decoder, so it is checked with one. Same
@@ -182,11 +179,7 @@ fn check_files_parse(compiled: &CompiledMod, report: &mut PreflightReport) {
             }
         };
         for file in lua_files {
-            let source = format!(
-                "local check = function()\n{}\nend\nreturn {{ ok = check ~= nil }}\n",
-                file.contents
-            );
-            if let Err(e) = lua.eval_value_raw(&source, &file.path) {
+            if let Err(e) = lua.check_syntax(&file.contents, &file.path) {
                 ok = false;
                 report.blocker(
                     format!(

@@ -174,11 +174,11 @@ Each box has a Long name and a Short name. Select Add start point, then click in
 
 The Tiles tool builds the ground from [terrain tiles](../reference/terrain-tiles.md), squares of ready made ground. Choose a tile in the panel, then click the map to place it. To follow one map from an empty project to a match, read [Build a map from terrain tiles](map-from-tiles.md).
 
-![The Tiles panel with a plateau selected on the map. Under the tiles are Fill the map and Blend joins, then the X, Z and Height of the plateau and the buttons to turn, order and delete it.](/screenshots/map-from-tiles/09-selected-tile.jpg)
+![The Tiles panel with a plateau selected on the map. Under the list of tiles are the X, Z and Height of the plateau and the buttons to turn, order and delete it, then Fill the map.](/screenshots/map-from-tiles/09-selected-tile.jpg)
 
 #### Tile sets
 
-The list at the top of the panel chooses the tile set. Temperate comes with coilbox. The button with three dots beside the list has the rest:
+The list at the top of the panel chooses the tile set. Temperate comes with coilbox. The buttons beside it are Blend joins, Cut a tile and, with three dots, the options of the set. Hold the pointer over a button to see its name. The options also show the licence of the tiles:
 
 - Make tiles from Total Annihilation makes sets from your own copy of the game, or from a pack of terrain sections that somebody made for it.
 - Add tile set adds a set from a zip.
@@ -189,10 +189,11 @@ A project keeps its own copy of each tile it uses. Removing a set does not chang
 
 #### Place, move and turn
 
-- A tile snaps to a grid of 128 elmos. It stays in hand after you place it. Press Escape to put it down. If you click where the same tile already lies, turned the same way and at the same height, that tile is selected and no second one is added.
-- With no tile in hand, click a tile to select it. Shift and drag selects several. Drag to move them, or use the arrow keys. Delete removes them.
-- The four buttons under the tile's name turn and mirror it. `[` and `]` turn it as well. A warning sign appears when light painted into the picture now comes from the wrong side.
-- Where two tiles overlap, Bring to front and Send to back choose which one shows.
+- A tile snaps to a grid of 128 elmos. It stays in hand after you place it, so the next click places another one. Click where the same tile already lies, turned the same way and at the same height, and no second one is added.
+- Press Escape to put the tile down. The one you placed last is then selected, and the panel shows its place and height. You can also select the cross beside its name.
+- With no tile in hand, click a tile to select it. Shift and drag selects several. Drag to move them, or use the arrow keys. Delete removes them. If you drag a tile, or a box round several, with one in hand, coilbox puts that one down.
+- The first four buttons under the list turn and mirror the tile in hand, or the selected tiles. `[` and `]` turn them as well. A warning sign appears when light painted into the picture now comes from the wrong side.
+- Where two tiles overlap, Bring to front and Send to back choose which one shows. They are the buttons with an arrow up and an arrow down.
 - With a symmetry set and Mirror what I place turned on, the copies follow every change.
 
 If you placed tiles before you set a symmetry, use Make symmetric to copy those of one side to the others.
@@ -211,15 +212,15 @@ Moving or turning a tile does not change its height. Select one tile to type its
 
 With no tile in hand, click an empty place beside a tile. The panel then lists the tiles under Fits here, Nearly fits and Other tiles. The one you choose is turned the way it fits.
 
-A pink line on the map marks a join that does not fit, and the list of problems counts them. Blend joins smooths the ground over at each join, up to the width you choose beside it. Turned off, a yellow line marks each join that nearly fits.
+A pink line on the map marks a join that does not fit, and the list of problems counts them. Blend joins smooths the ground over at each join, up to the width you choose there. Turned off, a yellow line marks each join that nearly fits.
 
 #### Fill the map
 
 Fill the map covers the whole map with the tile you chose and the others of its kind, under the tiles you placed. All the edges of the tile must be at one height. With a symmetry set and Mirror what I place turned on, the ground of one side is the mirror image or the turned copy of the other. Turn it off to fill the map without that. Filled ground counts as empty when you look for tiles that fit.
 
-#### Match map to these tiles
+#### Match map
 
-Match map to these tiles gives the map the light, sky and water that the tiles were made for. It shows only for a set that says what those are, such as one made from Total Annihilation. Tiles with a painted sea need it to look right.
+Match map gives the map the light, sky and water that the tiles were made for. It shows only for a set that says what those are, such as one made from Total Annihilation. Tiles with a painted sea need it to look right.
 
 #### Cut a tile
 
@@ -261,13 +262,13 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Start positions is where each team starts, in elmos.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
-- World in Sky and light gives the map the sky, fog, clouds, sun colour and water of a world of Total Annihilation, or of a kingdom of TA: Kingdoms. Barathrum is the lava world and Core Prime the metal one. A map you import from one of these games gets the same sky and fog. Picking a world is one step of undo, and you can change any of its settings afterwards. None takes the world out again and brings your own settings back. It takes out what Match map to these tiles did too.
+- World in Sky and light gives the map the sky, fog, clouds, sun colour and water of a world of Total Annihilation, or of a kingdom of TA: Kingdoms. Barathrum is the lava world and Core Prime the metal one. A map you import from one of these games gets the same sky and fog. Picking a world is one step of undo, and you can change any of its settings afterwards. None takes the world out again and brings your own settings back. It takes out what Match map did too.
   - Your ground stays as it is. The light on it, its detail textures and its picture do not change.
   - The water is the average of the game's own maps. In those games the sea is painted on the sea floor, and the water only tints it a little. So on your own ground you would see your own sea floor through it. Paint the sea floor covers that.
   - Units cannot cross the lava of Barathrum or the cloud of Temblor, and both damage a unit that lands in them. Acid only damages.
   - A world with no sea, such as Aegus, leaves your own water alone. If you pick it after a world with a sea, your own water comes back.
-- Paint the sea floor, under World, paints the ground under water in the colour of the world's sea. It is there while the map has the sea of a world, from World or from Match map to these tiles. The 3D view shows what Compile paints.
-  - It is on when you first pick a world with a sea. After that it stays as you leave it when you pick another world. It starts off on a map you import from Total Annihilation, because the game painted that sea floor, and on a map that already had a world in an earlier coilbox. Match map to these tiles does not turn it on.
+- Paint the sea floor, under World, paints the ground under water in the colour of the world's sea. It is there while the map has the sea of a world, from World or from Match map. The 3D view shows what Compile paints.
+  - It is on when you first pick a world with a sea. After that it stays as you leave it when you pick another world. It starts off on a map you import from Total Annihilation, because the game painted that sea floor, and on a map that already had a world in an earlier coilbox. Match map does not turn it on.
   - Lava has a mottle and other seas have a fine speckle. The cloud of Temblor is one flat colour.
   - The paint starts at the waterline and covers your ground fully from 4 elmos deep. Nothing above the water changes.
   - It covers the floor of terrain tiles too, but not a sea that is in a tile's own picture. Patches stay on top.

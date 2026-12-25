@@ -17920,6 +17920,7 @@ msgid "Clear record"
 msgstr "Wyczyść bilans"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
 msgstr ""
 
@@ -22006,7 +22007,7 @@ msgstr "Opóźnienie między strzałami w serii"
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lego/pages/components/PosesPopover.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/ToolButtons.tsx
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
@@ -24180,6 +24181,7 @@ msgstr "Elipsoida"
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
 msgstr "elmo"
@@ -34303,7 +34305,7 @@ msgid "Match in progress · hosted by {host}"
 msgstr "Mecz w toku · hostuje {host}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Match map to these tiles"
+msgid "Match map"
 msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
@@ -34978,7 +34980,7 @@ msgstr "Odbij lustrzanie"
 msgid "Mirror new pieces as you place them"
 msgstr "Odbijaj lustrzanie nowe elementy podczas umieszczania"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Mirror north to south"
 msgstr ""
 
@@ -34987,7 +34989,7 @@ msgstr ""
 msgid "Mirror UVs"
 msgstr "Odbij lustrzanie UV"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Mirror west to east"
 msgstr ""
 
@@ -44179,6 +44181,10 @@ msgstr "Przywróć klasę z gry"
 #, fuzzy
 msgid "Put back the game's weapon"
 msgstr "Przywróć broń z gry"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Put down"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -61276,11 +61282,11 @@ msgstr "Obróć wszystkie ({count})"
 msgid "Turn all off"
 msgstr "Wyłącz wszystkie"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Turn anticlockwise"
 msgstr ""
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Turn clockwise"
 msgstr ""
 
