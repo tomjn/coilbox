@@ -54945,6 +54945,10 @@ msgstr ""
 msgid "The game's own start"
 msgstr "Start des Spiels selbst"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "The game's pictures of burning trees were too large, so trees will burn without flames."
+msgstr ""
+
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "The game's post files may change this field again as it loads."
@@ -60180,10 +60184,6 @@ msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Total Annihilation or TA: Kingdoms map"
-msgstr ""
-
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "Total Annihilation's pictures of burning trees were too large, so trees will burn without flames."
 msgstr ""
 
 #: src/lego/pages/components/WorthSection.tsx

@@ -331,7 +331,7 @@ export function NewProjectDrawer({
       }
       if (made.noFlames) {
         void notify({
-          title: t`Total Annihilation's pictures of burning trees were too large, so trees will burn without flames.`,
+          title: t`The game's pictures of burning trees were too large, so trees will burn without flames.`,
           level: "info",
         });
       }
