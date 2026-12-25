@@ -25,6 +25,10 @@ const ALIKE = 15;
 /** Blending does not take land lower than this, or the sea floor nearer the surface. */
 const SURFACE = 0.5;
 
+/** Ground this little above a tile's own sea is level with it. Adding up its height leaves
+ *  less than this behind. */
+const AT_SEA = 0.001;
+
 /** What a tile has at a place on the edge of a square. */
 export interface EdgePoint {
   own: readonly number[];
@@ -340,21 +344,19 @@ export function amountAt(
   );
 }
 
-/** The height `own` with `amount` added, on the same side of each of the `seas` as before.
- *  The sea is in the picture of a tile, so floor that came out of it would be blue
- *  ground. */
-export function lifted(
-  own: number,
-  amount: number,
-  seas: readonly number[],
-): number {
-  let height = own + amount;
-  for (const sea of seas)
-    height =
-      own < sea
-        ? Math.min(height, Math.max(own, sea - SURFACE))
-        : Math.max(height, Math.min(own, sea + SURFACE));
-  return height;
+/** The height `own` with `amount` added, on the same side as before of the map's water and
+ *  of `ownSea`, the tile's own. That sea is in the tile's picture, so floor that came out of
+ *  it would be blue ground. */
+export function lifted(own: number, amount: number, ownSea?: number): number {
+  const hold = (height: number, sea: number, under: boolean) =>
+    under
+      ? Math.min(height, Math.max(own, sea - SURFACE))
+      : Math.max(height, Math.min(own, sea + SURFACE));
+  const height = hold(own + amount, 0, own < 0);
+  // Ground level with its own sea is painted as sea. Level ground at 0 is not, and can rise.
+  return ownSea === undefined
+    ? height
+    : hold(height, ownSea, own <= ownSea + AT_SEA);
 }
 
 /** The places of the pixels along a side of a square that has `side` of them. */

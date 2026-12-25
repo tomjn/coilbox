@@ -236,8 +236,8 @@ impl Owners {
                         let on_map = (column * STEP + x, row * STEP + z);
                         if self.of_sample(on_map.0, on_map.1) == Some(tile) {
                             let at = on_map.1 * self.columns() + on_map.0;
-                            let seas = [Some(0.0), sea(tile)].into_iter().flatten();
-                            heights[at] = tile_blend::lifted(own[at], amounts.at(x, z)[0], seas);
+                            let amount = amounts.at(x, z)[0];
+                            heights[at] = tile_blend::lifted(own[at], amount, sea(tile));
                         }
                     }
                 }

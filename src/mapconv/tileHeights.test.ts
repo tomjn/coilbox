@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import layouts from "../../shared/tile-layouts.json";
 import { type Heights, heightsOf } from "./playability";
-import type { BlendWidth } from "./tileBlend";
+import { type BlendWidth, lifted } from "./tileBlend";
 import { type LaidTile, TileHeights, type TileRelief } from "./tileHeights";
 
 /** The samples of a side of an 8 by 8 square map. */
@@ -170,6 +170,23 @@ describe("the heights of blended tiles", () => {
       32,
     );
     expect(elmos(out, 15, 60)).toBeCloseTo(-20.5, 1);
+  });
+
+  it("keep ground level with its own sea in it", () => {
+    const shallows = level(0, 0, 128, 512, 15.3);
+    shallows.relief = { ...shallows.relief, lowest: -4.7, highest: -4.7 };
+    const tiles = [
+      { ...shallows, sea: 15.3 - 4.7 },
+      level(128, 0, 128, 1024, 40),
+      // As level with the map's water, with no sea of its own.
+      level(0, 512, 128, 512, 0),
+    ];
+    const out = fresh(author(-100, 100), tiles, 32);
+    for (const x of [12, 13, 14, 15])
+      expect(elmos(out, x, 8)).toBeCloseTo(10.6, 1);
+    expect(elmos(out, 15, 100)).toBeGreaterThan(10);
+    for (const off of [-1e-9, 0, 1e-9])
+      expect(lifted(-20.3 + off, 9, -20.3)).toBeCloseTo(-20.3, 6);
   });
 });
 

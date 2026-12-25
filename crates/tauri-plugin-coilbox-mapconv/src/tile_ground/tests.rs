@@ -1241,6 +1241,32 @@ fn a_blend_does_not_take_ground_across_the_water_or_dig_at_a_trench() {
 }
 
 #[test]
+fn ground_level_with_its_own_sea_stays_in_it() {
+    let folder = project();
+    // Level with a sea that is 4.7 under the base.
+    add(&folder, "shallows", (128, 128), (-4.7, -4.7), wet);
+    give_sea(&folder, "shallows", Some("water"), 4.7);
+    // As level, with no sea of its own.
+    add(&folder, "field", (128, 128), (0.0, 0.0), wet);
+    add(&folder, "high", (128, 128), (40.0, 40.0), wet);
+    let tiles = [
+        ("shallows", 0, 0, 15.3),
+        ("high", 128, 0, 0.0),
+        ("field", 0, 512, 0.0),
+        ("high", 128, 512, 0.0),
+    ];
+    let written = run_blended(&folder, &tiles, 32);
+    for x in 12..16 {
+        written.near(x, 8, 10.6);
+    }
+    assert!(height_of(written.words.get_pixel(15, 72)[0], written.range) > 10.0);
+    for off in [-1e-9, 0.0, 1e-9] {
+        let height = tile_blend::lifted(-20.3 + off, 9.0, Some(-20.3));
+        assert!((height + 20.3).abs() < 1e-6, "{height}");
+    }
+}
+
+#[test]
 fn a_sea_is_blended_before_it_is_painted() {
     let folder = project();
     add(&folder, "west", (128, 128), (0.0, 0.0), |_, _| [40, 70, 80]);
