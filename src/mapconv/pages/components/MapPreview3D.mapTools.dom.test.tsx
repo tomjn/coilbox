@@ -338,6 +338,37 @@ describe("the ground when its picture is replaced", () => {
   });
 });
 
+describe("the water of a map with no ground under the sea", () => {
+  it.each([
+    [-20, true],
+    [0, false],
+  ])("does not lie on ground that starts at %d", async (minHeight, level) => {
+    let scene: MapScene3D | null = null;
+    render(
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MapPreview3D
+          heightWords={HEIGHTS}
+          minHeight={minHeight}
+          maxHeight={300}
+          worldWidth={512}
+          worldHeight={512}
+          showSky={false}
+          showClouds={false}
+          onScene={(h) => {
+            scene = h;
+          }}
+        />
+      </PersistentStoreProvider>,
+    );
+    await waitFor(() => expect(scene).not.toBeNull());
+    const water = (scene as unknown as MapScene3D).scene.getObjectByName(
+      WATER_NAME,
+    ) as Mesh;
+    if (level) expect(water.position.y).toBe(0);
+    else expect(water.position.y).toBeLessThan(0);
+  });
+});
+
 describe("the water while a game holds 3D views", () => {
   afterEach(() => {
     setViewsHeld(false);

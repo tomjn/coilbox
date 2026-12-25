@@ -277,6 +277,9 @@ const WIRE_SEGMENTS = 70;
  * coordinates friendly regardless of true map size. Height is scaled by the
  * same factor, so vertical proportions stay physically correct. */
 const BASE = 100;
+/** How far the sea is put under a map with no ground below it. The depth buffer tells the
+ *  two apart at that from as far as the camera goes. */
+const DRY_SEA_DROP = BASE * 0.005;
 /** Water plane subdivisions — dense enough to resolve fine animated ripple
  * normals without aliasing (the preview is viewed from a height, so ripples read
  * as many small crests, not a few large waves). */
@@ -1599,6 +1602,9 @@ uniform vec2 wPlane;`,
           const peak = Math.max(high * s, 0);
           camFloor = peak + BASE * 0.02;
           placeClouds();
+          // Ground that is level with the sea and never under it lies on the
+          // sheet, and the two would flicker. The engine draws no water there.
+          waterMesh.position.y = low < 0 ? 0 : -DRY_SEA_DROP;
           // Whether the map has water, whatever the Water toggle says, for the
           // minimap.
           waterMesh.userData.onMap =
