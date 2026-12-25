@@ -9,6 +9,7 @@
  */
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -30,7 +31,9 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { setViewsHeld } from "@/lib/viewHold";
+import { createLiveHeights } from "../../liveHeights";
 import { WATER_NAME } from "../../minimapRender";
+import { heightsOf } from "../../playability";
 import { MapPreview3D } from "./MapPreview3D";
 
 vi.mock("@/lib/useCanvas3D", () => ({
@@ -127,6 +130,42 @@ describe("the map tools' controls on the 3D preview", () => {
     fireEvent.pointerLeave(canvas);
     expect(await screen.findByText(/height -20 → 300/)).toBeTruthy();
   });
+});
+
+it("follows the heights of a drag, which the page does not pass on", async () => {
+  const live = createLiveHeights();
+  let scene: MapScene3D | null = null;
+  render(
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MapPreview3D
+        heightWords={HEIGHTS}
+        liveHeights={live}
+        minHeight={-20}
+        maxHeight={300}
+        worldWidth={512}
+        worldHeight={512}
+        showSky={false}
+        stillWater
+        onScene={(h) => {
+          scene = h;
+        }}
+      />
+    </PersistentStoreProvider>,
+  );
+  await screen.findByText(/height -20 → 300/);
+  const built = scene;
+  const words = new Uint16Array(16).fill(65535);
+  act(() => live.set(heightsOf({ words, width: 4, height: 4 }, -40, 500)));
+  expect(screen.getByText(/height -40 → 500/)).toBeTruthy();
+  const { ground } = scene as unknown as MapScene3D;
+  expect(ground).toMatchObject({ minHeight: -40, maxHeight: 500 });
+  expect([...(ground?.field.samples ?? [])]).toEqual(
+    Array(16).fill(65535 / 65536),
+  );
+  act(() => live.set(null));
+  expect(screen.getByText(/height -20 → 300/)).toBeTruthy();
+  // The scene was not built again for it.
+  expect(scene).toBe(built);
 });
 
 describe("the camera over a height range made shorter", () => {

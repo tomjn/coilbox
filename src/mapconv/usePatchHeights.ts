@@ -3,11 +3,12 @@
  * (issue #6655).
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { mapconvThumbUrl } from "@/lib/assetUrl";
 import { errorText } from "@/lib/helpers";
 import { mcReadPatchHeights } from "./bindings";
 import { HEIGHTS_DELAY_MS } from "./heightsDelay";
+import { createLiveHeights, type LiveHeights } from "./liveHeights";
 import type { MapPatch } from "./mapDoc";
 import {
   type LaidPatch,
@@ -62,7 +63,6 @@ export function usePatchHeights({
   folder: string;
   /** Moves when the project's files may have changed. */
   revision: string;
-  /** As they are shown, with one that is dragged at its place now. */
   patches: readonly MapPatch[];
   /** What has been read of the patches' pictures, by path. */
   pictures: ReadonlyMap<string, HTMLImageElement | string>;
@@ -73,6 +73,11 @@ export function usePatchHeights({
   heights: Heights | null;
   /** The same once they have sat still. */
   settled: Heights | null;
+  /** Those of a drag in progress, which only the 3D view follows. */
+  live: LiveHeights;
+  /** Have the 3D view show these patches in place of the document's, or those again with
+   *  null. Renders nothing else. */
+  drag: (patches: readonly MapPatch[] | null) => void;
   faults: PatchFault[];
 } {
   const of = `${folder}|${revision}`;
@@ -96,8 +101,8 @@ export function usePatchHeights({
   }, [folder, of, patches]);
 
   const any = patches.some(({ heights }) => heights !== undefined);
-  const laid = useMemo(
-    () =>
+  const lay = useCallback(
+    (patches: readonly MapPatch[]) =>
       patches.flatMap((patch): LaidPatch[] => {
         const relief = patch.heights && reliefs.get(patch.heights);
         const image = pictures.get(patch.picture);
@@ -106,12 +111,18 @@ export function usePatchHeights({
         if (typeof relief === "string" || typeof image === "string") return [];
         return [{ patch, relief, alpha: alphaOf(image) }];
       }),
-    [patches, reliefs, pictures],
+    [reliefs, pictures],
   );
   const engine = useMemo(() => ground && new PatchHeights(ground), [ground]);
   const heights = useMemo(
-    () => (any && engine ? engine.update(laid) : null),
-    [any, engine, laid],
+    () => (any && engine ? engine.update(lay(patches)) : null),
+    [any, engine, lay, patches],
+  );
+  const [live] = useState(createLiveHeights);
+  const drag = useCallback(
+    (dragged: readonly MapPatch[] | null) =>
+      live.set(dragged && engine ? engine.update(lay(dragged)) : null),
+    [live, engine, lay],
   );
 
   const [settled, setSettled] = useState<Heights | null>(null);
@@ -130,5 +141,5 @@ export function usePatchHeights({
       }),
     [patches, reliefs],
   );
-  return { heights, settled: any ? settled : null, faults };
+  return { heights, settled: any ? settled : null, live, drag, faults };
 }

@@ -3336,6 +3336,7 @@ export default function CompilePage() {
                         }
                         groundArt={tileGround.art}
                         groundPatches={patchTool.texture}
+                        liveHeights={patchTool.live}
                         texturePath={maintexture}
                         textureSrc={make.preview?.textureSrc}
                         minHeight={(seaPreview ?? viewRange).minHeight}

@@ -109,12 +109,10 @@ export function usePatchToolState({
     drawn: () => handle?.render(),
   });
   const { show } = art;
-  // While a patch with heights is dragged the ground moves with it.
-  const [dragged, setDragged] = useState<MapPatch[] | null>(null);
   const relief = usePatchHeights({
     folder,
     revision,
-    patches: dragged ?? patches ?? NO_PATCHES,
+    patches: patches ?? NO_PATCHES,
     pictures: art.pictures,
     ground,
   });
@@ -236,7 +234,7 @@ export function usePatchToolState({
         : null;
       show(next);
       const raises = all.some((one) => one.id === id && one.heights);
-      setDragged(raises ? next : null);
+      relief.drag(raises ? next : null);
     },
     onMove: (id, by) => {
       const to = moved(id, by);
@@ -292,6 +290,6 @@ export function usePatchToolState({
     reorder: (id, by) => change(reorderPatch(doc, id, by)),
     remove,
   };
-  const { heights, settled } = relief;
-  return { tool, texture: art.texture, heights, settled, faults };
+  const { heights, settled, live } = relief;
+  return { tool, texture: art.texture, heights, settled, live, faults };
 }

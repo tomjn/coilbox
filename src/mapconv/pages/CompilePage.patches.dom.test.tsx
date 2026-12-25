@@ -21,6 +21,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { MapAppearance } from "../bindings";
 import type { HeightWords } from "../heightGrid";
+import type { LiveHeights } from "../liveHeights";
 import type { MapDoc, MapPatch } from "../mapDoc";
 import type { PatchFault } from "../usePatchArt";
 import CompilePage from "./CompilePage";
@@ -44,7 +45,10 @@ const m = vi.hoisted(() => ({
     heightWords?: HeightWords | null;
     minHeight?: number;
     maxHeight?: number;
+    liveHeights?: LiveHeights;
   },
+  /** How many times the page has rendered the view. */
+  renders: 0,
   faults: [] as PatchFault[],
   /** The files whose stamps Compile looks at. */
   stamped: [] as string[],
@@ -133,6 +137,7 @@ vi.mock("@/downloads/config", () => ({
 vi.mock("./components/MapPreview3D", () => ({
   MapPreview3D: (props: typeof m.view) => {
     m.view = props;
+    m.renders++;
     return null;
   },
 }));
@@ -445,7 +450,9 @@ describe("heights", () => {
     });
   /** The height that the view has at a place, in elmos. */
   const heightAt = (x: number, z: number) => {
-    const { heightWords, minHeight = 0, maxHeight = 0 } = m.view;
+    const live = m.view.liveHeights?.get();
+    const { minHeight = 0, maxHeight = 0 } = live ?? m.view;
+    const heightWords = live ?? m.view.heightWords;
     if (!heightWords) return Number.NaN;
     const word = heightWords.words[(z / 8) * heightWords.width + x / 8];
     return minHeight + (word / 65535) * (maxHeight - minHeight);
@@ -487,7 +494,13 @@ describe("heights", () => {
     await act(async () => m.editing?.onDrag("a", { x: 80, z: 0 }));
     expect(heightAt(720, 512)).toBeCloseTo(300, 1);
     expect(heightAt(384, 512)).toBeCloseTo(50, 1);
+    // Each further move is for the view alone, and the page is not rendered.
+    const { renders } = m;
+    await act(async () => m.editing?.onDrag("a", { x: 160, z: 0 }));
+    expect(heightAt(800, 512)).toBeCloseTo(300, 1);
+    expect(m.renders).toBe(renders);
     await act(async () => m.editing?.onDrag("a", null));
+    expect(m.view.liveHeights?.get()).toBeNull();
     expect(heightAt(640, 512)).toBeCloseTo(300, 1);
     // What reads heights from a file is given them too.
     await waitFor(() => expect(m.heightFile).toHaveBeenCalled());

@@ -45,6 +45,7 @@ import {
 } from "../../heightGrid";
 import { HEIGHTS_DELAY_MS } from "../../heightsDelay";
 import { getHeightWords, getImageInfo } from "../../imageCache";
+import { type LiveHeights, useLiveHeights } from "../../liveHeights";
 import { WATER_NAME } from "../../minimapRender";
 import {
   type SkyboxProblem,
@@ -484,15 +485,16 @@ export function MapPreview3D({
   heightmapPath,
   texturePath,
   heightSrc,
-  heightWords,
+  heightWords: ownWords,
+  liveHeights,
   heightRange,
   textureSrc,
   groundArt = null,
   groundPatches = null,
   detailSrc,
   splats,
-  minHeight,
-  maxHeight,
+  minHeight: ownMin,
+  maxHeight: ownMax,
   worldWidth,
   worldHeight,
   appearance,
@@ -561,6 +563,9 @@ export function MapPreview3D({
    * that size.
    */
   heightWords?: HeightWords | null;
+  /** Heights to show in place of `heightWords` and its range during a drag, which render
+   *  this view alone. */
+  liveHeights?: LiveHeights;
   /**
    * What the height texture's 0 and 1 stand for in engine world units, when
    * that is not the map's own `minHeight` and `maxHeight`.
@@ -688,6 +693,12 @@ export function MapPreview3D({
   // itself follows the OS preference in its default "system" mode.
   const reduceMotion = useReduceMotion();
   const { t } = useLingui();
+  const live = useLiveHeights(liveHeights);
+  const heightWords = live ?? ownWords;
+  const { minHeight, maxHeight } = live ?? {
+    minHeight: ownMin,
+    maxHeight: ownMax,
+  };
   // The heightmap file read as words, for the mapconv flow, which hands over a
   // path rather than a grid. `heightWords` from the caller wins over it.
   const [pathWords, setPathWords] = useState<HeightWords | null>(null);
