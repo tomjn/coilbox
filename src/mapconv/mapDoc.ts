@@ -114,6 +114,13 @@ export interface MapPatch extends MapPoint {
   blend: number;
   /** Whether it is mirrored from west to east, which is done before it is turned. */
   mirror?: boolean;
+  /** The path of its heightmap in the project's folder. Without one the ground keeps its
+   *  height. */
+  heights?: string;
+  /** How far above the water the darkest and the brightest of the heightmap are, in elmos.
+   *  Both are there with `heights`. */
+  low?: number;
+  high?: number;
 }
 
 /** The look that the Tiles tool gave the map (`tileLook.ts`). */
@@ -449,6 +456,13 @@ function patch(v: unknown, path: string): MapPatch {
     sizeZ: side("sizeZ"),
     angle: number(raw.angle, `${path}.angle`),
     blend: blend >= 0 ? blend : fail(`${path}.blend`, "0 or more"),
+    ...(raw.heights === undefined
+      ? {}
+      : {
+          heights: text(raw.heights, `${path}.heights`),
+          low: number(raw.low, `${path}.low`),
+          high: number(raw.high, `${path}.high`),
+        }),
     ...(mirror === undefined
       ? {}
       : {

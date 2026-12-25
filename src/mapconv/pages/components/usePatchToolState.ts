@@ -19,12 +19,15 @@ import {
   changedPatch,
   changePatch,
   deletePatch,
+  flattenPatch,
   type PatchChange,
   patchCorners,
   patchesOf,
   reorderPatch,
 } from "../../patchEdits";
+import type { Heights } from "../../playability";
 import { usePatchArt } from "../../usePatchArt";
+import { usePatchHeights } from "../../usePatchHeights";
 import type { PatchToolState } from "./patchToolContext";
 import { usePatchEditing } from "./usePatchEditing";
 import { type GroundLines, useTileLayer } from "./useTileLayer";
@@ -33,6 +36,7 @@ const SELECTED = 0xffffff;
 const FAULT = 0xf87171;
 
 const NO_OUTLINES: never[] = [];
+const NO_PATCHES: MapPatch[] = [];
 
 /** The four sides of a patch, for a line along the ground. */
 function sidesOf(patch: MapPatch): GroundLines["lines"] {
@@ -52,6 +56,9 @@ export function usePatchToolState({
   doc,
   change,
   whyNot,
+  noHeights,
+  ground,
+  range,
   focusOn,
 }: {
   /** The Patches tool is on and the document has been read. */
@@ -70,6 +77,12 @@ export function usePatchToolState({
   /** Changes the document as one step for undo. */
   change: (next: MapDoc) => void;
   whyNot: string | null;
+  /** Why no heightmap can be added. */
+  noHeights: string | null;
+  /** The heights without patches, or null while they are not known. */
+  ground: Heights | null;
+  /** The map's Min height and Max height, which a new heightmap starts with. */
+  range: { minHeight: number; maxHeight: number };
   /** Turn the camera to a place, to show this many elmos round it. */
   focusOn: (at: MapPoint, radius: number) => void;
 }) {
@@ -87,7 +100,7 @@ export function usePatchToolState({
     setError(null);
   }, [folder]);
 
-  const { texture, faults, show } = usePatchArt({
+  const art = usePatchArt({
     folder,
     patches,
     revision,
@@ -95,6 +108,20 @@ export function usePatchToolState({
     worldHeight,
     drawn: () => handle?.render(),
   });
+  const { show } = art;
+  // While a patch with heights is dragged the ground moves with it.
+  const [dragged, setDragged] = useState<MapPatch[] | null>(null);
+  const relief = usePatchHeights({
+    folder,
+    revision,
+    patches: dragged ?? patches ?? NO_PATCHES,
+    pictures: art.pictures,
+    ground,
+  });
+  const faults = useMemo(
+    () => [...art.faults, ...relief.faults],
+    [art.faults, relief.faults],
+  );
 
   // The pictures that nothing names, which undo needed until the project was closed. None is
   // added before that is over, or it could be deleted before the document names it.
@@ -113,12 +140,21 @@ export function usePatchToolState({
   const latest = useRef({ folder, doc, change, map });
   latest.current = { folder, doc, change, map };
 
-  async function add() {
+  /** Asks for a picture, copies it into the project and gives it to `use`, with the page as
+   *  it is by then. */
+  async function choose(
+    title: string,
+    use: (
+      added: { picture: string; width: number; height: number },
+      source: string,
+      now: (typeof latest)["current"],
+    ) => void,
+  ) {
     setError(null);
     setAdding(true);
     try {
       const source = await open({
-        title: t`Select a picture`,
+        title,
         multiple: false,
         filters: [
           {
@@ -130,9 +166,17 @@ export function usePatchToolState({
       if (typeof source !== "string") return;
       await cleaned.current?.done;
       const added = await mcAddPatch({ folder, source, ...map });
-      const now = latest.current;
       // Another project was opened meanwhile.
-      if (now.folder !== folder) return;
+      if (latest.current.folder === folder) use(added, source, latest.current);
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  const add = () =>
+    choose(t`Select a picture`, (added, source, now) => {
       const middle = { x: now.map.width / 2, z: now.map.height / 2 };
       // Where the camera looks, so that it is in view.
       const at = handle
@@ -151,12 +195,16 @@ export function usePatchToolState({
       const made = addPatch(now.doc, { ...added, name }, at, now.map);
       now.change(made.doc);
       setSelected(made.id);
-    } catch (e) {
-      setError(errorText(e));
-    } finally {
-      setAdding(false);
-    }
-  }
+    });
+
+  /** Gives a patch a heightmap, on the map's own range until the author types another. */
+  const addHeights = (id: string) =>
+    choose(t`Select a heightmap`, ({ picture: heights }, _, now) => {
+      const patch = patchesOf(now.doc).find((one) => one.id === id);
+      if (!patch) return;
+      const { low = range.minHeight, high = range.maxHeight } = patch;
+      now.change(changePatch(now.doc, id, { heights, low, high }, now.map));
+    });
 
   const edit = (id: string, by: PatchChange) =>
     change(changePatch(doc, id, by, map));
@@ -180,13 +228,15 @@ export function usePatchToolState({
     onDrag: (id, by) => {
       setDragging(by !== null);
       const to = by && moved(id, by);
-      show(
-        to
-          ? patchesOf(latest.current.doc).map((patch) =>
-              patch.id === id ? changedPatch(patch, to, map) : patch,
-            )
-          : null,
-      );
+      const all = patchesOf(latest.current.doc);
+      const next = to
+        ? all.map((patch) =>
+            patch.id === id ? changedPatch(patch, to, map) : patch,
+          )
+        : null;
+      show(next);
+      const raises = all.some((one) => one.id === id && one.heights);
+      setDragged(raises ? next : null);
     },
     onMove: (id, by) => {
       const to = moved(id, by);
@@ -228,6 +278,13 @@ export function usePatchToolState({
     adding,
     error,
     whyNot,
+    noHeights,
+    addHeights: () => {
+      if (one) void addHeights(one.id);
+    },
+    removeHeights: () => {
+      if (one) change(flattenPatch(doc, one.id));
+    },
     faults,
     edit: (by) => {
       if (one) edit(one.id, by);
@@ -235,5 +292,6 @@ export function usePatchToolState({
     reorder: (id, by) => change(reorderPatch(doc, id, by)),
     remove,
   };
-  return { tool, texture, faults, select: setSelected };
+  const { heights, settled } = relief;
+  return { tool, texture: art.texture, heights, settled, faults };
 }

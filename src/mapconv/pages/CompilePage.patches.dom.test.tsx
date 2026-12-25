@@ -20,6 +20,7 @@ import {
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { MapAppearance } from "../bindings";
+import type { HeightWords } from "../heightGrid";
 import type { MapDoc, MapPatch } from "../mapDoc";
 import type { PatchFault } from "../usePatchArt";
 import CompilePage from "./CompilePage";
@@ -37,8 +38,23 @@ const m = vi.hoisted(() => ({
   clean: vi.fn(async () => ({ removed: [] as string[] })),
   editing: null as null | PatchEditing,
   shown: vi.fn(),
-  look: null as null | MapAppearance,
+  /** What the 3D view is given. */
+  view: {} as {
+    appearance?: MapAppearance | null;
+    heightWords?: HeightWords | null;
+    minHeight?: number;
+    maxHeight?: number;
+  },
   faults: [] as PatchFault[],
+  /** The files whose stamps Compile looks at. */
+  stamped: [] as string[],
+  heightFile: vi.fn(async (_: { tiles: object }) => ({
+    path: "/m/coilbox-tiles-view.png",
+    minHeight: 0,
+    maxHeight: 1,
+  })),
+  readHeights: vi.fn(async () => ({ columns: 2, rows: 2, file: "h.bin" })),
+  picture: {} as HTMLImageElement,
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -47,7 +63,12 @@ vi.mock("../bindings", () => ({
   mcReadMapinfo: async () => ({}),
   mcReadMapinfoForm: async () => ({ form: m.file }),
   mcReadMapinfoSettings: async () => ({ settings: [] }),
-  mcFileStamps: async () => ({ stamps: [] }),
+  mcFileStamps: async ({ paths }: { paths: string[] }) => {
+    m.stamped = paths;
+    return { stamps: [] };
+  },
+  mcWriteTileHeights: m.heightFile,
+  mcReadPatchHeights: m.readHeights,
   mcCompile: m.compile,
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
@@ -90,19 +111,28 @@ vi.mock("../drafts", () => ({ useCompileDraft: () => [m.draft, () => {}] }));
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
 }));
+// Ground in the middle of its range.
 vi.mock("../sourceHeights", async (original) => {
-  const read = { heights: null, error: null, words: undefined };
+  const words = new Uint16Array(129 * 129).fill(32768);
+  const read = { heights: null, error: null, words };
   return { ...(await original<object>()), useSourceHeights: () => read };
 });
-vi.mock("../usePatchArt", () => ({
-  usePatchArt: () => ({ texture: null, faults: m.faults, show: m.shown }),
-}));
+vi.mock("../usePatchArt", () => {
+  const pictures = new Map(
+    ["a", "b"].map((id) => [`.patches/${id}.png`, m.picture]),
+  );
+  return {
+    usePatchArt: () => ({
+      ...{ texture: null, pictures, faults: m.faults, show: m.shown },
+    }),
+  };
+});
 vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "/spring/maps" }),
 }));
 vi.mock("./components/MapPreview3D", () => ({
-  MapPreview3D: ({ appearance }: { appearance: MapAppearance | null }) => {
-    m.look = appearance;
+  MapPreview3D: (props: typeof m.view) => {
+    m.view = props;
     return null;
   },
 }));
@@ -201,6 +231,8 @@ afterEach(() => {
   m.compile.mockReset();
   m.shown.mockReset();
   m.clean.mockClear();
+  m.heightFile.mockClear();
+  vi.unstubAllGlobals();
 });
 
 describe("Add picture", () => {
@@ -359,7 +391,9 @@ describe("the panel", () => {
 
   it("says why a picture cannot be read", async () => {
     m.doc = { patches: [patch("a")] };
-    m.faults = [{ patch: patch("a"), why: "the file is gone" }];
+    m.faults = [
+      { patch: patch("a"), part: "picture", why: "the file is gone" },
+    ];
     await setup();
     expect(await panel().findByText("the file is gone")).toBeTruthy();
   });
@@ -398,6 +432,111 @@ describe("the map", () => {
   });
 });
 
+describe("heights", () => {
+  /** A heightmap that is dark in the west and bright in the east. */
+  const withHeightmap = () =>
+    vi.stubGlobal("fetch", async () => ({
+      arrayBuffer: async () => Uint16Array.from([0, 65535, 0, 65535]).buffer,
+    }));
+  const raised = (id: string, over: Partial<MapPatch> = {}) =>
+    patch(id, {
+      ...{ x: 512, z: 512, sizeX: 256, sizeZ: 256, blend: 0 },
+      ...{ heights: ".patches/h.png", low: 0, high: 300, ...over },
+    });
+  /** The height that the view has at a place, in elmos. */
+  const heightAt = (x: number, z: number) => {
+    const { heightWords, minHeight = 0, maxHeight = 0 } = m.view;
+    if (!heightWords) return Number.NaN;
+    const word = heightWords.words[(z / 8) * heightWords.width + x / 8];
+    return minHeight + (word / 65535) * (maxHeight - minHeight);
+  };
+
+  it("are added to the selected patch on the map's range, on whole samples", async () => {
+    withHeightmap();
+    m.doc = { patches: [patch("a", { x: 503, z: 301 })] };
+    m.open.mockResolvedValue("/home/me/crater-heights.png");
+    m.add.mockResolvedValue({ picture: ".patches/h.png", width: 9, height: 9 });
+    await setup();
+    fireEvent.click(await panel().findByRole("button", { name: "Photo a" }));
+    fireEvent.click(button("Add heightmap"));
+    const want = { heights: ".patches/h.png", low: 0, high: 100 };
+    // Its corner was at 403, 251.
+    const added = patch("a", { x: 500, z: 298, ...want });
+    await waitFor(() => expect(patches()).toEqual([added]));
+
+    type("High", "250");
+    await waitFor(() => expect(patches()?.[0].high).toBe(250));
+    type("Low", "-20");
+    await waitFor(() => expect(patches()?.[0].low).toBe(-20));
+    fireEvent.click(button("Remove heightmap"));
+    await waitFor(() =>
+      expect(patches()).toEqual([patch("a", { x: 500, z: 298 })]),
+    );
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(patches()?.[0]).toMatchObject({ low: -20 }));
+  });
+
+  it("are on the view, also of a patch that is being dragged", async () => {
+    withHeightmap();
+    m.doc = { patches: [raised("a")] };
+    await setup();
+    await waitFor(() => expect(m.view.maxHeight).toBe(300));
+    expect(heightAt(640, 512)).toBeCloseTo(300, 1);
+    expect(heightAt(384, 512)).toBeCloseTo(0, 1);
+    expect(heightAt(40, 40)).toBeCloseTo(50, 1);
+    await act(async () => m.editing?.onDrag("a", { x: 80, z: 0 }));
+    expect(heightAt(720, 512)).toBeCloseTo(300, 1);
+    expect(heightAt(384, 512)).toBeCloseTo(50, 1);
+    await act(async () => m.editing?.onDrag("a", null));
+    expect(heightAt(640, 512)).toBeCloseTo(300, 1);
+    // What reads heights from a file is given them too.
+    await waitFor(() => expect(m.heightFile).toHaveBeenCalled());
+    expect(m.heightFile.mock.lastCall?.[0].tiles).toMatchObject({
+      tiles: [],
+      patches: { folder: "/m", patches: [raised("a")] },
+    });
+  });
+
+  it("go up and down with the sea level, and nothing else of a patch does", async () => {
+    withHeightmap();
+    m.doc = { patches: [raised("a"), patch("b")] };
+    await setup();
+    await waitFor(() => expect(m.view.maxHeight).toBe(300));
+    fireEvent.click(screen.getAllByRole("button", { name: /^Terrain/ })[0]);
+    const slider = await screen.findByRole("slider", { name: "Sea level" });
+    fireEvent.keyDown(slider, { key: "ArrowLeft" });
+    await waitFor(() =>
+      expect(patches()).toEqual([
+        raised("a", { low: 1, high: 301 }),
+        patch("b"),
+      ]),
+    );
+    await waitFor(() => expect(m.view.maxHeight).toBe(301));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(patches()?.[0]).toEqual(raised("a")));
+  });
+
+  it("are in what Compile is given and looks at", async () => {
+    withHeightmap();
+    m.doc = { patches: [raised("a")] };
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    await setup();
+    await waitFor(() => expect(m.view.maxHeight).toBe(300));
+    fireEvent.click(button("Compile"));
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    const { patches: given } = m.compile.mock.calls[0][0];
+    expect(given.patches).toEqual([raised("a")]);
+    expect(m.stamped).toContain("/m/.patches/h.png");
+  });
+
+  it("that cannot be read are said so beside the patch", async () => {
+    m.readHeights.mockRejectedValueOnce(new Error("no heightmap there"));
+    m.doc = { patches: [raised("a")] };
+    await setup();
+    expect(await panel().findByText("no heightmap there")).toBeTruthy();
+  });
+});
+
 it("gives Compile the patches, and what the sea floor is painted for", async () => {
   m.doc = { patches: [patch("a")] };
   m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
@@ -408,7 +547,7 @@ it("gives Compile the patches, and what the sea floor is painted for", async () 
   };
   await setup();
   await panel().findByRole("button", { name: "Photo a" });
-  await waitFor(() => expect(m.look?.waterAlpha).toBe(3));
+  await waitFor(() => expect(m.view.appearance?.waterAlpha).toBe(3));
   fireEvent.click(button("Compile"));
   await waitFor(() => expect(m.compile).toHaveBeenCalled());
   const { patches: given, tiles } = m.compile.mock.calls[0][0];

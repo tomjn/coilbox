@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { ArrowDown, ArrowUp, ImagePlus, Loader2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Loader2, Mountain } from "lucide-react";
 import { patchesOf } from "../../patchEdits";
 import { useMirror } from "../../useMirror";
 import { CommitField, parseNumber } from "./CommitField";
@@ -11,7 +11,7 @@ const round = (n: number) => String(Math.round(n * 100) / 100);
 
 /**
  * The Patches tool's panel (issue #6655): Add picture, the patches with the top one first,
- * and the place, size, angle and blend width of the selected one.
+ * and the place, size, angle, blend width and heightmap of the selected one.
  */
 export function PatchToolPanel({ doc }: MapToolPanelProps) {
   const { t } = useLingui();
@@ -23,14 +23,14 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
 
   const field = (
     label: string,
-    key: "x" | "z" | "sizeX" | "sizeZ" | "angle" | "blend",
+    key: "x" | "z" | "sizeX" | "sizeZ" | "angle" | "blend" | "low" | "high",
     /** Whether a number can be this. */
     fits: (n: number) => boolean = () => true,
   ) =>
     one && (
       <CommitField
         label={label}
-        value={round(one[key])}
+        value={round(one[key] ?? 0)}
         onCommit={(text) => {
           const n = parseNumber(text);
           if (n !== null && fits(n)) tool.edit({ [key]: n });
@@ -38,6 +38,7 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
       />
     );
   const positive = (n: number) => n > 0;
+  const noHeights = off || tool.noHeights !== null;
 
   return (
     <div className="space-y-4">
@@ -139,6 +140,43 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
             {field(t`Angle in degrees`, "angle")}
             {field(t`Blend width`, "blend", (n) => n >= 0)}
           </div>
+          {one.heights === undefined ? (
+            <div className="space-y-2">
+              <Button
+                size="sm"
+                variant="outline"
+                aria-disabled={noHeights || undefined}
+                className={noHeights ? "opacity-60" : undefined}
+                onClick={() => {
+                  if (!noHeights) tool.addHeights();
+                }}
+              >
+                <Mountain />
+                <Trans>Add heightmap</Trans>
+              </Button>
+              {tool.noHeights && (
+                <p className="text-xs text-muted-foreground">
+                  {tool.noHeights}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-3">
+                {field(t`Low`, "low")}
+                {field(t`High`, "high")}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                <Trans>
+                  How far above the sea the darkest and the brightest of the
+                  heightmap are, in elmos.
+                </Trans>
+              </p>
+              <Button size="sm" variant="outline" onClick={tool.removeHeights}>
+                <Trans>Remove heightmap</Trans>
+              </Button>
+            </div>
+          )}
           <Button size="sm" variant="outline" onClick={tool.remove}>
             <Trans>Delete patch</Trans>
           </Button>

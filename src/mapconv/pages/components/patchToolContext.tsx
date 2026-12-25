@@ -20,6 +20,12 @@ export interface PatchToolState {
   error: string | null;
   /** Why no picture can be added now. */
   whyNot: string | null;
+  /** Ask for a heightmap for the selected patch. */
+  addHeights: () => void;
+  /** Take its heightmap off the selected patch. */
+  removeHeights: () => void;
+  /** Why no heightmap can be added now. */
+  noHeights: string | null;
   faults: readonly PatchFault[];
   /** Change the selected patch. */
   edit: (change: PatchChange) => void;
@@ -35,6 +41,9 @@ const NONE: PatchToolState = {
   adding: false,
   error: null,
   whyNot: null,
+  addHeights: () => {},
+  removeHeights: () => {},
+  noHeights: null,
   faults: [],
   edit: () => {},
   reorder: () => {},

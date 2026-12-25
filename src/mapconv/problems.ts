@@ -556,13 +556,16 @@ function tileProblems(inputs: ProblemInputs): Problem[] {
   return out;
 }
 
-/** One error for each patch whose picture cannot be read, which Compile stops for. */
+/** One error for each file of a patch that cannot be read, which Compile stops for. */
 function patchProblems({ doc, patchFaults, sources }: ProblemInputs) {
-  const out = (patchFaults ?? []).map(({ patch, why }): Problem => {
+  const out = (patchFaults ?? []).map(({ patch, part, why }): Problem => {
     const { id, name, x, z } = patch;
     return {
       level: "error",
-      text: t`The picture of the patch ${name} cannot be read: ${why}`,
+      text:
+        part === "picture"
+          ? t`The picture of the patch ${name} cannot be read: ${why}`
+          : t`The heightmap of the patch ${name} cannot be read: ${why}`,
       where: { tool: "patches", at: { x, z }, patch: id },
     };
   });

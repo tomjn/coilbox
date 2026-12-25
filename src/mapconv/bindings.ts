@@ -348,7 +348,8 @@ export const mcCompile = defineCommand<
     };
     /**
      * The patches, from the bottom to the top. With any, `coilbox-patches-ground.png`, the
-     * ground with its tiles and these over them, is written into `folder` and compiled.
+     * ground with its tiles and these over them, is written into `folder` and compiled. If
+     * any has heights, so is `coilbox-patches-height.png`.
      */
     patches?: PlacedPatches;
     /**
@@ -1192,7 +1193,13 @@ export const mcTileEdges = defineCommand<
  *  reads them from a file. The heightmap and the range are the author's own. */
 export const mcWriteTileHeights = defineCommand<
   {
-    tiles: { folder: string; tiles: PlacedTile[]; blend: BlendWidth };
+    tiles: {
+      folder: string;
+      tiles: PlacedTile[];
+      blend: BlendWidth;
+      /** The patches, whose heights are written too. */
+      patches?: PlacedPatches;
+    };
     heightmap: string;
     /** The map's sides in elmos. */
     width: number;
@@ -1615,6 +1622,13 @@ export const mcReadPatch = defineCommand<
   { folder: string; picture: string },
   { width: number; height: number; file: string }
 >("coilbox-mapconv", "mc_read_patch");
+
+/** The heightmap at `heights` in the project's folder, as Compile reads it. `file` is under
+ *  `coilbox://mapconvthumb/` and holds `columns * rows` 16 bit words. */
+export const mcReadPatchHeights = defineCommand<
+  { folder: string; heights: string },
+  { columns: number; rows: number; file: string }
+>("coilbox-mapconv", "mc_read_patch_heights");
 
 /** Delete the pictures of `mcAddPatch` that `coilbox-map.json` does not name. Deletes
  *  nothing where that cannot be read. */

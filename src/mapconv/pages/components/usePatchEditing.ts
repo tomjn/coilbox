@@ -53,6 +53,8 @@ export function usePatchEditing(opts: PatchEditing): void {
       at: ScreenPoint;
       /** The patch the press landed on, and where on the map that was. */
       on: { id: string; from: MapPoint } | null;
+      /** The ground as it was then. One with heights moves the ground under the pointer. */
+      groundAt: PatchEditing["groundAt"];
     } | null = null;
     let drag: { id: string; by: MapPoint } | null = null;
 
@@ -60,7 +62,8 @@ export function usePatchEditing(opts: PatchEditing): void {
       event: PointerEvent,
       cast: typeof pointerOnGround,
     ): MapPoint | null => {
-      const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
+      const { worldWidth: w, worldHeight: h } = latest.current;
+      const { groundAt } = press ?? latest.current;
       return cast(event, handle, raycaster, w, h, groundAt);
     };
 
@@ -72,6 +75,7 @@ export function usePatchEditing(opts: PatchEditing): void {
         pointer: event.pointerId,
         at: { x: event.clientX, y: event.clientY },
         on: patch ? { id: patch.id, from } : null,
+        groundAt: latest.current.groundAt,
       };
       if (!patch) return;
       // The camera orbits on this button, so it stands down for the gesture.

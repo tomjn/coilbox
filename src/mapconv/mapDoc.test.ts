@@ -107,8 +107,8 @@ describe("parseMapDoc", () => {
       ...{ sizeX: 300, sizeZ: 200.5, angle: 30, blend: 0 },
     };
     const patches = [
-      { ...patch, mirror: true, heights: ".patches/h.png", low: -4 },
-      { ...patch, id: "p2" },
+      { ...patch, mirror: true, heights: "h.png", low: -4, high: 9 },
+      { ...patch, id: "p2", since: 3 },
     ];
     const parsed = parseMapDoc(JSON.stringify({ ...FULL, patches }));
     if (!("doc" in parsed)) throw new Error(parsed.error);
@@ -121,6 +121,7 @@ describe("parseMapDoc", () => {
       [{ sizeX: 0 }, "sizeX must be above 0"],
       [{ blend: -1 }, "blend must be 0 or more"],
       [{ mirror: 1 }, "mirror must be true or false"],
+      [{ heights: "h.png", low: 0 }, "high must be a number"],
     ] as const)
       expect(
         parseMapDoc(
