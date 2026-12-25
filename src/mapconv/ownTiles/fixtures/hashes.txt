@@ -47,4 +47,4 @@ crater-2 heights cf95d95c pixels 10da203c
 pond heights 1fdde8df pixels 340fbff7
 plateau-1 heights bb523492 pixels e752e2fa
 plateau-2 heights fe4a78d3 pixels 3194f70d
-zip c8f61486
+zip d54aa573

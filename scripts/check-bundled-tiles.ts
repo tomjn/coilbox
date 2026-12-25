@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 /**
- * Stops a build for players when the terrain tiles in `src-tauri/tilesets/` may not ship:
- * with no licence, without the text of it, or not as `bun run tiles:own` makes them (issue
- * #6450). `beforeBuildCommand` in `tauri.conf.json` runs it.
+ * Stops a build for players when the terrain tiles in `src-tauri/tilesets/` are missing, are
+ * without their licence, or are not as `bun run tiles:own` makes them (issue #6450).
+ * `beforeBuildCommand` in `tauri.conf.json` runs it.
  */
 
 import { join } from "node:path";
