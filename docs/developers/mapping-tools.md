@@ -54,7 +54,7 @@ For a Total Annihilation or TA: Kingdoms map, fill in these fields:
 - Features from, under Trees and rocks, is the installed game whose features replace the map's flat trees and rocks.
 - Each kind of tree or rock has a choice of Features, Grass or None. Share (%) is how many of that kind to keep.
 
-Select Create project. The map opens on the Compile page. Before you package it, give the map a Name and a Version in Map info. For a Total Annihilation or TA: Kingdoms map, the Name and Description are already filled in, so you only need to add a Version.
+Select Create project. The map opens on the Compile page. In Map info, the Name is the map name you typed and the Version is 1.0, and you can change both. For a Total Annihilation or TA: Kingdoms map, the Description is filled in too.
 
 A blank map or generated land comes with a heightmap made for the heights you chose, and an imported map comes with one made for its own heights, so Disable height clamping is on. Generated land also writes the ground detail textures after its first compile.
 

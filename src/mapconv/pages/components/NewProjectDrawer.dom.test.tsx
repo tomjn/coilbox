@@ -382,6 +382,7 @@ describe("NewProjectDrawer blank map", () => {
       heightmap: "/maps/Flat/heightmap.png",
       minHeight: 0,
       maxHeight: 200,
+      mapinfo: { name: "Flat", version: "1.0" },
     });
   });
 
@@ -484,6 +485,7 @@ describe("NewProjectDrawer generated land", () => {
         minHeight: -100,
         maxHeight: 400,
         groundDetail: true,
+        mapinfo: { name: "Land", version: "1.0" },
       }),
     );
   });
@@ -665,6 +667,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
         exactTiles: true,
         mapinfo: {
           name: "Coast to Coast",
+          version: "1.0",
           description: "Weak tides. Based on a Total Annihilation map.",
           sunDir: ["-0.4", "1", "0.3"],
           groundAmbientColor: "#bababa",
