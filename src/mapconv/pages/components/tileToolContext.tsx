@@ -122,6 +122,8 @@ export interface TileToolState {
   remove: () => void;
   /** Whether the chosen tile can cover the map, null while that is not known. */
   canFill: boolean | null;
+  /** How many tiles a Fill with the chosen one mixes. */
+  fillsWith: number;
   fill: () => void;
   /** A tile is being copied into the project. */
   busy: boolean;
@@ -177,6 +179,7 @@ const NONE: TileToolState = {
   restack: nothing,
   remove: nothing,
   canFill: null,
+  fillsWith: 0,
   fill: nothing,
   busy: false,
 };

@@ -11,8 +11,12 @@ import type { Piece } from "./pieces";
 import { BED, LOW, type Shape, shapeOf } from "./shape";
 
 export const SET_ID = "coilbox-temperate";
-/** What the tray shows as the licence. The owner of coilbox has not chosen one. */
-export const LICENCE = "Not chosen yet";
+/** The file that makes a folder a tile set. */
+export const SET_FILE = "tileset.json";
+export const NOT_CHOSEN = "Not chosen yet";
+/** What the tray shows as the licence. While it is {@link NOT_CHOSEN}, the files of the set
+ *  must not be in `src-tauri/tilesets/`, which `bundled.ts` checks. */
+export const LICENCE: string = NOT_CHOSEN;
 /** What the noise of every piece starts from. Another word gives another set. */
 const SEED = "coilbox-temperate";
 
@@ -147,6 +151,8 @@ export function tileSet(pieces: readonly Piece[]) {
         highest: CEILING - base,
         source: "Made by coilbox",
         licence: LICENCE,
+        // They have level edges and nothing that stands out, so Fill can mix them.
+        ...(piece.kind === "level" && { group: "level" }),
       };
     }),
   };
@@ -158,10 +164,17 @@ export function zipSet(
   pieces: readonly Piece[],
   pictures: Record<string, Uint8Array>,
 ): Uint8Array {
-  const files: Record<string, Uint8Array> = {
-    "tileset.json": strToU8(`${JSON.stringify(tileSet(pieces), null, 2)}\n`),
-  };
-  for (const name of Object.keys(pictures).sort()) files[name] = pictures[name];
+  return zipFiles({
+    ...pictures,
+    [SET_FILE]: strToU8(`${JSON.stringify(tileSet(pieces), null, 2)}\n`),
+  });
+}
+
+/** The zip of a set that has these files. */
+export function zipFiles(found: Record<string, Uint8Array>): Uint8Array {
+  const { [SET_FILE]: json, ...rest } = found;
+  const files: Record<string, Uint8Array> = { [SET_FILE]: json };
+  for (const name of Object.keys(rest).sort()) files[name] = rest[name];
   // A zip holds the local time with no zone, so this is the same everywhere.
   return zipSync(files, { level: 9, mtime: new Date(2000, 0, 1), os: 3 });
 }

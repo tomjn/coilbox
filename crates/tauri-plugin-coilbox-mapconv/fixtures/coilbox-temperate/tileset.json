@@ -15,7 +15,8 @@
       "lowest": -80,
       "highest": 175.99609375,
       "source": "Made by coilbox",
-      "licence": "Not chosen yet"
+      "licence": "Not chosen yet",
+      "group": "level"
     },
     {
       "id": "level-small-2",
@@ -29,7 +30,8 @@
       "lowest": -80,
       "highest": 175.99609375,
       "source": "Made by coilbox",
-      "licence": "Not chosen yet"
+      "licence": "Not chosen yet",
+      "group": "level"
     }
   ]
 }
