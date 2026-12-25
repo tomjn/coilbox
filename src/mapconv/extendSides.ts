@@ -54,8 +54,11 @@ export function extendedSymmetries({
 
 /** The symmetry of a map once it is extended. */
 export function extendedSymmetry({ across, down }: Extension): Symmetry {
-  const all = extendedSymmetries({ across: across?.way, down: down?.way });
-  return all.length > 1 ? "bothMirrors" : (all[0] ?? "none");
+  const [first = "none", ...others] = extendedSymmetries({
+    across: across?.way,
+    down: down?.way,
+  });
+  return others.length > 0 ? "bothMirrors" : first;
 }
 
 /** Which directions a part of the new map has the other way round, by the ways of the copies

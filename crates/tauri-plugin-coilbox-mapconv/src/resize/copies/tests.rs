@@ -491,6 +491,9 @@ fn a_copy_leaves_the_authors_own_files_alone() {
     assert_eq!(grown.files.len(), 5);
 }
 
+/// A place in a picture or on the grid of height samples.
+type At = (u32, u32);
+
 /// The map with a copy each way.
 fn both(across: (Side, Way, u32), down: (Side, Way, u32)) -> Extension {
     let copy = |(side, way, gap)| Some(Copied { side, way, gap });
@@ -575,7 +578,7 @@ fn the_four_parts_have_every_height_pixel_and_cell_and_are_symmetric_as_said() {
                 }
             }
             // The gaps too, and the lines where parts meet.
-            let same = |fold: fn((u32, u32), (u32, u32)) -> (u32, u32)| {
+            let same = |fold: fn(At, At) -> At| {
                 let last = (words.width() - 1, words.height() - 1);
                 let heights = words.enumerate_pixels().all(|(x, z, word)| {
                     let (x, z) = fold((x, z), last);
