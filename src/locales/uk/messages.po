@@ -5981,6 +5981,10 @@ msgstr "{offMapCount, plural, one {Якщо залишити як є, # коор
 msgid "{offset} on {base} = {result}"
 msgstr "{offset} на {base} = {result}"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "{one} elmos"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "{op} failed"
@@ -14999,6 +15003,10 @@ msgstr ""
 msgid "Blend in (s)"
 msgstr "Наростання (с)"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend joins"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Blend out (s)"
@@ -15008,6 +15016,10 @@ msgstr "Згасання (с)"
 #, fuzzy
 msgid "Blend time (s)"
 msgstr "Час переходу (с)"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend width"
+msgstr ""
 
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 msgid "Blend width (elmos)"
@@ -29134,6 +29146,10 @@ msgstr "Як далеко перед центром юніта проклада�
 #, fuzzy
 msgid "How far it reaches. The engine clamps anything under 38, which is the least that keeps a one by one builder clear of a one by one building."
 msgstr "Як далеко вона сягає. Рушій обмежує все, що менше 38, – це мінімум, за якого будівельник 1×1 не заважає будівлі 1×1."
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "How far the ground changes on each side of a join."
+msgstr ""
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy

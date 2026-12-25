@@ -9,6 +9,7 @@ import type {
 import type { groundChoices } from "./groundDetail";
 import type { MapFeature, PlacedTile } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
+import type { BlendWidth } from "./tileBlend";
 
 /**
  * Typed bindings to `plugin:coilbox-mapconv|*`. The first `defineCommand`
@@ -338,7 +339,13 @@ export const mcCompile = defineCommand<
      * `coilbox-tiles-height.png` and `coilbox-tiles-ground.png` are written into
      * `folder` and compiled in place of the author's heightmap and texture.
      */
-    tiles?: { folder: string; tiles: PlacedTile[]; paint?: SeaPaint };
+    tiles?: {
+      folder: string;
+      tiles: PlacedTile[];
+      paint?: SeaPaint;
+      /** How far their joins are blended, in elmos. */
+      blend: BlendWidth;
+    };
     /**
      * The look the map has for its tiles. With it, the files the look needs are
      * written beside the map. Without it, those of an earlier compile are removed.
@@ -1045,7 +1052,7 @@ export const mcTileView = defineCommand<
  *  reads them from a file. The heightmap and the range are the author's own. */
 export const mcWriteTileHeights = defineCommand<
   {
-    tiles: { folder: string; tiles: PlacedTile[] };
+    tiles: { folder: string; tiles: PlacedTile[]; blend: BlendWidth };
     heightmap: string;
     /** The map's sides in elmos. */
     width: number;

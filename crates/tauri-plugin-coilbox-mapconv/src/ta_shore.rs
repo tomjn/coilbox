@@ -28,7 +28,7 @@ const LEAST_DRY: usize = 1;
 /// 6 in a hundred, and twice this leaves 11.
 const MOST_OFF: u8 = 4;
 /// How far above the sea to raise land. TA's lowest dry ground is as high.
-const RAISED: f32 = 0.5;
+pub const RAISED: f32 = 0.5;
 
 /// Steps of each of red, green and blue that colours are counted in.
 const STEPS: usize = 32;

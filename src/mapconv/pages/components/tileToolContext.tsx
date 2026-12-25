@@ -9,6 +9,7 @@ import { createContext, useContext } from "react";
 
 import type { InstalledSet, TaTileSetsMade, TileInfo } from "../../bindings";
 import type { PlacedTile } from "../../mapDoc";
+import { type BlendWidth, DEFAULT_BLEND } from "../../tileBlend";
 
 /** The tray's choice of set that stands for the tiles the project has. No set can have
  *  this id. */
@@ -60,6 +61,9 @@ export interface TileToolState {
   /** Why a placed tile cannot be read, or null. */
   faultOf: (tile: PlacedTile) => string | null;
   nameOf: (tile: PlacedTile) => string;
+  /** How far the joins of tiles are blended, in elmos. */
+  blend: BlendWidth;
+  setBlend: (blend: BlendWidth) => void;
   /** Whether a set says what settings its tiles need. */
   canMatch: (set: string) => boolean;
   /** Why the map's own settings are not known, for Undo to put back. Null once they are. */
@@ -99,6 +103,8 @@ const NONE: TileToolState = {
   selected: [],
   faultOf: () => null,
   nameOf: () => "",
+  blend: DEFAULT_BLEND,
+  setBlend: () => {},
   canMatch: () => false,
   unread: null,
   match: () => {},

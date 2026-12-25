@@ -350,7 +350,11 @@ describe("Test play", () => {
     const { rerender } = render(page());
     await press();
     await ended();
-    expect(m.compiled.at(-1)?.tiles).toEqual({ folder: "/m", tiles: m.tiles });
+    expect(m.compiled.at(-1)?.tiles).toEqual({
+      folder: "/m",
+      tiles: m.tiles,
+      blend: 32,
+    });
     // One replaced under the same name is another map too.
     for (const file of ["tileset.json", "hill.png", "hill.height.png"])
       expect(m.stamped).toContain(`/m/.tiles/demo/${file}`);
@@ -363,7 +367,11 @@ describe("Test play", () => {
     await press();
     await ended();
     expect(m.compiled).toHaveLength(2);
-    expect(m.compiled[1].tiles).toEqual({ folder: "/m", tiles: m.tiles });
+    expect(m.compiled[1].tiles).toEqual({
+      folder: "/m",
+      tiles: m.tiles,
+      blend: 32,
+    });
   });
 
   it("sends no tiles when there are none", async () => {

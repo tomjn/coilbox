@@ -115,6 +115,17 @@ describe("parseMapDoc", () => {
       });
   });
 
+  it("reads the width that joins are blended over", () => {
+    const read = (tileBlend: unknown) =>
+      parseMapDoc(JSON.stringify({ ...FULL, tileBlend }));
+    for (const width of [0, 16, 32, 48, 64])
+      expect(read(width)).toMatchObject({ doc: { tileBlend: width } });
+    for (const width of [8, 128, "32", null])
+      expect(read(width)).toEqual({
+        error: "tileBlend must be one of 0, 16, 32, 48, 64",
+      });
+  });
+
   it("refuses a field of the wrong type", () => {
     expect(parseMapDoc('{"version":0}')).toEqual({
       error: "version must be a whole number, 1 or more",

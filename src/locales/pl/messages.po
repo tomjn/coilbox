@@ -5981,6 +5981,10 @@ msgstr "{offMapCount, plural, one {Jeśli zostawić je bez zmian, # współrzęd
 msgid "{offset} on {base} = {result}"
 msgstr "{offset} na {base} = {result}"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "{one} elmos"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "{op} failed"
@@ -14999,6 +15003,10 @@ msgstr ""
 msgid "Blend in (s)"
 msgstr "Płynne wejście (s)"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend joins"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Blend out (s)"
@@ -15008,6 +15016,10 @@ msgstr "Płynne wyjście (s)"
 #, fuzzy
 msgid "Blend time (s)"
 msgstr "Czas przejścia (s)"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend width"
+msgstr ""
 
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 msgid "Blend width (elmos)"
@@ -29134,6 +29146,10 @@ msgstr "Jak daleko przed środkiem jednostki kładziony jest ślad gąsienic."
 #, fuzzy
 msgid "How far it reaches. The engine clamps anything under 38, which is the least that keeps a one by one builder clear of a one by one building."
 msgstr "Jak daleko sięga. Silnik podnosi wszystko poniżej 38, bo to najmniej, co pozwala jednostce budującej 1×1 zachować odstęp od budynku 1×1."
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "How far the ground changes on each side of a join."
+msgstr ""
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy

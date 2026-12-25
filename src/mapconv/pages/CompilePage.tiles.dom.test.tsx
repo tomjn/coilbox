@@ -48,6 +48,11 @@ const m = vi.hoisted(() => ({
   mirror: vi.fn(),
   compile: vi.fn(),
   write: vi.fn(),
+  heightFile: vi.fn(async (_: { tiles: { blend: number } }) => ({
+    path: "/m/coilbox-tiles-view.png",
+    minHeight: 0,
+    maxHeight: 1,
+  })),
   /** What the output folder's mapinfo.lua says. */
   file: null as null | object,
   settings: async () => ({ settings: [] as object[] }),
@@ -97,11 +102,7 @@ vi.mock("../bindings", () => ({
     heights: "mirror.bin",
   }),
   mcMirrorImages: m.mirror,
-  mcWriteTileHeights: async () => ({
-    path: "/m/coilbox-tiles-view.png",
-    minHeight: 0,
-    maxHeight: 1,
-  }),
+  mcWriteTileHeights: m.heightFile,
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -727,6 +728,40 @@ const pool = info("pool", 256, { sea: "lava" });
 const inSet = (set: string, tile: string, id: string) => ({
   ...placed(id, tile, 0),
   set,
+});
+
+describe("blending the joins", () => {
+  it("is on until it is turned off, with a width that Compile gets", async () => {
+    m.project = [own(flat)];
+    m.doc = { tiles: [placed("t1", "flat", 0)] };
+    await setup();
+    const toggle = await panel().findByRole("switch", { name: "Blend joins" });
+    const width = () =>
+      panel().queryByRole("combobox", { name: "Blend width" });
+    expect(width()?.textContent).toBe("32 elmos");
+    fireEvent.click(width() as HTMLElement);
+    fireEvent.click(await screen.findByRole("option", { name: "48 elmos" }));
+    await waitFor(() => expect(saved()?.tileBlend).toBe(48));
+    fireEvent.click(toggle);
+    await waitFor(() => expect(saved()?.tileBlend).toBe(0));
+    expect(width()).toBeNull();
+    fireEvent.click(toggle);
+    await waitFor(() => expect(saved()?.tileBlend).toBe(48));
+    // Each was one step.
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(width()).toBeNull());
+    fireEvent.click(button("Undo"));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(width()?.textContent).toBe("32 elmos"));
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    fireEvent.click(button("Compile"));
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    expect(m.compile.mock.lastCall?.[0].tiles.blend).toBe(32);
+    await waitFor(() =>
+      expect(m.heightFile.mock.lastCall?.[0].tiles.blend).toBe(32),
+    );
+  });
 });
 
 describe("matching the map to its tiles", () => {
