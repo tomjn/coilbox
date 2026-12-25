@@ -298,6 +298,9 @@ describe("withoutLook", () => {
       groundSpecularColor: [0.102, 0.102, 0.102],
       waterSurfaceAlpha: 0.55,
     });
+    // The engine draws its own green past the edge of a map that names any colour.
+    expect(info.waterPlaneColor).toBeUndefined();
+    expect(other["water.planecolor"]).toBeNull();
     // It goes above 1, which the form's field cannot.
     expect(info.waterBaseColor).toBeUndefined();
     expect(other["water.basecolor"]).toEqual([1.5, 0.5, 0.25]);

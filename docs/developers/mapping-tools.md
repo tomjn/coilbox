@@ -209,7 +209,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
 - World in Sky and light gives the map the sky, fog, clouds, sun colour and water of a world of Total Annihilation, or of a kingdom of TA: Kingdoms. Barathrum is the lava world and Core Prime the metal one. A map you import from one of these games gets the same sky and fog. Picking a world is one step of undo, and you can change any of its settings afterwards.
   - Your ground stays as it is. The light on it, its detail textures and its picture do not change.
-  - The water is the average of the game's own maps. In those games the sea is painted on the sea floor, and the water only tints it. So on your own ground, the lava world gives your sea floor a red tint and not a picture of lava. For that, use lava tiles.
+  - The water is the average of the game's own maps. In those games the sea is painted on the sea floor, and the water only tints it a little. So on your own ground you see your own sea floor through it, and the lava world does not look like lava. For that, use lava tiles.
   - Units cannot cross the lava of Barathrum or the cloud of Temblor, and both damage a unit that lands in them. Acid only damages.
   - A world with no sea, such as Aegus, leaves your own water alone.
 - No fog in Sky and light puts the fog further off than the engine draws. Turn it off to get your own fog back. Once you have left the page, or for a map that never had fog, you get the engine's own. Fog colour still counts with no fog, because the engine mixes it into the sky and into the sea past the map's edge.

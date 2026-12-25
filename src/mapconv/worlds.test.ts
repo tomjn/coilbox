@@ -17,6 +17,7 @@ import {
   lookPatch,
   lookSettings,
   type MapinfoFile,
+  mapLook,
   nextLook,
   staleType,
   withLook,
@@ -137,6 +138,14 @@ describe("a world that is picked", () => {
     const moon = pick("lunar", draft, look("lava"), file);
     expect(moon.waterDamage).toBe("0");
     expect(moon.waterSurfaceAlpha).toBe("0.55");
+    // The engine draws a plane of its own green for a map that names any colour.
+    expect(moon.waterPlaneColor).toBe("");
+    expect(other(moon, "water.planecolor")).toBeNull();
+    expect(mapLook(null, moon, file.form).waterPlaneColor).toBeNull();
+    const ice = pick("ice", moon, look("lunar"), file);
+    expect(mapLook(null, ice, file.form).waterPlaneColor).toEqual(
+      toMapinfoForm(pick("ice")).waterPlaneColor,
+    );
     // The author's own.
     expect(moon.waterMinColor).toBe("#010203");
     expect(other(moon, "water.normaltexture")).toBeNull();

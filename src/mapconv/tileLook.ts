@@ -228,6 +228,14 @@ const ENGINE: Partial<MapinfoDraft> = {
   voidWater: "false",
 };
 
+/** The colour past the map's edge. The engine draws its own green there for a map that
+ *  names it, and nothing for one that does not. So to have none it has to go. */
+const NO_PLANE: OtherEdit = {
+  path: ["water", "planeColor"],
+  kind: "float3",
+  raw: null,
+};
+
 const isBlank = (value: unknown) =>
   value === "" || (Array.isArray(value) && value.every((part) => part === ""));
 
@@ -314,9 +322,20 @@ export function withoutLook(
     } else if (isBlank(back[key])) back[key] = ENGINE[key] ?? "";
   }
   const inFile = fromMapinfoForm(file.form);
+  if (
+    "waterPlaneColor" in put.fields &&
+    isBlank(back.waterPlaneColor) &&
+    isBlank(inFile.waterPlaneColor)
+  ) {
+    done.add(settingId(NO_PLANE.path));
+    back.other = withOther(back.other, [NO_PLANE]);
+  }
   const filled = (Object.keys(put.fields) as (keyof MapinfoDraft)[])
     .filter((key) => isBlank(back[key]) && !BRIGHT.some((b) => b.key === key))
-    .map((key) => [key, isBlank(inFile[key]) ? ENGINE[key] : inFile[key]]);
+    .map((key) => {
+      const none = key === "waterPlaneColor" ? "" : ENGINE[key];
+      return [key, isBlank(inFile[key]) ? none : inFile[key]];
+    });
   const own = put.other
     .filter(({ path }) => !done.has(settingId(path)))
     .map(({ path, kind }) => ({ path, kind, raw: rawIn(file, path) }));
@@ -531,12 +550,14 @@ export function nextLook(
     fields: {
       ...patch.fields,
       ...Object.fromEntries(
-        dry.map((key) => [key, ENGINE[key as keyof MapinfoDraft]]),
+        dry.map((key) => [
+          key,
+          key === "waterPlaneColor" ? "" : ENGINE[key as keyof MapinfoDraft],
+        ]),
       ),
     },
-    other: withOther(
-      patch.other,
-      old.other
+    other: withOther(patch.other, [
+      ...old.other
         .filter(({ path }) => path[0] === "water")
         .map((edit) => {
           const id = settingId(edit.path);
@@ -544,7 +565,8 @@ export function nextLook(
           const raw = own ? COLOUR_DEFAULTS[own.key].map(String) : null;
           return { ...edit, raw };
         }),
-    ),
+      ...(dry.includes("waterPlaneColor") ? [NO_PLANE] : []),
+    ]),
   };
 }
 
