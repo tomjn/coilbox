@@ -1097,6 +1097,11 @@ msgstr "{0, plural, one {# rediffusion} other {# rediffusions}}"
 msgid "{0, plural, one {# second file of a match already counted} other {# second files of matches already counted}}"
 msgstr "{0, plural, one {# second fichier d’une partie déjà comptée} other {# seconds fichiers de parties déjà comptées}}"
 
+#. placeholder {0}: leftOut.length
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "{0, plural, one {# section was left out} other {# sections were left out}}"
+msgstr ""
+
 #. placeholder {0}: kinds.length
 #: src/content/libraryMaps.ts
 #, fuzzy
@@ -1471,6 +1476,11 @@ msgstr "{0, plural, one {# piste supprimée, {freed} libérés} other {# pistes 
 #, fuzzy
 msgid "{0, plural, one {Removes # runtime file from the folder coilbox no longer writes to, then installs again into the game's own.} other {Removes # runtime files from the folder coilbox no longer writes to, then installs again into the game's own.}}"
 msgstr "{0, plural, one {Supprime # fichier de runtime du dossier où coilbox n’écrit plus, puis réinstalle dans celui du jeu.} other {Supprime # fichiers de runtime du dossier où coilbox n’écrit plus, puis réinstalle dans celui du jeu.}}"
+
+#. placeholder {0}: made.exists.length
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "{0, plural, one {Replace this tile set? Maps that use it keep their own copies.} other {Replace these tile sets? Maps that use them keep their own copies.}}"
+msgstr ""
 
 #. placeholder {0}: w.contributing
 #: src/content/mapImage.ts
@@ -2758,6 +2768,10 @@ msgstr "{count} err."
 #, fuzzy
 msgid "{count} of {total} ticked"
 msgstr "{count} sur {total} cochés"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "{count} tiles selected"
+msgstr ""
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -5297,6 +5311,10 @@ msgstr "{moduleName} nomme des maillages que le fichier de géométrie de cette 
 msgid "{more, plural, one {# more spot has the same problem.} other {# more spots have the same problem.}}"
 msgstr ""
 
+#: src/mapconv/problems.ts
+msgid "{more, plural, one {It is placed # more time.} other {It is placed # more times.}}"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 #, fuzzy
 msgid "{moreCount} more. Type more of a name to find them."
@@ -5754,6 +5772,10 @@ msgstr "{name}, {shapeSize}"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "{name}, {whose}"
+msgstr ""
+
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "{name}, from {place}"
 msgstr ""
 
 #: src/blueprint/bar.ts
@@ -10128,6 +10150,14 @@ msgstr "un nombre"
 msgid "A number in the Ground detail section does not read, so nothing was written."
 msgstr ""
 
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "A pack in a folder"
+msgstr ""
+
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "A pack in one file"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A pale line is a projectile, drawn along the way it is moving. A grey square is a wreck, or anything else left on the map during the match."
@@ -11542,6 +11572,10 @@ msgstr ""
 msgid "Add a start unit for {participantName}"
 msgstr "Ajouter une unité de départ pour {participantName}"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Add a tile set from a zip"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Add a turret with its barrel and muzzle flare, and the aiming and recoil presets"
@@ -11834,6 +11868,10 @@ msgstr ""
 #, fuzzy
 msgid "Add this server"
 msgstr "Ajouter ce serveur"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Add tile set"
+msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/pages/ReplaysPage.tsx
@@ -13234,6 +13272,10 @@ msgstr "tous camps"
 #, fuzzy
 msgid "Any sides"
 msgstr "Tous camps"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Any size"
+msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -15451,6 +15493,10 @@ msgstr "Point le plus lumineux : {legend}."
 msgid "Bring the model back"
 msgstr "Faire revenir le modèle"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Bring to front"
+msgstr ""
+
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
 msgid "Broadcast"
@@ -16369,6 +16415,8 @@ msgstr "Ne peut pas endommager sa propre unité"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -17427,10 +17475,18 @@ msgstr "Choisir une carte d’ombrage"
 msgid "Choose a team-colour mask"
 msgstr "Choisir un masque de couleur d’équipe"
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Choose a terrain tile and click the map to place it. Press Escape to stop placing. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several."
+msgstr ""
+
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
 msgid "Choose a texture"
 msgstr "Choisir une texture"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Choose a tile to fill the map with."
+msgstr ""
 
 #: src/home/zones/Greeting.tsx
 #: src/i18n/frameStrings.ts
@@ -17969,6 +18025,7 @@ msgstr ""
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -18865,6 +18922,10 @@ msgstr "Coilbox écrit cette bibliothèque dans la racine de contenu à chaque m
 #, fuzzy
 msgid "coilbox writes this script from the presets and the roles on your pieces, so it should always run. Check the presets you have applied and the roles you have given, and if they look right, report this as a bug in coilbox."
 msgstr "coilbox écrit ce script à partir des préréglages et des rôles de vos pièces, il devrait donc toujours fonctionner. Vérifiez les préréglages appliqués et les rôles donnés, et s’ils semblent corrects, signalez ceci comme un bug de coilbox."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "coilbox-map.json has to be mended first, or the map would be built without what you placed on it."
+msgstr ""
 
 #: src/content/pages/components/GeneratedBadge.tsx
 #, fuzzy
@@ -20884,6 +20945,10 @@ msgstr ""
 msgid "Cover set"
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Cover the map with this tile, under the tiles you placed."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crash drag"
@@ -21752,6 +21817,7 @@ msgstr "Délai entre les tirs d’une rafale"
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lego/pages/components/PosesPopover.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
@@ -25595,6 +25661,10 @@ msgstr "Taille du fichier"
 msgid "Files"
 msgstr "Fichiers"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Fill the map"
+msgstr ""
+
 #: src/placement/PlacementSurface.tsx
 #, fuzzy
 msgid "Fill the window"
@@ -27136,6 +27206,7 @@ msgstr "L’expression régulière du filtre de jeux est invalide"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
 msgid "Game folder"
 msgstr "Dossier du jeu"
@@ -28278,6 +28349,7 @@ msgstr "hauteur"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #, fuzzy
@@ -29949,6 +30021,7 @@ msgstr "Dans la chronologie en bas de la page, le curseur règle le temps et les
 msgid "In the unit definition"
 msgstr "Dans la définition d’unité"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 #, fuzzy
@@ -30811,6 +30884,11 @@ msgstr ""
 
 #: src/content/pages/components/HubGamePreview.tsx
 msgid "Items"
+msgstr ""
+
+#. placeholder {0}: set.tiles
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Its {0} tiles will go from the tray. Maps that use them keep their own copies."
 msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
@@ -32229,6 +32307,11 @@ msgstr "libwebp a refusé l’image."
 msgid "Licence"
 msgstr ""
 
+#. placeholder {0}: licences.join(", ")
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Licence: {0}"
+msgstr ""
+
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Lifetime"
@@ -33206,6 +33289,10 @@ msgstr "lualibs/cob_vars.lua était déjà là et n’a pas été touché."
 msgid "Machine breaker"
 msgstr "Briseur de machines"
 
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "Made {setNames}"
+msgstr ""
+
 #: src/content/mapImage.ts
 #, fuzzy
 msgid "Made with coilbox"
@@ -33284,6 +33371,15 @@ msgstr ""
 msgid "Make symmetric"
 msgstr ""
 
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "Make tiles"
+msgstr ""
+
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Make tiles from Total Annihilation"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terrain instead of cutting off."
@@ -33327,6 +33423,15 @@ msgstr "Création de la piste"
 #, fuzzy
 msgid "Making the track from the recording."
 msgstr "Création de la piste à partir de l’enregistrement."
+
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "Making tiles"
+msgstr ""
+
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Making tiles, {percent}%"
+msgstr ""
 
 #: src/placement/BlueprintOnMap.tsx
 #: src/scenario/pages/components/ScenarioMapScene.tsx
@@ -38084,6 +38189,10 @@ msgstr "aucun texte, le panneau des objectifs affiche donc une ligne vide"
 msgid "no text, so the radio panel opens on an empty message"
 msgstr "aucun texte, le panneau radio s’ouvre donc sur un message vide"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "No tiles match."
+msgstr ""
+
 #: src/home/zones/Greeting.tsx
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -41365,6 +41474,7 @@ msgid "Owner"
 msgstr ""
 
 #: src/lego/pages/components/DetailPanel.tsx
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
 msgid "Pack"
 msgstr "Pack"
@@ -44089,6 +44199,10 @@ msgstr "Lire {label} comme du Lua"
 msgid "Read a file…"
 msgstr "Lire un fichier…"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Read again"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Read and stored, but the engine only implements harvesting for metal."
@@ -44523,6 +44637,10 @@ msgstr ""
 #, fuzzy
 msgid "Reading the slots…"
 msgstr "Lecture des emplacements…"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Reading the tile sets…"
+msgstr ""
 
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
 msgid "Reading the type map…"
@@ -45425,6 +45543,7 @@ msgstr "Retirer {mapTitle} ?"
 #: src/conquest/mapEditor/PlaySetup.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -45454,6 +45573,7 @@ msgstr "Retirer {name} de la comparaison"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/PlaySetup.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/skins/SkinsSettings.tsx
 msgid "Remove {name}?"
 msgstr ""
@@ -45560,6 +45680,10 @@ msgstr ""
 #, fuzzy
 msgid "Remove server"
 msgstr "Retirer le serveur"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Remove set"
+msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -45734,6 +45858,7 @@ msgstr "Retrait de {name}…"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #: src/conquest/mapEditor/PlaySetup.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
 msgid "Removing…"
@@ -45893,6 +46018,8 @@ msgstr "se répète · {cooldown} s"
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/play/ChobbyPresetsView.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
@@ -45906,6 +46033,10 @@ msgstr "Remplacer"
 #, fuzzy
 msgid "Replace {0}?"
 msgstr "Remplacer {0} ?"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Replace {name}? Maps that use it keep their own copies."
+msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
@@ -48244,6 +48375,10 @@ msgstr "Rechercher dans les modèles de ce jeu"
 msgid "Search this log"
 msgstr "Rechercher dans ce journal"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Search tiles"
+msgstr ""
+
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
 msgid "Search titles and descriptions…"
@@ -48836,6 +48971,10 @@ msgstr ""
 #, fuzzy
 msgid "Send to a game"
 msgstr "Envoyer vers un jeu"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Send to back"
+msgstr ""
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -50584,6 +50723,10 @@ msgstr "Taille"
 #, fuzzy
 msgid "Size {sizeText}"
 msgstr "Taille {sizeText}"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Size in elmos"
+msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -53111,6 +53254,14 @@ msgstr "Dureté du terrain"
 msgid "Terrain is not deformable"
 msgstr ""
 
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "Terrain sections"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric."
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Terrain tools"
@@ -54033,6 +54184,10 @@ msgstr "La traînée utilisée quand l’appareil descend. Limitée entre 0 et 1
 msgid "The earlier track was kept."
 msgstr "La piste précédente a été conservée."
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The edges of this tile are not all at one height, so copies of it would not join."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "The effects the unit's script can set off by index. Each entry carries its own prefix, so a custom one is written as custom:mygenerator. At most 32 are read."
@@ -54749,6 +54904,10 @@ msgstr "Les définitions du jeu n’ont pas pu être lues."
 msgid "The game's files already hold every change, so nothing was written."
 msgstr "Les fichiers du jeu contiennent déjà toutes les modifications, rien n’a donc été écrit."
 
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "The game's own"
+msgstr ""
+
 #: src/content/pages/KeybindsSection.tsx
 msgid "The game's own bindings are the starting point. The engine reads uikeys.txt instead of them, so saving writes the game's bindings into the file along with your changes."
 msgstr ""
@@ -54878,6 +55037,14 @@ msgstr "La hauteur qu’un hélicoptère de combat maintient au-dessus du sol."
 
 #: src/mapconv/problems.ts
 msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
+msgstr ""
+
+#: src/mapconv/tilePictures.ts
+msgid "The heights of the tile {name} are damaged."
+msgstr ""
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The heights of the tile {tile} from {set} are damaged. Delete it or place it again."
 msgstr ""
 
 #: src/profile/health.ts
@@ -55836,6 +56003,10 @@ msgid "The minimap could not be read: {failure}"
 msgstr "La minicarte n’a pas pu être lue : {failure}"
 
 #: src/mapconv/problems.ts
+msgid "The minimap file shows the map without its terrain tiles."
+msgstr ""
+
+#: src/mapconv/problems.ts
 msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
 msgstr ""
 
@@ -56140,6 +56311,14 @@ msgstr "L’image se limite aux parties où {position} a été prise, et à ce q
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "l’image n’a pas la forme que donne le cadrage de l’emprise de cette unité, ce qui est un bug de coilbox et non du jeu."
 
+#: src/mapconv/tilePictures.ts
+msgid "The picture of the tile {name} is damaged."
+msgstr ""
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The picture of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "The picture under unitpics/. With none, the engine looks for one named after the unit."
@@ -56227,6 +56406,10 @@ msgstr "Le projet a déjà un effet nommé {0}."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the project folder is made inside this one"
+msgstr ""
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 msgstr ""
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
@@ -56938,6 +57121,18 @@ msgstr ""
 #, fuzzy
 msgid "The texture is in a file the game did not start with, so relaunch to see it."
 msgstr "La texture est dans un fichier que le jeu n’avait pas au démarrage, relancez donc pour la voir."
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} cannot be used: {why}"
+msgstr ""
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} is missing its heights. Delete it or place it again."
+msgstr ""
+
+#: src/mapconv/useProjectTiles.ts
+msgid "The tile {tile} from {set} is missing its picture. Delete it or place it again."
+msgstr ""
 
 #: src/multiplayer/battles/hostBattle.ts
 #, fuzzy
@@ -59626,8 +59821,38 @@ msgstr "Niveaux"
 msgid "tile match tolerance; default 0.8"
 msgstr "tolérance de correspondance des tuiles, 0.8 par défaut"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Tile set"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Tile set options"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Tile sets"
+msgstr ""
+
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Tile size (elmos)"
+msgstr ""
+
+#: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Tiles"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Tiles are not mirrored."
+msgstr ""
+
+#. placeholder {0}: authorHeights.error
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Tiles need the map's heights: {0}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Tiles need the size of the ground picture, which has not been read."
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -59899,6 +60124,10 @@ msgstr "Total"
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Total {total}"
+msgstr ""
+
+#: src/mapconv/pages/components/TileMakerDrawer.tsx
+msgid "Total Annihilation archives"
 msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -64677,6 +64906,7 @@ msgstr "x"
 #: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "X"
 msgstr ""
 
@@ -65450,6 +65680,7 @@ msgstr "z"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Z"
 msgstr ""
 

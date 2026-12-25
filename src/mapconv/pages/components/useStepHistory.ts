@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { HISTORY_LIMIT } from "@/lib/scenarioEditing/history";
 
 /** One change the page can take back and make again. */
 export interface Step {
@@ -21,6 +22,9 @@ const EMPTY: Stack = { past: [], future: [] };
  * `coilbox-map.json`, which keeps its own history in `useMapDoc`. Each change
  * pushes a step that knows which one to call, so the rail undoes the last
  * change whichever it was.
+ *
+ * It keeps as many steps as the document does. With more, an old step would take
+ * back what it changed on the form and find nothing to take back in the document.
  */
 export function useStepHistory() {
   const stack = useRef<Stack>(EMPTY);
@@ -31,7 +35,11 @@ export function useStepHistory() {
   }, []);
 
   const push = useCallback(
-    (step: Step) => set({ past: [...stack.current.past, step], future: [] }),
+    (step: Step) =>
+      set({
+        past: [...stack.current.past, step].slice(-HISTORY_LIMIT),
+        future: [],
+      }),
     [set],
   );
 

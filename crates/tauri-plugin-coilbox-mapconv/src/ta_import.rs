@@ -19,7 +19,7 @@ use serde::Serialize;
 
 use crate::mapinfo_write::FLAT_DETAIL;
 use crate::placer::{self, Placement};
-use crate::project::{check_picture_size, in_new_folder, write_flat_png, write_png};
+use crate::project::{check_picture_size, flat_png, in_new_folder, write_png};
 use crate::ta_catalogue::world;
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark, SeaMarks};
@@ -47,14 +47,20 @@ const SPACING: usize = 8;
 /// The terrain type of lava, where that of void is 1.
 const LAVA: u8 = 2;
 /// What stops building where [`LAVA`] or the void is.
-const UNBUILDABLE: &str = "LuaGaia/Gadgets/coilbox_ta_unbuildable.lua";
-const UNBUILDABLE_LUA: &str =
+pub(crate) const UNBUILDABLE: &str = "LuaGaia/Gadgets/coilbox_ta_unbuildable.lua";
+pub(crate) const UNBUILDABLE_LUA: &str =
     include_str!("../../../lua/ta-unbuildable/luagaia/gadgets/coilbox_ta_unbuildable.lua");
-const BAR_LAVA_GADGET: &str = "LuaGaia/Gadgets/coilbox_ta_bar_lava.lua";
-const BAR_LAVA_GADGET_LUA: &str =
+/// What keeps Beyond All Reason from drawing lava of its own.
+pub(crate) const BAR_LAVA: &str = "mapconfig/lava.lua";
+pub(crate) const BAR_LAVA_GADGET: &str = "LuaGaia/Gadgets/coilbox_ta_bar_lava.lua";
+pub(crate) const BAR_LAVA_GADGET_LUA: &str =
     include_str!("../../../lua/ta-bar-lava/luagaia/gadgets/coilbox_ta_bar_lava.lua");
-/// The normal map of an imported map's water, in the project's `maps/`.
-const FLAT_WATER: &str = "flat_water.png";
+/// The normal map of an imported map's water.
+pub(crate) const FLAT_WATER: &str = "maps/flat_water.png";
+/// The engine moves its water up and down, and a map can stop it only with a
+/// shader of its own.
+pub(crate) const STILL_WATER: &str = "shaders/GLSL/BumpWaterVS.glsl";
+pub(crate) const STILL_WATER_GLSL: &str = include_str!("../assets/still_water.glsl");
 
 /// One map in the list.
 #[derive(Debug, Serialize)]
@@ -581,14 +587,14 @@ pub fn import<'a>(
     };
     let mut read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
     let defs = ta_place::feature_defs(&files)?;
-    ta_overlap::keep_shown(&mut read_map, &defs);
+    let ota = ota(&files, map);
+    ta_overlap::settle(&mut read_map, &defs, ota.as_ref());
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
     let reader = |path: &str| files.read(path);
     let mut ground = CorrectedGround::new(&read_map, &reader, GroundOptions::default())
         .map_err(|e| format!("{map}: {e}"))?;
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
     check_picture_size((fitted.across.size as u32, fitted.down.size as u32))?;
-    let ota = ota(&files, map);
     let world = world(&files, ota.as_ref(), &read_map, &defs);
     let mut arts = ta_marks::read(&files, &read_map, &world, &defs);
     let mut places = ta_place::places(&read_map, &defs, &arts, ota.as_ref(), &fitted);
@@ -632,13 +638,13 @@ pub fn import<'a>(
                 write_bar_lava(folder)?;
             }
             if sea.water().is_some() {
-                write_flat_water(&folder.join("maps"))?;
-                write_still_water(folder)?;
+                write_new(folder, FLAT_WATER, flat_water()?)?;
+                write_new(folder, STILL_WATER, STILL_WATER_GLSL)?;
             }
             if in_space {
-                ta_sky::write_space(&folder.join("maps"))?;
+                write_new(folder, ta_sky::SPACE_FILE, ta_sky::space())?;
             }
-            write_flat_detail(&folder.join("maps"))?;
+            write_new(folder, &format!("maps/{FLAT_DETAIL}"), flat_detail()?)?;
             let heightmap = folder.join("heightmap.png");
             write_heightmap(&heightmap, &ground, &fitted)?;
             let cells = |file: &str, bytes: Option<&Vec<u8>>| {
@@ -757,8 +763,9 @@ pub fn scenery<'a>(
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
     let fitted = fitted(width, height, read_map.north_strip(), choice)?;
     let defs = ta_place::feature_defs(&files)?;
-    ta_overlap::keep_shown(&mut read_map, &defs);
-    let world = world(&files, ota(&files, map).as_ref(), &read_map, &defs);
+    let ota = ota(&files, map);
+    ta_overlap::settle(&mut read_map, &defs, ota.as_ref());
+    let world = world(&files, ota.as_ref(), &read_map, &defs);
     let mut found = ta_place::scenery(&read_map, &defs, &fitted);
     let mut placed: Vec<BTreeMap<&str, usize>> = vec![BTreeMap::new(); found.kinds.len()];
     for at in &found.places {
@@ -805,45 +812,28 @@ fn with_ground(ground: &CorrectedGround, fitted: &Fitted, x: f64, z: f64) -> f64
 /// The ground shader adds `texture * 2 - 1` to the art (`SMFFragProg.glsl`), so
 /// grey 127 is within half a level of adding nothing. It is the engine's own
 /// stand-in for a detail texture it cannot read (`SMFReadMap.cpp`).
-fn write_flat_detail(maps: &Path) -> Result<(), String> {
-    write_flat_png(
-        &maps.join(FLAT_DETAIL),
-        (1, 1),
-        png::ColorType::Rgb,
-        png::BitDepth::Eight,
-        &[127; 3],
-    )
+pub(crate) fn flat_detail() -> Result<Vec<u8>, String> {
+    flat_png((1, 1), [127; 3])
 }
 
 /// The engine bends what is under water by the slopes in its water's normal map,
 /// so this one, which `taProject.ts` names, is level.
-fn write_flat_water(maps: &Path) -> Result<(), String> {
-    write_flat_png(
-        &maps.join(FLAT_WATER),
-        (4, 4),
-        png::ColorType::Rgb,
-        png::BitDepth::Eight,
-        &[128, 128, 255],
-    )
+pub(crate) fn flat_water() -> Result<Vec<u8>, String> {
+    flat_png((4, 4), [128, 128, 255])
 }
 
-/// The engine moves its water up and down, and a map can stop it only with a
-/// shader of its own.
-fn write_still_water(folder: &Path) -> Result<(), String> {
-    let shaders = folder.join("shaders").join("GLSL");
-    let shader = include_str!("../assets/still_water.glsl");
-    std::fs::create_dir_all(&shaders)
-        .and_then(|()| std::fs::write(shaders.join("BumpWaterVS.glsl"), shader))
-        .map_err(|e| format!("could not write shaders/GLSL/BumpWaterVS.glsl: {e}"))
+/// Writes `bytes` to `path` in the new project `folder`.
+fn write_new(folder: &Path, path: &str, bytes: impl AsRef<[u8]>) -> Result<(), String> {
+    let file = folder.join(path);
+    std::fs::create_dir_all(file.parent().unwrap_or(folder))
+        .and_then(|()| std::fs::write(&file, bytes))
+        .map_err(|e| format!("could not write {path}: {e}"))
 }
 
 /// The engine runs the gadget because every lava map has a type map, and so the
 /// handlers written with it.
 fn write_bar_lava(folder: &Path) -> Result<(), String> {
-    let config = folder.join("mapconfig");
-    std::fs::create_dir_all(&config)
-        .and_then(|()| std::fs::write(config.join("lava.lua"), ta_water::BAR_LAVA))
-        .map_err(|e| format!("could not write mapconfig/lava.lua: {e}"))?;
+    write_new(folder, BAR_LAVA, ta_water::BAR_LAVA)?;
     placer::write_ours(
         folder,
         BAR_LAVA_GADGET,
@@ -1046,7 +1036,9 @@ fn write_texture(
     let (width, height) = (fitted.across.size, fitted.down.size);
     let source_stride = ground.size().0 * 3;
     let columns: Vec<usize> = (0..width).map(|x| fitted.across.pixel(x) * 3).collect();
-    let slopes = ta_water::slope_light(ground.samples().0, ground.heights());
+    let elmos = |&height: &u16| f32::from(height) / f32::from(ta_water::ELMO);
+    let heights: Vec<f32> = ground.heights().iter().map(elmos).collect();
+    let slopes = ta_water::slope_light(ground.samples().0, &heights);
     let mut band = Vec::new();
     // The rows being written, which `fit_blocks` needs whole blocks of.
     let mut painted = Vec::new();
@@ -1599,8 +1591,8 @@ pub(crate) mod tests {
             water.colour[0]
         );
         assert_eq!((water.lava, water.damage), (false, None));
-        assert!(wet.folder.join("maps").join(FLAT_WATER).is_file());
-        assert!(!dry.folder.join("maps").join(FLAT_WATER).exists());
+        assert!(wet.folder.join(FLAT_WATER).is_file());
+        assert!(!dry.folder.join(FLAT_WATER).exists());
         assert!(wet.folder.join("shaders/GLSL/BumpWaterVS.glsl").is_file());
         assert!(!dry.folder.join("shaders").exists());
     }
@@ -2850,7 +2842,8 @@ pub(crate) mod tests {
         let stamped = image::open(stamped).unwrap().into_rgb8();
 
         let mut map = Map::read(&read(&files, path).unwrap()).unwrap();
-        ta_overlap::keep_shown(&mut map, &ta_place::feature_defs(&files).unwrap());
+        let defs = ta_place::feature_defs(&files).unwrap();
+        ta_overlap::settle(&mut map, &defs, ota(&files, path).as_ref());
         let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
         let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
         // The same picture from TA's frames, on the import's own ground.

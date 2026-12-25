@@ -42,9 +42,12 @@ export interface UseMapDoc {
   /** Whether the file is still being read. False once the read has finished,
    *  whether or not it worked. */
   loading: boolean;
-  /** Replace the document, as one step in the undo history. Does nothing until
-   *  the file has been read, or when it could not be. */
-  change: (next: MapDoc) => void;
+  /** Replace the document, as one step in the undo history. Answers whether it
+   *  took one: not until the file has been read, not when it could not be, and
+   *  not for a document that says the same. */
+  change: (next: MapDoc) => boolean;
+  /** Read the file again, after one that could not be read was mended. */
+  readAgain: () => void;
   undo: () => void;
   redo: () => void;
   canUndo: boolean;
@@ -64,6 +67,7 @@ export interface UseMapDoc {
 export function useMapDoc(folderPath: string | undefined): UseMapDoc {
   const [state, setState] = useState<State>(folderPath ? LOADING : NONE);
   const [error, setError] = useState<string | null>(null);
+  const [reads, setReads] = useState(0);
   const latest = useRef(state);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirty = useRef(false);
@@ -87,6 +91,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
       .catch((e) => setError(errorText(e)));
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `reads` is the trigger to read again
   useEffect(() => {
     commit(folderPath ? LOADING : NONE);
     setError(null);
@@ -112,7 +117,8 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
       cancelled = true;
       flush(folderPath);
     };
-  }, [folderPath, commit, flush]);
+  }, [folderPath, reads, commit, flush]);
+  const readAgain = useCallback(() => setReads((n) => n + 1), []);
 
   const saveSoon = useCallback(() => {
     if (!folderPath) return;
@@ -124,12 +130,13 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
   const change = useCallback(
     (next: MapDoc) => {
       const now = latest.current;
-      if (now.status !== "ready") return;
+      if (now.status !== "ready") return false;
       const history = recordEdit(now.history, now.doc, next);
       // An edit that says what the document already says is not a step.
-      if (history === now.history) return;
+      if (history === now.history) return false;
       commit({ status: "ready", doc: next, history });
       saveSoon();
+      return true;
     },
     [commit, saveSoon],
   );
@@ -158,6 +165,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
     ready,
     loading: state.status === "loading",
     change,
+    readAgain,
     undo,
     redo,
     canUndo: ready && state.history.past.length > 0,

@@ -152,7 +152,7 @@ import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
-import type { Heights } from "../playability";
+import { type Heights, heightsOf } from "../playability";
 import { type ProblemPlace, unfitSpotText } from "../problems";
 import { useProjectMapinfo } from "../projectMapinfo";
 import { useMapProjects } from "../projects";
@@ -170,6 +170,7 @@ import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
 import type { TestStepId } from "../testPlay";
+import { raiseTiles, withAuthorsFeatures } from "../tileEdits";
 import {
   type CompileFeatures,
   useCompileFeatures,
@@ -178,6 +179,8 @@ import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useProblems } from "../useProblems";
+import { useProjectTiles } from "../useProjectTiles";
+import { useTileGround, useTileHeightFile } from "../useTileGround";
 import {
   type AdvancedCompileOpts,
   CompressionOptions,
@@ -248,6 +251,7 @@ import {
   TestPlayButton,
   type TestPlayState,
 } from "./components/TestPlayButton";
+import { TileToolProvider } from "./components/tileToolContext";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
@@ -261,6 +265,7 @@ import { useStepHistory } from "./components/useStepHistory";
 import { useSunTool } from "./components/useSunTool";
 import { useSymmetryLayer } from "./components/useSymmetryLayer";
 import { useTerrainLayerSwitches } from "./components/useTerrainLayerSwitches";
+import { useTileToolState } from "./components/useTileToolState";
 
 /** The parent dir of a native path (handles both / and \ separators). */
 function dirname(p: string): string {
@@ -1541,10 +1546,12 @@ export default function CompilePage() {
     metalFromSpots && !textureInfo && unreadTexture !== maintexture;
 
   // A compile started while the map document is still being read would leave
-  // out the placed features and metal spots. A document that failed to read is
-  // not loading, so it does not hold Compile back.
+  // out the placed features, metal spots and terrain tiles. One that could not be
+  // read may hold tiles too, and without them the map would have no land.
+  const docUnread = docFolder !== "" && !mapDoc.loading && !mapDoc.ready;
   const canRun =
     !mapDoc.loading &&
+    !docUnread &&
     !readingTexture &&
     !running &&
     !writingMapinfo &&
@@ -1608,10 +1615,14 @@ export default function CompilePage() {
     }
   }, [docFolder, writesLayout]);
   const history = useStepHistory();
+  /** Changes the document as one step. The Tiles tool looks after its tiles' features
+   *  itself. */
+  function changeTiles(next: MapDoc) {
+    if (mapDoc.change(next))
+      history.push({ undo: mapDoc.undo, redo: mapDoc.redo });
+  }
   function changeDoc(next: MapDoc) {
-    if (!mapDoc.ready || next === mapDoc.doc) return;
-    mapDoc.change(next);
-    history.push({ undo: mapDoc.undo, redo: mapDoc.redo });
+    changeTiles(withAuthorsFeatures(mapDoc.doc, next));
   }
   // A step from another map or folder would change this one.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -1899,9 +1910,56 @@ export default function CompilePage() {
       revision: heightSource.revision,
     },
   );
-  const sourceHeights = heightSource.error
+  const authorHeights = heightSource.error
     ? { heights: null, error: heightSource.error, words: undefined }
     : readHeights;
+  // The terrain tiles, on the author's own ground. The range is the form's as it is
+  // now, so that a change of sea level moves the ground and the tiles together.
+  const library = useProjectTiles(docFolder, `${pickId}|${filesVersion}`);
+  const { tiles } = mapDoc.doc;
+  const hasTiles = (tiles?.length ?? 0) > 0;
+  const authorWords = authorHeights.words;
+  const authorMin = numOr(advanced.minh, Number.NaN);
+  const authorMax = numOr(advanced.maxh, Number.NaN);
+  const underTiles = useMemo(() => {
+    const width = Math.floor((textureInfo?.width ?? 0) / 8) + 1;
+    const height = Math.floor((textureInfo?.height ?? 0) / 8) + 1;
+    return hasTiles &&
+      authorWords?.length === width * height &&
+      Number.isFinite(authorMin) &&
+      Number.isFinite(authorMax)
+      ? heightsOf({ words: authorWords, width, height }, authorMin, authorMax)
+      : null;
+  }, [hasTiles, authorWords, authorMin, authorMax, textureInfo]);
+  const tileGround = useTileGround({
+    folder: docFolder,
+    tiles,
+    library,
+    author: underTiles,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+  });
+  // What is measured, layered and checked is the ground with its tiles.
+  const sourceHeights =
+    hasTiles && !authorHeights.error
+      ? {
+          heights: tileGround.settled,
+          error: null,
+          words: tileGround.settled?.words,
+        }
+      : authorHeights;
+  const tileFile = useTileHeightFile({
+    folder: docFolder,
+    tiles,
+    heightmap: heightSource.path,
+    revision: String(heightSource.revision ?? ""),
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    minHeight: authorMin,
+    maxHeight: authorMax,
+    noclamp: advanced.noclamp,
+    settled: tileGround.settled,
+  });
   // Make symmetric: its preview on the view, then the `-sym` copies (#6103).
   const make = useMakeSymmetric({
     symmetry,
@@ -1936,12 +1994,18 @@ export default function CompilePage() {
       ),
     [mirroredWords, advanced.noclamp],
   );
+  /** Why Make symmetric is off, for a map with tiles. */
+  const tilesNotMirrored = (doc: MapDoc) =>
+    doc.tiles?.length
+      ? t`Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric.`
+      : undefined;
+  const notMirrored = tilesNotMirrored(mapDoc.doc);
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced });
   current.current = { doc: mapDoc.doc, mapinfo, advanced };
   async function keepMirrored() {
     setOutputOpen(true);
-    const done = await make.write();
+    const done = await make.write(() => tilesNotMirrored(current.current.doc));
     if (!done) return;
     const { doc, mapinfo: info, advanced: fields } = current.current;
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
@@ -1973,15 +2037,15 @@ export default function CompilePage() {
       setMapinfo((m) => ({ ...m, startRows }));
     };
     place(afterFields, afterRows);
-    if (nextDoc !== doc) mapDoc.change(nextDoc);
+    const docStep = mapDoc.change(nextDoc);
     history.push({
       undo: () => {
         place(beforeFields, beforeRows);
-        if (nextDoc !== doc) mapDoc.undo();
+        if (docStep) mapDoc.undo();
       },
       redo: () => {
         place(afterFields, afterRows);
-        if (nextDoc !== doc) mapDoc.redo();
+        if (docStep) mapDoc.redo();
       },
     });
     filesChanged();
@@ -1993,11 +2057,60 @@ export default function CompilePage() {
     minHeight: numOr(advanced.minh, 0),
     maxHeight: numOr(advanced.maxh, 1),
   };
+  // The view's range, which the tiles can make wider than the form's.
+  const viewRange: HeightPair = tileGround.heights ?? formHeights;
+  const { minHeight: viewLow, maxHeight: viewHigh } = viewRange;
+  // A key press on the slider gives its preview after its commit, and that one would
+  // stay over whatever the heights became next.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new heights are the trigger
+  useEffect(() => setSeaPreview(null), [viewLow, viewHigh]);
+  /** The view's range with the sea where `next` has it, moved by whole elmos so that
+   *  the form's heights stay whole. */
+  const atSea = (next: HeightPair) => {
+    if (!tileGround.heights) return { ...next, by: 0 };
+    const by = Math.round(next.minHeight - viewRange.minHeight);
+    return {
+      minHeight: viewRange.minHeight + by,
+      maxHeight: viewRange.maxHeight + by,
+      by,
+    };
+  };
+  /** Writes what the Sea level control was let go at. With tiles on the map they move
+   *  as far as the author's ground, or the land would come apart. */
+  function commitSeaLevel(next: HeightPair) {
+    if (!hasTiles) {
+      changeAdvanced({
+        ...advanced,
+        minh: String(next.minHeight),
+        maxh: String(next.maxHeight),
+      });
+      return;
+    }
+    const { by } = atSea(next);
+    if (by === 0 || !mapDoc.change(raiseTiles(mapDoc.doc, by))) return;
+    const before = { minh: advanced.minh, maxh: advanced.maxh };
+    const moved = (height: number) =>
+      String(Math.round((height + by) * 1000) / 1000);
+    const after = { minh: moved(authorMin), maxh: moved(authorMax) };
+    const place = (range: typeof before) =>
+      setAdvanced((a) => ({ ...a, ...range }));
+    place(after);
+    history.push({
+      undo: () => {
+        place(before);
+        mapDoc.undo();
+      },
+      redo: () => {
+        place(after);
+        mapDoc.redo();
+      },
+    });
+  }
   const groundPreview = useGroundPreview(groundDetail, {
-    heightmap: heightSource.path,
-    revision: heightSource.revision,
-    minHeight: numOr(advanced.minh, 0),
-    maxHeight: numOr(advanced.maxh, 1),
+    heightmap: hasTiles ? tileFile?.path : heightSource.path,
+    revision: tileFile?.revision ?? heightSource.revision,
+    minHeight: tileFile?.minHeight ?? formHeights.minHeight,
+    maxHeight: tileFile?.maxHeight ?? formHeights.maxHeight,
     texture: maintexture,
     outDir,
     filesVersion,
@@ -2079,6 +2192,30 @@ export default function CompilePage() {
       history.push({ undo: () => set(from), redo: () => set(to) });
     },
   });
+  // Placing, moving and removing terrain tiles under the Tiles tool.
+  const tileTool = useTileToolState({
+    active: tool.id === "tiles" && mapDoc.ready,
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    groundAt,
+    folder: docFolder,
+    doc: mapDoc.doc,
+    change: changeTiles,
+    library,
+    ground: tileGround,
+    whyNot: !docFolder
+      ? t`Choose an output folder first.`
+      : !textureInfo
+        ? t`Tiles need the size of the ground picture, which has not been read.`
+        : authorHeights.error
+          ? t`Tiles need the map's heights: ${authorHeights.error}`
+          : null,
+  });
+  const selectTiles = tileTool.select;
+  // A selection from another project would be of tiles that are not there.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
+  useEffect(() => selectTiles([]), [docFolder, pickId, selectTiles]);
   const resetBoxes = boxTool.reset;
   // A selection or a half drawn box from another project has no place here.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -2092,7 +2229,8 @@ export default function CompilePage() {
     const spot = savedSpots[index];
     if (spot) focusOn(spot);
   }
-  function focusOn(point: MapPoint) {
+  /** `radius` is how far round the point to show, in elmos. */
+  function focusOn(point: MapPoint, radius = extractorRadius) {
     if (!sceneHandle) return;
     const { camera, controls, render, scale } = sceneHandle;
     const at = worldToScene(
@@ -2103,7 +2241,7 @@ export default function CompilePage() {
     );
     const distance = Math.min(
       controls.maxDistance,
-      Math.max(controls.minDistance, focusDistance(extractorRadius) * scale),
+      Math.max(controls.minDistance, focusDistance(radius) * scale),
     );
     const height = (groundAt?.(point) ?? 0) * scale;
     const stand = focusCamera(at, distance);
@@ -2239,6 +2377,7 @@ export default function CompilePage() {
     featuresFile: featuresFromDoc ? "" : advanced.features.trim(),
     heights: sourceHeights.heights,
     heightmapError: heightSource.error,
+    tileFaults: tileGround.faults,
     outDir,
     outSuffix: outSuffix.trim(),
     folder: docFolder,
@@ -2254,7 +2393,13 @@ export default function CompilePage() {
   function showProblem(where: ProblemPlace) {
     if (where.tool) chooseTool(where.tool);
     if (where.section) setSectionOpen(where.section, true);
-    if (where.at) focusOn(where.at);
+    const tile = tiles?.find((one) => one.id === where.tile);
+    if (tile) {
+      selectTiles([tile.id]);
+      const { sizeX, sizeZ } = library.sizeOf(tile);
+      const middle = { x: tile.x + sizeX / 2, z: tile.z + sizeZ / 2 };
+      focusOn(middle, Math.max(sizeX, sizeZ) / 2);
+    } else if (where.at) focusOn(where.at);
     setShown({ ...where });
   }
   useEffect(() => {
@@ -2471,11 +2616,16 @@ export default function CompilePage() {
                             ? undefined
                             : heightSource.path
                         }
-                        heightWords={mirroredView ?? viewHeights.current}
+                        heightWords={
+                          mirroredView ??
+                          tileGround.heights ??
+                          viewHeights.current
+                        }
+                        groundArt={tileGround.art}
                         texturePath={maintexture}
                         textureSrc={make.preview?.textureSrc}
-                        minHeight={(seaPreview ?? formHeights).minHeight}
-                        maxHeight={(seaPreview ?? formHeights).maxHeight}
+                        minHeight={(seaPreview ?? viewRange).minHeight}
+                        maxHeight={(seaPreview ?? viewRange).maxHeight}
                         // Dimensions arrive with the texture decode; the preview shows a
                         // loading state until they're known (worldWidth/Height > 0).
                         worldWidth={textureInfo?.width ?? 0}
@@ -2567,6 +2717,16 @@ export default function CompilePage() {
                       <AlertCircle size={14} />
                       <AlertDescription className="text-xs">
                         <p className="break-words">{mapDoc.error}</p>
+                        {docUnread && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="mt-2"
+                            onClick={mapDoc.readAgain}
+                          >
+                            <Trans>Read again</Trans>
+                          </Button>
+                        )}
                       </AlertDescription>
                     </Alert>
                   )}
@@ -2580,7 +2740,12 @@ export default function CompilePage() {
                         <FeatureToolProvider value={featureTool}>
                           <MeasureToolProvider value={measureTool}>
                             <SunToolProvider value={sunTool}>
-                              <tool.panel doc={mapDoc.doc} change={changeDoc} />
+                              <TileToolProvider value={tileTool}>
+                                <tool.panel
+                                  doc={mapDoc.doc}
+                                  change={changeDoc}
+                                />
+                              </TileToolProvider>
                             </SunToolProvider>
                           </MeasureToolProvider>
                         </FeatureToolProvider>
@@ -2790,16 +2955,12 @@ export default function CompilePage() {
                       {sourceHeights.words && (
                         <SeaLevelControl
                           words={sourceHeights.words}
-                          heights={formHeights}
+                          heights={viewRange}
                           preview={seaPreview}
-                          onPreview={setSeaPreview}
-                          onCommit={(next) =>
-                            changeAdvanced({
-                              ...advanced,
-                              minh: String(next.minHeight),
-                              maxh: String(next.maxHeight),
-                            })
+                          onPreview={(next) =>
+                            setSeaPreview(next && atSea(next))
                           }
+                          onCommit={commitSeaLevel}
                           disabled={running}
                         />
                       )}
@@ -2937,6 +3098,7 @@ export default function CompilePage() {
                       <MakeSymmetricFields
                         make={make}
                         disabled={!mapDoc.ready || running || writing}
+                        whyNot={notMirrored}
                       />
                     </SymmetrySection>
                   </Section>
@@ -3371,9 +3533,15 @@ export default function CompilePage() {
                 <span className="min-w-0 truncate text-xs text-muted-foreground">
                   <Trans>Symmetry preview</Trans>
                 </span>
-                <Button size="sm" onClick={() => void keepMirrored()}>
-                  <Trans>Keep</Trans>
-                </Button>
+                <BarTip tip={notMirrored ?? t`Keep`}>
+                  <Button
+                    size="sm"
+                    disabled={!!notMirrored}
+                    onClick={() => void keepMirrored()}
+                  >
+                    <Trans>Keep</Trans>
+                  </Button>
+                </BarTip>
                 <Button
                   size="sm"
                   variant="outline"
@@ -3397,7 +3565,13 @@ export default function CompilePage() {
               </BarTip>
             ) : (
               !make.preview && (
-                <BarTip tip={t`Compile`}>
+                <BarTip
+                  tip={
+                    docUnread
+                      ? t`coilbox-map.json has to be mended first, or the map would be built without what you placed on it.`
+                      : t`Compile`
+                  }
+                >
                   <Button
                     size="sm"
                     variant={result ? "outline" : "default"}

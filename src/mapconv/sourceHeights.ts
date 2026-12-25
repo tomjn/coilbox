@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { errorText } from "../lib/helpers";
+import { HEIGHTS_DELAY_MS } from "./heightsDelay";
 import { getHeightWords, getImageInfo } from "./imageCache";
 import { type Heights, heightsOf } from "./playability";
-
-/** How long the heightmap and the range have to sit still before the heights
- *  are built again, so typing a number does not build them for each digit. */
-export const HEIGHTS_DELAY_MS = 400;
 
 interface Grid {
   words: Uint16Array;

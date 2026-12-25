@@ -2,7 +2,7 @@
 
 A terrain tile is a square or oblong piece of ground, with heights and a picture, that a map can be built from. Tiles are kept in tile sets. The format is not tied to one game, so anyone can make a set.
 
-Coilbox has no screen for tile sets yet. This page is the format that the screens will read and write.
+In coilbox, sets are added, made and placed with the Tiles tool on a map project's page. This page is the format of the files.
 
 ## Layout
 

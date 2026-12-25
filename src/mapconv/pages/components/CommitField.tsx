@@ -19,6 +19,7 @@ export function CommitField({
   value,
   onCommit,
   invalid,
+  disabled,
   focusSignal,
   inputMode = "decimal",
 }: {
@@ -27,6 +28,7 @@ export function CommitField({
   /** Called with the typed text when it differs from `value`. */
   onCommit: (text: string) => void;
   invalid?: boolean;
+  disabled?: boolean;
   /** Focus the field whenever this changes from its first value. */
   focusSignal?: number;
   /** The on screen keyboard, "text" for a name. */
@@ -53,6 +55,7 @@ export function CommitField({
         <Input
           inputMode={inputMode}
           value={draft}
+          disabled={disabled}
           aria-invalid={invalid || undefined}
           className={cn(invalid && "border-destructive")}
           onChange={(e) => setDraft(e.target.value)}

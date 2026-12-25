@@ -50,7 +50,7 @@ const STEEPEST: f32 = 0.9;
 pub const DEEPEST: u16 = 52;
 /// Elmos between the samples of a heightmap, and what one elmo is in them.
 const SPACING: f32 = 8.0;
-const ELMO: u16 = 257;
+pub const ELMO: u16 = 257;
 
 /// TA's maps only say how much water hurts where it does. Lava hurts without
 /// being told to, by this where its `.ota` has no amount: the value of most of
@@ -143,9 +143,42 @@ pub enum Shows {
 }
 
 impl Paint {
+    /// Refuses one that cannot be painted for, because it divides by these.
+    pub fn check(&self) -> Result<(), String> {
+        let refused = if !self
+            .light
+            .iter()
+            .all(|&light| light.is_finite() && light > 0.0)
+        {
+            "light has to be above 0"
+        } else if !(0.0..1.0).contains(&self.cover) {
+            "cover has to be 0 or more and under 1"
+        } else if !self.tint.iter().all(|tint| tint.is_finite()) {
+            "tint has to be a colour"
+        } else {
+            return Ok(());
+        };
+        Err(format!(
+            "The sea floor cannot be painted for the map's water, whose {refused}."
+        ))
+    }
+
     /// The colour to put on the floor at `depth` for `colour` to be drawn there.
     pub fn put(&self, shows: Shows, depth: f32, colour: [u8; 3]) -> [u8; 3] {
         self.put_on(1.0, shows, depth, colour)
+    }
+
+    /// The same for a floor with a slope. `slope` gives the light on it from
+    /// [`slope_light`], and is asked for only where that counts.
+    pub fn put_on_slope(
+        &self,
+        shows: Shows,
+        depth: f32,
+        slope: impl FnOnce() -> f32,
+        colour: [u8; 3],
+    ) -> [u8; 3] {
+        let slope = if depth < LIGHT_DEPTH { slope() } else { 1.0 };
+        self.put_on(slope, shows, depth, colour)
     }
 
     /// The same for a floor whose slope has `slope` of the light of level ground.
@@ -285,8 +318,7 @@ impl Sea {
     /// from [`slope_light`], and is asked for only where that counts.
     pub fn paint(&self, height: f32, slope: impl FnOnce() -> f32, pixel: &mut [u8; 3]) {
         if let Some(depth) = self.depth(height) {
-            let slope = if depth < LIGHT_DEPTH { slope() } else { 1.0 };
-            *pixel = self.paint.put_on(slope, Shows::Sea, depth, *pixel);
+            *pixel = self.paint.put_on_slope(Shows::Sea, depth, slope, *pixel);
         }
     }
 
@@ -441,11 +473,11 @@ fn limit_slope(columns: usize, depths: &mut [u16], held: impl Fn(usize) -> bool)
     }
 }
 
-/// The light the sun of an imported map gives the ground at each sample of a heightmap
-/// `columns` wide, where 1 is that of level ground.
-pub fn slope_light(columns: usize, heights: &[u16]) -> Vec<f32> {
+/// The light the sun of an imported map gives the ground at each of its `heights`, which
+/// are in elmos and in rows of `columns`, where 1 is that of level ground.
+pub fn slope_light(columns: usize, heights: &[f32]) -> Vec<f32> {
     let rows = heights.len() / columns;
-    let height = |x: usize, z: usize| f32::from(heights[z * columns + x]) / f32::from(ELMO);
+    let height = |x: usize, z: usize| heights[z * columns + x];
     // How far the ground drops for each elmo, from the samples on both sides.
     let fall = |before: f32, after: f32, apart: usize| (before - after) / (apart as f32 * SPACING);
     (0..heights.len())
@@ -589,9 +621,7 @@ mod tests {
                 let (x, z) = ((at % 9) as f32, (at / 9) as f32);
                 100.0 - (fall[0] * x + fall[1] * z) * SPACING
             };
-            let heights: Vec<u16> = (0..81)
-                .map(|at| (height(at) * f32::from(ELMO)).round() as u16)
-                .collect();
+            let heights: Vec<f32> = (0..81).map(height).collect();
             let slopes = slope_light(9, &heights);
             for depth in [0.5, 2.0, 4.0, 9.0] {
                 for at in [0, 40, 80] {

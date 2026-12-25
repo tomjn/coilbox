@@ -397,10 +397,11 @@ describe("Compile before the map document is read (issue #6238)", () => {
     await waitFor(() => expect(m.calls).toContain("compile"));
   });
 
-  it("is not held back for good by a document that cannot be read", async () => {
+  it("stays off for a document that cannot be read, which may hold terrain tiles", async () => {
     m.docFails = true;
     show();
-    await waitFor(() => expect(compileButton().disabled).toBe(false));
+    await screen.findByText("map.json cannot be read");
+    expect(compileButton().disabled).toBe(true);
   });
 });
 

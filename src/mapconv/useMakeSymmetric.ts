@@ -127,9 +127,12 @@ export function useMakeSymmetric({
   }
 
   /** Write the copies. Null when the run failed or was cancelled, or when the
-   *  form moved on while it ran. */
-  async function write(): Promise<Mirrored | null> {
-    if (!ready || busy) return null;
+   *  form moved on while it ran. `whyNot` says why the map cannot take them, and is
+   *  asked again after the run, because the author can go on working. */
+  async function write(
+    whyNot: () => string | undefined,
+  ): Promise<Mirrored | null> {
+    if (!ready || busy || whyNot()) return null;
     setBusy("write");
     setError(null);
     setProgress(null);
@@ -151,6 +154,8 @@ export function useMakeSymmetric({
         onProgress,
       });
       if (latest.current !== key) return null;
+      const reason = whyNot();
+      if (reason) throw new Error(reason);
       setPreview(null);
       return {
         copies: new Map(list.map((s, i) => [s.path, files[i]])),

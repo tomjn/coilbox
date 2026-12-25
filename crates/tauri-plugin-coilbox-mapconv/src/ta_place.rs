@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use coilbox_ta::{Feature, Files, Game, Map};
-use coilbox_tdf::{Document, Node};
+use coilbox_tdf::{Document, Entry, Node, Section};
 use serde::Serialize;
 
 use crate::ta_fit::Fitted;
@@ -385,14 +385,61 @@ pub fn feature_defs(files: &Files) -> Result<HashMap<String, FeatureDef>, String
 /// The schema a multiplayer match plays: the first of `Schema 0`, `Schema 1`
 /// and so on whose `Type` begins with `Network` and that has a start, as TA
 /// passes over one with none.
-fn network(header: &BTreeMap<String, Node>) -> Option<&BTreeMap<String, Node>> {
+fn network(header: &BTreeMap<String, Node>) -> Option<(String, &BTreeMap<String, Node>)> {
     (0..)
-        .map_while(|n| table(header, &format!("schema {n}")))
-        .find(|schema| {
+        .map(|n| format!("schema {n}"))
+        .map_while(|name| table(header, &name).map(|schema| (name, schema)))
+        .find(|(_, schema)| {
             text(schema, "type")
                 .is_some_and(|kind| kind.to_ascii_lowercase().starts_with("network"))
                 && !starts(schema).is_empty()
         })
+}
+
+/// The features that the schema a match plays lists, in the file's order: the name of
+/// each, and the cell it gives.
+pub fn listed(ota: &Document) -> Vec<(String, usize, usize)> {
+    let tree = ota.tree();
+    let schema = table(&tree, "globalheader").and_then(network);
+    let Some((schema, _)) = schema else {
+        return Vec::new();
+    };
+    let mut inside: Vec<&Entry> = ota.entries.iter().collect();
+    for name in ["globalheader", &schema, "features"] {
+        inside = inside
+            .into_iter()
+            .filter_map(section)
+            .filter(|section| section.name.trim().eq_ignore_ascii_case(name))
+            .flat_map(|section| &section.entries)
+            .collect();
+    }
+    inside
+        .into_iter()
+        .filter_map(section)
+        .filter_map(|feature| {
+            let value = |key: &str| {
+                feature.entries.iter().find_map(|entry| match entry {
+                    Entry::Pair(pair) if pair.key.eq_ignore_ascii_case(key) => {
+                        Some(pair.value.trim())
+                    }
+                    _ => None,
+                })
+            };
+            let cell = |key| value(key).map(|at| number(at) as usize);
+            Some((
+                value("featurename")?.to_string(),
+                cell("xpos")?,
+                cell("zpos")?,
+            ))
+        })
+        .collect()
+}
+
+fn section(entry: &Entry) -> Option<&Section> {
+    match entry {
+        Entry::Section(section) => Some(section),
+        Entry::Pair(_) => None,
+    }
 }
 
 /// Pixels of a side of the cells TA:K counts start positions in.
@@ -402,7 +449,8 @@ const KINGDOMS_START_CELL: f64 = CELL as f64;
 /// `Map Data`, whatever its `Type` says, and counts in 16 pixel cells.
 fn match_starts(header: &BTreeMap<String, Node>) -> Vec<Point> {
     let Some(data) = table(header, "map data") else {
-        return network(header).map(starts).unwrap_or_default();
+        let network = network(header);
+        return network.map(|(_, at)| starts(at)).unwrap_or_default();
     };
     // The middle of the cell.
     let pixel = |cell: f64| cell * KINGDOMS_START_CELL + KINGDOMS_START_CELL / 2.0;
@@ -628,7 +676,7 @@ pub fn places(
     let mut out = Places::default();
     let header = ota.map(Document::tree);
     let header = header.as_ref().and_then(|tree| table(tree, "globalheader"));
-    let schema = header.and_then(network);
+    let schema = header.and_then(network).map(|(_, schema)| schema);
     if let Some(header) = header {
         out.weather = weather(header);
     }

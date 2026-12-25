@@ -229,10 +229,15 @@ impl Tile {
 }
 
 /// One of the two pictures of a tile.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Part {
     Heights,
     Picture,
+}
+
+impl Part {
+    const BOTH: [Self; 2] = [Self::Heights, Self::Picture];
 }
 
 /// The folder of the sets installed for every project.
@@ -261,8 +266,22 @@ pub struct OwnSet {
     pub folder: PathBuf,
     /// The tiles that can be used.
     pub set: TileSet,
-    /// The ids of the others, each with what is wrong with it.
-    pub damaged: BTreeMap<String, String>,
+    /// The others, by id.
+    pub damaged: BTreeMap<String, Damaged>,
+}
+
+/// A tile that cannot be used.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Damaged {
+    /// What is wrong with it.
+    pub why: String,
+    pub name: Option<String>,
+    /// The picture that is wrong, if it is one of them.
+    pub part: Option<Part>,
+    /// Whether there is no file for `part`.
+    pub missing: bool,
+    /// Its sides in elmos, where they can be told.
+    pub size: Option<(u32, u32)>,
 }
 
 /// Read the copy that `project` has of the set `id`. Where [`read`] refuses the whole
@@ -273,6 +292,11 @@ pub struct OwnSet {
 ///
 /// Says why nothing of the set can be used.
 pub fn read_own(project: &Path, id: &str) -> Result<OwnSet, String> {
+    read_usable(own_set(project, id)?, None)
+}
+
+/// The folder of the copy that `project` has of the set `id`.
+pub fn own_set(project: &Path, id: &str) -> Result<PathBuf, String> {
     if !valid_id(id) {
         return Err(format!("\"{id}\" is not the id of a tile set."));
     }
@@ -287,22 +311,55 @@ pub fn read_own(project: &Path, id: &str) -> Result<OwnSet, String> {
             Err(_) => return Err("the project has no copy of the set.".to_string()),
         }
     }
+    Ok(folder)
+}
+
+/// The tile `id` of the set in `folder` and none of the others, which are not looked at.
+pub fn read_tile(folder: PathBuf, id: &str) -> Result<OwnSet, String> {
+    read_usable(folder, Some(id))
+}
+
+/// The tiles of the set in `folder` that can be used, or only the one called `only`.
+fn read_usable(folder: PathBuf, only: Option<&str>) -> Result<OwnSet, String> {
     let (mut set, tiles) = parse_each(&json_text(&folder)?)?;
     check_set(&set)?;
     let mut damaged = BTreeMap::new();
     for (id, tile) in tiles {
+        if only.is_some() && id.as_deref() != only {
+            continue;
+        }
+        let size = tile
+            .as_ref()
+            .map(|tile| (tile.size_x, tile.size_z))
+            .ok()
+            .filter(|&(x, z)| check_size(x, z).is_ok());
+        let name = tile.as_ref().ok().map(|tile| tile.name.clone());
+        let mut part = None;
+        let mut missing = false;
         let checked = tile.and_then(|tile| {
             if set.tile(&tile.id).is_some() {
                 return Err(SAME_ID.to_string());
             }
             check_tile(&set, &tile)?;
-            check_tile_pictures(&folder, &tile)?;
+            for one in Part::BOTH {
+                check_tile_picture(&folder, &tile, one).inspect_err(|_| {
+                    part = Some(one);
+                    missing = !folder.join(tile.path(one)).exists();
+                })?;
+            }
             Ok(tile)
         });
         match (checked, id) {
             (Ok(tile), _) => set.tiles.push(tile),
             (Err(why), Some(id)) => {
-                damaged.insert(id, why);
+                let bad = Damaged {
+                    why,
+                    name,
+                    part,
+                    missing,
+                    size,
+                };
+                damaged.insert(id, bad);
             }
             // Nothing can ask for one with no id.
             (Err(_), None) => {}
@@ -315,11 +372,62 @@ pub fn read_own(project: &Path, id: &str) -> Result<OwnSet, String> {
     })
 }
 
+/// A project's copy of a set by its folder's name, or why nothing of it can be used.
+type Own = (String, Result<OwnSet, String>);
+
+/// The sets that `project` has copies of, by folder name, each with what can be used of
+/// it or why nothing can.
+///
+/// # Errors
+///
+/// Fails when the folder of the copies cannot be read, or is a link.
+pub fn list_own(project: &Path) -> Result<Vec<Own>, String> {
+    let folder = project.join(PROJECT_FOLDER);
+    match fs::symlink_metadata(&folder) {
+        Ok(found) if found.is_dir() => {}
+        Ok(_) => return Err(format!("{} is not a folder.", folder.display())),
+        Err(_) => return Ok(Vec::new()),
+    }
+    let entries = fs::read_dir(&folder)
+        .map_err(|e| format!("{} could not be read: {e}", folder.display()))?;
+    let mut ids: Vec<String> = entries
+        .flatten()
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .filter(|name| valid_id(name))
+        .collect();
+    ids.sort();
+    Ok(ids
+        .into_iter()
+        .map(|id| {
+            let set = read_own(project, &id);
+            (id, set)
+        })
+        .collect())
+}
+
+/// Remove the installed set `id`. An id that nothing has is fine.
+pub fn remove(sets: &Path, id: &str) -> Result<(), String> {
+    if !valid_id(id) {
+        return Err(format!("\"{id}\" is not the id of a tile set."));
+    }
+    let _guard = one_at_a_time();
+    // One left aside would come back in its place.
+    for folder in [sets.join(format!(".{id}.old")), sets.join(id)] {
+        match fs::remove_dir_all(&folder) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                return Err(format!("Could not remove the tile set: {e}"));
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 impl OwnSet {
     /// The tile called `id`, or why it cannot be used.
     pub fn tile(&self, id: &str) -> Result<&Tile, String> {
         self.set.tile(id).ok_or_else(|| {
-            let why = self.damaged.get(id).map(String::as_str);
+            let why = self.damaged.get(id).map(|tile| tile.why.as_str());
             why.unwrap_or("the project's copy of the set does not have it.")
                 .to_string()
         })
@@ -718,11 +826,15 @@ pub struct Copied {
 /// `set_folder` into `project`. A tile the project has already is left as it is,
 /// so a set that is made again does not change the maps built from it.
 ///
+/// A field of the set itself that the project's copy lacks, such as its settings, is
+/// added on every call, because the copy can be from before the set had it.
+///
 /// Where the project has a different tile with this id, or a damaged one, it keeps
 /// both. The new one gets the id with the next free number, such as `<id>-2`.
 pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Copied, String> {
     let _guard = one_at_a_time();
     refuse_read_only(&project.join(PROJECT_FOLDER))?;
+    crate::make_output(project)?;
     let source = read(set_folder)?;
     let mut tile = source
         .tile(id)
@@ -742,6 +854,14 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
             ..source.clone()
         }
     };
+    let mut gained = false;
+    for (field, value) in &source.rest {
+        if !own.rest.contains_key(field) {
+            own.rest.insert(field.clone(), value.clone());
+            gained = true;
+        }
+    }
+    let version = own.version.max(source.version);
     let (mut own_id, mut count) = (id.to_string(), 1);
     while let Some(kept) = own
         .tiles
@@ -749,16 +869,18 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
         .find(|tile| tile.id.eq_ignore_ascii_case(&own_id))
     {
         if same_tile((&folder, &own, kept), (set_folder, &source, &tile))? {
-            return Ok(Copied {
-                folder,
-                id: kept.id.clone(),
-            });
+            let id = kept.id.clone();
+            if gained {
+                own.version = version;
+                write_json(&folder, &own)?;
+            }
+            return Ok(Copied { folder, id });
         }
         count += 1;
         own_id = format!("{id}-{count}");
     }
     tile.id.clone_from(&own_id);
-    own.version = own.version.max(source.version);
+    own.version = version;
 
     let load = |path: &str| {
         fs::read(existing(set_folder, path)?).map_err(|e| format!("Could not read {path}: {e}"))
@@ -985,18 +1107,21 @@ fn check_set(set: &TileSet) -> Result<(), String> {
     Ok(())
 }
 
-/// The part of [`check`] that is about one tile of `set`.
-fn check_tile(set: &TileSet, tile: &Tile) -> Result<(), String> {
-    if !valid_id(&tile.id) {
-        return Err(format!("its id {ID_RULE}."));
-    }
-    let (x, z) = (tile.size_x, tile.size_z);
+fn check_size(x: u32, z: u32) -> Result<(), String> {
     if [x, z].iter().any(|&n| n == 0 || !n.is_multiple_of(GRID)) {
         return Err(format!(
             "its size is {x} by {z} elmos, and each side must be a multiple of {GRID}."
         ));
     }
-    check_picture_size((x, z))?;
+    check_picture_size((x, z))
+}
+
+/// The part of [`check`] that is about one tile of `set`.
+fn check_tile(set: &TileSet, tile: &Tile) -> Result<(), String> {
+    if !valid_id(&tile.id) {
+        return Err(format!("its id {ID_RULE}."));
+    }
+    check_size(tile.size_x, tile.size_z)?;
     let (base, lowest, highest) = (tile.base_height, tile.lowest, tile.highest);
     if ![base + lowest, base + highest, highest - lowest]
         .iter()
@@ -1087,10 +1212,13 @@ fn check_pictures(folder: &Path, set: &TileSet) -> Result<(), String> {
 
 /// The part of [`check_pictures`] that is about one tile.
 fn check_tile_pictures(folder: &Path, tile: &Tile) -> Result<(), String> {
-    for part in [Part::Heights, Part::Picture] {
-        tile.check_header(part, &header(folder, tile.path(part))?)?;
-    }
-    Ok(())
+    Part::BOTH
+        .iter()
+        .try_for_each(|&part| check_tile_picture(folder, tile, part))
+}
+
+fn check_tile_picture(folder: &Path, tile: &Tile, part: Part) -> Result<(), String> {
+    tile.check_header(part, &header(folder, tile.path(part))?)
 }
 
 /// What the PNG at `path` in `folder` says it is.
@@ -1366,6 +1494,36 @@ mod tests {
         assert_eq!(own.tiles[0].rest, set.tiles[1].rest);
     }
 
+    /// The project can have a copy from before its set had settings.
+    #[test]
+    fn a_projects_copy_gains_the_settings_it_lacks_and_keeps_its_own() {
+        let project = temp_dir("tile-project");
+        let (folder, _) = demo();
+        let own = || read(&project.join(".tiles/demo")).unwrap();
+        let give = |planet: &str| {
+            edit(&folder, |set| {
+                set["version"] = json!(2);
+                set["settings"] = json!({ "planet": planet });
+            });
+        };
+        copy_to_project(&folder, "coast", &project).unwrap();
+        let before = own();
+        assert!(before.rest.is_empty());
+
+        give("lava");
+        let copied = copy_to_project(&folder, "coast", &project).unwrap();
+        assert_eq!(copied.id, "coast");
+        let after = own();
+        assert_eq!(after.rest["settings"], json!({ "planet": "lava" }));
+        assert_eq!((after.version, &after.tiles), (2, &before.tiles));
+
+        give("mars");
+        for tile in ["coast", "hill"] {
+            copy_to_project(&folder, tile, &project).unwrap();
+            assert_eq!(own().rest, after.rest, "{tile}");
+        }
+    }
+
     #[test]
     fn a_zip_whose_paths_lead_outside_is_refused() {
         let root = temp_dir("tile-sets");
@@ -1438,6 +1596,13 @@ mod tests {
             assert!(error.contains("is not a folder"), "{error}");
             assert!(contents(&outside).is_empty());
         }
+
+        // The project's own folder is a `maps/` that came with a map.
+        let (root, outside) = (temp_dir("tile-project"), temp_dir("tile-outside"));
+        std::os::unix::fs::symlink(&outside, root.join("maps")).unwrap();
+        let error = copy_to_project(&folder, "coast", &root.join("maps")).unwrap_err();
+        assert!(error.contains("is a link"), "{error}");
+        assert!(contents(&outside).is_empty());
     }
 
     #[test]
@@ -1569,6 +1734,58 @@ mod tests {
         install(&folder, &sets, true).unwrap();
         assert_eq!(read(&sets.join("demo")).unwrap(), set);
         assert_eq!(fs::read_dir(&sets).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn a_set_is_removed_by_its_id_alone() {
+        let (folder, _) = demo();
+        let sets = temp_dir("tile-remove");
+        install(&folder, &sets, false).unwrap();
+        fs::create_dir(sets.join(".demo.old")).unwrap();
+        for id in ["..", "", "a/b", ".demo.old"] {
+            assert!(remove(&sets, id).unwrap_err().contains("is not the id"));
+        }
+        assert!(is_installed(&sets, "demo"));
+        remove(&sets, "demo").unwrap();
+        assert!(!is_installed(&sets, "demo"));
+        remove(&sets, "demo").unwrap();
+    }
+
+    #[test]
+    fn a_projects_tiles_are_listed_with_what_is_wrong() {
+        let (folder, set) = demo();
+        let project = temp_dir("tile-own");
+        assert!(list_own(&project).unwrap().is_empty());
+        for tile in &set.tiles {
+            copy_to_project(&folder, &tile.id, &project).unwrap();
+        }
+        let bad = &set.tiles[0];
+        let own = project.join(PROJECT_FOLDER).join("demo");
+        fs::remove_file(own.join(file_names(&bad.id).1)).unwrap();
+        fs::create_dir(project.join(PROJECT_FOLDER).join("empty")).unwrap();
+
+        let listed = list_own(&project).unwrap();
+        assert_eq!(listed.len(), 2);
+        assert_eq!(
+            (listed[0].0.as_str(), listed[1].0.as_str()),
+            ("demo", "empty")
+        );
+        assert!(listed[1].1.is_err());
+        let own = listed[0].1.as_ref().unwrap();
+        assert_eq!(own.set.tiles.len(), set.tiles.len() - 1);
+        let damaged = &own.damaged[&bad.id];
+        assert_eq!(damaged.size, Some((bad.size_x, bad.size_z)));
+        assert!(damaged.why.contains(".png"), "{}", damaged.why);
+        assert_eq!(damaged.name.as_ref(), Some(&bad.name));
+        assert_eq!((damaged.part, damaged.missing), (Some(Part::Picture), true));
+
+        fs::write(project.join(".tiles/demo").join(file_names(&bad.id).0), "x").unwrap();
+        let own = read_own(&project, "demo").unwrap();
+        let damaged = &own.damaged[&bad.id];
+        assert_eq!(
+            (damaged.part, damaged.missing),
+            (Some(Part::Heights), false)
+        );
     }
 
     #[test]

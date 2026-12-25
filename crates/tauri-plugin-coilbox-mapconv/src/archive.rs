@@ -823,7 +823,10 @@ mod tests {
         for name in [
             crate::tile_ground::GROUND_FILE,
             crate::tile_ground::HEIGHT_FILE,
+            crate::tile_ground::VIEW_FILE,
             crate::tile_ground::RECORD_FILE,
+            crate::tile_look::TYPES_FILE,
+            crate::tile_look::RECORD_FILE,
         ] {
             // The project's folder can be the one the map is compiled into.
             std::fs::write(root.join(name), "x").unwrap();
@@ -842,7 +845,7 @@ mod tests {
         assert!(!packed
             .files
             .iter()
-            .any(|f| f.contains("tiles") || f.contains("hill")));
+            .any(|f| f.contains("tile") || f.contains("hill")));
     }
 
     /// A recompiled map is compiled into the decompiled map's `maps/` folder, so

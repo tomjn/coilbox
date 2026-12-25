@@ -64,6 +64,10 @@ export interface MapFeature extends MapPoint {
   /** For a geothermal vent, the pictures drawn on the ground there, in place of
    *  the document's `ventMark`. */
   marks?: Mark[];
+  /** The id of the terrain tile it came with, until the author edits it. */
+  tile?: string;
+  /** Its number among the features of that tile. */
+  tileFeature?: number;
 }
 
 /** A terrain tile placed on the map. `x` and `z` are its north west corner, each a
@@ -77,6 +81,14 @@ export interface PlacedTile extends MapPoint {
   tile: string;
   /** How far above the water the tile's base stands, in elmos. */
   height: number;
+  /** Put down by Fill and not changed since, so the next Fill replaces it. */
+  fill?: boolean;
+  /** The features of the tile, by their numbers in it, that the author has deleted or
+   *  made their own. They do not come back when the tile is covered and shown again. */
+  taken?: number[];
+  /** Its sides in elmos, for when the project's copy of it is lost. */
+  sizeX?: number;
+  sizeZ?: number;
 }
 
 export interface MapDoc {
@@ -314,6 +326,18 @@ function startBox(v: unknown, path: string): StartBox {
   };
 }
 
+/** Those of the number fields `keys` that are written. */
+function numbers<K extends string>(
+  raw: Record<string, unknown>,
+  path: string,
+  ...keys: K[]
+): { [key in K]?: number } {
+  const out: { [key in K]?: number } = {};
+  for (const key of keys)
+    if (raw[key] !== undefined) out[key] = number(raw[key], `${path}.${key}`);
+  return out;
+}
+
 function feature(v: unknown, path: string): MapFeature {
   const raw = record(v, path);
   return {
@@ -321,6 +345,8 @@ function feature(v: unknown, path: string): MapFeature {
     name: text(raw.name, `${path}.name`),
     rot: number(raw.rot, `${path}.rot`),
     ...marks(raw, path),
+    ...(raw.tile === undefined ? {} : { tile: text(raw.tile, `${path}.tile`) }),
+    ...numbers(raw, path, "tileFeature"),
   };
 }
 
@@ -332,6 +358,10 @@ function placedTile(v: unknown, path: string): PlacedTile {
     set: text(raw.set, `${path}.set`),
     tile: text(raw.tile, `${path}.tile`),
     height: number(raw.height, `${path}.height`),
+    ...(raw.taken === undefined
+      ? {}
+      : { taken: each(raw.taken, `${path}.taken`, number) }),
+    ...numbers(raw, path, "sizeX", "sizeZ"),
   };
 }
 

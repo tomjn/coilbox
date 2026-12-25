@@ -4,10 +4,11 @@
 
 use crate::sky_cube::{dds, pixel_centre, towards};
 use std::f32::consts::{FRAC_PI_2, TAU};
-use std::path::Path;
 
 /// The picture's name in the project's `maps/`.
 pub const SPACE: &str = "space.dds";
+/// Its path in the project.
+pub const SPACE_FILE: &str = "maps/space.dds";
 
 /// The width of a face of the cube in pixels.
 const SIZE: usize = 1024;
@@ -130,11 +131,10 @@ fn face(face: usize, stars: &[Star]) -> Vec<[f32; 3]> {
     pixels
 }
 
-pub fn write_space(maps: &Path) -> Result<(), String> {
+/// The picture, as the bytes of a DDS file.
+pub fn space() -> Vec<u8> {
     let stars = stars();
-    let bytes = dds(SIZE, |at| face(at, &stars));
-    let path = maps.join(SPACE);
-    std::fs::write(&path, bytes).map_err(|e| format!("could not write {}: {e}", path.display()))
+    dds(SIZE, |at| face(at, &stars))
 }
 
 #[cfg(test)]
@@ -152,11 +152,8 @@ mod tests {
 
     #[test]
     fn space_is_black_with_stars_and_one_sun() {
-        let dir = std::env::temp_dir().join(format!("coilbox-space-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        write_space(&dir).unwrap();
-        let file = std::fs::read(dir.join(SPACE)).unwrap();
-        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(SPACE_FILE.ends_with(SPACE));
+        let file = space();
         assert_eq!(file.len(), 128 + 6 * SIZE * SIZE * 4);
         let faces: Vec<&[[u8; 4]]> = file[128..].as_chunks::<4>().0.chunks(SIZE * SIZE).collect();
         let mut east = faces[0].to_vec();

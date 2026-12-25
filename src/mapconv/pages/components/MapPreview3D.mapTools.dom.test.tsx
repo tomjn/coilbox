@@ -202,7 +202,7 @@ describe("the water while a game holds 3D views", () => {
       WATER_NAME,
     ) as Mesh;
     const version = () =>
-      (water.geometry.attributes.position as { version: number }).version;
+      (water.geometry.attributes.normal as { version: number }).version;
 
     const start = version();
     frames(3);

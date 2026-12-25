@@ -38,6 +38,7 @@ import {
   northUpSamples,
   samplesFromPixels,
 } from "../../heightGrid";
+import { HEIGHTS_DELAY_MS } from "../../heightsDelay";
 import { getHeightWords, getImageInfo } from "../../imageCache";
 import { WATER_NAME } from "../../minimapRender";
 import {
@@ -48,8 +49,8 @@ import {
 import { generatedSkyCanvas } from "../../skyCanvas";
 import { unmirroredSky } from "../../skyCube";
 import { skyboxImageKind } from "../../skyPanorama";
-import { HEIGHTS_DELAY_MS } from "../../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../../sunAngles";
+import type { GroundArt } from "../../useTileGround";
 import { cameraFloor } from "./cameraFloor";
 import { GroundReadout } from "./GroundReadout";
 import {
@@ -61,6 +62,8 @@ import { outerSeaGeometry } from "./outerSeaGeometry";
 import { GROUND_NORMAL_CHUNK } from "./reliefNormalShader";
 import { placeSunLight, SUN_MARK_NAME } from "./sunMark";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
+import { useGroundArt } from "./useGroundArt";
+import { waterRipples } from "./waterRipples";
 import { WheelCoalescer } from "./wheelCoalescer";
 import { groundHit, releaseWheel } from "./wheelGate";
 
@@ -282,17 +285,6 @@ const SEA_SAMPLES = 256;
 const clearOfFog = (appearance?: MapAppearance | null) =>
   (appearance?.fogStart ?? 0) >= 1;
 
-/** Directional ripple waves, each `[angleRad, freq, amp, speed]`. Odd angles and
- * incommensurate frequencies (no axis/45° alignment, no harmonic ratios) so the
- * summed surface reads as irregular chop rather than repeating bands. Kept fine
- * and short so they distort the reflection into small glints, not large blobs. */
-const RIPPLE_WAVES: [number, number, number, number][] = [
-  [0.35, 3.1, 0.8, 1.3],
-  [1.25, 4.6, 0.6, 1.6],
-  [2.35, 5.9, 0.45, 1.05],
-  [3.35, 6.6, 0.35, 2.1],
-];
-
 /** The scene as it stands before any of the map's own pictures are on it, and
  *  the ways to put them there. */
 type Stage = {
@@ -305,6 +297,11 @@ type Stage = {
   setRelief: (
     relief: { tex: THREE.Texture; min: number; max: number } | null,
   ) => void;
+  /** Lift the ground by the texture it has, which has been written again, with its 0
+   *  and 1 now `min` and `max`. What the water mirrors stays until `reflect`. */
+  moveRelief: (min: number, max: number) => void;
+  /** Have the water mirror the ground as it is now. */
+  reflect: () => void;
   /** Drape the colour, or take it off with null. */
   setColour: (colour: THREE.Texture | null) => void;
   /** Lay the detail texture over the colour, or take it off with null. */
@@ -409,7 +406,13 @@ function pictureField(image: unknown): HeightField | null {
 /** The ground's picture at a size to average it from, north at the top, or null
  * when it cannot be drawn into a canvas. */
 function smallPicture(image: unknown): ImageData | null {
-  if (!(image instanceof HTMLImageElement || image instanceof ImageBitmap)) {
+  if (
+    !(
+      image instanceof HTMLImageElement ||
+      image instanceof ImageBitmap ||
+      image instanceof HTMLCanvasElement
+    )
+  ) {
     return null;
   }
   const canvas = document.createElement("canvas");
@@ -438,6 +441,7 @@ export function MapPreview3D({
   heightWords,
   heightRange,
   textureSrc,
+  groundArt = null,
   detailSrc,
   splats,
   minHeight,
@@ -477,6 +481,8 @@ export function MapPreview3D({
   heightSrc?: string;
   /** Pre-resolved colour source (data URL); used instead of `texturePath`. */
   textureSrc?: string;
+  /** Terrain tiles to draw over the colour. Their heights are in `heightWords`. */
+  groundArt?: GroundArt | null;
   /**
    * The detail texture the engine would draw over this map, as a `data:` URL:
    * the map's own `resources.detailTex`, else the engine's default (issue
@@ -1251,7 +1257,9 @@ uniform vec2 wPlane;`,
         };
         disposables.push({ dispose: () => envRT?.dispose() });
 
-        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, OUTER_SEA * 2);
+        // It is kept 2 units or more over the ground, so the near plane clips none. Any
+        // nearer, the depth buffer could not tell land a few elmos up from the water.
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.5, OUTER_SEA * 2);
         camera.position.set(0, BASE * 0.7, BASE * 1.0);
         // The canvas is sized from the moment it exists. The camera is the one
         // thing that arrives after the build, so it catches up here.
@@ -1424,59 +1432,8 @@ uniform vec2 wPlane;`,
         // Animated water ripples. The scene otherwise renders on demand (orbit /
         // resize / toggle); this is the only continuous loop, and it runs only
         // while the water is visible so a dry map or a hidden plane stays idle.
-        // Ripples are driven mostly by the surface NORMALS, not geometry: a layered
-        // high-frequency wave field's analytic slope (`dx`/`dz`) tilts each vertex
-        // normal so the ripples catch the directional light, while the actual Y
-        // displacement stays a hair (`dispAmp`). Decoupling the two lets the ripples
-        // be dense and fine without crests poking up through terrain that sits near
-        // the water line. Skipped under `prefers-reduced-motion`, leaving it flat.
-        const waterPos = waterGeo.attributes.position;
-        const waterNor = waterGeo.attributes.normal;
-        const dispAmp = BASE * 0.0004;
-        const slope = 0.012; // normal-tilt strength (independent of wave height)
-        // Per-wave phase gradients, constant across the animation: WX/WZ are the
-        // x/z components of the direction × frequency; AKX/AKZ fold in amplitude
-        // for the analytic normal slope.
-        const wn = RIPPLE_WAVES.length;
-        const wWX = new Float64Array(wn);
-        const wWZ = new Float64Array(wn);
-        const wAmp = new Float64Array(wn);
-        const wSpd = new Float64Array(wn);
-        const wAKX = new Float64Array(wn);
-        const wAKZ = new Float64Array(wn);
-        for (let j = 0; j < wn; j++) {
-          const [ang, freq, amp, spd] = RIPPLE_WAVES[j];
-          const wx = Math.cos(ang) * freq;
-          const wz = Math.sin(ang) * freq;
-          wWX[j] = wx;
-          wWZ[j] = wz;
-          wAmp[j] = amp;
-          wSpd[j] = spd;
-          wAKX[j] = amp * wx;
-          wAKZ[j] = amp * wz;
-        }
-        const tmpN = new THREE.Vector3();
-        const rippleWater = (t: number) => {
-          for (let i = 0; i < waterPos.count; i++) {
-            const x = waterPos.getX(i);
-            const z = waterPos.getZ(i);
-            let h = 0;
-            let dx = 0;
-            let dz = 0;
-            for (let j = 0; j < wn; j++) {
-              const ph = wWX[j] * x + wWZ[j] * z + wSpd[j] * t;
-              const c = Math.cos(ph);
-              h += wAmp[j] * Math.sin(ph);
-              dx += wAKX[j] * c;
-              dz += wAKZ[j] * c;
-            }
-            waterPos.setY(i, h * dispAmp);
-            tmpN.set(-dx * slope, 1, -dz * slope).normalize();
-            waterNor.setXYZ(i, tmpN.x, tmpN.y, tmpN.z);
-          }
-          waterPos.needsUpdate = true;
-          waterNor.needsUpdate = true;
-        };
+        // Skipped under `prefers-reduced-motion`, which leaves the water still.
+        const rippleWater = waterRipples(waterGeo);
         // One continuous loop drives both the ripples and the auto-orbit; it idles
         // (renders nothing) whenever neither is active, so a static, dry, non-spinning
         // preview stays on-demand. `controls.autoRotate` is read live so the editor's
@@ -1504,17 +1461,44 @@ uniform vec2 wPlane;`,
           animationFrame = requestViewFrame(animate);
         }
 
+        /** Everything about the ground that hangs on the heights it is between. */
+        const setRange = (low: number, high: number) => {
+          reliefLow = low;
+          reliefHigh = high;
+          material.displacementScale = (high - low) * s;
+          material.displacementBias = low * s;
+          reliefScale.value = material.displacementScale;
+          seaFloor.value.set(low, high - low);
+          wHeightScale.value = high - low;
+          wHeightBias.value = low;
+          const peak = Math.max(high * s, 0);
+          camFloor = peak + BASE * 0.02;
+          if (cloudMesh) cloudMesh.position.y = peak + BASE * 3.5;
+          // Whether the map has water, whatever the Water toggle says, for the
+          // minimap.
+          waterMesh.userData.onMap =
+            reliefLive &&
+            !voidWater &&
+            appearance?.forceRendering !== false &&
+            low < 0;
+        };
+        const moveRelief: Stage["moveRelief"] = (min, max) => {
+          if (cancelled || !reliefLive) return;
+          setRange(min, max);
+          render();
+        };
+        const reflect: Stage["reflect"] = () => {
+          if (cancelled) return;
+          captureReflection();
+          render();
+        };
         const setRelief: Stage["setRelief"] = (relief) => {
           if (cancelled) return;
-          reliefLow = relief?.min ?? 0;
-          reliefHigh = relief?.max ?? 0;
           material.displacementMap = relief?.tex ?? null;
-          material.displacementScale = (reliefHigh - reliefLow) * s;
-          material.displacementBias = reliefLow * s;
           reliefMap.value = relief?.tex ?? null;
           reliefOn.value = relief ? 1 : 0;
-          reliefScale.value = material.displacementScale;
-          seaFloor.value.set(reliefLow, reliefHigh - reliefLow);
+          reliefLive = !!relief;
+          setRange(relief?.min ?? 0, relief?.max ?? 0);
           const size = relief?.tex.image as
             | { width?: number; height?: number }
             | undefined;
@@ -1524,20 +1508,7 @@ uniform vec2 wPlane;`,
           );
           material.needsUpdate = true;
           wHeightTex.value = relief?.tex ?? null;
-          wHeightScale.value = reliefHigh - reliefLow;
-          wHeightBias.value = reliefLow;
-          const peak = Math.max(reliefHigh * s, 0);
-          camFloor = peak + BASE * 0.02;
-          if (cloudMesh) cloudMesh.position.y = peak + BASE * 3.5;
-          reliefLive = !!relief;
           waterMesh.visible = reliefLive && wantWater.current;
-          // Whether the map has water, whatever the Water toggle says, for the
-          // minimap.
-          waterMesh.userData.onMap =
-            reliefLive &&
-            !voidWater &&
-            appearance?.forceRendering !== false &&
-            reliefLow < 0;
           captureReflection();
           render();
         };
@@ -1666,6 +1637,8 @@ uniform vec2 wPlane;`,
           },
           renderer,
           setRelief,
+          moveRelief,
+          reflect,
           setColour,
           setDetail,
           setSplats,
@@ -1737,36 +1710,48 @@ uniform vec2 wPlane;`,
     stage: Stage;
     tex: THREE.Texture;
     field: HeightField | null;
+    /** The words the texture was made from. */
+    grid: HeightWords | null;
     /** The range the stage was last lifted by. */
     range?: { min: number; max: number };
   } | null>(null);
   const rangeRef = useRef({ min: reliefMin, max: reliefMax });
   rangeRef.current = { min: reliefMin, max: reliefMax };
-  const layRelief = useCallback(() => {
-    const laid = laidRef.current;
-    if (!laid) return;
-    const { min, max } = rangeRef.current;
-    laid.range = rangeRef.current;
-    laid.stage.setRelief({ tex: laid.tex, min, max });
-    laid.stage.handle.ground = laid.field
-      ? {
-          field: laid.field,
-          minHeight: min,
-          maxHeight: max,
-          worldWidth,
-          worldHeight,
-        }
-      : undefined;
-  }, [worldWidth, worldHeight]);
+  const gridRef = useRef(grid);
+  gridRef.current = grid;
+  // New words of the same size are written into the texture that is there, so that the
+  // view and what stands in it stay as they are (issue #6445).
+  const gridSize = grid && `${grid.width}x${grid.height}`;
+  const layRelief = useCallback(
+    (moved = false) => {
+      const laid = laidRef.current;
+      if (!laid) return;
+      const { min, max } = rangeRef.current;
+      laid.range = rangeRef.current;
+      if (moved) laid.stage.moveRelief(min, max);
+      else laid.stage.setRelief({ tex: laid.tex, min, max });
+      laid.stage.handle.ground = laid.field
+        ? {
+            field: laid.field,
+            minHeight: min,
+            maxHeight: max,
+            worldWidth,
+            worldHeight,
+          }
+        : undefined;
+    },
+    [worldWidth, worldHeight],
+  );
   useEffect(() => {
-    if (!stage || (!grid && !heightPicture)) return;
+    const grid = gridRef.current;
+    if (!stage || (!gridSize && !heightPicture)) return;
     let cancelled = false;
     let tex: THREE.Texture | undefined;
     const lay = (loaded: THREE.Texture, field: HeightField | null) => {
       tex = loaded;
       if (cancelled) return loaded.dispose();
       loaded.colorSpace = THREE.NoColorSpace;
-      laidRef.current = { stage, tex: loaded, field };
+      laidRef.current = { stage, tex: loaded, field, grid };
       layRelief();
       setReliefOnStage(stage);
       setGround(field ? { stage, field, ...rangeRef.current } : null);
@@ -1794,27 +1779,58 @@ uniform vec2 wPlane;`,
       stage.handle.ground = undefined;
       tex?.dispose();
     };
-  }, [stage, grid, heightPicture, layRelief]);
-  // A new range moves the ground and water at once. What stands on the ground
+  }, [stage, gridSize, heightPicture, layRelief]);
+  // New words or a new range moves the ground and water at once. What stands on the ground
   // is built again only once the range sits still, so a drag stays smooth.
   useEffect(() => {
     const laid = laidRef.current;
     if (!laid) return;
-    if (laid.range?.min !== reliefMin || laid.range.max !== reliefMax)
-      layRelief();
+    const moved = !!grid && laid.grid !== grid;
+    if (moved) {
+      const next = decimateHeights(grid, GRID_MAX);
+      const { image } = laid.tex as THREE.DataTexture;
+      (image.data as Float32Array).set(next.data);
+      laid.tex.needsUpdate = true;
+      laid.grid = grid;
+      const { width, height } = next;
+      laid.field = { width, height, samples: northUpSamples(next) };
+    }
+    if (moved || laid.range?.min !== reliefMin || laid.range.max !== reliefMax)
+      layRelief(moved);
     const timer = setTimeout(() => {
       const { stage, field } = laid;
       if (laidRef.current !== laid || !field) return;
       setGround((on) =>
-        on?.min === reliefMin && on.max === reliefMax
+        on?.min === reliefMin && on.max === reliefMax && on.field === field
           ? on
           : { stage, field, min: reliefMin, max: reliefMax },
       );
     }, HEIGHTS_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [reliefMin, reliefMax, layRelief]);
+  }, [grid, reliefMin, reliefMax, layRelief]);
 
-  // The colour, onto the stage as soon as it is here.
+  // The colour, onto the stage as soon as it is here, with any terrain tiles on it.
+  const [picture, setPicture] = useState<{
+    stage: Stage;
+    tex: THREE.Texture;
+  } | null>(null);
+  const colourTex = useGroundArt(
+    picture && picture.stage === stage ? picture.tex : null,
+    groundArt,
+    () => stage?.handle.render(),
+  );
+  useEffect(() => {
+    if (!stage || !colourTex) return;
+    stage.setColour(colourTex);
+    setColourOnStage(stage);
+  }, [stage, colourTex]);
+  // What the water mirrors is drawn six times over, so it waits for a change to end.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the tiles and the heights are the triggers
+  useEffect(() => {
+    if (!stage || !groundArt) return;
+    const timer = setTimeout(() => stage.reflect(), HEIGHTS_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [stage, groundArt, grid]);
   useEffect(() => {
     if (!stage || !colourSrc) return;
     let cancelled = false;
@@ -1825,14 +1841,14 @@ uniform vec2 wPlane;`,
         tex = loaded;
         if (cancelled) return loaded.dispose();
         loaded.colorSpace = THREE.SRGBColorSpace;
-        stage.setColour(loaded);
-        setColourOnStage(stage);
+        setPicture({ stage, tex: loaded });
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
       });
     return () => {
       cancelled = true;
+      setPicture(null);
       setColourOnStage((on) => (on === stage ? null : on));
       stage.setColour(null);
       tex?.dispose();
