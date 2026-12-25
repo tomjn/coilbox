@@ -68,7 +68,7 @@ vi.mock("../bindings", () => ({
   mcReadMapinfoForm: async () => ({ form: m.file }),
   mcReadMapinfoSettings: async () => ({ settings: [] }),
   mcFileStamps: async ({ paths }: { paths: string[] }) => {
-    m.stamped = paths;
+    m.stamped.push(...paths);
     return { stamps: [] };
   },
   mcWriteTileHeights: m.heightFile,
@@ -530,6 +530,7 @@ describe("heights", () => {
   });
 
   it("are in what Compile is given and looks at", async () => {
+    m.stamped = [];
     withHeightmap();
     m.doc = { patches: [raised("a")] };
     m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
