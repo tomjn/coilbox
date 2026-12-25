@@ -108,6 +108,7 @@ import {
   mcWriteSkybox,
   mcWriteSplats,
   mcWriteStartBoxes,
+  type SeaFloor,
 } from "../bindings";
 import {
   changeLook,
@@ -118,6 +119,13 @@ import {
   writtenLook,
 } from "../changeLook";
 import { hasOwnSky } from "../coilboxSky";
+import {
+  endsGroup,
+  OPEN_AT_FIRST,
+  readOpenSections,
+  type SectionKey,
+  sectionId,
+} from "../compileSections";
 import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
@@ -180,6 +188,7 @@ import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
 import { useNoFog } from "../noFog";
+import { outputFolderProblems } from "../outputFolder";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
@@ -211,6 +220,7 @@ import {
   resizedBy,
   resizeStartRows,
 } from "../resizePlaced";
+import { hasSea, seaFloorOf, withSeaFloor } from "../seaFloor";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { START_HIGH, START_LOW, startHeights } from "../startHeights";
@@ -319,6 +329,7 @@ import {
   OUTPUT_HEIGHT,
   PANEL_WIDTH,
 } from "./components/previewLayout";
+import { SeaFloorSwitch } from "./components/SeaFloorSwitch";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
 import { SettingsNotices } from "./components/SettingsNotices";
@@ -453,46 +464,6 @@ function numOr(s: string, fallback: number): number {
   return s.trim() === "" || Number.isNaN(n) ? fallback : n;
 }
 
-type SectionKey =
-  | "texture"
-  | "groundDetail"
-  | "output"
-  | "sources"
-  | "terrain"
-  | "size"
-  | "metal"
-  | "compression"
-  | "mapinfo"
-  | "sky"
-  | "water"
-  | "gameplay"
-  | "terrainTypes"
-  | "starts"
-  | "symmetry"
-  | "mapOptions"
-  | "files"
-  | "playability"
-  | "other";
-
-/** The section each source image a texture's folder can supply sits in. */
-const SOURCE_SECTION: Record<
-  (typeof SOURCE_KEYS | typeof MIP_KEYS)[number],
-  SectionKey
-> = {
-  heightmap: "terrain",
-  metalmap: "metal",
-  typemap: "sources",
-  vegmap: "sources",
-  features: "sources",
-  minimap: "texture",
-  mip1: "texture",
-  mip2: "texture",
-  mip3: "texture",
-};
-
-/** The sections holding the fields a compile needs, open until the user closes them. */
-const OPEN_AT_FIRST = new Set<SectionKey>(["texture", "output", "playability"]);
-
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
   const { t } = useLingui();
@@ -536,11 +507,17 @@ export default function CompilePage() {
   );
   // What the look that the map has took the place of, for the next one to go under it.
   const [givenLook, setGivenLook] = useState(() => draft.givenLook ?? null);
-  const [openSections, setOpenSections] = useState<
-    Partial<Record<SectionKey, boolean>>
-  >({});
+  const [openSections, setOpenSections] = useState(() =>
+    readOpenSections(draft.openSections),
+  );
   const setSectionOpen = (key: SectionKey, open: boolean) =>
-    setOpenSections((s) => ({ ...s, [key]: open }));
+    setOpenSections((now) =>
+      now.includes(key) === open
+        ? now
+        : open
+          ? [...now, key]
+          : now.filter((one) => one !== key),
+    );
   const gridRef = useRef<HTMLDivElement>(null);
   const columnRef = useRef<HTMLDivElement>(null);
   const [panelWidth, setPanelWidth] = usePanelWidth(
@@ -778,6 +755,7 @@ export default function CompilePage() {
       groundAfterCompile,
       mapinfoSeed,
       givenLook: givenLook ?? undefined,
+      openSections,
       // Both refs are written before the fields that go with them.
       noclampFor: autoNoclampFor.current,
       fileHeights: fileHeights.current,
@@ -790,6 +768,7 @@ export default function CompilePage() {
       groundAfterCompile,
       mapinfoSeed,
       givenLook,
+      openSections,
     ],
   );
   const keptForm = useMemo(
@@ -1009,6 +988,7 @@ export default function CompilePage() {
         patches: patchesOf(doc),
         blend: tileBlend,
         paint: seaPaint(look),
+        ...(seaFloor && { seaFloor }),
         matched: !!doc.tileLook,
         marks: groundMarks(doc),
         features: doc.features,
@@ -1043,7 +1023,10 @@ export default function CompilePage() {
     if (!docFolder || !settings) return undefined;
     const uncrossable = tileLook?.uncrossable ?? null;
     const ownGround = tileLook?.ownGround;
-    return { folder: docFolder, ...settings, uncrossable, ownGround };
+    return {
+      ...{ folder: docFolder, ...settings, uncrossable, ownGround },
+      ...(seaFloor && { seaFloor }),
+    };
   }
 
   /** Compiles the map. Resolves to null when it failed. */
@@ -1444,6 +1427,7 @@ export default function CompilePage() {
     setHome(dir);
     setMaintexture(own.maintexture);
     setOutSuffix(own.outSuffix);
+    setOpenSections(readOpenSections(own.openSections));
     if (own.ct) setCt(own.ct);
     if (own.groundAfterCompile === dir) setGroundAfterCompile(dir);
     autoNoclampFor.current = own.noclampFor ?? null;
@@ -1724,7 +1708,7 @@ export default function CompilePage() {
 
   // On texture pick, auto-prefill any empty optional fields from conventional
   // siblings in the same folder (heightmap.png, metalmap.png, …). Never
-  // overwrites a field the user already set; opens the section of any it found.
+  // overwrites a field the user already set.
   // `fromDecompile` (Recompile) replaces the sources and height range instead,
   // and leaves clamping off for the decompiled heightmap.
   async function pickTexture(path: string, fromDecompile = false) {
@@ -1760,11 +1744,6 @@ export default function CompilePage() {
         const next = fillSources(a, s, fromDecompile);
         return fromDecompile ? next : { ...next, ...startHeights(a, next) };
       });
-      // Not read back from the updater: React runs that later when other
-      // updates are queued ahead of it, as Recompile's clearing is.
-      for (const k of [...SOURCE_KEYS, ...MIP_KEYS]) {
-        if (s[k]) setSectionOpen(SOURCE_SECTION[k], true);
-      }
       setFilling(false);
     } catch {
       // best-effort; leave fields as-is
@@ -1774,8 +1753,8 @@ export default function CompilePage() {
   // The map's own look for the preview: mapinfo.lua (or the .smf header) and
   // any skybox DDS beside it. Keyed on the texture rather than run on a pick, so
   // a texture restored from the saved draft or a project gets its look too.
-  // Empty height fields are filled from it, and Terrain opens when they are. So
-  // are heights that came from it before, since the file may have been edited.
+  // Empty height fields are filled from it. So are heights that came from it
+  // before, since the file may have been edited.
   const advancedRef = useRef(advanced);
   advancedRef.current = advanced;
   // biome-ignore lint/correctness/useExhaustiveDependencies: pickId reads the look again when the same file is picked twice, as Recompile does after clearing the height fields
@@ -1814,7 +1793,6 @@ export default function CompilePage() {
         if (Object.keys(found).length === 0) return;
         fileHeights.current = next;
         setAdvanced((cur) => ({ ...cur, ...found }));
-        setOpenSections((s) => ({ ...s, terrain: true }));
       })
       .catch(() => {});
     return () => {
@@ -1851,6 +1829,8 @@ export default function CompilePage() {
       });
     }
     if (st?.openProject && opened && openKept(opened, !st.seedOpts)) return;
+    // The draft holds what was open in the project that was here before.
+    if (opened || st?.seedOpts) setOpenSections(OPEN_AT_FIRST);
     if (st?.seedOpts) {
       const o = st.seedOpts;
       // Setting the texture re-renders the PathField preview, which re-fetches
@@ -1953,17 +1933,23 @@ export default function CompilePage() {
   // Both are drawn at the size of the texture.
   const sizeWanted = metalFromSpots || raised;
   // Read here as well as by the texture field, which is not there while its
-  // section is shut.
+  // section is shut, as it is at first.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: pickId reads the size again when the same file is picked twice
   useEffect(() => {
     setUnreadTexture(null);
-    if (!maintexture || !sizeWanted) return;
+    if (!maintexture) return;
     let live = true;
     Promise.resolve()
       .then(() => getImageInfo(maintexture))
       .then(({ width, height }) => {
-        if (live) setTextureInfo((known) => known ?? { width, height });
+        if (!live) return;
+        // Not kept because one is known: that can be of the project before.
+        setTextureInfo((known) =>
+          known?.width === width && known.height === height
+            ? known
+            : { width, height },
+        );
       })
       .catch(() => {
         if (live) setUnreadTexture(maintexture);
@@ -1971,7 +1957,7 @@ export default function CompilePage() {
     return () => {
       live = false;
     };
-  }, [maintexture, pickId, sizeWanted]);
+  }, [maintexture, pickId]);
   // A texture that cannot be read does not hold Compile back, which then says
   // why it cannot draw the metal map.
   const readingTexture =
@@ -2058,13 +2044,16 @@ export default function CompilePage() {
       },
     });
   }
+  const heightsMissing = [
+    advanced.heightmap,
+    advanced.minh,
+    advanced.maxh,
+  ].some((value) => value.trim() === "");
   // Compile reads the heights to tell what ground is under the lava.
   if (
     mapDoc.doc.tileLook?.uncrossable !== undefined &&
     lookSettings(mapDoc.doc.tileLook.settings)?.water?.lava &&
-    [advanced.heightmap, advanced.minh, advanced.maxh].some(
-      (value) => value.trim() === "",
-    )
+    heightsMissing
   ) {
     missing.push({
       name: t`heightmap`,
@@ -2369,6 +2358,12 @@ export default function CompilePage() {
     () => mapLook(appearance, mapinfo, folderInfo),
     [appearance, mapinfo, folderInfo],
   );
+  // Kept as text, so that it is another one only when something in it is.
+  const seaFloorKey = JSON.stringify(seaFloorOf(mapDoc.doc.tileLook, look));
+  const seaFloor = useMemo<SeaFloor | null>(
+    () => (seaFloorKey === undefined ? null : JSON.parse(seaFloorKey)),
+    [seaFloorKey],
+  );
   const pageInfo = useMemo<PageInfo>(
     () => ({
       draft: mapinfo,
@@ -2605,6 +2600,7 @@ export default function CompilePage() {
     author: underTiles,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
+    seaColour: seaFloor?.colour,
   });
   // The author's own pictures on part of the ground, under the Patches tool.
   const patchTool = usePatchToolState({
@@ -2717,6 +2713,7 @@ export default function CompilePage() {
     author: mirroredHeights,
     worldWidth: drawnWidth,
     worldHeight: drawnHeight,
+    seaColour: seaFloor?.colour,
     drawn: () => sceneHandle?.render(),
   });
   // The run takes a while, so what it replaces is read when it ends.
@@ -2805,7 +2802,7 @@ export default function CompilePage() {
     outDir,
     folder: docFolder,
     revision: filesVersion,
-    open: settings.open && openSections.size === true,
+    open: settings.open && openSections.includes("size"),
   });
   // One of a hundred thousand units would hold up the page for seconds.
   const stageOutline =
@@ -3128,11 +3125,24 @@ export default function CompilePage() {
     (!isGiven(givenLook, tileLook) ||
       // A world over a match that nothing was kept of.
       (!givenLook.ground && !tileLook.ownGround));
-  const importFloor = useImportFloor(docFolder, outDir, unknownLook);
+  // Whether the next look with a sea has the floor painted hangs on it too.
+  const noSeaYet = tileLook?.seaFloor === undefined && !hasSea(tileLook);
+  const wantsImport = unknownLook || noSeaYet;
+  const importFloor = useImportFloor(docFolder, outDir, wantsImport);
+  /** `next` with the sea floor painted or not, as the look before it leaves that. */
+  const withFloor = (next: TileLook, matched: boolean) =>
+    withSeaFloor(
+      next,
+      tileLook,
+      matched,
+      // A decompiled import is known by its water. World waits until the import's own floor
+      // is read. Match does not, and must not keep a guess.
+      importFloor === true || (!tileLook && !!seaPaint(look)),
+    );
   /** Gives the map what the tiles of a set were made for: its light, sky and water, and
    *  the note of it in the document. One step for undo. */
   const matchTiles = (set: string, settings: LookSettings) =>
-    giveLook({ set, settings }, true);
+    giveLook(withFloor({ set, settings }, true), true);
   /** Gives the map the sky, fog and water of a world, and leaves its ground alone. With no
    *  world it takes out the look that the map has, and what Match did to its ground. */
   function pickWorld(world: World | null) {
@@ -3143,7 +3153,13 @@ export default function CompilePage() {
     }
     const ownGround = !last || last.ownGround;
     const given = { set: "", settings: world.look };
-    giveLook(ownGround ? { ...given, ownGround } : given, false);
+    const next = ownGround ? { ...given, ownGround } : given;
+    giveLook(withFloor(next, false), false);
+  }
+  function paintSeaFloor(on: boolean) {
+    const { doc } = mapDoc;
+    if (doc.tileLook)
+      changeTiles({ ...doc, tileLook: { ...doc.tileLook, seaFloor: on } });
   }
   function giveLook(tileLook: TileLook | undefined, onGround: boolean) {
     const writes = infoWrites.current;
@@ -3446,7 +3462,29 @@ export default function CompilePage() {
   // An error turns Package and Publish off. What is missing for a compile does not,
   // as a map compiled before can still be packaged.
   const releaseBlocked = problems.some((p) => p.level === "error");
-  const listed = [...missing.map((m) => m.problem), ...problems];
+  const folderFacts = {
+    gone: outDirGone,
+    replaces: home === "" ? ownerOf(outDir) : null,
+    shared: sharedWith,
+  };
+  const warnings = outputFolderProblems({
+    ...folderFacts,
+    // Said already: among what is missing for a chosen folder, and at the top of the
+    // settings for the project's own.
+    gone: outDirGone && !writesElsewhere && !mapDoc.missing,
+  });
+  if (maintexture !== "" && unreadTexture === maintexture)
+    warnings.push({
+      level: "warning",
+      text: t`The main texture ${maintexture} cannot be read.`,
+      where: { section: "texture" },
+    });
+  const listed = [
+    ...missing.map((m) => m.problem),
+    ...problems.filter((p) => p.level === "error"),
+    ...warnings,
+    ...problems.filter((p) => p.level === "warning"),
+  ];
 
   // Where a problem's Show button last went, to scroll there once it is drawn.
   const [shown, setShown] = useState<ProblemPlace | null>(null);
@@ -3466,10 +3504,15 @@ export default function CompilePage() {
   }
   useEffect(() => {
     if (!shown) return;
-    const id = shown.section
-      ? `compile-section-${shown.section}`
-      : "compile-tool";
-    document.getElementById(id)?.scrollIntoView?.({ block: "nearest" });
+    if (shown.section) {
+      const at = document.getElementById(sectionId(shown.section));
+      at?.scrollIntoView?.({ block: "start" });
+      at?.querySelector("button")?.focus({ preventScroll: true });
+      return;
+    }
+    const at = document.getElementById("compile-tool");
+    at?.scrollIntoView?.({ block: "nearest" });
+    at?.focus({ preventScroll: true });
   }, [shown]);
 
   const toolOn = tool.id !== SELECT_TOOL_ID;
@@ -3527,7 +3570,9 @@ export default function CompilePage() {
   }, [publish]);
 
   const section = (key: SectionKey) => ({
-    open: openSections[key] ?? OPEN_AT_FIRST.has(key),
+    id: sectionId(key),
+    className: endsGroup(key) ? undefined : "mb-1",
+    open: openSections.includes(key),
     onOpenChange: (open: boolean) => setSectionOpen(key, open),
   });
   const textureWidth = textureInfo?.width ?? 0;
@@ -3752,6 +3797,7 @@ export default function CompilePage() {
                             ? mirroredGround.patches
                             : patchTool.texture
                         }
+                        seaFloor={seaFloor}
                         liveHeights={patchTool.live}
                         texturePath={maintexture}
                         textureSrc={make.preview?.textureSrc}
@@ -3845,12 +3891,14 @@ export default function CompilePage() {
                     clamp={clampPanel}
                   />
                 )}
-                <div className="min-h-0 flex-1 space-y-5 overflow-auto px-2 pt-2 pb-5">
+                <div className="min-h-0 flex-1 space-y-3 overflow-auto px-2 pt-2 pb-5">
                   {settings.open && notices}
                   {tool.panel && (
                     <div
                       id="compile-tool"
-                      className="rounded-md border border-border bg-card p-4"
+                      // Show in the problems list puts the focus here.
+                      tabIndex={-1}
+                      className="rounded-md border border-border bg-card p-4 outline-none"
                     >
                       <h2 className="mb-3 text-sm font-medium">{tool.label}</h2>
                       <BoxToolProvider value={boxTool}>
@@ -3874,7 +3922,6 @@ export default function CompilePage() {
                   <Section
                     title={t`Map info`}
                     icon={Info}
-                    id="compile-section-mapinfo"
                     {...section("mapinfo")}
                   >
                     <IdentityOptions
@@ -3885,169 +3932,58 @@ export default function CompilePage() {
                     />
                   </Section>
                   <Section
-                    title={t`Ground texture`}
-                    icon={ImageIcon}
-                    images={[
-                      maintexture,
-                      advanced.minimap,
-                      advanced.mip1,
-                      advanced.mip2,
-                      advanced.mip3,
-                    ]}
-                    id="compile-section-texture"
-                    {...section("texture")}
+                    title={t`Symmetry`}
+                    icon={FlipHorizontal2}
+                    {...section("symmetry")}
                   >
-                    <div className="space-y-4">
-                      <PathField
-                        label={t`Main texture (-t)`}
-                        hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
-                        help={
-                          <HelpTip>
-                            <span>
-                              <Trans>
-                                The diffuse colour image painted across the
-                                whole map. Its width and height set the map's
-                                size and{" "}
-                                <strong>must each be a multiple of 1024</strong>{" "}
-                                (e.g. 1024, 2048, 8192). Name companion images{" "}
-                                <code>heightmap.png</code>,{" "}
-                                <code>metalmap.png</code>, etc. in the same
-                                folder and they auto-fill below.
-                              </Trans>
-                            </span>
-                          </HelpTip>
-                        }
-                        learnMore={<LearnMore href={WIKI.diffuse} />}
-                        value={maintexture}
-                        onChange={pickTexture}
-                        disabled={running}
-                        filters={TEXTURE_FILTERS}
-                        defaultPath={cfg.lastTextureDir}
-                        preview
-                        onInfo={setTextureInfo}
+                    <SymmetrySection
+                      doc={mapDoc.doc}
+                      change={changeDoc}
+                      disabled={!mapDoc.ready}
+                      worldWidth={textureWidth}
+                      worldHeight={textureHeight}
+                    >
+                      <MakeSymmetricFields
+                        make={make}
+                        disabled={!mapDoc.ready || running || writing}
                       />
-                      <Field
-                        label={t`Compression type (-ct)`}
-                        hint={t`4 (high quality fast) is a good default`}
-                        help={
-                          <HelpTip>
-                            <span>
-                              <Trans>
-                                How the <code>.smt</code> tile texture is
-                                compressed — a trade-off of file size, speed and
-                                quality:
-                                <br />1 — none (largest file, fastest build)
-                                <br />2 — fast (compares the last N tiles)
-                                <br />3 — insane (compares the whole map;
-                                smallest, very slow)
-                                <br />4 — high quality fast (recommended)
-                              </Trans>
-                            </span>
-                          </HelpTip>
-                        }
-                      >
-                        <OptionSelect
-                          value={ct}
-                          onValueChange={setCt}
-                          disabled={running}
-                          options={CT_OPTIONS.map((o) => ({
-                            ...o,
-                            label: i18n._(o.label),
-                          }))}
-                        />
-                      </Field>
-                      <MinimapField
-                        value={advanced}
-                        onChange={changeAdvanced}
-                        defaultPath={cfg.lastTextureDir}
-                        disabled={running}
-                        render={{
-                          unavailable: minimapWhyNot,
-                          busy: minimapBusy,
-                          error: minimapError,
-                          withFeatures: minimapFeatures,
-                          onWithFeatures: setMinimapFeatures,
-                          onMake: () => void makeMinimapFromView(),
-                          made: minimapMade,
-                        }}
-                      />
-                      <MipTextureOptions
-                        value={advanced}
-                        onChange={changeAdvanced}
-                        defaultPath={cfg.lastTextureDir}
-                        disabled={running}
-                      />
-                    </div>
+                    </SymmetrySection>
                   </Section>
                   <Section
-                    title={t`Ground detail`}
-                    icon={Grid3x3}
-                    {...section("groundDetail")}
+                    title={t`Map size`}
+                    icon={Scaling}
+                    {...section("size")}
                   >
-                    <GroundDetailSection
-                      value={groundDetail ?? defaultGroundDetail}
-                      onChange={changeGroundDetail}
-                      errors={groundPreview.errors}
-                      closeUpError={groundPreview.closeUpError}
-                      foreign={groundPreview.foreign}
-                      defaultPath={cfg.lastTextureDir}
-                      disabled={running || writingSplats}
-                    />
-                  </Section>
-                  <Section
-                    title={t`Output`}
-                    icon={FolderOutput}
-                    id="compile-section-output"
-                    {...section("output")}
-                  >
-                    <div className="space-y-4">
-                      <PathField
-                        label={t`Output folder`}
-                        hint={t`where the .smf/.smt are written`}
-                        value={outDir}
-                        onChange={chooseOutDir}
-                        disabled={running}
-                        directory
-                        defaultPath={cfg.lastOutDir}
-                      />
-                      <OutputFolderNotice
-                        gone={outDirGone}
-                        replaces={home === "" ? ownerOf(outDir) : null}
-                        shared={sharedWith}
-                      />
-                      <Field
-                        label={t`Output name (-o)`}
-                        hint={t`basename for the .smf/.smt (no extension)`}
-                      >
-                        <Input
-                          value={outSuffix}
-                          onChange={(e) => setOutSuffix(e.target.value)}
-                          disabled={running}
-                          placeholder="mymap"
-                        />
-                      </Field>
-                    </div>
-                  </Section>
-                  <Section
-                    title={t`Source maps`}
-                    icon={Layers}
-                    images={[advanced.typemap, advanced.vegmap]}
-                    id="compile-section-sources"
-                    {...section("sources")}
-                  >
-                    <SourceMapsOptions
-                      featuresFromDoc={featuresFromDoc}
-                      value={advanced}
-                      onChange={changeAdvanced}
-                      defaultPath={cfg.lastTextureDir}
-                      disabled={running}
+                    <MapSizeSection
+                      resize={resize}
+                      symmetry={symmetry}
+                      minimap={advanced.minimap.trim() !== ""}
+                      lost={cutLost}
+                      copyNotes={copyNotes}
+                      edgesApart={edgesApart}
+                      whyNot={resizeWhyNot}
+                      disabled={
+                        !mapDoc.ready ||
+                        !cleaned ||
+                        // A tile that is still to land would be at its old place.
+                        tileTool.busy ||
+                        fitting ||
+                        resizing ||
+                        running ||
+                        writing ||
+                        packaging ||
+                        testing ||
+                        publishing ||
+                        make.preview !== null ||
+                        make.busy !== null
+                      }
+                      onApply={() => void applySize()}
                     />
                   </Section>
                   <Section
                     title={t`Terrain`}
                     icon={Mountain}
                     images={[advanced.heightmap]}
-                    id="compile-section-terrain"
                     {...section("terrain")}
                   >
                     <div className="space-y-4">
@@ -4083,41 +4019,9 @@ export default function CompilePage() {
                     </div>
                   </Section>
                   <Section
-                    title={t`Map size`}
-                    icon={Scaling}
-                    {...section("size")}
-                  >
-                    <MapSizeSection
-                      resize={resize}
-                      symmetry={symmetry}
-                      minimap={advanced.minimap.trim() !== ""}
-                      lost={cutLost}
-                      copyNotes={copyNotes}
-                      edgesApart={edgesApart}
-                      whyNot={resizeWhyNot}
-                      disabled={
-                        !mapDoc.ready ||
-                        !cleaned ||
-                        // A tile that is still to land would be at its old place.
-                        tileTool.busy ||
-                        fitting ||
-                        resizing ||
-                        running ||
-                        writing ||
-                        packaging ||
-                        testing ||
-                        publishing ||
-                        make.preview !== null ||
-                        make.busy !== null
-                      }
-                      onApply={() => void applySize()}
-                    />
-                  </Section>
-                  <Section
                     title={t`Metal`}
                     icon={Pickaxe}
                     images={metalFromSpots ? [] : [advanced.metalmap]}
-                    id="compile-section-metal"
                     {...section("metal")}
                   >
                     <div className="space-y-4">
@@ -4136,6 +4040,7 @@ export default function CompilePage() {
                       {(metalPath || metalFromSpots) && (
                         <PlayabilityPanel
                           part="metal"
+                          underHeading
                           heights={sourceHeights.heights}
                           heightsError={sourceHeights.error}
                           starts={placedStarts}
@@ -4149,16 +4054,22 @@ export default function CompilePage() {
                     </div>
                   </Section>
                   <Section
-                    title={t`Compression tuning`}
-                    icon={Archive}
-                    {...section("compression")}
+                    title={t`Start positions (elmos)`}
+                    icon={MapPin}
+                    {...section("starts")}
                   >
-                    <CompressionOptions
-                      value={advanced}
-                      onChange={changeAdvanced}
+                    <StartPositionOptions
+                      value={mapinfo}
+                      onChange={typeStarts}
                       disabled={running}
-                      // Compile has the same default for a map with patches.
-                      hasTiles={hasTiles || patchesOf(mapDoc.doc).length > 0}
+                      newAt={
+                        textureInfo
+                          ? {
+                              x: Math.round(textureInfo.width / 2),
+                              z: Math.round(textureInfo.height / 2),
+                            }
+                          : undefined
+                      }
                     />
                   </Section>
                   <Section
@@ -4181,13 +4092,19 @@ export default function CompilePage() {
                           !docFolder ||
                           !mapDoc.ready ||
                           unread !== null ||
-                          (unknownLook && importFloor === undefined)
+                          (wantsImport && importFloor === undefined)
                         }
                         problem={
                           !docFolder
                             ? t`Choose an output folder first.`
                             : fileError && unread
                         }
+                      />
+                      <SeaFloorSwitch
+                        tileLook={tileLook}
+                        look={look}
+                        onChange={paintSeaFloor}
+                        disabled={running || resizing || !mapDoc.ready}
                       />
                       <SkyOptions
                         value={mapinfo}
@@ -4236,44 +4153,6 @@ export default function CompilePage() {
                     />
                   </Section>
                   <Section
-                    title={t`Start positions (elmos)`}
-                    icon={MapPin}
-                    id="compile-section-starts"
-                    {...section("starts")}
-                  >
-                    <StartPositionOptions
-                      value={mapinfo}
-                      onChange={typeStarts}
-                      disabled={running}
-                      newAt={
-                        textureInfo
-                          ? {
-                              x: Math.round(textureInfo.width / 2),
-                              z: Math.round(textureInfo.height / 2),
-                            }
-                          : undefined
-                      }
-                    />
-                  </Section>
-                  <Section
-                    title={t`Symmetry`}
-                    icon={FlipHorizontal2}
-                    {...section("symmetry")}
-                  >
-                    <SymmetrySection
-                      doc={mapDoc.doc}
-                      change={changeDoc}
-                      disabled={!mapDoc.ready}
-                      worldWidth={textureWidth}
-                      worldHeight={textureHeight}
-                    >
-                      <MakeSymmetricFields
-                        make={make}
-                        disabled={!mapDoc.ready || running || writing}
-                      />
-                    </SymmetrySection>
-                  </Section>
-                  <Section
                     title={t`Map options`}
                     icon={ListChecks}
                     {...section("mapOptions")}
@@ -4294,9 +4173,41 @@ export default function CompilePage() {
                     />
                   </Section>
                   <Section
+                    title={t`Playability`}
+                    icon={Activity}
+                    {...section("playability")}
+                  >
+                    {result ? (
+                      <CompiledPlayability
+                        underHeading
+                        game={gameChoice}
+                        smfPath={result.smfPath}
+                        outDir={result.outDir}
+                        starts={(mapinfo.startRows ?? [])
+                          .filter((p) => p.x.trim() !== "" && p.z.trim() !== "")
+                          .map((p) => ({ x: Number(p.x), z: Number(p.z) }))
+                          .filter(
+                            (p) => Number.isFinite(p.x) && Number.isFinite(p.z),
+                          )}
+                      />
+                    ) : advanced.heightmap.trim() ? (
+                      <PlayabilityPanel
+                        part="movement"
+                        underHeading
+                        game={gameChoice}
+                        heights={sourceHeights.heights}
+                        heightsError={sourceHeights.error}
+                        starts={placedStarts}
+                      />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        <Trans>Compile the map to check it.</Trans>
+                      </p>
+                    )}
+                  </Section>
+                  <Section
                     title={t`Files`}
                     icon={FolderTree}
-                    id="compile-section-files"
                     {...section("files")}
                   >
                     <FilesSection
@@ -4320,37 +4231,6 @@ export default function CompilePage() {
                     />
                   </Section>
                   <Section
-                    title={t`Playability`}
-                    icon={Activity}
-                    {...section("playability")}
-                  >
-                    {result ? (
-                      <CompiledPlayability
-                        game={gameChoice}
-                        smfPath={result.smfPath}
-                        outDir={result.outDir}
-                        starts={(mapinfo.startRows ?? [])
-                          .filter((p) => p.x.trim() !== "" && p.z.trim() !== "")
-                          .map((p) => ({ x: Number(p.x), z: Number(p.z) }))
-                          .filter(
-                            (p) => Number.isFinite(p.x) && Number.isFinite(p.z),
-                          )}
-                      />
-                    ) : advanced.heightmap.trim() ? (
-                      <PlayabilityPanel
-                        part="movement"
-                        game={gameChoice}
-                        heights={sourceHeights.heights}
-                        heightsError={sourceHeights.error}
-                        starts={placedStarts}
-                      />
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        <Trans>Compile the map to check it.</Trans>
-                      </p>
-                    )}
-                  </Section>
-                  <Section
                     title={t`Other settings`}
                     icon={SlidersHorizontal}
                     {...section("other")}
@@ -4368,6 +4248,178 @@ export default function CompilePage() {
                           setMapinfo((m) => ({ ...m, other }))
                         }
                         disabled={running}
+                      />
+                    </div>
+                  </Section>
+                  <Section
+                    title={t`Ground texture`}
+                    icon={ImageIcon}
+                    images={[
+                      maintexture,
+                      advanced.minimap,
+                      advanced.mip1,
+                      advanced.mip2,
+                      advanced.mip3,
+                    ]}
+                    {...section("texture")}
+                  >
+                    <div className="space-y-4">
+                      <PathField
+                        label={t`Main texture (-t)`}
+                        hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
+                        help={
+                          <HelpTip>
+                            <span>
+                              <Trans>
+                                The diffuse colour image painted across the
+                                whole map. Its width and height set the map's
+                                size and{" "}
+                                <strong>must each be a multiple of 1024</strong>{" "}
+                                (e.g. 1024, 2048, 8192). Name companion images{" "}
+                                <code>heightmap.png</code>,{" "}
+                                <code>metalmap.png</code>, etc. in the same
+                                folder and they auto-fill below.
+                              </Trans>
+                            </span>
+                          </HelpTip>
+                        }
+                        learnMore={<LearnMore href={WIKI.diffuse} />}
+                        value={maintexture}
+                        onChange={pickTexture}
+                        disabled={running}
+                        filters={TEXTURE_FILTERS}
+                        defaultPath={cfg.lastTextureDir}
+                        preview
+                        onInfo={setTextureInfo}
+                      />
+                      <MinimapField
+                        value={advanced}
+                        onChange={changeAdvanced}
+                        defaultPath={cfg.lastTextureDir}
+                        disabled={running}
+                        render={{
+                          unavailable: minimapWhyNot,
+                          busy: minimapBusy,
+                          error: minimapError,
+                          withFeatures: minimapFeatures,
+                          onWithFeatures: setMinimapFeatures,
+                          onMake: () => void makeMinimapFromView(),
+                          made: minimapMade,
+                        }}
+                      />
+                      <MipTextureOptions
+                        value={advanced}
+                        onChange={changeAdvanced}
+                        defaultPath={cfg.lastTextureDir}
+                        disabled={running}
+                      />
+                    </div>
+                  </Section>
+                  <Section
+                    title={t`Ground detail`}
+                    icon={Grid3x3}
+                    {...section("groundDetail")}
+                  >
+                    <GroundDetailSection
+                      value={groundDetail ?? defaultGroundDetail}
+                      onChange={changeGroundDetail}
+                      errors={groundPreview.errors}
+                      closeUpError={groundPreview.closeUpError}
+                      foreign={groundPreview.foreign}
+                      defaultPath={cfg.lastTextureDir}
+                      disabled={running || writingSplats}
+                    />
+                  </Section>
+                  <Section
+                    title={t`Source maps`}
+                    icon={Layers}
+                    images={[advanced.typemap, advanced.vegmap]}
+                    {...section("sources")}
+                  >
+                    <SourceMapsOptions
+                      featuresFromDoc={featuresFromDoc}
+                      value={advanced}
+                      onChange={changeAdvanced}
+                      defaultPath={cfg.lastTextureDir}
+                      disabled={running}
+                    />
+                  </Section>
+                  <Section
+                    title={t`Output`}
+                    icon={FolderOutput}
+                    {...section("output")}
+                  >
+                    <div className="space-y-4">
+                      <PathField
+                        label={t`Output folder`}
+                        hint={t`where the .smf/.smt are written`}
+                        value={outDir}
+                        onChange={chooseOutDir}
+                        disabled={running}
+                        directory
+                        defaultPath={cfg.lastOutDir}
+                      />
+                      <OutputFolderNotice {...folderFacts} />
+                      <Field
+                        label={t`Output name (-o)`}
+                        hint={t`basename for the .smf/.smt (no extension)`}
+                      >
+                        <Input
+                          value={outSuffix}
+                          onChange={(e) => setOutSuffix(e.target.value)}
+                          disabled={running}
+                          placeholder="mymap"
+                        />
+                      </Field>
+                    </div>
+                  </Section>
+                  <Section
+                    title={t`Compression tuning`}
+                    icon={Archive}
+                    {...section("compression")}
+                  >
+                    <div className="space-y-4">
+                      <Field
+                        label={t`Compression type (-ct)`}
+                        hint={t`4 (high quality fast) is a good default`}
+                        help={
+                          <HelpTip>
+                            <span>
+                              <Trans>
+                                How the <code>.smt</code> tile texture is
+                                compressed — a trade-off of file size, speed and
+                                quality:
+                                <br />1 — none (largest file, fastest build)
+                                <br />2 — fast (compares the last N tiles)
+                                <br />3 — insane (compares the whole map;
+                                smallest, very slow)
+                                <br />4 — high quality fast (recommended)
+                              </Trans>
+                            </span>
+                          </HelpTip>
+                        }
+                      >
+                        <OptionSelect
+                          value={ct}
+                          onValueChange={setCt}
+                          disabled={running}
+                          options={CT_OPTIONS.map((o) => ({
+                            ...o,
+                            label: i18n._(o.label),
+                          }))}
+                        />
+                      </Field>
+                      <CompressionOptions
+                        value={advanced}
+                        onChange={changeAdvanced}
+                        disabled={running}
+                        // Compile has the same default for a map with patches or a
+                        // painted sea floor.
+                        hasTiles={
+                          hasTiles ||
+                          patchesOf(mapDoc.doc).length > 0 ||
+                          (seaFloor !== null && !heightsMissing)
+                        }
                       />
                     </div>
                   </Section>

@@ -29,8 +29,9 @@ export function SectionPanel({
   icon: Icon,
   summary,
   headingLevel = 2,
+  dense = false,
   className,
-  contentClassName = "p-4",
+  contentClassName = dense ? "p-3" : "p-4",
   children,
   ...collapsible
 }: {
@@ -41,6 +42,8 @@ export function SectionPanel({
   summary?: ReactNode;
   /** Where the title sits in the page's heading order. */
   headingLevel?: 2 | 3 | 4;
+  /** For a page with many of them, one under the other. */
+  dense?: boolean;
   contentClassName?: string;
   children: ReactNode;
 } & Omit<ComponentProps<typeof Collapsible>, "title" | "children">) {
@@ -51,7 +54,14 @@ export function SectionPanel({
       className={cn("rounded-lg border border-border/50 bg-card", className)}
       {...collapsible}
     >
-      <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-2 p-4 text-left">
+      <CollapsibleTrigger
+        className={cn(
+          "group flex w-full cursor-pointer items-center gap-2 text-left",
+          dense
+            ? "rounded-lg px-3 py-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            : "p-4",
+        )}
+      >
         <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" />
         <Icon className="size-4 shrink-0 text-muted-foreground" />
         <Title className="text-sm font-medium">{title}</Title>

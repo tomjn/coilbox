@@ -7,6 +7,7 @@
 import type { Texture } from "three";
 import type { MapDoc, MapPatch } from "./mapDoc";
 import type { Heights } from "./playability";
+import type { JoinFloor } from "./seaFloor";
 import { DEFAULT_BLEND } from "./tileBlend";
 import { usePatchArt } from "./usePatchArt";
 import { usePatchHeights } from "./usePatchHeights";
@@ -23,6 +24,7 @@ export function useMirrorPreview({
   author,
   worldWidth,
   worldHeight,
+  seaColour,
   drawn,
 }: {
   folder: string;
@@ -35,6 +37,8 @@ export function useMirrorPreview({
   author: Heights | null;
   worldWidth: number;
   worldHeight: number;
+  /** As {@link useTileGround} has it. */
+  seaColour: JoinFloor["colour"] | undefined;
   /** Called when the patches are drawn again. */
   drawn: () => void;
 }): {
@@ -51,6 +55,7 @@ export function useMirrorPreview({
     author,
     worldWidth,
     worldHeight,
+    seaColour,
   });
   const patches = doc?.patches ?? NO_PATCHES;
   const art = usePatchArt({

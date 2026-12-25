@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { MetalResult, MirrorName } from "../../metalSpots";
+import { FiguresByWidth } from "./FigureBlocks";
 
 /**
  * A map's metal as numbers and no verdict (issue #5098): how far each start is
@@ -18,10 +19,13 @@ import type { MetalResult, MirrorName } from "../../metalSpots";
 export function MetalFigures({
   metal,
   error,
+  underHeading = false,
 }: {
   metal: MetalResult | null;
   /** Why the metal map could not be read. */
   error?: string | null;
+  /** It stands right under a heading that says Metal, so it has none. */
+  underHeading?: boolean;
 }) {
   const { t } = useLingui();
   const elmos = (value: number) => Math.round(value);
@@ -32,6 +36,8 @@ export function MetalFigures({
       : Number.isFinite(value)
         ? elmos(value)
         : t`none across`;
+  const worst = (m: MetalResult["mirrors"][number]) =>
+    m.worst ? `${elmos(m.worst.x)}, ${elmos(m.worst.z)}` : "—";
   const mirrorName: Record<MirrorName, string> = {
     centre: t`through the centre`,
     eastWest: t`east to west`,
@@ -58,8 +64,8 @@ export function MetalFigures({
   const widest = elmos(metal.widest);
 
   return (
-    <section className="flex flex-col gap-2" aria-label={t`Metal`}>
-      <h3 className="text-sm font-medium">{t`Metal`}</h3>
+    <section className="@container flex flex-col gap-2" aria-label={t`Metal`}>
+      {!underHeading && <h3 className="text-sm font-medium">{t`Metal`}</h3>}
       <p className="text-sm">
         {plural(metal.spotCount, {
           one: `# metal spot, extractor radius is ${radius} elmos`,
@@ -67,7 +73,19 @@ export function MetalFigures({
         })}
       </p>
       {metal.nearest.length > 0 && (
-        <div className="rounded-lg border border-border/50 bg-card">
+        <FiguresByWidth
+          label={t`Start`}
+          blocks={metal.nearest.map((row) => {
+            const number = row.start + 1;
+            return {
+              key: String(row.start),
+              name: t`start ${number}`,
+              lines: [
+                `${t`Nearest spots, in elmos`}: ${row.distances.map(elmos).join(", ")}`,
+              ],
+            };
+          })}
+        >
           <Table>
             <TableHeader>
               <TableRow>
@@ -89,7 +107,7 @@ export function MetalFigures({
               })}
             </TableBody>
           </Table>
-        </div>
+        </FiguresByWidth>
       )}
       {metal.closeCount === 0 ? (
         <p className="text-sm">
@@ -128,7 +146,18 @@ export function MetalFigures({
           other: `# spots have metal farther than the extractor radius from their centre. The widest reaches ${widest} elmos.`,
         })}
       </p>
-      <div className="rounded-lg border border-border/50 bg-card">
+      <FiguresByWidth
+        label={t`Mirror`}
+        blocks={metal.mirrors.map((m) => ({
+          key: m.mirror,
+          name: mirrorName[m.mirror],
+          lines: [
+            [t`Starts, largest gap`, gap(m.starts)],
+            [t`Spots, largest gap`, gap(m.spots)],
+            [t`Spot with the largest gap`, worst(m)],
+          ].map((pair) => pair.join(": ")),
+        }))}
+      >
         <Table>
           <TableHeader>
             <TableRow>
@@ -152,14 +181,12 @@ export function MetalFigures({
                 <TableCell className="text-right tabular-nums">
                   {gap(m.spots)}
                 </TableCell>
-                <TableCell className="tabular-nums">
-                  {m.worst ? `${elmos(m.worst.x)}, ${elmos(m.worst.z)}` : "—"}
-                </TableCell>
+                <TableCell className="tabular-nums">{worst(m)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      </div>
+      </FiguresByWidth>
     </section>
   );
 }

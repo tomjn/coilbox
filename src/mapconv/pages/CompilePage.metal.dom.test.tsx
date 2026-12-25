@@ -83,7 +83,7 @@ vi.mock("../bindings", () => ({
   },
 }));
 vi.mock("../imageCache", () => ({
-  getImageInfo: async () => ({ width: 1, height: 1, thumb: "" }),
+  getImageInfo: async () => ({ width: 1024, height: 1024, thumb: "" }),
   invalidateImage: () => {},
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -191,6 +191,8 @@ vi.mock("./components/useStartPositionDrag", () => ({
 
 const READY = {
   maintexture: "/m/texture.png",
+  // The field says how large the texture is.
+  openSections: ["mapinfo", "texture", "output", "playability"],
   outDir: "/m",
   outSuffix: "m",
   advanced: {

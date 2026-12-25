@@ -151,6 +151,9 @@ function setup(dir: string, draftExtra: Record<string, unknown> = {}) {
       </MemoryRouter>
     </PersistentStoreProvider>,
   );
+  // A recompiled map has Map info open alone.
+  for (const title of ["Ground texture", "Terrain", "Metal", "Source maps"])
+    openSection(title);
 }
 
 /** The settings panel. Without a preview the map shows two of its fields too. */
@@ -159,11 +162,14 @@ const field = (label: string) =>
   panel().getByLabelText(label) as HTMLInputElement;
 const number = (name: RegExp) =>
   screen.getByRole("spinbutton", { name }) as HTMLInputElement;
-/** Opens one of the form's sections by its title. */
-const openSection = (title: string) =>
-  fireEvent.click(
-    screen.getByRole("heading", { name: new RegExp(`^${title}$`) }),
-  );
+/** Opens one of the form's sections by its title, if it is shut. */
+const openSection = (title: string) => {
+  const heading = screen.getByRole("heading", {
+    name: new RegExp(`^${title}$`),
+  });
+  if (heading.closest("button")?.getAttribute("aria-expanded") === "false")
+    fireEvent.click(heading);
+};
 /** Presses Write mapinfo.lua in the bar's Write menu, once a compile is done. */
 async function writeMapinfo() {
   const write = screen.getByRole("button", { name: /^Write$/ });
@@ -380,7 +386,6 @@ describe("Recompile and the map's own settings", () => {
     expect(value("Water opacity")).toBe("0.55");
     openSection("Gameplay");
     expect(value("Gravity")).toBe("100");
-    // The heightmap Recompile found opens Terrain.
     expect(value("Terrain hardness")).toBe("1.5");
     openSection("Terrain types");
     expect(value("Type index")).toBe("7");
@@ -432,6 +437,8 @@ describe("A texture restored from the saved draft", () => {
     m.mapinfo.mockResolvedValue({ minHeight: -53, maxHeight: 430 });
     m.draft = {
       maintexture: "/other/texture.png",
+      // The field says how large the texture is.
+      openSections: ["mapinfo", "texture", "output", "playability"],
       outDir: "/other",
       outSuffix: "other",
       advanced: OTHER_MAP,

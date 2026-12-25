@@ -615,6 +615,11 @@ msgstr "{0, plural, one {{unitName} la trasporta per {userList}, che la indica.}
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, one {{who} non ha la mappa o il gioco di questa battaglia. Se avvii ora, la partita si svolge senza.} other {{who} non hanno la mappa o il gioco di questa battaglia. Se avvii ora, la partita si svolge senza di loro.}}"
 
+#. placeholder {0}: c.areas
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# area} other {# areas}}"
+msgstr ""
+
 #. placeholder {0}: record.attempts
 #: src/play/presetRecord.ts
 #, fuzzy
@@ -710,6 +715,11 @@ msgstr "{0, plural, one {# perdita era fuori dalla mappa e non viene disegnata.}
 #, fuzzy
 msgid "{0, plural, one {# def override} other {# def overrides}}"
 msgstr "{0, plural, one {# sostituzione di definizione} other {# sostituzioni di definizione}}"
+
+#. placeholder {0}: b.defs
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# def this shape} other {# defs this shape}}"
+msgstr ""
 
 #. placeholder {0}: analysed.unpriced
 #: src/content/pages/components/ReplayAwards.tsx
@@ -31942,6 +31952,10 @@ msgstr "Angolo massimo"
 msgid "Largest area"
 msgstr "Area più grande"
 
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "largest area {largest}"
+msgstr ""
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Largest lean"
@@ -41795,6 +41809,7 @@ msgid "output folder"
 msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
+#: src/mapconv/outputFolder.ts
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -42007,6 +42022,10 @@ msgstr ""
 #, fuzzy
 msgid "Page {current} of {lastPage}"
 msgstr "Pagina {current} di {lastPage}"
+
+#: src/mapconv/pages/components/SeaFloorSwitch.tsx
+msgid "Paint the sea floor"
+msgstr ""
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -56326,6 +56345,10 @@ msgstr "L’immagine panoramica a bassa risoluzione che i giocatori vedono nella
 msgid "The lowest foot or wheel is {height} elmos above the ground."
 msgstr "Il piede o la ruota più bassi sono a {height} elmo sopra il terreno."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The main texture {maintexture} cannot be read."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -56624,6 +56647,10 @@ msgstr "Impossibile leggere la minimappa: {failure}"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The minimap file shows the map without its painted sea floor."
 msgstr ""
 
 #: src/mapconv/problems.ts
@@ -58917,7 +58944,7 @@ msgstr "Questo file carica {includedFiles} con keyload, che coilbox non segue, q
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "Il savedBlueprints di questo file non è un elenco di schemi."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
 msgstr ""
 
@@ -59111,7 +59138,7 @@ msgstr "Questo è l’archivio principale di un gioco"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "Questo è un remix. Il risultato che ha registrato appartiene alla partita originale, quindi non c’è nulla con cui verificarne una riproduzione. Analizza l’originale."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
 msgstr ""
 
@@ -59123,7 +59150,7 @@ msgstr ""
 msgid "This is not an http or https address."
 msgstr ""
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 msgstr ""
 

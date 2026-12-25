@@ -6,7 +6,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { AlertCircle, AlertTriangle } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Popover,
   PopoverContent,
@@ -26,6 +26,8 @@ export function ProblemsButton({
 }) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
+  // The focus goes to what is shown, and not back to this button.
+  const showing = useRef(false);
   if (problems.length === 0) return null;
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -50,6 +52,10 @@ export function ProblemsButton({
         align="start"
         aria-label={t`Problems`}
         className="max-h-96 w-96 overflow-auto p-0"
+        onCloseAutoFocus={(event) => {
+          if (showing.current) event.preventDefault();
+          showing.current = false;
+        }}
       >
         <ul className="divide-y divide-border">
           {problems.map((p) => (
@@ -86,6 +92,7 @@ export function ProblemsButton({
                 className="shrink-0"
                 onClick={() => {
                   setOpen(false);
+                  showing.current = true;
                   onShow(p.where);
                 }}
               >

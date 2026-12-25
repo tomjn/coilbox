@@ -31,7 +31,7 @@ Grass covers the whole map. Fill the map mixes the six large level tiles and tur
 
 Most maps give both sides the same ground, so set the symmetry first. Coilbox then copies each tile you place to the other side. If you placed some already, Make symmetric in the same section copies them too.
 
-1. Scroll down in the panel, open Symmetry and select Left to right. Leave Mirror what I place turned on. A dotted line shows the middle of the map.
+1. Scroll down in the panel, past the tiles and Map info. Open Symmetry and select Left to right. Leave Mirror what I place turned on. A dotted line shows the middle of the map.
 2. Scroll back up to the tiles, and type hill in Search tiles.
 3. Select Hill 1.
 4. Move the pointer over the map. The hill follows it, and so does its copy.
