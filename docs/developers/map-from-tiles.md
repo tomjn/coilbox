@@ -21,7 +21,7 @@ The map opens as a flat brown square in the 3D view, which is called the stage. 
 
 1. Select the Tiles tool on the left. The panel now shows the Temperate tiles.
 2. Select Level ground 1.
-3. Select Fill the map, under the tiles.
+3. Select Fill the map, at the bottom of the Tiles panel.
 
 Grass covers the whole map. Fill the map mixes the six large level tiles and turns them, so that you do not see the same square repeated.
 
@@ -31,12 +31,12 @@ Grass covers the whole map. Fill the map mixes the six large level tiles and tur
 
 Most maps give both sides the same ground, so set the symmetry first. Coilbox then copies each tile you place to the other side. If you placed some already, Make symmetric in the same section copies them too.
 
-1. Scroll down in the panel, open Symmetry and select Left to right. Leave Mirror what I place turned on. A dotted line shows the middle of the map.
+1. Scroll down past the Tiles panel, open Symmetry and select Left to right. Leave Mirror what I place turned on. A dotted line shows the middle of the map.
 2. Scroll back up to the tiles, and type hill in Search tiles.
 3. Select Hill 1.
 4. Move the pointer over the map. The hill follows it, and so does its copy.
 5. Click near the front of the map, a little to the left of the middle.
-6. Press Escape once to put the tile down.
+6. Press Escape once to put the tile down. The hill you placed is now selected.
 
 You have a map with a hill for each side, and you could already play on it.
 
@@ -57,7 +57,7 @@ The panel now lists the tiles that match under Fits here. Grass from Fill the ma
 
 ![A coast tile in the far corner, a blue mark on the grass beside it, and coast tiles under Fits here in the panel.](/screenshots/map-from-tiles/03-fits-here.jpg)
 
-5. Select one of the other straight coasts. The names are cut short in the list, so hold the pointer over a tile to read all of it. The tile shows on the map where it fits, and it is turned for you.
+5. Select one of the other straight coasts. The tile shows on the map where it fits, and it is turned for you.
 6. Click the blue mark to place it.
 
 ![The second coast tile shown in its place beside the first, before the click.](/screenshots/map-from-tiles/04-preview.jpg)
@@ -83,7 +83,7 @@ Select Passable again to turn it off.
 A pink line marks two tiles that do not fit. Make one happen, to see what to do about it:
 
 1. Clear Search tiles, select Level ground 1 and click an empty place near the front of the map.
-2. Press Escape once. The tile you placed is still selected, and its fields are at the bottom of the Tiles panel.
+2. Press Escape once. The tile you placed is now selected, and its fields are under the list of tiles.
 3. Type 80 in Height and press Enter.
 
 The tile now stands 64 elmos above the grass, with pink lines round it. An elmo is the engine's unit of length. The number beside the warning sign at the bottom also goes up. Select it for the list of problems. Coilbox counts each side that does not fit, on both halves of the map.
@@ -92,12 +92,12 @@ The tile now stands 64 elmos above the grass, with pink lines round it. An elmo 
 
 There are two ways to mend it:
 
-- Put the tile back. With the tile selected, select Match height. The tile goes to the height of the ground beside it, and the lines go.
+- Put the tile back. With the tile selected, select Match height, the button with two arrows that point at a line. The tile goes to the height of the ground beside it, and the lines go.
 - Build a slope to it. Click the grass right beside the raised tile. The slopes and cliffs whose top meets it are under Fits here. Place them round all four sides, with corner pieces at the corners, and you have a plateau of your own shape.
 
 For this map, select Match height, then Delete.
 
-Some tiles nearly fit. Blend joins smooths those over, and is on from the start. It changes the ground only close to the join. It cannot hide a step as high as this one.
+Some tiles nearly fit. Blend joins smooths those over, and is on from the start. Its button is the two circles beside the name of the set. It changes the ground only close to the join. It cannot hide a step as high as this one.
 
 ## 7. Add metal and start positions
 
@@ -126,7 +126,7 @@ Coilbox compiles the map, installs it and starts a match. Send a tank up the ram
 
 You can make a tile from a square of any map project, such as this one or generated land.
 
-1. With the Tiles tool on, select Cut a tile.
+1. With the Tiles tool on, select Cut a tile, the button with the scissors.
 2. Drag a square on the map, from one corner to the other. A panel opens with the piece in 3D.
 3. Type a Name. Under Tile set, choose New set and type a name for it, or pick a set you cut into before.
 4. Select Save tile.

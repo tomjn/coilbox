@@ -78,7 +78,7 @@ The numbers here are made up.
 
 ### Settings
 
-Tiles with a painted sea or painted light look right only under the map settings they were made for. `settings` says what those are. Coilbox writes it on the sets it makes from Total Annihilation, and on a set that you cut from a map with a painted sea. The Tiles panel offers Match map to these tiles for a set that has it, which gives the map those settings.
+Tiles with a painted sea or painted light look right only under the map settings they were made for. `settings` says what those are. Coilbox writes it on the sets it makes from Total Annihilation, and on a set that you cut from a map with a painted sea. The Tiles panel offers Match map for a set that has it, which gives the map those settings.
 
 | Field | What it is |
 |---|---|
