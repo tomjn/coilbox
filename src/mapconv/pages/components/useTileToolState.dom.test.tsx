@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { TileEdges, TileInfo } from "../../bindings";
 import { emptyMapDoc, type MapDoc, type PlacedTile } from "../../mapDoc";
 import type { Symmetry } from "../../symmetry";
+import type { CutMap } from "../../tileCut";
 import { sides, wayOf } from "../../tileTurn";
 import type { ProjectTiles } from "../../useProjectTiles";
 import type { TileEditing } from "./useTileEditing";
@@ -107,6 +108,7 @@ async function mount(start: PlacedTile[], symmetry: Symmetry = "none") {
       ...{ active: true, handle: null, groundAt: null, folder: "/map" },
       ...{ worldWidth: 1024, worldHeight: 1024, symmetry, doc, library },
       ...{ ground, whyNot: null, match: () => {}, unread: null },
+      cutMap: () => ({}) as CutMap,
       change: (next) => {
         setDoc(next);
         return next;
@@ -154,6 +156,14 @@ it("marks an empty square until it is chosen again, and no square with a tile", 
   await run(() => editing().onMark({ x: 200, z: 10 }));
   await run(() => editing().onClear());
   expect(result.current.tool.opening).toBeNull();
+});
+
+it("marks nothing while a piece is chosen to cut", async () => {
+  const { result } = await mount([]);
+  await run(() => editing().onMark({ x: 200, z: 10 }));
+  await run(() => result.current.tool.cut.setOn(true));
+  expect(result.current.tool.opening).toBeNull();
+  expect(editing().active).toBe(false);
 });
 
 it("takes what Fill put down for empty", async () => {

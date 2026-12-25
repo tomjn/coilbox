@@ -129,6 +129,7 @@ import { getImageInfo, invalidateImage } from "../imageCache";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
+  groundMarks,
   type MapDoc,
   type MapPoint,
   type MetalSpot,
@@ -182,6 +183,7 @@ import { symmetryNote } from "../symmetryText";
 import { aircraftOnly } from "../taProject";
 import type { TestStepId } from "../testPlay";
 import { DEFAULT_BLEND } from "../tileBlend";
+import { type CutMap, deadlyKind } from "../tileCut";
 import { raiseTiles, withAuthorsFeatures, withTiles } from "../tileEdits";
 import {
   beforeLook,
@@ -837,6 +839,31 @@ export default function CompilePage() {
       tiles: tiles && { ...tiles, paint },
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
+    };
+  }
+
+  /** The map as it is now, to cut a terrain tile from. */
+  function cutMap(): CutMap {
+    const { doc } = mapDoc;
+    const opts = buildOpts();
+    return {
+      source: {
+        opts,
+        heightConvert: { folder: docFolder, filter: advanced.heightFilter },
+        outDir,
+        folder: docFolder,
+        tiles: doc.tiles ?? [],
+        blend: tileBlend,
+        paint: seaPaint(look),
+        matched: !!doc.tileLook,
+        marks: groundMarks(doc),
+        features: doc.features,
+        markPictures: doc.markPictures ?? {},
+      },
+      name: title || basename(docFolder),
+      author: mapinfo.author.trim() || (folderInfo?.author ?? ""),
+      damage: typedInfo.waterDamage ?? folderInfo?.waterDamage ?? 0,
+      deadly: deadlyKind(mapinfo.terrainRows, folderInfo?.terrainTypes),
     };
   }
 
@@ -2541,6 +2568,12 @@ export default function CompilePage() {
       : fileError === null
         ? t`The map's mapinfo.lua has not been read.`
         : t`The map's mapinfo.lua cannot be read: ${fileError}`,
+    cutMap:
+      advanced.heightmap.trim() &&
+      Number.isFinite(authorMin) &&
+      Number.isFinite(authorMax)
+        ? cutMap
+        : null,
   });
   const lookMismatch = useMemo(
     () =>
@@ -3054,7 +3087,7 @@ export default function CompilePage() {
                     clamp={clampColumn}
                   />
                 </div>
-                <div className="min-h-0 flex-1 space-y-5 overflow-auto px-2 py-5">
+                <div className="min-h-0 flex-1 space-y-5 overflow-auto px-2 pt-2 pb-5">
                   {mapDoc.error && (
                     <Alert variant="warning" className="p-2.5">
                       <AlertCircle size={14} />

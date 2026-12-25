@@ -12,6 +12,7 @@ import { mcCopyTile, type TileInfo } from "../../bindings";
 import type { MapDoc, MapPoint, PlacedTile } from "../../mapDoc";
 import type { Symmetry } from "../../symmetry";
 import { DEFAULT_BLEND } from "../../tileBlend";
+import type { CutMap } from "../../tileCut";
 import {
   clampTileMove,
   copiesWith,
@@ -60,6 +61,7 @@ import {
 import { type ProjectTiles, tileKey } from "../../useProjectTiles";
 import type { TileFault, useTileGround } from "../../useTileGround";
 import type { ChosenTile, TileToolState } from "./tileToolContext";
+import { useTileCut } from "./useTileCut";
 import { useTileEdges } from "./useTileEdges";
 import { useTileEditing } from "./useTileEditing";
 import {
@@ -101,6 +103,7 @@ export function useTileToolState({
   whyNot,
   match,
   unread,
+  cutMap,
 }: {
   /** The Tiles tool is on and the document has been read. */
   active: boolean;
@@ -123,6 +126,8 @@ export function useTileToolState({
   match: (set: string, settings: LookSettings) => void;
   /** Why the file under the map's settings has not been read, or null once it has. */
   unread: string | null;
+  /** The map to cut a tile from, or null where it has no ground to cut. */
+  cutMap: (() => CutMap) | null;
 }): TileToolState & {
   looks: SetLooks;
   select: (ids: string[]) => void;
@@ -209,6 +214,16 @@ export function useTileToolState({
       ? turnedView(carried.view, way)
       : undefined;
   const size = chosen && sides(chosen.tile, way);
+
+  const { cut, outline: cutLine } = useTileCut({
+    handle,
+    active,
+    worldWidth,
+    worldHeight,
+    groundAt,
+    mapNow: whyNot || locked ? null : cutMap,
+    refresh: installed.refresh,
+  });
 
   // What the joins are judged by. A tile that has moved has the edges it had.
   const names = useMemo(() => {
@@ -325,8 +340,9 @@ export function useTileToolState({
         view: bad.has(tile.id) ? undefined : viewOf(tile),
       })),
       ...faultLines(faults, library, selectedIds),
+      ...cutLine,
     ];
-  }, [active, faults, selected, selectedIds, library, viewOf]);
+  }, [active, faults, selected, selectedIds, library, viewOf, cutLine]);
   const layer = useTileLayer({
     handle,
     worldWidth,
@@ -405,6 +421,7 @@ export function useTileToolState({
   }
 
   function choose(next: ChosenTile | null, way = UNTURNED) {
+    if (next) cut.setOn(false);
     setChosen(next);
     setWay(way);
     setError(null);
@@ -487,7 +504,7 @@ export function useTileToolState({
 
   useTileEditing({
     handle,
-    active,
+    active: active && !cut.on,
     worldWidth,
     worldHeight,
     groundAt,
@@ -554,6 +571,17 @@ export function useTileToolState({
     folder,
     installed,
     maker,
+    cut: {
+      ...cut,
+      setOn: (on) => {
+        // One press cannot both place a tile, or mark a square, and choose a piece.
+        if (on) {
+          choose(null);
+          setMark(null);
+        }
+        cut.setOn(on);
+      },
+    },
     inProject: library.all,
     chosen,
     choose,
