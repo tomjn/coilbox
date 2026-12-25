@@ -370,10 +370,46 @@ describe("editing with a symmetry", () => {
     expect(lies(both)?.map(({ x }) => x)).toEqual([128, 896]);
   });
 
-  it("changes one of two tiles in a place, the one on top", () => {
+  it("changes both of two copies in a place with the one tile they are of", () => {
     const two = doubled(pair, "t2");
-    const moved = moveTiles(two, ids("t1"), { x: 0, z: 128 }, on);
-    expect(lies(moved)?.map(({ z }) => z)).toEqual([128, 0, 128]);
+    const by = { x: 0, z: 128 };
+    const down = moveTiles(two, ids("t1"), by, on);
+    expect(lies(down)?.map(({ z }) => z)).toEqual([128, 128, 128]);
+    const high = raiseSome(two, ids("t1"), 8, on);
+    expect(lies(high)?.map(({ height }) => height)).toEqual([13, 13, 13]);
+    expect(deleteTiles(two, ids("t1"), on).tiles).toEqual([]);
+  });
+
+  it("adds nothing where tiles on both sides are selected", () => {
+    const by = { x: 0, z: 128 };
+    for (const of of ["t1", "t2"]) {
+      const two = doubled(pair, of);
+      const all = moveTiles(two, ids("t1", "t2", "t9"), by, on);
+      expect(lies(all)?.map(({ z }) => z)).toEqual([128, 128, 128]);
+      expect(moveTiles(two, ids("t1", "t2"), by, on).tiles).toHaveLength(3);
+    }
+  });
+
+  it("puts a new copy under or over the one that stays, as its tile is", () => {
+    // t1 is the copy of the two on the other side.
+    const two = doubled(pair, "t2");
+    const order = (id: string) =>
+      raiseSome(two, ids(id), 8, on).tiles?.map((tile) => [
+        tile.x,
+        tile.height,
+      ]);
+    expect(order("t2")).toEqual([
+      [768, 13],
+      [0, 13],
+      [0, 5],
+      [768, 5],
+    ]);
+    expect(order("t9")).toEqual([
+      [0, 5],
+      [768, 5],
+      [768, 13],
+      [0, 13],
+    ]);
   });
 
   describe.each(["eastWest", "bothMirrors", "quarterTurn"] as const)(
