@@ -34,6 +34,7 @@ Most of the tools here are hidden until you turn them on under Tools in Settings
 - [Make a map from start to finish](make-a-map.md). Follow one small map from a new project through metal, start boxes and features to a test match and the hub.
 - [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). Start a project from a map in your own copy of Total Annihilation or TA: Kingdoms, and see what comes across and what does not.
 - [Coming from PyMapConv](from-pymapconv.md). Where each PyMapConv option and helper script is in coilbox, and which have no match.
+- [Coilbox's own terrain tiles](own-terrain-tiles.md). Change a piece of the temperate set that a script draws, or add one, and make the set again.
 
 ## Units
 
