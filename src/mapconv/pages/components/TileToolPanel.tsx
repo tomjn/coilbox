@@ -543,12 +543,8 @@ function useSpots(tiles: ChosenTile[]): {
     if (!opening || !ready) return null;
     const all = new Map(
       tiles.map((one) => {
-        const { baseHeight: height, paintedLight } = one.tile;
         const own = edges.get(tileKey(one.set, one.tile.id));
-        return [
-          one,
-          own ? bestSpot(opening, { edges: own, height, paintedLight }) : null,
-        ];
+        return [one, own ? bestSpot(opening, { ...one, edges: own }) : null];
       }),
     );
     return [...all.values()].some((spot) => spot !== null) ? all : null;
@@ -1053,7 +1049,7 @@ function Selection() {
       <div className="flex flex-wrap gap-2">
         {tool.canMatchHeight && (
           <BarTip
-            tip={t`Raise or lower this tile to the level ground beside it.`}
+            tip={t`Raise or lower this tile to meet the tiles beside it.`}
           >
             <Button
               size="sm"

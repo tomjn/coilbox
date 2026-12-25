@@ -46,6 +46,7 @@ const m = vi.hoisted(() => ({
   installed: [] as InstalledSet[],
   project: [] as ProjectSet[],
   copy: vi.fn(),
+  resize: vi.fn(),
   make: vi.fn(),
   remove: vi.fn(),
   mirror: vi.fn(),
@@ -103,6 +104,15 @@ vi.mock("../bindings", () => ({
   mcListTileSets: async () => ({ sets: m.installed }),
   mcProjectTiles: async () => ({ sets: m.project }),
   mcCopyTile: m.copy,
+  mcResizeImages: m.resize,
+  mcGroundSides: async () => {
+    const ground = { height: 40, colour: [1, 2, 3] };
+    return { west: ground, east: ground, north: ground, south: ground };
+  },
+  mcResizeLeft: async () => ({
+    ...{ places: [], scripts: [], pictures: [], detail: false },
+  }),
+  mcCleanGround: async () => ({ removed: [] }),
   mcMakeTaTileSets: m.make,
   mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
   mcGroundWeights: async () => ({ dataUrl: null }),
@@ -394,6 +404,7 @@ afterEach(() => {
   });
   m.viewFails.clear();
   m.copy.mockReset();
+  m.resize.mockReset();
   m.make.mockReset();
   m.remove.mockReset();
   m.cut.mockReset();
@@ -962,6 +973,63 @@ describe("turning tiles", () => {
     await gesture((e) => e.onSelect(["t2"]));
     expect(off("Turn clockwise")).toBe(true);
     expect(off("Mirror west to east")).toBe(true);
+  });
+});
+
+describe("a new map size", () => {
+  const apply = () => button("Apply");
+  /** Types ground to add at the west. */
+  const addGround = async () => {
+    fireEvent.click(button("Map size"));
+    const west = await screen.findByRole("spinbutton", { name: "West" });
+    await waitFor(() =>
+      expect((west as HTMLInputElement).disabled).toBe(false),
+    );
+    fireEvent.change(west, { target: { value: "2" } });
+    await waitFor(() => expect(apply().disabled).toBe(false));
+  };
+
+  it("cannot be applied while a tile is still to land", async () => {
+    m.installed = [DEMO];
+    let finish = (_: object) => {};
+    m.copy.mockReturnValue(
+      new Promise((done) => {
+        finish = done;
+      }),
+    );
+    await setup();
+    await addGround();
+    await pick("flat");
+    await placeAt(128, 128);
+    expect(apply().disabled).toBe(true);
+    await act(async () =>
+      finish({ set: "demo", tile: flat, markPictures: {} }),
+    );
+    await waitFor(() => expect(apply().disabled).toBe(false));
+    await waitFor(() => expect(savedTiles()).toHaveLength(1));
+  });
+
+  it("lets no tile be placed until it is applied", async () => {
+    m.project = [own(flat)];
+    let fail = (_: Error) => {};
+    m.resize.mockReturnValue(
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+    );
+    await setup();
+    await addGround();
+    await pick("flat");
+    await waitFor(() => expect(m.editing?.placing).toBe(true));
+    fireEvent.click(apply());
+    await waitFor(() => expect(m.resize).toHaveBeenCalled());
+    expect(m.editing?.active).toBe(false);
+    await gesture((e) => e.onPlace({ x: 128, z: 128 }));
+    expect(m.editing?.tiles).toEqual([]);
+    await act(async () => fail(new Error("The disk is full.")));
+    expect(m.editing?.active).toBe(true);
+    await placeAt(128, 128);
+    await waitFor(() => expect(savedTiles()).toHaveLength(1));
   });
 });
 
