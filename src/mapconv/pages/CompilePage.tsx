@@ -127,6 +127,7 @@ import {
   useCompileDraft,
 } from "../drafts";
 import { seaPaint } from "../engineSea";
+import { extendDoc, extendStartRows } from "../extendPlaced";
 import { plainVents } from "../featureEdits";
 import { isFolderGone, useFolderGone } from "../folderGone";
 import {
@@ -236,6 +237,7 @@ import {
   type CompileFeatures,
   useCompileFeatures,
 } from "../useCompileFeatures";
+import { useExtendNotes } from "../useExtendNotes";
 import { useImportFloor } from "../useImportFloor";
 import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
@@ -2735,6 +2737,7 @@ export default function CompilePage() {
     others: wholeMapFiles(advanced, groundDetail),
     symmetry,
     outDir,
+    folder: docFolder,
     revision: filesVersion,
     open: openSections.size === true,
   });
@@ -2774,6 +2777,15 @@ export default function CompilePage() {
     folderInfo,
     features.inFeaturesFile,
   ]);
+  const copyNotes = useExtendNotes({
+    extension: resize.outline?.extension ?? null,
+    size: textureInfo,
+    doc: mapDoc.doc,
+    library,
+    startRows: mapinfo.startRows,
+    inFile: folderInfo?.startPositions ?? undefined,
+    paintedLight: resize.left?.paintedLight ?? false,
+  });
   const resizeWhyNot = !docFolder
     ? t`Choose an output folder first.`
     : !textureInfo
@@ -2826,14 +2838,16 @@ export default function CompilePage() {
         t`The map was changed while the files were written, so it has its old size. Select Apply again.`,
       );
       if (!done) return;
-      const { grown, added, endsSymmetry } = done;
+      const { grown, added, endsSymmetry, extension } = done;
       for (const path of Object.values(grown.files)) invalidateImage(path);
       const resized = resizedBy(size, added);
       // A row can have been emptied during the run.
       if (!inFile && needsFileStarts(current.current.mapinfo.startRows))
         inFile = await startsInFile();
       const { doc, mapinfo: info, advanced: fields } = current.current;
-      const { rows } = resizeStartRows(info.startRows, inFile ?? [], resized);
+      const rows = extension
+        ? extendStartRows(info.startRows, inFile ?? [], extension, size)
+        : resizeStartRows(info.startRows, inFile ?? [], resized).rows;
       const { before, after } = grownForm(
         {
           texture: maintexture,
@@ -2848,7 +2862,9 @@ export default function CompilePage() {
           after: rows,
         },
       );
-      const { doc: moved } = resizeDoc(doc, resized, library);
+      const { doc: moved } = extension
+        ? extendDoc(doc, extension, size, library)
+        : resizeDoc(doc, resized, library);
       placeSized(after);
       const docStep = mapDoc.change(
         endsSymmetry ? { ...moved, symmetry: "none" } : moved,
@@ -3964,6 +3980,7 @@ export default function CompilePage() {
                       symmetry={symmetry}
                       minimap={advanced.minimap.trim() !== ""}
                       lost={cutLost}
+                      copyNotes={copyNotes}
                       whyNot={resizeWhyNot}
                       disabled={
                         !mapDoc.ready ||

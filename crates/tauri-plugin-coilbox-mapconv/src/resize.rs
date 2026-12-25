@@ -19,7 +19,9 @@ use crate::mirror::{Progress, CANCELLED};
 use crate::project::{check_picture_size, encode_png};
 use crate::project_files::{self, Aside};
 use crate::tile_ground::{compiled, height_of, seen, Placed};
-use crate::{map_doc, metal_layout, patch_ground, placer, splat, Cancel};
+use crate::{map_doc, metal_layout, patch_ground, placer, splat, ta_marks, Cancel};
+
+mod copies;
 
 /// The folder in the project that the pictures are written to. A package leaves out names
 /// that start with a dot.
@@ -270,6 +272,9 @@ pub struct Change {
     ease: f64,
     /// The project's other files over the whole map.
     others: BTreeMap<Kind, PathBuf>,
+    /// The map again beside itself. `add`, `ground` and `ease` are not used with one.
+    #[serde(default)]
+    copy: Option<copies::Extension>,
 }
 
 impl Change {
@@ -279,6 +284,22 @@ impl Change {
 
     fn cut(&self) -> Sides<u32> {
         self.add.map(|&units| units.min(0).unsigned_abs())
+    }
+
+    fn check(&self) -> Result<(), String> {
+        if !(self.ease.is_finite() && self.ease >= 0.0) {
+            return Err("The width of the slope must be 0 or more.".into());
+        }
+        if !self.ground.each().iter().all(|new| new.height.is_finite()) {
+            return Err("The height of the new ground must be a number.".into());
+        }
+        Ok(())
+    }
+
+    /// Whether every side's new ground is grey.
+    fn is_grey(&self) -> bool {
+        let grey = |new: &&NewGround| new.colour.iter().all(|&part| part == new.colour[0]);
+        self.ground.each().iter().all(grey)
     }
 }
 
@@ -346,18 +367,17 @@ fn write_files(
     let folder = map.folder.join(FOLDER);
     coilbox_portable::refuse_read_only(&map.folder)?;
     refuse_link(&folder)?;
-    if !(change.ease.is_finite() && change.ease >= 0.0) {
-        return Err("The width of the slope must be 0 or more.".into());
-    }
-    if !change
-        .ground
-        .each()
-        .iter()
-        .all(|new| new.height.is_finite())
-    {
-        return Err("The height of the new ground must be a number.".into());
+    if change.copy.is_none() {
+        change.check()?;
     }
     let old = map.size()?;
+    let change = &match &change.copy {
+        Some(copy) => Change {
+            add: copy.add(old)?,
+            ..change.clone()
+        },
+        None => change.clone(),
+    };
     let size = new_size(old, &change.add)?;
     let cut = change.cut();
     // From here on the map is what is left of it.
@@ -381,21 +401,32 @@ fn write_files(
 
     started(1, &map.heightmap)?;
     let words = map.words(old)?;
+    // Without the patches. Compile puts them on the new ground too, so heights that have
+    // them would get them twice, and would stay when a patch is deleted.
+    let tiles = Placed {
+        patches: None,
+        ..map.placed()
+    };
+    // The gap beside a copy takes its colours from the ground as it is seen, too.
+    let edges = if change.copy.is_some_and(|copy| copy.gap > 0) && !tiles.tiles.is_empty() {
+        let picture = crate::open_source(&map.texture)?;
+        let edges = seen::edges(&tiles, picture, words.clone(), map.range(), cancel)?;
+        Some(edges)
+    } else {
+        None
+    };
     // Only new ground starts from how the ground is seen.
     let seen = if change.added() == Sides::default() {
         Vec::new()
     } else {
-        // Without the patches. Compile puts them on the new ground too, so heights that have
-        // them would get them twice, and would stay when a patch is deleted.
-        let tiles = Placed {
-            patches: None,
-            ..map.placed()
-        };
         let seen = seen::heights(&tiles, words.clone(), old, map.range(), cancel)?;
         kept_samples(&seen, old, &cut, kept)
     };
     let words = kept_samples(&words, old, &cut, kept);
-    let grown = grown_heights(&words, &seen, kept, map.range(), change);
+    let grown = match &change.copy {
+        Some(copy) => copy.heights(&words, &seen, old, map.range()),
+        None => grown_heights(&words, &seen, kept, map.range(), change),
+    };
     let path = Kind::Heightmap.free_path(&folder, size);
     let (columns, rows) = samples(size);
     aside.add(root, &path, |file| {
@@ -425,18 +456,24 @@ fn write_files(
         if kind == Kind::Features {
             let text = std::fs::read_to_string(source)
                 .map_err(|e| format!("could not read {}: {e}", source.display()))?;
-            aside.write(
-                root,
-                &path,
-                moved_features(&text, &change.add, old, size).as_bytes(),
-            )?;
+            let mut moved = moved_features(&text, &change.add, old, size);
+            if let Some(copy) = &change.copy {
+                moved += &copy.features(&text, old, size);
+            }
+            aside.write(root, &path, moved.as_bytes())?;
         } else {
-            let picture = Picture::read(source, kind, old, &change.ground)?.without(&cut, old);
+            let edges = edges.as_ref().filter(|_| kind == Kind::Texture);
+            let coloured = match (&change.copy, edges) {
+                (Some(_), edges) => edges.is_some(),
+                (None, _) => !change.is_grey(),
+            };
+            let picture = Picture::read(source, kind, old, coloured)?.without(&cut, old);
             if kind == Kind::Texture {
                 check_space(&map.folder, size, picture.bytes)?;
             }
-            aside.add(root, &path, |file| {
-                picture.write_grown(file, &path, kind, kept, change, cancel)
+            aside.add(root, &path, |file| match &change.copy {
+                Some(copy) => picture.write_copied(file, &path, kind, old, copy, edges, cancel),
+                None => picture.write_grown(file, &path, kind, kept, change, cancel),
             })?;
         }
         files.insert(kind, path);
@@ -604,6 +641,17 @@ fn grown_heights(
         (at, Some(to(to(seen[at], down), across)))
     };
 
+    laid(words, range, (across, down), new)
+}
+
+/// The heightmap of `across` by `down` samples in which `new` answers, for each, its number in
+/// `words`, and its height where it is new ground.
+fn laid(
+    words: &[u16],
+    range: (f64, f64),
+    (across, down): (usize, usize),
+    new: impl Fn(usize, usize) -> (usize, Option<f64>),
+) -> GrownHeights {
     let places = || (0..down).flat_map(|z| (0..across).map(move |x| (x, z)));
     let (low, high) = places()
         .filter_map(|(x, z)| new(x, z).1)
@@ -673,17 +721,11 @@ struct Picture {
 
 impl Picture {
     /// Reads a picture of the map, and scales one that the ground cannot be added to by
-    /// whole pixels.
-    fn read(
-        path: &Path,
-        kind: Kind,
-        map: (u32, u32),
-        ground: &Sides<NewGround>,
-    ) -> Result<Self, String> {
+    /// whole pixels. `coloured` is whether the new ground has a colour that is no grey.
+    fn read(path: &Path, kind: Kind, map: (u32, u32), coloured: bool) -> Result<Self, String> {
         let mut picture = crate::open_source(path)?;
         let is_ground = matches!(kind, Kind::Texture | Kind::Mip1 | Kind::Mip2 | Kind::Mip3);
-        let grey = |new: &&NewGround| new.colour.iter().all(|&part| part == new.colour[0]);
-        if is_ground && !picture.color().has_color() && !ground.each().iter().all(grey) {
+        if is_ground && !picture.color().has_color() && coloured {
             picture = in_colour(picture);
         }
         if is_ground && picture.color().has_alpha() && !picture.pixels().any(|p| p.2[3] >= SOLID) {
@@ -871,18 +913,12 @@ impl Picture {
         let (north, south) = (add.north * unit.1, add.south * unit.1);
         let size = (west + self.width + east, north + self.height + south);
         let old = west as usize * self.bytes..(west + self.width) as usize * self.bytes;
-        let depth = if self.sixteen {
-            png::BitDepth::Sixteen
-        } else {
-            png::BitDepth::Eight
-        };
         let fill = |row: &mut [u8], pixel: &[u8]| {
             for out in row.chunks_exact_mut(self.bytes) {
                 out.copy_from_slice(pixel);
             }
         };
-        encode_png(path, file, size, self.colour, depth, |y, row| {
-            cancel.check()?;
+        self.encode(path, file, size, cancel, |y, row| {
             fill(&mut row[..old.start], &new.west);
             fill(&mut row[old.end..], &new.east);
             if y < north {
@@ -894,6 +930,27 @@ impl Picture {
                 let from = (y - north) as usize * length;
                 row[old.clone()].copy_from_slice(&self.pixels[from..from + length]);
             }
+        })
+    }
+
+    /// Writes a picture of `size` in the format of this one, with the rows that `fill` puts
+    /// this one's pixels in.
+    fn encode(
+        &self,
+        path: &Path,
+        file: &mut std::fs::File,
+        size: (u32, u32),
+        cancel: &Cancel,
+        fill: impl Fn(u32, &mut [u8]),
+    ) -> Result<(), String> {
+        let depth = if self.sixteen {
+            png::BitDepth::Sixteen
+        } else {
+            png::BitDepth::Eight
+        };
+        encode_png(path, file, size, self.colour, depth, |y, row| {
+            cancel.check()?;
+            fill(y, row);
             if self.sixteen {
                 // PNG holds a 16-bit sample high byte first.
                 for word in row.as_chunks_mut::<2>().0 {
@@ -940,6 +997,7 @@ fn most<'a>(pixels: &[&'a [u8]]) -> &'a [u8] {
 /// What stays where it is when the map gets another size, for the author to put right. All
 /// are paths under the map's root.
 #[derive(Debug, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Left {
     /// The author's own files of places, which the page can take into the project.
     pub places: Vec<String>,
@@ -949,18 +1007,24 @@ pub struct Left {
     pub pictures: Vec<String>,
     /// Whether the map has ground detail of coilbox's, which is written again by hand.
     pub detail: bool,
+    /// Whether the map was imported from Total Annihilation, whose ground has light painted
+    /// in it.
+    pub painted_light: bool,
 }
 
 /// The folders whose Lua runs in a match or gives places to what does.
 const SCRIPT_FOLDERS: [&str; 4] = ["LuaGaia", "LuaRules", "LuaUI", "mapconfig"];
 
-/// Finds [`Left`] for the map that compiles into `out_dir`.
-pub fn left(out_dir: &Path) -> Result<Left, String> {
+/// Finds [`Left`] for the map of the project in `folder` that compiles into `out_dir`.
+pub fn left(out_dir: &Path, folder: &Path) -> Result<Left, String> {
     let root = archive_root(out_dir);
     let is_authors = |path: &Path| {
         Ok::<_, String>(placer::read_text(path)?.is_some_and(|text| !placer::is_ours(&text)))
     };
-    let mut out = Left::default();
+    let mut out = Left {
+        painted_light: folder.join(ta_marks::FOLDER).is_dir(),
+        ..Left::default()
+    };
     let mut known = HashSet::new();
     for rel in [
         metal_layout::LAYOUT_FILE,
