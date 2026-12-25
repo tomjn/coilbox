@@ -332,7 +332,7 @@ type Stage = {
    *  floor is painted. Both take fractions of the map's sides. */
   matchOuterSea: (
     heightAt: (u: number, v: number) => number,
-    tileAt: (u: number, v: number) => TileSea | null,
+    isTile: (u: number, v: number) => boolean,
   ) => void;
 };
 
@@ -434,16 +434,11 @@ function smallPicture(image: unknown): ImageData | null {
   return context.getImageData(0, 0, SEA_SAMPLES, SEA_SAMPLES);
 }
 
-/** The tile that a place shows, in fractions of the map's sides, or null for the
- *  author's ground. */
-function tileSeaAt(
-  art: GroundArt | null,
-  u: number,
-  v: number,
-): TileSea | null {
-  if (!art) return null;
-  const { across, down } = art.owners;
-  return tileSea(art, Math.floor(v * down) * across + Math.floor(u * across));
+/** Whether a place shows a terrain tile, in fractions of the map's sides. */
+function showsTile(art: GroundArt, u: number, v: number): boolean {
+  const { across, down, squares } = art.owners;
+  const square = Math.floor(v * down) * across + Math.floor(u * across);
+  return squares[square] !== NO_TILE;
 }
 
 /** The tile that a square of the map shows. */
@@ -1664,8 +1659,8 @@ uniform vec2 wPlane;`,
           if (cancelled) return;
           tileSeas.value = seas ?? noTiles;
         };
-        const matchOuterSea: Stage["matchOuterSea"] = (heightAt, tileAt) => {
-          if (cancelled || !painted || !outerSeaMat) return;
+        const matchOuterSea: Stage["matchOuterSea"] = (heightAt, isTile) => {
+          if (cancelled || !painted || !outer || !outerSeaMat) return;
           const pixels = smallPicture(material.map?.image);
           if (!pixels) return;
           const { data, width, height } = pixels;
@@ -1674,10 +1669,9 @@ uniform vec2 wPlane;`,
             data,
             width,
             (x, y) => heightAt((x + 0.5) / width, (y + 0.5) / height),
-            (x, y) => tileAt((x + 0.5) / width, (y + 0.5) / height),
+            (x, y) => isTile((x + 0.5) / width, (y + 0.5) / height),
           );
-          if (!mean) return;
-          outerSeaMat.color.setRGB(...mean, THREE.SRGBColorSpace);
+          outerSeaMat.color.setRGB(...(mean ?? outer), THREE.SRGBColorSpace);
           render();
         };
         // The canvas fits the camera and draws the first frame once this
@@ -2098,7 +2092,7 @@ uniform vec2 wPlane;`,
     const { field, min, max } = groundOn;
     groundOn.stage.matchOuterSea(
       (u, v) => groundHeight(field, u, v, 1, 1, min, max),
-      (u, v) => tileSeaAt(groundArt, u, v),
+      (u, v) => groundArt !== null && showsTile(groundArt, u, v),
     );
   }, [groundOn, colourOn, groundArt]);
   const onGroundRef = useRef(onGround);

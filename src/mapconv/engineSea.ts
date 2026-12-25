@@ -59,7 +59,8 @@ const SAME_COLOUR = 8;
 /** Whether a floor painted for `own` comes out in other colours in the water of `now`. */
 export function otherPaint(own: SeaPaint, now?: SeaPaint): boolean {
   if (!now) return true;
-  // The colour of a black and of a white floor. Any other is between them.
+  // The colours a black and a white floor would have if light did not stop at white. Any
+  // other is between them.
   const shown = ({ light, tint, cover }: SeaPaint) =>
     [0, 1, 2].flatMap((c) => {
       const black = cover * tint[c];
@@ -80,30 +81,6 @@ export interface TileSea {
  *  with no sea and 2 for one with a sea, then that sea's level. */
 export const tileSeaTexel = (tile: TileSea | null): [number, number] =>
   tile ? (tile.level === null ? [1, 0] : [2, tile.level]) : [0, 0];
-
-/**
- * What Compile puts on the floor for `art`, a colour of a tile's picture, at `depth`
- * (`Floor::paint` in `tile_ground.rs`). The tile's own sea is to come out as it is in the
- * picture. Its land is for the water to tint, or a field put in the sea would look dry.
- */
-export function tileFloor(
-  { light, tint, cover }: PaintedSea,
-  { level }: TileSea,
-  depth: number,
-  art: Rgb,
-): Rgb {
-  const lit = Math.min(depth / LIGHT_DEPTH, 1);
-  const covered =
-    COVER_STEP + (cover - COVER_STEP) * Math.min(depth / SURFACE_DEPTH, 1);
-  const isSea = level !== null && -depth <= level;
-  const floor = art.map((part, c) => {
-    const under = isSea ? (part - covered * tint[c]) / (1 - covered) : part;
-    return under / (1 + (light[c] - 1) * lit);
-  });
-  const fit = isSea ? 1 : Math.sqrt(1 / Math.max(1, ...floor));
-  const [r, g, b] = floor.map((part) => Math.min(1, Math.max(0, part * fit)));
-  return [r, g, b];
-}
 
 /**
  * The colour of the sea the engine draws past the map's edge, or null where the
@@ -142,7 +119,9 @@ uniform sampler2D tileSeas;`;
 
 /**
  * Makes `raw`, the colour of the ground's picture, what Compile puts on the floor where a
- * terrain tile is under water, as {@link tileFloor}. `tileSeas` has a texel for each
+ * terrain tile is under water (`Floor::paint` in `tile_ground.rs`). The tile's own sea is
+ * to come out as it is in the picture. Its land is for the water to tint, or a field put in
+ * the sea would look dry. `tileSeas` has a texel for each
  * square of the map, from {@link tileSeaTexel}, with the north in its first row.
  */
 export const TILE_FLOOR_CHUNK = `
@@ -162,11 +141,12 @@ export const TILE_FLOOR_CHUNK = `
 
 /**
  * Draws `raw`, the floor's own colour, as the engine shows it, after
- * {@link TILE_FLOOR_CHUNK}. `seaFloor` is the lowest height and the range above it, in elmos.
+ * {@link TILE_FLOOR_CHUNK}. The floor is drawn first, and stops at white before the tint
+ * goes over it. `seaFloor` is the lowest height and the range above it, in elmos.
  */
 export const PAINTED_SEA_CHUNK = `
   if ( seaOn > 0.5 && seaDepth > 0.0 )
-    raw = mix( raw * floorLight, seaTint, floorCover );`;
+    raw = mix( min( raw * floorLight, 1.0 ), seaTint, floorCover );`;
 
 /**
  * Lights a deep painted floor as level ground, whatever its slope, for after the
@@ -185,34 +165,29 @@ normal = normalize( mix( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz
  * gives the map's water. {@link outerSea} cannot always reach it: a dark sea under
  * a pale sky would need a `planeColor` below 0. `pixels` is the ground's picture as
  * RGBA, `width` pixels across, and `heightAt` the ground's height in elmos at one
- * of them. `tileAt` is the terrain tile there, whose picture is not painted yet. Null
- * where nothing is under water.
+ * of them. A terrain tile does not
+ * count, because it can be from another world. Null where nothing else is under water.
  */
 export function meanSea(
-  sea: PaintedSea,
+  { light, tint, cover }: PaintedSea,
   pixels: Uint8ClampedArray,
   width: number,
   heightAt: (x: number, y: number) => number,
-  tileAt: (x: number, y: number) => TileSea | null = () => null,
+  isTile: (x: number, y: number) => boolean = () => false,
 ): Rgb | null {
-  const { light, tint, cover } = sea;
   const sum: Rgb = [0, 0, 0];
   let count = 0;
   for (let i = 0; i < pixels.length / 4; i++) {
     const [x, y] = [i % width, Math.floor(i / width)];
     const depth = -heightAt(x, y);
-    if (depth <= 0) continue;
+    if (depth <= 0 || isTile(x, y)) continue;
     count++;
     const lit = Math.min(depth / LIGHT_DEPTH, 1);
     const covered =
       COVER_STEP + (cover - COVER_STEP) * Math.min(depth / SURFACE_DEPTH, 1);
-    const [r, g, b] = [0, 1, 2].map((c) => pixels[i * 4 + c] / 255);
-    const tile = tileAt(x, y);
-    const floor: Rgb = tile
-      ? tileFloor(sea, tile, depth, [r, g, b])
-      : [r, g, b];
     for (const c of [0, 1, 2]) {
-      const shown = floor[c] * (1 + (light[c] - 1) * lit);
+      const floor = (pixels[i * 4 + c] / 255) * (1 + (light[c] - 1) * lit);
+      const shown = Math.min(floor, 1);
       sum[c] += shown * (1 - covered) + tint[c] * covered;
     }
   }
