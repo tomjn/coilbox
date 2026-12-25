@@ -1,7 +1,11 @@
 import type { TaImported, TaMark } from "./bindings";
 import { GEO_VENT } from "./featureEdits";
 import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
-import { emptyTerrainRow, type MapinfoDraft } from "./mapinfoForm";
+import {
+  emptyTerrainRow,
+  type MapinfoDraft,
+  type TerrainRow,
+} from "./mapinfoForm";
 import type { OtherEdit } from "./mapinfoSettings";
 
 /**
@@ -48,6 +52,13 @@ const LIGHT: Partial<MapinfoDraft> = {
  * further off than anything the engine draws, whose furthest is at 1.
  */
 const NO_FOG: Partial<MapinfoDraft> = { fogStart: "10", fogEnd: "11" };
+
+/** The parts of an imported map, or of the settings of a tile set, that say how its
+ *  world looks. */
+export type TaWorld = Pick<
+  TaImported,
+  "kingdoms" | "planet" | "space" | "skyBox" | "water"
+>;
 
 type Sky = Partial<
   Pick<
@@ -206,16 +217,35 @@ const SKIES: Record<string, Sky> = {
  * knows may be of space, by its art. Else it is taken for Empyrrean, the green one,
  * as are maps that mix tilesets.
  */
-function sky({ kingdoms, planet, space, water }: TaImported): Sky {
+function sky({ kingdoms, planet, space, water }: TaWorld): Sky {
   if (kingdoms && water?.lava) return SKIES.lava;
-  const known = SKIES[planet?.toLowerCase() ?? ""];
-  if (known) return known;
+  const name = planet?.toLowerCase() ?? "";
+  // The name can come from a stranger, "constructor" included.
+  if (Object.hasOwn(SKIES, name)) return SKIES[name];
   if (water?.lava) return SKIES.lava;
   return space ? SKIES.lunar : SKIES["green planet"];
 }
 
-/** Whether the map's lava is the white cloud of Slate's maps, such as Temblor's. */
-const isCloud = ({ planet }: TaImported) => planet?.toLowerCase() === "slate";
+/** What a sea that only aircraft can cross is called, or null for any other. The lava
+ *  of Slate's maps, such as Temblor's, is white cloud. */
+export function deadlySea({
+  planet,
+  water,
+}: Pick<TaWorld, "planet" | "water">): "Lava" | "Cloud" | null {
+  if (!water?.lava) return null;
+  return planet?.toLowerCase() === "slate" ? "Cloud" : "Lava";
+}
+
+/** A terrain type that only aircraft can cross. */
+export const aircraftOnly = (index: string, name: string): TerrainRow => ({
+  ...emptyTerrainRow,
+  index,
+  name,
+  tank: "0",
+  kbot: "0",
+  hover: "0",
+  ship: "0",
+});
 
 const hex = (colour: number[]) =>
   `#${colour.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
@@ -327,8 +357,9 @@ export function taMapDoc(
   };
 }
 
-/** What the map's own files say, as the map info starts with it. */
-export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
+/** The light, sky and water of a world. The Tiles tool gives a map the same for its
+ *  tiles (`tileLook.ts`). */
+export function taLook(made: TaWorld): Partial<MapinfoDraft> {
   const above = sky(made);
   const info: Partial<MapinfoDraft> = {
     ...LIGHT,
@@ -344,6 +375,12 @@ export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
       { path: ["atmosphere", "skyBox"], kind: "text", raw: made.skyBox },
     ];
   }
+  return info;
+}
+
+/** What the map's own files say, as the map info starts with it. */
+export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
+  const info = taLook(made);
   if (made.starts.length > 0) {
     info.startRows = made.starts.map((at) => ({
       x: String(at.x),
@@ -365,19 +402,11 @@ export function taMapinfo(made: TaImported): Partial<MapinfoDraft> {
   }
   // The types of the type map that only aircraft can cross: 1 is TA's space, or
   // TA:K's cliffs, and 2 is lava.
-  const uncrossable: MapinfoDraft["terrainRows"] = [];
-  const add = (index: string, name: string) =>
-    uncrossable.push({
-      ...emptyTerrainRow,
-      index,
-      name,
-      tank: "0",
-      kbot: "0",
-      hover: "0",
-      ship: "0",
-    });
-  if (made.void) add("1", made.kingdoms ? "Impassable" : "Void");
-  if (made.water?.lava) add("2", isCloud(made) ? "Cloud" : "Lava");
+  const uncrossable: TerrainRow[] = [];
+  if (made.void)
+    uncrossable.push(aircraftOnly("1", made.kingdoms ? "Impassable" : "Void"));
+  const deadly = deadlySea(made);
+  if (deadly) uncrossable.push(aircraftOnly("2", deadly));
   if (uncrossable.length > 0) info.terrainRows = uncrossable;
   return info;
 }
