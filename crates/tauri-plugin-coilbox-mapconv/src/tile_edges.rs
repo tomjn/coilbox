@@ -92,24 +92,14 @@ fn heights(set: &OwnSet, tile: &Tile) -> Result<Vec<f64>, String> {
         for column in 0..(tile.size_x / GRID) as usize {
             let edge = Heights::read(|x, z| height(column * STEP + x, row * STEP + z));
             for side in 0..4 {
+                let across = side < 2;
                 for n in 0..=STEP {
-                    let (across, down) = (column * STEP, row * STEP);
-                    // The sample, and the one straight in from it.
                     let far = side % 2 * STEP;
-                    let inner = if far == 0 { 1 } else { STEP - 1 };
-                    let (at, inside) = if side < 2 {
-                        ((far, n), (inner, n))
-                    } else {
-                        ((n, far), (n, inner))
-                    };
-                    let point = edge.at(at.0, at.1);
-                    // A corner's own is in from both its sides, so ground that slopes along
-                    // one of them would count as a trench.
-                    let inside = match n {
-                        0 | STEP => height(across + inside.0, down + inside.1),
-                        _ => point.inside,
-                    };
-                    out.extend([point.own[0], inside]);
+                    let at = if across { (far, n) } else { (n, far) };
+                    out.push(edge.at(at.0, at.1).own[0]);
+                    // Straight in from the side at its ends too. Ground that slopes along
+                    // the side would count as a trench by the one inside the corner.
+                    out.push(edge.inwards(at, across, !across));
                 }
             }
         }
