@@ -123,15 +123,21 @@ export interface MapPatch extends MapPoint {
   high?: number;
 }
 
-/** The look that the Tiles tool gave the map (`tileLook.ts`). */
+/** The look that the Tiles tool or Sky and light gave the map (`tileLook.ts`). */
 export interface TileLook {
-  /** The tile set it is from. */
+  /** The tile set it is from, or empty for a world that was picked in Sky and light. */
   set: string;
   /** That set's own settings, kept so that the set can be removed. They can be a
    *  stranger's, so `lookSettings` reads them. */
   settings: unknown;
   /** The number of the terrain type that lava and cloud have, where the map has any. */
   uncrossable?: number;
+  /** Whether the look left the ground's light and detail as they were, as one that was
+   *  picked in Sky and light does. */
+  ownGround?: true;
+  /** Whether the look put that type in, and so takes it out again. An import has made the
+   *  very same one. */
+  madeType?: true;
 }
 
 export interface MapDoc {
@@ -484,6 +490,9 @@ function tileBlend(v: unknown, path: string): BlendWidth {
 function tileLook(v: unknown, path: string): TileLook {
   const raw = record(v, path);
   const type = raw.uncrossable;
+  for (const key of ["ownGround", "madeType"])
+    if (raw[key] !== undefined && raw[key] !== true)
+      fail(`${path}.${key}`, "true or left out");
   const isType =
     typeof type === "number" &&
     Number.isInteger(type) &&

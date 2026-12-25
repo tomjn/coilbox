@@ -138,6 +138,12 @@ describe("parseMapDoc", () => {
     if (!("doc" in parsed)) throw new Error(parsed.error);
     expect(parsed.doc.tileLook).toEqual(look);
     expect(JSON.parse(serializeMapDoc(parsed.doc)).tileLook).toEqual(look);
+    expect(read({ ...look, ownGround: true })).toMatchObject({
+      doc: { tileLook: { ownGround: true } },
+    });
+    expect(read({ ...look, ownGround: 1 })).toEqual({
+      error: "tileLook.ownGround must be true or left out",
+    });
     for (const uncrossable of [0, 1.5, 256, "2"])
       expect(read({ ...look, uncrossable })).toEqual({
         error: "tileLook.uncrossable must be a whole number from 1 to 255",

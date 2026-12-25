@@ -1,6 +1,7 @@
 //! What a map needs beside its settings for its terrain tiles to look and play as in the
 //! game they are from (#6592). The author gives a map the look of a tile set with a
-//! button on the Compile page, and Compile then writes these.
+//! button on the Compile page, or that of a world in Sky and light (#6549), and Compile
+//! then writes these.
 //!
 //! An import of a Total Annihilation map writes the same files (`ta_import.rs`).
 
@@ -45,6 +46,10 @@ pub struct Look {
     /// The number of the terrain type for lava and cloud, where the map has one.
     #[serde(default)]
     uncrossable: Option<u8>,
+    /// Whether the ground keeps the author's own detail texture. `mapinfo_write.rs` puts
+    /// the flat one in the settings wherever its file is.
+    #[serde(default)]
+    own_ground: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -86,7 +91,7 @@ static FILES: [File; 7] = [
     File {
         path: "maps/flat_detail.png",
         holds: Holds::Bytes(ta_import::flat_detail),
-        wanted: |_| true,
+        wanted: |look| !look.own_ground,
     },
     File {
         path: ta_import::FLAT_WATER,

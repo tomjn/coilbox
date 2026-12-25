@@ -47,6 +47,7 @@ import { HEIGHTS_DELAY_MS } from "../../heightsDelay";
 import { getHeightWords, getImageInfo } from "../../imageCache";
 import { type LiveHeights, useLiveHeights } from "../../liveHeights";
 import { WATER_NAME } from "../../minimapRender";
+import { clearOfFog } from "../../noFog";
 import {
   type SkyboxProblem,
   skyboxFromDds,
@@ -287,10 +288,6 @@ const OUTER_SEA = BASE * 50;
 
 /** Pixels each way of the picture the colour of a painted sea is averaged from. */
 const SEA_SAMPLES = 256;
-
-/** Whether the map starts its fog further off than the engine draws. */
-const clearOfFog = (appearance?: MapAppearance | null) =>
-  (appearance?.fogStart ?? 0) >= 1;
 
 /** The scene as it stands before any of the map's own pictures are on it, and
  *  the ways to put them there. */
@@ -772,7 +769,7 @@ export function MapPreview3D({
     appearance?.waterBaseColor,
     appearance?.waterMinColor,
     appearance?.waterPlaneColor,
-    clearOfFog(appearance),
+    clearOfFog(appearance?.fogStart),
     skyboxSrc,
   ]);
 
@@ -1288,7 +1285,7 @@ uniform vec2 wPlane;`,
         // fixed scene scale. Taken off for the reflection capture below, so it
         // never tints the water's environment map.
         const fog =
-          appearance?.fogColor && !clearAir && !clearOfFog(appearance)
+          appearance?.fogColor && !clearAir && !clearOfFog(appearance.fogStart)
             ? new THREE.Fog(
                 colorFrom(appearance.fogColor, 0xb3b3cc),
                 BASE * 0.6,
