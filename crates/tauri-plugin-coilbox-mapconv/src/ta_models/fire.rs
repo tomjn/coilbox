@@ -1,12 +1,12 @@
 //! The pictures of Total Annihilation's trees and plants on fire (#6579). TA plays a
 //! sequence in the place of a plant while it burns. The engine shows nothing, so the
 //! map brings the parts of those pictures that are not the plant's own, on one sheet,
-//! with a gadget that draws them over it.
+//! with a gadget that draws them over it. TA's puffs of smoke are on it too.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use coilbox_3do_convert::{pack, Tile};
+use coilbox_3do_convert::{pack, Packed, Tile};
 use coilbox_ta::{Files, Frame, Gaf, Palette};
 use image::{Rgba, RgbaImage};
 
@@ -19,6 +19,9 @@ const SHEET: &str = "ta_fire.png";
 /// For how many ticks of 1/30 of a second a plant burns that has no pictures of it. The
 /// engine's own fires are as long.
 const USUAL: u32 = 200;
+
+/// Where TA has the smoke of all that burns.
+const SMOKE: (&str, &str) = ("anims/fx.gaf", "smoke 1");
 
 /// How tall what stands up is for each pixel of its picture. TA's camera looks down at
 /// it, and shows half.
@@ -44,6 +47,9 @@ struct Fire {
     ticks: u32,
     /// `None` for one with no fire in it.
     frames: Vec<Option<Shown>>,
+    /// All of each picture, with the plant: its left and top edge as in [`Shown`], its
+    /// width and its height. The smoke comes from the middle half of it.
+    whole: Vec<[i32; 4]>,
 }
 
 /// Writes the fires of `all` and what draws them. Answers for how many ticks each
@@ -77,24 +83,10 @@ pub fn write(
         return Ok(burns);
     }
 
-    // Many plants have a hundred pictures each. If they do not fit, every second one
-    // shows for twice as long, and so on.
-    let mut every = 1;
-    let sheet = loop {
-        let mut tiles = Vec::new();
-        for (key, fire) in &found {
-            for (n, frame) in fire.frames.iter().enumerate().step_by(every) {
-                tiles.extend(frame.as_ref().map(|frame| Tile {
-                    name: format!("{key} {n}"),
-                    image: padded(&frame.picture),
-                }));
-            }
-        }
-        match pack(&tiles) {
-            Ok(sheet) => break sheet,
-            Err(_) if every < 16 => every *= 2,
-            Err(e) => return Err(e),
-        }
+    let smoke = puffs(files, palette).unwrap_or_default();
+    let Some((sheet, every)) = on_sheet(&found, &smoke) else {
+        // A map without flames is better than none.
+        return Ok(burns);
     };
     put_texture(folder, SHEET, &sheet.image)?;
     let mut lua = format!(
@@ -102,28 +94,25 @@ pub fn write(
          return {{\n\
          \ttexture = \"unittextures/{SHEET}\",\n\
          \tsize = {{ {}, {} }},\n\
-         \tfires = {{\n",
+         \tsmoke = {{\n",
         sheet.image.width(),
         sheet.image.height()
     );
+    for (n, puff) in smoke.iter().enumerate() {
+        lua += &format!("\t\t{{ {} }},\n", placed(&sheet, &smoke_tile(n), puff));
+    }
+    lua += "\t},\n\tfires = {\n";
     for (name, key) in of {
         let fire = &found[&key];
         let ticks = fire.ticks * every as u32;
         lua += &format!("\t\t{name} = {{ ticks = {ticks}, rise = {STANDING}, frames = {{\n");
         for (n, frame) in fire.frames.iter().enumerate().step_by(every) {
-            let at = sheet.placements.get(&format!("{key} {n}"));
-            let Some((frame, at)) = frame.as_ref().zip(at) else {
-                lua += "\t\t\t{ 0, 0, 0, 0, 0, 0 },\n";
-                continue;
+            let shown = match frame {
+                Some(frame) => placed(&sheet, &format!("{key} {n}"), frame),
+                None => "0, 0, 0, 0, 0, 0".to_string(),
             };
-            let (width, height) = frame.picture.dimensions();
-            lua += &format!(
-                "\t\t\t{{ {}, {}, {width}, {height}, {}, {} }},\n",
-                at.left + 1,
-                at.top + 1,
-                frame.left,
-                frame.top
-            );
+            let [left, top, width, height] = fire.whole[n];
+            lua += &format!("\t\t\t{{ {shown}, {left}, {top}, {width}, {height} }},\n");
         }
         lua += "\t\t} },\n";
     }
@@ -131,6 +120,52 @@ pub fn write(
     put(folder, CONFIG, lua.as_bytes())?;
     put(folder, FIRE, FIRE_LUA.as_bytes())?;
     Ok(burns)
+}
+
+/// All pictures on one sheet, and which of each fire's are on it. Many plants have a
+/// hundred each. If they do not fit, it is every second one, and so on. Nothing if even
+/// few of them do not.
+fn on_sheet(found: &BTreeMap<String, Fire>, smoke: &[Shown]) -> Option<(Packed, usize)> {
+    [1, 2, 4, 8, 16].into_iter().find_map(|every| {
+        let mut tiles = Vec::new();
+        for (n, puff) in smoke.iter().enumerate() {
+            tiles.push(Tile {
+                name: smoke_tile(n),
+                image: padded(&puff.picture),
+            });
+        }
+        for (key, fire) in found {
+            for (n, frame) in fire.frames.iter().enumerate().step_by(every) {
+                tiles.extend(frame.as_ref().map(|frame| Tile {
+                    name: format!("{key} {n}"),
+                    image: padded(&frame.picture),
+                }));
+            }
+        }
+        Some((pack(&tiles).ok()?, every))
+    })
+}
+
+fn smoke_tile(n: usize) -> String {
+    format!("smoke {n}")
+}
+
+/// Where a picture is on the sheet, and where its edges are from the anchor.
+fn placed(sheet: &Packed, tile: &str, shown: &Shown) -> String {
+    let at = &sheet.placements[tile];
+    let (width, height) = shown.picture.dimensions();
+    let (left, top) = (shown.left, shown.top);
+    let (x, y) = (at.left + 1, at.top + 1);
+    format!("{x}, {y}, {width}, {height}, {left}, {top}")
+}
+
+/// The pictures of a puff of smoke. Nothing if the game has none.
+fn puffs(files: &Files, palette: &Palette) -> Option<Vec<Shown>> {
+    let gaf = Gaf::read(files.read(SMOKE.0).ok()??).ok()?;
+    let sequence = gaf.sequence(SMOKE.1)?;
+    (0..sequence.frames)
+        .map(|n| cut_out(&gaf.frame(sequence, n).ok()??, palette, |_, _, _| true))
+        .collect()
 }
 
 /// With a clear pixel round it, so that no other picture on the sheet shows at its edge.
@@ -147,16 +182,21 @@ fn read(files: &Files, palette: &Palette, one: &Burning) -> Option<Fire> {
     let plant = gaf.frame(gaf.sequence(&one.def.seqname)?, 0).ok()??;
     let sequence = gaf.sequence(&one.def.burning)?;
     let ticks = gaf.ticks(sequence, 0).ok()??;
-    let frames = (0..sequence.frames)
-        .map(|n| {
-            let frame = gaf.frame(sequence, n).ok()?;
-            Some(frame.and_then(|frame| fire_of(&frame, &plant, palette, one.flat)))
-        })
-        .collect::<Option<_>>()?;
-    Some(Fire {
+    let mut fire = Fire {
         ticks: u32::from(ticks).max(1),
-        frames,
-    })
+        frames: Vec::new(),
+        whole: Vec::new(),
+    };
+    for n in 0..sequence.frames {
+        let frame = gaf.frame(sequence, n).ok()?;
+        fire.whole.push(frame.as_ref().map_or([0; 4], |frame| {
+            let (x, y) = frame.anchor;
+            [-x, y, frame.width as i32, frame.height as i32]
+        }));
+        fire.frames
+            .push(frame.and_then(|frame| fire_of(&frame, &plant, palette, one.flat)));
+    }
+    Some(fire)
 }
 
 /// What `frame` has that the picture of the `plant` does not.
@@ -166,11 +206,21 @@ fn fire_of(frame: &Frame, plant: &Frame, palette: &Palette, flat: bool) -> Optio
         let inside = (0..plant.width as i32).contains(&x) && (0..plant.height as i32).contains(&y);
         inside.then(|| plant.pixels[y as usize * plant.width + x as usize])?
     };
+    cut_out(frame, palette, |x, y, colour| {
+        own(x, y) != Some(colour) && (!flat || is_flame(palette.0[usize::from(colour)]))
+    })
+}
+
+/// The part of `frame` that is `wanted`, by the place from the anchor and the colour.
+fn cut_out(
+    frame: &Frame,
+    palette: &Palette,
+    wanted: impl Fn(i32, i32, u8) -> bool,
+) -> Option<Shown> {
     let new = |x: usize, y: usize| {
         let colour = frame.pixels[y * frame.width + x]?;
         let (across, down) = (x as i32 - frame.anchor.0, y as i32 - frame.anchor.1);
-        let rgb = palette.0[usize::from(colour)];
-        (own(across, down) != Some(colour) && (!flat || is_flame(rgb))).then_some(rgb)
+        wanted(across, down, colour).then(|| palette.0[usize::from(colour)])
     };
     let (mut low, mut high) = ([usize::MAX; 2], [0; 2]);
     for y in 0..frame.height {
@@ -232,5 +282,32 @@ mod tests {
         let found = fire_of(&burns, &plant, &palette, true).unwrap();
         assert_eq!(found.picture.dimensions(), (1, 1));
         assert!(fire_of(&plant, &plant, &palette, false).is_none());
+    }
+
+    /// A fire of `count` pictures of `size`.
+    fn fire(count: usize, size: (u32, u32)) -> Fire {
+        let shown = || Shown {
+            picture: RgbaImage::from_pixel(size.0, size.1, Rgba([255; 4])),
+            left: 0,
+            top: 0,
+        };
+        Fire {
+            ticks: 1,
+            frames: (0..count).map(|_| Some(shown())).collect(),
+            whole: vec![[0; 4]; count],
+        }
+    }
+
+    #[test]
+    fn pictures_that_do_not_all_fit_are_left_out() {
+        let on = |fire| on_sheet(&BTreeMap::from([("oak".to_string(), fire)]), &[]);
+        let (sheet, every) = on(fire(3, (9, 9))).unwrap();
+        assert_eq!((sheet.placements.len(), every), (3, 1));
+        // Four of these fill the largest sheet.
+        let (sheet, every) = on(fire(8, (1000, 1000))).unwrap();
+        assert_eq!((sheet.placements.len(), every), (4, 2));
+        // The import goes on without flames for one that is too large for any sheet.
+        assert!(on(fire(1, (3000, 9))).is_none());
+        assert!(on(fire(0, (9, 9))).is_none());
     }
 }
