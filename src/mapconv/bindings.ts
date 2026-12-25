@@ -1520,13 +1520,14 @@ export interface MirrorProgress {
 }
 
 /**
- * Write a mirrored `-sym` copy beside each source image, leaving the originals.
- * `blend` is in elmos and applies to the sources marked `heights`. `mcCancel`
+ * Write a mirrored `-sym` copy beside each source file, leaving the originals.
+ * `blend` is in elmos and applies to the sources marked `heights`. One marked `features` is
+ * a features file, whose places are mirrored. `mcCancel`
  * with the same `runId` stops it, leaving no copy.
  */
 export const mcMirrorImages = defineCommand<
   {
-    sources: { path: string; heights: boolean }[];
+    sources: { path: string; heights: boolean; features?: boolean }[];
     rule: MirrorImageRule;
     blend: number;
     worldWidth: number;
