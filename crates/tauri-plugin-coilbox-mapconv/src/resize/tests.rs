@@ -236,6 +236,43 @@ fn the_colour_of_new_ground_is_suggested_from_a_patch_at_that_side() {
 }
 
 #[test]
+fn new_ground_starts_from_the_ground_under_a_patch() {
+    let folder = tiles::project();
+    let bare = map(&folder, true);
+    let change = change([0, 2, 0, 0], 40.0, 256.0);
+    let own = run(&bare, &change);
+
+    // It ends 64 elmos over the east edge, halfway through its fade.
+    RgbImage::new(4, 4).save(folder.join("level.png")).unwrap();
+    let patches = json!({ "folder": folder, "patches": [{
+        "id": "p", "name": "p", "picture": "level.png", "heights": "level.png",
+        "low": 300, "high": 400,
+        "x": 832, "z": 512, "sizeX": 512, "sizeZ": 512, "angle": 0, "blend": 128,
+    }]});
+    let mut patched = bare.clone();
+    patched.patches = Some(serde_json::from_value(patches).unwrap());
+    let grown = run(&patched, &change);
+    // With the patch taken off, it is all the author's own.
+    assert_eq!(words_of(&grown), words_of(&own));
+    let range = |grown: &Grown| (grown.min_height, grown.max_height);
+    assert_eq!(range(&grown), range(&own));
+
+    patched.heightmap = grown.files[&Kind::Heightmap].clone();
+    (patched.min_height, patched.max_height) = range(&grown);
+    let size = (grown.width, grown.height);
+    let words = patched.words(size).unwrap();
+    let cancel = Cancel::default();
+    let seen = seen::heights(&patched.placed(), words, size, patched.range(), &cancel).unwrap();
+    let row = &seen[64 * samples(size).0..][..samples(size).0];
+    let step = |x: usize| (row[x + 1] - row[x]).abs();
+    // From the start of the fade to the old edge, and then to the end of the fade.
+    let before = (120..128).map(step).fold(0.0, f64::max);
+    let after = (128..136).map(step).fold(0.0, f64::max);
+    assert!(before > 10.0, "{before}");
+    assert!(after < before * 1.2, "{before} {after}");
+}
+
+#[test]
 fn ground_that_shows_tiles_is_as_high_beside_new_ground_as_at_the_edge() {
     let folder = tiles::project();
     let mut map = map(&folder, true);

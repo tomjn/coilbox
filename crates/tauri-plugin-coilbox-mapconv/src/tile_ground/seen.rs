@@ -10,8 +10,8 @@ use crate::patch_ground::Water;
 const DEEP: usize = 8;
 
 /// How high the ground is at each sample with its tiles and patches, in elmos above the
-/// water. `words` are the
-/// author's, as Compile reads them.
+/// water.
+/// `words` are the author's, as Compile reads them.
 ///
 /// # Errors
 ///

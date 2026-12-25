@@ -366,7 +366,13 @@ fn write_files(
 
     started(1, &map.heightmap)?;
     let words = map.words(old)?;
-    let seen = seen::heights(&map.placed(), words.clone(), old, map.range(), cancel)?;
+    // Without the patches. Compile puts them on the new ground too, so heights that have
+    // them would get them twice, and would stay when a patch is deleted.
+    let tiles = Placed {
+        patches: None,
+        ..map.placed()
+    };
+    let seen = seen::heights(&tiles, words.clone(), old, map.range(), cancel)?;
     let grown = grown_heights(&words, &seen, old, map.range(), change);
     let path = Kind::Heightmap.free_path(&folder, size);
     let (columns, rows) = samples(size);
