@@ -18948,6 +18948,10 @@ msgstr "Το Coilbox στέλνει το {subject} στο hub."
 msgid "Coilbox is sending {subject}'s pictures to the hub."
 msgstr "Το Coilbox στέλνει τις εικόνες του {subject} στο hub."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Coilbox is still reading the project."
+msgstr ""
+
 #: src/widgets/widgetSync.ts
 #, fuzzy
 msgid "Coilbox is still scanning your content, so the game starts with the widgets it last had."

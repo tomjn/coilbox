@@ -138,6 +138,10 @@ export interface TileLook {
   /** Whether the look put that type in, and so takes it out again. An import has made the
    *  very same one. */
   madeType?: true;
+  /** What an import of a Total Annihilation map calls its own type for lava or cloud, which
+   *  has the number that an import gives those. A look with a sea that ships can sail opens
+   *  it, and the next one or None shuts it again. */
+  importType?: "Lava" | "Cloud";
   /** Whether the sea floor is painted in the colour of the look's sea. Absent where the
    *  author never had the choice, and then it is not. */
   seaFloor?: boolean;
@@ -498,6 +502,13 @@ function tileLook(v: unknown, path: string): TileLook {
       fail(`${path}.${key}`, "true or left out");
   if (raw.seaFloor !== undefined && typeof raw.seaFloor !== "boolean")
     fail(`${path}.seaFloor`, "true or false");
+  const { importType } = raw;
+  if (
+    importType !== undefined &&
+    importType !== "Lava" &&
+    importType !== "Cloud"
+  )
+    fail(`${path}.importType`, "Lava, Cloud or left out");
   const isType =
     typeof type === "number" &&
     Number.isInteger(type) &&
