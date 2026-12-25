@@ -26,6 +26,9 @@ local function load(features, synced, old)
 			{ customParams = { ta_burn = "90", ta_burnt = "ta_crisp", ta_reclaimed = "ta_smudge" } },
 			{ customParams = { ta_frames = "3", ta_ticks = "4" } },
 			{ customParams = {} },
+			-- One that lights others and always catches fire, and one that never does.
+			{ customParams = { ta_burn = "192", ta_burnt = "ta_crisp", ta_spark = "5", ta_catches = "100" } },
+			{ customParams = { ta_burn = "192", ta_burnt = "ta_crisp", ta_spark = "5" } },
 		},
 		-- One that starts no fires, one that always does, and one that may.
 		WeaponDefs = { { fireStarter = 0 }, { fireStarter = 1 }, { fireStarter = 0.5 } },
@@ -59,8 +62,21 @@ local function load(features, synced, old)
 			GetFeatureFireTime = not old and function(id)
 				return features[id][4]
 			end or nil,
+			-- A fifth and sixth value say where it is.
 			GetFeaturePosition = function(id)
-				return id, 5, id * 2
+				return features[id][5] or id, 5, features[id][6] or id * 2
+			end,
+			GetFeaturesInRectangle = function()
+				local ids = {}
+				for id, one in ipairs(features) do
+					if one[2] > 0 then
+						ids[#ids + 1] = id
+					end
+				end
+				return ids
+			end,
+			GetGameFrame = function()
+				return features.frame or 0
 			end,
 			GetFeatureHeading = function()
 				return 0
@@ -185,6 +201,54 @@ check("on an engine with no such fires a tree is destroyed", hit(old, before, 2,
 old:FeatureDestroyed(1)
 old:GameFrame(201)
 check("and a reclaimed one leaves its mark", marks[1], "ta_smudge 1 5 2")
+
+--- Runs a wood, with its fires, to a frame.
+local function burn(on, list, to)
+	for frame = (list.frame or 0) + 1, to do
+		list.frame = frame
+		on:GameFrame(frame)
+		for id, one in ipairs(list) do
+			one[4] = one[4] - 1 / 30
+			-- The engine takes away what has burnt out.
+			if one[4] < 0.001 and one[4] > -0.02 then
+				on:FeatureDestroyed(id)
+				one[2] = 0
+			end
+			one[4] = math.max(0, one[4])
+		end
+	end
+end
+
+-- Three cells away, four cells away, one that does not catch fire, and a rock.
+local near = {
+	{ 4, 0.1, 1, 0, 1000, 1000 },
+	{ 4, 0.1, 1, 0, 1048, 952 },
+	{ 5, 0.1, 1, 0, 1064, 1000 },
+	{ 5, 0.1, 1, 0, 1016, 1000 },
+	{ 3, 9, 1, 0, 1000, 1016 },
+	{ 4, 0.1, 1, 0, 1000, 936 },
+}
+local _, spreads, _, _, flames = load(near)
+spreads:Initialize()
+hit(spreads, near, 1, 60, 2)
+burn(spreads, near, 74)
+check("a fire lights nothing before half its time", #flames, 1)
+burn(spreads, near, 151)
+check("then it lights what is within three cells", flames[2], "coilbox_ta_fire 2")
+check("not what is further away, or never catches fire", near[3][4] + near[4][4] + near[5][4], 0)
+check("what it lit lights others in turn", #flames, near[6][4] > 0 and 3 or 2)
+burn(spreads, near, 310)
+check("until all that can has burnt", #flames, 3)
+burn(spreads, near, 1200)
+check("each burns once from one spark", #flames, 3)
+
+local taken = { { 4, 0.1, 1, 0, 1000, 1000 }, { 4, 0.1, 1, 0, 1016, 1000 } }
+local _, cut, _, _, one = load(taken)
+cut:Initialize()
+hit(cut, taken, 1, 60, 2)
+cut:FeatureDestroyed(1)
+burn(cut, taken, 200)
+check("a tree that is gone lights nothing", #one, 1)
 
 check("nothing runs unsynced", load({}, false), false)
 
