@@ -50,7 +50,8 @@ export function seaFloorOf(
  * `next` with the switch as it is after a step from the look `last`. The first world with a
  * sea turns it on, but not over a floor that an import `painted`. A match to a tile set does
  * not. After that it is the author's own choice, which a look without a sea keeps for the
- * next one.
+ * next one. Such a look keeps that an import painted the floor too, because the water that
+ * tells of it can be gone by then.
  */
 export function withSeaFloor(
   next: TileLook,
@@ -61,10 +62,9 @@ export function withSeaFloor(
   const { seaFloor } = last ?? {};
   if (seaFloor !== undefined) return { ...next, seaFloor };
   // Without a value it is off, as for a look from before there was a switch.
-  if (hasSea(last)) return hasSea(next) ? next : { ...next, seaFloor: false };
-  return hasSea(next) && !matched && !painted
-    ? { ...next, seaFloor: true }
-    : next;
+  const off = painted || hasSea(last);
+  if (!hasSea(next)) return off ? { ...next, seaFloor: false } : next;
+  return off || matched ? next : { ...next, seaFloor: true };
 }
 
 /** The floor as the joins of terrain tiles take it: the mean colour that bare floor is to be
@@ -113,8 +113,20 @@ export function floorChanged(
   const same = last?.colour.every((part, c) => part === next?.colour[c]);
   if (!last || !next || !same)
     return [last, next].some((floor) => floor && isWet(floor, column, row));
+  const [from, to] = [last.heights, next.heights];
+  const { words, width } = from;
+  const { words: toWords } = to;
+  // Most of the map is as it was, and this is asked for all of it after each change of a
+  // tile.
+  const alike =
+    width === to.width &&
+    from.minHeight === to.minHeight &&
+    from.maxHeight === to.maxHeight;
   return someSample(column, row, (x, z) => {
-    const [a, b] = [last, next].map(({ heights }) => heightAt(heights, x, z));
+    const at = z * width + x;
+    if (alike && words[at] === toWords[at]) return false;
+    const a = heightAt(from, x, z);
+    const b = heightAt(to, x, z);
     return (a <= 0 || b <= 0) && Math.abs(a - b) > SAME_HEIGHT;
   });
 }

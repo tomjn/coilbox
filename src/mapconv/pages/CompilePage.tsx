@@ -3131,8 +3131,9 @@ export default function CompilePage() {
       next,
       tileLook,
       matched,
-      // A decompiled import is known by its water.
-      importFloor !== false || (!tileLook && !!seaPaint(look)),
+      // A decompiled import is known by its water. World waits until the import's own floor
+      // is read. Match does not, and must not keep a guess.
+      importFloor === true || (!tileLook && !!seaPaint(look)),
     );
   /** Gives the map what the tiles of a set were made for: its light, sky and water, and
    *  the note of it in the document. One step for undo. */

@@ -557,6 +557,20 @@ describe("the switch for the sea floor", () => {
     expect(old.floor).toBeUndefined();
   });
 
+  it("stays off on an import after a world with no sea", () => {
+    // A decompiled import is known by its water, which a look goes over.
+    for (const dry of ["urban", "lunar"]) {
+      const page = start(true);
+      page.world(dry);
+      expect(page.look?.seaFloor).toBe(false);
+      page.painted = false;
+      page.world("lava");
+      expect(page.floor).toBeUndefined();
+      page.paint(true);
+      expect(page.floor?.kind).toBe("lava");
+    }
+  });
+
   it("is left alone by a match to a tile set", () => {
     const page = start();
     page.match("lava");
