@@ -30221,8 +30221,13 @@ msgid "Needs a group"
 msgstr "Needs a group"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SeaFloorSwitch.tsx
 msgid "Needs a heightmap, a Min height and a Max height."
 msgstr "Needs a heightmap, a Min height and a Max height."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs a heightmap."
+msgstr "Needs a heightmap."
 
 #: src/scenario/pages/components/registries.ts
 msgid "Needs a name"
@@ -47216,6 +47221,10 @@ msgstr "The map's settings could not be read."
 #: src/mapconv/problems.ts
 msgid "The map's settings do not match its {name} tiles."
 msgstr "The map's settings do not match its {name} tiles."
+
+#: src/mapconv/newProjectChecks.ts
+msgid "The map's trees and rocks have not been read."
+msgstr "The map's trees and rocks have not been read."
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
 msgid "The match has started"

@@ -253,6 +253,7 @@ export function NewProjectDrawer({
     ...{ from, name, parent, texture, width, height, ground, needsGame },
     ...land,
     taMap: taMap !== null,
+    sceneryRead: scenery !== null,
   });
 
   async function make(): Promise<NewProject> {

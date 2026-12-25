@@ -11,7 +11,7 @@ const RIGHT: NewProjectFields = {
   ...{ from: "generated", name: "Map", parent: "/maps", texture: "" },
   ...{ width: "8", height: "8", ground: "100" },
   ...{ seed: "1", highest: "400", deepest: "100" },
-  ...{ taMap: false, needsGame: false },
+  ...{ taMap: false, needsGame: false, sceneryRead: true },
 };
 
 describe("what is to be done before a project can be made", () => {
@@ -35,6 +35,11 @@ describe("what is to be done before a project can be made", () => {
       "Pick the Total Annihilation or TA: Kingdoms folder.",
     ],
     [{ from: "ta", taMap: true }, null],
+    [
+      { from: "ta", taMap: true, sceneryRead: false },
+      "The map's trees and rocks have not been read.",
+    ],
+    [{ sceneryRead: false }, null],
   ])("%o", (fields, says) => {
     expect(toDoFirst({ ...RIGHT, ...fields })).toBe(says);
   });

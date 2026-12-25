@@ -2359,7 +2359,10 @@ export default function CompilePage() {
     [appearance, mapinfo, folderInfo],
   );
   // Kept as text, so that it is another one only when something in it is.
-  const seaFloorKey = JSON.stringify(seaFloorOf(mapDoc.doc.tileLook, look));
+  // Compile paints none while it does not know how deep the ground is.
+  const seaFloorKey = JSON.stringify(
+    heightsMissing ? undefined : seaFloorOf(mapDoc.doc.tileLook, look),
+  );
   const seaFloor = useMemo<SeaFloor | null>(
     () => (seaFloorKey === undefined ? null : JSON.parse(seaFloorKey)),
     [seaFloorKey],
@@ -3958,6 +3961,11 @@ export default function CompilePage() {
                     >
                       <MakeSymmetricFields
                         make={make}
+                        whyNot={
+                          advanced.heightmap.trim()
+                            ? undefined
+                            : t`Needs a heightmap.`
+                        }
                         disabled={!mapDoc.ready || running || writing}
                       />
                     </SymmetrySection>
@@ -4012,7 +4020,9 @@ export default function CompilePage() {
                         onChange={changeAdvanced}
                         disabled={running}
                       />
-                      {sourceHeights.words && (
+                      {/* It writes both heights, which a heightmap picked later
+                          would then keep. */}
+                      {advanced.heightmap.trim() && sourceHeights.words && (
                         <SeaLevelControl
                           words={sourceHeights.words}
                           heights={viewRange}
@@ -4117,6 +4127,7 @@ export default function CompilePage() {
                         tileLook={tileLook}
                         look={look}
                         onChange={paintSeaFloor}
+                        heightsMissing={heightsMissing}
                         disabled={running || resizing || !mapDoc.ready}
                       />
                       <SkyOptions
@@ -4431,7 +4442,7 @@ export default function CompilePage() {
                         hasTiles={
                           hasTiles ||
                           patchesOf(mapDoc.doc).length > 0 ||
-                          (seaFloor !== null && !heightsMissing)
+                          seaFloor !== null
                         }
                       />
                     </div>

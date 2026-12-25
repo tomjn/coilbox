@@ -159,7 +159,7 @@ async function open(texture = "/m/texture.png", advanced = {}) {
     outDir: "/m",
     outSuffix: "m",
     advanced: { ...defaultAdvanced, ...advanced },
-    openSections: ["terrain", "texture"],
+    openSections: ["terrain", "texture", "symmetry"],
   };
   render(
     <PersistentStoreProvider storage={memoryStorage()}>
@@ -195,6 +195,31 @@ describe("a map with a ground picture and no heightmap", () => {
     await open("");
     expect(view()).toBeNull();
     expect(screen.getAllByLabelText("Main texture (-t)")).toHaveLength(2);
+  });
+});
+
+describe("what needs a heightmap", () => {
+  it("is said beside Make symmetric", async () => {
+    await open();
+    await waitFor(() => expect(view().worldWidth).toBe(1024));
+    fireEvent.click(panel().getByRole("radio", { name: "Left to right" }));
+    const start = await panel().findByRole<HTMLButtonElement>("button", {
+      name: "Make symmetric",
+    });
+    expect(start.disabled).toBe(true);
+    panel().getByText("Needs a heightmap.");
+    type("Heightmap (-h)", "/m/hills.png");
+    await waitFor(() => expect(start.disabled).toBe(false));
+    expect(panel().queryByText("Needs a heightmap.")).toBeNull();
+  });
+
+  it("goes for the Sea level slider, which would set both heights", async () => {
+    await open();
+    await waitFor(() => expect(view().worldWidth).toBe(1024));
+    const slider = () => screen.queryByRole("slider", { name: "Sea level" });
+    expect(slider()).toBeNull();
+    type("Heightmap (-h)", "/m/hills.png");
+    await waitFor(() => expect(slider()).not.toBeNull());
   });
 });
 

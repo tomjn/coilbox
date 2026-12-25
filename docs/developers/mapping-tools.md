@@ -258,7 +258,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Map info is the map's Name, Short name, Description, Author and Version, as lobbies show them.
 - Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
 - Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller). It can also put a copy of the map beside it. See [Extend the map with a copy of itself](#extend-the-map-with-a-copy-of-itself).
-- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
+- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. It is there once the map has a heightmap. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Start positions is where each team starts, in elmos.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
@@ -267,7 +267,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
   - The water is the average of the game's own maps. In those games the sea is painted on the sea floor, and the water only tints it a little. So on your own ground you would see your own sea floor through it. Paint the sea floor covers that.
   - Units cannot cross the lava of Barathrum or the cloud of Temblor, and both damage a unit that lands in them. Acid only damages.
   - A world with no sea, such as Aegus, leaves your own water alone. If you pick it after a world with a sea, your own water comes back.
-- Paint the sea floor, under World, paints the ground under water in the colour of the world's sea. It is there while the map has the sea of a world, from World or from Match map. The 3D view shows what Compile paints.
+- Paint the sea floor, under World, paints the ground under water in the colour of the world's sea. It is there while the map has the sea of a world, from World or from Match map. The 3D view shows what Compile paints. The map needs a heightmap, a Min height and a Max height for it.
   - It is on when you first pick a world with a sea. After that it stays as you leave it when you pick another world. It starts off on a map you import from Total Annihilation, because the game painted that sea floor, and on a map that already had a world in an earlier coilbox. Match map does not turn it on.
   - Lava has a mottle and other seas have a fine speckle. The cloud of Temblor is one flat colour.
   - The paint starts at the waterline and covers your ground fully from 4 elmos deep. Nothing above the water changes.

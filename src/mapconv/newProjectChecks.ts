@@ -51,6 +51,8 @@ export interface NewProjectFields {
   taMap: boolean;
   /** The game of a folder that holds only maps has not been found. */
   needsGame: boolean;
+  /** The trees and rocks of the map have been read. */
+  sceneryRead: boolean;
 }
 
 const above0 = (typed: string) => Number.isFinite(+typed) && +typed > 0;
@@ -66,6 +68,8 @@ export function toDoFirst(fields: NewProjectFields): string | null {
   }
   if (fields.name.trim() === "") return t`Type a map name.`;
   if (fields.parent === "") return t`Pick a location.`;
+  if (from === "ta" && !fields.sceneryRead)
+    return t`The map's trees and rocks have not been read.`;
   if (from === "images" && fields.texture === "") return t`Pick a texture.`;
   if (from === "blank" || from === "generated") {
     if (!validSide(Number(fields.width)))
