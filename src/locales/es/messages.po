@@ -28614,6 +28614,10 @@ msgstr "Ocultar las piezas"
 msgid "Hide the script"
 msgstr "Ocultar el script"
 
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Hide the settings"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Hide the side panel"
@@ -44335,7 +44339,7 @@ msgstr "Leer {label} como Lua"
 msgid "Read a file…"
 msgstr "Leer un archivo…"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "Read again"
 msgstr ""
 
@@ -50441,6 +50445,10 @@ msgstr "Mostrar el nombre del jugador"
 msgid "Show the script"
 msgstr "Mostrar el script"
 
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Show the settings"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Show the side panel"
@@ -56083,7 +56091,7 @@ msgstr ""
 msgid "The map's mapinfo.lua has not been read."
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
 

@@ -23832,6 +23832,10 @@ msgstr "Hide the parts"
 msgid "Hide the script"
 msgstr "Hide the script"
 
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Hide the settings"
+msgstr "Hide the settings"
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Hide the side panel"
 msgstr "Hide the side panel"
@@ -36899,7 +36903,7 @@ msgstr "Read {label} as Lua"
 msgid "Read a file…"
 msgstr "Read a file…"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "Read again"
 msgstr "Read again"
 
@@ -41990,6 +41994,10 @@ msgstr "Show the player's name"
 msgid "Show the script"
 msgstr "Show the script"
 
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Show the settings"
+msgstr "Show the settings"
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Show the side panel"
 msgstr "Show the side panel"
@@ -46739,7 +46747,7 @@ msgstr "The map's mapinfo.lua cannot be read: {fileError}"
 msgid "The map's mapinfo.lua has not been read."
 msgstr "The map's mapinfo.lua has not been read."
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr "The map's settings could not be read, so the map info fields start empty."
 

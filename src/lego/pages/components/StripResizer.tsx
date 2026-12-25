@@ -38,6 +38,9 @@ interface Props {
   /** The panel's height, or its width for a vertical handle. */
   height: number;
   onHeight: (height: number) => void;
+  /** Called in place of `onHeight` when the space, not a drag, changes the size,
+   *  for a panel that keeps the size it was dragged to. */
+  onFit?: (height: number) => void;
   /** The column the panel and what it trades with share, or the row for a
    *  vertical handle. */
   columnRef: RefObject<HTMLDivElement | null>;
@@ -57,6 +60,7 @@ interface Props {
 export function StripResizer({
   height,
   onHeight,
+  onFit = onHeight,
   columnRef,
   controls,
   orientation = "horizontal",
@@ -70,8 +74,8 @@ export function StripResizer({
 
   // Read through a ref: the measurement runs on a resize rather than on a
   // render, so it must not close over the render that set it up.
-  const latest = useRef({ height, onHeight });
-  latest.current = { height, onHeight };
+  const latest = useRef({ height, onFit });
+  latest.current = { height, onFit };
 
   useEffect(() => {
     const column = columnRef.current;
@@ -90,7 +94,7 @@ export function StripResizer({
       // A height stored in a taller window, or left behind by this one being
       // dragged smaller, brought back inside what can be shown.
       const inside = clamp(latest.current.height, space);
-      if (inside !== latest.current.height) latest.current.onHeight(inside);
+      if (inside !== latest.current.height) latest.current.onFit(inside);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(column);

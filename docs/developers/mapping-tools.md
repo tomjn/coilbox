@@ -67,7 +67,7 @@ The Compile page has five parts:
 - The stage, the 3D view of the map, in the middle.
 - The tool rail down the left of the stage.
 - The layer switches along the top of the stage.
-- The panel on the right, with the map's settings in sections.
+- The panel on the right, with the map's settings in sections. The button at the right end of the layer switches hides it and shows it again. In a narrow window it hides by itself, and opens below the stage.
 - The action bar along the bottom.
 
 Drag the line between the stage and the panel to change the panel's width. In a narrow window the panel moves under the map.
@@ -116,7 +116,7 @@ Under Write the spots as:
 
 ### Features
 
-The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pick a feature lists the features of a game you have installed. The game picker beside the Features layer chooses which game that is. A feature the game has no model for is drawn as a post, orange for a vent and purple for anything else.
+The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pick a feature lists the features of a game you have installed. The game picker at the end of the layer switches chooses which game that is. A feature the game has no model for is drawn as a post, orange for a vent and purple for anything else.
 
 How to add features has three ways:
 
@@ -147,7 +147,7 @@ Each box has a Long name and a Short name. Select Add start point, then click in
 
 ### Layers
 
-The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip.
+The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip. When there is no room for their names they are icons, and the tooltip has the name.
 
 - Metal shows where the metal is and marks each spot with a ring at the extractor's reach.
 - Features shows the features the project places.
