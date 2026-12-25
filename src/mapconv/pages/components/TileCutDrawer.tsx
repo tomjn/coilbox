@@ -349,8 +349,8 @@ export function TileCutDrawer({ piece }: { piece: CutPiece }) {
             {!!seen?.leftOut && (
               <p className="text-sm text-muted-foreground">
                 {plural(seen.leftOut, {
-                  one: "# feature is only in this map, and is left out",
-                  other: "# features are only in this map, and are left out",
+                  one: "# feature cannot be copied, and is left out",
+                  other: "# features cannot be copied, and are left out",
                 })}
               </p>
             )}

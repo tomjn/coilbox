@@ -13,7 +13,7 @@
 mod read;
 mod write;
 
-pub use read::{read, Error};
+pub use read::{read, read_within, Error};
 pub use write::{write, WriteError};
 
 /// Leading bytes of every `.s3o` file, including the terminating NUL.
@@ -202,6 +202,112 @@ mod tests {
         // A strip that only ever turns a corner has no area anywhere in it.
         let flat = piece(PrimitiveType::TriangleStrip, 3, &[0, 1, 1, 2]);
         assert_eq!(flat.triangles(), Vec::<u32>::new());
+    }
+
+    /// The file is small, because the two pieces share their vertices.
+    #[test]
+    fn a_model_is_refused_when_its_pieces_hold_more_than_there_is_room_for() {
+        let mut root = piece(PrimitiveType::Triangles, 3, &[0, 1, 2]);
+        root.children = vec![piece(PrimitiveType::Triangles, 3, &[0, 1, 2])];
+        let model = Model {
+            radius: 1.0,
+            height: 1.0,
+            mid: [0.0; 3],
+            texture1: String::new(),
+            texture2: String::new(),
+            root,
+        };
+        let mut bytes = write(&model).unwrap();
+        let (vertices, second) = (HEADER_SIZE + 16, HEADER_SIZE + PIECE_SIZE + 16);
+        bytes.copy_within(vertices..vertices + 4, second);
+        // Each has a name of one letter.
+        let held = 2 * (size_of::<Piece>() + 3 * VERTEX_SIZE + 3 * 4 + 1);
+        let mut left = held + 5;
+        assert_eq!(read_within(&bytes, &mut left).unwrap(), model);
+        assert_eq!(left, 5);
+        left = held - 1;
+        assert_eq!(read_within(&bytes, &mut left), Err(Error::TooLarge));
+    }
+
+    /// The file of a model with this root.
+    fn file_of(root: Piece) -> Vec<u8> {
+        let model = Model {
+            radius: 1.0,
+            height: 1.0,
+            mid: [0.0; 3],
+            texture1: String::new(),
+            texture2: String::new(),
+            root,
+        };
+        write(&model).unwrap()
+    }
+
+    /// A file in which the root and its `children` have the one `name`.
+    fn one_name(name: &[u8], children: usize) -> Vec<u8> {
+        let mut root = piece(PrimitiveType::Triangles, 0, &[]);
+        root.name = "x".repeat(name.len());
+        root.children = vec![piece(PrimitiveType::Triangles, 0, &[]); children];
+        let mut bytes = file_of(root);
+        let first: [u8; 4] = bytes[HEADER_SIZE..HEADER_SIZE + 4].try_into().unwrap();
+        for child in 1..=children {
+            let at = HEADER_SIZE + child * PIECE_SIZE;
+            bytes[at..at + 4].copy_from_slice(&first);
+        }
+        let at = u32::from_le_bytes(first) as usize;
+        bytes[at..at + name.len()].copy_from_slice(name);
+        bytes
+    }
+
+    #[test]
+    fn a_long_name_that_many_pieces_share_is_counted_for_each() {
+        let bytes = one_name(&[b'x'; 100_000], 10_000);
+        assert!(bytes.len() < 1_000_000);
+        let mut left = 64 * 1024 * 1024;
+        assert_eq!(read_within(&bytes, &mut left), Err(Error::TooLarge));
+
+        let few = one_name(&[b'x'; 1000], 3);
+        let held = 4 * (size_of::<Piece>() + 1000);
+        left = held;
+        assert!(read_within(&few, &mut left).is_ok());
+        left = held - 1;
+        assert_eq!(read_within(&few, &mut left), Err(Error::TooLarge));
+    }
+
+    #[test]
+    fn a_name_that_is_no_text_is_counted_as_long_as_it_becomes() {
+        let bytes = one_name(&[b'a', 0xff, 0xfe, b'b'], 1);
+        let mut left = 1000;
+        let model = read_within(&bytes, &mut left).unwrap();
+        assert_eq!(model.root.name.len(), 8);
+        assert_eq!(left, 1000 - 2 * (size_of::<Piece>() + 8));
+    }
+
+    #[test]
+    fn indices_are_counted_as_the_triangles_they_become() {
+        for (kind, most) in [
+            (PrimitiveType::Triangles, 12),
+            (PrimitiveType::Quads, 18),
+            (PrimitiveType::TriangleStrip, 36),
+        ] {
+            let root = piece(kind, 3, &[0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2]);
+            assert!(root.triangles().len() <= most);
+            let mut left = 10_000;
+            read_within(&file_of(root), &mut left).unwrap();
+            let others = size_of::<Piece>() + 1 + 3 * VERTEX_SIZE;
+            assert_eq!(10_000 - left, others + most * 4, "{kind:?}");
+        }
+    }
+
+    /// Else one damaged model would leave nothing for the others.
+    #[test]
+    fn a_wrong_count_takes_no_more_than_the_file_has() {
+        let mut bytes = file_of(piece(PrimitiveType::Triangles, 3, &[0, 1, 2]));
+        let count = HEADER_SIZE + 12;
+        bytes[count..count + 4].fill(255);
+        let mut left = 10_000;
+        let error = read_within(&bytes, &mut left).unwrap_err();
+        assert!(matches!(error, Error::OutOfBounds { .. }), "{error}");
+        assert!(left > 10_000 - size_of::<Piece>() - bytes.len());
     }
 
     #[test]

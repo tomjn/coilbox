@@ -136,7 +136,7 @@ struct Record {
     files: BTreeMap<String, String>,
 }
 
-fn hash(bytes: &[u8]) -> String {
+pub(crate) fn hash(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
     digest.iter().map(|byte| format!("{byte:02x}")).collect()
 }
@@ -207,7 +207,7 @@ pub fn write(root: &Path, look: Option<&Look>) -> Result<(), String> {
 }
 
 /// Whether the file at `path` still has the hash `was`, which it was written with.
-fn is_as_written(path: &Path, was: &str) -> bool {
+pub(crate) fn is_as_written(path: &Path, was: &str) -> bool {
     path.is_file() && std::fs::read(path).is_ok_and(|bytes| hash(&bytes) == was)
 }
 

@@ -79,6 +79,8 @@ const m = vi.hoisted(() => ({
     groundArt: { tiles: { x: number }[] } | null;
   },
   ranges: [] as string[],
+  /** What the map's features were last read with. */
+  read: { filesVersion: 0 },
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -176,7 +178,12 @@ vi.mock("../useCompileFeatures", () => {
     customErrors: [],
     gameNames: [],
   };
-  return { useCompileFeatures: () => none };
+  return {
+    useCompileFeatures: (args: typeof m.read) => {
+      m.read = args;
+      return none;
+    },
+  };
 });
 vi.mock("../drafts", () => ({
   useCompileDraft: () => [
@@ -624,7 +631,7 @@ describe("cutting a tile", () => {
     });
     expect(drawer.getByText("Edges differ by up to 23 elmos")).toBeTruthy();
     expect(
-      drawer.getByText("12 features are only in this map, and are left out"),
+      drawer.getByText("12 features cannot be copied, and are left out"),
     ).toBeTruthy();
     // There is no sea in it.
     expect(drawer.queryByRole("combobox", { name: "Sea" })).toBeNull();
@@ -816,6 +823,38 @@ describe("a tile", () => {
     await waitFor(() =>
       expect(savedTiles()?.[1]).toEqual(["flat-2", 128, 128]),
     );
+  });
+
+  it("has the features it brought read at once, and named for Compile once each", async () => {
+    m.installed = [DEMO];
+    // The copy has the names that its features have in the project.
+    const oak = { ...TREE, name: "oak_1f3a9c02" };
+    const tile = { ...flat, features: [oak, { ...oak, x: 60 }, TREE] };
+    m.copy.mockResolvedValue({ set: "demo", tile, markPictures: {} });
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    await setup();
+    const before = m.read.filesVersion;
+    await pick("flat");
+    await placeAt(300, 300);
+    await waitFor(() => expect(savedTiles()).toHaveLength(1));
+    expect(m.read.filesVersion).toBeGreaterThan(before);
+    const named = async (names: string[]) => {
+      await waitFor(() =>
+        expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+      );
+      m.compile.mockClear();
+      fireEvent.click(button("Compile"));
+      await waitFor(() => expect(m.compile).toHaveBeenCalled());
+      const { tileFeatures } = m.compile.mock.lastCall?.[0] ?? {};
+      expect(tileFeatures).toEqual({ folder: "/m", names });
+    };
+    await named(["oak_1f3a9c02", "tree"]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(savedTiles() ?? []).toEqual([]));
+    await named([]);
+    fireEvent.click(button("Redo"));
+    await waitFor(() => expect(savedTiles()).toHaveLength(1));
+    await named(["oak_1f3a9c02", "tree"]);
   });
 
   it("is not placed when it cannot be copied, and the panel says why", async () => {
