@@ -602,6 +602,7 @@ function lookProblems({
   crossed,
   paint,
   facts,
+  sources,
 }: ProblemInputs): Problem[] {
   const out = (looks ?? []).map(({ name, tile, other }): Problem => {
     const at = { x: Math.max(0, tile.x), z: Math.max(0, tile.z) };
@@ -622,13 +623,23 @@ function lookProblems({
           : t`Units can cross the map's cloud, because no terrain type stops them.`,
       where: { section: "terrainTypes" },
     });
-  // An import paints its sea floor once, for the water it gives the map.
+  // An import paints its sea floor once, for the water it gives the map. Compile can paint
+  // over it.
   const own = facts?.seaPaint;
-  if (doc.tileLook && own && otherPaint(own, paint))
+  const repainted = doc.tileLook?.seaFloor && paint;
+  if (doc.tileLook && own && !repainted && otherPaint(own, paint))
     out.push({
       level: "warning",
       text: t`The sea floor of the imported map was made for other water, so its colours are off.`,
       where: { tool: "tiles" },
+    });
+  // The one drawn from the 3D view has the painted floor in it.
+  const minimap = sources.minimap.trim();
+  if (repainted && minimap && !minimap.endsWith(RENDERED_MINIMAP))
+    out.push({
+      level: "warning",
+      text: t`The minimap file shows the map without its painted sea floor.`,
+      where: { section: "texture" },
     });
   return out;
 }

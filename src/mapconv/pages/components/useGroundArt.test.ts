@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { heightsOf } from "../../playability";
 import type { BlendWidth } from "../../tileBlend";
 import { nearSquares, squareOwners } from "../../tileGround";
 import type { GroundArt } from "../../useTileGround";
@@ -17,7 +18,7 @@ function art(tiles: [number, number, number][], blend: BlendWidth): GroundArt {
       ...{ image: IMAGES[picture], height: 0, baseHeight: 0, hasSea: false },
     };
   });
-  return { owners: squareOwners(6, 6, laid), tiles: laid, blend };
+  return { owners: squareOwners(6, 6, laid), tiles: laid, blend, floor: null };
 }
 
 const all = (of: GroundArt) =>
@@ -27,6 +28,7 @@ const drawn = (of: GroundArt) => ({
   owners: of.owners.squares,
   shown: all(of),
   blend: of.blend,
+  floor: of.floor,
 });
 
 /** All that the picture of a square depends on. */
@@ -79,5 +81,40 @@ describe("the squares to draw again", () => {
     // A tile that moves by one square, with nothing blended.
     const moved = art([[1, 2, 1]], 0);
     expect(squaresToDraw(moved, all(moved), drawn(off)).size).toBe(6);
+  });
+
+  it("are those near a tile's bare floor when that is painted otherwise", () => {
+    const heights = (at: (x: number) => number) => {
+      const words = Uint16Array.from({ length: 97 * 97 }, (_, n) =>
+        Math.round(((at(n % 97) + 100) / 200) * 65535),
+      );
+      return heightsOf({ words, width: 97, height: 97 }, -100, 100);
+    };
+    const tiles: [number, number, number][] = [
+      [0, 0, 0],
+      [0, 4, 0],
+    ];
+    const floored = (floor: GroundArt["floor"], blend: BlendWidth = 32) => ({
+      ...art(tiles, blend),
+      floor,
+    });
+    const red: [number, number, number] = [178, 28, 0];
+    // The first tile is under water and the second is not.
+    const slope = heights((x) => (x < 40 ? -20 : 20));
+    const now = floored({ colour: red, heights: slope });
+    const drawAgain = (from: GroundArt, to: GroundArt) =>
+      [...squaresToDraw(to, all(to), drawn(from))].sort((a, b) => a - b);
+    const nearFirst = [0, 1, 6, 7];
+    expect(drawAgain(now, now)).toEqual([]);
+    expect(drawAgain(floored(null), now)).toEqual(nearFirst);
+    expect(drawAgain(now, floored(null))).toEqual(nearFirst);
+    const blue = floored({ colour: [40, 81, 231], heights: slope });
+    expect(drawAgain(now, blue)).toEqual(nearFirst);
+    const deeper = heights((x) => (x < 40 ? -20.5 : 30));
+    const moved = floored({ colour: red, heights: deeper });
+    expect(drawAgain(now, moved)).toEqual(nearFirst);
+    // With no blend a join has no colours.
+    const off = floored({ colour: red, heights: deeper }, 0);
+    expect(drawAgain(floored(null, 0), off)).toEqual([]);
   });
 });

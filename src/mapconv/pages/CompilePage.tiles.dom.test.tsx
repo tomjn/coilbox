@@ -25,6 +25,7 @@ import type {
   InstalledSet,
   MapAppearance,
   ProjectSet,
+  SeaFloor,
   TileInfo,
 } from "../bindings";
 import { seaPaint } from "../engineSea";
@@ -76,6 +77,7 @@ const m = vi.hoisted(() => ({
     minHeight: number;
     maxHeight: number;
     appearance: MapAppearance;
+    seaFloor: SeaFloor | null;
     groundArt: { tiles: { x: number }[] } | null;
   },
   ranges: [] as string[],
@@ -1859,6 +1861,60 @@ describe("picking a world in Sky and light", () => {
       expect(saved()?.tileLook?.settings).toMatchObject({ planet: "ice" }),
     );
     expect(saved()?.tileLook?.ownGround).toBeUndefined();
+  });
+
+  const paintFloor = () =>
+    screen.queryByRole<HTMLButtonElement>("checkbox", {
+      name: "Paint the sea floor",
+    });
+  const isPainted = () => paintFloor()?.getAttribute("aria-checked");
+
+  it("paints the sea floor of the first world, and the switch is a step of its own", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    expect(paintFloor()).toBeNull();
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(isPainted()).toBe("true"));
+    const lava = { colour: [178, 28, 0], kind: "lava" };
+    expect(m.view.seaFloor).toMatchObject(lava);
+    const compiled = async () => {
+      m.compile.mockClear();
+      m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+      await waitFor(() =>
+        expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+      );
+      fireEvent.click(button("Compile"));
+      await waitFor(() => expect(m.compile).toHaveBeenCalled());
+      return m.compile.mock.lastCall?.[0].tileLook;
+    };
+    const { seaFloor } = await compiled();
+    expect(seaFloor).toMatchObject(lava);
+    expect(seaFloor.paint.cover).toBeCloseTo(0.21);
+
+    fireEvent.click(paintFloor() as HTMLElement);
+    await waitFor(() => expect(saved()?.tileLook?.seaFloor).toBe(false));
+    expect(m.view.seaFloor).toBeNull();
+    expect((await compiled()).seaFloor).toBeUndefined();
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(isPainted()).toBe("true"));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(paintFloor()).toBeNull());
+    await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
+  });
+
+  it("hides the switch for a world with no sea, and cannot paint for the author's own water", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    fireEvent.click(button(/^Water/));
+    await pickWorld("Hydross, water world");
+    await waitFor(() => expect(isPainted()).toBe("true"));
+    fireEvent.change(screen.getByLabelText("Water opacity"), {
+      target: { value: "0.5" },
+    });
+    await waitFor(() => expect(paintFloor()?.disabled).toBe(true));
+    expect(m.view.seaFloor).toBeNull();
+    await pickWorld("Aegus, moon");
+    await waitFor(() => expect(paintFloor()).toBeNull());
   });
 
   it("sends Compile the look, with no tiles on the map", async () => {

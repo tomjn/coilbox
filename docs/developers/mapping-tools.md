@@ -261,9 +261,18 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
 - World in Sky and light gives the map the sky, fog, clouds, sun colour and water of a world of Total Annihilation, or of a kingdom of TA: Kingdoms. Barathrum is the lava world and Core Prime the metal one. A map you import from one of these games gets the same sky and fog. Picking a world is one step of undo, and you can change any of its settings afterwards. None takes the world out again and brings your own settings back. It takes out what Match map to these tiles did too.
   - Your ground stays as it is. The light on it, its detail textures and its picture do not change.
-  - The water is the average of the game's own maps. In those games the sea is painted on the sea floor, and the water only tints it a little. So on your own ground you see your own sea floor through it, and the lava world does not look like lava. For that, use lava tiles.
+  - The water is the average of the game's own maps. In those games the sea is painted on the sea floor, and the water only tints it a little. So on your own ground you would see your own sea floor through it. Paint the sea floor covers that.
   - Units cannot cross the lava of Barathrum or the cloud of Temblor, and both damage a unit that lands in them. Acid only damages.
   - A world with no sea, such as Aegus, leaves your own water alone. If you pick it after a world with a sea, your own water comes back.
+- Paint the sea floor, under World, paints the ground under water in the colour of the world's sea. It is there while the map has the sea of a world, from World or from Match map to these tiles. The 3D view shows what Compile paints.
+  - It is on when you first pick a world with a sea. After that it stays as you leave it when you pick another world. It starts off on a map you import from Total Annihilation, because the game painted that sea floor, and on a map that already had a world in an earlier coilbox. Match map to these tiles does not turn it on.
+  - Lava has a mottle and other seas have a fine speckle. The cloud of Temblor is one flat colour.
+  - The paint starts at the waterline and covers your ground fully from 4 elmos deep. Nothing above the water changes.
+  - It covers the floor of terrain tiles too, but not a sea that is in a tile's own picture. Patches stay on top.
+  - Turn it on for an imported lava map and pick Gelidus to make the lava into an icy sea.
+  - Steep floor comes out darker, because the engine shades it. Coilbox does not change your heights to prevent that.
+  - Compile writes the painted ground to `coilbox-sea-ground.png` in the project's folder and leaves your own picture as it is. It does not use your mip levels then. It needs the heightmap, Min height and Max height to know what is under water, and paints nothing without them.
+  - If you change Water so that its floor cannot be painted, such as a Water opacity of 1 or less, nothing is painted and you cannot turn it on or off.
 - No fog in Sky and light puts the fog further off than the engine draws. Turn it off to get your own fog back. Once you have left the page, you get the fog in `mapinfo.lua`, or the engine's own if that has none. Fog colour still counts with no fog, because the engine mixes it into the sky and into the sea past the map's edge.
 - Map options are the settings a host can change before a match, written to `mapoptions.lua`.
 - Playability measures the map with a game's units: how much of it each kind of unit can reach, the narrowest points between starts, and where buildings fit.
@@ -273,7 +282,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads.
 - Source maps is the type map, vegetation map and features file.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Compression tuning is the compression type, Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles or patches. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is the compression type, Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches or a painted sea floor. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
 The question mark beside a field explains it. Learn more opens the matching page of the Spring mapping wiki.
 
