@@ -1686,7 +1686,7 @@ describe("picking a world in Sky and light", () => {
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
     expect(m.view.appearance.waterAlpha).toBe(0.55);
-    expect(field().textContent).toContain("Choose a world");
+    expect(field().textContent).toBe("None");
     expect(noFog()).toBe("false");
     expect([size.value, x.value]).toEqual(["77", "9"]);
     expect(button("Undo").disabled).toBe(true);
@@ -1709,6 +1709,55 @@ describe("picking a world in Sky and light", () => {
     fireEvent.click(button("Undo"));
     await waitFor(() => screen.getByDisplayValue("Lava"));
     expect(types()).toEqual(["Remove terrain type 2"]);
+  });
+
+  it("goes over the author's own fog and water, and None brings them back", async () => {
+    m.mapinfo = { fogStart: "0.3", fogEnd: "0.8", waterDamage: "7" };
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    fireEvent.click(button(/^Water/));
+    fireEvent.click(button(/^Terrain types/));
+    const damage = screen.getByLabelText<HTMLInputElement>("Water damage");
+    const noFog = () => screen.getByRole("checkbox", { name: "No fog" });
+    const fog = () =>
+      ["Fog start", "Fog end"].map(
+        (name) => screen.getByLabelText<HTMLInputElement>(name).value,
+      );
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(damage.value).toBe("100"));
+    // The fog is that of before the world.
+    fireEvent.click(noFog());
+    expect(fog()).toEqual(["0.3", "0.8"]);
+    fireEvent.click(noFog());
+    await pickWorld("Aegus, moon");
+    await waitFor(() => expect(damage.value).toBe("7"));
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
+    await pickWorld("None");
+    await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
+    expect([damage.value, ...fog()]).toEqual(["7", "0.3", "0.8"]);
+    expect(types()).toEqual([]);
+    expect(field().textContent).toBe("None");
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(damage.value).toBe("100"));
+    expect(types()).toEqual(["Remove terrain type 2"]);
+  });
+
+  it("says that lava needs a heightmap before it is compiled", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(saved()?.tileLook?.uncrossable).toBe(2));
+    fireEvent.click(button(/^Terrain(?! types)/));
+    fireEvent.change(
+      screen.getByLabelText(/Min height/, { selector: "input" }),
+      {
+        target: { value: "" },
+      },
+    );
+    expect(button("Compile").getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+    await screen.findByText(/^The map has lava, so it needs a heightmap/);
   });
 
   it("keeps the ground that Match gave the map", async () => {

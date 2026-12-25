@@ -108,6 +108,14 @@ import {
   mcWriteSplats,
   mcWriteStartBoxes,
 } from "../bindings";
+import {
+  changeLook,
+  type GivenLook,
+  isGiven,
+  swapRows,
+  typesFor,
+  writtenLook,
+} from "../changeLook";
 import { hasOwnSky } from "../coilboxSky";
 import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
@@ -152,7 +160,6 @@ import {
   NUMBER_DEFAULTS,
   readSavedMapinfo,
   sectionColours,
-  type TerrainRow,
   toMapinfoForm,
   withFormAppearance,
 } from "../mapinfoForm";
@@ -207,7 +214,6 @@ import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
-import { aircraftOnly } from "../taProject";
 import type { TestStepId } from "../testPlay";
 import { DEFAULT_BLEND } from "../tileBlend";
 import { type CutMap, deadlyKind } from "../tileCut";
@@ -215,17 +221,14 @@ import { raiseTiles, withAuthorsFeatures, withTiles } from "../tileEdits";
 import {
   beforeLook,
   canCross,
-  deadlyNumber,
   deadlyType,
-  hasType,
   type LookSettings,
   lookLeft,
   lookMismatches,
   lookSettings,
   mapLook,
-  nextLook,
   type PageInfo,
-  staleType,
+  sameJson,
   withLook,
   withoutLook,
 } from "../tileLook";
@@ -233,6 +236,7 @@ import {
   type CompileFeatures,
   useCompileFeatures,
 } from "../useCompileFeatures";
+import { useImportFloor } from "../useImportFloor";
 import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
 import { useMapResize } from "../useMapResize";
@@ -521,6 +525,8 @@ export default function CompilePage() {
   const [groundAfterCompile, setGroundAfterCompile] = useState(
     () => draft.groundAfterCompile,
   );
+  // What the look that the map has took the place of, for the next one to go under it.
+  const [givenLook, setGivenLook] = useState(() => draft.givenLook ?? null);
   const [openSections, setOpenSections] = useState<
     Partial<Record<SectionKey, boolean>>
   >({});
@@ -760,11 +766,20 @@ export default function CompilePage() {
       advanced,
       groundAfterCompile,
       mapinfoSeed,
+      givenLook: givenLook ?? undefined,
       // Both refs are written before the fields that go with them.
       noclampFor: autoNoclampFor.current,
       fileHeights: fileHeights.current,
     }),
-    [maintexture, outSuffix, ct, advanced, groundAfterCompile, mapinfoSeed],
+    [
+      maintexture,
+      outSuffix,
+      ct,
+      advanced,
+      groundAfterCompile,
+      mapinfoSeed,
+      givenLook,
+    ],
   );
   const keptForm = useMemo(
     () => (outDir === home ? form : { ...form, outDir }),
@@ -1321,6 +1336,7 @@ export default function CompilePage() {
     const pick = pickCount.current;
     setMapinfo(defaultMapinfoDraft);
     setGroundDetail(undefined);
+    setGivenLook(null);
     try {
       const { form } = await readFolderInfo(dir, start);
       if (pick === pickCount.current) setMapinfo(fromMapinfoForm(form));
@@ -1400,6 +1416,7 @@ export default function CompilePage() {
     setMaintexture(own.maintexture);
     setOutSuffix(own.outSuffix);
     if (own.ct) setCt(own.ct);
+    setGivenLook(own.givenLook ?? null);
     if (own.groundAfterCompile === dir) setGroundAfterCompile(dir);
     autoNoclampFor.current = own.noclampFor ?? null;
     fileHeights.current = own.fileHeights;
@@ -1421,6 +1438,7 @@ export default function CompilePage() {
     // The archive on disk holds the old mapinfo.lua, so it is packaged again.
     clearPackage();
     infoWrites.current += 1;
+    setGivenLook(writtenLook);
     setWritingMapinfo(true);
     setMapinfoResult(null);
     setMapinfoError(null);
@@ -1808,6 +1826,7 @@ export default function CompilePage() {
         // Nothing an earlier map set may be written into this one.
         setMapinfo(readSavedMapinfo(st.mapinfo));
         setGroundDetail(undefined);
+        setGivenLook(null);
         if (st.groundDetail) setGroundAfterCompile(st.seedOutDir);
       }
       setMapinfoSeed(null);
@@ -1998,6 +2017,23 @@ export default function CompilePage() {
       },
     });
   }
+  // Compile reads the heights to tell what ground is under the lava.
+  if (
+    mapDoc.doc.tileLook?.uncrossable !== undefined &&
+    lookSettings(mapDoc.doc.tileLook.settings)?.water?.lava &&
+    [advanced.heightmap, advanced.minh, advanced.maxh].some(
+      (value) => value.trim() === "",
+    )
+  ) {
+    missing.push({
+      name: t`heightmap`,
+      problem: {
+        level: "error",
+        text: t`The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled.`,
+        where: { section: "terrain" },
+      },
+    });
+  }
   const needed = formatList(
     missing.map((m) => m.name),
     "unit",
@@ -2101,72 +2137,39 @@ export default function CompilePage() {
   const seaOf = ({ set, tile }: PlacedTile) =>
     library.find(set, tile)?.tile.sea;
   /**
-   * `next` with a terrain type for the lava or cloud that its look and its tiles have, and
-   * what puts that type in the form, with whether that `adds` one. Neither does anything
-   * where it has one or needs none. The type of a look before, which this one does not
-   * need, goes at the same time.
+   * `next` with the terrain type for the lava or cloud that its look and its tiles have,
+   * and what puts that type in the form and takes the last look's out, with whether that
+   * `adds` or takes anything.
    */
   function withDeadlyType(next: MapDoc) {
-    const change = (rows: (rows: TerrainRow[] | null) => TerrainRow[] | null) =>
-      setMapinfo((m) => ({ ...m, terrainRows: rows(m.terrainRows) }));
-    const nothing = {
-      doc: next,
-      adds: false,
-      addType: () => {},
-      removeType: () => {},
-    };
     const { tileLook } = next;
-    if (!tileLook || tileLook.uncrossable !== undefined) return nothing;
-    const name = deadlyType(next, seaOf);
-    const stale = staleType(mapDoc.doc.tileLook, name, mapinfo.terrainRows);
-    const isStale = (one: TerrainRow) =>
-      JSON.stringify(one) === JSON.stringify(stale);
-    const dropStale = () =>
-      change((rows) => rows?.filter((one) => !isStale(one)) ?? rows);
-    const keepStale = () =>
-      stale &&
-      change((rows) =>
-        rows?.some(({ index }) => index.trim() === stale.index)
-          ? rows
-          : [...(rows ?? []), stale],
-      );
-    if (!name)
-      return stale
-        ? { doc: next, adds: true, addType: dropStale, removeType: keepStale }
-        : nothing;
-    const terrainRows =
-      mapinfo.terrainRows?.filter((one) => !isStale(one)) ?? null;
-    const inFile = folderInfo?.terrainTypes;
-    const uncrossable = deadlyNumber(
-      terrainRows,
-      inFile,
-      mapDoc.doc.tileLook?.uncrossable,
-    );
-    const doc = { ...next, tileLook: { ...tileLook, uncrossable } };
-    if (!stale && hasType(uncrossable, terrainRows, inFile))
-      return { ...nothing, doc };
-    const row = aircraftOnly(String(uncrossable), name);
-    // One that the author has changed since is theirs.
-    const isIt = (one: TerrainRow) =>
-      JSON.stringify(one) === JSON.stringify(row);
+    const { terrainRows: from } = mapinfo;
+    const { rows: to, ...type } =
+      tileLook?.uncrossable !== undefined
+        ? { rows: from }
+        : typesFor(
+            deadlyType(next, seaOf),
+            mapDoc.doc.tileLook,
+            from,
+            folderInfo?.terrainTypes,
+          );
+    const adds = to !== from;
+    const swap = (a: typeof from, b: typeof from) =>
+      adds &&
+      setMapinfo((m) => ({
+        ...m,
+        terrainRows: swapRows(
+          m.terrainRows,
+          a,
+          b,
+          latestInfo.current.file.form?.terrainTypes,
+        ),
+      }));
     return {
-      doc,
-      adds: true,
-      addType: () => {
-        dropStale();
-        change((rows) =>
-          rows?.some(({ index }) => index.trim() === row.index)
-            ? rows
-            : [...(rows ?? []), row],
-        );
-      },
-      removeType: () => {
-        change((rows) => {
-          const others = (rows ?? []).filter((one) => !isIt(one));
-          return terrainRows === null && others.length === 0 ? null : others;
-        });
-        keepStale();
-      },
+      doc: tileLook ? { ...next, tileLook: { ...tileLook, ...type } } : next,
+      adds,
+      addType: () => swap(from, to),
+      removeType: () => swap(to, from),
     };
   }
   function changeDoc(next: MapDoc) {
@@ -2319,7 +2322,7 @@ export default function CompilePage() {
     return () => window.removeEventListener("focus", filesChanged);
   }, [fileError]);
   const typedInfo = toMapinfoForm(mapinfo);
-  const setNoFog = useNoFog(mapinfo, folderInfo, docFolder, setMapinfo);
+  const noFog = useNoFog(mapinfo, folderInfo, docFolder, setMapinfo);
   // What the 3D view shows is what Compile paints the sea floor for.
   const look = useMemo(
     () => mapLook(appearance, mapinfo, folderInfo),
@@ -3013,43 +3016,58 @@ export default function CompilePage() {
     },
   });
   const lastLook = lookSettings(mapDoc.doc.tileLook?.settings);
+  // Whose sea floor it is says what to take out where nothing was kept.
+  const unknownLook =
+    !!mapDoc.doc.tileLook && !isGiven(givenLook, mapDoc.doc.tileLook);
+  const importFloor = useImportFloor(docFolder, outDir, unknownLook);
   /** Gives the map what the tiles of a set were made for: its light, sky and water, and
    *  the note of it in the document. One step for undo. */
   const matchTiles = (set: string, settings: LookSettings) =>
-    giveLook({ set, settings }, settings);
-  /** Gives the map the sky, fog and water of a world, and leaves its ground alone. */
-  function pickWorld({ look }: World) {
+    giveLook({ set, settings }, true);
+  /** Gives the map the sky, fog and water of a world, and leaves its ground alone. With no
+   *  world it takes out the look that the map has, and what Match did to its ground. */
+  function pickWorld(world: World | null) {
     const last = mapDoc.doc.tileLook;
+    if (!world) {
+      giveLook(undefined, !last?.ownGround);
+      return;
+    }
     const ownGround = !last || last.ownGround;
-    const given = { set: "", settings: look };
-    giveLook(ownGround ? { ...given, ownGround } : given, look, false);
+    const given = { set: "", settings: world.look };
+    giveLook(ownGround ? { ...given, ownGround } : given, false);
   }
-  function giveLook(
-    tileLook: TileLook,
-    settings: LookSettings,
-    onGround = true,
-  ) {
-    // What the look has put on the page, and what was there before.
-    let put = nextLook(settings, onGround, lastLook, pageInfo);
-    let before = beforeLook(mapinfo, put, pageInfo.file);
-    let ground = { clear: onGround, before: groundDetail };
-    const next = withLook(mapinfo, put);
-    const { doc, adds, addType, removeType } = withDeadlyType({
-      ...mapDoc.doc,
-      tileLook,
-    });
-    const docStep = mapDoc.change(doc);
-    const same =
-      !adds &&
-      JSON.stringify(next) === JSON.stringify(mapinfo) &&
-      (!onGround || groundDetail === undefined);
-    if (same && !docStep) return;
+  function giveLook(tileLook: TileLook | undefined, onGround: boolean) {
     const writes = infoWrites.current;
+    const lastGiven = givenLook;
+    const change = changeLook(
+      tileLook,
+      onGround,
+      mapDoc.doc.tileLook,
+      lastGiven,
+      pageInfo,
+      // Until that is read, nothing is taken out that can be the import's.
+      importFloor !== false,
+    );
+    // What the step has put on the page, and what was there before.
+    let { put } = change;
+    let before = beforeLook(mapinfo, put, pageInfo.file);
+    let ground = change.detail && { ...change.detail, from: groundDetail };
+    let turns = true;
+    const { tileLook: _last, ...others } = mapDoc.doc;
+    const { doc, adds, addType, removeType } = withDeadlyType(
+      tileLook ? { ...others, tileLook } : others,
+    );
+    const docStep = mapDoc.change(doc);
+    if (!change.changes && !adds && !docStep) return;
+    noFog.note();
+    const since = (given: GivenLook | null) =>
+      infoWrites.current === writes ? given : writtenLook(given);
     const place = () => {
       const look = put;
       setMapinfo((m) => withLook(m, look));
-      if (ground.clear) setGroundDetail(undefined);
+      if (ground && turns) setGroundDetail(ground.to);
       addType();
+      setGivenLook(since(change.given));
     };
     place();
     // What the author has changed since the last step stays as it is.
@@ -3059,15 +3077,18 @@ export default function CompilePage() {
         const written = infoWrites.current !== writes;
         setMapinfo(withoutLook(draft, put, before, written));
         put = lookLeft(draft, put);
-        ground = { ...ground, clear: onGround && detail === undefined };
-        if (ground.clear) setGroundDetail(ground.before);
+        if (ground) {
+          turns = sameJson(detail, ground.to);
+          if (turns) setGroundDetail(ground.from);
+        }
         removeType();
+        setGivenLook(since(lastGiven));
         if (docStep) mapDoc.undo();
       },
       redo: () => {
         const { draft, ground: detail } = latestInfo.current;
         before = beforeLook(draft, put, before.file);
-        if (ground.clear) ground = { ...ground, before: detail };
+        if (ground && turns) ground = { ...ground, from: detail };
         place();
         if (docStep) mapDoc.redo();
       },
@@ -4018,14 +4039,19 @@ export default function CompilePage() {
                   >
                     <div className="space-y-4">
                       <WorldSelect
-                        world={shownWorld(lastLook, pageInfo)}
+                        world={
+                          mapDoc.doc.tileLook
+                            ? shownWorld(lastLook, pageInfo)
+                            : null
+                        }
                         onPick={pickWorld}
                         disabled={
                           running ||
                           resizing ||
                           !docFolder ||
                           !mapDoc.ready ||
-                          unread !== null
+                          unread !== null ||
+                          (unknownLook && importFloor === undefined)
                         }
                         problem={
                           !docFolder
@@ -4038,7 +4064,7 @@ export default function CompilePage() {
                         onChange={setMapinfo}
                         disabled={running}
                         file={folderInfo}
-                        onNoFog={setNoFog}
+                        onNoFog={noFog.set}
                         fogUnread={
                           !!outDir && !formFile.read && !formFile.error
                         }

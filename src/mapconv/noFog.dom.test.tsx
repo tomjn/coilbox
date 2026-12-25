@@ -24,13 +24,13 @@ function Page(props: {
   const { start, file = null, folder = "/m" } = props;
   const [value, setValue] = useState({ ...defaultMapinfoDraft, ...start });
   draft = value;
-  const setNoFog = useNoFog(value, file, folder, setValue);
+  const noFog = useNoFog(value, file, folder, setValue);
   return (
     <SkyOptions
       value={value}
       onChange={setValue}
       file={file}
-      onNoFog={setNoFog}
+      onNoFog={noFog.set}
     />
   );
 }
@@ -71,6 +71,41 @@ describe("No fog", () => {
     fireEvent.click(box());
     expect(isOn()).toBe(false);
     expect(fog()).toEqual(["0.1", "1"]);
+  });
+
+  it("puts back the file's fog once the page has been closed", () => {
+    render(
+      <Page
+        start={{ fogStart: "10", fogEnd: "11" }}
+        file={{ fogStart: 0.3, fogEnd: 0.8 } as MapinfoRead}
+      />,
+    );
+    fireEvent.click(box());
+    expect(fog()).toEqual(["0.3", "0.8"]);
+  });
+
+  it("puts back a file's fog that starts as far as the engine draws", () => {
+    render(
+      <Page
+        start={{ fogStart: "10", fogEnd: "11" }}
+        file={{ fogStart: 1, fogEnd: 1 } as MapinfoRead}
+      />,
+    );
+    fireEvent.click(box());
+    expect(fog()).toEqual(["1", "1"]);
+    expect(isOn()).toBe(false);
+  });
+
+  it("does not turn on while a number is typed", () => {
+    render(<Page start={{ fogStart: "0.3", fogEnd: "0.8" }} />);
+    for (const value of ["1", "10"]) {
+      fireEvent.change(screen.getByLabelText("Fog start"), {
+        target: { value },
+      });
+      expect(isOn()).toBe(false);
+      expect(fields()).toHaveLength(2);
+    }
+    expect(fog()).toEqual(["10", "0.8"]);
   });
 
   it("starts on for an import", () => {

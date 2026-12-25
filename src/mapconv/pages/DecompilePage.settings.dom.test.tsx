@@ -182,7 +182,9 @@ describe("Decompile page settings", () => {
   });
 
   it("shows No fog for a map with none, and does not offer a world", async () => {
-    m.readForm.mockResolvedValue({ form: { ...FORM, fogStart: 10 } });
+    m.readForm.mockResolvedValue({
+      form: { ...FORM, fogStart: 10, fogEnd: 11 },
+    });
     decompile();
     await openSection(/^Sky and light/);
     const noFog = screen.getByRole<HTMLInputElement>("checkbox", {

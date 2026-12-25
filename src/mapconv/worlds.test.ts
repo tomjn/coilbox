@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { TaImported } from "./bindings";
+import { changeLook } from "./changeLook";
 import type { PlacedTile } from "./mapDoc";
 import {
   defaultMapinfoDraft,
-  emptyTerrainRow,
   fromMapinfoForm,
   type MapinfoDraft,
   NUMBER_DEFAULTS,
   toMapinfoForm,
 } from "./mapinfoForm";
 import { settingId, toSettingEdits } from "./mapinfoSettings";
-import { aircraftOnly, SKIES, taLook } from "./taProject";
+import { SKIES, taLook } from "./taProject";
 import {
   type LookSettings,
   lookMismatches,
@@ -18,8 +18,6 @@ import {
   lookSettings,
   type MapinfoFile,
   mapLook,
-  nextLook,
-  staleType,
   withLook,
 } from "./tileLook";
 import { shownWorld, WORLDS, worldOf } from "./worlds";
@@ -40,7 +38,18 @@ const pick = (
   draft = defaultMapinfoDraft,
   last: LookSettings | null = null,
   file = NO_FILE,
-) => withLook(draft, nextLook(look(planet), false, last, page(draft, file)));
+) =>
+  withLook(
+    draft,
+    changeLook(
+      { set: "", settings: look(planet), ownGround: true },
+      false,
+      last ? { set: "", settings: last, ownGround: true } : undefined,
+      null,
+      page(draft, file),
+      false,
+    ).put,
+  );
 const other = (draft: MapinfoDraft, id: string) =>
   draft.other.find((edit) => settingId(edit.path) === id)?.raw;
 
@@ -136,19 +145,19 @@ describe("a world that is picked", () => {
       ? [fromMapinfoForm(written(lava).form), written(lava)]
       : [lava, NO_FILE];
     const moon = pick("lunar", draft, look("lava"), file);
-    expect(moon.waterDamage).toBe("0");
-    expect(moon.waterSurfaceAlpha).toBe("0.55");
+    expect(moon.waterDamage).toBe(inFile ? "0" : "");
+    expect(moon.waterSurfaceAlpha).toBe(inFile ? "0.55" : "");
     // The engine draws a plane of its own green for a map that names any colour.
     expect(moon.waterPlaneColor).toBe("");
-    expect(other(moon, "water.planecolor")).toBeNull();
-    expect(mapLook(null, moon, file.form).waterPlaneColor).toBeNull();
+    expect(other(moon, "water.planecolor")).toBe(inFile ? null : undefined);
+    expect(mapLook(null, moon, file.form).waterPlaneColor ?? null).toBeNull();
     const ice = pick("ice", moon, look("lunar"), file);
     expect(mapLook(null, ice, file.form).waterPlaneColor).toEqual(
       toMapinfoForm(pick("ice")).waterPlaneColor,
     );
     // The author's own.
     expect(moon.waterMinColor).toBe("#010203");
-    expect(other(moon, "water.normaltexture")).toBeNull();
+    expect(other(moon, "water.normaltexture")).toBe(inFile ? null : undefined);
     expect(other(moon, "water.surfacecolor")).not.toEqual(
       other(lava, "water.surfacecolor"),
     );
@@ -222,26 +231,5 @@ describe("tiles under a world that was picked", () => {
     expect(problems("lava")).toEqual([]);
     expect(problems("ice")).toMatchObject([{ name: "Lava", other: "Gelidus" }]);
     expect(problems("acid")).toMatchObject([{ name: "Lava", other: "acid" }]);
-  });
-});
-
-describe("staleType", () => {
-  const last = { set: "", settings: {}, uncrossable: 2 };
-  const lava = aircraftOnly("2", "Lava");
-
-  it("is the last look's lava, where the next has none or cloud", () => {
-    expect(staleType(last, null, [lava])).toBe(lava);
-    expect(staleType(last, "Cloud", [lava])).toBe(lava);
-    expect(staleType(last, "Lava", [lava])).toBeUndefined();
-  });
-
-  it("is never a type of the author's", () => {
-    expect(staleType(undefined, null, [lava])).toBeUndefined();
-    for (const row of [
-      { ...lava, tank: "1" },
-      { ...emptyTerrainRow, index: "2" },
-      aircraftOnly("3", "Lava"),
-    ])
-      expect(staleType(last, null, [row])).toBeUndefined();
   });
 });

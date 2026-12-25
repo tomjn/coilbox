@@ -146,7 +146,9 @@ vi.mock("../bindings", () => ({
     m.boxesRemoved.push(outDir);
     return { written: [], removed: [] };
   },
-  mcWriteMapDoc: async () => {},
+  mcWriteMapDoc: async ({ folder, text }: { folder: string; text: string }) => {
+    m.docs[folder] = text;
+  },
   mcGroundTextures: async () => ({
     layers: [0, 1, 2, 3].map((i) => ({ url: `data:layer${i}` })),
     closeUp: null,
@@ -526,6 +528,42 @@ describe("opening a project that was changed and not compiled (#6637)", () => {
     expect(m.draft.maintexture).toBe("/maps/One/t.png");
     expect(m.draft.mapinfo).toEqual(ONE.mapinfo);
     expect(m.draft.ground).toEqual(ONE.ground);
+  });
+});
+
+describe("a project with the look of a world (#6549)", () => {
+  const section = () => {
+    if (!screen.queryByRole("combobox", { name: "World" }))
+      fireEvent.click(screen.getByRole("button", { name: "Sky and light" }));
+  };
+  const pick = async (name: string) => {
+    section();
+    fireEvent.click(screen.getByRole("combobox", { name: "World" }));
+    fireEvent.click(screen.getByRole("option", { name }));
+    await settle();
+  };
+  const info = () => m.draft.mapinfo as typeof ONE.mapinfo;
+
+  it("gets the author's own back with None, once it was closed", async () => {
+    const mapinfo = { ...ONE.mapinfo, waterDamage: "7", skyColor: "#336699" };
+    m.draft = { ...ONE, mapinfo };
+    app("/mapconv/compile");
+    await settle();
+    await pick("Barathrum, lava");
+    expect(info().waterDamage).toBe("100");
+    await open("Two");
+    await open("One");
+    expect(info().waterDamage).toBe("100");
+    await pick("None");
+    expect(info().waterDamage).toBe("7");
+    expect(info().skyColor).toBe("#336699");
+    expect(info().other).toEqual([]);
+    // Nothing of that is another project's.
+    await open("Two");
+    section();
+    expect(screen.getByRole("combobox", { name: "World" }).textContent).toBe(
+      "None",
+    );
   });
 });
 

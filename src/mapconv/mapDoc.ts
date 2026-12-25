@@ -135,6 +135,9 @@ export interface TileLook {
   /** Whether the look left the ground's light and detail as they were, as one that was
    *  picked in Sky and light does. */
   ownGround?: true;
+  /** Whether the look put that type in, and so takes it out again. An import has made the
+   *  very same one. */
+  madeType?: true;
 }
 
 export interface MapDoc {
@@ -487,8 +490,9 @@ function tileBlend(v: unknown, path: string): BlendWidth {
 function tileLook(v: unknown, path: string): TileLook {
   const raw = record(v, path);
   const type = raw.uncrossable;
-  if (raw.ownGround !== undefined && raw.ownGround !== true)
-    fail(`${path}.ownGround`, "true or left out");
+  for (const key of ["ownGround", "madeType"])
+    if (raw[key] !== undefined && raw[key] !== true)
+      fail(`${path}.${key}`, "true or left out");
   const isType =
     typeof type === "number" &&
     Number.isInteger(type) &&
