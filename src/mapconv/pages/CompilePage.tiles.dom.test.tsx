@@ -389,6 +389,8 @@ const saved = () => {
 const savedTiles = () => saved()?.tiles?.map(({ tile, x, z }) => [tile, x, z]);
 const pick = async (name: string) =>
   fireEvent.click(await panel().findByRole("button", { name: RegExp(name) }));
+/** Escape, with a tile in hand. */
+const putDown = () => gesture((editing) => editing.onClear());
 /** The tool's gestures, once the chosen tile has been loaded. */
 const gesture = (run: (editing: TileEditing) => void) =>
   act(async () => run(m.editing as TileEditing));
@@ -511,12 +513,10 @@ describe("the tray", () => {
       panel()
         .queryAllByRole("listitem")
         .map((li) => li.textContent);
-    await waitFor(() =>
-      expect(tiles()).toEqual(["flat-01256 × 256", "hill-01512 × 256"]),
-    );
+    await waitFor(() => expect(tiles()).toEqual(["flat-01", "hill-01"]));
     const search = panel().getByRole("textbox", { name: "Search tiles" });
     fireEvent.change(search, { target: { value: "HILL" } });
-    expect(tiles()).toEqual(["hill-01512 × 256"]);
+    expect(tiles()).toEqual(["hill-01"]);
     fireEvent.change(search, { target: { value: "lake" } });
     expect(panel().getByText("No tiles match.")).toBeTruthy();
     // Hiding the settings loses nothing in them.
@@ -808,7 +808,9 @@ describe("a tile", () => {
     expect(m.copy).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(savedTiles()).toHaveLength(2));
 
-    // The one just placed is selected.
+    // Once the tile is put down, the one it placed last is selected.
+    expect(panel().queryByRole("textbox", { name: "X" })).toBeNull();
+    await putDown();
     const field = panel().getByRole("textbox", { name: "X" });
     fireEvent.change(field, { target: { value: "130" } });
     fireEvent.keyDown(field, { key: "Enter" });
@@ -940,6 +942,137 @@ describe("filling the map with tiles that stand for each other", () => {
     await waitFor(() => expect(savedTiles()).toHaveLength(16));
     expect(used()).toEqual(new Set(["a", "c"]));
     expect(m.copy).not.toHaveBeenCalled();
+  });
+});
+
+describe("what is in hand and what is selected", () => {
+  const X = { name: "X" };
+  const part = (name: string) => panel().queryByRole("group", { name });
+  const inHand = () => part("Turn the next tile");
+  const isSelected = () => part("Turn the selected tiles");
+  const ways = () => saved()?.tiles?.map(({ turn = 0 }) => turn);
+
+  it("has one row of buttons, for the tile in hand until it is put down", async () => {
+    m.project = [own(flat, hill)];
+    await setup();
+    expect([inHand(), isSelected()]).toEqual([null, null]);
+    await pick("flat");
+    await placeAt(128, 128);
+    await waitFor(() => expect(savedTiles()).toHaveLength(1));
+    expect(inHand()).toBeTruthy();
+    expect(isSelected()).toBeNull();
+    expect(m.editing?.selected.size).toBe(0);
+    // It turns the next one, and not the one that lies there.
+    fireEvent.click(panel().getByRole("button", { name: "Turn clockwise" }));
+    await placeAt(640, 128);
+    await waitFor(() => expect(ways()).toEqual([0, 1]));
+
+    fireEvent.click(panel().getByRole("button", { name: "Put down" }));
+    expect(inHand()).toBeNull();
+    expect([...(m.editing?.selected ?? [])]).toEqual(["t2"]);
+    fireEvent.click(panel().getByRole("button", { name: "Turn clockwise" }));
+    await waitFor(() => expect(ways()).toEqual([0, 2]));
+    // The key does the same.
+    await gesture((e) => e.onTurn({ turn: 1, mirror: false }));
+    await waitFor(() => expect(ways()).toEqual([0, 3]));
+
+    // Another tile from the list drops the selection.
+    await pick("hill");
+    expect(isSelected()).toBeNull();
+    expect(panel().getByText("512 × 256")).toBeTruthy();
+    await gesture((e) => e.onSelect(["t1"]));
+    expect(inHand()).toBeNull();
+    expect(panel().getByRole("textbox", X)).toBeTruthy();
+    fireEvent.click(panel().getByRole("button", { name: "Clear selection" }));
+    expect(isSelected()).toBeNull();
+  });
+
+  it("keeps a tile in hand after Fill the map, which selects nothing", async () => {
+    m.project = [own(flat)];
+    await setup();
+    await pick("flat");
+    await waitFor(() => expect(button("Fill the map").disabled).toBe(false));
+    fireEvent.click(button("Fill the map"));
+    await waitFor(() => expect(savedTiles()).toHaveLength(16));
+    expect(m.editing?.placing).toBe(true);
+    await putDown();
+    expect(isSelected()).toBeNull();
+  });
+
+  it("turns, moves and deletes several with their copies, each one step", async () => {
+    m.project = [own(flat)];
+    m.doc = {
+      symmetry: "eastWest",
+      tiles: [
+        placed("t1", "flat", 0),
+        placed("t2", "flat", 256),
+        { ...placed("t3", "flat", 768), mirror: true },
+        { ...placed("t4", "flat", 512), mirror: true },
+      ],
+    };
+    await setup();
+    await gesture((e) => e.onSelect(["t1", "t2"]));
+    expect(panel().getByText("2 tiles selected")).toBeTruthy();
+    const xs = () => saved()?.tiles?.map(({ x }) => x);
+    await gesture((e) => e.onMove({ x: -128, z: 0 }, e.selected));
+    await waitFor(() => expect(xs()).toEqual([-128, 128, 896, 640]));
+    fireEvent.click(panel().getByRole("button", { name: "Turn clockwise" }));
+    await waitFor(() => expect(ways()).toEqual([1, 1, 3, 3]));
+    fireEvent.click(panel().getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(savedTiles()).toEqual([]));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(ways()).toEqual([1, 1, 3, 3]));
+    fireEvent.click(button("Undo"));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(xs()).toEqual([0, 256, 768, 512]));
+    expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("gives the panel the focus when the button that has it goes", async () => {
+    m.project = [own(flat)];
+    m.doc = {
+      tiles: [
+        placed("t1", "flat", 0),
+        placed("t2", "flat", 256),
+        placed("t3", "flat", 512),
+      ],
+    };
+    await setup();
+    const press = async (name: string) => {
+      const found = panel().getByRole("button", { name });
+      found.focus();
+      fireEvent.click(found);
+      await waitFor(() => expect(found.isConnected).toBe(false));
+      expect(document.activeElement?.id).toBe("compile-tool");
+    };
+    await pick("flat");
+    await press("Put down");
+    await gesture((e) => e.onSelect(["t1"]));
+    await press("Clear selection");
+    await gesture((e) => e.onSelect(["t1"]));
+    await press("Delete");
+  });
+
+  it("says to a screen reader what a button does, or why it is off", async () => {
+    m.project = [own(flat)];
+    m.doc = { tiles: [placed("t1", "gone", 0)] };
+    await setup();
+    await gesture((e) => e.onSelect(["t1"]));
+    const says = (name: string) =>
+      panel().getByRole("button", { name }).getAttribute("aria-description");
+    expect(says("Cut a tile")).toMatch(/^Drag a square on the map/);
+    expect(says("Turn clockwise")).toMatch(/so its size is not known/);
+    expect(says("Bring to front")).toBeNull();
+  });
+
+  it("shows the licence of a set in its menu", async () => {
+    const theirs = info("grass", 256, { licence: "CC0-1.0" });
+    m.installed = [
+      { id: "demo", set: { id: "demo", name: "Demo", tiles: [theirs] } },
+    ];
+    await setup();
+    fireEvent.click(await panel().findByRole("button", { name: /options/ }));
+    expect(screen.getByText("Licence: CC0-1.0")).toBeTruthy();
   });
 });
 
@@ -1166,6 +1299,7 @@ describe("a map with a symmetry", () => {
         ["hill", 768, 0],
       ]),
     );
+    await putDown();
     expect([...(m.editing?.selected ?? [])]).toEqual(["t1"]);
 
     await gesture((e) => e.onDrag({ x: 130, z: 0 }, e.selected));
@@ -1449,9 +1583,11 @@ describe("blending the joins", () => {
     m.project = [own(flat)];
     m.doc = { tiles: [placed("t1", "flat", 0)] };
     await setup();
-    const toggle = await panel().findByRole("switch", { name: "Blend joins" });
-    const width = () =>
-      panel().queryByRole("combobox", { name: "Blend width" });
+    fireEvent.click(
+      await panel().findByRole("button", { name: "Blend joins" }),
+    );
+    const toggle = await screen.findByRole("switch", { name: "Blend joins" });
+    const width = () => screen.queryByRole("combobox", { name: "Blend width" });
     expect(width()?.textContent).toBe("32 elmos");
     fireEvent.click(width() as HTMLElement);
     fireEvent.click(await screen.findByRole("option", { name: "48 elmos" }));
@@ -1482,9 +1618,7 @@ describe("blending the joins", () => {
 
 describe("matching the map to its tiles", () => {
   const match = () =>
-    fireEvent.click(
-      panel().getByRole("button", { name: "Match map to these tiles" }),
-    );
+    fireEvent.click(panel().getByRole("button", { name: "Match map" }));
   /** Shows the tray of a set the project does not have. */
   const setupWith = async (sets: ProjectSet[], tiles: object[] = []) => {
     m.installed = sets as InstalledSet[];
@@ -1498,7 +1632,7 @@ describe("matching the map to its tiles", () => {
     waitFor(() =>
       expect(
         panel().getByRole<HTMLButtonElement>("button", {
-          name: "Match map to these tiles",
+          name: "Match map",
         }).disabled,
       ).toBe(false),
     );
@@ -1603,7 +1737,7 @@ describe("matching the map to its tiles", () => {
     m.installed = [world("lava", "Lava", LAVA, pool) as InstalledSet];
     await setup();
     const found = await panel().findByRole<HTMLButtonElement>("button", {
-      name: "Match map to these tiles",
+      name: "Match map",
     });
     expect(found.disabled).toBe(true);
     await act(async () => read({ settings: [] }));
@@ -1618,7 +1752,7 @@ describe("matching the map to its tiles", () => {
     m.installed = [world("lava", "Lava", LAVA, pool) as InstalledSet];
     await setup();
     const found = await panel().findByRole<HTMLButtonElement>("button", {
-      name: "Match map to these tiles",
+      name: "Match map",
     });
     expect(found.disabled).toBe(true);
     fireEvent.focus(found.closest("span") ?? found);
@@ -1636,9 +1770,7 @@ describe("matching the map to its tiles", () => {
     m.installed = [DEMO];
     await setup();
     await pick("flat");
-    expect(
-      panel().queryByRole("button", { name: "Match map to these tiles" }),
-    ).toBeNull();
+    expect(panel().queryByRole("button", { name: "Match map" })).toBeNull();
   });
 
   it("takes the problem away, which a change to the water brings back", async () => {
