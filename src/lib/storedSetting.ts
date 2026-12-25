@@ -100,6 +100,28 @@ export function readStoredSetting<T>(key: string, fallback: T): T {
   }
 }
 
+/** What {@link readSettingStrictly} found. */
+export type StrictSetting =
+  | { state: "missing" }
+  | { state: "damaged" }
+  | { state: "read"; value: unknown };
+
+/**
+ * The value stored under `key`, with nothing stored told apart from a value that cannot be
+ * read. For a caller that deletes what no setting names, to which a damaged setting must not
+ * look like an empty one. With no storage installed nothing can be read.
+ */
+export function readSettingStrictly(key: string): StrictSetting {
+  if (!installed) return { state: "damaged" };
+  const raw = installed.get(key);
+  if (raw === null) return { state: "missing" };
+  try {
+    return { state: "read", value: JSON.parse(raw) };
+  } catch {
+    return { state: "damaged" };
+  }
+}
+
 /**
  * Fold `change` over the stored value of `key` and persist the result through
  * `write`, the setter a `useSetting` call handed back. Use this for any setting

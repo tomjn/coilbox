@@ -106,7 +106,8 @@ function alongGround(
 }
 
 /** Lines over everything else in the scene. */
-function lineOver(
+/** Lines over the ground, two corners for each. */
+export function lineOver(
   handle: MapScene3D,
   positions: number[],
   color: number,
