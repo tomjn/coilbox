@@ -25,7 +25,7 @@ fn map(folder: &Path, noclamp: bool) -> Map {
     .unwrap()
 }
 
-fn change(add: [u32; 4], height: f64, ease: f64) -> Change {
+fn change(add: [i32; 4], height: f64, ease: f64) -> Change {
     let new = NewGround {
         height,
         colour: GREEN,
@@ -59,8 +59,9 @@ fn words_of(grown: &Grown) -> Words {
 }
 
 /// The old part of a grown heightmap.
-fn old_part(grown: &Grown, add: [u32; 4]) -> Vec<u16> {
-    let (x, z) = (add[0] * 64, add[2] * 64);
+fn old_part(grown: &Grown, add: [i32; 4]) -> Vec<u16> {
+    let [west, _, north, _] = add.map(i32::unsigned_abs);
+    let (x, z) = (west * 64, north * 64);
     image::imageops::crop_imm(&words_of(grown), x, z, SAMPLES, SAMPLES)
         .to_image()
         .into_raw()
@@ -95,6 +96,7 @@ fn old_heights_and_ground_keep_their_place_at_each_side() {
                 assert_eq!((grown.min_height, grown.max_height), (0.0, 100.0));
             }
             let grown = run(&map, &change(add, 40.0, 0.0));
+            let add = add.map(i32::unsigned_abs);
             let size = (
                 SIDE + (add[0] + add[1]) * 512,
                 SIDE + (add[2] + add[3]) * 512,
@@ -116,6 +118,119 @@ fn old_heights_and_ground_keep_their_place_at_each_side() {
     // The author's files are as they were, and no name was used twice.
     let after = image::open(folder.join("texture.png")).unwrap().into_rgb8();
     assert!(after == before);
+}
+
+#[test]
+fn what_is_left_of_a_map_that_is_cut_keeps_its_heights_and_ground() {
+    let folder = tiles::project();
+    let map = map(&folder, false);
+    let old = map.words((SIDE, SIDE)).unwrap();
+    let before = image::open(folder.join("texture.png")).unwrap().into_rgb8();
+    for add in [[-1, 1, 0, 0], [0, 0, 1, -1], [-1, 1, -1, 1]] {
+        let grown = run(&map, &change(add, 40.0, 128.0));
+        assert_eq!((grown.width, grown.height), (SIDE, SIDE));
+        // The range stays when the highest hill is cut off.
+        assert_eq!((grown.min_height, grown.max_height), (0.0, 100.0));
+        let words = words_of(&grown);
+        let ground = image::open(&grown.files[&Kind::Texture])
+            .unwrap()
+            .into_rgb8();
+        // The place that was at one of the map now, or `None` for new ground.
+        let was = |x: u32, z: u32, unit: i64, last: i64| {
+            let from = |at: u32, first: i32| {
+                let was = i64::from(at) - i64::from(first) * unit;
+                (0..=last).contains(&was).then_some(was as u32)
+            };
+            from(x, add[0]).zip(from(z, add[2]))
+        };
+        let mut same = 0;
+        for (x, z, word) in words.enumerate_pixels() {
+            if let Some((x, z)) = was(x, z, 64, i64::from(SAMPLES) - 1) {
+                let was = old[(z * SAMPLES + x) as usize];
+                assert_eq!(word.0[0], was, "{add:?} {x} {z}");
+                same += 1;
+            }
+        }
+        assert!(same >= 65 * 65, "{same}");
+        for (x, z, pixel) in ground.enumerate_pixels() {
+            let was = was(x, z, 512, i64::from(SIDE) - 1);
+            let expected = was.map_or(GREEN, |(x, z)| before.get_pixel(x, z).0);
+            assert_eq!(pixel.0, expected, "{add:?} {x} {z}");
+        }
+    }
+}
+
+#[test]
+fn a_map_that_grows_and_is_cut_by_as_much_is_as_it_was() {
+    let folder = tiles::project();
+    let map = map(&folder, false);
+    let old = map.words((SIDE, SIDE)).unwrap();
+    image::GrayImage::from_fn(64, 64, |x, y| Luma([(x * 3 + y) as u8]))
+        .save(folder.join("metal.png"))
+        .unwrap();
+    // The engine stretches this one, so it can be any size.
+    RgbImage::from_fn(100, 50, |x, y| Rgb([x as u8, y as u8, 0]))
+        .save(folder.join("specular.png"))
+        .unwrap();
+    fs::write(folder.join("trees.txt"), "tree 10 0 20.5 90\nsign\n").unwrap();
+    let mut larger = change([2, 0, 1, 1], 40.0, 256.0);
+    larger.others = [
+        (Kind::Metalmap, folder.join("metal.png")),
+        (Kind::Specular, folder.join("specular.png")),
+        (Kind::Features, folder.join("trees.txt")),
+    ]
+    .into();
+    let grown = run(&map, &larger);
+    let mut now = map.clone();
+    now.texture = grown.files[&Kind::Texture].clone();
+    now.heightmap = grown.files[&Kind::Heightmap].clone();
+    now.noclamp = true;
+    let mut smaller = change([-2, 0, -1, -1], 0.0, 0.0);
+    smaller.others = grown.files.clone();
+    smaller.others.remove(&Kind::Texture);
+    smaller.others.remove(&Kind::Heightmap);
+    let cut = run(&now, &smaller);
+    assert_eq!((cut.width, cut.height), (SIDE, SIDE));
+    assert_eq!(words_of(&cut).into_raw(), old);
+    let same = |kind: Kind, name: &str| {
+        let was = image::open(folder.join(name)).unwrap();
+        image::open(&cut.files[&kind]).unwrap() == was
+    };
+    assert!(same(Kind::Texture, "texture.png"));
+    assert!(same(Kind::Metalmap, "metal.png"));
+    assert!(same(Kind::Specular, "specular.png"));
+    let trees = fs::read_to_string(&cut.files[&Kind::Features]).unwrap();
+    assert_eq!(trees, "tree 10 0 20.5 90\nsign\n");
+}
+
+#[test]
+fn new_ground_beside_a_cut_starts_from_the_edge_that_is_left() {
+    let folder = tiles::project();
+    let mut map = map(&folder, true);
+    // Tiles along the east, higher in the half that stays.
+    let placed: Vec<_> = (0..8)
+        .map(|n| ("flat", 896, n * 128, if n < 4 { 10.0 } else { 60.0 }))
+        .collect();
+    map.tiles = Some(tiles::placed(&folder, &placed));
+    let grown = run(&map, &change([0, 2, -1, 1], 0.0, 1024.0));
+    let first = words_of(&grown).get_pixel(SAMPLES, 32).0[0];
+    // `flat` stands at 20 over its base. One sample on, it has hardly begun to go down.
+    assert!((height_of(first, (0.0, 100.0)) - 80.0).abs() < 0.1);
+}
+
+#[test]
+fn features_that_are_cut_off_are_not_in_the_file() {
+    let text = "edge 1024 0 0 90\ngone 1023 5 3 0\nkept 1500 5 3 0\nlow 1500 5 700 0\nout -5 0 3 0\nsign\n";
+    let sides = Sides {
+        west: -2,
+        south: -1,
+        ..Default::default()
+    };
+    // One that was off the map before is no loss.
+    assert_eq!(
+        moved_features(text, &sides, (2048, 1024), (1024, 512)),
+        "edge 0 0 0 90\nkept 476 5 3 0\nout -1029 0 3 0\nsign\n"
+    );
 }
 
 #[test]
@@ -239,8 +354,6 @@ fn the_colour_of_new_ground_is_suggested_from_a_patch_at_that_side() {
 fn new_ground_starts_from_the_ground_under_a_patch() {
     let folder = tiles::project();
     let bare = map(&folder, true);
-    let change = change([0, 2, 0, 0], 40.0, 256.0);
-    let own = run(&bare, &change);
 
     // It ends 64 elmos over the east edge, halfway through its fade.
     RgbImage::new(4, 4).save(folder.join("level.png")).unwrap();
@@ -251,12 +364,16 @@ fn new_ground_starts_from_the_ground_under_a_patch() {
     }]});
     let mut patched = bare.clone();
     patched.patches = Some(serde_json::from_value(patches).unwrap());
-    let grown = run(&patched, &change);
-    // With the patch taken off, it is all the author's own.
-    assert_eq!(words_of(&grown), words_of(&own));
     let range = |grown: &Grown| (grown.min_height, grown.max_height);
-    assert_eq!(range(&grown), range(&own));
+    // With the patch taken off, it is all the author's own, beside a cut too.
+    for add in [[-1, 1, 0, 0], [0, 2, 0, 0]] {
+        let change = change(add, 40.0, 256.0);
+        let (grown, own) = (run(&patched, &change), run(&bare, &change));
+        assert_eq!(words_of(&grown), words_of(&own));
+        assert_eq!(range(&grown), range(&own));
+    }
 
+    let grown = run(&patched, &change([0, 2, 0, 0], 40.0, 256.0));
     patched.heightmap = grown.files[&Kind::Heightmap].clone();
     (patched.min_height, patched.max_height) = range(&grown);
     let size = (grown.width, grown.height);
@@ -527,9 +644,25 @@ fn a_size_that_cannot_be_compiled_is_refused() {
     let old = (SIDE, SIDE);
     assert_eq!(new_size(old, &add(2, 4)).unwrap(), (2048, 3072));
     assert!(new_size(old, &add(0, 0)).unwrap_err().contains("No ground"));
+    // What is added at one side makes up for no cut that takes the whole map.
+    assert!(new_size(old, &add(-2, 0)).unwrap_err().contains("left"));
+    let past = Sides {
+        west: -3,
+        east: 5,
+        ..Default::default()
+    };
+    assert!(new_size(old, &past).unwrap_err().contains("left"));
+    let along = Sides {
+        west: -1,
+        east: 1,
+        ..Default::default()
+    };
+    assert_eq!(new_size(old, &along).unwrap(), old);
+    assert_eq!(new_size((4096, 1024), &add(-4, 0)).unwrap(), (2048, 1024));
+    assert!(new_size(old, &add(-1, 0)).unwrap_err().contains("even"));
     assert!(new_size(old, &add(1, 0)).unwrap_err().contains("even"));
     assert!(new_size(old, &add(62, 62)).unwrap_err().contains("large"));
-    assert!(new_size(old, &add(u32::MAX, 0)).is_err());
+    assert!(new_size(old, &add(i32::MAX, 0)).is_err());
 }
 
 #[test]

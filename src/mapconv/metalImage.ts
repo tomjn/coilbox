@@ -47,6 +47,9 @@ export interface UnfitSpot {
   /** The spot's index in the list. */
   index: number;
   why: UnfitReason;
+  /** For `low`, the Max metal that the spot can be written with. Absent where no amount is
+   *  enough, because the radius covers no sample. */
+  needs?: number;
 }
 
 export interface MetalImage {
@@ -205,6 +208,22 @@ function disc(
   return share(total, count).map((byte, i) => [cells[i].at, byte]);
 }
 
+/** The least Max metal that a spot on its own can be written with, rounded up to two
+ *  digits. */
+function leastMaxMetal(
+  spot: MetalSpot,
+  width: number,
+  height: number,
+  rules: MetalImageRules,
+): number | undefined {
+  const reach = rules.extractorRadius;
+  const cells = cellsFor(spot, [], width, height, rules, reach).length;
+  if (cells === 0) return undefined;
+  const least = spot.metal / (EXTRACTS_METAL * cells * FULL);
+  const digit = 10 ** (1 - Math.floor(Math.log10(least)));
+  return Number((Math.ceil(least * digit) / digit).toPrecision(2));
+}
+
 /** Draw `spots` into a metal map for a map of this size. */
 export function drawMetalImage(
   spots: MetalSpot[],
@@ -250,7 +269,12 @@ export function drawMetalImage(
     const alone =
       Number.isFinite(total) &&
       disc(spot, [], width, height, rules, total) !== null;
-    unfit.push({ index, why: alone ? "crowded" : "low" });
+    if (alone) {
+      unfit.push({ index, why: "crowded" });
+      return;
+    }
+    const needs = leastMaxMetal(spot, width, height, rules);
+    unfit.push({ index, why: "low", ...(needs !== undefined && { needs }) });
   });
   return { grid: { bytes, width, height }, unfit };
 }

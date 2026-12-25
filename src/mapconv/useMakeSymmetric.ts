@@ -32,6 +32,8 @@ export interface SymmetrySources {
   revision: string;
   /** The other images the form names. */
   others: string[];
+  /** The features file, empty for none. */
+  features: string;
 }
 
 export interface Mirrored {
@@ -66,7 +68,7 @@ export function useMakeSymmetric({
   const sides = sidesOf(symmetry);
   const keep = sides.includes(chosen) ? chosen : (sides[0] ?? "west");
   const width = Math.max(0, Number(blend) || 0);
-  const { texture, heightmap, revision, others } = sources;
+  const { texture, heightmap, revision, others, features } = sources;
   const key = JSON.stringify([
     symmetry,
     keep,
@@ -75,6 +77,7 @@ export function useMakeSymmetric({
     heightmap,
     revision,
     others,
+    features,
     worldWidth,
     worldHeight,
   ]);
@@ -143,6 +146,7 @@ export function useMakeSymmetric({
     const list = [
       ...paths.map((path) => ({ path, heights: false })),
       { path: heightmap, heights: true },
+      ...(features ? [{ path: features, heights: false, features: true }] : []),
     ];
     try {
       const onProgress = new Channel<MirrorProgress>();

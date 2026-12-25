@@ -7,9 +7,13 @@ export interface Step {
   redo: () => void;
 }
 
+interface KeptStep extends Step {
+  field?: string;
+}
+
 interface Stack {
-  past: Step[];
-  future: Step[];
+  past: KeptStep[];
+  future: KeptStep[];
 }
 
 const EMPTY: Stack = { past: [], future: [] };
@@ -34,12 +38,19 @@ export function useStepHistory() {
     setVersion((v) => v + 1);
   }, []);
 
+  /** Steps in a row with the same `field` are one, so that a number typed is not a step
+   *  for each of its digits. */
   const push = useCallback(
-    (step: Step) =>
-      set({
-        past: [...stack.current.past, step].slice(-HISTORY_LIMIT),
-        future: [],
-      }),
+    (step: Step, field?: string) => {
+      const { past, future } = stack.current;
+      const last = past[past.length - 1];
+      const goesOn =
+        field !== undefined && last?.field === field && future.length === 0;
+      const next = goesOn
+        ? [...past.slice(0, -1), { ...step, field, undo: last.undo }]
+        : [...past, { ...step, field }];
+      set({ past: next.slice(-HISTORY_LIMIT), future: [] });
+    },
     [set],
   );
 

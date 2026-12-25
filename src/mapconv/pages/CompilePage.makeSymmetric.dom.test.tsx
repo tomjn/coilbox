@@ -21,6 +21,7 @@ const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
   view: {} as { texturePath?: string; textureSrc?: string },
   writes: [] as { text: string }[],
+  drafts: [] as Record<string, unknown>[],
   images: vi.fn(),
   preview: vi.fn(),
 }));
@@ -87,7 +88,10 @@ vi.mock("../useCompileFeatures", () => {
   return { useCompileFeatures: () => none };
 });
 vi.mock("../drafts", () => ({
-  useCompileDraft: () => [m.draft, () => {}],
+  useCompileDraft: () => [
+    m.draft,
+    (next: Record<string, unknown>) => m.drafts.push(next),
+  ],
 }));
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
@@ -97,7 +101,7 @@ vi.mock("../metalGrid", () => ({
 }));
 vi.mock("../heightSource", () => {
   const source = { path: "/m/heightmap.png", revision: "", error: null };
-  return { useHeightSource: () => source };
+  return { useHeightSource: () => source, isRawHeightmap: () => false };
 });
 vi.mock("../sourceHeights", () => ({
   useSourceHeights: () => ({ heights: null, error: null }),
@@ -140,7 +144,7 @@ vi.mock("./components/useStartPositionDrag", () => ({
   useStartPositionDrag: () => {},
 }));
 
-async function preview() {
+async function preview(advanced = {}, form = {}) {
   m.draft = {
     maintexture: "/m/texture.png",
     outDir: "/m",
@@ -149,8 +153,10 @@ async function preview() {
       ...defaultAdvanced,
       heightmap: "/m/heightmap.png",
       metalmap: "/m/metalmap.png",
+      ...advanced,
     },
     mapinfo: { startRows: [] },
+    ...form,
   };
   m.preview.mockResolvedValue({
     picture: "mirror.png",
@@ -171,11 +177,16 @@ async function preview() {
   await screen.findByRole("button", { name: "Keep" });
 }
 
+const draft = () =>
+  m.drafts.at(-1) as
+    | { advanced: typeof defaultAdvanced; noclampFor: string | null }
+    | undefined;
 const saved = () => JSON.parse(m.writes[m.writes.length - 1].text);
 
 afterEach(() => {
   cleanup();
   m.writes = [];
+  m.drafts = [];
   m.view = {};
   m.images.mockReset();
   m.preview.mockReset();
@@ -233,5 +244,53 @@ describe("Make symmetric", () => {
     fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     await waitFor(() => expect(saved().metalSpots).toHaveLength(1));
     expect(m.view.texturePath).toBe("/m/texture.png");
+  });
+
+  it("leaves No clamp on for a decompiled map when a height is typed later", async () => {
+    m.images.mockResolvedValue({
+      files: ["/m/texture-sym.png", "/m/metalmap-sym.png", "/m/height-sym.png"],
+    });
+    await preview(
+      { noclamp: true, maxh: "100" },
+      { noclampFor: "/m/heightmap.png" },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+    await waitFor(() => expect(m.view.texturePath).toBe("/m/texture-sym.png"));
+    fireEvent.click(screen.getByRole("button", { name: "Terrain" }));
+    fireEvent.change(screen.getByRole("spinbutton", { name: /Max height/ }), {
+      target: { value: "120" },
+    });
+    await waitFor(() =>
+      expect(draft()?.advanced).toMatchObject({
+        heightmap: "/m/height-sym.png",
+        maxh: "120",
+        noclamp: true,
+      }),
+    );
+    expect(draft()?.noclampFor).toBe("/m/height-sym.png");
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(draft()?.noclampFor).toBe("/m/heightmap.png"));
+    expect(draft()?.advanced.noclamp).toBe(true);
+  });
+
+  it("mirrors a features file as a list of places", async () => {
+    m.images.mockResolvedValue({
+      files: [
+        "/m/texture-sym.png",
+        "/m/metalmap-sym.png",
+        "/m/height-sym.png",
+        "/m/features-sym.txt",
+      ],
+    });
+    await preview({ features: "/m/features.txt" });
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+    await waitFor(() => expect(m.view.texturePath).toBe("/m/texture-sym.png"));
+    expect(m.images.mock.lastCall?.[0].sources.slice(2)).toEqual([
+      { path: "/m/heightmap.png", heights: true },
+      { path: "/m/features.txt", heights: false, features: true },
+    ]);
+    await waitFor(() =>
+      expect(draft()?.advanced.features).toBe("/m/features-sym.txt"),
+    );
   });
 });
