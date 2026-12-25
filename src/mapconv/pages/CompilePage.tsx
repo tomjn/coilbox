@@ -3087,7 +3087,7 @@ export default function CompilePage() {
                     clamp={clampColumn}
                   />
                 </div>
-                <div className="min-h-0 flex-1 space-y-5 overflow-auto px-2 py-5">
+                <div className="min-h-0 flex-1 space-y-5 overflow-auto px-2 pt-2 pb-5">
                   {mapDoc.error && (
                     <Alert variant="warning" className="p-2.5">
                       <AlertCircle size={14} />
