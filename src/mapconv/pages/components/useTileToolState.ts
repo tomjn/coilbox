@@ -31,6 +31,7 @@ import {
   turnedTiles,
   turnTiles,
 } from "../../tileEdits";
+import { groupOf } from "../../tileFill";
 import {
   bestSpot,
   type FitTile,
@@ -215,6 +216,16 @@ export function useTileToolState({
       : undefined;
   const size = chosen && sides(chosen.tile, way);
 
+  // The tiles that Fill covers the map with.
+  const filling = useMemo<ChosenTile[]>(() => {
+    if (!chosen) return [];
+    const { own, set, tile } = chosen;
+    const all = own
+      ? library.all.flatMap((one) => (one.set === set ? [one.tile] : []))
+      : sets?.find(({ id }) => id === set)?.set?.tiles;
+    return groupOf(tile, all ?? []).map((tile) => ({ own, set, tile }));
+  }, [chosen, library, sets]);
+
   const { cut, outline: cutLine } = useTileCut({
     handle,
     active,
@@ -369,38 +380,53 @@ export function useTileToolState({
   // biome-ignore lint/correctness/useExhaustiveDependencies: another folder, or sets read again, is the trigger
   useEffect(() => copies.current.clear(), [folder, installed.sets]);
 
-  /** Runs `then` with the project's own copy of a chosen tile, made if it is missing.
-   *  `wait` is drawn until then. */
-  function withCopy(
-    { own, set, tile }: ChosenTile,
-    then: (own: { set: string; tile: TileInfo }) => void,
+  /** Runs `then` with the project's own copies of some tiles of one set, once the missing
+   *  ones are made. It does not run when one of them cannot be. `wait` is drawn until then. */
+  function withCopies(
+    wanted: readonly ChosenTile[],
+    then: (set: string, tiles: TileInfo[]) => void,
     wait: LooseTile[] = [],
   ) {
     setError(null);
-    if (own) return then({ set, tile });
-    const key = tileKey(set, tile.id);
-    const known = () => {
-      const copy = copies.current.get(key);
+    const known = ({ own, set, tile }: ChosenTile) => {
+      if (own) return { set, tile };
+      const copy = copies.current.get(tileKey(set, tile.id));
       const found = copy && library.find(copy.set, copy.tile);
       return found && { set: copy.set, tile: found.tile };
     };
-    const there = busy ? undefined : known();
-    if (there) return then(there);
+    const use = (all: { set: string; tile: TileInfo }[]) =>
+      then(
+        all[0].set,
+        all.map(({ tile }) => tile),
+      );
+    // Nothing overtakes a tile that is still being copied, but for the project's own.
+    const there = wanted.flatMap((one) =>
+      busy && !one.own ? [] : (known(one) ?? []),
+    );
+    if (there.length === wanted.length) return use(there);
     waiting.current = [...waiting.current, ...wait];
     setBusy(true);
     const run = async () => {
       try {
-        let copy = known();
-        if (!copy) {
-          const made = await mcCopyTile({ set, tile: tile.id, folder });
-          // The author has opened another project.
-          if (latest.current.folder !== folder) return;
-          latest.current.library.add(made);
-          copies.current.set(key, { set: made.set, tile: made.tile.id });
-          shareView({ set, tile }, { folder, ...made }, step);
-          copy = made;
+        const all: { set: string; tile: TileInfo }[] = [];
+        for (const one of wanted) {
+          let copy = known(one);
+          if (!copy) {
+            const { set, tile } = one;
+            const made = await mcCopyTile({ set, tile: tile.id, folder });
+            // The author has opened another project.
+            if (latest.current.folder !== folder) return;
+            latest.current.library.add(made);
+            copies.current.set(tileKey(set, tile.id), {
+              set: made.set,
+              tile: made.tile.id,
+            });
+            shareView({ set, tile }, { folder, ...made }, step);
+            copy = made;
+          }
+          all.push(copy);
         }
-        then(copy);
+        use(all);
       } catch (e) {
         setError(errorText(e));
       } finally {
@@ -483,11 +509,11 @@ export function useTileToolState({
     const at = goesTo(point);
     if (!at) return;
     setMark(null);
-    withCopy(
-      chosen,
-      (own) => {
+    withCopies(
+      [chosen],
+      (set, [tile]) => {
         edit((doc, world) => {
-          const placed = placeTile(doc, { ...own, at, way }, world);
+          const placed = placeTile(doc, { set, tile, at, way }, world);
           select([placed.id]);
           return placed.doc;
         });
@@ -620,10 +646,11 @@ export function useTileToolState({
       edit((doc, world) => restackTiles(doc, selectedIds, to, world)),
     remove,
     canFill: view ? hasLevelEdges(view.relief) : null,
+    fillsWith: filling.length,
     fill: () => {
       if (chosen && !whyNot && !locked)
-        withCopy(chosen, (own) =>
-          edit((doc, world) => fillMap(doc, { ...own, way }, world)),
+        withCopies(filling, (set, tiles) =>
+          edit((doc, world) => fillMap(doc, { set, tiles, way }, world)),
         );
     },
     busy,

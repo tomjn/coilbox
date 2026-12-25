@@ -25,6 +25,7 @@ import {
   type PlacedTile,
 } from "./mapDoc";
 import { copyFolds, type Symmetry } from "./symmetry";
+import { fillTiles } from "./tileFill";
 import { squareOwners, TILE_GRID, type TileArea, touching } from "./tileGround";
 import {
   between,
@@ -841,31 +842,38 @@ export function restackTiles(
 }
 
 /**
- * Covers the map with a tile, under the tiles the author placed. What the last Fill put
- * down and nobody has moved since goes, or the new ground would lie hidden under it.
+ * Covers the map with tiles of one size, under the tiles the author placed. What the last
+ * Fill put down and nobody has moved since goes, or the new ground would lie hidden under
+ * it. `tiles` stand for each other, as `groupOf` finds them.
  */
 export function fillMap(
   doc: MapDoc,
-  { set, tile, way = UNTURNED }: { set: string; tile: TileInfo; way?: TileWay },
+  {
+    set,
+    tiles,
+    way = UNTURNED,
+  }: { set: string; tiles: readonly TileInfo[]; way?: TileWay },
   world: TileWorld,
 ): MapDoc {
+  if (tiles.length === 0) return doc;
   const id = newIds(doc);
-  const ground: PlacedTile[] = [];
-  const { sizeX, sizeZ } = sides(tile, way);
-  for (let z = 0; z < world.height; z += sizeZ)
-    for (let x = 0; x < world.width; x += sizeX)
-      ground.push({
-        id: id(),
-        set,
-        tile: tile.id,
-        x,
-        z,
-        height: tile.baseHeight,
-        sizeX: tile.sizeX,
-        sizeZ: tile.sizeZ,
-        ...wayFields(way),
-        fill: true,
-      });
+  const { sizeX, sizeZ } = sides(tiles[0], way);
+  const columns = Math.ceil(world.width / sizeX);
+  const rows = Math.ceil(world.height / sizeZ);
+  const ground = fillTiles(tiles, way, columns, rows).map(
+    ({ tile, way }, n): PlacedTile => ({
+      id: id(),
+      set,
+      tile: tile.id,
+      x: (n % columns) * sizeX,
+      z: Math.floor(n / columns) * sizeZ,
+      height: tile.baseHeight,
+      sizeX: tile.sizeX,
+      sizeZ: tile.sizeZ,
+      ...wayFields(way),
+      fill: true,
+    }),
+  );
   const placed = tilesOf(doc).filter((one) => !one.fill);
   return withTiles(doc, [...ground, ...placed], world);
 }
