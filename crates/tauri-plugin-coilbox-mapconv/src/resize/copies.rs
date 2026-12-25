@@ -243,7 +243,8 @@ impl Extension {
             match (self.way, self.is_upright()) {
                 (Way::Repeated, _) => (far.0 - start.0 + x, far.1 - start.1 + z, angle),
                 (Way::Turned, _) => (back.0, back.1, (angle + 180.0).rem_euclid(360.0)),
-                (Way::Mirrored, false) => (back.0, at.1, (-angle).rem_euclid(360.0)),
+                // From 360, or a feature at 0 would have the angle -0.
+                (Way::Mirrored, false) => (back.0, at.1, (360.0 - angle).rem_euclid(360.0)),
                 (Way::Mirrored, true) => (at.0, back.1, (180.0 - angle).rem_euclid(360.0)),
             }
         };
