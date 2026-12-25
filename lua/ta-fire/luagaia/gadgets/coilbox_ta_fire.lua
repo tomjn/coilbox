@@ -75,7 +75,7 @@ local EVERY = 3
 local DRIFT = 200 / 4096
 -- The most puffs at once. Beyond that the oldest go first.
 local ROOM = 16384
--- For how long a puff can last: 5 ticks for each of its pictures.
+-- For how many ticks a puff can last.
 local lasts
 
 -- PICTURES is the number of pictures of a puff, and each is in onSheet and edges.
@@ -102,16 +102,14 @@ float chance(float n) {
 
 void main() {
 	float age = now - start.w;
-	// Each picture shows for 3 to 5 ticks.
+	// The first picture shows for 6 ticks and each other for 3 to 5. No puff plays them
+	// all. It stops after 2 at least, and with 2 to go at most.
+	int count = 2 + int(chance(-1.0) * float(PICTURES - 3));
 	int n = 0;
-	float left = age;
-	for (; n < PICTURES; n++) {
+	for (float left = age - 6.0; n < count && left >= 0.0; n++) {
 		left -= 3.0 + floor(chance(float(n)) * 3.0);
-		if (left < 0.0) {
-			break;
-		}
 	}
-	if (age < 0.0 || n == PICTURES) {
+	if (age < 0.0 || n == count) {
 		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 		uv = vec2(0.0);
 		return;
@@ -190,7 +188,7 @@ local function makeSmoke(matrices)
 		edges[n] = ("vec2(%d.0, %d.0)"):format(one[5], one[6])
 	end
 	local count = #config.smoke
-	if count == 0 then
+	if count < 4 then
 		return
 	end
 	local header = "#version 420\n" .. matrices .. "\n"
@@ -218,7 +216,7 @@ local function makeSmoke(matrices)
 	puffs:Define(ROOM, { { id = 1, name = "start", size = 4 }, { id = 2, name = "place", size = 4 } })
 	smoke:AttachVertexBuffer(vertices)
 	smoke:AttachInstanceBuffer(puffs)
-	lasts = 5 * count
+	lasts = 6 + 5 * (count - 3)
 end
 
 local function lit(featureID)

@@ -36,7 +36,7 @@ local function load(trees, world)
 				return {
 					texture = "unittextures/ta_fire.png",
 					size = { 64, 64 },
-					smoke = world.noSmoke and {} or { { 40, 0, 4, 4, -3, 2 }, { 50, 0, 7, 4, -4, 2 } },
+					smoke = world.noSmoke and {} or { { 40, 0, 4, 4, -3, 2 }, { 44, 0, 4, 4, -3, 2 }, { 48, 0, 4, 4, -3, 2 }, { 52, 0, 7, 4, -4, 2 } },
 					fires = { ta_oak = { ticks = 15, rise = 2, frames = frames } },
 				}
 			end,
@@ -192,14 +192,14 @@ local before = smoky.smokes[#smoky.smokes]
 to(wood, smoky, 303)
 check("a picture of nothing gives none", smoky.smokes[#smoky.smokes], before)
 alight[1] = nil
-to(wood, smoky, 310)
-check("the last puffs outlive the fire", #smoky.smokes, 4)
 to(wood, smoky, 311)
+check("the last puffs outlive the fire", #smoky.smokes, 4)
+to(wood, smoky, 312)
 check("and then there is no smoke", #smoky.smokes, 4)
 alight[1] = 1.5
 wood:RecvFromSynced("coilbox_ta_fire", 1)
-to(wood, smoky, 312)
-check("the next fire starts at the first place", smoky.puffs[0][4], 312)
+to(wood, smoky, 315)
+check("the next fire starts at the first place", smoky.puffs[0][4], 315)
 
 -- 6000 trees give more puffs than there is room for.
 local many = {}
