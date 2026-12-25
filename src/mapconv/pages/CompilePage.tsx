@@ -444,6 +444,9 @@ export default function CompilePage() {
   // survives navigation and restarts. The debounced effect below writes it back.
   const [maintexture, setMaintexture] = useState(() => draft.maintexture);
   const [outDir, setOutDir] = useState(() => draft.outDir);
+  // The folder the settings are kept for. Not `outDir` once the author chooses
+  // a folder that has settings of its own, which a compile there replaces.
+  const [home, setHome] = useState(() => draft.home ?? draft.outDir);
   const [outSuffix, setOutSuffix] = useState(() => draft.outSuffix);
   const [ct, setCt] = useState(
     () => draft.ct ?? String(cfg.defaultCompressionType),
@@ -622,7 +625,7 @@ export default function CompilePage() {
   // The heights read from the map's own files. They follow those files until
   // the author types others.
   const fileHeights = useRef<FileHeights | undefined>(draft.fileHeights);
-  // Recompile is still looking for the folder's images.
+  // Recompile has not found the folder's images, so the form is not kept.
   const [filling, setFilling] = useState(false);
   const pickCount = useRef(0);
   const [pickId, setPickId] = useState(0);
@@ -661,7 +664,7 @@ export default function CompilePage() {
     [maintexture, outSuffix, ct, advanced, groundAfterCompile, mapinfoSeed],
   );
   const kept = useProjectMapinfo(
-    outDir,
+    home,
     mapinfo,
     groundDetail,
     filling ? undefined : form,
@@ -677,6 +680,7 @@ export default function CompilePage() {
     const next: CompileDraft = {
       ...form,
       outDir,
+      home: home === outDir ? undefined : home,
       mapinfo,
       ground: groundDetail,
     };
@@ -686,7 +690,7 @@ export default function CompilePage() {
       saveDraft.current(next);
     }, 400);
     return () => clearTimeout(id);
-  }, [form, outDir, mapinfo, groundDetail]);
+  }, [form, outDir, home, mapinfo, groundDetail]);
   useEffect(() => {
     const flush = () => {
       if (pendingDraft.current) saveDraft.current(pendingDraft.current);
@@ -938,6 +942,7 @@ export default function CompilePage() {
         at: new Date(),
       };
       setResult(compiled);
+      setHome(outDir);
       compiledFrom.current = inputs;
       // Record (or refresh) this map as a project, remembering its compile
       // options. The source texture is a reliable preview for compile projects.
@@ -1159,7 +1164,7 @@ export default function CompilePage() {
    * and ground detail. The draft already holds them for the map last worked on.
    */
   function openMapinfo(dir: string) {
-    if (dir === draft.outDir) return;
+    if (dir === (draft.home ?? draft.outDir)) return;
     const own = kept(dir);
     if (!own?.mapinfo) {
       void loadMapinfo(dir);
@@ -1167,6 +1172,15 @@ export default function CompilePage() {
     }
     setMapinfo(own.mapinfo);
     setGroundDetail(own.ground);
+  }
+
+  /** Another output folder chosen by the author. */
+  function chooseOutDir(dir: string) {
+    setOutDir(dir);
+    const taken =
+      kept(dir) !== undefined ||
+      projects.some((p) => p.folderPath === dir || p.outDir === dir);
+    if (dir !== "" && !taken) setHome(dir);
   }
 
   /**
@@ -1177,7 +1191,7 @@ export default function CompilePage() {
   function openKept(dir: string, recompiled: boolean): boolean {
     // An older coilbox kept no form, but its draft may hold this map's.
     const last =
-      dir === draft.outDir &&
+      dir === (draft.home ?? draft.outDir) &&
       draft.maintexture !== "" &&
       (!recompiled || draft.advanced.heightmap !== "")
         ? draft
@@ -1185,6 +1199,7 @@ export default function CompilePage() {
     const own = kept(dir)?.form ?? last;
     if (!own) return false;
     setOutDir(dir);
+    setHome(dir);
     setMaintexture(own.maintexture);
     setOutSuffix(own.outSuffix);
     if (own.ct) setCt(own.ct);
@@ -1491,10 +1506,9 @@ export default function CompilePage() {
       for (const k of [...SOURCE_KEYS, ...MIP_KEYS]) {
         if (s[k]) setSectionOpen(SOURCE_SECTION[k], true);
       }
+      setFilling(false);
     } catch {
       // best-effort; leave fields as-is
-    } finally {
-      if (!stale()) setFilling(false);
     }
   }
 
@@ -1585,7 +1599,10 @@ export default function CompilePage() {
       // the remembered sibling paths by re-prefilling).
       setMaintexture(o.maintexture);
       setOutSuffix(o.outSuffix);
-      if (st.seedOutDir) setOutDir(st.seedOutDir);
+      if (st.seedOutDir) {
+        setOutDir(st.seedOutDir);
+        setHome(st.seedOutDir);
+      }
       if (st.openProject && st.seedOutDir) openMapinfo(st.seedOutDir);
       if (st.newProject) {
         // Nothing an earlier map set may be written into this one.
@@ -1621,6 +1638,7 @@ export default function CompilePage() {
     if (!dir) return;
     const sep = dir.includes("\\") ? "\\" : "/";
     setOutDir(dir);
+    setHome(dir);
     setOutSuffix(mapNameFromDir(dir));
     void pickTexture(`${dir}${sep}texture.png`, true);
     if (st?.openProject) openMapinfo(dir);
@@ -3221,7 +3239,7 @@ export default function CompilePage() {
                         label={t`Output folder`}
                         hint={t`where the .smf/.smt are written`}
                         value={outDir}
-                        onChange={setOutDir}
+                        onChange={chooseOutDir}
                         disabled={running}
                         directory
                         defaultPath={cfg.lastOutDir}

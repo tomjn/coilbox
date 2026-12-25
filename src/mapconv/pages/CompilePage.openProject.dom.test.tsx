@@ -31,7 +31,8 @@ const m = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
   /** What the map's own files say of its heights. */
   look: {} as { minHeight?: number; maxHeight?: number },
-  suggested: {} as Record<string, string>,
+  /** The images in the map's folder, or null when it cannot be read. */
+  suggested: {} as Record<string, string> | null,
   picked: "",
   upsert: vi.fn(),
   /** What runs when the app is asked to close. */
@@ -83,7 +84,10 @@ vi.mock("../bindings", () => ({
   mcReadSkybox: async ({ path }: { path: string }) => ({
     dataUrl: path === ONE.outDir ? "data:one" : null,
   }),
-  mcSuggestSources: async () => m.suggested,
+  mcSuggestSources: async () => {
+    if (!m.suggested) throw new Error("no such folder");
+    return m.suggested;
+  },
   mcCancel: async () => {},
   mcImageInfo: async ({ path }: { path: string }) => ({
     width: 65,
@@ -203,13 +207,26 @@ vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
 vi.mock("./components/PathField", async () => {
   const { useEffect } = await import("react");
   return {
+    // The picker is a native dialog, so a plain input stands in for it.
     PathField: ({
+      label,
+      value,
+      onChange,
       onInfo,
     }: {
+      label: string;
+      value: string;
+      onChange: (path: string) => void;
       onInfo?: (info: { width: number; height: number }) => void;
     }) => {
       useEffect(() => onInfo?.({ width: 512, height: 512 }), [onInfo]);
-      return null;
+      return (
+        <input
+          aria-label={label}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
     },
   };
 });
@@ -447,6 +464,64 @@ describe("opening a project that was changed and not compiled (#6637)", () => {
   });
 });
 
+describe("choosing the output folder of another project (#6637)", () => {
+  const TWO = { ...defaultAdvanced, heightmap: "/maps/Two/h.png", minh: "-2" };
+  const keptTwo = {
+    "/maps/Two": {
+      form: {
+        maintexture: "/maps/Two/own.png",
+        outSuffix: "Two",
+        advanced: TWO,
+      },
+    },
+  };
+  const choose = async (folder: string) => {
+    fireEvent.change(screen.getByLabelText("Output folder"), {
+      target: { value: folder },
+    });
+    await settle();
+  };
+  const start = async (kept: object) => {
+    m.draft = ONE;
+    m.settings = { "mapconv.projectMapinfo": kept };
+    app("/mapconv/compile");
+    await settle();
+  };
+
+  it("leaves that project's settings alone", async () => {
+    await start(keptTwo);
+    await choose("/maps/Two");
+    await choose("/maps/One");
+    await open("Two");
+    expect(m.draft.maintexture).toBe("/maps/Two/own.png");
+    expect(advanced()).toEqual(TWO);
+    expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
+    await open("One");
+    expect(m.draft.mapinfo).toEqual(ONE.mapinfo);
+  });
+
+  it("keeps what is changed meanwhile for the project it was opened from", async () => {
+    await start(keptTwo);
+    await choose("/maps/Two");
+    type(minHeight(), "-131");
+    await settle();
+    await open("Two");
+    expect(advanced()).toEqual(TWO);
+    expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
+    await open("One");
+    expect(advanced().minh).toBe("-131");
+    expect(m.draft.mapinfo).toEqual(ONE.mapinfo);
+  });
+
+  it("does so for a project with nothing kept but its last compile", async () => {
+    await start({});
+    await choose("/maps/Two");
+    await open("Two");
+    expect(m.draft.maintexture).toBe("/maps/Two/t.png");
+    expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
+  });
+});
+
 describe("opening a decompiled map again (#6637)", () => {
   /** What is found in the folder is saved after a pause of its own. */
   const openTaken = async () => {
@@ -500,6 +575,17 @@ describe("opening a decompiled map again (#6637)", () => {
     fireEvent.click(screen.getByRole("link", { name: "Taken" }));
     fireEvent.click(screen.getByRole("link", { name: "projects" }));
     await settle();
+    await openTaken();
+    expect(advanced().heightmap).toBe("/maps/Taken/heightmap.png");
+  });
+
+  it("looks for the images again after the folder could not be read", async () => {
+    const images = m.suggested;
+    m.suggested = null;
+    app("/");
+    await openTaken();
+    expect(advanced().heightmap).toBe("");
+    m.suggested = images;
     await openTaken();
     expect(advanced().heightmap).toBe("/maps/Taken/heightmap.png");
   });
