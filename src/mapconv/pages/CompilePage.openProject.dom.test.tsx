@@ -22,6 +22,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultGroundDetail } from "../groundDetail";
 import { defaultMapinfoDraft } from "../mapinfoForm";
+import { type LookSettings, lookPatch, withLook } from "../tileLook";
+import { worldOf } from "../worlds";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 import ProjectsPage from "./ProjectsPage";
@@ -564,6 +566,58 @@ describe("a project with the look of a world (#6549)", () => {
     expect(screen.getByRole("combobox", { name: "World" }).textContent).toBe(
       "None",
     );
+  });
+});
+
+describe("a project whose look an older coilbox kept (#6549)", () => {
+  const lava = worldOf("lava")?.look as LookSettings;
+  const info = () => m.draft.mapinfo as typeof ONE.mapinfo;
+  const pick = async (name: string) => {
+    if (!screen.queryByRole("combobox", { name: "World" }))
+      fireEvent.click(screen.getByRole("button", { name: "Sky and light" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "World" }));
+    fireEvent.click(screen.getByRole("option", { name }));
+    await settle();
+  };
+
+  it("gets nothing of the project that was open before", async () => {
+    m.draft = { ...ONE, mapinfo: { ...ONE.mapinfo, waterDamage: "7" } };
+    // It kept no form.
+    const mapinfo = withLook(defaultMapinfoDraft, lookPatch(lava, false));
+    m.settings = { "mapconv.projectMapinfo": { "/maps/Two": { mapinfo } } };
+    m.docs["/maps/Two"] = JSON.stringify({
+      tileLook: { set: "", settings: lava, ownGround: true },
+    });
+    app("/mapconv/compile");
+    await settle();
+    await pick("Barathrum, lava");
+    await open("Two");
+    expect(info().waterDamage).toBe("100");
+    await pick("None");
+    expect(info().waterDamage).toBe("");
+    await open("One");
+    await pick("None");
+    expect(info().waterDamage).toBe("7");
+  });
+
+  it("gets its ground back from a match under a world, once it was closed", async () => {
+    m.draft = {
+      ...ONE,
+      ground: undefined,
+      mapinfo: withLook(ONE.mapinfo, lookPatch(lava)),
+    };
+    m.docs["/maps/One"] = JSON.stringify({
+      tileLook: { set: "ta-lava", settings: lava },
+    });
+    app("/mapconv/compile");
+    await settle();
+    await pick("Gelidus, ice");
+    expect(info().groundAmbientColor).toBe("#bababa");
+    await open("Two");
+    await open("One");
+    await pick("None");
+    expect(info().groundAmbientColor).toBe("");
+    expect(info().other).toEqual([]);
   });
 });
 

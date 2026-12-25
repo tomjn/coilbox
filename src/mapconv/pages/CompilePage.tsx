@@ -1349,9 +1349,14 @@ export default function CompilePage() {
 
   /**
    * A project opened from its card: the form gets that project's own map info
-   * and ground detail. The draft already holds them for the map last worked on.
+   * and ground detail. The draft already holds them for the map last worked on. `given` is
+   * what was kept of its look, which is never another project's.
    */
-  function openMapinfo(dir: string, writtenTo = dir) {
+  function openMapinfo(
+    dir: string,
+    writtenTo = dir,
+    given: GivenLook | null = null,
+  ) {
     if (dir === (draft.home ?? draft.outDir)) return;
     const own = kept(dir);
     if (!own?.mapinfo) {
@@ -1360,6 +1365,7 @@ export default function CompilePage() {
     }
     setMapinfo(own.mapinfo);
     setGroundDetail(own.ground);
+    setGivenLook(given);
   }
 
   /** Another output folder chosen by the author, which changes where the map is written and
@@ -1418,7 +1424,6 @@ export default function CompilePage() {
     setMaintexture(own.maintexture);
     setOutSuffix(own.outSuffix);
     if (own.ct) setCt(own.ct);
-    setGivenLook(own.givenLook ?? null);
     if (own.groundAfterCompile === dir) setGroundAfterCompile(dir);
     autoNoclampFor.current = own.noclampFor ?? null;
     fileHeights.current = own.fileHeights;
@@ -1428,7 +1433,7 @@ export default function CompilePage() {
         ? dir
         : (own.mapinfoSeed ?? null),
     );
-    openMapinfo(dir, writtenTo);
+    openMapinfo(dir, writtenTo, own.givenLook);
     return true;
   }
 
@@ -3033,8 +3038,12 @@ export default function CompilePage() {
   });
   const lastLook = lookSettings(mapDoc.doc.tileLook?.settings);
   // Whose sea floor it is says what to take out where nothing was kept.
+  const { tileLook } = mapDoc.doc;
   const unknownLook =
-    !!mapDoc.doc.tileLook && !isGiven(givenLook, mapDoc.doc.tileLook);
+    !!tileLook &&
+    (!isGiven(givenLook, tileLook) ||
+      // A world over a match that nothing was kept of.
+      (!givenLook.ground && !tileLook.ownGround));
   const importFloor = useImportFloor(docFolder, outDir, unknownLook);
   /** Gives the map what the tiles of a set were made for: its light, sky and water, and
    *  the note of it in the document. One step for undo. */

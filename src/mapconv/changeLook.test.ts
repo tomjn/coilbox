@@ -406,6 +406,17 @@ describe("None", () => {
     expect(page.says.form.waterPlaneColor).toBeUndefined();
   });
 
+  it("leaves no cloud in the file after an undo of it and of lava", () => {
+    const page = new Page(defaultMapinfoDraft, EMPTY);
+    const first = page.world("lava");
+    const second = page.world("slate");
+    page.write();
+    expect(page.says.closed).toEqual([2]);
+    second();
+    first();
+    expect(page.says.closed).toEqual([]);
+  });
+
   it("brings back all that the author had, whatever came between", () => {
     // The same runs each time.
     let seed = 6549;
@@ -431,9 +442,12 @@ describe("None", () => {
       () => new Page(IMPORT, EMPTY, true),
       () => new Page(defaultMapinfoDraft, write(EMPTY, IMPORT), true),
     ];
-    const planet = () => WORLDS[upTo(WORLDS.length)].look.planet;
+    // Lava and cloud have a terrain type, so half of the runs are about those.
+    const few = ["lava", "slate", "lunar", "ice"];
     for (let run = 0; run < 3000; run++) {
       const page = starts[run % starts.length]();
+      const planets = upTo(2) ? few : WORLDS.map(({ look }) => look.planet);
+      const planet = () => planets[upTo(planets.length)];
       if (upTo(2)) page.detail = defaultGroundDetail;
       const { says, detail } = page;
       const steps: string[] = [];
@@ -456,6 +470,12 @@ describe("None", () => {
         const [name, act] = acts[upTo(acts.length)];
         steps.push(name);
         act();
+      }
+      // Undo has to deal with what a write has put in the file.
+      if (upTo(2)) {
+        steps.push("write", "undo all");
+        page.write();
+        while (undo.length > 0) undo.pop()?.();
       }
       if (page.look) page.none();
       const why = `run ${run}: ${steps.join(", ")}`;

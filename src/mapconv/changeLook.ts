@@ -341,7 +341,7 @@ const madeBy = (row: TerrainRow | undefined) =>
   row && DEADLY.find((one) => sameJson(row, aircraftOnly(row.index, one)));
 
 /** `now` with the change from `from` to `to`, and the author's own changes since. A type
- *  for lava that goes, and that the `file` has got since, is opened. */
+ *  for lava or cloud that goes, where the `file` has got one of the two since, is opened. */
 export function swapRows(
   now: TerrainRow[] | null,
   from: TerrainRow[] | null,
@@ -361,7 +361,7 @@ export function swapRows(
   const rows = [...kept, ...added.filter((row) => !has(kept, row))];
   const left = (from ?? []).filter((row) => {
     const { own } = typeAt(Number(row.index), null, file);
-    return madeBy(row) && !has(rows, row) && own && sameJson(rowOf(own), row);
+    return madeBy(row) && !has(rows, row) && own && madeBy(rowOf(own));
   });
   rows.push(...left.map((row) => opened(row.index)));
   return rows.length === 0 && (to === null || now === null) ? null : rows;
