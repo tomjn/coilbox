@@ -15,7 +15,9 @@ use crate::custom_features::{
 };
 use crate::placer::on_disk;
 use crate::project_files;
-use crate::tile_defs::{self, Bundle, Defs, Found, MODELS, PICTURES, PICTURE_KINDS};
+use crate::tile_defs::{
+    self, Bundle, Defs, Found, MAX_MODEL_BYTES, MODELS, PICTURES, PICTURE_KINDS,
+};
 use crate::tile_look::{hash, is_as_written};
 use crate::tile_set;
 
@@ -66,25 +68,29 @@ fn is_ours(path: &str) -> bool {
 /// `wanted` takes and what they turn into.
 ///
 /// A project can come from a stranger. One whose name is not made from its content is left
-/// out, or it could take the place of a feature of the game's.
+/// out, or it could take the place of a feature of the game's. So is one whose model does not
+/// fit in what the models of all the sets may take.
 fn in_sets(
     project: &Path,
     wanted: impl Fn(&str) -> bool,
 ) -> Result<Vec<(PathBuf, String, Bundle)>, String> {
     let mut out = Vec::new();
+    let mut left = MAX_MODEL_BYTES;
     for (id, set) in tile_set::list_own(project)? {
         // The Tiles tool says what is wrong with one that cannot be read.
         let Ok(own) = set else { continue };
         let defs = tile_defs::of_set(&own.set.feature_defs, &own.folder);
         let names = defs.keys().map(String::as_str).filter(|name| wanted(name));
-        let first = tile_defs::take(&defs, names);
+        let before = left;
+        let first = tile_defs::take_within(&defs, names, &mut left);
         let bundle = if first.names.iter().all(|(name, new)| name == new) {
             first
         } else {
             let kept = first.names.iter().filter(|(name, new)| name == new);
             // Not what one that is left out turns into.
             let kept = kept.map(|(name, _)| name.as_str());
-            tile_defs::take(&defs, kept.filter(|name| wanted(name)))
+            left = before;
+            tile_defs::take_within(&defs, kept.filter(|name| wanted(name)), &mut left)
         };
         out.push((own.folder, id, bundle));
     }

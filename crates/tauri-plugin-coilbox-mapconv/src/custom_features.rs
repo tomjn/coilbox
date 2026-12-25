@@ -239,17 +239,13 @@ pub(crate) fn model_file(root: &Path, object: &str) -> Option<PathBuf> {
         })
 }
 
-pub(crate) fn read_model(path: &Path) -> Result<coilbox_s3o::Model, String> {
+fn read_model(path: &Path) -> Result<coilbox_s3o::Model, String> {
     let bytes =
         std::fs::read(path).map_err(|e| format!("could not read {}: {e}", path.display()))?;
-    parse_model(&bytes).map_err(|e| format!("could not read {}: {e}", path.display()))
-}
-
-/// The model in `bytes`, which can come from a stranger, so it may hold no more than a zip
-/// of a tile set may.
-pub(crate) fn parse_model(bytes: &[u8]) -> Result<coilbox_s3o::Model, String> {
-    let most = usize::try_from(coilbox_unzip::MAX_UNPACKED_BYTES).unwrap_or(usize::MAX);
-    coilbox_s3o::read_within(bytes, most).map_err(|e| e.to_string())
+    // It can come from a stranger, so it may hold no more than a zip of a tile set may.
+    let mut left = usize::try_from(coilbox_unzip::MAX_UNPACKED_BYTES).unwrap_or(usize::MAX);
+    coilbox_s3o::read_within(&bytes, &mut left)
+        .map_err(|e| format!("could not read {}: {e}", path.display()))
 }
 
 pub(crate) fn extension(name: &str) -> String {

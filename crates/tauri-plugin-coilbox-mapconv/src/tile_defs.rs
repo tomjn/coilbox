@@ -5,7 +5,8 @@
 //! [`take`] gives each a name made from its content, so that two different ones never have
 //! the same name, and the same one from two sets is one.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::fmt::Display;
 use std::io::{BufRead, BufReader, Cursor, Seek};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -14,8 +15,7 @@ use image::{ImageFormat, ImageReader};
 use serde_json::{Map, Value};
 
 use crate::custom_features::{
-    definition, extension, find_in, folder_in, in_textures, lowered, model_file, parse_model,
-    read_model,
+    definition, extension, find_in, folder_in, in_textures, lowered, model_file,
 };
 use crate::features::MAX_NAME_BYTES;
 use crate::placer::quoted;
@@ -32,6 +32,11 @@ pub(crate) const PICTURES: &str = "unittextures";
 
 /// The kinds of picture that a set can hold for a model.
 pub(crate) const PICTURE_KINDS: [&str; 3] = ["png", "dds", "tga"];
+
+/// The most bytes that the models of a set take together once they are read, and those of
+/// all the sets of a project. Of 119 maps the one with the most takes 13.8 million for all
+/// the `.s3o` models it has.
+pub(crate) const MAX_MODEL_BYTES: usize = 64 * 1024 * 1024;
 
 /// The vent, which the engine gives every map. The tools know it by this name.
 const VENT: &str = "geovent";
@@ -89,10 +94,23 @@ pub struct Bundle {
 ///
 /// The answer for its own result is the same again.
 pub(crate) fn take<'a>(found: &Defs, wanted: impl IntoIterator<Item = &'a str>) -> Bundle {
+    let mut left = MAX_MODEL_BYTES;
+    take_within(found, wanted, &mut left)
+}
+
+/// [`take`] for one of several sets, whose models may take the bytes that are `left`
+/// together. One that is over that is left out.
+pub(crate) fn take_within<'a>(
+    found: &Defs,
+    wanted: impl IntoIterator<Item = &'a str>,
+    left: &mut usize,
+) -> Bundle {
     let wanted: BTreeSet<String> = wanted.into_iter().map(str::to_lowercase).collect();
     let mut taker = Taker {
         found,
+        left,
         ready: HashMap::new(),
+        models: HashMap::new(),
         pictures: HashMap::new(),
     };
     let mut out = Bundle::default();
@@ -102,7 +120,7 @@ pub(crate) fn take<'a>(found: &Defs, wanted: impl IntoIterator<Item = &'a str>) 
         if chain.is_empty() || !chain.iter().all(|one| taker.ready(one).is_some()) {
             continue;
         }
-        let mut files: BTreeMap<String, File> = BTreeMap::new();
+        let mut files = Files::new();
         for one in &chain {
             files.extend(
                 taker
@@ -140,7 +158,7 @@ struct File {
 /// turns into has not.
 struct Ready {
     keys: Keys,
-    files: BTreeMap<String, File>,
+    files: Files,
     /// The start of its new name.
     front: String,
     /// Whether `name` in its keys is the name it goes by.
@@ -159,10 +177,18 @@ enum End {
 
 struct Taker<'a> {
     found: &'a Defs,
+    /// How many bytes the models that are still to be read may take.
+    left: &'a mut usize,
     ready: HashMap<String, Option<Rc<Ready>>>,
-    /// The name and the bytes of each picture, by its folder and its name.
-    pictures: HashMap<(PathBuf, String), Option<(String, File)>>,
+    /// The name of each model, with its bytes and those of its pictures. This and the next
+    /// are by the file and not by its name in a definition, which can be in any case.
+    models: HashMap<PathBuf, Option<(String, Files)>>,
+    /// The name and the bytes of each picture.
+    pictures: HashMap<PathBuf, Option<(String, File)>>,
 }
+
+/// Models and pictures, by their paths in a set.
+type Files = BTreeMap<String, File>;
 
 /// The feature that one with these `keys` turns into.
 fn dead(keys: &Keys) -> Option<String> {
@@ -205,7 +231,7 @@ impl Taker<'_> {
         if !keys.values().all(is_data) || is_total_annihilation(&keys) {
             return None;
         }
-        let mut files = BTreeMap::new();
+        let mut files = Files::new();
         let seen = definition(name, &Value::Object(keys.clone()), false, "");
         if let Some(object) = seen.object {
             let model = self.model(root, &object, &mut files)?;
@@ -250,23 +276,29 @@ impl Taker<'_> {
 
     /// Reads the model `object`, puts it and its pictures in `files`, and answers its new
     /// name.
-    fn model(
-        &mut self,
-        root: &Path,
-        object: &str,
-        files: &mut BTreeMap<String, File>,
-    ) -> Option<String> {
+    fn model(&mut self, root: &Path, object: &str, files: &mut Files) -> Option<String> {
         let path = model_file(root, object)?;
+        if !self.models.contains_key(&path) {
+            let read = self.read_model(root, &path);
+            self.models.insert(path.clone(), read);
+        }
+        let (name, own) = self.models[&path].clone()?;
+        files.extend(own);
+        Some(name)
+    }
+
+    fn read_model(&mut self, root: &Path, path: &Path) -> Option<(String, Files)> {
         let file = path.file_name()?.to_str()?.to_string();
-        if extension(&file) != "s3o" || refuse_way_out(root, &path).is_err() {
+        if extension(&file) != "s3o" || refuse_way_out(root, path).is_err() {
             return None;
         }
-        let mut bytes = std::fs::read(&path).ok()?;
-        let mut model = parse_model(&bytes).ok()?;
+        let mut files = Files::new();
+        let mut bytes = std::fs::read(path).ok()?;
+        let mut model = coilbox_s3o::read_within(&bytes, self.left).ok()?;
         let mut renamed = false;
         for name in [&mut model.texture1, &mut model.texture2] {
             if !name.is_empty() {
-                let new = self.picture(root, name, files)?;
+                let new = self.picture(root, name, &mut files)?;
                 renamed |= new != *name;
                 *name = new;
             }
@@ -284,28 +316,22 @@ impl Taker<'_> {
             pixels: 0,
         };
         files.insert(format!("{MODELS}/{name}"), file);
-        Some(name)
+        Some((name, files))
     }
 
     /// Reads the picture `name`, puts it in `files` and answers its new name.
-    fn picture(
-        &mut self,
-        root: &Path,
-        name: &str,
-        files: &mut BTreeMap<String, File>,
-    ) -> Option<String> {
-        let key = (root.to_path_buf(), name.to_string());
-        let read = self.pictures.entry(key).or_insert_with(|| {
-            let name = name.replace('\\', "/");
-            if !is_path(&name) {
-                return None;
-            }
-            let path = find_in(&folder_in(root, PICTURES), &name)?;
+    fn picture(&mut self, root: &Path, name: &str, files: &mut Files) -> Option<String> {
+        let name = name.replace('\\', "/");
+        if !is_path(&name) {
+            return None;
+        }
+        let path = find_in(&folder_in(root, PICTURES), &name)?;
+        let read = self.pictures.entry(path.clone()).or_insert_with(|| {
             refuse_way_out(root, &path).ok()?;
             let kind = extension(&name);
             let bytes = std::fs::read(&path).ok()?;
             let pixels = pixels_in(&kind, &mut Cursor::new(&bytes))?;
-            let stem = Path::new(&name).file_stem()?.to_str()?;
+            let stem = path.file_stem()?.to_str()?;
             let name = format!("{}.{kind}", named(stem, &hash(&bytes)));
             let bytes = Rc::new(bytes);
             Some((name, File { bytes, pixels }))
@@ -550,11 +576,12 @@ pub(crate) fn files(
     defs: &BTreeMap<String, Keys>,
     folder: &Path,
 ) -> Result<BTreeMap<String, PathBuf>, String> {
-    let mut out = BTreeMap::new();
+    let mut held = Held::new(folder);
     for (name, keys) in defs {
-        files_of(name, keys, folder, &mut out)
+        held.add(name, keys)
             .map_err(|e| format!("The set's feature {name:?}: {e}"))?;
     }
+    let out = held.files;
     for (path, file) in out.iter().filter(|(path, _)| is_picture(path)) {
         let kind = extension(path);
         pixels_of(path, file).ok_or_else(|| format!("{path} is not a {kind} picture."))?;
@@ -563,15 +590,19 @@ pub(crate) fn files(
     Ok(out)
 }
 
-/// Check that the pictures of a set's definitions are not too large together, whatever else
-/// is wrong with them. In a project's copy of a set one that is damaged stops no other.
+/// Check that neither the models nor the pictures of a set's definitions are too large
+/// together, whatever else is wrong with them. In a project's copy of a set one that is
+/// damaged stops no other.
 pub(crate) fn check_room(defs: &BTreeMap<String, Keys>, folder: &Path) -> Result<(), String> {
-    let mut out = BTreeMap::new();
+    let mut held = Held::new(folder);
     for (name, keys) in defs {
-        // What was found before the damage is in `out`.
-        let _ = files_of(name, keys, folder, &mut out);
+        let done = held.add(name, keys);
+        // What was found before other damage is held.
+        if held.is_full {
+            return done;
+        }
     }
-    refuse_huge(&out)
+    refuse_huge(&held.files)
 }
 
 fn is_picture(path: &str) -> bool {
@@ -597,46 +628,87 @@ fn refuse_huge(files: &BTreeMap<String, PathBuf>) -> Result<(), String> {
     Ok(())
 }
 
-fn files_of(
-    name: &str,
-    keys: &Keys,
-    folder: &Path,
-    out: &mut BTreeMap<String, PathBuf>,
-) -> Result<(), String> {
-    let seen = definition(name, &Value::Object(lowered(keys.clone())), false, "");
-    let mut put = |file: PathBuf| {
-        let path = file.strip_prefix(folder).unwrap_or(&file);
+/// The files of a set's definitions as they are found.
+struct Held<'a> {
+    folder: &'a Path,
+    files: BTreeMap<String, PathBuf>,
+    /// The models that have been read. Any number of definitions can name one.
+    models: HashSet<PathBuf>,
+    /// How many bytes the other models may take.
+    left: usize,
+    /// Whether a model was over that.
+    is_full: bool,
+}
+
+impl<'a> Held<'a> {
+    fn new(folder: &'a Path) -> Self {
+        Self {
+            folder,
+            files: BTreeMap::new(),
+            models: HashSet::new(),
+            left: MAX_MODEL_BYTES,
+            is_full: false,
+        }
+    }
+
+    fn put(&mut self, file: PathBuf) -> Result<(), String> {
+        let path = file.strip_prefix(self.folder).unwrap_or(&file);
         let path = path.to_string_lossy().replace('\\', "/");
-        refuse_way_out(folder, &file).map_err(|_| format!("{path} leads outside its folder."))?;
-        out.insert(path, file);
-        Ok::<_, String>(())
-    };
-    let mut pictures = Vec::new();
-    if let Some(file) = seen.object.and_then(|object| model_file(folder, &object)) {
-        put(file.clone())?;
-        let model = read_model(&file)?;
+        refuse_way_out(self.folder, &file)
+            .map_err(|_| format!("{path} leads outside its folder."))?;
+        self.files.insert(path, file);
+        Ok(())
+    }
+
+    /// Reads the model `file` and answers the pictures it names.
+    fn read_model(&mut self, file: &Path) -> Result<Vec<String>, String> {
+        let could_not = |e: &dyn Display| format!("could not read {}: {e}", file.display());
+        let bytes = std::fs::read(file).map_err(|e| could_not(&e))?;
+        let model = match coilbox_s3o::read_within(&bytes, &mut self.left) {
+            Err(coilbox_s3o::Error::TooLarge) => {
+                self.is_full = true;
+                return Err(format!(
+                    "its model makes the models of the set's features too large. Together they \
+                     can take {MAX_MODEL_BYTES} bytes."
+                ));
+            }
+            read => read.map_err(|e| could_not(&e))?,
+        };
         // This refuses a model whose indices lead out of it.
         coilbox_s3o::write(&model).map_err(|e| format!("its model is damaged: {e}"))?;
-        for name in [model.texture1, model.texture2] {
-            if !name.is_empty() {
-                check_picture(&name).map_err(|e| format!("in its model, {e}"))?;
-                pictures.push(name);
+        let mut pictures = vec![model.texture1, model.texture2];
+        pictures.retain(|name| !name.is_empty());
+        for name in &pictures {
+            check_picture(name).map_err(|e| format!("in its model, {e}"))?;
+        }
+        Ok(pictures)
+    }
+
+    /// Finds the files of the definition called `name`.
+    fn add(&mut self, name: &str, keys: &Keys) -> Result<(), String> {
+        let seen = definition(name, &Value::Object(lowered(keys.clone())), false, "");
+        let mut pictures = Vec::new();
+        let object = seen.object;
+        if let Some(file) = object.and_then(|object| model_file(self.folder, &object)) {
+            self.put(file.clone())?;
+            if self.models.insert(file.clone()) {
+                pictures = self.read_model(&file)?;
             }
         }
-    }
-    pictures.extend(seen.keys.decal.map(|(name, ..)| name));
-    let custom = seen.keys.custom.values().filter_map(|v| in_textures(v));
-    pictures.extend(custom.map(str::to_string));
-    let textures = folder_in(folder, PICTURES);
-    for name in pictures {
-        let kind = extension(&name);
-        if let Some(file) = find_in(&textures, &name).filter(|file| file.is_file()) {
-            if PICTURE_KINDS.contains(&kind.as_str()) {
-                put(file)?;
+        pictures.extend(seen.keys.decal.map(|(name, ..)| name));
+        let custom = seen.keys.custom.values().filter_map(|v| in_textures(v));
+        pictures.extend(custom.map(str::to_string));
+        let textures = folder_in(self.folder, PICTURES);
+        for name in pictures {
+            let kind = extension(&name);
+            if let Some(file) = find_in(&textures, &name).filter(|file| file.is_file()) {
+                if PICTURE_KINDS.contains(&kind.as_str()) {
+                    self.put(file)?;
+                }
             }
         }
+        Ok(())
     }
-    Ok(())
 }
 
 /// `value` as Lua. The names of definitions are made from this text, so it cannot change.

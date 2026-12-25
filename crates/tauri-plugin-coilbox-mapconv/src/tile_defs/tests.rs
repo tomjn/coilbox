@@ -263,6 +263,78 @@ fn what_cannot_be_copied_is_left_out() {
     assert_eq!(taken.files.len(), 3);
 }
 
+/// A model whose pieces all have the vertices of the first, `held` bytes of them together.
+pub(crate) fn dense(held: usize) -> Vec<u8> {
+    const VERTICES: usize = 4096;
+    let pieces = held / (VERTICES * coilbox_s3o::VERTEX_SIZE);
+    let mut whole = model("", "");
+    whole.root.vertices = vec![whole.root.vertices[0]; VERTICES];
+    let leaf = coilbox_s3o::Piece {
+        vertices: Vec::new(),
+        indices: Vec::new(),
+        ..whole.root.clone()
+    };
+    whole.root.children = vec![leaf; pieces - 1];
+    let mut bytes = coilbox_s3o::write(&whole).unwrap();
+    let count = coilbox_s3o::HEADER_SIZE + 12;
+    let first = bytes[count..count + 8].to_vec();
+    for piece in 1..pieces {
+        let at = count + piece * coilbox_s3o::PIECE_SIZE;
+        bytes[at..at + 8].copy_from_slice(&first);
+    }
+    bytes
+}
+
+#[test]
+fn one_model_of_many_definitions_is_read_once() {
+    let names: Vec<String> = (0..64).map(|n| format!("oak{n}")).collect();
+    // The file is found in any case.
+    let objects = ["big.s3o", "BIG.s3o", "Big.S3O"];
+    let rows = names.iter().zip(objects.iter().cycle());
+    let rows = rows.map(|(name, object)| format!("{name} = {{ object = '{object}' }},"));
+    let root = map(&format!("return {{ {} }}", rows.collect::<String>()));
+    put(&root, "objects3d/big.s3o", dense(MAX_MODEL_BYTES / 2));
+    let mut left = MAX_MODEL_BYTES;
+    let taken = take_within(&defs(&root), names.iter().map(String::as_str), &mut left);
+    assert_eq!((taken.names.len(), taken.files.len()), (64, 1));
+    let once = MAX_MODEL_BYTES - left;
+    let range = MAX_MODEL_BYTES / 2..MAX_MODEL_BYTES / 4 * 3;
+    assert!(range.contains(&once), "{once}");
+}
+
+#[test]
+fn models_that_are_too_large_together_are_left_out() {
+    let root = map(
+        "return { a = { object = 'a.s3o' }, b = { object = 'b.s3o' },
+        c = { description = 'C' } }",
+    );
+    let mut big = dense(MAX_MODEL_BYTES / 3 * 2);
+    put(&root, "objects3d/a.s3o", &big);
+    // Another radius, or the two would be one file.
+    big[16] ^= 1;
+    put(&root, "objects3d/b.s3o", &big);
+    let taken = take(&defs(&root), ["a", "b", "c"]);
+    assert_eq!(taken.names.keys().collect::<Vec<_>>(), ["a", "c"]);
+}
+
+#[test]
+fn one_picture_is_read_once_in_any_case() {
+    let root = map("return { a = { object = 'a.s3o' }, b = { object = 'b.s3o' } }");
+    put_model(&root, "a.s3o", "bark.png", "");
+    put_model(&root, "b.s3o", "BARK.PNG", "");
+    let found = defs(&root);
+    let mut left = MAX_MODEL_BYTES;
+    let mut taker = Taker {
+        found: &found,
+        left: &mut left,
+        ready: HashMap::new(),
+        models: HashMap::new(),
+        pictures: HashMap::new(),
+    };
+    assert!(taker.ready("a").is_some() && taker.ready("b").is_some());
+    assert_eq!((taker.models.len(), taker.pictures.len()), (2, 1));
+}
+
 #[cfg(unix)]
 #[test]
 fn a_link_that_leads_out_is_not_copied() {

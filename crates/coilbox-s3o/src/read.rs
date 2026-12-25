@@ -58,13 +58,16 @@ impl std::error::Error for Error {}
 
 /// Parse a `.s3o` file.
 pub fn read(buf: &[u8]) -> Result<Model, Error> {
-    read_within(buf, usize::MAX)
+    let mut left = usize::MAX;
+    read_within(buf, &mut left)
 }
 
-/// [`read`] for a file from a stranger. Its vertices and indices may take `most` bytes
-/// together. Every piece can point at the same ones, so a small file can hold more than
-/// there is memory for.
-pub fn read_within(buf: &[u8], most: usize) -> Result<Model, Error> {
+/// [`read`] for a file from a stranger. What the model takes in memory is taken off `left`,
+/// and it is refused when that is not enough. Every piece can point at the same vertices, or
+/// the same name, so a small file can hold more than there is memory for.
+///
+/// One `left` can be for several models. A model that is refused has used some of it too.
+pub fn read_within(buf: &[u8], left: &mut usize) -> Result<Model, Error> {
     if buf.len() < HEADER_SIZE {
         return Err(Error::TooShort {
             need: HEADER_SIZE,
@@ -85,12 +88,11 @@ pub fn read_within(buf: &[u8], most: usize) -> Result<Model, Error> {
     let mid = [f32_at(buf, 24)?, f32_at(buf, 28)?, f32_at(buf, 32)?];
     let root_offset = u32_at(buf, 36)? as usize;
     // 40 is collisionData, which the engine requires to be 0 and ignores.
-    let texture1 = texture_at(buf, u32_at(buf, 44)? as usize)?;
-    let texture2 = texture_at(buf, u32_at(buf, 48)? as usize)?;
+    let texture1 = texture_at(buf, u32_at(buf, 44)? as usize, left)?;
+    let texture2 = texture_at(buf, u32_at(buf, 48)? as usize, left)?;
 
     let mut seen = HashSet::new();
-    let mut left = most;
-    let root = read_piece(buf, root_offset, 0, &mut seen, &mut left)?;
+    let root = read_piece(buf, root_offset, 0, &mut seen, left)?;
 
     Ok(Model {
         radius,
@@ -141,10 +143,14 @@ fn read_piece(
     let primitive_type =
         PrimitiveType::from_raw(raw_primitive).ok_or(Error::BadPrimitiveType(raw_primitive))?;
 
-    let bytes = num_vertices
-        .saturating_mul(VERTEX_SIZE)
-        .saturating_add(num_indices.saturating_mul(4));
-    *left = left.checked_sub(bytes).ok_or(Error::TooLarge)?;
+    // Only what the file has of them. The loops below find a count that is a wrong one.
+    let held = |count: usize, size: usize, offset: usize| {
+        let there = buf.len().saturating_sub(offset);
+        count.saturating_mul(size).min(there)
+    };
+    take(left, size_of::<Piece>())?;
+    take(left, held(num_vertices, VERTEX_SIZE, vertices_offset))?;
+    take(left, held(num_indices, 4, indices_offset))?;
 
     // The engine only dereferences these pointers when the matching count is
     // non-zero, because s3o tools are known to leave stale offsets behind on
@@ -181,13 +187,19 @@ fn read_piece(
     }
 
     Ok(Piece {
-        name: cstr_at(buf, name_offset)?,
+        name: cstr_at(buf, name_offset, left)?,
         primitive_type,
         offset: piece_offset,
         vertices,
         indices,
         children,
     })
+}
+
+/// Take `bytes` off what is `left`.
+fn take(left: &mut usize, bytes: usize) -> Result<(), Error> {
+    *left = left.checked_sub(bytes).ok_or(Error::TooLarge)?;
+    Ok(())
 }
 
 /// An empty list with room for `count` things that each take `size` bytes of the file, or
@@ -199,14 +211,14 @@ fn room_for<T>(count: usize, size: usize, buf: &[u8]) -> Vec<T> {
 
 /// A texture offset of 0 means "no texture", which is distinct from an empty
 /// string sitting at a real offset.
-fn texture_at(buf: &[u8], offset: usize) -> Result<String, Error> {
+fn texture_at(buf: &[u8], offset: usize, left: &mut usize) -> Result<String, Error> {
     if offset == 0 {
         return Ok(String::new());
     }
-    cstr_at(buf, offset)
+    cstr_at(buf, offset, left)
 }
 
-fn cstr_at(buf: &[u8], offset: usize) -> Result<String, Error> {
+fn cstr_at(buf: &[u8], offset: usize, left: &mut usize) -> Result<String, Error> {
     if offset >= buf.len() {
         return Err(Error::OutOfBounds {
             what: "string",
@@ -217,7 +229,13 @@ fn cstr_at(buf: &[u8], offset: usize) -> Result<String, Error> {
         .iter()
         .position(|&b| b == 0)
         .ok_or(Error::UnterminatedString(offset))?;
-    Ok(String::from_utf8_lossy(&buf[offset..offset + end]).into_owned())
+    let text = &buf[offset..offset + end];
+    // Before it is copied. What is no text becomes a character of three bytes.
+    for chunk in text.utf8_chunks() {
+        let wrong = if chunk.invalid().is_empty() { 0 } else { 3 };
+        take(left, chunk.valid().len() + wrong)?;
+    }
+    Ok(String::from_utf8_lossy(text).into_owned())
 }
 
 fn bytes_at(buf: &[u8], offset: usize, what: &'static str) -> Result<[u8; 4], Error> {

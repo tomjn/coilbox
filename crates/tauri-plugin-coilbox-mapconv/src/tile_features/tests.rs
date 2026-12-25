@@ -8,8 +8,8 @@ use super::*;
 use crate::custom_features;
 use crate::test_dir::temp_dir;
 use crate::tile_cut::{self, Cut};
-use crate::tile_defs::tests::{dds, map, model, put, put_model, put_picture};
-use crate::tile_defs::Keys;
+use crate::tile_defs::tests::{dds, dense, map, model, put, put_model, put_picture};
+use crate::tile_defs::{Keys, MAX_MODEL_BYTES};
 use crate::tile_ground::tests::project;
 use crate::tile_set::{Installed, TileSet, SET_FILE};
 
@@ -548,7 +548,8 @@ fn a_damaged_or_huge_file_of_a_stranger_is_refused() {
     let count = coilbox_s3o::HEADER_SIZE + 12;
     assert_eq!(count, 64);
     // It claims four billion vertices.
-    refused(&broken(|bytes| bytes[64..68].fill(255)), "too large");
+    let claims = broken(|bytes| bytes[64..68].fill(255));
+    refused(&claims, "runs past the end of the file");
     refused(&broken(|bytes| bytes.truncate(80)), "objects3d/oak.s3o");
     let index = coilbox_s3o::HEADER_SIZE + coilbox_s3o::PIECE_SIZE + 5 + 96;
     assert_eq!(index, 205);
@@ -568,27 +569,59 @@ fn a_damaged_or_huge_file_of_a_stranger_is_refused() {
 /// Each piece is small in the file, because they all have the same vertices.
 #[test]
 fn a_small_model_that_fills_the_memory_is_refused() {
-    let mut whole = model("", "");
-    let vertex = whole.root.vertices[0];
-    whole.root.vertices = vec![vertex; 40_000];
-    let leaf = coilbox_s3o::Piece {
-        vertices: Vec::new(),
-        indices: Vec::new(),
-        ..whole.root.clone()
-    };
-    whole.root.children = vec![leaf; 300];
-    let mut bytes = coilbox_s3o::write(&whole).unwrap();
-    let count = coilbox_s3o::HEADER_SIZE + 12;
-    let first = bytes[count..count + 8].to_vec();
-    for piece in 1..=300 {
-        let at = count + piece * coilbox_s3o::PIECE_SIZE;
-        bytes[at..at + 8].copy_from_slice(&first);
-    }
-    assert!(bytes.len() < 2_000_000);
+    let bytes = dense(MAX_MODEL_BYTES / 4 * 5);
+    assert!(bytes.len() < 1_000_000);
     let set = by_hand(json!({ "object": "oak.s3o" }), |files| {
         files.insert("objects3d/oak.s3o".into(), bytes);
     });
     refused(&set, "too large");
+}
+
+/// `oak` turns into `stump`, and each has a model that fits alone.
+#[test]
+fn a_set_whose_models_fill_the_memory_together_is_refused() {
+    let mut big = dense(MAX_MODEL_BYTES / 3 * 2);
+    let keys = json!({ "object": "oak.s3o", "featuredead": "stump" });
+    let mut all = by_hand(keys, |files| {
+        files.insert("objects3d/oak.s3o".into(), big.clone());
+    });
+    big[16] ^= 1;
+    all.insert("objects3d/stump.s3o".into(), big);
+    let mut json: Value = serde_json::from_slice(&all[SET_FILE]).unwrap();
+    let mut with = |object: &str| {
+        json["featureDefs"]["stump"] = json!({ "object": object });
+        all.insert(SET_FILE.into(), json.to_string().into_bytes());
+        all.clone()
+    };
+    refused(&with("stump.s3o"), "too large");
+    // One model for both counts once.
+    let sets = temp_dir("tile-features-sets");
+    tile_set::install(&zip_of(&with("OAK.s3o")), &sets, false).unwrap();
+}
+
+/// A project from a stranger can have any number of sets.
+#[test]
+fn the_models_of_all_the_sets_of_a_project_have_one_limit() {
+    let project = project();
+    let mut names = Vec::new();
+    for n in 0..2 {
+        let folder = forest(OAK);
+        let mut big = dense(MAX_MODEL_BYTES / 3 * 2);
+        big[16] ^= n;
+        put(&folder, "objects3d/oak.s3o", big);
+        let (set, tile) = cut(&folder, &["oak"]);
+        let mut json = read_json(&set);
+        json["id"] = json!(format!("trees-{n}"));
+        fs::write(set.join(SET_FILE), json.to_string()).unwrap();
+        names.extend(place(&set, &tile, &project));
+    }
+    assert_ne!(names[0], names[1]);
+    let seen = shown(&project).unwrap();
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0].0.name, names[0]);
+    // A map with only the other one on it has that.
+    compile(&project, &names[1..]).unwrap();
+    assert!(read_back(&project).contains_key(&names[1]));
 }
 
 #[test]
