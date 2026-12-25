@@ -71,7 +71,10 @@ vi.mock("../bindings", () => ({
   }),
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: [] }),
-  mcImageInfo: async () => ({ width: 2, height: 2 }),
+  mcImageInfo: async ({ path }: { path: string }) =>
+    path.endsWith("/texture.png")
+      ? { width: 1024, height: 1024 }
+      : { width: 2, height: 2 },
   mcImageGrid: async ({ channel }: { channel: string }) => ({
     width: 2,
     height: 2,
@@ -216,6 +219,8 @@ function open(saved: MapProject[], docs: Record<string, string>) {
   m.docs = docs;
   m.draft = {
     maintexture: "/p/texture.png",
+    // The field says how large the texture is.
+    openSections: ["mapinfo", "texture", "output", "playability"],
     outDir: "/p/maps",
     outSuffix: "m",
     advanced: { ...defaultAdvanced, heightmap: "/p/heightmap.png" },

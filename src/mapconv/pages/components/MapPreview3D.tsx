@@ -724,7 +724,9 @@ export function MapPreview3D({
   const [colourOnStage, setColourOnStage] = useState<Stage | null>(null);
   const reliefOn = !!stage && reliefOnStage === stage;
   const colourOn = !!stage && colourOnStage === stage;
-  const [failed, setFailed] = useState(false);
+  // Apart, because the heights can come after the texture has failed.
+  const [heightsFailed, setHeightsFailed] = useState(false);
+  const [textureFailed, setTextureFailed] = useState(false);
   // Why the map's own skybox is not the sky, when it declared one (issue #1650).
   // Null both for a map that declared none and for one whose skybox is on screen.
   const [skyProblem, setSkyProblem] = useState<SkyboxProblem | null>(null);
@@ -794,6 +796,7 @@ export function MapPreview3D({
   useEffect(() => {
     setPathWords(null);
     setPathPicture(null);
+    setHeightsFailed(false);
     if (heightWords || heightSrc || !heightmapPath) return;
     let cancelled = false;
     (async () => {
@@ -815,7 +818,7 @@ export function MapPreview3D({
         const picture = await getImageInfo(heightmapPath, HEIGHT_MAX);
         if (!cancelled) setPathPicture(picture.thumb);
       } catch {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) setHeightsFailed(true);
       }
     })();
     return () => {
@@ -824,6 +827,7 @@ export function MapPreview3D({
   }, [heightmapPath, heightSrc, heightWords]);
   useEffect(() => {
     setPathTexture(null);
+    setTextureFailed(false);
     // A wireframe render uses no diffuse texture, so it never asks for one.
     if (forceWireframe || textureSrc || !texturePath) return;
     let cancelled = false;
@@ -832,17 +836,12 @@ export function MapPreview3D({
         if (!cancelled) setPathTexture(t.thumb);
       })
       .catch(() => {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) setTextureFailed(true);
       });
     return () => {
       cancelled = true;
     };
   }, [texturePath, textureSrc, forceWireframe]);
-  // A new map gets a fresh try, whatever the last one's sources did.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: these are what says the map changed, not values the effect reads
-  useEffect(() => {
-    setFailed(false);
-  }, [heightmapPath, texturePath, heightSrc, heightWords, textureSrc]);
 
   // What the relief and the colour come from, once each is known. The words
   // win over every picture.
@@ -1935,7 +1934,7 @@ uniform vec2 wPlane;`,
         .loadAsync(heightPicture)
         .then((loaded) => lay(loaded, pictureField(loaded.image)))
         .catch(() => {
-          if (!cancelled) setFailed(true);
+          if (!cancelled) setHeightsFailed(true);
         });
     return () => {
       cancelled = true;
@@ -2011,7 +2010,7 @@ uniform vec2 wPlane;`,
         setPicture({ stage, tex: loaded });
       })
       .catch(() => {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) setTextureFailed(true);
       });
     return () => {
       cancelled = true;
@@ -2312,7 +2311,7 @@ uniform vec2 wPlane;`,
     return () => window.removeEventListener("keydown", onKey);
   }, [expanded]);
 
-  if (failed) {
+  if (heightsFailed || textureFailed) {
     return (
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <ImageOff size={13} /> <Trans>3D preview unavailable.</Trans>

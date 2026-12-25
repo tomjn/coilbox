@@ -75,7 +75,11 @@ vi.mock("../bindings", () => ({
   mcSuggestSources: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
   mcFileStamps: async () => ({ stamps: [] }),
-  mcImageInfo: async () => ({ width: 1024, height: 1024 }),
+  // The pictures that a new size makes have it in their names.
+  mcImageInfo: async ({ path }: { path: string }) => {
+    const [, width, height] = /-(\d+)x(\d+)\.png$/.exec(path) ?? [];
+    return { width: Number(width ?? 1024), height: Number(height ?? 1024) };
+  },
   mcInspectProject: async () => ({ images: {}, mapinfo: m.inFile }),
   mcProjectTiles: async () => ({
     sets: [{ id: "demo", set: { name: "Demo", tiles: [wood] }, damaged: {} }],
@@ -253,6 +257,8 @@ beforeEach(() => {
   m.doc = { metalSpots: [{ x: 100, z: 200, metal: 2 }] };
   m.draft = {
     maintexture: "/m/texture.png",
+    // The field says how large the texture is.
+    openSections: ["mapinfo", "texture", "output", "playability"],
     outDir: "/m",
     outSuffix: "m",
     advanced: ADVANCED,
