@@ -43854,6 +43854,10 @@ msgstr ""
 msgid "Project"
 msgstr "Projekt"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "project folder"
+msgstr ""
+
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
 msgid "Project name"
@@ -56801,6 +56805,10 @@ msgstr "Pozostałe mapy są liczone z tymi samymi filtrami. Nic tutaj nie sprawd
 msgid "The outcome could not be read from the replay. How did the battle end?"
 msgstr "Nie udało się odczytać wyniku z powtórki. Jak zakończyła się bitwa?"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
+msgstr ""
+
 #: src/skins/readSkin.ts
 msgid "The page background"
 msgstr ""
@@ -56940,6 +56948,10 @@ msgstr ""
 
 #: src/mapconv/useProjectTiles.ts
 msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The project's folder {docFolder} is not there, so what you placed on the map cannot be read. It may have been moved, or be on a drive that is not connected."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
@@ -58791,6 +58803,10 @@ msgstr "Ten plik wczytuje {includedFiles} przez keyload, za którym coilbox nie 
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "savedBlueprints w tym pliku nie jest listą planów budowy."
 
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
+msgstr ""
+
 #: src/runlite/pages/components/ImportChallengeForm.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -58981,12 +58997,20 @@ msgstr "To główne archiwum gry"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "To jest remiks. Zapisany w nim wynik należy do oryginalnego meczu, więc nie ma z czym porównać jego odtwarzania. Przeanalizuj oryginał."
 
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "This is not an http or https address."
+msgstr ""
+
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx

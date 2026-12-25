@@ -9,6 +9,7 @@ import {
   undoEdit,
 } from "@/lib/scenarioEditing/history";
 import { mcReadMapDoc, mcWriteMapDoc } from "./bindings";
+import { isFolderGone } from "./folderGone";
 import {
   emptyMapDoc,
   type MapDoc,
@@ -30,6 +31,8 @@ interface State {
   status: Status;
   doc: MapDoc;
   history: EditHistory<MapDoc>;
+  /** The folder was not there, which is not the same as one with no file yet. */
+  missing?: boolean;
 }
 
 const NO_DOC = emptyMapDoc();
@@ -43,6 +46,9 @@ export interface UseMapDoc {
   /** Whether the file is still being read. False once the read has finished,
    *  whether or not it worked. */
   loading: boolean;
+  /** The project's folder was not there when the file was to be read, so what is in it is
+   *  not known. Nothing can be changed until it has been read again. */
+  missing: boolean;
   /** Replace the document, as one step in the undo history. Answers whether it
    *  took one: not until the file has been read, not when it could not be, and
    *  not for a document that says the same. */
@@ -108,8 +114,13 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
     if (!folderPath) return;
     let cancelled = false;
     mcReadMapDoc({ folder: folderPath })
-      .then(({ text }) => {
+      .then(async ({ text }) => {
+        const missing = text === null && (await isFolderGone(folderPath));
         if (cancelled) return;
+        if (missing) {
+          commit({ ...NONE, status: "blocked", missing });
+          return;
+        }
         const parsed = parseMapDoc(text);
         if ("doc" in parsed) {
           commit({ status: "ready", doc: parsed.doc, history: emptyHistory });
@@ -182,6 +193,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
     doc: state.doc,
     ready,
     loading: state.status === "loading",
+    missing: state.missing === true,
     change,
     readAgain,
     undo,

@@ -23,8 +23,8 @@ import {
 export interface CompileDraft {
   maintexture: string;
   outDir: string;
-  /** The output folder of the project the form belongs to, while `outDir` is
-   * another project's. */
+  /** The folder that names the project the form belongs to, while its map is written to
+   * another one. */
   home?: string;
   outSuffix: string;
   /** Compression type as a string; falls back to the config default when unset. */
@@ -56,7 +56,10 @@ export interface FileHeights {
 export type FormDraft = Omit<
   CompileDraft,
   "outDir" | "home" | "mapinfo" | "ground"
->;
+> & {
+  /** Where the project's map is written, when that is not its own folder (#6641). */
+  outDir?: string;
+};
 
 export const defaultCompileDraft: CompileDraft = {
   maintexture: "",
