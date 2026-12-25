@@ -63,6 +63,7 @@ import { GROUND_NORMAL_CHUNK } from "./reliefNormalShader";
 import { placeSunLight, SUN_MARK_NAME } from "./sunMark";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { useGroundArt } from "./useGroundArt";
+import { waterRipples } from "./waterRipples";
 import { WheelCoalescer } from "./wheelCoalescer";
 import { groundHit, releaseWheel } from "./wheelGate";
 
@@ -283,17 +284,6 @@ const SEA_SAMPLES = 256;
 /** Whether the map starts its fog further off than the engine draws. */
 const clearOfFog = (appearance?: MapAppearance | null) =>
   (appearance?.fogStart ?? 0) >= 1;
-
-/** Directional ripple waves, each `[angleRad, freq, amp, speed]`. Odd angles and
- * incommensurate frequencies (no axis/45° alignment, no harmonic ratios) so the
- * summed surface reads as irregular chop rather than repeating bands. Kept fine
- * and short so they distort the reflection into small glints, not large blobs. */
-const RIPPLE_WAVES: [number, number, number, number][] = [
-  [0.35, 3.1, 0.8, 1.3],
-  [1.25, 4.6, 0.6, 1.6],
-  [2.35, 5.9, 0.45, 1.05],
-  [3.35, 6.6, 0.35, 2.1],
-];
 
 /** The scene as it stands before any of the map's own pictures are on it, and
  *  the ways to put them there. */
@@ -1267,7 +1257,9 @@ uniform vec2 wPlane;`,
         };
         disposables.push({ dispose: () => envRT?.dispose() });
 
-        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, OUTER_SEA * 2);
+        // It is kept 2 units or more over the ground, so the near plane clips none. Any
+        // nearer, the depth buffer could not tell land a few elmos up from the water.
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.5, OUTER_SEA * 2);
         camera.position.set(0, BASE * 0.7, BASE * 1.0);
         // The canvas is sized from the moment it exists. The camera is the one
         // thing that arrives after the build, so it catches up here.
@@ -1440,59 +1432,8 @@ uniform vec2 wPlane;`,
         // Animated water ripples. The scene otherwise renders on demand (orbit /
         // resize / toggle); this is the only continuous loop, and it runs only
         // while the water is visible so a dry map or a hidden plane stays idle.
-        // Ripples are driven mostly by the surface NORMALS, not geometry: a layered
-        // high-frequency wave field's analytic slope (`dx`/`dz`) tilts each vertex
-        // normal so the ripples catch the directional light, while the actual Y
-        // displacement stays a hair (`dispAmp`). Decoupling the two lets the ripples
-        // be dense and fine without crests poking up through terrain that sits near
-        // the water line. Skipped under `prefers-reduced-motion`, leaving it flat.
-        const waterPos = waterGeo.attributes.position;
-        const waterNor = waterGeo.attributes.normal;
-        const dispAmp = BASE * 0.0004;
-        const slope = 0.012; // normal-tilt strength (independent of wave height)
-        // Per-wave phase gradients, constant across the animation: WX/WZ are the
-        // x/z components of the direction × frequency; AKX/AKZ fold in amplitude
-        // for the analytic normal slope.
-        const wn = RIPPLE_WAVES.length;
-        const wWX = new Float64Array(wn);
-        const wWZ = new Float64Array(wn);
-        const wAmp = new Float64Array(wn);
-        const wSpd = new Float64Array(wn);
-        const wAKX = new Float64Array(wn);
-        const wAKZ = new Float64Array(wn);
-        for (let j = 0; j < wn; j++) {
-          const [ang, freq, amp, spd] = RIPPLE_WAVES[j];
-          const wx = Math.cos(ang) * freq;
-          const wz = Math.sin(ang) * freq;
-          wWX[j] = wx;
-          wWZ[j] = wz;
-          wAmp[j] = amp;
-          wSpd[j] = spd;
-          wAKX[j] = amp * wx;
-          wAKZ[j] = amp * wz;
-        }
-        const tmpN = new THREE.Vector3();
-        const rippleWater = (t: number) => {
-          for (let i = 0; i < waterPos.count; i++) {
-            const x = waterPos.getX(i);
-            const z = waterPos.getZ(i);
-            let h = 0;
-            let dx = 0;
-            let dz = 0;
-            for (let j = 0; j < wn; j++) {
-              const ph = wWX[j] * x + wWZ[j] * z + wSpd[j] * t;
-              const c = Math.cos(ph);
-              h += wAmp[j] * Math.sin(ph);
-              dx += wAKX[j] * c;
-              dz += wAKZ[j] * c;
-            }
-            waterPos.setY(i, h * dispAmp);
-            tmpN.set(-dx * slope, 1, -dz * slope).normalize();
-            waterNor.setXYZ(i, tmpN.x, tmpN.y, tmpN.z);
-          }
-          waterPos.needsUpdate = true;
-          waterNor.needsUpdate = true;
-        };
+        // Skipped under `prefers-reduced-motion`, which leaves the water still.
+        const rippleWater = waterRipples(waterGeo);
         // One continuous loop drives both the ripples and the auto-orbit; it idles
         // (renders nothing) whenever neither is active, so a static, dry, non-spinning
         // preview stays on-demand. `controls.autoRotate` is read live so the editor's
