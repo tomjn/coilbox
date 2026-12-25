@@ -101,7 +101,7 @@ vi.mock("../metalGrid", () => ({
 }));
 vi.mock("../heightSource", () => {
   const source = { path: "/m/heightmap.png", revision: "", error: null };
-  return { useHeightSource: () => source };
+  return { useHeightSource: () => source, isRawHeightmap: () => false };
 });
 vi.mock("../sourceHeights", () => ({
   useSourceHeights: () => ({ heights: null, error: null }),
@@ -144,7 +144,7 @@ vi.mock("./components/useStartPositionDrag", () => ({
   useStartPositionDrag: () => {},
 }));
 
-async function preview(advanced = {}) {
+async function preview(advanced = {}, form = {}) {
   m.draft = {
     maintexture: "/m/texture.png",
     outDir: "/m",
@@ -156,6 +156,7 @@ async function preview(advanced = {}) {
       ...advanced,
     },
     mapinfo: { startRows: [] },
+    ...form,
   };
   m.preview.mockResolvedValue({
     picture: "mirror.png",
@@ -243,6 +244,33 @@ describe("Make symmetric", () => {
     fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     await waitFor(() => expect(saved().metalSpots).toHaveLength(1));
     expect(m.view.texturePath).toBe("/m/texture.png");
+  });
+
+  it("leaves No clamp on for a decompiled map when a height is typed later", async () => {
+    m.images.mockResolvedValue({
+      files: ["/m/texture-sym.png", "/m/metalmap-sym.png", "/m/height-sym.png"],
+    });
+    await preview(
+      { noclamp: true, maxh: "100" },
+      { noclampFor: "/m/heightmap.png" },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+    await waitFor(() => expect(m.view.texturePath).toBe("/m/texture-sym.png"));
+    fireEvent.click(screen.getByRole("button", { name: "Terrain" }));
+    fireEvent.change(screen.getByRole("spinbutton", { name: /Max height/ }), {
+      target: { value: "120" },
+    });
+    await waitFor(() =>
+      expect(draft()?.advanced).toMatchObject({
+        heightmap: "/m/height-sym.png",
+        maxh: "120",
+        noclamp: true,
+      }),
+    );
+    expect(draft()?.noclampFor).toBe("/m/height-sym.png");
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(draft()?.noclampFor).toBe("/m/heightmap.png"));
+    expect(draft()?.advanced.noclamp).toBe(true);
   });
 
   it("mirrors a features file as a list of places", async () => {

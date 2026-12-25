@@ -2391,12 +2391,20 @@ export default function CompilePage() {
     if (!done) return;
     const { doc, mapinfo: info, advanced: fields } = current.current;
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
-    const beforeFields = { texture: maintexture, advanced: fields };
+    const heightmap =
+      done.copies.get(heightSource.path ?? "") ?? fields.heightmap;
+    const beforeFields = {
+      texture: maintexture,
+      noclampFor: autoNoclampFor.current,
+      advanced: fields,
+    };
     const afterFields = {
       texture: copy(maintexture),
+      // The copy has the same heights, so No clamp stays on for it.
+      noclampFor: autoNoclampFor.current && heightmap,
       advanced: {
         ...fields,
-        heightmap: done.copies.get(heightSource.path ?? "") ?? fields.heightmap,
+        heightmap,
         metalmap: copy(fields.metalmap),
         typemap: copy(fields.typemap),
         vegmap: copy(fields.vegmap),
@@ -2414,6 +2422,8 @@ export default function CompilePage() {
       to: typeof beforeFields,
       startRows: MapinfoDraft["startRows"],
     ) => {
+      // Before the form, which keeps it.
+      autoNoclampFor.current = to.noclampFor;
       setMaintexture(to.texture);
       setAdvanced(to.advanced);
       setMapinfo((m) => ({ ...m, startRows }));
