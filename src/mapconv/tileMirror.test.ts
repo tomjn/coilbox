@@ -81,6 +81,16 @@ const place = (
   on: TileWorld,
   way: TileWay = UNTURNED,
 ) => placeTile(doc, { set: "demo", tile, at: { x, z }, way }, on).doc;
+/** The document with one of its tiles on top a second time, as t9, which an older coilbox
+ *  could place. */
+const doubled = (doc: MapDoc, of: string): MapDoc => ({
+  ...doc,
+  tiles: doc.tiles?.concat(
+    doc.tiles
+      .filter((tile) => tile.id === of)
+      .map((tile) => ({ ...tile, id: "t9" })),
+  ),
+});
 const ids = (...list: string[]) => new Set(list);
 const lies = (doc: MapDoc) =>
   doc.tiles?.map(({ id, x, z, height, turn = 0, mirror = false }) => ({
@@ -222,8 +232,8 @@ describe("both sides of a map", () => {
     const on = world("eastWest");
     const first = place(emptyMapDoc(), coast, 128, 256, on);
     const beside = place(first, shore, 256, 256, on);
-    // Its copy is there already, before the tiles beside it.
-    const doc = place(beside, coast, 768, 256, on, WEST_TO_EAST);
+    // Over the tiles beside it, where the copy is under them.
+    const doc = doubled(beside, "t2");
     expect(doc.tiles).toHaveLength(5);
     expect(apart(doc, "eastWest", 32)).toEqual([]);
   });
@@ -303,6 +313,27 @@ describe("placing with a symmetry", () => {
     },
   );
 
+  it.each(KINDS)("adds nothing on the same tile, %s", (kind) => {
+    const on = world(kind);
+    const put = (doc: MapDoc, over: object = {}) => {
+      const at = { x: 128, z: 256 };
+      return placeTile(doc, { set: "demo", tile: small, at, ...over }, on);
+    };
+    const { doc } = put(emptyMapDoc());
+    const again = put(doc);
+    expect(again.doc).toBe(doc);
+    // The one that is there is selected.
+    expect(again.id).toBe("t1");
+    const more = folds(kind).length + 1;
+    const count = (next: { doc: MapDoc }) => next.doc.tiles?.length;
+    expect(count(put(doc, { height: 40 }))).toBe(2 * more);
+    expect(count(put(doc, { way: CLOCKWISE }))).toBe(2 * more);
+    const other = put(doc, { tile: shore });
+    expect(count(other)).toBe(2 * more);
+    // It is covered, so the author does not see it there.
+    expect(count(put(other.doc))).toBe(3 * more);
+  });
+
   it("fills the map with no copies", () => {
     const doc = fillMap(
       emptyMapDoc(),
@@ -340,10 +371,66 @@ describe("editing with a symmetry", () => {
   });
 
   it("changes one of two tiles in a place, the one on top", () => {
-    const off = world("none");
-    const two = place(pair, long, 768, 0, off, WEST_TO_EAST);
+    const two = doubled(pair, "t2");
     const moved = moveTiles(two, ids("t1"), { x: 0, z: 128 }, on);
     expect(lies(moved)?.map(({ z }) => z)).toEqual([128, 0, 128]);
+  });
+
+  describe.each(["eastWest", "bothMirrors", "quarterTurn"] as const)(
+    "a tile that lies on the same tile, which alone has copies, %s",
+    (kind) => {
+      const on = world(kind);
+      const first = place(emptyMapDoc(), small, 128, 256, on);
+      const copies = folds(kind).length;
+      const doc = doubled(first, "t1");
+      const without = (doc: MapDoc, id: string) =>
+        doc.tiles?.filter((tile) => tile.id !== id);
+
+      it.each(["t1", "t9"])("keeps them for the other one, %s", (id) => {
+        const by = { x: 128, z: 0 };
+        expect(deleteTiles(doc, ids(id), on).tiles).toEqual(without(doc, id));
+        const moved = moveTiles(doc, ids(id), by, on);
+        // The one that moves has copies of its own from then on.
+        expect(moved.tiles).toHaveLength(2 * (copies + 1));
+        expect(moved.tiles).toEqual(
+          expect.arrayContaining(without(doc, id) ?? []),
+        );
+        const back = moveTiles(moved, ids(id), { x: -128, z: 0 }, on);
+        expect(back.tiles).toHaveLength(2 * (copies + 1));
+        expect(deleteTiles(moved, ids(id), on).tiles).toHaveLength(copies + 1);
+        const turned = turnTiles(doc, ids(id), CLOCKWISE, on);
+        expect(turned.tiles).toHaveLength(2 * (copies + 1));
+        expect(draggedTiles(doc, ids(id), by, on)).toHaveLength(copies + 1);
+      });
+
+      it("changes them when both are changed", () => {
+        const both = ids("t1", "t9");
+        expect(deleteTiles(doc, both, on).tiles).toEqual([]);
+        const high = raiseSome(doc, both, 8, on);
+        expect(high.tiles?.every(({ height }) => height === 13)).toBe(true);
+      });
+
+      it("is stacked alike on both sides", () => {
+        const covered = place(doc, shore, 128, 256, on);
+        const front = restackTiles(covered, ids("t9"), "front", on);
+        expect(front.tiles).toHaveLength(3 * (copies + 1));
+        const at = { x: 128, z: 256, way: UNTURNED };
+        for (const { x: west, z: north } of tileCopies(at, small, on))
+          expect(
+            front.tiles?.findLast(({ x, z }) => x === west && z === north)
+              ?.tile,
+          ).toBe("small");
+      });
+    },
+  );
+
+  it("moves the top copy with the top one of two whole pairs", () => {
+    const between = place(pair, large, 0, 0, on);
+    const two = place(between, long, 0, 0, on);
+    const top = moveTiles(two, ids("t5"), { x: 0, z: 256 }, on);
+    expect(lies(top)?.map(({ z }) => z)).toEqual([0, 0, 0, 0, 256, 256]);
+    const low = moveTiles(two, ids("t1"), { x: 0, z: 256 }, on);
+    expect(lies(low)?.map(({ z }) => z)).toEqual([256, 256, 0, 0, 0, 0]);
   });
 
   it("takes the copy away over the axis and gives it back off it", () => {

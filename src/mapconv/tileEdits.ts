@@ -485,6 +485,17 @@ const sameKey = (tile: PlacedTile) => {
   return JSON.stringify([set, id, x, z, turn, mirror, height]);
 };
 
+/** The tile that is the same as this one in the same place, with nothing over it. */
+function showing(
+  tile: PlacedTile,
+  others: readonly PlacedTile[],
+  world: TileWorld,
+): PlacedTile | undefined {
+  const area = areaOf(tile, world);
+  const top = others.findLast((one) => overlap(areaOf(one, world), area));
+  return top && sameKey(top) === sameKey(tile) ? top : undefined;
+}
+
 /** New copies of a tile, but for one that lies there already with nothing over it. */
 function newCopies(
   tile: PlacedTile,
@@ -494,40 +505,65 @@ function newCopies(
 ): PlacedTile[] {
   return copiesOf(tile, world).flatMap((place) => {
     const copy = laid(tile, place);
-    const key = sameKey(copy);
-    const area = areaOf(copy, world);
-    const there = others.findLast((one) => overlap(areaOf(one, world), area));
-    return there && sameKey(there) === key ? [] : [{ ...copy, id: id() }];
+    return showing(copy, others, world) ? [] : [{ ...copy, id: id() }];
   });
 }
 
+/** Stands for a copy that belongs to another tile, one that is the same in the same place. */
+const ANOTHERS = Symbol("another's");
+
+/** The id of a copy, or null where there is none. */
+type Found = string | null | typeof ANOTHERS;
+
+const isId = (found: Found): found is string => typeof found === "string";
+
 /**
- * The ids of the copies of each tile in `ids`, in the order of `copyFolds`, with null where
- * there is none. A tile is the copy of one other at most, and one in `ids` is never a copy.
+ * The copies of each tile in `ids`, in the order of `copyFolds`. A tile is the copy of one
+ * other at most, and one in `ids` is never a copy.
+ *
+ * Tiles that are the same in one place have their copies in one place too, the top one of
+ * each for the top one of the others. Where there are fewer copies than tiles, those that
+ * are not in `ids` have them first, so that a change to one tile takes no copy from another.
  */
 function foundCopies(
   tiles: readonly PlacedTile[],
   ids: ReadonlySet<string>,
   world: Omit<TileWorld, "find">,
-): Map<string, (string | null)[]> {
-  const free = new Map<string, string[]>();
+): Map<string, Found[]> {
+  const stacks = new Map<string, string[]>();
   if (world.symmetry && world.symmetry !== "none")
     for (const tile of tiles) {
-      if (ids.has(tile.id)) continue;
       const key = sameKey(tile);
-      const same = free.get(key);
+      const same = stacks.get(key);
       if (same) same.push(tile.id);
-      else free.set(key, [tile.id]);
+      else stacks.set(key, [tile.id]);
     }
+  const taken = new Set<string>();
+  const copyOf = (tile: PlacedTile, place: TilePlace): Found => {
+    const own = stacks.get(sameKey(tile)) ?? [];
+    const copies = stacks.get(sameKey(laid(tile, place)));
+    if (!copies) return null;
+    const first = [
+      ...own.filter((id) => !ids.has(id)).toReversed(),
+      ...own.filter((id) => ids.has(id)).toReversed(),
+    ];
+    const having =
+      own.length > copies.length
+        ? new Set(first.slice(0, copies.length))
+        : new Set(own);
+    if (!having.has(tile.id)) return ANOTHERS;
+    const fromTop = own.filter((id) => having.has(id)).toReversed();
+    const id = copies.toReversed()[fromTop.indexOf(tile.id)];
+    if (ids.has(id) || taken.has(id)) return null;
+    taken.add(id);
+    return id;
+  };
   return new Map(
     tiles
       .filter((tile) => ids.has(tile.id))
       .map((tile) => [
         tile.id,
-        // The top one, because that is the one that shows.
-        copiesOf(tile, world).map(
-          (place) => free.get(sameKey(laid(tile, place)))?.pop() ?? null,
-        ),
+        copiesOf(tile, world).map((place) => copyOf(tile, place)),
       ]),
   );
 }
@@ -539,13 +575,14 @@ export function copiesWith(
   world: Omit<TileWorld, "find">,
 ): string[] {
   const found = foundCopies(tilesOf(doc), new Set([id]), world);
-  return (found.get(id) ?? []).filter((copy) => copy !== null);
+  return (found.get(id) ?? []).filter(isId);
 }
 
 /**
  * `changed`, which is the document's tiles with those in `ids` changed, with their copies
  * changed to match. A tile that comes to reach over an axis loses the copies that it cannot
- * have there, and one that no longer does gets them.
+ * have there, and one that no longer does gets them. One that shared its copies with another
+ * tile leaves them to it and gets its own.
  */
 function withCopies(
   doc: MapDoc,
@@ -557,21 +594,28 @@ function withCopies(
   const moved = new Map<string, TilePlace & { height: number }>();
   const gone = new Set<string>();
   const without = new Set<string>();
+  const own = new Map<string, PlacedTile[]>();
+  const id = newIds(doc);
   for (const tile of changed) {
     const old = found.get(tile.id);
     if (!old) continue;
     const places = copiesOf(tile, world);
-    if (old.length === places.length)
+    if (old.length === places.length) {
       old.forEach((id, n) => {
-        if (id) moved.set(id, { ...places[n], height: tile.height });
+        if (isId(id)) moved.set(id, { ...places[n], height: tile.height });
       });
-    else {
-      for (const id of old) if (id) gone.add(id);
+      const made = places.filter((_, n) => old[n] === ANOTHERS);
+      if (made.length > 0)
+        own.set(
+          tile.id,
+          made.map((place) => ({ ...laid(tile, place), id: id() })),
+        );
+    } else {
+      for (const id of old) if (isId(id)) gone.add(id);
       without.add(tile.id);
     }
   }
-  if (moved.size === 0 && without.size === 0) return changed;
-  const id = newIds(doc);
+  if (moved.size === 0 && without.size === 0 && own.size === 0) return changed;
   const kept = changed
     .filter((tile) => !gone.has(tile.id))
     .map((tile) => {
@@ -579,12 +623,15 @@ function withCopies(
       return to ? { ...laid(asOwn(tile), to), height: to.height } : tile;
     });
   return kept.flatMap((tile) =>
-    without.has(tile.id) ? [tile, ...newCopies(tile, kept, id, world)] : [tile],
+    without.has(tile.id)
+      ? [tile, ...newCopies(tile, kept, id, world)]
+      : [tile, ...(own.get(tile.id) ?? [])],
   );
 }
 
 /** Adds a tile on top of the others, with its copies at the same height. That is the one
- *  stored in its set unless `height` is another. */
+ *  stored in its set unless `height` is another. Where the same tile lies there already with
+ *  nothing over it, that one is the answer and nothing is added. */
 export function placeTile(
   doc: MapDoc,
   {
@@ -615,6 +662,8 @@ export function placeTile(
     ...wayFields(way),
   };
   const tiles = tilesOf(doc);
+  const there = showing(placed, tiles, world);
+  if (there) return { doc, id: there.id };
   const copies = newCopies(placed, tiles, id, world);
   return {
     doc: withTiles(doc, [...tiles, placed, ...copies], world),
@@ -824,21 +873,32 @@ export function restackTiles(
   world: TileWorld,
 ): MapDoc {
   const tiles = tilesOf(doc);
+  const found = foundCopies(tiles, ids, world);
   // The tile that each belongs with.
   const first = new Map<string, string>();
-  for (const [id, copies] of foundCopies(tiles, ids, world))
-    for (const one of [id, ...copies]) if (one) first.set(one, id);
+  for (const [id, copies] of found)
+    for (const one of [id, ...copies.filter(isId)]) first.set(one, id);
   const rest = tiles.filter((tile) => !first.has(tile.id));
   const groups = new Map<string, PlacedTile[]>();
   for (const tile of tiles) {
     const of = first.get(tile.id);
     if (of) groups.set(of, [...(groups.get(of) ?? []), asOwn(tile)]);
   }
-  const moved = [...groups.values()].flat();
-  const next = to === "front" ? [...rest, ...moved] : [...moved, ...rest];
-  return next.every((tile, at) => tile === tiles[at])
-    ? doc
-    : withTiles(doc, next, world);
+  const stacked = (moved: PlacedTile[]) =>
+    to === "front" ? [...rest, ...moved] : [...moved, ...rest];
+  const same = stacked([...groups.values()].flat());
+  if (same.every((tile, at) => tile === tiles[at])) return doc;
+  // One that shared its copies leaves them where they are, and gets its own.
+  const newId = newIds(doc);
+  const moved = [...groups].flatMap(([id, group]) => {
+    const tile = group.find((one) => one.id === id);
+    if (!tile) return group;
+    const own = copiesOf(tile, world)
+      .filter((_, n) => found.get(id)?.[n] === ANOTHERS)
+      .map((place) => ({ ...laid(tile, place), id: newId() }));
+    return [...group, ...own];
+  });
+  return withTiles(doc, stacked(moved), world);
 }
 
 /**

@@ -187,7 +187,7 @@ A project keeps its own copy of each tile it uses. Removing a set does not chang
 
 #### Place, move and turn
 
-- A tile snaps to a grid of 128 elmos. It stays in hand after you place it. Press Escape to put it down.
+- A tile snaps to a grid of 128 elmos. It stays in hand after you place it. Press Escape to put it down. If you click where the same tile already lies, turned the same way and at the same height, that tile is selected and no second one is added.
 - With no tile in hand, click a tile to select it. Shift and drag selects several. Drag to move them, or use the arrow keys. Delete removes them.
 - The four buttons under the tile's name turn and mirror it. `[` and `]` turn it as well. A warning sign appears when light painted into the picture now comes from the wrong side.
 - Where two tiles overlap, Bring to front and Send to back choose which one shows.
