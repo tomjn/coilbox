@@ -1005,6 +1005,9 @@ async fn dl_download_map(
 /// `op_id` (optional) makes it user-cancellable. `sha256` (optional, 64 hex
 /// characters) is checked against the bytes received: a file that does not match
 /// is deleted and the call fails with a "Checksum mismatch" error.
+///
+/// A `filename` that is not a plain file name is refused before anything is
+/// fetched or written.
 #[tauri::command]
 async fn dl_download_file(
     url: String,
@@ -1016,6 +1019,9 @@ async fn dl_download_file(
 ) -> CliResult {
     if url.trim().is_empty() || filename.trim().is_empty() {
         return CliResult::err("url and filename are required");
+    }
+    if !coilbox_http::plain_file_name(&filename) {
+        return CliResult::err(format!("{filename:?} is not a file name to save as."));
     }
     if let Err(e) = coilbox_portable::refuse_read_only(std::path::Path::new(&dest_dir)) {
         return CliResult::err(e);
@@ -1472,6 +1478,10 @@ fn carry_engine_config(engine_root: &std::path::Path, dest: &std::path::Path) {
 /// emitting download progress then an indeterminate `extracting` phase. `cancel`
 /// (polled each chunk) and the idle read-timeout stop a stalled/cancelled fetch;
 /// extraction, once started, runs to completion.
+///
+/// `version` is a release's tag and becomes a folder's name, so it has to be a
+/// plain one. Every tag of the engine so far is, the ones like
+/// `spring_bar_{BAR105}105.0-430-g2727993` included.
 async fn install_recoil_engine(
     version: &str,
     asset_url: &str,
@@ -1482,6 +1492,11 @@ async fn install_recoil_engine(
     use std::io::Write;
     use std::time::Instant;
 
+    if !coilbox_http::plain_file_name(version) {
+        return Err(format!(
+            "{version:?} is not a version name coilbox can install."
+        ));
+    }
     let engine_root = std::path::Path::new(write_path).join("engine");
     let dest = engine_root.join(version);
     std::fs::create_dir_all(&dest)
@@ -1541,6 +1556,23 @@ async fn install_recoil_engine(
     Ok(dest.display().to_string())
 }
 
+/// Extract the engine at `archive` into `dest`.
+fn extract_engine(archive: &std::path::Path, dest: &std::path::Path) -> Result<(), String> {
+    refuse_colons(archive)
+        .and_then(|()| sevenz_rust2::decompress_file(archive, dest).map_err(|e| e.to_string()))
+        .map_err(|e| format!("failed to extract engine archive: {e}"))
+}
+
+/// Refuse an archive that holds a name with a colon, which names a drive or a
+/// file's stream on Windows.
+fn refuse_colons(archive: &std::path::Path) -> Result<(), String> {
+    let listing = sevenz_rust2::Archive::open(archive).map_err(|e| e.to_string())?;
+    match listing.files.iter().find(|e| e.name.contains(':')) {
+        Some(entry) => Err(format!("it holds a file named {:?}", entry.name)),
+        None => Ok(()),
+    }
+}
+
 /// Extract a downloaded engine archive into `dest`, delete the archive, and
 /// carry the player's config files onto the new install. Emits the
 /// indeterminate `extracting` phase. Once started it runs to completion.
@@ -1559,8 +1591,7 @@ async fn unpack_engine(
         // Windows will not overwrite a library a unitsync worker has loaded
         // (issue #3722).
         coilbox_proc::release_engine(&dest_for_extract);
-        sevenz_rust2::decompress_file(&tmp_for_extract, &dest_for_extract)
-            .map_err(|e| format!("failed to extract engine archive: {e}"))
+        extract_engine(&tmp_for_extract, &dest_for_extract)
     })
     .await
     .map_err(|e| format!("extract task failed: {e}"))?;
@@ -1751,8 +1782,7 @@ async fn install_hub_engine(
         // Left by an install the app was closed during.
         let _ = std::fs::remove_dir_all(&staged);
         let _ = std::fs::remove_dir_all(&aside);
-        let extracted = sevenz_rust2::decompress_file(&tmp, &staged)
-            .map_err(|e| format!("failed to extract engine archive: {e}"));
+        let extracted = extract_engine(&tmp, &staged);
         if extracted.is_ok() {
             restore_exec_bits(&tmp, &staged);
         }
@@ -3293,6 +3323,85 @@ mod hash_check_tests {
         assert_eq!(std::fs::read(path).expect("read"), BODY);
     }
 
+    fn save_as(url: &str, dir: &std::path::Path, filename: &str) -> serde_json::Value {
+        let answer = tauri::async_runtime::block_on(dl_download_file(
+            url.to_string(),
+            dir.to_str().expect("utf8 path").to_string(),
+            filename.to_string(),
+            None,
+            None,
+            Channel::new(|_| Ok(())),
+        ));
+        serde_json::to_value(answer).expect("an answer")
+    }
+
+    #[test]
+    fn a_file_is_saved_only_in_the_folder_it_is_for() {
+        let (url, served) = serving_server();
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let maps = tmp.path().join("maps");
+        std::fs::create_dir(&maps).expect("the folder");
+        let beside = tmp.path().join("kept.sdz");
+        std::fs::write(&beside, "kept").expect("a file beside it");
+
+        for name in [
+            "../kept.sdz",
+            "sub/../../kept.sdz",
+            "..",
+            ".kept.sdz",
+            r"..\kept.sdz",
+            "NUL.sdz",
+            "kept.sdz.",
+        ] {
+            let answer = save_as(&url, &maps, name);
+            assert_eq!(answer["success"], serde_json::json!(false), "{name}");
+        }
+
+        assert_eq!(served.load(Ordering::SeqCst), 0);
+        assert_eq!(std::fs::read_to_string(&beside).expect("read"), "kept");
+        assert_eq!(std::fs::read_dir(&maps).expect("list").count(), 0);
+
+        let answer = save_as(&url, &maps, "Some Map v1.2.sd7");
+        assert_eq!(answer["success"], serde_json::json!(true), "{answer}");
+        assert!(maps.join("Some Map v1.2.sd7").is_file());
+    }
+
+    #[test]
+    fn an_engine_is_installed_only_in_a_folder_of_its_own() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        // Nothing listens there, so a version that is taken fails later on.
+        let install = |version: &str| {
+            tauri::async_runtime::block_on(install_recoil_engine(
+                version,
+                "http://127.0.0.1:1/engine.7z",
+                tmp.path().to_str().expect("utf8 path"),
+                &Channel::new(|_| Ok(())),
+                &Arc::new(AtomicBool::new(false)),
+            ))
+            .expect_err("nothing is served")
+        };
+        for version in ["../beside", "a/b", "..", ""] {
+            install(version);
+            assert_eq!(
+                std::fs::read_dir(tmp.path()).expect("list").count(),
+                0,
+                "{version}"
+            );
+        }
+        for version in [
+            "2026.11.13",
+            "spring_bar_{BAR105}105.0-430-g2727993",
+            "recoil{rel2503-dh}2025.04.04-5-ga7231bc",
+            "rmlui-integration-preview-v5",
+        ] {
+            install(version);
+            assert!(
+                tmp.path().join("engine").join(version).is_dir(),
+                "{version}"
+            );
+        }
+    }
+
     #[test]
     fn a_malformed_hash_is_refused_before_the_request() {
         let (url, served) = serving_server();
@@ -3504,6 +3613,26 @@ mod hub_engine_install_tests {
         install(&[serving(b"something else".to_vec())], &sha, root.path()).unwrap_err();
 
         assert_eq!(snapshot(&dest), before);
+    }
+
+    #[test]
+    fn an_engine_with_a_colon_in_a_name_is_not_extracted() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let archive = tmp.path().join("engine.7z");
+        let dest = tmp.path().join("engine");
+
+        std::fs::write(
+            &archive,
+            archive_of(&[("spring", b"x"), ("base/D:/x", b"x")]),
+        )
+        .unwrap();
+        let refused = extract_engine(&archive, &dest).expect_err("must refuse");
+        assert!(refused.contains("base/D:/x"), "{refused}");
+        assert!(!dest.exists(), "nothing is written");
+
+        std::fs::write(&archive, archive_of(&[("spring", b"x")])).unwrap();
+        extract_engine(&archive, &dest).expect("extract");
+        assert!(dest.join("spring").is_file());
     }
 
     #[test]

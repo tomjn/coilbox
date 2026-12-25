@@ -48,12 +48,15 @@ impl Format {
 )]
 pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
     project_files::refuse_linked_root(dest)?;
-    std::fs::create_dir_all(dest).map_err(|e| format!("could not create extract dir: {e}"))?;
     let ext = archive
         .extension()
         .and_then(|e| e.to_str())
         .unwrap_or("")
         .to_lowercase();
+    if matches!(ext.as_str(), "sd7" | "7z") {
+        refuse_colons(archive).map_err(|e| format!("failed to extract sd7: {e}"))?;
+    }
+    std::fs::create_dir_all(dest).map_err(|e| format!("could not create extract dir: {e}"))?;
     match ext.as_str() {
         "sdz" | "zip" => {
             let file =
@@ -76,6 +79,16 @@ pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
             .map_err(|e| format!("failed to extract sd7: {e}"))
         }
         other => Err(format!("unsupported archive type: .{other}")),
+    }
+}
+
+/// Refuse a 7-Zip that holds a name with a colon, which names a drive or a file's
+/// stream on Windows. The zip reader refuses one there by itself.
+fn refuse_colons(archive: &Path) -> Result<(), String> {
+    let listing = sevenz_rust2::Archive::open(archive).map_err(|e| e.to_string())?;
+    match listing.files.iter().find(|e| e.name.contains(':')) {
+        Some(entry) => Err(format!("it holds a file named {:?}", entry.name)),
+        None => Ok(()),
     }
 }
 
@@ -1350,6 +1363,26 @@ mod tests {
         assert!(pack_map(&dir, "../MyMap", Format::Sdz).is_err());
         assert!(pack_map(&dir, " ", Format::Sdz).is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_sd7_with_a_colon_in_a_name_is_not_extracted() {
+        let base = std::env::temp_dir().join(format!("mapconv_colon_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        let sd7 = base.join("map.sd7");
+        let mut writer = sevenz_rust2::ArchiveWriter::create(&sd7).unwrap();
+        for name in ["maps/MyMap.smf", "maps/D:/x.lua"] {
+            let entry = sevenz_rust2::ArchiveEntry::new_file(name);
+            writer.push_archive_entry(entry, Some(&b"x"[..])).unwrap();
+        }
+        writer.finish().unwrap();
+
+        let dest = base.join("out");
+        let refused = extract_archive(&sd7, &dest).unwrap_err();
+        assert!(refused.contains("maps/D:/x.lua"), "{refused}");
+        assert!(!dest.exists(), "no folder is left behind");
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     /// Round-trip a real .sd7 (7-zip): compress a maps/ tree, extract it, and

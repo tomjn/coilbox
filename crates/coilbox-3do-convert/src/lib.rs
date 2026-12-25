@@ -40,6 +40,16 @@ pub use sheet::{Sheet, SheetTile, FIRST_TOP_ROWS_VERSION, SHEET_DIR, SHEET_KIND,
 /// goes behind a new one (see `coilbox_compat::WRITER`).
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// Whether `path`, a model's path inside a game, would lead out of the folder
+/// it is joined onto. A colon names a drive or a file's stream on Windows, and
+/// Windows drops dots and spaces from the end of a name.
+pub fn leads_out(path: &str) -> bool {
+    path.split(['/', '\\']).any(|part| {
+        part.contains(':')
+            || (!matches!(part, "" | ".") && part.trim_matches(['.', ' ']).is_empty())
+    })
+}
+
 /// A finished sheet as PNG bytes, or `None` if the encoder refuses it.
 ///
 /// The compression and filter are named rather than left to the `image`
@@ -143,6 +153,25 @@ pub fn tile_names(model: &coilbox_3do::Model) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_models_path_stays_in_the_folder_it_is_joined_onto() {
+        for path in [
+            "objects3d/a.3do",
+            "objects3d/arm/a.b..3do",
+            "objects3d//./a.3do",
+        ] {
+            assert!(!leads_out(path), "{path}");
+        }
+        for path in [
+            "objects3d/../a.3do",
+            r"objects3d/a\..\a.3do",
+            "objects3d/.. /a.3do",
+            "objects3d/D:/a.3do",
+        ] {
+            assert!(leads_out(path), "{path}");
+        }
+    }
 
     fn palette_face(entry: i32) -> coilbox_3do::Primitive {
         coilbox_3do::Primitive {
