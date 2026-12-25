@@ -354,3 +354,23 @@ describe("spots from a layout file", () => {
     ).toEqual([{ ...spot(10, 20, 5), marks }, spot(30, 40), spot(9, 9)]);
   });
 });
+
+describe("spots under both mirrors", () => {
+  const rule: MirrorRule = { ...QUARTER, symmetry: "bothMirrors" };
+  const at = (spots: { x: number; z: number }[]) =>
+    spots.map(({ x, z }) => [x, z]);
+  const middle = SIZE.worldWidth / 2;
+
+  it("go with one that moves onto an axis, over it and off it again", () => {
+    const { spots } = placeSpot([], { x: 100, z: 200 }, 2, rule);
+    expect(spots).toHaveLength(4);
+    const onAxis = moveSpot(spots, 0, { x: middle, z: 200 }, rule).spots;
+    expect(at(onAxis)).toEqual([
+      [middle, 200],
+      [middle, SIZE.worldHeight - 200],
+    ]);
+    const off = moveSpot(onAxis, 0, { x: 300, z: 200 }, rule).spots;
+    expect(off).toHaveLength(4);
+    expect(deleteSpot(off, 0, rule).spots).toEqual([]);
+  });
+});

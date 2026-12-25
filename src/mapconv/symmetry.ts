@@ -3,7 +3,8 @@
  *
  * The names of the three kinds `metalSpots.ts` measures are its own
  * (`MirrorName`): `eastWest` is a left to right mirror, `northSouth` is a top to
- * bottom mirror and `centre` is a half turn. The other kinds are new here. One
+ * bottom mirror and `centre` is a half turn. `bothMirrors` is the first two at once, which
+ * makes the half turn too. The other kinds are new here. One
  * set of names serves both, so the playability panel and the placing tools
  * agree on what a kind is.
  *
@@ -20,6 +21,7 @@ import type { MirrorName } from "./metalSpots";
 export type Symmetry =
   | "none"
   | MirrorName
+  | "bothMirrors"
   | "diagonal"
   | "otherDiagonal"
   | "quarterTurn";
@@ -29,6 +31,7 @@ export const SYMMETRIES: readonly Symmetry[] = [
   "none",
   "eastWest",
   "northSouth",
+  "bothMirrors",
   "diagonal",
   "otherDiagonal",
   "centre",
@@ -92,20 +95,30 @@ function turn(turns: 1 | 2 | 3): Fold {
   };
 }
 
+const LEFT_TO_RIGHT: Fold = {
+  at: (p, w) => ({ x: w - p.x, z: p.z }),
+  rot: (r) => -r,
+};
+const TOP_TO_BOTTOM: Fold = {
+  at: (p, _w, h) => ({ x: p.x, z: h - p.z }),
+  rot: (r) => 180 - r,
+};
+const HALF_TURN: Fold = {
+  at: (p, w, h) => ({ x: w - p.x, z: h - p.z }),
+  rot: (r) => r + 180,
+};
+
 const FOLDS: Record<Exclude<Symmetry, "none">, Fold[]> = {
-  eastWest: [{ at: (p, w) => ({ x: w - p.x, z: p.z }), rot: (r) => -r }],
-  northSouth: [
-    { at: (p, _w, h) => ({ x: p.x, z: h - p.z }), rot: (r) => 180 - r },
-  ],
+  eastWest: [LEFT_TO_RIGHT],
+  northSouth: [TOP_TO_BOTTOM],
+  bothMirrors: [LEFT_TO_RIGHT, TOP_TO_BOTTOM, HALF_TURN],
   // From the north west corner to the south east one.
   diagonal: [{ at: (p) => ({ x: p.z, z: p.x }), rot: (r) => 90 - r }],
   // From the north east corner to the south west one.
   otherDiagonal: [
     { at: (p, w, h) => ({ x: w - p.z, z: h - p.x }), rot: (r) => -90 - r },
   ],
-  centre: [
-    { at: (p, w, h) => ({ x: w - p.x, z: h - p.z }), rot: (r) => r + 180 },
-  ],
+  centre: [HALF_TURN],
   quarterTurn: [turn(1), turn(2), turn(3)],
 };
 
@@ -115,9 +128,29 @@ function heading(rot: number): number {
 }
 
 /**
+ * The places that folds take a point to, each once and without its own. A point on the axis
+ * maps to itself, which is not a copy. With two mirrors, one on a single axis also has two
+ * folds that take it to the same place.
+ */
+export function placesOf<T>(
+  pos: MapPoint,
+  folds: readonly T[],
+  at: (fold: T) => MapPoint,
+): { fold: T; at: MapPoint }[] {
+  const places: { fold: T; at: MapPoint }[] = [];
+  const same = (a: MapPoint, b: MapPoint) => a.x === b.x && a.z === b.z;
+  for (const fold of folds) {
+    const to = at(fold);
+    if (!same(to, pos) && !places.some((one) => same(one.at, to)))
+      places.push({ fold, at: to });
+  }
+  return places;
+}
+
+/**
  * The other positions a point maps to: one for a mirror or a half turn, three
- * for a quarter turn, none for `none`. A point on the axis maps to itself, which
- * is not a copy, so it gives none. So does any kind the map's shape rules out.
+ * for a quarter turn or two mirrors, none for `none` and any kind the map's shape rules
+ * out. A point on an axis has fewer.
  */
 export function mirrored(
   pos: MapPoint,
@@ -128,9 +161,9 @@ export function mirrored(
   if (symmetry === "none" || !usable(symmetry, worldWidth, worldHeight)) {
     return [];
   }
-  return FOLDS[symmetry]
-    .map((fold) => fold.at(pos, worldWidth, worldHeight))
-    .filter((p) => p.x !== pos.x || p.z !== pos.z);
+  return placesOf(pos, FOLDS[symmetry], (fold) =>
+    fold.at(pos, worldWidth, worldHeight),
+  ).map(({ at }) => at);
 }
 
 /**
@@ -169,13 +202,9 @@ export function mirroredFeature(
   if (symmetry === "none" || !usable(symmetry, worldWidth, worldHeight)) {
     return [];
   }
-  const copies: FeatureCopy[] = [];
-  for (const fold of FOLDS[symmetry]) {
-    const at = fold.at(feature, worldWidth, worldHeight);
-    if (at.x === feature.x && at.z === feature.z) continue;
-    copies.push({ ...at, rot: heading(fold.rot(feature.rot)) });
-  }
-  return copies;
+  return placesOf(feature, FOLDS[symmetry], (fold) =>
+    fold.at(feature, worldWidth, worldHeight),
+  ).map(({ fold, at }) => ({ ...at, rot: heading(fold.rot(feature.rot)) }));
 }
 
 /**
@@ -189,15 +218,13 @@ export function mirroredMarks(
   worldWidth: number,
   worldHeight: number,
 ): (Mark[] | undefined)[] {
-  return copyFolds(symmetry, worldWidth, worldHeight).flatMap((fold) => {
-    const at = fold(owner);
-    if (at.x === owner.x && at.z === owner.z) return [];
-    const marks = owner.marks?.map((mark) => {
+  const folds = copyFolds(symmetry, worldWidth, worldHeight);
+  return placesOf(owner, folds, (fold) => fold(owner)).map(({ fold, at }) =>
+    owner.marks?.map((mark) => {
       const to = fold({ x: owner.x + mark.x, z: owner.z + mark.z });
       return { ...mark, x: to.x - at.x, z: to.z - at.z };
-    });
-    return [marks];
-  });
+    }),
+  );
 }
 
 /** What is drawn to show a kind on a map: lines for a mirror's axis, and a mark
@@ -244,6 +271,14 @@ export function axisOf(
             { x: 0, z: h / 2 },
             { x: w, z: h / 2 },
           ],
+        ],
+        centre: null,
+      };
+    case "bothMirrors":
+      return {
+        lines: [
+          ...axisOf("eastWest", w, h).lines,
+          ...axisOf("northSouth", w, h).lines,
         ],
         centre: null,
       };
