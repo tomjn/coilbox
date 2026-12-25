@@ -102,10 +102,6 @@ pub(crate) fn is_new_projects_folder(folder: &Path) -> bool {
 
 /// Runs `write` on a new project folder, and removes the folder if it fails.
 /// It is new, so nothing of the author's is in it, and a retry can use the name.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "coilbox's own folder, in a folder of the author's that is there"
-)]
 pub(crate) fn in_new_folder<T>(
     parent: &Path,
     name: &str,

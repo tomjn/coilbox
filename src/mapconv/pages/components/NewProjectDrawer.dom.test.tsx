@@ -246,7 +246,9 @@ window.HTMLElement.prototype.scrollIntoView = () => {};
 window.HTMLElement.prototype.hasPointerCapture = () => false;
 
 beforeEach(() => {
-  m.config = { lastOutDir: "/maps", rememberDirs: true };
+  // Generated land would build a preview in each test.
+  const startFrom = "images";
+  m.config = { lastOutDir: "/maps", rememberDirs: true, startFrom };
   m.written = [];
   m.setConfig.mockClear();
 });
@@ -425,13 +427,17 @@ describe("NewProjectDrawer blank map", () => {
   });
 
   it("suggests that folder over the last compile output", async () => {
-    m.config = { lastOutDir: "/maps/Flat/maps", lastProjectParent: "/mine" };
+    m.config = {
+      ...m.config,
+      lastOutDir: "/maps/Flat/maps",
+      lastProjectParent: "/mine",
+    };
     openBlank();
     await vi.waitFor(() => expect(m.picker).toBe("/mine"));
   });
 
   it("suggests nothing inside a project when none is remembered", async () => {
-    m.config = { lastOutDir: "/maps/Flat/maps" };
+    m.config = { ...m.config, lastOutDir: "/maps/Flat/maps" };
     openBlank(vi.fn(), [
       { folderPath: "/maps/Flat", kind: "compile", outDir: "/maps/Flat/maps" },
     ] as MapProject[]);
@@ -439,7 +445,7 @@ describe("NewProjectDrawer blank map", () => {
   });
 
   it("suggests nothing inside a folder that a project writes its map to", async () => {
-    m.config = { lastOutDir: "/built/here" };
+    m.config = { ...m.config, lastOutDir: "/built/here" };
     m.written = ["/built/here"];
     openBlank();
     await vi.waitFor(() => expect(m.picker).toBe("/built"));
@@ -535,6 +541,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
       lastOutDir: "/maps",
       lastTaFolder: "/ta",
       rememberDirs: true,
+      startFrom: "ta",
     };
     m.gameFolder = "";
     m.oaProgram = null;
@@ -1096,7 +1103,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
   });
 
   it("starts at Open Annihilation's folder when none is remembered", async () => {
-    m.config = { lastOutDir: "/maps" };
+    m.config = { startFrom: "ta", lastOutDir: "/maps" };
     m.oaProgram = { path: "/oa", version: "1" };
     m.oaFolder = "/oa-ta";
     openTa();
@@ -1136,7 +1143,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
   });
 
   it("reads a folder of maps over Open Annihilation's game", async () => {
-    m.config = { lastOutDir: "/maps", rememberDirs: true };
+    m.config = { startFrom: "ta", lastOutDir: "/maps", rememberDirs: true };
     m.oaProgram = { path: "/oa", version: "1" };
     m.oaFolder = "/oa-ta";
     m.installed = "/oa-ta";
@@ -1146,7 +1153,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
   });
 
   it("asks for the game of a folder of maps when none is known", async () => {
-    m.config = { lastOutDir: "/maps", rememberDirs: true };
+    m.config = { startFrom: "ta", lastOutDir: "/maps", rememberDirs: true };
     const create = await importLoose("/ta");
     await vi.waitFor(() => expect(m.pickTaGame).not.toBeNull());
     expect(createButton().disabled).toBe(true);
