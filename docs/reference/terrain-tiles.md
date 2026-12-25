@@ -125,6 +125,8 @@ baseHeight + lowest + sample / 65535 * (highest - lowest)
 
 Tiles that share one `lowest` and `highest` have equal samples where their heights are equal. Use one range for a whole set if its edges must match exactly.
 
+Where the edges of two placed tiles do not match, coilbox blends their heights and colours across the join, unless Blend joins is off in the Tiles panel. Edges that match stay exactly as they are in the files.
+
 ### Picture
 
 `picture` is an 8-bit RGB PNG, with no transparency and one pixel for each elmo. It is `sizeX` by `sizeZ` pixels. Each pixel lies on the ground directly below it when the map is seen from above, so art drawn at an angle has to be straightened first.
