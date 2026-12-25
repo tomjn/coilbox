@@ -856,7 +856,7 @@ export default function CompilePage() {
     ground = placedGround(),
   ): Promise<string | null> {
     const opts = buildOpts();
-    const { ventMark, tiles, patches, tileLook } = ground;
+    const { ventMark, tiles, patches, tileLook, tileFeatures } = ground;
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
@@ -893,6 +893,7 @@ export default function CompilePage() {
         tiles,
         patches,
         tileLook,
+        tileFeatures,
         stamps,
       ]);
     } catch {
@@ -941,7 +942,8 @@ export default function CompilePage() {
     return { folder: docFolder, picture, vents, marks };
   }
 
-  /** What Compile puts on the ground: the tiles, the patches, the marks and the look. */
+  /** What Compile puts on the ground: the tiles, the patches, the marks, the look and the
+   *  names of the features. */
   function placedGround() {
     const tiles = placedTiles();
     const tileLook = placedLook();
@@ -953,7 +955,16 @@ export default function CompilePage() {
       patches: placedPatches(),
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
+      tileFeatures: placedNames(),
     };
+  }
+
+  /** The names of the features on the map. Compile writes the definitions of those that
+   *  came with a tile. */
+  function placedNames() {
+    if (!docFolder) return undefined;
+    const names = new Set(mapDoc.doc.features.map(({ name }) => name));
+    return { folder: docFolder, names: [...names].sort() };
   }
 
   /** The map as it is now, to cut a terrain tile from. */
@@ -1084,6 +1095,7 @@ export default function CompilePage() {
         tiles: ground.tiles,
         patches: ground.patches,
         tileLook: ground.tileLook,
+        tileFeatures: ground.tileFeatures,
         outDir,
         runId,
         onLog,
@@ -2397,7 +2409,7 @@ export default function CompilePage() {
     refresh: pickId,
     on: layersOn.has("features") || minimapFeatures,
     picking: tool.id === "features",
-    filesVersion,
+    filesVersion: filesVersion + library.brought,
   });
   const featuresWhyNot = features.loading
     ? t`Reading the features…`

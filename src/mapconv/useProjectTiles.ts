@@ -125,6 +125,8 @@ export interface ProjectTiles {
   ready: boolean;
   /** Moves when a tile is added or the copies are read again. */
   version: number;
+  /** Moves when a tile with features is added, which can have brought definitions of them. */
+  brought: number;
   find: (set: string, tile: string) => OwnTile | undefined;
   /** What a placed tile covers as it lies. One whose size cannot be told is a square of the
    *  grid, and says so. */
@@ -151,6 +153,7 @@ export function useProjectTiles(
 ): ProjectTiles {
   const library = useRef<Library | null>(null);
   const [version, setVersion] = useState(0);
+  const [brought, setBrought] = useState(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: revision is the trigger to read again
   useEffect(() => {
     if (library.current?.folder !== folder) library.current = null;
@@ -228,6 +231,7 @@ export function useProjectTiles(
         markPictures: inProject(set, markPictures),
       });
       setVersion((v) => v + 1);
+      if (tile.features.length > 0) setBrought((v) => v + 1);
     },
     [],
   );
@@ -237,6 +241,7 @@ export function useProjectTiles(
     return {
       ready: now !== null,
       version,
+      brought,
       find,
       sizeOf,
       nameOf,
@@ -245,5 +250,5 @@ export function useProjectTiles(
       add,
       all: own.map(({ set, tile }) => ({ set, tile })),
     };
-  }, [version, find, sizeOf, nameOf, setOf, faultOf, add]);
+  }, [version, brought, find, sizeOf, nameOf, setOf, faultOf, add]);
 }

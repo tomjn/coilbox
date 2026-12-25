@@ -10,15 +10,17 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use crate::archive::archive_root;
 use crate::heightmap::{self, Convert};
 use crate::patch_ground::{self, Patch};
 use crate::sidecar::CompileOpts;
 use crate::ta_water::Paint;
 use crate::tile_blend::{fall, lifted};
+use crate::tile_defs::{self, Bundle, Defs};
 use crate::tile_ground::{self, height_of, Area, Painted, Placed, PlacedTile, Source};
 use crate::tile_set::{self, Feature, Tile, TileSet};
 use crate::tile_view::{view_piece, View};
-use crate::{custom_features, project, ta_marks, ta_tiles, vent_mark, Cancel};
+use crate::{custom_features, project, ta_marks, ta_tiles, tile_features, vent_mark, Cancel};
 
 /// The widths that edges can be levelled over are multiples of this, in elmos.
 const LEVEL_STEP: u32 = 16;
@@ -99,7 +101,7 @@ pub struct Seen {
     holes: bool,
     /// How many features can come with it.
     features: usize,
-    /// How many cannot, because only this map defines them.
+    /// How many cannot, because only this map defines them and they cannot be copied.
     left_out: usize,
 }
 
@@ -141,6 +143,8 @@ struct Piece {
     painted_light: bool,
     /// With their places from the piece's north west corner.
     features: Vec<Feature>,
+    /// The definitions of those that only the map has.
+    own: Bundle,
     left_out: usize,
 }
 
@@ -245,7 +249,8 @@ fn needed<'a>(what: &str, text: &'a str) -> Result<&'a str, String> {
 fn kept(cut: &Cut) -> Result<(String, Arc<Piece>), String> {
     // Held while it is read, so that two calls for one piece read it once.
     let mut last = LAST.lock().unwrap_or_else(PoisonError::into_inner);
-    let key = format!("{cut:?} {:?}", cut.stamps());
+    let own = custom_features::stamps(archive_root(&cut.folder));
+    let key = format!("{cut:?} {:?} {own:?}", cut.stamps());
     if let Some((of, piece)) = &*last {
         if *of == key {
             return Ok((key, piece.clone()));
@@ -328,12 +333,8 @@ impl Cut {
             of_sea,
         };
         let ground = tile_ground::cut(source, &self.area, &Cancel::default())?;
-        let (defined, _) = custom_features::definitions(&self.folder);
-        let defined = defined
-            .into_iter()
-            .map(|one| one.name.to_lowercase())
-            .collect();
-        let (features, left_out) = features_in(&self.area, &self.features, &defined);
+        let defined = tile_features::defined(&self.folder);
+        let (features, own, left_out) = features_in(&self.area, &self.features, &defined);
         Ok(Piece {
             painted_light: self.folder.join(ta_marks::FOLDER).is_dir()
                 || ground.tiles.iter().any(|tile| tile.painted_light),
@@ -341,6 +342,7 @@ impl Cut {
             ground,
             paint: painted.paint().cloned(),
             features,
+            own,
             left_out,
         })
     }
@@ -356,28 +358,33 @@ impl Cut {
 }
 
 /// The features that stand in `area` or on its edge, with their places from its north west
-/// corner, but for those whose name the map itself has `defined`. Answers how many of those
-/// there are too.
-fn features_in(
-    area: &Area,
-    features: &[Feature],
-    defined: &HashSet<String>,
-) -> (Vec<Feature>, usize) {
+/// corner, and what is needed of the definitions that only the map has, which are those in
+/// `defined`. Answers how many are left out too, because theirs cannot be copied.
+fn features_in(area: &Area, features: &[Feature], defined: &Defs) -> (Vec<Feature>, Bundle, usize) {
     let (x, z) = (f64::from(area.x), f64::from(area.z));
     let (wide, long) = (f64::from(area.size_x), f64::from(area.size_z));
-    let (theirs, own): (Vec<_>, Vec<_>) = features
+    let inside: Vec<&Feature> = features
         .iter()
         .filter(|one| (x..=x + wide).contains(&one.x) && (z..=z + long).contains(&one.z))
-        .partition(|one| defined.contains(&one.name.to_lowercase()));
-    let own = own.into_iter().map(|one| {
-        let mut own = one.clone();
-        (own.x, own.z) = (one.x - x, one.z - z);
+        .collect();
+    let own = tile_defs::take(defined, inside.iter().map(|one| one.name.as_str()));
+    let named = inside.iter().filter_map(|one| {
+        let mut feature = (*one).clone();
+        let name = one.name.to_lowercase();
+        match own.names.get(&name) {
+            Some(new) => feature.name.clone_from(new),
+            None if tile_defs::is_custom(defined, &name) => return None,
+            None => {}
+        }
+        (feature.x, feature.z) = (one.x - x, one.z - z);
         // What came with a placed tile is this tile's own now.
-        own.rest.remove("tile");
-        own.rest.remove("tileFeature");
-        own
+        feature.rest.remove("tile");
+        feature.rest.remove("tileFeature");
+        Some(feature)
     });
-    (own.collect(), theirs.len())
+    let named: Vec<Feature> = named.collect();
+    let left_out = inside.len() - named.len();
+    (named, own, left_out)
 }
 
 /// The heights of a piece as the author wants them.
@@ -448,7 +455,9 @@ impl Piece {
             rest: serde_json::Map::new(),
         };
         let pixels = self.ground.picture.as_raw();
-        tile_set::add_tile(folder, &mut set, tile, &shaped.words, |y, row| {
+        let none = Bundle::default();
+        let own = if wanted.features { &self.own } else { &none };
+        tile_set::add_tile_with(folder, &mut set, tile, own, &shaped.words, |y, row| {
             row.copy_from_slice(&pixels[y as usize * row.len()..][..row.len()]);
             Ok(())
         })?;

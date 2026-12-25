@@ -26,6 +26,8 @@ pub enum Error {
     TooDeep,
     /// A piece offset appears twice, so the tree is not a tree.
     Cycle(usize),
+    /// Its pieces hold more than the caller has room for.
+    TooLarge,
 }
 
 impl fmt::Display for Error {
@@ -47,6 +49,7 @@ impl fmt::Display for Error {
             }
             Self::TooDeep => write!(f, "piece tree deeper than {MAX_DEPTH} levels"),
             Self::Cycle(offset) => write!(f, "piece at offset {offset} is referenced twice"),
+            Self::TooLarge => write!(f, "the model is too large"),
         }
     }
 }
@@ -55,6 +58,16 @@ impl std::error::Error for Error {}
 
 /// Parse a `.s3o` file.
 pub fn read(buf: &[u8]) -> Result<Model, Error> {
+    let mut left = usize::MAX;
+    read_within(buf, &mut left)
+}
+
+/// [`read`] for a file from a stranger. What the model takes in memory is taken off `left`,
+/// and it is refused when that is not enough. Every piece can point at the same vertices, or
+/// the same name, so a small file can hold more than there is memory for.
+///
+/// One `left` can be for several models. A model that is refused has used some of it too.
+pub fn read_within(buf: &[u8], left: &mut usize) -> Result<Model, Error> {
     if buf.len() < HEADER_SIZE {
         return Err(Error::TooShort {
             need: HEADER_SIZE,
@@ -75,11 +88,11 @@ pub fn read(buf: &[u8]) -> Result<Model, Error> {
     let mid = [f32_at(buf, 24)?, f32_at(buf, 28)?, f32_at(buf, 32)?];
     let root_offset = u32_at(buf, 36)? as usize;
     // 40 is collisionData, which the engine requires to be 0 and ignores.
-    let texture1 = texture_at(buf, u32_at(buf, 44)? as usize)?;
-    let texture2 = texture_at(buf, u32_at(buf, 48)? as usize)?;
+    let texture1 = texture_at(buf, u32_at(buf, 44)? as usize, left)?;
+    let texture2 = texture_at(buf, u32_at(buf, 48)? as usize, left)?;
 
     let mut seen = HashSet::new();
-    let root = read_piece(buf, root_offset, 0, &mut seen)?;
+    let root = read_piece(buf, root_offset, 0, &mut seen, left)?;
 
     Ok(Model {
         radius,
@@ -96,6 +109,7 @@ fn read_piece(
     offset: usize,
     depth: usize,
     seen: &mut HashSet<usize>,
+    left: &mut usize,
 ) -> Result<Piece, Error> {
     if depth >= MAX_DEPTH {
         return Err(Error::TooDeep);
@@ -129,6 +143,24 @@ fn read_piece(
     let primitive_type =
         PrimitiveType::from_raw(raw_primitive).ok_or(Error::BadPrimitiveType(raw_primitive))?;
 
+    // Only what the file has of them. The loops below find a count that is a wrong one.
+    let held = |count: usize, size: usize, offset: usize| {
+        let there = buf.len().saturating_sub(offset);
+        count.saturating_mul(size).min(there)
+    };
+    take(left, size_of::<Piece>())?;
+    take(left, held(num_vertices, VERTEX_SIZE, vertices_offset))?;
+    // As the triangles that they are drawn as. Each index of a strip can start one.
+    let indices = held(num_indices, 4, indices_offset);
+    take(
+        left,
+        match primitive_type {
+            PrimitiveType::Triangles => indices,
+            PrimitiveType::Quads => indices.saturating_mul(3) / 2,
+            PrimitiveType::TriangleStrip => indices.saturating_mul(3),
+        },
+    )?;
+
     // The engine only dereferences these pointers when the matching count is
     // non-zero, because s3o tools are known to leave stale offsets behind on
     // empty pieces. Match that, or valid files fail to load.
@@ -157,20 +189,28 @@ fn read_piece(
         indices.push(u32_at(buf, indices_offset + i * 4)?);
     }
 
-    let mut children = room_for(num_children, PIECE_SIZE, buf);
+    // A piece takes more memory than its bytes in the file, and none of these is paid for
+    // until it is read.
+    let mut children = Vec::new();
     for i in 0..num_children {
         let child_offset = u32_at(buf, children_offset + i * 4)? as usize;
-        children.push(read_piece(buf, child_offset, depth + 1, seen)?);
+        children.push(read_piece(buf, child_offset, depth + 1, seen, left)?);
     }
 
     Ok(Piece {
-        name: cstr_at(buf, name_offset)?,
+        name: cstr_at(buf, name_offset, left)?,
         primitive_type,
         offset: piece_offset,
         vertices,
         indices,
         children,
     })
+}
+
+/// Take `bytes` off what is `left`.
+fn take(left: &mut usize, bytes: usize) -> Result<(), Error> {
+    *left = left.checked_sub(bytes).ok_or(Error::TooLarge)?;
+    Ok(())
 }
 
 /// An empty list with room for `count` things that each take `size` bytes of the file, or
@@ -182,14 +222,14 @@ fn room_for<T>(count: usize, size: usize, buf: &[u8]) -> Vec<T> {
 
 /// A texture offset of 0 means "no texture", which is distinct from an empty
 /// string sitting at a real offset.
-fn texture_at(buf: &[u8], offset: usize) -> Result<String, Error> {
+fn texture_at(buf: &[u8], offset: usize, left: &mut usize) -> Result<String, Error> {
     if offset == 0 {
         return Ok(String::new());
     }
-    cstr_at(buf, offset)
+    cstr_at(buf, offset, left)
 }
 
-fn cstr_at(buf: &[u8], offset: usize) -> Result<String, Error> {
+fn cstr_at(buf: &[u8], offset: usize, left: &mut usize) -> Result<String, Error> {
     if offset >= buf.len() {
         return Err(Error::OutOfBounds {
             what: "string",
@@ -200,7 +240,13 @@ fn cstr_at(buf: &[u8], offset: usize) -> Result<String, Error> {
         .iter()
         .position(|&b| b == 0)
         .ok_or(Error::UnterminatedString(offset))?;
-    Ok(String::from_utf8_lossy(&buf[offset..offset + end]).into_owned())
+    let text = &buf[offset..offset + end];
+    // Before it is copied. What is no text becomes a character of three bytes.
+    for chunk in text.utf8_chunks() {
+        let wrong = if chunk.invalid().is_empty() { 0 } else { 3 };
+        take(left, chunk.valid().len() + wrong)?;
+    }
+    Ok(String::from_utf8_lossy(text).into_owned())
 }
 
 fn bytes_at(buf: &[u8], offset: usize, what: &'static str) -> Result<[u8; 4], Error> {

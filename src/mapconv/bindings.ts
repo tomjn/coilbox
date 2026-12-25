@@ -366,6 +366,12 @@ export const mcCompile = defineCommand<
       /** Whether the ground keeps the author's own detail texture. */
       ownGround?: boolean;
     };
+    /**
+     * The names of the features on the map, each once. Those that came with its tiles are
+     * written beside the map, and those that an earlier compile wrote and nothing uses now
+     * are removed.
+     */
+    tileFeatures?: { folder: string; names: string[] };
     outDir: string;
     runId: string;
     onLog: Channel<LogLine>;
@@ -1129,7 +1135,7 @@ export interface CutSeen {
   paintedLight: boolean;
   /** Some of the ground is a hole, which a tile cannot have. */
   holes: boolean;
-  /** How many features can come with it, and how many only this map defines. */
+  /** How many features can come with it, and how many cannot be copied. */
   features: number;
   leftOut: number;
 }
@@ -1314,7 +1320,8 @@ export const mcReadFeatures = defineCommand<
   }
 >("coilbox-mapconv", "mc_read_features");
 
-/** One feature the map's own `features/` folder defines (issue #6088). */
+/** One feature that the map's own `features/` folder defines (issue #6088), or that came
+ *  with its terrain tiles (issue #6649). */
 export interface CustomFeature {
   name: string;
   description: string;
