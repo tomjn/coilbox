@@ -1428,6 +1428,11 @@ msgstr "{0, plural, one {Instalar # arquivo} other {Instalar # arquivos}}"
 msgid "{0, plural, one {Its # replay stays in your library.} other {Its # replays stay in your library.}}"
 msgstr "{0, plural, one {Seu # replay continua na sua biblioteca.} other {Seus # replays continuam na sua biblioteca.}}"
 
+#. placeholder {0}: set.tiles
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "{0, plural, one {Its tile will go from the tray. Maps that use it keep their own copy.} other {Its # tiles will go from the tray. Maps that use them keep their own copies.}}"
+msgstr ""
+
 #. placeholder {0}: accepted.kept.length
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
 #: src/workshop/pages/components/InPlaceWrite.tsx
@@ -31009,11 +31014,6 @@ msgstr ""
 
 #: src/content/pages/components/HubGamePreview.tsx
 msgid "Items"
-msgstr ""
-
-#. placeholder {0}: set.tiles
-#: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Its {0} tiles will go from the tray. Maps that use them keep their own copies."
 msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
