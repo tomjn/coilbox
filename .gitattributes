@@ -42,3 +42,7 @@ lua/compat/** text eol=lf
 # that turned its line endings into CRLF would change what is built, and the
 # platform check would then blame the writer for a difference the checkout made.
 crates/tauri-plugin-coilbox-compat/tests/fixtures/** -text
+
+# Hashed by a test, and packed into a zip that has to be the same bytes everywhere.
+src/mapconv/ownTiles/fixtures/** text eol=lf
+crates/tauri-plugin-coilbox-mapconv/fixtures/coilbox-temperate/tileset.json text eol=lf

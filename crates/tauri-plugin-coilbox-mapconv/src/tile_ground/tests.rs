@@ -1151,6 +1151,44 @@ fn a_join_that_fits_is_left_alone() {
     assert!(files(0) == files(64));
 }
 
+/// The corners of their join are at the map's side and beside the author's ground.
+#[test]
+fn a_slope_up_from_the_end_of_a_join_is_no_trench() {
+    let folder = project();
+    // The edges of the last are lower than the ground inside them, on all four sides.
+    let on_edge = |n: u32| n == 0 || n == 16;
+    for id in ["east", "south", "pit"] {
+        let up = |x: u32, z: u32| match id {
+            "east" => x,
+            "south" => z,
+            _ if on_edge(x) || on_edge(z) => 0,
+            _ => 16,
+        };
+        add(&folder, id, (128, 128), (-60.0, -10.0), speckle(60));
+        let heights = Words::from_fn(17, 17, |x, z| Luma([(up(x, z) * 4095) as u16]));
+        let path = format!(".tiles/demo/{id}.height.png");
+        heights.save(folder.join(path)).unwrap();
+    }
+    let tiles = [
+        ("east", 0, 0, 0.0),
+        ("east", 0, 128, 0.0),
+        ("east", 512, 512, 0.0),
+        ("east", 512, 640, 0.0),
+        ("south", 256, 0, 0.0),
+        ("south", 384, 0, 0.0),
+        ("pit", 768, 0, 0.0),
+        ("pit", 768, 128, 0.0),
+        ("pit", 896, 128, 0.0),
+        ("east", 896, 512, 0.0),
+        ("south", 768, 640, 0.0),
+    ];
+    let heights = |blend| {
+        run_blended(&folder, &tiles, blend);
+        fs::read(folder.join(HEIGHT_FILE)).unwrap()
+    };
+    assert!(heights(0) == heights(32));
+}
+
 #[test]
 fn blended_tiles_meet_and_keep_their_speckle() {
     let (west, east) = (speckle(60), speckle(120));

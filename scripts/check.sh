@@ -45,9 +45,10 @@ cargo_lane() {
   run_check cargo-clippy cargo clippy --all-targets -- -D warnings
   # Clippy compiles the #[cfg(test)] modules but never runs them, so without
   # this a Rust test can be wrong for as long as it still compiles. nextest is
-  # what CI runs. It skips doctests, so those get a run of their own.
+  # what CI runs. It skips doctests, so those get a run of their own, which
+  # compiles nothing while no doc comment holds one.
   run_check cargo-nextest cargo nextest run --workspace
-  run_check cargo-doctest cargo test --workspace --doc
+  run_check cargo-doctest bun scripts/doctests.mjs
 }
 
 # Fail when a translatable string was added, changed or removed without
@@ -77,7 +78,24 @@ js_lane() {
   run_check mission-tests scripts/mission-tests.sh
 }
 
-cargo_lane &
+# Whether this branch can affect the Rust checks, by the rules CI skips its Rust
+# jobs with. It counts commits since main and uncommitted and untracked files.
+# --no-renames lists a moved file under its old path as well. With no changes,
+# or no origin/main to compare with, the Rust checks run.
+rust_affected() {
+  local base changed
+  base="$(git merge-base origin/main HEAD)" || return 0
+  changed="$(git diff --name-only --no-renames "$base" &&
+    git ls-files --others --exclude-standard)" || return 0
+  [ -n "$changed" ] || return 0
+  ! scripts/ci-changes.sh <<<"$changed" | grep -qx 'rust=false'
+}
+
+if rust_affected; then
+  cargo_lane &
+else
+  echo "skip  cargo checks: no changed file can affect them (scripts/ci-changes.sh)"
+fi
 js_lane &
 wait
 

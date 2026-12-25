@@ -376,7 +376,7 @@ export class TileHeights {
    * squares there.
    */
   private layLine(x: number, z: number) {
-    const { across, squares } = this.owners;
+    const { squares } = this.owners;
     const at = z * this.author.width + x;
     const on = this.tileSquares(x, z);
     if (on.length === 0) {
@@ -393,18 +393,7 @@ export class TileHeights {
       this.elmos[at] = height(last, x, z);
       return;
     }
-    // A trench between two tiles counts as filled, as it does for the amounts.
-    let floor = Number.NEGATIVE_INFINITY;
-    if (on.some((square) => squares[square] !== squares[on[0]]))
-      floor = Math.min(
-        ...on.map((square) => {
-          const west = (square % across) * STEP;
-          const north = Math.floor(square / across) * STEP;
-          const inside = (at: number, from: number) =>
-            Math.min(from + STEP - 1, Math.max(from + 1, at));
-          return height(square, inside(x, west), inside(z, north));
-        }),
-      );
+    const floor = this.trenchFloor(on, x, z, height);
     let sum = 0;
     for (const square of on) {
       const own = height(square, x, z);
@@ -412,6 +401,43 @@ export class TileHeights {
       sum += this.answer(square, from, x, z);
     }
     this.elmos[at] = sum / on.length;
+  }
+
+  /**
+   * How high a trench between tiles is filled at a sample, for it to count as filled as it
+   * does for the amounts. `on` is the squares there that show a tile, and `height` answers
+   * what one of them has at a sample.
+   *
+   * It has to have a tile on both sides. At the side of the map, or beside the author's
+   * ground, a slope up from there is no trench.
+   */
+  private trenchFloor(
+    on: readonly number[],
+    x: number,
+    z: number,
+    height: (square: number, x: number, z: number) => number,
+  ): number {
+    const { across, squares } = this.owners;
+    const [first] = on;
+    const columnOf = (square: number) => square % across;
+    const rowOf = (square: number) => Math.floor(square / across);
+    const differ = (of: (square: number) => number) =>
+      on.some((square) => of(square) !== of(first));
+    const [wide, high] = [differ(columnOf), differ(rowOf)];
+    // Three squares, or two that touch at a corner alone, are not across from each other.
+    if (!differ((square) => squares[square]) || (wide && high && on.length < 4))
+      return Number.NEGATIVE_INFINITY;
+    const inwards = (at: number, from: number) =>
+      Math.min(from + STEP - 1, Math.max(from + 1, at));
+    return Math.min(
+      ...on.map((square) =>
+        height(
+          square,
+          wide ? inwards(x, columnOf(square) * STEP) : x,
+          high ? inwards(z, rowOf(square) * STEP) : z,
+        ),
+      ),
+    );
   }
 
   /** The squares that a sample is on and that show a tile. */

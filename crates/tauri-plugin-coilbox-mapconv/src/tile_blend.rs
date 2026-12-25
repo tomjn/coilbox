@@ -96,6 +96,18 @@ impl Heights {
             _ => &self.sides[2 + z / STEP][x - 1],
         }
     }
+
+    /// The height one sample inwards from the one at this column and row. At a corner that
+    /// is `across`, `down` or both.
+    pub fn inwards(&self, (x, z): (usize, usize), across: bool, down: bool) -> f64 {
+        let corner = x.is_multiple_of(STEP) && z.is_multiple_of(STEP);
+        let from = |at: usize| if at == 0 { 1 } else { STEP - 1 };
+        match (across, down) {
+            (true, false) if corner => self.at(from(x), z).own[0],
+            (false, true) if corner => self.at(x, from(z)).own[0],
+            _ => self.at(x, z).inside,
+        }
+    }
 }
 
 impl Colours {
