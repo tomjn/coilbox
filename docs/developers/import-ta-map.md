@@ -24,7 +24,7 @@ You can also pick the folder of a map you downloaded as loose files. That is the
 
 Coilbox takes the map's own files first and everything else from your copy of the game. It looks for the game in the folder you last imported from, then in the one Open Annihilation uses. If the game is in neither, a second field appears for you to pick its folder.
 
-<!-- Picture owed: the Start a new project drawer with Total Annihilation or TA: Kingdoms map chosen, the Game folder filled in, "coast" typed in the search box and Coast to Coast selected in the list. Save as /screenshots/import-ta-map/01-choose-map.jpg -->
+![The Start a new project drawer with Total Annihilation or TA: Kingdoms map chosen and the Game folder filled in. The search box on the right says coast, and Coast to Coast is ticked in the list of maps.](/screenshots/import-ta-map/01-choose-map.jpg)
 
 The map's name goes into Map name. You can change it. Coilbox makes a folder of that name inside Location.
 
@@ -45,7 +45,7 @@ A map's width times its height must be less than 4,096, because coilbox cannot c
 
 If either side would be more than 64 map size units, the drawer warns you that the map may run out of memory. Metal Factions runs out of memory while loading a map of about 38 by 38 or more, so you get a warning from there up too. You can still create the project.
 
-<!-- Picture owed: the drawer's fields with Coast to Coast selected and Fit showing both Crop and Pad with their sizes, Pad chosen. Save as /screenshots/import-ta-map/02-fit.jpg -->
+![The fields of the drawer with Coast to Coast as the Map name. Fit offers Crop, 6 by 2 and Pad, 8 by 4, and Pad is chosen.](/screenshots/import-ta-map/02-fit.jpg)
 
 ## 3. Keep or replace the trees and rocks
 
@@ -64,9 +64,9 @@ To change something:
 
 Every kind starts as TA's own where coilbox can make it. If it cannot make all of a kind, for example because a file is missing from your copy of the game, the drawer lists that kind without you selecting Change. If it can make none of a kind, foliage starts as Grass and any other kind as None. TA: Kingdoms does not say what kind its wrecks and stone units are, so they are both under Other. None of a game's features are on the map until you choose them.
 
-The count beside Create project shows how many features and grass cells you will get. You need no game installed to keep Total Annihilation's own.
+A line under Trees and rocks says how many features at the map's edges are left out, if there are any. The count beside Create project shows how many features and grass cells you will get. You need no game installed to keep Total Annihilation's own.
 
-<!-- Picture owed: the Trees and rocks part of the drawer for Coast to Coast with the list open and Beyond All Reason in Features from, at least one kind set to Features with its types listed, Foliage set to Grass if the map has any, and the feature and grass count beside Create project. Save as /screenshots/import-ta-map/03-trees-and-rocks.jpg -->
+![Trees and rocks after selecting Change. Features from says Beyond All Reason. The list has 101 Trees and 66 Foliage, each with its picture, set to TA's own and a share of 100. Beside Create project it says 167 features, 0 grass cells.](/screenshots/import-ta-map/03-trees-and-rocks.jpg)
 
 ## 4. Create the project
 
@@ -74,19 +74,20 @@ Select Create project. A bar shows the progress while coilbox reads the map and 
 
 If a start position, metal spot or vent was outside the map after fitting, a message says how many were left out.
 
-<!-- Picture owed: Coast to Coast open on the Compile page straight after the import, the whole map on the stage with its water, start markers and metal spots, and the Metal and Features layers on. Save as /screenshots/import-ta-map/04-compile-page.jpg -->
+![Coast to Coast on the Compile page straight after the import. The sea runs down the middle with sandy land, trees and hills on both sides, numbered start markers and a ring around each metal spot.](/screenshots/import-ta-map/04-compile-page.jpg)
 
 ## 5. Check it and play it
 
 1. Open Map info. The name and description are filled in. Type a Version.
 2. Turn the view and look at the coast and the hills. North faces of steep hills can look streaked, because Total Annihilation's camera hardly saw them and there is little art to put there.
 3. Turn on the Metal layer and check the spots suit your game.
-4. Open Water and Sky and light, and change the colours if you want to.
-5. Select the arrow beside Test play. Choose the game you took the features from, then select Test play.
+4. Select the problems count in the action bar to see what may be wrong with the map. For Coast to Coast it says that some starts are cut off from the others, because the sea is between them. That is how the map was made.
+5. Open Water and Sky and light, and change the colours if you want to.
+6. Select the arrow beside Test play. Choose a game, then select Test play. If you put a game's features on the map, choose that game.
 
-<!-- Picture owed: the imported Coast to Coast in a running match in Beyond All Reason, seen from an angle, showing ground, water and the replaced trees. Save as /screenshots/import-ta-map/05-in-game.jpg -->
+![Coast to Coast in a match in Beyond All Reason. A small base stands on the sand beside Total Annihilation's own trees, three ships are on the sea behind it, and the other coast is in the distance.](/screenshots/import-ta-map/05-in-game.jpg)
 
-An import does not write ground detail. The detail coilbox generates can put a repeating pattern over Total Annihilation's low ground. To try it anyway, select Write > Write ground detail in the action bar.
+An import does not write ground detail. The detail coilbox generates can put a repeating pattern over Total Annihilation's low ground. To try it anyway, select Write > Write ground detail in the action bar. You can use Write once the map has been compiled, which Test play also does.
 
 From here the steps are the same as for any other map. [Make a map from start to finish](make-a-map.md) covers symmetry, start boxes, packaging and publishing. [Compile and decompile maps](mapping-tools.md) describes every part of the Compile page.
 
