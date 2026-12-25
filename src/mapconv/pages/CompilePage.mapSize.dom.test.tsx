@@ -435,6 +435,31 @@ describe("Map size", () => {
     await waitFor(() => expect(draft().mapinfo.startRows).toBeNull());
   });
 
+  it("moves the start position that mapinfo.lua has for an empty row", async () => {
+    const rows = [
+      { x: "10", z: "20" },
+      { x: "", z: "" },
+    ];
+    m.draft = { ...m.draft, mapinfo: { startRows: rows } };
+    m.inFile = {
+      entries: [],
+      teams: [
+        { x: 1, z: 1 },
+        { x: 5, z: 6 },
+      ],
+    };
+    await open();
+    await grow();
+    await waitFor(() =>
+      expect(draft().mapinfo.startRows).toEqual([
+        { x: "1034", z: "20" },
+        { x: "1029", z: "6" },
+      ]),
+    );
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(draft().mapinfo.startRows).toEqual(rows));
+  });
+
   it("writes nothing where mapinfo.lua cannot be read", async () => {
     m.draft = { ...m.draft, mapinfo: { startRows: null } };
     await open();

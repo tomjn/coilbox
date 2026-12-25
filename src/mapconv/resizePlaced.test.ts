@@ -3,6 +3,7 @@ import type { TileInfo } from "./bindings";
 import { emptyMapDoc, type MapDoc, type PlacedTile } from "./mapDoc";
 import {
   NOTHING_LOST,
+  needsFileStarts,
   type Resized,
   resizeDoc,
   resizedBy,
@@ -313,29 +314,73 @@ describe("what is placed on a map that is cut", () => {
   });
 });
 
-describe("the start positions of the form", () => {
-  it("go with the ground that is cut off, and later teams move up", () => {
-    const rows = [
-      { x: "100", z: "100" },
-      { x: "", z: "" },
-      { x: "600", z: "100" },
-    ];
-    expect(resizeStartRows(rows, CUT)).toEqual({
-      rows: [rows[1], { x: "88", z: "100" }],
-      lost: 1,
+describe("the start positions", () => {
+  const NONE = { x: "", z: "" };
+
+  it("move, and a team with none stays as it is typed", () => {
+    const rows = [{ x: "100", z: "200.5" }, NONE, { x: "12", z: "" }];
+    expect(resizeStartRows(rows, [], WEST_AND_NORTH)).toEqual({
+      rows: [{ x: "1124", z: "712.5" }, rows[1], rows[2]],
+      lost: 0,
     });
   });
 
-  it("move, and a row that does not read stays", () => {
-    const rows = [
-      { x: "100", z: "200.5" },
-      { x: "", z: "" },
-      { x: "12", z: "" },
+  it("take the place that mapinfo.lua has for an empty row along", () => {
+    const rows = [{ x: "100", z: "200" }, NONE, { x: "12", z: "" }];
+    const inFile = [
+      { x: 1, z: 1 },
+      { x: 5, z: 6 },
+      { x: 7, z: 8 },
+      { x: 9, z: 9 },
     ];
-    expect(resizeStartRows(rows, WEST_AND_NORTH).rows).toEqual([
-      { x: "1124", z: "712.5" },
-      rows[1],
-      rows[2],
+    expect(resizeStartRows(rows, inFile, WEST_AND_NORTH).rows).toEqual([
+      { x: "1124", z: "712" },
+      { x: "1029", z: "518" },
+      { x: "1031", z: "520" },
     ]);
+    expect(needsFileStarts(rows)).toBe(true);
+    expect(needsFileStarts(rows.slice(0, 1))).toBe(false);
+  });
+
+  it("are those of mapinfo.lua where the form has none", () => {
+    const inFile = [{ x: 5, z: 6 }, null];
+    expect(resizeStartRows(null, inFile, WEST_AND_NORTH).rows).toEqual([
+      { x: "1029", z: "518" },
+      NONE,
+    ]);
+    expect(resizeStartRows(null, [], WEST_AND_NORTH).rows).toBeNull();
+    expect(needsFileStarts(null)).toBe(true);
+  });
+
+  it("go with the ground that is cut off, and each team that moves up keeps its own", () => {
+    const rows = [{ x: "100", z: "100" }, NONE, { x: "600", z: "100" }];
+    const first = { x: 100, z: 100 };
+    expect(
+      resizeStartRows(rows, [first, { x: 700, z: 50 }, first], CUT),
+    ).toEqual({
+      rows: [
+        { x: "188", z: "50" },
+        { x: "88", z: "100" },
+      ],
+      lost: 1,
+    });
+    // Those of the file are counted too.
+    expect(resizeStartRows(rows, [first, first], CUT)).toEqual({
+      rows: [{ x: "88", z: "100" }],
+      lost: 2,
+    });
+  });
+
+  it("leave out a team with none once teams move up, so it takes no other's place", () => {
+    const rows = [{ x: "100", z: "100" }, NONE, { x: "600", z: "100" }];
+    expect(resizeStartRows(rows, [{ x: 100, z: 100 }], CUT)).toEqual({
+      rows: [{ x: "88", z: "100" }],
+      lost: 1,
+    });
+    // No team before it is gone, so it still has its own number.
+    expect(resizeStartRows([NONE, rows[0]], [], CUT)).toEqual({
+      rows: [NONE],
+      lost: 1,
+    });
   });
 });

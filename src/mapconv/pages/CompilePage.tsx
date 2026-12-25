@@ -189,6 +189,7 @@ import {
 import {
   isCutOff,
   NOTHING_LOST,
+  needsFileStarts,
   resizeDoc,
   resizedBy,
   resizeStartRows,
@@ -2508,13 +2509,11 @@ export default function CompilePage() {
     if (!textureInfo || !typedUnits) return NOTHING_LOST;
     const resized = resizedBy(textureInfo, typedUnits);
     const { lost } = resizeDoc(mapDoc.doc, resized, library);
-    const rows =
-      mapinfo.startRows ??
-      folderInfo?.startPositions?.map((at) => ({
-        x: String(at?.x ?? ""),
-        z: String(at?.z ?? ""),
-      })) ??
-      [];
+    const starts = resizeStartRows(
+      mapinfo.startRows,
+      folderInfo?.startPositions ?? [],
+      resized,
+    );
     // The project's own features take the place of those in the features file.
     const inFile =
       mapDoc.doc.features.length === 0 ? features.inFeaturesFile : [];
@@ -2522,7 +2521,7 @@ export default function CompilePage() {
       ...lost,
       features:
         lost.features + inFile.filter((at) => isCutOff(at, resized)).length,
-      startPositions: resizeStartRows(rows, resized).lost,
+      startPositions: starts.lost,
     };
   }, [
     typedUnits,
@@ -2542,8 +2541,8 @@ export default function CompilePage() {
           !Number.isFinite(authorMax)
         ? t`Needs a heightmap, a Min height and a Max height.`
         : undefined;
-  /** The start positions that Write mapinfo.lua would keep, for a form that has none. */
-  async function startRowsInFile(): Promise<MapinfoDraft["startRows"]> {
+  /** The start positions of mapinfo.lua, which has those that the form leaves empty. */
+  async function startsInFile() {
     const { mapinfo: file } = await mcInspectProject({
       opts: {
         outDir,
@@ -2558,11 +2557,7 @@ export default function CompilePage() {
       throw new Error(
         t`The map's mapinfo.lua cannot be read, so its start positions would stay behind. Correct the file first.`,
       );
-    if (file.teams.length === 0) return null;
-    return file.teams.map((at) => ({
-      x: at ? String(at.x) : "",
-      z: at ? String(at.z) : "",
-    }));
+    return file.teams;
   }
   function placeSized(to: SizedForm) {
     // Before the form, which keeps it.
@@ -2582,7 +2577,9 @@ export default function CompilePage() {
     if (!size) return;
     setResizing(true);
     try {
-      const inFile = mapinfo.startRows ?? (await startRowsInFile());
+      let inFile = needsFileStarts(mapinfo.startRows)
+        ? await startsInFile()
+        : null;
       const done = await resize.write(
         t`The map was changed while the files were written, so it has its old size. Select Apply again.`,
       );
@@ -2590,8 +2587,11 @@ export default function CompilePage() {
       const { grown, added, endsSymmetry } = done;
       for (const path of Object.values(grown.files)) invalidateImage(path);
       const resized = resizedBy(size, added);
+      // A row can have been emptied during the run.
+      if (!inFile && needsFileStarts(current.current.mapinfo.startRows))
+        inFile = await startsInFile();
       const { doc, mapinfo: info, advanced: fields } = current.current;
-      const rows = info.startRows ?? inFile;
+      const { rows } = resizeStartRows(info.startRows, inFile ?? [], resized);
       const { before, after } = grownForm(
         {
           texture: maintexture,
@@ -2603,7 +2603,7 @@ export default function CompilePage() {
         grown,
         {
           before: info.startRows,
-          after: rows && resizeStartRows(rows, resized).rows,
+          after: rows,
         },
       );
       const { doc: moved } = resizeDoc(doc, resized, library);

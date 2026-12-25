@@ -207,23 +207,39 @@ export function resizeDoc(
 
 type StartRows = NonNullable<MapinfoDraft["startRows"]>;
 
-/** The form's start positions, moved, without those that are cut off. The teams after one
- *  of those move up. A row with no position stays as it is typed. */
+/** Where a row starts its team, or null where it leaves that to mapinfo.lua. */
+function startOf({ x, z }: StartRows[number]): MapPoint | null {
+  const reads = (text: string) =>
+    text.trim() !== "" && Number.isFinite(Number(text));
+  return reads(x) && reads(z) ? { x: Number(x), z: Number(z) } : null;
+}
+
+/** Whether mapinfo.lua says where some team of the form starts. */
+export const needsFileStarts = (rows: MapinfoDraft["startRows"]): boolean =>
+  rows === null || rows.some((row) => startOf(row) === null);
+
+/** The start positions, moved, without those that are cut off. The teams after one of those
+ *  move up. A team that the form has no position for has that of `inFile`, the teams of
+ *  mapinfo.lua, which would stay behind there. */
 export function resizeStartRows(
-  rows: StartRows,
+  rows: MapinfoDraft["startRows"],
+  inFile: readonly (MapPoint | null)[],
   resized: Resized,
-): { rows: StartRows; lost: number } {
-  const placeOf = ({ x, z }: StartRows[number]) => {
-    const reads = (text: string) =>
-      text.trim() !== "" && Number.isFinite(Number(text));
-    return reads(x) && reads(z) ? { x: Number(x), z: Number(z) } : null;
-  };
-  const kept = rows.flatMap((row) => {
-    const at = placeOf(row);
-    if (!at) return [row];
-    if (isCutOff(at, resized)) return [];
-    const { x, z } = moved(at, resized.by);
-    return [{ ...row, x: String(x), z: String(z) }];
-  });
-  return { rows: kept, lost: rows.length - kept.length };
+): { rows: MapinfoDraft["startRows"]; lost: number } {
+  if (rows === null && inFile.length === 0) return { rows, lost: 0 };
+  let lost = 0;
+  const kept = (rows ?? inFile.map(() => ({ x: "", z: "" }))).flatMap(
+    (row, team) => {
+      const at = startOf(row) ?? inFile[team];
+      // With another number, it would take the place that the file has for that team.
+      if (!at) return lost > 0 ? [] : [row];
+      if (isCutOff(at, resized)) {
+        lost++;
+        return [];
+      }
+      const { x, z } = moved(at, resized.by);
+      return [{ ...row, x: String(x), z: String(z) }];
+    },
+  );
+  return { rows: kept, lost };
 }
