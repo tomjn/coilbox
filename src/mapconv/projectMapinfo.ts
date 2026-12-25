@@ -21,7 +21,7 @@ interface Saved {
 }
 
 interface Pending {
-  outDir: string;
+  home: string;
   mapinfo: MapinfoDraft;
   ground: GroundDetail | undefined;
   form: FormDraft | undefined;
@@ -34,13 +34,16 @@ export function useHasKeptForm() {
 }
 
 /**
- * The Compile page's settings, kept for each output folder, so opening a
- * project brings back its own (issues #6193 and #6637). The draft holds only
- * the map last worked on. No `form` keeps none, for one that is still being
- * filled from a folder. Returns what was kept for a folder.
+ * The Compile page's settings, kept for each project, so opening one brings back
+ * its own (issues #6193 and #6637). The draft holds only the map last worked on. No `form` keeps none, for one that is still being
+ * filled from a folder. Returns what was kept for a project.
+ *
+ * A project is named by its `home`, the output folder that it started with, which is what
+ * coilbox has always kept them by. The folder that the author chooses for the map later is
+ * in `form` and names nothing (issue #6641).
  */
 export function useProjectMapinfo(
-  outDir: string,
+  home: string,
   mapinfo: MapinfoDraft,
   ground: GroundDetail | undefined,
   form?: FormDraft,
@@ -55,7 +58,7 @@ export function useProjectMapinfo(
 
   const keep = (held: Pending) => {
     pending.current = null;
-    const { [held.outDir]: _, ...rest } = latest.current;
+    const { [held.home]: _, ...rest } = latest.current;
     // Nothing set is not kept, so the folder's mapinfo.lua is read instead.
     const empty =
       held.ground === undefined &&
@@ -66,7 +69,7 @@ export function useProjectMapinfo(
         ? rest
         : {
             ...rest,
-            [held.outDir]: held.form ? { ...info, form: held.form } : info,
+            [held.home]: held.form ? { ...info, form: held.form } : info,
           };
     store.current(latest.current);
   };
@@ -76,13 +79,13 @@ export function useProjectMapinfo(
   useEffect(() => {
     // Switching folders writes the old folder's change into the old folder.
     const held = pending.current;
-    if (held && held.outDir !== outDir) keepRef.current(held);
-    if (!outDir) return;
-    const next = { outDir, mapinfo, ground, form };
+    if (held && held.home !== home) keepRef.current(held);
+    if (!home) return;
+    const next = { home, mapinfo, ground, form };
     pending.current = next;
     const id = setTimeout(() => keepRef.current(next), 400);
     return () => clearTimeout(id);
-  }, [outDir, mapinfo, ground, form]);
+  }, [home, mapinfo, ground, form]);
 
   // Leaving the page or closing the app writes a change that is still waiting.
   useEffect(() => {

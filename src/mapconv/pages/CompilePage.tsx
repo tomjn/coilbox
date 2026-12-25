@@ -170,6 +170,7 @@ import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
 import { type Heights, heightsOf } from "../playability";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
+import { homeOf } from "../projectHome";
 import { useProjectMapinfo } from "../projectMapinfo";
 import { useMapProjects } from "../projects";
 import type { PackageFormat } from "../publishName";
@@ -273,6 +274,11 @@ import {
 import { MAP_TOOLS, SELECT_TOOL_ID } from "./components/mapTools";
 import { MetalToolProvider } from "./components/metalToolContext";
 import { OtherSettings } from "./components/OtherSettings";
+import {
+  isFolderGone,
+  OutputFolderNotice,
+  useFolderGone,
+} from "./components/OutputFolderNotice";
 import { PathField } from "./components/PathField";
 import {
   CompiledPlayability,
@@ -362,6 +368,14 @@ function FeatureNote({ features }: { features: CompileFeatures }) {
       )}
     </div>
   );
+}
+
+/** What the mapinfo.lua of `dir` sets, or that of `start` while `dir` has none. */
+async function readFolderInfo(dir: string, start?: string) {
+  const own = await mcReadMapinfoForm({ dir });
+  return own.form || !start || start === dir
+    ? own
+    : mcReadMapinfoForm({ dir: start });
 }
 
 /** What the project's `map_metal_layout.lua` offers before it has been read. */
@@ -701,12 +715,20 @@ export default function CompilePage() {
     }),
     [maintexture, outSuffix, ct, advanced, groundAfterCompile, mapinfoSeed],
   );
+  const keptForm = useMemo(
+    () => (outDir === home ? form : { ...form, outDir }),
+    [form, outDir, home],
+  );
   const kept = useProjectMapinfo(
     home,
     mapinfo,
     groundDetail,
-    filling ? undefined : form,
+    filling ? undefined : keptForm,
   );
+  // Where the settings that the form leaves empty come from while the output folder has no
+  // mapinfo.lua: the one written last, or the project's own.
+  const seedFrom =
+    mapinfoSeed ?? (home !== "" && home !== outDir ? home : undefined);
 
   // Persist the working draft (debounced — one write after typing settles, not
   // per keystroke). Transient run state (logs, result, probe) is intentionally
@@ -941,6 +963,14 @@ export default function CompilePage() {
     setLayoutFileError(null);
     clearPackage();
     setLogLines([]);
+    // A compile makes a folder that is not there, which would be a new one in place of the
+    // author's drive.
+    if (writesElsewhere && (await isFolderGone(outDir))) {
+      setRunError(goneText);
+      setRunning(false);
+      filesChanged();
+      return null;
+    }
     const runId = crypto.randomUUID();
     runIdRef.current = runId;
     const onLog = new Channel<LogLine>();
@@ -1003,7 +1033,7 @@ export default function CompilePage() {
         at: new Date(),
       };
       setResult(compiled);
-      setHome(outDir);
+      if (home === "") setHome(outDir);
       compiledFrom.current = inputs;
       // Record (or refresh) this map as a project, remembering its compile
       // options. The source texture is a reliable preview for compile projects.
@@ -1022,7 +1052,7 @@ export default function CompilePage() {
           lastTextureDir: dirname(maintexture),
           lastOutDir: outDir,
         });
-      if (groundAfterCompile === outDir) {
+      if (groundAfterCompile === named) {
         setGroundAfterCompile(undefined);
         await writeSplats(compiled);
       }
@@ -1208,12 +1238,12 @@ export default function CompilePage() {
    * Recompile: the map info fields become what the decompiled map's
    * mapinfo.lua sets, whatever an earlier map left in them.
    */
-  async function loadMapinfo(dir: string) {
+  async function loadMapinfo(dir: string, start = dir) {
     const pick = pickCount.current;
     setMapinfo(defaultMapinfoDraft);
     setGroundDetail(undefined);
     try {
-      const { form } = await mcReadMapinfoForm({ dir });
+      const { form } = await readFolderInfo(dir, start);
       if (pick === pickCount.current) setMapinfo(fromMapinfoForm(form));
     } catch (e) {
       if (pick === pickCount.current) setMapinfoReadError(errorText(e));
@@ -1224,25 +1254,49 @@ export default function CompilePage() {
    * A project opened from its card: the form gets that project's own map info
    * and ground detail. The draft already holds them for the map last worked on.
    */
-  function openMapinfo(dir: string) {
+  function openMapinfo(dir: string, writtenTo = dir) {
     if (dir === (draft.home ?? draft.outDir)) return;
     const own = kept(dir);
     if (!own?.mapinfo) {
-      void loadMapinfo(dir);
+      void loadMapinfo(writtenTo, dir);
       return;
     }
     setMapinfo(own.mapinfo);
     setGroundDetail(own.ground);
   }
 
-  /** Another output folder chosen by the author. The settings stay with the project they
-   *  are of until it is compiled into the folder. */
+  /** Another output folder chosen by the author, which changes where the map is written and
+   *  nothing else. A page that is no project yet becomes one, unless the folder is another
+   *  project's. That one keeps its settings until a compile replaces them. */
   function chooseOutDir(dir: string) {
     setOutDir(dir);
-    const taken =
-      kept(dir) !== undefined ||
-      projects.some((p) => p.folderPath === dir || p.outDir === dir);
-    if (home === "" && !taken) setHome(dir);
+    if (home === "" && ownerOf(dir) === null) setHome(dir);
+    // The mapinfo.lua written last can be gone with its folder. The next is then started
+    // from the project's own.
+    const seed = mapinfoSeed;
+    if (!seed || seed === home) return;
+    Promise.resolve()
+      .then(() =>
+        mcFileStamps({
+          paths: [`${seed}/mapinfo.lua`, `${dirname(seed)}/mapinfo.lua`],
+        }),
+      )
+      .then(({ stamps }) => {
+        if (stamps.every((stamp) => stamp === null))
+          setMapinfoSeed((now) => (now === seed ? null : now));
+      })
+      .catch(() => {});
+  }
+
+  /** The name of the project whose own folder `dir` is, or null for none. One that is off
+   *  the list can still have settings kept here. */
+  function ownerOf(dir: string): string | null {
+    if (dir === "") return null;
+    const listed = projects.find(
+      (p) => p.folderPath === dir || p.outDir === dir,
+    );
+    const own = kept(dir);
+    return listed?.name ?? (own ? own.form?.outSuffix || basename(dir) : null);
   }
 
   /**
@@ -1260,7 +1314,9 @@ export default function CompilePage() {
         : undefined;
     const own = kept(dir)?.form ?? last;
     if (!own) return false;
-    setOutDir(dir);
+    // As it was chosen, also when it is not there now.
+    const writtenTo = own.outDir ?? dir;
+    setOutDir(writtenTo);
     setHome(dir);
     setMaintexture(own.maintexture);
     setOutSuffix(own.outSuffix);
@@ -1274,7 +1330,7 @@ export default function CompilePage() {
         ? dir
         : (own.mapinfoSeed ?? null),
     );
-    openMapinfo(dir);
+    openMapinfo(dir, writtenTo);
     return true;
   }
 
@@ -1297,11 +1353,14 @@ export default function CompilePage() {
             outDir: compiled.outDir,
             outSuffix: compiled.outSuffix,
             info: toMapinfoForm(mapinfo),
-            seedFrom: mapinfoSeed ?? undefined,
+            seedFrom,
             other: toSettingEdits(mapinfo.other),
           },
         }),
       );
+      // The next folder starts from this one.
+      if (compiled.outDir !== home || mapinfoSeed)
+        setMapinfoSeed(compiled.outDir);
       // The file names the map's picture of the sky, which a new project has
       // had no file to name until now.
       mcReadSkybox({ path: compiled.outDir })
@@ -1712,11 +1771,28 @@ export default function CompilePage() {
   const showPreview = maintexture !== "" && advanced.heightmap !== "";
 
   // What the author places is kept in the project's folder. A project started
-  // from New project compiles into a maps folder inside it.
+  // from New project compiles into a maps folder inside it, and any project can
+  // write its map somewhere else.
+  const named = home || outDir;
   const docFolder =
-    projects.find((p) => (p.outDir ?? p.folderPath) === outDir)?.folderPath ??
-    outDir;
+    projects.find((p) => homeOf(p) === named)?.folderPath ?? named;
   const mapDoc = useMapDoc(docFolder || undefined);
+  /** The author has chosen another folder for the map than the project's own. */
+  const writesElsewhere = home !== "" && outDir !== "" && outDir !== home;
+  const outDirGone = useFolderGone(outDir, filesVersion);
+  const goneText = t`The output folder ${outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder.`;
+  // The others that have this output folder, as their own or by choice.
+  const sharedWith =
+    home === "" || outDir === ""
+      ? []
+      : projects
+          .filter((p) => homeOf(p) !== home)
+          .filter((p) =>
+            [p.folderPath, homeOf(p), kept(homeOf(p))?.form?.outDir].includes(
+              outDir,
+            ),
+          )
+          .map((p) => p.name);
 
   // While the spots are written as the metal map, it is drawn at the texture's
   // size.
@@ -1798,6 +1874,16 @@ export default function CompilePage() {
       problem: {
         level: "error",
         text: t`The map has no output folder, so it cannot be compiled.`,
+        where: { section: "output" },
+      },
+    });
+  }
+  if (outDirGone && writesElsewhere) {
+    missing.push({
+      name: t`output folder`,
+      problem: {
+        level: "error",
+        text: goneText,
         where: { section: "output" },
       },
     });
@@ -2049,7 +2135,7 @@ export default function CompilePage() {
     if (!outDir) return;
     let live = true;
     Promise.resolve()
-      .then(() => mcReadMapinfoForm({ dir: outDir }))
+      .then(() => readFolderInfo(outDir, seedFrom))
       .then((r) => {
         if (!live) return;
         setFolderInfo(r.form);
@@ -2063,7 +2149,7 @@ export default function CompilePage() {
     return () => {
       live = false;
     };
-  }, [outDir, filesVersion]);
+  }, [outDir, seedFrom, filesVersion]);
   // What the file Write mapinfo.lua starts from sets, for Other settings.
   const [otherFile, setOtherFile] = useState<{
     settings: MapinfoSetting[];
@@ -2079,7 +2165,7 @@ export default function CompilePage() {
       .then(() =>
         mcReadMapinfoSettings({
           dir: outDir,
-          seedFrom: mapinfoSeed ?? undefined,
+          seedFrom,
           paths: LOOKUP_PATHS,
         }),
       )
@@ -2094,7 +2180,7 @@ export default function CompilePage() {
     return () => {
       live = false;
     };
-  }, [outDir, mapinfoSeed, filesVersion]);
+  }, [outDir, seedFrom, filesVersion]);
   const fileRead = formFile.read && otherFile.read;
   const fileError = otherFile.error ?? formFile.error;
   // Nothing is said of the map's settings until the file has been read, or cannot be.
@@ -2465,7 +2551,7 @@ export default function CompilePage() {
   // Map size: ground added or cut off at the sides, in new files and in one step (#6656).
   const cleaned = useCleanGround({
     folder: docFolder,
-    outDir,
+    home: named,
     ready: mapDoc.ready && !filling,
     form: [form, groundDetail],
   });
@@ -2544,7 +2630,7 @@ export default function CompilePage() {
     const { mapinfo: file } = await mcInspectProject({
       opts: {
         outDir,
-        seedFrom: mapinfoSeed ?? undefined,
+        seedFrom,
         images: [],
         metalmap: "",
         featuresFile: "",
@@ -3041,7 +3127,7 @@ export default function CompilePage() {
     outDir,
     outSuffix: outSuffix.trim(),
     folder: docFolder,
-    seedFrom: mapinfoSeed,
+    seedFrom: seedFrom ?? null,
     version: filesVersion,
     game: gameChoice,
   });
@@ -3592,6 +3678,11 @@ export default function CompilePage() {
                         directory
                         defaultPath={cfg.lastOutDir}
                       />
+                      <OutputFolderNotice
+                        gone={outDirGone}
+                        replaces={home === "" ? ownerOf(outDir) : null}
+                        shared={sharedWith}
+                      />
                       <Field
                         label={t`Output name (-o)`}
                         hint={t`basename for the .smf/.smt (no extension)`}
@@ -3856,7 +3947,9 @@ export default function CompilePage() {
                         ...MIP_KEYS.map((k) => advanced[k]),
                         ...groundFiles(groundDetail ?? defaultGroundDetail),
                       ]}
-                      busy={running || writing || packaging || testing}
+                      busy={
+                        running || writing || packaging || testing || outDirGone
+                      }
                       onChanged={() => {
                         // The archive on disk holds the old files.
                         clearPackage();
@@ -4586,7 +4679,7 @@ export default function CompilePage() {
                   outDir: result?.outDir ?? outDir,
                   outSuffix: result?.outSuffix ?? outSuffix.trim(),
                   folder: docFolder,
-                  seedFrom: mapinfoSeed,
+                  seedFrom: seedFrom ?? null,
                   packagePath: packResult?.path,
                   format: packageFormat,
                 }}

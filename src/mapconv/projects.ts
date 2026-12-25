@@ -23,9 +23,9 @@ export interface MapProject {
   /** Compile options to seed the Compile page with (remembered per folder). */
   compileOpts?: CompileOpts;
   /**
-   * Where the Compile page writes this project's map, when that is not the
-   * folder itself. A project started from the New project drawer compiles into
-   * its own `maps/` folder. Older projects have none and use `folderPath`.
+   * Where the Compile page writes this project's map until the author chooses
+   * another folder, when that is not the folder itself. A project started from
+   * the New project drawer compiles into its own `maps/` folder. Older projects have none and use `folderPath`.
    */
   outDir?: string;
   /** Absolute path to an image to thumbnail (folder's texture, or source texture). */

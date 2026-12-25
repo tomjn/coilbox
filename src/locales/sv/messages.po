@@ -56671,6 +56671,10 @@ msgstr "De andra kartorna räknas med samma filter. Inget här testar om en skil
 msgid "The outcome could not be read from the replay. How did the battle end?"
 msgstr "Utfallet kunde inte läsas från reprisen. Hur slutade striden?"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
+msgstr ""
+
 #: src/skins/readSkin.ts
 msgid "The page background"
 msgstr ""
@@ -58653,6 +58657,10 @@ msgstr "Den här filen läser in {includedFiles} med keyload, som coilbox inte f
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "savedBlueprints i den här filen är inte en lista med ritningar."
 
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
+msgstr ""
+
 #: src/runlite/pages/components/ImportChallengeForm.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -58843,12 +58851,20 @@ msgstr "Det här är ett spels primära arkiv"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "Det här är en remix. Resultatet den registrerade hör till den ursprungliga matchen, så det finns inget att kontrollera en uppspelning av den mot. Analysera originalet."
 
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "This is not an http or https address."
+msgstr ""
+
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it."
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx

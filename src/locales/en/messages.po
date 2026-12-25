@@ -47243,6 +47243,10 @@ msgstr "The other maps are counted under the same filters. Nothing here tests wh
 msgid "The outcome could not be read from the replay. How did the battle end?"
 msgstr "The outcome could not be read from the replay. How did the battle end?"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
+msgstr "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
+
 #: src/skins/readSkin.ts
 msgid "The page background"
 msgstr "The page background"
@@ -48888,6 +48892,10 @@ msgstr "This file loads {includedFiles} with keyload, which coilbox does not fol
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "This file's savedBlueprints is not a list of blueprints."
 
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
+msgstr "This folder is not there. It may have been deleted, or be on a drive that is not connected."
+
 #: src/runlite/pages/components/ImportChallengeForm.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 msgid "this game"
@@ -49041,6 +49049,10 @@ msgstr "This is a game's primary archive"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
+msgstr "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
 msgstr "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
@@ -49048,6 +49060,10 @@ msgstr "This is an 8-bit image, so the ground will show steps. Export it as 16-b
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "This is not an http or https address."
 msgstr "This is not an http or https address."
+
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it."
+msgstr "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it."
 
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "This is the rating the lobby recorded for its declared game mode, which may not be the one this match was played in. The start script says: {skill}"

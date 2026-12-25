@@ -55,10 +55,10 @@ function textsIn(value: unknown, out: Set<string>) {
 
 /**
  * Every text in the settings of all projects, any of which can be a picture's path. Null
- * where it cannot be told what is in use: a setting that cannot be read, or a project that
- * has no kept form for its output folder `outDir`.
+ * where it cannot be told what is in use: a setting that cannot be read, or a project
+ * `home` that has no kept form.
  */
-export function namedInSettings(outDir: string): string[] | null {
+export function namedInSettings(home: string): string[] | null {
   const out = new Set<string>();
   let hasForm = false;
   for (const key of [PROJECTS, KEPT_FORMS, DRAFT]) {
@@ -71,8 +71,8 @@ export function namedInSettings(outDir: string): string[] | null {
       Array.isArray(value) === (key === PROJECTS);
     if (!right) return null;
     if (key === KEPT_FORMS) {
-      const own = Object.hasOwn(value, outDir)
-        ? (value as Record<string, { form?: unknown } | null>)[outDir]
+      const own = Object.hasOwn(value, home)
+        ? (value as Record<string, { form?: unknown } | null>)[home]
         : undefined;
       hasForm = typeof own?.form === "object" && own.form !== null;
     }
@@ -89,12 +89,13 @@ export function namedInSettings(outDir: string): string[] | null {
  */
 export function useCleanGround({
   folder,
-  outDir,
+  home,
   ready,
   form,
 }: {
   folder: string;
-  outDir: string;
+  /** The name that its settings are kept by. */
+  home: string;
   /** Whether the project has been read. */
   ready: boolean;
   form: unknown;
@@ -102,9 +103,8 @@ export function useCleanGround({
   const [cleaned, setCleaned] = useState("");
   const latest = useRef(form);
   latest.current = form;
-  // Not the output folder, which can change while the project stays open.
-  const opened = useRef(outDir);
-  opened.current = outDir;
+  const opened = useRef(home);
+  opened.current = home;
   useEffect(() => {
     if (!folder || !ready || cleaned === folder) return;
     let live = true;

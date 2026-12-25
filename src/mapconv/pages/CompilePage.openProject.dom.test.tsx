@@ -35,6 +35,17 @@ const m = vi.hoisted(() => ({
   suggested: {} as Record<string, string> | null,
   picked: "",
   upsert: vi.fn(),
+  /** The `coilbox-map.json` of each folder, and the folders it was read from. */
+  docs: {} as Record<string, string>,
+  read: [] as string[],
+  /** The folders whose mapinfo.lua was read, and what each has. */
+  formReads: [] as string[],
+  info: {} as Record<string, object>,
+  written: [] as { outDir: string }[],
+  /** The folders a map was compiled into. */
+  compiled: [] as string[],
+  /** Folders that are not there. */
+  gone: [] as string[],
   /** What runs when the app is asked to close. */
   closing: new Set<() => unknown>(),
 }));
@@ -78,7 +89,20 @@ vi.mock("@picoframe/frame", async () => {
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => m.look,
-  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadMapinfoForm: async ({ dir }: { dir: string }) => {
+    m.formReads.push(dir);
+    return { form: m.info[dir] ?? null };
+  },
+  mcFileStamps: async ({ paths }: { paths: string[] }) => ({
+    stamps: paths.map((path) => {
+      const dir = path.replace("/mapinfo.lua", "");
+      const there =
+        dir === path ||
+        m.info[dir] ||
+        m.written.some((one) => one.outDir === dir);
+      return m.gone.includes(dir) || !there ? null : "1";
+    }),
+  }),
   mcReadMapinfoSettings: async () => ({ settings: [] }),
   // Only beside a mapinfo.lua, which a project has in its output folder.
   mcReadSkybox: async ({ path }: { path: string }) => ({
@@ -97,13 +121,22 @@ vi.mock("../bindings", () => ({
   mcHeightField: async () => {
     throw new Error("no backend");
   },
-  mcCompile: async () => ({}),
+  mcCompile: async ({ outDir }: { outDir: string }) => {
+    m.compiled.push(outDir);
+    return {};
+  },
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
-  mcWriteMapinfo: async () => ({}),
-  mcReadMapDoc: async () => ({ text: null }),
+  mcWriteMapinfo: async ({ opts }: { opts: { outDir: string } }) => {
+    m.written.push(opts);
+    return {};
+  },
+  mcReadMapDoc: async ({ folder }: { folder: string }) => {
+    m.read.push(folder);
+    return { text: m.docs[folder] ?? null };
+  },
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcWriteMapDoc: async () => {},
   mcGroundTextures: async () => ({
@@ -284,12 +317,28 @@ const ONE = {
  */
 const settle = () => act(() => vi.advanceTimersByTimeAsync(500));
 
-async function open(name: string) {
+async function open(name: string, outDir = `/maps/${name}`) {
   fireEvent.click(screen.getByRole("link", { name: "projects" }));
   fireEvent.click(screen.getByRole("link", { name }));
   await settle();
-  expect(m.draft.outDir).toBe(`/maps/${name}`);
+  expect(m.draft.outDir).toBe(outDir);
 }
+
+const choose = async (folder: string) => {
+  fireEvent.change(screen.getByLabelText("Output folder"), {
+    target: { value: folder },
+  });
+  await settle();
+};
+
+const compile = async () => {
+  fireEvent.click(screen.getByRole("button", { name: "Compile" }));
+  await settle();
+  await settle();
+};
+
+/** What an author has placed, as `coilbox-map.json` has it. */
+const PLACED = JSON.stringify({ groundMarks: [{ picture: "p", x: 1, z: 1 }] });
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -302,6 +351,13 @@ afterEach(() => {
   m.look = {};
   m.suggested = {};
   m.upsert.mockReset();
+  m.docs = {};
+  m.read = [];
+  m.formReads = [];
+  m.info = {};
+  m.written = [];
+  m.compiled = [];
+  m.gone = [];
 });
 
 /** The browser's Back button, and where the page is. */
@@ -475,12 +531,6 @@ describe("choosing the output folder of another project (#6637)", () => {
       },
     },
   };
-  const choose = async (folder: string) => {
-    fireEvent.change(screen.getByLabelText("Output folder"), {
-      target: { value: folder },
-    });
-    await settle();
-  };
   const start = async (kept: object) => {
     m.draft = ONE;
     m.settings = { "mapconv.projectMapinfo": kept };
@@ -508,7 +558,7 @@ describe("choosing the output folder of another project (#6637)", () => {
     await open("Two");
     expect(advanced()).toEqual(TWO);
     expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
-    await open("One");
+    await open("One", "/maps/Two");
     expect(advanced().minh).toBe("-131");
     expect(m.draft.mapinfo).toEqual(ONE.mapinfo);
   });
@@ -532,20 +582,180 @@ describe("choosing the output folder of another project (#6637)", () => {
     expect(advanced().minh).toBe("-131");
   });
 
-  it("keeps the settings for the new folder once a map is compiled into it", async () => {
+  it("stays the project it was opened from once a map is compiled there", async () => {
     await start(keptTwo);
-    await choose("/maps/Unused");
+    await choose("/maps/Two");
+    await compile();
     expect(m.draft.home).toBe("/maps/One");
-    fireEvent.click(screen.getByRole("button", { name: "Compile" }));
-    await settle();
-    await settle();
-    expect(m.draft.home).toBeUndefined();
+    expect(m.upsert.mock.lastCall?.[0].folderPath).toBe("/maps/One");
     type(minHeight(), "-131");
     await settle();
-    expect(m.settings["mapconv.projectMapinfo"]).toMatchObject({
-      "/maps/One": { form: { advanced: { minh: "" } } },
-      "/maps/Unused": { form: { advanced: { minh: "-131" } } },
+    await open("Two");
+    expect(advanced()).toEqual(TWO);
+    await open("One", "/maps/Two");
+    expect(advanced().minh).toBe("-131");
+  });
+
+  it("says which project has the folder, and stops nothing", async () => {
+    await start(keptTwo);
+    expect(screen.queryByText(/also the folder of/)).toBeNull();
+    await choose("/maps/Two");
+    expect(screen.getByText(/also the folder of Two/)).toBeTruthy();
+    // One that has chosen a folder has it too.
+    await open("One", "/maps/Two");
+    await choose("/maps/Both");
+    await open("Two");
+    await choose("/maps/Both");
+    expect(screen.getByText(/also the folder of One/)).toBeTruthy();
+  });
+});
+
+describe("another output folder (#6641)", () => {
+  const settings = () =>
+    m.settings["mapconv.projectMapinfo"] as Record<
+      string,
+      { form: Record<string, unknown> }
+    >;
+  const start = async () => {
+    m.draft = ONE;
+    app("/mapconv/compile");
+    await settle();
+  };
+
+  it.each([false, true])(
+    "comes back with every other setting and what was placed, compiled: %s",
+    async (compiled) => {
+      m.docs = { "/maps/One": PLACED };
+      await start();
+      await choose("/games/maps");
+      expect(m.read.at(-1)).toBe("/maps/One");
+      if (compiled) await compile();
+      type(minHeight(), "-131");
+      await settle();
+      await open("Two");
+      expect(m.read.at(-1)).toBe("/maps/Two");
+      await open("One", "/games/maps");
+      expect(m.read.at(-1)).toBe("/maps/One");
+      expect(m.draft.home).toBe("/maps/One");
+      expect(advanced().minh).toBe("-131");
+      expect(m.draft.mapinfo).toEqual(ONE.mapinfo);
+      expect(m.draft.ground).toEqual(ONE.ground);
+      expect(Object.keys(settings()).sort()).toEqual([
+        "/maps/One",
+        "/maps/Two",
+      ]);
+      if (compiled) {
+        expect(m.compiled).toEqual(["/games/maps"]);
+        expect(m.upsert).toHaveBeenCalledTimes(1);
+        expect(m.upsert.mock.lastCall?.[0].folderPath).toBe("/maps/One");
+      }
+    },
+  );
+
+  it("is not noted for a project that has its own", async () => {
+    await start();
+    await choose("/games/maps");
+    await choose("/maps/One");
+    expect(settings()["/maps/One"].form).not.toHaveProperty("outDir");
+  });
+
+  it("is its own for a project from before", async () => {
+    m.settings = {
+      "mapconv.projectMapinfo": {
+        "/maps/One": {
+          mapinfo: ONE.mapinfo,
+          form: {
+            maintexture: "/old.png",
+            outSuffix: "One",
+            advanced: { ...defaultAdvanced, minh: "-7" },
+          },
+        },
+      },
+    };
+    m.draft = NO_MAP;
+    app("/");
+    await open("One");
+    expect(m.draft.maintexture).toBe("/old.png");
+    expect(advanced().minh).toBe("-7");
+  });
+
+  it("is as it was in a draft from before", async () => {
+    m.docs = { "/maps/One": PLACED };
+    m.draft = { ...ONE, home: "/maps/One", outDir: "/games/maps" };
+    app("/mapconv/compile");
+    await settle();
+    expect(m.draft.outDir).toBe("/games/maps");
+    expect(m.read).toEqual(["/maps/One"]);
+  });
+
+  it("starts mapinfo.lua from the project's own, and that is what the page shows", async () => {
+    m.info = { "/maps/One": { extractorRadius: 77 } };
+    await start();
+    await choose("/games/maps");
+    expect(m.formReads.slice(-2)).toEqual(["/games/maps", "/maps/One"]);
+    await compile();
+    fireEvent.click(screen.getByRole("button", { name: "Write" }));
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Write mapinfo.lua" }));
+    await settle();
+    expect(m.written.at(-1)).toMatchObject({
+      outDir: "/games/maps",
+      seedFrom: "/maps/One",
     });
+    // The one written last is the start for the next folder, while it is there.
+    await choose("/games/next");
+    expect(m.formReads.slice(-2)).toEqual(["/games/next", "/games/maps"]);
+    m.gone = ["/games/maps"];
+    await choose("/games/third");
+    expect(m.formReads.at(-1)).toBe("/maps/One");
+  });
+
+  it("is left as it is when it is gone, and nothing is written", async () => {
+    await start();
+    await choose("/drive/maps");
+    type(minHeight(), "-131");
+    await settle();
+    m.gone = ["/drive/maps"];
+    await open("One", "/drive/maps");
+    expect(advanced().minh).toBe("-131");
+    expect(screen.getByText(/This folder is not there/)).toBeTruthy();
+    const button = screen.getByRole("button", { name: "Compile" });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(button);
+    await settle();
+    expect(m.compiled).toEqual([]);
+    // The drive is plugged in, and the author comes back to the window.
+    m.gone = [];
+    fireEvent.focus(window);
+    await settle();
+    expect(screen.queryByText(/This folder is not there/)).toBeNull();
+    // It goes again with the page open.
+    m.gone = ["/drive/maps"];
+    await compile();
+    expect(m.compiled).toEqual([]);
+    expect(screen.getByText(/This folder is not there/)).toBeTruthy();
+  });
+
+  it("of a listed project is taken over by a compile only, with a word before", async () => {
+    const kept = {
+      form: {
+        maintexture: "/own.png",
+        outSuffix: "Two",
+        advanced: defaultAdvanced,
+      },
+    };
+    m.settings = { "mapconv.projectMapinfo": { "/maps/Two": kept } };
+    m.draft = { ...NO_MAP, maintexture: "/new.png", outSuffix: "new" };
+    app("/mapconv/compile");
+    await settle();
+    await choose("/maps/Two");
+    expect(
+      screen.getByText(/Compile puts the settings on this page in place of/),
+    ).toBeTruthy();
+    expect(settings()["/maps/Two"]).toEqual(kept);
+    await open("One");
+    await open("Two");
+    expect(m.draft.maintexture).toBe("/own.png");
   });
 });
 
