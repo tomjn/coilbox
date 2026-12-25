@@ -11758,6 +11758,10 @@ msgstr ""
 msgid "Add from GitHub"
 msgstr ""
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Add ground at the sides of the map. What you have placed stays where it is on the ground."
+msgstr ""
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Add it anyway"
@@ -13055,6 +13059,7 @@ msgstr "和"
 msgid "and {hidden} more"
 msgstr "还有 {hidden} 个"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "and {more} more"
 msgstr ""
@@ -13421,6 +13426,7 @@ msgstr "作用于战役的剩余部分。可随时更改。"
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/lego/pages/components/PosesPopover.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #, fuzzy
 msgid "Apply"
@@ -13435,6 +13441,10 @@ msgstr "应用 {poseName}"
 #, fuzzy
 msgid "Apply a project over the options"
 msgstr "在选项之上应用项目"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Apply changes Symmetry from {kind} to None. What you have placed stays."
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -16446,6 +16456,7 @@ msgstr "不会伤害自己的单位"
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -18566,6 +18577,10 @@ msgstr "Coilbox 会将其从此电脑中删除。它仍保留在中心，因此�
 #, fuzzy
 msgid "Coilbox did not send the room's options: {name}. {reason}."
 msgstr "Coilbox 没有发送房间的选项：{name}。{reason}。"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Coilbox did not write these files, so what they place stays where it is. Take their metal spots, start boxes and features into the project with the tools first, and delete the files."
+msgstr ""
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -24038,12 +24053,17 @@ msgid "elmos"
 msgstr "elmo"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "elmos above the sea"
 msgstr ""
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
 msgid "elmos below the sea"
+msgstr ""
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "elmos from the old ground to the height of the new ground"
 msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
@@ -28026,6 +28046,7 @@ msgstr "地面"
 msgid "Ground ambient"
 msgstr "地面环境光"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Ground colour"
 msgstr ""
@@ -28051,6 +28072,7 @@ msgstr "地面闪光"
 msgid "Ground friction"
 msgstr "地面摩擦"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Ground height"
 msgstr ""
@@ -31383,6 +31405,10 @@ msgstr "使用已安装的地图"
 msgid "Keep the positions"
 msgstr "保持位置"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Keep the symmetry"
+msgstr ""
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
 msgid "Keep them as they are"
@@ -33798,10 +33824,15 @@ msgstr "地图侧边图像"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
 msgstr "地图大小"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Map size units to add"
+msgstr ""
 
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -35953,6 +35984,10 @@ msgstr "需要游戏"
 msgid "Needs a group"
 msgstr "需要组"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs a heightmap, a Min height and a Max height."
+msgstr ""
+
 #: src/scenario/pages/components/registries.ts
 #, fuzzy
 msgid "Needs a name"
@@ -36078,6 +36113,10 @@ msgstr ""
 #, fuzzy
 msgid "Needs the map's picture and height data."
 msgstr "需要地图的图片和高度数据。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs the size of the ground picture, which has not been read."
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -36373,6 +36412,14 @@ msgstr "新建回放集"
 #, fuzzy
 msgid "New set name"
 msgstr "新回放集名称"
+
+#. placeholder {0}: next.width
+#. placeholder {1}: next.height
+#. placeholder {2}: units.width
+#. placeholder {3}: units.height
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "New size: {0} by {1} units. It is {2} by {3} now."
+msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
 msgid "New speakers: {names}."
@@ -40393,6 +40440,10 @@ msgstr "单个独立文件，图片内嵌，体积较大，但可直接使用。
 msgid "one team"
 msgstr "一支队伍"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "One unit is {UNIT} elmos."
+msgstr ""
+
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
 msgid "One view ({key})"
@@ -40462,6 +40513,10 @@ msgstr "只对飞行单位有效。其他单位的此设置会被引擎丢弃。
 #, fuzzy
 msgid "Only lower"
 msgstr "仅降低"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Only mapinfo.lua names these pictures, so they are stretched over the new size."
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -41410,6 +41465,10 @@ msgstr "其他"
 #, fuzzy
 msgid "Other engine fields"
 msgstr "其他引擎字段"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Other ground at each side"
+msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -44724,6 +44783,10 @@ msgstr "正在读取游戏的单位…"
 
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
 msgid "Reading the grass map…"
+msgstr ""
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Reading the ground along the sides"
 msgstr ""
 
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
@@ -48967,6 +49030,10 @@ msgstr "选择玩家"
 #, fuzzy
 msgid "Select the Open Annihilation program"
 msgstr "选择 Open Annihilation 程序"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
+msgstr ""
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -56048,6 +56115,12 @@ msgstr "地图中没有任何两个地点通过连线相连。"
 msgid "The map has no version."
 msgstr ""
 
+#. placeholder {0}: units.width
+#. placeholder {1}: units.height
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "The map is {0} by {1} units."
+msgstr ""
+
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
 msgid "The map is not drawn yet."
@@ -56080,6 +56153,10 @@ msgstr "这场征服所用的地图已不再安装。你的进度已保存（第
 #, fuzzy
 msgid "The map uses a short fading edge instead."
 msgstr "地图改用一圈短的渐隐边缘。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map was changed while the files were written, so it has its old size. Select Apply again."
+msgstr ""
 
 #: src/conquest/handmade/library.ts
 msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
@@ -56117,6 +56194,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/ScatterFields.tsx
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua cannot be read, so its start positions would stay behind. Correct the file first."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
@@ -56225,6 +56306,10 @@ msgstr "模型包围盒的中心，会随单位变化而重新测量。更改上
 #, fuzzy
 msgid "The minimap could not be read: {failure}"
 msgstr "无法读取小地图：{failure}"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
+msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "The minimap file shows the map without its terrain tiles."
@@ -57758,6 +57843,10 @@ msgstr "整个选择围绕自身中心转动了四分之一圈，所以形状保
 msgid "The widgets you have added to your games."
 msgstr "你已添加到游戏中的小部件。"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "The width and the height must each be an even number of units."
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "The window is {when} of each match by its own clock, in whole minutes."
@@ -57983,6 +58072,10 @@ msgstr "这些配装相同。"
 #, fuzzy
 msgid "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
 msgstr "这些对局的布局并不都相同，所以这里不按队伍划分位置，某个位置的战绩也没有考虑其所在队伍。在上方选择一种布局即可划分。"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "These scripts are not changed. Look for places on the map in them."
+msgstr ""
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -61121,6 +61214,10 @@ msgstr ""
 #, fuzzy
 msgid "Type map (-z)"
 msgstr "类型图 (-z)"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Type whole numbers of 0 or more."
+msgstr ""
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -64457,6 +64554,10 @@ msgstr "即时命中型拦截器的宽度。本来也应作为其他弹体类型
 msgid "Width must be above 0."
 msgstr "宽度必须大于 0。"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Width of the slope"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Width to level"
 msgstr ""
@@ -65042,10 +65143,18 @@ msgstr "写出此图层平滑前的单元格，每个一行，并附上其背后
 msgid "Writes workerTime, which is also the repair, reclaim and capture speed unless a definition sets those separately."
 msgstr "写入 workerTime，除非定义单独设置了维修、回收和占领速度，否则它也是这些速度。"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Writing file {done} of {total}, {file}"
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Writing the archive"
 msgstr "正在写入归档"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Writing the files"
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy

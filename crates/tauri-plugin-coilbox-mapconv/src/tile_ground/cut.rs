@@ -228,7 +228,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
 /// Draws the tiles that show in a part of the map as Compile does, but for the last step,
 /// which fits their colours to the blocks of a compiled map. That is made for the whole
 /// picture once a tile is placed.
-fn draw_tiles(
+pub(super) fn draw_tiles(
     ground: &mut Ground,
     (found, land): (&[Found], &Land),
     (columns, rows): (&Range<usize>, &Range<usize>),
@@ -273,7 +273,7 @@ fn draw_tiles(
 
 impl Ground {
     /// The part of the whole picture in these columns and rows of squares.
-    fn part(&self, columns: &Range<usize>, rows: &Range<usize>) -> Self {
+    pub(super) fn part(&self, columns: &Range<usize>, rows: &Range<usize>) -> Self {
         let line = self.size.0 as usize * self.channels;
         let across = columns.start * SQUARE * self.channels..columns.end * SQUARE * self.channels;
         let pixels = (rows.start * SQUARE..rows.end * SQUARE)

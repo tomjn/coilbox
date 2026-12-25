@@ -22,7 +22,7 @@ use crate::placer::{is_ours, on_disk, read_text, remove_ours, write_ours, Placem
 use crate::project_files;
 
 /// Where the layout lives under a map's root.
-const LAYOUT_FILE: &str = "mapconfig/map_metal_layout.lua";
+pub(crate) const LAYOUT_FILE: &str = "mapconfig/map_metal_layout.lua";
 
 /// A spot's position in elmos and the metal it gives.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

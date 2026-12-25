@@ -1,0 +1,571 @@
+// @vitest-environment happy-dom
+/**
+ * Map size on the Compile page (issue #6656): Apply writes new files, points the form at
+ * them and moves what is placed, as one step for undo.
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { useEffect } from "react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  installSettingsStorage,
+  memorySettingsStorage,
+} from "@/lib/storedSetting";
+import type { TileInfo } from "../bindings";
+import { defaultGroundDetail } from "../groundDetail";
+import CompilePage from "./CompilePage";
+import { defaultAdvanced } from "./components/AdvancedOptions";
+
+const m = vi.hoisted(() => ({
+  doc: {} as Record<string, unknown>,
+  draft: {} as Record<string, unknown>,
+  view: {} as { texturePath?: string; worldWidth?: number },
+  writes: [] as { text: string }[],
+  resize: vi.fn(),
+  sides: vi.fn(),
+  clean: vi.fn(),
+  cancel: vi.fn(),
+  left: {} as Record<string, unknown>,
+  drafts: [] as Record<string, unknown>[],
+  inFile: null as unknown,
+  storage: null as { get: (key: string) => string | null } | null,
+}));
+
+const wood: TileInfo = {
+  id: "wood",
+  name: "wood",
+  world: "Demo",
+  sizeX: 512,
+  sizeZ: 256,
+  baseHeight: 5,
+  lowest: 0,
+  highest: 0,
+  features: [
+    { name: "tree", x: 64, z: 64, rot: 90 },
+    { name: "tree", x: 448, z: 200, rot: 0 },
+  ],
+  source: "",
+  licence: "",
+};
+
+vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
+vi.mock("@picoframe/frame", async () => {
+  const { useState } = await import("react");
+  return {
+    ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
+    useSetting: (_key: string, fallback: unknown) => useState(fallback),
+  };
+});
+vi.mock("../bindings", () => ({
+  mcProbe: async () => ({ available: true, compile: true, decompile: true }),
+  mcReadMapinfo: async () => ({}),
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadMapinfoSettings: async () => ({ settings: [] }),
+  mcReadSkybox: async () => ({ dataUrl: null }),
+  mcSuggestSources: async () => ({}),
+  mcReadTeams: async () => ({ teams: [] }),
+  mcFileStamps: async () => ({ stamps: [] }),
+  mcImageInfo: async () => ({ width: 1024, height: 1024 }),
+  mcInspectProject: async () => ({ images: {}, mapinfo: m.inFile }),
+  mcProjectTiles: async () => ({
+    sets: [{ id: "demo", set: { name: "Demo", tiles: [wood] }, damaged: {} }],
+  }),
+  mcListTileSets: async () => ({ sets: [] }),
+  mcReadMapDoc: async () => ({ text: JSON.stringify(m.doc) }),
+  mcReadMetalLayout: async () => ({ spots: [] }),
+  mcWriteMapDoc: async (write: { text: string }) => {
+    m.writes.push(write);
+  },
+  mcCompile: async () => ({ smfPath: "/x/m.smf", outSuffix: "m" }),
+  mcResizeImages: m.resize,
+  mcGroundSides: m.sides,
+  mcResizeLeft: async () => m.left,
+  mcCleanGround: m.clean,
+  mcCancel: m.cancel,
+}));
+vi.mock("@tauri-apps/api/core", () => ({
+  Channel: class {
+    onmessage = () => {};
+  },
+}));
+vi.mock("../config", () => ({
+  useMapconvConfig: () => [
+    { defaultCompressionType: 1, lastTextureDir: "" },
+    () => {},
+  ],
+}));
+vi.mock("../useCompileFeatures", () => {
+  const none = {
+    placed: [],
+    errors: [],
+    loading: false,
+    games: [],
+    gameItems: [],
+    gameName: "",
+    chooseGame: () => {},
+    set: null,
+    unmodelled: [],
+    fromFiles: [],
+    types: [],
+    typesLoading: false,
+    source: null,
+  };
+  return { useCompileFeatures: () => none };
+});
+vi.mock("../drafts", () => ({
+  useCompileDraft: () => [
+    m.draft,
+    (next: Record<string, unknown>) => m.drafts.push(next),
+  ],
+}));
+vi.mock("../projects", () => ({
+  useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
+}));
+vi.mock("../metalGrid", () => ({
+  useImageMetalGrid: () => ({ grid: null, error: null, settled: false }),
+}));
+vi.mock("../heightSource", () => {
+  const source = { path: "/m/heightmap.png", revision: "", error: null };
+  return { useHeightSource: () => source, isRawHeightmap: () => false };
+});
+vi.mock("../sourceHeights", () => ({
+  useSourceHeights: () => ({ heights: null, error: null }),
+  compiledHeightGrid: (grid: unknown) => grid,
+}));
+vi.mock("../useTileGround", () => ({
+  useTileGround: () => ({
+    heights: null,
+    settled: null,
+    art: null,
+    faults: [],
+  }),
+  useTileHeightFile: () => null,
+}));
+vi.mock("../useProblems", () => ({ useProblems: () => [] }));
+vi.mock("@/downloads/config", () => ({
+  useWriteRoot: () => ({ path: "/spring/maps" }),
+}));
+vi.mock("./components/MapPreview3D", () => ({
+  MapPreview3D: (props: { texturePath?: string; worldWidth?: number }) => {
+    m.view = props;
+    return null;
+  },
+}));
+vi.mock("./components/useMetalLayer", () => ({ useMetalLayer: () => {} }));
+vi.mock("./components/useSymmetryLayer", () => ({
+  useSymmetryLayer: () => {},
+}));
+vi.mock("./components/mapDetailTexture", () => ({
+  useFolderDetailTexture: () => undefined,
+  useFolderSplats: () => undefined,
+}));
+vi.mock("./components/useGroundPreview", () => ({
+  useGroundPreview: () => ({ errors: {}, foreign: [] }),
+}));
+vi.mock("./components/PlayabilityPanel", () => ({
+  CompiledPlayability: () => null,
+  PlayabilityPanel: () => null,
+}));
+vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
+vi.mock("./components/PathField", () => ({
+  PathField: ({
+    label,
+    onChange,
+    onInfo,
+  }: {
+    label: string;
+    onChange?: (path: string) => void;
+    onInfo?: (info: { width: number; height: number }) => void;
+  }) => {
+    // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
+    useEffect(() => {
+      if (label.startsWith("Main")) onInfo?.({ width: 1024, height: 1024 });
+    }, []);
+    return label === "Output folder" ? (
+      <button type="button" onClick={() => onChange?.("/x")}>
+        Compile into another project
+      </button>
+    ) : null;
+  },
+}));
+vi.mock("./components/useStartPositionDrag", () => ({
+  useStartPositionDrag: () => {},
+}));
+
+const ADVANCED = {
+  ...defaultAdvanced,
+  heightmap: "/m/heightmap.png",
+  metalmap: "/m/metalmap.png",
+  minimap: "/m/minimap.png",
+  minh: "0",
+  maxh: "100",
+};
+const DETAIL = {
+  ...defaultGroundDetail,
+  closeUp: "/m/grain.png",
+  specular: { file: "/m/shine.png", shrink: "half" as const },
+};
+const NEW = { height: 40, colour: [1, 2, 3] };
+const GROWN = {
+  files: {
+    texture: "/m/.ground/coilbox-ground-2048x1024.png",
+    heightmap: "/m/.ground/coilbox-height-2048x1024.png",
+    metalmap: "/m/.ground/coilbox-metal-2048x1024.png",
+    specular: "/m/.ground/coilbox-specular-2048x1024.png",
+  },
+  width: 2048,
+  height: 1024,
+  minHeight: -20,
+  maxHeight: 100,
+};
+
+beforeEach(() => {
+  const storage = memorySettingsStorage();
+  installSettingsStorage(storage);
+  storage.set(
+    "mapconv.projectMapinfo",
+    JSON.stringify({
+      "/m": { form: { maintexture: "/m/kept.png" } },
+      "/x": { form: { maintexture: "/x/kept.png" } },
+    }),
+  );
+  storage.set("mapconv.groundFiles", JSON.stringify(["/m/.ground/old.png"]));
+  m.storage = storage;
+  m.doc = { metalSpots: [{ x: 100, z: 200, metal: 2 }] };
+  m.draft = {
+    maintexture: "/m/texture.png",
+    outDir: "/m",
+    outSuffix: "m",
+    advanced: ADVANCED,
+    ground: DETAIL,
+    mapinfo: { startRows: [{ x: "10", z: "20" }] },
+  };
+  m.left = { places: [], scripts: [], pictures: [], detail: false };
+  m.sides.mockResolvedValue({ west: NEW, east: NEW, north: NEW, south: NEW });
+  m.clean.mockResolvedValue({ removed: [] });
+  m.resize.mockResolvedValue(GROWN);
+  m.cancel.mockResolvedValue({ cancelled: true });
+});
+afterEach(() => {
+  cleanup();
+  installSettingsStorage(null);
+  m.writes = [];
+  m.drafts = [];
+  m.view = {};
+  m.inFile = null;
+  vi.resetAllMocks();
+});
+
+const saved = () => JSON.parse(m.writes[m.writes.length - 1].text);
+const draft = () =>
+  m.drafts[m.drafts.length - 1] as {
+    maintexture: string;
+    advanced: typeof ADVANCED;
+    ground: typeof DETAIL;
+    mapinfo: { startRows: unknown };
+    noclampFor: string | null;
+  };
+const field = (name: string) =>
+  screen.getByRole("spinbutton", { name }) as HTMLInputElement;
+const type = (name: string, value: string) =>
+  fireEvent.change(field(name), { target: { value } });
+const apply = () =>
+  screen.getByRole("button", { name: "Apply" }) as HTMLButtonElement;
+
+async function open() {
+  render(
+    <MemoryRouter>
+      <CompilePage />
+    </MemoryRouter>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Map size" }));
+  await waitFor(() => expect(field("West").disabled).toBe(false));
+}
+
+async function grow() {
+  type("West", "2");
+  await waitFor(() => expect(apply().disabled).toBe(false));
+  fireEvent.click(apply());
+}
+
+describe("Map size", () => {
+  it("puts every field and place at the new size in one step, and back", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
+    expect(m.resize.mock.lastCall?.[0]).toMatchObject({
+      map: {
+        folder: "/m",
+        texture: "/m/texture.png",
+        heightmap: "/m/heightmap.png",
+        minHeight: 0,
+        maxHeight: 100,
+        noclamp: false,
+      },
+      change: {
+        add: { west: 2, east: 0, north: 0, south: 0 },
+        ground: { west: NEW },
+        others: { metalmap: "/m/metalmap.png", specular: "/m/shine.png" },
+      },
+    });
+    const isLarger = async () => {
+      await waitFor(() =>
+        expect(draft().maintexture).toBe(GROWN.files.texture),
+      );
+      expect(m.view.worldWidth).toBe(2048);
+      expect(draft().advanced).toEqual({
+        ...ADVANCED,
+        heightmap: GROWN.files.heightmap,
+        metalmap: GROWN.files.metalmap,
+        minimap: "",
+        minh: "-20",
+        noclamp: true,
+      });
+      expect(draft().noclampFor).toBe(GROWN.files.heightmap);
+      expect(draft().ground).toEqual({
+        ...DETAIL,
+        specular: { file: GROWN.files.specular, shrink: "half" },
+      });
+      expect(draft().mapinfo.startRows).toEqual([{ x: "1034", z: "20" }]);
+      expect(saved().metalSpots).toEqual([{ x: 1124, z: 200, metal: 2 }]);
+    };
+    await isLarger();
+    expect(field("West").value).toBe("");
+
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(draft().maintexture).toBe("/m/texture.png"));
+    expect(m.view.worldWidth).toBe(1024);
+    expect(draft().advanced).toEqual(ADVANCED);
+    expect(draft().noclampFor).toBeNull();
+    expect(draft().ground).toEqual(DETAIL);
+    expect(draft().mapinfo.startRows).toEqual([{ x: "10", z: "20" }]);
+    await waitFor(() =>
+      expect(saved().metalSpots).toEqual([{ x: 100, z: 200, metal: 2 }]),
+    );
+
+    fireEvent.keyDown(window, {
+      key: "z",
+      ctrlKey: true,
+      shiftKey: true,
+    });
+    await isLarger();
+  });
+
+  it("adds no second step for the features of tiles", async () => {
+    m.doc = {
+      tiles: [{ id: "t1", set: "demo", tile: "wood", x: 0, z: 0, height: 5 }],
+      features: wood.features.map((one, n) => ({
+        ...one,
+        tile: "t1",
+        tileFeature: n,
+      })),
+    };
+    await open();
+    await grow();
+    await waitFor(() => expect(saved().tiles[0].x).toBe(1024));
+    expect(saved().features.map(({ x }: { x: number }) => x)).toEqual([
+      1088, 1472,
+    ]);
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(saved().tiles[0].x).toBe(0));
+    expect(saved().features[0].x).toBe(64);
+    expect(
+      screen.getByRole("button", { name: /^Undo/ }).hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
+  it("moves the start positions that only mapinfo.lua has", async () => {
+    m.draft = { ...m.draft, mapinfo: { startRows: null } };
+    m.inFile = { entries: [], teams: [{ x: 5, z: 6 }, null] };
+    await open();
+    await grow();
+    await waitFor(() =>
+      expect(draft().mapinfo.startRows).toEqual([
+        { x: "1029", z: "6" },
+        { x: "", z: "" },
+      ]),
+    );
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(draft().mapinfo.startRows).toBeNull());
+  });
+
+  it("writes nothing where mapinfo.lua cannot be read", async () => {
+    m.draft = { ...m.draft, mapinfo: { startRows: null } };
+    await open();
+    await grow();
+    expect(await screen.findByText(/start positions would stay/)).toBeTruthy();
+    expect(m.resize).not.toHaveBeenCalled();
+  });
+
+  it("leaves the map as it is where a source changed during the run", async () => {
+    let finish = (_: unknown) => {};
+    m.resize.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    await open();
+    await grow();
+    await screen.findByText("Writing the files");
+    fireEvent.click(screen.getByRole("button", { name: "Terrain" }));
+    const max = screen.getByRole("spinbutton", { name: /Max height/ });
+    fireEvent.change(max, { target: { value: "250" } });
+    await act(async () => finish(GROWN));
+    expect(await screen.findByText(/has its old size/)).toBeTruthy();
+    expect(m.view.texturePath).toBe("/m/texture.png");
+    expect(m.writes).toEqual([]);
+  });
+
+  it("changes nothing when it is cancelled", async () => {
+    let fail = (_: unknown) => {};
+    m.resize.mockReturnValue(
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+    );
+    await open();
+    await grow();
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(m.cancel).toHaveBeenCalledWith({
+      runId: m.resize.mock.lastCall?.[0].runId,
+    });
+    await act(async () => fail(new Error("cancelled")));
+    expect(apply().disabled).toBe(false);
+    expect(field("West").value).toBe("2");
+    expect(m.view.texturePath).toBe("/m/texture.png");
+  });
+
+  it("links the sides of a symmetry, and ends it once the link is off", async () => {
+    m.doc = { ...m.doc, symmetry: "eastWest" };
+    await open();
+    type("West", "1");
+    expect(field("East").value).toBe("1");
+    expect(field("North").value).toBe("");
+    fireEvent.click(screen.getByRole("switch", { name: "Keep the symmetry" }));
+    type("East", "0");
+    expect(field("West").value).toBe("1");
+    expect(screen.getByText(/to None/)).toBeTruthy();
+    expect(screen.getByText(/must each be an even number/)).toBeTruthy();
+    expect(apply().disabled).toBe(true);
+    await grow();
+    await waitFor(() => expect(saved().symmetry).toBe("none"));
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(saved().symmetry).toBe("eastWest"));
+  });
+
+  it("does not take a size that is too large or a side that is no whole number", async () => {
+    await open();
+    type("West", "80000");
+    expect(screen.getByText(/too large to compile/)).toBeTruthy();
+    expect(apply().disabled).toBe(true);
+    type("West", "-2");
+    expect(screen.getByText(/whole numbers of 0 or more/)).toBeTruthy();
+    expect(apply().disabled).toBe(true);
+  });
+
+  it("takes the ground that the author types for each side", async () => {
+    await open();
+    type("West", "1");
+    type("East", "1");
+    fireEvent.click(
+      await screen.findByRole("switch", { name: "Other ground at each side" }),
+    );
+    const heights = screen.getAllByRole("spinbutton", {
+      name: /Ground height/,
+    });
+    fireEvent.change(heights[1], { target: { value: "75" } });
+    await waitFor(() => expect(apply().disabled).toBe(false));
+    fireEvent.click(apply());
+    await waitFor(() => expect(m.resize).toHaveBeenCalled());
+    expect(m.resize.mock.lastCall?.[0].change.ground).toMatchObject({
+      west: NEW,
+      east: { height: 75, colour: [1, 2, 3] },
+    });
+  });
+
+  it("names what it does not move", async () => {
+    m.left = {
+      places: ["mapconfig/map_metal_layout.lua"],
+      scripts: ["LuaGaia/Gadgets/lava.lua"],
+      pictures: ["glow.dds (resources.lightEmissionTex)"],
+      detail: true,
+    };
+    await open();
+    type("West", "2");
+    for (const name of [
+      "mapconfig/map_metal_layout.lua",
+      "LuaGaia/Gadgets/lava.lua",
+      "glow.dds (resources.lightEmissionTex)",
+    ])
+      expect(await screen.findByText(name)).toBeTruthy();
+    expect(screen.getByText(/Write ground detail after/)).toBeTruthy();
+    expect(screen.getByText(/minimap field is emptied/)).toBeTruthy();
+    await waitFor(() => expect(apply().disabled).toBe(false));
+  });
+
+  it("deletes old pictures once, with every name that is in use", async () => {
+    await open();
+    expect(m.clean).toHaveBeenCalledTimes(1);
+    const { folder, named } = m.clean.mock.lastCall?.[0] ?? {};
+    expect(folder).toBe("/m");
+    expect(named).toEqual(
+      expect.arrayContaining(["/m/kept.png", "/m/texture.png", "/m/shine.png"]),
+    );
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    expect(m.clean).toHaveBeenCalledTimes(1);
+  });
+
+  it("notes the files it wrote, also where the map did not take them", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    const noted = JSON.parse(m.storage?.get("mapconv.groundFiles") ?? "[]");
+    expect(noted).toEqual([
+      "/m/.ground/old.png",
+      ...Object.values(GROWN.files),
+    ]);
+  });
+
+  it("leaves what undo needs when a compile takes over another output folder", async () => {
+    await open();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Compile into another project" }),
+    );
+    await waitFor(() => expect(m.clean.mock.lastCall?.[0].folder).toBe("/x"));
+    await waitFor(() => expect(field("West").disabled).toBe(false));
+    const opened = m.clean.mock.calls.length;
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    const texture = "/x/.ground/coilbox-ground-3072x1024.png";
+    m.resize.mockResolvedValue({ ...GROWN, files: { texture }, width: 3072 });
+    await waitFor(() => expect(field("West").disabled).toBe(false));
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(3072));
+    const compile = screen.getByRole("button", { name: "Compile" });
+    await waitFor(() =>
+      expect(compile.getAttribute("aria-disabled") ?? "false").toBe("false"),
+    );
+    fireEvent.click(compile);
+    await screen.findByText(/^Compiled at/);
+    expect(m.clean).toHaveBeenCalledTimes(opened);
+
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(m.view.texturePath).toBe("/m/texture.png"));
+  });
+
+  it("deletes nothing for a project with no kept form", async () => {
+    installSettingsStorage(memorySettingsStorage());
+    await open();
+    expect(m.clean).not.toHaveBeenCalled();
+  });
+});

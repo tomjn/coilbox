@@ -36,6 +36,7 @@ mod mirror;
 mod placer;
 mod project;
 mod project_files;
+mod resize;
 mod sidecar;
 mod sky_cube;
 mod smf;
@@ -291,8 +292,13 @@ async fn mc_suggest_sources(texture_path: String) -> CliResult {
 }
 
 /// The directories searched for a map's `mapinfo.lua` near a chosen path: the
-/// path's own directory (or itself when it's a directory) and its parent.
+/// path's own directory (or itself when it's a directory) and its parent. The
+/// folder of the pictures that Map size writes counts as the project's.
 fn nearby_dirs(base: &Path) -> Vec<PathBuf> {
+    let base = match base.parent() {
+        Some(project) if base.ends_with(resize::FOLDER) => project,
+        _ => base,
+    };
     let mut dirs = vec![base.to_path_buf()];
     if let Some(parent) = base.parent() {
         dirs.push(parent.to_path_buf());
@@ -465,7 +471,7 @@ fn read_map_texture(path: &Path, resource: &str) -> Option<String> {
         }
         // A project not yet compiled has no mapinfo.lua to name it.
         None if resource == "detailTex" => (
-            path.parent()?.to_path_buf(),
+            nearby_dirs(path.parent()?).swap_remove(0),
             mapinfo_write::FLAT_DETAIL.to_string(),
         ),
         None => return None,
@@ -2970,6 +2976,54 @@ async fn mc_mirror_images(
     })
 }
 
+/// `mc_resize_images` writes the project's pictures with ground added at the sides
+/// into `.ground/`, leaving the originals (#6656). Returns `resize::Grown`.
+#[tauri::command]
+async fn mc_resize_images(
+    flags: State<'_, CancelFlags>,
+    map: resize::Map,
+    change: resize::Change,
+    run_id: String,
+    on_progress: Channel<mirror::Progress>,
+) -> Result<CliResult, ()> {
+    let cancel = Cancel::default();
+    let flag = cancel.0.clone();
+    flags.lock().unwrap().insert(run_id.clone(), flag);
+    let result = blocking_json(move || {
+        resize::write(&map, &change, &cancel, &|p| {
+            let _ = on_progress.send(p);
+        })
+    })
+    .await;
+    flags.lock().unwrap().remove(&run_id);
+    Ok(result)
+}
+
+/// `mc_ground_sides` answers how high the ground is along each side of the map and
+/// what colour it has, as `resize::Sides`.
+#[tauri::command]
+async fn mc_ground_sides(map: resize::Map) -> CliResult {
+    blocking_json(move || resize::suggest(&map)).await
+}
+
+/// `mc_resize_left` names what a new size of the map leaves where it is, as
+/// `resize::Left`.
+#[tauri::command]
+async fn mc_resize_left(out_dir: PathBuf) -> CliResult {
+    blocking_json(move || resize::left(&out_dir)).await
+}
+
+/// `mc_clean_ground` deletes the pictures in the project's `.ground/` that neither
+/// `coilbox-map.json` nor any of `named` names, of those in `written`. Returns
+/// `{ removed }`.
+#[tauri::command]
+async fn mc_clean_ground(folder: PathBuf, named: Vec<String>, written: Vec<String>) -> CliResult {
+    blocking_json(move || {
+        resize::clean(&folder, &named, &written).map(|removed| json!({ "removed": removed }))
+    })
+    .await
+}
+
 /// `mc_mirror_preview` draws what `mc_mirror_images` would write, at preview
 /// size, without writing into the map (#6103). Returns `{ picture, width,
 /// height, heights }`, the two files named under the thumbnail cache.
@@ -3144,6 +3198,10 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_decompile,
             mc_cancel,
             mc_mirror_images,
+            mc_resize_images,
+            mc_ground_sides,
+            mc_resize_left,
+            mc_clean_ground,
             mc_mirror_preview,
             mc_open_path,
             mc_open_url
