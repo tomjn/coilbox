@@ -259,7 +259,7 @@ One undo takes all of it back. As with other changes of size, your own files are
 
 Apply sets Symmetry to match the new map: Left to right or Top to bottom for a mirrored copy, Half turn for a turned one, and None for a repeated one. Mirror what I place then works on both parts.
 
-The start positions of the copy come after yours. On a map with 4 teams, team 5 is the copy of team 1. The engine reads no more than 255.
+The start positions of the copy come after yours. On a map with 4 teams, team 5 is the copy of team 1. A start position that you added and left empty is taken out, because the engine reads no team after it. The engine reads no more than 255.
 
 The gap has no terrain tiles. Place some there yourself, add a patch, or use Fill.
 

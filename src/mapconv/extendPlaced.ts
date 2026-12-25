@@ -37,6 +37,16 @@ export interface ExtendNotes {
   wrongLight: boolean;
 }
 
+/** Whether a place is on a part of the map, or no more than an elmo from it. */
+const isBeside = (
+  at: MapPoint,
+  { x, z, width, height }: MapPoint & Resized["from"],
+) =>
+  isOn(
+    { x: at.x - x + 1, z: at.z - z + 1 },
+    { width: width + 2, height: height + 2 },
+  );
+
 /** The document of the map with its copy beside it. */
 export function extendDoc(
   doc: MapDoc,
@@ -63,8 +73,10 @@ export function extendDoc(
     alike: (a: T, b: T) => boolean = () => true,
   ): T[] => {
     const copies = all.filter(onOwn).flatMap((thing) => copied(thing) ?? []);
+    // Few of the author's own are where the copy is, and only those can meet one.
+    const there = joins ? all.filter((one) => isBeside(one, other)) : [];
     const isThere = (thing: T) =>
-      joins && all.some((one) => near(one, thing) && alike(one, thing));
+      there.some((one) => near(one, thing) && alike(one, thing));
     return [...all, ...copies.filter((thing) => !isThere(thing))];
   };
 
@@ -187,8 +199,9 @@ export function extendDoc(
   };
 }
 
-/** The start positions, moved, and those of the copy after them. A team with none has none on
- *  the copy. `inFile` is as {@link resizeStartRows} takes it. */
+/** The start positions, moved, and those of the copy after them. A row that says no place is
+ *  left out, because the engine reads no team after the first without a position. `inFile` is
+ *  as {@link resizeStartRows} takes it. */
 export function extendStartRows(
   rows: MapinfoDraft["startRows"],
   inFile: readonly (MapPoint | null)[],
@@ -205,8 +218,8 @@ export function extendStartRows(
     .filter(
       (at) => extension.gap > 0 || !starts.some((start) => near(start, at)),
     );
-  return [
-    ...moved,
-    ...copies.map(({ x, z }) => ({ x: String(x), z: String(z) })),
-  ];
+  return [...starts, ...copies].map(({ x, z }) => ({
+    x: String(x),
+    z: String(z),
+  }));
 }

@@ -230,6 +230,17 @@ describe("what is placed on a map that is extended with a copy", () => {
     expect(joined.metalSpots.map(({ x }) => x)).toEqual([1023.8, 1020, 1028]);
     expect(joined.features.map(({ x }) => x)).toEqual([1023.8, 0, 2048]);
     expect(joined.groundMarks).toHaveLength(1);
+    // One that was off the map can be where a copy lands, far from the join.
+    const off: MapDoc = {
+      ...emptyMapDoc(),
+      metalSpots: [
+        { x: 1500, z: 40, metal: 1 },
+        { x: 548, z: 40, metal: 2 },
+      ],
+    };
+    expect(extend(off, east("mirrored", 0)).doc.metalSpots).toEqual(
+      off.metalSpots,
+    );
     const apart = extend(onEdge, east("mirrored", 2)).doc;
     expect(apart.metalSpots).toHaveLength(4);
     expect(apart.features).toHaveLength(4);
@@ -342,11 +353,24 @@ describe("the start positions of a map that is extended", () => {
     const west: Extension = { side: "west", way: "mirrored", gap: 0 };
     expect(extendStartRows(rows, [], west, SIZE)).toEqual([
       { x: "1124", z: "200" },
-      { x: "", z: "" },
       { x: "1324", z: "40" },
       { x: "924", z: "200" },
       { x: "724", z: "40" },
     ]);
+  });
+
+  it("leave out an empty row, which would hide the teams after it", () => {
+    const empty = { x: "", z: "" };
+    const [first, , last] = rows;
+    const expected = ["100", "300", "1948", "1748"];
+    for (const list of [
+      [first, last, empty],
+      [first, empty, last],
+      [first, last, { x: "5", z: "" }],
+    ]) {
+      const next = extendStartRows(list, [], east("mirrored", 0), SIZE);
+      expect(next?.map(({ x }) => x)).toEqual(expected);
+    }
   });
 
   it("take the place that mapinfo.lua has for an empty row along", () => {

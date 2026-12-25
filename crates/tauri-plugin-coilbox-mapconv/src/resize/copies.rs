@@ -139,20 +139,20 @@ impl Extension {
             ))
         };
         let along = [self.across, self.down];
+        let starts = |n: usize, copied: bool| {
+            let is_first = |copy: Copied| copied == matches!(copy.side, Side::West | Side::North);
+            if along[n].is_none_or(is_first) {
+                0.0
+            } else {
+                new[n] - old[n]
+            }
+        };
         // Where one goes in the part that is the copy each way or is not.
         let place = |at: [f64; 2], copied: [bool; 2]| {
             let way = |n: usize| along[n].filter(|_| copied[n]).map(|copy| copy.way);
             let turned = turned(way(0), way(1));
-            let at = [0, 1].map(|n| {
-                let is_first =
-                    |copy: Copied| copied[n] == matches!(copy.side, Side::West | Side::North);
-                let starts = if along[n].is_none_or(is_first) {
-                    0.0
-                } else {
-                    new[n] - old[n]
-                };
-                starts + if turned[n] { old[n] - at[n] } else { at[n] }
-            });
+            let at = [0, 1]
+                .map(|n| starts(n, copied[n]) + if turned[n] { old[n] - at[n] } else { at[n] });
             (at, turned)
         };
         let all: Vec<_> = text.lines().filter_map(read).collect();
@@ -166,14 +166,21 @@ impl Extension {
             if (0..2).any(|n| copied[n] && along[n].is_none()) {
                 continue;
             }
-            let there = stand.len();
+            // Few stand beside this part, and only those can be where one of its copies lands.
+            let beside = |(_, at): &&(&str, [f64; 2])| {
+                (0..2).all(|n| {
+                    let from = at[n] - starts(n, copied[n]);
+                    (-SAME_PLACE..=old[n] + SAME_PLACE).contains(&from)
+                })
+            };
+            let there: Vec<_> = stand.iter().filter(beside).copied().collect();
             for (name, at, y, angle) in &all {
                 let (at, turned) = place(*at, copied);
                 let is_there = |(other, there): &(&str, [f64; 2])| {
                     let near = |n: usize| (there[n] - at[n]).abs() <= SAME_PLACE;
                     other.eq_ignore_ascii_case(name) && near(0) && near(1)
                 };
-                if joins && stand[..there].iter().any(is_there) {
+                if joins && there.iter().any(is_there) {
                     continue;
                 }
                 stand.push((name, at));
