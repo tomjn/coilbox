@@ -181,6 +181,21 @@ describe("Decompile page settings", () => {
     expect(read.filter((c) => !c.disabled)).toEqual([]);
   });
 
+  it("shows No fog for a map with none, and does not offer a world", async () => {
+    m.readForm.mockResolvedValue({
+      form: { ...FORM, fogStart: 10, fogEnd: 11 },
+    });
+    decompile();
+    await openSection(/^Sky and light/);
+    const noFog = screen.getByRole<HTMLInputElement>("checkbox", {
+      name: "No fog",
+    });
+    expect(noFog.getAttribute("aria-checked")).toBe("true");
+    expect(noFog.disabled).toBe(true);
+    expect(screen.queryByLabelText("Fog start")).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "World" })).toBeNull();
+  });
+
   it("puts the height range and size in the Terrain section", async () => {
     decompile();
     await openSection(/^Terrain$/);

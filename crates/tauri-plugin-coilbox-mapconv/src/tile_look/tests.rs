@@ -468,3 +468,31 @@ fn a_folder_that_a_link_takes_out_of_the_project_is_refused() {
     assert!(error.contains("maps is a link"), "{error}");
     outside.is_untouched();
 }
+
+#[test]
+fn a_look_on_the_authors_own_ground_leaves_its_detail_alone() {
+    let root = project();
+    let own = |planet, water, uncrossable| Look {
+        own_ground: true,
+        ..look(&root, planet, water, uncrossable)
+    };
+    let before = files(&root);
+    let made = || &files(&root) - &before;
+    write(&root, Some(&own("metal", Some(false), None))).unwrap();
+    // `mapinfo_write.rs` would name a flat detail texture that it found here.
+    assert_eq!(
+        made(),
+        names(&[
+            RECORD_FILE,
+            ta_import::FLAT_WATER,
+            ta_import::STILL_WATER,
+            ta_sky::SPACE_FILE,
+        ])
+    );
+    write(&root, Some(&own("lunar", None, None))).unwrap();
+    assert_eq!(made(), names(&[]));
+    write(&root, Some(&lava(&root))).unwrap();
+    assert!(made().contains("maps/flat_detail.png"));
+    write(&root, None).unwrap();
+    assert_eq!(made(), names(&[]));
+}

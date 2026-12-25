@@ -363,6 +363,8 @@ export const mcCompile = defineCommand<
       water: TaImported["water"];
       /** The terrain type of lava and cloud, from 1 to 255. Null for none. */
       uncrossable: number | null;
+      /** Whether the ground keeps the author's own detail texture. */
+      ownGround?: boolean;
     };
     /**
      * The names of the features on the map, each once. Those that came with its tiles are

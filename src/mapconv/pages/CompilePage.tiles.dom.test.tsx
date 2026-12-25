@@ -1504,6 +1504,7 @@ describe("matching the map to its tiles", () => {
         set: "lava",
         settings: LAVA,
         uncrossable: 2,
+        madeType: true,
       }),
     );
     expect(m.view.appearance.waterAlpha).toBe(1.1);
@@ -1711,6 +1712,150 @@ describe("matching the map to its tiles", () => {
     expect(after.other).toContainEqual({
       path: ["water", "normalTexture"],
       value: null,
+    });
+  });
+});
+
+describe("picking a world in Sky and light", () => {
+  const field = () => screen.getByRole("combobox", { name: "World" });
+  const pickWorld = async (name: string) => {
+    await waitFor(() =>
+      expect((field() as HTMLButtonElement).disabled).toBe(false),
+    );
+    fireEvent.click(field());
+    fireEvent.click(await screen.findByRole("option", { name }));
+  };
+  const types = () =>
+    screen
+      .queryAllByRole("button", { name: /^Remove terrain type/ })
+      .map((one) => one.getAttribute("aria-label"));
+
+  it("is one step that keeps the ground's own detail and light", async () => {
+    await setup(false);
+    fireEvent.click(button(/^Ground detail/));
+    const [size] = screen.getAllByLabelText<HTMLInputElement>(/^Tile size/);
+    fireEvent.change(size, { target: { value: "77" } });
+    fireEvent.click(button("Sky and light"));
+    const x = screen.getByLabelText<HTMLInputElement>("Sun direction X");
+    fireEvent.change(x, { target: { value: "9" } });
+    await pickWorld("Barathrum, lava");
+    await waitFor(() =>
+      expect(saved()?.tileLook).toMatchObject({
+        set: "",
+        settings: { planet: "lava" },
+        uncrossable: 2,
+        ownGround: true,
+      }),
+    );
+    expect(field().textContent).toContain("Barathrum, lava");
+    expect(m.view.appearance.waterAlpha).toBe(1.1);
+    const noFog = () =>
+      screen
+        .getByRole("checkbox", { name: "No fog" })
+        .getAttribute("aria-checked");
+    expect(noFog()).toBe("true");
+    expect([size.value, x.value]).toEqual(["77", "9"]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
+    expect(m.view.appearance.waterAlpha).toBe(0.55);
+    expect(field().textContent).toBe("None");
+    expect(noFog()).toBe("false");
+    expect([size.value, x.value]).toEqual(["77", "9"]);
+    expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("takes the lava type of the last world with it, and undo brings it back", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    fireEvent.click(button(/^Terrain types/));
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
+    await pickWorld("Gelidus, ice");
+    await waitFor(() => expect(types()).toEqual([]));
+    expect(saved()?.tileLook?.uncrossable).toBeUndefined();
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
+    await pickWorld("Temblor, slate");
+    await waitFor(() => screen.getByDisplayValue("Cloud"));
+    expect(types()).toEqual(["Remove terrain type 2"]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() => screen.getByDisplayValue("Lava"));
+    expect(types()).toEqual(["Remove terrain type 2"]);
+  });
+
+  it("goes over the author's own fog and water, and None brings them back", async () => {
+    m.mapinfo = { fogStart: "0.3", fogEnd: "0.8", waterDamage: "7" };
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    fireEvent.click(button(/^Water/));
+    fireEvent.click(button(/^Terrain types/));
+    const damage = screen.getByLabelText<HTMLInputElement>("Water damage");
+    const noFog = () => screen.getByRole("checkbox", { name: "No fog" });
+    const fog = () =>
+      ["Fog start", "Fog end"].map(
+        (name) => screen.getByLabelText<HTMLInputElement>(name).value,
+      );
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(damage.value).toBe("100"));
+    // The fog is that of before the world.
+    fireEvent.click(noFog());
+    expect(fog()).toEqual(["0.3", "0.8"]);
+    fireEvent.click(noFog());
+    await pickWorld("Aegus, moon");
+    await waitFor(() => expect(damage.value).toBe("7"));
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
+    await pickWorld("None");
+    await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
+    expect([damage.value, ...fog()]).toEqual(["7", "0.3", "0.8"]);
+    expect(types()).toEqual([]);
+    expect(field().textContent).toBe("None");
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(damage.value).toBe("100"));
+    expect(types()).toEqual(["Remove terrain type 2"]);
+  });
+
+  it("says that lava needs a heightmap before it is compiled", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(saved()?.tileLook?.uncrossable).toBe(2));
+    fireEvent.click(button(/^Terrain(?! types)/));
+    fireEvent.change(
+      screen.getByLabelText(/Min height/, { selector: "input" }),
+      {
+        target: { value: "" },
+      },
+    );
+    expect(button("Compile").getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+    await screen.findByText(/^The map has lava, so it needs a heightmap/);
+  });
+
+  it("keeps the ground that Match gave the map", async () => {
+    m.doc = { tileLook: { set: "lava", settings: LAVA, uncrossable: 2 } };
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    await pickWorld("Gelidus, ice");
+    await waitFor(() =>
+      expect(saved()?.tileLook?.settings).toMatchObject({ planet: "ice" }),
+    );
+    expect(saved()?.tileLook?.ownGround).toBeUndefined();
+  });
+
+  it("sends Compile the look, with no tiles on the map", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    await pickWorld("Core Prime, metal");
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
+    fireEvent.click(button("Compile"));
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    expect(m.compile.mock.lastCall?.[0]).toMatchObject({
+      tiles: undefined,
+      tileLook: { planet: "metal", ownGround: true, uncrossable: null },
     });
   });
 });

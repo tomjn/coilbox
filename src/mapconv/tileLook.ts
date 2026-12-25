@@ -1,7 +1,8 @@
 /**
  * The settings that a map's terrain tiles were made for: the Tiles panel's button gives
  * them to the map, and the problems list says when the map does not have them (issue
- * #6592). A tile set has them in its `settings`.
+ * #6592). A tile set has them in its `settings`. Sky and light gives a map those of a
+ * world (`worlds.ts`), but for the light on the ground and its detail.
  */
 
 import type {
@@ -99,20 +100,36 @@ export function lookSettings(raw: unknown): LookSettings | null {
   };
 }
 
+/** The fields that change how the ground is drawn. */
+const LIGHT_FIELDS = [
+  "sunDir",
+  "groundAmbientColor",
+  "groundDiffuseColor",
+  "groundShadowDensity",
+  "groundSpecularColor",
+] as const;
+
 const worldOf = ({ planet }: LookSettings) => planet.toLowerCase();
 
 /** What a look sets on the map info. */
 export interface LookPatch {
   fields: Partial<MapinfoDraft>;
   other: OtherEdit[];
+  /** The Other settings, by id, that the form says nothing of afterwards. */
+  gone?: string[];
 }
 
 /**
  * What the look of `settings` sets. An empty field leaves what the file says, so
  * everything that a look can set and this one does not is here with the engine's own
  * default, or the damage of lava would stay on after a change to another world.
+ *
+ * Without `ground`, the light on the ground and what is drawn over it are left as they are.
  */
-export function lookPatch({ planet, water }: LookSettings): LookPatch {
+export function lookPatch(
+  { planet, water }: LookSettings,
+  ground = true,
+): LookPatch {
   const { other = [], ...look } = taLook({
     planet,
     water,
@@ -125,6 +142,7 @@ export function lookPatch({ planet, water }: LookSettings): LookPatch {
     kind: "text",
     raw: null,
   });
+  if (!ground) for (const key of LIGHT_FIELDS) delete look[key];
   return {
     fields: {
       sunColor: "#ffffff",
@@ -142,8 +160,12 @@ export function lookPatch({ planet, water }: LookSettings): LookPatch {
     other: withOther(
       [
         none(["atmosphere", "skyBox"]),
-        { path: DETAIL, kind: "text", raw: FLAT_DETAIL },
-        ...OVER_THE_GROUND.map(none),
+        ...(ground
+          ? [
+              { path: DETAIL, kind: "text" as const, raw: FLAT_DETAIL },
+              ...OVER_THE_GROUND.map(none),
+            ]
+          : []),
       ],
       other,
     ),
@@ -158,11 +180,14 @@ function withOther(edits: OtherEdit[], next: OtherEdit[]): OtherEdit[] {
 
 export const withLook = (
   draft: MapinfoDraft,
-  { fields, other }: LookPatch,
+  { fields, other, gone = [] }: LookPatch,
 ): MapinfoDraft => ({
   ...draft,
   ...fields,
-  other: withOther(draft.other, other),
+  other: withOther(
+    draft.other.filter((edit) => !gone.includes(settingId(edit.path))),
+    other,
+  ),
 });
 
 /** What the `mapinfo.lua` that the next write starts from says. */
@@ -176,13 +201,16 @@ export interface BeforeLook extends LookPatch {
   file: MapinfoFile;
 }
 
+const idsOf = ({ other, gone = [] }: LookPatch) =>
+  new Set([...other.map((edit) => settingId(edit.path)), ...gone]);
+
 export function beforeLook(
   draft: MapinfoDraft,
   patch: LookPatch,
   file: MapinfoFile,
 ): BeforeLook {
   const keys = Object.keys(patch.fields) as (keyof MapinfoDraft)[];
-  const ids = new Set(patch.other.map((edit) => settingId(edit.path)));
+  const ids = idsOf(patch);
   return {
     fields: Object.fromEntries(keys.map((key) => [key, draft[key]])),
     other: draft.other.filter((edit) => ids.has(settingId(edit.path))),
@@ -191,7 +219,7 @@ export function beforeLook(
 }
 
 /** The engine's own values, for a file that sets none. */
-const ENGINE: Partial<MapinfoDraft> = {
+export const ENGINE: Partial<MapinfoDraft> = {
   ...Object.fromEntries([
     ...Object.entries(COLOUR_DEFAULTS).map(([key, rgb]) => [
       key,
@@ -208,17 +236,25 @@ const ENGINE: Partial<MapinfoDraft> = {
   voidWater: "false",
 };
 
+/** The colour past the map's edge. The engine draws its own green there for a map that
+ *  names it, and nothing for one that does not. So to have none it has to go. */
+export const NO_PLANE: OtherEdit = {
+  path: ["water", "planeColor"],
+  kind: "float3",
+  raw: null,
+};
+
 const isBlank = (value: unknown) =>
   value === "" || (Array.isArray(value) && value.every((part) => part === ""));
 
 /** The two colours that a look has in the Other settings, because they go above 1 and
  *  a colour field does not. */
-const BRIGHT = [
+export const BRIGHT = [
   { key: "waterSurfaceColor", path: ["water", "surfaceColor"] },
   { key: "waterBaseColor", path: ["water", "baseColor"] },
 ] as const;
 
-const sameJson = (a: unknown, b: unknown) =>
+export const sameJson = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b);
 
 /** What `draft` still has of `patch`, without what the author has changed since. */
@@ -242,7 +278,10 @@ export function lookLeft(draft: MapinfoDraft, patch: LookPatch): LookPatch {
       sameJson(draft[key as keyof MapinfoDraft], value) &&
       !typed.some((one) => one.key === key),
   );
-  return { fields: Object.fromEntries(fields), other };
+  const gone = patch.gone?.filter(
+    (id) => !draft.other.some((edit) => settingId(edit.path) === id),
+  );
+  return { fields: Object.fromEntries(fields), other, ...(gone && { gone }) };
 }
 
 /**
@@ -260,7 +299,7 @@ export function withoutLook(
 ): MapinfoDraft {
   const { file } = before;
   const patch = lookLeft(draft, put);
-  const ids = new Set(patch.other.map((edit) => settingId(edit.path)));
+  const ids = idsOf(patch);
   const other = before.other.filter((edit) => ids.has(settingId(edit.path)));
   const fields = Object.fromEntries(
     Object.entries(before.fields).filter(([key]) => key in patch.fields),
@@ -294,9 +333,23 @@ export function withoutLook(
     } else if (isBlank(back[key])) back[key] = ENGINE[key] ?? "";
   }
   const inFile = fromMapinfoForm(file.form);
+  // An entry that is there already says it, and a colour in the field would win over it.
+  const plane = settingId(NO_PLANE.path);
+  if (done.has(plane)) inFile.waterPlaneColor = "";
+  else if (
+    "waterPlaneColor" in put.fields &&
+    isBlank(back.waterPlaneColor) &&
+    isBlank(inFile.waterPlaneColor)
+  ) {
+    done.add(plane);
+    back.other = withOther(back.other, [NO_PLANE]);
+  }
   const filled = (Object.keys(put.fields) as (keyof MapinfoDraft)[])
     .filter((key) => isBlank(back[key]) && !BRIGHT.some((b) => b.key === key))
-    .map((key) => [key, isBlank(inFile[key]) ? ENGINE[key] : inFile[key]]);
+    .map((key) => {
+      const none = key === "waterPlaneColor" ? "" : ENGINE[key];
+      return [key, isBlank(inFile[key]) ? none : inFile[key]];
+    });
   const own = put.other
     .filter(({ path }) => !done.has(settingId(path)))
     .map(({ path, kind }) => ({ path, kind, raw: rawIn(file, path) }));
@@ -308,7 +361,10 @@ export function withoutLook(
 }
 
 /** What the file has for a setting that the form has no field for, or null. */
-function rawIn({ settings }: MapinfoFile, path: string[]): OtherEdit["raw"] {
+export function rawIn(
+  { settings }: MapinfoFile,
+  path: string[],
+): OtherEdit["raw"] {
   const found = settings.find((one) => settingId(one.path) === settingId(path));
   if (!found) return null;
   const value = found.value ?? found.shown;
@@ -327,14 +383,7 @@ function same(a: unknown, b: unknown): boolean {
   return a === b;
 }
 
-/** The fields that change how the ground is drawn, and those that change the sea. */
-const LIGHT_FIELDS = [
-  "sunDir",
-  "groundAmbientColor",
-  "groundDiffuseColor",
-  "groundShadowDensity",
-  "groundSpecularColor",
-] as const;
+/** The fields that change the sea. */
 const WATER_FIELDS = ["waterSurfaceAlpha", "waterDamage", "voidWater"] as const;
 
 /** The map info the page has: the form, the page's ground detail, and the file that the
@@ -374,9 +423,13 @@ function hasGround(
 
 /** Whether the map still draws its ground and its sea as `settings` ask. The sky is the
  *  author's to choose. */
-export function hasLook(settings: LookSettings, page: PageInfo): boolean {
+export function hasLook(
+  settings: LookSettings,
+  page: PageInfo,
+  detailLater = false,
+): boolean {
   const wanted = withLook(defaultMapinfoDraft, lookPatch(settings));
-  if (!hasGround(page, wanted, false)) return false;
+  if (!hasGround(page, wanted, detailLater)) return false;
   if (!settings.water) return true;
   const { draft, file } = page;
   const [want, form] = [toMapinfoForm(wanted), toMapinfoForm(draft)];
@@ -442,6 +495,58 @@ export function mapLook(
   return withFormAppearance(under, form, draft.other);
 }
 
+/** Whether two values of a setting are the same, as typed or as the file has them. */
+function alike(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) && Array.isArray(b))
+    return a.length === b.length && a.every((part, i) => alike(part, b[i]));
+  if (a == null || b == null) return a == null && b == null;
+  const [x, y] = [Number(a), Number(b)];
+  return Number.isNaN(x) || Number.isNaN(y)
+    ? String(a).toLowerCase() === String(b).toLowerCase()
+    : same(x, y);
+}
+
+/** What the map has of `patch`, in the form or in the file under it. */
+export function inEffect(
+  patch: LookPatch,
+  { draft, file }: PageInfo,
+): LookPatch {
+  const wanted = withLook(defaultMapinfoDraft, patch);
+  const [want, form] = [toMapinfoForm(wanted), toMapinfoForm(draft)];
+  const engine = toMapinfoForm({ ...defaultMapinfoDraft, ...ENGINE });
+  const [sea, has] = [
+    mapLook(null, wanted, null),
+    mapLook(null, draft, file.form),
+  ];
+  const bright = {
+    waterSurfaceColor: same(has.waterColor, sea.waterColor),
+    waterBaseColor: same(has.waterBaseColor, sea.waterBaseColor),
+  };
+  const fields = Object.entries(patch.fields).filter(([name]) => {
+    if (name in bright) return bright[name as keyof typeof bright];
+    const key = name as keyof typeof form & keyof MapinfoRead;
+    return same(form[key] ?? file.form?.[key] ?? engine[key], want[key]);
+  });
+  const other = patch.other.filter(({ path, raw }) => {
+    const id = settingId(path);
+    const own = BRIGHT.find((one) => settingId([...one.path]) === id);
+    if (own) return bright[own.key];
+    const edit = draft.other.find((one) => settingId(one.path) === id);
+    return alike(edit ? edit.raw : rawIn(file, path), raw);
+  });
+  return { fields: Object.fromEntries(fields), other };
+}
+
+/** Whether the map has all that picking a world in Sky and light sets. */
+export function lookInEffect(settings: LookSettings, page: PageInfo): boolean {
+  const patch = lookPatch(settings, false);
+  const has = inEffect(patch, page);
+  return (
+    has.other.length === patch.other.length &&
+    Object.keys(has.fields).length === Object.keys(patch.fields).length
+  );
+}
+
 /** What a map calls the terrain type that its look and its tiles need, or null where
  *  they have no sea that only aircraft can cross. */
 export function deadlyType(
@@ -459,10 +564,10 @@ export function deadlyType(
 /** The number an import gives lava. */
 const LAVA_TYPE = 2;
 
-type FileTypes = MapinfoRead["terrainTypes"];
+export type FileTypes = MapinfoRead["terrainTypes"];
 
 /** What the form and the file say of a terrain type. */
-const typeAt = (
+export const typeAt = (
   index: number,
   rows: readonly TerrainRow[] | null,
   file: FileTypes,
@@ -538,6 +643,8 @@ export function lookMismatches(
   { tiles = [], tileLook }: MapDoc,
   page: PageInfo,
   { settingsOf, nameOf, seaOf }: SetLooks,
+  /** What the map's look is called where it is of no set. */
+  worldName: (planet: string) => string | null | undefined = () => null,
 ): LookMismatch[] {
   const look = tileLook && lookSettings(tileLook.settings);
   const seen = new Set<string>();
@@ -548,11 +655,15 @@ export function lookMismatches(
     seen.add(worldOf(settings));
     const name = nameOf(tile.set) ?? settings.planet;
     if (look && worldOf(look) !== worldOf(settings))
-      out.push({ name, tile, other: nameOf(tileLook.set) ?? look.planet });
+      out.push({
+        name,
+        tile,
+        other: nameOf(tileLook.set) ?? worldName(look.planet) ?? look.planet,
+      });
     else {
       const wet = tiles.some((one) => one.set === tile.set && seaOf(one));
       const suits = look
-        ? hasLook(look, page)
+        ? hasLook(look, page, tileLook.ownGround)
         : suitsTiles(settings, page, wet);
       if (!suits) out.push({ name, tile });
     }

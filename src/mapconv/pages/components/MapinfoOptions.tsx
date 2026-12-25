@@ -1,8 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { Plus, RotateCcw, X } from "lucide-react";
-import { Field } from "@/components/Field";
+import { CheckField, Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
+import type { MapinfoRead } from "../../bindings";
 import {
   COLOUR_DEFAULTS,
   type ColourKey,
@@ -13,6 +14,7 @@ import {
   SUN_DIR_DEFAULT,
   type TerrainRow,
 } from "../../mapinfoForm";
+import { hasNoFog } from "../../noFog";
 
 /** A colour that is the default until the user picks one, with a way back. */
 export function ColourField({
@@ -255,12 +257,31 @@ export function IdentityOptions({
 }
 
 /** The sky, fog, sun and ground lighting. */
-export function SkyOptions(props: Props) {
+export function SkyOptions({
+  file = null,
+  onNoFog,
+  fogUnread = false,
+  ...props
+}: Props & {
+  /** What the map's own file says, for the fields that are empty. */
+  file?: MapinfoRead | null;
+  /** Without it the fog can only be looked at. */
+  onNoFog?: (on: boolean) => void;
+  /** Whether that file has yet to be read, so its fog is not known. */
+  fogUnread?: boolean;
+}) {
   const { value, disabled } = props;
   const { t } = useLingui();
+  const noFog = hasNoFog(value, file);
   const set = (p: Partial<MapinfoDraft>) => props.onChange({ ...value, ...p });
   return (
     <div className="space-y-4">
+      <CheckField
+        label={t`No fog`}
+        checked={noFog}
+        onChange={(on) => onNoFog?.(on)}
+        disabled={disabled || fogUnread || !onNoFog}
+      />
       <div className="grid grid-cols-2 gap-4">
         <DraftColour {...props} field="skyColor" label={t`Sky colour`} />
         <DraftColour {...props} field="fogColor" label={t`Fog colour`} />
@@ -295,13 +316,22 @@ export function SkyOptions(props: Props) {
         ))}
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <DraftNumber
-          {...props}
-          field="fogStart"
-          label={t`Fog start`}
-          step="0.05"
-        />
-        <DraftNumber {...props} field="fogEnd" label={t`Fog end`} step="0.05" />
+        {!noFog && (
+          <>
+            <DraftNumber
+              {...props}
+              field="fogStart"
+              label={t`Fog start`}
+              step="0.05"
+            />
+            <DraftNumber
+              {...props}
+              field="fogEnd"
+              label={t`Fog end`}
+              step="0.05"
+            />
+          </>
+        )}
         <DraftColour {...props} field="cloudColor" label={t`Cloud colour`} />
         <DraftNumber
           {...props}
