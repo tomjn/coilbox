@@ -21,9 +21,8 @@ const EMPTY: Stack = { past: [], future: [] };
 /**
  * The Compile page's undo and redo, in the order the changes were made.
  *
- * The page changes two things a step can undo: the start positions, which are
- * the form's and go to mapinfo.lua, and the map document in
- * `coilbox-map.json`, which keeps its own history in `useMapDoc`. Each change
+ * The page changes two things a step can undo: fields of the form, such as the
+ * start positions and the heights, and the map document in `coilbox-map.json`, which keeps its own history in `useMapDoc`. Each change
  * pushes a step that knows which one to call, so the rail undoes the last
  * change whichever it was.
  *
