@@ -165,6 +165,8 @@ fn escape_err(who: &str, name: &str) -> mlua::Error {
 
 /// Resolve a VFS-relative path under `root`, rejecting any `..` traversal and
 /// any part with a colon, which names a drive or a file's stream on Windows. A
+/// part that is only dots and spaces counts as a `..`, because Windows drops
+/// those from the end of a name. A
 /// leading `/` is treated as root-relative (Spring paths are VFS-relative, not
 /// absolute filesystem paths). Each segment is spelled the way the directory
 /// above it spells it, per [`resolve_case`].
@@ -173,8 +175,7 @@ fn resolve(root: &Path, rel: &str) -> Option<PathBuf> {
     for seg in rel.split(['/', '\\']) {
         match seg {
             "" | "." => continue,
-            ".." => return None,
-            _ if seg.contains(':') => return None,
+            _ if seg.trim_matches(['.', ' ']).is_empty() || seg.contains(':') => return None,
             _ => {
                 let found = same_name_ignoring_case(&p, OsStr::new(seg));
                 p.push(found.unwrap_or_else(|| OsString::from(seg)));
@@ -397,7 +398,15 @@ mod tests {
     /// matched against what is in the directory above it.
     #[test]
     fn traversal_is_still_refused() {
-        assert_eq!(resolve(&fixtures(), "withinclude/../mapinfo.lua"), None);
+        for path in [
+            "withinclude/../mapinfo.lua",
+            "withinclude/.. /mapinfo.lua",
+            ". ./x",
+        ] {
+            assert_eq!(resolve(&fixtures(), path), None, "{path}");
+        }
+        // A name may end in a dot or a space on macOS and Linux.
+        assert!(resolve(&fixtures(), "withinclude/notes. ").is_some());
     }
 
     #[test]

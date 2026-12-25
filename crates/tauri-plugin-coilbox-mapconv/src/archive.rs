@@ -48,12 +48,15 @@ impl Format {
 )]
 pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
     project_files::refuse_linked_root(dest)?;
-    std::fs::create_dir_all(dest).map_err(|e| format!("could not create extract dir: {e}"))?;
     let ext = archive
         .extension()
         .and_then(|e| e.to_str())
         .unwrap_or("")
         .to_lowercase();
+    if matches!(ext.as_str(), "sd7" | "7z") {
+        refuse_colons(archive).map_err(|e| format!("failed to extract sd7: {e}"))?;
+    }
+    std::fs::create_dir_all(dest).map_err(|e| format!("could not create extract dir: {e}"))?;
     match ext.as_str() {
         "sdz" | "zip" => {
             let file =
@@ -76,6 +79,16 @@ pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
             .map_err(|e| format!("failed to extract sd7: {e}"))
         }
         other => Err(format!("unsupported archive type: .{other}")),
+    }
+}
+
+/// Refuse a 7-Zip that holds a name with a colon, which names a drive or a file's
+/// stream on Windows. The zip reader refuses one there by itself.
+fn refuse_colons(archive: &Path) -> Result<(), String> {
+    let listing = sevenz_rust2::Archive::open(archive).map_err(|e| e.to_string())?;
+    match listing.files.iter().find(|e| e.name.contains(':')) {
+        Some(entry) => Err(format!("it holds a file named {:?}", entry.name)),
+        None => Ok(()),
     }
 }
 
@@ -236,18 +249,24 @@ const ENGINE_FILES: [&str; 8] = [
 ];
 
 /// The name to report when nothing is found for `literal`, or `None` when it is
-/// not a file the map has to bring.
+/// not a file the map has to bring. A path with a drive, such as `D:/sky.dds`,
+/// is on the author's own disk and never in the map, so it is reported as it is
+/// written.
 fn missing_name(literal: &str, own: &[String]) -> Option<String> {
-    let rel = crate::sanitize_rel(literal)?;
-    let kind = rel.extension()?.to_str()?;
+    let has_drive = matches!(literal.as_bytes(), [drive, b':', ..] if drive.is_ascii_alphabetic());
+    let text = if has_drive {
+        literal.to_string()
+    } else {
+        crate::sanitize_rel(literal)?
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy().into_owned())
+            .collect::<Vec<_>>()
+            .join("/")
+    };
+    let kind = Path::new(&text).extension()?.to_str()?;
     if !FILE_KINDS.iter().any(|k| k.eq_ignore_ascii_case(kind)) || literal.contains(['*', '?']) {
         return None;
     }
-    let text = rel
-        .components()
-        .map(|c| c.as_os_str().to_string_lossy().into_owned())
-        .collect::<Vec<_>>()
-        .join("/");
     let lower = text.to_ascii_lowercase();
     let provided = ENGINE_FILES.contains(&lower.as_str())
         || lower.starts_with("bitmaps/caustics/")
@@ -664,6 +683,26 @@ fn walk_smf(dir: &Path, out: &mut Vec<PathBuf>) {
 mod tests {
     use super::*;
     use std::io::Write;
+
+    #[test]
+    fn a_file_on_the_authors_own_disk_is_reported_as_missing() {
+        for literal in ["D:/sky.dds", r"c:\maps\sky.DDS", "D:sky.dds"] {
+            assert_eq!(missing_name(literal, &[]).as_deref(), Some(literal));
+        }
+        assert_eq!(
+            missing_name(r"maps\sky.dds", &[]).as_deref(),
+            Some("maps/sky.dds")
+        );
+        for literal in [
+            "https://example.com/sky.png",
+            "D:",
+            "a: b",
+            "x:y.txt",
+            "../sky.dds",
+        ] {
+            assert_eq!(missing_name(literal, &[]), None, "{literal}");
+        }
+    }
 
     /// Round-trip a real .sdz (zip): write one, extract it, and confirm find_smf
     /// locates the entry under maps/ — exercising the zip crate path for real.
@@ -1350,6 +1389,26 @@ mod tests {
         assert!(pack_map(&dir, "../MyMap", Format::Sdz).is_err());
         assert!(pack_map(&dir, " ", Format::Sdz).is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_sd7_with_a_colon_in_a_name_is_not_extracted() {
+        let base = std::env::temp_dir().join(format!("mapconv_colon_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        let sd7 = base.join("map.sd7");
+        let mut writer = sevenz_rust2::ArchiveWriter::create(&sd7).unwrap();
+        for name in ["maps/MyMap.smf", "maps/D:/x.lua"] {
+            let entry = sevenz_rust2::ArchiveEntry::new_file(name);
+            writer.push_archive_entry(entry, Some(&b"x"[..])).unwrap();
+        }
+        writer.finish().unwrap();
+
+        let dest = base.join("out");
+        let refused = extract_archive(&sd7, &dest).unwrap_err();
+        assert!(refused.contains("maps/D:/x.lua"), "{refused}");
+        assert!(!dest.exists(), "no folder is left behind");
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     /// Round-trip a real .sd7 (7-zip): compress a maps/ tree, extract it, and

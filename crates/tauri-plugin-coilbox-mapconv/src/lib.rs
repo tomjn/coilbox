@@ -392,8 +392,9 @@ fn sanitize_rel(reference: &str) -> Option<PathBuf> {
     for comp in reference.replace('\\', "/").split('/') {
         match comp {
             "" | "." => continue,
-            ".." => return None,
-            other if other.contains(':') => return None,
+            other if other.trim_matches(['.', ' ']).is_empty() || other.contains(':') => {
+                return None
+            }
             other => out.push(other),
         }
     }
@@ -3347,6 +3348,7 @@ mod tests {
             "",
             "../x.dds",
             "a/../x.dds",
+            "a/.. /x.dds",
             "D:/x.dds",
             "D:x.dds",
             r"a\D:\x.dds",

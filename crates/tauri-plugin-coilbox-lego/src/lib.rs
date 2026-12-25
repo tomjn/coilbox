@@ -2472,11 +2472,7 @@ fn texture_source_dir(dir: Option<&str>) -> Result<Option<PathBuf>, String> {
 /// from the frontend, so it is held to the same "a file name, never a path"
 /// rule as everything else that lands in a folder.
 fn stored_texture_source(dir: &Path, key: &str) -> Result<PathBuf, String> {
-    if key.is_empty()
-        || key.len() > 128
-        || key.contains(['/', '\\', ':'])
-        || key == "."
-        || key == ".."
+    if key.trim_matches(['.', ' ']).is_empty() || key.len() > 128 || key.contains(['/', '\\', ':'])
     {
         return Err(format!("invalid texture key: {key}"));
     }
@@ -2486,11 +2482,9 @@ fn stored_texture_source(dir: &Path, key: &str) -> Result<PathBuf, String> {
 /// Where a stored texture is written: `dir` joined with the name the s3o gives
 /// it, which is the model's own texture name and therefore the game's.
 fn stored_texture_target(dir: &Path, write_as: &str) -> Result<PathBuf, String> {
-    if write_as.is_empty()
+    if write_as.trim_matches(['.', ' ']).is_empty()
         || write_as.len() > 128
         || write_as.contains(['/', '\\', ':'])
-        || write_as == "."
-        || write_as == ".."
     {
         return Err(format!("invalid texture name: {write_as}"));
     }
@@ -5712,7 +5706,16 @@ mod tests {
     #[test]
     fn a_stored_texture_is_named_by_a_bare_file_name() {
         let dir = Path::new("/game/unittextures");
-        for name in ["../x.dds", "sub/x.dds", r"sub\x.dds", "D:x.dds", "..", ""] {
+        for name in [
+            "../x.dds",
+            "sub/x.dds",
+            r"sub\x.dds",
+            "D:x.dds",
+            "..",
+            ".. ",
+            " ",
+            "",
+        ] {
             assert!(stored_texture_source(dir, name).is_err(), "{name}");
             assert!(stored_texture_target(dir, name).is_err(), "{name}");
         }

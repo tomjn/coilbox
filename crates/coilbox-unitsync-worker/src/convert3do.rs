@@ -566,6 +566,14 @@ fn convert_group(
     let mut entries: BTreeSet<i32> = BTreeSet::new();
     let mut readable: Vec<String> = Vec::new();
     for member in members {
+        if coilbox_3do_convert::leads_out(member) {
+            unreadable.insert(
+                member.clone(),
+                "its path leads out of the game's folder".into(),
+            );
+            *done += 1;
+            continue;
+        }
         let Some(model) = read_3do(files, member, unreadable) else {
             *done += 1;
             continue;
@@ -1094,6 +1102,42 @@ mod tests {
         let all: Vec<&String> = planned.iter().flat_map(|g| g.members.iter()).collect();
         assert_eq!(all.len(), 3);
         assert_eq!(all.iter().collect::<BTreeSet<_>>().len(), 3);
+    }
+
+    /// A model whose path leads out of the output is reported with the others
+    /// that could not be converted, and the rest of its folder is converted.
+    #[test]
+    fn every_model_is_written_inside_the_output_folder() {
+        let outside = "objects3d/arm/../../../outside.3do";
+        let game = InMemory {
+            files: vec![
+                ("objects3d/arm/mech.3do".into(), a_3do(&[Face::Palette(3)])),
+                (outside.into(), a_3do(&[Face::Palette(3)])),
+                ("objects3d/../beside.3do".into(), a_3do(&[Face::Palette(3)])),
+            ],
+            palette: None,
+        };
+        let root = std::env::temp_dir().join(format!("cbx-3do-inside-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let dir = root.join("out");
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut out = Convert3doOutput::default();
+        convert_files(&game, &dir, &mut out, coilbox_compat::WRITER);
+
+        let beside: Vec<_> = std::fs::read_dir(&root)
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert_eq!(beside, ["out"]);
+        assert!(dir.join("objects3d/arm/mech.s3o").is_file());
+        assert!(!dir.join("beside.s3o").exists());
+        assert_eq!((out.models_found, out.models_written), (3, 1));
+        assert_eq!(
+            out.unreadable.keys().collect::<Vec<_>>(),
+            ["objects3d/../beside.3do", outside]
+        );
+        assert!(out.errors.is_empty(), "{:?}", out.errors);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

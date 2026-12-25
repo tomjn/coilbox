@@ -182,13 +182,19 @@ fn backup_path(path: &Path) -> PathBuf {
 /// exist: it is also how [`install`] recognises a model it already moved
 /// aside, by checking for a backup at this same name, before the file it
 /// would otherwise look for is even gone.
-fn expected_original(game_dir: &Path, stem: &str) -> PathBuf {
+///
+/// `None` for a stem that leads out of `objects3d/`. A file's name can hold a
+/// backslash on macOS and Linux, and [`key`] reads one as a separator.
+fn expected_original(game_dir: &Path, stem: &str) -> Option<PathBuf> {
+    if coilbox_3do_convert::leads_out(stem) {
+        return None;
+    }
     let mut path = game_dir.join(MODEL_DIR);
     for segment in stem.split('/') {
         path.push(segment);
     }
     path.set_extension("3do");
-    path
+    Some(path)
 }
 
 /// The original `.3do` a converted `stem` replaces, if the game still has it.
@@ -197,7 +203,7 @@ fn expected_original(game_dir: &Path, stem: &str) -> PathBuf {
 /// back to a case-insensitive match in the same folder for a game whose file
 /// happens to differ.
 fn resolve_original(game_dir: &Path, stem: &str) -> Option<PathBuf> {
-    let path = expected_original(game_dir, stem);
+    let path = expected_original(game_dir, stem)?;
     if path.is_file() {
         return Some(path);
     }
@@ -350,7 +356,7 @@ pub fn install(game_dir: &Path, out_dir: &Path) -> Result<InstallOutcome, String
         // Checked before looking for the file itself: once a model has been
         // moved aside, `expected_original` no longer exists to find, and the
         // backup at this name is the only trace an earlier install left.
-        if backup_path(&expected_original(game_dir, stem)).is_file() {
+        if expected_original(game_dir, stem).is_some_and(|path| backup_path(&path).is_file()) {
             already_installed.push(stem.clone());
             continue;
         }
@@ -682,6 +688,18 @@ mod tests {
         // over them again on its own.
         assert!(game.join("objects3d/armcom.s3o").is_file());
         assert_eq!(status(&game), 0);
+    }
+
+    #[test]
+    fn an_original_is_looked_for_only_under_objects3d() {
+        let game = Path::new("/games/ba.sdd");
+        assert_eq!(
+            expected_original(game, "arm/mech"),
+            Some(game.join("objects3d/arm/mech.3do"))
+        );
+        for stem in ["../beside", "arm/../../beside", "D:/beside"] {
+            assert_eq!(expected_original(game, stem), None, "{stem}");
+        }
     }
 
     #[test]
