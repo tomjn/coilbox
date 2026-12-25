@@ -402,6 +402,9 @@ impl Blocks {
 pub(crate) struct Water {
     paint: Paint,
     sea: Sea,
+    /// Whether the floor is painted in each square of the map, row by row, or `None` where
+    /// all of it is.
+    painted: Option<Vec<bool>>,
 }
 
 impl Water {
@@ -413,7 +416,27 @@ impl Water {
         Self {
             paint: paint.clone(),
             sea: Sea::new(paint.clone(), BTreeSet::new(), words, range, size),
+            painted: None,
         }
+    }
+
+    /// The same where only these squares of the map are painted, row by row.
+    pub fn only(self, painted: Vec<bool>) -> Self {
+        Self {
+            painted: Some(painted),
+            ..self
+        }
+    }
+
+    /// How deep a pixel of the map is, or `None` where its floor is not painted.
+    fn depth(&self, x: u32, y: u32) -> Option<f32> {
+        if let Some(painted) = &self.painted {
+            let across = self.sea.across() as usize / SQUARE;
+            if !painted[y as usize / SQUARE * across + x as usize / SQUARE] {
+                return None;
+            }
+        }
+        self.sea.depth(x, y)
     }
 }
 
@@ -484,9 +507,9 @@ fn draw(
                 if share <= 0.0 {
                     continue;
                 }
-                let sea = water.and_then(|Water { paint, sea }| {
-                    let depth = sea.depth(map.0, map.1)?;
-                    Some((paint, depth))
+                let sea = water.and_then(|water| {
+                    let depth = water.depth(map.0, map.1)?;
+                    Some((&water.paint, depth))
                 });
                 mix(&mut pixels[x * channels..][..channels], colour, share, sea);
                 let on = &mut on[x / BLOCK];

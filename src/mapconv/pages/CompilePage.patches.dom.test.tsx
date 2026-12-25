@@ -388,12 +388,6 @@ describe("the panel", () => {
     await waitFor(() => expect(patches()).toEqual([patch("a")]));
   });
 
-  it("says that patches are not mirrored on a map with a symmetry", async () => {
-    m.doc = { symmetry: "eastWest" };
-    await setup();
-    expect(await panel().findByText(/Patches are not mirrored/)).toBeTruthy();
-  });
-
   it("says why a picture cannot be read", async () => {
     m.doc = { patches: [patch("a")] };
     m.faults = [
@@ -422,6 +416,44 @@ describe("the map", () => {
     expect(m.shown).toHaveBeenLastCalledWith(null);
     await waitFor(() =>
       expect(patches()?.[0]).toEqual(patch("a", { x: 540, z: 310 })),
+    );
+  });
+
+  it("keeps the copy of a patch in step on a map with a symmetry", async () => {
+    const copy = { ...patch("a", { x: 624, mirror: true }), id: "b" };
+    m.doc = {
+      symmetry: "eastWest",
+      patches: [patch("a", { x: 400 }), copy],
+    };
+    await setup();
+    await waitFor(() => expect(m.editing?.patches).toHaveLength(2));
+    await act(async () => m.editing?.onDrag("a", { x: -40, z: 10 }));
+    const moved = [patch("a", { x: 360, z: 310 }), { ...copy, x: 664, z: 310 }];
+    expect(m.shown).toHaveBeenLastCalledWith(moved);
+    await act(async () => {
+      m.editing?.onDrag("a", null);
+      m.editing?.onMove("a", { x: -40, z: 10 });
+    });
+    await waitFor(() => expect(patches()).toEqual(moved));
+    // There is nothing to move either past.
+    await act(async () => m.editing?.onSelect("a"));
+    for (const up of panel().getAllByRole<HTMLButtonElement>("button", {
+      name: /^Move Photo a (up|down)$/,
+    }))
+      expect(up.disabled).toBe(true);
+    fireEvent.click(panel().getByRole("button", { name: "Delete patch" }));
+    await waitFor(() => expect(patches()).toBeUndefined());
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(patches()).toEqual(moved));
+
+    // With the switch off, one is moved alone.
+    fireEvent.click(button(/^Symmetry/));
+    fireEvent.click(
+      await screen.findByRole("switch", { name: "Mirror what I place" }),
+    );
+    await act(async () => m.editing?.onMove("a", { x: 8, z: 0 }));
+    await waitFor(() =>
+      expect(patches()).toEqual([{ ...moved[0], x: 368 }, moved[1]]),
     );
   });
 

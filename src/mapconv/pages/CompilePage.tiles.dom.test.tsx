@@ -558,6 +558,10 @@ describe("the tray", () => {
 });
 
 describe("cutting a tile", () => {
+  const ROAD = {
+    ...{ id: "p", name: "Road", picture: ".patches/road.png", x: 300, z: 300 },
+    ...{ sizeX: 128, sizeZ: 64, angle: 0, blend: 0 },
+  };
   const AREA = { x: 128, z: 256, sizeX: 512, sizeZ: 256 };
   const SEEN: CutSeen = {
     picture: "a.png",
@@ -601,6 +605,7 @@ describe("cutting a tile", () => {
         { picture: "lost", x: 1, z: 1 },
       ],
       markPictures: { scar: ".marks/scar.png" },
+      patches: [ROAD],
     };
     const drawer = await start({ features: 1, leftOut: 12 });
     expect(m.cut.mock.lastCall?.[0]).toMatchObject({
@@ -612,6 +617,7 @@ describe("cutting a tile", () => {
         matched: false,
         marks: [{ picture: ".marks/scar.png", x: 9, z: 8 }],
         features: [{ name: "tree", x: 200, z: 300 }],
+        patches: [ROAD],
       },
       shape: { base: null, level: 0 },
     });

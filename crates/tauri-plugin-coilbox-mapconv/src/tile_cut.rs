@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::heightmap::{self, Convert};
+use crate::patch_ground::{self, Patch};
 use crate::sidecar::CompileOpts;
 use crate::ta_water::Paint;
 use crate::tile_blend::{fall, lifted};
@@ -39,6 +40,9 @@ pub struct Cut {
     area: Area,
     #[serde(default)]
     tiles: Vec<PlacedTile>,
+    /// Those over the tiles.
+    #[serde(default)]
+    patches: Vec<Patch>,
     #[serde(default)]
     blend: u32,
     /// What the map's water has the sea floor painted for, by the page's settings.
@@ -265,7 +269,12 @@ impl Cut {
             sets.join(set).join(tile_set::SET_FILE)
         });
         let sea = self.folder.join(ta_marks::FOLDER).join(ta_marks::SEA_FILE);
+        let patches = self.patches.iter();
+        let patches = patches
+            .flat_map(|patch| std::iter::once(&patch.picture).chain(&patch.heights))
+            .map(|path| self.folder.join(path));
         own.chain(sets)
+            .chain(patches)
             .chain([sea])
             .map(crate::file_stamp)
             .collect()
@@ -289,12 +298,18 @@ impl Cut {
             Some(sea) => (Painted::All(sea.paint), sea.of_sea),
             None => (self.painted(), Default::default()),
         };
+        let folder = self.folder.to_string_lossy().into_owned();
         let placed = Placed {
-            folder: self.folder.to_string_lossy().into_owned(),
+            folder: folder.clone(),
             tiles: self.tiles.clone(),
             paint: None,
             blend: self.blend,
-            patches: None,
+            // The paint is that of `painted`.
+            patches: Some(patch_ground::Placed {
+                folder,
+                patches: self.patches.clone(),
+                paint: None,
+            }),
         };
         let source = Source {
             picture: &picture,

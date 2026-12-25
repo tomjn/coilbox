@@ -16,7 +16,6 @@ import { mcAddPatch, mcCleanPatches } from "../../bindings";
 import type { MapDoc, MapPatch, MapPoint } from "../../mapDoc";
 import {
   addPatch,
-  changedPatch,
   changePatch,
   deletePatch,
   flattenPatch,
@@ -26,6 +25,7 @@ import {
   reorderPatch,
 } from "../../patchEdits";
 import type { Heights } from "../../playability";
+import type { Symmetry } from "../../symmetry";
 import { usePatchArt } from "../../usePatchArt";
 import { usePatchHeights } from "../../usePatchHeights";
 import type { PatchToolState } from "./patchToolContext";
@@ -50,6 +50,7 @@ export function usePatchToolState({
   handle,
   worldWidth,
   worldHeight,
+  symmetry,
   groundAt,
   folder,
   revision,
@@ -68,6 +69,8 @@ export function usePatchToolState({
   handle: MapScene3D | null;
   worldWidth: number;
   worldHeight: number;
+  /** What adding and changing a patch keep both sides alike by. */
+  symmetry: Symmetry;
   groundAt: ((pos: MapPoint) => number) | null;
   /** The project's folder. */
   folder: string;
@@ -87,7 +90,7 @@ export function usePatchToolState({
   focusOn: (at: MapPoint, radius: number) => void;
 }) {
   const { t } = useLingui();
-  const map = { width: worldWidth, height: worldHeight };
+  const map = { width: worldWidth, height: worldHeight, symmetry };
   const { patches } = doc;
   const [selected, setSelected] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -163,7 +166,9 @@ export function usePatchToolState({
       });
       if (typeof source !== "string") return;
       await cleaned.current?.done;
-      const added = await mcAddPatch({ folder, source, ...map });
+      const added = await mcAddPatch({
+        ...{ folder, source, width: worldWidth, height: worldHeight },
+      });
       // Another project was opened meanwhile.
       if (latest.current.folder === folder) use(added, source, latest.current);
     } catch (e) {
@@ -212,7 +217,7 @@ export function usePatchToolState({
     return patch && { x: patch.x + by.x, z: patch.z + by.z };
   };
   const remove = () => {
-    if (one) change(deletePatch(doc, one.id));
+    if (one) change(deletePatch(doc, one.id, map));
     setSelected(null);
   };
 
@@ -226,14 +231,10 @@ export function usePatchToolState({
     onDrag: (id, by) => {
       setDragging(by !== null);
       const to = by && moved(id, by);
-      const all = patchesOf(latest.current.doc);
-      const next = to
-        ? all.map((patch) =>
-            patch.id === id ? changedPatch(patch, to, map) : patch,
-          )
-        : null;
+      const { doc } = latest.current;
+      const next = to ? patchesOf(changePatch(doc, id, to, map)) : null;
       show(next);
-      const raises = all.some((one) => one.id === id && one.heights);
+      const raises = patchesOf(doc).some((one) => one.id === id && one.heights);
       relief.drag(raises ? next : null);
     },
     onMove: (id, by) => {
@@ -281,13 +282,14 @@ export function usePatchToolState({
       if (one) void addHeights(one.id);
     },
     removeHeights: () => {
-      if (one) change(flattenPatch(doc, one.id));
+      if (one) change(flattenPatch(doc, one.id, map));
     },
     faults,
     edit: (by) => {
       if (one) edit(one.id, by);
     },
-    reorder: (id, by) => change(reorderPatch(doc, id, by)),
+    canReorder: (id, by) => reorderPatch(doc, id, by, map) !== doc,
+    reorder: (id, by) => change(reorderPatch(doc, id, by, map)),
     remove,
   };
   const { heights, settled, live } = relief;

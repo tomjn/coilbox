@@ -120,11 +120,7 @@ On a map imported from Total Annihilation the picture on the sea floor is painte
 
 A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-patches-ground.png` and leaves your own files as they are. It does not use your mip levels on a map with patches, because they do not show them.
 
-Three things do not work with patches yet:
-
-- Mirror what I place puts no copy of a patch on the other side.
-- Make symmetric is off on a map with patches.
-- Cut a tile takes the ground under a patch, without the patch.
+Cut a tile takes the ground with its patches, as you see it. Make symmetric does not work with patches yet, so it is off on a map that has one.
 
 ### Metal
 
@@ -254,7 +250,7 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis.
 
-With Mirror what I place on, the Metal, Features, Start boxes and Tiles tools put a copy on the other side of everything you place, move or delete. A tile that reaches over the axis gets no copy. Cut a tile takes only the square you drag.
+With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over the axis gets no copy. Cut a tile takes only the square you drag.
 
 Make symmetric copies one side of the map onto the other. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 

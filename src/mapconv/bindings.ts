@@ -1080,6 +1080,8 @@ export interface TileCut {
   area: { x: number; z: number; sizeX: number; sizeZ: number };
   /** The terrain tiles on the map, from the bottom to the top. */
   tiles: PlacedTile[];
+  /** The patches over them, from the bottom to the top. */
+  patches: MapPatch[];
   blend: BlendWidth;
   /** What the map's water has the sea floor painted for. */
   paint?: SeaPaint;
