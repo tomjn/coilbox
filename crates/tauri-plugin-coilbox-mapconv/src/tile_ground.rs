@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 use crate::heightmap::{self, Words};
 use crate::project::write_png;
 use crate::sidecar::CompileOpts;
+use crate::ta_water::{slope_light, Paint, Shows};
 use crate::tile_set::{self, OwnSet, Part, Tile, GRID};
 use crate::Cancel;
 
@@ -38,10 +39,10 @@ pub const GROUND_FILE: &str = "coilbox-tiles-ground.png";
 pub(crate) const RECORD_FILE: &str = "coilbox-tiles.json";
 
 /// Raise this when the same project would give other files than before.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 /// The pixels of a side of a square.
-const SQUARE: usize = GRID as usize;
+pub(crate) const SQUARE: usize = GRID as usize;
 /// The bytes of a square of a tile's picture.
 const SQUARE_BYTES: usize = SQUARE * SQUARE * 3;
 /// The height samples from one side of a square to the other.
@@ -87,6 +88,10 @@ pub struct Placed {
     pub folder: String,
     /// From the bottom to the top.
     pub tiles: Vec<PlacedTile>,
+    /// What the ground of the tiles is painted for where it is under water, so that the
+    /// water does not change the colours of a sea that is in the picture (#6592).
+    #[serde(default)]
+    pub paint: Option<Paint>,
 }
 
 impl PlacedTile {
@@ -250,7 +255,7 @@ struct Shown {
 
 /// The heights of `source` as `mapcompile` reads them for a map of `columns` by `rows`
 /// samples. `compiledHeightGrid` in `sourceHeights.ts` is the same for the view.
-fn compiled(source: &Words, (columns, rows): (usize, usize), noclamp: bool) -> Vec<u16> {
+pub(crate) fn compiled(source: &Words, (columns, rows): (usize, usize), noclamp: bool) -> Vec<u16> {
     let (width, height) = (source.width() as usize, source.height() as usize);
     let taken = |at: usize, count: usize, length: usize| (at * length / count) as u32;
     let mut words: Vec<u16> = (0..rows)
@@ -276,7 +281,7 @@ fn compiled(source: &Words, (columns, rows): (usize, usize), noclamp: bool) -> V
 }
 
 /// The height that `word` stands for, where 0 is `low` and 65535 is `high`.
-fn height_of(word: u16, (low, high): (f64, f64)) -> f64 {
+pub(crate) fn height_of(word: u16, (low, high): (f64, f64)) -> f64 {
     low + f64::from(word) / 65535.0 * (high - low)
 }
 
@@ -337,6 +342,73 @@ impl Ground {
     }
 }
 
+/// The ground under the map's water, and what it is painted for.
+struct Floor<'a> {
+    paint: &'a Paint,
+    columns: usize,
+    /// How far each sample is above the water, in elmos.
+    heights: Vec<f32>,
+    /// The light on the slope at each sample.
+    slopes: Vec<f32>,
+}
+
+impl<'a> Floor<'a> {
+    fn new(paint: &'a Paint, columns: usize, words: &[u16], range: (f64, f64)) -> Self {
+        let heights: Vec<f32> = words
+            .iter()
+            .map(|&word| height_of(word, range) as f32)
+            .collect();
+        Self {
+            paint,
+            columns,
+            slopes: slope_light(columns, &heights),
+            heights,
+        }
+    }
+
+    /// Paints what is under water of a square's picture, which is of the tile `found`.
+    ///
+    /// What is under the tile's own sea too shows that sea. Its land shows as it is, for
+    /// the water to tint, or a green field put in the sea would look dry.
+    fn paint(&self, shown: &Shown, found: &Found, picture: &mut [u8]) {
+        const CELL: usize = SQUARE / STEP;
+        // Where the tile's own sea level is on the map.
+        let own_sea = (found.placed.height - found.tile.base_height) as f32;
+        let own_sea = found.tile.sea.as_ref().map(|_| own_sea);
+        let first = (shown.on_map.1 * self.columns + shown.on_map.0) * STEP;
+        for cell in 0..STEP * STEP {
+            let (column, row) = (cell % STEP, cell / STEP);
+            let west = first + row * self.columns + column;
+            let corners = [west, west + 1, west + self.columns, west + self.columns + 1];
+            if corners.iter().all(|&at| self.heights[at] > 0.0) {
+                continue;
+            }
+            for at in 0..CELL * CELL {
+                let (x, y) = (at % CELL, at / CELL);
+                let (across, down) = (x as f32 / CELL as f32, y as f32 / CELL as f32);
+                let between = |of: &[f32]| {
+                    let [a, b, c, d] = corners.map(|corner| of[corner]);
+                    let (north, south) = (a + (b - a) * across, c + (d - c) * across);
+                    north + (south - north) * down
+                };
+                let height = between(&self.heights);
+                if height > 0.0 {
+                    continue;
+                }
+                let shows = if own_sea.is_some_and(|sea| height <= sea) {
+                    Shows::Sea
+                } else {
+                    Shows::Land
+                };
+                let pixel = (row * CELL + y) * SQUARE + column * CELL + x;
+                let pixel = &mut picture.as_chunks_mut::<3>().0[pixel];
+                let slope = || between(&self.slopes);
+                *pixel = self.paint.put_on_slope(shows, -height, slope, *pixel);
+            }
+        }
+    }
+}
+
 /// Whether the picture of `tile` can be from a game with a palette, whose speckle
 /// `fit_blocks` was made to keep. This reads all of it, so it finds any damage.
 fn has_palette(set: &OwnSet, tile: &Tile, cancel: &Cancel) -> Result<bool, String> {
@@ -355,15 +427,17 @@ fn has_palette(set: &OwnSet, tile: &Tile, cancel: &Cancel) -> Result<bool, Strin
     Ok(count <= PALETTE)
 }
 
-/// Draws the squares that show `tile` on the ground. The picture is read a row at a
-/// time and only what shows is kept, because a small file can claim to be huge.
+/// Draws the squares `shown`, which are all of one picture, on the ground. The picture is
+/// read a row at a time and only what shows is kept, because a small file can claim to be
+/// huge.
 fn draw(
     ground: &mut Ground,
-    set: &OwnSet,
-    tile: &Tile,
+    found: &[Found],
     shown: &[Shown],
+    floor: Option<&Floor>,
     cancel: &Cancel,
 ) -> Result<(), String> {
+    let Found { set, tile, .. } = &found[shown[0].placed];
     let palette = has_palette(set, tile, cancel)?;
     let mut bands: BTreeMap<usize, Vec<&Shown>> = BTreeMap::new();
     for square in shown {
@@ -399,25 +473,39 @@ fn draw(
                 &art[at * SQUARE_BYTES..][..SQUARE_BYTES]
             };
             for shown in shown.chunks(AT_ONCE) {
-                paint(ground, shown, art, palette);
+                paint(ground, shown, art, palette, |square, picture| {
+                    if let Some(floor) = floor {
+                        floor.paint(square, &found[square.placed], picture);
+                    }
+                });
             }
         }
         Ok(())
     })
 }
 
-/// Draws the squares `shown` on the ground from their pictures in `art`.
+/// Draws the squares `shown` on the ground from their pictures in `art`, once `sink` has
+/// painted what of each is under water.
 fn paint<'a>(
     ground: &mut Ground,
     shown: &[&Shown],
     art: impl Fn(&Shown) -> &'a [u8],
     palette: bool,
+    sink: impl Fn(&Shown, &mut [u8]),
 ) {
     let mut squares: Vec<u8> = shown
         .iter()
         .flat_map(|square| art(square))
         .copied()
         .collect();
+    for (square, shown) in squares
+        .as_chunks_mut::<SQUARE_BYTES>()
+        .0
+        .iter_mut()
+        .zip(shown)
+    {
+        sink(shown, square);
+    }
     // Each square is whole blocks, and after this nothing may paint on them but marks.
     if palette {
         coilbox_ta::fit_blocks(&mut squares, SQUARE, 3);
@@ -494,6 +582,7 @@ struct MadeFrom<'a> {
     /// Every file read, with its stamp.
     files: BTreeMap<PathBuf, String>,
     tiles: &'a [PlacedTile],
+    paint: Option<&'a Paint>,
     range: (f64, f64),
     noclamp: bool,
 }
@@ -529,6 +618,9 @@ pub fn apply(
     let Some(placed) = placed.filter(|placed| !placed.tiles.is_empty()) else {
         return Ok(opts);
     };
+    if let Some(paint) = &placed.paint {
+        paint.check()?;
+    }
     let need = |what: &str| format!("Placed tiles need a {what}, and there is none.");
     let source = opts.heightmap.as_ref().ok_or_else(|| need("Heightmap"))?;
     let range = (
@@ -561,6 +653,7 @@ pub fn apply(
         sources: &sources,
         files,
         tiles: &placed.tiles,
+        paint: placed.paint.as_ref(),
         range,
         noclamp: opts.noclamp,
     })
@@ -578,7 +671,8 @@ pub fn apply(
     let range = if let Some(last) = last.filter(same) {
         last.range
     } else {
-        let range = write(&found, &sources, range, opts.noclamp, &paths, cancel)
+        let paint = placed.paint.as_ref();
+        let range = write(&found, &sources, range, opts.noclamp, paint, &paths, cancel)
             // One raised inside a tile's picture has the tile's name in front of it.
             .map_err(|e| cancel.check().err().unwrap_or(e))?;
         let record = Record {
@@ -635,6 +729,24 @@ pub fn write_heights(
             let _ = std::fs::remove_file(&partial);
         })?;
     Ok((path, range))
+}
+
+/// Which squares of a map with sides of `size` elmos show a tile that is `wanted`, row by
+/// row from the north.
+///
+/// # Errors
+///
+/// As [`apply`].
+pub fn squares(
+    placed: &Placed,
+    size: (u32, u32),
+    wanted: impl Fn(&Tile) -> bool,
+) -> Result<Vec<bool>, String> {
+    let sets = read_sets(Path::new(&placed.folder), &placed.tiles)?;
+    let found = find(&placed.tiles, &sets)?;
+    let shows = |tile: &Option<usize>| tile.is_some_and(|at| wanted(found[at].tile));
+    let owners = Land::new(&found, size)?.owners;
+    Ok(owners.squares.iter().map(shows).collect())
 }
 
 /// Refuses a file that is written here as the author's own, or the tiles would be put on
@@ -731,6 +843,7 @@ fn write(
     [picture, heightmap]: &[PathBuf; 2],
     range: (f64, f64),
     noclamp: bool,
+    paint: Option<&Paint>,
     paths: &[PathBuf; 2],
     cancel: &Cancel,
 ) -> Result<(f64, f64), String> {
@@ -739,15 +852,15 @@ fn write(
     let land = Land::new(found, size)?;
     let (words, range) = land.heights(found, heightmap, range, noclamp, cancel)?;
 
+    let floor = paint.map(|paint| Floor::new(paint, land.owners.columns(), &words, range));
+
     let mut ground = Ground::new(
         crate::open_image(picture)
             .map_err(|e| format!("could not read {}: {e}", picture.display()))?,
     );
     for shown in land.shown.values() {
-        let Found {
-            placed, set, tile, ..
-        } = &found[shown[0].placed];
-        draw(&mut ground, set, tile, shown, cancel).map_err(|e| placed.fail(e))?;
+        draw(&mut ground, found, shown, floor.as_ref(), cancel)
+            .map_err(|e| found[shown[0].placed].placed.fail(e))?;
     }
 
     let partial = paths.each_ref().map(|path| path.with_extension("partial"));
@@ -833,4 +946,4 @@ fn combine(
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

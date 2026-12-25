@@ -49,7 +49,7 @@ pub(crate) fn refuse_way_out(root: &Path, path: &Path) -> Result<(), String> {
 }
 
 /// Whether there is a link at `path`. A junction on Windows is one.
-fn is_link(path: &Path) -> bool {
+pub(crate) fn is_link(path: &Path) -> bool {
     path.symlink_metadata().is_ok_and(|m| m.is_symlink())
 }
 
