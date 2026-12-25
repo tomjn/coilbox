@@ -16,9 +16,19 @@ This writes three things to `dist/own-tiles`:
 - `coilbox-temperate.zip`, which the Tiles panel can add
 - `sheet.png`, a picture of every piece at half size
 
+A development build of Coilbox lists the set in the Tiles panel once it is there. If you have added the zip as well, the one you added is used.
+
 Give a folder after the command to write somewhere else. The same code gives the same bytes on every computer.
 
 The script then measures the set and compares it with the hashes in `src/mapconv/ownTiles/fixtures/hashes.txt`. It fails if the set passes a limit or is not the stored one.
+
+## Ship the set
+
+The sets that every player gets are in `src-tauri/tilesets/`. Coilbox's own must stay out of that folder until it has a licence, because the repository is public. `scripts/check-bundled-tiles.ts` runs at the start of each release build. It stops the build in these cases:
+
+- there is no licence, and the folder has a set in it
+- there is a licence, and the set is missing or is not the one the script makes
+- a tile has another licence, or the set has no `LICENCE.txt`
 
 ## Where things are
 
@@ -31,7 +41,8 @@ The code is in `src/mapconv/ownTiles/`.
 | `paint.ts` | Which material each pixel is, and the colours of the materials |
 | `marks.ts` | How a blade of grass, a stone and a slab are drawn |
 | `field.ts` | Noise, and how it is pulled to a line that tiles share at their sides |
-| `set.ts` | The files, `tileset.json` and the zip |
+| `set.ts` | The licence, the files, `tileset.json` and the zip |
+| `bundled.ts` | Whether the set may ship |
 
 ## Rules
 
