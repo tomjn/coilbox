@@ -35151,10 +35151,6 @@ msgstr "Paste it into chat or Discord."
 msgid "Patches"
 msgstr "Patches"
 
-#: src/mapconv/pages/components/PatchToolPanel.tsx
-msgid "Patches are not mirrored. Add one for each side of the map."
-msgstr "Patches are not mirrored. Add one for each side of the map."
-
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Patches cannot be mirrored yet, so a map with patches cannot be made symmetric."
 msgstr "Patches cannot be mirrored yet, so a map with patches cannot be made symmetric."

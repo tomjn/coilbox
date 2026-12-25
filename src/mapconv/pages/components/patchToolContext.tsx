@@ -29,6 +29,8 @@ export interface PatchToolState {
   faults: readonly PatchFault[];
   /** Change the selected patch. */
   edit: (change: PatchChange) => void;
+  /** Whether there is a patch over this one to move it past, or under it for -1. */
+  canReorder: (id: string, by: 1 | -1) => boolean;
   /** Move a patch one place up, or down for -1. */
   reorder: (id: string, by: 1 | -1) => void;
   remove: () => void;
@@ -46,6 +48,7 @@ const NONE: PatchToolState = {
   noHeights: null,
   faults: [],
   edit: () => {},
+  canReorder: () => false,
   reorder: () => {},
   remove: () => {},
 };

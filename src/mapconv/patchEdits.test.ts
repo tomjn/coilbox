@@ -1,17 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { emptyMapDoc, type MapPatch } from "./mapDoc";
+import {
+  emptyMapDoc,
+  type MapDoc,
+  type MapPatch,
+  type MapPoint,
+} from "./mapDoc";
 import {
   addPatch,
   changedPatch,
   changePatch,
   deletePatch,
   flattenPatch,
+  foldedPatch,
   hasPatchHeights,
+  type MapSides,
   patchAt,
   patchCorners,
   raisePatches,
   reorderPatch,
+  turnOf,
 } from "./patchEdits";
+import { copyFolds, SYMMETRIES } from "./symmetry";
+import { SYMMETRY_WAYS, UNTURNED } from "./tileTurn";
 
 const MAP = { width: 2048, height: 1024 };
 const patch = (id: string, over: Partial<MapPatch> = {}): MapPatch => ({
@@ -153,18 +163,143 @@ describe("the list of patches", () => {
   });
 
   it("moves one up or down, and no further than the ends", () => {
-    expect(ids(reorderPatch(doc, "a", 1))).toEqual(["b", "a", "c"]);
-    expect(ids(reorderPatch(doc, "c", -1))).toEqual(["a", "c", "b"]);
-    expect(reorderPatch(doc, "c", 1)).toBe(doc);
-    expect(reorderPatch(doc, "a", -1)).toBe(doc);
-    expect(reorderPatch(doc, "gone", 1)).toBe(doc);
+    expect(ids(reorderPatch(doc, "a", 1, MAP))).toEqual(["b", "a", "c"]);
+    expect(ids(reorderPatch(doc, "c", -1, MAP))).toEqual(["a", "c", "b"]);
+    expect(reorderPatch(doc, "c", 1, MAP)).toBe(doc);
+    expect(reorderPatch(doc, "a", -1, MAP)).toBe(doc);
+    expect(reorderPatch(doc, "gone", 1, MAP)).toBe(doc);
   });
 
   it("is gone from the document with its last patch", () => {
-    expect(ids(deletePatch(doc, "b"))).toEqual(["a", "c"]);
+    expect(ids(deletePatch(doc, "b", MAP))).toEqual(["a", "c"]);
     const one = { ...emptyMapDoc(), patches: [patch("a")] };
-    expect(deletePatch(one, "a")).toEqual(emptyMapDoc());
-    expect("patches" in deletePatch(one, "a")).toBe(false);
+    expect(deletePatch(one, "a", MAP)).toEqual(emptyMapDoc());
+    expect("patches" in deletePatch(one, "a", MAP)).toBe(false);
+  });
+});
+
+describe("on a map with a symmetry", () => {
+  const SQUARE = { width: 2048, height: 2048 };
+  const both = { ...SQUARE, symmetry: "eastWest" } as const;
+  const at = (over: Partial<MapPatch> = {}, map: MapSides = both) => {
+    const picture = { name: "a", picture: "a.png", width: 200, height: 100 };
+    const { doc, id } = addPatch(
+      emptyMapDoc(),
+      picture,
+      { x: 500, z: 300 },
+      map,
+    );
+    return { doc: changePatch(doc, id, over, map), id };
+  };
+
+  /** Where a place on the picture is on the map, by the same steps as Compile. */
+  const placed = (one: MapPatch, across: number, down: number) => {
+    const { cos, sin } = turnOf(one.angle);
+    const x = one.mirror ? -across : across;
+    return { x: one.x + x * cos - down * sin, z: one.z + x * sin + down * cos };
+  };
+
+  it.each(SYMMETRIES.filter((kind) => kind !== "none"))(
+    "puts each place of the picture where %s puts it",
+    (symmetry) => {
+      const map = { ...SQUARE, symmetry };
+      const { doc } = at({ angle: 30 }, map);
+      const [own, ...copies] = doc.patches ?? [];
+      const folds = copyFolds(symmetry, map.width, map.height);
+      expect(copies).toHaveLength(folds.length);
+      copies.forEach((copy, n) => {
+        const want = folds[n](placed(own, 70, -20));
+        const found = placed(copy, 70, -20);
+        expect(found.x).toBeCloseTo(want.x, 6);
+        expect(found.z).toBeCloseTo(want.z, 6);
+      });
+    },
+  );
+
+  it("folds a patch that is mirrored already, and one that is only moved along", () => {
+    const own = patch("a", { angle: 30, mirror: true });
+    const [fold] = copyFolds("northSouth", 2048, 2048);
+    const [way] = SYMMETRY_WAYS.northSouth;
+    const copy = foldedPatch(own, fold, way);
+    expect(copy).toEqual({ ...patch("a"), z: 1748, angle: 150 });
+    expect(foldedPatch(copy, fold, way)).toEqual(own);
+    const along = ({ x, z }: MapPoint) => ({ x: x + 512, z });
+    expect(foldedPatch(own, along, UNTURNED)).toEqual({ ...own, x: 1012 });
+  });
+
+  it("moves, turns and deletes the copy of a patch with it, from either side", () => {
+    const { doc } = at();
+    const [first, second] = ids(doc) ?? [];
+    for (const id of [first, second]) {
+      let next = changePatch(doc, id, { x: 400, angle: 30 }, both);
+      next = changePatch(next, id, { angle: 45, heights: "h.png" }, both);
+      const [a, b] = next.patches ?? [];
+      expect(ids(next)).toEqual([first, second]);
+      expect([a.x + b.x, b.z, b.heights]).toEqual([2048, a.z, "h.png"]);
+      expect([a.angle + b.angle, a.mirror, b.mirror]).toEqual([
+        360,
+        undefined,
+        true,
+      ]);
+      expect(flattenPatch(next, id, both).patches?.[1].heights).toBeUndefined();
+      expect(deletePatch(next, id, both)).toEqual(emptyMapDoc());
+    }
+  });
+
+  it("has no copy of a patch that reaches the axis, until it no longer does", () => {
+    const { doc, id } = at();
+    const over = changePatch(doc, id, { x: 1000 }, both);
+    expect(ids(over)).toEqual([id]);
+    expect(ids(changePatch(over, id, { x: 924 }, both))).toHaveLength(2);
+    // Up against the axis, the corners of the box round it are over but it is not.
+    const turned = changePatch(doc, id, { angle: 45, x: 1024 - 107 }, both);
+    expect(ids(turned)).toHaveLength(2);
+  });
+
+  it("leaves a patch that was moved on its own, or placed with no symmetry", () => {
+    const { doc, id } = at();
+    const alone = changePatch(doc, id, { x: 300 }, SQUARE);
+    const next = changePatch(alone, id, { x: 310 }, both);
+    expect(next.patches?.map(({ x }) => x)).toEqual([310, 1548]);
+    expect(ids(deletePatch(next, id, both))).toHaveLength(1);
+  });
+
+  /** The names and sides of the patches, from the bottom to the top. */
+  const stack = (doc: MapDoc) =>
+    doc.patches?.map(({ name, x }) => name + (x < 1024 ? " west" : " east"));
+  const added = (doc: MapDoc, name: string, x: number, z: number) =>
+    addPatch(
+      doc,
+      { name, picture: `${name}.png`, width: 400, height: 400 },
+      { x, z },
+      both,
+    );
+
+  it("stacks both sides alike when patches from different sides pass each other", () => {
+    // A's copy lies under B, and A lies under B's copy.
+    const a = added(emptyMapDoc(), "A", 400, 400);
+    const b = added(a.doc, "B", 1548, 500);
+    expect(stack(b.doc)).toEqual(["A west", "A east", "B east", "B west"]);
+    const down = reorderPatch(b.doc, b.id, -1, both);
+    expect(stack(down)).toEqual(["B east", "B west", "A west", "A east"]);
+    expect(reorderPatch(down, b.id, -1, both)).toBe(down);
+    expect(reorderPatch(down, b.id, 1, both)).toEqual(b.doc);
+  });
+
+  it("moves a patch over the axis past both of a pair, and a pair past it", () => {
+    const over = added(emptyMapDoc(), "over", 1000, 400);
+    const { doc, id } = added(over.doc, "B", 700, 500);
+    expect(stack(doc)).toEqual(["over west", "B west", "B east"]);
+    const up = reorderPatch(doc, over.id, 1, both);
+    expect(stack(up)).toEqual(["B west", "B east", "over west"]);
+    expect(reorderPatch(doc, id, -1, both)).toEqual(up);
+  });
+
+  it("puts new copies beside a patch that leaves the axis, under what was over it", () => {
+    const over = added(emptyMapDoc(), "over", 1000, 400);
+    const { doc } = added(over.doc, "B", 700, 500);
+    const off = changePatch(doc, over.id, { x: 600 }, both);
+    expect(stack(off)).toEqual(["over west", "over east", "B west", "B east"]);
   });
 });
 
@@ -183,7 +318,7 @@ describe("the heights of patches", () => {
 
   it("are taken off one patch", () => {
     expect(hasPatchHeights(doc)).toBe(true);
-    const next = flattenPatch(doc, "a");
+    const next = flattenPatch(doc, "a", MAP);
     expect(next.patches).toEqual([patch("a"), patch("b")]);
     expect(hasPatchHeights(next)).toBe(false);
   });

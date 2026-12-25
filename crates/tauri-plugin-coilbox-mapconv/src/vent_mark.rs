@@ -177,6 +177,11 @@ pub(crate) fn read_sea(folder: &Path) -> Result<Option<SeaMarks>, String> {
 }
 
 impl Sea {
+    /// How many pixels the texture has from west to east.
+    pub(crate) fn across(&self) -> u32 {
+        self.texture.0
+    }
+
     /// The sea of a map with these `heights`, for a texture of `texture` pixels.
     pub(crate) fn new(
         paint: Paint,

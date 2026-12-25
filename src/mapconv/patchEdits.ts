@@ -1,10 +1,16 @@
 /**
  * Changes to the patches of a map: the author's own pictures on part of its ground
  * (issue #6655). Each answers a whole document, so that each is one step for undo.
+ *
+ * Where the map has a symmetry, a new patch gets its copies, and a change to a patch is made
+ * to its copies too. The document has no link between a patch and its copies. They are found
+ * by where they are and how they lie, as `tileEdits.ts` finds those of a tile.
  */
 
 import { normalRot } from "./featureEdits";
 import type { MapDoc, MapPatch, MapPoint } from "./mapDoc";
+import { copyFolds, type Symmetry } from "./symmetry";
+import { SYMMETRY_WAYS, type TileWay } from "./tileTurn";
 
 /** How far in from its edges a new patch fades, in elmos. As the joins of tiles. */
 export const PATCH_BLEND = 32;
@@ -15,10 +21,16 @@ const LEAST_SIDE = 1;
 /** The elmos between two height samples. */
 const HEIGHT_STEP = 8;
 
+/** Closer than this, in elmos or degrees, two patches lie alike. A copy adds up fractions in
+ *  another order than its patch does. */
+const ALIKE = 0.01;
+
 /** The map's sides in elmos. */
 export interface MapSides {
   width: number;
   height: number;
+  /** What adding and changing keep both sides alike by. */
+  symmetry?: Symmetry;
 }
 
 export const patchesOf = (doc: MapDoc): MapPatch[] => doc.patches ?? [];
@@ -117,6 +129,145 @@ export function changedPatch(
   return SNAPS.some((key) => key in change) ? snapped(changed) : changed;
 }
 
+/** Whether two patches cover some of the same ground. Two that only touch do not. */
+function overlap(a: MapPatch, b: MapPatch): boolean {
+  const [ours, theirs] = [patchCorners(a), patchCorners(b)];
+  // They are apart where a line along a side of one has nothing of both on it.
+  return [a, b].every(({ angle }) => {
+    const { cos, sin } = turnOf(angle);
+    return [
+      [cos, sin],
+      [-sin, cos],
+    ].every(([x, z]) => {
+      const along = (corners: MapPoint[]) =>
+        corners.map((corner) => corner.x * x + corner.z * z);
+      const [mine, other] = [along(ours), along(theirs)];
+      return (
+        Math.max(...mine) > Math.min(...other) + ALIKE &&
+        Math.max(...other) > Math.min(...mine) + ALIKE
+      );
+    });
+  });
+}
+
+/** A patch taken to where `fold` puts its middle, and turned and mirrored as `way` does a
+ *  tile. For a symmetry they are one of `copyFolds` and the same one of `SYMMETRY_WAYS`. */
+export function foldedPatch(
+  patch: MapPatch,
+  fold: (at: MapPoint) => MapPoint,
+  way: TileWay,
+): MapPatch {
+  const { mirror = false, ...rest } = patch;
+  // A patch is mirrored first and then turned, so a mirror turns its angle round.
+  const angle = way.mirror ? -patch.angle : patch.angle;
+  return {
+    ...rest,
+    ...fold({ x: patch.x, z: patch.z }),
+    angle: normalRot(angle + 90 * way.turn),
+    ...(mirror !== way.mirror && { mirror: true }),
+  };
+}
+
+/**
+ * A patch as each of its copies is to be, in the order of `copyFolds` and all with its own
+ * id. There are none for one that reaches over the axis onto a copy, because each would
+ * cover part of the other.
+ */
+function copiesOf(
+  patch: MapPatch,
+  { symmetry = "none", width, height }: MapSides,
+): MapPatch[] {
+  const copies = copyFolds(symmetry, width, height).map((fold, n) =>
+    foldedPatch(patch, fold, SYMMETRY_WAYS[symmetry][n]),
+  );
+  return copies.some((copy) => overlap(copy, patch)) ? [] : copies;
+}
+
+/** Whether two patches put the same on the same ground. */
+function alike(a: MapPatch, b: MapPatch): boolean {
+  const near = (a = 0, b = 0) => Math.abs(a - b) < ALIKE;
+  const turned = normalRot(a.angle - b.angle);
+  return (
+    a.picture === b.picture &&
+    a.heights === b.heights &&
+    (a.mirror ?? false) === (b.mirror ?? false) &&
+    near(Math.min(turned, 360 - turned)) &&
+    near(a.x, b.x) &&
+    near(a.z, b.z) &&
+    near(a.sizeX, b.sizeX) &&
+    near(a.sizeZ, b.sizeZ) &&
+    near(a.blend, b.blend) &&
+    near(a.low, b.low) &&
+    near(a.high, b.high)
+  );
+}
+
+/** The ids of a patch's copies in the order of `copyFolds`, with null where there is none. */
+function foundCopies(
+  patches: readonly MapPatch[],
+  patch: MapPatch,
+  map: MapSides,
+): (string | null)[] {
+  const taken = new Set([patch.id]);
+  return copiesOf(patch, map).map((copy) => {
+    const found = patches.findLast(
+      (one) => !taken.has(one.id) && alike(one, copy),
+    );
+    if (found) taken.add(found.id);
+    return found?.id ?? null;
+  });
+}
+
+/** New copies of a patch, but for those that are there already. */
+function newCopies(
+  patches: readonly MapPatch[],
+  patch: MapPatch,
+  map: MapSides,
+): MapPatch[] {
+  return copiesOf(patch, map).flatMap((copy, n) => {
+    if (patches.some((one) => one.id !== patch.id && alike(one, copy)))
+      return [];
+    // The same at each move of a drag, so that the view can keep what it drew.
+    const id = `${patch.id}-${n + 1}`;
+    const free = patches.every((one) => one.id !== id);
+    return [{ ...copy, id: free ? id : crypto.randomUUID() }];
+  });
+}
+
+/**
+ * The document with one of its patches changed, and its copies to match. A patch that comes
+ * to reach over the axis loses its copies, and one that no longer does gets them.
+ */
+function editPatch(
+  doc: MapDoc,
+  id: string,
+  map: MapSides,
+  change: (patch: MapPatch) => MapPatch,
+): MapDoc {
+  const patches = patchesOf(doc);
+  const patch = patches.find((one) => one.id === id);
+  if (!patch) return doc;
+  const next = change(patch);
+  const found = foundCopies(patches, patch, map);
+  const copies = copiesOf(next, map);
+  if (found.length === copies.length)
+    return withPatches(
+      doc,
+      patches.map((one) => {
+        if (one.id === id) return next;
+        const at = found.indexOf(one.id);
+        return at < 0 ? one : { ...copies[at], id: one.id, name: one.name };
+      }),
+    );
+  const kept = patches.filter((one) => !found.includes(one.id));
+  return withPatches(
+    doc,
+    kept.flatMap((one) =>
+      one.id === id ? [next, ...newCopies(kept, next, map)] : [one],
+    ),
+  );
+}
+
 /** The document with one of its patches changed. */
 export const changePatch = (
   doc: MapDoc,
@@ -124,12 +275,7 @@ export const changePatch = (
   change: PatchChange,
   map: MapSides,
 ): MapDoc =>
-  withPatches(
-    doc,
-    patchesOf(doc).map((patch) =>
-      patch.id === id ? changedPatch(patch, change, map) : patch,
-    ),
-  );
+  editPatch(doc, id, map, (patch) => changedPatch(patch, change, map));
 
 /** What a new patch is of. */
 export interface PatchPicture {
@@ -140,7 +286,7 @@ export interface PatchPicture {
   height: number;
 }
 
-/** The document with a new patch on top, its middle at a place. It has the size of its
+/** The document with a new patch and its copies on top, its middle at a place. It has the size of its
  *  picture, or less where that is larger than the map. */
 export function addPatch(
   doc: MapDoc,
@@ -161,8 +307,10 @@ export function addPatch(
     angle: 0,
     blend: PATCH_BLEND,
   };
-  const patches = [...patchesOf(doc), changedPatch(patch, at, map)];
-  return { doc: withPatches(doc, patches), id };
+  const patches = patchesOf(doc);
+  const added = changedPatch(patch, at, map);
+  const copies = newCopies(patches, added, map);
+  return { doc: withPatches(doc, [...patches, added, ...copies]), id };
 }
 
 export const hasPatchHeights = (doc: MapDoc): boolean =>
@@ -170,14 +318,12 @@ export const hasPatchHeights = (doc: MapDoc): boolean =>
 
 /** The document with a patch that has no heightmap any more, so that the ground under it
  *  keeps its height. */
-export const flattenPatch = (doc: MapDoc, id: string): MapDoc =>
-  withPatches(
+export const flattenPatch = (doc: MapDoc, id: string, map: MapSides): MapDoc =>
+  editPatch(
     doc,
-    patchesOf(doc).map((patch) => {
-      if (patch.id !== id) return patch;
-      const { heights: _, low: _low, high: _high, ...rest } = patch;
-      return rest;
-    }),
+    id,
+    map,
+    ({ heights: _, low: _low, high: _high, ...rest }) => rest,
   );
 
 /** The document with the patches that have heights raised, for a change of sea level. */
@@ -197,20 +343,44 @@ export const raisePatches = (doc: MapDoc, by: number): MapDoc =>
       )
     : doc;
 
-export const deletePatch = (doc: MapDoc, id: string): MapDoc =>
-  withPatches(
+export function deletePatch(doc: MapDoc, id: string, map: MapSides): MapDoc {
+  const patches = patchesOf(doc);
+  const patch = patches.find((one) => one.id === id);
+  if (!patch) return doc;
+  const gone = [id, ...foundCopies(patches, patch, map)];
+  return withPatches(
     doc,
-    patchesOf(doc).filter((patch) => patch.id !== id),
+    patches.filter((one) => !gone.includes(one.id)),
   );
+}
 
-/** The document with a patch one place nearer the top, or the bottom for -1. */
-export function reorderPatch(doc: MapDoc, id: string, by: 1 | -1): MapDoc {
-  const patches = [...patchesOf(doc)];
+/** The document with a patch past the next one up, or down for -1. It goes with its copies
+ *  past all the copies of that one, and they end side by side. The next one can lie on the
+ *  other side of the map, so past it alone the two sides would be stacked differently. It is
+ *  `doc` itself where there is no such patch. */
+export function reorderPatch(
+  doc: MapDoc,
+  id: string,
+  by: 1 | -1,
+  map: MapSides,
+): MapDoc {
+  const patches = patchesOf(doc);
   const from = patches.findIndex((patch) => patch.id === id);
-  const to = from + by;
-  if (from < 0 || to < 0 || to >= patches.length) return doc;
-  [patches[from], patches[to]] = [patches[to], patches[from]];
-  return withPatches(doc, patches);
+  if (from < 0) return doc;
+  const own = [id, ...foundCopies(patches, patches[from], map)];
+  const other = (patch: MapPatch) => !own.includes(patch.id);
+  const past =
+    by > 0
+      ? patches.slice(from + 1).find(other)
+      : patches.slice(0, from).findLast(other);
+  if (!past) return doc;
+  const beside = [past.id, ...foundCopies(patches, past, map)];
+  const rest = patches.filter(other);
+  const isBeside = ({ id }: MapPatch) => beside.includes(id);
+  const to =
+    by > 0 ? rest.findLastIndex(isBeside) + 1 : rest.findIndex(isBeside);
+  const moved = patches.filter((patch) => !other(patch));
+  return withPatches(doc, [...rest.slice(0, to), ...moved, ...rest.slice(to)]);
 }
 
 /** The top patch at a place on the map. A clear part of its picture counts. */
