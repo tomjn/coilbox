@@ -7,7 +7,8 @@
 //! `nil` and comments. A name on its own reads as `nil`, which is what Lua
 //! makes of a name nobody set. A widely used Beyond All Reason tweak has one,
 //! `pulsespeed = q8`, and the game loads the rest of it. Any other Lua, such as
-//! a call or a sum, makes the whole table unreadable.
+//! a call, a sum or a name that the game sets (see [`GLOBALS`]), makes the
+//! whole table unreadable.
 //!
 //! The rules are Lua 5.1's own (`llex.c` and `lparser.c`), and the result has
 //! the shape `SpringLua::eval_expr_value` gives the same table. The tests hold
@@ -16,6 +17,7 @@
 use crate::lua::is_lua_identifier;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
+use std::ops::RangeFrom;
 
 /// How many tables may sit inside each other.
 ///
@@ -26,6 +28,28 @@ const MAX_DEPTH: usize = 100;
 /// Whole numbers past this print with an exponent in Lua 5.1 (`%.14g`), so
 /// they would not cross as the key the author wrote.
 const MAX_INDEX: f64 = 1e14;
+
+/// How many listed values Lua 5.1 gathers before it stores them in the table
+/// (`LFIELDS_PER_FLUSH` in `lopcodes.h`).
+const LISTED_AT_ONCE: usize = 50;
+
+/// The names that have a value where a game reads its tweaks, so none of them
+/// reads as `nil`.
+///
+/// From the Recoil engine at a4fd58bb: the base, math, table and string
+/// libraries that `LuaLibs::OpenSynced` opens, less what `LuaParser::SetupEnv`
+/// takes away, and what `SetupEnv` adds. The last line is what the engine's own
+/// `gamedata` files (`defs.lua`, `unitdefs.lua`, `VFSUtils.lua`) have set by
+/// the time `unitdefs_post.lua` runs. A game can set more.
+#[rustfmt::skip]
+const GLOBALS: &[&str] = &[
+    "_G", "_VERSION", "assert", "coroutine", "error", "getfenv", "getmetatable", "ipairs", "load",
+    "loadstring", "math", "next", "pairs", "pcall", "print", "rawequal", "rawget", "rawset",
+    "select", "setfenv", "setmetatable", "string", "table", "tonumber", "tostring", "type",
+    "unpack", "xpcall",
+    "DontMessWithMyCase", "Encoding", "Engine", "Game", "LOG", "Script", "Spring", "VFS",
+    "DEFS", "RecursiveFileSearch", "Shared", "UnitDefs",
+];
 
 /// The text is not a table of plain data.
 struct NotData;
@@ -134,10 +158,14 @@ impl Reader<'_> {
         }
         let mut entries = BTreeMap::new();
         let mut listed = Vec::new();
+        let mut indices = 1..;
         loop {
             self.skip_blanks()?;
             if self.take(b'}') {
                 break;
+            }
+            if listed.len() == LISTED_AT_ONCE {
+                store_listed(&mut entries, &mut indices, &mut listed);
             }
             match self.key()? {
                 Some(key) => {
@@ -152,12 +180,8 @@ impl Reader<'_> {
                 break;
             }
         }
-        // Lua stores the listed values last, so one wins over the same index
-        // written as a key.
-        for (index, value) in (1..).zip(listed) {
-            set(&mut entries, Key::Index(index), value);
-        }
-        Ok(to_json(entries))
+        store_listed(&mut entries, &mut indices, &mut listed);
+        to_json(entries)
     }
 
     /// The `name =` or `[key] =` in front of a value, or `None` for a value
@@ -225,7 +249,7 @@ impl Reader<'_> {
                 Ok("nil") => Ok(Scalar::Nil),
                 Ok("true") => Ok(Scalar::Bool(true)),
                 Ok("false") => Ok(Scalar::Bool(false)),
-                Ok(name) if is_lua_identifier(name) => Ok(Scalar::Nil),
+                Ok(name) if is_lua_identifier(name) && !GLOBALS.contains(&name) => Ok(Scalar::Nil),
                 _ => Err(NotData),
             },
         }
@@ -368,22 +392,40 @@ fn set(entries: &mut BTreeMap<Key, Value>, key: Key, value: Option<Value>) {
     };
 }
 
-fn to_json(entries: BTreeMap<Key, Value>) -> Value {
+/// Store the listed values that are waiting, under the next indices. One takes
+/// the place of a value already stored under its index, so when Lua stores them
+/// decides which of the two is kept.
+fn store_listed(
+    entries: &mut BTreeMap<Key, Value>,
+    indices: &mut RangeFrom<i64>,
+    listed: &mut Vec<Option<Value>>,
+) {
+    for (value, index) in listed.drain(..).zip(indices) {
+        set(entries, Key::Index(index), value);
+    }
+}
+
+/// A table that has both `1` and `"1"` as keys is not read, because JSON has
+/// one name for the two.
+fn to_json(entries: BTreeMap<Key, Value>) -> Read<Value> {
     let is_list = !entries.is_empty()
         && (1..)
             .zip(entries.keys())
             .all(|(index, key)| *key == Key::Index(index));
     if is_list {
-        return Value::Array(entries.into_values().collect());
+        return Ok(Value::Array(entries.into_values().collect()));
     }
-    let object: Map<String, Value> = entries
-        .into_iter()
-        .map(|(key, value)| match key {
-            Key::Index(index) => (index.to_string(), value),
-            Key::Name(name) => (name, value),
-        })
-        .collect();
-    Value::Object(object)
+    let mut object = Map::new();
+    for (key, value) in entries {
+        let name = match key {
+            Key::Index(index) => index.to_string(),
+            Key::Name(name) => name,
+        };
+        if object.insert(name, value).is_some() {
+            return Err(NotData);
+        }
+    }
+    Ok(Value::Object(object))
 }
 
 /// A whole number crosses as one. A number too large for a double is infinite
@@ -438,6 +480,85 @@ mod tests {
             let evaluated = lua.eval_expr_value(text, "table").expect(text);
             assert_eq!(read, evaluated, "{text}");
         }
+    }
+
+    /// Which of two values for one index is kept depends on how many listed
+    /// values come before the key.
+    #[test]
+    fn a_long_list_with_a_key_in_it_reads_as_lua_evaluates_it() {
+        let lua = SpringLua::new(std::env::temp_dir()).expect("lua");
+        for before in [1, 49, 50, 51, 99, 100, 101, 120] {
+            for key in [1, 50, 51, 100, 101] {
+                for after in [0, 1, 60] {
+                    for value in ["'key'", "nil"] {
+                        let text = format!(
+                            "{{ {}[{key}] = {value}, {} }}",
+                            "'before', ".repeat(before),
+                            "'after', ".repeat(after),
+                        );
+                        let evaluated = lua.eval_expr_value(&text, "list").expect("a list");
+                        // Where `nil` leaves a gap, Lua may count the list to
+                        // either side of it, so compare the values alone.
+                        let read = read(&text).expect("read");
+                        assert_eq!(by_index(&read), by_index(&evaluated), "{text}");
+                    }
+                }
+            }
+        }
+    }
+
+    /// A list as the values it has by index, however it crossed.
+    fn by_index(table: &Value) -> BTreeMap<String, Value> {
+        match table {
+            Value::Array(items) => (1..)
+                .map(|index: usize| index.to_string())
+                .zip(items.iter().cloned())
+                .filter(|(_, value)| !value.is_null())
+                .collect(),
+            Value::Object(entries) => entries.clone().into_iter().collect(),
+            other => panic!("not a table: {other}"),
+        }
+    }
+
+    #[test]
+    fn a_name_the_game_sets_is_not_nil() {
+        for name in GLOBALS {
+            assert_eq!(read(&format!("{{ a = {name} }}")), None, "{name}");
+            assert_eq!(read(&format!("{{ {name} }}")), None, "{name}");
+        }
+        // As a key it is only a name.
+        assert_eq!(read("{ math = 1 }"), Some(json!({ "math": 1 })));
+        assert_eq!(read("{ a = q8, b = 1 }"), Some(json!({ "b": 1 })));
+    }
+
+    /// The sandbox has the same Lua libraries, so what it sets is in the list.
+    #[test]
+    fn the_names_the_game_sets_include_luas_own() {
+        let lua = SpringLua::new(std::env::temp_dir()).expect("lua");
+        let found = lua
+            .eval_value_raw(
+                "local names = {} for name in pairs(_G) do names[#names + 1] = name end return names",
+                "globals",
+            )
+            .expect("the globals");
+        // `SetupEnv` takes these away.
+        let not_there = ["collectgarbage", "gcinfo", "newproxy"];
+        for name in found.as_array().expect("a list") {
+            let name = name.as_str().expect("a name");
+            if !name.starts_with("__") && !not_there.contains(&name) {
+                assert!(GLOBALS.contains(&name), "{name}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_number_and_the_same_number_as_text_are_two_keys() {
+        assert_eq!(read("{ [1] = 'a', ['1'] = 'b' }"), None);
+        assert_eq!(read("{ 'a', ['1'] = 'b' }"), None);
+        assert_eq!(
+            read("{ [1] = 'a', ['01'] = 'b' }"),
+            Some(json!({ "1": "a", "01": "b" }))
+        );
     }
 
     #[test]

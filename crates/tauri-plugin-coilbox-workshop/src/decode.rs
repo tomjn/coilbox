@@ -208,12 +208,12 @@ pub fn decode_one(lua: &SpringLua, key_hint: &str, raw: &str) -> DecodedSlot {
         }
     };
 
-    let (manifest, body) = split_leading_comment(&text);
-    let trimmed = body.trim();
-    let (form, table) = if lua.check_syntax(trimmed, &key).is_ok() {
+    let manifest = leading_comment(&text);
+    // The whole text, comments included, as the game reads it.
+    let (form, table) = if lua.check_syntax(&text, &key).is_ok() {
         ("block", None)
     } else {
-        match lua_table::read(trimmed) {
+        match lua_table::read(&text) {
             Some(value) if value.is_object() => ("table", Some(value)),
             _ => ("unrecognised", None),
         }
@@ -294,43 +294,25 @@ fn slot_kind_and_index(key: &str) -> (SlotKind, Option<usize>) {
 }
 
 /// A leading `--[[ ... ]]` block comment, or a leading run of `--` line
-/// comments, whichever the text opens with, and everything after it. This is
-/// where NuttyB's packer leaves the manifest naming its source files, and it
-/// is read off the raw text before classification so it is captured whether
-/// the payload turns out to be data or a program.
+/// comments, whichever the text opens with. This is where NuttyB's packer
+/// leaves the manifest naming its source files.
 ///
-/// The remainder is what gets classified.
-fn split_leading_comment(lua: &str) -> (Option<String>, &str) {
+/// Only a title for the slot. It does not follow every rule Lua has for
+/// comments, so nothing else may go by where it says a comment ends.
+fn leading_comment(lua: &str) -> Option<String> {
     let trimmed = lua.trim_start();
     if let Some(rest) = trimmed.strip_prefix("--[[") {
-        let Some(end) = rest.find("]]") else {
-            return (None, trimmed);
-        };
-        let body = rest[..end].trim();
-        let after = rest[end + 2..].trim_start();
-        return ((!body.is_empty()).then(|| body.to_string()), after);
+        let body = rest[..rest.find("]]")?].trim();
+        return (!body.is_empty()).then(|| body.to_string());
     }
-    let mut lines = Vec::new();
-    let mut consumed = 0;
-    for chunk in trimmed.split_inclusive('\n') {
-        let text = chunk.trim();
-        if text.is_empty() {
-            consumed += chunk.len();
-            continue;
-        }
-        match text.strip_prefix("--") {
-            Some(comment) => {
-                lines.push(comment.trim().to_string());
-                consumed += chunk.len();
-            }
-            None => break,
-        }
-    }
-    let rest = trimmed[consumed..].trim_start();
-    if lines.is_empty() {
-        return (None, trimmed);
-    }
-    (Some(lines.join("\n")), rest)
+    let lines: Vec<&str> = trimmed
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .map_while(|line| line.strip_prefix("--"))
+        .map(str::trim)
+        .collect();
+    (!lines.is_empty()).then(|| lines.join("\n"))
 }
 
 #[cfg(test)]
@@ -418,33 +400,52 @@ mod tests {
         assert_eq!(slot_kind_and_index("pasted"), (SlotKind::Unknown, None));
     }
 
-    // -- split_leading_comment ---------------------------------------------
+    // -- leading_comment ---------------------------------------------------
 
     #[test]
     fn a_block_comment_manifest_is_read_off_the_head() {
         let text = "--[[ Source: alpha.lua, beta.lua ]]\ndo x = 1 end";
-        let (manifest, rest) = split_leading_comment(text);
-        assert_eq!(manifest.as_deref(), Some("Source: alpha.lua, beta.lua"));
-        assert_eq!(rest, "do x = 1 end");
+        assert_eq!(
+            leading_comment(text).as_deref(),
+            Some("Source: alpha.lua, beta.lua")
+        );
     }
 
     #[test]
     fn a_run_of_line_comments_is_joined() {
         let text = "-- Source: alpha.lua\n-- Source: beta.lua\ndo x = 1 end";
-        let (manifest, rest) = split_leading_comment(text);
         assert_eq!(
-            manifest.as_deref(),
+            leading_comment(text).as_deref(),
             Some("Source: alpha.lua\nSource: beta.lua")
         );
-        assert_eq!(rest, "do x = 1 end");
     }
 
     #[test]
-    fn no_leading_comment_is_none_and_leaves_the_text_alone() {
-        assert_eq!(
-            split_leading_comment("do x = 1 end"),
-            (None, "do x = 1 end")
-        );
+    fn no_leading_comment_is_none() {
+        assert_eq!(leading_comment("do x = 1 end"), None);
+    }
+
+    /// Comments end where Lua ends them, and the table is the one Lua reads.
+    #[test]
+    fn a_table_after_any_kind_of_comment_is_the_one_lua_reads() {
+        for text in [
+            // A long comment that opens after a line comment.
+            "-- a\n--[[ b\n{ x = 1 } --]] { x = 2 }",
+            // A long comment with `=` in its brackets.
+            "--[==[ a\n{ x = 1 } --]==] { x = 2 }",
+            // A line comment that ends in a bare carriage return.
+            "-- a\r{ x = 2 }",
+            "-- a\r{ x = 2,\n--[[ b ]] y = 3 }",
+        ] {
+            let lua = lua();
+            let slot = decode_one(&lua, "tweakunits", &URL_SAFE_NO_PAD.encode(text));
+            let evaluated = lua.eval_expr_value(text, "table").expect("a table");
+            assert_eq!(evaluated["x"], serde_json::json!(2), "{text}");
+            assert_eq!(slot.form.as_deref(), Some("table"), "{text}");
+            assert_eq!(slot.table, Some(evaluated), "{text}");
+        }
+        // Lua sees two tables here, which is not one table.
+        assert_eq!(form_of("-- a\r{ x = 1 }\n{ x = 2 }"), "unrecognised");
     }
 
     /// NuttyB's own shape: a manifest comment, then the data table. The
