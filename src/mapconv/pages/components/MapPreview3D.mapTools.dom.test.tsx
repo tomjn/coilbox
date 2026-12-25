@@ -16,7 +16,17 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { useLayoutEffect, useRef } from "react";
-import { type Mesh, Vector3, WebGLCoordinateSystem } from "three";
+import {
+  type Mesh,
+  type MeshStandardMaterial,
+  ShaderLib,
+  Texture,
+  TextureLoader,
+  Vector3,
+  WebGLCoordinateSystem,
+  type WebGLProgramParametersWithUniforms,
+  type WebGLRenderer,
+} from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import { setViewsHeld } from "@/lib/viewHold";
@@ -156,6 +166,79 @@ describe("the camera over a height range made shorter", () => {
     await waitFor(() => expect(camera.position.y).toBeCloseTo(before.y));
     expect(camera.position.distanceTo(before)).toBeCloseTo(0);
     expect(facing()).toBeCloseTo(1);
+  });
+});
+
+/**
+ * Draws a material as `getProgram` in three's WebGLRenderer does, and answers
+ * which uniforms its program reads and was not given. A program is compiled
+ * once and kept, but the uniforms are those of the last compile.
+ */
+function missingUniforms() {
+  const programs = new Map<string, string>();
+  let uniforms: object = {};
+  return (material: MeshStandardMaterial) => {
+    const key = `${material.customProgramCacheKey()}${!!material.map}`;
+    if (!programs.has(key)) {
+      const shader = {
+        map: !!material.map,
+        uniforms: { ...ShaderLib.standard.uniforms },
+        vertexShader: ShaderLib.standard.vertexShader,
+        fragmentShader: ShaderLib.standard.fragmentShader,
+      } as unknown as WebGLProgramParametersWithUniforms;
+      material.onBeforeCompile(shader, {} as WebGLRenderer);
+      programs.set(key, shader.fragmentShader);
+      uniforms = shader.uniforms;
+    }
+    const read = [
+      ...(programs.get(key) ?? "").matchAll(/^uniform \w+ (\w+);/gm),
+    ].map((m) => m[1]);
+    return read.filter((name) => !(name in uniforms));
+  };
+}
+
+describe("the ground when its picture is replaced", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("still has what draws the picture (issue #6636)", async () => {
+    vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
+      async () => new Texture(),
+    );
+    let scene: MapScene3D | null = null;
+    const view = (textureSrc?: string) => (
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MapPreview3D
+          heightWords={HEIGHTS}
+          textureSrc={textureSrc}
+          minHeight={-20}
+          maxHeight={300}
+          worldWidth={512}
+          worldHeight={512}
+          showSky={false}
+          showClouds={false}
+          stillWater
+          onScene={(h) => {
+            scene = h;
+          }}
+        />
+      </PersistentStoreProvider>
+    );
+    const { rerender } = render(view("data:first"));
+    await waitFor(() => expect(scene).not.toBeNull());
+    const ground = (scene as unknown as MapScene3D).scene.children.find(
+      (o) => ((o as Mesh).material as MeshStandardMaterial)?.displacementMap,
+    ) as Mesh;
+    const material = ground.material as MeshStandardMaterial;
+    const missing = missingUniforms();
+
+    await waitFor(() => expect(material.map).not.toBeNull());
+    expect(missing(material)).toEqual([]);
+    rerender(view());
+    await waitFor(() => expect(material.map).toBeNull());
+    expect(missing(material)).toEqual([]);
+    rerender(view("data:second"));
+    await waitFor(() => expect(material.map).not.toBeNull());
+    expect(missing(material)).toEqual([]);
   });
 });
 
