@@ -10,6 +10,7 @@ import { createContext, useContext } from "react";
 import type { InstalledSet, TaTileSetsMade, TileInfo } from "../../bindings";
 import type { PlacedTile } from "../../mapDoc";
 import { type BlendWidth, DEFAULT_BLEND } from "../../tileBlend";
+import { type TileWay, UNTURNED } from "../../tileTurn";
 
 /** The tray's choice of set that stands for the tiles the project has. No set can have
  *  this id. */
@@ -50,6 +51,9 @@ export interface TileToolState {
   inProject: { set: string; tile: TileInfo }[];
   chosen: ChosenTile | null;
   choose: (tile: ChosenTile | null) => void;
+  /** How the chosen tile will lie. */
+  way: TileWay;
+  turnChosen: (way: TileWay) => void;
   /** Why no tile can be placed, or null. */
   whyNot: string | null;
   /** Whether no tile can be changed yet either. */
@@ -72,6 +76,15 @@ export interface TileToolState {
   match: (set: string) => void;
   move: (to: { x?: number; z?: number }) => void;
   setHeight: (height: number) => void;
+  /** Raise each selected tile. */
+  raise: (by: number) => void;
+  /** Turn or mirror the selected tiles together. */
+  turn: (way: TileWay) => void;
+  /** What keeps them from being turned that way: the size of one is not known, or there is
+   *  no room on the map. */
+  noTurn: (way: TileWay) => "size" | "room" | null;
+  /** Whether the light painted in a placed tile comes from the wrong side. */
+  wrongLight: (tile: PlacedTile) => boolean;
   restack: (to: "front" | "back") => void;
   remove: () => void;
   /** Whether the chosen tile can cover the map, null while that is not known. */
@@ -97,6 +110,8 @@ const NONE: TileToolState = {
   inProject: [],
   chosen: null,
   choose: nothing,
+  way: UNTURNED,
+  turnChosen: nothing,
   whyNot: null,
   locked: true,
   error: null,
@@ -110,6 +125,10 @@ const NONE: TileToolState = {
   match: () => {},
   move: nothing,
   setHeight: nothing,
+  raise: nothing,
+  turn: nothing,
+  noTurn: () => null,
+  wrongLight: () => false,
   restack: nothing,
   remove: nothing,
   canFill: null,

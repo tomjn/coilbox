@@ -15,10 +15,24 @@ import {
   type MapDoc,
   type MapFeature,
   type MapPoint,
+  type Mark,
   markPath,
   type PlacedTile,
 } from "./mapDoc";
-import { NO_TILE, squareOwners, TILE_GRID, type TileArea } from "./tileGround";
+import { squareOwners, TILE_GRID, type TileArea } from "./tileGround";
+import {
+  between,
+  combined,
+  headingOf,
+  offsetOf,
+  placeOf,
+  sameWay,
+  sides,
+  type TileWay,
+  UNTURNED,
+  wayFields,
+  wayOf,
+} from "./tileTurn";
 
 /** A tile as a project has it. */
 export interface OwnTile {
@@ -34,7 +48,7 @@ export interface TileWorld {
   height: number;
   /** The project's copy of a tile, or undefined for one that cannot be read. */
   find: (set: string, tile: string) => OwnTile | undefined;
-  /** What a placed tile covers, whether it can be read or not. */
+  /** What a placed tile covers as it lies, whether it can be read or not. */
   sizeOf: (tile: PlacedTile) => TileSize;
 }
 
@@ -45,11 +59,13 @@ const SAME_PLACE = 0.01;
 export interface TileSize {
   sizeX: number;
   sizeZ: number;
+  /** Nothing says what the size is, so this is one that some tile could have. */
+  guessed?: boolean;
 }
 
 const tilesOf = (doc: MapDoc): PlacedTile[] => doc.tiles ?? [];
 
-/** Which of `tiles` shows at a place on the map, by its number in the list. */
+/** Whether the tile with a number in the list shows at a place that is on it. */
 function shows(tiles: readonly PlacedTile[], world: TileWorld) {
   const across = world.width / TILE_GRID;
   const down = world.height / TILE_GRID;
@@ -58,21 +74,50 @@ function shows(tiles: readonly PlacedTile[], world: TileWorld) {
     return { x: tile.x, z: tile.z, sizeX, sizeZ };
   });
   const { squares } = squareOwners(across, down, areas);
-  return ({ x, z }: MapPoint) => {
-    if (x < 0 || z < 0 || x > world.width || z > world.height) return NO_TILE;
-    const column = Math.min(across - 1, Math.floor(x / TILE_GRID));
-    const row = Math.min(down - 1, Math.floor(z / TILE_GRID));
-    return squares[row * across + column];
+  return ({ x, z }: MapPoint, tile: number) => {
+    if (x < 0 || z < 0 || x > world.width || z > world.height) return false;
+    const area = areas[tile];
+    // A place on a tile's far edge is as much on the tile as one on its near edge, which it
+    // turns into when the tile is mirrored.
+    const square = (at: number, end: number) =>
+      Math.floor((at === end ? at - 1 : at) / TILE_GRID);
+    const column = Math.min(across - 1, square(x, area.x + area.sizeX));
+    const row = Math.min(down - 1, square(z, area.z + area.sizeZ));
+    return squares[row * across + column] === tile;
   };
 }
 
-/** Where a feature of a tile goes on the map. */
-function featurePlace(placed: PlacedTile, { x, z }: MapPoint): MapPoint {
-  return { x: placed.x + x, z: placed.z + z };
+type FeaturePlace = MapPoint & { rot: number };
+
+/** Where a feature of a tile goes on the map, and which way it faces there. `size` is that
+ *  of the tile before it is turned. */
+function featurePlace(
+  placed: PlacedTile,
+  size: TileSize,
+  feature: FeaturePlace,
+): FeaturePlace {
+  const way = wayOf(placed);
+  const { x, z } = placeOf(feature, { x: size.sizeX, z: size.sizeZ }, way);
+  return {
+    x: placed.x + x,
+    z: placed.z + z,
+    rot: headingOf(feature.rot, way),
+  };
 }
 
-const samePlace = (a: MapPoint, b: MapPoint) =>
-  Math.abs(a.x - b.x) < SAME_PLACE && Math.abs(a.z - b.z) < SAME_PLACE;
+/** The marks of a feature that is turned. Their pictures are not turned over. */
+const turnedMarks = (marks: readonly Mark[], way: TileWay): Mark[] =>
+  marks.map((mark) => ({ ...mark, ...offsetOf(mark, way) }));
+
+const samePlace = (a: FeaturePlace, b: FeaturePlace) => {
+  // Headings of 0 and 360 are one.
+  const apart = Math.abs(a.rot - b.rot) % 360;
+  return (
+    Math.abs(a.x - b.x) < SAME_PLACE &&
+    Math.abs(a.z - b.z) < SAME_PLACE &&
+    Math.min(apart, 360 - apart) < SAME_PLACE
+  );
+};
 
 /** A feature without its tile, which makes it the author's. */
 function asAuthors(feature: MapFeature): MapFeature {
@@ -146,8 +191,7 @@ function numberOf(
     const its = own.features[number];
     return (
       its?.name === feature.name &&
-      its.rot === feature.rot &&
-      samePlace(feature, featurePlace(placed, its))
+      samePlace(feature, featurePlace(placed, own, its))
     );
   };
   if (feature.tileFeature !== undefined)
@@ -199,19 +243,23 @@ export function withTiles(
     }
     if (number !== undefined) used.add(number);
     const placed = wanted[to];
-    // Where the tile cannot be read, all that is known is how far it moved.
     const its = number === undefined ? undefined : own?.features[number];
-    const at = its
-      ? featurePlace(placed, its)
-      : {
-          x: feature.x + placed.x - from.x,
-          z: feature.z + placed.z - from.z,
-        };
-    if (shown(at) !== to) {
+    const turn = between(wayOf(from), wayOf(placed));
+    const at =
+      own && its
+        ? featurePlace(placed, own, its)
+        : // Where the tile cannot be read, all that is known is how it moved and turned.
+          featurePlace({ ...placed, ...turn }, world.sizeOf(from), {
+            ...feature,
+            x: feature.x - from.x,
+            z: feature.z - from.z,
+          });
+    if (!shown(at, to)) {
       touched = true;
       continue;
     }
-    if (samePlace(at, feature) && number === feature.tileFeature) {
+    const turned = !sameWay(turn, UNTURNED);
+    if (!turned && samePlace(at, feature) && number === feature.tileFeature) {
       features.push(feature);
       continue;
     }
@@ -219,6 +267,8 @@ export function withTiles(
     features.push({
       ...feature,
       ...at,
+      ...(turned &&
+        feature.marks && { marks: turnedMarks(feature.marks, turn) }),
       ...(number !== undefined && { tileFeature: number }),
     });
   }
@@ -230,8 +280,8 @@ export function withTiles(
     own?.tile.features.forEach(({ marks, ...feature }, number) => {
       if (placed.taken?.includes(number) || done.get(placed.id)?.has(number))
         return;
-      const at = featurePlace(placed, feature);
-      if (shown(at) !== to) return;
+      const at = featurePlace(placed, own.tile, feature);
+      if (!shown(at, to)) return;
       touched = true;
       const added: MapFeature = {
         ...feature,
@@ -240,7 +290,7 @@ export function withTiles(
         tileFeature: number,
       };
       if (marks)
-        added.marks = marks.map((mark) => {
+        added.marks = turnedMarks(marks, wayOf(placed)).map((mark) => {
           const [doc, picture] = nameMark(named, placed.set, mark.picture, own);
           named = doc;
           return { ...mark, picture };
@@ -328,7 +378,12 @@ export function tileAt(
 /** Adds a tile on top of the others. */
 export function placeTile(
   doc: MapDoc,
-  { set, tile, at }: { set: string; tile: TileInfo; at: MapPoint },
+  {
+    set,
+    tile,
+    at,
+    way = UNTURNED,
+  }: { set: string; tile: TileInfo; at: MapPoint; way?: TileWay },
   world: TileWorld,
 ): { doc: MapDoc; id: string } {
   const id = newIds(doc)();
@@ -341,6 +396,7 @@ export function placeTile(
     height: tile.baseHeight,
     sizeX: tile.sizeX,
     sizeZ: tile.sizeZ,
+    ...wayFields(way),
   };
   return { doc: withTiles(doc, [...tilesOf(doc), placed], world), id };
 }
@@ -407,6 +463,81 @@ export function moveTiles(
   }));
 }
 
+/**
+ * The tiles with those in `ids` turned as one piece round the middle of the area they
+ * cover together, so that tiles that fit go on fitting. Null where that cannot be done: the
+ * size of one is not known, or they would not all keep a square on the map.
+ */
+export function turnedTiles(
+  tiles: readonly PlacedTile[],
+  ids: ReadonlySet<string>,
+  way: TileWay,
+  world: Pick<TileWorld, "width" | "height" | "sizeOf">,
+): PlacedTile[] | null {
+  const { sizeOf } = world;
+  const chosen = tiles.filter((tile) => ids.has(tile.id));
+  if (chosen.length === 0) return null;
+  if (chosen.some((tile) => sizeOf(tile).guessed)) return null;
+  const edges = chosen.map((tile) => {
+    const { sizeX, sizeZ } = sizeOf(tile);
+    return { ...tile, east: tile.x + sizeX, south: tile.z + sizeZ };
+  });
+  const west = Math.min(...edges.map((tile) => tile.x));
+  const north = Math.min(...edges.map((tile) => tile.z));
+  const area = {
+    x: Math.max(...edges.map((tile) => tile.east)) - west,
+    z: Math.max(...edges.map((tile) => tile.south)) - north,
+  };
+  // The middle can be between two lines of the grid. Cut towards zero, four turns end where
+  // they began.
+  const across = way.turn % 2 === 0 ? 0 : area.x - area.z;
+  const by = Math.trunc(across / 2 / TILE_GRID) * TILE_GRID;
+  const corners = new Map(
+    edges.map(({ id, x, z, east, south }) => {
+      const a = placeOf({ x: x - west, z: z - north }, area, way);
+      const b = placeOf({ x: east - west, z: south - north }, area, way);
+      return [
+        id,
+        {
+          x: west + by + Math.min(a.x, b.x),
+          z: north - by + Math.min(a.z, b.z),
+        },
+      ];
+    }),
+  );
+  const turned = tiles.map((tile) => {
+    const at = corners.get(tile.id);
+    if (!at) return tile;
+    const { turn: _, mirror: __, ...rest } = asOwn(tile);
+    return { ...rest, ...at, ...wayFields(combined(wayOf(tile), way)) };
+  });
+  const back = clampTileMove(turned, ids, { x: 0, z: 0 }, sizeOf, world);
+  const held = turned.map((tile) =>
+    ids.has(tile.id)
+      ? { ...tile, x: tile.x + back.x, z: tile.z + back.z }
+      : tile,
+  );
+  const onMap = (tile: PlacedTile) => {
+    const { sizeX, sizeZ } = sizeOf(tile);
+    return (
+      Math.min(world.width, tile.x + sizeX) > Math.max(0, tile.x) &&
+      Math.min(world.height, tile.z + sizeZ) > Math.max(0, tile.z)
+    );
+  };
+  return held.every((tile) => !ids.has(tile.id) || onMap(tile)) ? held : null;
+}
+
+/** Turns or mirrors tiles together, with their features. */
+export function turnTiles(
+  doc: MapDoc,
+  ids: ReadonlySet<string>,
+  way: TileWay,
+  world: TileWorld,
+): MapDoc {
+  const turned = turnedTiles(tilesOf(doc), ids, way, world);
+  return turned ? withTiles(doc, turned, world) : doc;
+}
+
 /** Stands the base of a tile `height` elmos above the water. */
 export function setTileHeight(
   doc: MapDoc,
@@ -415,6 +546,18 @@ export function setTileHeight(
   world: TileWorld,
 ): MapDoc {
   return editTiles(doc, new Set([id]), world, (tile) => ({ ...tile, height }));
+}
+
+/** Raises or lowers each of these tiles. */
+export function raiseSome(
+  doc: MapDoc,
+  ids: ReadonlySet<string>,
+  by: number,
+  world: TileWorld,
+): MapDoc {
+  return by === 0
+    ? doc
+    : editTiles(doc, ids, world, (tile) => raised(tile, by));
 }
 
 export function deleteTiles(
@@ -449,13 +592,14 @@ export function restackTiles(
  */
 export function fillMap(
   doc: MapDoc,
-  { set, tile }: { set: string; tile: TileInfo },
+  { set, tile, way = UNTURNED }: { set: string; tile: TileInfo; way?: TileWay },
   world: TileWorld,
 ): MapDoc {
   const id = newIds(doc);
   const ground: PlacedTile[] = [];
-  for (let z = 0; z < world.height; z += tile.sizeZ)
-    for (let x = 0; x < world.width; x += tile.sizeX)
+  const { sizeX, sizeZ } = sides(tile, way);
+  for (let z = 0; z < world.height; z += sizeZ)
+    for (let x = 0; x < world.width; x += sizeX)
       ground.push({
         id: id(),
         set,
@@ -465,24 +609,24 @@ export function fillMap(
         height: tile.baseHeight,
         sizeX: tile.sizeX,
         sizeZ: tile.sizeZ,
+        ...wayFields(way),
         fill: true,
       });
   const placed = tilesOf(doc).filter((one) => !one.fill);
   return withTiles(doc, [...ground, ...placed], world);
 }
 
+const raised = (tile: PlacedTile, by: number): PlacedTile => ({
+  ...tile,
+  // Without the digits that adding fractions leaves behind.
+  height: Math.round((tile.height + by) * 1000) / 1000,
+});
+
 /** Raises every tile, as the Sea level control moves the author's own ground. */
 export function raiseTiles(doc: MapDoc, by: number): MapDoc {
   const tiles = tilesOf(doc);
   if (tiles.length === 0 || by === 0) return doc;
-  return {
-    ...doc,
-    tiles: tiles.map((tile) => ({
-      ...tile,
-      // Without the digits that adding fractions leaves behind.
-      height: Math.round((tile.height + by) * 1000) / 1000,
-    })),
-  };
+  return { ...doc, tiles: tiles.map((tile) => raised(tile, by)) };
 }
 
 /** Whether a tile's edges are all at one height, so that copies of it join. */

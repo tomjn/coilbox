@@ -11,10 +11,20 @@ import { borrowRenderer, returnRenderer } from "@/lib/keptRenderer";
 import { mcTileView, type TileInfo, type TilePart } from "./bindings";
 import { TILE_GRID } from "./tileGround";
 import type { TileRelief } from "./tileHeights";
+import { placeOf, sameWay, sides, type TileWay, UNTURNED } from "./tileTurn";
+
+/** The picture of a tile, which is a canvas once it is turned. */
+export type TileImage = HTMLImageElement | HTMLCanvasElement;
+
+/** The sides of a picture in pixels. */
+export const imageSize = (image: TileImage) =>
+  "naturalWidth" in image
+    ? { sizeX: image.naturalWidth, sizeZ: image.naturalHeight }
+    : { sizeX: image.width, sizeZ: image.height };
 
 /** A tile that has been loaded. */
 export interface TileView {
-  image: HTMLImageElement;
+  image: TileImage;
   relief: TileRelief;
 }
 
@@ -94,6 +104,74 @@ export function tileView(source: TileSource, step: number): Promise<TileView> {
     views.set(key, view);
   }
   return view;
+}
+
+/** The heights of a tile as it lies, from those of the stored one. */
+export function turnedRelief(relief: TileRelief, way: TileWay): TileRelief {
+  const { words, columns } = relief;
+  const rows = words.length / columns;
+  const last = { x: columns - 1, z: rows - 1 };
+  const across = sides({ sizeX: columns, sizeZ: rows }, way).sizeX;
+  const turned = new Uint16Array(words.length);
+  words.forEach((word, at) => {
+    const from = { x: at % columns, z: Math.floor(at / columns) };
+    const { x, z } = placeOf(from, last, way);
+    turned[z * across + x] = word;
+  });
+  return { ...relief, words: turned, columns: across };
+}
+
+/** The transform of a canvas that draws a picture as the tile lies. */
+export function turnedTransform(
+  size: { sizeX: number; sizeZ: number },
+  way: TileWay,
+): [number, number, number, number, number, number] {
+  const last = { x: size.sizeX, z: size.sizeZ };
+  const from = placeOf({ x: 0, z: 0 }, last, way);
+  const east = placeOf({ x: 1, z: 0 }, last, way);
+  const south = placeOf({ x: 0, z: 1 }, last, way);
+  return [
+    east.x - from.x,
+    east.z - from.z,
+    south.x - from.x,
+    south.z - from.z,
+    from.x,
+    from.z,
+  ];
+}
+
+function turnedImage(image: TileImage, way: TileWay): HTMLCanvasElement {
+  const size = imageSize(image);
+  const canvas = document.createElement("canvas");
+  const { sizeX, sizeZ } = sides(size, way);
+  canvas.width = sizeX;
+  canvas.height = sizeZ;
+  // The ground it is drawn on is kept in memory, so this is too.
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  context?.setTransform(...turnedTransform(size, way));
+  context?.drawImage(image, 0, 0);
+  return canvas;
+}
+
+/** The turned views of each view, which go when it does. */
+const turnedViews = new WeakMap<TileView, Map<string, TileView>>();
+
+/** A tile's view as the tile lies. It is the same object each time, so that only a change
+ *  is drawn again. */
+export function turnedView(view: TileView, way: TileWay): TileView {
+  if (sameWay(way, UNTURNED)) return view;
+  const ways = turnedViews.get(view) ?? new Map<string, TileView>();
+  turnedViews.set(view, ways);
+  const key = `${way.turn} ${way.mirror}`;
+  let turned = ways.get(key);
+  if (!turned) {
+    turned = {
+      image: turnedImage(view.image, way),
+      relief: turnedRelief(view.relief, way),
+    };
+    ways.set(key, turned);
+  }
+  return turned;
 }
 
 /** Gives a project's new copy of a tile the view of the one it was copied from. */

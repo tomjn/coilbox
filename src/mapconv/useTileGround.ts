@@ -21,9 +21,12 @@ import {
   squarePixels,
   stepFor,
   TileDamaged,
+  type TileImage,
   type TileView,
   tileView,
+  turnedView,
 } from "./tilePictures";
+import { sides, wayOf } from "./tileTurn";
 import {
   damagedTile,
   type ProjectTiles,
@@ -39,7 +42,7 @@ export interface GroundArt {
   /** The tiles the owners number, each with its picture, how far above the water its base
    *  stands and how far it did in its set. */
   tiles: (TileArea & {
-    image: HTMLImageElement;
+    image: TileImage;
     height: number;
     baseHeight: number;
     /** Whether a sea is painted on its ground. */
@@ -81,7 +84,7 @@ export function useTileGround({
   faults: TileFault[];
   /** The elmos to a pixel that a tile is loaded with for this map. */
   step: number;
-  /** The view of a placed tile, once it is loaded. */
+  /** The view of a placed tile as it lies, once it is loaded. */
   viewOf: (placed: PlacedTile) => TileView | undefined;
 } {
   const across = squaresAlong(worldWidth);
@@ -138,17 +141,18 @@ export function useTileGround({
 
   const laid = useMemo(() => {
     const out: (LaidTile & GroundArt["tiles"][number])[] = [];
-    for (const { set, tile, x, z, height } of tiles) {
+    for (const placed of tiles) {
+      const { set, tile, x, z, height } = placed;
       const own = find(set, tile);
       const view = loaded?.get(tileKey(set, tile));
       if (!own || !view || typeof view === "string") continue;
-      const { sizeX, sizeZ, baseHeight, sea } = own.tile;
+      const { baseHeight, sea } = own.tile;
       out.push({
-        ...{ x, z, sizeX, sizeZ, height, baseHeight },
+        ...{ x, z, height, baseHeight },
+        ...sides(own.tile, wayOf(placed)),
+        ...turnedView(view, wayOf(placed)),
         hasSea: sea !== undefined,
         sea: sea === undefined ? undefined : height - baseHeight,
-        relief: view.relief,
-        image: view.image,
       });
     }
     return out;
@@ -201,7 +205,9 @@ export function useTileGround({
   const viewOf = useCallback(
     (placed: PlacedTile) => {
       const view = loaded?.get(tileKey(placed.set, placed.tile));
-      return typeof view === "string" ? undefined : view;
+      return !view || typeof view === "string"
+        ? undefined
+        : turnedView(view, wayOf(placed));
     },
     [loaded],
   );

@@ -98,7 +98,7 @@ Lengths and heights are in elmos, the engine's unit of distance.
 | `baseHeight` | Yes | How far the tile's base is above the engine's water, which is at 0. It is below 0 for a tile of deep sea. |
 | `lowest`, `highest` | Yes | The heights that 0 and 65535 stand for, measured from the base. |
 | `sea` | No | What the sea in the picture is: `water`, `acid`, `lava` or `cloud`. Leave it out when the picture shows the ground itself under the water, or when there is no sea. |
-| `paintedLight` | No | `true` when sun and shadow are painted into the picture. Such a tile looks wrong when it is turned. |
+| `paintedLight` | No | `true` when sun and shadow are painted into the picture. The Tiles panel then shows a warning sign on a tile that is turned or mirrored so that the light comes from the wrong side. A mirror from north to south alone keeps the light right. |
 | `features` | No | The features that belong to the tile, such as trees. |
 | `source` | No | Where the tile came from, as text. |
 | `licence` | No | The tile's licence, as text. |

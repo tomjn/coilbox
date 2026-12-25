@@ -113,5 +113,16 @@ it("says what is wrong with a tile by the names in the tray, and what to do", as
     expect(result.current.sizeOf({ ...lost, sizeX, sizeZ })).toEqual({
       sizeX: 128,
       sizeZ: 128,
+      guessed: true,
     });
+  // Each of the three is as the tile is stored, and turns with it.
+  const turned = { sizeX: 128, sizeZ: 256 };
+  const cut = placed("demo", "cut");
+  expect(result.current.sizeOf({ ...cut, turn: 1 })).toEqual(turned);
+  expect(result.current.sizeOf({ ...cut, turn: 2 })).toEqual({
+    sizeX: 256,
+    sizeZ: 128,
+  });
+  const stored = { ...lost, sizeX: 256, sizeZ: 128, turn: 3, mirror: true };
+  expect(result.current.sizeOf(stored)).toEqual(turned);
 });

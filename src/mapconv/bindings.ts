@@ -951,6 +951,8 @@ export interface TileInfo {
   highest: number;
   /** The sea that is painted on the ground under water, such as `water` or `lava`. */
   sea?: string;
+  /** Sun and shadow are painted into the picture. */
+  paintedLight?: boolean;
   /** With places from the tile's north west corner. */
   features: MapFeature[];
   /** Where the tile came from. */

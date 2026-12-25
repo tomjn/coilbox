@@ -5,6 +5,7 @@ import {
   emptyMapDoc,
   type MapDoc,
   type MapFeature,
+  type PlacedTile,
   parseMapDoc,
   serializeMapDoc,
 } from "./mapDoc";
@@ -15,14 +16,26 @@ import {
   hasLevelEdges,
   moveTiles,
   placeTile,
+  raiseSome,
   raiseTiles,
   restackTiles,
   setTileHeight,
   snapTile,
   type TileWorld,
   tileAt,
+  turnTiles,
   withAuthorsFeatures,
 } from "./tileEdits";
+import {
+  CLOCKWISE,
+  combined,
+  NORTH_TO_SOUTH,
+  sides,
+  type TileWay,
+  UNTURNED,
+  WEST_TO_EAST,
+  wayOf,
+} from "./tileTurn";
 
 const tree = (x: number, z: number): MapFeature => ({
   name: "tree",
@@ -64,9 +77,25 @@ const vent = info(
     },
   ],
 );
-const all = [wood, flat, vent];
-const sizeOf = ({ tile }: { tile: string }) =>
-  all.find((one) => one.id === tile) ?? flat;
+/** Its first feature is in the middle, and the second has a heading past 360. */
+const grove = info(
+  "grove",
+  [512, 256],
+  [
+    { name: "tree", x: 256, z: 128, rot: 0 },
+    { name: "pine", x: 40, z: 8, rot: 400 },
+    {
+      name: "GeoVent",
+      x: 0,
+      z: 200,
+      rot: 90,
+      marks: [{ picture: "vent", x: 10, z: 4 }],
+    },
+  ],
+);
+const all = [wood, flat, vent, grove];
+const sizeOf = (placed: PlacedTile) =>
+  sides(all.find((one) => one.id === placed.tile) ?? flat, wayOf(placed));
 const world: TileWorld = {
   sizeOf,
   width: 1024,
@@ -392,6 +421,266 @@ describe("the height of tiles", () => {
     ]);
     const none = emptyMapDoc();
     expect(raiseTiles(none, 5)).toBe(none);
+  });
+});
+
+const HALF: TileWay = { turn: 2, mirror: false };
+const WAYS: TileWay[] = [false, true].flatMap((mirror) =>
+  [0, 1, 2, 3].map((turn) => ({ turn, mirror })),
+);
+
+describe("turning tiles", () => {
+  const lies = (doc: MapDoc) =>
+    doc.tiles?.map(({ tile, x, z, turn, mirror }) => [
+      ...[tile, x, z],
+      ...(turn ? [turn] : []),
+      ...(mirror ? ["mirror"] : []),
+    ]);
+
+  it("turns one round its middle, and leaves the sides it is stored with", () => {
+    const doc = place(emptyMapDoc(), flat, 0, 0);
+    expect(lies(turnTiles(doc, ids("t1"), CLOCKWISE, world))).toEqual([
+      ["flat", 0, 0, 1],
+    ]);
+    const oblong = turnTiles(
+      place(emptyMapDoc(), wood, 256, 256),
+      ids("t1"),
+      CLOCKWISE,
+      world,
+    );
+    expect(oblong.tiles).toEqual([
+      {
+        ...{ id: "t1", set: "demo", tile: "wood", x: 384, z: 128, height: 5 },
+        ...{ sizeX: 512, sizeZ: 256, turn: 1 },
+      },
+    ]);
+  });
+
+  it("keeps tiles that fit beside each other, and four turns end where they began", () => {
+    // Two in a row, and one under the first.
+    const doc = place(
+      place(place(emptyMapDoc(), wood, 256, 256), vent, 768, 256),
+      vent,
+      256,
+      512,
+    );
+    const three = ids("t1", "t2", "t3");
+    const turned = turnTiles(doc, three, CLOCKWISE, world);
+    // The area of 640 by 384 is 384 by 640 now, moved by 128 east and north.
+    expect(lies(turned)).toEqual([
+      ["wood", 512, 128, 1],
+      ["vent", 640, 640, 1],
+      ["vent", 384, 128, 1],
+    ]);
+    let round = turned;
+    for (let n = 0; n < 3; n++)
+      round = turnTiles(round, three, CLOCKWISE, world);
+    expect(round.tiles).toEqual(doc.tiles);
+    for (const way of [WEST_TO_EAST, NORTH_TO_SOUTH]) {
+      const over = turnTiles(doc, three, way, world);
+      expect(over.tiles).not.toEqual(doc.tiles);
+      expect(turnTiles(over, three, way, world).tiles).toEqual(doc.tiles);
+    }
+    expect(lies(turnTiles(doc, three, WEST_TO_EAST, world))).toEqual([
+      ["wood", 384, 256, "mirror"],
+      ["vent", 256, 256, "mirror"],
+      ["vent", 768, 512, "mirror"],
+    ]);
+  });
+
+  it("comes back to the start from any sides", () => {
+    for (const across of [128, 256, 384, 512, 1024])
+      for (const down of [128, 256, 384, 512, 1024]) {
+        const tile = info("any", [across, down]);
+        const wide: TileWorld = {
+          width: 4096,
+          height: 4096,
+          find: () => ({ tile, markPictures: {} }),
+          sizeOf: (placed) => sides(tile, wayOf(placed)),
+        };
+        const at = { x: 1536, z: 1536 };
+        const made = placeTile(emptyMapDoc(), { set: "demo", tile, at }, wide);
+        let { doc } = made;
+        for (let n = 0; n < 4; n++)
+          doc = turnTiles(doc, ids("t1"), CLOCKWISE, wide);
+        expect(doc.tiles).toEqual(made.doc.tiles);
+      }
+  });
+
+  it("moves them back together when one would leave the map", () => {
+    // Four squares of the first hang over the west edge, and the second is on the map.
+    const over = place(place(emptyMapDoc(), wood, -384, 0), vent, 128, 0);
+    const turned = turnTiles(over, ids("t1", "t2"), WEST_TO_EAST, world);
+    // Mirrored where it is the vent would be at -384. Both move by 384.
+    expect(lies(turned)).toEqual([
+      ["wood", 128, 0, "mirror"],
+      ["vent", 0, 0, "mirror"],
+    ]);
+    // On a map 128 deep there is no room for both.
+    const low = { ...world, height: 128 };
+    const wide = place(place(emptyMapDoc(), vent, 0, 0), vent, 896, 0);
+    expect(turnTiles(wide, ids("t1", "t2"), CLOCKWISE, low)).toBe(wide);
+  });
+
+  it("makes ground that Fill put down the author's, and leaves the rest", () => {
+    const filled = fillMap(emptyMapDoc(), { set: "demo", tile: flat }, world);
+    const turned = turnTiles(filled, ids("t2"), CLOCKWISE, world);
+    expect(turned.tiles?.filter((tile) => !tile.fill)).toEqual([
+      expect.objectContaining({ id: "t2", turn: 1 }),
+    ]);
+    expect(turned.tiles?.[0]).toBe(filled.tiles?.[0]);
+  });
+
+  it("fills the map with a tile that lies as it was chosen", () => {
+    const filled = fillMap(
+      emptyMapDoc(),
+      { set: "demo", tile: wood, way: CLOCKWISE },
+      world,
+    );
+    expect(filled.tiles).toHaveLength(8);
+    expect(filled.tiles?.[1]).toMatchObject({ x: 256, z: 0, turn: 1 });
+  });
+
+  /** Where the features of the grove are and which way they face, with their marks. */
+  const grown = (doc: MapDoc) =>
+    Object.fromEntries(
+      doc.features.map(({ name, x, z, rot, marks }) => [
+        name,
+        [x, z, rot, ...(marks ?? []).flatMap((mark) => [mark.x, mark.z])],
+      ]),
+    );
+  // Worked out by hand for a tile of 512 by 256 at 256, 256.
+  const ALL = [
+    {
+      tree: [512, 384, 0],
+      pine: [296, 264, 400],
+      GeoVent: [256, 456, 90, 10, 4],
+    },
+    {
+      tree: [384, 512, 270],
+      pine: [504, 296, 310],
+      GeoVent: [312, 256, 0, -4, 10],
+    },
+    {
+      tree: [512, 384, 180],
+      pine: [728, 504, 220],
+      GeoVent: [768, 312, 270, -10, -4],
+    },
+    {
+      tree: [384, 512, 90],
+      pine: [264, 728, 130],
+      GeoVent: [456, 768, 180, 4, -10],
+    },
+    {
+      tree: [512, 384, 0],
+      pine: [728, 264, 320],
+      GeoVent: [768, 456, 270, -10, 4],
+    },
+    {
+      tree: [384, 512, 270],
+      pine: [504, 728, 230],
+      GeoVent: [312, 768, 180, -4, -10],
+    },
+    {
+      tree: [512, 384, 180],
+      pine: [296, 504, 140],
+      GeoVent: [256, 312, 90, 10, -4],
+    },
+    {
+      tree: [384, 512, 90],
+      pine: [264, 296, 50],
+      GeoVent: [456, 256, 0, 4, 10],
+    },
+  ];
+  const at = { x: 256, z: 256 };
+  const planted = (way: TileWay, on = emptyMapDoc()) =>
+    placeTile(on, { set: "demo", tile: grove, at, way }, world).doc;
+
+  it("takes a tile's features and their marks round with it", () => {
+    WAYS.forEach((way, n) => {
+      expect(grown(planted(way)), JSON.stringify(way)).toEqual(ALL[n]);
+      // The same from any way it lay before.
+      for (const from of WAYS) {
+        const doc = planted(from);
+        const back = from.mirror
+          ? from
+          : { ...from, turn: (4 - from.turn) % 4 };
+        const turned = turnTiles(doc, ids("t1"), combined(back, way), world);
+        const [{ x, z }] = turned.tiles ?? [];
+        const moved = { x: at.x - x, z: at.z - z };
+        const here = moveTiles(turned, ids("t1"), moved, world);
+        expect(wayOf((here.tiles ?? [])[0])).toEqual(way);
+        expect(grown(here)).toEqual(ALL[n]);
+        expect(here.tiles?.[0].taken).toBeUndefined();
+      }
+    });
+  });
+
+  it("does not touch a feature of a tile that is not turned", () => {
+    const doc = planted(UNTURNED);
+    expect(place(doc, flat, 768, 768).features).toBe(doc.features);
+    expect(parseMapDoc(serializeMapDoc(doc))).toEqual({ doc });
+  });
+
+  it("brings features back turned from under another tile, but for one deleted", () => {
+    const turned = planted(CLOCKWISE);
+    const fewer = authorEdit(
+      turned,
+      turned.features.filter(({ name }) => name !== "tree"),
+    );
+    const covered = place(place(fewer, wood, 256, 256), wood, 256, 512);
+    expect(covered.features.filter(({ tile }) => tile === "t1")).toEqual([]);
+    const over = turnTiles(covered, ids("t1"), HALF, world);
+    const shown = deleteTiles(over, ids("t2", "t3"), world);
+    const { tree: _, ...rest } = ALL[3];
+    expect(grown(shown)).toEqual(rest);
+  });
+
+  it("keeps the names that the pictures of marks have in the map", () => {
+    const one = place(emptyMapDoc(), vent, 0, 0, "one");
+    const two = placeTile(one, { set: "two", tile: grove, at }, world).doc;
+    const turned = turnTiles(two, ids("t2"), HALF, world);
+    const mark = turned.features.find(
+      ({ tile, marks }) => tile === "t2" && marks,
+    );
+    expect(mark?.marks).toEqual([{ picture: "two-vent", x: -10, z: -4 }]);
+  });
+
+  it("takes the features of a tile that cannot be read round by its size", () => {
+    const unread: TileWorld = { ...world, find: () => undefined };
+    const doc = planted(CLOCKWISE);
+    let round = doc;
+    for (let n = 0; n < 4; n++) {
+      round = turnTiles(round, ids("t1"), CLOCKWISE, unread);
+      if (n === 0) {
+        const [{ x, z }] = round.tiles ?? [];
+        const by = { x: at.x - x, z: at.z - z };
+        const here = moveTiles(round, ids("t1"), by, unread);
+        expect(grown(here)).toEqual(ALL[2]);
+        // Once it can be read again they are still its own.
+        const read = moveTiles(here, ids("t1"), { x: 128, z: 0 }, world);
+        expect(read.features.every(({ tile }) => tile === "t1")).toBe(true);
+      }
+    }
+    expect(round).toEqual(doc);
+    const lost: TileWorld = {
+      ...unread,
+      sizeOf: () => ({ sizeX: 128, sizeZ: 128, guessed: true }),
+    };
+    expect(turnTiles(doc, ids("t1"), CLOCKWISE, lost)).toBe(doc);
+  });
+
+  it("raises each of some tiles", () => {
+    const doc = place(
+      place(place(emptyMapDoc(), flat, 0, 0), vent, 256, 0),
+      flat,
+      512,
+      0,
+    );
+    const set = setTileHeight(doc, "t2", 12.1, world);
+    const raised = raiseSome(set, ids("t1", "t2"), -20.2, world);
+    expect(raised.tiles?.map((tile) => tile.height)).toEqual([-15.2, -8.1, 5]);
+    expect(raiseSome(set, ids("t1"), 0, world)).toBe(set);
   });
 });
 

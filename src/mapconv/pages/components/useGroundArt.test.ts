@@ -40,7 +40,7 @@ function depends(of: GroundArt, square: number) {
       // Which of the nine show the same tile, whatever its number is now.
       return [
         at === null,
-        one && [IMAGES.indexOf(one.image), one.x, one.z],
+        one && [IMAGES.findIndex((image) => image === one.image), one.x, one.z],
         tiles.indexOf(tiles[n]),
       ];
     }),

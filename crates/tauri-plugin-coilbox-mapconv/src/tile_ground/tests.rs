@@ -1460,3 +1460,56 @@ fn a_tile_that_lies_as_it_is_stored_is_recorded_as_before() {
     let both = fields(json!({ "turn": 3, "mirror": true }));
     assert_eq!(both, r#","turn":3,"mirror":true}"#);
 }
+
+/// Two of the tiles show one square of one picture in different ways, so this finds a
+/// memory of its colours that leaves the way out.
+#[test]
+fn turned_tiles_are_blended_along_the_sides_they_have_there_as_the_shared_join_says() {
+    #[derive(Deserialize)]
+    struct Area {
+        x: i32,
+        z: i32,
+        slope: bool,
+        way: Value,
+    }
+    #[derive(Deserialize)]
+    struct Join {
+        width: u32,
+        tiles: Vec<Area>,
+        samples: Vec<(u32, u32, f64)>,
+        pixels: Vec<(u32, u32, [u8; 3])>,
+    }
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Layouts {
+        turned_join: Join,
+    }
+    let Layouts { turned_join: join } = serde_json::from_str(LAYOUTS).unwrap();
+    let folder = project();
+    add(&folder, "slope", (128, 128), (20.0, 32.0), |x, y| {
+        [x as u8, y as u8, 40]
+    });
+    let up = |x: u32, z: u32| f64::from(x) / 2.0 + f64::from(z) / 4.0;
+    Words::from_fn(17, 17, |x, z| {
+        Luma([(up(x, z) / 12.0 * 65535.0).round() as u16])
+    })
+    .save(folder.join(".tiles/demo/slope.height.png"))
+    .unwrap();
+    add(&folder, "level", (128, 128), (30.0, 30.0), |_, _| {
+        [200, 200, 40]
+    });
+    let mut tiles = placed(&folder, &[]);
+    tiles.blend = join.width;
+    for one in join.tiles {
+        let name = if one.slope { "slope" } else { "level" };
+        let lies = turned(&folder, (name, one.x, one.z, 0.0), &one.way);
+        tiles.tiles.extend(lies.tiles);
+    }
+    let written = Written::of(&apply(opts(), Some(&tiles), &folder, &Cancel::default()).unwrap());
+    let found = |&(x, z, _): &(u32, u32, [u8; 3])| (x, z, written.ground.get_pixel(x, z).0);
+    let pixels: Vec<_> = join.pixels.iter().map(found).collect();
+    assert_eq!(pixels, join.pixels);
+    for (x, z, height) in join.samples {
+        written.near(x / 8, z / 8, height);
+    }
+}

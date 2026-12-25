@@ -17,6 +17,7 @@ import type { PlacedTile } from "./mapDoc";
 import type { OwnTile, TileSize } from "./tileEdits";
 import { TILE_GRID } from "./tileGround";
 import { forgetViews } from "./tilePictures";
+import { sides, wayOf } from "./tileTurn";
 
 /** What is known of a set beside its tiles. */
 export type KnownSet = Pick<TileSet, "name" | "settings">;
@@ -125,7 +126,8 @@ export interface ProjectTiles {
   /** Moves when a tile is added or the copies are read again. */
   version: number;
   find: (set: string, tile: string) => OwnTile | undefined;
-  /** What a placed tile covers. One whose size cannot be told is a square of the grid. */
+  /** What a placed tile covers as it lies. One whose size cannot be told is a square of the
+   *  grid, and says so. */
   sizeOf: (placed: PlacedTile) => TileSize;
   nameOf: (set: string, tile: string) => TileNames;
   /** The project's copy of a set, or undefined where it has none that can be read. */
@@ -179,9 +181,11 @@ export function useProjectTiles(
   );
   const sizeOf = useCallback((placed: PlacedTile): TileSize => {
     const key = tileKey(placed.set, placed.tile);
-    const [sizeX, sizeZ] = library.current?.damaged.get(key)?.size ??
-      storedSize(placed) ?? [TILE_GRID, TILE_GRID];
-    return library.current?.tiles.get(key)?.tile ?? { sizeX, sizeZ };
+    const own = library.current?.tiles.get(key)?.tile;
+    if (own) return sides(own, wayOf(placed));
+    const size = library.current?.damaged.get(key)?.size ?? storedSize(placed);
+    if (!size) return { sizeX: TILE_GRID, sizeZ: TILE_GRID, guessed: true };
+    return sides({ sizeX: size[0], sizeZ: size[1] }, wayOf(placed));
   }, []);
   const nameOf = useCallback((set: string, tile: string): TileNames => {
     const now = library.current;
