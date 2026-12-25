@@ -160,9 +160,7 @@ impl Placed {
             ))
         }
     }
-}
 
-impl Placed {
     /// The patches, where their heights change what the ground of the tiles is painted for.
     fn painted_over(&self) -> Option<&patch_ground::Placed> {
         let patches = self.patches.as_ref()?;

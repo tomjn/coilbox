@@ -183,13 +183,11 @@ pub struct Heights {
     reason = "the cache is coilbox's own folder"
 )]
 pub fn heights(folder: &Path, path: &str, cache: &Path) -> Result<Heights, String> {
-    let words = patch_heights::read(&inside(folder, path)?)?;
-    let file = {
-        let path = inside(folder, path)?;
-        let key = crate::cache_key(&path, &path.to_string_lossy(), 0)
-            .ok_or_else(|| format!("could not read {}", path.display()))?;
-        format!("{key}-patch.bin")
-    };
+    let path = inside(folder, path)?;
+    let words = patch_heights::read(&path)?;
+    let key = crate::cache_key(&path, &path.to_string_lossy(), 0)
+        .ok_or_else(|| format!("could not read {}", path.display()))?;
+    let file = format!("{key}-patch.bin");
     let written = cache.join(&file);
     if written.is_file() {
         coilbox_thumb_cache::touch(&written);

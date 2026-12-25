@@ -220,6 +220,19 @@ fn the_colour_of_new_ground_is_suggested_from_a_patch_at_that_side() {
     let own = image::open(folder.join("texture.png")).unwrap().into_rgb8();
     let part = image::imageops::crop_imm(&ground, 1024, 0, SIDE, SIDE).to_image();
     assert!(part == own);
+
+    // With a level heightmap at 90, the new ground is suggested to be as high.
+    RgbImage::new(4, 4).save(folder.join("level.png")).unwrap();
+    let patch = &mut map.patches.as_mut().unwrap().patches[0];
+    patch.heights = Some("level.png".to_string());
+    (patch.low, patch.high) = (Some(90.0), Some(200.0));
+    let found = suggest(&map).unwrap();
+    assert!((found.east.height - 90.0).abs() < 0.01, "{found:?}");
+    assert_eq!(found.west, bare.west);
+    // The new heightmap is the author's own too.
+    let grown = run(&map, &change([2, 0, 0, 0], 40.0, 0.0));
+    let old = map.words((SIDE, SIDE)).unwrap();
+    assert_eq!(old_part(&grown, [2, 0, 0, 0]), old);
 }
 
 #[test]

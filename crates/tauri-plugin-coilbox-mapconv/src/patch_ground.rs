@@ -111,17 +111,19 @@ impl Patch {
             .collect()
     }
 
-    /// The heightmap, and the heights that its darkest and brightest stand for.
-    pub(crate) fn relief(&self, folder: &Path) -> Result<Option<(Words, (f64, f64))>, String> {
+    /// Its heightmap, if it has one.
+    pub(crate) fn relief(&self, folder: &Path) -> Result<Option<Words>, String> {
         let Some(path) = &self.heights else {
             return Ok(None);
         };
         let file = self.file(folder, path)?;
         let words = patch_heights::read(&file).map_err(|e| self.fail(e))?;
-        Ok(Some((
-            words,
-            (self.low.unwrap_or(0.0), self.high.unwrap_or(0.0)),
-        )))
+        Ok(Some(words))
+    }
+
+    /// The heights that the darkest and the brightest of its heightmap stand for.
+    pub(crate) fn ends(&self) -> (f64, f64) {
+        (self.low.unwrap_or(0.0), self.high.unwrap_or(0.0))
     }
 
     /// The alpha of its picture, or `None` for one that is solid.

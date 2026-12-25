@@ -168,9 +168,10 @@ impl Placed {
         for patch in &self.patches {
             cancel.check()?;
             patch.check()?;
-            let Some((relief, ends)) = patch.relief(folder)? else {
+            let Some(relief) = patch.relief(folder)? else {
                 continue;
             };
+            let ends = patch.ends();
             let lie = Lie::new(patch);
             let half = lie.half_box();
             let on = |middle: f64, half: f64, count: usize| {
