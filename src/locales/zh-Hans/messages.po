@@ -762,6 +762,11 @@ msgstr "{0, plural, other {# 个工厂队列命令没有位置，未绘制。}}"
 msgid "{0, plural, one {# feature at the map's edges is left out.} other {# features at the map's edges are left out.}}"
 msgstr ""
 
+#. placeholder {0}: seen.leftOut
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "{0, plural, one {# feature is only in this map, and is left out} other {# features are only in this map, and are left out}}"
+msgstr ""
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
@@ -3808,6 +3813,10 @@ msgstr "{headingServer} 上的 {headingUser}"
 #, fuzzy
 msgid "{height} elmos tall"
 msgstr "高 {height} elmo"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "{held} elmos"
+msgstr ""
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -11310,6 +11319,7 @@ msgid "Achievements"
 msgstr "成就"
 
 #: src/conquest/planets.ts
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Acid"
 msgstr "酸性"
@@ -14547,6 +14557,7 @@ msgid "Base colour"
 msgstr ""
 
 #: src/lego/buildingPlans.ts
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Base height"
 msgstr "底座高度"
@@ -18046,6 +18057,7 @@ msgstr ""
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -18153,6 +18165,10 @@ msgstr ""
 #, fuzzy
 msgid "Closeness targeting weight"
 msgstr "距离目标选择权重"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Cloud"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Cloud colour"
@@ -21322,6 +21338,19 @@ msgstr ""
 msgid "Custom parameters"
 msgstr "自定义参数"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Cut a tile"
+msgstr ""
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Cut from {mapName}"
+msgstr ""
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Cut from {mapName} by {author}"
+msgstr ""
+
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Cut off from the largest area"
 msgstr ""
@@ -21338,6 +21367,10 @@ msgstr "过场动画"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 msgid "Cutscene script"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Cutting a tile needs a ground picture, a heightmap and its height range."
 msgstr ""
 
 #: src/i18n/frameStrings.ts
@@ -23238,6 +23271,10 @@ msgstr "拖出一个框以全部选中，Shift 点击可添加一个，点击空
 msgid "Drag a handle in the view or set a number."
 msgstr "在视图中拖动手柄或输入数值。"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Drag a square on the map to make a tile of it. Press Escape to stop."
+msgstr ""
+
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Drag anywhere to draw a zone, inside another one if you like, or click once for one at the default size. Click a zone to select it, then drag its orange middle handle to move it. Middle-drag pans while this mode is on."
@@ -23810,6 +23847,14 @@ msgstr "边缘"
 
 #: src/content/engineSettingText.ts
 msgid "Edge scroll width"
+msgstr ""
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Edges differ by up to {apart} elmos"
+msgstr ""
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Edges level"
 msgstr ""
 
 #: src/campaign/index.ts
@@ -30099,6 +30144,10 @@ msgstr "游戏内颜色"
 msgid "In-game time"
 msgstr "游戏内时间"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Include features"
+msgstr ""
+
 #: src/challenge/ChallengeShare.tsx
 #, fuzzy
 msgid "Include my best result as text"
@@ -31901,6 +31950,10 @@ msgstr "沿固定方向发射"
 msgid "Launching…"
 msgstr "启动中…"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Lava"
+msgstr ""
+
 #: src/content/pages/components/MapExportButtons.tsx
 #, fuzzy
 msgid "Layer exported."
@@ -32306,6 +32359,10 @@ msgstr "等级 {n}"
 msgid "Level area"
 msgstr "平整区域"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Level the edges"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Level wall"
@@ -32458,6 +32515,10 @@ msgstr "浅色"
 #, fuzzy
 msgid "Light hit up to"
 msgstr "轻度受击上限"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Light painted into the picture"
+msgstr ""
 
 #: src/lego/variant.ts
 #, fuzzy
@@ -35539,6 +35600,7 @@ msgstr ""
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -35629,6 +35691,10 @@ msgstr "{poseName} 的名称"
 #, fuzzy
 msgid "Name of a model to use for the projectile. Without one, the weapon falls back to 2D sprites."
 msgstr "弹体使用的模型名称。如果没有，武器会退回使用 2D 精灵图。"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Name of the new set"
+msgstr ""
 
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 #, fuzzy
@@ -36282,6 +36348,7 @@ msgid "New server"
 msgstr "新建服务器"
 
 #: src/content/pages/components/ReplaySetsManager.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "New set"
 msgstr "新建回放集"
@@ -44647,6 +44714,10 @@ msgstr ""
 msgid "Reading the image"
 msgstr ""
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Reading the map"
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "Reading the map."
@@ -47565,6 +47636,10 @@ msgstr "保存编队"
 msgid "Save search"
 msgstr "保存搜索条件"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Save set as a zip"
+msgstr ""
+
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
 msgid "Save table"
@@ -47619,6 +47694,10 @@ msgstr "为 {mapName} 保存这些出生区域"
 #, fuzzy
 msgid "Save this battle"
 msgstr "保存此对局"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Save tile"
+msgstr ""
 
 #: src/lego/pages/components/SaveModelPopover.tsx
 #, fuzzy
@@ -48250,6 +48329,10 @@ msgstr "拖动预览动作"
 #, fuzzy
 msgid "Scrub the script preview"
 msgstr "拖动浏览脚本预览"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Sea"
+msgstr ""
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
@@ -56421,6 +56504,10 @@ msgstr ""
 msgid "The picture under unitpics/. With none, the engine looks for one named after the unit."
 msgstr "unitpics/ 下的图片。如果没有，引擎会查找以单位命名的图片。"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "The piece in 3D"
+msgstr ""
+
 #: src/lego/balance.ts
 #, fuzzy
 msgid "The pieces have no volume to weigh."
@@ -58999,6 +59086,10 @@ msgstr "此部件"
 msgid "This piece does not say which game it is from."
 msgstr "此部件没有说明它来自哪款游戏。"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "This piece has holes in its ground. The tile will be solid there."
+msgstr ""
+
 #: src/lego/unitGame.ts
 #, fuzzy
 msgid "This piece is from {pieceGame}. This unit is for {unitGameName}."
@@ -59926,6 +60017,7 @@ msgstr "层级"
 msgid "tile match tolerance; default {threshold}"
 msgstr "图块匹配容差，默认 {threshold}"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"
 msgstr ""
@@ -63223,6 +63315,7 @@ msgstr "观看中…"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Water"
@@ -64316,6 +64409,10 @@ msgstr "即时命中型拦截器的宽度。本来也应作为其他弹体类型
 msgid "Width must be above 0."
 msgstr "宽度必须大于 0。"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Width to level"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Will not chase"
@@ -64688,6 +64785,7 @@ msgstr "工坊"
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "World"
 msgstr "世界"

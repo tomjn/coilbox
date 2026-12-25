@@ -306,6 +306,31 @@ fn split(path: &str) -> (Option<&str>, &str) {
     }
 }
 
+/// What the maps of the world called `world` have as their planet, in lower case.
+pub(crate) fn planet_of(world: &str) -> String {
+    let world = world.trim();
+    let mut worlds = WORLDS.iter();
+    let known = worlds.find(|known| known.name.eq_ignore_ascii_case(world));
+    known.map_or_else(|| world.to_lowercase(), |known| known.planet.to_string())
+}
+
+/// Whether making tiles again could replace a set with this id.
+pub(crate) fn can_replace(id: &str) -> bool {
+    let id = id.to_ascii_lowercase();
+    id == "ta" || id.starts_with("ta-") || id.starts_with("pack-")
+}
+
+/// An id for what an author called `name`, or `other` where an id can have nothing of it.
+pub(crate) fn id_for(name: &str, other: &str) -> String {
+    let plain = slug(name);
+    let words: Vec<&str> = plain.split('-').filter(|word| !word.is_empty()).collect();
+    if words.is_empty() {
+        other.to_string()
+    } else {
+        tile_id(&words.join("-"))
+    }
+}
+
 /// `name` with only what an id can have.
 fn slug(name: &str) -> String {
     let plain = |c: char| {

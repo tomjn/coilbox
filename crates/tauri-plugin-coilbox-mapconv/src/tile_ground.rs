@@ -63,6 +63,9 @@ const AT_ONCE: usize = 256;
 /// Under this alpha `mapcompile` makes a pixel clear.
 const SOLID: u8 = 128;
 
+mod cut;
+pub(crate) use cut::{cut, Area, Painted, Piece, Source};
+
 /// Held while files are written here, because two runs would use the same partial ones.
 fn one_at_a_time() -> MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
@@ -422,6 +425,7 @@ impl Owners {
 }
 
 /// A square of the map that shows a tile.
+#[derive(Clone)]
 struct Shown {
     /// The number of the tile in the list.
     placed: usize,
@@ -468,6 +472,8 @@ pub(crate) fn height_of(word: u16, (low, high): (f64, f64)) -> f64 {
 /// The ground picture, for tiles to be drawn on.
 struct Ground {
     size: (u32, u32),
+    /// The column and row of the map's square that is in its north west corner.
+    corner: (usize, usize),
     /// 4 where the author's picture can have holes, and otherwise 3.
     channels: usize,
     pixels: Vec<u8>,
@@ -490,6 +496,7 @@ impl Ground {
         };
         Self {
             size,
+            corner: (0, 0),
             channels,
             pixels,
         }
@@ -497,6 +504,7 @@ impl Ground {
 
     /// Puts the picture of a square, three bytes a pixel, at this column and row.
     fn put(&mut self, (column, row): (usize, usize), square: &[u8]) {
+        let (column, row) = (column - self.corner.0, row - self.corner.1);
         let stride = self.size.0 as usize * self.channels;
         let left = column * SQUARE * self.channels;
         for (line, pixels) in square.as_chunks::<{ SQUARE * 3 }>().0.iter().enumerate() {
@@ -551,9 +559,27 @@ impl<'a> Floor<'a> {
     /// What is under the tile's own sea too shows that sea. Its land shows as it is, for
     /// the water to tint, or a green field put in the sea would look dry.
     fn paint(&self, shown: &Shown, found: &Found, picture: &mut [u8]) {
-        const CELL: usize = SQUARE / STEP;
         let own_sea = found.own_sea().map(|sea| sea as f32);
-        let first = (shown.on_map.1 * self.columns + shown.on_map.0) * STEP;
+        self.under_water(shown.on_map, picture, |height, slope, pixel| {
+            let shows = if own_sea.is_some_and(|sea| height <= sea) {
+                Shows::Sea
+            } else {
+                Shows::Land
+            };
+            *pixel = self.paint.put_on_slope(shows, -height, slope, *pixel);
+        });
+    }
+
+    /// Calls `change` for each pixel under water in the picture of the map's square at
+    /// `on_map`, with its height and what answers the light on its slope.
+    fn under_water(
+        &self,
+        on_map: (usize, usize),
+        picture: &mut [u8],
+        mut change: impl FnMut(f32, &dyn Fn() -> f32, &mut [u8; 3]),
+    ) {
+        const CELL: usize = SQUARE / STEP;
+        let first = (on_map.1 * self.columns + on_map.0) * STEP;
         for cell in 0..STEP * STEP {
             let (column, row) = (cell % STEP, cell / STEP);
             let west = first + row * self.columns + column;
@@ -573,15 +599,9 @@ impl<'a> Floor<'a> {
                 if height > 0.0 {
                     continue;
                 }
-                let shows = if own_sea.is_some_and(|sea| height <= sea) {
-                    Shows::Sea
-                } else {
-                    Shows::Land
-                };
                 let pixel = (row * CELL + y) * SQUARE + column * CELL + x;
                 let pixel = &mut picture.as_chunks_mut::<3>().0[pixel];
-                let slope = || between(&self.slopes);
-                *pixel = self.paint.put_on_slope(shows, -height, slope, *pixel);
+                change(height, &|| between(&self.slopes), pixel);
             }
         }
     }

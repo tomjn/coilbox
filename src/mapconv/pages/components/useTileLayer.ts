@@ -39,11 +39,14 @@ export interface LooseTile extends MapPoint {
   view: TileView;
 }
 
-/** A tile with a line round it. One with no view has a level line at its height. */
+/** A tile with a line round it. One with no view has a level line at its height, but for a
+ *  piece of the map, which has its `ground`. */
 export interface OutlinedTile extends MapPoint {
   size: TileSize;
   height: number;
   view?: TileView;
+  /** How far the ground is above `height`, at a place from the north west corner. */
+  ground?: (x: number, z: number) => number;
   fault?: boolean;
 }
 
@@ -70,9 +73,11 @@ function outline(
   for (let z = 0; z < sizeZ; z += 8) points.push([sizeX, z]);
   for (let x = sizeX; x > 0; x -= 8) points.push([x, sizeZ]);
   for (let z = sizeZ; z > 0; z -= 8) points.push([0, z]);
+  const above = (x: number, z: number) =>
+    tile.view ? heightOn(tile.view.relief, x, z) : (tile.ground?.(x, z) ?? 0);
   const place = ([x, z]: [number, number]) => [
     at.x + x * scale,
-    (tile.height + (tile.view ? heightOn(tile.view.relief, x, z) : 0)) * scale,
+    (tile.height + above(x, z)) * scale,
     at.z + z * scale,
   ];
   return points.flatMap((point, i) => [

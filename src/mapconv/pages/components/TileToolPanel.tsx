@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn, Input } from "@picoframe/frame";
-import { open } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import {
   AlertCircle,
   ArrowDownToLine,
@@ -12,6 +12,7 @@ import {
   MoreHorizontal,
   RotateCcw,
   RotateCw,
+  Scissors,
   Search,
   Trash2,
   TriangleAlert,
@@ -30,11 +31,13 @@ import { Switch } from "@/components/ui/switch";
 import { errorText } from "@/lib/helpers";
 import { visibleRowWindow } from "@/lib/rowVirtualize";
 import {
+  mcExportTileSet,
   mcInstallTileSet,
   mcRemoveTileSet,
   type TileInfo,
 } from "../../bindings";
 import { BLEND_WIDTHS, DEFAULT_BLEND } from "../../tileBlend";
+import { canCutInto } from "../../tileCut";
 import {
   bestSpot,
   type Fit,
@@ -54,6 +57,7 @@ import {
 import { tileKey } from "../../useProjectTiles";
 import { BarTip } from "./BarTip";
 import { CommitField, parseNumber } from "./CommitField";
+import { TileCutDrawer } from "./TileCutDrawer";
 import { TileMakerDrawer } from "./TileMakerDrawer";
 import { type ChosenTile, IN_PROJECT, useTileTool } from "./tileToolContext";
 import { useTileEdges } from "./useTileEdges";
@@ -101,6 +105,7 @@ export function TileToolPanel() {
       {!none && sets !== null && <Blend />}
       <Selection />
       {makerOpen && <TileMakerDrawer onClose={() => setMakerOpen(false)} />}
+      {tool.cut.piece && <TileCutDrawer piece={tool.cut.piece} />}
     </div>
   );
 }
@@ -173,6 +178,31 @@ function MakeLabel() {
   );
 }
 
+/** Turns on the choosing of a piece of the map, which opens the drawer that saves it. */
+function CutButton() {
+  const { t } = useLingui();
+  const { cut } = useTileTool();
+  return (
+    <BarTip
+      tip={
+        cut.can
+          ? t`Drag a square on the map to make a tile of it. Press Escape to stop.`
+          : t`Cutting a tile needs a ground picture, a heightmap and its height range.`
+      }
+    >
+      <Button
+        size="sm"
+        variant={cut.on ? "secondary" : "outline"}
+        aria-pressed={cut.on}
+        disabled={!cut.can}
+        onClick={() => cut.setOn(!cut.on)}
+      >
+        <Scissors /> <Trans>Cut a tile</Trans>
+      </Button>
+    </BarTip>
+  );
+}
+
 function EmptyTray({ onMake }: { onMake: () => void }) {
   const { t } = useLingui();
   const adding = useAddSet();
@@ -191,6 +221,7 @@ function EmptyTray({ onMake }: { onMake: () => void }) {
           <Trans>Add tile set</Trans>
         </Button>
       </BarTip>
+      <CutButton />
       {adding.error && <Problem>{adding.error}</Problem>}
     </div>
   );
@@ -241,23 +272,46 @@ function useAddSet(onAdded?: (id: string) => void) {
 function Tray({ onMake }: { onMake: () => void }) {
   const { t } = useLingui();
   const tool = useTileTool();
-  const { installed, inProject, chosen } = tool;
+  const { installed, inProject, chosen, cut } = tool;
   const sets = installed.sets ?? [];
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState(cut.last?.set ?? null);
   const [query, setQuery] = useState("");
   const [size, setSize] = useState(ANY);
-  const [removeError, setRemoveError] = useState<string | null>(null);
+  // Shows the set that a tile was just cut into.
+  const lastCut = useRef(cut.last);
+  useEffect(() => {
+    if (cut.last === lastCut.current) return;
+    lastCut.current = cut.last;
+    if (!cut.last) return;
+    setPicked(cut.last.set);
+    setQuery("");
+    setSize(ANY);
+  }, [cut.last]);
+  const [problem, setProblem] = useState<string | null>(null);
   const adding = useAddSet(setPicked);
   const theirs = sets.find(({ id }) => id === adding.asking?.id);
   const existing = theirs?.set?.name ?? adding.asking?.id ?? "";
+  async function saveZip(id: string) {
+    setProblem(null);
+    try {
+      const path = await save({
+        title: t`Save set as a zip`,
+        defaultPath: `${id}.zip`,
+        filters: [{ name: t`Tile sets`, extensions: ["zip"] }],
+      });
+      if (path) await mcExportTileSet({ id, path });
+    } catch (e) {
+      setProblem(errorText(e));
+    }
+  }
   async function remove(id: string) {
-    setRemoveError(null);
+    setProblem(null);
     try {
       await mcRemoveTileSet({ id });
       if (chosen && !chosen.own && chosen.set === id) tool.choose(null);
       await installed.refresh();
     } catch (e) {
-      setRemoveError(errorText(e));
+      setProblem(errorText(e));
     }
   }
 
@@ -336,15 +390,19 @@ function Tray({ onMake }: { onMake: () => void }) {
           adding={adding}
           onMake={onMake}
           onRemove={remove}
+          onSave={saveZip}
           set={
             set && {
               id: set.id,
               name: set.set?.name ?? set.id,
               tiles: tiles.length,
+              // One that cannot be read cannot be saved.
+              own: !!set.set && canCutInto(set.id),
             }
           }
         />
       </div>
+      <CutButton />
       {adding.asking && (
         <ReplaceSet
           name={existing}
@@ -354,7 +412,7 @@ function Tray({ onMake }: { onMake: () => void }) {
         />
       )}
       {adding.error && <Problem>{adding.error}</Problem>}
-      {removeError && <Problem>{removeError}</Problem>}
+      {problem && <Problem>{problem}</Problem>}
       {set?.error ? (
         <Problem>{set.error}</Problem>
       ) : (
@@ -502,12 +560,14 @@ function SetMenu({
   set,
   adding,
   onMake,
+  onSave,
   onRemove,
 }: {
-  /** The installed set that is shown, if one is. */
-  set?: { id: string; name: string; tiles: number };
+  /** The installed set that is shown, if one is, and whether it is the author's. */
+  set?: { id: string; name: string; tiles: number; own: boolean };
   adding: ReturnType<typeof useAddSet>;
   onMake: () => void;
+  onSave: (id: string) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
 }) {
   const { t } = useLingui();
@@ -580,6 +640,19 @@ function SetMenu({
             >
               <Trans>Add tile set</Trans>
             </Button>
+            {set?.own && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className={item}
+                onClick={() => {
+                  setMenuOpen(false);
+                  void onSave(set.id);
+                }}
+              >
+                <Trans>Save set as a zip</Trans>
+              </Button>
+            )}
             {set && (
               <Button
                 variant="ghost"

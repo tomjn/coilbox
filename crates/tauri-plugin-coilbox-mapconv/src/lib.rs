@@ -73,6 +73,7 @@ mod ta_water;
 #[cfg(test)]
 mod test_dir;
 mod tile_blend;
+mod tile_cut;
 mod tile_edges;
 mod tile_ground;
 mod tile_look;
@@ -2374,6 +2375,68 @@ async fn mc_tile_view<R: Runtime>(
     )
 }
 
+/// `mc_cut_tile` cuts a piece out of a map for the author to look at (#6447). It writes the
+/// piece's small picture and its heights to the thumbnail cache, as `mc_tile_view` does,
+/// and answers a `tile_cut::Seen`. The piece is kept in memory until `mc_forget_cut`.
+#[tauri::command]
+async fn mc_cut_tile<R: Runtime>(
+    app: AppHandle<R>,
+    cut: tile_cut::Cut,
+    shape: tile_cut::Shape,
+    step: u32,
+) -> CliResult {
+    answer(
+        blocking("tile", move || {
+            let cache = thumb_cache_dir(&app)
+                .ok_or_else(|| "There is no cache folder to write the tile to.".to_string())?;
+            Ok(json!(tile_cut::look(&cut, &shape, step, &cache)?))
+        })
+        .await,
+    )
+}
+
+/// `mc_save_cut_tile` puts the same piece in an installed set, or in a new one. It answers
+/// `{ set, tile }`, the set's id and the tile.
+#[tauri::command]
+async fn mc_save_cut_tile<R: Runtime>(
+    app: AppHandle<R>,
+    cut: tile_cut::Cut,
+    shape: tile_cut::Shape,
+    wanted: tile_cut::Wanted,
+) -> CliResult {
+    answer(
+        blocking("tile", move || {
+            let sets = tile_set::sets_dir(&app)?;
+            Ok(json!(tile_cut::save(&cut, &shape, wanted, &sets)?))
+        })
+        .await,
+    )
+}
+
+/// `mc_forget_cut` lets go of the piece that `mc_cut_tile` keeps.
+#[tauri::command]
+async fn mc_forget_cut() -> CliResult {
+    answer(
+        blocking("tile", || {
+            tile_cut::forget();
+            Ok(json!({}))
+        })
+        .await,
+    )
+}
+
+/// `mc_export_tile_set` writes a zip of an installed set to `path`, which
+/// `mc_install_tile_set` takes.
+#[tauri::command]
+async fn mc_export_tile_set<R: Runtime>(app: AppHandle<R>, id: String, path: PathBuf) -> CliResult {
+    answer(
+        blocking("tile set", move || {
+            tile_set::export(&installed_set(&app, &id)?, &path).map(|()| json!({}))
+        })
+        .await,
+    )
+}
+
 /// `mc_tile_edges` answers what a tile has round each of its squares, by which the joins
 /// of tiles are judged, or `{ damaged }` as `mc_tile_view` does. See
 /// [`tile_edges::Edges`]. The tile is the one that `mc_tile_view` would take.
@@ -3002,6 +3065,10 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_project_tiles,
             mc_copy_tile,
             mc_tile_view,
+            mc_cut_tile,
+            mc_save_cut_tile,
+            mc_forget_cut,
+            mc_export_tile_set,
             mc_tile_edges,
             mc_write_tile_heights,
             mc_ta_scenery,
