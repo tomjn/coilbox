@@ -196,9 +196,9 @@ pub(crate) fn paint_ground(
                 .copied()
                 .collect();
             floor.paint_bare(on_map, &mut square);
-            for (at, painted) in places.zip(square.chunks_exact(SQUARE * 3)) {
+            for (at, painted) in places.zip(square.as_chunks::<{ SQUARE * 3 }>().0) {
                 let own = pixels[at..at + line].chunks_exact_mut(channels);
-                for (own, painted) in own.zip(painted.chunks_exact(3)) {
+                for (own, painted) in own.zip(painted.as_chunks::<3>().0) {
                     if own.get(3).is_none_or(|&alpha| alpha >= SOLID) {
                         own[..3].copy_from_slice(painted);
                     }
