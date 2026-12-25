@@ -149,7 +149,13 @@ export function fillTiles(
       waysOf(tile, way, edges).map((way): FillTile => ({ tile, way })),
     );
   const out: FillTile[] = new Array(columns * rows);
-  for (let place = 0; place < out.length; place++) {
+  // Each row goes away from the axis. The other way, the last one would have to go with a
+  // tile on both sides of it, and there can be none that does.
+  const places = Array.from({ length: rows }, (_, row) => {
+    const all = Array.from({ length: columns }, (_, n) => row * columns + n);
+    return isKept(all[columns - 1]) ? all : all.reverse();
+  });
+  for (const place of places.flat()) {
     if (!isKept(place)) continue;
     const column = place % columns;
     const row = Math.floor(place / columns);

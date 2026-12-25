@@ -16,7 +16,15 @@ import { copyFolds, SYMMETRIES, type Symmetry } from "./symmetry";
 import { placeTile, type TileWorld } from "./tileEdits";
 import { TileHeights, type TileRelief } from "./tileHeights";
 import { turnedRelief } from "./tilePictures";
-import { CLOCKWISE, sides, type TileWay, UNTURNED, wayOf } from "./tileTurn";
+import {
+  CLOCKWISE,
+  placeOf,
+  sameWay,
+  sides,
+  type TileWay,
+  UNTURNED,
+  wayOf,
+} from "./tileTurn";
 
 const MAP = 1024;
 const KINDS = SYMMETRIES.filter((kind) => kind !== "none");
@@ -256,6 +264,31 @@ describe("a map of tiles that is made symmetric", () => {
           ).toBe(true);
     }
   });
+
+  it.each(SIDES)(
+    "is the same once more where Fill did not know the axis, %s, %s",
+    (kind, keep) => {
+      const filled = fillMap(
+        emptyMapDoc(),
+        { set: "demo", tiles: level(384) },
+        world(),
+      );
+      const lies = ({ tiles = [] }: MapDoc) =>
+        tiles
+          .map(({ id: _, ...tile }) =>
+            JSON.stringify([tile, wayOf(tile as never)]),
+          )
+          .sort();
+      const rule = ruleOf(kind, keep);
+      const once = mirrorDoc(filled, rule, world());
+      expect(new Set(lies(once)).size).toBe(once.tiles?.length);
+      const twice = mirrorDoc(once, rule, world());
+      expect(twice.tiles).toHaveLength(once.tiles?.length ?? 0);
+      expect(mirrorDoc(twice, rule, world()).tiles).toHaveLength(
+        once.tiles?.length ?? 0,
+      );
+    },
+  );
 });
 
 describe("the patches of a map that is made symmetric", () => {
@@ -336,6 +369,92 @@ describe("Fill the map with a symmetry", () => {
     expect(off.filter((at) => !nearTiles(over(doc, kind), kind, at))).toEqual(
       [],
     );
+  });
+
+  it.each(KINDS)("has no two alike side by side off the axis, %s", (kind) => {
+    const alone = info("alone", 256, 256, { group: "alone" });
+    const oblong = info("oblong", 256, 128, { group: "oblong" });
+    /** Which stored corner each end of a side shows. */
+    const ends = (tile: PlacedTile, corners: [number, number][]) => {
+      const way = wayOf(tile);
+      const last = { x: 1, z: 1 };
+      return corners.map(([x, z]) => {
+        const from = [0, 1].flatMap((x) => [0, 1].map((z) => ({ x, z })));
+        const stored = from.find((one) => {
+          const to = placeOf(one, last, way);
+          return to.x === x && to.z === z;
+        });
+        return `${stored?.x} ${stored?.z}`;
+      });
+    };
+    for (const [tile, ways] of [
+      [alone, [UNTURNED]],
+      [oblong, [UNTURNED, CLOCKWISE]],
+    ] as const)
+      for (const way of ways)
+        for (let side = 1; side <= 12; side++) {
+          const map = side * MAP;
+          const on = {
+            ...world(kind),
+            ...{ width: map, height: map },
+            find: () => ({ tile, markPictures: {} }),
+            sizeOf: (one: PlacedTile) => sides(tile, wayOf(one)),
+          };
+          const turns = copyFolds(kind, 2, 2).length > 0;
+          const quarter = isDiagonal(kind) || kind === "quarterTurn";
+          // Its copies have another shape, so they do not meet it side by side.
+          if (turns && quarter && tile === oblong) continue;
+          const { tiles = [] } = fillMap(
+            emptyMapDoc(),
+            { set: "demo", tiles: [tile], way },
+            on,
+          );
+          const at = new Map(tiles.map((one) => [`${one.x} ${one.z}`, one]));
+          const { sizeX, sizeZ } = sides(tile, way);
+          const imagesOf = ({ x, z }: PlacedTile) =>
+            copyFolds(kind, map, map).map((fold) => {
+              const to = fold({ x: x + sizeX / 2, z: z + sizeZ / 2 });
+              return `${to.x - sizeX / 2} ${to.z - sizeZ / 2}`;
+            });
+          const bad = tiles.filter((one) => {
+            const own = new Set(imagesOf(one));
+            const beside = (
+              key: string,
+              mine: [number, number][],
+              its: [number, number][],
+            ) => {
+              const next = at.get(key);
+              if (!next || own.has(key)) return false;
+              const [a, b] = [ends(one, mine), ends(next, its)];
+              return a.join() === b.join() || sameWay(wayOf(one), wayOf(next));
+            };
+            return (
+              beside(
+                `${one.x + sizeX} ${one.z}`,
+                [
+                  [1, 0],
+                  [1, 1],
+                ],
+                [
+                  [0, 0],
+                  [0, 1],
+                ],
+              ) ||
+              beside(
+                `${one.x} ${one.z + sizeZ}`,
+                [
+                  [0, 1],
+                  [1, 1],
+                ],
+                [
+                  [0, 0],
+                  [1, 0],
+                ],
+              )
+            );
+          });
+          expect(bad).toEqual([]);
+        }
   });
 
   it("lays the tile as the author has it on the first side alone", () => {

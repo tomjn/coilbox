@@ -29,7 +29,14 @@ import {
   symmetryCopies,
 } from "./placedCopies";
 import { copyFolds, mirrored, placesOf, type Symmetry } from "./symmetry";
-import { laid, newIds, overlap, type TileWorld, withTiles } from "./tileEdits";
+import {
+  laid,
+  newIds,
+  overlap,
+  sameKey,
+  type TileWorld,
+  withTiles,
+} from "./tileEdits";
 import { TILE_GRID, type TileArea } from "./tileGround";
 import { combined, wayOf } from "./tileTurn";
 
@@ -160,7 +167,8 @@ interface TileCopy {
 /**
  * The tiles of the kept side, each with its copies right after it, and what those are by the
  * id of their tile. The ground of a Fill has no holes, so what its tiles have on the kept
- * side is copied where they reach over the axis too, under everything else.
+ * side is copied where they reach over the axis too, under everything else. A copy that is
+ * there already is not made again, so doing this twice is the same as once.
  */
 export function mirroredTiles(
   tiles: readonly PlacedTile[],
@@ -202,7 +210,19 @@ export function mirroredTiles(
     if (fills) under.push(tile, ...beside);
     return fills ? [] : [tile, ...beside];
   });
-  return { tiles: [...under, ...next], copies };
+  const all = [...under, ...next];
+  const last = new Map(all.map((tile, at) => [sameKey(tile), at]));
+  // Nobody would see one that has the same tile over it.
+  const seen = all.filter(
+    (tile, at) => at >= under.length || last.get(sameKey(tile)) === at,
+  );
+  const left = new Set(seen.map(({ id }) => id));
+  for (const [of, made] of copies)
+    copies.set(
+      of,
+      made.filter(({ id }) => left.has(id)),
+    );
+  return { tiles: seen, copies };
 }
 
 /** The patches of the kept side, each with its copies right after it. */

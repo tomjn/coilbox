@@ -477,7 +477,7 @@ export function laid(tile: PlacedTile, { x, z, way }: TilePlace): PlacedTile {
 }
 
 /** What two tiles have in common when one is the other in the same place. */
-const sameKey = (tile: PlacedTile) => {
+export const sameKey = (tile: PlacedTile) => {
   const { turn, mirror } = wayOf(tile);
   const { set, tile: id, x, z, height } = tile;
   return JSON.stringify([set, id, x, z, turn, mirror, height]);
@@ -666,7 +666,8 @@ function withCopies(
 
 /** Adds a tile on top of the others, with its copies at the same height. That is the one
  *  stored in its set unless `height` is another. Where the same tile lies there already with
- *  nothing over it, that one is the answer and nothing is added. */
+ *  nothing over it, that one is the answer and nothing is added. One that Fill put there is
+ *  the author's from then on, and so are its copies. */
 export function placeTile(
   doc: MapDoc,
   {
@@ -698,7 +699,11 @@ export function placeTile(
   };
   const tiles = tilesOf(doc);
   const there = showing(placed, tiles, world);
-  if (there) return { doc, id: there.id };
+  if (there) {
+    const ids = new Set([there.id]);
+    const own = there.fill ? editTiles(doc, ids, world, (one) => one) : doc;
+    return { doc: own, id: there.id };
+  }
   const copies = newCopies(placed, tiles, id, world);
   return {
     doc: withTiles(doc, [...tiles, placed, ...copies], world),
