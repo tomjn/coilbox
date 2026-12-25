@@ -487,7 +487,7 @@ export default function CompilePage() {
     PANEL_WIDTH,
   );
   // The page's own width, because coilbox's sidebar takes a share of the window.
-  const pageWidth = useClientSize(gridRef).width;
+  const pageWidth = useClientSize(gridRef, true).width;
   const narrow = pageWidth > 0 && pageWidth < NARROW;
   const panelRef = useRef<HTMLElement>(null);
   const settings = useSettingsPanel(narrow, panelRef);

@@ -115,9 +115,12 @@ export function LayerSwitches({
 }) {
   const outer = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLDivElement>(null);
-  const room = useClientSize(outer).width;
+  const room = useClientSize(outer, true).width;
+  const isShown = (layer: LayerSwitch) =>
+    !layer.unavailable && on.has(layer.id);
+  // A chip that is on has no border, so it is narrower.
   const key = JSON.stringify([
-    layers.map((l) => [l.label, l.count, !!l.menu]),
+    layers.map((l) => [l.label, l.count, !!l.menu, isShown(l)]),
     end?.key,
   ]);
   const [measured, setMeasured] = useState<{
@@ -149,7 +152,7 @@ export function LayerSwitches({
               <Layer
                 key={layer.id}
                 layer={layer}
-                shown={!layer.unavailable && on.has(layer.id)}
+                shown={isShown(layer)}
                 compact={form === "compact"}
                 onToggle={onToggle}
               />

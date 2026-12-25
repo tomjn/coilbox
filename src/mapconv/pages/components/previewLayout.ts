@@ -10,10 +10,14 @@ export const PANEL_WIDTH = 440;
 /** The narrowest either column gets from a drag. */
 export const MIN_COLUMN = 360;
 /**
- * The least width the Compile page leaves for its tool rail and map.
- * NOT MEASURED YET (#6652): stands in as the width a column had before.
+ * The least width the Compile page leaves for its tool rail and map, which is what
+ * the row of layers needs as icons alone. Measured in the app (#6652): the rail 53,
+ * the padding 16, the button that hides the settings and its gap 40, and the row 456.
+ * That row has the list of Passable, the game picker, and two counts of four digits in
+ * the language that writes them widest, "4,4 тис." in Ukrainian. In English the sum is
+ * 526 and in German 535.
  */
-export const MIN_MAP = MIN_COLUMN;
+export const MIN_MAP = 565;
 /** The page width under which the settings do not fit beside the map. Never less
  *  than 768, where the action bar starts to drop its names. */
 export const NARROW = Math.max(768, MIN_MAP + MIN_COLUMN);

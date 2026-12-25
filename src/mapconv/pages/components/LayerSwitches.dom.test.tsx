@@ -23,7 +23,8 @@ import {
 let room = 0;
 let watchers: (() => void)[] = [];
 
-/** Every letter that is written out is 10 px wide, and an icon is 20. */
+/** Every letter that is written out is 10 px wide, and an icon is 20. A chip
+ *  that is on has no border, which is 2. */
 function widthOf(el: Element): number {
   if (el.closest(".sr-only")) return 0;
   const hidden = [...el.querySelectorAll(".sr-only")];
@@ -31,7 +32,8 @@ function widthOf(el: Element): number {
     (n, h) => n - (h.textContent ?? "").length,
     (el.textContent ?? "").length,
   );
-  return text * 10 + el.querySelectorAll("svg").length * 20;
+  const pressed = el.querySelectorAll("[aria-pressed=true]").length;
+  return text * 10 + el.querySelectorAll("svg").length * 20 - pressed * 2;
 }
 
 beforeEach(() => {
@@ -138,6 +140,22 @@ describe("the row of layers", () => {
     rerender(row());
     const menu = { label: "Kind", value: "a", options: ["a"], onChange() {} };
     rerender(row([{ ...LAYERS[0], menu }, LAYERS[1]]));
+    expect(form()).toBe(MIDDLE);
+  });
+
+  it("measures again when a layer is turned off", () => {
+    room = 240;
+    const metal = (on: string[]) => (
+      <LayerSwitches
+        layers={LAYERS}
+        on={new Set(on)}
+        onToggle={toggled}
+        end={game("Alpha")}
+      />
+    );
+    const { rerender } = render(metal(["metal"]));
+    expect(form()).toBe(FULL);
+    rerender(metal([]));
     expect(form()).toBe(MIDDLE);
   });
 

@@ -9,6 +9,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -281,7 +282,7 @@ describe("the Features chip", () => {
     });
   });
 
-  it("ends the row with the game to draw from, only while it is on", () => {
+  it("ends the row with the game to draw from, only while it is on", async () => {
     const chooseGame = vi.fn();
     m.features = features({ chooseGame });
     setup();
@@ -305,5 +306,7 @@ describe("the Features chip", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pick Beta" }));
     expect(chooseGame).toHaveBeenCalledWith("Beta");
     expect(screen.queryByRole("button", { name: "Pick Beta" })).toBeNull();
+    // Or a keyboard would start again from the top of the page.
+    await waitFor(() => expect(document.activeElement).toBe(game));
   });
 });

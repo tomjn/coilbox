@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { GameIcon } from "@/components/GameIcon";
 import {
   Tooltip,
@@ -30,6 +30,7 @@ export function FeatureGameButton({
 }) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   const { target } = usePreferredTarget();
   const { headers } = useUnitsyncGameHeaders(
     target?.enginePath,
@@ -39,7 +40,7 @@ export function FeatureGameButton({
   return (
     <>
       <Tooltip>
-        <TooltipTrigger asChild>
+        <TooltipTrigger ref={button} asChild>
           <Button
             size="sm"
             variant="outline"
@@ -66,6 +67,10 @@ export function FeatureGameButton({
         headers={headers}
         selectedName={value}
         onSelect={onChange}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          button.current?.focus();
+        }}
       />
     </>
   );

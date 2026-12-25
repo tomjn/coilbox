@@ -4,7 +4,7 @@
  */
 
 import { useLingui } from "@lingui/react/macro";
-import { Route, TrendingUp } from "lucide-react";
+import { Route, TriangleRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
@@ -106,7 +106,7 @@ export function useTerrainLayerSwitches({
     {
       id: "slope",
       label: t`Slope`,
-      icon: TrendingUp,
+      icon: TriangleRight,
       unavailable: heightsWhyNot,
       note: (
         <div className="flex w-48 flex-col gap-1">
