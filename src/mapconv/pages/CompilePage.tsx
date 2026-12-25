@@ -115,12 +115,14 @@ import {
   changeLook,
   type FilledForm,
   type GivenLook,
+  importLava,
   isGiven,
   type LookFills,
   putLook,
   redoLook,
   swapRows,
   typesFor,
+  typesOfLook,
   undoLook,
   writtenLook,
 } from "../changeLook";
@@ -2157,20 +2159,28 @@ export default function CompilePage() {
   /**
    * `next` with the terrain type for the lava or cloud that its look and its tiles have,
    * and what puts that type in the form and takes the last look's out, with whether that
-   * `adds` or takes anything.
+   * `adds` or takes anything. `next` has another look where `painted` says whether an import
+   * painted the sea floor.
    */
-  function withDeadlyType(next: MapDoc) {
+  function withDeadlyType(next: MapDoc, painted?: boolean) {
     const { tileLook } = next;
-    const { terrainRows: from } = mapinfo;
-    const { rows: to, ...type } =
-      tileLook?.uncrossable !== undefined
-        ? { rows: from }
-        : typesFor(
-            deadlyType(next, seaOf),
-            mapDoc.doc.tileLook,
-            from,
-            folderInfo?.terrainTypes,
-          );
+    const { terrainRows } = mapinfo;
+    const last = mapDoc.doc.tileLook;
+    const inFile = folderInfo?.terrainTypes;
+    const typed = () => {
+      const name = deadlyType(next, seaOf);
+      if (painted !== undefined)
+        return typesOfLook(name, tileLook, last, terrainRows, inFile, painted);
+      const { rows, ...type } = typesFor(name, last, terrainRows, inFile);
+      return { from: terrainRows, rows, type };
+    };
+    const {
+      from,
+      rows: to,
+      type,
+    } = tileLook?.uncrossable !== undefined
+      ? { from: terrainRows, rows: terrainRows, type: {} }
+      : typed();
     const adds = to !== from;
     const swap = (a: typeof from, b: typeof from) =>
       adds &&
@@ -3109,18 +3119,18 @@ export default function CompilePage() {
       (!givenLook.ground && !tileLook.ownGround));
   // Whether the next look with a sea has the floor painted hangs on it too.
   const noSeaYet = tileLook?.seaFloor === undefined && !hasSea(tileLook);
-  const wantsImport = unknownLook || noSeaYet;
+  // So does whether the lava under it is an import's, which that opens for ships.
+  const unknownLava =
+    !tileLook?.importType &&
+    !!importLava(tileLook, mapinfo.terrainRows, folderInfo?.terrainTypes);
+  const wantsImport = unknownLook || noSeaYet || unknownLava;
   const importFloor = useImportFloor(docFolder, outDir, wantsImport);
+  const importUnread = wantsImport && importFloor === undefined;
+  // A decompiled import is known by its water.
+  const importPainted = importFloor === true || (!tileLook && !!seaPaint(look));
   /** `next` with the sea floor painted or not, as the look before it leaves that. */
   const withFloor = (next: TileLook, matched: boolean) =>
-    withSeaFloor(
-      next,
-      tileLook,
-      matched,
-      // A decompiled import is known by its water. World waits until the import's own floor
-      // is read. Match does not, and must not keep a guess.
-      importFloor === true || (!tileLook && !!seaPaint(look)),
-    );
+    withSeaFloor(next, tileLook, matched, importPainted);
   /** Gives the map what the tiles of a set were made for: its light, sky and water, and
    *  the note of it in the document. One step for undo. */
   const matchTiles = (set: string, settings: LookSettings) =>
@@ -3168,6 +3178,7 @@ export default function CompilePage() {
     const { tileLook: _last, ...others } = mapDoc.doc;
     const { doc, adds, addType, removeType } = withDeadlyType(
       tileLook ? { ...others, tileLook } : others,
+      importPainted,
     );
     const docStep = mapDoc.change(doc);
     if (!change.changes && !adds && !docStep) return;
@@ -3237,7 +3248,11 @@ export default function CompilePage() {
           ? t`Tiles need the map's heights: ${authorHeights.error}`
           : null,
     match: matchTiles,
-    unread,
+    unread:
+      unread ??
+      (docFolder && importUnread
+        ? t`Coilbox is still reading the project.`
+        : null),
     cutMap:
       advanced.heightmap.trim() &&
       Number.isFinite(authorMin) &&
@@ -4093,7 +4108,7 @@ export default function CompilePage() {
                           !docFolder ||
                           !mapDoc.ready ||
                           unread !== null ||
-                          (wantsImport && importFloor === undefined)
+                          importUnread
                         }
                         problem={
                           !docFolder

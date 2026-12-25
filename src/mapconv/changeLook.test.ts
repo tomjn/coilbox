@@ -10,6 +10,7 @@ import {
   redoLook,
   swapRows,
   typesFor,
+  typesOfLook,
   undoLook,
   writtenLook,
 } from "./changeLook";
@@ -108,11 +109,17 @@ class Page {
       this.writes === writes ? one : writtenLook(one);
     const settings = lookSettings(next?.settings);
     const was = draft.terrainRows;
-    const { rows, ...type } = typesFor(
+    const {
+      rows,
+      from: wasRows,
+      type,
+    } = typesOfLook(
       settings && deadlySea(settings),
+      next,
       this.look,
       was,
       file.form?.terrainTypes,
+      this.painted,
     );
     const swap = (a: typeof rows, b: typeof rows) => {
       const { terrainRows } = this.draft;
@@ -126,7 +133,7 @@ class Page {
     const show = (placed: { form: FilledForm; before: BeforeStep }) => {
       before = placed.before;
       Object.assign(this, placed.form);
-      if (rows !== was) swap(was, rows);
+      if (rows !== was) swap(wasRows, rows);
       this.given = since(given);
       this.look = next && { ...next, ...type };
       if (detail) this.detail = detail.to;
@@ -137,7 +144,7 @@ class Page {
       const undone = undoLook(this, put, before, this.writes !== writes);
       put = undone.put;
       Object.assign(this, undone.form);
-      if (rows !== was) swap(rows, was);
+      if (rows !== was) swap(rows, wasRows);
       if (detail) this.detail = from;
       this.look = last.look;
       this.given = since(last.given);
@@ -497,6 +504,135 @@ describe("a look that nothing was kept of", () => {
   });
 });
 
+describe("the lava that an import painted", () => {
+  const VOID = aircraftOnly("1", "Void");
+  const imported = (rows = [VOID, ...(IMPORT.terrainRows ?? [])]) =>
+    new Page({ ...IMPORT, terrainRows: rows }, EMPTY, true);
+
+  it("is open for ships under another sea, and shut again without one", () => {
+    for (const writes of [false, true])
+      for (const reopens of [false, true]) {
+        const page = imported();
+        const then = () => {
+          if (writes) page.write();
+          if (reopens) {
+            page.reopen();
+            page.look =
+              JSON.parse(JSON.stringify(page.look ?? null)) ?? undefined;
+          }
+        };
+        expect(page.says.closed).toEqual([1, 2]);
+        const undo = page.world("ice");
+        expect(page.says.closed).toEqual([1]);
+        expect(page.look?.importType).toBe("Lava");
+        if (writes) page.write();
+        undo();
+        expect(page.says.closed).toEqual([1, 2]);
+        undo.redo();
+        for (const planet of ["lunar", "lava", "slate"]) {
+          then();
+          page.world(planet);
+          expect(page.says.closed, planet).toEqual([1, 2]);
+          then();
+          page.world("acid");
+          expect(page.says.closed, planet).toEqual([1]);
+        }
+        then();
+        page.none();
+        expect(page.says.closed).toEqual([1, 2]);
+        expect(page.draft.terrainRows).toContainEqual(
+          aircraftOnly("2", "Lava"),
+        );
+      }
+  });
+
+  it("is the same for a match to tiles, and where only the file has the type", () => {
+    const page = new Page(defaultMapinfoDraft, write(EMPTY, IMPORT), true);
+    const undo = page.match("ice");
+    expect(page.says.closed).toEqual([]);
+    page.write();
+    undo();
+    expect(page.says.closed).toEqual([2]);
+  });
+
+  it("is still known when the water that told of it is gone", () => {
+    // A decompiled import has nothing else to be known by.
+    for (const first of ["ice", "lava", "lunar"]) {
+      const page = imported();
+      page.world(first);
+      page.painted = false;
+      page.world("ice");
+      expect(page.says.closed, first).toEqual([1]);
+      page.none();
+      expect(page.says.closed, first).toEqual([1, 2]);
+    }
+  });
+
+  it("opens at the next pick where an older coilbox gave the look", () => {
+    const page = imported();
+    page.look = world("ice");
+    expect(page.says.closed).toEqual([1, 2]);
+    page.world("acid");
+    expect(page.says.closed).toEqual([1]);
+  });
+
+  it("is left alone where the author has changed it, before or after", () => {
+    const lava = aircraftOnly("2", "Lava");
+    const mine = { ...lava, name: "Swamp" };
+    const before = imported([mine]);
+    before.world("ice");
+    before.none();
+    expect(before.draft.terrainRows).toEqual([mine]);
+
+    // Shut again by hand, it is as the import had it.
+    for (const row of [mine, lava]) {
+      const page = imported([lava]);
+      page.world("ice");
+      page.draft = { ...page.draft, terrainRows: [row] };
+      page.world("acid");
+      expect(page.draft.terrainRows).toEqual([row]);
+      page.none();
+      expect(page.draft.terrainRows).toEqual([row]);
+    }
+  });
+
+  it("is not that of a map that is no import", () => {
+    const rows = [aircraftOnly("2", "Lava")];
+    const page = new Page({ ...defaultMapinfoDraft, terrainRows: rows }, EMPTY);
+    page.world("ice");
+    expect(page.draft.terrainRows).toEqual(rows);
+    expect(page.look?.importType).toBeUndefined();
+  });
+
+  it("does not lend its number to a lava tile, which would shut the old sea", () => {
+    const page = imported([aircraftOnly("2", "Lava")]);
+    page.world("ice");
+    const { look, draft } = page;
+    const { rows, uncrossable } = typesFor(
+      "Lava",
+      look,
+      draft.terrainRows,
+      null,
+    );
+    expect(uncrossable).toBe(1);
+    expect(canCross(2, rows, null)).toBe(true);
+    // Also where the match brings it.
+    const { type } = typesOfLook(
+      "Lava",
+      match("ice"),
+      undefined,
+      [aircraftOnly("2", "Lava")],
+      null,
+      true,
+    );
+    expect(type).toEqual({
+      uncrossable: 1,
+      madeType: true,
+      importType: "Lava",
+    });
+  });
+});
+
 describe("None", () => {
   it("leaves no colour past the edge that two worlds were written with", () => {
     const page = new Page(defaultMapinfoDraft, EMPTY);
@@ -608,6 +744,9 @@ describe("None", () => {
         expect(floor?.colour, why).toEqual(
           look?.seaFloor && sea ? sea.colour : undefined,
         );
+        // An import's lava is open under a sea that ships can sail, and only there.
+        if (page.painted)
+          expect(page.says.closed, why).toEqual(sea && !sea.lava ? [] : [2]);
       }
       // Undo has to deal with what a write has put in the file.
       if (upTo(2)) {
