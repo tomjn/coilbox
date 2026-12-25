@@ -451,10 +451,10 @@ const DEADLY = ["Lava", "Cloud"] as const;
 
 /** A type that lava had and nothing has now. The writer takes no type out of the file, so
  *  this is written over it. The author's own type picture can use its number. */
-const opened = (index: string): TerrainRow => ({
+const opened = (index: string, name = "Open ground"): TerrainRow => ({
   ...emptyTerrainRow,
   index,
-  name: "Open ground",
+  name,
   tank: "1",
   kbot: "1",
   hover: "1",
@@ -494,7 +494,7 @@ const hasOpenSea = (look: TileLook | undefined) => {
 
 /** What the type that an import gives lava is called, where the map still has it as the
  *  import made it. The look `last` can have made the very same. */
-export const importLava = (
+const importLava = (
   last: TileLook | undefined,
   rows: TerrainRow[] | null,
   file: FileTypes,
@@ -502,6 +502,30 @@ export const importLava = (
   last?.madeType && last.uncrossable === LAVA_TYPE
     ? undefined
     : madeBy(rowAt(LAVA_TYPE, rows, file));
+
+/** The type of an import's lava while ships can sail on it. Its name is one that nobody else
+ *  gives, so it is still known after an older coilbox has dropped `importType`. */
+const openLava = (name: Deadly) =>
+  opened(String(LAVA_TYPE), name === "Lava" ? "Old lava" : "Old cloud");
+
+/** Whether the map can have an import's own type for lava, shut or open. */
+export const mayHaveLava = (
+  last: TileLook | undefined,
+  rows: TerrainRow[] | null,
+  file: FileTypes,
+): boolean =>
+  !!importLava(last, rows, file) || !!openedLava(rowAt(LAVA_TYPE, rows, file));
+
+/** `rows` with the type `index` in them where only the file has it. Undo has to say it,
+ *  because another can be in the file by then. */
+function withRow(
+  index: number,
+  rows: TerrainRow[] | null,
+  file: FileTypes,
+): TerrainRow[] | null {
+  const { row, own } = typeAt(index, rows, file);
+  return row || !own ? rows : [...(rows ?? []), rowOf(own)];
+}
 
 interface LookTypes {
   uncrossable?: number;
@@ -515,6 +539,9 @@ interface LookTypes {
  *
  * On an import that `painted` its own lava, a sea that ships can sail opens the type of that
  * lava, and any other look shuts it again. One that the author has changed stays.
+ *
+ * `inProject` is whether the project itself says that it is an import. A decompiled one is
+ * only known by its water, and that can be a sea it was given before it was compiled.
  */
 export function typesOfLook(
   name: Deadly | null,
@@ -523,66 +550,80 @@ export function typesOfLook(
   rows: TerrainRow[] | null,
   file: FileTypes,
   painted: boolean,
+  inProject = painted,
 ): { from: TerrainRow[] | null; rows: TerrainRow[] | null; type: LookTypes } {
   const lava = importLava(last, rows, file);
-  const importType = last?.importType ?? (painted ? lava : undefined);
-  const row = rowAt(LAVA_TYPE, rows, file);
+  const open = openedLava(rowAt(LAVA_TYPE, rows, file));
+  const importType =
+    last?.importType ??
+    (painted ? lava : undefined) ??
+    (inProject ? open : undefined);
   const opens = hasOpenSea(next);
-  // What the last look left is the author's where it is not as that one had it.
+  // One that is shut under a look that opened it was shut by the author.
   const wasOpen = !!last?.importType && hasOpenSea(last);
   let from = rows;
   let to = rows;
-  if (importType && row && opens !== wasOpen && (opens ? lava : isOpen(row))) {
+  if (importType && (opens ? lava && !wasOpen : open)) {
     const index = String(LAVA_TYPE);
-    const others = (rows ?? []).filter((one) => one.index.trim() !== index);
-    // Undo has to say it where only the file does, which can be written by then.
-    if (!rows?.includes(row)) from = [...others, row];
-    to = [...others, opens ? opened(index) : aircraftOnly(index, importType)];
+    from = withRow(LAVA_TYPE, rows, file);
+    to = [
+      ...(rows ?? []).filter((one) => one.index.trim() !== index),
+      opens ? openLava(importType) : aircraftOnly(index, open ?? importType),
+    ];
   }
-  const { rows: made, ...type } = typesFor(name, last, to, file, !!importType);
+  const { from: _, rows: made, ...type } = typesFor(name, last, to, file);
+  // The last look's own type goes or changes too.
+  const own = made === to ? undefined : madeType(last, rows, file);
   return {
-    from: made === rows ? rows : from,
+    from: own === undefined ? from : withRow(own, from, file),
     rows: made,
     type: { ...type, ...(importType && { importType }) },
   };
 }
 
+/** The type that the look `last` put in, while the author has not changed it. */
+const madeType = (
+  last: TileLook | undefined,
+  rows: TerrainRow[] | null,
+  file: FileTypes,
+): number | undefined =>
+  last?.uncrossable !== undefined &&
+  last.madeType &&
+  madeBy(rowAt(last.uncrossable, rows, file))
+    ? last.uncrossable
+    : undefined;
+
 /** The form's rows once a map with the look `last` needs a type called `name` for its lava
- *  or cloud, or none, and the number of that type. With `imported` the type that an import
- *  gives lava is never free, because its picture has all of the old sea. */
+ *  or cloud, or none, and the number of that type. `from` is what undo goes back to. */
 export function typesFor(
   name: Deadly | null,
   last: TileLook | undefined,
   rows: TerrainRow[] | null,
   file: FileTypes,
-  imported = !!last?.importType,
-): { rows: TerrainRow[] | null; uncrossable?: number; madeType?: true } {
-  const at = (index: number) => rowAt(index, rows, file);
-  // The type that the last look put in, while the author has not changed it.
-  const made =
-    last?.uncrossable !== undefined &&
-    last.madeType &&
-    madeBy(at(last.uncrossable))
-      ? last.uncrossable
-      : undefined;
+): {
+  from: TerrainRow[] | null;
+  rows: TerrainRow[] | null;
+  uncrossable?: number;
+  madeType?: true;
+} {
+  const made = madeType(last, rows, file);
+  const from = made === undefined ? rows : withRow(made, rows, file);
   const others = (index: number) =>
     (rows ?? []).filter((row) => row.index.trim() !== String(index));
 
   if (!name) {
-    if (made === undefined) return { rows };
+    if (made === undefined) return { from: rows, rows };
     const { own } = typeAt(made, null, file);
     if (own && madeBy(rowOf(own)))
-      return { rows: [...others(made), opened(String(made))] };
-    return { rows: others(made) };
+      return { from, rows: [...others(made), opened(String(made))] };
+    return { from, rows: others(made) };
   }
   // An opened type is free, whether it is in the form or the file.
-  const isFree = (row: TerrainRow) =>
-    isOpen(row) && !(imported && Number(row.index) === LAVA_TYPE);
   const free = {
-    rows: rows?.filter((row) => !isFree(row)) ?? null,
+    rows: rows?.filter((row) => !isOpen(row)) ?? null,
     file: file?.filter((type) => {
       const { row } = typeAt(type.index, rows, null);
-      return !isFree(row ?? rowOf(type));
+      return !isOpen(row ?? rowOf(type));
     }),
   };
   const uncrossable =
@@ -590,15 +631,22 @@ export function typesFor(
   const isThere =
     hasType(uncrossable, free.rows, free.file) &&
     !canCross(uncrossable, free.rows, free.file);
-  if (isThere && made === undefined) return { rows, uncrossable };
-  if (isThere && madeBy(at(uncrossable)) === name)
-    return { rows, uncrossable, madeType: true };
+  if (isThere && made === undefined) return { from: rows, rows, uncrossable };
+  if (isThere && madeBy(rowAt(uncrossable, rows, file)) === name)
+    return { from: rows, rows, uncrossable, madeType: true };
   const row = aircraftOnly(String(uncrossable), name);
-  return { rows: [...others(uncrossable), row], uncrossable, madeType: true };
+  return {
+    from,
+    rows: [...others(uncrossable), row],
+    uncrossable,
+    madeType: true,
+  };
 }
 
 const isOpen = (row: TerrainRow | undefined) =>
   !!row && sameJson(row, opened(row.index));
+const openedLava = (row: TerrainRow | undefined) =>
+  row && DEADLY.find((one) => sameJson(row, openLava(one)));
 const madeBy = (row: TerrainRow | undefined) =>
   row && DEADLY.find((one) => sameJson(row, aircraftOnly(row.index, one)));
 

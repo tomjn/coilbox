@@ -1980,14 +1980,14 @@ describe("picking a world in Sky and light", () => {
     fireEvent.click(button(/^Terrain types/));
     await screen.findByDisplayValue("Lava");
     await pickWorld("Gelidus, ice");
-    await screen.findByDisplayValue("Open ground");
+    await screen.findByDisplayValue("Old lava");
     expect(types()).toEqual(["Remove terrain type 2"]);
     await waitFor(() => expect(saved()?.tileLook?.importType).toBe("Lava"));
     expect(saved()?.tileLook?.uncrossable).toBeUndefined();
     fireEvent.click(button("Undo"));
     await screen.findByDisplayValue("Lava");
     fireEvent.click(button("Redo"));
-    await screen.findByDisplayValue("Open ground");
+    await screen.findByDisplayValue("Old lava");
     await pickWorld("None");
     await screen.findByDisplayValue("Lava");
     await waitFor(() => expect(saved()?.tileLook).toBeUndefined());

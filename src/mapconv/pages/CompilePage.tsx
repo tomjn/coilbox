@@ -115,9 +115,9 @@ import {
   changeLook,
   type FilledForm,
   type GivenLook,
-  importLava,
   isGiven,
   type LookFills,
+  mayHaveLava,
   putLook,
   redoLook,
   swapRows,
@@ -2193,9 +2193,17 @@ export default function CompilePage() {
     const typed = () => {
       const name = deadlyType(next, seaOf);
       if (painted !== undefined)
-        return typesOfLook(name, tileLook, last, terrainRows, inFile, painted);
-      const { rows, ...type } = typesFor(name, last, terrainRows, inFile);
-      return { from: terrainRows, rows, type };
+        return typesOfLook(
+          name,
+          tileLook,
+          last,
+          terrainRows,
+          inFile,
+          painted,
+          importFloor === true,
+        );
+      const { from, rows, ...type } = typesFor(name, last, terrainRows, inFile);
+      return { from, rows, type };
     };
     const {
       from,
@@ -3161,7 +3169,7 @@ export default function CompilePage() {
   // So does whether the lava under it is an import's, which that opens for ships.
   const unknownLava =
     !tileLook?.importType &&
-    !!importLava(tileLook, mapinfo.terrainRows, folderInfo?.terrainTypes);
+    mayHaveLava(tileLook, mapinfo.terrainRows, folderInfo?.terrainTypes);
   const wantsImport = unknownLook || noSeaYet || unknownLava;
   const importFloor = useImportFloor(docFolder, outDir, wantsImport);
   const importUnread = wantsImport && importFloor === undefined;
