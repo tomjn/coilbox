@@ -14,7 +14,7 @@
 //! for the north is bent to do the same. More and steeper strips hide more of the edge,
 //! but from the side they look like the teeth of a comb.
 
-use super::cut::{CLOSE, COARSE};
+use super::cut::{Cut, CLOSE, COARSE};
 use super::{Corner, Mask, Mesh, Picture};
 
 /// How far the cards for the east and the west are turned, in degrees. A camera up to
@@ -77,6 +77,18 @@ pub(super) fn cards(
     middle: f32,
     stand: &dyn Fn(f32) -> [f32; 2],
 ) {
+    cards_cut(picture, mesh, mine, middle, stand, [CLOSE, COARSE]);
+}
+
+/// The same, with the first card cut as `close` says and the others as `coarse` does.
+pub(super) fn cards_cut(
+    picture: &Picture,
+    mesh: &mut Mesh,
+    mine: &Mask,
+    middle: f32,
+    stand: &dyn Fn(f32) -> [f32; 2],
+    [close, coarse]: [Cut; 2],
+) {
     let crossing = middle - picture.anchor[0];
     let part = |of: &dyn Fn(usize) -> bool| Mask {
         drawn: (0..mine.drawn.len())
@@ -92,7 +104,7 @@ pub(super) fn cards(
         picture.cut(
             mesh,
             &part(&|x| (x < centre) == west),
-            CLOSE,
+            close,
             false,
             &|on| {
                 let nearer = NEARER * (on[0] - centre as f32).abs();
@@ -101,7 +113,7 @@ pub(super) fn cards(
         );
     }
     for east in [1.0, -1.0] {
-        picture.cut(mesh, mine, COARSE, false, &|on| {
+        picture.cut(mesh, mine, coarse, false, &|on| {
             let ([up, south], [x, z]) = (stand(on[1]), turned(east, east * (middle - on[0])));
             Corner {
                 at: [
@@ -117,7 +129,7 @@ pub(super) fn cards(
         picture.cut(
             mesh,
             &part(&|x| (x < centre) == west),
-            COARSE,
+            coarse,
             true,
             &|on| {
                 let [up, south] = stand(on[1]);

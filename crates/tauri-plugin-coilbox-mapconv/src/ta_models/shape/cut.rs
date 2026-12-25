@@ -13,18 +13,36 @@ pub(super) struct Cut {
     clear: f32,
     /// The most of its drawn pixels that they leave out, if it is [`RAGGED`].
     lost: f32,
+    /// The most clear pixels that joining two parts may add.
+    joined: f32,
 }
 
 /// For the side that TA shows, which keeps each pixel.
 pub(super) const CLOSE: Cut = Cut {
     clear: 0.06,
     lost: 0.0,
+    joined: 16.0,
 };
+
+/// [`CLOSE`] and [`COARSE`] for a dense head of leaves, whose edge has many small teeth.
+pub(super) const LEAVES: [Cut; 2] = [
+    Cut {
+        clear: 0.1,
+        joined: 40.0,
+        ..CLOSE
+    },
+    Cut {
+        clear: 0.2,
+        joined: 40.0,
+        ..COARSE
+    },
+];
 
 /// For a side that is seldom looked at. It takes fewer faces.
 pub(super) const COARSE: Cut = Cut {
     clear: 0.12,
     lost: 0.2,
+    joined: 16.0,
 };
 
 /// A picture is ragged if it takes more faces than this, and more for each drawn pixel.
@@ -35,7 +53,7 @@ pub(super) const COARSE: Cut = Cut {
 const RAGGED: (usize, f32) = (40, 0.12);
 
 /// How many clear pixels joining two parts may add, the cheapest first.
-const COSTS: [f32; 9] = [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 16.0];
+const COSTS: [f32; 11] = [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 16.0, 25.0, 40.0];
 
 /// Some columns side by side with one run of drawn pixels in each, and the four
 /// sided face over them: where its top and its foot are at its left and right ends.
@@ -126,7 +144,7 @@ fn line(tops: &[f32]) -> [f32; 2] {
 }
 
 /// The drawn columns of `mask` as few parts.
-fn parts(mask: &Mask, clear: f32) -> Vec<Part> {
+fn parts(mask: &Mask, cut: Cut) -> Vec<Part> {
     let mut parts: Vec<Option<Part>> = Vec::new();
     // The numbers of the parts that start at each column.
     let mut starts: Vec<Vec<usize>> = vec![Vec::new(); mask.width + 1];
@@ -137,8 +155,8 @@ fn parts(mask: &Mask, clear: f32) -> Vec<Part> {
             parts.push(Some(Part::of(x, vec![top], vec![foot], foot - top)));
         }
     }
-    let mut left = clear * mask.drawn.iter().filter(|&&on| on).count() as f32;
-    for cost in COSTS {
+    let mut left = cut.clear * mask.drawn.iter().filter(|&&on| on).count() as f32;
+    for cost in COSTS.into_iter().filter(|&cost| cost <= cut.joined) {
         for x in 0..mask.width {
             for n in 0..starts[x].len() {
                 let at = starts[x][n];
@@ -187,16 +205,16 @@ fn without_specks(mut parts: Vec<Part>, mut lost: f32) -> Vec<Part> {
 /// top left corner round by its foot.
 fn faces(mask: &Mask, cut: Cut) -> Vec<[[f32; 2]; 4]> {
     let drawn = mask.drawn.iter().filter(|&&on| on).count() as f32;
-    let whole = faces_of(mask, cut.clear, 0.0);
+    let whole = faces_of(mask, Cut { lost: 0.0, ..cut });
     let ragged = whole.len() > RAGGED.0 && whole.len() as f32 > RAGGED.1 * drawn;
     if ragged && cut.lost > 0.0 {
-        faces_of(mask, cut.clear, cut.lost * drawn)
+        faces_of(mask, cut)
     } else {
         whole
     }
 }
 
-fn faces_of(mask: &Mask, clear: f32, lost: f32) -> Vec<[[f32; 2]; 4]> {
+fn faces_of(mask: &Mask, cut: Cut) -> Vec<[[f32; 2]; 4]> {
     // Thin things that stand up take fewer the other way round.
     let turned = Mask {
         width: mask.height,
@@ -205,7 +223,8 @@ fn faces_of(mask: &Mask, clear: f32, lost: f32) -> Vec<[[f32; 2]; 4]> {
             .map(|at| mask.drawn[at % mask.height * mask.width + at / mask.height])
             .collect(),
     };
-    let of = |mask| without_specks(parts(mask, clear), lost);
+    let lost = cut.lost * mask.drawn.iter().filter(|&&on| on).count() as f32;
+    let of = |mask| without_specks(parts(mask, cut), lost);
     let (upright, level) = (of(mask), of(&turned));
     let ends = |part: &Part| [part.from as f32, part.to() as f32];
     if upright.len() <= level.len() {
@@ -290,7 +309,8 @@ impl Picture<'_> {
             let across = bend(0, 3).max(bend(1, 2));
             let down = bend(0, 1).max(bend(3, 2)).max(bend(0, 2)).max(bend(1, 3));
             let (wide, high) = (x1 - x0, y1 - y0);
-            if !others && across.max(down) <= BENT {
+            let is_pixel = (wide, high) == (1, 1);
+            if is_pixel || (!others && across.max(down) <= BENT) {
                 found.push(face);
                 continue;
             }
@@ -310,6 +330,11 @@ impl Picture<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const WHOLE: Cut = Cut {
+        lost: 0.0,
+        ..COARSE
+    };
 
     fn mask(width: usize, height: usize, drawn: impl Fn(usize, usize) -> bool) -> Mask {
         Mask {
@@ -339,7 +364,7 @@ mod tests {
             (12..15).contains(&x) || (x * 7 + y * 13 + x * y) % 5 < 2
         });
         let drawn = burnt.drawn.iter().filter(|&&on| on).count() as f32;
-        let (whole, cut) = (faces_of(&burnt, 0.12, 0.0), faces(&burnt, COARSE));
+        let (whole, cut) = (faces_of(&burnt, WHOLE), faces(&burnt, COARSE));
         assert!(
             3 * cut.len() < 2 * whole.len(),
             "{} {}",
@@ -350,12 +375,12 @@ mod tests {
         let dense = area(&cut) / drawn;
         assert!((0.9..1.1).contains(&dense), "{dense}");
         // The side that TA shows has every pixel.
-        assert_eq!(faces(&burnt, CLOSE), faces_of(&burnt, 0.06, 0.0));
+        assert_eq!(faces(&burnt, CLOSE), faces_of(&burnt, CLOSE));
 
         // One that is whole keeps its lone pixels.
         let tree = mask(28, 60, |x, y| {
             x > 3 && x < 24 && y > 3 || (x + 2 * y) % 9 == 0
         });
-        assert_eq!(faces(&tree, COARSE), faces_of(&tree, 0.12, 0.0));
+        assert_eq!(faces(&tree, COARSE), faces_of(&tree, WHOLE));
     }
 }

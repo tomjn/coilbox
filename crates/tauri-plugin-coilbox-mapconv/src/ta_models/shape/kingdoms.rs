@@ -5,6 +5,8 @@
 use coilbox_ta::Frame;
 
 use super::super::form::Form;
+use super::crossed::cards_cut;
+use super::cut::LEAVES;
 use super::{
     cards, leaning, levels, stalk, through_levels, Back, Ball, Mask, Mesh, Picture, Upright, CELLS,
     CLOSE, FRONT_STEEP, HUG, STEEP,
@@ -261,15 +263,14 @@ pub(super) fn leafy(picture: &Picture, mesh: &mut Mesh) {
         ((middle + front).max(0.0), (middle + back).max(0.0))
     };
     if solid.drawn.contains(&true) {
-        picture.wrap(mesh, &solid, Back::Round, CELLS, &through);
+        picture.ball(mesh, &solid, &shape, &through);
     }
     // What sticks out faces the camera, and rises by this much for each row to be as
     // large as the ball. None of it is in the ground.
     let up = |row: f32| (middle + round * (shape.middle[1] - row)).max(0.0);
     let south = picture.place(shape.middle, middle).at[2];
-    cards(picture, mesh, &head, shape.middle[0], &|row| {
-        [up(row), south]
-    });
+    let stand = |row| [up(row), south];
+    cards_cut(picture, mesh, &head, shape.middle[0], &stand, LEAVES);
     stalk(
         picture,
         mesh,
@@ -315,13 +316,7 @@ pub(super) fn crown(picture: &Picture, mesh: &mut Mesh, frame: &Frame, shadow: O
     let (head, trunk) = split(mask, row);
     let depths = head.depths();
     let shape = best_spread(picture, &head, &depths, shadow, palm);
-    let through = |on: [f32; 2]| {
-        let at = (on[1] as usize).min(mask.height - 1) * mask.width
-            + (on[0] as usize).min(mask.width - 1);
-        let (middle, thick) = (shape.height(on), 1.0 + 1.5 * depths[at].sqrt());
-        (middle + thick, (middle - thick).max(0.0))
-    };
-    picture.wrap(mesh, &head, Back::Same, CELLS, &through);
+    picture.branches(mesh, &head, &depths, &|on| shape.height(on));
     let foot = picture.anchor[1];
     if row < mask.height && foot - row as f32 > 0.1 * mask.height as f32 {
         stalk(
@@ -411,14 +406,56 @@ fn best_spread(
         .1
 }
 
+/// How far the tips of a cone's branches go in under it, in pixels.
+const UNDER: f32 = 5.0;
+
+/// The most that they go down for each pixel out.
+const DROOP: f32 = 2.5;
+
 /// Something round and dense that TA:K drew from above, such as a fir.
 pub(super) fn cone(picture: &Picture, mesh: &mut Mesh, height: f32) {
     let mask = picture.mask;
     let whole = mask.closed(4);
     let levels = levels(&whole, picture.anchor, height, false);
     let through = |on| through_levels(&levels, picture.anchor, 2, on);
-    picture.wrap(mesh, mask, Back::Inside, CELLS, &through);
-    picture.north_half(mesh, mask, &levels);
+    picture.cone(mesh, mask, &levels);
+    // The tips of its lowest branches, which stick out all round.
+    let hidden = Mask {
+        drawn: (picture.nearness(mesh, mask).iter())
+            .map(|&near| near > f32::MIN)
+            .collect(),
+        ..*mask
+    }
+    .depths();
+    let tips = Mask {
+        drawn: (0..mask.drawn.len())
+            .map(|at| mask.drawn[at] && hidden[at] <= UNDER)
+            .collect(),
+        ..*mask
+    };
+    // On the far side the cone is so steep to the line of sight that a tip which lay on it
+    // would be stretched down it, so they stick out instead.
+    let root = Mask {
+        drawn: hidden.iter().map(|&deep| deep > UNDER).collect(),
+        ..*mask
+    }
+    .nearest(true);
+    let tip = |on: [f32; 2]| {
+        let own = through(on).0;
+        root[mask.at(on)].map_or(own, |root| {
+            let root = mask.middle(root);
+            let out = (on[0] - root[0]).hypot(on[1] - root[1]);
+            own.max(through(root).0 - DROOP * out)
+        })
+    };
+    // They are too thin to be plain rectangles.
+    let picture = Picture {
+        plain: false,
+        ..*picture
+    };
+    for (turned, cut) in [false, true].into_iter().zip(LEAVES) {
+        picture.cut(mesh, &tips, cut, turned, &|on| picture.place(on, tip(on)));
+    }
 }
 
 #[cfg(test)]
