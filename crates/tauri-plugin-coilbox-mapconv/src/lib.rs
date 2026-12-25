@@ -2242,21 +2242,23 @@ fn answer(done: Result<serde_json::Value, String>) -> CliResult {
     }
 }
 
-/// `mc_list_tile_sets` answers `{ sets }`, the tile sets installed for every project,
-/// each `{ id, set }`, or `{ id, error }` for one that cannot be read (#6445).
+/// `mc_list_tile_sets` answers `{ sets }`, the tile sets installed for every project and
+/// then those that come with coilbox, each `{ id, bundled, set }`, or
+/// `{ id, bundled, error }` for one that cannot be read (#6445).
 #[tauri::command]
 async fn mc_list_tile_sets<R: Runtime>(app: AppHandle<R>) -> CliResult {
     answer(
         blocking("tile set", move || {
             let dir = tile_set::sets_dir(&app)?;
-            let sets: Vec<_> = tile_set::list(&[("installed", &dir)])
+            let sets: Vec<_> = tile_set::list(&dir, &tile_set::bundled_dirs(&app))
                 .into_iter()
                 .map(|listed| {
                     let id = listed.folder.file_name().unwrap_or_default();
                     let id = id.to_string_lossy();
+                    let bundled = listed.bundled;
                     match listed.set {
-                        Ok(set) => json!({ "id": id, "set": set }),
-                        Err(error) => json!({ "id": id, "error": error }),
+                        Ok(set) => json!({ "id": id, "bundled": bundled, "set": set }),
+                        Err(error) => json!({ "id": id, "bundled": bundled, "error": error }),
                     }
                 })
                 .collect();
@@ -2287,7 +2289,8 @@ async fn mc_install_tile_set<R: Runtime>(
     )
 }
 
-/// `mc_remove_tile_set` removes an installed set. The copies in projects stay.
+/// `mc_remove_tile_set` removes an installed set. The copies in projects stay, and so
+/// does a bundled set.
 #[tauri::command]
 async fn mc_remove_tile_set<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
     answer(
@@ -2343,12 +2346,9 @@ async fn mc_copy_tile<R: Runtime>(
     )
 }
 
-/// The folder of an installed set, whose id comes from the webview.
+/// The folder of an installed or bundled set, whose id comes from the webview.
 fn installed_set<R: Runtime>(app: &AppHandle<R>, id: &str) -> Result<PathBuf, String> {
-    if !coilbox_portable::valid_id(id) {
-        return Err(format!("\"{id}\" is not the id of a tile set."));
-    }
-    Ok(tile_set::sets_dir(app)?.join(id))
+    tile_set::find(&tile_set::sets_dir(app)?, &tile_set::bundled_dirs(app), id)
 }
 
 /// `mc_tile_view` writes a small picture of a tile and its heights to the thumbnail

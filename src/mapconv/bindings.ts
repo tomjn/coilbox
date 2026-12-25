@@ -972,10 +972,12 @@ export interface TileSet {
   settings?: unknown;
 }
 
-/** A tile set installed for every project, or why it cannot be read. */
-export type InstalledSet =
-  | { id: string; set: TileSet; error?: undefined }
-  | { id: string; set?: undefined; error: string };
+/** A tile set installed for every project, or why it cannot be read. One that is
+ *  `bundled` came with coilbox and cannot be removed. */
+export type InstalledSet = { id: string; bundled?: boolean } & (
+  | { set: TileSet; error?: undefined }
+  | { set?: undefined; error: string }
+);
 
 export const mcListTileSets = defineCommand<
   undefined,

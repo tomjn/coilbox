@@ -247,6 +247,43 @@ pub fn sets_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
         .join("tile-sets"))
 }
 
+/// Where the bundled sets can sit inside the resource directory. The Windows installer
+/// moves them into `.coilbox\\resources`, and every other platform leaves them at the top.
+const BUNDLED: [&str; 2] = [".coilbox/resources/tilesets", "tilesets"];
+
+fn bundled_in(resources: &Path) -> impl Iterator<Item = PathBuf> + '_ {
+    BUNDLED.into_iter().map(|name| resources.join(name))
+}
+
+/// The folders to look for the sets that come with coilbox in, which are only ever read.
+/// Any of them can be missing. A debug build also looks where `bun run tiles:own` writes.
+pub fn bundled_dirs<R: Runtime>(app: &AppHandle<R>) -> Vec<PathBuf> {
+    let resources = coilbox_portable::resource_dir(app);
+    let mut folders: Vec<_> = resources.iter().flat_map(|dir| bundled_in(dir)).collect();
+    if cfg!(debug_assertions) {
+        folders.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/own-tiles"));
+    }
+    folders
+}
+
+/// The folder of the set `id`: the one installed in `sets`, or else the first in `bundled`.
+///
+/// # Errors
+///
+/// Fails when `id` cannot be the id of a set. The folder may not exist.
+pub fn find(sets: &Path, bundled: &[PathBuf], id: &str) -> Result<PathBuf, String> {
+    if !valid_id(id) {
+        return Err(format!("\"{id}\" is not the id of a tile set."));
+    }
+    let installed = sets.join(id);
+    // The first look is without the lock, which an install holds for as long as it takes.
+    if installed.exists() || is_installed(sets, id) {
+        return Ok(installed);
+    }
+    let mut folders = bundled.iter().map(|dir| dir.join(id));
+    Ok(folders.find(|folder| folder.is_dir()).unwrap_or(installed))
+}
+
 /// Read and check the set in `folder`. Only the size and kind of each picture
 /// are read, so one that is damaged further in is found when it is decoded.
 ///
@@ -750,55 +787,72 @@ fn write_zip(path: &Path, files: &BTreeMap<String, PathBuf>) -> Result<(), Strin
 #[derive(Debug, Clone, PartialEq)]
 pub struct Listed {
     pub folder: PathBuf,
-    /// Where it came from, as the caller named the folder it is in.
-    pub origin: &'static str,
+    /// It came with coilbox, so it cannot be removed.
+    pub bundled: bool,
     /// The set, or why it cannot be read.
     pub set: Result<TileSet, String>,
 }
 
-/// The sets in each of `folders`, by folder name. A folder that does not exist
-/// has none. A set that a stopped [`install`] left aside is put back first, and what a
-/// stopped [`make`](crate::ta_tiles::make) left is deleted.
-pub fn list(folders: &[(&'static str, &Path)]) -> Vec<Listed> {
+/// The sets installed in `sets` and then those in the folders `bundled`, each by folder
+/// name. Of the sets with one id only the first is listed, which is the one that [`find`]
+/// answers. A folder that does not exist has none.
+///
+/// A set that a stopped [`install`] left aside is put back first, and what a stopped
+/// [`make`](crate::ta_tiles::make) left is deleted. Nothing in `bundled` is written to.
+pub fn list(sets: &Path, bundled: &[PathBuf]) -> Vec<Listed> {
+    crate::ta_tiles::clear_unfinished(sets);
     let mut out = Vec::new();
-    for &(origin, dir) in folders {
-        crate::ta_tiles::clear_unfinished(dir);
-        for id in left_aside(dir) {
-            let _guard = one_at_a_time();
-            if let Err(e) = put_back(dir, &id) {
-                out.push(Listed {
-                    folder: dir.join(format!(".{id}.old")),
-                    origin,
-                    set: Err(format!("The tile set could not be put back: {e}")),
-                });
-            }
+    for id in left_aside(sets) {
+        let _guard = one_at_a_time();
+        if let Err(e) = put_back(sets, &id) {
+            out.push(Listed {
+                folder: sets.join(format!(".{id}.old")),
+                bundled: false,
+                set: Err(format!("The tile set could not be put back: {e}")),
+            });
         }
-        let entries = match fs::read_dir(dir) {
-            Ok(entries) => entries,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
-            Err(e) => {
-                out.push(Listed {
-                    folder: dir.to_path_buf(),
-                    origin,
-                    set: Err(format!("The tile sets folder could not be read: {e}")),
-                });
-                continue;
-            }
-        };
-        let mut found: Vec<PathBuf> = entries
-            .flatten()
-            .filter(|e| e.file_type().is_ok_and(|kind| kind.is_dir()))
-            .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
-            .map(|e| e.path())
-            .collect();
-        found.sort();
-        out.extend(found.into_iter().map(|folder| Listed {
-            set: read(&folder),
-            origin,
-            folder,
-        }));
+    }
+    out.extend(list_in(sets, false));
+    let mut seen = BTreeSet::new();
+    for listed in bundled.iter().flat_map(|dir| list_in(dir, true)) {
+        let id = listed.folder.file_name().unwrap_or_default();
+        let id = id.to_string_lossy().into_owned();
+        if !is_installed(sets, &id) && seen.insert(id) {
+            out.push(listed);
+        }
     }
     out
+}
+
+/// The sets in `dir`, which is only read.
+fn list_in(dir: &Path, bundled: bool) -> Vec<Listed> {
+    let listed = |folder: PathBuf, set| Listed {
+        folder,
+        bundled,
+        set,
+    };
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Vec::new(),
+        Err(e) => {
+            let why = format!("The tile sets folder could not be read: {e}");
+            return vec![listed(dir.to_path_buf(), Err(why))];
+        }
+    };
+    let mut found: Vec<PathBuf> = entries
+        .flatten()
+        .filter(|e| e.file_type().is_ok_and(|kind| kind.is_dir()))
+        .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
+        .map(|e| e.path())
+        .collect();
+    found.sort();
+    found
+        .into_iter()
+        .map(|folder| {
+            let set = read(&folder);
+            listed(folder, set)
+        })
+        .collect()
 }
 
 /// The ids of the sets in `dir` that are aside and not in their place.
@@ -1705,12 +1759,12 @@ mod tests {
         fs::create_dir(sets.join("broken")).unwrap();
         fs::create_dir(sets.join(".hidden")).unwrap();
         let missing = sets.join("nowhere");
-        let found = list(&[("bundled", &missing), ("installed", &sets)]);
+        let found = list(&sets, &[missing]);
         assert_eq!(found.len(), 2);
         assert_eq!(found[0].folder, sets.join("broken"));
         assert!(found[0].set.as_ref().unwrap_err().contains(SET_FILE));
         assert_eq!(found[1].set.as_ref(), Ok(&set));
-        assert_eq!(found[1].origin, "installed");
+        assert!(!found[1].bundled);
     }
 
     #[test]
@@ -1800,10 +1854,163 @@ mod tests {
         assert_eq!(contents(&sets), old);
 
         fs::rename(sets.join("demo"), sets.join(".demo.old")).unwrap();
-        let found = list(&[("installed", &sets)]);
+        let found = list(&sets, &[]);
         assert_eq!(found.len(), 1);
         assert!(found[0].set.is_ok());
         assert_eq!(contents(&sets), old);
+    }
+
+    /// A folder of bundled sets with `demo` in it, and that set.
+    fn bundle() -> (PathBuf, TileSet) {
+        let (folder, set) = demo();
+        let bundled = temp_dir("tile-bundled");
+        fs::rename(folder, bundled.join("demo")).unwrap();
+        (bundled, set)
+    }
+
+    #[test]
+    fn a_bundled_set_is_found_in_the_first_folder_that_has_it() {
+        let (own, set) = bundle();
+        let resources = temp_dir("tile-resources");
+        let mut folders: Vec<_> = bundled_in(&resources).collect();
+        // What a debug build has: its resources hold no more than a text about them.
+        fs::create_dir(resources.join("tilesets")).unwrap();
+        fs::write(resources.join("tilesets/README.md"), "None yet").unwrap();
+        folders.push(own.clone());
+        let sets = temp_dir("tile-sets");
+        assert_eq!(find(&sets, &folders, "demo").unwrap(), own.join("demo"));
+
+        for (name, dir) in [("tilesets", 1), (".coilbox/resources/tilesets", 0)] {
+            let folder = resources.join(name).join("demo");
+            fs::create_dir_all(&folder).unwrap();
+            for (file, bytes) in contents(&own.join("demo")) {
+                fs::create_dir_all(folder.join(&file).parent().unwrap()).unwrap();
+                fs::write(folder.join(file), bytes).unwrap();
+            }
+            assert_eq!(folder, folders[dir].join("demo"));
+            assert_eq!(find(&sets, &folders, "demo").unwrap(), folder);
+            let found = list(&sets, &folders);
+            assert_eq!(found.len(), 1);
+            assert_eq!(found[0].folder, folder);
+            assert_eq!(found[0].set.as_ref(), Ok(&set));
+        }
+    }
+
+    #[test]
+    fn a_bundled_set_needs_nothing_installed() {
+        let (bundled, set) = bundle();
+        let empty = temp_dir("tile-sets");
+        for sets in [&empty, &empty.join("missing")] {
+            let found = list(sets, std::slice::from_ref(&bundled));
+            assert_eq!(found.len(), 1);
+            assert!(found[0].bundled);
+            assert_eq!(found[0].set.as_ref(), Ok(&set));
+
+            let from = find(sets, std::slice::from_ref(&bundled), "demo").unwrap();
+            assert_eq!(from, bundled.join("demo"));
+            let project = temp_dir("tile-project");
+            let copied = copy_to_project(&from, "hill", &project).unwrap();
+            assert!(read(&copied.folder).unwrap().tile("hill").is_some());
+            let own = read_tile(from, "hill").unwrap();
+            let cache = temp_dir("tile-cache");
+            crate::tile_view::view(&own, own.tile("hill").unwrap(), 8, &cache).unwrap();
+        }
+        assert!(find(&empty, std::slice::from_ref(&bundled), "../demo").is_err());
+        assert_eq!(
+            find(&empty, std::slice::from_ref(&bundled), "other").unwrap(),
+            empty.join("other")
+        );
+    }
+
+    #[test]
+    fn an_installed_set_hides_the_bundled_one_until_it_is_removed() {
+        let (bundled, set) = bundle();
+        let sets = temp_dir("tile-sets");
+        let mut newer = set.clone();
+        newer.name = "Newer".to_string();
+        let (folder, _) = demo();
+        write(&folder, &newer).unwrap();
+        // The bundled set is no reason to ask about replacing one.
+        let done = Installed::Done("demo".to_string());
+        assert_eq!(install(&folder, &sets, false).unwrap(), done);
+
+        let check = || {
+            let from = find(&sets, std::slice::from_ref(&bundled), "demo").unwrap();
+            assert_eq!(from, sets.join("demo"));
+            let found = list(&sets, std::slice::from_ref(&bundled));
+            assert_eq!(found.len(), 1);
+            assert!(!found[0].bundled);
+            found.into_iter().next().unwrap().set
+        };
+        assert_eq!(check(), Ok(newer));
+        // Also when an install that stopped left it aside, or when it is broken.
+        fs::rename(sets.join("demo"), sets.join(".demo.old")).unwrap();
+        assert!(check().is_ok());
+        fs::remove_file(sets.join("demo").join(SET_FILE)).unwrap();
+        assert!(check().is_err());
+
+        remove(&sets, "demo").unwrap();
+        let found = list(&sets, std::slice::from_ref(&bundled));
+        assert_eq!(found.len(), 1);
+        assert!(found[0].bundled);
+        assert_eq!(found[0].set.as_ref(), Ok(&set));
+        let from = find(&sets, std::slice::from_ref(&bundled), "demo").unwrap();
+        assert_eq!(from, bundled.join("demo"));
+        // Removing it again leaves the bundled one.
+        remove(&sets, "demo").unwrap();
+        assert!(read(&bundled.join("demo")).is_ok());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_bundled_set_is_never_written_to() {
+        use std::os::unix::fs::PermissionsExt;
+
+        /// Sets the mode of everything under `path`: folders to `folder`, files to `file`.
+        fn lock(path: &Path, folder: u32, file: u32) {
+            let to = |mode| fs::set_permissions(path, fs::Permissions::from_mode(mode)).unwrap();
+            if !path.is_dir() {
+                return to(file);
+            }
+            to(0o755);
+            for entry in fs::read_dir(path).unwrap() {
+                lock(&entry.unwrap().path(), folder, file);
+            }
+            to(folder);
+        }
+
+        let (bundled, _) = bundle();
+        // What `list` would tidy away in the user's folder.
+        fs::create_dir(bundled.join(".making")).unwrap();
+        fs::create_dir(bundled.join(".other.old")).unwrap();
+        let names = || {
+            let names = fs::read_dir(&bundled).unwrap();
+            let mut names: Vec<_> = names.map(|entry| entry.unwrap().file_name()).collect();
+            names.sort();
+            names
+        };
+        let before = (names(), contents(&bundled));
+        // Writable first, because a write to a locked folder can fail without a word.
+        for (folder, file) in [(0o755, 0o644), (0o555, 0o444)] {
+            lock(&bundled, folder, file);
+            let sets = temp_dir("tile-sets");
+            let project = temp_dir("tile-project");
+            let found = list(&sets, std::slice::from_ref(&bundled));
+            assert_eq!(found.len(), 1);
+            let from = find(&sets, std::slice::from_ref(&bundled), "demo").unwrap();
+            for tile in ["hill", "coast"] {
+                let copied = copy_to_project(&from, tile, &project).unwrap();
+                // The project's own copy can be changed and deleted.
+                for name in contents(&copied.folder).into_keys() {
+                    let file = fs::metadata(copied.folder.join(name)).unwrap();
+                    assert!(!file.permissions().readonly());
+                }
+            }
+            remove(&sets, "demo").unwrap();
+            let after = (names(), contents(&bundled));
+            lock(&bundled, 0o755, 0o644);
+            assert_eq!(before, after);
+        }
     }
 
     #[test]
