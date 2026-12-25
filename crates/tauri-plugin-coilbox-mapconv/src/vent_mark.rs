@@ -228,7 +228,7 @@ impl Sea {
     }
 
     /// How deep the ground is at a pixel of the texture, or `None` on land.
-    fn depth(&self, x: u32, y: u32) -> Option<f32> {
+    pub(crate) fn depth(&self, x: u32, y: u32) -> Option<f32> {
         let along = |at: u32, pixels: u32, samples: u32| {
             let at = f64::from(at) / f64::from(pixels) * f64::from(samples - 1);
             let next = (at as u32 + 1).min(samples - 1);

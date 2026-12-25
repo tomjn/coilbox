@@ -95,6 +95,10 @@ function LostNotice({ lost }: { lost: Lost }) {
       plural(lost.tiles, { one: "# terrain tile", other: "# terrain tiles" }),
     ],
     [
+      lost.patches,
+      plural(lost.patches, { one: "# patch", other: "# patches" }),
+    ],
+    [
       lost.metalSpots,
       plural(lost.metalSpots, { one: "# metal spot", other: "# metal spots" }),
     ],

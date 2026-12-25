@@ -310,6 +310,34 @@ fn new_ground_starts_from_the_tiles_that_show_and_is_suggested_from_them() {
 }
 
 #[test]
+fn the_colour_of_new_ground_is_suggested_from_a_patch_at_that_side() {
+    let folder = tiles::project();
+    RgbImage::from_pixel(64, 64, Rgb([240, 10, 20]))
+        .save(folder.join("patch.png"))
+        .unwrap();
+    let mut map = map(&folder, true);
+    let bare = suggest(&map).unwrap();
+    let patch = json!({ "folder": folder, "patches": [{
+        "id": "p", "name": "p", "picture": "patch.png",
+        "x": 1024, "z": 512, "sizeX": 128, "sizeZ": 1024, "angle": 0, "blend": 0,
+    }]});
+    map.patches = Some(serde_json::from_value(patch).unwrap());
+    let found = suggest(&map).unwrap();
+    assert_eq!(found.east.colour, [240, 10, 20]);
+    assert_eq!(found.west, bare.west);
+    assert_eq!(found.east.height, bare.east.height);
+
+    // The new files are the author's own ground, without the patch.
+    let grown = run(&map, &change([2, 0, 0, 0], 40.0, 0.0));
+    let ground = image::open(&grown.files[&Kind::Texture])
+        .unwrap()
+        .into_rgb8();
+    let own = image::open(folder.join("texture.png")).unwrap().into_rgb8();
+    let part = image::imageops::crop_imm(&ground, 1024, 0, SIDE, SIDE).to_image();
+    assert!(part == own);
+}
+
+#[test]
 fn ground_that_shows_tiles_is_as_high_beside_new_ground_as_at_the_edge() {
     let folder = tiles::project();
     let mut map = map(&folder, true);

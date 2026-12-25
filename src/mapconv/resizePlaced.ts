@@ -3,8 +3,9 @@
  * at a side, and takes away what goes with the ground that is cut off (issue #6656).
  */
 
-import type { MapDoc, MapPoint, StartBox } from "./mapDoc";
+import type { MapDoc, MapPatch, MapPoint, StartBox } from "./mapDoc";
 import type { MapinfoDraft } from "./mapinfoForm";
+import { patchCorners } from "./patchEdits";
 import { eachSide, type Side, UNIT } from "./resizeSides";
 import { type TileWorld, withTiles } from "./tileEdits";
 
@@ -35,6 +36,7 @@ export function resizedBy(
 /** How many of each kind of thing go with the ground that is cut off. */
 export interface Lost {
   tiles: number;
+  patches: number;
   metalSpots: number;
   features: number;
   groundMarks: number;
@@ -51,6 +53,7 @@ export interface Lost {
 
 export const NOTHING_LOST: Lost = {
   tiles: 0,
+  patches: 0,
   metalSpots: 0,
   features: 0,
   groundMarks: 0,
@@ -75,20 +78,16 @@ const moved = <T extends MapPoint>(at: T, by: MapPoint): T => ({
 export const isCutOff = (at: MapPoint, { by, from, to }: Resized): boolean =>
   isOn(at, from) && !isOn(moved(at, by), to);
 
-/** The part of a polygon that is not on the ground cut off, in the places of the new map.
- *  A side of the map where nothing is cut off cuts no polygon. */
-export function keptPolygon(
-  polygon: readonly MapPoint[],
-  { by, from, to }: Resized,
-): MapPoint[] {
-  const sides: { axis: "x" | "z"; edge: number; sign: 1 | -1 }[] = [];
-  if (by.x < 0) sides.push({ axis: "x", edge: 0, sign: 1 });
-  if (by.z < 0) sides.push({ axis: "z", edge: 0, sign: 1 });
-  if (to.width < from.width + by.x)
-    sides.push({ axis: "x", edge: to.width, sign: -1 });
-  if (to.height < from.height + by.z)
-    sides.push({ axis: "z", edge: to.height, sign: -1 });
-  return sides.reduce<MapPoint[]>(
+/** A line along the map, with what is kept on the side of it that `sign` says. */
+interface Edge {
+  axis: "x" | "z";
+  edge: number;
+  sign: 1 | -1;
+}
+
+/** The part of a polygon inside all of these lines. */
+const clipped = (polygon: readonly MapPoint[], edges: readonly Edge[]) =>
+  edges.reduce<MapPoint[]>(
     (corners, { axis, edge, sign }) => {
       const inside = (at: MapPoint) => (at[axis] - edge) * sign >= 0;
       return corners.flatMap((at, n) => {
@@ -106,7 +105,25 @@ export function keptPolygon(
         return isCorner(last) ? [] : [crossing];
       });
     },
+    [...polygon],
+  );
+
+/** The part of a polygon that is not on the ground cut off, in the places of the new map.
+ *  A side of the map where nothing is cut off cuts no polygon. */
+export function keptPolygon(
+  polygon: readonly MapPoint[],
+  { by, from, to }: Resized,
+): MapPoint[] {
+  const sides: Edge[] = [];
+  if (by.x < 0) sides.push({ axis: "x", edge: 0, sign: 1 });
+  if (by.z < 0) sides.push({ axis: "z", edge: 0, sign: 1 });
+  if (to.width < from.width + by.x)
+    sides.push({ axis: "x", edge: to.width, sign: -1 });
+  if (to.height < from.height + by.z)
+    sides.push({ axis: "z", edge: to.height, sign: -1 });
+  return clipped(
     polygon.map((at) => moved(at, by)),
+    sides,
   );
 }
 
@@ -117,6 +134,18 @@ const areaOf = (polygon: readonly MapPoint[]) =>
       return sum + at.x * next.z - next.x * at.z;
     }, 0),
   ) / 2;
+
+/** Whether any of a patch as it lies is on a map. The box round a turned one can be where the
+ *  patch is not. */
+const showsOn = (patch: MapPatch, { width, height }: Resized["from"]) =>
+  areaOf(
+    clipped(patchCorners(patch), [
+      { axis: "x", edge: 0, sign: 1 },
+      { axis: "z", edge: 0, sign: 1 },
+      { axis: "x", edge: width, sign: -1 },
+      { axis: "z", edge: height, sign: -1 },
+    ]),
+  ) > 0;
 
 /** The document with everything placed at its new place, without what is cut off. The
  *  marks of a spot or a vent are from their owner, so they stay as they are. */
@@ -187,8 +216,14 @@ export function resizeDoc(
       (feature.tile !== undefined && gone.has(feature.tile)) ||
       isCutOff(feature, resized),
   ).length;
+  const { patches: placed = [], ...rest } = before;
+  // As a tile, and for the same reason.
+  const patches = placed.filter(
+    (patch) => !showsOn(patch, from) || showsOn(move(patch), to),
+  );
+  lost.patches = placed.length - patches.length;
   const next: MapDoc = {
-    ...before,
+    ...rest,
     metalSpots: keep(before.metalSpots, "metalSpots"),
     // A tile takes its own features along, and leaves out those that are off the map.
     features: before.features.flatMap((feature) => {
@@ -199,6 +234,7 @@ export function resizeDoc(
     ...(before.groundMarks && {
       groundMarks: keep(before.groundMarks, "groundMarks"),
     }),
+    ...(patches.length > 0 && { patches: patches.map(move) }),
   };
   if (!before.tiles?.length) return { doc: next, lost };
   const tiles = before.tiles.filter((tile) => !gone.has(tile.id)).map(move);

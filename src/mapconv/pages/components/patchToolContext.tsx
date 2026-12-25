@@ -1,0 +1,50 @@
+/**
+ * What the Patches tool's panel needs from the Compile page beyond the map document
+ * (issue #6655). The page owns it, because the 3D view reads the same selection.
+ */
+
+import { createContext, useContext } from "react";
+
+import type { PatchChange } from "../../patchEdits";
+import type { PatchFault } from "../../usePatchArt";
+
+export interface PatchToolState {
+  /** The id of the selected patch, which the document may no longer have. */
+  selected: string | null;
+  /** Select a patch and turn the camera to it. */
+  pick: (id: string) => void;
+  /** Ask for a picture and put it on the map. */
+  add: () => void;
+  adding: boolean;
+  /** Why the last picture was not added. */
+  error: string | null;
+  /** Why no picture can be added now. */
+  whyNot: string | null;
+  faults: readonly PatchFault[];
+  /** Change the selected patch. */
+  edit: (change: PatchChange) => void;
+  /** Move a patch one place up, or down for -1. */
+  reorder: (id: string, by: 1 | -1) => void;
+  remove: () => void;
+}
+
+const NONE: PatchToolState = {
+  selected: null,
+  pick: () => {},
+  add: () => {},
+  adding: false,
+  error: null,
+  whyNot: null,
+  faults: [],
+  edit: () => {},
+  reorder: () => {},
+  remove: () => {},
+};
+
+const Context = createContext<PatchToolState>(NONE);
+
+export const PatchToolProvider = Context.Provider;
+
+export function usePatchTool(): PatchToolState {
+  return useContext(Context);
+}

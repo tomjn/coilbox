@@ -863,6 +863,11 @@ msgstr "{0, plural, one {# pair of spots is closer together than the extractor r
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr "{0, plural, one {# partial file} other {# partial files}}"
 
+#. placeholder {0}: lost.patches
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# patch} other {# patches}}"
+msgstr "{0, plural, one {# patch} other {# patches}}"
+
 #. placeholder {0}: made.unreadMarks
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "{0, plural, one {# picture of a metal spot or vent couldn't be read and was left out.} other {# pictures of metal spots and vents couldn't be read and were left out.}}"
@@ -8476,6 +8481,10 @@ msgstr "A password change is already in progress."
 msgid "a path that is gone"
 msgstr "a path that is gone"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "A picture goes on the ground at one pixel for each elmo. The ground keeps its height, and shows where the picture is transparent."
+msgstr "A picture goes on the ground at one pixel for each elmo. The ground keeps its height, and shows where the picture is transparent."
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "A picture of this map is not available, so the match is drawn on plain ground."
 msgstr "A picture of this map is not available, so the match is drawn on plain ground."
@@ -9862,6 +9871,10 @@ msgstr "Add objective"
 msgid "Add option"
 msgstr "Add option"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Add picture"
+msgstr "Add picture"
+
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Add private note"
 msgstr "Add private note"
@@ -10910,6 +10923,10 @@ msgstr "Angle"
 #: src/lego/pages/components/EnvironmentPicker.tsx
 msgid "Angle (°)"
 msgstr "Angle (°)"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Angle in degrees"
+msgstr "Angle in degrees"
 
 #: src/content/pages/components/useUnitRenders.ts
 msgid "Angled"
@@ -12538,6 +12555,7 @@ msgstr "Blend out (s)"
 msgid "Blend time (s)"
 msgstr "Blend time (s)"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Blend width"
 msgstr "Blend width"
@@ -18433,6 +18451,10 @@ msgstr "Delete matching"
 msgid "Delete model?"
 msgstr "Delete model?"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Delete patch"
+msgstr "Delete patch"
+
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Delete playthrough"
 msgstr "Delete playthrough"
@@ -18665,6 +18687,7 @@ msgid "Depot"
 msgstr "Depot"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/runlite/pages/components/RunHud.tsx
 msgid "Depth"
 msgstr "Depth"
@@ -24798,6 +24821,7 @@ msgstr "Image or video"
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/usePatchToolState.ts
 msgid "Images"
 msgstr "Images"
 
@@ -29375,6 +29399,14 @@ msgstr "Move {missionTitle} down"
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Move {missionTitle} up"
 msgstr "Move {missionTitle} up"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Move {name} down"
+msgstr "Move {name} down"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Move {name} up"
+msgstr "Move {name} up"
 
 #: src/campaign/pages/components/MissionPositionField.tsx
 msgid "Move {title} to position"
@@ -35099,6 +35131,26 @@ msgstr "Paste a share code or link somebody sent you."
 msgid "Paste it into chat or Discord."
 msgstr "Paste it into chat or Discord."
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Patches"
+msgstr "Patches"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Patches are not mirrored. Add one for each side of the map."
+msgstr "Patches are not mirrored. Add one for each side of the map."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Patches cannot be mirrored yet, so a map with patches cannot be made symmetric."
+msgstr "Patches cannot be mirrored yet, so a map with patches cannot be made symmetric."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Patches need the size of the ground picture, which has not been read."
+msgstr "Patches need the size of the ground picture, which has not been read."
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Patches, the top one first"
+msgstr "Patches, the top one first"
+
 #: src/uberstress/pages/RunPage.tsx
 msgid "path to a prior report.json"
 msgstr "path to a prior report.json"
@@ -36568,6 +36620,10 @@ msgstr "Put {unitName} back on this menu. It is switched off as well, so it woul
 #: src/animation/pages/Bos2LuaPage.tsx
 msgid "Put <0>VFS.Include(\"lualibs/cob_vars.lua\")</0> on the first line of <1>LuaRules/main.lua</1>, <2>LuaRules/draw.lua</2> and <3>luaui.lua</3> (or <4>LuaUI/main.lua</4>)."
 msgstr "Put <0>VFS.Include(\"lualibs/cob_vars.lua\")</0> on the first line of <1>LuaRules/main.lua</1>, <2>LuaRules/draw.lua</2> and <3>luaui.lua</3> (or <4>LuaUI/main.lua</4>)."
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Put a picture of your own on part of the ground. Drag it to move it, and press [ or ] to turn it."
+msgstr "Put a picture of your own on part of the ground. Drag it to move it, and press [ or ] to turn it."
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "Put back {explosionName}"
@@ -40797,6 +40853,10 @@ msgstr "Select a game"
 #: src/multiplayer/battles/HostBattleForm.tsx
 msgid "Select a map"
 msgstr "Select a map"
+
+#: src/mapconv/pages/components/usePatchToolState.ts
+msgid "Select a picture"
+msgstr "Select a picture"
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 msgid "Select a piece for the highlighted bone"
@@ -47005,6 +47065,10 @@ msgid "The minimap field is emptied. Compile then draws a minimap from the groun
 msgstr "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
 
 #: src/mapconv/problems.ts
+msgid "The minimap file shows the map without its patches."
+msgstr "The minimap file shows the map without its patches."
+
+#: src/mapconv/problems.ts
 msgid "The minimap file shows the map without its terrain tiles."
 msgstr "The minimap file shows the map without its terrain tiles."
 
@@ -47268,6 +47332,10 @@ msgstr "The picture is limited to the matches where {position} was taken, and to
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 
+#: src/mapconv/problems.ts
+msgid "The picture of the patch {name} cannot be read: {why}"
+msgstr "The picture of the patch {name} cannot be read: {why}"
+
 #: src/mapconv/tilePictures.ts
 msgid "The picture of the tile {name} is damaged."
 msgstr "The picture of the tile {name} is damaged."
@@ -47360,6 +47428,10 @@ msgstr "The project has no copy of a selected tile, so its size is not known."
 #: src/mapconv/useProjectTiles.ts
 msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 msgstr "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The project's map file has not been read."
+msgstr "The project's map file has not been read."
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 msgid "The project's weapon library is empty. Add weapons from the Weapons button at the top of the page."
@@ -53867,6 +53939,7 @@ msgstr "width"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Width"
 msgstr "Width"
@@ -54501,6 +54574,7 @@ msgstr "x"
 #: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "X"
 msgstr "X"
@@ -55144,6 +55218,7 @@ msgstr "z"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Z"
 msgstr "Z"
