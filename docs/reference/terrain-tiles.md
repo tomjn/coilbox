@@ -14,6 +14,8 @@ archipelago/
   caldera-caldera-c04.height.png     a tile's heights
   caldera-caldera-c04.png            the same tile's picture
   marks/vent.png                     a picture drawn on the ground at a vent
+  objects3d/oak_1f3a9c02.s3o         the model of a feature that no game has
+  unittextures/bark_77b0e41d.png     a picture on that model
   LICENCE.txt                        optional
 ```
 
@@ -71,6 +73,7 @@ The numbers here are made up.
 | `name` | Yes | What the author sees. |
 | `tiles` | Yes | The list of tiles. It can be empty. |
 | `markPictures` | No | The pictures that marks use, by name. Each is the path of a PNG in the set. |
+| `featureDefs` | No | The features on the tiles that no game has, by name. See [Features of its own](#features-of-its-own). |
 | `settings` | No | What the tiles were made for. See below. |
 
 ### Settings
@@ -168,6 +171,37 @@ A feature is written as in a project's `coilbox-map.json`. `name` is its definit
 
 A geothermal vent can have `marks`, the pictures drawn on the ground around it. In a mark, `picture` is a name in the set's `markPictures`, and `x` and `z` are the distance from the vent to the middle of the picture.
 
+### Features of its own
+
+A tile can have features that no game defines, such as a tree that the author of a map made. The set then holds what a map would hold for them:
+
+- `featureDefs` in `tileset.json` has the definition of each, by name. A definition has the same keys as in a map's `features/` folder, in lower case. A value is a text, a number, `true`, `false`, or a table of those.
+- `objects3d/` has the models. `object` in a definition is a path in it, and must be an `.s3o` file.
+- `unittextures/` has the pictures, as `.png`, `.dds` or `.tga` files. They are the ones a model names, the ground picture in `buildinggrounddecaltype`, and any in `customparams` whose path starts with `unittextures/`.
+
+```json
+"featureDefs": {
+  "oak_1f3a9c02": {
+    "description": "An oak",
+    "object": "oak_8e21b6d4.s3o",
+    "footprintx": 2,
+    "footprintz": 2,
+    "metal": 0,
+    "energy": 250,
+    "featuredead": "stump_0b77ac19"
+  },
+  "stump_0b77ac19": { "description": "A stump", "metal": 0 }
+}
+```
+
+A feature on a tile names its definition, as it would name one of a game's. `featuredead` names the feature that it turns into when it is destroyed, in the set or in the game.
+
+The set holds no Lua. When you place a tile, coilbox copies the definitions and files that it needs into the project's copy of the set. Compile writes them in the map's `features/`, `objects3d/` and `unittextures/`, and takes them away again when no feature on the map uses them. It never replaces a file of yours.
+
+Coilbox ends each name with 8 digits made from the content, as in the example. The same oak in two sets is then one feature on the map, and two different oaks are two. A set made by hand can have plain names. Its features get the digits when a tile is placed.
+
+An older coilbox leaves the models and pictures out when it installs a zip. The tiles of such a set can still be placed, but the map has none of the set's own features until you install the zip again with a newer coilbox and place the tile again.
+
 ## Fields coilbox does not know
 
 Coilbox keeps a field it does not know when it saves a set, on the set and on each tile, feature and mark. It also keeps a `sea` it does not know and a `version` above 1. A set saved by a newer coilbox is not damaged by an older one.
@@ -178,8 +212,11 @@ Coilbox refuses the whole set when any part of it is wrong, and names the tile. 
 
 - A picture that is missing, is interlaced, or has the wrong size or kind.
 - A size that is not a multiple of 128, or a picture of 1,073,741,824 pixels or more.
-- A path that is not a `.png` file inside the set. Paths use `/`, are relative to the set's folder, and cannot use `..`, a link that leads outside, or a name that starts with a dot.
+- A path that is not a file of the right kind inside the set. For a tile and a mark that is a `.png`. Paths use `/`, are relative to the set's folder, and cannot use `..`, a link that leads outside, or a name that starts with a dot.
 - Two paths that differ only in letter case.
 - A mark that uses a picture the set does not have.
+- A definition in `featureDefs` whose name is not made of letters, digits and underscores, or that no feature on a tile leads to. A set can have 1,024 definitions.
+- A model that is damaged, or that names a picture outside the set or of another kind.
+- Pictures in `unittextures/` with more than 67,108,864 pixels together.
 
-A zip can hold 1,024 files and 256 MB unpacked. Coilbox takes only `.json`, `.png` and `.txt` files from it, and refuses a zip with a path that leads outside its folder. Save set as a zip writes the set's JSON, the pictures it names and the text files beside `tileset.json`.
+A zip can hold 1,024 files and 256 MB unpacked. Coilbox takes only `.json`, `.png`, `.txt`, `.s3o`, `.dds` and `.tga` files from it, and refuses a zip with a path that leads outside its folder. Save set as a zip writes the set's JSON, the pictures it names, the files of its own features and the text files beside `tileset.json`.
