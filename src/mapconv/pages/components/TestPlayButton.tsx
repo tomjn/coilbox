@@ -60,6 +60,7 @@ export function TestPlayButton<Compiled>({
   state,
   onState,
   ready,
+  whyNot,
   blocked,
   primary,
 }: {
@@ -68,6 +69,8 @@ export function TestPlayButton<Compiled>({
   onState: (state: TestPlayState) => void;
   /** The form holds enough to compile, and nothing else is running. */
   ready: boolean;
+  /** What the author has to do before the map can be compiled. */
+  whyNot?: string;
   /** The problems list has an error, which also turns Package off. */
   blocked: boolean;
   primary: boolean;
@@ -117,15 +120,17 @@ export function TestPlayButton<Compiled>({
         ? t`The content scan failed: ${scanError}`
         : scan.data && games.length === 0
           ? t`No game is installed. Download one from Content to test play.`
-          : blocked
-            ? t`Fix the errors in the problems list to test the map.`
-            : running && !busy
-              ? t`A game is already running.`
-              : !alone && aisLoaded && !aisFailed && !ai
-                ? t`${gameName} has no AI. Turn on Look around alone.`
-                : !alone && aisFailed
-                  ? t`The AIs of ${gameName} could not be read.`
-                  : undefined;
+          : whyNot
+            ? whyNot
+            : blocked
+              ? t`Fix the errors in the problems list to test the map.`
+              : running && !busy
+                ? t`A game is already running.`
+                : !alone && aisLoaded && !aisFailed && !ai
+                  ? t`${gameName} has no AI. Turn on Look around alone.`
+                  : !alone && aisFailed
+                    ? t`The AIs of ${gameName} could not be read.`
+                    : undefined;
   const loading = !game || (!alone && !ai);
   const disabled = !ready || busy || loading || why !== undefined;
 

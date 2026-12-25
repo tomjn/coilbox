@@ -162,7 +162,7 @@ async function writeMenu(skyBox?: string) {
     </MemoryRouter>,
   );
   const compile = screen.getByRole("button", { name: "Compile" });
-  await waitFor(() => expect(compile.hasAttribute("disabled")).toBe(false));
+  await waitFor(() => expect(compile.getAttribute("aria-disabled")).toBeNull());
   fireEvent.click(compile);
   fireEvent.click(await screen.findByRole("button", { name: /^Write$/ }));
   await screen.findByRole("button", { name: "Write mapinfo.lua" });

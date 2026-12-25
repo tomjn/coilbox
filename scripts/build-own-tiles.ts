@@ -8,12 +8,20 @@
  * It also measures the whole set and compares it with the stored hashes, which the test suite
  * does for a few pieces only. It fails if a limit is passed or a hash differs, after writing
  * the files, so that there is something to look at. `--update` stores the new hashes.
+ * `--bundle` also puts the set in `src-tauri/tilesets/`, from where it ships, unless
+ * something failed.
  *
  * Run with `bun run tiles:own`, or `bun run tiles:own <folder>` to write somewhere other than
  * `dist/own-tiles`.
  */
 
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unzipSync } from "fflate";
@@ -25,6 +33,7 @@ import {
 } from "../src/mapconv/ownTiles/measure";
 import { PIECES } from "../src/mapconv/ownTiles/pieces";
 import {
+  LICENCE_FILE,
   type MadePiece,
   makePiece,
   pieceFiles,
@@ -35,7 +44,8 @@ import {
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const update = process.argv.includes("--update");
-const [to] = process.argv.slice(2).filter((arg) => arg !== "--update");
+const bundle = process.argv.includes("--bundle");
+const [to] = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
 const OUT = resolve(to ?? join(ROOT, "dist/own-tiles"));
 
 /** Every piece at half size, eight across, in the order of the list. */
@@ -71,7 +81,11 @@ for (const piece of PIECES) {
   Object.assign(pictures, pieceFiles(one));
   process.stdout.write(`${piece.name}\n`);
 }
-const zip = zipSet(PIECES, pictures);
+const licence = readFileSync(
+  join(ROOT, "src/mapconv/ownTiles", LICENCE_FILE),
+  "utf8",
+);
+const zip = zipSet(PIECES, pictures, licence);
 
 const folder = join(OUT, SET_ID);
 rmSync(folder, { recursive: true, force: true });
@@ -113,3 +127,9 @@ process.stdout.write(
     : "FAIL  the set is not the stored one. If you meant to change it, run with --update.\n",
 );
 if (failed || !same) process.exitCode = 1;
+else if (bundle) {
+  const shipped = join(ROOT, "src-tauri/tilesets", SET_ID);
+  rmSync(shipped, { recursive: true, force: true });
+  cpSync(folder, shipped, { recursive: true });
+  process.stdout.write(`The set is in ${shipped}\n`);
+}

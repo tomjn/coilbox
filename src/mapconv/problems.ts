@@ -28,6 +28,7 @@ import type { TileFault } from "./useTileGround";
 
 export type ProblemSection =
   | "texture"
+  | "output"
   | "sources"
   | "terrain"
   | "terrainTypes"

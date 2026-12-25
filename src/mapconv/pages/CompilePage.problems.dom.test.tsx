@@ -180,7 +180,7 @@ async function compile() {
     name: "Compile",
   }) as HTMLButtonElement;
   // Compile waits for the map document to be read.
-  await waitFor(() => expect(button.disabled).toBe(false));
+  await waitFor(() => expect(button.getAttribute("aria-disabled")).toBeNull());
   fireEvent.click(button);
   await screen.findByRole("button", { name: /^Compiled at/ });
 }
@@ -199,6 +199,7 @@ async function showLine(count: string, text: RegExp) {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   m.settings = {};
   m.docText = null;
   m.missing = [];
@@ -240,6 +241,7 @@ describe("the problems list", () => {
     expect(
       screen.queryByRole("button", { name: "Add start position" }),
     ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Hide the settings" }));
     await showLine("Problems 1", /fewer than two start/);
     expect(
       screen.getByRole("button", { name: "Add start position" }),
@@ -253,6 +255,7 @@ describe("the problems list", () => {
     });
     show();
     await compile();
+    fireEvent.click(screen.getByRole("button", { name: "Hide the settings" }));
     await showLine("Problems 1", /over 31 characters/);
     expect(pack().disabled).toBe(true);
     fireEvent.focus(pack());
@@ -260,9 +263,14 @@ describe("the problems list", () => {
       "Fix the errors in the problems list to package the map.",
     );
     expect(screen.getByRole("heading", { name: "Features" })).toBeTruthy();
+    // What Show opened stays after the tool.
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("heading", { name: "Features" })).toBeNull();
+    expect(screen.getByRole("complementary")).toBeTruthy();
     expect(
-      (screen.getByRole("button", { name: "Compile" }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(false);
+      screen
+        .getByRole("button", { name: "Compile" })
+        .getAttribute("aria-disabled"),
+    ).toBeNull();
   });
 });

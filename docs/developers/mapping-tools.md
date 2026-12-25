@@ -67,7 +67,7 @@ The Compile page has five parts:
 - The stage, the 3D view of the map, in the middle.
 - The tool rail down the left of the stage.
 - The layer switches along the top of the stage.
-- The panel on the right, with the map's settings in sections.
+- The panel on the right, with the map's settings in sections. The button at the right end of the layer switches hides it and shows it again. In a narrow window it hides by itself, and opens below the stage.
 - The action bar along the bottom.
 
 Drag the line between the stage and the panel to change the panel's width. In a narrow window the panel moves under the map.
@@ -116,7 +116,7 @@ Under Write the spots as:
 
 ### Features
 
-The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pick a feature lists the features of a game you have installed. The game picker beside the Features layer chooses which game that is. A feature the game has no model for is drawn as a post, orange for a vent and purple for anything else.
+The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pick a feature lists the features of a game you have installed. The game picker at the end of the layer switches chooses which game that is. A feature the game has no model for is drawn as a post, orange for a vent and purple for anything else.
 
 How to add features has three ways:
 
@@ -159,7 +159,7 @@ Moving or turning a tile does not change its height. Select one tile to type its
 
 ### Layers
 
-The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip.
+The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip. When there is no room for their names they are icons, and the tooltip has the name.
 
 - Metal shows where the metal is and marks each spot with a ring at the extractor's reach.
 - Features shows the features the project places.
@@ -206,7 +206,7 @@ The action bar runs the steps that turn the project into a map players can use. 
 
 - The run state at the left says whether the map is compiled, and when. Select it to open the output drawer, which shows the compiler's messages and what each step wrote.
 - The number beside the warning triangle counts the problems with the map. Select it to list them. Show takes you to each one. A warning lets you carry on. An error turns off Package, Publish and Test play until you fix it.
-- Compile builds the `.smf` and `.smt` in the output folder. It also writes the two lobby pictures beside them, `<name>.jpg` and a small `<name>.png`.
+- Compile builds the `.smf` and `.smt` in the output folder. It is off while the main texture, the output folder or the output name is missing. Its tooltip says which, and Show in the list of problems takes you there. It also writes the two lobby pictures beside them, `<name>.jpg` and a small `<name>.png`.
 - Write writes the map's other files into its folder: `mapinfo.lua`, a sky, the ground detail textures, and the features Lua, Zero-K layout file, start boxes and map options when you have chosen them.
 - Package puts the map into an archive in its output folder, named after the output name. The arrow beside it opens a menu with the package format, Publish, Install and Show in folder. The format is `.sd7` unless you pick `.sdz`. An `.sd7` is smaller and takes longer to write.
 - Publish sends the packaged map to the hub. It shows what will be sent and what the hub already has before anything is sent. You need to be signed in to the hub.

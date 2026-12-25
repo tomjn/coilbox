@@ -236,6 +236,7 @@ const lastMarks = () => m.marks.mock.lastCall?.[0];
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   m.settings = {};
   m.editing = null;
   m.grid = null;
@@ -360,6 +361,17 @@ describe("placing, moving and deleting", () => {
     expect(m.editing?.amount).toBeNull();
     act(() => m.editing?.onNeedAmount());
     expect(metal.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(metal);
+  });
+
+  it("shows the settings again to ask for an amount in them", async () => {
+    await setup();
+    chooseMetal();
+    const metal = panel().getByRole("textbox", { name: "Metal" });
+    fireEvent.click(screen.getByRole("button", { name: "Hide the settings" }));
+    expect(screen.queryByRole("complementary")).toBeNull();
+    act(() => m.editing?.onNeedAmount());
+    expect(screen.getByRole("complementary")).toBeTruthy();
     expect(document.activeElement).toBe(metal);
   });
 
@@ -558,10 +570,11 @@ describe("writing the spots as the metal map", () => {
 
     fireEvent.click(imageSwitch());
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Compile" })).toHaveProperty(
-        "disabled",
-        false,
-      ),
+      expect(
+        screen
+          .getByRole("button", { name: "Compile" })
+          .getAttribute("aria-disabled"),
+      ).toBeNull(),
     );
     compile();
     await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(2));

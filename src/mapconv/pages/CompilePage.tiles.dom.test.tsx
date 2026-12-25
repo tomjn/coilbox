@@ -378,6 +378,7 @@ const placeAt = async (x: number, z: number) => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   Object.assign(m, {
     doc: null,
     size: { width: 1024, height: 1024 },
@@ -494,6 +495,14 @@ describe("the tray", () => {
     expect(tiles()).toEqual(["hill-01512 × 256"]);
     fireEvent.change(search, { target: { value: "lake" } });
     expect(panel().getByText("No tiles match.")).toBeTruthy();
+    // Hiding the settings loses nothing in them.
+    fireEvent.click(button("Hide the settings"));
+    expect(screen.queryByRole("textbox", { name: "Search tiles" })).toBeNull();
+    fireEvent.click(button("Show the settings"));
+    expect(
+      panel().getByRole<HTMLInputElement>("textbox", { name: "Search tiles" })
+        .value,
+    ).toBe("lake");
   });
 
   it("asks before a set is removed", async () => {
@@ -763,8 +772,11 @@ describe("a tile", () => {
     m.copy.mockRejectedValue(new Error("The disk is full."));
     await setup();
     await pick("flat");
+    fireEvent.click(button("Hide the settings"));
     await placeAt(300, 300);
     expect(await panel().findByText("The disk is full.")).toBeTruthy();
+    // It is said in the settings, so they are shown again.
+    expect(button("Hide the settings")).toBeTruthy();
     expect(m.editing?.tiles).toEqual([]);
   });
 
@@ -1125,9 +1137,10 @@ describe("a map with tiles", () => {
     await waitFor(() => expect(saved()?.tiles?.[0].taken).toEqual([0]));
   });
 
-  it("can be read again once the author has mended the file", async () => {
+  it("can be read again once the author has mended the file, with the settings hidden too", async () => {
     m.doc = "{";
     await setup(false);
+    fireEvent.click(button("Hide the settings"));
     const again = await screen.findByRole("button", { name: "Read again" });
     m.doc = { tiles: [placed("t1", "flat", 0)] };
     m.project = [own(flat)];
@@ -1289,7 +1302,9 @@ describe("blending the joins", () => {
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(width()?.textContent).toBe("32 elmos"));
     m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
-    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
     fireEvent.click(button("Compile"));
     await waitFor(() => expect(m.compile).toHaveBeenCalled());
     expect(m.compile.mock.lastCall?.[0].tiles.blend).toBe(32);
@@ -1327,7 +1342,9 @@ describe("matching the map to its tiles", () => {
   const compile = async () => {
     m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
     m.write.mockResolvedValue({ path: "/m/mapinfo.lua" });
-    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
     fireEvent.click(button("Compile"));
     await waitFor(() => expect(m.compile).toHaveBeenCalled());
     return m.compile.mock.lastCall?.[0];
@@ -1579,7 +1596,9 @@ describe("a map whose size changes", () => {
     };
     m.project = [own(wide)];
     await setup();
-    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
     expect(button("Undo").disabled).toBe(true);
     expect(m.saved).toEqual([]);
   });
@@ -1592,7 +1611,9 @@ describe("a map whose size changes", () => {
     m.project = [own(wide)];
     m.size = { width: 2048, height: 1024 };
     await setup();
-    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
     expect(button("Undo").disabled).toBe(true);
   });
 });

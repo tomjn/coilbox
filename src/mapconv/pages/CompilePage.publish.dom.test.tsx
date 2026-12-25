@@ -353,9 +353,7 @@ const publish = () =>
 /** Compile, then open the popover. */
 async function openPopover() {
   const compile = screen.getByRole("button", { name: "Compile" });
-  await waitFor(() =>
-    expect((compile as HTMLButtonElement).disabled).toBe(false),
-  );
+  await waitFor(() => expect(compile.getAttribute("aria-disabled")).toBeNull());
   fireEvent.click(compile);
   fireEvent.click(packageOptions());
   await waitFor(() => expect(publish().disabled).toBe(false));
@@ -389,10 +387,12 @@ describe("Compile before the map document is read (issue #6238)", () => {
     await waitFor(() => expect(m.docReads).toBeGreaterThan(0));
     // Long enough for the rest of the page to be ready to compile.
     await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(compileButton().disabled).toBe(true);
+    expect(compileButton().getAttribute("aria-disabled")).toBe("true");
 
     release();
-    await waitFor(() => expect(compileButton().disabled).toBe(false));
+    await waitFor(() =>
+      expect(compileButton().getAttribute("aria-disabled")).toBeNull(),
+    );
     fireEvent.click(compileButton());
     await waitFor(() => expect(m.calls).toContain("compile"));
   });
@@ -401,7 +401,10 @@ describe("Compile before the map document is read (issue #6238)", () => {
     m.docFails = true;
     show();
     await screen.findByText("map.json cannot be read");
-    expect(compileButton().disabled).toBe(true);
+    expect(compileButton().getAttribute("aria-disabled")).toBe("true");
+    expect(document.getElementById("compile-why-not")?.textContent).toMatch(
+      /^coilbox-map.json has to be mended first/,
+    );
   });
 });
 

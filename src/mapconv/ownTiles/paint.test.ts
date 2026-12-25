@@ -35,6 +35,7 @@ const SOME = [
   "coast-1",
   "river-ford",
 ];
+const TEXT = readFileSync(join(__dirname, "LICENCE.txt"), "utf8");
 const HASHES = readFileSync(join(__dirname, "fixtures/hashes.txt"), "utf8");
 const SMALL = join(
   __dirname,
@@ -114,7 +115,7 @@ describe("coilbox's own tiles, painted", () => {
   });
 
   it("packs the same files into the same zip", () => {
-    const zip = () => hash(zipSet(pieces, files));
+    const zip = () => hash(zipSet(pieces, files, TEXT));
     expect(zip()).toBe(zip());
   });
 });

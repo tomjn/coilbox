@@ -21,10 +21,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 import type { MapTool } from "./components/mapTools";
+import { MIN_MAP, NARROW } from "./components/previewLayout";
 
 const m = vi.hoisted(() => ({
   compile: vi.fn(),
   pack: vi.fn(),
+  save: vi.fn(),
   list: vi.fn(),
   draft: {} as Record<string, unknown>,
   drag: null as null | {
@@ -33,7 +35,9 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
-vi.mock("../bindings", () => ({
+vi.mock("../bindings", async (importOriginal) => ({
+  MAP_OPTION_TYPES: (await importOriginal<typeof import("../bindings")>())
+    .MAP_OPTION_TYPES,
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
   mcReadMapinfoForm: async () => ({ form: null }),
@@ -51,7 +55,7 @@ vi.mock("../bindings", () => ({
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcReadMapOptions: async () => ({ file: null }),
   mcWriteMapOptions: async () => ({ written: [], removed: [], kept: null }),
-  mcWriteMapDoc: async () => {},
+  mcWriteMapDoc: async (write: { text: string }) => m.save(write.text),
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -154,10 +158,15 @@ const button = (name: RegExp) =>
 
 /** Compile waits for the map document to be read. */
 const compileReady = () =>
-  waitFor(() => expect(button(/^Compile$/).disabled).toBe(false));
+  waitFor(() =>
+    expect(button(/^Compile$/).getAttribute("aria-disabled")).toBeNull(),
+  );
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.resetAllMocks();
   m.drag = null;
 });
@@ -188,6 +197,128 @@ describe("the settings panel", () => {
       "Playability",
       "Other settings",
     ]);
+  });
+});
+
+describe("the settings panel on a page that changes width", () => {
+  const WIDTH = "coilbox.lego.width.mapconv.compile.panel";
+  let pageWidth = 0;
+  let watchers = new Set<() => void>();
+
+  /** happy-dom lays nothing out, so the width is given and told of here. */
+  function layOut(width: number) {
+    pageWidth = width;
+    watchers = new Set();
+    vi.stubGlobal("innerWidth", 4000);
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private run: () => void) {}
+        observe() {
+          watchers.add(this.run);
+        }
+        unobserve() {}
+        disconnect() {
+          watchers.delete(this.run);
+        }
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
+      () => pageWidth,
+    );
+    setup();
+  }
+  const resize = (width: number) =>
+    act(() => {
+      pageWidth = width;
+      for (const run of [...watchers]) run();
+    });
+  const shown = () => screen.queryByRole("complementary") !== null;
+  const edge = () =>
+    screen.queryByRole("separator", { name: "Resize the settings panel" });
+
+  it("hides on a narrow page and comes back, at the width it was dragged to", () => {
+    localStorage.setItem(WIDTH, "900");
+    layOut(2000);
+    expect(edge()?.getAttribute("aria-valuenow")).toBe("900");
+    resize(NARROW + 100);
+    expect(edge()?.getAttribute("aria-valuenow")).toBe(
+      String(NARROW + 100 - MIN_MAP),
+    );
+    resize(NARROW - 1);
+    expect(shown()).toBe(false);
+    expect(edge()).toBeNull();
+    resize(2000);
+    expect(shown()).toBe(true);
+    expect(edge()?.getAttribute("aria-valuenow")).toBe("900");
+    expect(localStorage.getItem(WIDTH)).toBe("900");
+  });
+
+  it("opens for a tool on a narrow page, and Escape gives the map its room back", () => {
+    layOut(NARROW - 1);
+    expect(shown()).toBe(false);
+    fireEvent.click(button(/^Paint$/));
+    expect(panel().getByText("Paint tool panel")).toBeTruthy();
+    fireEvent.click(button(/^Hide the settings$/));
+    expect(shown()).toBe(false);
+    // The tool that is on is chosen again.
+    fireEvent.click(button(/^Paint$/));
+    expect(shown()).toBe(true);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(shown()).toBe(false);
+  });
+
+  it("stays while the author is in one of its fields", () => {
+    layOut(2000);
+    const field = panel().getAllByRole("textbox")[0];
+    field.focus();
+    resize(NARROW - 1);
+    expect(shown()).toBe(true);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("saves a field that is being typed in when Escape hides it with its tool", async () => {
+    layOut(NARROW - 1);
+    await compileReady();
+    fireEvent.click(button(/^Paint$/));
+    fireEvent.click(panel().getByRole("heading", { name: "Map options" }));
+    fireEvent.click(button(/^Add option$/));
+    fireEvent.click(button(/^Number$/));
+    // The closed popover gives focus back, which would leave the field for us.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(button(/^Add option$/)),
+    );
+    const key = panel().getByLabelText("Key");
+    key.focus();
+    fireEvent.change(key, { target: { value: "tide" } });
+    fireEvent.keyDown(key, { key: "Escape" });
+    expect(shown()).toBe(false);
+    await waitFor(() =>
+      expect(JSON.parse(m.save.mock.lastCall?.[0]).mapOptions).toMatchObject([
+        { key: "tide" },
+      ]),
+    );
+  });
+
+  it("has its button with no map to show", () => {
+    setup({ ...READY, maintexture: "" });
+    expect(screen.queryByRole("button", { name: /^Slope$/ })).toBeNull();
+    const hide = button(/^Hide the settings$/);
+    expect(hide.getAttribute("aria-expanded")).toBe("true");
+    expect(hide.getAttribute("aria-controls")).toBe("compile-panel");
+    fireEvent.click(hide);
+    expect(shown()).toBe(false);
+    expect(button(/^Show the settings$/).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+  });
+
+  it("leaves the tool on when Escape closes a popover", () => {
+    setup();
+    fireEvent.click(button(/^Paint$/));
+    fireEvent.click(button(/^Package options$/));
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(button(/^Paint$/).getAttribute("aria-pressed")).toBe("true");
   });
 });
 
@@ -239,9 +370,62 @@ describe("the Files section", () => {
 });
 
 describe("the action bar", () => {
-  it("keeps compile off until the output has a name", () => {
-    setup({ ...READY, outSuffix: "" });
-    expect(button(/^Compile$/).disabled).toBe(true);
+  it("says why compile is off, and Show leads to the field", async () => {
+    setup({ ...READY, outDir: "", outSuffix: " " });
+    const compile = button(/^Compile$/);
+    const why =
+      "Still needed to compile: output folder, output name. The problems list in this bar shows where.";
+    // A keyboard reaches it and a screen reader reads the reason.
+    expect(compile.disabled).toBe(false);
+    expect(compile.getAttribute("aria-disabled")).toBe("true");
+    const described = compile.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(described)?.textContent).toBe(why);
+    fireEvent.click(compile);
+    expect(m.compile).not.toHaveBeenCalled();
+    fireEvent.focus(compile);
+    expect((await screen.findByRole("tooltip")).textContent).toBe(why);
+    fireEvent.blur(compile);
+    // Nothing is compiled, so these wait for the same.
+    fireEvent.focus(button(/^Package$/));
+    expect((await screen.findByRole("tooltip")).textContent).toBe(why);
+
+    // The section is shut and the settings are hidden.
+    fireEvent.click(panel().getByRole("heading", { name: "Output" }));
+    fireEvent.click(button(/^Hide the settings$/));
+    expect(screen.queryByPlaceholderText("mymap")).toBeNull();
+    fireEvent.click(button(/Problems 2/));
+    const line = within(screen.getByRole("dialog", { name: "Problems" }))
+      .getByText(/no output name/)
+      .closest("li") as HTMLElement;
+    fireEvent.click(within(line).getByRole("button", { name: "Show" }));
+    const name = panel().getByPlaceholderText("mymap");
+    expect(
+      document.getElementById("compile-section-output")?.contains(name),
+    ).toBe(true);
+
+    fireEvent.change(name, { target: { value: "valley" } });
+    expect(document.getElementById(described)?.textContent).toBe(
+      "Still needed to compile: output folder. The problems list in this bar shows where.",
+    );
+  });
+
+  it("asks for the main texture", () => {
+    setup({ ...READY, maintexture: "" });
+    expect(document.getElementById("compile-why-not")?.textContent).toBe(
+      "Still needed to compile: main texture. The problems list in this bar shows where.",
+    );
+  });
+
+  it("is on, and says no more than its name, once nothing is missing", async () => {
+    setup();
+    expect(document.getElementById("compile-why-not")?.textContent).toMatch(
+      /^Wait until/,
+    );
+    await compileReady();
+    const compile = button(/^Compile$/);
+    expect(compile.getAttribute("aria-describedby")).toBeNull();
+    fireEvent.focus(compile);
+    expect((await screen.findByRole("tooltip")).textContent).toBe("Compile");
   });
 
   it("keeps the actions on a compiled map off until there is one", async () => {

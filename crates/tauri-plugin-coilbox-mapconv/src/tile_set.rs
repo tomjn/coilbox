@@ -256,12 +256,14 @@ fn bundled_in(resources: &Path) -> impl Iterator<Item = PathBuf> + '_ {
 }
 
 /// The folders to look for the sets that come with coilbox in, which are only ever read.
-/// Any of them can be missing. A debug build also looks where `bun run tiles:own` writes.
+/// Any of them can be missing. A debug build looks first where `bun run tiles:own` writes,
+/// so that a changed tile is seen before it ships.
 pub fn bundled_dirs<R: Runtime>(app: &AppHandle<R>) -> Vec<PathBuf> {
     let resources = coilbox_portable::resource_dir(app);
     let mut folders: Vec<_> = resources.iter().flat_map(|dir| bundled_in(dir)).collect();
     if cfg!(debug_assertions) {
-        folders.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/own-tiles"));
+        let made = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/own-tiles");
+        folders.insert(0, made);
     }
     folders
 }
@@ -2361,7 +2363,7 @@ mod tests {
         for tile in &set.tiles {
             assert_eq!((tile.size_x, tile.samples()), (256, (33, 33)));
             assert!(!tile.painted_light && tile.sea.is_none());
-            assert_eq!(tile.licence, "Not chosen yet");
+            assert_eq!(tile.licence, "CC0 1.0");
             assert_eq!(tile.base_height + tile.lowest, -64.0);
         }
     }

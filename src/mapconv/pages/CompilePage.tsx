@@ -61,10 +61,12 @@ import { useWriteRoot } from "@/downloads/config";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { onBeforeExit } from "@/lib/beforeExit";
-import { formatTime } from "@/lib/format";
+import { formatList, formatTime } from "@/lib/format";
 import { basename, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { settingsWritten } from "@/lib/storedSetting";
+import { useClientSize } from "@/lib/useClientSize";
+import { cn } from "@/lib/utils";
 import { focusCamera, focusDistance, worldToScene } from "@/placement/scene";
 import { describeExit } from "@/play/crash";
 import { useUndoRedoKeys } from "@/workshop/history";
@@ -164,7 +166,7 @@ import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
 import { type Heights, heightsOf } from "../playability";
-import { type ProblemPlace, unfitSpotText } from "../problems";
+import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
 import { useProjectMapinfo } from "../projectMapinfo";
 import { useMapProjects } from "../projects";
 import type { PackageFormat } from "../publishName";
@@ -224,6 +226,7 @@ import {
 } from "./components/AdvancedOptions";
 import { BarLabel, BarTip } from "./components/BarTip";
 import { BoxToolProvider } from "./components/boxToolContext";
+import { FeatureGameButton } from "./components/FeatureGameButton";
 import { FilesSection } from "./components/FilesSection";
 import { FeatureToolProvider } from "./components/featureToolContext";
 import { GroundDetailSection } from "./components/GroundDetailSection";
@@ -264,17 +267,20 @@ import {
   PublishStatus,
 } from "./components/PublishButton";
 import {
-  clampColumn,
+  clampPanel,
   clampRow,
   MIN_COLUMN,
   MIN_ROW,
-  maxColumn,
+  maxPanel,
   maxRow,
+  NARROW,
   OUTPUT_HEIGHT,
   PANEL_WIDTH,
 } from "./components/previewLayout";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
+import { SettingsNotices } from "./components/SettingsNotices";
+import { SettingsPanelButton } from "./components/SettingsPanelButton";
 import { SunToolProvider } from "./components/SunToolPanel";
 import { SymmetrySection } from "./components/SymmetrySection";
 import {
@@ -289,6 +295,7 @@ import { useGroundPreview } from "./components/useGroundPreview";
 import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
+import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
 import type { StartPos } from "./components/useStartPositionMarkers";
 import { useStepHistory } from "./components/useStepHistory";
@@ -479,6 +486,14 @@ export default function CompilePage() {
     "mapconv.compile.panel",
     PANEL_WIDTH,
   );
+  // The page's own width, because coilbox's sidebar takes a share of the window.
+  const pageWidth = useClientSize(gridRef, true).width;
+  const narrow = pageWidth > 0 && pageWidth < NARROW;
+  const panelRef = useRef<HTMLElement>(null);
+  const settings = useSettingsPanel(narrow, panelRef);
+  const beside = settings.open && !narrow;
+  const shownPanelWidth =
+    pageWidth > 0 ? clampPanel(panelWidth, pageWidth) : panelWidth;
   const [outputOpen, setOutputOpen] = useState(false);
   const [writeMenuOpen, setWriteMenuOpen] = useState(false);
   const [packageMenuOpen, setPackageMenuOpen] = useState(false);
@@ -1746,26 +1761,66 @@ export default function CompilePage() {
   // out the placed features, metal spots and terrain tiles. One that could not be
   // read may hold tiles too, and without them the map would have no land.
   const docUnread = docFolder !== "" && !mapDoc.loading && !mapDoc.ready;
-  const canRun =
-    !mapDoc.loading &&
-    !docUnread &&
-    !readingTexture &&
-    !fitting &&
-    !running &&
-    !writingMapinfo &&
-    !writingSky &&
-    !writingSplats &&
-    !writingPlacer &&
-    !writingBoxes &&
-    !writingOptions &&
-    !writingLayout &&
-    !packaging &&
-    !installing &&
-    !testing &&
-    !publishing &&
-    maintexture !== "" &&
-    outDir !== "" &&
-    outSuffix.trim() !== "";
+  // What a compile needs that only the author can give, and where it is typed.
+  const missing: { name: string; problem: Problem }[] = [];
+  if (maintexture === "") {
+    missing.push({
+      name: t`main texture`,
+      problem: {
+        level: "error",
+        text: t`The map has no main texture, so it cannot be compiled.`,
+        where: { section: "texture" },
+      },
+    });
+  }
+  if (outDir === "") {
+    missing.push({
+      name: t`output folder`,
+      problem: {
+        level: "error",
+        text: t`The map has no output folder, so it cannot be compiled.`,
+        where: { section: "output" },
+      },
+    });
+  }
+  if (outSuffix.trim() === "") {
+    missing.push({
+      name: t`output name`,
+      problem: {
+        level: "error",
+        text: t`The map has no output name, so it cannot be compiled.`,
+        where: { section: "output" },
+      },
+    });
+  }
+  const needed = formatList(
+    missing.map((m) => m.name),
+    "unit",
+  );
+  /** Why the map cannot be compiled until the author does something. */
+  const compileWhyNot = docUnread
+    ? t`coilbox-map.json has to be mended first, or the map would be built without what you placed on it.`
+    : missing.length > 0
+      ? t`Still needed to compile: ${needed}. The problems list in this bar shows where.`
+      : undefined;
+  // Over by itself in a moment.
+  const compileWaits =
+    mapDoc.loading ||
+    readingTexture ||
+    fitting ||
+    running ||
+    writingMapinfo ||
+    writingSky ||
+    writingSplats ||
+    writingPlacer ||
+    writingBoxes ||
+    writingOptions ||
+    writingLayout ||
+    packaging ||
+    installing ||
+    testing ||
+    publishing;
+  const canRun = compileWhyNot === undefined && !compileWaits;
   const featureWay =
     mapDoc.ready && docFolder !== "" ? featuresOutput(mapDoc.doc) : undefined;
   // While the placed features are written, one way or the other, they stand in
@@ -2064,6 +2119,9 @@ export default function CompilePage() {
   const [layersOn, setLayer] = useCompileLayers();
   function chooseTool(id: string) {
     setToolId(id);
+    // A tool's settings are in the panel.
+    if (MAP_TOOLS.find((x) => x.id === id)?.panel) settings.openForTool();
+    else settings.toolPutDown();
     // The Metal tool works on what the Metal layer shows.
     if (id === "metal") setLayer("metal", true);
     // The Features tool works on what the Features layer shows.
@@ -2189,7 +2247,10 @@ export default function CompilePage() {
       const edit = deleteSpot(savedSpots, index, mirrorRule);
       changeSpots(edit.spots, edit.selected);
     },
-    onNeedAmount: () => setAskedForAmount((n) => n + 1),
+    onNeedAmount: () => {
+      settings.openForTool();
+      setAskedForAmount((n) => n + 1);
+    },
   });
   // The heightmap, or the one converted from it, which the view, the layers
   // and the checks read in its place.
@@ -2575,6 +2636,11 @@ export default function CompilePage() {
         ? cutMap
         : null,
   });
+  // The tool says what went wrong in its panel, which may have been hidden since.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new error is the trigger
+  useEffect(() => {
+    if (tileTool.error && tool.id === "tiles") settings.openForTool();
+  }, [tileTool.error]);
   const lookMismatch = useMemo(
     () =>
       fileKnown ? lookMismatches(mapDoc.doc, pageInfo, tileTool.looks) : [],
@@ -2765,14 +2831,17 @@ export default function CompilePage() {
     version: filesVersion,
     game: gameChoice,
   });
-  // An error turns Package and Publish off.
+  // An error turns Package and Publish off. What is missing for a compile does not,
+  // as a map compiled before can still be packaged.
   const releaseBlocked = problems.some((p) => p.level === "error");
+  const listed = [...missing.map((m) => m.problem), ...problems];
 
   // Where a problem's Show button last went, to scroll there once it is drawn.
   const [shown, setShown] = useState<ProblemPlace | null>(null);
   function showProblem(where: ProblemPlace) {
     if (where.tool) chooseTool(where.tool);
     if (where.section) setSectionOpen(where.section, true);
+    if (where.tool || where.section) settings.openToShow();
     const tile = tiles?.find((one) => one.id === where.tile);
     if (tile) {
       selectTiles([tile.id]);
@@ -2790,13 +2859,29 @@ export default function CompilePage() {
     document.getElementById(id)?.scrollIntoView?.({ block: "nearest" });
   }, [shown]);
 
+  const toolOn = tool.id !== SELECT_TOOL_ID;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: toolPutDown only sets state
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setToolId(SELECT_TOOL_ID);
+      if (e.key !== "Escape") return;
+      // In a drawer, a popover or a list it closes that alone.
+      const at = e.target;
+      if (at instanceof Element && at.closest("[role=dialog],[role=listbox]"))
+        return;
+      // A field saves when it is left, and hiding it or its tool is not leaving it.
+      const field = document.activeElement;
+      if (
+        toolOn &&
+        field instanceof HTMLElement &&
+        panelRef.current?.contains(field)
+      )
+        field.blur();
+      setToolId(SELECT_TOOL_ID);
+      settings.toolPutDown();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [toolOn]);
 
   // A failed action shows its error in the output drawer.
   const failure =
@@ -2866,6 +2951,13 @@ export default function CompilePage() {
         ? t`Compiled at ${formatTime(result.at, { timeStyle: "short" })}`
         : t`Not compiled yet`;
 
+  /** Why Compile is off just now. */
+  const compileOff =
+    compileWhyNot ??
+    (compileWaits || make.busy === "write"
+      ? t`Wait until the map has been read and nothing else is running.`
+      : undefined);
+
   /** Focus goes back to the arrow, unless something else has taken it. */
   function leavePackagePopover(e: Event) {
     e.preventDefault();
@@ -2881,6 +2973,14 @@ export default function CompilePage() {
     install: installForTest,
     scanned: () => setInstallResult((r) => r && { ...r, scanned: true }),
   };
+
+  const notices = (
+    <SettingsNotices
+      docError={mapDoc.error}
+      onReadAgain={docUnread ? mapDoc.readAgain : undefined}
+      mapinfoError={mapinfoReadError}
+    />
+  );
 
   return (
     <MirrorProvider
@@ -2929,8 +3029,15 @@ export default function CompilePage() {
           <div ref={columnRef} className="flex min-h-0 flex-1 flex-col">
             <div
               ref={gridRef}
-              style={{ "--panel-w": `${panelWidth}px` } as CSSProperties}
-              className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 @3xl:grid-cols-[minmax(0,1fr)_var(--panel-w)] @3xl:grid-rows-1"
+              style={{ "--panel-w": `${shownPanelWidth}px` } as CSSProperties}
+              className={cn(
+                "grid min-h-0 flex-1",
+                beside
+                  ? "grid-cols-[minmax(0,1fr)_var(--panel-w)] grid-rows-1"
+                  : settings.open
+                    ? "grid-cols-1 grid-rows-2"
+                    : "grid-cols-1 grid-rows-1",
+              )}
             >
               {/* The rail and the map */}
               <div className="flex min-h-0 min-w-0">
@@ -2943,44 +3050,58 @@ export default function CompilePage() {
                   />
                 </div>
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-card/50 p-2">
-                  {showPreview && (
-                    <LayerSwitches
-                      layers={[
-                        {
-                          id: "metal",
-                          label: t`Metal`,
-                          count: metalWhyNot ? undefined : markedSpots.length,
-                          unavailable: metalWhyNot,
-                        },
-                        {
-                          id: "features",
-                          label: t`Features`,
-                          count: featuresWhyNot
-                            ? undefined
-                            : features.placed.length,
-                          unavailable: featuresWhyNot,
-                          note: <FeatureNote features={features} />,
-                          extra: featuresShown && features.games.length > 0 && (
-                            <OptionSelect
-                              size="sm"
-                              className="w-48"
-                              ariaLabel={t`Game the feature models come from`}
-                              value={features.gameName}
-                              onValueChange={features.chooseGame}
-                              options={features.games.map((name) => ({
-                                value: name,
-                                label: name,
-                              }))}
-                            />
-                          ),
-                        },
-                        ...terrainSwitches,
-                        ...groundMapSwitches,
-                      ]}
-                      on={layersOn}
-                      onToggle={(id, on) => setLayer(id as LayerId, on)}
+                  <div className="flex items-center gap-2">
+                    {showPreview ? (
+                      <LayerSwitches
+                        layers={[
+                          {
+                            id: "metal",
+                            label: t`Metal`,
+                            icon: Pickaxe,
+                            count: metalWhyNot ? undefined : markedSpots.length,
+                            unavailable: metalWhyNot,
+                          },
+                          {
+                            id: "features",
+                            label: t`Features`,
+                            icon: TreePine,
+                            count: featuresWhyNot
+                              ? undefined
+                              : features.placed.length,
+                            unavailable: featuresWhyNot,
+                            note: <FeatureNote features={features} />,
+                          },
+                          ...terrainSwitches,
+                          ...groundMapSwitches,
+                        ]}
+                        on={layersOn}
+                        onToggle={(id, on) => setLayer(id as LayerId, on)}
+                        end={
+                          featuresShown && features.games.length > 0
+                            ? {
+                                key: features.gameName,
+                                draw: (textHidden) => (
+                                  <FeatureGameButton
+                                    games={features.gameItems}
+                                    value={features.gameName}
+                                    onChange={features.chooseGame}
+                                    textHidden={textHidden}
+                                  />
+                                ),
+                              }
+                            : undefined
+                        }
+                      />
+                    ) : (
+                      <span className="flex-1" />
+                    )}
+                    <SettingsPanelButton
+                      open={settings.open}
+                      below={narrow}
+                      onToggle={settings.toggle}
                     />
-                  )}
+                  </div>
+                  {!settings.open && notices}
                   <div className="relative min-h-0 flex-1">
                     {showPreview && symmetry !== "none" && (
                       <p className="pointer-events-none absolute right-2 bottom-2 z-10 rounded-md bg-background/80 px-2 py-1 text-xs">
@@ -3069,43 +3190,33 @@ export default function CompilePage() {
 
               {/* The settings panel */}
               <aside
+                ref={panelRef}
                 id="compile-panel"
+                hidden={!settings.open}
                 aria-label={t`Map settings`}
-                className="relative flex min-h-0 min-w-0 flex-col border-t border-border @3xl:border-t-0 @3xl:border-l"
+                className={cn(
+                  "relative flex min-h-0 min-w-0 flex-col border-border",
+                  beside ? "border-l" : "border-t",
+                )}
               >
                 {/* Its edge is dragged only while it is beside the map. */}
-                <div className="hidden @3xl:contents">
+                {beside && (
                   <StripResizer
                     orientation="vertical"
-                    height={panelWidth}
+                    height={shownPanelWidth}
                     onHeight={setPanelWidth}
+                    // A smaller window cuts what is drawn, not what was dragged.
+                    onFit={() => {}}
                     columnRef={gridRef}
                     controls="compile-panel"
                     label={t`Resize the settings panel`}
                     min={MIN_COLUMN}
-                    max={maxColumn}
-                    clamp={clampColumn}
+                    max={maxPanel}
+                    clamp={clampPanel}
                   />
-                </div>
+                )}
                 <div className="min-h-0 flex-1 space-y-5 overflow-auto px-2 pt-2 pb-5">
-                  {mapDoc.error && (
-                    <Alert variant="warning" className="p-2.5">
-                      <AlertCircle size={14} />
-                      <AlertDescription className="text-xs">
-                        <p className="break-words">{mapDoc.error}</p>
-                        {docUnread && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="mt-2"
-                            onClick={mapDoc.readAgain}
-                          >
-                            <Trans>Read again</Trans>
-                          </Button>
-                        )}
-                      </AlertDescription>
-                    </Alert>
-                  )}
+                  {settings.open && notices}
                   {tool.panel && (
                     <div
                       id="compile-tool"
@@ -3127,20 +3238,6 @@ export default function CompilePage() {
                         </FeatureToolProvider>
                       </BoxToolProvider>
                     </div>
-                  )}
-                  {mapinfoReadError && (
-                    <Alert variant="warning" className="p-2.5">
-                      <AlertCircle size={14} />
-                      <AlertDescription className="text-xs">
-                        <p className="break-words">
-                          <Trans>
-                            The map's settings could not be read, so the map
-                            info fields start empty.
-                          </Trans>{" "}
-                          {mapinfoReadError}
-                        </p>
-                      </AlertDescription>
-                    </Alert>
                   )}
                   <Section
                     title={t`Map info`}
@@ -3268,6 +3365,7 @@ export default function CompilePage() {
                   <Section
                     title={t`Output`}
                     icon={FolderOutput}
+                    id="compile-section-output"
                     {...section("output")}
                   >
                     <div className="space-y-4">
@@ -3903,7 +4001,7 @@ export default function CompilePage() {
               <span className="truncate">{runState}</span>
               {outputOpen ? <ChevronDown /> : <ChevronUp />}
             </Button>
-            <ProblemsButton problems={problems} onShow={showProblem} />
+            <ProblemsButton problems={listed} onShow={showProblem} />
             <span className="mr-auto" />
             {make.preview && (
               <>
@@ -3942,31 +4040,33 @@ export default function CompilePage() {
               </BarTip>
             ) : (
               !make.preview && (
-                <BarTip
-                  tip={
-                    docUnread
-                      ? t`coilbox-map.json has to be mended first, or the map would be built without what you placed on it.`
-                      : t`Compile`
-                  }
-                >
+                <BarTip tip={compileOff ?? t`Compile`}>
+                  {/* Not `disabled`, which a keyboard cannot reach to hear why. */}
                   <Button
                     size="sm"
                     variant={result ? "outline" : "default"}
-                    onClick={run}
-                    disabled={!canRun || make.busy === "write"}
+                    className={compileOff && "opacity-50"}
+                    onClick={() => {
+                      if (!compileOff) void run();
+                    }}
+                    aria-disabled={compileOff ? true : undefined}
+                    aria-describedby={compileOff && "compile-why-not"}
                   >
                     <Play className="fill-current" />{" "}
                     <BarLabel keep>
                       <Trans>Compile</Trans>
                     </BarLabel>
                   </Button>
+                  <span id="compile-why-not" hidden>
+                    {compileOff}
+                  </span>
                 </BarTip>
               )
             )}
             {/* Hidden, not removed, so each keeps what it was told. */}
             <div className="contents" hidden={!!make.preview}>
               <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
-                <BarTip tip={t`Write`}>
+                <BarTip tip={(!result && compileWhyNot) || t`Write`}>
                   <PopoverTrigger asChild>
                     <Button
                       size="sm"
@@ -4109,7 +4209,7 @@ export default function CompilePage() {
                   tip={
                     releaseBlocked
                       ? t`Fix the errors in the problems list to package the map.`
-                      : t`Package`
+                      : (!result && compileWhyNot) || t`Package`
                   }
                 >
                   <Button
@@ -4308,6 +4408,7 @@ export default function CompilePage() {
                 state={test}
                 onState={setTest}
                 ready={canRun && !uploading}
+                whyNot={compileWhyNot}
                 blocked={releaseBlocked}
                 primary={result !== null}
               />
