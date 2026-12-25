@@ -18,13 +18,28 @@ const WAYS: [Way; 3] = [Way::Mirrored, Way::Turned, Way::Repeated];
 const WIDTH: u32 = 1024;
 const HEIGHT: u32 = 2048;
 
+/// The map with one copy.
+fn one(side: Side, way: Way, gap: u32) -> Extension {
+    let copy = Some(Copied { side, way, gap });
+    match side {
+        Side::West | Side::East => Extension {
+            across: copy,
+            down: None,
+        },
+        Side::North | Side::South => Extension {
+            across: None,
+            down: copy,
+        },
+    }
+}
+
 fn change(side: Side, way: Way, gap: u32) -> Change {
     Change {
         add: Sides::default(),
         ground: Sides::default(),
         ease: 0.0,
         others: Default::default(),
-        copy: Some(Extension { side, way, gap }),
+        copies: Some(one(side, way, gap)),
     }
 }
 
@@ -111,7 +126,7 @@ fn the_map_and_its_copy_have_every_height_pixel_and_cell_of_the_old_map() {
     for (side, way, gap) in every() {
         let named = format!("{side:?} {way:?} {gap}");
         let mut change = base.clone();
-        change.copy = Some(Extension { side, way, gap });
+        change.copies = Some(one(side, way, gap));
         let grown = run(&map, &change);
         let longer = along(side, (WIDTH, HEIGHT)) * 2 + gap * UNIT;
         let size = match side {
@@ -160,7 +175,7 @@ fn the_gap_goes_from_one_edge_to_the_other_and_never_past_them() {
     for (side, way) in SIDES.iter().flat_map(|&side| WAYS.map(|way| (side, way))) {
         let named = format!("{side:?} {way:?}");
         let mut change = base.clone();
-        change.copy = Some(Extension { side, way, gap: 2 });
+        change.copies = Some(one(side, way, 2));
         let grown = run(&map, &change);
         let words = words_of(&grown);
         let ground = image::open(&grown.files[&Kind::Texture])
@@ -284,7 +299,7 @@ fn cells_of_the_gap_have_what_most_of_the_nearer_edge_has() {
 #[test]
 fn features_are_copied_where_the_ground_is_and_turn_with_it() {
     let text = "a 100 5 200 30\nsign\nout -5 0 3 0\n";
-    let copy = |side, way, new| Extension { side, way, gap: 2 }.features(text, (1024, 2048), new);
+    let copy = |side, way, new| one(side, way, 2).features(text, (1024, 2048), new);
     let (wide, tall) = ((3072, 2048), (1024, 5120));
     let expected = [
         (Side::East, Way::Mirrored, wide, "a 2972 5 200 330\n"),
@@ -306,14 +321,7 @@ fn features_are_copied_where_the_ground_is_and_turn_with_it() {
 
     // At the join there is one of each, but not of two with other names.
     let text = "tree 1024 0 50 0\ntree 1023 0 90 0\nrock 0 0 50 0\n";
-    let join = |way| {
-        Extension {
-            side: Side::East,
-            way,
-            gap: 0,
-        }
-        .features(text, (1024, 2048), (2048, 2048))
-    };
+    let join = |way| one(Side::East, way, 0).features(text, (1024, 2048), (2048, 2048));
     assert_eq!(join(Way::Mirrored), "tree 1025 0 90 0\nrock 2048 0 50 0\n");
     assert!(join(Way::Repeated).contains("rock 1024 0 50 0\n"));
 
@@ -481,4 +489,218 @@ fn a_copy_leaves_the_authors_own_files_alone() {
     let grown: Grown = run(&map, &change);
     assert_eq!(read(), before);
     assert_eq!(grown.files.len(), 5);
+}
+
+/// The map with a copy each way.
+fn both(across: (Side, Way, u32), down: (Side, Way, u32)) -> Extension {
+    let copy = |(side, way, gap)| Some(Copied { side, way, gap });
+    Extension {
+        across: copy(across),
+        down: copy(down),
+    }
+}
+
+/// How the four parts lie, by the ways of the two copies: whether each is turned round from
+/// west to east and from north to south. The part in the corner is the one after the other.
+fn four(across: Way, down: Way) -> [[bool; 2]; 4] {
+    let beside = match across {
+        Way::Mirrored => [true, false],
+        Way::Turned => [true, true],
+        Way::Repeated => [false, false],
+    };
+    let below = match down {
+        Way::Mirrored => [false, true],
+        Way::Turned => [true, true],
+        Way::Repeated => [false, false],
+    };
+    let corner = [beside[0] != below[0], beside[1] != below[1]];
+    [[false, false], beside, below, corner]
+}
+
+#[test]
+fn the_four_parts_have_every_height_pixel_and_cell_and_are_symmetric_as_said() {
+    let (folder, base, map) = project();
+    let old_words = image::open(folder.join("heightmap.png"))
+        .unwrap()
+        .into_luma16();
+    let texture = image::open(folder.join("texture.png")).unwrap().into_rgb8();
+    let sides = [
+        (Side::East, Side::South),
+        (Side::West, Side::North),
+        (Side::West, Side::South),
+    ];
+    let ways = WAYS
+        .iter()
+        .flat_map(|&across| WAYS.map(|down| (across, down)));
+    for (n, (across, down)) in ways.enumerate() {
+        let (x_side, z_side) = sides[n % sides.len()];
+        // A gap one way, the other way, both ways and none.
+        for gaps in [(2, 2), (0, 0), (2, 0), (0, 2)] {
+            let named = format!("{x_side:?} {across:?} {z_side:?} {down:?} {gaps:?}");
+            let mut change = base.clone();
+            change.copies = Some(both((x_side, across, gaps.0), (z_side, down, gaps.1)));
+            let grown = run(&map, &change);
+            let size = (WIDTH * 2 + gaps.0 * UNIT, HEIGHT * 2 + gaps.1 * UNIT);
+            assert_eq!((grown.width, grown.height), size, "{named}");
+            assert_eq!((grown.min_height, grown.max_height), (0.0, 100.0));
+            let words = words_of(&grown);
+            let ground = image::open(&grown.files[&Kind::Texture])
+                .unwrap()
+                .into_rgb8();
+            // Where a part starts, for the map itself and for the copy.
+            let start = |copied: bool, first: bool, far: u32| if copied == first { 0 } else { far };
+            let firsts = (x_side == Side::West, z_side == Side::North);
+            for (part, [turn_x, turn_z]) in four(across, down).into_iter().enumerate() {
+                let copied = (part % 2 == 1, part / 2 == 1);
+                let place = |(x, z): (u32, u32), last: (u32, u32), far: (u32, u32)| {
+                    (
+                        start(copied.0, firsts.0, far.0) + if turn_x { last.0 - x } else { x },
+                        start(copied.1, firsts.1, far.1) + if turn_z { last.1 - z } else { z },
+                    )
+                };
+                let far = (128 + gaps.0 * 64, 256 + gaps.1 * 64);
+                for (x, z, was) in old_words.enumerate_pixels() {
+                    // The lines that parts share are the map's own, or the first copy's.
+                    let inside = (1..128).contains(&x) && (1..256).contains(&z);
+                    if part == 0 || inside {
+                        let at = place((x, z), (128, 256), far);
+                        assert_eq!(words.get_pixel(at.0, at.1), was, "{named} {part} {x} {z}");
+                    }
+                }
+                let far = (WIDTH + gaps.0 * UNIT, HEIGHT + gaps.1 * UNIT);
+                let pixels = texture.enumerate_pixels().step_by(7);
+                for (x, y, was) in pixels {
+                    let at = place((x, y), (WIDTH - 1, HEIGHT - 1), far);
+                    assert_eq!(ground.get_pixel(at.0, at.1), was, "{named} {part} {x} {y}");
+                }
+            }
+            // The gaps too, and the lines where parts meet.
+            let same = |fold: fn((u32, u32), (u32, u32)) -> (u32, u32)| {
+                let last = (words.width() - 1, words.height() - 1);
+                let heights = words.enumerate_pixels().all(|(x, z, word)| {
+                    let (x, z) = fold((x, z), last);
+                    words.get_pixel(x, z) == word
+                });
+                let last = (ground.width() - 1, ground.height() - 1);
+                heights
+                    && ground.enumerate_pixels().step_by(11).all(|(x, y, pixel)| {
+                        let (x, y) = fold((x, y), last);
+                        ground.get_pixel(x, y) == pixel
+                    })
+            };
+            let east_west = across == Way::Mirrored;
+            let north_south = down == Way::Mirrored;
+            let ways = [across, down];
+            let centre = ways == [Way::Mirrored; 2]
+                || ways == [Way::Turned, Way::Repeated]
+                || ways == [Way::Repeated, Way::Turned];
+            // Without a gap, a line that two parts share is one of theirs. Where they are not
+            // alike there, it cannot be alike from both sides.
+            if gaps.0 > 0 && gaps.1 > 0 {
+                assert_eq!(same(|(x, z), last| (last.0 - x, z)), east_west, "{named}");
+                assert_eq!(same(|(x, z), last| (x, last.1 - z)), north_south, "{named}");
+                let turned = same(|(x, z), last| (last.0 - x, last.1 - z));
+                assert_eq!(turned, centre, "{named}");
+            }
+            for path in grown.files.values() {
+                fs::remove_file(path).unwrap();
+            }
+        }
+    }
+}
+
+#[test]
+fn the_ground_where_two_gaps_cross_has_no_step() {
+    let (_, base, map) = project();
+    for (across, down) in [(Way::Mirrored, Way::Mirrored), (Way::Turned, Way::Repeated)] {
+        let mut change = base.clone();
+        change.copies = Some(both((Side::East, across, 2), (Side::South, down, 2)));
+        let grown = run(&map, &change);
+        let words = words_of(&grown);
+        let ground = image::open(&grown.files[&Kind::Texture])
+            .unwrap()
+            .into_rgb8();
+        // From inside each strip to well inside the crossing, both ways.
+        let height = |x: u32, z: u32| i32::from(words.get_pixel(x, z).0[0]);
+        for at in 0..=128 {
+            for near in 126..132 {
+                let step = (height(near, 256 + at) - height(near + 1, 256 + at)).abs();
+                assert!(step < 700, "{across:?} {near} {at} {step}");
+            }
+            for near in 254..260 {
+                let step = (height(128 + at, near) - height(128 + at, near + 1)).abs();
+                assert!(step < 700, "{across:?} {near} {at} {step}");
+            }
+        }
+        let colour = |x: u32, y: u32| ground.get_pixel(x, y).0.map(i32::from);
+        let step = |a: [i32; 3], b: [i32; 3]| (0..3).map(|n| (a[n] - b[n]).abs()).max();
+        for at in (1..1023).step_by(13) {
+            let above = (colour(WIDTH + at, HEIGHT - 1), colour(WIDTH + at, HEIGHT));
+            assert!(
+                step(above.0, above.1) <= Some(2),
+                "{across:?} {at} {above:?}"
+            );
+            let left = (colour(WIDTH - 1, HEIGHT + at), colour(WIDTH, HEIGHT + at));
+            assert!(step(left.0, left.1) <= Some(2), "{across:?} {at} {left:?}");
+        }
+    }
+}
+
+#[test]
+fn features_are_in_all_four_parts_and_one_of_each_where_they_meet() {
+    let text = "a 100 5 200 30\n";
+    let four = both(
+        (Side::West, Way::Mirrored, 2),
+        (Side::South, Way::Turned, 0),
+    );
+    assert_eq!(
+        four.features(text, (1024, 2048), (3072, 4096)),
+        "a 924 5 200 330\na 2972 5 3896 210\na 100 5 3896 150\n"
+    );
+    let text = "tree 1024 0 2048 0\ntree 1024 0 100 0\ntree 40 0 2048 0\n";
+    let places = |copies: Extension, new| {
+        let lines = copies.features(text, (1024, 2048), new);
+        let place = |line: &str| {
+            let fields: Vec<&str> = line.split(' ').collect();
+            format!("{},{}", fields[1], fields[3])
+        };
+        lines.lines().map(place).collect::<Vec<_>>()
+    };
+    let copies = |gap| {
+        both(
+            (Side::East, Way::Mirrored, 0),
+            (Side::South, Way::Mirrored, gap),
+        )
+    };
+    assert_eq!(places(copies(0), (2048, 4096)), ["2008,2048", "1024,3996"]);
+    assert_eq!(
+        places(copies(2), (2048, 5120)),
+        [
+            "2008,2048",
+            "1024,3072",
+            "1024,5020",
+            "40,3072",
+            "2008,3072"
+        ]
+    );
+}
+
+#[test]
+fn a_copy_at_a_side_of_the_other_direction_is_refused() {
+    let copies = both(
+        (Side::North, Way::Mirrored, 0),
+        (Side::South, Way::Mirrored, 0),
+    );
+    assert!(copies.add((1024, 1024)).unwrap_err().contains("direction"));
+    // Four parts of a map that is as large as half of one can be.
+    let four = |side| {
+        both(
+            (Side::East, Way::Mirrored, 0),
+            (Side::South, Way::Mirrored, 0),
+        )
+        .add((side, side))
+    };
+    assert!(super::super::new_size((32 * UNIT, 32 * UNIT), &four(32 * UNIT).unwrap()).is_err());
+    let largest = super::super::new_size((30 * UNIT, 30 * UNIT), &four(30 * UNIT).unwrap());
+    assert_eq!(largest.unwrap(), (60 * UNIT, 60 * UNIT));
 }
