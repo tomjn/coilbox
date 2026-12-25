@@ -384,7 +384,8 @@ fn a_link_that_leads_out_is_not_copied() {
 /// The first bytes of a file of another kind, which read as a TGA of one grey pixel.
 fn disguised(start: &[u8]) -> Vec<u8> {
     let mut bytes = start.to_vec();
-    bytes.resize(64, 0);
+    // The first byte is how much text a TGA has before its pixels, 255 at most.
+    bytes.resize(1024, 0);
     // The width, the height, the bits of a pixel and a byte of flags.
     bytes[12..18].copy_from_slice(&[1, 0, 1, 0, 8, 0]);
     bytes
