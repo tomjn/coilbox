@@ -899,7 +899,6 @@ export function MapPreview3D({
           wireframe: forceWireframe || wantWire.current,
           ...(voidClip ? { clippingPlanes: voidClip } : {}),
         });
-        const plainCompile = material.onBeforeCompile;
         // The detail texture, patched into the standard material the way the
         // engine's SMFFragProg.glsl draws it: tiled once every 50 elmos, each
         // texel taken from 0..1 to -1..+1 and added to the colour before
@@ -953,9 +952,10 @@ export function MapPreview3D({
         const splatDistr: { value: THREE.Texture | null } = { value: null };
         const splatScales = { value: new THREE.Vector4() };
         const splatMults = { value: new THREE.Vector4() };
-        const detailCompile = (
-          shader: THREE.WebGLProgramParametersWithUniforms,
-        ) => {
+        // three keeps every program it compiled for a material, but only the
+        // uniforms of the last compile. So the ground without its picture is
+        // given them too, or the picture's program has none when it returns.
+        material.onBeforeCompile = (shader) => {
           shader.uniforms.detailMap = detailMap;
           shader.uniforms.detailOn = detailOn;
           shader.uniforms.detailRepeat = {
@@ -991,6 +991,7 @@ export function MapPreview3D({
           shader.uniforms.planeSize = {
             value: new THREE.Vector2(planeW, planeH),
           };
+          if (!shader.map) return;
           shader.fragmentShader = shader.fragmentShader
             .replace(
               "#include <common>",
@@ -1564,7 +1565,6 @@ uniform vec2 wPlane;`,
           const on = !!colour && !forceWireframe;
           material.map = on ? colour : null;
           material.color.set(on ? 0xffffff : bareGround);
-          material.onBeforeCompile = on ? detailCompile : plainCompile;
           material.needsUpdate = true;
           captureReflection();
           render();
