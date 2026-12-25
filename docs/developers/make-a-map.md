@@ -97,13 +97,10 @@ The layer switches above the stage show what the map holds. Slope colours steep 
 
 ![The Slope layer on, with the steep mountain at the back of the island red and the flat ground around the start markers clear.](/screenshots/make-a-map/08b-slope.jpg)
 
-The number beside the warning sign in the action bar is how many problems the map has. Select it to see the list, and Show to go to each problem. A new project has no name or version yet, so those two are still on the list.
+The number beside the warning sign in the action bar is how many problems the map has. Select it to see the list, and Show to go to each problem.
 
-![The problems list open, saying the map has no name and no version, each with a Show button.](/screenshots/make-a-map/08-problems.jpg)
-
-1. Select Show beside each problem.
-2. For the name and version, type a Name and a Version in Map info.
-3. Select Compile. The run state at the left says when the map was compiled.
+1. Select Show beside each problem, if there are any, and put it right.
+2. Select Compile. The run state at the left says when the map was compiled.
 
 A warning lets you carry on. An error turns off Package, Publish and Test play until you fix it. Playability in the panel measures the compiled map with a game's units.
 

@@ -35,7 +35,7 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
         }}
       />
     );
-  const positive = (n: number) => n > 0;
+  const isSide = (n: number) => n > 0 && n <= tool.largest;
   const noHeights = off || tool.noHeights !== null;
 
   return (
@@ -125,8 +125,8 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
           <div className="grid grid-cols-2 gap-3">
             {field(t`X`, "x")}
             {field(t`Z`, "z")}
-            {field(t`Width`, "sizeX", positive)}
-            {field(t`Depth`, "sizeZ", positive)}
+            {field(t`Width`, "sizeX", isSide)}
+            {field(t`Depth`, "sizeZ", isSide)}
             {field(t`Angle in degrees`, "angle")}
             {field(t`Blend width`, "blend", (n) => n >= 0)}
           </div>

@@ -19,6 +19,7 @@ import {
   changePatch,
   deletePatch,
   flattenPatch,
+  largestSide,
   type PatchChange,
   patchCorners,
   patchesOf,
@@ -285,6 +286,7 @@ export function usePatchToolState({
       if (one) change(flattenPatch(doc, one.id, map));
     },
     faults,
+    largest: largestSide(map),
     edit: (by) => {
       if (one) edit(one.id, by);
     },

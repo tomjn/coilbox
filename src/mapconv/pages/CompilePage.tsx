@@ -60,6 +60,7 @@ import {
 } from "@/components/ui/popover";
 import { useWriteRoot } from "@/downloads/config";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
+import { useMoreBelow } from "@/lego/pages/components/useMoreBelow";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { onBeforeExit } from "@/lib/beforeExit";
 import { formatList, formatTime } from "@/lib/format";
@@ -547,6 +548,7 @@ export default function CompilePage() {
   const pageWidth = useClientSize(gridRef, true).width;
   const narrow = pageWidth > 0 && pageWidth < NARROW;
   const panelRef = useRef<HTMLElement>(null);
+  const [railRef, railMore] = useMoreBelow();
   const settings = useSettingsPanel(narrow, panelRef);
   const beside = settings.open && !narrow;
   const shownPanelWidth =
@@ -3595,22 +3597,30 @@ export default function CompilePage() {
               className={cn(
                 "grid min-h-0 flex-1",
                 beside
-                  ? "grid-cols-[minmax(0,1fr)_var(--panel-w)] grid-rows-1"
+                  ? "grid-cols-[auto_minmax(0,1fr)_var(--panel-w)] grid-rows-1"
                   : settings.open
-                    ? "grid-cols-1 grid-rows-2"
-                    : "grid-cols-1 grid-rows-1",
+                    ? "grid-cols-[auto_minmax(0,1fr)] grid-rows-2"
+                    : "grid-cols-[auto_minmax(0,1fr)] grid-rows-1",
               )}
             >
-              {/* The rail and the map */}
+              {/* The rail, beside the settings too while they are below the map. A short
+                  window scrolls it. */}
+              <div
+                ref={railRef}
+                // Fades out at the foot while there are tools below.
+                data-more-below={railMore || undefined}
+                className="row-span-full min-h-0 overflow-y-auto border-r border-border p-2 [scrollbar-width:none] data-more-below:[mask-image:linear-gradient(to_bottom,#000_calc(100%-2.5rem),transparent)]"
+              >
+                <MapToolRail
+                  tools={MAP_TOOLS}
+                  toolId={tool.id}
+                  onToolChange={chooseTool}
+                  history={history}
+                />
+              </div>
+
+              {/* The map */}
               <div className="flex min-h-0 min-w-0">
-                <div className="shrink-0 border-r border-border p-2">
-                  <MapToolRail
-                    tools={MAP_TOOLS}
-                    toolId={tool.id}
-                    onToolChange={chooseTool}
-                    history={history}
-                  />
-                </div>
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-card/50 p-2">
                   <div className="flex items-center gap-2">
                     {showPreview ? (
@@ -3758,7 +3768,7 @@ export default function CompilePage() {
                 aria-label={t`Map settings`}
                 className={cn(
                   "relative flex min-h-0 min-w-0 flex-col border-border",
-                  beside ? "border-l" : "border-t",
+                  beside ? "border-l" : "col-start-2 border-t",
                 )}
               >
                 {/* Its edge is dragged only while it is beside the map. */}

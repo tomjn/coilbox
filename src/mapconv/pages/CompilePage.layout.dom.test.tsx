@@ -269,6 +269,22 @@ describe("the settings panel on a page that changes width", () => {
     expect(shown()).toBe(false);
   });
 
+  it("opens under the map alone, beside a rail that scrolls", () => {
+    layOut(NARROW - 1);
+    fireEvent.click(button(/^Paint$/));
+    const settings = screen.getByRole("complementary");
+    const parts = [...(settings.parentElement?.children ?? [])];
+    // The rail is a column of its own, as high as the map and the settings together.
+    expect(parts).toHaveLength(3);
+    const [rail] = parts;
+    expect(rail.contains(button(/^Undo$/))).toBe(true);
+    expect(rail.contains(button(/^Paint$/))).toBe(true);
+    expect([...rail.classList]).toEqual(
+      expect.arrayContaining(["row-span-full", "min-h-0", "overflow-y-auto"]),
+    );
+    expect(settings.classList.contains("col-start-2")).toBe(true);
+  });
+
   it("stays while the author is in one of its fields", () => {
     layOut(2000);
     const field = panel().getAllByRole("textbox")[0];

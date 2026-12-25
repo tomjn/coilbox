@@ -34,6 +34,13 @@ export interface MapSides {
   symmetry?: Symmetry;
 }
 
+/** The longest side of a patch that is of use on a map. A square one of this size, twice the
+ *  map's diagonal, covers all of the map from any place on it and at any angle. */
+export const largestSide = ({
+  width,
+  height,
+}: Pick<MapSides, "width" | "height">): number => 2 * Math.hypot(width, height);
+
 export const patchesOf = (doc: MapDoc): MapPatch[] => doc.patches ?? [];
 
 function withPatches(doc: MapDoc, patches: MapPatch[]): MapDoc {

@@ -54,7 +54,7 @@ For a Total Annihilation or TA: Kingdoms map, fill in these fields:
 - Features from, under Trees and rocks, is the installed game whose features replace the map's flat trees and rocks.
 - Each kind of tree or rock has a choice of Features, Grass or None. Share (%) is how many of that kind to keep.
 
-Select Create project. The map opens on the Compile page. Before you package it, give the map a Name and a Version in Map info. For a Total Annihilation or TA: Kingdoms map, the Name and Description are already filled in, so you only need to add a Version.
+Select Create project. The map opens on the Compile page. In Map info, the Name is the map name you typed and the Version is 1.0, and you can change both. For a Total Annihilation or TA: Kingdoms map, the Description is filled in too.
 
 A blank map or generated land comes with a heightmap made for the heights you chose, and an imported map comes with one made for its own heights, so Disable height clamping is on. Generated land also writes the ground detail textures after its first compile.
 
@@ -70,7 +70,7 @@ The Compile page has five parts:
 - The panel on the right, with the map's settings in sections. The button at the right end of the layer switches hides it and shows it again. In a narrow window it hides by itself, and opens below the stage.
 - The action bar along the bottom.
 
-Drag the line between the stage and the panel to change the panel's width. In a narrow window the panel moves under the map.
+Drag the line between the stage and the panel to change the panel's width. In a narrow window the panel moves under the map. If the window is too short for all the tools, scroll the tool rail.
 
 ### The stage
 
@@ -106,7 +106,7 @@ A patch is a picture of your own on part of the ground, such as a road or a repa
 
 1. Select the Patches tool and then Add picture. The picture can be a PNG, BMP, TGA, JPEG or TIFF. It goes where you are looking, at one pixel for each elmo, or smaller if it is larger than the map.
 2. Drag the patch to move it. Press [ to turn it clockwise and ] to turn it the other way. The arrow keys nudge it, and Delete removes it.
-3. For exact values, type X, Z, Width, Depth, Angle in degrees and Blend width in the panel. X and Z are the middle of the patch. A turn keeps the middle where it is. Any other change of place or size puts the patch on whole elmos again.
+3. For exact values, type X, Z, Width, Depth, Angle in degrees and Blend width in the panel. X and Z are the middle of the patch. A turn keeps the middle where it is. Any other change of place or size puts the patch on whole elmos again. Width and Depth can be up to twice the map's diagonal, which is enough to cover the map from any place and at any angle.
 
 Where the picture is transparent, the ground under it shows. Blend width is how far in from its edges the patch fades into the ground. At 0 it has a hard edge.
 
@@ -187,7 +187,7 @@ A project keeps its own copy of each tile it uses. Removing a set does not chang
 
 #### Place, move and turn
 
-- A tile snaps to a grid of 128 elmos. It stays in hand after you place it. Press Escape to put it down.
+- A tile snaps to a grid of 128 elmos. It stays in hand after you place it. Press Escape to put it down. If you click where the same tile already lies, turned the same way and at the same height, that tile is selected and no second one is added.
 - With no tile in hand, click a tile to select it. Shift and drag selects several. Drag to move them, or use the arrow keys. Delete removes them.
 - The four buttons under the tile's name turn and mirror it. `[` and `]` turn it as well. A warning sign appears when light painted into the picture now comes from the wrong side.
 - Where two tiles overlap, Bring to front and Send to back choose which one shows.
