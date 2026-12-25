@@ -29,6 +29,7 @@ The sets that every player gets are in `src-tauri/tilesets/`. Coilbox's own must
 - there is no licence, and the folder has a set in it
 - there is a licence, and the set is missing or is not the one the script makes
 - a tile has another licence, or the set has no `LICENCE.txt`
+- there is another set in the folder, because only the hash of this one is stored
 
 ## Where things are
 

@@ -247,3 +247,32 @@ it("moves the copy of a tile too, and does not match a tile to it", async () => 
   await run(() => pair.result.current.tool.select(["t2"]));
   expect(pair.result.current.tool.canMatchHeight).toBe(false);
 });
+
+it("fills only once the edges of a tile with no group are read, and turns it only where they fit", async () => {
+  const flat = { own: true, set: "demo", tile: tiles.get("flat") as TileInfo };
+  const fill = async (read: TileEdges) => {
+    let arrive = (_: TileEdges) => {};
+    edges.set(
+      "flat",
+      new Promise<TileEdges>((resolve) => {
+        arrive = resolve;
+      }),
+    );
+    const { result } = await mount([]);
+    await run(() => result.current.tool.choose(flat));
+    expect(result.current.tool.canFill).toBeNull();
+    await run(() => result.current.tool.fill());
+    expect(result.current.doc.tiles).toEqual([]);
+    await run(() => arrive(read));
+    expect(result.current.tool.canFill).toBe(true);
+    await run(() => result.current.tool.fill());
+    expect(result.current.doc.tiles).toHaveLength(64);
+    cleanup();
+    return new Set(result.current.doc.tiles?.map((tile) => tile.turn ?? 0));
+  };
+  const even = edgesOf(() => 0);
+  expect((await fill(even)).size).toBe(4);
+  // West and east in another colour than north and south.
+  const colours = even.colours.map((part, n) => (n < 2 * 24 ? part : 200));
+  expect(await fill({ ...even, colours })).toEqual(new Set([0]));
+});

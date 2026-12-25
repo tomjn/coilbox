@@ -31,7 +31,7 @@ import {
   turnedTiles,
   turnTiles,
 } from "../../tileEdits";
-import { groupOf } from "../../tileFill";
+import { fillNeedsEdges, groupOf } from "../../tileFill";
 import {
   bestSpot,
   type FitTile,
@@ -216,6 +216,16 @@ export function useTileToolState({
       : undefined;
   const size = chosen && sides(chosen.tile, way);
 
+  // The edges of the chosen tile, for where it fits and for how Fill can lay it.
+  const chosenSources = useMemo<TileSource[]>(() => {
+    if (!chosen) return NO_SOURCES;
+    const { own, set, tile } = chosen;
+    return [{ folder: own ? folder : undefined, set, tile }];
+  }, [chosen, folder]);
+  const chosenEdges = useTileEdges(chosenSources);
+  const edgesOfChosen =
+    chosen && chosenEdges.edges.get(tileKey(chosen.set, chosen.tile.id));
+
   // The tiles that Fill covers the map with.
   const filling = useMemo<ChosenTile[]>(() => {
     if (!chosen) return [];
@@ -225,6 +235,10 @@ export function useTileToolState({
       : sets?.find(({ id }) => id === set)?.set?.tiles;
     return groupOf(tile, all ?? []).map((tile) => ({ own, set, tile }));
   }, [chosen, library, sets]);
+
+  const level = view ? hasLevelEdges(view.relief) : null;
+  const waits = !!chosen && fillNeedsEdges(chosen.tile) && !chosenEdges.ready;
+  const canFill = level && waits ? null : level;
 
   const { cut, outline: cutLine } = useTileCut({
     handle,
@@ -300,13 +314,6 @@ export function useTileToolState({
   };
 
   // Where the chosen tile goes at the mark, as it lies now.
-  const marking = opening !== null;
-  const chosenSources = useMemo<TileSource[]>(() => {
-    if (!marking || !chosen) return NO_SOURCES;
-    const { own, set, tile } = chosen;
-    return [{ folder: own ? folder : undefined, set, tile }];
-  }, [marking, chosen, folder]);
-  const chosenEdges = useTileEdges(chosenSources);
   const spot = useMemo<MapPoint | null>(() => {
     if (!opening || !chosen || !chosenEdges.ready) return null;
     const { set, tile } = chosen;
@@ -645,12 +652,13 @@ export function useTileToolState({
     restack: (to) =>
       edit((doc, world) => restackTiles(doc, selectedIds, to, world)),
     remove,
-    canFill: view ? hasLevelEdges(view.relief) : null,
+    canFill,
     fillsWith: filling.length,
     fill: () => {
-      if (chosen && !whyNot && !locked)
+      const edges = edgesOfChosen ?? undefined;
+      if (chosen && canFill && !whyNot && !locked)
         withCopies(filling, (set, tiles) =>
-          edit((doc, world) => fillMap(doc, { set, tiles, way }, world)),
+          edit((doc, world) => fillMap(doc, { set, tiles, way, edges }, world)),
         );
     },
     busy,

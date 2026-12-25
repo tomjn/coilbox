@@ -99,7 +99,7 @@ Lengths and heights are in elmos, the engine's unit of distance.
 | `lowest`, `highest` | Yes | The heights that 0 and 65535 stand for, measured from the base. |
 | `sea` | No | What the sea in the picture is: `water`, `acid`, `lava` or `cloud`. Leave it out when the picture shows the ground itself under the water, or when there is no sea. |
 | `paintedLight` | No | `true` when sun and shadow are painted into the picture. The Tiles panel then shows a warning sign on a tile that is turned or mirrored so that the light comes from the wrong side. A mirror from north to south alone keeps the light right. |
-| `group` | No | A word that tiles share when they can stand in for each other. Fill the map then mixes the tiles of the set that have the chosen tile's group and size. Give it only to tiles whose edges are all level, at one height above the base, and alike in colour. |
+| `group` | No | A word that tiles share when they can stand in for each other. Fill the map then mixes the tiles of the set that have the chosen tile's group, size and `baseHeight`. Give it only to tiles whose edges are all level, at one height above the base, and alike in colour, because Fill turns and mirrors them. Fill turns a tile with no group only when all its sides fit each other. |
 | `features` | No | The features that belong to the tile, such as trees. |
 | `source` | No | Where the tile came from, as text. |
 | `licence` | No | The tile's licence, as text. |

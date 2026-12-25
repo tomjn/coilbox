@@ -27,32 +27,30 @@ export function bundledFault(
     return found.length > 0
       ? `The tile set has no licence, so it must not be given to anybody. Take ${found.join(", ")} out.`
       : null;
+  // Only the hash of coilbox's own set is stored, so nothing says that another is right.
+  const other = found.filter((name) => name !== SET_ID);
+  if (other.length > 0)
+    return `Only ${SET_ID} can ship. Take ${other.join(", ")} out.`;
   if (!found.includes(SET_ID)) return `${SET_ID} is missing.`;
-  for (const set of found) {
-    const read = (name: string) => readFileSync(join(folder, set, name));
-    if (!existsSync(join(folder, set, SET_FILE)))
-      return `${set} is not a tile set.`;
-    const { tiles } = JSON.parse(read(SET_FILE).toString("utf8")) as {
-      tiles: { id: string; licence?: string }[];
-    };
-    const other = tiles.find((tile) => tile.licence !== licence);
-    if (other)
-      return `The licence of ${other.id} in ${set} is "${other.licence}" and not "${licence}".`;
-    if (
-      !existsSync(join(folder, set, LICENCE_FILE)) ||
-      read(LICENCE_FILE).toString("utf8").trim() === ""
-    )
-      return `${set} has no text in ${LICENCE_FILE}.`;
-    if (set !== SET_ID) continue;
-    const files = Object.fromEntries(
-      readdirSync(join(folder, set)).map((name) => [
-        name,
-        new Uint8Array(read(name)),
-      ]),
-    );
-    if (hash(zipFiles(files)) !== zipHash)
-      return `The files of ${set} are not the ones that "bun run tiles:own" makes.`;
-  }
+  const set = join(folder, SET_ID);
+  const read = (name: string) => readFileSync(join(set, name));
+  if (!existsSync(join(set, SET_FILE))) return `${SET_ID} is not a tile set.`;
+  const { tiles } = JSON.parse(read(SET_FILE).toString("utf8")) as {
+    tiles: { id: string; licence?: string }[];
+  };
+  const wrong = tiles.find((tile) => tile.licence !== licence);
+  if (wrong)
+    return `The licence of ${wrong.id} is "${wrong.licence}" and not "${licence}".`;
+  if (
+    !existsSync(join(set, LICENCE_FILE)) ||
+    read(LICENCE_FILE).toString("utf8").trim() === ""
+  )
+    return `${SET_ID} has no text in ${LICENCE_FILE}.`;
+  const files = Object.fromEntries(
+    readdirSync(set).map((name) => [name, new Uint8Array(read(name))]),
+  );
+  if (hash(zipFiles(files)) !== zipHash)
+    return `The files of ${SET_ID} are not the ones that "bun run tiles:own" makes.`;
   return null;
 }
 

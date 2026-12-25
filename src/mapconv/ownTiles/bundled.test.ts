@@ -69,10 +69,10 @@ describe("the tile sets that ship with coilbox", () => {
     },
   );
 
-  it("are all looked at", () => {
+  it("are no others than coilbox's own, also with the right licence", () => {
     const zip = add(SET_ID, CHOSEN);
-    add("another", "Another");
-    expect(bundledFault(folder, CHOSEN, zip)).toContain("in another");
+    add("another", CHOSEN);
+    expect(bundledFault(folder, CHOSEN, zip)).toContain("Take another out");
   });
 
   it("are right in this source tree", () => {

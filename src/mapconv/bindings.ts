@@ -955,8 +955,8 @@ export interface TileInfo {
   sea?: string;
   /** Sun and shadow are painted into the picture. */
   paintedLight?: boolean;
-  /** Tiles of a set with the same word here and the same size stand for each other in a
-   *  Fill. */
+  /** Tiles of a set with the same word here, the same size and the same base stand for
+   *  each other in a Fill. */
   group?: string;
   /** With places from the tile's north west corner. */
   features: MapFeature[];

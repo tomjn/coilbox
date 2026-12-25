@@ -15,7 +15,7 @@
  * a feature.
  */
 
-import type { TileInfo } from "./bindings";
+import type { TileEdges, TileInfo } from "./bindings";
 import {
   type MapDoc,
   type MapFeature,
@@ -844,7 +844,8 @@ export function restackTiles(
 /**
  * Covers the map with tiles of one size, under the tiles the author placed. What the last
  * Fill put down and nobody has moved since goes, or the new ground would lie hidden under
- * it. `tiles` stand for each other, as `groupOf` finds them.
+ * it. `tiles` stand for each other, as `groupOf` finds them. `edges` are those of a tile
+ * that has no group.
  */
 export function fillMap(
   doc: MapDoc,
@@ -852,7 +853,13 @@ export function fillMap(
     set,
     tiles,
     way = UNTURNED,
-  }: { set: string; tiles: readonly TileInfo[]; way?: TileWay },
+    edges,
+  }: {
+    set: string;
+    tiles: readonly TileInfo[];
+    way?: TileWay;
+    edges?: TileEdges;
+  },
   world: TileWorld,
 ): MapDoc {
   if (tiles.length === 0) return doc;
@@ -860,7 +867,7 @@ export function fillMap(
   const { sizeX, sizeZ } = sides(tiles[0], way);
   const columns = Math.ceil(world.width / sizeX);
   const rows = Math.ceil(world.height / sizeZ);
-  const ground = fillTiles(tiles, way, columns, rows).map(
+  const ground = fillTiles(tiles, way, columns, rows, edges).map(
     ({ tile, way }, n): PlacedTile => ({
       id: id(),
       set,
