@@ -269,6 +269,8 @@ export function markDisc(
   const material = new THREE.MeshBasicMaterial({
     vertexColors: true,
     side: THREE.DoubleSide,
+    // Three draws a see-through mesh with two sides twice.
+    forceSinglePass: true,
     depthTest: false,
     transparent: true,
   });
