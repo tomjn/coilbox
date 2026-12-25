@@ -142,6 +142,31 @@ describe("findProblems", () => {
     );
   });
 
+  it("names a patch that is far larger than the map", () => {
+    const patch = (id: string, sizeX: number, sizeZ: number) => ({
+      ...{ id, name: id, picture: "a.png", x: 300, z: 256 },
+      ...{ sizeX, sizeZ, angle: 0, blend: 0 },
+    });
+    const patches = [
+      patch("Road", 99999999, 100),
+      patch("Lake", 100, 3000),
+      patch("Field", 2896, 2896),
+    ];
+    const found = findProblems(
+      good({
+        doc: doc({ patches }),
+        sources: sources({ minimap: "coilbox-minimap-3d.png" }),
+      }),
+    );
+    expect(found).toEqual(
+      ["Road", "Lake"].map((name) => ({
+        level: "warning",
+        text: `The patch ${name} is far larger than the map.`,
+        where: { tool: "patches", at: { x: 300, z: 256 }, patch: name },
+      })),
+    );
+  });
+
   it("counts the joins of tiles that do not fit, and points at the first", () => {
     const side = (z: number, fit: "fits" | "not") => ({
       from: { x: 256, z },

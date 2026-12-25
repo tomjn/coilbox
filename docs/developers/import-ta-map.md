@@ -78,7 +78,7 @@ If a start position, metal spot or vent was outside the map after fitting, a mes
 
 ## 5. Check it and play it
 
-1. Open Map info. The name and description are filled in. Type a Version.
+1. Open Map info. The name, the description and version 1.0 are filled in. Change them if you want to.
 2. Turn the view and look at the coast and the hills. North faces of steep hills can look streaked, because Total Annihilation's camera hardly saw them and there is little art to put there.
 3. Turn on the Metal layer and check the spots suit your game.
 4. Select the problems count in the action bar to see what may be wrong with the map. For Coast to Coast it says that some starts are cut off from the others, because the sea is between them. That is how the map was made.

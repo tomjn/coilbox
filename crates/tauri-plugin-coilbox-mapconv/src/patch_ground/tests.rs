@@ -259,6 +259,19 @@ fn a_patch_over_the_edge_of_the_map_is_cut_there() {
 }
 
 #[test]
+fn a_patch_far_larger_than_the_map_shows_the_part_that_is_on_it() {
+    let folder = project();
+    let huge = json!({ "x": 512, "z": 512, "sizeX": 1e8, "sizeZ": 1e8, "blend": 32,
+        "heights": "photo.png", "low": 10, "high": 20 });
+    let ground = run(&folder, &[patch(huge)]);
+    // The middle of the picture is between four of its pixels.
+    let near = |at: u8, want: u8| at.abs_diff(want) <= 1;
+    assert!(ground
+        .pixels()
+        .all(|Rgb([r, g, b])| near(*r, 117) && near(*g, 115) && near(*b, 90)));
+}
+
+#[test]
 fn a_patch_covers_a_tile_and_does_not_write_the_tiles_again() {
     let folder = project();
     let run = |x: u32| {

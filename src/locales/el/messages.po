@@ -56939,6 +56939,10 @@ msgstr ""
 msgid "The panel line <0>{line}</0> needs a height, such as <1>{line} 320</1>, because this page has other content."
 msgstr ""
 
+#: src/mapconv/problems.ts
+msgid "The patch {name} is far larger than the map."
+msgstr ""
+
 #: src/content/mapImage.ts
 #: src/lego/projects.ts
 #, fuzzy

@@ -350,7 +350,6 @@ export function NewProjectDrawer({
         exactTiles: true,
         mapinfo: {
           ...taMapinfo(made),
-          name: at.name,
           description: made.description
             ? `${made.description} ${based}`
             : based,
@@ -419,7 +418,10 @@ export function NewProjectDrawer({
           // The game's folder, which the next folder of maps may need.
           ...(from === "ta" ? { lastTaFolder: taGame ?? taFolder } : {}),
         });
-      onCreated(made);
+      onCreated({
+        ...made,
+        mapinfo: { name: made.name, version: "1.0", ...made.mapinfo },
+      });
       onOpenChange(false);
     } catch (err) {
       setError(errorText(err));

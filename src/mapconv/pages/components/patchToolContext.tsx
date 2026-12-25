@@ -27,6 +27,8 @@ export interface PatchToolState {
   /** Why no heightmap can be added now. */
   noHeights: string | null;
   faults: readonly PatchFault[];
+  /** The longest side that a patch can be given, in elmos. */
+  largest: number;
   /** Change the selected patch. */
   edit: (change: PatchChange) => void;
   /** Whether there is a patch over this one to move it past, or under it for -1. */
@@ -47,6 +49,7 @@ const NONE: PatchToolState = {
   removeHeights: () => {},
   noHeights: null,
   faults: [],
+  largest: 0,
   edit: () => {},
   canReorder: () => false,
   reorder: () => {},
