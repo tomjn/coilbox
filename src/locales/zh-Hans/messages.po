@@ -10219,6 +10219,10 @@ msgstr "已在更改密码。"
 msgid "a path that is gone"
 msgstr "已不存在的路径"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "A picture goes on the ground at one pixel for each elmo. The ground keeps its height, and shows where the picture is transparent."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A picture of this map is not available, so the match is drawn on plain ground."
@@ -11826,6 +11830,10 @@ msgstr "添加目标"
 msgid "Add option"
 msgstr ""
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Add picture"
+msgstr ""
+
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
 msgid "Add private note"
@@ -13082,6 +13090,10 @@ msgstr ""
 #, fuzzy
 msgid "Angle (°)"
 msgstr "角度（°）"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Angle in degrees"
+msgstr ""
 
 #: src/content/pages/components/useUnitRenders.ts
 #, fuzzy
@@ -15043,6 +15055,7 @@ msgstr "淡出（秒）"
 msgid "Blend time (s)"
 msgstr "混合时间（秒）"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Blend width"
 msgstr ""
@@ -22101,6 +22114,10 @@ msgstr "删除匹配项"
 msgid "Delete model?"
 msgstr "删除模型？"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Delete patch"
+msgstr ""
+
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Delete playthrough"
 msgstr ""
@@ -22381,6 +22398,7 @@ msgid "Depot"
 msgstr "仓库"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Depth"
@@ -29714,6 +29732,7 @@ msgstr "图片或视频"
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/usePatchToolState.ts
 #, fuzzy
 msgid "Images"
 msgstr "图片"
@@ -35187,6 +35206,14 @@ msgstr "下移 {missionTitle}"
 #, fuzzy
 msgid "Move {missionTitle} up"
 msgstr "上移 {missionTitle}"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Move {name} down"
+msgstr ""
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Move {name} up"
+msgstr ""
 
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
@@ -42103,6 +42130,26 @@ msgstr "粘贴别人发给你的分享码或链接。"
 msgid "Paste it into chat or Discord."
 msgstr "粘贴到聊天或 Discord 中。"
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Patches"
+msgstr ""
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Patches are not mirrored. Add one for each side of the map."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Patches cannot be mirrored yet, so a map with patches cannot be made symmetric."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Patches need the size of the ground picture, which has not been read."
+msgstr ""
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Patches, the top one first"
+msgstr ""
+
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "path to a prior report.json"
@@ -43868,6 +43915,10 @@ msgstr "将 {unitName} 放回此菜单。它也已被关闭，所以放回后会
 #, fuzzy
 msgid "Put <0>VFS.Include(\"lualibs/cob_vars.lua\")</0> on the first line of <1>LuaRules/main.lua</1>, <2>LuaRules/draw.lua</2> and <3>luaui.lua</3> (or <4>LuaUI/main.lua</4>)."
 msgstr "在 <1>LuaRules/main.lua</1>、<2>LuaRules/draw.lua</2> 和 <3>luaui.lua</3>（或 <4>LuaUI/main.lua</4>）的第一行加入 <0>VFS.Include(\"lualibs/cob_vars.lua\")</0>。"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Put a picture of your own on part of the ground. Drag it to move it, and press [ or ] to turn it."
+msgstr ""
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -48937,6 +48988,10 @@ msgstr "选择游戏"
 #, fuzzy
 msgid "Select a map"
 msgstr "选择地图"
+
+#: src/mapconv/pages/components/usePatchToolState.ts
+msgid "Select a picture"
+msgstr ""
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
@@ -56312,6 +56367,10 @@ msgid "The minimap field is emptied. Compile then draws a minimap from the groun
 msgstr ""
 
 #: src/mapconv/problems.ts
+msgid "The minimap file shows the map without its patches."
+msgstr ""
+
+#: src/mapconv/problems.ts
 msgid "The minimap file shows the map without its terrain tiles."
 msgstr ""
 
@@ -56620,6 +56679,10 @@ msgstr "图片仅限于占据了 {position} 的对局，以及占据它的队伍
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "图片的形状与此单位占地框出的形状不符，这是 coilbox 的错误，而不是游戏的。"
 
+#: src/mapconv/problems.ts
+msgid "The picture of the patch {name} cannot be read: {why}"
+msgstr ""
+
 #: src/mapconv/tilePictures.ts
 msgid "The picture of the tile {name} is damaged."
 msgstr ""
@@ -56727,6 +56790,10 @@ msgstr ""
 
 #: src/mapconv/useProjectTiles.ts
 msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The project's map file has not been read."
 msgstr ""
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
@@ -64534,6 +64601,7 @@ msgstr "宽度"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Width"
@@ -65286,6 +65354,7 @@ msgstr "x"
 #: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "X"
 msgstr ""
@@ -66060,6 +66129,7 @@ msgstr "z"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Z"
 msgstr ""
