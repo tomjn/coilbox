@@ -19479,11 +19479,6 @@ msgstr "El modo de compatibilidad está activado para {gameName}, pero el motor 
 msgid "Compatibility mode is on for {gameName}, but the game could not be read to check its mutator. Open {gameName} under Library > Games and choose Rebuild."
 msgstr "El modo de compatibilidad está activado para {gameName}, pero no se pudo leer el juego para comprobar su mutador. Abre {gameName} en Biblioteca > Juegos y elige Reconstruir."
 
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "compile"
-msgstr "compilar"
-
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -21804,11 +21799,6 @@ msgstr "Descompilar mapa"
 #, fuzzy
 msgid "Decompile output streams here."
 msgstr "La salida de la descompilación aparece aquí."
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "decompiled"
-msgstr "descompilado"
 
 #: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx

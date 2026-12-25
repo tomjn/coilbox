@@ -18,15 +18,15 @@ import { Link, useNavigate } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { unitsyncArchiveTree } from "@/content/bindings";
 import { useUnitsyncScan, useUnitsyncThumbnails } from "@/content/config";
+import { mapconvThumbUrl } from "@/lib/assetUrl";
 import { basename, errorText } from "@/lib/helpers";
 import { notify } from "@/notify/notify";
 import { usePreferredTarget } from "@/play/config";
 import { MapPickerDrawer } from "@/play/pages/components/MapPickerDrawer";
-import { mcOpenPath } from "../bindings";
-import { getImageInfo } from "../imageCache";
+import { mcCardPicture, mcOpenPath } from "../bindings";
 import { homeOf } from "../projectHome";
-import { useHasKeptForm } from "../projectMapinfo";
-import { type MapProject, useMapProjects } from "../projects";
+import { useKeptForm } from "../projectMapinfo";
+import { cardPictures, type MapProject, useMapProjects } from "../projects";
 import {
   type NewProject,
   NewProjectDrawer,
@@ -34,16 +34,14 @@ import {
 
 /**
  * Mapping projects hub: a gallery of map folders the user has decompiled or
- * compiled. Previews are regenerated on demand from an image in or next to each
- * folder (via `mcImageInfo`), and nothing is cached here, the folder is the
- * source of truth. Cards open the project on the Compile page (seeding
+ * compiled, each with a picture of its map (`cardPictures`). Cards open the project on the Compile page (seeding
  * remembered options) and out to the file manager. Three cards ahead of them
  * start one: a new map, a decompiled installed map, or an existing folder.
  */
 export default function ProjectsPage() {
   const { t } = useLingui();
   const { projects, upsertProject, removeProject } = useMapProjects();
-  const hasKeptForm = useHasKeptForm();
+  const keptForm = useKeptForm();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -79,7 +77,7 @@ export default function ProjectsPage() {
     }
     // One made with New project that was removed from the list.
     const outDir = joinPath(picked, "maps");
-    if (hasKeptForm(outDir)) {
+    if (keptForm(outDir)) {
       upsertProject({
         folderPath: picked,
         name: basename(picked),
@@ -216,23 +214,21 @@ export default function ProjectsPage() {
                 tabIndex={-1}
                 aria-hidden
               >
-                <ProjectThumb path={p.previewPath} name={p.name} />
+                <ProjectThumb
+                  paths={cardPictures(p, keptForm(homeOf(p)))}
+                  name={p.name}
+                />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
-                <div className="flex items-center gap-2">
-                  <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
-                    <Link
-                      to="/mapconv/compile"
-                      state={projectState(p)}
-                      className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      {p.name}
-                    </Link>
-                  </h2>
-                  <span className="shrink-0 rounded-sm border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-                    {p.kind === "compile" ? t`compile` : t`decompiled`}
-                  </span>
-                </div>
+                <h2 className="truncate text-sm font-semibold">
+                  <Link
+                    to="/mapconv/compile"
+                    state={projectState(p)}
+                    className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    {p.name}
+                  </Link>
+                </h2>
                 <p
                   className="truncate font-mono text-xs text-muted-foreground"
                   title={p.folderPath}
@@ -345,23 +341,25 @@ function joinPath(dir: string, name: string): string {
   return `${dir}${sep}${name}`;
 }
 
-/** A project's preview thumbnail, regenerated on demand from its folder image. */
-function ProjectThumb({ path, name }: { path?: string; name: string }) {
+/** The picture of a project's map. It is asked for again each time the page opens, because a
+ *  compile writes the same file again, and the command keeps the small copy. */
+function ProjectThumb({ paths, name }: { paths: string[]; name: string }) {
   const { t } = useLingui();
   const [thumb, setThumb] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
+  const asked = JSON.stringify(paths);
   useEffect(() => {
     let active = true;
     setThumb(null);
     setFailed(false);
-    if (!path) {
-      setFailed(true);
-      return;
-    }
-    getImageInfo(path, 320)
-      .then((info) => {
-        if (active) setThumb(info.thumb);
+    mcCardPicture({ paths: JSON.parse(asked) })
+      .then((picture) => {
+        if (!active) return;
+        const { thumbFile } = picture;
+        const src = thumbFile ? mapconvThumbUrl(thumbFile) : picture.thumb;
+        setThumb(src);
+        setFailed(src === null);
       })
       .catch(() => {
         if (active) setFailed(true);
@@ -369,7 +367,7 @@ function ProjectThumb({ path, name }: { path?: string; name: string }) {
     return () => {
       active = false;
     };
-  }, [path]);
+  }, [asked]);
 
   if (thumb) {
     return (

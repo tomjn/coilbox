@@ -228,6 +228,14 @@ export const mcImageInfo = defineCommand<
   }
 >("coilbox-mapconv", "mc_image_info");
 
+/** The picture of a project's card, from the first of `paths` that has one and needs no
+ *  large file read. `thumbFile` and `thumb` are as in {@link mcImageInfo}, and both are
+ *  null where there is no picture. */
+export const mcCardPicture = defineCommand<
+  { paths: string[] },
+  { thumbFile: string | null; thumb: string | null }
+>("coilbox-mapconv", "mc_card_picture");
+
 /**
  * Decode a heightmap to the engine's own 16 bit words, decimated to `max` on the
  * longest edge, and report the cache file holding them (issue #1730).

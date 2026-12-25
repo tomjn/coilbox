@@ -19479,11 +19479,6 @@ msgstr "Режим сумісності ввімкнено для {gameName}, а
 msgid "Compatibility mode is on for {gameName}, but the game could not be read to check its mutator. Open {gameName} under Library > Games and choose Rebuild."
 msgstr "Режим сумісності ввімкнено для {gameName}, але гру не вдалося прочитати, щоб перевірити її мутатор. Відкрийте {gameName} у Бібліотека > Ігри й виберіть «Перезібрати»."
 
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "compile"
-msgstr "компіляція"
-
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -21804,11 +21799,6 @@ msgstr "Декомпілювати мапу"
 #, fuzzy
 msgid "Decompile output streams here."
 msgstr "Вивід декомпіляції з’являється тут."
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "decompiled"
-msgstr "декомпільовано"
 
 #: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx

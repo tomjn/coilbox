@@ -1140,7 +1140,7 @@ export default function CompilePage() {
       if (home === "") setHome(outDir);
       compiledFrom.current = inputs;
       // Record (or refresh) this map as a project, remembering its compile
-      // options. The source texture is a reliable preview for compile projects.
+      // options and the lobby picture that was written beside the map.
       // A new project compiles into a folder inside its own, so it is found
       // by the folder that holds what was placed.
       upsertProject({
@@ -1149,6 +1149,7 @@ export default function CompilePage() {
         kind: "compile",
         compileOpts: opts,
         previewPath: maintexture || undefined,
+        compiledPicture: res.smfPath.replace(/\.smf$/, ".jpg"),
       });
       if (cfg.rememberDirs)
         setCfg({

@@ -707,17 +707,21 @@ fn generate_thumb(path: &str, max: u32) -> Result<(ThumbEntry, Vec<u8>), String>
     let (width, height) = img.dimensions();
     let channels = img.color().channel_count();
     let eight_bit = Some(img.color().bytes_per_pixel() == channels);
-    let thumb = shrink(&img, max);
-    let mut buf = std::io::Cursor::new(Vec::new());
-    thumb
-        .write_to(&mut buf, image::ImageFormat::Png)
-        .map_err(|e| format!("could not encode thumbnail: {e}"))?;
     let entry = ThumbEntry {
         width,
         height,
         eight_bit,
     };
-    Ok((entry, buf.into_inner()))
+    Ok((entry, thumb_png(&img, max)?))
+}
+
+/// `img` scaled to fit `max` by `max`, as a PNG.
+fn thumb_png(img: &image::DynamicImage, max: u32) -> Result<Vec<u8>, String> {
+    let mut buf = std::io::Cursor::new(Vec::new());
+    shrink(img, max)
+        .write_to(&mut buf, image::ImageFormat::Png)
+        .map_err(|e| format!("could not encode thumbnail: {e}"))?;
+    Ok(buf.into_inner())
 }
 
 /// One heightmap file's samples as the engine's own 16 bit words, decimated to
@@ -756,14 +760,24 @@ fn height_words(path: &str, max: u32) -> Result<(u32, u32, Vec<u8>), String> {
 /// needs and the PNG cannot answer. A hit needs both, so a cache clean that took
 /// the picture re-decodes rather than answering with a name pointing at nothing.
 /// Inlining is the fallback for no cache dir or a failed write.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "the cache is coilbox's own folder"
-)]
 fn image_info_cached(
     path: &str,
     max: u32,
     cache_dir: Option<&Path>,
+) -> Result<ThumbResult, String> {
+    image_info_or(path, max, cache_dir, || generate_thumb(path, max))
+}
+
+/// [`image_info_cached`], with `make` for a thumbnail that is not in the cache.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
+fn image_info_or(
+    path: &str,
+    max: u32,
+    cache_dir: Option<&Path>,
+    make: impl FnOnce() -> Result<(ThumbEntry, Vec<u8>), String>,
 ) -> Result<ThumbResult, String> {
     let files = cache_dir.zip(thumb_cache_key(path, max)).map(|(dir, key)| {
         let name = format!("{key}.png");
@@ -791,7 +805,7 @@ fn image_info_cached(
         }
     }
 
-    let (entry, bytes) = generate_thumb(path, max)?;
+    let (entry, bytes) = make()?;
     let (width, height) = (entry.width, entry.height);
     let eight_bit = entry.eight_bit == Some(true);
     if let Some((dims, png, name)) = &files {
@@ -827,6 +841,43 @@ fn image_info_cached(
         file: None,
         data_url: Some(format!("data:image/png;base64,{}", base64_encode(&bytes))),
     })
+}
+
+/// The longest side of a project card's picture.
+const CARD_SIDE: u32 = 320;
+
+/// The longest side the 3D preview reads a ground picture at, `TEXTURE_MAX` in
+/// `MapPreview3D.tsx`.
+const PREVIEW_SIDE: u32 = 2048;
+
+/// The first of `paths` that a project card can show without reading a large
+/// picture (issue #6701). One larger than the preview's copy of it is taken from
+/// that copy, and passed over while there is none.
+fn card_picture(paths: &[String], cache_dir: Option<&Path>) -> Option<ThumbResult> {
+    paths.iter().find_map(|path| {
+        image_info_or(path, CARD_SIDE, cache_dir, || {
+            let small = ImageReader::open(path)
+                .and_then(ImageReader::with_guessed_format)
+                .ok()
+                .and_then(|reader| reader.into_dimensions().ok())
+                .is_some_and(|(width, height)| width.max(height) <= PREVIEW_SIDE);
+            if small {
+                return generate_thumb(path, CARD_SIDE);
+            }
+            preview_copy(path, cache_dir)
+                .ok_or_else(|| format!("{path} is too large to read for a card"))
+        })
+        .ok()
+    })
+}
+
+/// A card's picture from the copy of `path` that the 3D preview left in the cache.
+fn preview_copy(path: &str, cache_dir: Option<&Path>) -> Option<(ThumbEntry, Vec<u8>)> {
+    let copy = cache_dir?.join(thumb_cache_key(path, PREVIEW_SIDE)?);
+    let raw = std::fs::read(copy.with_extension("json")).ok()?;
+    let entry = serde_json::from_slice(&raw).ok()?;
+    let img = open_image(copy.with_extension("png")).ok()?;
+    Some((entry, thumb_png(&img, CARD_SIDE).ok()?))
 }
 
 /// One heightmap's words, written to the cache and reported by file name.
@@ -1154,6 +1205,23 @@ async fn mc_image_info<R: Runtime>(app: AppHandle<R>, path: String, max: Option<
             "thumb": t.data_url,
         })),
         Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("image task failed: {e}")),
+    }
+}
+
+/// `mc_card_picture` answers the picture of a project's card, from the first of
+/// `paths` that has one, as `mc_image_info` does. Both fields are null where none has.
+#[tauri::command]
+async fn mc_card_picture<R: Runtime>(app: AppHandle<R>, paths: Vec<String>) -> CliResult {
+    let cache_dir = thumb_cache_dir(&app);
+    let result =
+        tauri::async_runtime::spawn_blocking(move || card_picture(&paths, cache_dir.as_deref()))
+            .await;
+    match result {
+        Ok(picture) => {
+            let (file, inline) = picture.map_or((None, None), |t| (t.file, t.data_url));
+            CliResult::ok(json!({ "thumbFile": file, "thumb": inline }))
+        }
         Err(e) => CliResult::err(format!("image task failed: {e}")),
     }
 }
@@ -3253,6 +3321,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_skybox,
             mc_read_map_texture,
             mc_image_info,
+            mc_card_picture,
             mc_read_vent_mark,
             mc_convert_heightmap,
             mc_height_field,
@@ -3790,6 +3859,50 @@ mod tests {
         assert_eq!((again.width, again.height), (64, 32));
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_card_takes_the_first_picture_it_can_read_and_none_is_no_error() {
+        let dir = temp_dir("card-first");
+        let cache = dir.join("cache");
+        let gone = dir.join("gone/map.jpg").to_string_lossy().into_owned();
+        assert!(card_picture(&[], Some(&cache)).is_none());
+        assert!(card_picture(std::slice::from_ref(&gone), Some(&cache)).is_none());
+        let shown = card_picture(&[gone, source(&dir)], Some(&cache)).unwrap();
+        assert_eq!((shown.width, shown.height), (64, 32));
+    }
+
+    #[test]
+    fn a_card_shows_a_picture_that_was_written_again() {
+        let dir = temp_dir("card-again");
+        let cache = dir.join("cache");
+        let paths = [source(&dir)];
+        let before = card_picture(&paths, Some(&cache)).unwrap().file;
+        image::RgbImage::new(16, 16).save(&paths[0]).unwrap();
+        let after = card_picture(&paths, Some(&cache)).unwrap();
+        assert_ne!(after.file, before);
+        assert_eq!(after.width, 16);
+    }
+
+    #[test]
+    fn a_card_reads_a_large_picture_only_from_the_copy_of_the_preview() {
+        let dir = temp_dir("card-large");
+        let cache = dir.join("cache");
+        let texture = dir.join("texture.png");
+        image::RgbImage::from_pixel(PREVIEW_SIDE + 1, 16, image::Rgb([200, 0, 0]))
+            .save(&texture)
+            .unwrap();
+        let paths = [texture.to_string_lossy().into_owned(), source(&dir)];
+        // Passed over for the next one while the preview has not read it.
+        assert_eq!(card_picture(&paths, Some(&cache)).unwrap().width, 64);
+        assert!(card_picture(&paths[..1], None).is_none());
+
+        image_info_cached(&paths[0], PREVIEW_SIDE, Some(&cache)).unwrap();
+        let shown = card_picture(&paths, Some(&cache)).unwrap();
+        assert_eq!(shown.width, PREVIEW_SIDE + 1);
+        let small = open_image(cache.join(shown.file.unwrap())).unwrap();
+        assert_eq!(small.width(), CARD_SIDE);
+        assert_eq!(small.to_rgb8().get_pixel(5, 0).0, [200, 0, 0]);
     }
 
     #[test]

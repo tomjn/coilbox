@@ -19479,11 +19479,6 @@ msgstr "{gameName} の互換モードがオンですが、エンジンが {folde
 msgid "Compatibility mode is on for {gameName}, but the game could not be read to check its mutator. Open {gameName} under Library > Games and choose Rebuild."
 msgstr "{gameName} の互換モードがオンですが、ミューテーターを確認するためのゲームを読み込めませんでした。ライブラリ > ゲームで {gameName} を開き、「再ビルド」を選択してください。"
 
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "compile"
-msgstr "コンパイル"
-
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -21804,11 +21799,6 @@ msgstr "マップを逆コンパイル"
 #, fuzzy
 msgid "Decompile output streams here."
 msgstr "逆コンパイルの出力がここに表示されます。"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "decompiled"
-msgstr "逆コンパイル済み"
 
 #: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx
