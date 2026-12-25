@@ -259,6 +259,12 @@ export function useTileToolState({
     now.current = latest.current.change(change(now.current, world));
   };
 
+  /** Changes the selected tiles, which are then there to be dropped. */
+  const editSelected = (change: (doc: MapDoc, world: TileWorld) => MapDoc) => {
+    hold.current.down = false;
+    edit(change);
+  };
+
   // The view of the chosen tile, at the size it has on this map.
   const { step, viewOf, faults } = ground;
   const [carried, setCarried] = useState<{
@@ -659,7 +665,7 @@ export function useTileToolState({
   }, [way, symmetry, spot, view, laid, edgesOfChosen]);
   const turnChosen = (by: TileWay) => setWay((way) => combined(way, by));
   const turn = (by: TileWay) =>
-    edit((doc, world) => turnTiles(doc, selectedIds, by, world));
+    editSelected((doc, world) => turnTiles(doc, selectedIds, by, world));
 
   const place = (point: MapPoint) => {
     if (!chosen || !size || !view || whyNot || locked) return;
@@ -678,7 +684,7 @@ export function useTileToolState({
     clampTileMove(tiles, ids, onGrid(by), library.sizeOf, world);
 
   const remove = () =>
-    edit((doc, world) => deleteTiles(doc, selectedIds, world));
+    editSelected((doc, world) => deleteTiles(doc, selectedIds, world));
 
   useTileEditing({
     handle,
@@ -690,14 +696,16 @@ export function useTileToolState({
     sizeOf: library.sizeOf,
     selected: selectedIds,
     placing: chosen !== null && !whyNot && !locked,
-    marked: opening !== null,
     // A box round nothing leaves a tile in hand.
     onSelect: (ids) => {
       if (ids.length > 0 || !chosen) select(ids);
     },
     onHover: carry,
     onPlace: place,
-    onMark: markAt,
+    onMark: (at) => {
+      hold.current = { last: null, down: false };
+      markAt(at);
+    },
     onDrag: (by, ids) => {
       const to = by && held(by, ids);
       const lifted = to ? draggedTiles(doc, ids, to, world) : [];
@@ -710,10 +718,22 @@ export function useTileToolState({
       draw();
     },
     onMove: (by, ids) =>
-      edit((doc, world) => moveTiles(doc, ids, held(by, ids), world)),
+      editSelected((doc, world) => moveTiles(doc, ids, held(by, ids), world)),
     onDelete: remove,
     onTurn: chosen ? turnChosen : turn,
-    onClear: () => (chosen ? choose(null) : setMark(null)),
+    onEscape: () => {
+      if (chosen) {
+        choose(null);
+        return true;
+      }
+      // What is selected or marked since a tile was put down took no press to get, so it
+      // takes none to leave.
+      if (hold.current.down || (selected.length === 0 && !opening))
+        return false;
+      select([]);
+      setMark(null);
+      return true;
+    },
   });
 
   // The height that makes the selected tile meet the one beside it.
@@ -745,7 +765,8 @@ export function useTileToolState({
   ]);
   const setHeight = (height: number) => {
     const [one] = selected;
-    if (one) edit((doc, world) => setTileHeight(doc, one.id, height, world));
+    if (one)
+      editSelected((doc, world) => setTileHeight(doc, one.id, height, world));
   };
 
   return {
@@ -757,7 +778,7 @@ export function useTileToolState({
       setOn: (on) => {
         // One press cannot both place a tile, or mark a square, and choose a piece.
         if (on) {
-          choose(null);
+          select([]);
           setMark(null);
         }
         cut.setOn(on);
@@ -783,14 +804,15 @@ export function useTileToolState({
       if (!one) return;
       const by = { x: (x ?? one.x) - one.x, z: (z ?? one.z) - one.z };
       const to = held(by, selectedIds);
-      edit((doc, world) => moveTiles(doc, selectedIds, to, world));
+      editSelected((doc, world) => moveTiles(doc, selectedIds, to, world));
     },
     setHeight,
     canMatchHeight: toMatch !== null,
     matchHeight: () => {
       if (toMatch !== null) setHeight(toMatch);
     },
-    raise: (by) => edit((doc, world) => raiseSome(doc, selectedIds, by, world)),
+    raise: (by) =>
+      editSelected((doc, world) => raiseSome(doc, selectedIds, by, world)),
     turn,
     noTurn: (by) => {
       if (selected.some((tile) => library.sizeOf(tile).guessed)) return "size";
@@ -799,7 +821,7 @@ export function useTileToolState({
     wrongLight: (tile) =>
       wrongLight(find(tile.set, tile.tile)?.tile, wayOf(tile)),
     restack: (to) =>
-      edit((doc, world) => restackTiles(doc, selectedIds, to, world)),
+      editSelected((doc, world) => restackTiles(doc, selectedIds, to, world)),
     remove,
     canFill,
     fillsWith: filling.length,

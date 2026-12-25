@@ -97,6 +97,37 @@ function preview(mapTools?: boolean, onScene?: (h: MapScene3D | null) => void) {
 
 afterEach(cleanup);
 
+it("ends full screen with Escape, unless it is told to keep it", () => {
+  const view = (keepExpanded: boolean) => (
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MapPreview3D
+        heightWords={HEIGHTS}
+        minHeight={-20}
+        maxHeight={300}
+        worldWidth={512}
+        worldHeight={512}
+        showSky={false}
+        showClouds={false}
+        stillWater
+        keepExpanded={keepExpanded}
+      />
+    </PersistentStoreProvider>
+  );
+  const { rerender } = render(view(true));
+  fireEvent.click(screen.getByRole("button", { name: "Fullscreen preview" }));
+  const isFull = () =>
+    screen.queryByRole("button", { name: "Fullscreen preview" }) === null;
+  expect(isFull()).toBe(true);
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(isFull()).toBe(true);
+  rerender(view(false));
+  // The rest of the press that left the tool.
+  fireEvent.keyDown(document.body, { key: "Escape", repeat: true });
+  expect(isFull()).toBe(true);
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(isFull()).toBe(false);
+});
+
 it("has its clouds over a view of a larger map, and lowers them again", async () => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   let scene: MapScene3D | null = null;

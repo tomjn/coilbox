@@ -237,6 +237,62 @@ export function moveCorner(
   return { boxes: next, selected };
 }
 
+/**
+ * Move a box with its start points, held on the map as a whole so that it keeps its
+ * shape at an edge, and the copies of its shapes and points with it. A copied point
+ * stays where it is when the move would put it outside its own box.
+ */
+export function moveBox(
+  boxes: StartBox[],
+  box: number,
+  by: MapPoint,
+  rule: MirrorRule,
+): BoxEdit {
+  const entry = boxes[box];
+  if (!entry) return { boxes, selected: null };
+  const all = [...entry.boxes.flat(), ...entry.startPoints];
+  const held = (axis: "x" | "z", side: number) => {
+    const at = all.map((p) => p[axis]);
+    // One that is off the map already does not jump back onto it.
+    const least = Math.min(0, -Math.min(...at));
+    const most = Math.max(0, side - Math.max(...at));
+    return Math.min(most, Math.max(least, by[axis]));
+  };
+  const x = held("x", rule.worldWidth);
+  const z = held("z", rule.worldHeight);
+  const moved = (p: MapPoint): MapPoint => ({ x: p.x + x, z: p.z + z });
+  let next = boxes.map((b, i) =>
+    i === box
+      ? {
+          ...b,
+          boxes: b.boxes.map((shape) => shape.map(moved)),
+          startPoints: b.startPoints.map(moved),
+        }
+      : b,
+  );
+  entry.boxes.forEach((corners, shape) => {
+    for (const twin of twins(boxes, { box, shape }, rule)) {
+      if (twin.box === box) continue;
+      const copy = boxes[twin.box].boxes[twin.shape].map((c) => {
+        const from = corners.find((own) => near(c, twin.fold(own)));
+        return from ? onMap(twin.fold(moved(from)), rule) : c;
+      });
+      next = withShape(next, twin, copy);
+    }
+  });
+  entry.startPoints.forEach((own, point) => {
+    for (const twin of pointTwins(boxes, { box, point }, rule)) {
+      if (twin.box === box) continue;
+      const to = onMap(twin.fold(moved(own)), rule);
+      if (insideBox(next[twin.box], to))
+        next = withPoints(next, twin.box, (points) =>
+          points.map((p, i) => (i === twin.point ? to : p)),
+        );
+    }
+  });
+  return { boxes: next, selected: { kind: "box", box } };
+}
+
 /** Add a corner at `at` between the corner `ref.corner` and the one after it,
  *  and in the same edge of each copy. */
 export function insertCorner(

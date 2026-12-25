@@ -28,6 +28,7 @@ import { type TileSize, tileAt } from "../../tileEdits";
 import { TILE_GRID } from "../../tileGround";
 import { ANTICLOCKWISE, CLOCKWISE, type TileWay } from "../../tileTurn";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
+import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 export interface TileEditing {
   handle: MapScene3D | null;
@@ -41,8 +42,6 @@ export interface TileEditing {
   selected: ReadonlySet<string>;
   /** Whether a tile is chosen in the tray, which a click places. */
   placing: boolean;
-  /** Whether a place is marked, which Escape clears once no tile is chosen. */
-  marked: boolean;
   onSelect: (ids: string[]) => void;
   /** The pointer is over this place with a tile chosen, or null once it is not. */
   onHover: (at: MapPoint | null) => void;
@@ -56,8 +55,9 @@ export interface TileEditing {
   onDelete: () => void;
   /** Turn the chosen tile, or the selected ones with none chosen. */
   onTurn: (way: TileWay) => void;
-  /** Stop placing the chosen tile, or clear the mark with none chosen. */
-  onClear: () => void;
+  /** Put down the chosen tile, or drop the selection and the mark. Answers whether there was
+   *  any of them. */
+  onEscape: () => boolean;
 }
 
 const STEPS: Record<string, MapPoint> = {
@@ -72,29 +72,6 @@ const TURNS: Record<string, TileWay> = {
   "[": CLOCKWISE,
   "]": ANTICLOCKWISE,
 };
-
-/** What has a use of its own for the keys: an open drawer, a list, open or not, a slider, a
- *  choice. */
-const KEY_USERS = [
-  "dialog",
-  "combobox",
-  "listbox",
-  "menu",
-  "slider",
-  "radiogroup",
-]
-  .map((role) => `[role=${role}]`)
-  .join(", ");
-
-/** Whether a key press belongs to something other than the map. */
-export function keyTaken(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
-    target.closest(KEY_USERS) !== null
-  );
-}
 
 export function useTileEditing(opts: TileEditing): void {
   const { handle, active } = opts;
@@ -294,23 +271,18 @@ export function useTileEditing(opts: TileEditing): void {
     };
 
     const onKey = (event: KeyboardEvent) => {
+      onEscape(event, () => {
+        if (!press) return latest.current.onEscape();
+        stop();
+        return true;
+      });
       if (keyTaken(event.target) || event.ctrlKey || event.metaKey) return;
-      const { selected, placing, marked } = latest.current;
-      const { onClear, onDelete, onMove } = latest.current;
-      if (event.key === "Escape") {
-        // The page puts the tool down on the next one.
-        if (!placing && !marked && !drag) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (drag) stop();
-        else onClear();
-        return;
-      }
+      const { selected, placing, onDelete, onMove } = latest.current;
       const turn = TURNS[event.key];
       if (turn) {
         if (press || (!placing && selected.size === 0)) return;
         event.preventDefault();
-        latest.current.onTurn(turn);
+        asPress(event, () => latest.current.onTurn(turn));
         return;
       }
       if (selected.size === 0) return;
@@ -322,7 +294,7 @@ export function useTileEditing(opts: TileEditing): void {
       const step = STEPS[event.key];
       if (!step) return;
       event.preventDefault();
-      onMove(step, selected);
+      asPress(event, () => onMove(step, selected));
     };
 
     rest();

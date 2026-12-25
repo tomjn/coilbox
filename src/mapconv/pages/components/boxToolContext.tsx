@@ -12,13 +12,18 @@ import type { MapPoint, StartBox } from "../../mapDoc";
 
 export interface BoxToolState {
   selected: BoxSelection;
+  /** Select this, which stops what is being added. */
   select: (selected: BoxSelection) => void;
+  /** Delete what is selected: a box, a corner or a start point. */
+  remove: () => void;
+  /** Whether a click adds a start point to the selected box. Then nothing else is done to
+   *  that box. */
+  addingPoint: boolean;
+  setAddingPoint: (on: boolean) => void;
   /** Whether clicks add corners to a new box, and how many are down. */
   drawing: boolean;
   draftCorners: number;
   setDrawing: (on: boolean) => void;
-  addingPoint: boolean;
-  setAddingPoint: (on: boolean) => void;
   /** The last start point was refused for being outside its box. */
   refused: boolean;
   /** The boxes in the map's own `map_startboxes.lua`, and why it did not read. */
@@ -32,6 +37,7 @@ export interface BoxToolState {
 const NONE: BoxToolState = {
   selected: null,
   select: () => {},
+  remove: () => {},
   drawing: false,
   draftCorners: 0,
   setDrawing: () => {},

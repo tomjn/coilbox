@@ -11,7 +11,6 @@ import {
   MoreHorizontal,
   Scissors,
   Search,
-  TriangleAlert,
 } from "lucide-react";
 import {
   type ReactNode,
@@ -55,8 +54,9 @@ import { tileKey } from "../../useProjectTiles";
 import { BarTip } from "./BarTip";
 import { TileCutDrawer } from "./TileCutDrawer";
 import { TileMakerDrawer } from "./TileMakerDrawer";
-import { DeleteButton, PutDownButton, ToolButton } from "./ToolButtons";
+import { CHOSEN, DeleteButton, PutDownButton, ToolButton } from "./ToolButtons";
 import { ToolField } from "./ToolField";
+import { ToolPart } from "./ToolPart";
 import { TurnButtons } from "./TurnButtons";
 import { type ChosenTile, IN_PROJECT, useTileTool } from "./tileToolContext";
 import { useTileEdges } from "./useTileEdges";
@@ -921,7 +921,7 @@ function TrayTile({
         onClick={() => onPick(one)}
         className={cn(
           "flex size-full flex-col items-center overflow-hidden rounded-md border px-0.5 pb-1 text-center transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring",
-          on ? "border-primary bg-accent" : "border-transparent",
+          on ? CHOSEN : "border-transparent",
         )}
       >
         <TilePicture folder={own ? folder : undefined} set={set} tile={tile} />
@@ -971,47 +971,6 @@ function TilePicture({
   );
 }
 
-/** The box for the tile in hand or the ones selected: what they are, a sign when the light
- *  painted in them is wrong, and `end`, the button that puts them down. */
-function TilePart({
-  name,
-  size,
-  light,
-  end,
-  children,
-}: {
-  name: string;
-  size?: string;
-  light: string | null;
-  end: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5 rounded-md border border-border p-2">
-      <div className="flex items-center gap-2">
-        <p className="min-w-0 truncate text-sm font-medium" title={name}>
-          {name}
-        </p>
-        {size && (
-          <span className="shrink-0 text-xs text-muted-foreground">{size}</span>
-        )}
-        {light && (
-          <BarTip tip={light}>
-            <TriangleAlert
-              size={15}
-              role="img"
-              aria-label={light}
-              className="shrink-0 text-amber-600 dark:text-amber-400"
-            />
-          </BarTip>
-        )}
-        <span className="-my-1 -mr-1 ml-auto shrink-0">{end}</span>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 /** The tile in hand, as it will lie. */
 function Chosen() {
   const { t } = useLingui();
@@ -1022,7 +981,7 @@ function Chosen() {
     ? t`The light painted in this tile now comes from the wrong side.`
     : null;
   return (
-    <TilePart
+    <ToolPart
       name={tile.name}
       size={sizeText(sides(tile, way))}
       light={light}
@@ -1035,7 +994,7 @@ function Chosen() {
       }
     >
       <TurnButtons name={t`Turn the next tile`} onTurn={turnChosen} />
-    </TilePart>
+    </ToolPart>
   );
 }
 
@@ -1063,7 +1022,7 @@ function Selection() {
     );
   };
   return (
-    <TilePart
+    <ToolPart
       name={one ? tool.nameOf(one) : t`${count} tiles selected`}
       size={size && !size.guessed ? sizeText(size) : undefined}
       light={light}
@@ -1142,6 +1101,6 @@ function Selection() {
           <DeleteButton disabled={tool.locked} onClick={tool.remove} />
         </span>
       </div>
-    </TilePart>
+    </ToolPart>
   );
 }

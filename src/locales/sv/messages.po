@@ -5864,8 +5864,18 @@ msgstr "{name}, {shapeSize}"
 msgid "{name}, {whose}"
 msgstr ""
 
+#. placeholder {0}: selected.corner + 1
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{name}, corner {0}"
+msgstr ""
+
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "{name}, from {place}"
+msgstr ""
+
+#. placeholder {0}: selected.point + 1
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "{name}, start point {0}"
 msgstr ""
 
 #: src/blueprint/bar.ts
@@ -8955,6 +8965,10 @@ msgstr "#{channel} är inte längre registrerad."
 #, fuzzy
 msgid "#{channel} is registered to {founder}."
 msgstr "#{channel} är registrerad på {founder}."
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "% of the median"
+msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "•••••••• (saved)"
@@ -13159,6 +13173,7 @@ msgid "and remix it again to get one that plays on {gameType}."
 msgstr "och remixa den igen för att få en som spelas på {gameType}."
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Angle"
 msgstr ""
 
@@ -13166,10 +13181,6 @@ msgstr ""
 #, fuzzy
 msgid "Angle (°)"
 msgstr "Vinkel (°)"
-
-#: src/mapconv/pages/components/PatchToolPanel.tsx
-msgid "Angle in degrees"
-msgstr ""
 
 #: src/content/pages/components/useUnitRenders.ts
 #, fuzzy
@@ -15723,7 +15734,7 @@ msgid "Browse units"
 msgstr "Bläddra bland enheter"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Brush radius (elmos)"
+msgid "Brush radius"
 msgstr ""
 
 #: src/lego/scriptMarks.ts
@@ -16857,7 +16868,7 @@ msgid "Challenges"
 msgstr "Utmaningar"
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
-msgid "Chance (%)"
+msgid "Chance"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -17923,6 +17934,10 @@ msgid "Clear record"
 msgstr "Rensa resultat"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
 msgstr ""
@@ -22030,11 +22045,6 @@ msgstr "Radera ”{name}”? Det går inte att ångra."
 msgid "Delete (Backspace)"
 msgstr "Radera (Backspace)"
 
-#. placeholder {0}: selected.length
-#: src/mapconv/pages/components/FeatureToolPanel.tsx
-msgid "Delete {0} features"
-msgstr ""
-
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Delete {actionName}"
@@ -22175,10 +22185,6 @@ msgstr ""
 msgid "Delete analysis"
 msgstr "Ta bort analys"
 
-#: src/mapconv/pages/components/BoxToolPanel.tsx
-msgid "Delete box"
-msgstr ""
-
 #: src/downloads/pages/SettingsSection.tsx
 msgid "Delete dropped archives once installed"
 msgstr ""
@@ -22192,10 +22198,6 @@ msgstr "Ta bort motor {version}"
 #, fuzzy
 msgid "Delete engine {version}?"
 msgstr "Ta bort motor {version}?"
-
-#: src/mapconv/pages/components/FeatureToolPanel.tsx
-msgid "Delete feature"
-msgstr ""
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
@@ -22211,10 +22213,6 @@ msgstr "Ta bort träffar"
 #, fuzzy
 msgid "Delete model?"
 msgstr "Radera modellen?"
-
-#: src/mapconv/pages/components/PatchToolPanel.tsx
-msgid "Delete patch"
-msgstr ""
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Delete playthrough"
@@ -22252,10 +22250,6 @@ msgstr "Radera det sparade spelet {saveFilename}"
 #, fuzzy
 msgid "Delete set"
 msgstr "Ta bort uppsättning"
-
-#: src/mapconv/pages/components/MetalToolPanel.tsx
-msgid "Delete spot"
-msgstr ""
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
@@ -22758,7 +22752,7 @@ msgid "Direct messages"
 msgstr "Direktmeddelanden"
 
 #: src/mapconv/pages/components/SunToolPanel.tsx
-msgid "Direction (degrees)"
+msgid "Direction"
 msgstr ""
 
 #: src/workshop/pages/components/DisableUnitSwitch.tsx
@@ -24176,6 +24170,8 @@ msgstr "Ellipsoid"
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/ScatterFields.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
@@ -28599,16 +28595,13 @@ msgstr "höjd"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/SunToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 #: src/play/pages/components/MapOverlay.tsx
 #, fuzzy
 msgid "Height"
 msgstr "Höjd"
-
-#: src/mapconv/pages/components/SunToolPanel.tsx
-msgid "Height (degrees)"
-msgstr ""
 
 #: src/mapconv/pages/components/GroundReadout.tsx
 msgid "height {minHeight} → {maxHeight}"
@@ -31547,11 +31540,11 @@ msgid "Keep it as {from}"
 msgstr "Behåll den som {from}"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Keep off metal (elmos)"
+msgid "Keep off metal"
 msgstr ""
 
 #: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Keep off starts (elmos)"
+msgid "Keep off starts"
 msgstr ""
 
 #: src/play/PresetPartsPicker.tsx
@@ -34475,13 +34468,10 @@ msgid "Max simultaneous sounds"
 msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/ScatterFields.tsx
 #, fuzzy
 msgid "Max slope"
 msgstr "Största lutning"
-
-#: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Max slope (degrees)"
-msgstr ""
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Maximum"
@@ -36493,6 +36483,10 @@ msgstr "Ny ritning"
 #, fuzzy
 msgid "New bot account name"
 msgstr "Namn på nytt botkonto"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "New box"
+msgstr ""
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
@@ -38539,10 +38533,6 @@ msgstr "Inga startområden än, så varje lag får starta var som helst på kart
 #, fuzzy
 msgid "No start position is counted for these matches."
 msgstr "Ingen startposition räknas för de här matcherna."
-
-#: src/mapconv/pages/components/MetalToolPanel.tsx
-msgid "No start positions"
-msgstr ""
 
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 #, fuzzy
@@ -44195,6 +44185,7 @@ msgstr "Sätt tillbaka spelets klass"
 msgid "Put back the game's weapon"
 msgstr "Sätt tillbaka spelets vapen"
 
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Put down"
 msgstr ""
@@ -51924,7 +51915,7 @@ msgid "Space separated category names. Empty means anything."
 msgstr "Blankstegsseparerade kategorinamn. Tomt betyder vad som helst."
 
 #: src/mapconv/pages/components/ScatterFields.tsx
-msgid "Spacing (elmos)"
+msgid "Spacing"
 msgstr ""
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
@@ -52087,6 +52078,11 @@ msgstr "Form på träffområdets avtagning"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Split new players"
+msgstr ""
+
+#. placeholder {0}: selected + 1
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Spot {0}"
 msgstr ""
 
 #: src/mapconv/problems.ts
@@ -52525,6 +52521,11 @@ msgstr ""
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 msgid "Start points"
+msgstr ""
+
+#. placeholder {0}: nameOf(selected.box)
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Start points of {0}"
 msgstr ""
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
@@ -52967,6 +52968,10 @@ msgstr "Stoppa"
 #, fuzzy
 msgid "Stop {eventLabel}"
 msgstr "Stoppa {eventLabel}"
+
+#: src/mapconv/pages/components/BoxToolPanel.tsx
+msgid "Stop adding"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -61400,6 +61405,10 @@ msgstr "svänghastighet per elmo per bildruta i flyghastighet"
 msgid "Turn the next tile"
 msgstr ""
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Turn the selected patch"
+msgstr ""
+
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Turn the selected tiles"
 msgstr ""
@@ -65252,7 +65261,7 @@ msgid "Withhold"
 msgstr "Undanhåll"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
-msgid "Within percent of the median"
+msgid "Within"
 msgstr ""
 
 #: src/lego/footprint.ts

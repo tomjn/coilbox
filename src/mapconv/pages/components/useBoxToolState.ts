@@ -6,7 +6,7 @@
  * the document.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { mcReadStartBoxes } from "../../bindings";
@@ -15,11 +15,13 @@ import {
   addStartPoint,
   type BoxEdit,
   type BoxSelection,
+  deleteBox,
   deleteCorner,
   deleteStartPoint,
   fromMapBoxes,
   heldSelection,
   insertCorner,
+  moveBox,
   moveCorner,
   moveStartPoint,
 } from "../../boxEdits";
@@ -67,16 +69,36 @@ export function useBoxToolState({
 
   const selected = useMemo(() => heldSelection(boxes, picked), [boxes, picked]);
 
+  // A box or start points are being added, or something is selected to be changed. While
+  // points are added the selected box is the one they go to. `last` is the one that was
+  // added last, which is selected after.
+  const hold = useRef<{ last: BoxSelection; down: boolean }>({
+    last: null,
+    down: false,
+  });
+
   const stopAdding = useCallback(() => {
     setDrawingOn(false);
     setDraft(NO_DRAFT);
     setAdding(false);
     setRefused(false);
   }, []);
-  const reset = useCallback(() => {
+  /** Selects this, which stops what is being added. */
+  const select = useCallback(
+    (next: BoxSelection) => {
+      stopAdding();
+      hold.current = { last: null, down: false };
+      setSelected(next);
+    },
+    [stopAdding],
+  );
+  const reset = useCallback(() => select(null), [select]);
+  /** Stops what is being added, with the last start point selected. */
+  const putDown = () => {
+    if (addingPoint && hold.current.last) setSelected(hold.current.last);
     stopAdding();
-    setSelected(null);
-  }, [stopAdding]);
+    hold.current = { last: null, down: true };
+  };
   // A half drawn shape does not wait for the tool to be chosen again.
   useEffect(() => {
     if (!active) stopAdding();
@@ -118,16 +140,26 @@ export function useBoxToolState({
 
   const edit = (next: BoxEdit) => {
     change({ ...doc, startBoxes: next.boxes });
+    // Once it is changed, what is selected is there to be dropped.
+    hold.current.down = false;
     setSelected(next.selected);
   };
   const finish = (corners: MapPoint[]) => {
-    edit(addBox(boxes, corners, rule));
-    stopAdding();
+    const made = addBox(boxes, corners, rule);
+    change({ ...doc, startBoxes: made.boxes });
+    select(made.selected);
   };
   const moved = (what: BoxHandle, to: MapPoint) =>
     what.kind === "corner"
       ? moveCorner(boxes, what, to, rule)
       : moveStartPoint(boxes, what, to, rule);
+
+  const remove = () => {
+    if (selected?.kind === "box") edit(deleteBox(boxes, selected.box, rule));
+    else if (selected?.kind === "corner")
+      edit(deleteCorner(boxes, selected, rule));
+    else if (selected) edit(deleteStartPoint(boxes, selected, rule));
+  };
 
   useBoxEditing({
     handle,
@@ -140,13 +172,7 @@ export function useBoxToolState({
     drawing,
     draft,
     addingPoint,
-    onSelect: (next) => {
-      setSelected(next);
-      setRefused(false);
-      // A start point goes to the selected box, so with none there is nothing
-      // left to add to.
-      if (!next) setAdding(false);
-    },
+    onSelect: select,
     onDraftCorner: (at) => setDraft((d) => [...d, at]),
     onDraftUndo: () => setDraft((d) => d.slice(0, -1)),
     onClose: () => finish(draft),
@@ -157,18 +183,36 @@ export function useBoxToolState({
       const next = moved(what, to);
       if (next) edit(next);
     },
+    onNudge: (by) => {
+      if (selected?.kind === "box")
+        edit(moveBox(boxes, selected.box, by, rule));
+      else if (selected) {
+        const { x, z } =
+          selected.kind === "corner"
+            ? boxes[selected.box].boxes[selected.shape][selected.corner]
+            : boxes[selected.box].startPoints[selected.point];
+        const next = moved(selected, { x: x + by.x, z: z + by.z });
+        if (next) edit(next);
+      }
+    },
     onAddPoint: (at) => {
       if (!selected) return;
       const next = addStartPoint(boxes, selected.box, at, rule);
       setRefused(!next);
-      if (next) edit(next);
+      if (!next) return;
+      hold.current.last = next.selected;
+      edit({ ...next, selected: { kind: "box", box: selected.box } });
     },
-    onDelete: () => {
-      if (selected?.kind === "corner") {
-        edit(deleteCorner(boxes, selected, rule));
-      } else if (selected?.kind === "point") {
-        edit(deleteStartPoint(boxes, selected, rule));
+    onDelete: remove,
+    onEscape: () => {
+      if (drawing || addingPoint) {
+        putDown();
+        return true;
       }
+      // The one selected since the last was put down took no press to get.
+      if (!selected || hold.current.down) return false;
+      select(null);
+      return true;
     },
     onPreview: (drag) => {
       if (!drag) layer.preview(null);
@@ -183,21 +227,20 @@ export function useBoxToolState({
 
   return {
     selected,
-    select: (next) => {
-      setSelected(next);
-      setRefused(false);
-    },
+    select,
+    remove,
     drawing,
     draftCorners: draft.length,
     setDrawing: (on) => {
-      stopAdding();
-      setDrawingOn(on);
-      if (on) setSelected(null);
+      if (!on) return putDown();
+      select(null);
+      setDrawingOn(true);
     },
     addingPoint,
     setAddingPoint: (on) => {
-      stopAdding();
-      setAdding(on);
+      if (!on || !selected) return putDown();
+      select({ kind: "box", box: selected.box });
+      setAdding(true);
     },
     refused,
     offer: offer.boxes,

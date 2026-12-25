@@ -24,6 +24,7 @@ import {
   patchCorners,
   patchesOf,
   reorderPatch,
+  turnPatch,
 } from "../../patchEdits";
 import type { Heights } from "../../playability";
 import type { Symmetry } from "../../symmetry";
@@ -246,6 +247,10 @@ export function usePatchToolState({
       if (one) edit(one.id, { angle: one.angle + by });
     },
     onDelete: remove,
+    onEscape: () => {
+      setSelected(null);
+      return one !== undefined;
+    },
   });
 
   // A line round the selected patch, and round each whose picture cannot be read. The
@@ -268,6 +273,7 @@ export function usePatchToolState({
 
   const tool: PatchToolState = {
     selected,
+    drop: () => setSelected(null),
     pick: (id) => {
       const patch = patches?.find((patch) => patch.id === id);
       if (!patch) return;
@@ -289,6 +295,9 @@ export function usePatchToolState({
     largest: largestSide(map),
     edit: (by) => {
       if (one) edit(one.id, by);
+    },
+    turn: (way) => {
+      if (one) change(turnPatch(doc, one.id, way, map));
     },
     canReorder: (id, by) => reorderPatch(doc, id, by, map) !== doc,
     reorder: (id, by) => change(reorderPatch(doc, id, by, map)),
