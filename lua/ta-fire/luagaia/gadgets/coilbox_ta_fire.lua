@@ -3,7 +3,8 @@
 -- Draws the fire of a burning tree or plant from Total Annihilation, which the
 -- engine gives no picture. mapconfig/coilbox_ta_fire.lua says where each of TA's
 -- pictures of it is in the texture. They face the camera, and stand on the
--- ground the way TA's own do when seen from TA's angle.
+-- ground the way TA's own do when seen from TA's angle. Puffs of TA's smoke start
+-- all over what burns.
 
 function gadget:GetInfo()
 	return {
@@ -67,6 +68,72 @@ void main() {
 }
 ]]
 
+-- TA starts a puff on all that burns once in so many ticks.
+local EVERY = 3
+-- What the wind here moves a puff by in a tick. An import divides TA's wind by 200,
+-- and TA divides it by 4096 for its smoke.
+local DRIFT = 200 / 4096
+-- The most puffs at once. Beyond that the oldest go first.
+local ROOM = 16384
+-- For how long a puff can last: 5 ticks for each of its pictures.
+local lasts
+
+-- PICTURES is the number of pictures of a puff, and each is in onSheet and edges.
+local SMOKE_VERTEX = [[
+layout (location = 0) in vec2 corner;
+layout (location = 1) in vec4 start; // The foot of what burns, and the tick it starts.
+layout (location = 2) in vec4 place; // From the foot in TA's pixels, and the wind so far.
+
+uniform float now;
+uniform vec2 wind;
+uniform vec2 sheetSize;
+
+out vec2 uv;
+
+// What a pixel up TA's screen is from TA's own angle, for one across.
+const float SEEN = 0.894;
+// How tall what stands up is for each of TA's pixels, and how many a puff rises in a tick.
+const float TALL = 2.0;
+const float RISES = 0.25;
+
+float chance(float n) {
+	return fract(sin(n * 12.9898 + place.x * 78.233 + place.y * 37.719) * 43758.5453);
+}
+
+void main() {
+	float age = now - start.w;
+	// Each picture shows for 3 to 5 ticks.
+	int n = 0;
+	float left = age;
+	for (; n < PICTURES; n++) {
+		left -= 3.0 + floor(chance(float(n)) * 3.0);
+		if (left < 0.0) {
+			break;
+		}
+	}
+	if (age < 0.0 || n == PICTURES) {
+		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+		uv = vec2(0.0);
+		return;
+	}
+	vec3 right = cameraViewInv[0].xyz;
+	vec3 up = cameraViewInv[1].xyz;
+	vec3 back = cameraViewInv[2].xyz;
+	vec2 blown = wind - place.zw;
+	vec3 foot = start.xyz + vec3(blown.x, 0.0, blown.y);
+	float high = place.y + RISES * age;
+	float x = edges[n].x + corner.x * onSheet[n].z;
+	float y = edges[n].y - corner.y * onSheet[n].w;
+	vec3 at = foot + right * (place.x + x) + up * (high * max(SEEN, TALL * up.y) + y * SEEN);
+	gl_Position = cameraViewProj * vec4(at, 1.0);
+	// In front of the flames, and of the puffs before it.
+	vec3 stands = foot + vec3(0.0, TALL * high, 0.0) + right * place.x;
+	vec4 near = cameraViewProj * vec4(stands + back * (60.0 - 0.1 * age), 1.0);
+	gl_Position.z = near.z / near.w * gl_Position.w;
+	uv = (onSheet[n].xy + corner * onSheet[n].zw) / sheetSize;
+}
+]]
+
 local UNIFORMS = { "foot", "picture", "onSheet", "rise", "sheetSize" }
 local QUAD = { 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1 }
 
@@ -74,6 +141,13 @@ local config, shader, vertices, quad
 local loc = {}
 -- The fire of each burning feature.
 local burning = {}
+
+local smokeShader, puffs, smoke
+local smokeLoc = {}
+-- Where the next puff goes, how many places have had one, and the tick of the last.
+local slot, used, last = 0, 0, -math.huge
+-- How far the wind has blown since the start.
+local windX, windZ = 0, 0
 
 local function giveUp(why)
 	Spring.Log(gadget:GetInfo().name, LOG.WARNING, "Burning trees will have no flames: " .. why)
@@ -108,6 +182,45 @@ local function makeQuad()
 	return true
 end
 
+-- The smoke is less than the flames, so those go on without it.
+local function makeSmoke(matrices)
+	local onSheet, edges = {}, {}
+	for n, one in ipairs(config.smoke) do
+		onSheet[n] = ("vec4(%d.0, %d.0, %d.0, %d.0)"):format(one[1], one[2], one[3], one[4])
+		edges[n] = ("vec2(%d.0, %d.0)"):format(one[5], one[6])
+	end
+	local count = #config.smoke
+	if count == 0 then
+		return
+	end
+	local header = "#version 420\n" .. matrices .. "\n"
+	local const = ("const int PICTURES = %d;\nconst vec4 onSheet[PICTURES] = vec4[](%s);\n"
+		.. "const vec2 edges[PICTURES] = vec2[](%s);\n")
+		:format(count, table.concat(onSheet, ", "), table.concat(edges, ", "))
+	smokeShader = gl.CreateShader({
+		vertex = header .. const .. SMOKE_VERTEX,
+		fragment = header .. FRAGMENT,
+		uniformInt = { sheet = 0 },
+	})
+	if not smokeShader then
+		Spring.Log(gadget:GetInfo().name, LOG.WARNING, "Burning trees will have no smoke: " .. tostring(gl.GetShaderLog()))
+		return
+	end
+	for _, name in ipairs({ "now", "wind", "sheetSize" }) do
+		smokeLoc[name] = gl.GetUniformLocation(smokeShader, name)
+	end
+	puffs = gl.GetVBO(GL.ARRAY_BUFFER, true)
+	smoke = gl.GetVAO()
+	if not puffs or not smoke then
+		smoke = nil
+		return
+	end
+	puffs:Define(ROOM, { { id = 1, name = "start", size = 4 }, { id = 2, name = "place", size = 4 } })
+	smoke:AttachVertexBuffer(vertices)
+	smoke:AttachInstanceBuffer(puffs)
+	lasts = 5 * count
+end
+
 local function lit(featureID)
 	local defID = config and Spring.GetFeatureDefID(featureID)
 	burning[featureID] = defID and config.fires[FeatureDefs[defID].name]
@@ -126,6 +239,7 @@ function gadget:Initialize()
 	elseif not makeQuad() then
 		return giveUp("there is no vertex buffer")
 	end
+	makeSmoke(matrices)
 	-- Those of a saved game.
 	for _, featureID in ipairs(Spring.GetAllFeatures()) do
 		if (Spring.GetFeatureFireTime(featureID) or 0) > 0 then
@@ -146,12 +260,70 @@ local function shown(fire, left)
 	return fire.frames[math.max(1, math.min(#fire.frames, at + 1))]
 end
 
-function gadget:DrawWorld()
-	if not config or not next(burning) then
+local function inSight(x, y, z)
+	local _, fullView = Spring.GetSpectatingState()
+	return fullView or Spring.IsPosInLos(x, y, z, Spring.GetMyAllyTeamID())
+end
+
+--- Puts `count` puffs in the buffer, from place `from` in `data`.
+local function add(data, from, count)
+	local fits = math.min(count, ROOM - slot)
+	puffs:Upload(data, -1, slot, from * 8 + 1, (from + fits) * 8)
+	used = math.max(used, slot + fits)
+	slot = (slot + fits) % ROOM
+	if fits < count then
+		add(data, from + fits, count - fits)
+	end
+end
+
+function gadget:GameFrame(frame)
+	if not smoke then
 		return
 	end
-	local _, fullView = Spring.GetSpectatingState()
-	local allyTeam = Spring.GetMyAllyTeamID()
+	local blowsX, _, blowsZ = Spring.GetWind()
+	windX, windZ = windX + blowsX * DRIFT, windZ + blowsZ * DRIFT
+	if not config or not next(burning) or frame % EVERY ~= 0 then
+		return
+	end
+	local data, count = {}, 0
+	for featureID, fire in pairs(burning) do
+		local x, y, z = Spring.GetFeaturePosition(featureID)
+		local left = x and Spring.GetFeatureFireTime(featureID) or 0
+		if left > 0 and count < ROOM and inSight(x, y, z) then
+			local one = shown(fire, left)
+			if one[9] > 0 then
+				local at = count * 8
+				data[at + 1], data[at + 2], data[at + 3], data[at + 4] = x, y, z, frame
+				-- In the middle half of the picture.
+				data[at + 5] = one[7] + one[9] * (0.25 + 0.5 * math.random())
+				data[at + 6] = one[8] - one[10] * (0.25 + 0.5 * math.random())
+				data[at + 7], data[at + 8] = windX, windZ
+				count = count + 1
+			end
+		end
+	end
+	if count > 0 then
+		add(data, 0, count)
+		last = frame
+	end
+end
+
+local function drawSmoke(frame)
+	if frame > last + lasts then
+		slot, used = 0, 0
+		return
+	end
+	gl.UseShader(smokeShader)
+	gl.Uniform(smokeLoc.now, frame)
+	gl.Uniform(smokeLoc.wind, windX, windZ)
+	gl.Uniform(smokeLoc.sheetSize, config.size[1], config.size[2])
+	smoke:DrawArrays(GL.TRIANGLES, 6, 0, used)
+end
+
+function gadget:DrawWorld()
+	if not config or not next(burning) and used == 0 then
+		return
+	end
 	gl.UseShader(shader)
 	gl.Texture(0, config.texture)
 	gl.Uniform(loc.sheetSize, config.size[1], config.size[2])
@@ -165,7 +337,7 @@ function gadget:DrawWorld()
 		if left <= 0 then
 			burning[featureID] = nil
 		elseif Spring.IsSphereInView(x, y + 40, z, 120)
-			and (fullView or Spring.IsPosInLos(x, y, z, allyTeam)) then
+			and inSight(x, y, z) then
 			local one = shown(fire, left)
 			-- One with nothing on it has no size.
 			if one[3] > 0 then
@@ -177,19 +349,21 @@ function gadget:DrawWorld()
 			end
 		end
 	end
+	if used > 0 then
+		drawSmoke(Spring.GetGameFrame())
+	end
 	gl.Blending(true)
 	gl.Texture(0, false)
 	gl.UseShader(0)
 end
 
 function gadget:Shutdown()
-	if shader then
-		gl.DeleteShader(shader)
+	for _, one in pairs({ shader, smokeShader }) do
+		gl.DeleteShader(one)
 	end
-	if quad then
-		quad:Delete()
-	end
-	if vertices then
-		vertices:Delete()
+	for _, one in pairs({ quad or false, smoke or false, vertices or false, puffs or false }) do
+		if one then
+			one:Delete()
+		end
 	end
 end
