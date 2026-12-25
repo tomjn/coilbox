@@ -754,6 +754,9 @@ describe("another output folder (#6641)", () => {
     m.docs = {};
     await open("Two");
     await open("One", "/games/maps");
+    const why = /project's folder .* is not there/;
+    // At the top of the panel, as the map looks like one with nothing on it.
+    expect(screen.getAllByText(why)).toHaveLength(1);
     const button = screen.getByRole("button", { name: "Compile" });
     expect(button.getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(button);

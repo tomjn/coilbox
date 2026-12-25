@@ -1847,7 +1847,7 @@ export default function CompilePage() {
   const writesElsewhere = home !== "" && outDir !== "" && outDir !== home;
   const outDirGone = useFolderGone(outDir, filesVersion);
   const projectGone = useFolderGone(docFolder, filesVersion);
-  const projectGoneText = t`The project's folder ${docFolder} is not there, so what you placed on the map cannot be read and the map is not compiled. Connect its drive first.`;
+  const projectGoneText = t`The project's folder ${docFolder} is not there, so what you placed on the map cannot be read. It may have been moved, or be on a drive that is not connected.`;
   // It is back, for example on a drive that was connected.
   const { missing: docMissing, readAgain: readDocAgain } = mapDoc;
   useEffect(() => {
@@ -3385,8 +3385,8 @@ export default function CompilePage() {
 
   const notices = (
     <SettingsNotices
-      docError={mapDoc.error}
-      onReadAgain={docUnread ? mapDoc.readAgain : undefined}
+      docError={mapDoc.missing ? projectGoneText : mapDoc.error}
+      onReadAgain={docUnread || mapDoc.missing ? mapDoc.readAgain : undefined}
       mapinfoError={mapinfoReadError}
     />
   );
