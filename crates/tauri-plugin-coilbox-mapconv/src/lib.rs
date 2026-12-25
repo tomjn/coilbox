@@ -73,6 +73,7 @@ mod ta_water;
 #[cfg(test)]
 mod test_dir;
 mod tile_blend;
+mod tile_edges;
 mod tile_ground;
 mod tile_look;
 #[expect(
@@ -2366,21 +2367,58 @@ async fn mc_tile_view<R: Runtime>(
 ) -> CliResult {
     answer(
         blocking("tile", move || {
-            let cache = thumb_cache_dir(&app)
-                .ok_or_else(|| "There is no cache folder to write the tile to.".to_string())?;
-            let from = match folder {
-                Some(project) => tile_set::own_set(&project, &set)?,
-                None => installed_set(&app, &set)?,
-            };
-            let set = tile_set::read_tile(from, &tile)?;
-            match tile_view::view(&set, set.tile(&tile)?, step, &cache) {
-                Ok(view) => Ok(json!(view)),
-                Err(tile_view::Fault::Damaged(part)) => Ok(json!({ "damaged": part })),
-                Err(tile_view::Fault::Other(why)) => Err(why),
-            }
+            let (set, cache) = tile_to_read(&app, folder.as_deref(), &set, &tile)?;
+            damage_or(tile_view::view(&set, set.tile(&tile)?, step, &cache))
         })
         .await,
     )
+}
+
+/// `mc_tile_edges` answers what a tile has round each of its squares, by which the joins
+/// of tiles are judged, or `{ damaged }` as `mc_tile_view` does. See
+/// [`tile_edges::Edges`]. The tile is the one that `mc_tile_view` would take.
+#[tauri::command]
+async fn mc_tile_edges<R: Runtime>(
+    app: AppHandle<R>,
+    folder: Option<PathBuf>,
+    set: String,
+    tile: String,
+) -> CliResult {
+    answer(
+        blocking("tile", move || {
+            let (set, cache) = tile_to_read(&app, folder.as_deref(), &set, &tile)?;
+            damage_or(tile_edges::edges(&set, set.tile(&tile)?, &cache))
+        })
+        .await,
+    )
+}
+
+/// The set that has a tile, from the copy in a project or else the installed one, with its
+/// files checked, and the folder of the thumbnail cache.
+fn tile_to_read<R: Runtime>(
+    app: &AppHandle<R>,
+    project: Option<&Path>,
+    set: &str,
+    tile: &str,
+) -> Result<(tile_set::OwnSet, PathBuf), String> {
+    let cache = thumb_cache_dir(app)
+        .ok_or_else(|| "There is no cache folder to write the tile to.".to_string())?;
+    let from = match project {
+        Some(project) => tile_set::own_set(project, set)?,
+        None => installed_set(app, set)?,
+    };
+    Ok((tile_set::read_tile(from, tile)?, cache))
+}
+
+/// What was read of a tile, or `{ damaged }` with the picture that cannot be.
+fn damage_or(
+    read: Result<impl serde::Serialize, tile_view::Fault>,
+) -> Result<serde_json::Value, String> {
+    match read {
+        Ok(read) => Ok(json!(read)),
+        Err(tile_view::Fault::Damaged(part)) => Ok(json!({ "damaged": part })),
+        Err(tile_view::Fault::Other(why)) => Err(why),
+    }
 }
 
 /// `mc_write_tile_heights` writes the heights of the map with its tiles to
@@ -2964,6 +3002,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_project_tiles,
             mc_copy_tile,
             mc_tile_view,
+            mc_tile_edges,
             mc_write_tile_heights,
             mc_ta_scenery,
             mc_read_map_doc,

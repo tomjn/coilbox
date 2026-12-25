@@ -10,6 +10,7 @@ import { createContext, useContext } from "react";
 import type { InstalledSet, TaTileSetsMade, TileInfo } from "../../bindings";
 import type { PlacedTile } from "../../mapDoc";
 import { type BlendWidth, DEFAULT_BLEND } from "../../tileBlend";
+import type { Opening } from "../../tileFit";
 import { type TileWay, UNTURNED } from "../../tileTurn";
 
 /** The tray's choice of set that stands for the tiles the project has. No set can have
@@ -50,7 +51,10 @@ export interface TileToolState {
   /** The tiles the project has copies of. */
   inProject: { set: string; tile: TileInfo }[];
   chosen: ChosenTile | null;
-  choose: (tile: ChosenTile | null) => void;
+  /** `way` is how it is to lie, or as it is stored. */
+  choose: (tile: ChosenTile | null, way?: TileWay) => void;
+  /** The empty place that the tray finds tiles for, or null. */
+  opening: Opening | null;
   /** How the chosen tile will lie. */
   way: TileWay;
   turnChosen: (way: TileWay) => void;
@@ -76,6 +80,10 @@ export interface TileToolState {
   match: (set: string) => void;
   move: (to: { x?: number; z?: number }) => void;
   setHeight: (height: number) => void;
+  /** Whether the selected tile would meet the one beside it at another height. */
+  canMatchHeight: boolean;
+  /** Move it there. */
+  matchHeight: () => void;
   /** Raise each selected tile. */
   raise: (by: number) => void;
   /** Turn or mirror the selected tiles together. */
@@ -110,6 +118,7 @@ const NONE: TileToolState = {
   inProject: [],
   chosen: null,
   choose: nothing,
+  opening: null,
   way: UNTURNED,
   turnChosen: nothing,
   whyNot: null,
@@ -125,6 +134,8 @@ const NONE: TileToolState = {
   match: () => {},
   move: nothing,
   setHeight: nothing,
+  canMatchHeight: false,
+  matchHeight: nothing,
   raise: nothing,
   turn: nothing,
   noTurn: () => null,

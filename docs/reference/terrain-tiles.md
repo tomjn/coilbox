@@ -127,6 +127,15 @@ Tiles that share one `lowest` and `highest` have equal samples where their heigh
 
 Where the edges of two placed tiles do not match, coilbox blends their heights and colours across the join, unless Blend joins is off in the Tiles panel. Edges that match stay exactly as they are in the files.
 
+Coilbox also says which tiles fit. Click an empty place on the map with the Tiles tool and no tile chosen, and the tray puts the tiles that fit there first. A join that does not fit has a line along it on the map and is counted in the problems list. Each side of 128 elmos is judged by the worse of two numbers:
+
+| | Fits | Nearly fits |
+|---|---|---|
+| Largest difference in height along the side, in elmos | Up to 4 | Up to 16 |
+| Mean difference in colour, of 255, in the channel that differs most | Under 15 | Under 30 |
+
+Colour is compared 16 pixels at a time along the side, over the 8 pixels nearest to it.
+
 ### Picture
 
 `picture` is an 8-bit RGB PNG, with no transparency and one pixel for each elmo. It is `sizeX` by `sizeZ` pixels. Each pixel lies on the ground directly below it when the map is seen from above, so art drawn at an angle has to be straightened first.

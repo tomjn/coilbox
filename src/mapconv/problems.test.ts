@@ -109,6 +109,29 @@ describe("findProblems", () => {
     ]);
   });
 
+  it("counts the joins of tiles that do not fit, and points at the first", () => {
+    const side = (z: number, fit: "fits" | "not") => ({
+      from: { x: 256, z },
+      to: { x: 256, z: z + 128 },
+      fit,
+    });
+    const joins = [
+      { fit: "nearly" as const, sides: [] },
+      { fit: "not" as const, sides: [side(0, "fits"), side(128, "not")] },
+    ];
+    const of = (joins: NonNullable<ProblemInputs["joins"]>) =>
+      findProblems(good({ joins })).filter(({ text }) => /join/.test(text));
+    expect(of(joins)).toEqual([
+      {
+        level: "warning",
+        text: "1 join between terrain tiles does not fit.",
+        where: { tool: "tiles", at: { x: 256, z: 192 } },
+      },
+    ]);
+    expect(of([joins[1], joins[1]])[0].text).toMatch(/^2 joins/);
+    expect(of([joins[0]])).toEqual([]);
+  });
+
   it("names the world of tiles that the map does not suit", () => {
     const tile = {
       ...{ id: "a", set: "ta-lava", tile: "x" },

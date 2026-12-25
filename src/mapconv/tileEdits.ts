@@ -74,7 +74,10 @@ export interface TileSize {
 
 const tilesOf = (doc: MapDoc): PlacedTile[] => doc.tiles ?? [];
 
-const areaOf = (tile: PlacedTile, world: TileWorld): TileArea => {
+const areaOf = (
+  tile: PlacedTile,
+  world: Pick<TileWorld, "sizeOf">,
+): TileArea => {
   const { sizeX, sizeZ } = world.sizeOf(tile);
   return { x: tile.x, z: tile.z, sizeX, sizeZ };
 };
@@ -469,7 +472,7 @@ export function tileCopies(
   return copies.map(({ area, way }) => ({ x: area.x, z: area.z, way }));
 }
 
-const copiesOf = (tile: PlacedTile, world: TileWorld) =>
+const copiesOf = (tile: PlacedTile, world: Omit<TileWorld, "find">) =>
   tileCopies(
     { x: tile.x, z: tile.z, way: wayOf(tile) },
     world.sizeOf(tile),
@@ -512,7 +515,7 @@ function newCopies(
 function foundCopies(
   tiles: readonly PlacedTile[],
   ids: ReadonlySet<string>,
-  world: TileWorld,
+  world: Omit<TileWorld, "find">,
 ): Map<string, (string | null)[]> {
   const free = new Map<string, string[]>();
   if (world.symmetry && world.symmetry !== "none")
@@ -534,6 +537,16 @@ function foundCopies(
         ),
       ]),
   );
+}
+
+/** The ids of the copies that change with a tile. */
+export function copiesWith(
+  doc: MapDoc,
+  id: string,
+  world: Omit<TileWorld, "find">,
+): string[] {
+  const found = foundCopies(tilesOf(doc), new Set([id]), world);
+  return (found.get(id) ?? []).filter((copy) => copy !== null);
 }
 
 /**

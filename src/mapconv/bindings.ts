@@ -1054,6 +1054,25 @@ export const mcTileView = defineCommand<
   | { damaged: TilePart }
 >("coilbox-mapconv", "mc_tile_view");
 
+/** What a tile has round each of its squares of 128 elmos, row by row from the north west,
+ *  as it is stored. Each square has its west, east, north and south side, each from the
+ *  north or the west. */
+export interface TileEdges {
+  sizeX: number;
+  sizeZ: number;
+  /** For each side its 17 samples, each as its height and the one just inside it, in elmos
+   *  from the tile's base. */
+  heights: number[];
+  /** For each side the red, green and blue of 8 means, each of 16 pixels along it by 8. */
+  colours: number[];
+}
+
+/** The edges of a tile, from the copy that {@link mcTileView} would take. */
+export const mcTileEdges = defineCommand<
+  { folder?: string; set: string; tile: string },
+  (TileEdges & { damaged?: undefined }) | { damaged: TilePart }
+>("coilbox-mapconv", "mc_tile_edges");
+
 /** Write the heights of a map with its tiles to `coilbox-tiles-view.png`, for what
  *  reads them from a file. The heightmap and the range are the author's own. */
 export const mcWriteTileHeights = defineCommand<
