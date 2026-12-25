@@ -136,6 +136,8 @@ export function useFeatureToolState({
 
   const edit = (next: { features: typeof features; selected: number[] }) => {
     change({ ...doc, features: next.features });
+    // Once it is changed, what is selected is there to be dropped.
+    hold.current.down = false;
     setSelected(next.selected);
   };
 
@@ -175,6 +177,8 @@ export function useFeatureToolState({
         edit(turnFeatures(features, selected, degrees, rule));
     },
     onEscape: () => {
+      // The stroke first, and it alone.
+      if (dropStroke()) return true;
       if (inHand) {
         choose("");
         return true;
@@ -187,7 +191,7 @@ export function useFeatureToolState({
     onPreview: layer.preview,
   });
 
-  useScatterBrush({
+  const dropStroke = useScatterBrush({
     handle,
     active: active && scattering,
     worldWidth,

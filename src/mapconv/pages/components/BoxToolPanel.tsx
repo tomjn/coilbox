@@ -28,6 +28,11 @@ export function BoxToolPanel({ doc, change }: MapToolPanelProps) {
   const box = selected ? boxes[selected.box] : undefined;
   const corners = box?.boxes.reduce((n, shape) => n + shape.length, 0) ?? 0;
   const setBoxes = (startBoxes: StartBox[]) => change({ ...doc, startBoxes });
+  const rename = (field: "nameLong" | "nameShort", name: string) => {
+    if (!selected) return;
+    setBoxes(renameBox(boxes, selected.box, field, name));
+    select(selected);
+  };
   const starts = boxes.map((b) => b.startPoints[0] ?? null);
   // Kept with the list it was copied from, so the line goes once that changes.
   const [copy, setCopy] = useState<{
@@ -168,18 +173,14 @@ export function BoxToolPanel({ doc, change }: MapToolPanelProps) {
               label={t`Long name`}
               inputMode="text"
               value={box.nameLong}
-              onCommit={(name) =>
-                setBoxes(renameBox(boxes, selected.box, "nameLong", name))
-              }
+              onCommit={(name) => rename("nameLong", name)}
             />
             <CommitField
               key={`short-${selected.box}`}
               label={t`Short name`}
               inputMode="text"
               value={box.nameShort}
-              onCommit={(name) =>
-                setBoxes(renameBox(boxes, selected.box, "nameShort", name))
-              }
+              onCommit={(name) => rename("nameShort", name)}
             />
           </div>
           <p className="text-xs text-muted-foreground">

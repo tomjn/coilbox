@@ -25,7 +25,7 @@ import type { MapPoint, MetalSpot } from "../../mapDoc";
 import { nudgeFor, snapToCell } from "../../metalEdits";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import type { MetalLayer } from "./metalLayer";
-import { keyTaken, onEscape } from "./toolKeys";
+import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 export interface MetalSpotEditing {
   handle: MapScene3D | null;
@@ -206,7 +206,11 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
 
     const onKey = (event: KeyboardEvent) => {
       onEscape(event, () => {
-        if (!drag) return latest.current.onEscape();
+        if (!drag) {
+          // Letting go of the button is no click any more.
+          press = null;
+          return latest.current.onEscape();
+        }
         stop();
         return true;
       });
@@ -222,10 +226,8 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
       if (!step) return;
       event.preventDefault();
       const spot = spots[selected];
-      latest.current.onMove(selected, {
-        x: spot.x + step.x,
-        z: spot.z + step.z,
-      });
+      const to = { x: spot.x + step.x, z: spot.z + step.z };
+      asPress(event, () => latest.current.onMove(selected, to));
     };
 
     dom.style.cursor = "crosshair";

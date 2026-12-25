@@ -37,7 +37,7 @@ import type { MapPoint, StartBox } from "../../mapDoc";
 import { nudgeFor } from "../../metalEdits";
 import { alongEdge, LIFT_ELMOS } from "./boxLayer";
 import { pointerOnGroundOrEdge } from "./groundCast";
-import { keyTaken, onEscape } from "./toolKeys";
+import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 /** How near, in pixels, a press has to be to pick something. */
 const PICK_RADIUS_PX = 14;
@@ -336,7 +336,11 @@ export function useBoxEditing(opts: BoxEditing): void {
 
     const onKey = (event: KeyboardEvent) => {
       onEscape(event, () => {
-        if (!press?.drag) return latest.current.onEscape();
+        if (!press?.drag) {
+          // Letting go of the button is no click any more.
+          press = null;
+          return latest.current.onEscape();
+        }
         stop();
         return true;
       });
@@ -359,7 +363,7 @@ export function useBoxEditing(opts: BoxEditing): void {
       }
       if (addingPoint || !selected) return;
       const step = nudgeFor(event.key);
-      if (step) latest.current.onNudge(step);
+      if (step) asPress(event, () => latest.current.onNudge(step));
       // The box is selected once a corner is gone, and a key held down would take it too.
       else if (deletes && !event.repeat) latest.current.onDelete();
       else return;

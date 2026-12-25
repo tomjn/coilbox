@@ -525,6 +525,7 @@ export function MapPreview3D({
   stillWater = false,
   clearAir = false,
   expandBounds,
+  keepExpanded = false,
   wholeMap = false,
   onScene,
   onGround,
@@ -667,6 +668,9 @@ export function MapPreview3D({
    * so the app's bars and whatever sits at the bottom of the page stay in
    * reach. */
   expandBounds?: ExpandBounds;
+  /** Escape is for something else now, such as a tool that is on, and does not end full
+   *  screen. */
+  keepExpanded?: boolean;
   /** Start with the whole map in view, and keep it so while the view changes size,
    * until the author moves the view. */
   wholeMap?: boolean;
@@ -2320,13 +2324,13 @@ uniform vec2 wPlane;`,
 
   // Esc leaves fullscreen.
   useEffect(() => {
-    if (!expanded) return;
+    if (!expanded || keepExpanded) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setExpanded(false);
+      if (e.key === "Escape" && !e.repeat) setExpanded(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [expanded]);
+  }, [expanded, keepExpanded]);
 
   if (heightsFailed || textureFailed) {
     return (

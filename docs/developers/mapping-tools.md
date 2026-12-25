@@ -82,7 +82,7 @@ The stage shows the map as ground, from the texture and the heightmap, with its 
 - With the Select tool, drag to turn the view.
 - Water shows or hides the water.
 - Wireframe shows the ground as a wire mesh.
-- The button at the top left opens the stage full screen. Select it again, or press Esc, to go back.
+- The button at the top left opens the stage full screen. Select it again to go back, or press Esc with the Select tool on. With another tool on, Esc is for the tool first.
 
 The line at the bottom left gives the position, height and slope of the ground under the pointer. A note at the bottom right names the map's symmetry when it has one.
 
@@ -103,8 +103,8 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 
 Tiles, Patches, Metal, Features and Start boxes work alike:
 
-- Press Escape once to put down what you are placing, or to drop what is selected. Press it again to leave the tool. If you put a tile or a feature down, the one you placed last is selected, and the next Escape still leaves the tool.
-- The arrow keys move what is selected. A press is 128 elmos for a tile, 16 for a metal spot or a start box, and 8 for a patch or a feature.
+- Press Escape once to put down what you are placing, or to drop what is selected. Press it again to leave the tool. If you put a tile or a feature down, the one you placed last is selected, and the next Escape still leaves the tool. If you change that one first, the next Escape drops it.
+- The arrow keys move what is selected. A press is 128 elmos for a tile, 16 for a metal spot or a start box, and 8 for a patch or a feature. A key you hold down is one step for undo.
 - Delete on the keyboard, or the Delete button in the panel, removes what is selected.
 - The cross beside a name in the panel does what Escape does there.
 

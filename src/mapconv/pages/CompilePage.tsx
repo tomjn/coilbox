@@ -343,7 +343,7 @@ import {
   type TestPlayState,
 } from "./components/TestPlayButton";
 import { TileToolProvider } from "./components/tileToolContext";
-import { escapeCloses } from "./components/toolKeys";
+import { escapeCloses, pressNow } from "./components/toolKeys";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useExtendPreview } from "./components/useExtendPreview";
 import { useFeatureToolState } from "./components/useFeatureToolState";
@@ -2154,10 +2154,14 @@ export default function CompilePage() {
   /** Changes the document as one step. The Tiles tool looks after its tiles' features
    *  itself. */
   function changeTiles(next: MapDoc): MapDoc {
-    const { doc, addType, removeType } = withDeadlyType(next);
-    if (!mapDoc.change(doc)) return doc;
+    const { doc, adds, addType, removeType } = withDeadlyType(next);
+    // A key held down is one step. The step that is there takes back all of it, because the
+    // document adds to its own last step too.
+    const press = pressNow();
+    const goesOn = !adds && history.goesOn(press);
+    if (!mapDoc.change(doc, goesOn) || goesOn) return doc;
     addType();
-    history.push({
+    const step = {
       undo: () => {
         mapDoc.undo();
         removeType();
@@ -2166,7 +2170,9 @@ export default function CompilePage() {
         mapDoc.redo();
         addType();
       },
-    });
+    };
+    // With another terrain type in the form it is a step of its own.
+    history.push(step, adds ? undefined : press);
     return doc;
   }
   const seaOf = ({ set, tile }: PlacedTile) =>
@@ -3544,7 +3550,7 @@ export default function CompilePage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: toolPutDown only sets state
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.repeat) return;
       // In a drawer, a popover or a list it closes that alone.
       if (escapeCloses(e.target)) return;
       // A field saves when it is left, and hiding it or its tool is not leaving it.
@@ -3801,6 +3807,7 @@ export default function CompilePage() {
                       <MapPreview3D
                         framed={false}
                         wholeMap
+                        keepExpanded={toolOn}
                         className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
                         heightmapPath={
                           viewHeightsPending && !viewHeights.current

@@ -140,6 +140,8 @@ export function useBoxToolState({
 
   const edit = (next: BoxEdit) => {
     change({ ...doc, startBoxes: next.boxes });
+    // Once it is changed, what is selected is there to be dropped.
+    hold.current.down = false;
     setSelected(next.selected);
   };
   const finish = (corners: MapPoint[]) => {

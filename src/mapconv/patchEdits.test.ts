@@ -260,6 +260,43 @@ describe("on a map with a symmetry", () => {
     expect(alone.patches?.[1]).toEqual(doc.patches?.[1]);
   });
 
+  it.each([
+    [301, 200, undefined, 1],
+    [200, 301, undefined, 1],
+    // Half the difference is 4, which is as far from one sample as from the next.
+    [256, 264, "h.png", 8],
+    [200, 101, "h.png", 8],
+  ])(
+    "keeps a corner to copy from in each turn of %i by %i, and does not creep",
+    (sizeX, sizeZ, heights, step) => {
+      const start = at({ sizeX, sizeZ, ...(heights && { heights }), x: 503 });
+      for (const way of [CLOCKWISE, ANTICLOCKWISE]) {
+        let { doc } = start;
+        for (let turn = 1; turn <= 8; turn++) {
+          doc = turnPatch(doc, start.id, way, both);
+          const [own, copy] = doc.patches ?? [];
+          // The sides of one with heights say where its copy is on the samples.
+          for (const one of heights ? [own] : [own, copy]) {
+            const [x, z] = patchCorners(one).reduce(
+              ([x, z], corner) => [
+                Math.min(x, corner.x),
+                Math.min(z, corner.z),
+              ],
+              [Infinity, Infinity],
+            );
+            expect([Math.abs(x % step), Math.abs(z % step)]).toEqual([0, 0]);
+          }
+          if (turn % 2 === 0)
+            expect(own).toMatchObject({
+              x: start.doc.patches?.[0].x,
+              z: start.doc.patches?.[0].z,
+            });
+        }
+        expect(doc).toEqual(start.doc);
+      }
+    },
+  );
+
   it("moves, turns and deletes the copy of a patch with it, from either side", () => {
     const { doc } = at();
     const [first, second] = ids(doc) ?? [];

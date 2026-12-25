@@ -104,7 +104,9 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
   const ventMarks = one ? one.marks : marksOf(doc, tool.newMark);
   const chooseMark = (name: string | null) => {
     tool.setNewMark(name);
-    if (one) setFeatures(withMarks(features, selected[0], marksOf(doc, name)));
+    if (!one) return;
+    setFeatures(withMarks(features, selected[0], marksOf(doc, name)));
+    tool.select(selected);
   };
 
   const inHand = tool.mode === "place" && tool.chosen !== "";

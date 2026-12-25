@@ -29,6 +29,8 @@ const m = vi.hoisted(() => ({
   doc: null as object | null,
   saved: [] as string[],
   handle: null as unknown,
+  /** Whether the view is told that Escape does not end full screen. */
+  keepExpanded: false,
   types: [
     {
       ...{ name: "rock", footprintX: 1, footprintZ: 1, metal: 0, energy: 0 },
@@ -129,7 +131,14 @@ vi.mock("@/downloads/config", () => ({
 vi.mock("./components/MapPreview3D", async () => {
   const { useEffect } = await import("react");
   return {
-    MapPreview3D: ({ onScene }: { onScene: (scene: unknown) => void }) => {
+    MapPreview3D: ({
+      onScene,
+      keepExpanded,
+    }: {
+      onScene: (scene: unknown) => void;
+      keepExpanded: boolean;
+    }) => {
+      m.keepExpanded = keepExpanded;
       useEffect(() => onScene(m.handle), []);
       return null;
     },
@@ -303,6 +312,13 @@ const rail = (name: string) =>
 const isOn = (name: string) => rail(name).getAttribute("aria-pressed");
 const key = (name: string, target: Element = document.body) =>
   fireEvent.keyDown(target, { key: name });
+/** One press that is held down for this many more. */
+const hold = (name: string, repeats: number) => {
+  key(name);
+  for (let n = 0; n < repeats; n++)
+    fireEvent.keyDown(document.body, { key: name, repeat: true });
+  fireEvent.keyUp(document.body, { key: name });
+};
 
 async function setup(tool: string, doc: object = DOC) {
   m.doc = doc;
@@ -334,16 +350,18 @@ async function setup(tool: string, doc: object = DOC) {
   await act(async () => new Promise((done) => setTimeout(done, 20)));
 }
 
-function click({ x, z }: MapPoint) {
-  for (const type of ["pointerdown", "pointerup"])
-    act(() => {
-      dom.dispatchEvent(
-        new PointerEvent(type, {
-          ...{ clientX: pixel(x), clientY: pixel(z), button: 0, pointerId: 1 },
-          ...{ bubbles: true, cancelable: true },
-        }),
-      );
-    });
+const pointer = (type: string, { x, z }: MapPoint) =>
+  act(() => {
+    dom.dispatchEvent(
+      new PointerEvent(type, {
+        ...{ clientX: pixel(x), clientY: pixel(z), button: 0, pointerId: 1 },
+        ...{ bubbles: true, cancelable: true },
+      }),
+    );
+  });
+function click(at: MapPoint) {
+  pointer("pointerdown", at);
+  pointer("pointerup", at);
 }
 
 const selection = () =>
@@ -408,6 +426,42 @@ describe.each(TOOLS)("$name", ({ name, at, step, places }) => {
     expect(m.saved).toEqual([]);
   });
 
+  it("makes one step of a key held down, and two of two presses", async () => {
+    await setup(name);
+    click(at);
+    hold("ArrowLeft", 1);
+    await saved([west - 2 * step, east + 2 * step]);
+    hold("ArrowRight", 1);
+    await saved([west, east]);
+    fireEvent.click(button("Undo"));
+    await saved([west - 2 * step, east + 2 * step]);
+    fireEvent.click(button("Undo"));
+    await saved([west, east]);
+    expect(button("Undo").disabled).toBe(true);
+    fireEvent.click(button("Redo"));
+    await saved([west - 2 * step, east + 2 * step]);
+    fireEvent.click(button("Redo"));
+    await saved([west, east]);
+    expect(button("Redo").disabled).toBe(true);
+  });
+
+  it("takes an Escape held down for one", async () => {
+    await setup(name);
+    click(at);
+    hold("Escape", 3);
+    expect(selection()).toBeNull();
+    expect(isOn(name)).toBe("true");
+    hold("Escape", 3);
+    expect(isOn(name)).toBe("false");
+  });
+
+  it("keeps full screen until the tool is left", async () => {
+    await setup(name);
+    expect(m.keepExpanded).toBe(true);
+    key("Escape");
+    expect(m.keepExpanded).toBe(false);
+  });
+
   it("leaves with one Escape when nothing is selected", async () => {
     await setup(name);
     key("Escape");
@@ -426,6 +480,82 @@ describe.each(TOOLS)("$name", ({ name, at, step, places }) => {
     expect(selection()).toBeNull();
     await waitFor(() => expect(m.saved.at(-1)).toContain("384"));
   });
+});
+
+it("keeps the steps before a key that is held for long", async () => {
+  await setup("Metal");
+  click({ x: 160, z: 160 });
+  key("Delete");
+  click({ x: 700, z: 900 });
+  // More than either history keeps.
+  hold("ArrowUp", 110);
+  const spots = () =>
+    (JSON.parse(m.saved.at(-1) ?? "{}") as MapDoc).metalSpots?.length;
+  for (const left of [2, 0, 2]) {
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(spots()).toBe(left));
+  }
+  expect(button("Undo").disabled).toBe(true);
+});
+
+it.each([
+  ["Metal", null],
+  ["Start boxes", "Add box"],
+])(
+  "%s: Escape with the button down is no click after it",
+  async (name, add) => {
+    await setup(name);
+    if (add) {
+      fireEvent.click(button(add));
+      click({ x: 300, z: 300 });
+    }
+    pointer("pointerdown", { x: 700, z: 900 });
+    key("Escape");
+    // The first Escape leaves Metal, which has nothing selected.
+    if (!add) fireEvent.click(rail(name));
+    pointer("pointerup", { x: 700, z: 900 });
+    await act(async () => new Promise((done) => setTimeout(done, 450)));
+    expect(m.saved).toEqual([]);
+  },
+);
+
+it("stops adding start points with the button down, and adds none", async () => {
+  await setup("Start boxes");
+  click({ x: 192, z: 704 });
+  fireEvent.click(button("Add start point"));
+  pointer("pointerdown", { x: 170, z: 700 });
+  key("Escape");
+  pointer("pointerup", { x: 170, z: 700 });
+  expect(panel().queryByRole("list", { name: "Start points" })).toBeNull();
+  // The box was not picked again by the click.
+  key("Escape");
+  expect(isOn("Start boxes")).toBe("false");
+});
+
+it("drops a scatter stroke first, and then what is selected", async () => {
+  await setup("Features");
+  fireEvent.click(panel().getByRole("radio", { name: "Scatter" }));
+  fireEvent.click(panel().getByRole("button", { name: "Pick a feature" }));
+  fireEvent.click(
+    within(await screen.findByRole("dialog")).getByRole("button", {
+      name: /rock/,
+    }),
+  );
+  fireEvent.click(panel().getByRole("switch", { name: "Keep out of water" }));
+  fireEvent.click(panel().getByRole("button", { name: /^rock\s*2$/ }));
+  expect(selection()).toBeTruthy();
+  pointer("pointerdown", { x: 400, z: 400 });
+  pointer("pointermove", { x: 600, z: 400 });
+  key("Escape");
+  expect(selection()).toBeTruthy();
+  pointer("pointerup", { x: 600, z: 400 });
+  expect(selection()).toBeTruthy();
+  key("Escape");
+  expect(selection()).toBeNull();
+  expect(isOn("Features")).toBe("true");
+  key("Escape");
+  expect(isOn("Features")).toBe("false");
+  expect(m.saved).toEqual([]);
 });
 
 describe("with something in hand", () => {
@@ -462,6 +592,47 @@ describe("with something in hand", () => {
     expect(
       panel().getByRole<HTMLInputElement>("textbox", { name: "X" }).value,
     ).toBe("300");
+  });
+
+  /** One that is changed after it is put down is dropped like any other. */
+  const dropped = (name: string) => {
+    key("Escape");
+    expect(selection()).toBeTruthy();
+    key("ArrowRight");
+    key("Escape");
+    expect(selection()).toBeNull();
+    expect(isOn(name)).toBe("true");
+    key("Escape");
+    expect(isOn(name)).toBe("false");
+  };
+
+  it("drops a feature that was moved since it was put down", async () => {
+    await setup("Features");
+    fireEvent.click(panel().getByRole("button", { name: "Pick a feature" }));
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: /rock/,
+      }),
+    );
+    click({ x: 300, z: 900 });
+    dropped("Features");
+  });
+
+  it("drops a tile that was moved since it was put down", async () => {
+    await setup("Tiles");
+    fireEvent.click(await panel().findByRole("button", { name: /flat-01/ }));
+    await act(async () => {});
+    click({ x: 64, z: 960 });
+    await waitFor(() => expect(m.saved).toHaveLength(1));
+    dropped("Tiles");
+  });
+
+  it("drops a start point that was moved since the adding was stopped", async () => {
+    await setup("Start boxes");
+    click({ x: 192, z: 704 });
+    fireEvent.click(button("Add start point"));
+    click({ x: 170, z: 700 });
+    dropped("Start boxes");
   });
 
   it("puts down a tile, with the one placed last selected", async () => {

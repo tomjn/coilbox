@@ -180,19 +180,15 @@ describe("a drag with the brush", () => {
     expect(controls.enabled).toBe(true);
   });
 
-  it("drops a stroke for Escape, and leaves the next one to the page", () => {
-    const { dom, controls, commit } = mount();
-    const press = () =>
-      !window.dispatchEvent(
-        new KeyboardEvent("keydown", { key: "Escape", cancelable: true }),
-      );
+  it("drops the stroke under way when it is asked to, and says so", () => {
+    const { dom, controls, commit, hook } = mount();
     dom.dispatchEvent(pointer("pointerdown", 30, 50));
     dom.dispatchEvent(pointer("pointermove", 50, 50));
-    expect(press()).toBe(true);
+    expect(hook.result.current()).toBe(true);
     dom.dispatchEvent(pointer("pointerup", 50, 50));
     expect(commit).not.toHaveBeenCalled();
     expect(controls.enabled).toBe(true);
-    expect(press()).toBe(false);
+    expect(hook.result.current()).toBe(false);
   });
 
   it("shows the circle under the pointer, and takes it away with the tool", () => {

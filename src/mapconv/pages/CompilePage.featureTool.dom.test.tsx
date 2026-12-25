@@ -178,6 +178,7 @@ vi.mock("./components/useFeatureEditing", () => ({
 vi.mock("./components/useScatterBrush", () => ({
   useScatterBrush: (opts: Brush) => {
     m.brush = opts;
+    return () => false;
   },
 }));
 vi.mock("./components/useFeatureSelectionLayer", () => ({

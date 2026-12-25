@@ -36,6 +36,12 @@ export const escapeCloses = (target: EventTarget | null): boolean =>
  */
 export function onEscape(event: KeyboardEvent, step: () => boolean): void {
   if (event.key !== "Escape" || escapeCloses(event.target)) return;
+  // A key held down is one press. The page does not get the rest of it either.
+  if (event.repeat) {
+    event.preventDefault();
+    event.stopPropagation();
+    return;
+  }
   // A field saves when it is left, and what it is about can be dropped now.
   const field = document.activeElement;
   if (field instanceof HTMLElement && isField(field)) field.blur();
@@ -43,3 +49,21 @@ export function onEscape(event: KeyboardEvent, step: () => boolean): void {
   event.preventDefault();
   event.stopPropagation();
 }
+
+let presses = 0;
+let going: string | undefined;
+
+/** Runs what a key does to the map. A key held down is one press, whose changes the page
+ *  joins into one step for undo by `pressNow`. */
+export function asPress(event: KeyboardEvent, run: () => void): void {
+  if (!event.repeat) presses++;
+  going = `press ${presses}`;
+  try {
+    run();
+  } finally {
+    going = undefined;
+  }
+}
+
+/** The key press that a change is made by, or undefined for any other change. */
+export const pressNow = (): string | undefined => going;

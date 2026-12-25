@@ -38,7 +38,7 @@ import {
 } from "../../featureEdits";
 import type { MapFeature, MapPoint } from "../../mapDoc";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
-import { keyTaken, onEscape } from "./toolKeys";
+import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 /** How near, in pixels, a press has to be to a feature to pick it. */
 const PICK_RADIUS_PX = 14;
@@ -303,7 +303,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       if (turn !== null) {
         if (!any && !placing) return;
         event.preventDefault();
-        latest.current.onTurn(turn);
+        asPress(event, () => latest.current.onTurn(turn));
         return;
       }
       if (!any) return;
@@ -315,7 +315,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       const step = nudgeFor(event.key);
       if (!step) return;
       event.preventDefault();
-      latest.current.onMove(step, selected);
+      asPress(event, () => latest.current.onMove(step, selected));
     };
 
     dom.style.cursor = "crosshair";

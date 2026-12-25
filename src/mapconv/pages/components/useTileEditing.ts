@@ -28,7 +28,7 @@ import { type TileSize, tileAt } from "../../tileEdits";
 import { TILE_GRID } from "../../tileGround";
 import { ANTICLOCKWISE, CLOCKWISE, type TileWay } from "../../tileTurn";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
-import { keyTaken, onEscape } from "./toolKeys";
+import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 export interface TileEditing {
   handle: MapScene3D | null;
@@ -282,7 +282,7 @@ export function useTileEditing(opts: TileEditing): void {
       if (turn) {
         if (press || (!placing && selected.size === 0)) return;
         event.preventDefault();
-        latest.current.onTurn(turn);
+        asPress(event, () => latest.current.onTurn(turn));
         return;
       }
       if (selected.size === 0) return;
@@ -294,7 +294,7 @@ export function useTileEditing(opts: TileEditing): void {
       const step = STEPS[event.key];
       if (!step) return;
       event.preventDefault();
-      onMove(step, selected);
+      asPress(event, () => onMove(step, selected));
     };
 
     rest();

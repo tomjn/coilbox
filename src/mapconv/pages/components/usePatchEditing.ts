@@ -16,7 +16,7 @@ import { nudgeFor, type ScreenPoint, turnFor } from "../../featureEdits";
 import type { MapPatch, MapPoint } from "../../mapDoc";
 import { patchAt } from "../../patchEdits";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
-import { keyTaken, onEscape } from "./toolKeys";
+import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 export interface PatchEditing {
   handle: MapScene3D | null;
@@ -149,7 +149,10 @@ export function usePatchEditing(opts: PatchEditing): void {
 
     const onKey = (event: KeyboardEvent) => {
       onEscape(event, () => {
-        if (!press?.on) return latest.current.onEscape();
+        if (!press?.on) {
+          press = null;
+          return latest.current.onEscape();
+        }
         stop();
         return true;
       });
@@ -159,9 +162,9 @@ export function usePatchEditing(opts: PatchEditing): void {
       const turn = turnFor(event.key);
       const step = nudgeFor(event.key);
       // A feature's degrees go the other way round, and the keys turn both the same way.
-      if (turn !== null) onTurn(-turn);
+      if (turn !== null) asPress(event, () => onTurn(-turn));
       else if (event.key === "Delete" || event.key === "Backspace") onDelete();
-      else if (step) onMove(selected, step);
+      else if (step) asPress(event, () => onMove(selected, step));
       else return;
       event.preventDefault();
     };

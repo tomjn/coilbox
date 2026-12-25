@@ -12,7 +12,7 @@
  * marker does.
  */
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
@@ -23,7 +23,6 @@ import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 import type { Stroke } from "../../scatter";
 import { pointerOnGround } from "./groundCast";
-import { onEscape } from "./toolKeys";
 
 const RING_SEGMENTS = 64;
 /** How far the circle and dots sit above the ground, in elmos. */
@@ -47,11 +46,13 @@ export interface ScatterBrush {
   commit: (stroke: Stroke) => void;
 }
 
-export function useScatterBrush(opts: ScatterBrush): void {
+/** Answers a function that drops the stroke under way, and says whether there was one. */
+export function useScatterBrush(opts: ScatterBrush): () => boolean {
   const { handle, active, radius } = opts;
   const latest = useRef(opts);
   latest.current = opts;
   const redraw = useRef<() => void>(() => {});
+  const drop = useRef<() => boolean>(() => false);
 
   useEffect(() => {
     if (!handle || !active) return;
@@ -221,13 +222,11 @@ export function useScatterBrush(opts: ScatterBrush): void {
       draw();
     };
 
-    /** Drops a stroke under way. Nothing else is in hand here. */
-    const onKey = (event: KeyboardEvent) =>
-      onEscape(event, () => {
-        if (pointer === null) return false;
-        onCancel();
-        return true;
-      });
+    drop.current = () => {
+      if (pointer === null) return false;
+      onCancel();
+      return true;
+    };
 
     dom.addEventListener("pointerdown", onDown, { capture: true });
     dom.addEventListener("pointerdown", onDownTaken);
@@ -235,7 +234,6 @@ export function useScatterBrush(opts: ScatterBrush): void {
     dom.addEventListener("pointerup", onUp);
     dom.addEventListener("pointercancel", onCancel);
     dom.addEventListener("pointerleave", onLeave);
-    window.addEventListener("keydown", onKey, { capture: true });
     return () => {
       dom.removeEventListener("pointerdown", onDown, { capture: true });
       dom.removeEventListener("pointerdown", onDownTaken);
@@ -243,8 +241,8 @@ export function useScatterBrush(opts: ScatterBrush): void {
       dom.removeEventListener("pointerup", onUp);
       dom.removeEventListener("pointercancel", onCancel);
       dom.removeEventListener("pointerleave", onLeave);
-      window.removeEventListener("keydown", onKey, { capture: true });
       redraw.current = () => {};
+      drop.current = () => false;
       release();
       root.removeFromParent();
       ringGeometry.dispose();
@@ -257,4 +255,6 @@ export function useScatterBrush(opts: ScatterBrush): void {
   // A radius typed into the panel is drawn without waiting for the pointer.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the radius is the trigger
   useEffect(() => redraw.current(), [radius]);
+
+  return useCallback(() => drop.current(), []);
 }
