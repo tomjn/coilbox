@@ -1,0 +1,592 @@
+//! Makes a terrain tile of a piece of a map (issue #6447). `tile_ground::cut` reads the
+//! piece as it is seen on the map. This finds its base, levels its edges, takes the
+//! features that stand on it, and puts it in a tile set.
+
+use std::collections::{BTreeMap, HashSet};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+use crate::heightmap::{self, Convert};
+use crate::sidecar::CompileOpts;
+use crate::ta_water::Paint;
+use crate::tile_blend::{fall, lifted};
+use crate::tile_ground::{self, height_of, Area, Painted, Placed, PlacedTile, Source};
+use crate::tile_set::{self, Feature, Tile, TileSet};
+use crate::tile_view::{view_piece, View};
+use crate::{custom_features, project, ta_marks, ta_tiles, vent_mark, Cancel};
+
+/// The widths that edges can be levelled over are multiples of this, in elmos.
+const LEVEL_STEP: u32 = 16;
+
+/// The set's field that says what its tiles were made for.
+const SETTINGS: &str = "settings";
+
+/// A piece of a map, and all that Compile would make its ground of.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Cut {
+    opts: CompileOpts,
+    #[serde(default)]
+    height_convert: Option<Convert>,
+    /// Where `mapcompile` runs, so a relative path starts there.
+    out_dir: PathBuf,
+    /// The project's folder.
+    folder: PathBuf,
+    area: Area,
+    #[serde(default)]
+    tiles: Vec<PlacedTile>,
+    #[serde(default)]
+    blend: u32,
+    /// What the map's water has the sea floor painted for, by the page's settings.
+    #[serde(default)]
+    paint: Option<Paint>,
+    /// Whether the author gave the map the look of a tile set, which leaves their own sea
+    /// floor as it was.
+    #[serde(default)]
+    matched: bool,
+    /// The pictures on the ground that belong to no feature and no metal spot.
+    #[serde(default)]
+    marks: Vec<vent_mark::Mark>,
+    /// Those of the whole map.
+    #[serde(default)]
+    features: Vec<Feature>,
+    /// The paths in the project of the pictures that features' marks use, by name.
+    #[serde(default)]
+    mark_pictures: BTreeMap<String, String>,
+}
+
+/// What the author makes of the heights.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct Shape {
+    /// How far the base is above the water. `None` for the one that is worked out.
+    #[serde(default)]
+    base: Option<f64>,
+    /// How far in from the edges the ground is levelled, in elmos, and 0 for not at all.
+    #[serde(default)]
+    level: u32,
+}
+
+/// What the page is told of a piece.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Seen {
+    #[serde(flatten)]
+    view: View,
+    base_height: f64,
+    /// The heights that 0 and 65535 stand for, from the base.
+    lowest: f64,
+    highest: f64,
+    /// How far the highest place on the edges is above the lowest, in elmos.
+    edges: f64,
+    /// Whether the picture of what is under water is a sea.
+    sea: bool,
+    /// The sea of a tile that shows in the piece.
+    tile_sea: Option<String>,
+    /// The world of a tile that shows in the piece.
+    world: Option<String>,
+    painted_light: bool,
+    holes: bool,
+    /// How many features can come with it.
+    features: usize,
+    /// How many cannot, because only this map defines them.
+    left_out: usize,
+}
+
+/// What the author chose for the tile.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Wanted {
+    /// The installed set to add it to, or `None` for a new one.
+    #[serde(default)]
+    set: Option<String>,
+    /// The name of the new one.
+    #[serde(default)]
+    new_set: String,
+    name: String,
+    world: String,
+    #[serde(default)]
+    sea: Option<String>,
+    painted_light: bool,
+    features: bool,
+    source: String,
+    /// What the map's water does to a unit in it.
+    #[serde(default)]
+    damage: Option<f64>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Saved {
+    /// The set's id.
+    pub set: String,
+    pub tile: Tile,
+}
+
+struct Piece {
+    ground: tile_ground::Piece,
+    /// What the map's sea floor was painted for.
+    paint: Option<Paint>,
+    painted_light: bool,
+    /// With their places from the piece's north west corner.
+    features: Vec<Feature>,
+    left_out: usize,
+}
+
+/// The last piece, with what it was cut from. Reading a large picture takes seconds, and the
+/// author tries several widths on one piece.
+static LAST: Mutex<Option<(String, Arc<Piece>)>> = Mutex::new(None);
+
+/// Lets go of the piece that is kept.
+pub fn forget() {
+    *LAST.lock().unwrap_or_else(PoisonError::into_inner) = None;
+}
+
+/// The view of a piece for the drawer, written to `cache`, with `step` elmos to a pixel.
+///
+/// # Errors
+///
+/// Says why the map cannot be read, as a compile does.
+pub fn look(cut: &Cut, shape: &Shape, step: u32, cache: &Path) -> Result<Seen, String> {
+    let (key, piece) = kept(cut)?;
+    let shaped = piece.shaped(shape)?;
+    let mut hasher = DefaultHasher::new();
+    (key, &shaped.words).hash(&mut hasher);
+    let picture = &piece.ground.picture;
+    let view = view_piece(
+        &format!("{:016x}", hasher.finish()),
+        picture.dimensions(),
+        &shaped.words,
+        picture,
+        step,
+        cache,
+    )?;
+    let tiles = &piece.ground.tiles;
+    Ok(Seen {
+        view,
+        base_height: shaped.base,
+        lowest: shaped.range.0 - shaped.base,
+        highest: shaped.range.1 - shaped.base,
+        edges: shaped.edges,
+        sea: piece.ground.sea,
+        tile_sea: tiles.iter().find_map(|tile| tile.sea.clone()),
+        world: tiles.first().map(|tile| tile.world.clone()),
+        painted_light: piece.painted_light,
+        holes: piece.ground.holes,
+        features: piece.features.len(),
+        left_out: piece.left_out,
+    })
+}
+
+/// Puts the piece in one of the installed `sets`, or in a new one.
+///
+/// # Errors
+///
+/// Says what is wrong with the author's choices, or why the set cannot be written. A set
+/// that was made for the tile is then removed.
+pub fn save(cut: &Cut, shape: &Shape, wanted: Wanted, sets: &Path) -> Result<Saved, String> {
+    let (_, piece) = kept(cut)?;
+    let shaped = piece.shaped(shape)?;
+    let name = needed("name", &wanted.name)?;
+    needed("world", &wanted.world)?;
+    if let Some(id) = &wanted.set {
+        if !coilbox_portable::valid_id(id) || is_remade(id) {
+            return Err(format!("Tiles cannot be added to the tile set \"{id}\"."));
+        }
+        let folder = sets.join(id);
+        let set = tile_set::read(&folder)?;
+        return piece.add_to(set, &folder, cut, shaped, name, &wanted);
+    }
+    let set_name = needed("set", &wanted.new_set)?;
+    let mut id = ta_tiles::id_for(set_name, "tiles");
+    if is_remade(&id) {
+        id = format!("cut-{id}");
+    }
+    let (folder, set) = tile_set::create(sets, &id, set_name)?;
+    let id = set.id.clone();
+    piece
+        .add_to(set, &folder, cut, shaped, name, &wanted)
+        .inspect_err(|_| {
+            let _ = tile_set::remove(sets, &id);
+        })
+}
+
+/// Whether coilbox replaces the whole of a set with this id, and with it what an author
+/// added: those that are made from Total Annihilation, and its own.
+fn is_remade(id: &str) -> bool {
+    ta_tiles::can_replace(id) || id.to_ascii_lowercase().starts_with("coilbox-")
+}
+
+fn needed<'a>(what: &str, text: &'a str) -> Result<&'a str, String> {
+    let text = text.trim();
+    if text.is_empty() {
+        Err(format!("The tile needs a {what}."))
+    } else {
+        Ok(text)
+    }
+}
+
+/// The piece that `cut` is, read again only when that or a file under it has changed. With
+/// it is what tells it from others.
+fn kept(cut: &Cut) -> Result<(String, Arc<Piece>), String> {
+    // Held while it is read, so that two calls for one piece read it once.
+    let mut last = LAST.lock().unwrap_or_else(PoisonError::into_inner);
+    let key = format!("{cut:?} {:?}", cut.stamps());
+    if let Some((of, piece)) = &*last {
+        if *of == key {
+            return Ok((key, piece.clone()));
+        }
+    }
+    // Before the next is read, or there would be two in memory.
+    *last = None;
+    let piece = Arc::new(cut.read()?);
+    *last = Some((key.clone(), piece.clone()));
+    Ok((key, piece))
+}
+
+impl Cut {
+    /// The size and time of each file that the piece is made of.
+    fn stamps(&self) -> Vec<Option<String>> {
+        let own = [Some(&self.opts.maintexture), self.opts.heightmap.as_ref()];
+        let own = own
+            .into_iter()
+            .flatten()
+            .map(|path| self.out_dir.join(path));
+        let sets: HashSet<&str> = self.tiles.iter().map(|tile| tile.set.as_str()).collect();
+        let mut sets: Vec<&str> = sets.into_iter().collect();
+        sets.sort_unstable();
+        let sets = sets.into_iter().map(|set| {
+            let sets = self.folder.join(tile_set::PROJECT_FOLDER);
+            sets.join(set).join(tile_set::SET_FILE)
+        });
+        let sea = self.folder.join(ta_marks::FOLDER).join(ta_marks::SEA_FILE);
+        own.chain(sets)
+            .chain([sea])
+            .map(crate::file_stamp)
+            .collect()
+    }
+
+    fn read(&self) -> Result<Piece, String> {
+        let need = |what: &str| format!("A tile needs the map's {what}, and there is none.");
+        let picture = self.out_dir.join(&self.opts.maintexture);
+        project::check_picture(&picture)?;
+        let opts = heightmap::apply(
+            self.opts.clone(),
+            self.height_convert.clone(),
+            &self.out_dir,
+        )?;
+        let source = opts.heightmap.as_ref().ok_or_else(|| need("heightmap"))?;
+        let range = (
+            opts.minh.ok_or_else(|| need("Min height"))?,
+            opts.maxh.ok_or_else(|| need("Max height"))?,
+        );
+        let (painted, of_sea) = match vent_mark::read_sea(&self.folder)? {
+            Some(sea) => (Painted::All(sea.paint), sea.of_sea),
+            None => (self.painted(), Default::default()),
+        };
+        let placed = Placed {
+            folder: self.folder.to_string_lossy().into_owned(),
+            tiles: self.tiles.clone(),
+            paint: None,
+            blend: self.blend,
+        };
+        let source = Source {
+            picture: &picture,
+            heightmap: &self.out_dir.join(source),
+            range,
+            noclamp: opts.noclamp,
+            placed: &placed,
+            painted: &painted,
+            marks: &self.marks,
+            of_sea,
+        };
+        let ground = tile_ground::cut(source, &self.area, &Cancel::default())?;
+        let (defined, _) = custom_features::definitions(&self.folder);
+        let defined = defined
+            .into_iter()
+            .map(|one| one.name.to_lowercase())
+            .collect();
+        let (features, left_out) = features_in(&self.area, &self.features, &defined);
+        Ok(Piece {
+            painted_light: self.folder.join(ta_marks::FOLDER).is_dir()
+                || ground.tiles.iter().any(|tile| tile.painted_light),
+            ground,
+            paint: painted.paint().cloned(),
+            features,
+            left_out,
+        })
+    }
+
+    /// The floor that is painted on a map with nothing of an import's to say so.
+    fn painted(&self) -> Painted {
+        match &self.paint {
+            None => Painted::Nothing,
+            Some(paint) if self.matched => Painted::Tiles(paint.clone()),
+            Some(paint) => Painted::All(paint.clone()),
+        }
+    }
+}
+
+/// The features that stand in `area` or on its edge, with their places from its north west
+/// corner, but for those whose name the map itself has `defined`. Answers how many of those
+/// there are too.
+fn features_in(
+    area: &Area,
+    features: &[Feature],
+    defined: &HashSet<String>,
+) -> (Vec<Feature>, usize) {
+    let (x, z) = (f64::from(area.x), f64::from(area.z));
+    let (wide, long) = (f64::from(area.size_x), f64::from(area.size_z));
+    let (theirs, own): (Vec<_>, Vec<_>) = features
+        .iter()
+        .filter(|one| (x..=x + wide).contains(&one.x) && (z..=z + long).contains(&one.z))
+        .partition(|one| defined.contains(&one.name.to_lowercase()));
+    let own = own.into_iter().map(|one| {
+        let mut own = one.clone();
+        (own.x, own.z) = (one.x - x, one.z - z);
+        // What came with a placed tile is this tile's own now.
+        own.rest.remove("tile");
+        own.rest.remove("tileFeature");
+        own
+    });
+    (own.collect(), theirs.len())
+}
+
+/// The heights of a piece as the author wants them.
+#[derive(Debug)]
+struct Shaped {
+    words: Vec<u16>,
+    range: (f64, f64),
+    base: f64,
+    edges: f64,
+}
+
+impl Piece {
+    fn shaped(&self, shape: &Shape) -> Result<Shaped, String> {
+        shaped(
+            &self.ground.words,
+            self.ground.picture.width() as usize / 8 + 1,
+            self.ground.range,
+            self.ground.sea,
+            shape,
+        )
+    }
+
+    /// Adds the piece to `set`, which is the one in `folder`.
+    fn add_to(
+        &self,
+        mut set: TileSet,
+        folder: &Path,
+        cut: &Cut,
+        shaped: Shaped,
+        name: &str,
+        wanted: &Wanted,
+    ) -> Result<Saved, String> {
+        let sea = wanted.sea.clone().filter(|_| self.ground.sea);
+        if let Some(settings) = self.settings(&set, sea.as_deref(), wanted) {
+            set.rest.insert(SETTINGS.to_string(), settings);
+            tile_set::write(folder, &set)?;
+        }
+        let features = if wanted.features {
+            self.with_marks(&mut set, folder, cut)?
+        } else {
+            Vec::new()
+        };
+        let size = self.ground.picture.dimensions();
+        let tile = Tile {
+            id: free_id(&set, &ta_tiles::id_for(name, "tile")),
+            name: name.to_string(),
+            world: wanted.world.trim().to_string(),
+            size_x: size.0,
+            size_z: size.1,
+            heights: String::new(),
+            picture: String::new(),
+            base_height: shaped.base,
+            lowest: shaped.range.0 - shaped.base,
+            highest: shaped.range.1 - shaped.base,
+            sea,
+            painted_light: wanted.painted_light,
+            features,
+            source: wanted.source.trim().to_string(),
+            licence: String::new(),
+            rest: serde_json::Map::new(),
+        };
+        let pixels = self.ground.picture.as_raw();
+        tile_set::add_tile(folder, &mut set, tile, &shaped.words, |y, row| {
+            row.copy_from_slice(&pixels[y as usize * row.len()..][..row.len()]);
+            Ok(())
+        })?;
+        let tile = set.tiles.pop().ok_or("The tile was not added.")?;
+        Ok(Saved { set: set.id, tile })
+    }
+
+    /// The features, with the pictures of their marks put in `set`. A mark whose picture the
+    /// map does not name is left out, as Compile does.
+    fn with_marks(
+        &self,
+        set: &mut TileSet,
+        folder: &Path,
+        cut: &Cut,
+    ) -> Result<Vec<Feature>, String> {
+        let mut features = self.features.clone();
+        for feature in &mut features {
+            feature
+                .marks
+                .retain(|mark| cut.mark_pictures.contains_key(&mark.picture));
+        }
+        let marks = || features.iter().flat_map(|feature| &feature.marks);
+        let mut used: Vec<String> = marks().map(|mark| mark.picture.clone()).collect();
+        used.sort_unstable();
+        used.dedup();
+        let read = |name: &String| {
+            let path = vent_mark::inside(&cut.folder, &cut.mark_pictures[name])?;
+            let bytes = std::fs::read(&path)
+                .map_err(|e| format!("could not read {}: {e}", path.display()))?;
+            Ok::<_, String>((name.clone(), bytes))
+        };
+        let pictures = used.iter().map(read).collect::<Result<Vec<_>, _>>()?;
+        let names = tile_set::add_marks(folder, set, pictures)?;
+        let names: BTreeMap<String, String> = used.into_iter().zip(names).collect();
+        for mark in features.iter_mut().flat_map(|feature| &mut feature.marks) {
+            mark.picture.clone_from(&names[&mark.picture]);
+        }
+        Ok(features)
+    }
+
+    /// The settings that `set` is to have, if it is to have others. Without them nothing
+    /// says why a painted sea looks wrong on another map.
+    fn settings(&self, set: &TileSet, sea: Option<&str>, wanted: &Wanted) -> Option<Value> {
+        let paint = self.paint.as_ref()?;
+        let planet = ta_tiles::planet_of(&wanted.world);
+        let colour = sea.and(self.ground.sea_colour);
+        let old = set.rest.get(SETTINGS).filter(|old| !old.is_null());
+        let is_wanted = match old {
+            None => colour.is_some() || set.tiles.is_empty(),
+            // Those from a tile with no sea say nothing of the water.
+            Some(old) => colour.is_some() && old["water"].is_null() && old["planet"] == planet,
+        };
+        is_wanted.then(|| {
+            let lava = matches!(sea, Some("lava" | "cloud"));
+            let water = colour.map(|colour| paint.water(colour, lava, wanted.damage));
+            let paint = water.as_ref().map(|_| paint);
+            json!({ "planet": planet, "water": water, "paint": paint })
+        })
+    }
+}
+
+/// `id`, or that with the next free number, for a new tile of `set`.
+fn free_id(set: &TileSet, id: &str) -> String {
+    let taken = |id: &str| {
+        set.tiles
+            .iter()
+            .any(|tile| tile.id.eq_ignore_ascii_case(id))
+    };
+    let mut own = id.to_string();
+    let mut count = 1;
+    while taken(&own) {
+        count += 1;
+        own = format!("{id}-{count}");
+    }
+    own
+}
+
+/// The `words` of a piece, in rows of `columns`, with their base and levelled as `shape`
+/// asks. Where nothing is levelled they stay as they are, so that the tile gives the same map
+/// where it was cut.
+fn shaped(
+    words: &[u16],
+    columns: usize,
+    (low, high): (f64, f64),
+    sea: bool,
+    shape: &Shape,
+) -> Result<Shaped, String> {
+    let rows = words.len() / columns;
+    let on_edge = |at: usize| {
+        let (x, z) = (at % columns, at / columns);
+        x == 0 || z == 0 || x + 1 == columns || z + 1 == rows
+    };
+    // A piece of level ground has no use for its words.
+    let mut words = if high > low {
+        words.to_vec()
+    } else {
+        vec![0; words.len()]
+    };
+    let edge_words = |words: &[u16]| -> Vec<i64> {
+        let edges = words.iter().enumerate().filter(|&(at, _)| on_edge(at));
+        edges.map(|(_, &word)| i64::from(word)).collect()
+    };
+    let base = match shape.base {
+        Some(base) if base.is_finite() => base,
+        Some(base) => return Err(format!("The base height cannot be {base}.")),
+        None => {
+            // Ground that is level with the water counts as under it.
+            let water = if high > low {
+                (-low / (high - low) * 65535.0).round() as i64
+            } else {
+                i64::from(low <= 0.0) - 1
+            };
+            let most = tile_set::most_common_edge(&edge_words(&words), water);
+            let word = most.ok_or("The piece has no heights.")?;
+            height_of(word as u16, (low, high))
+        }
+    };
+
+    let mut range = (low, high);
+    if shape.level > 0 {
+        let shorter = columns.min(rows) as u32 * 8 - 8;
+        if !shape.level.is_multiple_of(LEVEL_STEP) || shape.level > shorter / 2 {
+            return Err(format!(
+                "Edges cannot be levelled over {} elmos. It must be a multiple of {LEVEL_STEP}, and at most half of the shorter side.",
+                shape.level
+            ));
+        }
+        let width = f64::from(shape.level);
+        let near = |at: usize, count: usize| fall((at.min(count - 1 - at) * 8) as f64, width);
+        // Only the samples that change, so that the others keep their words.
+        let mut levelled: Vec<(usize, f64)> = Vec::new();
+        for (at, &word) in words.iter().enumerate() {
+            let (x, z) = (near(at % columns, columns), near(at / columns, rows));
+            if x == 0.0 && z == 0.0 {
+                continue;
+            }
+            let own = height_of(word, (low, high));
+            let to = base + (own - base) * (1.0 - x) * (1.0 - z);
+            // The sea is in the picture, so floor that came out of the water would be blue
+            // ground.
+            levelled.push((at, lifted(own, to - own, sea.then_some(0.0))));
+        }
+        let ends = levelled.iter().map(|&(_, height)| height);
+        range = (ends.clone().fold(low, f64::min), ends.fold(high, f64::max));
+        let word_of = |height: f64| {
+            let share = (height - range.0) / (range.1 - range.0);
+            // Ground that is all at one height has no share.
+            if share.is_finite() {
+                (share * 65535.0).round() as u16
+            } else {
+                0
+            }
+        };
+        if range != (low, high) {
+            for word in &mut words {
+                *word = word_of(height_of(*word, (low, high)));
+            }
+        }
+        for (at, height) in levelled {
+            words[at] = word_of(height);
+        }
+    }
+
+    let edges = edge_words(&words);
+    let end = |word: Option<&i64>| word.map_or(0.0, |&word| height_of(word as u16, range));
+    Ok(Shaped {
+        edges: end(edges.iter().max()) - end(edges.iter().min()),
+        words,
+        range,
+        base,
+    })
+}
+
+#[cfg(test)]
+mod tests;

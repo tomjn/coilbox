@@ -205,9 +205,25 @@ impl Paint {
 
     /// The colour that [`Paint::put`] made `floor` of.
     pub fn shown(&self, shows: Shows, depth: f32, floor: [u8; 3]) -> [u8; 3] {
+        self.shown_on(1.0, shows, depth, floor)
+    }
+
+    /// The colour that [`Paint::put_on_slope`] made `floor` of.
+    pub fn shown_on_slope(
+        &self,
+        shows: Shows,
+        depth: f32,
+        slope: impl FnOnce() -> f32,
+        floor: [u8; 3],
+    ) -> [u8; 3] {
+        let slope = if depth < LIGHT_DEPTH { slope() } else { 1.0 };
+        self.shown_on(slope, shows, depth, floor)
+    }
+
+    fn shown_on(&self, slope: f32, shows: Shows, depth: f32, floor: [u8; 3]) -> [u8; 3] {
         let cover = cover(self.cover, depth);
         std::array::from_fn(|channel| {
-            let lit = f32::from(floor[channel]) * self.light(channel, depth, 1.0);
+            let lit = f32::from(floor[channel]) * self.light(channel, depth, slope);
             let shown = match shows {
                 Shows::Sea => lit * (1.0 - cover) + cover * self.tint[channel],
                 Shows::Land => lit,
@@ -220,6 +236,18 @@ impl Paint {
     /// of a floor counts for less the deeper it is.
     fn light(&self, channel: usize, depth: f32, slope: f32) -> f32 {
         slope + (self.light[channel] - slope) * (depth / LIGHT_DEPTH).min(1.0)
+    }
+
+    /// The engine's water that this is the paint for, over art whose mean is `colour`.
+    pub fn water(&self, colour: [u8; 3], lava: bool, damage: Option<f64>) -> Water {
+        Water {
+            colour,
+            tint: self.tint,
+            base: self.light.map(|light| light / INTENSITY),
+            alpha: (self.cover - COVER_STEP) / COVER_STEP,
+            lava,
+            damage,
+        }
     }
 }
 
@@ -418,13 +446,9 @@ impl Sea {
 
     /// The water, or `None` for a map with nothing under the sea level.
     pub fn water(&self) -> Option<Water> {
-        self.deep.then(|| Water {
-            colour: [0, 1, 2].map(|channel| self.mean(channel).round() as u8),
-            tint: self.paint.tint,
-            base: self.paint.light.map(|light| light / INTENSITY),
-            alpha: (self.paint.cover - COVER_STEP) / COVER_STEP,
-            lava: self.lava,
-            damage: self.damage,
+        self.deep.then(|| {
+            let colour = [0, 1, 2].map(|channel| self.mean(channel).round() as u8);
+            self.paint.water(colour, self.lava, self.damage)
         })
     }
 }

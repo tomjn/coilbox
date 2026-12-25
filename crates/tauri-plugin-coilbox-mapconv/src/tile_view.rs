@@ -39,9 +39,9 @@ impl From<String> for Fault {
 }
 
 /// The elmos to a pixel, near `wanted`. A square of the grid is always whole pixels.
-fn step(tile: &Tile, wanted: u32) -> u32 {
+fn step(size: (u32, u32), wanted: u32) -> u32 {
     let mut step = wanted.clamp(1, GRID).next_power_of_two();
-    while step < GRID && tile.size_x.max(tile.size_z) / step > LONGEST {
+    while step < GRID && size.0.max(size.1) / step > LONGEST {
         step *= 2;
     }
     step
@@ -55,7 +55,7 @@ fn step(tile: &Tile, wanted: u32) -> u32 {
 /// Fails where one of the tile's pictures is damaged, or the cache cannot be written.
 #[expect(clippy::disallowed_methods, reason = "these folders are the app's own")]
 pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View, Fault> {
-    let step = step(tile, wanted);
+    let step = step((tile.size_x, tile.size_z), wanted);
     let name = |part: Part, size: u32, end: &str| {
         let path = set.folder.join(tile.path(part));
         crate::thumb_cache_key(&path.to_string_lossy(), size)
@@ -94,20 +94,71 @@ pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View
         save(&view.heights, &words)?;
     }
     if !kept(&view.picture) {
-        save(&view.picture, &small_picture(set, tile, step)?)?;
+        // A row at a time, because a small file can claim to be huge.
+        let rows = |each: &mut EachRow| set.rows(tile, Part::Picture, each);
+        let picture = small_picture((tile.size_x, tile.size_z), step, rows)?;
+        save(&view.picture, &picture)?;
     }
     Ok(view)
 }
 
-/// The tile's picture with `step` by `step` pixels averaged into one, as a PNG. Read a
-/// row at a time, because a small file can claim to be huge.
-fn small_picture(set: &OwnSet, tile: &Tile, step: u32) -> Result<Vec<u8>, Fault> {
-    let (width, height) = (tile.size_x / step, tile.size_z / step);
+/// Writes the view of a piece of ground that is in no set. `name` tells it from every other
+/// piece. `words` are its heights, and `pixels` its picture of `size`, three bytes a pixel.
+///
+/// # Errors
+///
+/// Fails where the cache cannot be written.
+#[expect(clippy::disallowed_methods, reason = "this folder is the app's own")]
+pub fn view_piece(
+    name: &str,
+    size: (u32, u32),
+    words: &[u16],
+    pixels: &[u8],
+    wanted: u32,
+    cache: &Path,
+) -> Result<View, String> {
+    let step = step(size, wanted);
+    let view = View {
+        picture: format!("{name}-{step}-cut.png"),
+        heights: format!("{name}-cut.bin"),
+        columns: size.0 / 8 + 1,
+        rows: size.1 / 8 + 1,
+    };
+    fs::create_dir_all(cache).map_err(|e| format!("Could not make the cache folder: {e}"))?;
+    let save = |name: &str, bytes: &[u8]| {
+        write_replacing(&cache.join(name), bytes)
+            .map_err(|e| format!("Could not write {name} to the cache: {e}"))
+    };
+    let bytes: Vec<u8> = words.iter().flat_map(|word| word.to_le_bytes()).collect();
+    save(&view.heights, &bytes)?;
+    let rows = |each: &mut EachRow| {
+        let mut rows = pixels.chunks_exact(size.0 as usize * 3).enumerate();
+        rows.try_for_each(|(y, row)| each(y, row))
+    };
+    let picture = small_picture(size, step, rows).map_err(|fault| match fault {
+        Fault::Damaged(_) => "The small picture could not be made.".to_string(),
+        Fault::Other(why) => why,
+    })?;
+    save(&view.picture, &picture)?;
+    Ok(view)
+}
+
+/// What takes a row of a picture, with its number from the north.
+type EachRow<'a> = dyn FnMut(usize, &[u8]) -> Result<(), String> + 'a;
+
+/// The picture of `size` that `rows` gives a row at a time, with `step` by `step` pixels
+/// averaged into one, as a PNG.
+fn small_picture(
+    size: (u32, u32),
+    step: u32,
+    rows: impl FnOnce(&mut EachRow) -> Result<(), String>,
+) -> Result<Vec<u8>, Fault> {
+    let (width, height) = (size.0 / step, size.1 / step);
     let step = step as usize;
     let mut sums = vec![[0u32; 3]; width as usize];
     let mut pixels = Vec::with_capacity(width as usize * height as usize * 3);
     let count = (step * step) as u32;
-    set.rows(tile, Part::Picture, |y, row| {
+    rows(&mut |y, row| {
         for (sum, block) in sums.iter_mut().zip(row.chunks_exact(step * 3)) {
             for pixel in block.as_chunks::<3>().0 {
                 for (sum, &value) in sum.iter_mut().zip(pixel) {
@@ -194,10 +245,8 @@ mod tests {
 
     #[test]
     fn a_square_of_the_grid_is_whole_pixels_even_on_a_huge_tile() {
-        let mut tile = demo().set.tiles[0].clone();
-        assert_eq!(step(&tile, 5), 8);
-        assert_eq!(step(&tile, 4000), 128);
-        tile.size_x = 128 * 1024;
-        assert_eq!(step(&tile, 1), 64);
+        assert_eq!(step((256, 128), 5), 8);
+        assert_eq!(step((256, 128), 4000), 128);
+        assert_eq!(step((128 * 1024, 128), 1), 64);
     }
 }

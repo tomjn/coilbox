@@ -1,0 +1,324 @@
+//! A piece of the map as it is seen, to make a tile of (issue #6447): the heights and the
+//! picture that Compile would give it, with its tiles turned and blended.
+//!
+//! The floor under water is the one thing that is not as Compile writes it. That is painted
+//! for the map's water to change, and a tile's picture holds what is seen. So the paint is
+//! taken off again.
+
+use std::collections::BTreeSet;
+
+use image::RgbImage;
+
+use super::*;
+use crate::vent_mark;
+
+/// A piece of the map, in elmos. All four are multiples of [`GRID`].
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct Area {
+    pub x: u32,
+    pub z: u32,
+    pub size_x: u32,
+    pub size_z: u32,
+}
+
+impl Area {
+    /// The columns and rows of squares that it covers on a map of `size`.
+    fn squares(&self, size: (u32, u32)) -> Result<[Range<usize>; 2], String> {
+        let along = |from: u32, length: u32, side: u32| {
+            let end = from.checked_add(length).filter(|&end| end <= side)?;
+            let on_grid = [from, length].iter().all(|n| n.is_multiple_of(GRID));
+            (length > 0 && on_grid).then_some((from / GRID) as usize..(end / GRID) as usize)
+        };
+        along(self.x, self.size_x, size.0)
+            .zip(along(self.z, self.size_z, size.1))
+            .map(|(columns, rows)| [columns, rows])
+            .ok_or_else(|| {
+                format!("A piece is whole squares of {GRID} elmos, and all of it is on the map.")
+            })
+    }
+}
+
+/// Which floor is painted, and what for.
+#[derive(Debug, Clone)]
+pub(crate) enum Painted {
+    /// None, so the picture shows the ground under the water.
+    Nothing,
+    /// All of it, as on a map imported from Total Annihilation.
+    All(Paint),
+    /// That of tiles, because the author's own was never made for the map's water.
+    Tiles(Paint),
+}
+
+impl Painted {
+    pub fn paint(&self) -> Option<&Paint> {
+        match self {
+            Self::Nothing => None,
+            Self::All(paint) | Self::Tiles(paint) => Some(paint),
+        }
+    }
+}
+
+/// The map to cut from.
+pub(crate) struct Source<'a> {
+    /// The author's own ground picture and heightmap.
+    pub picture: &'a Path,
+    pub heightmap: &'a Path,
+    pub range: (f64, f64),
+    pub noclamp: bool,
+    pub placed: &'a Placed,
+    pub painted: &'a Painted,
+    /// The pictures on the ground that belong to no feature.
+    pub marks: &'a [vent_mark::Mark],
+    /// The paths of the pictures that show the sea with what is in it.
+    pub of_sea: BTreeSet<String>,
+}
+
+pub(crate) struct Piece {
+    pub words: Vec<u16>,
+    /// The heights above the water that 0 and 65535 stand for, the lower one first.
+    pub range: (f64, f64),
+    pub picture: RgbImage,
+    /// Whether some of the ground is a hole. The picture has the colour that is stored there.
+    pub holes: bool,
+    /// Whether the picture of what is under water is a sea.
+    pub sea: bool,
+    /// The mean colour of the floor that the paint was taken off, where it was off some.
+    pub sea_colour: Option<[u8; 3]>,
+    /// The tiles that show in it, the one that covers the most first.
+    pub tiles: Vec<Tile>,
+}
+
+/// Cuts `area` out of the map.
+///
+/// # Errors
+///
+/// As [`apply`], and where the area is not on the map or not on the grid.
+pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece, String> {
+    let Source {
+        picture, placed, ..
+    } = source;
+    placed.check()?;
+    let paint = source.painted.paint();
+    if let Some(paint) = paint {
+        paint.check()?;
+    }
+    let unread = |e: image::ImageError| format!("could not read {}: {e}", picture.display());
+    let size = heightmap::dimensions(picture).map_err(unread)?;
+    let [columns, rows] = area.squares(size)?;
+    let folder = Path::new(&placed.folder);
+    let sets = read_sets(folder, &placed.tiles)?;
+    let found = find(&placed.tiles, &sets)?;
+    let land = Land::new(&found, size)?;
+    let owners = &land.owners;
+    let (words, range) = land.heights(
+        placed,
+        &found,
+        source.heightmap,
+        source.range,
+        source.noclamp,
+        cancel,
+    )?;
+    let floor = paint.map(|paint| Floor::new(paint, owners.columns(), &words, range));
+
+    let ground = Ground::new(crate::open_image(picture).map_err(unread)?);
+    let mut ground = ground.part(&columns, &rows);
+    draw_tiles(
+        &mut ground,
+        (&found, &land),
+        (&columns, &rows),
+        placed.blend,
+        floor.as_ref(),
+        cancel,
+    )?;
+    let holes = ground.channels == 4 && ground.pixels.chunks_exact(4).any(|p| p[3] < SOLID);
+    let mut picture = ground.into_rgb();
+
+    let is_painted = |column: usize, row: usize| match source.painted {
+        Painted::Nothing => false,
+        Painted::All(_) => true,
+        Painted::Tiles(_) => owners.at(column, row).is_some(),
+    };
+    let sea = paint.map(|paint| {
+        let samples = land.samples();
+        let heights = Words::from_raw(samples.0 as u32, samples.1 as u32, words.clone())
+            .expect("there is a word for each sample");
+        vent_mark::Sea::new(paint.clone(), source.of_sea, heights, range, size)
+    });
+    let origin = (area.x, area.z);
+    let painted_at = |x: u32, y: u32| is_painted((x / GRID) as usize, (y / GRID) as usize);
+    vent_mark::stamp_piece(
+        &mut picture,
+        origin,
+        folder,
+        source.marks,
+        sea.as_ref(),
+        painted_at,
+    )?;
+
+    // Every pixel under water, for one way back. What is no sea in a picture is tinted by the
+    // map's water, and the look of it has that tint.
+    let (mut sums, mut count) = ([0u64; 3], 0u64);
+    let squares = rows
+        .clone()
+        .flat_map(|row| columns.clone().map(move |column| (column, row)));
+    if let Some(floor) = &floor {
+        for (column, row) in squares.clone().filter(|&(x, z)| is_painted(x, z)) {
+            cancel.check()?;
+            let at = (column - columns.start, row - rows.start);
+            change_square(&mut picture, at, |square| {
+                floor.under_water((column, row), square, |height, slope, pixel| {
+                    *pixel = floor
+                        .paint
+                        .shown_on_slope(Shows::Sea, -height, slope, *pixel);
+                    for (sum, &part) in sums.iter_mut().zip(&*pixel) {
+                        *sum += u64::from(part);
+                    }
+                    count += 1;
+                });
+            });
+        }
+    }
+
+    // The same word can be a step above or below the height it was made from.
+    let step = (range.1 - range.0).abs() / 65535.0;
+    let (mut in_sea, mut in_plain) = (false, false);
+    for (column, row) in squares.clone() {
+        let first = (row * owners.columns() + column) * STEP;
+        let lowest = (0..=STEP)
+            .flat_map(|z| &words[first + z * owners.columns()..][..=STEP])
+            .min()
+            .map_or(0.0, |&word| height_of(word, range));
+        let own_sea = owners
+            .at(column, row)
+            .is_some_and(|tile| found[tile].tile.sea.is_some());
+        if own_sea {
+            in_sea |= lowest <= step;
+        } else {
+            in_plain |= lowest < -step;
+        }
+    }
+
+    let mut covers: BTreeMap<usize, usize> = BTreeMap::new();
+    for tile in squares.filter_map(|(column, row)| owners.at(column, row)) {
+        *covers.entry(tile).or_default() += 1;
+    }
+    let mut covers: Vec<(usize, usize)> = covers.into_iter().collect();
+    covers.sort_by_key(|&(_, squares)| std::cmp::Reverse(squares));
+
+    let samples = |of: &Range<usize>| of.start * STEP..=of.end * STEP;
+    Ok(Piece {
+        words: samples(&rows)
+            .flat_map(|z| &words[z * owners.columns()..][samples(&columns)])
+            .copied()
+            .collect(),
+        range,
+        picture,
+        holes,
+        sea: count > 0 || (in_sea && !in_plain),
+        sea_colour: (count > 0).then(|| sums.map(|sum| ((sum + count / 2) / count) as u8)),
+        tiles: covers
+            .into_iter()
+            .map(|(tile, _)| found[tile].tile.clone())
+            .collect(),
+    })
+}
+
+/// Draws the tiles that show in a part of the map as Compile does, but for the last step,
+/// which fits their colours to the blocks of a compiled map. That is made for the whole
+/// picture once a tile is placed.
+fn draw_tiles(
+    ground: &mut Ground,
+    (found, land): (&[Found], &Land),
+    (columns, rows): (&Range<usize>, &Range<usize>),
+    blend: u32,
+    floor: Option<&Floor>,
+    cancel: &Cancel,
+) -> Result<(), String> {
+    // Those that show in the part, or no more than `off` squares from it.
+    let within = |off: usize| -> Vec<Vec<Shown>> {
+        let near = |of: &Range<usize>, at: usize| at + off >= of.start && at < of.end + off;
+        land.shown
+            .values()
+            .map(|shown| {
+                let here = shown
+                    .iter()
+                    .filter(|shown| near(columns, shown.on_map.0) && near(rows, shown.on_map.1));
+                here.cloned().collect::<Vec<_>>()
+            })
+            .filter(|shown| !shown.is_empty())
+            .collect()
+    };
+    let named = |shown: &[Shown], e: String| found[shown[0].placed].placed.fail(e);
+    let mut joins = Joins::new(blend, &land.owners);
+    if blend > 0 {
+        // A square is blended with those round it.
+        for shown in within(1) {
+            look_at(found, &shown, &land.owners, &mut joins, cancel)
+                .map_err(|e| named(&shown, e))?;
+        }
+    }
+    let change = |square: &Shown, picture: &mut [u8]| {
+        joins.blend(&land.owners, square, picture);
+        if let Some(floor) = floor {
+            floor.paint(square, &found[square.placed], picture);
+        }
+    };
+    for shown in within(0) {
+        draw(ground, found, &shown, false, change, cancel).map_err(|e| named(&shown, e))?;
+    }
+    Ok(())
+}
+
+impl Ground {
+    /// The part of the whole picture in these columns and rows of squares.
+    fn part(&self, columns: &Range<usize>, rows: &Range<usize>) -> Self {
+        let line = self.size.0 as usize * self.channels;
+        let across = columns.start * SQUARE * self.channels..columns.end * SQUARE * self.channels;
+        let pixels = (rows.start * SQUARE..rows.end * SQUARE)
+            .flat_map(|y| &self.pixels[y * line..][across.clone()])
+            .copied()
+            .collect();
+        Self {
+            size: (
+                (columns.len() * SQUARE) as u32,
+                (rows.len() * SQUARE) as u32,
+            ),
+            corner: (columns.start, rows.start),
+            channels: self.channels,
+            pixels,
+        }
+    }
+
+    fn into_rgb(self) -> RgbImage {
+        let pixels = if self.channels == 3 {
+            self.pixels
+        } else {
+            let colours = self.pixels.chunks_exact(self.channels);
+            colours.flat_map(|pixel| &pixel[..3]).copied().collect()
+        };
+        RgbImage::from_raw(self.size.0, self.size.1, pixels).expect("there are pixels for its size")
+    }
+}
+
+/// Changes the square at a column and row of `picture`, which `change` gets on its own.
+fn change_square(
+    picture: &mut RgbImage,
+    (column, row): (usize, usize),
+    change: impl FnOnce(&mut [u8]),
+) {
+    let stride = picture.width() as usize * 3;
+    let lines = |y: usize| {
+        let first = (row * SQUARE + y) * stride + column * SQUARE * 3;
+        first..first + SQUARE * 3
+    };
+    let mut square: Vec<u8> = (0..SQUARE)
+        .flat_map(|y| &picture.as_raw()[lines(y)])
+        .copied()
+        .collect();
+    change(&mut square);
+    let pixels: &mut [u8] = picture;
+    for (y, line) in square.chunks_exact(SQUARE * 3).enumerate() {
+        pixels[lines(y)].copy_from_slice(line);
+    }
+}

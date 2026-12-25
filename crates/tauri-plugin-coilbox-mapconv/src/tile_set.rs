@@ -557,10 +557,14 @@ fn check_unchanged(folder: &Path, set: &TileSet) -> Result<(), String> {
     if same {
         return Ok(());
     }
-    Err(format!(
+    Err(changed(set))
+}
+
+fn changed(set: &TileSet) -> String {
+    format!(
         "The tile set \"{}\" has changed since it was read, so nothing was added to it.",
         set.name
-    ))
+    )
 }
 
 /// The base of a tile whose edges have these heights: the most common one above
@@ -898,28 +902,7 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
             continue;
         }
         let bytes = load(&source.mark_pictures[&mark.picture])?;
-        // The project can have another picture of this name, from the set as it
-        // was before. The tiles that use it keep it.
-        let (mut name, mut count) = (mark.picture.clone(), 1);
-        while own.mark_pictures.get(&name).is_some_and(|path| {
-            // One this call adds is not on disk yet.
-            match copies.iter().find(|(added, _)| added == path) {
-                Some((_, theirs)) => *theirs != bytes,
-                None => fs::read(folder.join(path)).map_or(true, |theirs| theirs != bytes),
-            }
-        }) {
-            count += 1;
-            name = format!("{}-{count}", mark.picture);
-        }
-        if !own.mark_pictures.contains_key(&name) {
-            let taken: BTreeSet<_> = own.pictures().map(str::to_lowercase).collect();
-            let path = (1..=taken.len() + 1)
-                .map(|n| format!("{MARKS_FOLDER}/{n}.png"))
-                .find(|path| !taken.contains(path))
-                .expect("there is one more name than there are pictures");
-            own.mark_pictures.insert(name.clone(), path.clone());
-            copies.push((path, bytes));
-        }
+        let name = name_mark(&folder, &mut own, &mut copies, &mark.picture, bytes);
         renamed.insert(std::mem::replace(&mut mark.picture, name.clone()), name);
     }
 
@@ -934,6 +917,112 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
         write_json(&folder, own)
     })?;
     Ok(Copied { folder, id: own_id })
+}
+
+/// The name that the mark picture `bytes`, called `wanted`, has in the set in `folder`. One
+/// that the `set` lacks is put in it, and its path and bytes in `added`, for the caller to
+/// write.
+fn name_mark(
+    folder: &Path,
+    set: &mut TileSet,
+    added: &mut Vec<(String, Vec<u8>)>,
+    wanted: &str,
+    bytes: Vec<u8>,
+) -> String {
+    // The set can have another picture of this name, such as one from the set as it was
+    // before. The tiles that use it keep it.
+    let (mut name, mut count) = (wanted.to_string(), 1);
+    while set.mark_pictures.get(&name).is_some_and(|path| {
+        // One that is in `added` is not on disk yet.
+        match added.iter().find(|(added, _)| added == path) {
+            Some((_, theirs)) => *theirs != bytes,
+            None => fs::read(folder.join(path)).map_or(true, |theirs| theirs != bytes),
+        }
+    }) {
+        count += 1;
+        name = format!("{wanted}-{count}");
+    }
+    if !set.mark_pictures.contains_key(&name) {
+        let taken: BTreeSet<_> = set.pictures().map(str::to_lowercase).collect();
+        let path = (1..=taken.len() + 1)
+            .map(|n| format!("{MARKS_FOLDER}/{n}.png"))
+            .find(|path| !taken.contains(path))
+            .expect("there is one more name than there are pictures");
+        set.mark_pictures.insert(name.clone(), path.clone());
+        added.push((path, bytes));
+    }
+    name
+}
+
+/// Add mark pictures, each with the name it is to have and its bytes, to the `set` in
+/// `folder`. Answers the name that each has there. One that is there already is used again,
+/// and where another picture has the name, this gets the next free number.
+///
+/// # Errors
+///
+/// Fails when `set` is not the set on disk, or when a picture is not a PNG or cannot be
+/// written. `set` and the set on disk are then as they were.
+pub fn add_marks(
+    folder: &Path,
+    set: &mut TileSet,
+    pictures: Vec<(String, Vec<u8>)>,
+) -> Result<Vec<String>, String> {
+    let _guard = one_at_a_time();
+    if parse(&json_text(folder)?)? != *set {
+        return Err(changed(set));
+    }
+    let mut next = set.clone();
+    let mut added = Vec::new();
+    let names = pictures
+        .into_iter()
+        .map(|(name, bytes)| name_mark(folder, &mut next, &mut added, &name, bytes))
+        .collect();
+    if added.is_empty() {
+        return Ok(names);
+    }
+    own_folder(folder, MARKS_FOLDER)?;
+    added
+        .iter()
+        .try_for_each(|(path, bytes)| {
+            write_replacing(&folder.join(path), bytes)
+                .map_err(|e| format!("Could not write {path}: {e}"))
+        })
+        .and_then(|()| check(&next))
+        .and_then(|()| check_pictures(folder, &next))
+        .and_then(|()| write_json(folder, &next))
+        .inspect_err(|_| {
+            // The set on disk does not name these.
+            for (path, _) in &added {
+                let _ = fs::remove_file(folder.join(path));
+            }
+        })?;
+    *set = next;
+    Ok(names)
+}
+
+/// Make a set with no tiles in `sets`, called `name`. Its id is `id`, or that with the next
+/// free number.
+pub fn create(sets: &Path, id: &str, name: &str) -> Result<(PathBuf, TileSet), String> {
+    let fail = |e: std::io::Error| format!("Could not make the tile set's folder: {e}");
+    fs::create_dir_all(sets).map_err(fail)?;
+    let (mut own_id, mut count) = (id.to_string(), 1);
+    let folder = loop {
+        let folder = sets.join(&own_id);
+        if !is_installed(sets, &own_id) {
+            match fs::create_dir(&folder) {
+                Ok(()) => break folder,
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(fail(e)),
+            }
+        }
+        count += 1;
+        own_id = format!("{id}-{count}");
+    };
+    let set = TileSet::new(&own_id, name);
+    write(&folder, &set).inspect_err(|_| {
+        let _ = fs::remove_dir_all(&folder);
+    })?;
+    Ok((folder, set))
 }
 
 /// Whether a project's tile is the same as one of a set but for its id and the names
