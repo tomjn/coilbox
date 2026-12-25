@@ -11373,6 +11373,10 @@ msgstr "经验带来的精度提升"
 msgid "Achievements"
 msgstr "成就"
 
+#: src/mapconv/worlds.ts
+msgid "acid"
+msgstr ""
+
 #: src/conquest/planets.ts
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -13557,6 +13561,10 @@ msgstr "射界"
 #, fuzzy
 msgid "Arc, degrees"
 msgstr "射界，度"
+
+#: src/mapconv/worlds.ts
+msgid "archipelago"
+msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
@@ -17619,6 +17627,10 @@ msgstr "选择小部件"
 msgid "Choose a widget folder"
 msgstr "选择小部件文件夹"
 
+#: src/mapconv/pages/components/WorldSelect.tsx
+msgid "Choose a world"
+msgstr ""
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Choose an engine to host with."
@@ -21332,6 +21344,10 @@ msgstr "巡航高度，elmo"
 msgid "Crush resistance"
 msgstr "抗碾压"
 
+#: src/mapconv/worlds.ts
+msgid "crystal"
+msgstr ""
+
 #: src/skins/readSkin.ts
 msgid "css is {shown}, which is not a .css file."
 msgstr ""
@@ -22506,6 +22522,10 @@ msgstr "描述"
 msgid "Description (optional)"
 msgstr "描述（可选）"
 
+#: src/mapconv/worlds.ts
+msgid "desert"
+msgstr ""
+
 #: src/conquest/planets.ts
 #, fuzzy
 msgid "Desert"
@@ -23644,6 +23664,10 @@ msgstr ""
 #, fuzzy
 msgid "Drops flares"
 msgstr "投放诱饵弹"
+
+#: src/mapconv/worlds.ts
+msgid "dry earth"
+msgstr ""
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -28030,6 +28054,10 @@ msgstr "正在远离"
 msgid "Golden cow"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "golden sand"
+msgstr ""
+
 #: src/content/index.ts
 #, fuzzy
 msgid "Graphics"
@@ -28083,6 +28111,14 @@ msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Green channel"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "green fields"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "green planet"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
@@ -29635,6 +29671,10 @@ msgstr "追击"
 #, fuzzy
 msgid "I won"
 msgstr "我赢了"
+
+#: src/mapconv/worlds.ts
+msgid "ice"
+msgstr ""
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -31367,6 +31407,10 @@ msgstr "跳转到单位、字段（例如 zeus range）、分区或操作…"
 msgid "Jump to a unit, a field, a section or an action"
 msgstr "跳转到单位、字段、分区或操作"
 
+#: src/mapconv/worlds.ts
+msgid "jungle"
+msgstr ""
+
 #: src/lib/relativeTime.ts
 #, fuzzy
 msgid "just now"
@@ -32060,6 +32104,10 @@ msgstr "沿固定方向发射"
 #, fuzzy
 msgid "Launching…"
 msgstr "启动中…"
+
+#: src/mapconv/worlds.ts
+msgid "lava"
+msgstr ""
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Lava"
@@ -34532,6 +34580,7 @@ msgstr "元数据"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/worlds.ts
 #, fuzzy
 msgid "metal"
 msgstr "金属"
@@ -35135,6 +35184,10 @@ msgstr "使用 modinfo.tdf 而不是 modinfo.lua"
 #, fuzzy
 msgid "Mods"
 msgstr "协管员"
+
+#: src/mapconv/worlds.ts
+msgid "moon"
+msgstr ""
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -37211,6 +37264,10 @@ msgstr "上方图表中的线条没有包含任何带 {resourceName} 消耗的�
 #, fuzzy
 msgid "no flags"
 msgstr "无标志"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "No fog"
+msgstr ""
 
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
@@ -45389,6 +45446,10 @@ msgstr "红巨星"
 msgid "Red giant"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "red planet"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Red, green and blue from 0 to 1."
@@ -48538,6 +48599,10 @@ msgstr "拖动浏览脚本预览"
 msgid "Sea"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "sea and sand"
+msgstr ""
+
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
 msgstr ""
@@ -49865,6 +49930,10 @@ msgstr "将变量设为一个数字，或设为另一个变量的值。"
 #, fuzzy
 msgid "Sets for this replay"
 msgstr "此回放所属的回放集"
+
+#: src/mapconv/pages/components/WorldSelect.tsx
+msgid "Sets the sky, fog, clouds, sun colour and water. A world with no sea leaves your water as it is."
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -51257,6 +51326,10 @@ msgstr "天空与光照"
 #, fuzzy
 msgid "Sky colour"
 msgstr "天空颜色"
+
+#: src/mapconv/worlds.ts
+msgid "slate"
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -62665,6 +62738,10 @@ msgstr "正在上传…"
 msgid "Upright"
 msgstr "直立"
 
+#: src/mapconv/worlds.ts
+msgid "urban"
+msgstr ""
+
 #: src/hub/pages/components/UsageReportControl.tsx
 msgid "Usage report"
 msgstr ""
@@ -63638,6 +63715,10 @@ msgstr "水的不透明度"
 msgid "Water rendering"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "water world"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Waterline"
@@ -63809,6 +63890,10 @@ msgstr ""
 #, fuzzy
 msgid "west edge"
 msgstr "西边缘"
+
+#: src/mapconv/worlds.ts
+msgid "wet desert"
+msgstr ""
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
@@ -65085,6 +65170,7 @@ msgstr "工坊"
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#: src/mapconv/pages/components/WorldSelect.tsx
 #, fuzzy
 msgid "World"
 msgstr "世界"

@@ -9435,6 +9435,10 @@ msgstr "Accuracy gain from XP"
 msgid "Achievements"
 msgstr "Achievements"
 
+#: src/mapconv/worlds.ts
+msgid "acid"
+msgstr "acid"
+
 #: src/conquest/planets.ts
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Acid"
@@ -11266,6 +11270,10 @@ msgstr "Arc of fire"
 #: src/lego/pages/components/WeaponsSection.tsx
 msgid "Arc, degrees"
 msgstr "Arc, degrees"
+
+#: src/mapconv/worlds.ts
+msgid "archipelago"
+msgstr "archipelago"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Archipelago"
@@ -14658,6 +14666,10 @@ msgstr "Choose a widget"
 msgid "Choose a widget folder"
 msgstr "Choose a widget folder"
 
+#: src/mapconv/pages/components/WorldSelect.tsx
+msgid "Choose a world"
+msgstr "Choose a world"
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 msgid "Choose an engine to host with."
 msgstr "Choose an engine to host with."
@@ -17750,6 +17762,10 @@ msgstr "Cruise altitude, elmos"
 msgid "Crush resistance"
 msgstr "Crush resistance"
 
+#: src/mapconv/worlds.ts
+msgid "crystal"
+msgstr "crystal"
+
 #: src/skins/readSkin.ts
 msgid "css is {shown}, which is not a .css file."
 msgstr "css is {shown}, which is not a .css file."
@@ -18736,6 +18752,10 @@ msgstr "Description"
 msgid "Description (optional)"
 msgstr "Description (optional)"
 
+#: src/mapconv/worlds.ts
+msgid "desert"
+msgstr "desert"
+
 #: src/conquest/planets.ts
 msgid "Desert"
 msgstr "Desert"
@@ -19696,6 +19716,10 @@ msgstr "Drops and recreates the database. The register-storm scenario needs this
 #: src/content/unitFieldNotes.ts
 msgid "Drops flares"
 msgstr "Drops flares"
+
+#: src/mapconv/worlds.ts
+msgid "dry earth"
+msgstr "dry earth"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 msgid "Duel"
@@ -23355,6 +23379,10 @@ msgstr "Going away"
 msgid "Golden cow"
 msgstr "Golden cow"
 
+#: src/mapconv/worlds.ts
+msgid "golden sand"
+msgstr "golden sand"
+
 #: src/content/index.ts
 msgid "Graphics"
 msgstr "Graphics"
@@ -23401,6 +23429,14 @@ msgstr "Green absorption"
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Green channel"
 msgstr "Green channel"
+
+#: src/mapconv/worlds.ts
+msgid "green fields"
+msgstr "green fields"
+
+#: src/mapconv/worlds.ts
+msgid "green planet"
+msgstr "green planet"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "Grew {step}, now {size}."
@@ -24694,6 +24730,10 @@ msgstr "Hunt"
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 msgid "I won"
 msgstr "I won"
+
+#: src/mapconv/worlds.ts
+msgid "ice"
+msgstr "ice"
 
 #: src/conquest/planets.ts
 msgid "Ice"
@@ -26132,6 +26172,10 @@ msgstr "Jump to a unit, a field ('zeus range'), a section or an action..."
 msgid "Jump to a unit, a field, a section or an action"
 msgstr "Jump to a unit, a field, a section or an action"
 
+#: src/mapconv/worlds.ts
+msgid "jungle"
+msgstr "jungle"
+
 #: src/lib/relativeTime.ts
 msgid "just now"
 msgstr "just now"
@@ -26706,6 +26750,10 @@ msgstr "Launches along a fixed heading"
 #: src/content/pages/components/RefightPanel.tsx
 msgid "Launching…"
 msgstr "Launching…"
+
+#: src/mapconv/worlds.ts
+msgid "lava"
+msgstr "lava"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Lava"
@@ -28787,6 +28835,7 @@ msgstr "Metadata"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/worlds.ts
 msgid "metal"
 msgstr "metal"
 
@@ -29302,6 +29351,10 @@ msgstr "modinfo.tdf instead of modinfo.lua"
 #: src/multiplayer/admin/StaffSection.tsx
 msgid "Mods"
 msgstr "Mods"
+
+#: src/mapconv/worlds.ts
+msgid "moon"
+msgstr "moon"
 
 #: src/conquest/planets.ts
 msgid "Moon"
@@ -31028,6 +31081,10 @@ msgstr "No finished unit with a {resourceName} cost belongs to the lines on the 
 #: src/lego/scriptMarks.ts
 msgid "no flags"
 msgstr "no flags"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "No fog"
+msgstr "No fog"
 
 #: src/scenario/pages/components/SetupPanel.tsx
 msgid "no game"
@@ -37810,6 +37867,10 @@ msgstr "red giant"
 msgid "Red giant"
 msgstr "Red giant"
 
+#: src/mapconv/worlds.ts
+msgid "red planet"
+msgstr "red planet"
+
 #: src/content/unitFieldNotes.ts
 msgid "Red, green and blue from 0 to 1."
 msgstr "Red, green and blue from 0 to 1."
@@ -40443,6 +40504,10 @@ msgstr "Scrub the script preview"
 msgid "Sea"
 msgstr "Sea"
 
+#: src/mapconv/worlds.ts
+msgid "sea and sand"
+msgstr "sea and sand"
+
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
 msgstr "Sea level"
@@ -41547,6 +41612,10 @@ msgstr "Sets a variable to a number, or to what another variable holds."
 #: src/content/pages/components/ReplaySetPicker.tsx
 msgid "Sets for this replay"
 msgstr "Sets for this replay"
+
+#: src/mapconv/pages/components/WorldSelect.tsx
+msgid "Sets the sky, fog, clouds, sun colour and water. A world with no sea leaves your water as it is."
+msgstr "Sets the sky, fog, clouds, sun colour and water. A world with no sea leaves your water as it is."
 
 #: src/scenario/triggerTypes.ts
 msgid "Sets what a team is paid per second from now on. A negative number bleeds it instead."
@@ -42716,6 +42785,10 @@ msgstr "Sky and light"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Sky colour"
 msgstr "Sky colour"
+
+#: src/mapconv/worlds.ts
+msgid "slate"
+msgstr "slate"
 
 #: src/i18n/frameStrings.ts
 msgid "Slate"
@@ -52272,6 +52345,10 @@ msgstr "Uploading…"
 msgid "Upright"
 msgstr "Upright"
 
+#: src/mapconv/worlds.ts
+msgid "urban"
+msgstr "urban"
+
 #: src/hub/pages/components/UsageReportControl.tsx
 msgid "Usage report"
 msgstr "Usage report"
@@ -53099,6 +53176,10 @@ msgstr "Water opacity"
 msgid "Water rendering"
 msgstr "Water rendering"
 
+#: src/mapconv/worlds.ts
+msgid "water world"
+msgstr "water world"
+
 #: src/content/unitFieldNotes.ts
 msgid "Waterline"
 msgstr "Waterline"
@@ -53238,6 +53319,10 @@ msgstr "West"
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "west edge"
 msgstr "west edge"
+
+#: src/mapconv/worlds.ts
+msgid "wet desert"
+msgstr "wet desert"
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 msgid "What {builderName} offers, in the order the buttons appear. Drag a row by its handle to move it, or focus the handle and use the arrow keys. The picker covers the whole game, so another side's units go in here the same way this side's do. Taking a unit out of this menu does not remove it from the game. A unit switched off on its own page keeps its place here and is marked disabled instead of disappearing."
@@ -54298,6 +54383,7 @@ msgstr "workshop"
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#: src/mapconv/pages/components/WorldSelect.tsx
 msgid "World"
 msgstr "World"
 

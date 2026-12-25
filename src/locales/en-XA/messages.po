@@ -9434,6 +9434,10 @@ msgstr ""
 msgid "Achievements"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "acid"
+msgstr ""
+
 #: src/conquest/planets.ts
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Acid"
@@ -11264,6 +11268,10 @@ msgstr ""
 
 #: src/lego/pages/components/WeaponsSection.tsx
 msgid "Arc, degrees"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "archipelago"
 msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts
@@ -14657,6 +14665,10 @@ msgstr ""
 msgid "Choose a widget folder"
 msgstr ""
 
+#: src/mapconv/pages/components/WorldSelect.tsx
+msgid "Choose a world"
+msgstr ""
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 msgid "Choose an engine to host with."
 msgstr ""
@@ -17749,6 +17761,10 @@ msgstr ""
 msgid "Crush resistance"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "crystal"
+msgstr ""
+
 #: src/skins/readSkin.ts
 msgid "css is {shown}, which is not a .css file."
 msgstr ""
@@ -18735,6 +18751,10 @@ msgstr ""
 msgid "Description (optional)"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "desert"
+msgstr ""
+
 #: src/conquest/planets.ts
 msgid "Desert"
 msgstr ""
@@ -19694,6 +19714,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Drops flares"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "dry earth"
 msgstr ""
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
@@ -23354,6 +23378,10 @@ msgstr ""
 msgid "Golden cow"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "golden sand"
+msgstr ""
+
 #: src/content/index.ts
 msgid "Graphics"
 msgstr ""
@@ -23399,6 +23427,14 @@ msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Green channel"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "green fields"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "green planet"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
@@ -24692,6 +24728,10 @@ msgstr ""
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 msgid "I won"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "ice"
 msgstr ""
 
 #: src/conquest/planets.ts
@@ -26131,6 +26171,10 @@ msgstr ""
 msgid "Jump to a unit, a field, a section or an action"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "jungle"
+msgstr ""
+
 #: src/lib/relativeTime.ts
 msgid "just now"
 msgstr ""
@@ -26704,6 +26748,10 @@ msgstr ""
 
 #: src/content/pages/components/RefightPanel.tsx
 msgid "Launching…"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "lava"
 msgstr ""
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -28786,6 +28834,7 @@ msgstr ""
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/worlds.ts
 msgid "metal"
 msgstr ""
 
@@ -29300,6 +29349,10 @@ msgstr ""
 
 #: src/multiplayer/admin/StaffSection.tsx
 msgid "Mods"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "moon"
 msgstr ""
 
 #: src/conquest/planets.ts
@@ -31026,6 +31079,10 @@ msgstr ""
 
 #: src/lego/scriptMarks.ts
 msgid "no flags"
+msgstr ""
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "No fog"
 msgstr ""
 
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -37809,6 +37866,10 @@ msgstr ""
 msgid "Red giant"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "red planet"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Red, green and blue from 0 to 1."
 msgstr ""
@@ -40442,6 +40503,10 @@ msgstr ""
 msgid "Sea"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "sea and sand"
+msgstr ""
+
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
 msgstr ""
@@ -41545,6 +41610,10 @@ msgstr ""
 
 #: src/content/pages/components/ReplaySetPicker.tsx
 msgid "Sets for this replay"
+msgstr ""
+
+#: src/mapconv/pages/components/WorldSelect.tsx
+msgid "Sets the sky, fog, clouds, sun colour and water. A world with no sea leaves your water as it is."
 msgstr ""
 
 #: src/scenario/triggerTypes.ts
@@ -42714,6 +42783,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Sky colour"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "slate"
 msgstr ""
 
 #: src/i18n/frameStrings.ts
@@ -52271,6 +52344,10 @@ msgstr ""
 msgid "Upright"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "urban"
+msgstr ""
+
 #: src/hub/pages/components/UsageReportControl.tsx
 msgid "Usage report"
 msgstr ""
@@ -53098,6 +53175,10 @@ msgstr ""
 msgid "Water rendering"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "water world"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Waterline"
 msgstr ""
@@ -53236,6 +53317,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "west edge"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "wet desert"
 msgstr ""
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
@@ -54297,6 +54382,7 @@ msgstr ""
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#: src/mapconv/pages/components/WorldSelect.tsx
 msgid "World"
 msgstr ""
 

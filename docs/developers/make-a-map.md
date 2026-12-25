@@ -45,7 +45,7 @@ Write > Write ground detail in the action bar writes these textures into the map
 
 1. Select the Sun tool on the rail.
 2. Drag on the stage. Left and right turn the sun around the map, and up and down raise and lower it. The Direction and Height at the top of the panel follow.
-3. Open Sky and light and Water for the colours, fog and clouds, and the water's colour and depth.
+3. Open Sky and light and Water for the colours, fog and clouds, and the water's colour and depth. World in Sky and light sets most of them in one step, to those of a world of Total Annihilation.
 
 ![The Sun tool on, with the sun shown low in the sky behind the island and the near side of the hills in shade.](/screenshots/make-a-map/04-sun.jpg)
 

@@ -142,6 +142,7 @@ import {
   metalImageOutput,
   type PlacedTile,
   placedMarks,
+  type TileLook,
 } from "../mapDoc";
 import {
   defaultMapinfoDraft,
@@ -218,10 +219,11 @@ import {
   type LookSettings,
   lookLeft,
   lookMismatches,
-  lookPatch,
   lookSettings,
   mapLook,
+  nextLook,
   type PageInfo,
+  staleType,
   withLook,
   withoutLook,
 } from "../tileLook";
@@ -236,6 +238,7 @@ import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
+import { shownWorld, type World, worldOf } from "../worlds";
 import {
   type AdvancedCompileOpts,
   CompressionOptions,
@@ -330,6 +333,7 @@ import { useSunTool } from "./components/useSunTool";
 import { useSymmetryLayer } from "./components/useSymmetryLayer";
 import { useTerrainLayerSwitches } from "./components/useTerrainLayerSwitches";
 import { useTileToolState } from "./components/useTileToolState";
+import { WorldSelect } from "./components/WorldSelect";
 
 /** The parent dir of a native path (handles both / and \ separators). */
 function dirname(p: string): string {
@@ -973,13 +977,14 @@ export default function CompilePage() {
     return { folder: docFolder, patches, paint: seaPaint(look) };
   }
 
-  /** The look the author gave the map for its tiles. */
+  /** The look the author gave the map, for its tiles or in Sky and light. */
   function placedLook() {
     const { tileLook } = mapDoc.doc;
     const settings = lookSettings(tileLook?.settings);
     if (!docFolder || !settings) return undefined;
     const uncrossable = tileLook?.uncrossable ?? null;
-    return { folder: docFolder, ...settings, uncrossable };
+    const ownGround = tileLook?.ownGround;
+    return { folder: docFolder, ...settings, uncrossable, ownGround };
   }
 
   /** Compiles the map. Resolves to null when it failed. */
@@ -1982,7 +1987,8 @@ export default function CompilePage() {
   /**
    * `next` with a terrain type for the lava or cloud that its look and its tiles have, and
    * what puts that type in the form, with whether that `adds` one. Neither does anything
-   * where it has one or needs none.
+   * where it has one or needs none. The type of a look before, which this one does not
+   * need, goes at the same time.
    */
   function withDeadlyType(next: MapDoc) {
     const change = (rows: (rows: TerrainRow[] | null) => TerrainRow[] | null) =>
@@ -1996,8 +2002,24 @@ export default function CompilePage() {
     const { tileLook } = next;
     if (!tileLook || tileLook.uncrossable !== undefined) return nothing;
     const name = deadlyType(next, seaOf);
-    if (!name) return nothing;
-    const { terrainRows } = mapinfo;
+    const stale = staleType(mapDoc.doc.tileLook, name, mapinfo.terrainRows);
+    const isStale = (one: TerrainRow) =>
+      JSON.stringify(one) === JSON.stringify(stale);
+    const dropStale = () =>
+      change((rows) => rows?.filter((one) => !isStale(one)) ?? rows);
+    const keepStale = () =>
+      stale &&
+      change((rows) =>
+        rows?.some(({ index }) => index.trim() === stale.index)
+          ? rows
+          : [...(rows ?? []), stale],
+      );
+    if (!name)
+      return stale
+        ? { doc: next, adds: true, addType: dropStale, removeType: keepStale }
+        : nothing;
+    const terrainRows =
+      mapinfo.terrainRows?.filter((one) => !isStale(one)) ?? null;
     const inFile = folderInfo?.terrainTypes;
     const uncrossable = deadlyNumber(
       terrainRows,
@@ -2005,7 +2027,8 @@ export default function CompilePage() {
       mapDoc.doc.tileLook?.uncrossable,
     );
     const doc = { ...next, tileLook: { ...tileLook, uncrossable } };
-    if (hasType(uncrossable, terrainRows, inFile)) return { ...nothing, doc };
+    if (!stale && hasType(uncrossable, terrainRows, inFile))
+      return { ...nothing, doc };
     const row = aircraftOnly(String(uncrossable), name);
     // One that the author has changed since is theirs.
     const isIt = (one: TerrainRow) =>
@@ -2013,17 +2036,21 @@ export default function CompilePage() {
     return {
       doc,
       adds: true,
-      addType: () =>
+      addType: () => {
+        dropStale();
         change((rows) =>
           rows?.some(({ index }) => index.trim() === row.index)
             ? rows
             : [...(rows ?? []), row],
-        ),
-      removeType: () =>
+        );
+      },
+      removeType: () => {
         change((rows) => {
           const others = (rows ?? []).filter((one) => !isIt(one));
           return terrainRows === null && others.length === 0 ? null : others;
-        }),
+        });
+        keepStale();
+      },
     };
   }
   function changeDoc(next: MapDoc) {
@@ -2869,23 +2896,37 @@ export default function CompilePage() {
       history.push({ undo: () => set(from), redo: () => set(to) });
     },
   });
+  const lastLook = lookSettings(mapDoc.doc.tileLook?.settings);
   /** Gives the map what the tiles of a set were made for: its light, sky and water, and
    *  the note of it in the document. One step for undo. */
-  function matchTiles(set: string, settings: LookSettings) {
+  const matchTiles = (set: string, settings: LookSettings) =>
+    giveLook({ set, settings }, settings);
+  /** Gives the map the sky, fog and water of a world, and leaves its ground alone. */
+  function pickWorld({ look }: World) {
+    const last = mapDoc.doc.tileLook;
+    const ownGround = !last || last.ownGround;
+    const given = { set: "", settings: look };
+    giveLook(ownGround ? { ...given, ownGround } : given, look, false);
+  }
+  function giveLook(
+    tileLook: TileLook,
+    settings: LookSettings,
+    onGround = true,
+  ) {
     // What the look has put on the page, and what was there before.
-    let put = lookPatch(settings);
+    let put = nextLook(settings, onGround, lastLook, pageInfo);
     let before = beforeLook(mapinfo, put, pageInfo.file);
-    let ground = { clear: true, before: groundDetail };
+    let ground = { clear: onGround, before: groundDetail };
     const next = withLook(mapinfo, put);
     const { doc, adds, addType, removeType } = withDeadlyType({
       ...mapDoc.doc,
-      tileLook: { set, settings },
+      tileLook,
     });
     const docStep = mapDoc.change(doc);
     const same =
       !adds &&
       JSON.stringify(next) === JSON.stringify(mapinfo) &&
-      groundDetail === undefined;
+      (!onGround || groundDetail === undefined);
     if (same && !docStep) return;
     const writes = infoWrites.current;
     const place = () => {
@@ -2902,7 +2943,7 @@ export default function CompilePage() {
         const written = infoWrites.current !== writes;
         setMapinfo(withoutLook(draft, put, before, written));
         put = lookLeft(draft, put);
-        ground = { ...ground, clear: detail === undefined };
+        ground = { ...ground, clear: onGround && detail === undefined };
         if (ground.clear) setGroundDetail(ground.before);
         removeType();
         if (docStep) mapDoc.undo();
@@ -2916,6 +2957,11 @@ export default function CompilePage() {
       },
     });
   }
+  const unread = fileRead
+    ? null
+    : fileError === null
+      ? t`The map's mapinfo.lua has not been read.`
+      : t`The map's mapinfo.lua cannot be read: ${fileError}`;
   // Placing, moving and removing terrain tiles under the Tiles tool.
   const tileTool = useTileToolState({
     // A tile that is placed while the map gets larger could land at its old place.
@@ -2938,11 +2984,7 @@ export default function CompilePage() {
           ? t`Tiles need the map's heights: ${authorHeights.error}`
           : null,
     match: matchTiles,
-    unread: fileRead
-      ? null
-      : fileError === null
-        ? t`The map's mapinfo.lua has not been read.`
-        : t`The map's mapinfo.lua cannot be read: ${fileError}`,
+    unread,
     cutMap:
       advanced.heightmap.trim() &&
       Number.isFinite(authorMin) &&
@@ -2957,7 +2999,14 @@ export default function CompilePage() {
   }, [tileTool.error]);
   const lookMismatch = useMemo(
     () =>
-      fileKnown ? lookMismatches(mapDoc.doc, pageInfo, tileTool.looks) : [],
+      fileKnown
+        ? lookMismatches(
+            mapDoc.doc,
+            pageInfo,
+            tileTool.looks,
+            (planet) => worldOf(planet)?.name,
+          )
+        : [],
     [fileKnown, mapDoc.doc, pageInfo, tileTool.looks],
   );
   // Lava or cloud that units can cross, since its terrain type was removed or changed.
@@ -3846,14 +3895,34 @@ export default function CompilePage() {
                     colours={sectionColours(mapinfo, "sky")}
                     {...section("sky")}
                   >
-                    <SkyOptions
-                      value={mapinfo}
-                      onChange={setMapinfo}
-                      disabled={running}
-                      file={folderInfo}
-                      onNoFog={setNoFog}
-                      fogUnread={!!outDir && !formFile.read && !formFile.error}
-                    />
+                    <div className="space-y-4">
+                      <WorldSelect
+                        world={shownWorld(lastLook, pageInfo)}
+                        onPick={pickWorld}
+                        disabled={
+                          running ||
+                          resizing ||
+                          !docFolder ||
+                          !mapDoc.ready ||
+                          unread !== null
+                        }
+                        problem={
+                          !docFolder
+                            ? t`Choose an output folder first.`
+                            : fileError && unread
+                        }
+                      />
+                      <SkyOptions
+                        value={mapinfo}
+                        onChange={setMapinfo}
+                        disabled={running}
+                        file={folderInfo}
+                        onNoFog={setNoFog}
+                        fogUnread={
+                          !!outDir && !formFile.read && !formFile.error
+                        }
+                      />
+                    </div>
                   </Section>
                   <Section
                     title={t`Water`}

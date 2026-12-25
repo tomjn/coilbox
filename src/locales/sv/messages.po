@@ -11374,6 +11374,10 @@ msgstr "Träffsäkerhet från XP"
 msgid "Achievements"
 msgstr "Prestationer"
 
+#: src/mapconv/worlds.ts
+msgid "acid"
+msgstr ""
+
 #: src/conquest/planets.ts
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -13558,6 +13562,10 @@ msgstr "Skjutbåge"
 #, fuzzy
 msgid "Arc, degrees"
 msgstr "Båge, grader"
+
+#: src/mapconv/worlds.ts
+msgid "archipelago"
+msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
@@ -17621,6 +17629,10 @@ msgstr "Välj en widget"
 msgid "Choose a widget folder"
 msgstr "Välj en widgetmapp"
 
+#: src/mapconv/pages/components/WorldSelect.tsx
+msgid "Choose a world"
+msgstr ""
+
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
 msgid "Choose an engine to host with."
@@ -21336,6 +21348,10 @@ msgstr "Marschhöjd, elmo"
 msgid "Crush resistance"
 msgstr "Krossmotstånd"
 
+#: src/mapconv/worlds.ts
+msgid "crystal"
+msgstr ""
+
 #: src/skins/readSkin.ts
 msgid "css is {shown}, which is not a .css file."
 msgstr ""
@@ -22510,6 +22526,10 @@ msgstr "Beskrivning"
 msgid "Description (optional)"
 msgstr "Beskrivning (valfritt)"
 
+#: src/mapconv/worlds.ts
+msgid "desert"
+msgstr ""
+
 #: src/conquest/planets.ts
 #, fuzzy
 msgid "Desert"
@@ -23649,6 +23669,10 @@ msgstr ""
 #, fuzzy
 msgid "Drops flares"
 msgstr "Släpper facklor"
+
+#: src/mapconv/worlds.ts
+msgid "dry earth"
+msgstr ""
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -28038,6 +28062,10 @@ msgstr "Avlägsnar sig"
 msgid "Golden cow"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "golden sand"
+msgstr ""
+
 #: src/content/index.ts
 #, fuzzy
 msgid "Graphics"
@@ -28091,6 +28119,14 @@ msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Green channel"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "green fields"
+msgstr ""
+
+#: src/mapconv/worlds.ts
+msgid "green planet"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
@@ -29643,6 +29679,10 @@ msgstr "Jaga"
 #, fuzzy
 msgid "I won"
 msgstr "Jag vann"
+
+#: src/mapconv/worlds.ts
+msgid "ice"
+msgstr ""
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -31376,6 +31416,10 @@ msgstr "Hoppa till en enhet, ett fält (”zeus range”), ett avsnitt eller en 
 msgid "Jump to a unit, a field, a section or an action"
 msgstr "Hoppa till en enhet, ett fält, ett avsnitt eller en åtgärd"
 
+#: src/mapconv/worlds.ts
+msgid "jungle"
+msgstr ""
+
 #: src/lib/relativeTime.ts
 #, fuzzy
 msgid "just now"
@@ -32070,6 +32114,10 @@ msgstr "Avfyras längs en fast riktning"
 #, fuzzy
 msgid "Launching…"
 msgstr "Startar…"
+
+#: src/mapconv/worlds.ts
+msgid "lava"
+msgstr ""
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Lava"
@@ -34544,6 +34592,7 @@ msgstr "Metadata"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/lego/pages/components/WorthSection.tsx
+#: src/mapconv/worlds.ts
 #, fuzzy
 msgid "metal"
 msgstr "metall"
@@ -35147,6 +35196,10 @@ msgstr "modinfo.tdf i stället för modinfo.lua"
 #, fuzzy
 msgid "Mods"
 msgstr "Moderatorer"
+
+#: src/mapconv/worlds.ts
+msgid "moon"
+msgstr ""
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -37223,6 +37276,10 @@ msgstr "Ingen färdig enhet med en kostnad i {resourceName} hör till linjerna i
 #, fuzzy
 msgid "no flags"
 msgstr "inga flaggor"
+
+#: src/mapconv/pages/components/MapinfoOptions.tsx
+msgid "No fog"
+msgstr ""
 
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
@@ -45407,6 +45464,10 @@ msgstr "röd jätte"
 msgid "Red giant"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "red planet"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Red, green and blue from 0 to 1."
@@ -48560,6 +48621,10 @@ msgstr "Bläddra i skriptförhandsvisningen"
 msgid "Sea"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "sea and sand"
+msgstr ""
+
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
 msgstr ""
@@ -49888,6 +49953,10 @@ msgstr "Sätter en variabel till ett tal, eller till det som en annan variabel i
 #, fuzzy
 msgid "Sets for this replay"
 msgstr "Uppsättningar för den här reprisen"
+
+#: src/mapconv/pages/components/WorldSelect.tsx
+msgid "Sets the sky, fog, clouds, sun colour and water. A world with no sea leaves your water as it is."
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -51285,6 +51354,10 @@ msgstr "Himmel och ljus"
 #, fuzzy
 msgid "Sky colour"
 msgstr "Himmelsfärg"
+
+#: src/mapconv/worlds.ts
+msgid "slate"
+msgstr ""
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -62696,6 +62769,10 @@ msgstr "Laddar upp…"
 msgid "Upright"
 msgstr "Upprätt"
 
+#: src/mapconv/worlds.ts
+msgid "urban"
+msgstr ""
+
 #: src/hub/pages/components/UsageReportControl.tsx
 msgid "Usage report"
 msgstr ""
@@ -63669,6 +63746,10 @@ msgstr "Vattnets opacitet"
 msgid "Water rendering"
 msgstr ""
 
+#: src/mapconv/worlds.ts
+msgid "water world"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Waterline"
@@ -63840,6 +63921,10 @@ msgstr ""
 #, fuzzy
 msgid "west edge"
 msgstr "västra kanten"
+
+#: src/mapconv/worlds.ts
+msgid "wet desert"
+msgstr ""
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
@@ -65116,6 +65201,7 @@ msgstr "verkstad"
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#: src/mapconv/pages/components/WorldSelect.tsx
 #, fuzzy
 msgid "World"
 msgstr "Värld"

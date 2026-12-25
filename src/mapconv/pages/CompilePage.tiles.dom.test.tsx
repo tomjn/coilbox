@@ -1644,6 +1644,101 @@ describe("matching the map to its tiles", () => {
   });
 });
 
+describe("picking a world in Sky and light", () => {
+  const field = () => screen.getByRole("combobox", { name: "World" });
+  const pickWorld = async (name: string) => {
+    await waitFor(() =>
+      expect((field() as HTMLButtonElement).disabled).toBe(false),
+    );
+    fireEvent.click(field());
+    fireEvent.click(await screen.findByRole("option", { name }));
+  };
+  const types = () =>
+    screen
+      .queryAllByRole("button", { name: /^Remove terrain type/ })
+      .map((one) => one.getAttribute("aria-label"));
+
+  it("is one step that keeps the ground's own detail and light", async () => {
+    await setup(false);
+    fireEvent.click(button(/^Ground detail/));
+    const [size] = screen.getAllByLabelText<HTMLInputElement>(/^Tile size/);
+    fireEvent.change(size, { target: { value: "77" } });
+    fireEvent.click(button("Sky and light"));
+    const x = screen.getByLabelText<HTMLInputElement>("Sun direction X");
+    fireEvent.change(x, { target: { value: "9" } });
+    await pickWorld("Barathrum, lava");
+    await waitFor(() =>
+      expect(saved()?.tileLook).toMatchObject({
+        set: "",
+        settings: { planet: "lava" },
+        uncrossable: 2,
+        ownGround: true,
+      }),
+    );
+    expect(field().textContent).toContain("Barathrum, lava");
+    expect(m.view.appearance.waterAlpha).toBe(1.1);
+    const noFog = () =>
+      screen
+        .getByRole("checkbox", { name: "No fog" })
+        .getAttribute("aria-checked");
+    expect(noFog()).toBe("true");
+    expect([size.value, x.value]).toEqual(["77", "9"]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
+    expect(m.view.appearance.waterAlpha).toBe(0.55);
+    expect(field().textContent).toContain("Choose a world");
+    expect(noFog()).toBe("false");
+    expect([size.value, x.value]).toEqual(["77", "9"]);
+    expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("takes the lava type of the last world with it, and undo brings it back", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    fireEvent.click(button(/^Terrain types/));
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
+    await pickWorld("Gelidus, ice");
+    await waitFor(() => expect(types()).toEqual([]));
+    expect(saved()?.tileLook?.uncrossable).toBeUndefined();
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
+    await pickWorld("Temblor, slate");
+    await waitFor(() => screen.getByDisplayValue("Cloud"));
+    expect(types()).toEqual(["Remove terrain type 2"]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() => screen.getByDisplayValue("Lava"));
+    expect(types()).toEqual(["Remove terrain type 2"]);
+  });
+
+  it("keeps the ground that Match gave the map", async () => {
+    m.doc = { tileLook: { set: "lava", settings: LAVA, uncrossable: 2 } };
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    await pickWorld("Gelidus, ice");
+    await waitFor(() =>
+      expect(saved()?.tileLook?.settings).toMatchObject({ planet: "ice" }),
+    );
+    expect(saved()?.tileLook?.ownGround).toBeUndefined();
+  });
+
+  it("sends Compile the look, with no tiles on the map", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    await pickWorld("Core Prime, metal");
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
+    fireEvent.click(button("Compile"));
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    expect(m.compile.mock.lastCall?.[0]).toMatchObject({
+      tiles: undefined,
+      tileLook: { planet: "metal", ownGround: true, uncrossable: null },
+    });
+  });
+});
+
 describe("a map whose size changes", () => {
   const trees = (x: number) => ({ ...TREE, x, z: 8 });
   const wide = info("wide", 1280, { features: [trees(100), trees(1100)] });

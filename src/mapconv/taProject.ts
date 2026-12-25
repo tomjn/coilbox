@@ -75,7 +75,7 @@ type Sky = Partial<
  * about three times as bright as `cloudColor`, so smoke is set darker than it
  * looks.
  */
-const SKIES: Record<string, Sky> = {
+export const SKIES: Record<string, Sky> = {
   acid: {
     skyColor: "#4c5a2a",
     fogColor: "#7a7f52",
