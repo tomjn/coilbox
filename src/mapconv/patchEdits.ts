@@ -72,7 +72,9 @@ export type PatchChange = Partial<
   Pick<MapPatch, "x" | "z" | "sizeX" | "sizeZ" | "angle" | "blend">
 >;
 
-/** The patch with a change. Its middle is held to the map, so that it cannot be lost. */
+/** The patch with a change. One that is moved has its middle held to the map, so that it
+ *  cannot be lost. One that a smaller map left with its middle off it stays there until
+ *  then. */
 export function changedPatch(
   patch: MapPatch,
   change: PatchChange,
@@ -81,8 +83,8 @@ export function changedPatch(
   const next = { ...patch, ...change };
   return snapped({
     ...next,
-    x: held(next.x, map.width),
-    z: held(next.z, map.height),
+    x: change.x === undefined ? patch.x : held(change.x, map.width),
+    z: change.z === undefined ? patch.z : held(change.z, map.height),
     sizeX: Math.max(LEAST_SIDE, next.sizeX),
     sizeZ: Math.max(LEAST_SIDE, next.sizeZ),
     angle: normalRot(next.angle),
