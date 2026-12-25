@@ -385,13 +385,15 @@ const SKYBOX_MAX_BYTES: u64 = 32 * 1024 * 1024;
 
 /// Normalise a `mapinfo` file reference to a safe relative path: forward slashes,
 /// no leading `/`, and rejecting any `..` component so a reference can't escape the
-/// map directory. `None` when it resolves to nothing usable.
+/// map directory. A component with a colon is rejected too, because it names a drive
+/// or a file's stream on Windows. `None` when it resolves to nothing usable.
 fn sanitize_rel(reference: &str) -> Option<PathBuf> {
     let mut out = PathBuf::new();
     for comp in reference.replace('\\', "/").split('/') {
         match comp {
             "" | "." => continue,
             ".." => return None,
+            other if other.contains(':') => return None,
             other => out.push(other),
         }
     }
@@ -3311,6 +3313,24 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reference_stays_inside_the_map() {
+        for reference in [
+            "",
+            "../x.dds",
+            "a/../x.dds",
+            "D:/x.dds",
+            "D:x.dds",
+            r"a\D:\x.dds",
+        ] {
+            assert_eq!(sanitize_rel(reference), None, "{reference}");
+        }
+        assert_eq!(
+            sanitize_rel(r"/maps\sky box.dds"),
+            Some(PathBuf::from("maps/sky box.dds"))
+        );
+    }
 
     /// What [`base64_encode`] wrote, back as bytes.
     fn base64_decode(text: &str) -> Vec<u8> {

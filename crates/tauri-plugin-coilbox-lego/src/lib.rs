@@ -419,11 +419,12 @@ fn valid_scratch_folder(folder: &str) -> bool {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '.')
 }
 
-/// A texture file name from the pack, never a path.
+/// A texture file name from the pack, never a path. A colon is refused because
+/// `D:x.png` is a path on Windows.
 fn valid_atlas_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 128
-        && !name.contains(['/', '\\'])
+        && !name.contains(['/', '\\', ':'])
         && name != "."
         && name != ".."
         && name.to_ascii_lowercase().ends_with(".png")
@@ -2471,7 +2472,12 @@ fn texture_source_dir(dir: Option<&str>) -> Result<Option<PathBuf>, String> {
 /// from the frontend, so it is held to the same "a file name, never a path"
 /// rule as everything else that lands in a folder.
 fn stored_texture_source(dir: &Path, key: &str) -> Result<PathBuf, String> {
-    if key.is_empty() || key.len() > 128 || key.contains(['/', '\\']) || key == "." || key == ".." {
+    if key.is_empty()
+        || key.len() > 128
+        || key.contains(['/', '\\', ':'])
+        || key == "."
+        || key == ".."
+    {
         return Err(format!("invalid texture key: {key}"));
     }
     Ok(dir.join(key))
@@ -2482,7 +2488,7 @@ fn stored_texture_source(dir: &Path, key: &str) -> Result<PathBuf, String> {
 fn stored_texture_target(dir: &Path, write_as: &str) -> Result<PathBuf, String> {
     if write_as.is_empty()
         || write_as.len() > 128
-        || write_as.contains(['/', '\\'])
+        || write_as.contains(['/', '\\', ':'])
         || write_as == "."
         || write_as == ".."
     {
@@ -4546,6 +4552,7 @@ mod tests {
         assert!(valid_atlas_name("lego2skin2048_2-2.png"));
         assert!(!valid_atlas_name("../../etc/passwd.png"));
         assert!(!valid_atlas_name("sub/atlas.png"));
+        assert!(!valid_atlas_name("D:atlas.png"));
         assert!(!valid_atlas_name("atlas.exe"));
         assert!(!valid_atlas_name(".."));
     }
@@ -5700,6 +5707,17 @@ mod tests {
     fn read_stored_texture_refuses_a_key_that_is_not_a_bare_file_name() {
         let dir = tempfile::tempdir().expect("tempdir");
         assert!(read_stored_texture(dir.path(), "../elsewhere.png").is_err());
+    }
+
+    #[test]
+    fn a_stored_texture_is_named_by_a_bare_file_name() {
+        let dir = Path::new("/game/unittextures");
+        for name in ["../x.dds", "sub/x.dds", r"sub\x.dds", "D:x.dds", "..", ""] {
+            assert!(stored_texture_source(dir, name).is_err(), "{name}");
+            assert!(stored_texture_target(dir, name).is_err(), "{name}");
+        }
+        assert_eq!(stored_texture_source(dir, "x.dds"), Ok(dir.join("x.dds")));
+        assert_eq!(stored_texture_target(dir, "x.dds"), Ok(dir.join("x.dds")));
     }
 
     #[test]
