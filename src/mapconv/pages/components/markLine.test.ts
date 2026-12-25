@@ -95,5 +95,8 @@ describe("the dashes", () => {
     const lines = object.children as LineSegments2[];
     expect(lines.map(({ material }) => material.dashed)).toEqual([false, true]);
     expect(lines[1].geometry.attributes.instanceDistanceEnd.getX(0)).toBe(2);
+    // The line of three's shader that cuts the ends off is still there to be taken out.
+    const [{ material: whole }, { material: dashed }] = lines;
+    expect(dashed.fragmentShader).not.toBe(whole.fragmentShader);
   });
 });

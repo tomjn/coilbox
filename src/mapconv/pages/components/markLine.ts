@@ -98,6 +98,8 @@ const orderOf = (name: MarkName) =>
 /** Over all the lines. */
 const DISC_ORDER = FIRST_ORDER + Object.keys(MARKS).length;
 
+const CUT_ENDS = "if ( vUv.y < - 1.0 || vUv.y > 1.0 ) discard;";
+
 /** The box that a drag draws over the page. */
 export const RUBBER_BAND = {
   position: "fixed",
@@ -198,6 +200,9 @@ export function markLine(
       material.dashed = true;
       material.dashSize = dash.share;
       material.gapSize = 1 - dash.share;
+      // Three cuts the round ends off the pieces of a dashed line, which leaves a nick in
+      // the dash at each bend.
+      material.fragmentShader = material.fragmentShader.replace(CUT_ENDS, "");
       const [middle, viewport] = [new THREE.Vector3(), new THREE.Vector4()];
       const object: THREE.Object3D = line;
       object.onBeforeRender = (renderer, _, camera) => {
