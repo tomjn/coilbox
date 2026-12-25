@@ -196,7 +196,11 @@ vi.mock("./components/PathField", () => ({
       <button type="button" onClick={() => onChange?.("/x")}>
         Compile into another project
       </button>
-    ) : null;
+    ) : (
+      <button type="button" onClick={() => onChange?.(`/m/picked-${label}`)}>
+        Pick {label}
+      </button>
+    );
   },
 }));
 vi.mock("./components/useStartPositionDrag", () => ({
@@ -395,6 +399,69 @@ describe("Map size", () => {
     redo();
     await rows([{ x: "1500", z: "20" }]);
     expect(m.view.worldWidth).toBe(2048);
+  });
+
+  it("takes back files and heights chosen since before it takes back the size", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    const grown = () => ({
+      ...draft().advanced,
+      specular: draft().ground.specular.file,
+      closeUp: draft().ground.closeUp,
+    });
+    for (const name of ["Terrain", "Ground detail"])
+      fireEvent.click(screen.getByRole("button", { name }));
+    const pick = (name: RegExp) =>
+      fireEvent.click(screen.getByRole("button", { name }));
+    pick(/^Pick Heightmap/);
+    pick(/^Pick Specular/);
+    pick(/^Pick Close up texture/);
+    fireEvent.change(screen.getByRole("spinbutton", { name: /Max height/ }), {
+      target: { value: "250" },
+    });
+    const heights = {
+      heightmap: expect.stringContaining("picked-Heightmap"),
+      // As for any other heightmap that is picked.
+      noclamp: false,
+    };
+    const shine = expect.stringContaining("picked-Specular");
+    // No size changes this one, so no undo here takes it back.
+    const closeUp = expect.stringContaining("picked-Close up");
+    const old = {
+      heightmap: GROWN.files.heightmap,
+      specular: GROWN.files.specular,
+      maxh: "100",
+      noclamp: true,
+      closeUp,
+    };
+    const all = [
+      old,
+      { ...old, ...heights },
+      { ...old, ...heights, specular: shine },
+      { ...old, ...heights, specular: shine, maxh: "250" },
+    ];
+    const press = (shiftKey: boolean) =>
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true, shiftKey });
+    const is = (step: object) =>
+      waitFor(() => expect(grown()).toMatchObject(step));
+    await is(all[3]);
+    for (const step of all.slice(0, 3).reverse()) {
+      press(false);
+      await is(step);
+    }
+    expect(m.view.worldWidth).toBe(2048);
+    press(false);
+    await is({
+      heightmap: "/m/heightmap.png",
+      specular: "/m/shine.png",
+      closeUp,
+    });
+    expect(m.view.worldWidth).toBe(1024);
+    for (const step of all) {
+      press(true);
+      await is(step);
+    }
   });
 
   it("adds no second step for the features of tiles", async () => {
