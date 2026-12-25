@@ -2,7 +2,7 @@
 
 A terrain tile is a square or oblong piece of ground, with heights and a picture, that a map can be built from. Tiles are kept in tile sets. The format is not tied to one game, so anyone can make a set.
 
-In coilbox, sets are added, made and placed with the Tiles tool on a map project's page. Cut a tile makes a tile from a square of the map you have open, and Save set as a zip gives you a file to share. This page is the format of the files.
+In coilbox, sets are added, made and placed with the Tiles tool on a map project's page. Cut a tile makes a tile from a square of the map you have open, and Save set as a zip gives you a file to share. This page is the format of the files. To use the tiles, read [Build a map from terrain tiles](../developers/map-from-tiles.md).
 
 ## Layout
 
@@ -101,8 +101,8 @@ Lengths and heights are in elmos, the engine's unit of distance.
 | `paintedLight` | No | `true` when sun and shadow are painted into the picture. The Tiles panel then shows a warning sign on a tile that is turned or mirrored so that the light comes from the wrong side. A mirror from north to south alone keeps the light right. |
 | `group` | No | A word that tiles share when they can stand in for each other. Fill the map then mixes the tiles of the set that have the chosen tile's group, size and `baseHeight`. Give it only to tiles whose edges are all level, at one height above the base, and alike in colour, because Fill turns and mirrors them. Fill turns a tile with no group only when all its sides fit each other. |
 | `features` | No | The features that belong to the tile, such as trees. |
-| `source` | No | Where the tile came from, as text. |
-| `licence` | No | The tile's licence, as text. |
+| `source` | No | Where the tile came from, as text. Cut a tile writes the name of the map, and its author when the map names one. |
+| `licence` | No | The tile's licence, as text. Cut a tile writes the licences of the tiles that show in the piece, and leaves it empty when there are none. |
 
 A tile has no metal spots. How much metal a map has, and where, is for its author to decide.
 
@@ -182,4 +182,4 @@ Coilbox refuses the whole set when any part of it is wrong, and names the tile. 
 - Two paths that differ only in letter case.
 - A mark that uses a picture the set does not have.
 
-A zip can hold 1,024 files and 256 MB unpacked. Coilbox takes only `.json`, `.png` and `.txt` files from it, and refuses a zip with a path that leads outside its folder. Exporting a set writes its JSON, the pictures it names and the text files beside `tileset.json`.
+A zip can hold 1,024 files and 256 MB unpacked. Coilbox takes only `.json`, `.png` and `.txt` files from it, and refuses a zip with a path that leads outside its folder. Save set as a zip writes the set's JSON, the pictures it names and the text files beside `tileset.json`.
