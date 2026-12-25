@@ -44204,7 +44204,7 @@ msgid "Raise or level"
 msgstr "Elevar ou nivelar"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Raise or lower this tile to the level ground beside it."
+msgid "Raise or lower this tile to meet the tiles beside it."
 msgstr ""
 
 #: src/placement/TerrainControls.tsx

@@ -591,7 +591,8 @@ function withCopies(
   );
 }
 
-/** Adds a tile on top of the others, with its copies. */
+/** Adds a tile on top of the others, with its copies at the same height. That is the one
+ *  stored in its set unless `height` is another. */
 export function placeTile(
   doc: MapDoc,
   {
@@ -599,7 +600,14 @@ export function placeTile(
     tile,
     at,
     way = UNTURNED,
-  }: { set: string; tile: TileInfo; at: MapPoint; way?: TileWay },
+    height = tile.baseHeight,
+  }: {
+    set: string;
+    tile: TileInfo;
+    at: MapPoint;
+    way?: TileWay;
+    height?: number;
+  },
   world: TileWorld,
 ): { doc: MapDoc; id: string } {
   const id = newIds(doc);
@@ -609,7 +617,7 @@ export function placeTile(
     tile: tile.id,
     x: at.x,
     z: at.z,
-    height: tile.baseHeight,
+    height,
     sizeX: tile.sizeX,
     sizeZ: tile.sizeZ,
     ...wayFields(way),
