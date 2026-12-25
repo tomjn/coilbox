@@ -33,6 +33,7 @@ export function useProblems({
   heights,
   heightmapError,
   tileFaults,
+  joins,
   looks,
   crossed,
   paint,
@@ -53,6 +54,7 @@ export function useProblems({
   | "heights"
   | "heightmapError"
   | "tileFaults"
+  | "joins"
   | "looks"
   | "crossed"
   | "paint"
@@ -202,6 +204,7 @@ export function useProblems({
           heights,
           heightmapError,
           tileFaults,
+          joins,
           looks,
           crossed,
           paint: paintKey === undefined ? undefined : JSON.parse(paintKey),
@@ -223,6 +226,7 @@ export function useProblems({
     heights,
     heightmapError,
     tileFaults,
+    joins,
     looks,
     crossed,
     paintKey,

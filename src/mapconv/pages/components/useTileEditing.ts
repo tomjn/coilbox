@@ -8,6 +8,9 @@
  * author's ground draws a box and selects the tiles whose middles are inside. With Shift
  * a drag always draws a box, because after a Fill no ground is left without a tile.
  *
+ * A click with none chosen also says where it was, to mark an empty place that the tray
+ * finds tiles for (issue #6446).
+ *
  * What a change does to the document is the caller's business. This only reads the
  * gestures. It stands down when a start position's marker has taken the press.
  */
@@ -37,10 +40,14 @@ export interface TileEditing {
   selected: ReadonlySet<string>;
   /** Whether a tile is chosen in the tray, which a click places. */
   placing: boolean;
+  /** Whether a place is marked, which Escape clears once no tile is chosen. */
+  marked: boolean;
   onSelect: (ids: string[]) => void;
   /** The pointer is over this place with a tile chosen, or null once it is not. */
   onHover: (at: MapPoint | null) => void;
   onPlace: (at: MapPoint) => void;
+  /** A click with no tile chosen, after what it selects. */
+  onMark: (at: MapPoint) => void;
   /** Where a drag in progress would put these tiles, or null once it is over. */
   onDrag: (by: MapPoint | null, ids: ReadonlySet<string>) => void;
   /** Move these tiles by this many elmos, which is not yet on the grid. */
@@ -48,7 +55,7 @@ export interface TileEditing {
   onDelete: () => void;
   /** Turn the chosen tile, or the selected ones with none chosen. */
   onTurn: (way: TileWay) => void;
-  /** Stop placing the chosen tile. */
+  /** Stop placing the chosen tile, or clear the mark with none chosen. */
   onClear: () => void;
 }
 
@@ -258,8 +265,9 @@ export function useTileEditing(opts: TileEditing): void {
       }
       if (now.placing) {
         if (from) now.onPlace(from);
-      } else if (tile || now.selected.size > 0) {
-        now.onSelect(tile ? [tile.id] : []);
+      } else {
+        if (tile || now.selected.size > 0) now.onSelect(tile ? [tile.id] : []);
+        if (from) now.onMark(from);
       }
     };
 
@@ -278,10 +286,11 @@ export function useTileEditing(opts: TileEditing): void {
 
     const onKey = (event: KeyboardEvent) => {
       if (keyTaken(event.target) || event.ctrlKey || event.metaKey) return;
-      const { selected, placing, onClear, onDelete, onMove } = latest.current;
+      const { selected, placing, marked } = latest.current;
+      const { onClear, onDelete, onMove } = latest.current;
       if (event.key === "Escape") {
         // The page puts the tool down on the next one.
-        if (!placing && !drag) return;
+        if (!placing && !marked && !drag) return;
         event.preventDefault();
         event.stopPropagation();
         if (drag) stop();
