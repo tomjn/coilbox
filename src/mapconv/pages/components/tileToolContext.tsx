@@ -62,8 +62,8 @@ export interface TileToolState {
   nameOf: (tile: PlacedTile) => string;
   /** Whether a set says what settings its tiles need. */
   canMatch: (set: string) => boolean;
-  /** Whether the map's own settings are known, for Undo to put back. */
-  canRead: boolean;
+  /** Why the map's own settings are not known, for Undo to put back. Null once they are. */
+  unread: string | null;
   /** Give the map those settings. */
   match: (set: string) => void;
   move: (to: { x?: number; z?: number }) => void;
@@ -100,7 +100,7 @@ const NONE: TileToolState = {
   faultOf: () => null,
   nameOf: () => "",
   canMatch: () => false,
-  canRead: false,
+  unread: null,
   match: () => {},
   move: nothing,
   setHeight: nothing,

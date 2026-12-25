@@ -45,7 +45,13 @@ const WORLDS: Record<string, LookSettings> = {
   greenworld: { planet: "green planet", water: water({ alpha: 3 }) },
   lava: {
     planet: "lava",
-    water: water({ tint: [21.7, 0, 0], alpha: 1.1, lava: true, damage: 100 }),
+    water: water({
+      colour: [120, 20, 1],
+      tint: [21.7, 0, 0],
+      alpha: 1.1,
+      lava: true,
+      damage: 100,
+    }),
   },
   mars: { planet: "red planet", water: water({ tint: [90, 30, 0] }) },
   metal: { planet: "metal", water: water({ tint: [9, 9, 9] }) },
@@ -375,6 +381,7 @@ describe("hasLook", () => {
 describe("lookMismatches", () => {
   const sets = {
     settingsOf: (set: string) => WORLDS[set] ?? null,
+    seaOf: ({ set }: PlacedTile) => (set === "moon" ? undefined : "water"),
     nameOf: (set: string) =>
       ({ archipelago: "Archipelago", lava: "Lava" })[set],
   };
@@ -417,6 +424,56 @@ describe("lookMismatches", () => {
       ["Lava", "t1", undefined],
     ]);
     expect(named(doc("archipelago", "archipelago"), imported)).toHaveLength(1);
+  });
+
+  /** An import with water worked out from its own art. */
+  const imported = (water: NonNullable<TaImported["water"]> | null) =>
+    withLook(defaultMapinfoDraft, {
+      ...lookPatch({ planet: "archipelago", water }),
+      // Its first write names the detail texture.
+      other: lookPatch({ planet: "archipelago", water }).other.filter(
+        ({ path }) => path[0] !== "resources",
+      ),
+    });
+
+  it("asks whether an import's own water can show the sea of the tiles", () => {
+    // Coast to Coast, and the sets of the three worlds.
+    const own = imported(
+      water({ tint: [0, 28, 92], base: [2.4286, 2.0157, 1.5421], alpha: 4 }),
+    );
+    const paint = seaPaint(mapLook(null, own, null));
+    expect(paint?.cover).toBeCloseTo(0.5);
+    paint?.tint.forEach((part, c) => {
+      expect(part).toBeCloseTo([0, 28, 92][c], 0);
+    });
+    const looks: Record<string, LookSettings> = {
+      archipelago: {
+        planet: "archipelago",
+        water: water({
+          colour: [30, 80, 124],
+          tint: [66, 118, 84],
+          base: [1.5543, 1.2143, 1.5179],
+          alpha: 3.1,
+          damage: 30,
+        }),
+      },
+      lava: { ...lava, water: water({ colour: [120, 20, 1], lava: true }) },
+      metal: { planet: "metal", water: water({ colour: [15, 15, 12] }) },
+      moon,
+    };
+    const found = (set: string, draft = own, tileSea?: string) =>
+      lookMismatches(doc(null, set), page(draft), {
+        ...sets,
+        settingsOf: (id) => looks[id],
+        seaOf: () => tileSea,
+      }).length;
+    expect(found("archipelago", own, "water")).toBe(0);
+    expect(found("lava", own, "lava")).toBe(1);
+    expect(found("metal", own, "water")).toBe(1);
+    // Its dry tiles have no sea to show, on a map with other water or with none.
+    expect(found("metal", own)).toBe(0);
+    expect(found("archipelago", imported(null))).toBe(0);
+    expect(found("archipelago", imported(null), "water")).toBe(1);
   });
 
   it("says nothing of a set that says nothing", () => {

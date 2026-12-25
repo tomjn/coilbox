@@ -46575,7 +46575,11 @@ msgstr "The map's colour is still loading. Try again."
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua cannot be read: {fileError}"
+msgstr "The map's mapinfo.lua cannot be read: {fileError}"
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "The map's mapinfo.lua has not been read."
 msgstr "The map's mapinfo.lua has not been read."
 
@@ -49830,8 +49834,8 @@ msgid "Tiers"
 msgstr "Tiers"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "tile match tolerance; default 0.8"
-msgstr "tile match tolerance; default 0.8"
+msgid "tile match tolerance; default {threshold}"
+msgstr "tile match tolerance; default {threshold}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"

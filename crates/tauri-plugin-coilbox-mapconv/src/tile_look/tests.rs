@@ -384,6 +384,7 @@ fn a_project_with_no_look_compiles_as_before() {
         heightmap: path(tile_ground::HEIGHT_FILE),
         minimap: path(crate::minimap::WRITTEN_FILE),
         minh: Some(-20.0),
+        th: Some(0.0),
         noclamp: true,
         ..shore_opts()
     };
