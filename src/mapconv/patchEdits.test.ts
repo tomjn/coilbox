@@ -124,6 +124,15 @@ describe("changedPatch", () => {
     });
     const turned = { x: 105, z: 57, angle: 45 };
     expect(changedPatch(raised, turned, MAP)).toMatchObject({ x: 104, z: 56 });
+    // One that is given a heightmap goes to them, and one that is turned stays.
+    const odd = patch("a", { x: 105, z: 57 });
+    expect(changedPatch(odd, { heights: "h.png" }, MAP)).toMatchObject({
+      x: 108,
+      z: 58,
+    });
+    const side = patch("a", { x: 108, z: 58, heights: "h.png" });
+    for (const angle of [45, 90])
+      expect(changedPatch(side, { angle }, MAP)).toEqual({ ...side, angle });
   });
 
   it("keeps a field that a later coilbox wrote", () => {

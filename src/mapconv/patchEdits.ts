@@ -73,7 +73,7 @@ function snapped(patch: MapPatch): MapPatch {
 }
 
 /** The changes that put a patch on whole elmos again. */
-const SNAPS = ["x", "z", "sizeX", "sizeZ"] as const;
+const SNAPS = ["x", "z", "sizeX", "sizeZ", "heights"] as const;
 
 const held = (at: number, side: number) => Math.min(side, Math.max(0, at));
 
