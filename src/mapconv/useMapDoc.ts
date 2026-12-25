@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { onBeforeExit } from "@/lib/beforeExit";
 import { errorText } from "@/lib/helpers";
 import {
   type EditHistory,
@@ -118,6 +119,14 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
       flush(folderPath);
     };
   }, [folderPath, reads, commit, flush]);
+  // Closing the app does not unmount the page.
+  useEffect(() => {
+    if (!folderPath) return;
+    return onBeforeExit(async () => {
+      flush(folderPath);
+      await writes.current;
+    });
+  }, [folderPath, flush]);
   const readAgain = useCallback(() => setReads((n) => n + 1), []);
 
   const saveSoon = useCallback(() => {

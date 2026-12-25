@@ -34,7 +34,23 @@ export interface CompileDraft {
   /** The output folder of a new map that gets its ground detail written after
    * its first compile (#6102). */
   groundAfterCompile?: string;
+  /** The decompiled folder whose `mapinfo.lua` a new one starts from. */
+  mapinfoSeed?: string | null;
+  /** The decompiled heightmap that clamping was turned off for. */
+  noclampFor?: string | null;
+  /** The heights that were read from the map beside a texture, not typed. */
+  fileHeights?: FileHeights;
 }
+
+/** The Min and Max height a texture's own map gave the form. */
+export interface FileHeights {
+  texture: string;
+  minh?: string;
+  maxh?: string;
+}
+
+/** The part of the form that a project keeps beside its map info. */
+export type FormDraft = Omit<CompileDraft, "outDir" | "mapinfo" | "ground">;
 
 export const defaultCompileDraft: CompileDraft = {
   maintexture: "",

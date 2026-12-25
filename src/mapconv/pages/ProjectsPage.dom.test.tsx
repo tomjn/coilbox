@@ -17,6 +17,7 @@ vi.mock("../projects", () => ({
     removeProject: vi.fn(),
   }),
 }));
+vi.mock("../projectMapinfo", () => ({ useHasKeptForm: () => () => false }));
 vi.mock("@/content/bindings", () => ({ unitsyncArchiveTree: vi.fn() }));
 vi.mock("@/content/config", () => ({
   useUnitsyncScan: () => ({ data: null, loading: false, error: null }),
