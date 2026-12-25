@@ -826,6 +826,9 @@ pub struct Copied {
 /// `set_folder` into `project`. A tile the project has already is left as it is,
 /// so a set that is made again does not change the maps built from it.
 ///
+/// A field of the set itself that the project's copy lacks, such as its settings, is
+/// added on every call, because the copy can be from before the set had it.
+///
 /// Where the project has a different tile with this id, or a damaged one, it keeps
 /// both. The new one gets the id with the next free number, such as `<id>-2`.
 pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Copied, String> {
@@ -851,6 +854,14 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
             ..source.clone()
         }
     };
+    let mut gained = false;
+    for (field, value) in &source.rest {
+        if !own.rest.contains_key(field) {
+            own.rest.insert(field.clone(), value.clone());
+            gained = true;
+        }
+    }
+    let version = own.version.max(source.version);
     let (mut own_id, mut count) = (id.to_string(), 1);
     while let Some(kept) = own
         .tiles
@@ -858,16 +869,18 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
         .find(|tile| tile.id.eq_ignore_ascii_case(&own_id))
     {
         if same_tile((&folder, &own, kept), (set_folder, &source, &tile))? {
-            return Ok(Copied {
-                folder,
-                id: kept.id.clone(),
-            });
+            let id = kept.id.clone();
+            if gained {
+                own.version = version;
+                write_json(&folder, &own)?;
+            }
+            return Ok(Copied { folder, id });
         }
         count += 1;
         own_id = format!("{id}-{count}");
     }
     tile.id.clone_from(&own_id);
-    own.version = own.version.max(source.version);
+    own.version = version;
 
     let load = |path: &str| {
         fs::read(existing(set_folder, path)?).map_err(|e| format!("Could not read {path}: {e}"))
@@ -1479,6 +1492,36 @@ mod tests {
         let own = read(&copied.folder).unwrap();
         assert_eq!((own.version, &own.rest["settings"]), (2, &settings));
         assert_eq!(own.tiles[0].rest, set.tiles[1].rest);
+    }
+
+    /// The project can have a copy from before its set had settings.
+    #[test]
+    fn a_projects_copy_gains_the_settings_it_lacks_and_keeps_its_own() {
+        let project = temp_dir("tile-project");
+        let (folder, _) = demo();
+        let own = || read(&project.join(".tiles/demo")).unwrap();
+        let give = |planet: &str| {
+            edit(&folder, |set| {
+                set["version"] = json!(2);
+                set["settings"] = json!({ "planet": planet });
+            });
+        };
+        copy_to_project(&folder, "coast", &project).unwrap();
+        let before = own();
+        assert!(before.rest.is_empty());
+
+        give("lava");
+        let copied = copy_to_project(&folder, "coast", &project).unwrap();
+        assert_eq!(copied.id, "coast");
+        let after = own();
+        assert_eq!(after.rest["settings"], json!({ "planet": "lava" }));
+        assert_eq!((after.version, &after.tiles), (2, &before.tiles));
+
+        give("mars");
+        for tile in ["coast", "hill"] {
+            copy_to_project(&folder, tile, &project).unwrap();
+            assert_eq!(own().rest, after.rest, "{tile}");
+        }
     }
 
     #[test]
