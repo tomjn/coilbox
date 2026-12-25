@@ -194,7 +194,7 @@ The action bar runs the steps that turn the project into a map players can use. 
 
 - The run state at the left says whether the map is compiled, and when. Select it to open the output drawer, which shows the compiler's messages and what each step wrote.
 - The number beside the warning triangle counts the problems with the map. Select it to list them. Show takes you to each one. A warning lets you carry on. An error turns off Package, Publish and Test play until you fix it.
-- Compile builds the `.smf` and `.smt` in the output folder. It also writes the two lobby pictures beside them, `<name>.jpg` and a small `<name>.png`.
+- Compile builds the `.smf` and `.smt` in the output folder. It is off while the main texture, the output folder or the output name is missing. Its tooltip says which, and Show in the list of problems takes you there. It also writes the two lobby pictures beside them, `<name>.jpg` and a small `<name>.png`.
 - Write writes the map's other files into its folder: `mapinfo.lua`, a sky, the ground detail textures, and the features Lua, Zero-K layout file, start boxes and map options when you have chosen them.
 - Package puts the map into an archive in its output folder, named after the output name. The arrow beside it opens a menu with the package format, Publish, Install and Show in folder. The format is `.sd7` unless you pick `.sdz`. An `.sd7` is smaller and takes longer to write.
 - Publish sends the packaged map to the hub. It shows what will be sent and what the hub already has before anything is sent. You need to be signed in to the hub.

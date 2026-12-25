@@ -33422,6 +33422,10 @@ msgid "Made with coilbox {0}"
 msgstr "Φτιαγμένο με το coilbox {0}"
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "main texture"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Main texture (-t)"
 msgstr "Κύρια υφή (-t)"
@@ -41507,12 +41511,20 @@ msgstr "Άγνωστο αποτέλεσμα — δεν ήταν δυνατό ν�
 msgid "Output"
 msgstr "Έξοδος"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "output folder"
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "Output folder"
 msgstr "Φάκελος εξόδου"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "output name"
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -52514,6 +52526,10 @@ msgstr "Ταιριάζει ακόμη στο {gameName}"
 msgid "Still loading this game's AI list. Try again."
 msgstr "Η λίστα AI αυτού του παιχνιδιού φορτώνεται ακόμη. Δοκιμάστε ξανά."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Still needed to compile: {needed}. The problems list in this bar shows where."
+msgstr ""
+
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "Still reading: {stillReading}"
@@ -56033,8 +56049,20 @@ msgstr "Ο χάρτης έχει δικά του πλήκτρα για μετά�
 msgid "The map has no location \"{id}\"."
 msgstr "Ο χάρτης δεν έχει τοποθεσία «{id}»."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has no main texture, so it cannot be compiled."
+msgstr ""
+
 #: src/mapconv/problems.ts
 msgid "The map has no name."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has no output folder, so it cannot be compiled."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has no output name, so it cannot be compiled."
 msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -63055,6 +63083,10 @@ msgstr "αναμονή για τον παίκτη"
 #, fuzzy
 msgid "Wait for them"
 msgstr "Αναμονή για αυτούς"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wait until the map has been read and nothing else is running."
+msgstr ""
 
 #: src/mapconv/pages/components/FolderResults.tsx
 msgid "waiting"

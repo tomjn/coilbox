@@ -27813,6 +27813,10 @@ msgid "Made with coilbox {0}"
 msgstr "Made with coilbox {0}"
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "main texture"
+msgstr "main texture"
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "Main texture (-t)"
 msgstr "Main texture (-t)"
 
@@ -34535,11 +34539,19 @@ msgstr "Outcome unknown — the winner couldn't be determined."
 msgid "Output"
 msgstr "Output"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "output folder"
+msgstr "output folder"
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Output folder"
 msgstr "Output folder"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "output name"
+msgstr "output name"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Output name (-o)"
@@ -43714,6 +43726,10 @@ msgstr "Still fits {gameName}"
 msgid "Still loading this game's AI list. Try again."
 msgstr "Still loading this game's AI list. Try again."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Still needed to compile: {needed}. The problems list in this bar shows where."
+msgstr "Still needed to compile: {needed}. The problems list in this bar shows where."
+
 #: src/career/pages/CareerPage.tsx
 msgid "Still reading: {stillReading}"
 msgstr "Still reading: {stillReading}"
@@ -46667,9 +46683,21 @@ msgstr "The map has its own keys for stepping through what is placed, moving it,
 msgid "The map has no location \"{id}\"."
 msgstr "The map has no location \"{id}\"."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has no main texture, so it cannot be compiled."
+msgstr "The map has no main texture, so it cannot be compiled."
+
 #: src/mapconv/problems.ts
 msgid "The map has no name."
 msgstr "The map has no name."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has no output folder, so it cannot be compiled."
+msgstr "The map has no output folder, so it cannot be compiled."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has no output name, so it cannot be compiled."
+msgstr "The map has no output name, so it cannot be compiled."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "The map has no room for the selected tiles turned this way."
@@ -52537,6 +52565,10 @@ msgstr "wait for the player"
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 msgid "Wait for them"
 msgstr "Wait for them"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wait until the map has been read and nothing else is running."
+msgstr "Wait until the map has been read and nothing else is running."
 
 #: src/mapconv/pages/components/FolderResults.tsx
 msgid "waiting"

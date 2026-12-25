@@ -158,7 +158,9 @@ const button = (name: RegExp) =>
 
 /** Compile waits for the map document to be read. */
 const compileReady = () =>
-  waitFor(() => expect(button(/^Compile$/).disabled).toBe(false));
+  waitFor(() =>
+    expect(button(/^Compile$/).getAttribute("aria-disabled")).toBeNull(),
+  );
 
 afterEach(() => {
   cleanup();
@@ -368,9 +370,62 @@ describe("the Files section", () => {
 });
 
 describe("the action bar", () => {
-  it("keeps compile off until the output has a name", () => {
-    setup({ ...READY, outSuffix: "" });
-    expect(button(/^Compile$/).disabled).toBe(true);
+  it("says why compile is off, and Show leads to the field", async () => {
+    setup({ ...READY, outDir: "", outSuffix: " " });
+    const compile = button(/^Compile$/);
+    const why =
+      "Still needed to compile: output folder, output name. The problems list in this bar shows where.";
+    // A keyboard reaches it and a screen reader reads the reason.
+    expect(compile.disabled).toBe(false);
+    expect(compile.getAttribute("aria-disabled")).toBe("true");
+    const described = compile.getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(described)?.textContent).toBe(why);
+    fireEvent.click(compile);
+    expect(m.compile).not.toHaveBeenCalled();
+    fireEvent.focus(compile);
+    expect((await screen.findByRole("tooltip")).textContent).toBe(why);
+    fireEvent.blur(compile);
+    // Nothing is compiled, so these wait for the same.
+    fireEvent.focus(button(/^Package$/));
+    expect((await screen.findByRole("tooltip")).textContent).toBe(why);
+
+    // The section is shut and the settings are hidden.
+    fireEvent.click(panel().getByRole("heading", { name: "Output" }));
+    fireEvent.click(button(/^Hide the settings$/));
+    expect(screen.queryByPlaceholderText("mymap")).toBeNull();
+    fireEvent.click(button(/Problems 2/));
+    const line = within(screen.getByRole("dialog", { name: "Problems" }))
+      .getByText(/no output name/)
+      .closest("li") as HTMLElement;
+    fireEvent.click(within(line).getByRole("button", { name: "Show" }));
+    const name = panel().getByPlaceholderText("mymap");
+    expect(
+      document.getElementById("compile-section-output")?.contains(name),
+    ).toBe(true);
+
+    fireEvent.change(name, { target: { value: "valley" } });
+    expect(document.getElementById(described)?.textContent).toBe(
+      "Still needed to compile: output folder. The problems list in this bar shows where.",
+    );
+  });
+
+  it("asks for the main texture", () => {
+    setup({ ...READY, maintexture: "" });
+    expect(document.getElementById("compile-why-not")?.textContent).toBe(
+      "Still needed to compile: main texture. The problems list in this bar shows where.",
+    );
+  });
+
+  it("is on, and says no more than its name, once nothing is missing", async () => {
+    setup();
+    expect(document.getElementById("compile-why-not")?.textContent).toMatch(
+      /^Wait until/,
+    );
+    await compileReady();
+    const compile = button(/^Compile$/);
+    expect(compile.getAttribute("aria-describedby")).toBeNull();
+    fireEvent.focus(compile);
+    expect((await screen.findByRole("tooltip")).textContent).toBe("Compile");
   });
 
   it("keeps the actions on a compiled map off until there is one", async () => {

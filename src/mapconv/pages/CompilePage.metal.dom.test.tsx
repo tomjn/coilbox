@@ -570,10 +570,11 @@ describe("writing the spots as the metal map", () => {
 
     fireEvent.click(imageSwitch());
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Compile" })).toHaveProperty(
-        "disabled",
-        false,
-      ),
+      expect(
+        screen
+          .getByRole("button", { name: "Compile" })
+          .getAttribute("aria-disabled"),
+      ).toBeNull(),
     );
     compile();
     await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(2));
