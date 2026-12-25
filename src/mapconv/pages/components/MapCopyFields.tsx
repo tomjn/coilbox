@@ -102,11 +102,7 @@ export function MapCopyFields({
         />
       </Field>
       <p className="text-xs text-muted-foreground">
-        <Trans>
-          One unit is {UNIT} elmos. The ground in a gap slopes from one edge to
-          the other, and has no tiles. If the edges do not meet well, choose a
-          gap of 2 or more.
-        </Trans>
+        <Trans>One unit is {UNIT} elmos.</Trans>
       </p>
       {!extension && (
         <p role="alert" className="text-sm text-destructive">

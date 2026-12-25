@@ -248,13 +248,29 @@ impl Extension {
                 (Way::Mirrored, true) => (at.0, back.1, (180.0 - angle).rem_euclid(360.0)),
             }
         };
+        // Only one that is on the edge, too, can be where a copy lands. Without a gap, that
+        // is where the two parts meet.
+        let edge = match self.side {
+            Side::East | Side::South => (old.0, old.1),
+            Side::West | Side::North => (0.0, 0.0),
+        };
+        let there: Vec<_> = all
+            .iter()
+            .filter(|(_, x, _, z, _)| {
+                let away = if self.is_upright() {
+                    z - edge.1
+                } else {
+                    x - edge.0
+                };
+                self.gap == 0 && away.abs() <= SAME_PLACE
+            })
+            .collect();
         let stands = |name: &str, x: f64, z: f64| {
-            self.gap == 0
-                && all.iter().any(|(other, ox, _, oz, _)| {
-                    other.eq_ignore_ascii_case(name)
-                        && (start.0 + ox - x).abs() <= SAME_PLACE
-                        && (start.1 + oz - z).abs() <= SAME_PLACE
-                })
+            there.iter().any(|(other, ox, _, oz, _)| {
+                other.eq_ignore_ascii_case(name)
+                    && (start.0 + ox - x).abs() <= SAME_PLACE
+                    && (start.1 + oz - z).abs() <= SAME_PLACE
+            })
         };
         all.iter()
             .filter_map(|(name, x, y, z, angle)| {

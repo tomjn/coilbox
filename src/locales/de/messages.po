@@ -40585,7 +40585,7 @@ msgid "one team"
 msgstr "ein Team"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "One unit is {UNIT} elmos. The ground in a gap slopes from one edge to the other, and has no tiles. If the edges do not meet well, choose a gap of 2 or more."
+msgid "One unit is {UNIT} elmos."
 msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
