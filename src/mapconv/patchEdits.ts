@@ -354,8 +354,10 @@ export function deletePatch(doc: MapDoc, id: string, map: MapSides): MapDoc {
   );
 }
 
-/** The document with a patch past the next one up, or down for -1, and its copies past the
- *  copies of that one. It is `doc` itself where there is no such patch. */
+/** The document with a patch past the next one up, or down for -1. It goes with its copies
+ *  past all the copies of that one, and they end side by side. The next one can lie on the
+ *  other side of the map, so past it alone the two sides would be stacked differently. It is
+ *  `doc` itself where there is no such patch. */
 export function reorderPatch(
   doc: MapDoc,
   id: string,
@@ -373,15 +375,12 @@ export function reorderPatch(
       : patches.slice(0, from).findLast(other);
   if (!past) return doc;
   const beside = [past.id, ...foundCopies(patches, past, map)];
-  const next = [...patches];
-  own.forEach((id, n) => {
-    const at = next.findIndex((patch) => patch.id === id);
-    // One with no copy there can be over the axis, and lies on this copy too.
-    const to = next.findIndex((patch) => patch.id === (beside[n] ?? past.id));
-    if (at < 0 || (to - at) * by <= 0) return;
-    next.splice(to, 0, ...next.splice(at, 1));
-  });
-  return withPatches(doc, next);
+  const rest = patches.filter(other);
+  const isBeside = ({ id }: MapPatch) => beside.includes(id);
+  const to =
+    by > 0 ? rest.findLastIndex(isBeside) + 1 : rest.findIndex(isBeside);
+  const moved = patches.filter((patch) => !other(patch));
+  return withPatches(doc, [...rest.slice(0, to), ...moved, ...rest.slice(to)]);
 }
 
 /** The top patch at a place on the map. A clear part of its picture counts. */
