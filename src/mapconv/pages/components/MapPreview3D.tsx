@@ -1157,7 +1157,7 @@ float dntsMix = 0.0;
               )
               .replace(
                 "#include <project_vertex>",
-                "#include <project_vertex>\nvWaterPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;",
+                "#include <project_vertex>\nvWaterPos = transformed;",
               );
             shader.fragmentShader = shader.fragmentShader
               .replace(
@@ -1204,6 +1204,7 @@ uniform vec2 wPlane;`,
         // on a painted floor and linear on the sheet. Without a sky the canvas is
         // see-through past the map, so it has none.
         let outerSeaMat: THREE.MeshStandardMaterial | undefined;
+        let outerSeaMesh: THREE.Mesh | undefined;
         const outer = showSky ? outerSea(appearance, !!skyboxSrc) : null;
         if (outer) {
           const outerGeo = outerSeaGeometry(planeW, planeH, OUTER_SEA);
@@ -1215,9 +1216,12 @@ uniform vec2 wPlane;`,
             roughness: 1,
             metalness: 0,
           });
-          waterMesh.add(new THREE.Mesh(outerGeo, outerMat));
+          const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+          waterMesh.add(outerMesh);
           outerSeaMat = outerMat;
-          disposables.push(outerGeo, outerMat);
+          outerSeaMesh = outerMesh;
+          disposables.push(outerMat);
+          disposables.push({ dispose: () => outerMesh.geometry.dispose() });
         }
 
         // Ambient fill tinted by the map's ground ambient colour (its non-sun-lit
@@ -1292,6 +1296,23 @@ uniform vec2 wPlane;`,
               )
             : null;
         scene.fog = fog;
+        let covered = { x: 0, z: 0, width: planeW, depth: planeH };
+        const cover: MapScene3D["cover"] = (area) => {
+          if (cancelled) return;
+          covered = area ?? { x: 0, z: 0, width: planeW, depth: planeH };
+          const { x, z, width, depth } = covered;
+          if (outerSeaMesh) {
+            outerSeaMesh.geometry.dispose();
+            outerSeaMesh.geometry = outerSeaGeometry(width, depth, OUTER_SEA);
+            outerSeaMesh.position.set(x, 0, z);
+          }
+          if (fog) {
+            // As far off as it will be on a map of that size.
+            const larger = Math.max(width, depth) / BASE;
+            fog.near = BASE * 0.6 * larger;
+            fog.far = BASE * 2.8 * larger;
+          }
+        };
         // Capture the terrain and sky into a prefiltered environment map, so the
         // water reflects the actual islands and sky (image-based reflection). The
         // water is hidden during the capture and, if the map has no sky colour, a
@@ -1439,8 +1460,6 @@ uniform vec2 wPlane;`,
         if (interactive && enableZoom) {
           const raycaster = new THREE.Raycaster();
           const pointer = new THREE.Vector2();
-          const halfWidth = planeW / 2;
-          const halfDepth = planeH / 2;
           const coalescer = new WheelCoalescer();
           const synthetic = new WeakSet<WheelEvent>();
           let wheelFrame: number | undefined;
@@ -1470,8 +1489,10 @@ uniform vec2 wPlane;`,
               raycaster.ray.origin,
               raycaster.ray.direction,
               ((reliefLow + reliefHigh) / 2) * s,
-              halfWidth,
-              halfDepth,
+              covered.width / 2,
+              covered.depth / 2,
+              covered.x,
+              covered.z,
             );
             if (releaseWheel(hit)) {
               event.stopPropagation();
@@ -1717,6 +1738,7 @@ uniform vec2 wPlane;`,
             planeWidth: planeW,
             planeDepth: planeH,
             terrain,
+            cover,
             sun,
           },
           renderer,

@@ -211,6 +211,9 @@ function colourOf(a: TileSide, b: TileSide): number {
   return sum / CELLS;
 }
 
+/** How two edges fit that are this many elmos apart in height. */
+export const heightFit = (gap: number): Fit => FITS[rank(gap, "gap")];
+
 /** How two sides that lie against each other fit, which is the worse of their heights and
  *  their colours. */
 export function sideFit(

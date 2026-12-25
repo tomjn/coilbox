@@ -318,12 +318,14 @@ import {
 } from "./components/TestPlayButton";
 import { TileToolProvider } from "./components/tileToolContext";
 import { useBoxToolState } from "./components/useBoxToolState";
+import { useExtendPreview } from "./components/useExtendPreview";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
 import { useGroundPreview } from "./components/useGroundPreview";
 import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
+import { useNewMapView } from "./components/useNewMapView";
 import { usePatchToolState } from "./components/usePatchToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
@@ -2716,6 +2718,21 @@ export default function CompilePage() {
     outline: resize.outline,
     groundAt,
   });
+  useNewMapView({
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    outline: resize.outline,
+    cleared: resize.cleared,
+    groundAt,
+  });
+  const edgesApart = useExtendPreview({
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    extension: resize.outline?.extension ?? null,
+    groundAt,
+  });
   // What is cut off with the size that is typed.
   const typedUnits = resize.outline?.added;
   const cutLost = useMemo(() => {
@@ -3909,6 +3926,7 @@ export default function CompilePage() {
                       minimap={advanced.minimap.trim() !== ""}
                       lost={cutLost}
                       copyNotes={copyNotes}
+                      edgesApart={edgesApart}
                       whyNot={resizeWhyNot}
                       disabled={
                         !mapDoc.ready ||
