@@ -224,6 +224,7 @@ import {
 } from "./components/AdvancedOptions";
 import { BarLabel, BarTip } from "./components/BarTip";
 import { BoxToolProvider } from "./components/boxToolContext";
+import { FeatureGameButton } from "./components/FeatureGameButton";
 import { FilesSection } from "./components/FilesSection";
 import { FeatureToolProvider } from "./components/featureToolContext";
 import { GroundDetailSection } from "./components/GroundDetailSection";
@@ -2949,36 +2950,40 @@ export default function CompilePage() {
                         {
                           id: "metal",
                           label: t`Metal`,
+                          icon: Pickaxe,
                           count: metalWhyNot ? undefined : markedSpots.length,
                           unavailable: metalWhyNot,
                         },
                         {
                           id: "features",
                           label: t`Features`,
+                          icon: TreePine,
                           count: featuresWhyNot
                             ? undefined
                             : features.placed.length,
                           unavailable: featuresWhyNot,
                           note: <FeatureNote features={features} />,
-                          extra: featuresShown && features.games.length > 0 && (
-                            <OptionSelect
-                              size="sm"
-                              className="w-48"
-                              ariaLabel={t`Game the feature models come from`}
-                              value={features.gameName}
-                              onValueChange={features.chooseGame}
-                              options={features.games.map((name) => ({
-                                value: name,
-                                label: name,
-                              }))}
-                            />
-                          ),
                         },
                         ...terrainSwitches,
                         ...groundMapSwitches,
                       ]}
                       on={layersOn}
                       onToggle={(id, on) => setLayer(id as LayerId, on)}
+                      end={
+                        featuresShown && features.games.length > 0
+                          ? {
+                              key: features.gameName,
+                              draw: (textHidden) => (
+                                <FeatureGameButton
+                                  games={features.gameItems}
+                                  value={features.gameName}
+                                  onChange={features.chooseGame}
+                                  textHidden={textHidden}
+                                />
+                              ),
+                            }
+                          : undefined
+                      }
                     />
                   )}
                   <div className="relative min-h-0 flex-1">

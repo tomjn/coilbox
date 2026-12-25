@@ -22785,9 +22785,9 @@ msgstr "Game running — settings are frozen until the engine exits."
 msgid "Game running…"
 msgstr "Game running…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
-msgstr "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
+msgstr "Game the feature models come from: {value}"
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 msgid "Game to randomise"

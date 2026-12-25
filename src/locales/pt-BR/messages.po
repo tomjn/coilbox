@@ -27381,8 +27381,8 @@ msgstr "Jogo rodando — as configurações ficam congeladas até a engine fecha
 msgid "Game running…"
 msgstr "Jogo rodando…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx

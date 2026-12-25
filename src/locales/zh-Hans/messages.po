@@ -27374,8 +27374,8 @@ msgstr "游戏运行中——引擎退出前设置会被锁定。"
 msgid "Game running…"
 msgstr "游戏运行中…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx

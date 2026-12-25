@@ -27374,8 +27374,8 @@ msgstr "Jeu en cours : les paramètres sont figés jusqu’à la fermeture du m
 msgid "Game running…"
 msgstr "Jeu en cours…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx

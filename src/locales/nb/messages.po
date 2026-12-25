@@ -27381,8 +27381,8 @@ msgstr "Spillet kjører — innstillingene er låst til motoren avslutter."
 msgid "Game running…"
 msgstr "Spillet kjører…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx

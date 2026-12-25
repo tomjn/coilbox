@@ -27381,8 +27381,8 @@ msgstr "Gioco in esecuzione: le impostazioni sono bloccate finché il motore non
 msgid "Game running…"
 msgstr "Gioco in esecuzione…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx

@@ -4,9 +4,9 @@
  */
 
 import { useLingui } from "@lingui/react/macro";
+import { Route, TrendingUp } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { OptionSelect } from "@/components/OptionSelect";
 import type { MapScene3D } from "@/lib/mapScene";
 import { useUnitDefs } from "@/workshop/config";
 import { type Heights, moveClassSpecs } from "../../playability";
@@ -106,6 +106,7 @@ export function useTerrainLayerSwitches({
     {
       id: "slope",
       label: t`Slope`,
+      icon: TrendingUp,
       unavailable: heightsWhyNot,
       note: (
         <div className="flex w-48 flex-col gap-1">
@@ -126,6 +127,7 @@ export function useTerrainLayerSwitches({
     {
       id: "passable",
       label: t`Passable`,
+      icon: Route,
       unavailable: passableWhyNot,
       note: (
         <div className="flex flex-col gap-1">
@@ -140,16 +142,15 @@ export function useTerrainLayerSwitches({
           {failed(passableError)}
         </div>
       ),
-      extra: passableOn && !passableWhyNot && specs && spec && (
-        <OptionSelect
-          size="sm"
-          className="w-48"
-          ariaLabel={t`Kind of unit the Passable layer shows`}
-          value={spec.name}
-          onValueChange={setClassName}
-          options={specs.map((s) => ({ value: s.name, label: s.name }))}
-        />
-      ),
+      menu:
+        passableOn && !passableWhyNot && specs && spec
+          ? {
+              label: t`Kind of unit the Passable layer shows`,
+              value: spec.name,
+              options: specs.map((s) => s.name),
+              onChange: setClassName,
+            }
+          : undefined,
     },
   ];
 }

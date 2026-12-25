@@ -27374,8 +27374,8 @@ msgstr "Гра запущена – налаштування заморожен�
 msgid "Game running…"
 msgstr "Гра запущена…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx

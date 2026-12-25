@@ -27374,8 +27374,8 @@ msgstr "ゲーム実行中のため、エンジンが終了するまで設定は
 msgid "Game running…"
 msgstr "ゲーム実行中…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx

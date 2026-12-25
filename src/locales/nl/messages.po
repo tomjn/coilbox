@@ -27381,8 +27381,8 @@ msgstr "Spel draait — de instellingen liggen vast tot de engine stopt."
 msgid "Game running…"
 msgstr "Spel draait…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx

@@ -27374,8 +27374,8 @@ msgstr "Juego en marcha: los ajustes están congelados hasta que se cierre el mo
 msgid "Game running…"
 msgstr "Juego en marcha…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
