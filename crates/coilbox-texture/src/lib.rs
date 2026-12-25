@@ -367,6 +367,12 @@ pub fn png_data_url(png: &[u8]) -> String {
 fn decode_dds(bytes: &[u8]) -> Option<image::RgbaImage> {
     let dds = ddsfile::Dds::read(bytes).ok()?;
     let (w, h) = (dds.get_width(), dds.get_height());
+    // No format read here has less than half a byte for a pixel. A header that names more
+    // of them than that would have the memory for them asked for below.
+    let pixels = u64::from(w) * u64::from(h);
+    if pixels == 0 || pixels / 2 > dds.data.len() as u64 {
+        return None;
+    }
     let data = dds.get_data(0).ok()?;
     if let Some(format) = bc_format(dds.get_d3d_format(), dds.get_dxgi_format()) {
         let mut rgba = vec![0u8; (w as usize) * (h as usize) * 4];
@@ -665,6 +671,46 @@ mod tests {
     fn an_uncompressed_dds_short_of_pixels_is_none() {
         let dds = uncompressed_dds(4, 4, 32, (0x00ff0000, 0x0000ff00, 0x000000ff, 0), &[0; 16]);
         assert!(decode("dds", &dds).is_none());
+    }
+
+    /// A header that names more pixels than the file can hold is refused before the memory
+    /// for them is asked for (issue #6679).
+    #[test]
+    fn a_dds_with_a_size_its_file_cannot_hold_is_none() {
+        let masks = (0x00ff0000, 0x0000ff00, 0x000000ff, 0);
+        // The last two are 0 once their product is cut to 32 bits.
+        for (w, h) in [(1 << 14, 1 << 14), (1 << 17, 1 << 17), (1 << 31, 1 << 31)] {
+            let mut dds = uncompressed_dds(1, 1, 32, masks, &[0; 64]);
+            dds[12..16].copy_from_slice(&u32::to_le_bytes(h));
+            dds[16..20].copy_from_slice(&u32::to_le_bytes(w));
+            assert!(decode("dds", &dds).is_none(), "{w} by {h}, plain");
+            // The same as DXT1.
+            dds[80..84].copy_from_slice(&4u32.to_le_bytes());
+            dds[84..88].copy_from_slice(b"DXT1");
+            assert!(decode("dds", &dds).is_none(), "{w} by {h}, DXT1");
+        }
+    }
+
+    /// A picture with no width or height is none, and not a panic.
+    #[test]
+    fn a_dds_with_no_pixels_is_none() {
+        for (w, h) in [(0, 4), (4, 0), (0, 0)] {
+            let mut dds = uncompressed_dds(w, h, 32, (0xff, 0, 0, 0), &[0; 64]);
+            assert!(decode("dds", &dds).is_none(), "{w} by {h}, plain");
+            dds[80..84].copy_from_slice(&4u32.to_le_bytes());
+            dds[84..88].copy_from_slice(b"DXT1");
+            assert!(decode("dds", &dds).is_none(), "{w} by {h}, DXT1");
+        }
+    }
+
+    #[test]
+    fn a_whole_dxt1_dds_still_decodes() {
+        // 5 by 6 pixels are 2 by 2 blocks of 8 bytes.
+        let mut dds = uncompressed_dds(5, 6, 4, (0, 0, 0, 0), &[0xff; 32]);
+        dds[80..84].copy_from_slice(&4u32.to_le_bytes());
+        dds[84..88].copy_from_slice(b"DXT1");
+        let picture = decode("dds", &dds).expect("decodes");
+        assert_eq!(picture.dimensions(), (5, 6));
     }
 
     /// Build an uncompressed four-sample RGB TIFF the way Basically OTA's are:

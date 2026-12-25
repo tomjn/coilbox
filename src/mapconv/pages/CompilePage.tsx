@@ -169,6 +169,7 @@ import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
+import { patchesOf } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
 import { homeOf } from "../projectHome";
@@ -291,6 +292,7 @@ import {
   type PublishState,
   PublishStatus,
 } from "./components/PublishButton";
+import { PatchToolProvider } from "./components/patchToolContext";
 import {
   clampPanel,
   clampRow,
@@ -320,6 +322,7 @@ import { useGroundPreview } from "./components/useGroundPreview";
 import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
+import { usePatchToolState } from "./components/usePatchToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
@@ -850,7 +853,7 @@ export default function CompilePage() {
     ground = placedGround(),
   ): Promise<string | null> {
     const opts = buildOpts();
-    const { ventMark, tiles, tileLook } = ground;
+    const { ventMark, tiles, patches, tileLook } = ground;
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
@@ -865,6 +868,7 @@ export default function CompilePage() {
           ),
         ),
       ),
+      ...new Set(patches?.patches.map((p) => `${docFolder}/${p.picture}`)),
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
@@ -878,6 +882,7 @@ export default function CompilePage() {
         metalPlaced,
         ventMark,
         tiles,
+        patches,
         tileLook,
         stamps,
       ]);
@@ -927,7 +932,7 @@ export default function CompilePage() {
     return { folder: docFolder, picture, vents, marks };
   }
 
-  /** What Compile puts on the ground: the tiles, the marks and the look. */
+  /** What Compile puts on the ground: the tiles, the patches, the marks and the look. */
   function placedGround() {
     const tiles = placedTiles();
     const tileLook = placedLook();
@@ -936,6 +941,7 @@ export default function CompilePage() {
     const paint = tiles || tileLook ? seaPaint(look) : undefined;
     return {
       tiles: tiles && { ...tiles, paint },
+      patches: placedPatches(),
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
     };
@@ -971,6 +977,14 @@ export default function CompilePage() {
     const tiles = mapDoc.doc.tiles ?? [];
     if (!docFolder || tiles.length === 0) return undefined;
     return { folder: docFolder, tiles, blend: tileBlend };
+  }
+
+  /** The patches Compile puts on a copy of the texture. A sea floor that an import painted
+   *  has to be painted for under them too. */
+  function placedPatches() {
+    const patches = patchesOf(mapDoc.doc);
+    if (!docFolder || patches.length === 0) return undefined;
+    return { folder: docFolder, patches, paint: seaPaint(look) };
   }
 
   /** The look the author gave the map for its tiles. */
@@ -1057,6 +1071,7 @@ export default function CompilePage() {
           ? { folder: docFolder, filter: advanced.heightFilter }
           : undefined,
         tiles: ground.tiles,
+        patches: ground.patches,
         tileLook: ground.tileLook,
         outDir,
         runId,
@@ -2555,11 +2570,13 @@ export default function CompilePage() {
       ),
     [mirroredWords, advanced.noclamp],
   );
-  /** Why Make symmetric is off, for a map with tiles. */
+  /** Why Make symmetric is off, for a map with tiles or patches. */
   const tilesNotMirrored = (doc: MapDoc) =>
     doc.tiles?.length
       ? t`Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric.`
-      : undefined;
+      : doc.patches?.length
+        ? t`Patches cannot be mirrored yet, so a map with patches cannot be made symmetric.`
+        : undefined;
   const notMirrored = tilesNotMirrored(mapDoc.doc);
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced });
@@ -2638,6 +2655,7 @@ export default function CompilePage() {
             maxHeight: authorMax,
             noclamp: advanced.noclamp,
             tiles: placedGround().tiles,
+            patches: placedPatches(),
           }
         : null,
     size: textureInfo,
@@ -3009,6 +3027,27 @@ export default function CompilePage() {
   useEffect(() => {
     if (tileTool.error && tool.id === "tiles") settings.openForTool();
   }, [tileTool.error]);
+  // The author's own pictures on part of the ground, under the Patches tool.
+  const patchTool = usePatchToolState({
+    active: tool.id === "patches" && mapDoc.ready,
+    ready: mapDoc.ready,
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    groundAt,
+    folder: docFolder,
+    revision: `${pickId}|${filesVersion}`,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    whyNot: !docFolder
+      ? t`Choose an output folder first.`
+      : !textureInfo
+        ? t`Patches need the size of the ground picture, which has not been read.`
+        : !mapDoc.ready
+          ? t`The project's map file has not been read.`
+          : null,
+    focusOn,
+  });
   const lookMismatch = useMemo(
     () =>
       fileKnown ? lookMismatches(mapDoc.doc, pageInfo, tileTool.looks) : [],
@@ -3188,6 +3227,7 @@ export default function CompilePage() {
     heights: sourceHeights.heights,
     heightmapError: heightSource.error,
     tileFaults: tileGround.faults,
+    patchFaults: patchTool.faults,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -3216,7 +3256,8 @@ export default function CompilePage() {
       const { sizeX, sizeZ } = library.sizeOf(tile);
       const middle = { x: tile.x + sizeX / 2, z: tile.z + sizeZ / 2 };
       focusOn(middle, Math.max(sizeX, sizeZ) / 2);
-    } else if (where.at) focusOn(where.at);
+    } else if (where.patch) patchTool.tool.pick(where.patch);
+    else if (where.at) focusOn(where.at);
     setShown({ ...where });
   }
   useEffect(() => {
@@ -3491,6 +3532,7 @@ export default function CompilePage() {
                           viewHeights.current
                         }
                         groundArt={tileGround.art}
+                        groundPatches={patchTool.texture}
                         texturePath={maintexture}
                         textureSrc={make.preview?.textureSrc}
                         minHeight={(seaPreview ?? viewRange).minHeight}
@@ -3596,10 +3638,12 @@ export default function CompilePage() {
                           <MeasureToolProvider value={measureTool}>
                             <SunToolProvider value={sunTool}>
                               <TileToolProvider value={tileTool}>
-                                <tool.panel
-                                  doc={mapDoc.doc}
-                                  change={changeDoc}
-                                />
+                                <PatchToolProvider value={patchTool.tool}>
+                                  <tool.panel
+                                    doc={mapDoc.doc}
+                                    change={changeDoc}
+                                  />
+                                </PatchToolProvider>
                               </TileToolProvider>
                             </SunToolProvider>
                           </MeasureToolProvider>
@@ -3891,7 +3935,8 @@ export default function CompilePage() {
                       value={advanced}
                       onChange={changeAdvanced}
                       disabled={running}
-                      hasTiles={hasTiles}
+                      // Compile has the same default for a map with patches.
+                      hasTiles={hasTiles || patchesOf(mapDoc.doc).length > 0}
                     />
                   </Section>
                   <Section

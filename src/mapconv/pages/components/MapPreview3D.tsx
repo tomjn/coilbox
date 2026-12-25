@@ -29,6 +29,8 @@ import {
   PAINTED_SEA_CHUNK,
   PAINTED_SEA_NORMAL_CHUNK,
   PAINTED_SEA_UNIFORMS,
+  PATCH_CHUNK,
+  PATCH_UNIFORMS,
   paintedSea,
   TILE_FLOOR_CHUNK,
   type TileSea,
@@ -328,6 +330,8 @@ type Stage = {
   /** Say which squares of the map show a terrain tile, whose picture is not painted for
    *  the sea yet. Draws no frame. */
   setTileSeas: (seas: THREE.Texture | null) => void;
+  /** Lay the patches over the colour, or take them off with null. */
+  setPatches: (patches: THREE.Texture | null) => void;
   /** Give the sea past the edge the colour of the map's own, where the map's
    *  floor is painted. Both take fractions of the map's sides. */
   matchOuterSea: (
@@ -484,6 +488,7 @@ export function MapPreview3D({
   heightRange,
   textureSrc,
   groundArt = null,
+  groundPatches = null,
   detailSrc,
   splats,
   minHeight,
@@ -525,6 +530,9 @@ export function MapPreview3D({
   textureSrc?: string;
   /** Terrain tiles to draw over the colour. Their heights are in `heightWords`. */
   groundArt?: GroundArt | null;
+  /** The author's patches, on a clear picture of the whole map, to lay over the colour and
+   *  any tiles. */
+  groundPatches?: THREE.Texture | null;
   /**
    * The detail texture the engine would draw over this map, as a `data:` URL:
    * the map's own `resources.detailTex`, else the engine's default (issue
@@ -945,6 +953,8 @@ export function MapPreview3D({
         const noTiles = tileSeaTexture(null);
         disposables.push(noTiles);
         const tileSeas: { value: THREE.Texture } = { value: noTiles };
+        const patchOn = { value: 0 };
+        const patchMap: { value: THREE.Texture | null } = { value: null };
         const detailMap: { value: THREE.Texture | null } = { value: null };
         const detailOn = { value: 0 };
         const splatOn = { value: 0 };
@@ -985,6 +995,8 @@ export function MapPreview3D({
           shader.uniforms.seaOn = seaOn;
           shader.uniforms.seaFloor = seaFloor;
           shader.uniforms.tileSeas = tileSeas;
+          shader.uniforms.patchOn = patchOn;
+          shader.uniforms.patchMap = patchMap;
           shader.uniforms.seaLight = { value: painted?.light ?? [1, 1, 1] };
           shader.uniforms.seaTint = { value: painted?.tint ?? [0, 0, 0] };
           shader.uniforms.seaCover = { value: painted?.cover ?? 0 };
@@ -1019,7 +1031,7 @@ uniform sampler2D splatDetail;
 uniform sampler2D splatDistr;
 uniform vec4 splatScales;
 uniform vec4 splatMults;
-uniform vec2 mapWorld;${PAINTED_SEA_UNIFORMS}`,
+uniform vec2 mapWorld;${PAINTED_SEA_UNIFORMS}${PATCH_UNIFORMS}`,
             )
             .replace(
               "#include <map_fragment>",
@@ -1052,7 +1064,7 @@ float dntsMix = 0.0;
   } else {
     detail = texture2D( detailMap, vMapUv * detailRepeat ).rgb * 2.0 - 1.0;
   }
-  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb;${TILE_FLOOR_CHUNK}
+  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb;${TILE_FLOOR_CHUNK}${PATCH_CHUNK}
   raw += detail * detailOn;${PAINTED_SEA_CHUNK}
   diffuseColor.rgb = sRGBTransferEOTF( vec4( max( raw, 0.0 ), 1.0 ) ).rgb;
 }`,
@@ -1659,6 +1671,13 @@ uniform vec2 wPlane;`,
           if (cancelled) return;
           tileSeas.value = seas ?? noTiles;
         };
+        const setPatches: Stage["setPatches"] = (patches) => {
+          if (cancelled) return;
+          patchMap.value = patches;
+          patchOn.value = patches ? 1 : 0;
+          captureReflection();
+          render();
+        };
         const matchOuterSea: Stage["matchOuterSea"] = (heightAt, isTile) => {
           if (cancelled || !painted || !outer || !outerSeaMat) return;
           const pixels = smallPicture(material.map?.image);
@@ -1702,6 +1721,7 @@ uniform vec2 wPlane;`,
           setSky,
           setSun,
           setTileSeas,
+          setPatches,
           matchOuterSea,
         });
       }
@@ -1765,6 +1785,11 @@ uniform vec2 wPlane;`,
     stage.setTileSeas(seas);
     return () => seas?.dispose();
   }, [stage, groundArt]);
+  useEffect(() => {
+    if (!stage || !groundPatches) return;
+    stage.setPatches(groundPatches);
+    return () => stage.setPatches(null);
+  }, [stage, groundPatches]);
   // The relief, onto the stage as soon as it is here: the map's own words,
   // else a picture of them. The texture is made once for those, so a new height
   // range alone, as a drag of the sea level gives, only lifts the ground anew.

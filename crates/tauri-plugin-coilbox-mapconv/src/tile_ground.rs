@@ -14,12 +14,11 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use coilbox_portable::valid_id;
-use image::DynamicImage;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
-use crate::project::write_png;
 use crate::sidecar::CompileOpts;
 use crate::ta_water::{slope_light, Paint, Shows};
 use crate::tile_blend::{self, Amounts, Colours, Edge, Heights, Keep, Near};
@@ -59,9 +58,6 @@ const PALETTE: usize = 256;
 
 /// Squares painted at once, which is 12 MB of them.
 const AT_ONCE: usize = 256;
-
-/// Under this alpha `mapcompile` makes a pixel clear.
-const SOLID: u8 = 128;
 
 mod cut;
 pub(crate) use cut::{cut, Area, Painted, Piece, Source};
@@ -468,67 +464,6 @@ pub(crate) fn compiled(source: &Words, (columns, rows): (usize, usize), noclamp:
 /// The height that `word` stands for, where 0 is `low` and 65535 is `high`.
 pub(crate) fn height_of(word: u16, (low, high): (f64, f64)) -> f64 {
     low + f64::from(word) / 65535.0 * (high - low)
-}
-
-/// The ground picture, for tiles to be drawn on.
-struct Ground {
-    size: (u32, u32),
-    /// The column and row of the map's square that is in its north west corner.
-    corner: (usize, usize),
-    /// 4 where the author's picture can have holes, and otherwise 3.
-    channels: usize,
-    pixels: Vec<u8>,
-}
-
-impl Ground {
-    fn new(picture: DynamicImage) -> Self {
-        let size = (picture.width(), picture.height());
-        let (channels, pixels) = if picture.color().has_alpha() {
-            let picture = picture.into_rgba8();
-            if picture.pixels().any(|pixel| pixel[3] >= SOLID) {
-                (4, picture.into_raw())
-            } else {
-                // `mapcompile` reads a picture that is clear everywhere as solid, but
-                // beside a tile this one would be holes.
-                (3, DynamicImage::from(picture).into_rgb8().into_raw())
-            }
-        } else {
-            (3, picture.into_rgb8().into_raw())
-        };
-        Self {
-            size,
-            corner: (0, 0),
-            channels,
-            pixels,
-        }
-    }
-
-    /// Puts the picture of a square, three bytes a pixel, at this column and row.
-    fn put(&mut self, (column, row): (usize, usize), square: &[u8]) {
-        let (column, row) = (column - self.corner.0, row - self.corner.1);
-        let stride = self.size.0 as usize * self.channels;
-        let left = column * SQUARE * self.channels;
-        for (line, pixels) in square.as_chunks::<{ SQUARE * 3 }>().0.iter().enumerate() {
-            let out = &mut self.pixels[(row * SQUARE + line) * stride + left..];
-            let out = out[..SQUARE * self.channels].chunks_exact_mut(self.channels);
-            for (out, pixel) in out.zip(pixels.as_chunks::<3>().0) {
-                out[..3].copy_from_slice(pixel);
-                out[3..].fill(255);
-            }
-        }
-    }
-
-    fn write(&self, path: &Path, cancel: &Cancel) -> Result<(), String> {
-        let colour = if self.channels == 4 {
-            png::ColorType::Rgba
-        } else {
-            png::ColorType::Rgb
-        };
-        write_png(path, self.size, colour, png::BitDepth::Eight, |y, row| {
-            row.copy_from_slice(&self.pixels[y as usize * row.len()..][..row.len()]);
-            cancel.check()
-        })
-    }
 }
 
 /// The ground under the map's water, and what it is painted for.

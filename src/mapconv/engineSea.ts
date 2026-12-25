@@ -151,6 +151,30 @@ export const TILE_FLOOR_CHUNK = `
     }
   }`;
 
+export const PATCH_UNIFORMS = `
+uniform float patchOn;
+uniform sampler2D patchMap;`;
+
+/**
+ * Puts the patches on `raw`, the ground's own colour, after {@link TILE_FLOOR_CHUNK}, as
+ * Compile does (`mix` in `patch_ground.rs`). Under a painted sea they go on what the floor
+ * is seen as, and that is painted again. The floor can be no darker than black and no
+ * brighter than white, so a very bright patch in deep water comes out darker. `patchMap` is
+ * the whole map, its colours multiplied by the alpha.
+ */
+export const PATCH_CHUNK = `
+  if ( patchOn > 0.5 ) {
+    vec4 over = texture2D( patchMap, vMapUv );
+    if ( over.a > 0.0 && seaOn > 0.5 && seaDepth > 0.0 ) {
+      vec3 seen = mix( min( raw * floorLight, 1.0 ), seaTint, floorCover );
+      seen = seen * ( 1.0 - over.a ) + over.rgb;
+      raw = ( seen - floorCover * seaTint ) / ( 1.0 - floorCover ) / floorLight;
+      raw = clamp( raw, 0.0, 1.0 );
+    } else {
+      raw = raw * ( 1.0 - over.a ) + over.rgb;
+    }
+  }`;
+
 /**
  * Draws `raw`, the floor's own colour, as the engine shows it, after
  * {@link TILE_FLOOR_CHUNK}. The floor is drawn first, and stops at white before the tint

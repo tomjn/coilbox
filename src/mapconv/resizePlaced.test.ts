@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { TileInfo } from "./bindings";
-import { emptyMapDoc, type MapDoc, type PlacedTile } from "./mapDoc";
+import {
+  emptyMapDoc,
+  type MapDoc,
+  type MapPatch,
+  type PlacedTile,
+} from "./mapDoc";
 import {
   NOTHING_LOST,
   needsFileStarts,
@@ -96,6 +101,21 @@ describe("what is placed on a map that gets larger", () => {
         },
       ],
     });
+  });
+
+  it("moves a patch and changes nothing else in it", () => {
+    const patch = {
+      ...{ id: "p", name: "Road", picture: ".patches/a.png", x: 100.5, z: -20 },
+      ...{ sizeX: 301, sizeZ: 200, angle: 30, blend: 16, mirror: true },
+      // What a later coilbox can add.
+      ...{ low: -10, high: 40 },
+    };
+    const doc: MapDoc = { ...emptyMapDoc(), patches: [patch] };
+    expect(resizeDoc(doc, WEST_AND_NORTH, library).doc.patches).toEqual([
+      { ...patch, x: 1124.5, z: 492 },
+    ]);
+    const east = { ...WEST_AND_NORTH, by: { x: 0, z: 0 } };
+    expect(resizeDoc(doc, east, library).doc).toEqual(doc);
   });
 
   it("moves tiles with their features and what the author took from them", () => {
@@ -270,6 +290,32 @@ describe("what is placed on a map that is cut", () => {
     expect(again.lost).toEqual(NOTHING_LOST);
     expect(again.doc.tiles).toEqual([tiles[0]]);
     expect(again.doc.features).toHaveLength(2);
+  });
+
+  it("keeps a patch while a part of it shows, by how it lies and not by the box round it", () => {
+    const patch = (id: string, x: number, z: number): MapPatch => ({
+      ...{ id, name: id, picture: "a.png", x, z },
+      ...{ sizeX: 200, sizeZ: 200, angle: 45, blend: 32 },
+    });
+    const patches = [
+      // Its corner is 21 elmos over the corner of the new map.
+      patch("corner", 512 - 60, 1536 + 60),
+      // Only the box round it is.
+      patch("box", 512 - 100, 1536 + 100),
+      patch("on", 900, 700),
+      patch("cut off", 100, 100),
+      // On no ground that is cut off.
+      patch("off", -400, 700),
+    ];
+    const doc: MapDoc = { ...emptyMapDoc(), patches };
+    const { doc: next, lost } = resizeDoc(doc, CUT, library);
+    expect(lost).toEqual({ ...NOTHING_LOST, patches: 2 });
+    const kept = [patches[0], patches[2], patches[4]];
+    expect(next.patches).toEqual(
+      kept.map((one) => ({ ...one, x: one.x - 512 })),
+    );
+    const none = resizeDoc({ ...doc, patches: [patches[3]] }, CUT, library);
+    expect("patches" in none.doc).toBe(false);
   });
 
   it("keeps a tile whose size is not known", () => {

@@ -368,7 +368,7 @@ pub(crate) fn encode_png(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     fn temp_dir(tag: &str) -> PathBuf {
@@ -463,7 +463,7 @@ mod tests {
     }
 
     /// A PNG that says it is `width` by `height` and holds no pixels.
-    fn png_header(path: &Path, width: u32, height: u32) {
+    pub(crate) fn png_header(path: &Path, width: u32, height: u32) {
         let file = std::fs::File::create(path).unwrap();
         let mut writer = png::Encoder::new(file, width, height)
             .write_header()

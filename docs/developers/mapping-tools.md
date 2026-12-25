@@ -91,6 +91,7 @@ The numbered markers are the start positions. With the Select tool, drag a marke
 The tool rail picks what a click or drag on the stage does. Each tool except Select opens its own panel at the top of the panel on the right.
 
 - Select turns the view, and lets you drag start positions.
+- Patches puts your own pictures on parts of the ground. See [Patches](#patches).
 - Metal places, moves and deletes metal spots. See [Metal](#metal).
 - Features places, scatters and imports trees, rocks and other features. See [Features](#features).
 - Start boxes draws the areas each team starts in. See [Start boxes](#start-boxes).
@@ -98,6 +99,28 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 - Sun sets the light direction. Drag left or right to turn the sun around the map, and up or down to raise or lower it. You can also type a Direction and Height in degrees.
 
 Undo and redo at the top of the rail take back what you did with the tools. Ctrl+Z and Ctrl+Shift+Z do the same. On a Mac, use Cmd. Min height, Max height and the Sea level slider are not part of undo.
+
+### Patches
+
+A patch is a picture of your own on part of the ground, such as a road or a repainted crater. It works on any map project, and it changes only how the ground looks. The ground keeps its height.
+
+1. Select the Patches tool and then Add picture. The picture can be a PNG, BMP, TGA, JPEG or TIFF. It goes where you are looking, at one pixel for each elmo, or smaller if it is larger than the map.
+2. Drag the patch to move it. Press [ to turn it clockwise and ] to turn it the other way. The arrow keys nudge it, and Delete removes it.
+3. For exact values, type X, Z, Width, Depth, Angle in degrees and Blend width in the panel. X and Z are the middle of the patch. A turn keeps the middle where it is. Any other change of place or size puts the patch on whole elmos again.
+
+Where the picture is transparent, the ground under it shows. Blend width is how far in from its edges the patch fades into the ground. At 0 it has a hard edge.
+
+The panel lists the patches with the top one first. The arrows beside a patch move it up or down. Every patch lies over every terrain tile, and marks at metal spots and vents are drawn over the patches.
+
+On a map imported from Total Annihilation the picture on the sea floor is painted for the map's water. Coilbox paints a patch for it too, so it looks like your picture on both sides of the shore. A very bright picture in deep water comes out darker, because the floor cannot be brighter than white.
+
+A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-patches-ground.png` and leaves your own files as they are. It does not use your mip levels on a map with patches, because they do not show them.
+
+Three things do not work with patches yet:
+
+- Mirror what I place puts no copy of a patch on the other side.
+- Make symmetric is off on a map with patches.
+- Cut a tile takes the ground under a patch, without the patch.
 
 ### Metal
 
@@ -182,7 +205,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
 - Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller).
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
-- Compression tuning is Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles or patches. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
 - Start positions is where each team starts, in elmos.
 - Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
@@ -195,7 +218,7 @@ The question mark beside a field explains it. Learn more opens the matching page
 
 ### Make the map larger or smaller
 
-Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: terrain tiles, metal spots, start positions, start boxes, features and marks.
+Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: terrain tiles, patches, metal spots, start positions, start boxes, features and marks.
 
 1. Open Map size.
 2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. The width and the height must each be an even number of units.
@@ -203,7 +226,7 @@ Map size in the panel adds ground at any side of a map that you have already wor
 4. If you add ground, set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
 5. Select Apply.
 
-What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. A terrain tile stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
+What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. A terrain tile or a patch stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
 
 If the map has a symmetry, sides that belong together change together. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
 

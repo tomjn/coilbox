@@ -96,6 +96,26 @@ export interface PlacedTile extends MapPoint {
   turn?: number;
 }
 
+/** A picture of the author's own on part of the ground. `x` and `z` are its middle. It can
+ *  hang over the edge of the map. */
+export interface MapPatch extends MapPoint {
+  /** Unique in the document. */
+  id: string;
+  /** What the author sees it called, from the name of the file it was added from. */
+  name: string;
+  /** The path of the copy in the project's folder, with forward slashes. */
+  picture: string;
+  /** Its sides in elmos before it is turned. */
+  sizeX: number;
+  sizeZ: number;
+  /** Degrees clockwise, seen from above with north up. */
+  angle: number;
+  /** How far in from its edges it fades, in elmos, or 0 for a hard edge. */
+  blend: number;
+  /** Whether it is mirrored from west to east, which is done before it is turned. */
+  mirror?: boolean;
+}
+
 /** The look that the Tiles tool gave the map (`tileLook.ts`). */
 export interface TileLook {
   /** The tile set it is from. */
@@ -133,6 +153,8 @@ export interface MapDoc {
   groundMarks?: Mark[];
   /** The terrain tiles on the map, from the bottom to the top. */
   tiles?: PlacedTile[];
+  /** The patches on the map, from the bottom to the top. All are over every tile. */
+  patches?: MapPatch[];
   /** Absent until the author matches the map to a tile set. */
   tileLook?: TileLook;
   /** How far from a join of two tiles the ground is blended, in elmos, or 0 for not at
@@ -410,6 +432,34 @@ function placedTile(v: unknown, path: string): PlacedTile {
   };
 }
 
+function patch(v: unknown, path: string): MapPatch {
+  const raw = record(v, path);
+  const side = (key: "sizeX" | "sizeZ") => {
+    const n = number(raw[key], `${path}.${key}`);
+    return n > 0 ? n : fail(`${path}.${key}`, "above 0");
+  };
+  const blend = number(raw.blend, `${path}.blend`);
+  const { mirror } = raw;
+  return {
+    ...point(raw, path),
+    id: text(raw.id, `${path}.id`),
+    name: text(raw.name, `${path}.name`),
+    picture: text(raw.picture, `${path}.picture`),
+    sizeX: side("sizeX"),
+    sizeZ: side("sizeZ"),
+    angle: number(raw.angle, `${path}.angle`),
+    blend: blend >= 0 ? blend : fail(`${path}.blend`, "0 or more"),
+    ...(mirror === undefined
+      ? {}
+      : {
+          mirror:
+            typeof mirror === "boolean"
+              ? mirror
+              : fail(`${path}.mirror`, "true or false"),
+        }),
+  };
+}
+
 function tileBlend(v: unknown, path: string): BlendWidth {
   return (
     BLEND_WIDTHS.find((width) => width === v) ??
@@ -554,6 +604,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.tiles === undefined
           ? {}
           : { tiles: each(top.tiles, "tiles", placedTile) }),
+        ...(top.patches === undefined
+          ? {}
+          : { patches: each(top.patches, "patches", patch) }),
         ...(top.tileLook === undefined
           ? {}
           : { tileLook: tileLook(top.tileLook, "tileLook") }),

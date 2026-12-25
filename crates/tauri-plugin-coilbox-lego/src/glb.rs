@@ -672,16 +672,19 @@ impl Read<'_> {
             );
         }
         let stride = view.byte_stride.unwrap_or(element).max(element);
-        let from = view.byte_offset + accessor.byte_offset;
-        // The last element needs `element` bytes, not a whole stride, which is
-        // how a tightly packed view ends exactly on its own length.
-        let needed = accessor.count.saturating_sub(1) * stride + element;
-        let to = from
-            .checked_add(needed)
-            .filter(|to| *to <= self.bin.len() && *to <= view.byte_offset + view.byte_length)
-            .ok_or_else(|| {
-                "this .glb is truncated: a mesh runs past the end of its data".to_string()
-            })?;
+        // The file gives every one of these, so none is known to be small enough to add up.
+        let range = || {
+            let from = view.byte_offset.checked_add(accessor.byte_offset)?;
+            let end = view.byte_offset.checked_add(view.byte_length)?;
+            // The last element needs `element` bytes, not a whole stride, which is
+            // how a tightly packed view ends exactly on its own length.
+            let before = accessor.count.saturating_sub(1).checked_mul(stride)?;
+            let to = from.checked_add(before)?.checked_add(element)?;
+            (to <= self.bin.len() && to <= end).then_some((from, to))
+        };
+        let (from, to) = range().ok_or_else(|| {
+            "this .glb is truncated: a mesh runs past the end of its data".to_string()
+        })?;
         Ok(Window {
             data: &self.bin[from..to],
             stride,
@@ -1205,6 +1208,32 @@ pub(crate) mod tests {
 
     fn read_bytes(bytes: &[u8]) -> Result<Model, String> {
         read(bytes, Path::new("/tmp/unit.glb"))
+    }
+
+    /// Sizes that only fit the file once their product wraps round (issue #6679).
+    #[test]
+    fn a_vertex_count_or_offset_too_large_to_multiply_is_refused() {
+        let wraps = u64::MAX / 12 + 2;
+        for (field, value) in [("count", wraps), ("byteOffset", u64::MAX)] {
+            let (bin, mut views, mut accessors) = triangle();
+            accessors[0][field] = json!(value);
+            views[0]["byteOffset"] = json!(u64::from(field == "byteOffset"));
+            let doc = json!({
+                "asset": { "version": "2.0" },
+                "scene": 0,
+                "scenes": [{ "nodes": [0] }],
+                "nodes": [{ "name": "base", "mesh": 0 }],
+                "meshes": [{ "primitives": [{
+                    "attributes": { "POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2 },
+                    "indices": 3,
+                }] }],
+                "accessors": accessors,
+                "bufferViews": views,
+                "buffers": [{ "byteLength": bin.len() }],
+            });
+            let error = read_bytes(&container(&doc, &bin)).expect_err(field);
+            assert!(error.contains("truncated"), "{field}: {error}");
+        }
     }
 
     #[test]

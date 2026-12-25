@@ -125,6 +125,22 @@ describe("useMapDoc", () => {
     expect(saved().metalSpots[0].x).toBe(5);
   });
 
+  it("takes no change once the page is gone, and still saves the one before", async () => {
+    const { result, unmount } = renderHook(() => useMapDoc("/p"));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => result.current.change(withSpot(1)));
+    act(() => result.current.change(withSpot(2)));
+    const { change, undo, redo } = result.current;
+    vi.useFakeTimers();
+    unmount();
+    expect(change(withSpot(3))).toBe(false);
+    undo();
+    redo();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(saved().metalSpots[0].x).toBe(2);
+  });
+
   it("cannot be changed with no project folder", () => {
     const { result } = renderHook(() => useMapDoc(undefined));
     act(() => result.current.change(withSpot(1)));
