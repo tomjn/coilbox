@@ -20,9 +20,17 @@ import {
   raisePatches,
   reorderPatch,
   turnOf,
+  turnPatch,
 } from "./patchEdits";
 import { copyFolds, SYMMETRIES } from "./symmetry";
-import { SYMMETRY_WAYS, UNTURNED } from "./tileTurn";
+import {
+  ANTICLOCKWISE,
+  CLOCKWISE,
+  NORTH_TO_SOUTH,
+  SYMMETRY_WAYS,
+  UNTURNED,
+  WEST_TO_EAST,
+} from "./tileTurn";
 
 const MAP = { width: 2048, height: 1024 };
 const patch = (id: string, over: Partial<MapPatch> = {}): MapPatch => ({
@@ -226,6 +234,30 @@ describe("on a map with a symmetry", () => {
     expect(foldedPatch(copy, fold, way)).toEqual(own);
     const along = ({ x, z }: MapPoint) => ({ x: x + 512, z });
     expect(foldedPatch(own, along, UNTURNED)).toEqual({ ...own, x: 1012 });
+  });
+
+  it.each([
+    // What a place south east of the middle becomes.
+    [CLOCKWISE, -20, 70],
+    [ANTICLOCKWISE, 20, -70],
+    [WEST_TO_EAST, -70, 20],
+    [NORTH_TO_SOUTH, 70, -20],
+  ])("turns or mirrors a patch as it lies, with its copy: %j", (way, x, z) => {
+    const { doc, id } = at();
+    const next = turnPatch(doc, id, way, both);
+    const [own, copy] = next.patches ?? [];
+    const place = placed(own, 70, 20);
+    expect([place.x - own.x, place.z - own.z]).toEqual([
+      expect.closeTo(x, 6),
+      expect.closeTo(z, 6),
+    ]);
+    const other = placed(copy, 70, 20);
+    expect(other.x).toBeCloseTo(2048 - place.x, 6);
+    expect(other.z).toBeCloseTo(place.z, 6);
+    expect(ids(next)).toEqual(ids(doc));
+    // Alone, the copy stays.
+    const alone = turnPatch(doc, id, way, SQUARE);
+    expect(alone.patches?.[1]).toEqual(doc.patches?.[1]);
   });
 
   it("moves, turns and deletes the copy of a patch with it, from either side", () => {

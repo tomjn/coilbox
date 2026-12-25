@@ -390,7 +390,7 @@ const savedTiles = () => saved()?.tiles?.map(({ tile, x, z }) => [tile, x, z]);
 const pick = async (name: string) =>
   fireEvent.click(await panel().findByRole("button", { name: RegExp(name) }));
 /** Escape, with a tile in hand. */
-const putDown = () => gesture((editing) => editing.onClear());
+const putDown = () => gesture((editing) => void editing.onEscape());
 /** The tool's gestures, once the chosen tile has been loaded. */
 const gesture = (run: (editing: TileEditing) => void) =>
   act(async () => run(m.editing as TileEditing));

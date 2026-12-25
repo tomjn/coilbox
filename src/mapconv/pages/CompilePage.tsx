@@ -341,6 +341,7 @@ import {
   type TestPlayState,
 } from "./components/TestPlayButton";
 import { TileToolProvider } from "./components/tileToolContext";
+import { escapeCloses } from "./components/toolKeys";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useExtendPreview } from "./components/useExtendPreview";
 import { useFeatureToolState } from "./components/useFeatureToolState";
@@ -2532,6 +2533,10 @@ export default function CompilePage() {
       settings.openForTool();
       setAskedForAmount((n) => n + 1);
     },
+    onEscape: () => {
+      setSelectedSpot(null);
+      return selected !== null;
+    },
   });
   // The heightmap, or the one converted from it, which the view, the layers
   // and the checks read in its place.
@@ -3511,9 +3516,7 @@ export default function CompilePage() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       // In a drawer, a popover or a list it closes that alone.
-      const at = e.target;
-      if (at instanceof Element && at.closest("[role=dialog],[role=listbox]"))
-        return;
+      if (escapeCloses(e.target)) return;
       // A field saves when it is left, and hiding it or its tool is not leaving it.
       const field = document.activeElement;
       if (
@@ -3888,20 +3891,13 @@ export default function CompilePage() {
                       // Show in the problems list puts the focus here.
                       tabIndex={-1}
                       className={cn(
-                        "rounded-md border border-border bg-card p-4 outline-none",
+                        "rounded-md border border-border bg-card p-3 outline-none",
                         // The heading of the next section shows under it.
-                        tool.fills &&
-                          "flex min-h-[calc(100%-2.5rem)] flex-col p-3",
+                        tool.fills && "flex min-h-[calc(100%-2.5rem)] flex-col",
                       )}
                     >
-                      <h2
-                        className={cn(
-                          "mb-3 text-sm font-medium",
-                          tool.fills && "sr-only",
-                        )}
-                      >
-                        {tool.label}
-                      </h2>
+                      {/* The rail shows which tool is on. */}
+                      <h2 className="sr-only">{tool.label}</h2>
                       <BoxToolProvider value={boxTool}>
                         <FeatureToolProvider value={featureTool}>
                           <MeasureToolProvider value={measureTool}>

@@ -7,7 +7,7 @@
  * ground in 16 elmo steps. The new position goes to `onMove` once, when the
  * pointer is let go, so the history holds the drop and not every step on the
  * way. The arrow keys move the selected spot and Delete or Backspace removes it,
- * unless a field has focus.
+ * unless a field has focus. Escape stops a drag, then drops the selection.
  *
  * What a change does to the document is the caller's business. This only reads
  * the gestures. It stands down when something else took the press: a start
@@ -25,6 +25,7 @@ import type { MapPoint, MetalSpot } from "../../mapDoc";
 import { nudgeFor, snapToCell } from "../../metalEdits";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import type { MetalLayer } from "./metalLayer";
+import { keyTaken, onEscape } from "./toolKeys";
 
 export interface MetalSpotEditing {
   handle: MapScene3D | null;
@@ -44,15 +45,8 @@ export interface MetalSpotEditing {
   onDelete: (index: number) => void;
   /** A click on the ground with no amount to place. */
   onNeedAmount: () => void;
-}
-
-/** Whether a key press belongs to a field the author is typing in. */
-function typingIn(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
+  /** Drop the selection. Answers whether there was one. */
+  onEscape: () => boolean;
 }
 
 export function useMetalSpotEditing(opts: MetalSpotEditing): void {
@@ -68,6 +62,7 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
     const raycaster = new THREE.Raycaster();
     let press: { x: number; y: number } | null = null;
     let drag: {
+      pointer: number;
       index: number;
       disc: THREE.Object3D;
       from: MapPoint;
@@ -123,6 +118,7 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
       dom.setPointerCapture?.(event.pointerId);
       dom.style.cursor = "grabbing";
       drag = {
+        pointer: event.pointerId,
         index,
         disc: layer.discs()[index],
         from: { x: spot.x, z: spot.z },
@@ -195,19 +191,28 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
       latest.current.onPlace(snapToCell(at, w, h));
     };
 
-    const onCancel = () => {
+    const stop = () => {
       press = null;
       if (!drag) return;
-      const { index, from } = drag;
+      const { pointer, index, disc, from } = drag;
       drag = null;
+      const height = latest.current.groundAt?.(from) ?? 0;
+      disc.parent?.position.setY(height * handle.scale);
       handle.controls.enabled = true;
+      if (dom.hasPointerCapture?.(pointer)) dom.releasePointerCapture(pointer);
+      dom.style.cursor = "crosshair";
       putDisc(index, from);
     };
 
     const onKey = (event: KeyboardEvent) => {
+      onEscape(event, () => {
+        if (!drag) return latest.current.onEscape();
+        stop();
+        return true;
+      });
       const { selected, spots } = latest.current;
-      if (selected === null || !spots[selected]) return;
-      if (typingIn(event.target) || event.ctrlKey || event.metaKey) return;
+      if (drag || selected === null || !spots[selected]) return;
+      if (keyTaken(event.target) || event.ctrlKey || event.metaKey) return;
       if (event.key === "Delete" || event.key === "Backspace") {
         event.preventDefault();
         latest.current.onDelete(selected);
@@ -224,20 +229,21 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
     };
 
     dom.style.cursor = "crosshair";
-    // Capture, so a press on a spot is seen before the camera takes it.
+    // Capture, so a press on a spot is seen before the camera takes it, and Escape before
+    // the page does.
     dom.addEventListener("pointerdown", onDown, { capture: true });
     dom.addEventListener("pointerdown", onDownTaken);
     dom.addEventListener("pointermove", onMove);
     dom.addEventListener("pointerup", onUp);
-    dom.addEventListener("pointercancel", onCancel);
-    window.addEventListener("keydown", onKey);
+    dom.addEventListener("pointercancel", stop);
+    window.addEventListener("keydown", onKey, { capture: true });
     return () => {
       dom.removeEventListener("pointerdown", onDown, { capture: true });
       dom.removeEventListener("pointerdown", onDownTaken);
       dom.removeEventListener("pointermove", onMove);
       dom.removeEventListener("pointerup", onUp);
-      dom.removeEventListener("pointercancel", onCancel);
-      window.removeEventListener("keydown", onKey);
+      dom.removeEventListener("pointercancel", stop);
+      window.removeEventListener("keydown", onKey, { capture: true });
       dom.style.cursor = "";
       handle.controls.enabled = true;
     };

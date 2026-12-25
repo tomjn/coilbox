@@ -106,7 +106,7 @@ The tiles have no metal and no start positions, so the map needs both.
 1. Open Metal in the panel. Set Maximum metal to 1 and Extractor radius to 100. This map has those numbers, and your game may want others. If you lower only the radius, Compile refuses the spots.
 2. Select the Metal tool on the left. Click the ground to place three spots near the front left corner. Add one on the plateau, and one between the plateau and the coast. Each gets a copy.
 3. Select the Start boxes tool. Drag a box round the three spots in the corner.
-4. Select Add start point and click inside the box, between the spots.
+4. Select Add start point and click inside the box, between the spots. Press Escape once to stop adding.
 5. Select Use the start points as start positions. The markers 1 and 2 appear on the map.
 
 Steps 5 and 6 of [Make a map from start to finish](make-a-map.md) say more about both.

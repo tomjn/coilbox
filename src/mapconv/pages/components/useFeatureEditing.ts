@@ -11,6 +11,7 @@
  * holds the drop and not every step. A drag that starts on bare ground draws a
  * box and selects the features inside it. The arrow keys move the selection, `[`
  * and `]` turn it and Delete or Backspace removes it, unless a field has focus.
+ * Escape stops a drag, then puts down the chosen feature or drops the selection.
  *
  * In Scatter mode the pointer is the brush's (`useScatterBrush`) and only the
  * keys are heard.
@@ -37,6 +38,7 @@ import {
 } from "../../featureEdits";
 import type { MapFeature, MapPoint } from "../../mapDoc";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
+import { keyTaken, onEscape } from "./toolKeys";
 
 /** How near, in pixels, a press has to be to a feature to pick it. */
 const PICK_RADIUS_PX = 14;
@@ -65,17 +67,10 @@ export interface FeatureEditing {
   onDelete: () => void;
   /** Turn the selection, or the next feature placed, by this many degrees. */
   onTurn: (degrees: number) => void;
+  /** Put down the chosen feature, or drop the selection. Answers whether there was either. */
+  onEscape: () => boolean;
   /** Where a drag in progress would put the selection, or null once it is over. */
   onPreview?: (by: MapPoint | null) => void;
-}
-
-/** Whether a key press belongs to a field the author is typing in. */
-function typingIn(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
 }
 
 export function useFeatureEditing(opts: FeatureEditing): void {
@@ -89,7 +84,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
     if (!handle || !active) return;
     const dom = handle.renderer.domElement;
     const raycaster = new THREE.Raycaster();
-    let press: ScreenPoint | null = null;
+    let press: (ScreenPoint & { pointer: number }) | null = null;
     let drag: {
       /** The feature the press landed on. */
       index: number;
@@ -171,7 +166,8 @@ export function useFeatureEditing(opts: FeatureEditing): void {
     const onDown = (event: PointerEvent) => {
       if (latest.current.brushing) return;
       if (event.button !== 0 || event.defaultPrevented) return;
-      press = { x: event.clientX, y: event.clientY };
+      const { clientX: x, clientY: y, pointerId: pointer } = event;
+      press = { x, y, pointer };
       const index = featureAt(event);
       const grabbed = index !== null ? latest.current.features[index] : null;
       // The camera orbits on this button, so it stands down for the gesture.
@@ -237,10 +233,9 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       latest.current.onPreview?.(drag.by);
     };
 
-    const release = (event: PointerEvent) => {
+    const release = (pointer: number) => {
       handle.controls.enabled = true;
-      if (dom.hasPointerCapture?.(event.pointerId))
-        dom.releasePointerCapture(event.pointerId);
+      if (dom.hasPointerCapture?.(pointer)) dom.releasePointerCapture(pointer);
     };
 
     const onUp = (event: PointerEvent) => {
@@ -249,7 +244,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       if (drag) {
         const { index, indices, by, travelled } = drag;
         drag = null;
-        release(event);
+        release(event.pointerId);
         dom.style.cursor = "grab";
         latest.current.onPreview?.(null);
         if (travelled) {
@@ -264,7 +259,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
         const { travelled } = box;
         box = null;
         removeBox();
-        release(event);
+        release(event.pointerId);
         if (!begun || event.button !== 0) return;
         const here = { x: event.clientX, y: event.clientY };
         if (travelled) {
@@ -281,7 +276,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       }
     };
 
-    const onCancel = (event: PointerEvent) => {
+    const stop = (pointer: number) => {
       press = null;
       box = null;
       removeBox();
@@ -289,11 +284,19 @@ export function useFeatureEditing(opts: FeatureEditing): void {
         drag = null;
         latest.current.onPreview?.(null);
       }
-      release(event);
+      dom.style.cursor = "crosshair";
+      release(pointer);
     };
+    const onCancel = (event: PointerEvent) => stop(event.pointerId);
 
     const onKey = (event: KeyboardEvent) => {
-      if (typingIn(event.target) || event.ctrlKey || event.metaKey) return;
+      onEscape(event, () => {
+        if (!press) return latest.current.onEscape();
+        stop(press.pointer);
+        return true;
+      });
+      if (press || keyTaken(event.target)) return;
+      if (event.ctrlKey || event.metaKey) return;
       const { selected, features, placing } = latest.current;
       const any = selected.some((i) => features[i]);
       const turn = turnFor(event.key);
@@ -316,20 +319,21 @@ export function useFeatureEditing(opts: FeatureEditing): void {
     };
 
     dom.style.cursor = "crosshair";
-    // Capture, so a press on a feature is seen before the camera takes it.
+    // Capture, so a press on a feature is seen before the camera takes it, and Escape
+    // before the page does.
     dom.addEventListener("pointerdown", onDown, { capture: true });
     dom.addEventListener("pointerdown", onDownTaken);
     dom.addEventListener("pointermove", onMove);
     dom.addEventListener("pointerup", onUp);
     dom.addEventListener("pointercancel", onCancel);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, { capture: true });
     return () => {
       dom.removeEventListener("pointerdown", onDown, { capture: true });
       dom.removeEventListener("pointerdown", onDownTaken);
       dom.removeEventListener("pointermove", onMove);
       dom.removeEventListener("pointerup", onUp);
       dom.removeEventListener("pointercancel", onCancel);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, { capture: true });
       removeBox();
       dom.style.cursor = "";
       handle.controls.enabled = true;

@@ -6,8 +6,12 @@
 import { Trans } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import { type LucideIcon, Trash2, X } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { BarTip } from "./BarTip";
+
+/** The look of the chosen one in a list. The others have a border too, so that nothing
+ *  moves. */
+export const CHOSEN = "border-primary bg-accent text-foreground";
 
 /** For a button that can go when it is pressed. The panel of the tool gets the focus then,
  *  or a keyboard would start again from the top of the page. The ref is for what holds the
@@ -124,5 +128,35 @@ export function DeleteButton({
         <Trash2 /> <Trans>Delete</Trans>
       </Button>
     </span>
+  );
+}
+
+/** One row in the list of what a tool has placed. */
+export function ListRow({
+  on,
+  className,
+  onClick,
+  children,
+}: {
+  /** Whether it is the chosen one. */
+  on: boolean;
+  className?: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className={cn(
+        "h-7 w-full justify-start border px-2 text-xs font-normal",
+        on ? CHOSEN : "border-transparent",
+        className,
+      )}
+      aria-pressed={on}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
   );
 }

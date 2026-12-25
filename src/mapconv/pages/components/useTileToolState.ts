@@ -690,14 +690,16 @@ export function useTileToolState({
     sizeOf: library.sizeOf,
     selected: selectedIds,
     placing: chosen !== null && !whyNot && !locked,
-    marked: opening !== null,
     // A box round nothing leaves a tile in hand.
     onSelect: (ids) => {
       if (ids.length > 0 || !chosen) select(ids);
     },
     onHover: carry,
     onPlace: place,
-    onMark: markAt,
+    onMark: (at) => {
+      hold.current = { last: null, down: false };
+      markAt(at);
+    },
     onDrag: (by, ids) => {
       const to = by && held(by, ids);
       const lifted = to ? draggedTiles(doc, ids, to, world) : [];
@@ -713,7 +715,19 @@ export function useTileToolState({
       edit((doc, world) => moveTiles(doc, ids, held(by, ids), world)),
     onDelete: remove,
     onTurn: chosen ? turnChosen : turn,
-    onClear: () => (chosen ? choose(null) : setMark(null)),
+    onEscape: () => {
+      if (chosen) {
+        choose(null);
+        return true;
+      }
+      // What is selected or marked since a tile was put down took no press to get, so it
+      // takes none to leave.
+      if (hold.current.down || (selected.length === 0 && !opening))
+        return false;
+      select([]);
+      setMark(null);
+      return true;
+    },
   });
 
   // The height that makes the selected tile meet the one beside it.
@@ -757,7 +771,7 @@ export function useTileToolState({
       setOn: (on) => {
         // One press cannot both place a tile, or mark a square, and choose a piece.
         if (on) {
-          choose(null);
+          select([]);
           setMark(null);
         }
         cut.setOn(on);

@@ -91,12 +91,20 @@ The numbered markers are the start positions. With the Select tool, drag a marke
 The tool rail picks what a click or drag on the stage does. Each tool except Select opens its own panel at the top of the panel on the right.
 
 - Select turns the view, and lets you drag start positions.
+- Tiles builds the ground from ready made squares. See [Tiles](#tiles).
 - Patches puts your own pictures on parts of the ground. See [Patches](#patches).
 - Metal places, moves and deletes metal spots. See [Metal](#metal).
 - Features places, scatters and imports trees, rocks and other features. See [Features](#features).
 - Start boxes draws the areas each team starts in. See [Start boxes](#start-boxes).
 - Measure gives the distance, height difference and average slope between two points you click.
 - Sun sets the light direction. Drag left or right to turn the sun around the map, and up or down to raise or lower it. You can also type a Direction and Height in degrees.
+
+Tiles, Patches, Metal, Features and Start boxes work alike:
+
+- Press Escape once to put down what you are placing, or to drop what is selected. Press it again to leave the tool. If you put a tile or a feature down, the one you placed last is selected, and the next Escape still leaves the tool.
+- The arrow keys move what is selected. A press is 128 elmos for a tile, 16 for a metal spot or a start box, and 8 for a patch or a feature.
+- Delete on the keyboard, or the Delete button in the panel, removes what is selected.
+- The cross beside a name in the panel does what Escape does there.
 
 Undo and redo at the top of the rail take back what you did with the tools. Ctrl+Z and Ctrl+Shift+Z do the same. On a Mac, use Cmd. Min height, Max height and the Sea level slider are not part of undo.
 
@@ -105,8 +113,8 @@ Undo and redo at the top of the rail take back what you did with the tools. Ctrl
 A patch is a picture of your own on part of the ground, such as a road or a repainted crater. It works on any map project. On its own it changes only how the ground looks, and with a heightmap it changes the height of the ground too.
 
 1. Select the Patches tool and then Add picture. The picture can be a PNG, BMP, TGA, JPEG or TIFF. It goes where you are looking, at one pixel for each elmo, or smaller if it is larger than the map.
-2. Drag the patch to move it. Press [ to turn it clockwise and ] to turn it the other way. The arrow keys nudge it, and Delete removes it.
-3. For exact values, type X, Z, Width, Depth, Angle in degrees and Blend width in the panel. X and Z are the middle of the patch. A turn keeps the middle where it is. Any other change of place or size puts the patch on whole elmos again. Width and Depth can be up to twice the map's diagonal, which is enough to cover the map from any place and at any angle.
+2. Drag the patch to move it. Press [ to turn it 15 degrees clockwise and ] to turn it the other way. The four buttons beside Angle give it a quarter turn or mirror it.
+3. For exact values, type X, Z, Width, Depth, Blend width and Angle in the panel. X and Z are the middle of the patch. A turn keeps the middle where it is. Any other change of place or size puts the patch on whole elmos again. Width and Depth can be up to twice the map's diagonal, which is enough to cover the map from any place and at any angle.
 
 Where the picture is transparent, the ground under it shows. Blend width is how far in from its edges the patch fades into the ground. At 0 it has a hard edge.
 
@@ -124,9 +132,9 @@ Cut a tile takes the ground with its patches, as you see it.
 
 ### Metal
 
-The Metal tool places metal spots. Type an amount in Metal first, then click the ground to place a spot. Drag a spot to move it, and press Delete to remove the selected spot. The arrow keys nudge it.
+The Metal tool places metal spots. Type an amount in Metal first, then click the ground to place a spot. Drag a spot to move it, and press Delete to remove the selected spot.
 
-The panel lists every spot. Metal sets the amount of the selected spot, and of the next one you place. How large a spot is drawn on the stage depends on Maximum metal and Extractor radius in the Metal section. Even out sets every spot within a percentage of the middle amount to that amount, so spots that are meant to match do.
+The panel lists every spot. Metal sets the amount of the selected spot, and of the next one you place. With start positions on the map, the panel says how far the selected spot is from the nearest one. How large a spot is drawn on the stage depends on Maximum metal and Extractor radius in the Metal section. Even out sets every spot within a percentage of the middle amount to that amount, so spots that are meant to match do.
 
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
@@ -143,7 +151,7 @@ The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pic
 
 How to add features has three ways:
 
-- Place puts the chosen feature where you click. Drag a feature to move it, or drag on bare ground to select several. `[` and `]` turn the selection by 15 degrees, and Random angle gives each new feature its own angle.
+- Place puts the chosen feature where you click. It stays in hand, so the next click places another one, until you press Escape or select the cross beside its name. Angle sets how it faces, and Random angle gives each new feature its own angle. Click a feature to select it, drag one to move it, or drag on bare ground to select several. That puts down the one in hand. `[` and `]` turn the feature in hand, or the selected ones, by 15 degrees.
 - Scatter fills the ground under a brush as you drag. Choose the Types to scatter, the Brush radius and the Spacing. Max slope, Keep out of water, Keep off metal and Keep off starts keep features off ground where they would get in the way. Shift drag removes the chosen types.
 - From image scatters features over the whole map from a picture you painted. Red, green and blue each place a feature you choose, with a Chance for each. Low alpha marks vents places a geothermal vent at each see-through patch. Apply adds them.
 
@@ -163,7 +171,9 @@ Write the features decides how the features reach the game:
 
 The Start boxes tool draws the area each team may start in. Drag on the ground to draw a rectangle, or select Add box and click each corner for any other shape. Drag a corner to move it.
 
-Each box has a Long name and a Short name. Select Add start point, then click inside the box, to say where that team's commander starts. Use the start points as start positions copies them into the Start positions section.
+Click inside a box, or choose it in the list, to select all of it. The arrow keys then move it with its start points. With a corner or a start point selected, the arrow keys and Delete act on that alone, and the panel says which one it is.
+
+Each box has a Long name and a Short name. Select Add start point, then click inside the box, to say where that team's commander starts. Each click adds one, until you press Escape. Use the start points as start positions copies them into the Start positions section.
 
 - Write the Zero-K start box file writes `mapconfig/map_startboxes.lua`.
 - Copy as SPADS commands copies the boxes as `!addbox` commands to paste into a battle room. SPADS takes only rectangles, so any other shape is copied as the smallest rectangle around it.

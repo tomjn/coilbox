@@ -16,7 +16,7 @@ import { nudgeFor, type ScreenPoint, turnFor } from "../../featureEdits";
 import type { MapPatch, MapPoint } from "../../mapDoc";
 import { patchAt } from "../../patchEdits";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
-import { keyTaken } from "./useTileEditing";
+import { keyTaken, onEscape } from "./toolKeys";
 
 export interface PatchEditing {
   handle: MapScene3D | null;
@@ -35,6 +35,8 @@ export interface PatchEditing {
   /** Turn the selected patch by this many degrees clockwise. */
   onTurn: (by: number) => void;
   onDelete: () => void;
+  /** Drop the selection. Answers whether there was one. */
+  onEscape: () => boolean;
 }
 
 export function usePatchEditing(opts: PatchEditing): void {
@@ -146,16 +148,13 @@ export function usePatchEditing(opts: PatchEditing): void {
     };
 
     const onKey = (event: KeyboardEvent) => {
+      onEscape(event, () => {
+        if (!press?.on) return latest.current.onEscape();
+        stop();
+        return true;
+      });
       if (keyTaken(event.target) || event.ctrlKey || event.metaKey) return;
       const { selected, onDelete, onMove, onTurn } = latest.current;
-      if (event.key === "Escape") {
-        // The page puts the tool down on the next one.
-        if (!drag) return;
-        event.preventDefault();
-        event.stopPropagation();
-        stop();
-        return;
-      }
       if (selected === null || press) return;
       const turn = turnFor(event.key);
       const step = nudgeFor(event.key);

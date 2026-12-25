@@ -285,6 +285,15 @@ export const changePatch = (
 ): MapDoc =>
   editPatch(doc, id, map, (patch) => changedPatch(patch, change, map));
 
+/** The document with one of its patches turned or mirrored as it lies, about its middle. */
+export const turnPatch = (
+  doc: MapDoc,
+  id: string,
+  way: TileWay,
+  map: MapSides,
+): MapDoc =>
+  editPatch(doc, id, map, (patch) => foldedPatch(patch, (at) => at, way));
+
 /** What a new patch is of. */
 export interface PatchPicture {
   name: string;

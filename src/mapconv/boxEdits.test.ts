@@ -8,6 +8,7 @@ import {
   fromMapBoxes,
   heldSelection,
   insertCorner,
+  moveBox,
   moveCorner,
   moveStartPoint,
   rectangle,
@@ -240,6 +241,52 @@ describe("start points", () => {
         (b) => b.startPoints,
       ),
     ).toEqual([[], []]);
+  });
+});
+
+describe("moving a box", () => {
+  const drawn = addBox([], NW, rule("eastWest")).boxes;
+  const boxes =
+    addStartPoint(drawn, 0, p(100, 100), rule("eastWest"))?.boxes ?? [];
+  const west = (all: StartBox[]) =>
+    all.map((b) => [
+      Math.min(...b.boxes[0].map(({ x }) => x)),
+      b.startPoints[0].x,
+    ]);
+
+  it("takes its start points and its copy along", () => {
+    const edit = moveBox(boxes, 0, p(16, 32), rule("eastWest"));
+    expect(west(edit.boxes)).toEqual([
+      [80, 116],
+      [752, 908],
+    ]);
+    expect(edit.boxes[1].boxes[0][0]).toEqual(p(944, 96));
+    expect(edit.boxes[1].startPoints).toEqual([p(908, 132)]);
+    expect(edit.selected).toEqual({ kind: "box", box: 0 });
+    // The copy is as good a one to move.
+    expect(moveBox(edit.boxes, 1, p(16, -32), rule("eastWest")).boxes).toEqual(
+      boxes,
+    );
+  });
+
+  it("leaves the copy alone with the switch off", () => {
+    const edit = moveBox(boxes, 0, p(16, 0), rule("eastWest", false));
+    expect(edit.boxes[1]).toEqual(boxes[1]);
+  });
+
+  it("keeps its shape at the edge of the map", () => {
+    const edit = moveBox(boxes, 0, p(-500, 5000), rule("eastWest"));
+    expect(edit.boxes[0].boxes[0]).toEqual([
+      ...[p(0, 960), p(192, 960), p(192, 1024), p(0, 1024)],
+    ]);
+  });
+
+  it("moves two shapes that mirror each other the same way", () => {
+    const both = [
+      { ...drawn[0], boxes: [drawn[0].boxes[0], drawn[1].boxes[0]] },
+    ];
+    const edit = moveBox(both, 0, p(16, 0), rule("eastWest"));
+    expect(edit.boxes[0].boxes.map(([first]) => first.x)).toEqual([80, 976]);
   });
 });
 

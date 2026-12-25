@@ -15,7 +15,7 @@ import { type CutMap, cutArea } from "../../tileCut";
 import type { TileArea } from "../../tileGround";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import type { CutTool } from "./tileToolContext";
-import { keyTaken } from "./useTileEditing";
+import { onEscape } from "./toolKeys";
 import type { OutlinedTile } from "./useTileLayer";
 
 export function useTileCut({
@@ -132,14 +132,12 @@ export function useTileCut({
     const onLeave = () => {
       if (!press) show(null);
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || keyTaken(event.target)) return;
-      // The page puts the whole tool down on the next one.
-      event.preventDefault();
-      event.stopPropagation();
-      if (press) stop();
-      else setOn(false);
-    };
+    const onKey = (event: KeyboardEvent) =>
+      onEscape(event, () => {
+        if (press) stop();
+        else setOn(false);
+        return true;
+      });
 
     dom.style.cursor = "crosshair";
     dom.addEventListener("pointerdown", onDown, { capture: true });
