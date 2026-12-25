@@ -695,6 +695,9 @@ pub fn apply(
     // Smaller pictures of the author's ground would show it from far away in place of
     // the tiles. `mapcompile` makes its own.
     (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
+    // At its own threshold `mapcompile` draws one square of the ground in place of
+    // another that is close to it, which shows as blocks on dark tiles.
+    opts.th = opts.th.or(Some(0.0));
     Ok(opts)
 }
 
