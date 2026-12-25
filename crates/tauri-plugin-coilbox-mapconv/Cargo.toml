@@ -53,6 +53,4 @@ sha2 = { workspace = true }
 texpresso = "2"
 
 [dev-dependencies]
-# A mock app to call a command with. An empty feature list in tauri's manifest.
-tauri = { version = "2", features = ["test"] }
 tempfile = { workspace = true }
