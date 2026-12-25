@@ -21,6 +21,7 @@ import {
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type {
+  CutSeen,
   InstalledSet,
   MapAppearance,
   ProjectSet,
@@ -30,6 +31,7 @@ import { seaPaint } from "../engineSea";
 import type { MapDoc } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
+import type { CutPiece, CutTool } from "./components/tileToolContext";
 import type { TileEditing } from "./components/useTileEditing";
 import type { LooseTile } from "./components/useTileLayer";
 
@@ -60,6 +62,13 @@ const m = vi.hoisted(() => ({
   mapinfo: {} as object,
   viewFails: new Set<string>(),
   editing: null as null | TileEditing,
+  cut: vi.fn(),
+  saveCut: vi.fn(),
+  forget: vi.fn(async () => ({})),
+  exportSet: vi.fn(async () => ({})),
+  savePath: vi.fn(),
+  /** Ends a drag of Cut a tile over this area. */
+  choosePiece: null as null | ((area: CutPiece["area"]) => void),
   /** The tiles drawn over the ground, by their place and the width of their view. */
   loose: [] as LooseTile[],
   view: {} as {
@@ -98,6 +107,13 @@ vi.mock("../bindings", () => ({
   mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
   mcGroundWeights: async () => ({ dataUrl: null }),
   mcRemoveTileSet: m.remove,
+  mcReadVentMark: async () => {
+    throw new Error("no such picture");
+  },
+  mcCutTile: m.cut,
+  mcSaveCutTile: m.saveCut,
+  mcForgetCut: m.forget,
+  mcExportTileSet: m.exportSet,
   mcMirrorPreview: async () => ({
     picture: "mirror.png",
     width: 1,
@@ -111,6 +127,10 @@ vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
     onmessage = () => {};
   },
+}));
+vi.mock("@tauri-apps/plugin-dialog", () => ({
+  save: m.savePath,
+  open: vi.fn(),
 }));
 vi.mock("@/play/bindings", async (original) => ({
   ...(await original<object>()),
@@ -170,6 +190,7 @@ vi.mock("../sourceHeights", async (original) => {
 vi.mock("../tilePictures", async (original) => ({
   ...(await original<object>()),
   tilePicture: async () => "data:,",
+  cutPicture: async () => "data:,",
   tileView: async ({ tile }: { tile: TileInfo }) => {
     if (m.viewFails.has(tile.id)) throw new Error("the picture is cut short");
     const columns = tile.sizeX / 8 + 1;
@@ -193,6 +214,38 @@ vi.mock("./components/useTileEditing", () => ({
     m.editing = opts;
   },
 }));
+// The hook has a test of its own.
+vi.mock("./components/useTileCut", async () => {
+  const { useState } = await import("react");
+  const outline: never[] = [];
+  return {
+    useTileCut: ({
+      mapNow,
+      refresh,
+    }: {
+      mapNow: (() => CutPiece["map"]) | null;
+      refresh: () => Promise<void>;
+    }) => {
+      const [piece, setPiece] = useState<CutPiece | null>(null);
+      const [last, setLast] = useState<CutTool["last"]>(null);
+      m.choosePiece = mapNow && ((area) => setPiece({ area, map: mapNow() }));
+      const cut: CutTool = {
+        can: mapNow !== null,
+        on: false,
+        setOn: () => {},
+        piece,
+        close: () => setPiece(null),
+        saved: async (set) => {
+          await refresh();
+          setLast({ set });
+          setPiece(null);
+        },
+        last,
+      };
+      return { cut, outline };
+    },
+  };
+});
 vi.mock("./components/useTileLayer", () => ({
   useTileLayer: () => ({
     loose: (tiles: LooseTile[]) => {
@@ -342,6 +395,11 @@ afterEach(() => {
   m.copy.mockReset();
   m.make.mockReset();
   m.remove.mockReset();
+  m.cut.mockReset();
+  m.saveCut.mockReset();
+  m.forget.mockClear();
+  m.exportSet.mockClear();
+  m.savePath.mockReset();
   m.mirror.mockReset();
   m.compile.mockReset();
   m.write.mockReset();
@@ -459,6 +517,187 @@ describe("the tray", () => {
     m.installed = [{ id: "demo", error: "tileset.json is not valid." }];
     await setup();
     expect(await panel().findByText("tileset.json is not valid.")).toBeTruthy();
+  });
+});
+
+describe("cutting a tile", () => {
+  const AREA = { x: 128, z: 256, sizeX: 512, sizeZ: 256 };
+  const SEEN: CutSeen = {
+    picture: "a.png",
+    heights: "a.bin",
+    columns: 65,
+    rows: 33,
+    baseHeight: 12.3456,
+    lowest: -12.3456,
+    highest: 87.6544,
+    edges: 23.4,
+    sea: false,
+    tileSea: null,
+    world: null,
+    paintedLight: false,
+    holes: false,
+    features: 0,
+    leftOut: 0,
+  };
+  const type = (label: string, value: string) =>
+    fireEvent.change(screen.getByRole("textbox", { name: label }), {
+      target: { value },
+    });
+  const start = async (seen: Partial<CutSeen> = {}) => {
+    m.cut.mockResolvedValue({ ...SEEN, ...seen });
+    await setup();
+    await waitFor(() => expect(m.choosePiece).not.toBeNull());
+    act(() => m.choosePiece?.(AREA));
+    const drawer = within(await screen.findByRole("dialog"));
+    await drawer.findByText(/^Edges/);
+    await drawer.findByRole("img", { name: "The piece in 3D" });
+    return drawer;
+  };
+
+  it("makes a new set, shows it in the tray and changes nothing on the map", async () => {
+    m.mapinfo = { name: "Green Hills", author: "Ann" };
+    m.doc = {
+      version: 1,
+      features: [{ ...TREE, x: 200, z: 300 }],
+      groundMarks: [
+        { picture: "scar", x: 9, z: 8 },
+        { picture: "lost", x: 1, z: 1 },
+      ],
+      markPictures: { scar: ".marks/scar.png" },
+    };
+    const drawer = await start({ features: 1, leftOut: 12 });
+    expect(m.cut.mock.lastCall?.[0]).toMatchObject({
+      cut: {
+        folder: "/m",
+        outDir: "/m",
+        area: AREA,
+        opts: { maintexture: "/m/texture.png", minh: 0, maxh: 100 },
+        matched: false,
+        marks: [{ picture: ".marks/scar.png", x: 9, z: 8 }],
+        features: [{ name: "tree", x: 200, z: 300 }],
+      },
+      shape: { base: null, level: 0 },
+    });
+    expect(drawer.getByText("Edges differ by up to 23 elmos")).toBeTruthy();
+    expect(
+      drawer.getByText("12 features are only in this map, and are left out"),
+    ).toBeTruthy();
+    // There is no sea in it.
+    expect(drawer.queryByRole("combobox", { name: "Sea" })).toBeNull();
+    const save = button("Save tile");
+    expect(save.disabled).toBe(true);
+    type("Name", "Hill");
+    type("Name of the new set", "My tiles");
+    expect(save.disabled).toBe(true);
+    type("World", "Lush");
+    expect(save.disabled).toBe(false);
+
+    const made = info("hill", 512);
+    const mine = { id: "my-tiles", name: "My tiles", tiles: [made] };
+    m.saveCut.mockResolvedValue({ set: "my-tiles", tile: made });
+    m.installed = [DEMO, { id: "my-tiles", set: mine }];
+    fireEvent.click(save);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(m.saveCut.mock.lastCall?.[0].wanted).toEqual({
+      newSet: "My tiles",
+      name: "Hill",
+      world: "Lush",
+      paintedLight: false,
+      features: true,
+      source: "Cut from Green Hills by Ann",
+    });
+    const shown = panel().getByRole("combobox", { name: "Tile set" });
+    expect(shown.textContent).toBe("My tiles");
+    expect(panel().getByRole("button", { name: /hill-01/ })).toBeTruthy();
+    expect(m.saved).toEqual([]);
+    await waitFor(() => expect(m.forget).toHaveBeenCalledOnce());
+  });
+
+  it("has the sea and the light of the piece, for the author to change", async () => {
+    m.mapinfo = { waterDamage: "30" };
+    const drawer = await start({
+      sea: true,
+      paintedLight: true,
+      world: "Acid",
+    });
+    const sea = drawer.getByRole("combobox", { name: "Sea" });
+    expect(sea.textContent).toBe("Acid");
+    type("Name", "Pool");
+    type("Name of the new set", "Pools");
+    m.saveCut.mockRejectedValueOnce(new Error("The disk is full."));
+    fireEvent.click(button("Save tile"));
+    // What was typed is still there to try again with.
+    expect(await drawer.findByText("The disk is full.")).toBeTruthy();
+    expect(m.saveCut.mock.lastCall?.[0].wanted).toMatchObject({
+      sea: "acid",
+      world: "Acid",
+      paintedLight: true,
+      damage: 30,
+    });
+    const name = drawer.getByRole<HTMLInputElement>("textbox", {
+      name: "Name",
+    });
+    expect(name.value).toBe("Pool");
+    expect(button("Save tile").disabled).toBe(false);
+  });
+
+  it("cuts again for another base and for level edges", async () => {
+    const drawer = await start();
+    const base = drawer.getByRole<HTMLInputElement>("textbox", {
+      name: "Base height",
+    });
+    expect(base.value).toBe("12.35");
+    fireEvent.change(base, { target: { value: "20" } });
+    fireEvent.blur(base);
+    const shape = () => m.cut.mock.lastCall?.[0].shape;
+    await waitFor(() => expect(shape()).toEqual({ base: 20, level: 0 }));
+    m.cut.mockResolvedValue({ ...SEEN, edges: 0 });
+    fireEvent.click(drawer.getByRole("switch", { name: "Level the edges" }));
+    await waitFor(() => expect(shape()).toEqual({ base: 20, level: 32 }));
+    expect(await drawer.findByText("Edges level")).toBeTruthy();
+    const slider = drawer.getByRole("slider", { name: "Width to level" });
+    // Half of the shorter side.
+    expect(slider.getAttribute("aria-valuemax")).toBe("128");
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    await waitFor(() => expect(shape()).toEqual({ base: 20, level: 48 }));
+  });
+
+  it("says why a map cannot be cut, and saves nothing", async () => {
+    m.cut.mockRejectedValue(new Error("could not read /m/texture.png"));
+    await setup();
+    await waitFor(() => expect(m.choosePiece).not.toBeNull());
+    act(() => m.choosePiece?.(AREA));
+    const drawer = within(await screen.findByRole("dialog"));
+    expect(
+      await drawer.findByText("could not read /m/texture.png"),
+    ).toBeTruthy();
+    type("Name", "Hill");
+    type("World", "Lush");
+    type("Name of the new set", "Mine");
+    expect(button("Save tile").disabled).toBe(true);
+  });
+
+  it("saves the author's own set as a zip", async () => {
+    m.installed = [DEMO];
+    await setup();
+    m.savePath.mockResolvedValue("/out/demo.zip");
+    fireEvent.click(await panel().findByRole("button", { name: /options/ }));
+    fireEvent.click(button("Save set as a zip"));
+    await waitFor(() =>
+      expect(m.exportSet).toHaveBeenCalledWith({
+        id: "demo",
+        path: "/out/demo.zip",
+      }),
+    );
+  });
+
+  it("does not offer that for a set that the tile maker made", async () => {
+    const theirs = { id: "ta-lush", name: "Lush", tiles: [flat] };
+    m.installed = [{ id: "ta-lush", set: theirs }];
+    await setup();
+    fireEvent.click(await panel().findByRole("button", { name: /options/ }));
+    expect(button("Remove Lush")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /as a zip/ })).toBeNull();
   });
 });
 

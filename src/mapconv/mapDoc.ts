@@ -204,17 +204,25 @@ function allMarks(doc: MapDoc): Mark[] {
   ];
 }
 
+/** `marks` with the paths of their pictures inside the project's folder, without those
+ *  whose picture the document does not name. */
+const withPaths = (doc: MapDoc, marks: readonly Mark[]): Mark[] =>
+  marks.flatMap(({ picture: name, x, z }) => {
+    const picture = markPath(doc, name);
+    return picture === undefined ? [] : [{ picture, x, z }];
+  });
+
 /**
  * Every mark at its place on the map, with `picture` the path inside the
  * project's folder. A later one is drawn over an earlier one. A mark whose
  * picture the document does not name is left out.
  */
-export function placedMarks(doc: MapDoc): Mark[] {
-  return allMarks(doc).flatMap(({ picture: name, x, z }) => {
-    const picture = markPath(doc, name);
-    return picture === undefined ? [] : [{ picture, x, z }];
-  });
-}
+export const placedMarks = (doc: MapDoc): Mark[] =>
+  withPaths(doc, allMarks(doc));
+
+/** The same for the marks that belong to no spot and no vent. */
+export const groundMarks = (doc: MapDoc): Mark[] =>
+  withPaths(doc, doc.groundMarks ?? []);
 
 /** The marks of a spot or vent that shows the picture called `name` in its
  *  middle, or undefined for a name the document does not have. */

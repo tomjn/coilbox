@@ -3,5 +3,9 @@
   "identifier": "mapconv",
   "description": "Grants the mapconv plugin's default commands and native file pickers to the main window.",
   "windows": ["main"],
-  "permissions": ["coilbox-mapconv:default", "dialog:allow-open"]
+  "permissions": [
+    "coilbox-mapconv:default",
+    "dialog:allow-open",
+    "dialog:allow-save"
+  ]
 }

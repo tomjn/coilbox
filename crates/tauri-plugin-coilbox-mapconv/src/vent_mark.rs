@@ -10,7 +10,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Component, Path, PathBuf};
 
-use image::{imageops, DynamicImage, ImageBuffer, Pixel, RgbaImage};
+use image::{imageops, DynamicImage, ImageBuffer, Pixel, RgbImage, RgbaImage};
 use serde::{Deserialize, Serialize};
 
 use crate::archive::archive_root;
@@ -150,7 +150,7 @@ pub(crate) fn corner(size: (u32, u32), at: Vent) -> (i64, i64) {
 }
 
 /// The sea of a map whose sea floor is painted, for the marks in it.
-struct Sea {
+pub(crate) struct Sea {
     paint: Paint,
     /// As [`SeaMarks`] has it.
     of_sea: BTreeSet<String>,
@@ -161,7 +161,39 @@ struct Sea {
     texture: (u32, u32),
 }
 
+/// What an import wrote of the sea of the project in `folder`, or `None` for one with no
+/// such file.
+pub(crate) fn read_sea(folder: &Path) -> Result<Option<SeaMarks>, String> {
+    let path = format!("{}/{}", ta_marks::FOLDER, ta_marks::SEA_FILE);
+    if !folder.join(&path).is_file() {
+        return Ok(None);
+    }
+    let file = inside(folder, &path)?;
+    std::fs::read(&file)
+        .map_err(|e| e.to_string())
+        .and_then(|bytes| serde_json::from_slice(&bytes).map_err(|e| e.to_string()))
+        .map(Some)
+        .map_err(|e| format!("could not read {}: {e}", file.display()))
+}
+
 impl Sea {
+    /// The sea of a map with these `heights`, for a texture of `texture` pixels.
+    pub(crate) fn new(
+        paint: Paint,
+        of_sea: BTreeSet<String>,
+        heights: Words,
+        range: (f64, f64),
+        texture: (u32, u32),
+    ) -> Self {
+        Self {
+            paint,
+            of_sea,
+            heights,
+            range,
+            texture,
+        }
+    }
+
     /// The sea of the project in `folder`, for a texture of `texture` pixels. It is
     /// painted for `paint`, or without that for what an import wrote.
     /// `None` where it has none, or where its heights are not known. A heightmap
@@ -184,26 +216,15 @@ impl Sea {
         let Ok(heights) = heightmap::read(&out_dir.join(source), texture) else {
             return Ok(None);
         };
-        let (own, of_sea) = if imported {
-            let file = inside(folder, &path)?;
-            let marks: SeaMarks = std::fs::read(&file)
-                .map_err(|e| e.to_string())
-                .and_then(|bytes| serde_json::from_slice(&bytes).map_err(|e| e.to_string()))
-                .map_err(|e| format!("could not read {}: {e}", file.display()))?;
-            (Some(marks.paint), marks.of_sea)
-        } else {
-            (None, BTreeSet::new())
+        let (own, of_sea) = match read_sea(folder)? {
+            Some(marks) => (Some(marks.paint), marks.of_sea),
+            None => (None, BTreeSet::new()),
         };
         let Some(paint) = paint.cloned().or(own) else {
             return Ok(None);
         };
-        Ok(Some(Self {
-            paint,
-            of_sea,
-            heights,
-            range: (low, high),
-            texture,
-        }))
+        let range = (low, high);
+        Ok(Some(Self::new(paint, of_sea, heights, range, texture)))
     }
 
     /// How deep the ground is at a pixel of the texture, or `None` on land.
@@ -286,6 +307,52 @@ pub(crate) fn stamp<P: Pixel<Subpixel = u8>>(
         }
         under[..3].copy_from_slice(&mixed);
     }
+}
+
+/// Stamps `marks` on `piece`, a part of the ground of the project in `folder` whose first
+/// pixel is the map's at `origin`. A mark in the `sea` is painted for it where `painted`
+/// says that the ground is, by a pixel of the map.
+pub(crate) fn stamp_piece(
+    piece: &mut RgbImage,
+    origin: (u32, u32),
+    folder: &Path,
+    marks: &[Mark],
+    sea: Option<&Sea>,
+    painted: impl Fn(u32, u32) -> bool,
+) -> Result<(), String> {
+    if marks.is_empty() {
+        return Ok(());
+    }
+    let blend = read_blend(folder)?;
+    let depth = |x: u32, y: u32| {
+        let (x, y) = (x + origin.0, y + origin.1);
+        sea.filter(|_| painted(x, y))?.depth(x, y)
+    };
+    let mut pictures: HashMap<&str, RgbaImage> = HashMap::new();
+    for mark in marks {
+        if !pictures.contains_key(mark.picture.as_str()) {
+            let picture = read(&inside(folder, &mark.picture)?)?.into_rgba8();
+            pictures.insert(&mark.picture, picture);
+        }
+        let picture = &pictures[mark.picture.as_str()];
+        // The first pixel is worked out on the map, as Compile does. From the corner of the
+        // piece, a half could be rounded the other way.
+        let (left, top) = corner(picture.dimensions(), mark.at);
+        let middle = |first: i64, size: u32, origin: u32| {
+            (first - i64::from(origin)) as f64 + f64::from(size) / 2.0
+        };
+        let at = Vent {
+            x: middle(left, picture.width(), origin.0),
+            z: middle(top, picture.height(), origin.1),
+        };
+        let water = sea.map(|sea| Water {
+            paint: &sea.paint,
+            shows: sea.shows(&mark.picture),
+            depth: &depth,
+        });
+        stamp(piece, picture, at, blend.as_ref(), water.as_ref());
+    }
+    Ok(())
 }
 
 /// How the pictures an import put in the project mix with the ground, where any
@@ -391,7 +458,7 @@ pub fn apply(
 mod tests {
     use super::*;
     use crate::sidecar::build_compile_args;
-    use image::{Rgb, RgbImage, Rgba};
+    use image::{Rgb, Rgba};
 
     const GREEN: [u8; 3] = [0, 255, 0];
     const RED: [u8; 3] = [255, 0, 0];

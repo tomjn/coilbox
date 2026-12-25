@@ -186,7 +186,7 @@ impl Keep {
 }
 
 /// How much of the amount at a join is left at `distance` from it.
-fn fall(distance: f64, width: f64) -> f64 {
+pub fn fall(distance: f64, width: f64) -> f64 {
     let t = (distance / width).min(1.0);
     1.0 - t * t * (3.0 - 2.0 * t)
 }

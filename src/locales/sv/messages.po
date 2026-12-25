@@ -762,6 +762,11 @@ msgstr "{0, plural, one {# order i fabrikskön har ingen position och ritas inte
 msgid "{0, plural, one {# feature at the map's edges is left out.} other {# features at the map's edges are left out.}}"
 msgstr ""
 
+#. placeholder {0}: seen.leftOut
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "{0, plural, one {# feature is only in this map, and is left out} other {# features are only in this map, and are left out}}"
+msgstr ""
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
@@ -3809,6 +3814,10 @@ msgstr "{headingUser} på {headingServer}"
 #, fuzzy
 msgid "{height} elmos tall"
 msgstr "{height} elmo hög"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "{held} elmos"
+msgstr ""
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -11311,6 +11320,7 @@ msgid "Achievements"
 msgstr "Prestationer"
 
 #: src/conquest/planets.ts
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Acid"
 msgstr "Syra"
@@ -14548,6 +14558,7 @@ msgid "Base colour"
 msgstr ""
 
 #: src/lego/buildingPlans.ts
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Base height"
 msgstr "Basens höjd"
@@ -18049,6 +18060,7 @@ msgstr ""
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -18156,6 +18168,10 @@ msgstr ""
 #, fuzzy
 msgid "Closeness targeting weight"
 msgstr "Målvikt för närhet"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Cloud"
+msgstr ""
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Cloud colour"
@@ -21326,6 +21342,19 @@ msgstr ""
 msgid "Custom parameters"
 msgstr "Egna parametrar"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Cut a tile"
+msgstr ""
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Cut from {mapName}"
+msgstr ""
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Cut from {mapName} by {author}"
+msgstr ""
+
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Cut off from the largest area"
 msgstr ""
@@ -21342,6 +21371,10 @@ msgstr "mellansekvens"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 msgid "Cutscene script"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Cutting a tile needs a ground picture, a heightmap and its height range."
 msgstr ""
 
 #: src/i18n/frameStrings.ts
@@ -23243,6 +23276,10 @@ msgstr "Dra en ruta runt saker för att markera alla, Shift-klicka för att läg
 msgid "Drag a handle in the view or set a number."
 msgstr "Dra i ett handtag i vyn eller ange ett tal."
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Drag a square on the map to make a tile of it. Press Escape to stop."
+msgstr ""
+
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Drag anywhere to draw a zone, inside another one if you like, or click once for one at the default size. Click a zone to select it, then drag its orange middle handle to move it. Middle-drag pans while this mode is on."
@@ -23815,6 +23852,14 @@ msgstr "Kant"
 
 #: src/content/engineSettingText.ts
 msgid "Edge scroll width"
+msgstr ""
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Edges differ by up to {apart} elmos"
+msgstr ""
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Edges level"
 msgstr ""
 
 #: src/campaign/index.ts
@@ -30108,6 +30153,10 @@ msgstr "Färger i spelet"
 msgid "In-game time"
 msgstr "Speltid"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Include features"
+msgstr ""
+
 #: src/challenge/ChallengeShare.tsx
 #, fuzzy
 msgid "Include my best result as text"
@@ -31911,6 +31960,10 @@ msgstr "Avfyras längs en fast riktning"
 msgid "Launching…"
 msgstr "Startar…"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Lava"
+msgstr ""
+
 #: src/content/pages/components/MapExportButtons.tsx
 #, fuzzy
 msgid "Layer exported."
@@ -32316,6 +32369,10 @@ msgstr "Nivå {n}"
 msgid "Level area"
 msgstr "Plana ut område"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Level the edges"
+msgstr ""
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Level wall"
@@ -32468,6 +32525,10 @@ msgstr "Ljust"
 #, fuzzy
 msgid "Light hit up to"
 msgstr "Lätt träff upp till"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Light painted into the picture"
+msgstr ""
 
 #: src/lego/variant.ts
 #, fuzzy
@@ -35551,6 +35612,7 @@ msgstr ""
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -35641,6 +35703,10 @@ msgstr "Namn på {poseName}"
 #, fuzzy
 msgid "Name of a model to use for the projectile. Without one, the weapon falls back to 2D sprites."
 msgstr "Namnet på en modell som ska användas för projektilen. Utan en faller vapnet tillbaka på 2D-sprites."
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Name of the new set"
+msgstr ""
 
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 #, fuzzy
@@ -36294,6 +36360,7 @@ msgid "New server"
 msgstr "Ny server"
 
 #: src/content/pages/components/ReplaySetsManager.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "New set"
 msgstr "Ny uppsättning"
@@ -44665,6 +44732,10 @@ msgstr ""
 msgid "Reading the image"
 msgstr ""
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Reading the map"
+msgstr ""
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
 msgid "Reading the map."
@@ -47586,6 +47657,10 @@ msgstr "Spara trupp"
 msgid "Save search"
 msgstr "Spara sökning"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Save set as a zip"
+msgstr ""
+
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
 msgid "Save table"
@@ -47640,6 +47715,10 @@ msgstr "Spara de här områdena för {mapName}"
 #, fuzzy
 msgid "Save this battle"
 msgstr "Spara den här striden"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Save tile"
+msgstr ""
 
 #: src/lego/pages/components/SaveModelPopover.tsx
 #, fuzzy
@@ -48272,6 +48351,10 @@ msgstr "Bläddra i åtgärden"
 #, fuzzy
 msgid "Scrub the script preview"
 msgstr "Bläddra i skriptförhandsvisningen"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Sea"
+msgstr ""
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
@@ -56451,6 +56534,10 @@ msgstr ""
 msgid "The picture under unitpics/. With none, the engine looks for one named after the unit."
 msgstr "Bilden under unitpics/. Utan någon letar motorn efter en med samma namn som enheten."
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "The piece in 3D"
+msgstr ""
+
 #: src/lego/balance.ts
 #, fuzzy
 msgid "The pieces have no volume to weigh."
@@ -59029,6 +59116,10 @@ msgstr "Den här delen"
 msgid "This piece does not say which game it is from."
 msgstr "Den här delen säger inte vilket spel den kommer från."
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "This piece has holes in its ground. The tile will be solid there."
+msgstr ""
+
 #: src/lego/unitGame.ts
 #, fuzzy
 msgid "This piece is from {pieceGame}. This unit is for {unitGameName}."
@@ -59957,6 +60048,7 @@ msgstr "Nivåer"
 msgid "tile match tolerance; default {threshold}"
 msgstr "tolerans för plattmatchning, standard {threshold}"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"
 msgstr ""
@@ -63254,6 +63346,7 @@ msgstr "Tittar…"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Water"
@@ -64347,6 +64440,10 @@ msgstr "Bredd för hitscan-avskärare. Är tänkt att vara en kollisionsradie f�
 msgid "Width must be above 0."
 msgstr "Bredden måste vara över 0."
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Width to level"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Will not chase"
@@ -64719,6 +64816,7 @@ msgstr "verkstad"
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "World"
 msgstr "Värld"

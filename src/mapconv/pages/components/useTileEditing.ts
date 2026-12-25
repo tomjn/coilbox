@@ -78,7 +78,7 @@ const KEY_USERS = ["dialog", "listbox", "menu", "slider", "radiogroup"]
   .join(", ");
 
 /** Whether a key press belongs to something other than the map. */
-function keyTaken(target: EventTarget | null): boolean {
+export function keyTaken(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return (
     target.isContentEditable ||
