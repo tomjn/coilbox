@@ -130,6 +130,7 @@ const imported = vi.fn(async (_args: unknown) => ({
   painted: {},
   moved: [],
   unreadModels: [] as string[],
+  noFlames: false,
   gravity: null as number | null,
   tidalStrength: null,
   minWind: null,
@@ -716,6 +717,7 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     painted: {},
     moved: [],
     unreadModels: [],
+    noFlames: false,
     gravity: 112,
     tidalStrength: null,
     minWind: null,
@@ -964,6 +966,13 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     await make();
     expect(names()).toEqual(["ta_armrl_dead"]);
     expect(notified.mock.calls[0][0].title).toMatch(/^1 of Total/);
+  });
+
+  it("says that trees will burn without flames", async () => {
+    ruins();
+    imported.mockResolvedValueOnce({ ...places, dropped: 0, noFlames: true });
+    await make();
+    expect(notified.mock.calls[0][0].title).toMatch(/burn without flames/);
   });
 
   it("keeps TA's own models with no game installed", async () => {

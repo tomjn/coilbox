@@ -844,6 +844,8 @@ export interface TaImported {
   moved: { x: number; z: number; by: number }[];
   /** The `models` asked for that could not be made. */
   unreadModels: string[];
+  /** Trees burn without flames, because the pictures of those were too large. */
+  noFlames: boolean;
   /** Null where the map's `.ota` does not say. */
   gravity: number | null;
   tidalStrength: number | null;

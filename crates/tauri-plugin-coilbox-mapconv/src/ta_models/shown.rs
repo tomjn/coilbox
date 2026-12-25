@@ -303,7 +303,9 @@ fn made(
         let owns = super::names(&map, defs);
         let wanted: Vec<String> = names.iter().map(|name| owns[name].clone()).collect();
         let none = BTreeMap::new();
-        let unread = write(&project, files, &map, world, defs, &wanted, &none).unwrap();
+        let unread = write(&project, files, &map, world, defs, &wanted, &none)
+            .unwrap()
+            .models;
         assert_eq!(unread, Vec::<String>::new());
         let (features, errors) = crate::custom_features::definitions(&project);
         assert_eq!(errors, Vec::<String>::new());
@@ -550,7 +552,9 @@ fn every_map_of_a_real_install_fits_its_sheets() {
         let wanted: Vec<String> = super::names(&map, &defs).into_values().collect();
         let project = folder.join(path.replace(['/', ' '], "_"));
         let started = std::time::Instant::now();
-        let unread = write(&project, &files, &map, "", &defs, &wanted, &BTreeMap::new()).unwrap();
+        let unread = write(&project, &files, &map, "", &defs, &wanted, &BTreeMap::new())
+            .unwrap()
+            .models;
         let took = started.elapsed();
         for entry in std::fs::read_dir(project.join("unittextures")).unwrap() {
             let entry = entry.unwrap();

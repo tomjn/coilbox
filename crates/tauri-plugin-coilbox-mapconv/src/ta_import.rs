@@ -150,6 +150,8 @@ pub struct Imported {
     /// The features asked for whose TA model could not be made, which the project
     /// does not have.
     pub unread_models: Vec<String>,
+    /// Whether trees burn without flames, as the pictures of those are too large.
+    pub no_flames: bool,
     #[serde(flatten)]
     pub weather: Weather,
     /// The metal map of ground that has metal all over, or of a map with no spots.
@@ -609,7 +611,7 @@ pub fn import<'a>(
 
     let mut space = false;
     let mut moved = Vec::new();
-    let (texture, heightmap, metalmap, typemap, mark_pictures, painted, unread_models, folder) =
+    let (texture, heightmap, metalmap, typemap, mark_pictures, painted, missing, folder) =
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
             space = survey(&mut ground, &mut sea, sea_level)?;
@@ -687,7 +689,7 @@ pub fn import<'a>(
                 let paint = paint.clone();
                 ta_marks::write_sea(folder, &SeaMarks { paint, of_sea })?;
             }
-            let unread_models =
+            let missing =
                 ta_models::write(folder, &files, &read_map, &world, &defs, models, &painted)?;
             at(Stage::Ground, 1.0);
             let folder = folder.to_path_buf();
@@ -698,7 +700,7 @@ pub fn import<'a>(
                 typemap,
                 mark_pictures,
                 painted,
-                unread_models,
+                missing,
                 folder,
             ))
         })?;
@@ -725,7 +727,8 @@ pub fn import<'a>(
         unread_marks: arts.unread,
         painted,
         moved,
-        unread_models,
+        unread_models: missing.models,
+        no_flames: missing.flames,
         weather: places.weather,
         metalmap,
         typemap,

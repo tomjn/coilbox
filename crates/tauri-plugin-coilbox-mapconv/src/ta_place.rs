@@ -86,6 +86,10 @@ pub struct FeatureDef {
     pub burnt: String,
     pub reclaimed: String,
     pub flammable: bool,
+    /// The most seconds it burns before it lights what is near, once.
+    pub spark: u32,
+    /// How many in 100 catch fire when something near lights them.
+    pub catches: u32,
     /// The sequence that plays while it burns. May be empty.
     pub burning: String,
     /// The `.3do` in `objects3d` that it is drawn as, without the ending, or
@@ -356,6 +360,8 @@ pub(crate) fn define(found: &mut HashMap<String, FeatureDef>, path: &str, bytes:
             burnt: words("featureburnt"),
             reclaimed: words("featurereclamate"),
             flammable: value("flamable") != 0,
+            spark: value("sparktime"),
+            catches: value("spreadchance"),
             burning: words("seqnameburn"),
             object: words("object"),
             stone: value("isstone") != 0,
