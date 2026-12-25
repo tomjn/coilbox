@@ -42,7 +42,7 @@ impl Way {
 
     /// The sides of a tile as it lies from those of the stored one, or the other way round.
     pub fn sides<T>(self, (across, down): (T, T)) -> (T, T) {
-        if self.turn % 2 == 0 {
+        if self.turn.is_multiple_of(2) {
             (across, down)
         } else {
             (down, across)

@@ -82,7 +82,7 @@ describe("parseMapDoc", () => {
   it("reads terrain tiles in order and names a bad one", () => {
     const tile = { id: "t1", set: "demo", tile: "hill", x: -128, z: 256 };
     const tiles = [
-      { ...tile, height: 2.5, turn: 90 },
+      { ...tile, height: 2.5, later: 90 },
       { ...tile, id: "t2", height: -4 },
     ];
     const parsed = parseMapDoc(JSON.stringify({ ...FULL, tiles }));
