@@ -85,7 +85,8 @@ fi
 # does not pick up a stale binary left in ./target.
 TARGET_DIR="${CARGO_TARGET_DIR:-target}"
 
-cargo build "${CARGO_ARGS[@]}" "${CARGO_PROFILE_ARGS[@]}" "${TIMING_ARGS[@]}"
+# Either of the last two can be empty, which the Bash 3.2 on macOS calls unbound.
+cargo build "${CARGO_ARGS[@]}" ${CARGO_PROFILE_ARGS[@]+"${CARGO_PROFILE_ARGS[@]}"} ${TIMING_ARGS[@]+"${TIMING_ARGS[@]}"}
 mkdir -p src-tauri/binaries
 for CRATE in "$@"; do
   BUILT="${TARGET_DIR}/${TARGET_SUBDIR}/${CRATE}${EXE}"

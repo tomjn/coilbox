@@ -1,15 +1,14 @@
 name: release cache
 
-# Prime the release-profile Rust dependency cache that release.yml restores on
-# Windows.
+# Prime the release-profile Rust dependency caches that release.yml restores.
 #
 # A run can only restore a cache saved on its own ref or on the default branch.
 # A release dispatched from a tag, or triggered by pushing one, therefore cannot
 # read a cache saved by the release before it, so the only ref a release build
 # can rely on is main and the cache has to be saved from here.
 #
-# Windows only, matching release.yml's restore step. The reasoning for that,
-# and for the key, is written out there.
+# One job for each platform release.yml builds on, and they must name the same
+# runners. The reasoning for the key is written out in release.yml.
 #
 # This job compiles dependencies and nothing else of value. It does not bundle,
 # sign, or publish, and its own artefacts are thrown away with the runner.
@@ -43,7 +42,11 @@ concurrency:
 
 jobs:
   prime:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos-15, ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.platform }}
     # The whole point of this job is to pay a cold release build, and the one
     # measured on Windows was 3m42s of sidecars plus 16m40s of app compile
     # (#2802). This is generous room over that rather than an expected time.
@@ -51,6 +54,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdevil-dev
       # Must stay identical to release.yml's restore step. A difference in
       # either input gives the two jobs different keys, and the failure is
       # silent: the release simply restores nothing and compiles from cold.
