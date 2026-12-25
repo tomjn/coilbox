@@ -518,6 +518,68 @@ fn a_vent_brings_the_picture_of_its_mark() {
 }
 
 #[test]
+fn a_mark_that_cannot_be_read_leaves_the_set_as_it_was() {
+    let sets = temp_dir("tile-cut-sets");
+    let first = cut(&project(), [0, 0, 128, 128], json!({}));
+    let saved = save(&first, &Shape::default(), wanted(json!({})), &sets).unwrap();
+    let file = sets.join(&saved.set).join(tile_set::SET_FILE);
+    let before = fs::read(&file).unwrap();
+
+    let vent = json!([{ "name": "GeoVent", "x": 600, "z": 300, "rot": 0, "marks": [
+        { "picture": "vent", "x": 1, "z": 2 },
+    ] }]);
+    let more = json!({ "features": vent, "markPictures": { "vent": ".marks/gone.png" } });
+    let sea = cut_with(&imported(false), [512, 256, 256, 256], (-50.0, 50.0), more);
+    let choice = json!({ "set": saved.set, "sea": "water" });
+    let refused = save(&sea, &Shape::default(), wanted(choice.clone()), &sets).unwrap_err();
+    assert!(refused.contains("gone.png"), "{refused}");
+    assert_eq!(fs::read(&file).unwrap(), before);
+
+    // Without the features there is nothing to read, and the set would get settings.
+    let mut choice = wanted(choice);
+    choice.features = false;
+    save(&sea, &Shape::default(), choice, &sets).unwrap();
+    let set = tile_set::read(&sets.join(&saved.set)).unwrap();
+    assert_eq!(set.tiles.len(), 2);
+    assert!(set.rest.contains_key(SETTINGS));
+}
+
+#[test]
+fn a_piece_has_the_licences_of_the_tiles_that_show_in_it() {
+    let folder = project();
+    let tiles = [
+        ("long", "CC BY 4.0"),
+        ("field", "CC0"),
+        ("rest", " CC0 "),
+        ("bare", ""),
+    ];
+    for (id, _) in tiles {
+        add(&folder, id, (128, 128), (0.0, 10.0), wet);
+    }
+    let file = folder.join(tile_set::PROJECT_FOLDER).join("demo");
+    let mut set = tile_set::read(&file).unwrap();
+    for (id, licence) in tiles {
+        let mut all = set.tiles.iter_mut();
+        all.find(|tile| tile.id == id).unwrap().licence = licence.to_string();
+    }
+    tile_set::write(&file, &set).unwrap();
+    let placed: Vec<Value> = tiles
+        .iter()
+        .enumerate()
+        .map(|(at, (id, _))| json!({ "id": id, "set": "demo", "tile": id, "x": at * 128, "z": 0, "height": 0 }))
+        .collect();
+    let sets = temp_dir("tile-cut-sets");
+    let licence = |x: u32, wide: u32| {
+        let piece = cut(&folder, [x, 0, wide, 128], json!({ "tiles": placed }));
+        let saved = save(&piece, &Shape::default(), wanted(json!({})), &sets).unwrap();
+        saved.tile.licence
+    };
+    assert_eq!(licence(0, 512), "CC BY 4.0; CC0");
+    assert_eq!(licence(128, 256), "CC0");
+    assert_eq!(licence(384, 128), "");
+}
+
+#[test]
 fn ids_are_free_and_no_set_is_one_that_coilbox_replaces() {
     let folder = project();
     let piece = cut(&folder, [0, 0, 128, 128], json!({}));

@@ -135,6 +135,9 @@ struct Piece {
     left_out: usize,
 }
 
+/// Features, and the bytes of the pictures of their marks by name.
+type Marked = (Vec<Feature>, Vec<(String, Vec<u8>)>);
+
 /// The last piece, with what it was cut from. Reading a large picture takes seconds, and the
 /// author tries several widths on one piece.
 static LAST: Mutex<Option<(String, Arc<Piece>)>> = Mutex::new(None);
@@ -385,15 +388,23 @@ impl Piece {
         wanted: &Wanted,
     ) -> Result<Saved, String> {
         let sea = wanted.sea.clone().filter(|_| self.ground.sea);
+        // Read before anything is written, so that a picture that is not there leaves the
+        // set as it was.
+        let (mut features, marks) = if wanted.features {
+            self.marked(cut)?
+        } else {
+            Default::default()
+        };
         if let Some(settings) = self.settings(&set, sea.as_deref(), wanted) {
             set.rest.insert(SETTINGS.to_string(), settings);
             tile_set::write(folder, &set)?;
         }
-        let features = if wanted.features {
-            self.with_marks(&mut set, folder, cut)?
-        } else {
-            Vec::new()
-        };
+        let used: Vec<String> = marks.iter().map(|(name, _)| name.clone()).collect();
+        let names = tile_set::add_marks(folder, &mut set, marks)?;
+        let names: BTreeMap<String, String> = used.into_iter().zip(names).collect();
+        for mark in features.iter_mut().flat_map(|feature| &mut feature.marks) {
+            mark.picture.clone_from(&names[&mark.picture]);
+        }
         let size = self.ground.picture.dimensions();
         let tile = Tile {
             id: free_id(&set, &ta_tiles::id_for(name, "tile")),
@@ -410,7 +421,7 @@ impl Piece {
             painted_light: wanted.painted_light,
             features,
             source: wanted.source.trim().to_string(),
-            licence: String::new(),
+            licence: self.licences(),
             rest: serde_json::Map::new(),
         };
         let pixels = self.ground.picture.as_raw();
@@ -422,14 +433,21 @@ impl Piece {
         Ok(Saved { set: set.id, tile })
     }
 
-    /// The features, with the pictures of their marks put in `set`. A mark whose picture the
-    /// map does not name is left out, as Compile does.
-    fn with_marks(
-        &self,
-        set: &mut TileSet,
-        folder: &Path,
-        cut: &Cut,
-    ) -> Result<Vec<Feature>, String> {
+    /// The licences of the tiles that show in the piece, each once.
+    fn licences(&self) -> String {
+        let mut own: Vec<&str> = Vec::new();
+        for tile in &self.ground.tiles {
+            let licence = tile.licence.trim();
+            if !licence.is_empty() && !own.contains(&licence) {
+                own.push(licence);
+            }
+        }
+        own.join("; ")
+    }
+
+    /// The features, and the pictures of their marks by the map's names for them. A mark
+    /// whose picture the map does not name is left out, as Compile does.
+    fn marked(&self, cut: &Cut) -> Result<Marked, String> {
         let mut features = self.features.clone();
         for feature in &mut features {
             feature
@@ -447,12 +465,7 @@ impl Piece {
             Ok::<_, String>((name.clone(), bytes))
         };
         let pictures = used.iter().map(read).collect::<Result<Vec<_>, _>>()?;
-        let names = tile_set::add_marks(folder, set, pictures)?;
-        let names: BTreeMap<String, String> = used.into_iter().zip(names).collect();
-        for mark in features.iter_mut().flat_map(|feature| &mut feature.marks) {
-            mark.picture.clone_from(&names[&mark.picture]);
-        }
-        Ok(features)
+        Ok((features, pictures))
     }
 
     /// The settings that `set` is to have, if it is to have others. Without them nothing
