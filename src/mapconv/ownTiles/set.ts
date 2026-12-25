@@ -11,6 +11,8 @@ import type { Piece } from "./pieces";
 import { BED, LOW, type Shape, shapeOf } from "./shape";
 
 export const SET_ID = "coilbox-temperate";
+/** What the tray shows as the licence. The owner of coilbox has not chosen one. */
+export const LICENCE = "Not chosen yet";
 /** What the noise of every piece starts from. Another word gives another set. */
 const SEED = "coilbox-temperate";
 
@@ -144,22 +146,20 @@ export function tileSet(pieces: readonly Piece[]) {
         lowest: FLOOR - base,
         highest: CEILING - base,
         source: "Made by coilbox",
-        licence: "CC0 1.0",
+        licence: LICENCE,
       };
     }),
   };
 }
 
-/** The zip of the set, which is the same bytes each time. `pictures` has the files of every
- *  piece and `licence` is the text of `LICENCE.txt`. */
+/** The zip of the set, which is the same bytes each time. `pictures` has the files of
+ *  every piece. */
 export function zipSet(
   pieces: readonly Piece[],
   pictures: Record<string, Uint8Array>,
-  licence: string,
 ): Uint8Array {
   const files: Record<string, Uint8Array> = {
     "tileset.json": strToU8(`${JSON.stringify(tileSet(pieces), null, 2)}\n`),
-    "LICENCE.txt": strToU8(licence),
   };
   for (const name of Object.keys(pictures).sort()) files[name] = pictures[name];
   // A zip holds the local time with no zone, so this is the same everywhere.

@@ -44,6 +44,5 @@ lua/compat/** text eol=lf
 crates/tauri-plugin-coilbox-compat/tests/fixtures/** -text
 
 # Hashed by a test, and packed into a zip that has to be the same bytes everywhere.
-src/mapconv/ownTiles/LICENCE.txt text eol=lf
 src/mapconv/ownTiles/fixtures/** text eol=lf
 crates/tauri-plugin-coilbox-mapconv/fixtures/coilbox-temperate/tileset.json text eol=lf

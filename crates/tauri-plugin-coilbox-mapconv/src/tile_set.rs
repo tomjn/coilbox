@@ -2015,7 +2015,7 @@ mod tests {
         for tile in &set.tiles {
             assert_eq!((tile.size_x, tile.samples()), (256, (33, 33)));
             assert!(!tile.painted_light && tile.sea.is_none());
-            assert_eq!(tile.licence, "CC0 1.0");
+            assert_eq!(tile.licence, "Not chosen yet");
             assert_eq!(tile.base_height + tile.lowest, -64.0);
         }
     }

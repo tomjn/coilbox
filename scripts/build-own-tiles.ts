@@ -37,10 +37,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const update = process.argv.includes("--update");
 const [to] = process.argv.slice(2).filter((arg) => arg !== "--update");
 const OUT = resolve(to ?? join(ROOT, "dist/own-tiles"));
-const licence = readFileSync(
-  join(ROOT, "src/mapconv/ownTiles/LICENCE.txt"),
-  "utf8",
-);
 
 /** Every piece at half size, eight across, in the order of the list. */
 function sheet(all: readonly MadePiece[]): Uint8Array {
@@ -75,7 +71,7 @@ for (const piece of PIECES) {
   Object.assign(pictures, pieceFiles(one));
   process.stdout.write(`${piece.name}\n`);
 }
-const zip = zipSet(PIECES, pictures, licence);
+const zip = zipSet(PIECES, pictures);
 
 const folder = join(OUT, SET_ID);
 rmSync(folder, { recursive: true, force: true });

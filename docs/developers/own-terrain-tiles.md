@@ -2,7 +2,7 @@
 
 Coilbox has a set of temperate terrain tiles of its own, for people who do not own Total Annihilation. A script draws every tile from numbers, so no picture is painted by hand. This page is for changing a tile or adding one. The files of a set are described in [Terrain tile format](../reference/terrain-tiles.md).
 
-The set is under CC0 1.0, so any map can use it.
+The set has no licence yet. Until it has one, do not share the set or a map made of it.
 
 ## Make the set
 

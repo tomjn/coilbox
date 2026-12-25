@@ -50,7 +50,7 @@ describe("coilbox's own tiles, painted", () => {
   });
 
   it("packs the same files into the same zip", () => {
-    const zip = () => hash(zipSet(pieces, files, "CC0"));
+    const zip = () => hash(zipSet(pieces, files));
     expect(zip()).toBe(zip());
   });
 });

@@ -9,7 +9,7 @@ import {
 } from "../playability";
 import { allOf, blendAmounts, heightEdge, type Near } from "../tileBlend";
 import { PIECES, type Piece } from "./pieces";
-import { heightSamples, shapeOfPiece, tileSet } from "./set";
+import { heightSamples, LICENCE, shapeOfPiece, tileSet } from "./set";
 import { HIGH, LOW, profile } from "./shape";
 import { edges, sideKey, WAYS } from "./testSides";
 
@@ -190,7 +190,7 @@ describe("the shapes of coilbox's own tiles", () => {
 describe("tileset.json", () => {
   const { tiles, ...set } = tileSet(PIECES);
 
-  it("says whose the set is and that no light or sea is painted in", () => {
+  it("says who made the set and that no light or sea is painted in", () => {
     expect(set).toEqual({
       version: 1,
       id: "coilbox-temperate",
@@ -198,7 +198,7 @@ describe("tileset.json", () => {
     });
     for (const tile of tiles) {
       expect(tile).toMatchObject({
-        licence: "CC0 1.0",
+        licence: LICENCE,
         source: "Made by coilbox",
       });
       expect(tile).not.toHaveProperty("paintedLight");
