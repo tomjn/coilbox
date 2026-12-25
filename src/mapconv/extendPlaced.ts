@@ -230,9 +230,9 @@ export function extendDoc(
   };
 }
 
-/** The start positions, moved, and after them those of one copy after another. A row that says no place is
- *  left out, because the engine reads no team after the first without a position. `inFile` is
- *  as {@link resizeStartRows} takes it. */
+/** The start positions, moved, and after them those of one copy after another. A row that says
+ *  no place is left out, because the engine reads no team after the first without a position.
+ *  `inFile` is as {@link resizeStartRows} takes it. */
 export function extendStartRows(
   rows: MapinfoDraft["startRows"],
   inFile: readonly (MapPoint | null)[],
