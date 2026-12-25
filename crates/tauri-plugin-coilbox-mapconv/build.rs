@@ -43,6 +43,7 @@ const COMMANDS: &[&str] = &[
     "mc_project_tiles",
     "mc_copy_tile",
     "mc_tile_view",
+    "mc_tile_edges",
     "mc_write_tile_heights",
     "mc_ta_scenery",
     "mc_read_map_doc",
