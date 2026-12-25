@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 /**
  * Opening a project from its card brings back that project's own map info and
- * ground detail, never the previous map's (#6193).
+ * ground detail, never the previous map's (#6193), and every other setting as
+ * the author left it, compiled or not (#6637).
  */
 import {
   act,
@@ -10,7 +11,14 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { Link, MemoryRouter, Route, Routes } from "react-router";
+import {
+  Link,
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultGroundDetail } from "../groundDetail";
 import { defaultMapinfoDraft } from "../mapinfoForm";
@@ -21,7 +29,28 @@ import ProjectsPage from "./ProjectsPage";
 const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
   settings: {} as Record<string, unknown>,
+  /** What the map's own files say of its heights. */
+  look: {} as { minHeight?: number; maxHeight?: number },
+  /** The images in the map's folder, or null when it cannot be read. */
+  suggested: {} as Record<string, string> | null,
+  picked: "",
+  upsert: vi.fn(),
+  /** What runs when the app is asked to close. */
+  closing: new Set<() => unknown>(),
 }));
+
+vi.mock("@/lib/beforeExit", () => ({
+  onBeforeExit: (flush: () => unknown) => {
+    m.closing.add(flush);
+    return () => m.closing.delete(flush);
+  },
+}));
+vi.mock("@/lib/storedSetting", async (original) => ({
+  ...(await original<typeof import("@/lib/storedSetting")>()),
+  settingsWritten: async () => {},
+}));
+
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: async () => m.picked }));
 
 vi.mock("./components/MapPreview3D", () => ({
   MapPreview3D: (p: { skyboxSrc?: string | null }) => (
@@ -48,14 +77,17 @@ vi.mock("@picoframe/frame", async () => {
 });
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
-  mcReadMapinfo: async () => ({}),
+  mcReadMapinfo: async () => m.look,
   mcReadMapinfoForm: async () => ({ form: null }),
   mcReadMapinfoSettings: async () => ({ settings: [] }),
   // Only beside a mapinfo.lua, which a project has in its output folder.
   mcReadSkybox: async ({ path }: { path: string }) => ({
     dataUrl: path === ONE.outDir ? "data:one" : null,
   }),
-  mcSuggestSources: async () => ({}),
+  mcSuggestSources: async () => {
+    if (!m.suggested) throw new Error("no such folder");
+    return m.suggested;
+  },
   mcCancel: async () => {},
   mcImageInfo: async ({ path }: { path: string }) => ({
     width: 65,
@@ -139,10 +171,16 @@ vi.mock("../projects", () => {
     kind: "compile",
     compileOpts: { maintexture: `/maps/${name}/t.png`, outSuffix: name },
   });
+  const taken = {
+    id: "/maps/Taken",
+    name: "Taken",
+    folderPath: "/maps/Taken",
+    kind: "decompiled",
+  };
   return {
     useMapProjects: () => ({
-      projects: [project("One"), project("Two")],
-      upsertProject: () => {},
+      projects: [project("One"), project("Two"), taken],
+      upsertProject: m.upsert,
       removeProject: () => {},
     }),
   };
@@ -169,13 +207,26 @@ vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
 vi.mock("./components/PathField", async () => {
   const { useEffect } = await import("react");
   return {
+    // The picker is a native dialog, so a plain input stands in for it.
     PathField: ({
+      label,
+      value,
+      onChange,
       onInfo,
     }: {
+      label: string;
+      value: string;
+      onChange: (path: string) => void;
       onInfo?: (info: { width: number; height: number }) => void;
     }) => {
       useEffect(() => onInfo?.({ width: 512, height: 512 }), [onInfo]);
-      return null;
+      return (
+        <input
+          aria-label={label}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
     },
   };
 });
@@ -205,6 +256,14 @@ vi.mock("./components/NewProjectDrawer", () => ({
   NewProjectDrawer: () => null,
 }));
 vi.mock("../imageCache", () => ({ getImageInfo: async () => ({ thumb: "" }) }));
+
+/** The draft before any map was worked on. */
+const NO_MAP = {
+  maintexture: "",
+  outDir: "",
+  outSuffix: "",
+  advanced: defaultAdvanced,
+};
 
 const ONE = {
   maintexture: "/maps/One/t.png",
@@ -240,7 +299,47 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   m.settings = {};
+  m.look = {};
+  m.suggested = {};
+  m.upsert.mockReset();
 });
+
+/** The browser's Back button, and where the page is. */
+function Bar() {
+  const navigate = useNavigate();
+  return (
+    <>
+      <Link to="/">projects</Link>
+      <button type="button" onClick={() => navigate(-1)}>
+        back
+      </button>
+      <output>{useLocation().pathname}</output>
+    </>
+  );
+}
+
+function app(at: string | { pathname: string; state: unknown }) {
+  render(
+    <MemoryRouter initialEntries={[at]}>
+      <Bar />
+      <Routes>
+        <Route path="/" element={<ProjectsPage />} />
+        <Route path="/mapconv/compile" element={<CompilePage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+const minHeight = () => {
+  if (!screen.queryByRole("spinbutton", { name: /Min height/ }))
+    fireEvent.click(screen.getByRole("heading", { name: /^Terrain$/ }));
+  return screen.getByRole("spinbutton", {
+    name: /Min height/,
+  }) as HTMLInputElement;
+};
+const type = (field: HTMLInputElement, value: string) =>
+  fireEvent.change(field, { target: { value } });
+const advanced = () => m.draft.advanced as typeof defaultAdvanced;
 
 describe("opening a project after another", () => {
   it("shows its own map info, and brings the first one's back", async () => {
@@ -278,5 +377,295 @@ describe("opening a project after another", () => {
     );
     await settle();
     expect(screen.getByText("sky: data:one")).toBeTruthy();
+  });
+});
+
+describe("opening a project that was changed and not compiled (#6637)", () => {
+  it("shows the heights the author set, left within the pause", async () => {
+    m.draft = NO_MAP;
+    app("/");
+    await open("One");
+    type(minHeight(), "-131");
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    await open("One");
+    expect(minHeight().value).toBe("-131");
+  });
+
+  it("keeps a change made just before the app closes", async () => {
+    m.draft = NO_MAP;
+    app("/");
+    await open("One");
+    type(minHeight(), "-131");
+    for (const flush of m.closing) await act(async () => flush());
+    expect(advanced().minh).toBe("-131");
+    expect(m.settings["mapconv.projectMapinfo"]).toMatchObject({
+      "/maps/One": { form: { advanced: { minh: "-131" } } },
+    });
+  });
+
+  it("brings back every setting after another project was open", async () => {
+    const whole = {
+      ...ONE,
+      ct: "3",
+      groundAfterCompile: "/maps/One",
+      mapinfoSeed: "/maps/Source",
+      noclampFor: "/maps/One/h.png",
+      advanced: {
+        heightmap: "/maps/One/h.png",
+        heightFilter: "bilinear",
+        metalmap: "/maps/One/m.png",
+        typemap: "/maps/One/type.png",
+        minimap: "/maps/One/mini.png",
+        vegmap: "/maps/One/v.png",
+        features: "/maps/One/f.txt",
+        mip1: "/maps/One/1.png",
+        mip2: "/maps/One/2.png",
+        mip3: "/maps/One/3.png",
+        maxh: "500",
+        minh: "-131",
+        th: "0.5",
+        ccount: "7",
+        noclamp: true,
+        smooth: true,
+      },
+    };
+    m.draft = whole;
+    app("/mapconv/compile");
+    await settle();
+    await open("Two");
+    expect(advanced()).toMatchObject({ heightmap: "", minh: "", mip3: "" });
+    expect(m.draft.mapinfoSeed).toBeNull();
+    await open("One");
+    expect(m.draft).toEqual(whole);
+  });
+
+  it("takes what an older coilbox kept in its draft", async () => {
+    m.draft = {
+      ...ONE,
+      advanced: { ...defaultAdvanced, minh: "-131" },
+    };
+    app("/");
+    await open("One");
+    expect(advanced().minh).toBe("-131");
+  });
+
+  it("starts from the last compile when nothing else was kept", async () => {
+    m.draft = NO_MAP;
+    m.settings = {
+      "mapconv.projectMapinfo": {
+        "/maps/One": { mapinfo: ONE.mapinfo, ground: ONE.ground },
+      },
+    };
+    app("/");
+    await open("One");
+    expect(m.draft.maintexture).toBe("/maps/One/t.png");
+    expect(m.draft.mapinfo).toEqual(ONE.mapinfo);
+    expect(m.draft.ground).toEqual(ONE.ground);
+  });
+});
+
+describe("choosing the output folder of another project (#6637)", () => {
+  const TWO = { ...defaultAdvanced, heightmap: "/maps/Two/h.png", minh: "-2" };
+  const keptTwo = {
+    "/maps/Two": {
+      form: {
+        maintexture: "/maps/Two/own.png",
+        outSuffix: "Two",
+        advanced: TWO,
+      },
+    },
+  };
+  const choose = async (folder: string) => {
+    fireEvent.change(screen.getByLabelText("Output folder"), {
+      target: { value: folder },
+    });
+    await settle();
+  };
+  const start = async (kept: object) => {
+    m.draft = ONE;
+    m.settings = { "mapconv.projectMapinfo": kept };
+    app("/mapconv/compile");
+    await settle();
+  };
+
+  it("leaves that project's settings alone", async () => {
+    await start(keptTwo);
+    await choose("/maps/Two");
+    await choose("/maps/One");
+    await open("Two");
+    expect(m.draft.maintexture).toBe("/maps/Two/own.png");
+    expect(advanced()).toEqual(TWO);
+    expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
+    await open("One");
+    expect(m.draft.mapinfo).toEqual(ONE.mapinfo);
+  });
+
+  it("keeps what is changed meanwhile for the project it was opened from", async () => {
+    await start(keptTwo);
+    await choose("/maps/Two");
+    type(minHeight(), "-131");
+    await settle();
+    await open("Two");
+    expect(advanced()).toEqual(TWO);
+    expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
+    await open("One");
+    expect(advanced().minh).toBe("-131");
+    expect(m.draft.mapinfo).toEqual(ONE.mapinfo);
+  });
+
+  it("does so for a project with nothing kept but its last compile", async () => {
+    await start({});
+    await choose("/maps/Two");
+    await open("Two");
+    expect(m.draft.maintexture).toBe("/maps/Two/t.png");
+    expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
+  });
+
+  it("keeps what is changed after a look at an unused folder", async () => {
+    await start(keptTwo);
+    await choose("/maps/Unused");
+    await choose("/maps/One");
+    type(minHeight(), "-131");
+    await settle();
+    await open("Two");
+    await open("One");
+    expect(advanced().minh).toBe("-131");
+  });
+
+  it("keeps the settings for the new folder once a map is compiled into it", async () => {
+    await start(keptTwo);
+    await choose("/maps/Unused");
+    expect(m.draft.home).toBe("/maps/One");
+    fireEvent.click(screen.getByRole("button", { name: "Compile" }));
+    await settle();
+    await settle();
+    expect(m.draft.home).toBeUndefined();
+    type(minHeight(), "-131");
+    await settle();
+    expect(m.settings["mapconv.projectMapinfo"]).toMatchObject({
+      "/maps/One": { form: { advanced: { minh: "" } } },
+      "/maps/Unused": { form: { advanced: { minh: "-131" } } },
+    });
+  });
+});
+
+describe("opening a decompiled map again (#6637)", () => {
+  /** What is found in the folder is saved after a pause of its own. */
+  const openTaken = async () => {
+    await open("Taken");
+    await settle();
+  };
+
+  beforeEach(() => {
+    m.draft = NO_MAP;
+    m.look = { minHeight: -50, maxHeight: 300 };
+    m.suggested = { heightmap: "/maps/Taken/heightmap.png" };
+  });
+
+  it("shows the heights the author set, and the sources they took away", async () => {
+    app("/");
+    await openTaken();
+    expect(advanced()).toMatchObject({
+      heightmap: "/maps/Taken/heightmap.png",
+      minh: "-50",
+      noclamp: true,
+    });
+    type(minHeight(), "-131");
+    await settle();
+    m.suggested = { ...m.suggested, metalmap: "/maps/Taken/metalmap.png" };
+    await open("Two");
+    await openTaken();
+    expect(advanced()).toMatchObject({
+      heightmap: "/maps/Taken/heightmap.png",
+      metalmap: "",
+      minh: "-131",
+      maxh: "300",
+      noclamp: true,
+    });
+    expect(m.draft.mapinfoSeed).toBe("/maps/Taken");
+  });
+
+  it("follows heights changed by hand in its mapinfo.lua", async () => {
+    app("/");
+    await openTaken();
+    type(minHeight(), "-131");
+    await settle();
+    m.look = { minHeight: -70, maxHeight: 900 };
+    await open("Two");
+    await openTaken();
+    // The author typed the first and not the second.
+    expect(advanced()).toMatchObject({ minh: "-131", maxh: "900" });
+  });
+
+  it("looks for the images again when it was left before they were found", async () => {
+    app("/");
+    fireEvent.click(screen.getByRole("link", { name: "Taken" }));
+    fireEvent.click(screen.getByRole("link", { name: "projects" }));
+    await settle();
+    await openTaken();
+    expect(advanced().heightmap).toBe("/maps/Taken/heightmap.png");
+  });
+
+  it("looks for the images again after the folder could not be read", async () => {
+    const images = m.suggested;
+    m.suggested = null;
+    app("/");
+    await openTaken();
+    expect(advanced().heightmap).toBe("");
+    m.suggested = images;
+    await openTaken();
+    expect(advanced().heightmap).toBe("/maps/Taken/heightmap.png");
+  });
+
+  it("does not start Recompile again on the way Back", async () => {
+    app({
+      pathname: "/mapconv/compile",
+      state: { recompileDir: "/maps/Taken" },
+    });
+    await settle();
+    type(minHeight(), "-131");
+    fireEvent.click(screen.getByRole("link", { name: "projects" }));
+    fireEvent.click(screen.getByRole("button", { name: "back" }));
+    await settle();
+    expect(screen.getByRole("status").textContent).toBe("/mapconv/compile");
+    expect(advanced().minh).toBe("-131");
+  });
+});
+
+describe("Open from folder", () => {
+  const pick = async (folder: string) => {
+    m.picked = folder;
+    app("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open from folder" }));
+    await settle();
+    return m.upsert.mock.calls[0][0];
+  };
+
+  it("leaves a project that is listed the way it is (#6637)", async () => {
+    expect(await pick("/maps/One")).toEqual({
+      folderPath: "/maps/One",
+      name: "One",
+      kind: "compile",
+    });
+  });
+
+  it("finds the settings of a project that was taken off the list", async () => {
+    m.settings = {
+      "mapconv.projectMapinfo": {
+        "/maps/Gone/maps": { form: { maintexture: "/maps/Gone/t.png" } },
+      },
+    };
+    expect(await pick("/maps/Gone")).toMatchObject({
+      folderPath: "/maps/Gone",
+      kind: "compile",
+      outDir: "/maps/Gone/maps",
+    });
+  });
+
+  it("lists any other folder as a decompiled map", async () => {
+    expect(await pick("/maps/New.sdd")).toMatchObject({
+      folderPath: "/maps/New.sdd",
+      kind: "decompiled",
+    });
   });
 });

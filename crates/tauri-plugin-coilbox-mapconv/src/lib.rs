@@ -254,7 +254,8 @@ async fn mc_probe<R: Runtime>(app: AppHandle<R>) -> CliResult {
 
 /// `mc_suggest_sources` — given a chosen main texture, scan its folder for
 /// conventional sibling source files (heightmap.png, metalmap.png, …) and return
-/// the matches as absolute paths so the UI can prefill empty fields.
+/// the matches as absolute paths so the UI can prefill empty fields. A folder
+/// that cannot be read is an error, not a folder with none.
 #[tauri::command]
 async fn mc_suggest_sources(texture_path: String) -> CliResult {
     let p = PathBuf::from(&texture_path);
@@ -263,11 +264,13 @@ async fn mc_suggest_sources(texture_path: String) -> CliResult {
         None => return CliResult::ok(json!({})),
     };
     let mut files = Vec::new();
-    if let Ok(rd) = std::fs::read_dir(&dir) {
-        for e in rd.flatten() {
-            if let Some(name) = e.file_name().to_str() {
-                files.push(name.to_string());
-            }
+    let rd = match std::fs::read_dir(&dir) {
+        Ok(rd) => rd,
+        Err(e) => return CliResult::err(format!("{}: {e}", dir.display())),
+    };
+    for e in rd.flatten() {
+        if let Some(name) = e.file_name().to_str() {
+            files.push(name.to_string());
         }
     }
     let s = match_sources(&files);
@@ -3019,6 +3022,20 @@ mod tests {
             }
         }
         out
+    }
+
+    /// The Compile page would otherwise keep a map on a missing drive as one with no
+    /// images (issue #6637).
+    #[test]
+    fn a_folder_that_cannot_be_read_is_not_one_without_images() {
+        let dir = tempfile::tempdir().unwrap();
+        let ask = |folder: PathBuf| {
+            let texture = folder.join("texture.png").to_string_lossy().into_owned();
+            let answer = tauri::async_runtime::block_on(mc_suggest_sources(texture));
+            serde_json::to_value(answer).unwrap()["success"] == true
+        };
+        assert!(ask(dir.path().to_path_buf()));
+        assert!(!ask(dir.path().join("missing")));
     }
 
     /// Cancel can come after the files are prepared and before `mapcompile` starts, when

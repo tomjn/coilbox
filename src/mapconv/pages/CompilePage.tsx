@@ -60,9 +60,11 @@ import {
 import { useWriteRoot } from "@/downloads/config";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
+import { onBeforeExit } from "@/lib/beforeExit";
 import { formatTime } from "@/lib/format";
 import { basename, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
+import { settingsWritten } from "@/lib/storedSetting";
 import { focusCamera, focusDistance, worldToScene } from "@/placement/scene";
 import { describeExit } from "@/play/crash";
 import { useUndoRedoKeys } from "@/workshop/history";
@@ -106,7 +108,12 @@ import { hasOwnSky } from "../coilboxSky";
 import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
-import { type CompileDraft, useCompileDraft } from "../drafts";
+import {
+  type CompileDraft,
+  type FileHeights,
+  type FormDraft,
+  useCompileDraft,
+} from "../drafts";
 import { seaPaint } from "../engineSea";
 import { plainVents } from "../featureEdits";
 import {
@@ -437,6 +444,9 @@ export default function CompilePage() {
   // survives navigation and restarts. The debounced effect below writes it back.
   const [maintexture, setMaintexture] = useState(() => draft.maintexture);
   const [outDir, setOutDir] = useState(() => draft.outDir);
+  // The folder the settings are kept for. Not `outDir` once the author chooses
+  // a folder that has settings of its own, which a compile there replaces.
+  const [home, setHome] = useState(() => draft.home ?? draft.outDir);
   const [outSuffix, setOutSuffix] = useState(() => draft.outSuffix);
   const [ct, setCt] = useState(
     () => draft.ct ?? String(cfg.defaultCompressionType),
@@ -456,7 +466,6 @@ export default function CompilePage() {
   const [groundAfterCompile, setGroundAfterCompile] = useState(
     () => draft.groundAfterCompile,
   );
-  const keptMapinfo = useProjectMapinfo(outDir, mapinfo, groundDetail);
   const [openSections, setOpenSections] = useState<
     Partial<Record<SectionKey, boolean>>
   >({});
@@ -608,9 +617,16 @@ export default function CompilePage() {
 
   // The decompiled folder Recompile came from. Write mapinfo.lua starts from
   // that map's own mapinfo.lua, so its sky, fog and water survive the recompile.
-  const [mapinfoSeed, setMapinfoSeed] = useState<string | null>(null);
+  const [mapinfoSeed, setMapinfoSeed] = useState<string | null>(
+    () => draft.mapinfoSeed ?? null,
+  );
   // The decompiled heightmap that Recompile turned no-clamp on for.
-  const autoNoclampFor = useRef<string | null>(null);
+  const autoNoclampFor = useRef<string | null>(draft.noclampFor ?? null);
+  // The heights read from the map's own files. They follow those files until
+  // the author types others.
+  const fileHeights = useRef<FileHeights | undefined>(draft.fileHeights);
+  // Recompile has not found the folder's images, so the form is not kept.
+  const [filling, setFilling] = useState(false);
   const pickCount = useRef(0);
   const [pickId, setPickId] = useState(0);
   function changeAdvanced(next: AdvancedCompileOpts) {
@@ -633,6 +649,27 @@ export default function CompilePage() {
     logEndRef.current?.scrollIntoView({ block: "end" });
   }, [logLines]);
 
+  const form = useMemo<FormDraft>(
+    () => ({
+      maintexture,
+      outSuffix,
+      ct,
+      advanced,
+      groundAfterCompile,
+      mapinfoSeed,
+      // Both refs are written before the fields that go with them.
+      noclampFor: autoNoclampFor.current,
+      fileHeights: fileHeights.current,
+    }),
+    [maintexture, outSuffix, ct, advanced, groundAfterCompile, mapinfoSeed],
+  );
+  const kept = useProjectMapinfo(
+    home,
+    mapinfo,
+    groundDetail,
+    filling ? undefined : form,
+  );
+
   // Persist the working draft (debounced — one write after typing settles, not
   // per keystroke). Transient run state (logs, result, probe) is intentionally
   // not persisted. A change still waiting when the page closes is written then.
@@ -641,14 +678,11 @@ export default function CompilePage() {
   saveDraft.current = setDraft;
   useEffect(() => {
     const next: CompileDraft = {
-      maintexture,
+      ...form,
       outDir,
-      outSuffix,
-      ct,
-      advanced,
+      home: home === outDir ? undefined : home,
       mapinfo,
       ground: groundDetail,
-      groundAfterCompile,
     };
     pendingDraft.current = next;
     const id = setTimeout(() => {
@@ -656,22 +690,20 @@ export default function CompilePage() {
       saveDraft.current(next);
     }, 400);
     return () => clearTimeout(id);
-  }, [
-    maintexture,
-    outDir,
-    outSuffix,
-    ct,
-    advanced,
-    mapinfo,
-    groundDetail,
-    groundAfterCompile,
-  ]);
-  useEffect(
-    () => () => {
+  }, [form, outDir, home, mapinfo, groundDetail]);
+  useEffect(() => {
+    const flush = () => {
       if (pendingDraft.current) saveDraft.current(pendingDraft.current);
-    },
-    [],
-  );
+    };
+    const stop = onBeforeExit(() => {
+      flush();
+      return settingsWritten();
+    });
+    return () => {
+      stop();
+      flush();
+    };
+  }, []);
 
   // The map's name as mapinfo.lua will have it: the Name field, or the output
   // name the writer falls back to.
@@ -910,6 +942,7 @@ export default function CompilePage() {
         at: new Date(),
       };
       setResult(compiled);
+      setHome(outDir);
       compiledFrom.current = inputs;
       // Record (or refresh) this map as a project, remembering its compile
       // options. The source texture is a reliable preview for compile projects.
@@ -1131,14 +1164,57 @@ export default function CompilePage() {
    * and ground detail. The draft already holds them for the map last worked on.
    */
   function openMapinfo(dir: string) {
-    if (dir === draft.outDir) return;
-    const own = keptMapinfo(dir);
-    if (!own) {
+    if (dir === (draft.home ?? draft.outDir)) return;
+    const own = kept(dir);
+    if (!own?.mapinfo) {
       void loadMapinfo(dir);
       return;
     }
     setMapinfo(own.mapinfo);
     setGroundDetail(own.ground);
+  }
+
+  /** Another output folder chosen by the author. The settings stay with the project they
+   *  are of until it is compiled into the folder. */
+  function chooseOutDir(dir: string) {
+    setOutDir(dir);
+    const taken =
+      kept(dir) !== undefined ||
+      projects.some((p) => p.folderPath === dir || p.outDir === dir);
+    if (home === "" && !taken) setHome(dir);
+  }
+
+  /**
+   * A project opened from its card, as the author left it, compiled or not.
+   * Answers false when nothing was kept for its folder, or only what Recompile
+   * had not finished filling in.
+   */
+  function openKept(dir: string, recompiled: boolean): boolean {
+    // An older coilbox kept no form, but its draft may hold this map's.
+    const last =
+      dir === (draft.home ?? draft.outDir) &&
+      draft.maintexture !== "" &&
+      (!recompiled || draft.advanced.heightmap !== "")
+        ? draft
+        : undefined;
+    const own = kept(dir)?.form ?? last;
+    if (!own) return false;
+    setOutDir(dir);
+    setHome(dir);
+    setMaintexture(own.maintexture);
+    setOutSuffix(own.outSuffix);
+    if (own.ct) setCt(own.ct);
+    if (own.groundAfterCompile === dir) setGroundAfterCompile(dir);
+    autoNoclampFor.current = own.noclampFor ?? null;
+    fileHeights.current = own.fileHeights;
+    setAdvanced({ ...defaultAdvanced, ...own.advanced });
+    setMapinfoSeed(
+      own.mapinfoSeed === undefined && recompiled
+        ? dir
+        : (own.mapinfoSeed ?? null),
+    );
+    openMapinfo(dir);
+    return true;
   }
 
   /** Writes mapinfo.lua. Resolves to whether it was written. */
@@ -1419,6 +1495,7 @@ export default function CompilePage() {
       autoNoclampFor.current = null;
       setAdvanced(clearedForRecompile);
     }
+    setFilling(fromDecompile && path !== "");
     if (!path) return;
     try {
       const s = await mcSuggestSources({ texturePath: path });
@@ -1430,6 +1507,7 @@ export default function CompilePage() {
       for (const k of [...SOURCE_KEYS, ...MIP_KEYS]) {
         if (s[k]) setSectionOpen(SOURCE_SECTION[k], true);
       }
+      setFilling(false);
     } catch {
       // best-effort; leave fields as-is
     }
@@ -1438,7 +1516,8 @@ export default function CompilePage() {
   // The map's own look for the preview: mapinfo.lua (or the .smf header) and
   // any skybox DDS beside it. Keyed on the texture rather than run on a pick, so
   // a texture restored from the saved draft or a project gets its look too.
-  // Empty height fields are filled from it, and Terrain opens when they are.
+  // Empty height fields are filled from it, and Terrain opens when they are. So
+  // are heights that came from it before, since the file may have been edited.
   const advancedRef = useRef(advanced);
   advancedRef.current = advanced;
   // biome-ignore lint/correctness/useExhaustiveDependencies: pickId reads the look again when the same file is picked twice, as Recompile does after clearing the height fields
@@ -1460,21 +1539,23 @@ export default function CompilePage() {
       .then((info) => {
         if (!live) return;
         setAppearance(info);
+        const read = fileHeights.current;
+        const last = read?.texture === maintexture ? read : undefined;
+        const next: FileHeights = { ...last, texture: maintexture };
         const a = advancedRef.current;
-        const minh = a.minh.trim() === "" && info.minHeight != null;
-        const maxh = a.maxh.trim() === "" && info.maxHeight != null;
-        if (!minh && !maxh) return;
-        setAdvanced((cur) => ({
-          ...cur,
-          minh:
-            cur.minh.trim() === "" && info.minHeight != null
-              ? String(info.minHeight)
-              : cur.minh,
-          maxh:
-            cur.maxh.trim() === "" && info.maxHeight != null
-              ? String(info.maxHeight)
-              : cur.maxh,
-        }));
+        const found: Partial<AdvancedCompileOpts> = {};
+        const take = (key: "minh" | "maxh", height?: number | null) => {
+          if (height == null) return;
+          const typed = a[key].trim() !== "" && a[key] !== last?.[key];
+          if (typed || a[key] === String(height)) return;
+          found[key] = String(height);
+          next[key] = String(height);
+        };
+        take("minh", info.minHeight);
+        take("maxh", info.maxHeight);
+        if (Object.keys(found).length === 0) return;
+        fileHeights.current = next;
+        setAdvanced((cur) => ({ ...cur, ...found }));
         setOpenSections((s) => ({ ...s, terrain: true }));
       })
       .catch(() => {});
@@ -1500,6 +1581,18 @@ export default function CompilePage() {
       mapinfo?: Partial<MapinfoDraft>;
       openProject?: boolean;
     } | null;
+    const opened = st?.seedOpts ? st.seedOutDir : st?.recompileDir;
+    if (st && opened && !st.openProject) {
+      // Coming back to this history entry opens the project as it was left,
+      // where starting it again would undo the work done since.
+      navigate(".", {
+        replace: true,
+        state: st.seedOpts
+          ? { openProject: true, seedOpts: st.seedOpts, seedOutDir: opened }
+          : { openProject: true, recompileDir: opened },
+      });
+    }
+    if (st?.openProject && opened && openKept(opened, !st.seedOpts)) return;
     if (st?.seedOpts) {
       const o = st.seedOpts;
       // Setting the texture re-renders the PathField preview, which re-fetches
@@ -1507,24 +1600,20 @@ export default function CompilePage() {
       // the remembered sibling paths by re-prefilling).
       setMaintexture(o.maintexture);
       setOutSuffix(o.outSuffix);
-      if (st.seedOutDir) setOutDir(st.seedOutDir);
+      if (st.seedOutDir) {
+        setOutDir(st.seedOutDir);
+        setHome(st.seedOutDir);
+      }
       if (st.openProject && st.seedOutDir) openMapinfo(st.seedOutDir);
       if (st.newProject) {
         // Nothing an earlier map set may be written into this one.
         setMapinfo(readSavedMapinfo(st.mapinfo));
         setGroundDetail(undefined);
         if (st.groundDetail) setGroundAfterCompile(st.seedOutDir);
-        // Coming back to this history entry must not do this again.
-        navigate(".", {
-          replace: true,
-          state: {
-            ...st,
-            newProject: undefined,
-            groundDetail: undefined,
-            mapinfo: undefined,
-          },
-        });
       }
+      setMapinfoSeed(null);
+      autoNoclampFor.current = null;
+      fileHeights.current = undefined;
       if (o.compressionType) setCt(String(o.compressionType));
       setAdvanced({
         heightmap: o.heightmap ?? "",
@@ -1550,6 +1639,7 @@ export default function CompilePage() {
     if (!dir) return;
     const sep = dir.includes("\\") ? "\\" : "/";
     setOutDir(dir);
+    setHome(dir);
     setOutSuffix(mapNameFromDir(dir));
     void pickTexture(`${dir}${sep}texture.png`, true);
     if (st?.openProject) openMapinfo(dir);
@@ -3151,7 +3241,7 @@ export default function CompilePage() {
                         label={t`Output folder`}
                         hint={t`where the .smf/.smt are written`}
                         value={outDir}
-                        onChange={setOutDir}
+                        onChange={chooseOutDir}
                         disabled={running}
                         directory
                         defaultPath={cfg.lastOutDir}
