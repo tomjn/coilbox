@@ -108,7 +108,9 @@ A tile has no metal spots. How much metal a map has, and where, is for its autho
 
 ### Base height
 
-The base is the height a tile is placed by. It is the most common height along the tile's edges that is above the water. If no part of the edges is above the water, it is the most common height along them.
+A tile with no other tile beside it is placed with its base at `baseHeight`. Beside other tiles, coilbox raises or lowers it so that the edges meet, as [Which tiles fit](#which-tiles-fit) says.
+
+The base is the most common height along the tile's edges that is above the water. If no part of the edges is above the water, it is the most common height along them.
 
 The seabed is not counted because two coasts that fit each other can have different amounts of it along their edges. They would then get different bases, and their shores would not meet.
 
@@ -128,7 +130,9 @@ Tiles that share one `lowest` and `highest` have equal samples where their heigh
 
 Where the edges of two placed tiles do not match, coilbox blends their heights and colours across the join, unless Blend joins is off in the Tiles panel. Edges that match stay exactly as they are in the files.
 
-Coilbox also says which tiles fit. Click an empty place on the map with the Tiles tool and no tile chosen, and the tray puts the tiles that fit there first. A join that does not fit has a line along it on the map and is counted in the problems list. Each side of 128 elmos is judged by the worse of two numbers:
+### Which tiles fit
+
+Coilbox says which tiles fit. Click an empty place on the map with the Tiles tool and no tile chosen, and the tray puts the tiles that fit there first. A join that does not fit has a line along it on the map and is counted in the problems list. Each side of 128 elmos is judged by the worse of two numbers:
 
 | | Fits | Nearly fits |
 |---|---|---|
@@ -136,6 +140,14 @@ Coilbox also says which tiles fit. Click an empty place on the map with the Tile
 | Mean difference in colour, of 255, in the channel that differs most | Under 15 | Under 30 |
 
 Colour is compared 16 pixels at a time along the side, over the 8 pixels nearest to it.
+
+A tile is judged at the height it would be placed at, which is one where every side fits the tile beside it in height. A tile keeps its `baseHeight` when there is no such height, or when the height would put any of its land under water or lift any of its seabed out. The check for water uses the heights along every line of 128 elmos, so it does not see a pond between those lines. A tile with a `sea` and any land therefore always keeps its `baseHeight`.
+
+Where several heights fit, coilbox takes the first of these:
+
+1. The height at which a side meets its neighbour with no gap at all.
+2. The height that is as far from the tile's `baseHeight` as a neighbour of the same set is from its own. A row of coast tiles then stays at one height, although their edges differ by an elmo or two.
+3. The middle of the heights that fit.
 
 ### Picture
 

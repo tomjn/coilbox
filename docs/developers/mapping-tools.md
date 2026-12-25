@@ -145,6 +145,18 @@ Each box has a Long name and a Short name. Select Add start point, then click in
 - Write the Zero-K start box file writes `mapconfig/map_startboxes.lua`.
 - Copy as SPADS commands copies the boxes as `!addbox` commands to paste into a battle room. SPADS takes only rectangles, so any other shape is copied as the smallest rectangle around it.
 
+### Tiles
+
+The Tiles tool builds the ground from [terrain tiles](../reference/terrain-tiles.md). Choose a tile in the panel, then click the map to place it.
+
+A tile goes in at the height where its edges meet the tiles beside it, and the preview under the pointer shows it there. To build a second level, raise one tile and place the next ones beside it. A tile goes in at the height stored in its set when:
+
+- No other tile is beside it. Your own ground does not count, and ground from Fill the map counts only when no other tile is beside the new one.
+- The tiles beside it need different heights. The joins that do not fit are then marked on the map.
+- Meeting them would put some of its land under water, or lift its seabed out. A coast beside raised ground therefore stays at the water.
+
+Moving or turning a tile does not change its height. Select one tile to type its Height, or select Match height to raise or lower it to meet the tiles beside it. Where those need different heights, Match height goes by the one it shares the longest edge with.
+
 ### Layers
 
 The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip.
