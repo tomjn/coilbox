@@ -50,7 +50,11 @@ local function load(world)
 				return (x - 100) * (world.east or 0) + (z - 200) * (world.south or 0)
 			end,
 			GetAllGroundDecals = function()
-				return { 7, 8 }
+				return { 7, 8, 9 }
+			end,
+			-- 7 is the engine's own, 8 is the game's and 9 is from before a save.
+			GetGroundDecalTexture = function(decal)
+				return decal == 8 and "mainscar_1" or "plant_ground.png"
 			end,
 			GetGroundDecalOwner = function(decal)
 				return decal == 7 and 1004 or nil
@@ -82,6 +86,9 @@ local level = {}
 local _, gadget = load(level)
 gadget:Initialize()
 check("those with no decal get one", level.made, 2)
+check("one left from before goes", level.gone[9], true)
+check("but not the engine's own", level.gone[7], nil)
+check("nor the game's", level.gone[8], nil)
 check("with the plant's own picture", level.quads[101].file, "plant_ground.png")
 check("as its main texture", level.quads[101].main, true)
 check("which is as TA has it on level ground", level.quads[101].at, "68 184 132 184 132 216 68 216 25")
@@ -93,6 +100,9 @@ check("the picture goes with the plant", level.gone[101], true)
 gadget:FeatureCreated(5)
 check("one made later is hidden too", level.hidden[5], true)
 check("and the engine makes its decal", level.made, 2)
+
+gadget:Shutdown()
+check("all go with the gadget", level.gone[102], true)
 
 level.off = true
 gadget:Update()

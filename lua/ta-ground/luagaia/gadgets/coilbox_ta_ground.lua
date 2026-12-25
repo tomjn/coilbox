@@ -27,10 +27,13 @@ local HEADROOM = 25
 
 -- The picture of each kind of feature, and how far it goes from the middle.
 local pictures = {}
+-- The files of those pictures.
+local ours = {}
 for id, def in pairs(FeatureDefs) do
 	local custom = def.customParams or {}
 	local file, across, along = (custom.ta_ground or ""):match("^(%S+) (%d+) (%d+)$")
 	if file then
+		ours[file] = true
 		pictures[id] = {
 			file = file,
 			across = tonumber(across) * 8,
@@ -93,6 +96,9 @@ function gadget:Initialize()
 		local owner = Spring.GetGroundDecalOwner(decal)
 		if owner then
 			has[owner - Game.maxUnits] = true
+		elseif ours[Spring.GetGroundDecalTexture(decal, true)] then
+			-- A saved game keeps those from here, but not whose they are.
+			Spring.DestroyGroundDecal(decal)
 		end
 	end
 	for _, featureID in ipairs(Spring.GetAllFeatures()) do
@@ -134,5 +140,11 @@ function gadget:Update()
 		if picture then
 			hide(featureID, picture, now)
 		end
+	end
+end
+
+function gadget:Shutdown()
+	for _, decal in pairs(decals) do
+		Spring.DestroyGroundDecal(decal)
 	end
 end
