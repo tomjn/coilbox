@@ -329,6 +329,12 @@ export function NewProjectDrawer({
           level: "info",
         });
       }
+      if (made.noFlames) {
+        void notify({
+          title: t`Total Annihilation's pictures of burning trees were too large, so trees will burn without flames.`,
+          level: "info",
+        });
+      }
       // This goes into the map's own files, so it stays in English.
       const based = made.kingdoms
         ? "Based on a TA: Kingdoms map."

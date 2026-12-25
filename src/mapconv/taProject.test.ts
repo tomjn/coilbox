@@ -34,6 +34,7 @@ const bare: TaImported = {
   moved: [],
   unreadMarks: 0,
   unreadModels: [],
+  noFlames: false,
   gravity: null,
   tidalStrength: null,
   minWind: null,
