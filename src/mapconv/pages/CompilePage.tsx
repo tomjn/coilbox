@@ -839,9 +839,7 @@ export default function CompilePage() {
       );
     const [bad] = drawnMetal.unfit;
     if (bad)
-      throw new Error(
-        unfitSpotText(mapDoc.doc.metalSpots[bad.index], bad.index, bad.why),
-      );
+      throw new Error(unfitSpotText(mapDoc.doc.metalSpots[bad.index], bad));
     const { grid } = drawnMetal;
     return {
       folder: docFolder,

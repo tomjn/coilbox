@@ -43141,16 +43141,20 @@ msgid "Split new players"
 msgstr "Split new players"
 
 #: src/mapconv/problems.ts
-msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Max metal is too low for it."
-msgstr "Spot {number} at X {x}, Z {z} gives {metal} metal, and Max metal is too low for it."
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
+msgstr "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Maximum metal is too low for it. Set it to {needs} or more."
+msgstr "Spot {number} at X {x}, Z {z} gives {metal} metal, and Maximum metal is too low for it. Set it to {needs} or more."
 
 #: src/mapconv/problems.ts
 msgid "Spot {number} at X {x}, Z {z} gives no metal, so it cannot be written to the metal map."
 msgstr "Spot {number} at X {x}, Z {z} gives no metal, so it cannot be written to the metal map."
 
 #: src/mapconv/problems.ts
-msgid "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Max metal."
-msgstr "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Max metal."
+msgid "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Maximum metal."
+msgstr "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Maximum metal."
 
 #: src/mapconv/problems.ts
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
