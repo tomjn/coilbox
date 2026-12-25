@@ -94,7 +94,10 @@ vi.mock("../bindings", () => ({
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcImportFeatures: m.importFeatures,
   mcWriteGrassMap: m.writeGrass,
-  mcImageInfo: async () => ({ width: 2, height: 2 }),
+  mcImageInfo: async ({ path }: { path: string }) =>
+    path.endsWith("/texture.png")
+      ? { width: 1024, height: 1024 }
+      : { width: 2, height: 2 },
   mcImageGrid: async ({ channel }: { channel: string }) => ({
     width: 2,
     height: 2,

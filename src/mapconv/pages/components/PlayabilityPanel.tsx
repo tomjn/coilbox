@@ -169,12 +169,9 @@ export function PlayabilityPanel({
   const degrees = (value: number) => `${Number(value.toFixed(1))}°`;
   const percent = (share: number) =>
     `${(share * 100).toFixed(share > 0 && share < 0.01 ? 2 : 1)}%`;
-  const spots = ({
-    buildable,
-    positions,
-  }: Playability["buildings"][number]) => {
-    const share = percent(buildable);
-    return plural(positions, {
+  const spots = (b: Playability["buildings"][number]) => {
+    const share = percent(b.buildable);
+    return plural(b.positions, {
       one: `${share} of # spot`,
       other: `${share} of # spots`,
     });
@@ -405,27 +402,25 @@ export function PlayabilityPanel({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {result.buildings.map((b) => {
-                    return (
-                      <TableRow key={b.name}>
-                        <TableCell className="font-mono text-xs">
-                          {b.name}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {b.defs}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {b.footprintX} × {b.footprintZ}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {degrees(b.maxSlope)}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">
-                          {spots(b)}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
+                  {result.buildings.map((b) => (
+                    <TableRow key={b.name}>
+                      <TableCell className="font-mono text-xs">
+                        {b.name}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {b.defs}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {b.footprintX} × {b.footprintZ}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {degrees(b.maxSlope)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {spots(b)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </FiguresByWidth>

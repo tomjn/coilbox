@@ -1,3 +1,4 @@
+import { cn } from "@picoframe/frame";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { SectionPanel } from "@/components/SectionPanel";
@@ -63,7 +64,7 @@ export function Section({
     </SectionPanel>
   );
   return id ? (
-    <div id={id} className={className}>
+    <div id={id} className={cn("scroll-mt-2", className)}>
       {panel}
     </div>
   ) : (

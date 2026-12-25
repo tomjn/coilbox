@@ -193,7 +193,7 @@ function show(draft: Record<string, unknown> = GOOD) {
   );
 }
 
-const counted = (name: string) =>
+const counted = (name: string | RegExp) =>
   screen.findByRole("button", { name }, { timeout: 3000 });
 const pack = () =>
   screen.getByRole("button", { name: "Package" }) as HTMLButtonElement;
@@ -296,7 +296,7 @@ describe("the problems list", () => {
   it("reads the size of the texture while its section is shut", async () => {
     m.size = { width: 1000, height: 1024 };
     show({ ...GOOD, openSections: [] });
-    fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+    fireEvent.click(await counted(/^Problems/));
     expect(screen.getByText(/Texture is 1000 × 1024px/)).toBeTruthy();
   });
 

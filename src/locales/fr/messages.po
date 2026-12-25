@@ -615,6 +615,11 @@ msgstr "{0, plural, one {{unitName} la porte pour {userList}, qui la nomme.} oth
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, one {{who} n’a pas la carte ou le jeu de cette partie. Si vous lancez maintenant, la partie se joue sans ce joueur.} other {{who} n’ont pas la carte ou le jeu de cette partie. Si vous lancez maintenant, la partie se joue sans eux.}}"
 
+#. placeholder {0}: c.areas
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# area} other {# areas}}"
+msgstr ""
+
 #. placeholder {0}: record.attempts
 #: src/play/presetRecord.ts
 #, fuzzy
@@ -710,6 +715,11 @@ msgstr "{0, plural, one {# mort a eu lieu hors de la carte et n’est pas dessin
 #, fuzzy
 msgid "{0, plural, one {# def override} other {# def overrides}}"
 msgstr "{0, plural, one {# surcharge de def} other {# surcharges de def}}"
+
+#. placeholder {0}: b.defs
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# def this shape} other {# defs this shape}}"
+msgstr ""
 
 #. placeholder {0}: analysed.unpriced
 #: src/content/pages/components/ReplayAwards.tsx
@@ -31931,6 +31941,10 @@ msgstr "Angle maximal"
 #, fuzzy
 msgid "Largest area"
 msgstr "Plus grande zone"
+
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "largest area {largest}"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy

@@ -57,8 +57,8 @@ vi.mock("../bindings", () => ({
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
   mcImageInfo: async ({ path }: { path: string }) => ({
-    width: 65,
-    height: 65,
+    width: path.endsWith("/texture.png") ? 512 : 65,
+    height: path.endsWith("/texture.png") ? 512 : 65,
     thumb: `data:${path}`,
   }),
   mcHeightField: async () => {

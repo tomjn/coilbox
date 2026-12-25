@@ -615,6 +615,11 @@ msgstr "{0, plural, one {Η μονάδα {unitName} το φέρει για το 
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, one {Ο παίκτης {who} δεν έχει τον χάρτη ή το παιχνίδι αυτής της μάχης. Αν ξεκινήσετε τώρα, ο αγώνας θα γίνει χωρίς αυτόν τον παίκτη.} other {Οι παίκτες {who} δεν έχουν τον χάρτη ή το παιχνίδι αυτής της μάχης. Αν ξεκινήσετε τώρα, ο αγώνας θα γίνει χωρίς αυτούς τους παίκτες.}}"
 
+#. placeholder {0}: c.areas
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# area} other {# areas}}"
+msgstr ""
+
 #. placeholder {0}: record.attempts
 #: src/play/presetRecord.ts
 #, fuzzy
@@ -710,6 +715,11 @@ msgstr "{0, plural, one {# απώλεια ήταν εκτός χάρτη και 
 #, fuzzy
 msgid "{0, plural, one {# def override} other {# def overrides}}"
 msgstr "{0, plural, one {# παράκαμψη ορισμού} other {# παρακάμψεις ορισμών}}"
+
+#. placeholder {0}: b.defs
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# def this shape} other {# defs this shape}}"
+msgstr ""
 
 #. placeholder {0}: analysed.unpriced
 #: src/content/pages/components/ReplayAwards.tsx
@@ -31941,6 +31951,10 @@ msgstr "Μέγιστη γωνία"
 #, fuzzy
 msgid "Largest area"
 msgstr "Μεγαλύτερη περιοχή"
+
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "largest area {largest}"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy

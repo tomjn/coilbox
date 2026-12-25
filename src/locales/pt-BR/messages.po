@@ -615,6 +615,11 @@ msgstr "{0, plural, one {{unitName} a leva para {userList}, que a cita.} other {
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, one {{who} não tem o mapa ou o jogo desta partida. Se iniciar agora, a partida acontece sem essa pessoa.} other {{who} não têm o mapa ou o jogo desta partida. Se iniciar agora, a partida acontece sem essas pessoas.}}"
 
+#. placeholder {0}: c.areas
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# area} other {# areas}}"
+msgstr ""
+
 #. placeholder {0}: record.attempts
 #: src/play/presetRecord.ts
 #, fuzzy
@@ -710,6 +715,11 @@ msgstr "{0, plural, one {# baixa foi fora do mapa e não é desenhada.} other {#
 #, fuzzy
 msgid "{0, plural, one {# def override} other {# def overrides}}"
 msgstr "{0, plural, one {# substituição de def} other {# substituições de def}}"
+
+#. placeholder {0}: b.defs
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# def this shape} other {# defs this shape}}"
+msgstr ""
 
 #. placeholder {0}: analysed.unpriced
 #: src/content/pages/components/ReplayAwards.tsx
@@ -31941,6 +31951,10 @@ msgstr "Maior ângulo"
 #, fuzzy
 msgid "Largest area"
 msgstr "Maior área"
+
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "largest area {largest}"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy

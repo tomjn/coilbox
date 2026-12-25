@@ -75,7 +75,11 @@ vi.mock("../bindings", () => ({
   mcSuggestSources: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
   mcFileStamps: async () => ({ stamps: [] }),
-  mcImageInfo: async () => ({ width: 1024, height: 1024 }),
+  // The pictures that a new size makes have it in their names.
+  mcImageInfo: async ({ path }: { path: string }) => {
+    const [, width, height] = /-(\d+)x(\d+)\.png$/.exec(path) ?? [];
+    return { width: Number(width ?? 1024), height: Number(height ?? 1024) };
+  },
   mcInspectProject: async () => ({ images: {}, mapinfo: m.inFile }),
   mcProjectTiles: async () => ({
     sets: [{ id: "demo", set: { name: "Demo", tiles: [wood] }, damaged: {} }],
