@@ -34,11 +34,6 @@ pub struct Content {
 /// One line of progress for the journal.
 pub type Say<'a> = &'a (dyn Fn(&str) + Sync);
 
-/// Whether a version or name can be a folder name.
-fn plain_folder_name(name: &str) -> bool {
-    !name.trim().is_empty() && name != "." && name != ".." && !name.contains(['/', '\\', '\0', ':'])
-}
-
 impl Content {
     /// The headless engine's folder for `version`.
     pub fn engine_dir(&self, version: &str) -> PathBuf {
@@ -47,7 +42,7 @@ impl Content {
 
     /// Make sure the engine `version` is installed, and answer its folder.
     pub async fn engine(&self, version: &str, say: Say<'_>) -> Result<PathBuf, String> {
-        if !plain_folder_name(version) {
+        if !http::plain_file_name(version) {
             return Err(format!(
                 "{version:?} is not an engine version this runner can install"
             ));
@@ -551,7 +546,10 @@ async fn unpack_engine(archive: PathBuf, dest: PathBuf) -> Result<(), String> {
                 .unwrap_or("engine")
         ));
         let _ = std::fs::remove_dir_all(&temp);
-        let result = sevenz_rust2::decompress_file(&archive, &temp)
+        let result = refuse_colons(&archive)
+            .and_then(|()| {
+                sevenz_rust2::decompress_file(&archive, &temp).map_err(|e| e.to_string())
+            })
             .map_err(|e| format!("could not unpack the engine: {e}"))
             .and_then(|()| {
                 restore_exec_bits(&archive, &temp);
@@ -566,6 +564,16 @@ async fn unpack_engine(archive: PathBuf, dest: PathBuf) -> Result<(), String> {
     })
     .await
     .map_err(|e| format!("the unpacking stopped: {e}"))?
+}
+
+/// Refuse an archive that holds a name with a colon, which names a drive or a
+/// file's stream on Windows. Mirrors `refuse_colons` in the downloads plugin.
+fn refuse_colons(archive: &Path) -> Result<(), String> {
+    let listing = sevenz_rust2::Archive::open(archive).map_err(|e| e.to_string())?;
+    match listing.files.iter().find(|e| e.name.contains(':')) {
+        Some(entry) => Err(format!("it holds a file named {:?}", entry.name)),
+        None => Ok(()),
+    }
 }
 
 /// 7-Zip's unix extension bit. When set in an entry's attributes, the POSIX
@@ -704,10 +712,10 @@ mod tests {
 
     #[test]
     fn an_engine_version_must_be_a_plain_folder_name() {
-        assert!(plain_folder_name("105.1.1-2511-g747f18b BAR105"));
-        assert!(plain_folder_name("2025.06.21"));
-        for bad in ["", "..", "a/b", "a\\b", " "] {
-            assert!(!plain_folder_name(bad), "{bad:?}");
+        assert!(http::plain_file_name("105.1.1-2511-g747f18b BAR105"));
+        assert!(http::plain_file_name("2025.06.21"));
+        for bad in ["", "..", "a/b", "a\\b", " ", "1.0.", "1.0 ", "NUL"] {
+            assert!(!http::plain_file_name(bad), "{bad:?}");
         }
         assert_eq!(url_path_segment("105.1 BAR"), "105.1%20BAR");
     }
@@ -719,6 +727,32 @@ mod tests {
         std::fs::write(dir.path().join("notes.txt"), b"x").unwrap();
         assert!(map_on_disk(dir.path(), "Comet Catcher Redux").is_some());
         assert!(map_on_disk(dir.path(), "notes").is_none());
+    }
+
+    #[test]
+    fn an_engine_with_a_colon_in_a_name_is_not_unpacked() {
+        let dir = tempfile::tempdir().unwrap();
+        let archive = dir.path().join("engine.7z");
+        let mut writer = sevenz_rust2::ArchiveWriter::create(&archive).unwrap();
+        for name in ["spring-headless", "base/D:/x"] {
+            let entry = sevenz_rust2::ArchiveEntry::new_file(name);
+            writer.push_archive_entry(entry, Some(&b"x"[..])).unwrap();
+        }
+        writer.finish().unwrap();
+        let dest = dir.path().join("engine").join("1.0");
+        std::fs::create_dir_all(&dest).unwrap();
+        std::fs::write(dest.join("kept"), "kept").unwrap();
+
+        let refused = tokio::runtime::Runtime::new()
+            .unwrap()
+            .block_on(unpack_engine(archive, dest.clone()));
+
+        assert!(refused.unwrap_err().contains("base/D:/x"));
+        assert!(
+            dest.join("kept").is_file(),
+            "the engine there is left alone"
+        );
+        assert!(!dest.join("spring-headless").exists());
     }
 
     #[cfg(unix)]

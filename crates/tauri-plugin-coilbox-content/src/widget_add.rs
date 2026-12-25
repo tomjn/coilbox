@@ -337,7 +337,7 @@ pub fn plan(source: &Path) -> Result<WidgetPlan, String> {
 fn resolve(write_dir: &Path, folder: &str, sensitive: bool) -> Result<PathBuf, String> {
     let mut at = write_dir.to_path_buf();
     for part in folder.split('/') {
-        if part.is_empty() || part == "." || part == ".." || part.contains('\\') {
+        if part.trim_matches(['.', ' ']).is_empty() || part.contains(['\\', ':']) {
             return Err(format!("{folder} is not a folder under the write folder"));
         }
         let existing = if sensitive {
@@ -1060,6 +1060,8 @@ mod tests {
     #[test]
     fn a_folder_that_climbs_out_is_refused() {
         let tmp = tempfile::tempdir().unwrap();
-        assert!(resolve(tmp.path(), "LuaUI/../..", true).is_err());
+        for folder in ["LuaUI/../..", "LuaUI/.. ", r"LuaUI\..", "D:", "LuaUI/D:/x"] {
+            assert!(resolve(tmp.path(), folder, true).is_err(), "{folder}");
+        }
     }
 }

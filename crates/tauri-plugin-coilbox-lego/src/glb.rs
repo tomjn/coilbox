@@ -940,7 +940,8 @@ fn image_bytes(doc: &Gltf, bin: &[u8], path: &Path, image: &GImage) -> Option<Ve
 /// Only ever a file in the same folder or below it. A relative URI that climbs
 /// out with `..`, or an absolute path, is a file the user did not choose by
 /// choosing the model, so it is not read. A backslash separates folders on
-/// Windows, so it counts as one everywhere.
+/// Windows, so it counts as one everywhere. Windows also drops dots and spaces
+/// from the end of a name, so a part of nothing else counts as a `..`.
 fn beside(path: &Path, uri: &str) -> Option<PathBuf> {
     let decoded = percent_decode(uri);
     if decoded.starts_with(['/', '\\']) || decoded.contains(':') {
@@ -951,7 +952,7 @@ fn beside(path: &Path, uri: &str) -> Option<PathBuf> {
         if part.is_empty() || part == "." {
             continue;
         }
-        if part == ".." {
+        if part.trim_matches(['.', ' ']).is_empty() {
             return None;
         }
         out.push(part);
@@ -1502,6 +1503,7 @@ pub(crate) mod tests {
             r"..\..\secret.png",
             r"skins\..\..\secret.png",
             r"skins/..\secret.png",
+            "skins/..%20/secret.png",
             "%5C%5Chost%5Cshare%5Cx.png",
             r"\\host\share\x.png",
             r"\x.png",

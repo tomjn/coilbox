@@ -4,6 +4,7 @@ use std::io::Write as _;
 use std::path::Path;
 use std::time::Duration;
 
+pub use coilbox_http::plain_file_name;
 use md5::Md5;
 use sha2::{Digest, Sha256};
 
@@ -174,15 +175,6 @@ pub fn query_value(text: &str) -> String {
     url::form_urlencoded::byte_serialize(text.as_bytes()).collect()
 }
 
-/// Whether `name` is a plain file name, safe to join onto a folder: no folder
-/// separators, not empty, and not hidden or a parent reference.
-pub fn plain_file_name(name: &str) -> bool {
-    !name.is_empty()
-        && !name.starts_with('.')
-        && !name.contains(['/', '\\', '\0'])
-        && !name.contains(':')
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -202,14 +194,6 @@ mod tests {
         assert!(check("u", 3, "00", &md5, &all).is_err());
         assert!(check("u", 3, &sha, "00", &all).is_err());
         assert!(check("u", 9, "00", "00", &Expect::default()).is_ok());
-    }
-
-    #[test]
-    fn only_plain_names_are_joined_onto_a_folder() {
-        assert!(plain_file_name("supreme_isthmus_v1.8.sd7"));
-        for bad in ["", "..", ".hidden", "a/b", "a\\b", "c:x"] {
-            assert!(!plain_file_name(bad), "{bad}");
-        }
     }
 
     #[test]
