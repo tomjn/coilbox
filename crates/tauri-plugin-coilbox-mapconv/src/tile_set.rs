@@ -2004,4 +2004,19 @@ mod tests {
         assert!(error.contains("something else"), "{error}");
         assert_eq!(read(&folder).unwrap(), set);
     }
+
+    /// Two small tiles of coilbox's own set, as `scripts/build-own-tiles.ts` makes them.
+    /// `src/mapconv/ownTiles/paint.test.ts` checks that the files are still what the script makes.
+    #[test]
+    fn coilboxs_own_set_is_read() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/coilbox-temperate");
+        let set = read(&folder).unwrap();
+        assert_eq!((set.id.as_str(), set.tiles.len()), ("coilbox-temperate", 2));
+        for tile in &set.tiles {
+            assert_eq!((tile.size_x, tile.samples()), (256, (33, 33)));
+            assert!(!tile.painted_light && tile.sea.is_none());
+            assert_eq!(tile.licence, "CC0 1.0");
+            assert_eq!(tile.base_height + tile.lowest, -64.0);
+        }
+    }
 }

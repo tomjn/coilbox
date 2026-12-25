@@ -216,6 +216,10 @@ export default defineConfig({
               text: "Coming from PyMapConv",
               link: "/developers/from-pymapconv",
             },
+            {
+              text: "Coilbox's own terrain tiles",
+              link: "/developers/own-terrain-tiles",
+            },
           ],
         },
         {

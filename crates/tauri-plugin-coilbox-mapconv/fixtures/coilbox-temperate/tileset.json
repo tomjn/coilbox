@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "coilbox-temperate",
+  "name": "Temperate",
+  "tiles": [
+    {
+      "id": "level-small-1",
+      "name": "Level ground, small 1",
+      "world": "Temperate",
+      "sizeX": 256,
+      "sizeZ": 256,
+      "heights": "level-small-1.height.png",
+      "picture": "level-small-1.png",
+      "baseHeight": 16,
+      "lowest": -80,
+      "highest": 175.99609375,
+      "source": "Made by coilbox",
+      "licence": "CC0 1.0"
+    },
+    {
+      "id": "level-small-2",
+      "name": "Level ground, small 2",
+      "world": "Temperate",
+      "sizeX": 256,
+      "sizeZ": 256,
+      "heights": "level-small-2.height.png",
+      "picture": "level-small-2.png",
+      "baseHeight": 16,
+      "lowest": -80,
+      "highest": 175.99609375,
+      "source": "Made by coilbox",
+      "licence": "CC0 1.0"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+# Coilbox's own terrain tiles
+
+Coilbox has a set of temperate terrain tiles of its own, for people who do not own Total Annihilation. A script draws every tile from numbers, so no picture is painted by hand. This page is for changing a tile or adding one. The files of a set are described in [Terrain tile format](../reference/terrain-tiles.md).
+
+The set is under CC0 1.0, so any map can use it.
+
+## Make the set
+
+```
+bun run tiles:own
+```
+
+This writes three things to `dist/own-tiles`:
+
+- `coilbox-temperate/`, the set as a folder
+- `coilbox-temperate.zip`, which the Tiles panel can add
+- `sheet.png`, a picture of every piece at half size
+
+Give a folder after the command to write somewhere else. The same code gives the same bytes on every computer.
+
+The script then measures the set and compares it with the hashes in `src/mapconv/ownTiles/fixtures/hashes.txt`. It fails if the set passes a limit or is not the stored one.
+
+## Where things are
+
+The code is in `src/mapconv/ownTiles/`.
+
+| File | What it decides |
+|---|---|
+| `pieces.ts` | Which pieces there are, their names and their bare patches |
+| `shape.ts` | The heights of each kind of piece, and where its rock, ramps, worn earth and beaches are |
+| `paint.ts` | Which material each pixel is, and the colours of the materials |
+| `marks.ts` | How a blade of grass, a stone and a slab are drawn |
+| `field.ts` | Noise, and how it is pulled to a line that tiles share at their sides |
+| `set.ts` | The files, `tileset.json` and the zip |
+
+## Rules
+
+- Use only add, subtract, multiply, divide and `Math.sqrt`. Functions such as `Math.sin` can give another last digit on another computer.
+- The heights along a side come from `profile` in `shape.ts`, and nothing else may move them.
+- A mark that crosses a side has to look the same in a tile that is turned or mirrored. The slabs there lean along the side and not across it.
+- Paint no light. Tone comes from the form of a mark, or from height. A tile can then lie any way.
+- Put nothing on a level tile that stands out. On a map filled with that tile the eye finds it on every copy.
+- Keep the set at 64 colours or fewer. Compile keeps the speckle of a picture with few colours.
+
+## After a change
+
+1. Look at `sheet.png`, and at the pieces you changed at full size.
+2. Put the zip on a map, with the piece beside others and turned, and look at the joins.
+3. Read what the script says of the colour across the sides. It compares every pair of sides that fit, in all 8 ways. The limit is 15, and the worst pair of the set is close to it.
+4. If only the hashes differ and you meant the change, store new ones with `bun run tiles:own --update`.
+5. Run `bun run test ownTiles`, which checks the heights of every piece and the pictures of a few, and `scripts/vitest-v8.sh`, which does the pictures under Node.
