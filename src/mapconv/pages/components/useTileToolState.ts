@@ -208,7 +208,7 @@ export function useTileToolState({
   const hold = useRef<Hold>({ last: null, down: false });
   const [error, setError] = useState<string | null>(null);
 
-  // A selection from before an undo can name tiles that are not there.
+  // The selection still names what an undo took away until the effect below has run.
   const selected = useMemo(() => {
     const ids = new Set(picked);
     return tiles.filter((tile) => ids.has(tile.id));
@@ -228,6 +228,16 @@ export function useTileToolState({
   // The document as the last change here left it, which a render may not show yet.
   const now = useRef(doc);
   now.current = doc;
+  // The id of a tile that an undo took away is given to the next one that is added.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a change to the tiles is the trigger
+  useEffect(() => {
+    const ids = new Set(now.current.tiles?.map(({ id }) => id));
+    const { last } = hold.current;
+    if (last && !ids.has(last)) hold.current.last = null;
+    setPicked((was) =>
+      was.every((id) => ids.has(id)) ? was : was.filter((id) => ids.has(id)),
+    );
+  }, [tiles]);
   const latest = useRef({ change, world, folder, library });
   latest.current = { change, world, folder, library };
   // A change after the page is gone would be saved over what the author does next.
@@ -580,11 +590,10 @@ export function useTileToolState({
     moving.current = [];
     draw();
   }
-  /** Selects these tiles, which puts down the one in hand. */
+  /** Selects these tiles, or none, which puts down the one in hand. */
   const select = useCallback((ids: string[]) => {
     hold.current = { last: null, down: false };
     setPicked(ids);
-    if (ids.length === 0) return;
     setChosen(null);
     moving.current = [];
     drawnBy.current.loose(waiting.current);

@@ -6,7 +6,23 @@
 import { Trans } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import { type LucideIcon, Trash2, X } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { BarTip } from "./BarTip";
+
+/** For a button that can go when it is pressed. The panel of the tool gets the focus then,
+ *  or a keyboard would start again from the top of the page. The ref is for what holds the
+ *  button. */
+function useFocusLeft() {
+  const holder = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const at = holder.current;
+    return () => {
+      if (!at?.contains(document.activeElement)) return;
+      at.closest<HTMLElement>("#compile-tool")?.focus({ preventScroll: true });
+    };
+  }, []);
+  return holder;
+}
 
 /** A button that shows only its icon, with its name in the tip. */
 export function ToolButton({
@@ -32,32 +48,37 @@ export function ToolButton({
   plain?: boolean;
   onClick: () => void;
 }) {
+  const holder = useFocusLeft();
   const name = keyName ? `${label} (${keyName})` : label;
   return (
-    <BarTip
-      tip={
-        what ? (
-          <>
-            <span className="block font-medium">{name}</span>
-            {what}
-          </>
-        ) : (
-          name
-        )
-      }
-    >
-      <Button
-        size="icon"
-        variant={plain ? "ghost" : pressed ? "secondary" : "outline"}
-        className={cn("size-7", pressed && "border border-primary")}
-        aria-label={label}
-        aria-pressed={pressed}
-        disabled={disabled}
-        onClick={onClick}
+    <span ref={holder} className="inline-flex">
+      <BarTip
+        tip={
+          what ? (
+            <>
+              <span className="block font-medium">{name}</span>
+              {what}
+            </>
+          ) : (
+            name
+          )
+        }
       >
-        <Icon />
-      </Button>
-    </BarTip>
+        <Button
+          size="icon"
+          variant={plain ? "ghost" : pressed ? "secondary" : "outline"}
+          className={cn("size-7", pressed && "border border-primary")}
+          aria-label={label}
+          // The tip is on what holds the button, where a screen reader does not get it.
+          aria-description={what || undefined}
+          aria-pressed={pressed}
+          disabled={disabled}
+          onClick={onClick}
+        >
+          <Icon />
+        </Button>
+      </BarTip>
+    </span>
   );
 }
 
@@ -90,15 +111,18 @@ export function DeleteButton({
   disabled?: boolean;
   onClick: () => void;
 }) {
+  const holder = useFocusLeft();
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      className="h-7 px-2"
-      disabled={disabled}
-      onClick={onClick}
-    >
-      <Trash2 /> <Trans>Delete</Trans>
-    </Button>
+    <span ref={holder} className="inline-flex">
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 px-2"
+        disabled={disabled}
+        onClick={onClick}
+      >
+        <Trash2 /> <Trans>Delete</Trans>
+      </Button>
+    </span>
   );
 }

@@ -1028,6 +1028,43 @@ describe("what is in hand and what is selected", () => {
     expect(button("Undo").disabled).toBe(true);
   });
 
+  it("gives the panel the focus when the button that has it goes", async () => {
+    m.project = [own(flat)];
+    m.doc = {
+      tiles: [
+        placed("t1", "flat", 0),
+        placed("t2", "flat", 256),
+        placed("t3", "flat", 512),
+      ],
+    };
+    await setup();
+    const press = async (name: string) => {
+      const found = panel().getByRole("button", { name });
+      found.focus();
+      fireEvent.click(found);
+      await waitFor(() => expect(found.isConnected).toBe(false));
+      expect(document.activeElement?.id).toBe("compile-tool");
+    };
+    await pick("flat");
+    await press("Put down");
+    await gesture((e) => e.onSelect(["t1"]));
+    await press("Clear selection");
+    await gesture((e) => e.onSelect(["t1"]));
+    await press("Delete");
+  });
+
+  it("says to a screen reader what a button does, or why it is off", async () => {
+    m.project = [own(flat)];
+    m.doc = { tiles: [placed("t1", "gone", 0)] };
+    await setup();
+    await gesture((e) => e.onSelect(["t1"]));
+    const says = (name: string) =>
+      panel().getByRole("button", { name }).getAttribute("aria-description");
+    expect(says("Cut a tile")).toMatch(/^Drag a square on the map/);
+    expect(says("Turn clockwise")).toMatch(/so its size is not known/);
+    expect(says("Bring to front")).toBeNull();
+  });
+
   it("shows the licence of a set in its menu", async () => {
     const theirs = info("grass", 256, { licence: "CC0-1.0" });
     m.installed = [

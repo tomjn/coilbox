@@ -137,7 +137,7 @@ async function mount(start: PlacedTile[], symmetry: Symmetry = "none") {
         return next;
       },
     });
-    return { tool, doc, steps };
+    return { tool, doc, steps, setDoc };
   });
   await act(async () => {});
   return hook;
@@ -502,4 +502,33 @@ it("puts a tile down for what is dragged or boxed on the map, and not for an emp
   expect(result.current.tool.chosen).toBeNull();
   expect(selected(result.current.tool)).toEqual(["t1", "t2"]);
   expect(loose()).toEqual([]);
+});
+
+it("selects nothing with the id of a tile that an undo took away", async () => {
+  const { result } = await mount([]);
+  await run(() => result.current.tool.choose(level));
+  await run(() => editing().onPlace({ x: 200, z: 10 }));
+  const [{ id }] = result.current.doc.tiles ?? [];
+  await run(() => result.current.setDoc({ ...result.current.doc, tiles: [] }));
+  await run(() => result.current.tool.fill());
+  expect(result.current.doc.tiles?.map((tile) => tile.id)).toContain(id);
+  await run(() => editing().onClear());
+  expect(selected(result.current.tool)).toEqual([]);
+
+  // Nor one that was selected.
+  await run(() => result.current.tool.select([id]));
+  const { doc } = result.current;
+  await run(() => result.current.setDoc({ ...doc, tiles: [] }));
+  await run(() => result.current.setDoc(doc));
+  expect(selected(result.current.tool)).toEqual([]);
+});
+
+it("puts a tile down for another project, and does not select the last one", async () => {
+  const { result } = await mount([]);
+  await run(() => result.current.tool.choose(level));
+  await run(() => editing().onPlace({ x: 200, z: 10 }));
+  // The page does this for a new folder.
+  await run(() => result.current.tool.select([]));
+  expect(result.current.tool.chosen).toBeNull();
+  expect(selected(result.current.tool)).toEqual([]);
 });

@@ -3255,7 +3255,8 @@ export default function CompilePage() {
       ? deadly
       : null;
   const selectTiles = tileTool.select;
-  // A selection from another project would be of tiles that are not there.
+  // A selection from another project would be of tiles that are not there, and this one can
+  // have no copy of a tile in hand.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
   useEffect(() => selectTiles([]), [docFolder, pickId, selectTiles]);
   const resetBoxes = boxTool.reset;

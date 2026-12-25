@@ -94,7 +94,7 @@ export interface TileToolState {
   error: string | null;
   /** The placed tiles that are selected. */
   selected: PlacedTile[];
-  /** Selects these, which puts down a tile in hand. */
+  /** Selects these, or none, which puts down a tile in hand. */
   select: (ids: string[]) => void;
   /** Why a placed tile cannot be read, or null. */
   faultOf: (tile: PlacedTile) => string | null;
