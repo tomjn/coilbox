@@ -168,6 +168,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`.
 - Source maps is the type map, vegetation map and features file.
 - Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
+- Map size adds ground at the sides of the map. See [Make the map larger](#make-the-map-larger).
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Compression tuning is Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
@@ -179,6 +180,32 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Other settings lists every other `mapinfo.lua` setting, so you can change one without editing the file.
 
 The question mark beside a field explains it. Learn more opens the matching page of the Spring mapping wiki.
+
+### Make the map larger
+
+Map size in the panel adds ground at any side of a map that you have already worked on. Everything on the map stays where it is on the ground: terrain tiles, metal spots, start positions, start boxes, features and marks.
+
+1. Open Map size.
+2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. The panel gives the new size, and the stage draws a line round it. The width and the height must each be an even number of units.
+3. Set the Ground height and Ground colour of the new ground, or leave them as they are. They start as the height and colour along the side you add to. If you add to more than one side, Other ground at each side gives each its own.
+4. Set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
+5. Select Apply.
+
+If the map has a symmetry, sides that belong together change together. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
+
+Apply writes the ground picture, the heightmap and the map's other pictures and features file again at the new size, in `.ground/` in the project folder, and the panel's fields then name those files. Your own files are not changed. No clamp is turned on, because the new heightmap holds the map's real heights. If the new ground is higher than Max height or lower than Min height, that field changes too. Compile the map again before you package it.
+
+Undo takes the map back to its old size. Coilbox keeps the files of the old size for that, and deletes those that no project uses when you next open the project. It deletes only files in `.ground/` that it named itself, such as `coilbox-ground-8192x12288.png`.
+
+Some things cannot be moved. The panel lists them before you select Apply:
+
+- The minimap. Its field is emptied, and Compile draws one from the ground.
+- A `map_metal_layout.lua`, `map_startboxes.lua` or feature placer list that you wrote yourself. Take what is in it into the project with the Metal, Start boxes or Features tool first, and delete the file.
+- Pictures over the whole map that only `mapinfo.lua` names.
+- Other scripts in the map, because coilbox cannot tell whether they hold places.
+- Ground detail that coilbox wrote. Select Write ground detail after you compile.
+
+Terrain tiles do not grow. If you covered the map with Fill, use Fill again to cover the new ground.
 
 ### Symmetry
 

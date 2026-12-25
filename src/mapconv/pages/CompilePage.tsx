@@ -30,6 +30,7 @@ import {
   PackageCheck,
   Pickaxe,
   Play,
+  Scaling,
   Shapes,
   SlidersHorizontal,
   Square,
@@ -80,6 +81,7 @@ import {
   mcCancel,
   mcCompile,
   mcFileStamps,
+  mcInspectProject,
   mcInstallMap,
   mcOpenPath,
   mcPackMap,
@@ -124,6 +126,7 @@ import {
   groundReads,
   readSavedGroundDetail,
 } from "../groundDetail";
+import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
 import { type LayerId, useCompileLayers } from "../layers";
@@ -175,6 +178,14 @@ import {
   SOURCE_KEYS,
   settleNoclamp,
 } from "../recompile";
+import {
+  grownForm,
+  type SizedForm,
+  wholeMapFiles,
+  withDetail,
+} from "../resizeForm";
+import { resizeDoc, resizeStartRows } from "../resizePlaced";
+import { UNIT } from "../resizeSides";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
@@ -207,6 +218,7 @@ import {
 } from "../useCompileFeatures";
 import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
+import { useMapResize } from "../useMapResize";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
@@ -242,6 +254,7 @@ import {
 } from "./components/MapinfoOptions";
 import { MapOptionsSection } from "./components/MapOptionsSection";
 import { MapPreview3D } from "./components/MapPreview3D";
+import { MapSizeSection } from "./components/MapSizeSection";
 import { MapToolRail } from "./components/MapToolRail";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
 import {
@@ -289,6 +302,7 @@ import { useGroundPreview } from "./components/useGroundPreview";
 import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
+import { useSizeOutline } from "./components/useSizeOutline";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
 import type { StartPos } from "./components/useStartPositionMarkers";
 import { useStepHistory } from "./components/useStepHistory";
@@ -394,6 +408,7 @@ type SectionKey =
   | "output"
   | "sources"
   | "terrain"
+  | "size"
   | "metal"
   | "compression"
   | "mapinfo"
@@ -1746,7 +1761,9 @@ export default function CompilePage() {
   // out the placed features, metal spots and terrain tiles. One that could not be
   // read may hold tiles too, and without them the map would have no land.
   const docUnread = docFolder !== "" && !mapDoc.loading && !mapDoc.ready;
+  const [resizing, setResizing] = useState(false);
   const canRun =
+    !resizing &&
     !mapDoc.loading &&
     !docUnread &&
     !readingTexture &&
@@ -2352,6 +2369,141 @@ export default function CompilePage() {
       },
     });
     filesChanged();
+  }
+  // Map size: ground added at the sides, in new files and in one step (#6656).
+  const cleaned = useCleanGround({
+    folder: docFolder,
+    home,
+    ready: mapDoc.ready && !filling,
+    form: [form, groundDetail],
+  });
+  const resize = useMapResize({
+    map:
+      docFolder &&
+      maintexture &&
+      advanced.heightmap.trim() &&
+      Number.isFinite(authorMin) &&
+      Number.isFinite(authorMax)
+        ? {
+            folder: docFolder,
+            texture: maintexture,
+            heightmap: advanced.heightmap.trim(),
+            heightFilter: advanced.heightFilter,
+            minHeight: authorMin,
+            maxHeight: authorMax,
+            noclamp: advanced.noclamp,
+            tiles: placedGround().tiles,
+          }
+        : null,
+    size: textureInfo,
+    others: wholeMapFiles(advanced, groundDetail),
+    symmetry,
+    outDir,
+    revision: filesVersion,
+    open: openSections.size === true,
+  });
+  useSizeOutline({
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    outline: resize.outline,
+  });
+  const resizeWhyNot = !docFolder
+    ? t`Choose an output folder first.`
+    : !textureInfo
+      ? t`Needs the size of the ground picture, which has not been read.`
+      : !advanced.heightmap.trim() ||
+          !Number.isFinite(authorMin) ||
+          !Number.isFinite(authorMax)
+        ? t`Needs a heightmap, a Min height and a Max height.`
+        : undefined;
+  /** The start positions that Write mapinfo.lua would keep, for a form that has none. */
+  async function startRowsInFile(): Promise<MapinfoDraft["startRows"]> {
+    const { mapinfo: file } = await mcInspectProject({
+      opts: {
+        outDir,
+        seedFrom: mapinfoSeed ?? undefined,
+        images: [],
+        metalmap: "",
+        featuresFile: "",
+        folder: docFolder,
+      },
+    });
+    if (!file)
+      throw new Error(
+        t`The map's mapinfo.lua cannot be read, so its start positions would stay behind. Correct the file first.`,
+      );
+    if (file.teams.length === 0) return null;
+    return file.teams.map((at) => ({
+      x: at ? String(at.x) : "",
+      z: at ? String(at.z) : "",
+    }));
+  }
+  function placeSized(to: SizedForm) {
+    // Before the form, which keeps it.
+    autoNoclampFor.current = to.noclampFor;
+    setMaintexture(to.texture);
+    setTextureInfo(to.size);
+    setAdvanced((a) => ({ ...a, ...to.advanced }));
+    setGroundDetail((ground) => withDetail(ground, to.detail));
+    setMapinfo((m) => ({ ...m, startRows: to.startRows }));
+    // The compiled map has the other size, and its package would have these places.
+    setResult(null);
+    clearPackage();
+    resetMeasure();
+  }
+  async function applySize() {
+    const size = textureInfo;
+    if (!size) return;
+    setResizing(true);
+    try {
+      const inFile = mapinfo.startRows ?? (await startRowsInFile());
+      const done = await resize.write(
+        t`The map was changed while the files were written, so it has its old size. Select Apply again.`,
+      );
+      if (!done) return;
+      const { grown, added, endsSymmetry } = done;
+      for (const path of Object.values(grown.files)) invalidateImage(path);
+      const by = { x: added.west * UNIT, z: added.north * UNIT };
+      const { doc, mapinfo: info, advanced: fields } = current.current;
+      const rows = info.startRows ?? inFile;
+      const { before, after } = grownForm(
+        {
+          texture: maintexture,
+          size,
+          advanced: fields,
+          ground: groundDetail,
+          noclampFor: autoNoclampFor.current,
+        },
+        grown,
+        { before: info.startRows, after: rows && resizeStartRows(rows, by) },
+      );
+      const moved = resizeDoc(
+        doc,
+        { by, from: size, to: { width: grown.width, height: grown.height } },
+        library,
+      );
+      placeSized(after);
+      const docStep = mapDoc.change(
+        endsSymmetry ? { ...moved, symmetry: "none" } : moved,
+      );
+      history.push({
+        undo: () => {
+          placeSized(before);
+          if (docStep) mapDoc.undo();
+        },
+        redo: () => {
+          placeSized(after);
+          if (docStep) mapDoc.redo();
+        },
+      });
+      resize.reset();
+      filesChanged();
+    } catch (e) {
+      resize.setError(errorText(e));
+    } finally {
+      setResizing(false);
+    }
   }
   // The heights under the Sea level control while it is dragged, shown on the
   // view before they are written.
@@ -3346,6 +3498,32 @@ export default function CompilePage() {
                         disabled={running}
                       />
                     </div>
+                  </Section>
+                  <Section
+                    title={t`Map size`}
+                    icon={Scaling}
+                    {...section("size")}
+                  >
+                    <MapSizeSection
+                      resize={resize}
+                      symmetry={symmetry}
+                      minimap={advanced.minimap.trim() !== ""}
+                      whyNot={resizeWhyNot}
+                      disabled={
+                        !mapDoc.ready ||
+                        !cleaned ||
+                        fitting ||
+                        resizing ||
+                        running ||
+                        writing ||
+                        packaging ||
+                        testing ||
+                        publishing ||
+                        make.preview !== null ||
+                        make.busy !== null
+                      }
+                      onApply={() => void applySize()}
+                    />
                   </Section>
                   <Section
                     title={t`Metal`}
