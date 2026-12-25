@@ -16,6 +16,7 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use mlua::chunk::ChunkMode;
 use mlua::{Lua, Value, Variadic};
 
 /// VFS mode constants, as the engine pushes them (string values from
@@ -58,7 +59,10 @@ pub fn install(lua: &Lua, root: &Path, files: Arc<BTreeMap<PathBuf, String>>) ->
             let src = read(&f, &p)
                 .map_err(|e| mlua::Error::RuntimeError(format!("VFS.Include: {name}: {e}")))?;
             // env (args[1]) is ignored; chunks run in the shared sandbox.
-            lua.load(&src).set_name(&name).eval::<Value>()
+            lua.load(&src)
+                .set_name(&name)
+                .set_mode(ChunkMode::Text)
+                .eval::<Value>()
         })?,
     )?;
 

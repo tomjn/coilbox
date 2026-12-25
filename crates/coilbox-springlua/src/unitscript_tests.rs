@@ -1915,6 +1915,27 @@ mod includes {
         );
     }
 
+    #[test]
+    fn a_script_and_its_libraries_are_only_source_text() {
+        let compiled = "\u{1b}Lua";
+        let script = play(compiled, 3);
+        let error = script.error.expect("the script should not have loaded");
+        assert!(error.contains("binary chunk"), "{error}");
+
+        for call in ["include", "VFS.Include"] {
+            let script = format!("{call}(\"util.lua\")\nfunction script.Create() end");
+            let timeline = with_library(&script, "util.lua", compiled);
+            assert!(
+                timeline
+                    .warnings
+                    .iter()
+                    .any(|note| note.contains("util.lua") && note.contains("binary chunk")),
+                "{call}: {:?}",
+                timeline.warnings
+            );
+        }
+    }
+
     /// A library that loads and then throws takes its caller with it, which is
     /// plain Lua and is what the framework does. The run says which file.
     #[test]
