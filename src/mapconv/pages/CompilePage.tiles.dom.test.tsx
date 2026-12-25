@@ -167,6 +167,7 @@ vi.mock("../useCompileFeatures", () => {
     set: null,
     unmodelled: [],
     fromFiles: [],
+    inFeaturesFile: [],
     types: [],
     typesLoading: false,
     source: null,
