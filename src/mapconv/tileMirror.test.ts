@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { TileInfo } from "./bindings";
+import { deleteFeatures, moveFeatures } from "./featureEdits";
 import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
+import type { MirrorRule } from "./metalEdits";
 import { heightsOf } from "./playability";
 import { copyFolds, SYMMETRIES, type Symmetry } from "./symmetry";
 import type { BlendWidth } from "./tileBlend";
@@ -16,6 +18,7 @@ import {
   type TileWorld,
   tileCopies,
   turnTiles,
+  withAuthorsFeatures,
 } from "./tileEdits";
 import { TileHeights, type TileRelief } from "./tileHeights";
 import { turnedRelief } from "./tilePictures";
@@ -466,5 +469,35 @@ describe("the features of tiles and their copies", () => {
     expect(bushes(away)).toHaveLength(2);
     const back = moveTiles(away, ids("t1"), { x: -128, z: 0 }, on);
     expect(spots(back)).toEqual(spots(doc));
+  });
+
+  it("do not come back on the axis once the author has moved or deleted them", () => {
+    const on = world("eastWest");
+    const doc = place(emptyMapDoc(), wood, 512, 0, on);
+    const own: MirrorRule = {
+      ...{ symmetry: "none", worldWidth: MAP, worldHeight: MAP },
+      on: false,
+    };
+    const bush = doc.features.findIndex(({ name }) => name === "bush");
+    const bushes = (doc: MapDoc) =>
+      doc.features.filter(({ name }) => name === "bush").map(({ x }) => x);
+    for (const [edit, left] of [
+      [deleteFeatures(doc.features, [bush], own), []],
+      [moveFeatures(doc.features, [bush], { x: 24, z: 0 }, own), [536]],
+    ] as const) {
+      const { features } = edit;
+      let next = withAuthorsFeatures(doc, { ...doc, features });
+      expect(bushes(next)).toEqual(left);
+      // Any edit of a tile works out which features there are.
+      next = place(next, small, 0, 896, on);
+      expect(bushes(next)).toEqual(left);
+      next = raiseSome(next, ids("t2"), 10, on);
+      expect(bushes(next)).toEqual(left);
+      // The other features of both tiles are as they were.
+      expect(next.features).toHaveLength(4 + left.length);
+      // A tile put on top of the two brings its own.
+      next = place(next, wood, 512, 0, world("none"));
+      expect(bushes(next).filter((x) => x === 512)).toHaveLength(1);
+    }
   });
 });
