@@ -121,8 +121,8 @@ uniform sampler2D tileSeas;`;
  * Makes `raw`, the colour of the ground's picture, what Compile puts on the floor where a
  * terrain tile is under water (`Floor::paint` in `tile_ground.rs`). The tile's own sea is
  * to come out as it is in the picture. Its land is for the water to tint, or a field put in
- * the sea would look dry. `tileSeas` has a texel for each
- * square of the map, from {@link tileSeaTexel}, with the north in its first row.
+ * the sea would look dry. `tileSeas` has a texel for each square of the map, from
+ * {@link tileSeaTexel}, with the north in its first row.
  */
 export const TILE_FLOOR_CHUNK = `
   float seaDepth = -( seaFloor.x + texture2D( reliefMap, vMapUv ).x * seaFloor.y );
@@ -165,8 +165,8 @@ normal = normalize( mix( normal, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz
  * gives the map's water. {@link outerSea} cannot always reach it: a dark sea under
  * a pale sky would need a `planeColor` below 0. `pixels` is the ground's picture as
  * RGBA, `width` pixels across, and `heightAt` the ground's height in elmos at one
- * of them. A terrain tile does not
- * count, because it can be from another world. Null where nothing else is under water.
+ * of them. A terrain tile does not count, because it can be from another world. Null
+ * where nothing else is under water.
  */
 export function meanSea(
   { light, tint, cover }: PaintedSea,
