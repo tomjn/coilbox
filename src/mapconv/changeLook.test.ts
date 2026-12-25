@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { MapinfoRead, TaImported } from "./bindings";
 import {
+  type BeforeStep,
   changeLook,
+  type FilledForm,
   type GivenLook,
+  type LookFills,
+  putLook,
+  redoLook,
   swapRows,
   typesFor,
+  undoLook,
   writtenLook,
 } from "./changeLook";
 import { defaultGroundDetail, type GroundDetail } from "./groundDetail";
@@ -19,15 +25,13 @@ import { settingId, toSettingEdits } from "./mapinfoSettings";
 import { hasSea, seaFloorOf, withSeaFloor } from "./seaFloor";
 import { aircraftOnly, deadlySea, taMapinfo } from "./taProject";
 import {
-  beforeLook,
   canCross,
   ENGINE,
   type LookSettings,
   lookSettings,
   type MapinfoFile,
   mapLook,
-  withLook,
-  withoutLook,
+  sameJson,
 } from "./tileLook";
 import { WORLDS, worldOf } from "./worlds";
 
@@ -82,6 +86,7 @@ class Page {
   look: TileLook | undefined;
   detail: GroundDetail | undefined;
   writes = 0;
+  fills: LookFills = new Map();
   constructor(
     public draft: MapinfoDraft,
     public file: MapinfoFile,
@@ -90,7 +95,7 @@ class Page {
   ) {}
   pick(next: TileLook | undefined, ground = false) {
     const { draft, file, writes, detail: from } = this;
-    const { put, given, detail } = changeLook(
+    const { given, detail, ...change } = changeLook(
       next,
       ground,
       this.look,
@@ -98,7 +103,6 @@ class Page {
       { draft, ground: from, file },
       this.painted,
     );
-    const before = beforeLook(draft, put, file);
     const last = { given: this.given, look: this.look };
     const since = (one: GivenLook | null) =>
       this.writes === writes ? one : writtenLook(one);
@@ -117,18 +121,28 @@ class Page {
         terrainRows: swapRows(terrainRows, a, b, this.file.form?.terrainTypes),
       };
     };
-    this.draft = withLook(draft, put);
-    if (rows !== was) swap(was, rows);
-    this.given = given;
-    this.look = next && { ...next, ...type };
-    if (detail) this.detail = detail.to;
-    return () => {
-      this.draft = withoutLook(this.draft, put, before, this.writes !== writes);
+    const first = putLook(this, change.put, file);
+    let { put, before } = first;
+    const show = (placed: { form: FilledForm; before: BeforeStep }) => {
+      before = placed.before;
+      Object.assign(this, placed.form);
+      if (rows !== was) swap(was, rows);
+      this.given = since(given);
+      this.look = next && { ...next, ...type };
+      if (detail) this.detail = detail.to;
+    };
+    show(first);
+    const redo = () => show(redoLook(this, put, file, this.writes !== writes));
+    const undo = () => {
+      const undone = undoLook(this, put, before, this.writes !== writes);
+      put = undone.put;
+      Object.assign(this, undone.form);
       if (rows !== was) swap(rows, was);
       if (detail) this.detail = from;
       this.look = last.look;
       this.given = since(last.given);
     };
+    return Object.assign(undo, { redo });
   }
   /** The things that the page does, as `pickWorld` and `matchTiles` have them. */
   world(planet: string) {
@@ -143,10 +157,14 @@ class Page {
   /** The switch for the sea floor, which is there for a look with a sea. */
   paint(on: boolean) {
     const { look } = this;
-    if (look && hasSea(look)) this.look = { ...look, seaFloor: on };
-    return () => {
+    const redo = () => {
+      if (look && hasSea(look)) this.look = { ...look, seaFloor: on };
+    };
+    redo();
+    const undo = () => {
       this.look = look;
     };
+    return Object.assign(undo, { redo });
   }
   /** What Compile paints the sea floor as. */
   get floor() {
@@ -164,6 +182,7 @@ class Page {
   /** Closes the page and opens it again, with what is kept in the settings. */
   reopen() {
     this.given = JSON.parse(JSON.stringify(this.given));
+    this.fills = new Map();
   }
   /** The same for a project of a coilbox that kept nothing of its look. */
   forget() {
@@ -305,6 +324,72 @@ describe("a world after another", () => {
       first();
       expect(page.says.form).toMatchObject(own.form);
     }
+  });
+});
+
+describe("undo and redo after mapinfo.lua was written", () => {
+  const start = () => {
+    const page = new Page(defaultMapinfoDraft, EMPTY);
+    const steps = [page.world("lava"), page.none(), page.world("wet desert")];
+    page.write();
+    return { page, steps };
+  };
+
+  it("gives back all of the world that None took out", () => {
+    const only = new Page(defaultMapinfoDraft, EMPTY);
+    const none = only.says;
+    only.world("lava");
+    const { page, steps } = start();
+    const desert = page.says;
+    steps[2]();
+    expect(page.says).toEqual(none);
+    steps[1]();
+    expect(page.draft.waterSurfaceAlpha).toBe("1.10");
+    expect(page.says).toEqual(only.says);
+    steps[1].redo();
+    expect(page.says).toEqual(none);
+    steps[2].redo();
+    expect(page.says).toEqual(desert);
+    for (const step of [...steps].reverse()) step();
+    expect(page.says).toEqual(none);
+  });
+
+  it("leaves what the author typed in between", () => {
+    const { page, steps } = start();
+    steps[2]();
+    page.draft = { ...page.draft, waterSurfaceAlpha: "0.7" };
+    steps[1]();
+    expect(page.says.form).toMatchObject({
+      waterSurfaceAlpha: 0.7,
+      waterDamage: 100,
+    });
+    steps[1].redo();
+    expect(page.draft.waterSurfaceAlpha).toBe("0.7");
+    // The desert goes over it, as it did the first time.
+    steps[2].redo();
+    expect(page.draft.waterSurfaceAlpha).toBe("4.00");
+    for (const step of [...steps].reverse()) step();
+    expect(page.draft.waterSurfaceAlpha).toBe("0.7");
+  });
+
+  it("goes on when a world is picked and taken back in between", () => {
+    const { page, steps } = start();
+    steps[2]();
+    page.world("acid")();
+    steps[1]();
+    expect(page.draft.waterSurfaceAlpha).toBe("1.10");
+  });
+
+  it("leaves no colour past the edge when None comes after it", () => {
+    const page = new Page(defaultMapinfoDraft, EMPTY);
+    page.world("lava");
+    page.reopen();
+    page.write();
+    const undo = page.world("slate");
+    page.write();
+    undo();
+    page.none();
+    expect(page.says.form.waterPlaneColor).toBeUndefined();
   });
 });
 
@@ -468,26 +553,55 @@ describe("None", () => {
       if (upTo(2)) page.detail = defaultGroundDetail;
       const { says, detail } = page;
       const steps: string[] = [];
-      let undo: (() => void)[] = [];
+      type Step = (() => void) & { redo: () => void };
+      // The steps, and what the map says before each and after the last.
+      let undo: Step[] = [];
+      let redo: Step[] = [];
+      let states = [page.says];
+      const step = (made: Step) => {
+        undo.push(made);
+        redo = [];
+        states = [...states.slice(0, undo.length), page.says];
+      };
+      const back = () => {
+        const last = undo.pop();
+        last?.();
+        if (last) redo.push(last);
+      };
+      const same = () => {
+        const [is, was] = [page.says, states[undo.length]];
+        // The quick way first, because this is asked after each act.
+        if (!sameJson(is, was))
+          expect(is, `run ${run}: ${steps.join(", ")}`).toEqual(was);
+      };
       const acts: [string, () => void][] = [
-        ["world", () => undo.push(page.world(planet()))],
-        ["match", () => undo.push(page.match(planet()))],
-        ["none", () => page.look && undo.push(page.none())],
-        ["paint", () => undo.push(page.paint(upTo(2) === 1))],
+        ["world", () => step(page.world(planet()))],
+        ["match", () => step(page.match(planet()))],
+        ["none", () => page.look && step(page.none())],
+        ["paint", () => step(page.paint(upTo(2) === 1))],
         ["write", () => page.write()],
-        ["undo", () => undo.pop()?.()],
+        ["undo", back],
+        [
+          "redo",
+          () => {
+            const next = redo.pop();
+            next?.redo();
+            if (next) undo.push(next);
+          },
+        ],
         [
           "reopen",
           () => {
             page.reopen();
-            undo = [];
+            [undo, redo, states] = [[], [], [page.says]];
           },
         ],
       ];
-      for (let n = 1 + upTo(7); n > 0; n--) {
+      for (let n = 1 + upTo(9); n > 0; n--) {
         const [name, act] = acts[upTo(acts.length)];
         steps.push(name);
         act();
+        same();
         const { look, floor } = page;
         const sea = lookSettings(look?.settings)?.water;
         const why = `run ${run}: ${steps.join(", ")}`;
@@ -499,7 +613,10 @@ describe("None", () => {
       if (upTo(2)) {
         steps.push("write", "undo all");
         page.write();
-        while (undo.length > 0) undo.pop()?.();
+        while (undo.length > 0) {
+          back();
+          same();
+        }
       }
       if (page.look) page.none();
       const why = `run ${run}: ${steps.join(", ")}`;

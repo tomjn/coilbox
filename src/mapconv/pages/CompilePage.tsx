@@ -111,11 +111,17 @@ import {
   type SeaFloor,
 } from "../bindings";
 import {
+  type BeforeStep,
   changeLook,
+  type FilledForm,
   type GivenLook,
   isGiven,
+  type LookFills,
+  putLook,
+  redoLook,
   swapRows,
   typesFor,
+  undoLook,
   writtenLook,
 } from "../changeLook";
 import { hasOwnSky } from "../coilboxSky";
@@ -231,18 +237,14 @@ import { DEFAULT_BLEND } from "../tileBlend";
 import { type CutMap, deadlyKind } from "../tileCut";
 import { raiseTiles, withAuthorsFeatures, withTiles } from "../tileEdits";
 import {
-  beforeLook,
   canCross,
   deadlyType,
   type LookSettings,
-  lookLeft,
   lookMismatches,
   lookSettings,
   mapLook,
   type PageInfo,
   sameJson,
-  withLook,
-  withoutLook,
 } from "../tileLook";
 import {
   type CompileFeatures,
@@ -588,6 +590,8 @@ export default function CompilePage() {
   const [writingMapinfo, setWritingMapinfo] = useState(false);
   /** How often mapinfo.lua has been written since the page opened. */
   const infoWrites = useRef(0);
+  /** What undo and redo of a look filled in, for the steps that are left. */
+  const lookFills = useRef<LookFills>(new Map());
   const [mapinfoResult, setMapinfoResult] = useState<{
     path: string;
     created: boolean;
@@ -2191,7 +2195,10 @@ export default function CompilePage() {
   }
   // A step from another map or folder would change this one.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
-  useEffect(() => history.clear(), [docFolder, pickId, history.clear]);
+  useEffect(() => {
+    history.clear();
+    lookFills.current = new Map();
+  }, [docFolder, pickId, history.clear]);
   useUndoRedoKeys(history.undo, history.redo);
 
   // The start positions on the preview, where they can be dragged.
@@ -3148,9 +3155,14 @@ export default function CompilePage() {
       // Until that is read, nothing is taken out that can be the import's.
       importFloor !== false,
     );
+    const { file } = pageInfo;
+    const first = putLook(
+      { draft: mapinfo, fills: lookFills.current },
+      change.put,
+      file,
+    );
     // What the step has put on the page, and what was there before.
-    let { put } = change;
-    let before = beforeLook(mapinfo, put, pageInfo.file);
+    let { put, before } = first;
     let ground = change.detail && { ...change.detail, from: groundDetail };
     let turns = true;
     const { tileLook: _last, ...others } = mapDoc.doc;
@@ -3160,23 +3172,27 @@ export default function CompilePage() {
     const docStep = mapDoc.change(doc);
     if (!change.changes && !adds && !docStep) return;
     noFog.note();
+    const written = () => infoWrites.current !== writes;
     const since = (given: GivenLook | null) =>
-      infoWrites.current === writes ? given : writtenLook(given);
-    const place = () => {
-      const look = put;
-      setMapinfo((m) => withLook(m, look));
+      written() ? writtenLook(given) : given;
+    const place = (next: { form: FilledForm; before: BeforeStep }) => {
+      before = next.before;
+      lookFills.current = next.form.fills;
+      setMapinfo(next.form.draft);
       if (ground && turns) setGroundDetail(ground.to);
       addType();
       setGivenLook(since(change.given));
     };
-    place();
+    place(first);
     // What the author has changed since the last step stays as it is.
     history.push({
       undo: () => {
         const { draft, ground: detail } = latestInfo.current;
-        const written = infoWrites.current !== writes;
-        setMapinfo(withoutLook(draft, put, before, written));
-        put = lookLeft(draft, put);
+        const last = { draft, fills: lookFills.current };
+        const next = undoLook(last, put, before, written());
+        lookFills.current = next.form.fills;
+        setMapinfo(next.form.draft);
+        put = next.put;
         if (ground) {
           turns = sameJson(detail, ground.to);
           if (turns) setGroundDetail(ground.from);
@@ -3187,9 +3203,9 @@ export default function CompilePage() {
       },
       redo: () => {
         const { draft, ground: detail } = latestInfo.current;
-        before = beforeLook(draft, put, before.file);
         if (ground && turns) ground = { ...ground, from: detail };
-        place();
+        const last = { draft, fills: lookFills.current };
+        place(redoLook(last, put, file, written()));
         if (docStep) mapDoc.redo();
       },
     });

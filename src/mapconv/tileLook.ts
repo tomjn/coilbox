@@ -312,7 +312,23 @@ export function withoutLook(
       ...other,
     ],
   };
-  if (!written) return back;
+  return written
+    ? overWritten(back, put, file, new Set(Object.keys(fields)))
+    : back;
+}
+
+/**
+ * `draft` with what `file` said in each setting of `put` that it leaves empty, for a page
+ * whose `mapinfo.lua` has been written since. A colour in its field that is not in `set` is
+ * the author's.
+ */
+export function overWritten(
+  draft: MapinfoDraft,
+  put: LookPatch,
+  file: MapinfoFile,
+  set: ReadonlySet<string>,
+): MapinfoDraft {
+  const back = { ...draft, other: [...draft.other] };
 
   // The settings that are dealt with.
   const done = new Set(back.other.map((edit) => settingId(edit.path)));
@@ -320,8 +336,7 @@ export function withoutLook(
     const id = settingId([...path]);
     if (done.has(id)) continue;
     done.add(id);
-    if (!(key in put.fields) || !(key in fields || isBlank(back[key])))
-      continue;
+    if (!(key in put.fields) || !(set.has(key) || isBlank(back[key]))) continue;
     const own = file.form?.[key];
     if (own && (isBlank(back[key]) || back[key] === rgbToHex(own))) {
       back[key] = "";
@@ -341,9 +356,9 @@ export function withoutLook(
     isBlank(back.waterPlaneColor) &&
     isBlank(inFile.waterPlaneColor)
   ) {
-    done.add(plane);
     back.other = withOther(back.other, [NO_PLANE]);
   }
+  done.add(plane);
   const filled = (Object.keys(put.fields) as (keyof MapinfoDraft)[])
     .filter((key) => isBlank(back[key]) && !BRIGHT.some((b) => b.key === key))
     .map((key) => {
