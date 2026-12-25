@@ -87,9 +87,13 @@ export interface PlacedTile extends MapPoint {
   /** The features of the tile, by their numbers in it, that the author has deleted or
    *  made their own. They do not come back when the tile is covered and shown again. */
   taken?: number[];
-  /** Its sides in elmos, for when the project's copy of it is lost. */
+  /** Its sides in elmos before it is turned, for when the project's copy of it is lost. */
   sizeX?: number;
   sizeZ?: number;
+  /** Whether it is mirrored from west to east, which is done before it is turned. */
+  mirror?: boolean;
+  /** Quarter turns clockwise, seen from above with north up, from 0 to 3. */
+  turn?: number;
 }
 
 /** The look that the Tiles tool gave the map (`tileLook.ts`). */
@@ -367,6 +371,21 @@ function feature(v: unknown, path: string): MapFeature {
   };
 }
 
+/** The fields for how a tile lies, where they are written. */
+function tileWay({ turn, mirror }: Record<string, unknown>, path: string) {
+  const out: Pick<PlacedTile, "turn" | "mirror"> = {};
+  if (turn !== undefined)
+    out.turn =
+      [0, 1, 2, 3].find((one) => one === turn) ??
+      fail(`${path}.turn`, "0, 1, 2 or 3");
+  if (mirror !== undefined)
+    out.mirror =
+      typeof mirror === "boolean"
+        ? mirror
+        : fail(`${path}.mirror`, "true or false");
+  return out;
+}
+
 function placedTile(v: unknown, path: string): PlacedTile {
   const raw = record(v, path);
   return {
@@ -379,6 +398,7 @@ function placedTile(v: unknown, path: string): PlacedTile {
       ? {}
       : { taken: each(raw.taken, `${path}.taken`, number) }),
     ...numbers(raw, path, "sizeX", "sizeZ"),
+    ...tileWay(raw, path),
   };
 }
 

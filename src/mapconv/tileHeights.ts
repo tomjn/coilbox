@@ -239,8 +239,7 @@ export class TileHeights {
       const west = (of % this.across) * STEP;
       const north = Math.floor(of / this.across) * STEP;
       const amount = amountAt(amounts, x - west, z - north, 0);
-      const seas = tile.sea === undefined ? [0] : [0, tile.sea];
-      this.elmos[at] = lifted(own, amount, seas);
+      this.elmos[at] = lifted(own, amount, tile.sea);
     });
   }
 

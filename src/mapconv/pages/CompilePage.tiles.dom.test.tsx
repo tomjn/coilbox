@@ -517,6 +517,122 @@ describe("a tile", () => {
   });
 });
 
+describe("turning tiles", () => {
+  const WRONG = "The light painted in this tile now comes from the wrong side.";
+  const lit = info("lit", 512, { paintedLight: true });
+  const lies = () =>
+    saved()?.tiles?.map(({ x, z, turn = 0, mirror = false }) => [
+      ...[x, z, turn],
+      mirror,
+    ]);
+  const turns = (name: string) =>
+    within(panel().getByRole("group", { name: `Turn the ${name}` }));
+  const press = (on: ReturnType<typeof turns>, name: string) =>
+    fireEvent.click(on.getByRole("button", { name }));
+
+  it("turns the selected ones, with a sign while their light is wrong", async () => {
+    m.project = [own(flat, lit)];
+    m.doc = { tiles: [placed("t1", "lit", 256), placed("t2", "flat", 768)] };
+    await setup();
+    await gesture((e) => e.onSelect(["t1"]));
+    const selected = () => turns("selected tiles");
+    const sign = () => panel().queryByRole("img", { name: WRONG });
+    expect(sign()).toBeNull();
+    press(selected(), "Turn clockwise");
+    await waitFor(() =>
+      expect(lies()).toEqual([
+        [384, -128, 1, false],
+        [768, 0, 0, false],
+      ]),
+    );
+    expect(sign()).toBeTruthy();
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(lies()?.[0]).toEqual([256, 0, 0, false]));
+    expect(sign()).toBeNull();
+    fireEvent.click(button("Redo"));
+    await waitFor(() => expect(lies()?.[0]).toEqual([384, -128, 1, false]));
+    press(selected(), "Turn clockwise");
+    press(selected(), "Mirror west to east");
+    // Together they are a mirror from north to south.
+    await waitFor(() => expect(lies()?.[0]).toEqual([256, 0, 2, true]));
+    expect(sign()).toBeNull();
+    press(selected(), "Mirror north to south");
+    await waitFor(() => expect(lies()?.[0]).toEqual([256, 0, 0, false]));
+    press(selected(), "Turn anticlockwise");
+    await waitFor(() => expect(lies()?.[0]?.[2]).toBe(3));
+
+    // One without painted light has no sign.
+    await gesture((e) => e.onSelect(["t2"]));
+    press(selected(), "Turn clockwise");
+    await waitFor(() => expect(lies()?.[1]?.[2]).toBe(1));
+    expect(sign()).toBeNull();
+    await gesture((e) => e.onSelect(["t1", "t2"]));
+    expect(panel().getByRole("img", { name: /some of these/ })).toBeTruthy();
+  });
+
+  it("keeps the chosen one turned for the next, until another is chosen", async () => {
+    m.project = [own(flat, lit)];
+    await setup();
+    await pick("lit");
+    await waitFor(() => expect(m.editing?.placing).toBe(true));
+    press(turns("next tile"), "Turn clockwise");
+    await gesture((e) => e.onTurn({ turn: 1, mirror: false }));
+    press(turns("next tile"), "Turn clockwise");
+    expect(panel().getByRole("img", { name: WRONG })).toBeTruthy();
+    await placeAt(384, 512);
+    await placeAt(640, 512);
+    await waitFor(() =>
+      expect(lies()).toEqual([
+        [256, 256, 3, false],
+        [512, 256, 3, false],
+      ]),
+    );
+    // The size in the file is that of the stored tile.
+    expect(saved()?.tiles?.[0]).toMatchObject({ sizeX: 512, sizeZ: 256 });
+    await pick("flat");
+    await placeAt(128, 128);
+    await waitFor(() => expect(lies()?.[2]).toEqual([0, 0, 0, false]));
+  });
+
+  it("raises several by as much, as one step", async () => {
+    m.project = [own(flat)];
+    m.doc = {
+      tiles: [
+        placed("t1", "flat", 0),
+        { ...placed("t2", "flat", 256), height: 20 },
+      ],
+    };
+    await setup();
+    await gesture((e) => e.onSelect(["t1", "t2"]));
+    const field = panel().getByRole<HTMLInputElement>("textbox", {
+      name: "Raise by",
+    });
+    fireEvent.change(field, { target: { value: "-5" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    const heights = () => saved()?.tiles?.map(({ height }) => height);
+    await waitFor(() => expect(heights()).toEqual([5, 15]));
+    expect(field.value).toBe("");
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(heights()).toEqual([10, 20]));
+  });
+
+  it("is off where the size of one is not known", async () => {
+    m.project = [own(flat)];
+    m.doc = {
+      tiles: [placed("t1", "flat", 0), placed("t2", "gone", 256)],
+    };
+    await setup();
+    const off = (name: string) =>
+      turns("selected tiles").getByRole<HTMLButtonElement>("button", { name })
+        .disabled;
+    await gesture((e) => e.onSelect(["t1"]));
+    expect(off("Turn clockwise")).toBe(false);
+    await gesture((e) => e.onSelect(["t2"]));
+    expect(off("Turn clockwise")).toBe(true);
+    expect(off("Mirror west to east")).toBe(true);
+  });
+});
+
 describe("a map with tiles", () => {
   it("is left alone until the size of the map is known", async () => {
     m.size = null;

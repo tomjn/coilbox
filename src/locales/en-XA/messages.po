@@ -28852,8 +28852,16 @@ msgstr ""
 msgid "Mirror new pieces as you place them"
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Mirror north to south"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Mirror UVs"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Mirror west to east"
 msgstr ""
 
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -36592,6 +36600,10 @@ msgstr ""
 
 #: src/placement/TerrainControls.tsx
 msgid "Raise"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Raise by"
 msgstr ""
 
 #: src/placement/TerrainControls.tsx
@@ -46400,6 +46412,14 @@ msgstr ""
 msgid "The library holds no other weapon."
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The light painted in some of these tiles now comes from the wrong side."
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The light painted in this tile now comes from the wrong side."
+msgstr ""
+
 #: src/multiplayer/invite/InviteLinkHost.tsx
 msgid "The link carries a password for the battle, which is sent to this server when you join."
 msgstr ""
@@ -46516,6 +46536,10 @@ msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "The map has no name."
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The map has no room for the selected tiles turned this way."
 msgstr ""
 
 #: src/runlite/mapRun.ts
@@ -47028,6 +47052,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the project folder is made inside this one"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The project has no copy of a selected tile, so its size is not known."
 msgstr ""
 
 #: src/mapconv/useProjectTiles.ts
@@ -50478,6 +50506,14 @@ msgstr ""
 msgid "Turn all off"
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn anticlockwise"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn clockwise"
+msgstr ""
+
 #: src/multiplayer/MatchFoundPanel.tsx
 msgid "Turn down"
 msgstr ""
@@ -50537,6 +50573,14 @@ msgstr ""
 
 #: src/lego/banking.ts
 msgid "turn speed per elmo a frame of flying speed"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn the next tile"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn the selected tiles"
 msgstr ""
 
 #: src/lego/pages/components/JointLimitFields.tsx

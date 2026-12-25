@@ -24,12 +24,12 @@ import {
   type SquareOwners,
   TILE_GRID,
 } from "../../tileGround";
-import { squarePixels } from "../../tilePictures";
+import { imageSize, squarePixels, type TileImage } from "../../tilePictures";
 import type { GroundArt } from "../../useTileGround";
 
 /** What a square shows: a part of a picture. */
 interface Shown {
-  image: HTMLImageElement;
+  image: TileImage;
   /** The square's place on the picture, in pixels, and its side. */
   x: number;
   z: number;
@@ -49,7 +49,7 @@ export function shownAt(art: GroundArt, square: number): Shown | null {
   const at = owners.squares[square];
   if (at === NO_TILE) return null;
   const { image, x, z, sizeX } = tiles[at];
-  const side = (image.naturalWidth * TILE_GRID) / sizeX;
+  const side = (imageSize(image).sizeX * TILE_GRID) / sizeX;
   const column = square % owners.across;
   const row = Math.floor(square / owners.across);
   return {
@@ -105,7 +105,7 @@ const twiceNear = (
   squares.flatMap((at) => (at === null ? [] : nearSquares(owners, at)));
 
 /** The colours at the edges of squares of pictures, by place and by the pixels of a side. */
-const edges = new WeakMap<HTMLImageElement, Map<string, TileEdge>>();
+const edges = new WeakMap<TileImage, Map<string, TileEdge>>();
 
 /** Draws the pictures of tiles that are to be blended, apart from the ground. */
 class Mixer {

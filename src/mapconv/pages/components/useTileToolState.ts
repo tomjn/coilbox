@@ -18,14 +18,31 @@ import {
   hasLevelEdges,
   moveTiles,
   placeTile,
+  raiseSome,
   restackTiles,
   setTileHeight,
   snapTile,
+  type TileSize,
   type TileWorld,
+  turnedTiles,
+  turnTiles,
 } from "../../tileEdits";
 import { TILE_GRID } from "../../tileGround";
 import { type LookSettings, lookSettings, type SetLooks } from "../../tileLook";
-import { shareView, type TileView, tileView } from "../../tilePictures";
+import {
+  shareView,
+  type TileView,
+  tileView,
+  turnedView,
+} from "../../tilePictures";
+import {
+  combined,
+  sides,
+  type TileWay,
+  UNTURNED,
+  wayOf,
+  wrongLight,
+} from "../../tileTurn";
 import { type ProjectTiles, tileKey } from "../../useProjectTiles";
 import type { TileFault, useTileGround } from "../../useTileGround";
 import type { ChosenTile, TileToolState } from "./tileToolContext";
@@ -48,9 +65,10 @@ const onGrid = ({ x, z }: MapPoint): MapPoint => ({
 const loose = (
   key: string,
   at: MapPoint,
-  tile: TileInfo,
+  size: TileSize,
+  height: number,
   view: TileView,
-): LooseTile => ({ key, ...at, size: tile, height: tile.baseHeight, view });
+): LooseTile => ({ key, ...at, size, height, view });
 
 export function useTileToolState({
   active,
@@ -107,6 +125,7 @@ export function useTileToolState({
   }, [sets, find, setOf, version]);
   const [picked, select] = useState<string[]>([]);
   const [chosen, setChosen] = useState<ChosenTile | null>(null);
+  const [way, setWay] = useState(UNTURNED);
   const [error, setError] = useState<string | null>(null);
 
   // A selection from before an undo can name tiles that are not there.
@@ -160,7 +179,11 @@ export function useTileToolState({
       live = false;
     };
   }, [chosen, folder, step]);
-  const view = carried && carried.of === chosen ? carried.view : undefined;
+  const view =
+    carried && carried.of === chosen
+      ? turnedView(carried.view, way)
+      : undefined;
+  const size = chosen && sides(chosen.tile, way);
 
   const outlined = useMemo<OutlinedTile[]>(() => {
     // The tiles that cannot be read are outlined under every tool.
@@ -247,24 +270,47 @@ export function useTileToolState({
 
   function choose(next: ChosenTile | null) {
     setChosen(next);
+    setWay(UNTURNED);
     setError(null);
     moving.current = [];
     draw();
   }
 
+  // Where the pointer is on the map, for a tile that is turned under it.
+  const pointer = useRef<MapPoint | null>(null);
+  const carry = (point: MapPoint | null) => {
+    pointer.current = point;
+    if (!point && moving.current.length === 0) return;
+    const at = point && size && snapTile(point, size, world);
+    const [last] = moving.current;
+    if (at && last?.view === view && last.x === at.x && last.z === at.z) return;
+    moving.current =
+      at && chosen && view
+        ? [loose("pointer", at, size, chosen.tile.baseHeight, view)]
+        : [];
+    draw();
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a turn is the trigger to draw it again
+  useEffect(() => {
+    if (chosen && pointer.current) carry(pointer.current);
+  }, [way]);
+  const turnChosen = (by: TileWay) => setWay((way) => combined(way, by));
+  const turn = (by: TileWay) =>
+    edit((doc, world) => turnTiles(doc, selectedIds, by, world));
+
   const place = (point: MapPoint) => {
-    if (!chosen || !view || whyNot || locked) return;
-    const at = snapTile(point, chosen.tile, world);
+    if (!chosen || !size || !view || whyNot || locked) return;
+    const at = snapTile(point, size, world);
     withCopy(
       chosen,
       (own) => {
         edit((doc, world) => {
-          const placed = placeTile(doc, { ...own, at }, world);
+          const placed = placeTile(doc, { ...own, at, way }, world);
           select([placed.id]);
           return placed.doc;
         });
       },
-      loose(crypto.randomUUID(), at, chosen.tile, view),
+      loose(crypto.randomUUID(), at, size, chosen.tile.baseHeight, view),
     );
   };
 
@@ -285,16 +331,7 @@ export function useTileToolState({
     selected: selectedIds,
     placing: chosen !== null && !whyNot && !locked,
     onSelect: select,
-    onHover: (point) => {
-      if (!point && moving.current.length === 0) return;
-      const at = point && chosen && snapTile(point, chosen.tile, world);
-      const [last] = moving.current;
-      if (at && last?.view === view && last.x === at.x && last.z === at.z)
-        return;
-      moving.current =
-        at && chosen && view ? [loose("pointer", at, chosen.tile, view)] : [];
-      draw();
-    },
+    onHover: carry,
     onPlace: place,
     onDrag: (by, ids) => {
       const to = by && held(by, ids);
@@ -316,6 +353,7 @@ export function useTileToolState({
     onMove: (by, ids) =>
       edit((doc, world) => moveTiles(doc, ids, held(by, ids), world)),
     onDelete: remove,
+    onTurn: chosen ? turnChosen : turn,
     onClear: () => choose(null),
   });
 
@@ -326,6 +364,8 @@ export function useTileToolState({
     inProject: library.all,
     chosen,
     choose,
+    way,
+    turnChosen,
     whyNot,
     locked,
     error,
@@ -345,6 +385,14 @@ export function useTileToolState({
       const [one] = selected;
       if (one) edit((doc, world) => setTileHeight(doc, one.id, height, world));
     },
+    raise: (by) => edit((doc, world) => raiseSome(doc, selectedIds, by, world)),
+    turn,
+    noTurn: (by) => {
+      if (selected.some((tile) => library.sizeOf(tile).guessed)) return "size";
+      return turnedTiles(selected, selectedIds, by, world) ? null : "room";
+    },
+    wrongLight: (tile) =>
+      wrongLight(find(tile.set, tile.tile)?.tile, wayOf(tile)),
     restack: (to) =>
       edit((doc, world) => restackTiles(doc, selectedIds, to, world)),
     remove,
@@ -352,7 +400,7 @@ export function useTileToolState({
     fill: () => {
       if (chosen && !whyNot && !locked)
         withCopy(chosen, (own) =>
-          edit((doc, world) => fillMap(doc, own, world)),
+          edit((doc, world) => fillMap(doc, { ...own, way }, world)),
         );
     },
     busy,

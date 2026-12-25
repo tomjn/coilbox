@@ -1,0 +1,97 @@
+/**
+ * The ways a terrain tile can lie on the map (issue #6449). All that has to do with a
+ * turned place is worked out here. `tile_turn.rs` has the same rules for Compile, and
+ * `shared/tile-layouts.json` tests both.
+ */
+
+import type { MapPoint, PlacedTile } from "./mapDoc";
+
+/** How a tile lies: mirrored from west to east, if it is, and then turned. */
+export interface TileWay {
+  /** Quarter turns clockwise, seen from above with north up, from 0 to 3. */
+  turn: number;
+  mirror: boolean;
+}
+
+/** As the tile is stored. */
+export const UNTURNED: TileWay = { turn: 0, mirror: false };
+export const CLOCKWISE: TileWay = { turn: 1, mirror: false };
+export const ANTICLOCKWISE: TileWay = { turn: 3, mirror: false };
+export const WEST_TO_EAST: TileWay = { turn: 0, mirror: true };
+export const NORTH_TO_SOUTH: TileWay = { turn: 2, mirror: true };
+
+export const wayOf = ({ turn, mirror }: PlacedTile): TileWay => ({
+  turn: turn ?? 0,
+  mirror: mirror ?? false,
+});
+
+/** The fields of a placed tile that lies this way, left out where they say nothing. */
+export const wayFields = ({ turn, mirror }: TileWay) => ({
+  ...(turn !== 0 && { turn }),
+  ...(mirror && { mirror }),
+});
+
+export const sameWay = (a: TileWay, b: TileWay) =>
+  a.turn === b.turn && a.mirror === b.mirror;
+
+/** Whether the light painted in a tile that lies this way comes from the wrong side. A
+ *  mirror from north to south keeps it in the west. */
+export const wrongLight = (
+  tile: { paintedLight?: boolean } | undefined,
+  way: TileWay,
+): boolean =>
+  !!tile?.paintedLight &&
+  !sameWay(way, UNTURNED) &&
+  !sameWay(way, NORTH_TO_SOUTH);
+
+/** One way of lying and then another, as one. */
+export const combined = (first: TileWay, next: TileWay): TileWay => ({
+  turn: (next.turn + (next.mirror ? 4 - first.turn : first.turn)) % 4,
+  mirror: first.mirror !== next.mirror,
+});
+
+/** What takes a tile that lies one way to another. */
+export const between = (from: TileWay, to: TileWay): TileWay =>
+  // Done twice, a way with a mirror in it is undone.
+  combined(
+    from.mirror ? from : { turn: (4 - from.turn) % 4, mirror: false },
+    to,
+  );
+
+/** The sides of a tile as it lies from those of the stored one, or the other way round. */
+export const sides = (
+  { sizeX, sizeZ }: { sizeX: number; sizeZ: number },
+  { turn }: TileWay,
+) => (turn % 2 === 0 ? { sizeX, sizeZ } : { sizeX: sizeZ, sizeZ: sizeX });
+
+/** The place on the tile as it lies of one on the stored tile. `last` is the last place of
+ *  the stored one: its sides for places and height samples, and one less than that for
+ *  pixels. */
+export function placeOf(
+  { x, z }: MapPoint,
+  last: MapPoint,
+  { turn, mirror }: TileWay,
+): MapPoint {
+  let at = { x: mirror ? last.x - x : x, z };
+  let ends = last;
+  for (let n = 0; n < turn; n++) {
+    at = { x: ends.z - at.z, z: at.x };
+    ends = { x: ends.z, z: ends.x };
+  }
+  return at;
+}
+
+/** A place from another, such as a mark's from its feature. It turns and does not move. */
+export function offsetOf(from: MapPoint, way: TileWay): MapPoint {
+  const { x, z } = placeOf(from, { x: 0, z: 0 }, way);
+  // Adding 0 takes the sign off a negative zero.
+  return { x: x + 0, z: z + 0 };
+}
+
+/** The heading in degrees of what had `rot` on the stored tile. */
+export function headingOf(rot: number, way: TileWay): number {
+  // A heading of 360 or more stays as it was written.
+  if (sameWay(way, UNTURNED)) return rot;
+  const heading = ((way.mirror ? -rot : rot) - 90 * way.turn) % 360;
+  return (heading + 360) % 360;
+}

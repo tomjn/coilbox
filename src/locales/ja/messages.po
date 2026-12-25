@@ -34646,10 +34646,18 @@ msgstr "反転"
 msgid "Mirror new pieces as you place them"
 msgstr "新しいピースを配置時に反転"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Mirror north to south"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Mirror UVs"
 msgstr "UV を反転"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Mirror west to east"
+msgstr ""
 
 #: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Mirror what I place"
@@ -43992,6 +44000,10 @@ msgstr "レインボー"
 #, fuzzy
 msgid "Raise"
 msgstr "上げる"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Raise by"
+msgstr ""
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -55715,6 +55727,14 @@ msgstr "ライブラリにはすでに {takenName} という名前の武器が�
 msgid "The library holds no other weapon."
 msgstr "ライブラリには他の武器がありません。"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The light painted in some of these tiles now comes from the wrong side."
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The light painted in this tile now comes from the wrong side."
+msgstr ""
+
 #: src/multiplayer/invite/InviteLinkHost.tsx
 #, fuzzy
 msgid "The link carries a password for the battle, which is sent to this server when you join."
@@ -55853,6 +55873,10 @@ msgstr "マップに場所 \"{id}\" がありません。"
 
 #: src/mapconv/problems.ts
 msgid "The map has no name."
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The map has no room for the selected tiles turned this way."
 msgstr ""
 
 #: src/runlite/mapRun.ts
@@ -56446,6 +56470,10 @@ msgstr "プロジェクトにはすでに {0} という名前のエフェクト�
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the project folder is made inside this one"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The project has no copy of a selected tile, so its size is not known."
 msgstr ""
 
 #: src/mapconv/useProjectTiles.ts
@@ -60611,6 +60639,14 @@ msgstr "{count} 個すべてを回転"
 msgid "Turn all off"
 msgstr "すべてオフ"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn anticlockwise"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn clockwise"
+msgstr ""
+
 #: src/multiplayer/MatchFoundPanel.tsx
 #, fuzzy
 msgid "Turn down"
@@ -60686,6 +60722,14 @@ msgstr "回転速度"
 #, fuzzy
 msgid "turn speed per elmo a frame of flying speed"
 msgstr "飛行速度 1 フレーム 1 elmo あたりの旋回速度"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn the next tile"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn the selected tiles"
+msgstr ""
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy
