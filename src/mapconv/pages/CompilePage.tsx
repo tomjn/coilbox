@@ -2820,7 +2820,8 @@ export default function CompilePage() {
   }
   // Placing, moving and removing terrain tiles under the Tiles tool.
   const tileTool = useTileToolState({
-    active: tool.id === "tiles" && mapDoc.ready,
+    // A tile that is placed while the map gets larger could land at its old place.
+    active: tool.id === "tiles" && mapDoc.ready && !resizing,
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
@@ -3674,6 +3675,8 @@ export default function CompilePage() {
                       disabled={
                         !mapDoc.ready ||
                         !cleaned ||
+                        // A tile that is still to land would be at its old place.
+                        tileTool.busy ||
                         fitting ||
                         resizing ||
                         running ||

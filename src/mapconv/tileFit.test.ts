@@ -8,6 +8,7 @@ import {
   EAST,
   type FitTile,
   heightToMatch,
+  meetingHeight,
   type Opening,
   poorJoins,
   type Spot,
@@ -80,17 +81,25 @@ const laid = (
   edges: TileEdges,
   column: number,
   row: number,
-  { height = 50, way = UNTURNED }: { height?: number; way?: TileWay } = {},
+  {
+    height = 50,
+    way = UNTURNED,
+    ...more
+  }: Partial<FitTile> & { way?: TileWay } = {},
 ): FitTile => ({
   x: column * TILE_GRID,
   z: row * TILE_GRID,
   ...sides(edges, way),
   height,
   sides: sidesOf(edges, way),
+  set: "demo",
+  baseHeight: 50,
+  ...more,
 });
 
 const MAP = 8;
 const ownersOf = (tiles: FitTile[]) => squareOwners(MAP, MAP, tiles);
+const groundOf = (tiles: FitTile[]) => ({ owners: ownersOf(tiles), tiles });
 const joinsOf = (...tiles: FitTile[]) => poorJoins(ownersOf(tiles), tiles);
 
 const openingAt = (
@@ -108,8 +117,8 @@ const openingAt = (
 };
 const candidate = (
   edges: TileEdges,
-  more: Partial<Candidate> = {},
-): Candidate => ({ edges, height: 50, ...more });
+  { set = "demo", ...more }: Partial<Candidate["tile"]> & { set?: string } = {},
+): Candidate => ({ set, tile: { baseHeight: 50, ...more }, edges });
 
 describe("the edges of a tile", () => {
   it("are what the view reads of it, but for the ends of what is inside", () => {
@@ -344,6 +353,32 @@ describe("the best place for a tile", () => {
     expect(bad?.fit).toBe("not");
   });
 
+  it("is judged by what the author placed where both are beside it", () => {
+    const ground = Array.from({ length: 64 }, (_, n) =>
+      laid(flat([1, 1]), n % 8, Math.floor(n / 8), { fill: true }),
+    );
+    const raised = laid(flat([1, 1]), 3, 3, { height: 114 });
+    const fill = ground.map((_, n) => n);
+    const opening = openingAt(4, 3, [...ground, raised], fill);
+    const plain = candidate(flat([1, 1]));
+    expect(bestSpot(opening, plain)).toMatchObject({
+      ...{ fit: "fits", height: 114, usual: true, shared: 1 },
+    });
+    // A larger one could lie away from it, with ground from Fill all round.
+    const large = bestSpot(opening, candidate(flat([2, 2])));
+    expect(large).toMatchObject({ x: 4 * TILE_GRID, height: 114 });
+    const near = openingAt(5, 3, [...ground, raised], fill);
+    expect(bestSpot(near, candidate(flat([2, 2])))).toMatchObject({
+      ...{ x: 4 * TILE_GRID, height: 114, onFill: false },
+    });
+    expect(bestSpot(near, plain)).toMatchObject({ height: 50, onFill: true });
+    // It could go up from the raised tile too, and then it would not meet the ground.
+    const slope = candidate(edgesOf([1, 1], (x) => x / 2));
+    expect(bestSpot(opening, slope)).toMatchObject({
+      ...{ fit: "fits", height: 50, way: { turn: 2, mirror: false } },
+    });
+  });
+
   it("stays on the map where it can", () => {
     const plain = flat([2, 2]);
     const spot = bestSpot(
@@ -358,7 +393,7 @@ describe("the best place for a tile", () => {
   const cliff = laid(flat([1, 1]), 0, 0, { height: 114 });
 
   it("turns a tile that fits only then", () => {
-    const opening = openingAt(1, 0, [cliff]);
+    const opening = openingAt(1, 0, [cliff, laid(flat([1, 1]), 2, 0)]);
     const spot = bestSpot(opening, candidate(slope));
     expect(spot).toMatchObject({ fit: "fits", wrongLight: false });
     expect(spot?.way).toEqual({ turn: 2, mirror: false });
@@ -367,21 +402,195 @@ describe("the best place for a tile", () => {
     expect(bestSpot(opening, candidate(slope), [UNTURNED])?.fit).toBe("not");
   });
 
-  it("nearly fits where a level tile is only at another height", () => {
+  it("is judged at the height the tile would get", () => {
     const plain = flat([1, 1]);
     const at = (height: number) => laid(plain, 0, 0, { height });
     const one = openingAt(1, 0, [at(200)]);
-    expect(bestSpot(one, candidate(plain))?.fit).toBe("nearly");
+    const spot = { fit: "fits", height: 200, usual: true };
+    expect(bestSpot(one, candidate(plain))).toMatchObject(spot);
+    expect(bestSpot(one, candidate(slope))).toMatchObject(spot);
     expect(bestSpot(one, candidate(flat([1, 1], 200)))?.fit).toBe("not");
     // No height meets two at different ones.
     const other = laid(plain, 2, 0, { height: 100 });
     const two = openingAt(1, 0, [at(200), other]);
-    expect(bestSpot(two, candidate(plain))?.fit).toBe("not");
+    const stored = { fit: "not", height: 50, usual: true };
+    expect(bestSpot(two, candidate(plain))).toMatchObject(stored);
+  });
+
+  it("is at a usual height before it shares more", () => {
+    // Its west side is 9 above its base, and its others are level with it.
+    const step = edgesOf([1, 2], (x) => (x < 16 ? 9 : 0));
+    const tiles = [laid(flat([1, 2]), 0, 1), laid(flat([1, 1]), 1, 0)];
+    const low = [tiles[1]];
+    expect(bestSpot(openingAt(1, 1, low), candidate(step))?.usual).toBe(true);
+    const odd = bestSpot(openingAt(1, 1, [tiles[0]]), candidate(step), [
+      UNTURNED,
+    ]);
+    expect(odd).toMatchObject({ fit: "fits", height: 41, usual: false });
+    const any = bestSpot(openingAt(1, 1, [tiles[0]]), candidate(step));
+    expect(any).toMatchObject({ fit: "fits", height: 50, usual: true });
   });
 });
 
-it("orders a tray by fit, by light and by how much is shared", () => {
-  const spot = (fit: Spot["fit"], wrongLight = false, shared = 1): Spot => ({
+describe("the height to place a tile at", () => {
+  const RAISED = 114;
+  const plain = flat([1, 1]);
+  const slope = edgesOf([1, 1], (x) => x / 2);
+  const HALF = { turn: 2, mirror: false };
+  type More = Partial<Candidate["tile"]> & { set?: string; way?: TileWay };
+  const heightAt = (
+    tiles: FitTile[],
+    edges: TileEdges,
+    [column, row]: [number, number],
+    { way = UNTURNED, ...more }: More = {},
+  ) =>
+    meetingHeight(
+      groundOf(tiles),
+      candidate(edges, more),
+      { x: column * TILE_GRID, z: row * TILE_GRID },
+      way,
+    );
+  const beside = (edges: TileEdges, height: number, more?: More) =>
+    heightAt([laid(plain, 0, 0, { height })], edges, [1, 0], more);
+
+  it("meets a raised tile, also with a side of a slope", () => {
+    const raised = laid(plain, 0, 0, { height: RAISED });
+    const heights = [
+      { edges: plain, way: UNTURNED, height: RAISED },
+      { edges: slope, way: UNTURNED, height: RAISED },
+      // Its high side is 64 above its base.
+      { edges: slope, way: HALF, height: 50 },
+    ];
+    for (const { edges, way, height } of heights) {
+      expect(heightAt([raised], edges, [1, 0], { way })).toBe(height);
+      expect(joinsOf(raised, laid(edges, 1, 0, { height, way }))).toEqual([]);
+    }
+  });
+
+  it("is the stored one between two that need different ones", () => {
+    const between = (a: number, b: number) => [
+      laid(plain, 0, 0, { height: a }),
+      laid(plain, 2, 0, { height: b }),
+    ];
+    const apart = between(50, RAISED);
+    expect(heightAt(apart, plain, [1, 0])).toBe(50);
+    expect(joinsOf(...apart, laid(plain, 1, 0))).toHaveLength(1);
+    const close = between(RAISED, RAISED + 3);
+    const height = heightAt(close, plain, [1, 0]);
+    expect(height).toBe(RAISED);
+    expect(joinsOf(...close, laid(plain, 1, 0, { height }))).toEqual([]);
+  });
+
+  it("goes by the shape of edges that are not level", () => {
+    const uneven = (by: number) => edgesOf([1, 1], (_, z) => z / 4 + z * by);
+    const raised = laid(uneven(0), 0, 0, { height: RAISED });
+    const at = (by: number, more?: More) =>
+      heightAt([raised], uneven(by), [1, 0], more);
+    expect(at(0)).toBe(RAISED);
+    expect(at(0, { set: "other" })).toBe(RAISED);
+    // One set keeps its storeys, and another goes in the middle.
+    expect(at(2 / 128)).toBe(RAISED);
+    expect(at(2 / 128, { set: "other" })).toBe(RAISED - 1);
+    expect(at(8 / 128, { set: "other" })).toBe(RAISED - 4);
+    expect(at(9 / 128)).toBe(50);
+    // A side that fits at no height leaves it to the others.
+    const own = edgesOf([1, 1], (x, z) => (x < 16 ? z : 0));
+    const level = laid(plain, 2, 0, { height: 82 });
+    expect(heightAt([raised, level], own, [1, 0])).toBe(82);
+  });
+
+  it("does not drift round a ring of tiles that differ a little", () => {
+    const wavy = (k: number) =>
+      edgesOf([1, 1], (x, z) => (((x + z) / 8) * k) % 3);
+    const ring: [number, number][] = [
+      ...([
+        [0, 0],
+        [1, 0],
+        [2, 0],
+        [2, 1],
+      ] as [number, number][]),
+      ...([
+        [2, 2],
+        [1, 2],
+        [0, 2],
+        [0, 1],
+      ] as [number, number][]),
+    ];
+    const tiles: FitTile[] = [];
+    ring.forEach(([column, row], k) => {
+      const height = heightAt(tiles, wavy(k), [column, row]);
+      expect(height).toBe(50);
+      tiles.push(laid(wavy(k), column, row, { height }));
+    });
+    expect(joinsOf(...tiles)).toEqual([]);
+  });
+
+  it("takes no land under water, and no sea out of it", () => {
+    const land = { baseHeight: 10 };
+    const coast = edgesOf([1, 1], (x) => (x < 64 ? 0 : -40));
+    expect(beside(coast, 74, land)).toBe(10);
+    expect(beside(plain, 74, land)).toBe(74);
+    // A pond can lie between the lines that its edges are.
+    expect(beside(plain, 74, { ...land, sea: "water" })).toBe(10);
+    expect(beside(plain, -90, land)).toBe(10);
+    const sea = { baseHeight: -50, sea: "water" };
+    expect(beside(plain, -90, sea)).toBe(-90);
+    expect(beside(plain, 20, sea)).toBe(-50);
+  });
+
+  it("is that of a tile it lies on in part", () => {
+    const large = laid(flat([4, 4]), 0, 0, { height: RAISED });
+    expect(heightAt([large], plain, [1, 1])).toBe(RAISED);
+    expect(heightAt([large], flat([2, 2]), [3, 1])).toBe(RAISED);
+    // It hides this one, so nothing is beside it.
+    expect(heightAt([large], flat([4, 4]), [0, 0])).toBe(50);
+    const two = (height: number) => [
+      laid(flat([2, 2]), 0, 0, { height: RAISED }),
+      laid(flat([2, 2]), 2, 0, { height }),
+    ];
+    expect(heightAt(two(RAISED), flat([2, 2]), [1, 1])).toBe(RAISED);
+    expect(heightAt(two(50), flat([2, 2]), [1, 1])).toBe(50);
+  });
+
+  it("goes by what Fill put down only with no other tile beside it", () => {
+    const ground = Array.from({ length: 64 }, (_, n) =>
+      laid(plain, n % 8, Math.floor(n / 8), { height: 57, fill: true }),
+    );
+    expect(heightAt(ground, plain, [4, 3])).toBe(57);
+    const raised = laid(plain, 3, 3, { height: RAISED });
+    expect(heightAt([...ground, raised], plain, [4, 3])).toBe(RAISED);
+  });
+
+  it("goes by a tile of another set, and by none that cannot be read", () => {
+    const other = { set: "other", baseHeight: 7, height: RAISED };
+    expect(heightAt([laid(plain, 0, 0, other)], plain, [1, 0])).toBe(RAISED);
+    const unread = laid(plain, 0, 0, { height: RAISED, sides: null });
+    expect(heightAt([unread], plain, [1, 0])).toBe(50);
+  });
+
+  it("is the stored one at the edge of the map, with nothing beside it", () => {
+    expect(heightAt([], plain, [0, 0])).toBe(50);
+    expect(heightAt([], flat([2, 2]), [-1, 7])).toBe(50);
+    const raised = laid(plain, 1, 0, { height: RAISED });
+    expect(heightAt([raised], flat([2, 2]), [-1, 0])).toBe(RAISED);
+  });
+
+  it("is a storey exactly, whatever reading the heights has added", () => {
+    const rough = edgesOf([1, 1], (_, z) => (z % 16 ? 0.009 : -0.009));
+    expect(beside(rough, RAISED)).toBe(RAISED);
+  });
+});
+
+it("orders a tray by fit, by light, by height and by how much is shared", () => {
+  const spot = (
+    fit: Spot["fit"],
+    wrongLight = false,
+    shared = 1,
+    usual = true,
+  ): Spot => ({
+    height: 0,
+    usual,
+    onFill: false,
     x: 0,
     z: 0,
     way: UNTURNED,
@@ -399,9 +608,11 @@ it("orders a tray by fit, by light and by how much is shared", () => {
     g: spot("not", true),
     h: spot("not", false, 9),
     i: spot("fits", false, 4),
+    j: spot("fits", false, 9, false),
+    k: { ...spot("fits", false, 9), onFill: true },
   };
-  expect(trayGroups([..."abcdefghi"], (one) => spots[one])).toEqual([
-    { fit: "fits", tiles: ["i", "e", "f", "c"] },
+  expect(trayGroups([..."abcdefghijk"], (one) => spots[one])).toEqual([
+    { fit: "fits", tiles: ["i", "e", "f", "j", "c", "k"] },
     { fit: "nearly", tiles: ["b"] },
     { fit: "not", tiles: ["a", "d", "g", "h"] },
   ]);
@@ -411,7 +622,7 @@ it("orders a tray by fit, by light and by how much is shared", () => {
 describe("the height to match", () => {
   const plain = flat([2, 2]);
   const match = (tiles: FitTile[], copies: number[] = []) =>
-    heightToMatch(ownersOf(tiles), tiles, 0, new Set(copies));
+    heightToMatch(groundOf(tiles), 0, new Set(copies));
 
   it("is that of the level tile beside it", () => {
     const above = laid(
@@ -433,7 +644,7 @@ describe("the height to match", () => {
     expect(match([{ ...own, height: 90 }, short, long])).toBeNull();
   });
 
-  it("is not that of its own copy, or of ground that slopes", () => {
+  it("is not that of its own copy, or of a side of another shape", () => {
     const own = laid(plain, 0, 0);
     const copy = laid(plain, 2, 0, { height: 90 });
     expect(match([own, copy], [1])).toBeNull();
@@ -443,6 +654,26 @@ describe("the height to match", () => {
       0,
     );
     expect(match([own, slope])).toBeNull();
-    expect(match([slope, copy])).toBeNull();
+    expect(match([slope, own])).toBeNull();
+  });
+
+  it("is found for a slope, and under water too", () => {
+    const slope = edgesOf([2, 2], (x) => x / 4);
+    const above = laid(plain, 0, 0, { height: 90 });
+    expect(match([laid(slope, 2, 0), above])).toBe(90);
+    expect(match([laid(slope, 2, 0, { height: 90 }), above])).toBeNull();
+    const below = laid(plain, 0, 0, { height: -90 });
+    expect(match([laid(slope, 2, 0), below])).toBe(-90);
+    // The two need different ones, and it shares more with the first.
+    const short = laid(flat([1, 1]), 4, 1, { height: 200 });
+    expect(match([laid(slope, 2, 0), short, above])).toBe(90);
+  });
+
+  it("is that of what Fill put down only where no other can say", () => {
+    const own = laid(plain, 2, 2);
+    const fill = laid(plain, 2, 0, { height: 90, fill: true });
+    const short = laid(flat([1, 1]), 4, 3, { height: 80 });
+    expect(match([own, fill, short])).toBe(80);
+    expect(match([own, fill])).toBe(90);
   });
 });

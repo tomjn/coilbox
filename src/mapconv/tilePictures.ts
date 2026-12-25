@@ -361,20 +361,30 @@ export async function cutPicture(
 }
 
 const allEdges = new Map<string, Promise<TileEdges>>();
+/** What each of them has come to. */
+const edgesOf = new WeakMap<Promise<TileEdges>, TileEdges>();
 
 /** What a tile has round each of its squares, read once. */
 export function tileEdges(source: TileSource): Promise<TileEdges> {
   const key = keyOf(source, 0);
-  let edges = allEdges.get(key);
-  if (!edges) {
-    const { folder, set, tile } = source;
-    edges = inTurn(async () => {
-      const read = await mcTileEdges({ folder, set, tile: tile.id });
-      if (read.damaged) throw new TileDamaged(tile.name, read.damaged);
-      return read;
-    });
-    edges.catch(() => allEdges.delete(key));
-    allEdges.set(key, edges);
-  }
+  const known = allEdges.get(key);
+  if (known) return known;
+  const { folder, set, tile } = source;
+  const edges = inTurn(async () => {
+    const read = await mcTileEdges({ folder, set, tile: tile.id });
+    if (read.damaged) throw new TileDamaged(tile.name, read.damaged);
+    return read;
+  });
+  allEdges.set(key, edges);
+  edges.then(
+    (read) => edgesOf.set(edges, read),
+    () => allEdges.delete(key),
+  );
   return edges;
+}
+
+/** The same without waiting, or undefined where they have not been read. */
+export function readTileEdges(source: TileSource): TileEdges | undefined {
+  const edges = allEdges.get(keyOf(source, 0));
+  return edges && edgesOf.get(edges);
 }

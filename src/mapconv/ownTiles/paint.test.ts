@@ -106,6 +106,8 @@ describe("coilbox's own tiles, painted", () => {
       sizeX: size,
       sizeZ: size,
       height: tile.baseHeight,
+      baseHeight: tile.baseHeight,
+      set: "own",
       sides: sidesOf(edges.get(tile.id) as TileEdges, way),
     }));
     const squares = (across * size) / TILE_GRID;

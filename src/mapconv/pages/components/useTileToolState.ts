@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
-import { mcCopyTile, type TileInfo } from "../../bindings";
+import { mcCopyTile, type TileEdges, type TileInfo } from "../../bindings";
 import type { MapDoc, MapPoint, PlacedTile } from "../../mapDoc";
 import type { Symmetry } from "../../symmetry";
 import { DEFAULT_BLEND } from "../../tileBlend";
@@ -35,8 +35,10 @@ import { fillNeedsEdges, groupOf } from "../../tileFill";
 import {
   bestSpot,
   type FitTile,
+  type Ground,
   heightToMatch,
   type Join,
+  meetingHeight,
   type Opening,
   poorJoins,
   sidesOf,
@@ -45,9 +47,11 @@ import { squareOwners, TILE_GRID } from "../../tileGround";
 import { squaresAlong } from "../../tileHeights";
 import { type LookSettings, lookSettings, type SetLooks } from "../../tileLook";
 import {
+  readTileEdges,
   shareView,
   type TileSource,
   type TileView,
+  tileEdges,
   tileView,
   turnedView,
 } from "../../tilePictures";
@@ -84,10 +88,48 @@ const POOR = 0xff2d95;
 const NEARLY = 0xfacc15;
 const MARK = 0x67e8f9;
 
+/** Where a tile stands, by its north west corner. */
+type Stand = MapPoint & { height: number };
+
 const onGrid = ({ x, z }: MapPoint): MapPoint => ({
   x: Math.round(x / TILE_GRID) * TILE_GRID,
   z: Math.round(z / TILE_GRID) * TILE_GRID,
 });
+
+/** Every tile that is placed once, as `tileKey` writes it. */
+const namesOf = (tiles: readonly PlacedTile[]): string[] =>
+  [...new Set(tiles.map(({ set, tile }) => tileKey(set, tile)))].sort();
+
+/** The project's copies of the tiles in `names`, without those that cannot be read. */
+const copiesIn = (
+  folder: string,
+  names: readonly string[],
+  find: TileWorld["find"],
+): TileSource[] =>
+  names.flatMap((key) => {
+    const [set, id] = key.split("/");
+    const own = find(set, id);
+    return own ? [{ folder, set, tile: own.tile }] : [];
+  });
+
+/** The tiles on a map as their joins are judged. */
+function groundOf(
+  tiles: readonly PlacedTile[],
+  edgesOf: (set: string, tile: string) => TileEdges | undefined,
+  { width, height, find, sizeOf }: TileWorld,
+): Ground {
+  const all = tiles.map((placed): FitTile => {
+    const { x, z, height, set, tile, fill } = placed;
+    const edges = edgesOf(set, tile);
+    return {
+      ...{ x, z, height, set, fill, ...sizeOf(placed) },
+      baseHeight: find(set, tile)?.tile.baseHeight ?? height,
+      sides: edges ? sidesOf(edges, wayOf(placed)) : null,
+    };
+  });
+  const [across, down] = [squaresAlong(width), squaresAlong(height)];
+  return { tiles: all, owners: squareOwners(across, down, all) };
+}
 
 export function useTileToolState({
   active,
@@ -180,6 +222,16 @@ export function useTileToolState({
   now.current = doc;
   const latest = useRef({ change, world, folder, library });
   latest.current = { change, world, folder, library };
+  // A change after the page is gone would be saved over what the author does next.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  /** Whether the author has left the page or opened another project since this render. */
+  const hasLeft = () => !mounted.current || latest.current.folder !== folder;
   // With no size, or the project's copies not read yet, every tile would seem to be off
   // the map, and its features and what Fill put down would be taken away.
   const locked = worldWidth <= 0 || worldHeight <= 0 || !library.ready;
@@ -251,34 +303,22 @@ export function useTileToolState({
   });
 
   // What the joins are judged by. A tile that has moved has the edges it had.
-  const names = useMemo(() => {
-    const all = new Set(tiles.map(({ set, tile }) => tileKey(set, tile)));
-    return JSON.stringify([...all].sort());
-  }, [tiles]);
+  const names = useMemo(() => JSON.stringify(namesOf(tiles)), [tiles]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `find` answers has changed
   const placedSources = useMemo<TileSource[]>(
-    () =>
-      (JSON.parse(names) as string[]).flatMap((key) => {
-        const [set, id] = key.split("/");
-        const own = find(set, id);
-        return own ? [{ folder, set, tile: own.tile }] : [];
-      }),
+    () => copiesIn(folder, JSON.parse(names), find),
     [names, folder, find, version],
   );
   const { edges } = useTileEdges(placedSources);
   const { sizeOf } = library;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `sizeOf` answers has changed
-  const laid = useMemo(() => {
-    const all = tiles.map((placed): FitTile => {
-      const own = edges.get(tileKey(placed.set, placed.tile));
-      const { x, z, height } = placed;
-      const sides = own ? sidesOf(own, wayOf(placed)) : null;
-      return { x, z, height, ...sizeOf(placed), sides };
-    });
-    const across = squaresAlong(worldWidth);
-    const down = squaresAlong(worldHeight);
-    return { tiles: all, owners: squareOwners(across, down, all) };
-  }, [tiles, edges, sizeOf, version, worldWidth, worldHeight]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `find` and `sizeOf` answer has changed
+  const laid = useMemo<Ground>(
+    () =>
+      groundOf(tiles, (set, tile) => edges.get(tileKey(set, tile)), {
+        ...{ width: worldWidth, height: worldHeight, find, sizeOf },
+      }),
+    [tiles, edges, find, sizeOf, version, worldWidth, worldHeight],
+  );
   const joins = useMemo(
     () => (tiles.length > 1 ? poorJoins(laid.owners, laid.tiles) : NO_JOINS),
     [tiles.length, laid],
@@ -318,7 +358,7 @@ export function useTileToolState({
     if (!opening || !chosen || !chosenEdges.ready) return null;
     const { set, tile } = chosen;
     const edges = chosenEdges.edges.get(tileKey(set, tile.id));
-    const candidate = edges && { edges, height: tile.baseHeight };
+    const candidate = edges && { ...chosen, edges };
     const middle = {
       x: (opening.column + 0.5) * TILE_GRID,
       z: (opening.row + 0.5) * TILE_GRID,
@@ -380,7 +420,8 @@ export function useTileToolState({
     drawnBy.current.loose([...waiting.current, ...moving.current]);
   const [busy, setBusy] = useState(false);
 
-  const queue = useRef<Promise<void>>(Promise.resolve());
+  // The last of the changes that wait for the disk, or null with none.
+  const queue = useRef<Promise<void> | null>(null);
   // The project's copy of each installed tile placed since the sets were read, so that
   // only the first copy of a tile has to wait for the disk.
   const copies = useRef(new Map<string, { set: string; tile: string }>());
@@ -388,10 +429,11 @@ export function useTileToolState({
   useEffect(() => copies.current.clear(), [folder, installed.sets]);
 
   /** Runs `then` with the project's own copies of some tiles of one set, once the missing
-   *  ones are made. It does not run when one of them cannot be. `wait` is drawn until then. */
+   *  ones are made. It does not run when one of them cannot be. `wait` is drawn until it is
+   *  done. */
   function withCopies(
     wanted: readonly ChosenTile[],
-    then: (set: string, tiles: TileInfo[]) => void,
+    then: (set: string, tiles: TileInfo[]) => undefined | Promise<void>,
     wait: LooseTile[] = [],
   ) {
     setError(null);
@@ -406,23 +448,25 @@ export function useTileToolState({
         all[0].set,
         all.map(({ tile }) => tile),
       );
-    // Nothing overtakes a tile that is still being copied, but for the project's own.
-    const there = wanted.flatMap((one) =>
-      busy && !one.own ? [] : (known(one) ?? []),
-    );
-    if (there.length === wanted.length) return use(there);
+    // Nothing overtakes a tile that is waited for, because the next one can be beside it.
+    const there = queue.current
+      ? []
+      : wanted.flatMap((one) => known(one) ?? []);
+    const using = there.length === wanted.length ? use(there) : null;
+    if (using === undefined) return;
     waiting.current = [...waiting.current, ...wait];
     setBusy(true);
     const run = async () => {
       try {
+        if (using) return await using;
+        if (hasLeft()) return;
         const all: { set: string; tile: TileInfo }[] = [];
         for (const one of wanted) {
           let copy = known(one);
           if (!copy) {
             const { set, tile } = one;
             const made = await mcCopyTile({ set, tile: tile.id, folder });
-            // The author has opened another project.
-            if (latest.current.folder !== folder) return;
+            if (hasLeft()) return;
             latest.current.library.add(made);
             copies.current.set(tileKey(set, tile.id), {
               set: made.set,
@@ -433,7 +477,7 @@ export function useTileToolState({
           }
           all.push(copy);
         }
-        use(all);
+        await use(all);
       } catch (e) {
         setError(errorText(e));
       } finally {
@@ -446,10 +490,58 @@ export function useTileToolState({
       }
     };
     // One after another, so that tiles land in the order they were placed.
-    const mine = queue.current.then(run);
+    const mine = queue.current ? queue.current.then(run) : run();
     queue.current = mine;
     void mine.then(() => {
-      if (queue.current === mine) setBusy(false);
+      if (queue.current !== mine) return;
+      queue.current = null;
+      setBusy(false);
+    });
+  }
+
+  /** Places a tile at the height that meets the ones beside it as they are by then. Edges
+   *  that have not been read are waited for, as those of a tile placed a moment ago may not
+   *  have been. One in `unreadable` has none. */
+  function land(
+    placing: { set: string; tile: TileInfo; at: MapPoint; way: TileWay },
+    unreadable: ReadonlySet<string> = NONE,
+  ): undefined | Promise<void> {
+    const { library } = latest.current;
+    if (hasLeft()) return;
+    const { set, tile, at, way } = placing;
+    const placed = namesOf(now.current.tiles ?? NO_TILES);
+    const sources = [
+      { folder, set, tile },
+      ...copiesIn(folder, placed, library.find),
+    ];
+    const missing = sources.filter(
+      (one) =>
+        !readTileEdges(one) && !unreadable.has(tileKey(one.set, one.tile.id)),
+    );
+    if (missing.length > 0) {
+      const reading = missing.map((one) =>
+        tileEdges(one).then(
+          () => [],
+          // The tray and the problems list say what is wrong with a tile.
+          () => [tileKey(one.set, one.tile.id)],
+        ),
+      );
+      return Promise.all(reading).then((failed) =>
+        land(placing, new Set([...unreadable, ...failed.flat()])),
+      );
+    }
+    edit((doc, world) => {
+      const edgesOf = (set: string, id: string) => {
+        const own = world.find(set, id);
+        return own && readTileEdges({ folder, set, tile: own.tile });
+      };
+      const edges = readTileEdges({ folder, set, tile });
+      const ground = groundOf(doc.tiles ?? NO_TILES, edgesOf, world);
+      const height =
+        edges && meetingHeight(ground, { set, tile, edges }, at, way);
+      const placed = placeTile(doc, { ...placing, height }, world);
+      select([placed.id]);
+      return placed.doc;
     });
   }
 
@@ -463,16 +555,18 @@ export function useTileToolState({
   }
 
   /** The chosen tile with its north west corner at `at`, and then its copies. */
-  const chosenAt = (at: MapPoint, key: string): LooseTile[] => {
+  const chosenAt = (at: Stand, key: string): LooseTile[] => {
     if (!chosen || !carried || !size || !view) return [];
     const { tile } = chosen;
-    const copies = tileCopies({ ...at, way }, size, world);
-    return [{ ...at, way }, ...copies].map(({ x, z, way }, n) => ({
+    const { x, z, height } = at;
+    const place = { x, z, way };
+    const copies = tileCopies(place, size, world);
+    return [place, ...copies].map(({ x, z, way }, n) => ({
       key: `${key} ${n}`,
       x,
       z,
       size: sides(tile, way),
-      height: tile.baseHeight,
+      height,
       view: turnedView(carried.view, way),
     }));
   };
@@ -480,33 +574,44 @@ export function useTileToolState({
   // Where the pointer is on the map, for a tile that is turned under it.
   const pointer = useRef<MapPoint | null>(null);
   /** Where the chosen tile goes with the pointer here, or off the map. On the marked
-   *  square, and until the pointer is on the map, that is where it fits. */
-  const goesTo = (point: MapPoint | null): MapPoint | null => {
+   *  square, and until the pointer is on the map, that is where it fits. Until its edges are
+   *  read it is at the stored height. */
+  const goesTo = (point: MapPoint | null): Stand | null => {
     if (!chosen || !size || !active) return null;
     const marked =
       opening &&
       (!point ||
         (Math.floor(point.x / TILE_GRID) === opening.column &&
           Math.floor(point.z / TILE_GRID) === opening.row));
-    if (marked && spot) return { x: spot.x, z: spot.z };
-    return point && snapTile(point, size, world);
+    const at = marked && spot ? spot : point && snapTile(point, size, world);
+    if (!at) return null;
+    const height = edgesOfChosen
+      ? meetingHeight(laid, { ...chosen, edges: edgesOfChosen }, at, way)
+      : chosen.tile.baseHeight;
+    return { x: at.x, z: at.z, height };
   };
   const carry = (point: MapPoint | null) => {
     pointer.current = point;
     const at = goesTo(point);
     if (!at && moving.current.length === 0) return;
     const [last] = moving.current;
-    if (at && last && last.view === view && last.x === at.x && last.z === at.z)
-      return;
+    const same =
+      at &&
+      last &&
+      last.view === view &&
+      last.x === at.x &&
+      last.z === at.z &&
+      last.height === at.height;
+    if (same) return;
     moving.current = at ? chosenAt(at, "pointer") : [];
     draw();
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a turn, another symmetry, or a place for the tile once it is loaded is the trigger to draw it again
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a turn, another symmetry, a place for the tile once it is loaded, or another height for it is the trigger to draw it again
   useEffect(() => {
     if (!chosen || !(pointer.current || spot)) return;
     moving.current = [];
     carry(pointer.current);
-  }, [way, symmetry, spot, view]);
+  }, [way, symmetry, spot, view, laid, edgesOfChosen]);
   const turnChosen = (by: TileWay) => setWay((way) => combined(way, by));
   const turn = (by: TileWay) =>
     edit((doc, world) => turnTiles(doc, selectedIds, by, world));
@@ -518,13 +623,7 @@ export function useTileToolState({
     setMark(null);
     withCopies(
       [chosen],
-      (set, [tile]) => {
-        edit((doc, world) => {
-          const placed = placeTile(doc, { set, tile, at, way }, world);
-          select([placed.id]);
-          return placed.doc;
-        });
-      },
+      (set, [tile]) => land({ set, tile, at, way }),
       chosenAt(at, crypto.randomUUID()),
     );
   };
@@ -583,7 +682,7 @@ export function useTileToolState({
     const numbers = new Set(
       tiles.flatMap(({ id }, n) => (copies.has(id) ? [n] : [])),
     );
-    return heightToMatch(laid.owners, laid.tiles, tiles.indexOf(one), numbers);
+    return heightToMatch(laid, tiles.indexOf(one), numbers);
   }, [
     active,
     selected,
@@ -657,9 +756,10 @@ export function useTileToolState({
     fill: () => {
       const edges = edgesOfChosen ?? undefined;
       if (chosen && canFill && !whyNot && !locked)
-        withCopies(filling, (set, tiles) =>
-          edit((doc, world) => fillMap(doc, { set, tiles, way, edges }, world)),
-        );
+        withCopies(filling, (set, tiles) => {
+          edit((doc, world) => fillMap(doc, { set, tiles, way, edges }, world));
+          return undefined;
+        });
     },
     busy,
     looks,

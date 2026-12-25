@@ -261,6 +261,28 @@ describe("placing with a symmetry", () => {
     expect(doc.tiles?.[1]).toMatchObject({ sizeX: 256, sizeZ: 128 });
   });
 
+  it.each(KINDS)(
+    "puts the copies at the height the tile is given, %s",
+    (kind) => {
+      // In the middle of the map they touch the tile or each other.
+      for (const at of [
+        { x: 128, z: 256 },
+        { x: 384, z: 384 },
+      ]) {
+        const { doc } = placeTile(
+          emptyMapDoc(),
+          { set: "demo", tile: small, at, height: 69 },
+          world(kind),
+        );
+        expect(doc.tiles?.map(({ height }) => height)).toEqual(
+          Array(
+            tileCopies({ ...at, way: UNTURNED }, small, world(kind)).length + 1,
+          ).fill(69),
+        );
+      }
+    },
+  );
+
   it("adds no copy where the same one shows already", () => {
     const off = world("none");
     const on = world("eastWest");

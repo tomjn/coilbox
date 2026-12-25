@@ -1,13 +1,13 @@
 /**
  * Whether terrain tiles fit side by side: the joins on the map that do not, where a tile
- * from the tray fits, and the height that makes a level tile meet its neighbour (issue
- * #6446).
+ * from the tray fits (issue #6446), and the height at which a tile meets the ones beside it
+ * (issue #6654).
  *
  * All of it goes by the tiles' own edges, as `mc_tile_edges` reads them, and never by
  * ground that is blended already.
  */
 
-import type { TileEdges } from "./bindings";
+import type { TileEdges, TileInfo } from "./bindings";
 import type { MapPoint } from "./mapDoc";
 import { filledTo } from "./tileBlend";
 import {
@@ -58,6 +58,8 @@ const LIMITS = [
 
 /** Heights are kept in 65,536 steps, so equal ones can be this far apart once read. */
 const ROUNDING = 0.01;
+/** The same for two differences between heights. */
+const SAME = 2 * ROUNDING;
 
 /** The height samples along a side, with those at its ends. */
 const SAMPLES = STEP + 1;
@@ -227,6 +229,17 @@ export interface FitTile extends TileArea {
   height: number;
   /** Null where the tile cannot be read, and its joins are not judged. */
   sides: readonly TileSide[] | null;
+  set: string;
+  /** The height stored for the tile in its set. */
+  baseHeight: number;
+  /** Put down by Fill. */
+  fill?: boolean;
+}
+
+/** The tiles on a map, and which of them each square shows. */
+export interface Ground {
+  owners: SquareOwners;
+  tiles: readonly FitTile[];
 }
 
 /** The side of the square at a column and row of the map, on the tile it shows. */
@@ -358,44 +371,221 @@ function unbroken(all: readonly JoinSide[]): Join[] {
   return joins;
 }
 
-/** The height that all of `heights` are at, or null. */
-const levelOf = (heights: readonly number[]): number | null =>
-  heights.every((height) => Math.abs(height - heights[0]) < ROUNDING)
-    ? heights[0]
-    : null;
+/** A side of a square that a tile shares with a neighbour. */
+interface Shared {
+  mine: TileSide;
+  its: TileSide;
+  /** The neighbour's number in the list. */
+  of: number;
+}
 
-/** The height from its base that a tile has all round, or null where that differs. */
-function levelRound(
-  all: readonly TileSide[],
-  { sizeX, sizeZ }: Pick<TileArea, "sizeX" | "sizeZ">,
-): number | null {
-  const across = sizeX / TILE_GRID;
-  const down = sizeZ / TILE_GRID;
-  const round = all.filter((_, n) => {
-    const column = Math.floor(n / 4) % across;
-    const row = Math.floor(n / 4 / across);
-    return [column === 0, column + 1 === across, row === 0, row + 1 === down][
-      n % 4
-    ];
-  });
-  return levelOf(round.flatMap(({ heights }) => heights));
+const differences = new WeakMap<
+  TileSide,
+  WeakMap<TileSide, readonly [number, number]>
+>();
+
+/** The least and the most that one side is above another, each from its tile's base. Two
+ *  sides of the same shape have one difference all along. */
+function above(its: TileSide, mine: TileSide): readonly [number, number] {
+  const known =
+    differences.get(its) ?? new WeakMap<TileSide, readonly [number, number]>();
+  differences.set(its, known);
+  let found = known.get(mine);
+  if (!found) {
+    let [least, most] = [Infinity, -Infinity];
+    for (let n = 0; n < SAMPLES; n++) {
+      const difference = its.heights[n] - mine.heights[n];
+      least = Math.min(least, difference);
+      most = Math.max(most, difference);
+    }
+    found = [least, most];
+    known.set(mine, found);
+  }
+  return found;
+}
+
+/** What a tile's height depends on beside its neighbours. */
+interface Standing {
+  set: string;
+  baseHeight: number;
+  /** The lowest and the highest that it may stand. */
+  from: number;
+  to: number;
+}
+
+/** A height for a tile. */
+interface Stand {
+  height: number;
+  /** Whether it is the stored one, or as far from it as a neighbour of the same set is from
+   *  its own. */
+  usual: boolean;
+}
+
+/** The sides that a tile is to fit: those that it shares with what Fill put down only where
+ *  no other tile is beside it, or a second level could not be built on a filled map. */
+function toFit(
+  shared: readonly Shared[],
+  tiles: readonly FitTile[],
+): readonly Shared[] {
+  const placed = shared.filter(({ of }) => !tiles[of].fill);
+  return placed.length > 0 ? placed : shared;
 }
 
 /**
- * The height that a tile with level edges has to stand at to meet the level tile beside it
- * that it shares the most with, or null where there is none or it does already. Its own
- * copies are to be in `copies`, because they move with it.
+ * The height at which a tile fits all of these sides, or null where there is none. A side
+ * whose shape is too different to fit at any height has no say.
+ *
+ * It is the first of these at which all sides fit: the one where the most sides have no gap
+ * at all, the one that is as far from the stored height as a neighbour of the same set is,
+ * and the middle. Without the second, coasts that differ by an elmo or two would each go in
+ * a little higher or lower than the last.
+ */
+function meet(
+  shared: readonly Shared[],
+  tiles: readonly FitTile[],
+  { set, baseHeight, from, to }: Standing,
+): Stand | null {
+  const { gap } = LIMITS[0];
+  let [low, high] = [-Infinity, Infinity];
+  const exact: { height: number; sides: number }[] = [];
+  const shifted = new Map<number, number>();
+  for (const { mine, its, of } of shared) {
+    const other = tiles[of];
+    const [least, most] = above(its, mine);
+    if (most - least > 2 * gap + ROUNDING) continue;
+    low = Math.max(low, other.height + most - gap);
+    high = Math.min(high, other.height + least + gap);
+    if (low > high + ROUNDING) return null;
+    if (most - least <= SAME) {
+      const height = other.height + (least + most) / 2;
+      const same = exact.find((one) => Math.abs(one.height - height) <= SAME);
+      if (same) same.sides += 1;
+      else exact.push({ height, sides: 1 });
+    }
+    if (other.set === set) shifted.set(of, (shifted.get(of) ?? 0) + 1);
+  }
+  if (low === -Infinity) return null;
+  const off = (height: number) => Math.abs(height - baseHeight);
+  exact.sort((a, b) => b.sides - a.sides || off(a.height) - off(b.height));
+  const shifts = [...shifted]
+    .sort(([, a], [, b]) => b - a)
+    .map(([of]) => baseHeight + tiles[of].height - tiles[of].baseHeight);
+  const height = [
+    ...exact.map((one) => one.height),
+    ...shifts,
+    (low + high) / 2,
+  ].find(
+    (one) =>
+      one >= Math.max(low, from) - ROUNDING &&
+      one <= Math.min(high, to) + ROUNDING,
+  );
+  if (height === undefined) return null;
+  // Without what reading the heights has added to it.
+  const usual = [baseHeight, ...shifts].find(
+    (one) => Math.abs(one - height) <= SAME,
+  );
+  return {
+    height: Math.round((usual ?? height) * 1000) / 1000,
+    usual: usual !== undefined,
+  };
+}
+
+/** A tile that is not on the map yet. */
+export interface Candidate {
+  set: string;
+  tile: Pick<TileInfo, "baseHeight" | "sea" | "paintedLight">;
+  edges: TileEdges;
+}
+
+/**
+ * The heights that a tile may be given without its author asking for them: those that take
+ * none of its ground from land to under the water or back, because the water does not move
+ * with it. One with a painted sea and any land stays as it is. A pond in it can lie between
+ * the lines of the grid, which are all that `edges` has.
+ */
+function standingOf({ set, tile, edges }: Candidate): Standing {
+  const { baseHeight, sea } = tile;
+  let [land, bed] = [Infinity, -Infinity];
+  for (const height of edges.heights) {
+    if (baseHeight + height > ROUNDING) land = Math.min(land, height);
+    if (baseHeight + height < -ROUNDING) bed = Math.max(bed, height);
+  }
+  const still = sea !== undefined && land !== Infinity;
+  return {
+    set,
+    baseHeight,
+    from: still ? baseHeight : -land,
+    to: still ? baseHeight : -bed,
+  };
+}
+
+/** The sides that a tile on these squares would share with the tiles round it. */
+function sharedBy(
+  { owners, tiles }: Ground,
+  own: readonly TileSide[],
+  { west, north, wide, high }: Squares,
+): Shared[] {
+  const shared: Shared[] = [];
+  const look = (column: number, row: number, side: number) => {
+    const next = ACROSS[side];
+    const [c, r] = [column + next.column, row + next.row];
+    const of = ownerAt(owners, c, r);
+    const its =
+      of === NO_TILE ? undefined : sideOn(tiles[of], c, r, next.theirs);
+    if (!its) return;
+    const mine = own[((row - north) * wide + column - west) * 4 + side];
+    shared.push({ mine, its, of });
+  };
+  for (let row = north; row < north + high; row++) {
+    look(west, row, WEST);
+    look(west + wide - 1, row, EAST);
+  }
+  for (let column = west; column < west + wide; column++) {
+    look(column, north, NORTH);
+    look(column, north + high - 1, SOUTH);
+  }
+  return shared;
+}
+
+/**
+ * The height to place a tile at with its north west corner at `at`, so that its edges meet
+ * those of the tiles beside it. It is the stored one where no tile is beside it, or no one
+ * height meets them all.
+ */
+export function meetingHeight(
+  ground: Ground,
+  candidate: Candidate,
+  at: MapPoint,
+  way: TileWay,
+): number {
+  const { sizeX, sizeZ } = sides(candidate.edges, way);
+  const squares = {
+    west: at.x / TILE_GRID,
+    north: at.z / TILE_GRID,
+    wide: sizeX / TILE_GRID,
+    high: sizeZ / TILE_GRID,
+  };
+  const own = sidesOf(candidate.edges, way);
+  const { tiles } = ground;
+  const shared = toFit(sharedBy(ground, own, squares), tiles);
+  const found = meet(shared, tiles, standingOf(candidate));
+  return found?.height ?? candidate.tile.baseHeight;
+}
+
+/**
+ * The height at which a tile that is on the map meets the ones beside it, or null where
+ * there is none or it stands there already. Where they need different heights, it is that of
+ * the one it shares the most with. It can put land under water, because the author asks for
+ * it. Its own copies are to be in `copies`, because they move with it.
  */
 export function heightToMatch(
-  owners: SquareOwners,
-  tiles: readonly FitTile[],
+  { owners, tiles }: Ground,
   of: number,
   copies: ReadonlySet<number>,
 ): number | null {
   const tile = tiles[of];
-  if (!tile?.sides || levelRound(tile.sides, tile) === null) return null;
-  // How far each neighbour is above the tile, with null where they are not level.
-  const beside = new Map<number, { length: number; above: number | null }>();
+  if (!tile?.sides) return null;
+  const beside = new Map<number, Shared[]>();
   for (let row = 0; row < owners.down; row++)
     for (let column = 0; column < owners.across; column++) {
       if (owners.squares[row * owners.across + column] !== of) continue;
@@ -403,57 +593,41 @@ export function heightToMatch(
         const [c, r] = [column + next.column, row + next.row];
         const other = ownerAt(owners, c, r);
         if (other === NO_TILE || other === of || copies.has(other)) return;
-        const own = sideOn(tile, column, row, side);
+        const mine = sideOn(tile, column, row, side);
         const its = sideOn(tiles[other], c, r, next.theirs);
-        if (!own || !its) return;
-        const [a, b] = [levelOf(own.heights), levelOf(its.heights)];
-        const above =
-          a === null || b === null
-            ? null
-            : tiles[other].height + b - tile.height - a;
+        if (!mine || !its) return;
         const known = beside.get(other);
-        if (!known) beside.set(other, { length: 1, above });
-        else {
-          known.length += 1;
-          if (
-            above === null ||
-            known.above === null ||
-            Math.abs(above - known.above) > ROUNDING
-          )
-            known.above = null;
-        }
+        if (known) known.push({ mine, its, of: other });
+        else beside.set(other, [{ mine, its, of: other }]);
       });
     }
-  let best: { length: number; above: number } | null = null;
-  for (const { length, above } of beside.values())
-    if (above !== null && length > (best?.length ?? 0))
-      best = { length, above };
-  if (!best || Math.abs(best.above) <= ROUNDING) return null;
-  return Math.round((tile.height + best.above) * 1000) / 1000;
+  const isFill = ([one]: Shared[]) => Number(tiles[one.of].fill ?? false);
+  const each = [...beside.values()].sort(
+    (a, b) => isFill(a) - isFill(b) || b.length - a.length,
+  );
+  const standing = { ...tile, from: -Infinity, to: Infinity };
+  for (const shared of [toFit(each.flat(), tiles), ...each]) {
+    const found = meet(shared, tiles, standing);
+    if (found)
+      return Math.abs(found.height - tile.height) <= SAME ? null : found.height;
+  }
+  return null;
 }
 
 /** An empty square of the map that the author wants a tile for. */
-export interface Opening {
+export interface Opening extends Ground {
   column: number;
   row: number;
-  owners: SquareOwners;
-  tiles: readonly FitTile[];
   /** Whether a square shows nothing that the author placed. */
   isEmpty: (square: number) => boolean;
 }
 
-/** A tile that could go there. */
-export interface Candidate {
-  edges: TileEdges;
-  /** Where its base would stand. */
-  height: number;
-  paintedLight?: boolean;
-}
-
 /** The best place for a tile at an opening. */
-export interface Spot extends MapPoint {
+export interface Spot extends MapPoint, Stand {
   way: TileWay;
   fit: Fit;
+  /** Whether nothing is beside it but what Fill put down. */
+  onFill: boolean;
   /** Whether the light painted in it would come from the wrong side. */
   wrongLight: boolean;
   /** How many sides of a square it would share with its neighbours. */
@@ -480,46 +654,48 @@ function better(a: readonly number[], b: readonly number[]): boolean {
 
 /**
  * The best place for a tile that covers the opening's square, lies on empty squares alone
- * and is beside another tile, or null where there is none. In this order, it is the one
- * that fits best, keeps its light right, is all on the map, shares the most with its
- * neighbours, has their colours and has its middle nearest the square.
+ * and is beside another tile, or null where there is none. Each place is judged at the
+ * height the tile would get there. In this order, it is the one that fits best, is beside
+ * more than what Fill put down, keeps its light right, is at a usual height, is all on the map, shares the most with its neighbours,
+ * joins the most of what Fill put down, has the colours of its neighbours and has its middle
+ * nearest the square.
  */
 export function bestSpot(
   opening: Opening,
-  { edges, height, paintedLight }: Candidate,
+  candidate: Candidate,
   ways: readonly TileWay[] = WAYS,
 ): Spot | null {
-  const { owners, tiles, isEmpty } = opening;
+  const { owners, isEmpty } = opening;
+  const { edges, tile } = candidate;
+  const standing = standingOf(candidate);
   let best: { spot: Spot; score: number[] } | null = null;
   for (const way of ways) {
-    const wrong = wrongLight({ paintedLight }, way);
+    const wrong = wrongLight(tile, way);
     // Nothing is better than a tile that fits as its light wants it.
-    if (wrong && best?.score[0] === 0 && best.score[1] === 0) continue;
+    if (wrong && best?.score.slice(0, 3).every((part) => part === 0)) continue;
     const { sizeX, sizeZ } = sides(edges, way);
     const [wide, high] = [sizeX / TILE_GRID, sizeZ / TILE_GRID];
     const own = sidesOf(edges, way);
-    const level = levelRound(own, { sizeX, sizeZ });
     for (let north = opening.row - high + 1; north <= opening.row; north++)
       for (
         let west = opening.column - wide + 1;
         west <= opening.column;
         west++
       ) {
-        const off = offMap(owners, isEmpty, { west, north, wide, high });
+        const squares = { west, north, wide, high };
+        const off = offMap(owners, isEmpty, squares);
         if (off === null) continue;
-        const found = judge(
-          owners,
-          tiles,
-          { west, north, wide, high },
-          { own, height, level },
-          best?.score[0] ?? 2,
-        );
+        const limit = best?.score[0] ?? 2;
+        const found = judge(opening, squares, own, standing, limit);
         if (!found) continue;
         const score = [
           found.rank,
+          Number(found.onFill),
           Number(wrong),
+          Number(!found.usual),
           off,
           -found.length,
+          found.poor,
           // Up to here, good joins differ too.
           Math.max(LIMITS[0].colour, found.colour),
           Math.abs(west + (wide - 1) / 2 - opening.column) +
@@ -530,6 +706,9 @@ export function bestSpot(
           x: west * TILE_GRID,
           z: north * TILE_GRID,
           way,
+          height: found.height,
+          usual: found.usual,
+          onFill: found.onFill,
           fit: FITS[found.rank],
           wrongLight: wrong,
           shared: found.length,
@@ -562,57 +741,57 @@ function offMap(
   return off;
 }
 
-/** How a tile on these squares would fit those round it, or null where none can be judged
- *  or the fit would be worse than `limit`. */
+interface Judged {
+  /** Of the worst side, from 0 for one that fits to 2. */
+  rank: number;
+  /** Whether it was judged by what Fill put down. */
+  onFill: boolean;
+  /** How many sides it was judged by. */
+  length: number;
+  /** How many do not meet, of the sides that it was not judged by. */
+  poor: number;
+  /** The mean difference in colour. */
+  colour: number;
+}
+
+/** How a tile on these squares would fit those round it at the height it would get there, or
+ *  null where none can be judged or the fit would be worse than `limit`. */
 function judge(
-  owners: SquareOwners,
-  tiles: readonly FitTile[],
-  { west, north, wide, high }: Squares,
-  {
-    own,
-    height,
-    level,
-  }: { own: readonly TileSide[]; height: number; level: number | null },
+  ground: Ground,
+  squares: Squares,
+  own: readonly TileSide[],
+  standing: Standing,
   limit: number,
-): { rank: number; length: number; colour: number } | null {
-  let [length, colours, gap, colour] = [0, 0, 0, 0];
-  // The heights of the neighbours' sides, for as long as they are all level.
-  let round: number[] | null = level === null ? null : [];
-  const look = (column: number, row: number, side: number): boolean => {
-    const next = ACROSS[side];
-    const [c, r] = [column + next.column, row + next.row];
-    const other = tiles[ownerAt(owners, c, r)];
-    const its = other && sideOn(other, c, r, next.theirs);
-    if (!its) return true;
-    const mine = own[((row - north) * wide + column - west) * 4 + side];
-    const apart = colourOf(mine, its);
-    length += 1;
-    colours += apart;
-    colour = Math.max(colour, rank(apart, "colour"));
-    gap = Math.max(gap, rank(gapOf(mine, height, its, other.height), "gap"));
-    const at = round && levelOf(its.heights);
-    if (at === null) round = null;
-    else round?.push(other.height + at);
-    return colour <= limit && (round !== null || gap <= limit);
-  };
-  for (let row = north; row < north + high; row++)
-    if (!look(west, row, WEST) || !look(west + wide - 1, row, EAST))
-      return null;
-  for (let column = west; column < west + wide; column++)
-    if (!look(column, north, NORTH) || !look(column, north + high - 1, SOUTH))
-      return null;
+): (Stand & Judged) | null {
+  const { tiles } = ground;
+  const shared = sharedBy(ground, own, squares);
+  const counted = toFit(shared, tiles);
+  const { length } = counted;
   if (length === 0) return null;
-  // Match height puts it right.
-  if (
-    gap === 2 &&
-    round &&
-    rank(Math.max(...round) - Math.min(...round), "gap") === 0
-  )
-    gap = 1;
-  const worse = Math.max(gap, colour);
-  return worse > limit
-    ? null
-    : { rank: worse, length, colour: colours / length };
+  let [worse, colours] = [0, 0];
+  for (const { mine, its } of counted) {
+    const apart = colourOf(mine, its);
+    colours += apart;
+    worse = Math.max(worse, rank(apart, "colour"));
+    if (worse > limit) return null;
+  }
+  const { height, usual } = meet(counted, tiles, standing) ?? {
+    height: standing.baseHeight,
+    usual: true,
+  };
+  const gap = ({ mine, its, of }: Shared) =>
+    rank(gapOf(mine, height, its, tiles[of].height), "gap");
+  for (const one of counted) {
+    worse = Math.max(worse, gap(one));
+    if (worse > limit) return null;
+  }
+  const poor =
+    length === shared.length
+      ? 0
+      : shared.filter((one) => gap(one) === 2).length;
+  const onFill = tiles[counted[0].of].fill ?? false;
+  const colour = colours / length;
+  return { height, usual, rank: worse, onFill, length, poor, colour };
 }
 
 /** The tiles of a tray in the order to show them at an opening. */
@@ -622,10 +801,12 @@ export interface TrayGroup<T> {
 }
 
 /**
- * `tiles` by how they fit, the best first. Among those that do, the ones whose light would
- * be wrong are last, and then the ones that share the most with their neighbours are first.
- * A tile that touches a coast at one end fits, and it is not the one that goes on with it.
- * All others keep their order.
+ * `tiles` by how they fit, the best first. Among those that do, the ones that would lie on
+ * ground from Fill away from every other tile are last, and before them the ones whose light
+ * would be wrong. Before them are those that would be at an unusual height, because most
+ * tiles of Total Annihilation meet each other at some height. Then the ones that share the
+ * most with their neighbours are first. A tile that touches a coast at one end fits, and it
+ * is not the one that goes on with it. All others keep their order.
  */
 export function trayGroups<T>(
   tiles: readonly T[],
@@ -637,7 +818,9 @@ export function trayGroups<T>(
     if (fit !== "not")
       those.sort(
         ({ spot: a }, { spot: b }) =>
+          Number(a?.onFill) - Number(b?.onFill) ||
           Number(a?.wrongLight) - Number(b?.wrongLight) ||
+          Number(b?.usual) - Number(a?.usual) ||
           (b?.shared ?? 0) - (a?.shared ?? 0),
       );
     return { fit, tiles: those.map(({ tile }) => tile) };
