@@ -2071,6 +2071,25 @@ describe("picking a world in Sky and light", () => {
     await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
   });
 
+  it("paints no sea floor without the heights that Compile needs for it", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    await pickWorld("Hydross, water world");
+    await waitFor(() => expect(m.view.seaFloor).toBeTruthy());
+    const needs = "Needs a heightmap, a Min height and a Max height.";
+    expect(screen.queryByText(needs)).toBeNull();
+    fireEvent.click(button(/^Terrain(?! types)/));
+    const max = () =>
+      screen.getByLabelText(/Max height/, { selector: "input" });
+    fireEvent.change(max(), { target: { value: "" } });
+    await waitFor(() => expect(m.view.seaFloor).toBeNull());
+    screen.getByText(needs);
+    // The choice stays for when they are there.
+    expect(isPainted()).toBe("true");
+    fireEvent.change(max(), { target: { value: "90" } });
+    await waitFor(() => expect(m.view.seaFloor).toBeTruthy());
+  });
+
   it("hides the switch for a world with no sea, and cannot paint for the author's own water", async () => {
     await setup(false);
     fireEvent.click(button("Sky and light"));

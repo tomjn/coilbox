@@ -13,7 +13,7 @@ Mapping tools is hidden until you turn it on. Open Settings, then General, and u
 1. Open Mapping tools > Projects.
 2. Select Start a new project.
 3. Under Start from, choose Total Annihilation or TA: Kingdoms map.
-4. Under Game folder, pick the folder the game is installed in. Coilbox remembers it for next time. On a Mac, if you have set up Open Annihilation in Settings, the field starts on the folder Open Annihilation uses.
+4. Under Folder of the installed game, pick where the game is. Coilbox remembers it for next time. On a Mac, if you have set up Open Annihilation in Settings, the field starts on the folder Open Annihilation uses.
 5. Search for Coast to Coast in the list on the right and select it.
 
 Each map in the list shows its minimap, name, size and number of players. Sizes are in map size units, and one unit is 512 pixels of ground. A TA: Kingdoms folder also lists the maps inside its `.kmp` mission archives.
@@ -24,7 +24,7 @@ You can also pick the folder of a map you downloaded as loose files. That is the
 
 Coilbox takes the map's own files first and everything else from your copy of the game. It looks for the game in the folder you last imported from, then in the one Open Annihilation uses. If the game is in neither, a second field appears for you to pick its folder.
 
-![The Start a new project drawer with Total Annihilation or TA: Kingdoms map chosen and the Game folder filled in. The search box on the right says coast, and Coast to Coast is ticked in the list of maps.](/screenshots/import-ta-map/01-choose-map.jpg)
+![The Start a new project drawer with Total Annihilation or TA: Kingdoms map chosen and the folder of the installed game filled in. The search box on the right says coast, and Coast to Coast is ticked in the list of maps.](/screenshots/import-ta-map/01-choose-map.jpg)
 
 The map's name goes into Map name. You can change it. Coilbox makes a folder of that name inside Location.
 

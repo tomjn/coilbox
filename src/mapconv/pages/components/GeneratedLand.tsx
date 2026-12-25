@@ -143,7 +143,7 @@ export function GeneratedLandFields({
         </Button>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field label={t`Highest ground`} hint={t`elmos above the sea`}>
+        <Field label={t`Highest ground`} unit={t`elmos`}>
           <Input
             type="number"
             min={1}
@@ -153,7 +153,7 @@ export function GeneratedLandFields({
             disabled={disabled}
           />
         </Field>
-        <Field label={t`Deepest sea`} hint={t`elmos below the sea`}>
+        <Field label={t`Deepest sea`} unit={t`elmos`}>
           <Input
             type="number"
             min={1}

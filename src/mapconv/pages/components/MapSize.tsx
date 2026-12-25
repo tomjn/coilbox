@@ -46,7 +46,7 @@ export function SideField({
 }) {
   const { t } = useLingui();
   return (
-    <Field label={label} hint={t`an even number of map size units`}>
+    <Field label={label} unit={t`units`}>
       <Input
         type="number"
         min={2}

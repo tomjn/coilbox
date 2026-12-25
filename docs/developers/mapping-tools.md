@@ -33,22 +33,24 @@ Each card shows a picture of the map, its name, its folder, and whether you made
 
 ## Start a new project
 
-Start a new project opens a drawer. Give the map a name and pick a Location. Coilbox makes a folder with the map's name inside the Location, and the compiled map goes in a `maps` folder inside that.
+Start a new project opens a drawer. Give the map a name and pick a Location. Coilbox makes a folder with the map's name inside the Location, and the compiled map goes in a `maps` folder inside that. The first time, Location is a folder called Coilbox maps in your Documents, which coilbox makes with your first project. A portable coilbox has that folder beside the app. After that, Location is the folder you used last.
+
+Until Create project can be selected, the line beside it says what is still needed.
 
 A map's width times its height must be less than 4,096, because coilbox cannot compile a ground picture of 1,073,741,824 pixels or more. So 64 by 62 works and 64 by 64 does not. New project does not create a larger one, and says why.
 
 If either side is more than 64 map size units, New project warns you that the map may run out of memory when you compile or play it. Metal Factions runs out of memory while loading a map of about 38 by 38 or more, so you get a warning from there up too. You can still create the project.
 
-Under Start from, choose one of these:
+Under Start from, choose one of these. Generated land is chosen the first time, and the one you chose last after that.
 
-- Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels.
+- Image files starts from a ground picture you already have. Pick it under Texture. Each side must be a multiple of 1024 pixels, and New project says which size is nearest if yours is not. Pick a Heightmap too if you have one. Without one the ground is flat until you pick one under Terrain.
 - Blank map starts from flat ground of one colour. Type the Width and Height in map size units as even numbers, the Ground colour and the Ground height above the sea.
 - Generated land makes hills, valleys and sea for you, with a preview beside the form. Choose the Planet, the Land layout, a Seed, and how high the Highest ground and how deep the Deepest sea are.
 - Total Annihilation or TA: Kingdoms map starts from a map in your own copy of either game. See [Turn a Total Annihilation map into a Recoil map](import-ta-map.md) for the steps, and for what comes across and what does not.
 
 For a Total Annihilation or TA: Kingdoms map, fill in these fields:
 
-- Game folder is the folder the game is installed in. Its maps are listed on the right, with a search box. Select one.
+- Folder of the installed game is where the game is. Its maps are listed on the right, with a search box. Select one.
 - Map name starts as the name of the map you select.
 - Fit appears when a side of the map is not a multiple of 1024 pixels. Pad extends the map to the next size up by mirroring its edges. Crop trims it to the next size down.
 - Features from, under Trees and rocks, is the installed game whose features replace the map's flat trees and rocks.
@@ -56,7 +58,7 @@ For a Total Annihilation or TA: Kingdoms map, fill in these fields:
 
 Select Create project. The map opens on the Compile page. In Map info, the Name is the map name you typed and the Version is 1.0, and you can change both. For a Total Annihilation or TA: Kingdoms map, the Description is filled in too.
 
-A blank map or generated land comes with a heightmap made for the heights you chose, and an imported map comes with one made for its own heights, so Disable height clamping is on. Generated land also writes the ground detail textures after its first compile.
+A blank map or generated land comes with a heightmap made for the heights you chose, and an imported map comes with one made for its own heights, so Disable height clamping is on. A heightmap of your own starts with a Min height of 0 and a Max height of 400, and you can change both under Terrain. Generated land also writes the ground detail textures after its first compile.
 
 The project folder holds `coilbox-map.json`. It keeps what you place on the map: metal spots, start boxes, features and map options. It travels with the folder, so copy the whole folder to move a project to another computer.
 
@@ -76,7 +78,7 @@ Drag the line between the stage and the panel to change the panel's width. In a 
 
 The stage shows the map as ground, from the texture and the heightmap, with its water, sky and sun. It draws the heights the compile will write, so what you see is the map you will get.
 
-- Scroll to zoom.
+- Scroll to zoom. A map opens with all of it in view, and stays that way when you resize the window or the panel until you move the view yourself.
 - With the Select tool, drag to turn the view.
 - Water shows or hides the water.
 - Wireframe shows the ground as a wire mesh.
@@ -266,7 +268,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Map info is the map's Name, Short name, Description, Author and Version, as lobbies show them.
 - Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
 - Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller). It can also put a copy of the map beside it. See [Extend the map with a copy of itself](#extend-the-map-with-a-copy-of-itself).
-- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
+- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. It is there once the map has a heightmap. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Start positions is where each team starts, in elmos.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
@@ -275,7 +277,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
   - The water is the average of the game's own maps. In those games the sea is painted on the sea floor, and the water only tints it a little. So on your own ground you would see your own sea floor through it. Paint the sea floor covers that.
   - Units cannot cross the lava of Barathrum or the cloud of Temblor, and both damage a unit that lands in them. Acid only damages.
   - A world with no sea, such as Aegus, leaves your own water alone. If you pick it after a world with a sea, your own water comes back.
-- Paint the sea floor, under World, paints the ground under water in the colour of the world's sea. It is there while the map has the sea of a world, from World or from Match map. The 3D view shows what Compile paints.
+- Paint the sea floor, under World, paints the ground under water in the colour of the world's sea. It is there while the map has the sea of a world, from World or from Match map. The 3D view shows what Compile paints. The map needs a heightmap, a Min height and a Max height for it.
   - It is on when you first pick a world with a sea. After that it stays as you leave it when you pick another world. It starts off on a map you import from Total Annihilation, because the game painted that sea floor, and on a map that already had a world in an earlier coilbox. Match map does not turn it on.
   - Lava has a mottle and other seas have a fine speckle. The cloud of Temblor is one flat colour.
   - The paint starts at the waterline and covers your ground fully from 4 elmos deep. Nothing above the water changes.

@@ -4,6 +4,8 @@ import type { MapProject } from "./projects";
 
 /** Folders holding a `coilbox-map.json`. */
 const marked = new Set<string>();
+/** Coilbox's own folder for projects. */
+const own = { path: "/home/Coilbox maps" as string | null };
 /** Folders that are read only or not on the disk. */
 const refused = new Set<string>();
 
@@ -15,6 +17,7 @@ vi.mock("./bindings", () => ({
     if (parent === "/broken") throw new Error("no answer");
     return { can: !refused.has(parent) };
   },
+  mcProjectsFolder: async () => ({ path: own.path }),
 }));
 
 const listed = (folderPath: string, rest: Partial<MapProject> = {}) =>
@@ -80,7 +83,11 @@ describe("suggestedLocation", () => {
     ).toBe("/work");
   });
 
-  it("is empty when nothing was used yet", async () => {
+  it("is coilbox's own folder when nothing was used yet (#6700)", async () => {
+    expect(await suggestedLocation({}, [])).toBe("/home/Coilbox maps");
+    refused.add("/home/Coilbox maps");
+    expect(await suggestedLocation({}, [])).toBe("");
+    own.path = null;
     expect(await suggestedLocation({}, [])).toBe("");
   });
 });
