@@ -52,14 +52,22 @@ struct Fire {
     whole: Vec<[i32; 4]>,
 }
 
-/// Writes the fires of `all` and what draws them. Answers for how many ticks each
-/// burns, by its name in the new map.
+/// What [`write`] did.
+#[derive(Default)]
+pub struct Written {
+    /// For how many ticks each burns, by its name in the new map.
+    pub ticks: BTreeMap<String, u32>,
+    /// Whether there are flames that no sheet has room for, so that none show.
+    pub too_large: bool,
+}
+
+/// Writes the fires of `all` and what draws them.
 pub fn write(
     folder: &Path,
     files: &Files,
     palette: &Palette,
     all: &[Burning],
-) -> Result<BTreeMap<String, u32>, String> {
+) -> Result<Written, String> {
     let mut found: BTreeMap<String, Fire> = BTreeMap::new();
     let mut burns = BTreeMap::new();
     let mut of: Vec<(&str, String)> = Vec::new();
@@ -79,14 +87,17 @@ pub fn write(
         };
         burns.insert(one.name.to_string(), ticks);
     }
-    if of.is_empty() {
-        return Ok(burns);
+    let done = |ticks, too_large| Ok(Written { ticks, too_large });
+    // Without a flame in any picture there is nothing to miss.
+    let flames = |fire: &Fire| fire.frames.iter().any(Option::is_some);
+    if !found.values().any(flames) {
+        return done(burns, false);
     }
 
     let smoke = puffs(files, palette).unwrap_or_default();
     let Some((sheet, every)) = on_sheet(&found, &smoke) else {
         // A map without flames is better than none.
-        return Ok(burns);
+        return done(burns, true);
     };
     put_texture(folder, SHEET, &sheet.image)?;
     let mut lua = format!(
@@ -119,7 +130,7 @@ pub fn write(
     lua += "\t},\n}\n";
     put(folder, CONFIG, lua.as_bytes())?;
     put(folder, FIRE, FIRE_LUA.as_bytes())?;
-    Ok(burns)
+    done(burns, false)
 }
 
 /// All pictures on one sheet, and which of each fire's are on it. Many plants have a

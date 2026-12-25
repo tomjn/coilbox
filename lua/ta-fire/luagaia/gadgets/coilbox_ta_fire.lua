@@ -86,6 +86,7 @@ layout (location = 2) in vec4 place; // From the foot in TA's pixels, and the wi
 
 uniform float now;
 uniform vec2 wind;
+uniform float reach;
 uniform vec2 sheetSize;
 
 out vec2 uv;
@@ -109,7 +110,7 @@ void main() {
 	for (float left = age - 6.0; n < count && left >= 0.0; n++) {
 		left -= 3.0 + floor(chance(float(n)) * 3.0);
 	}
-	if (age < 0.0 || n == count) {
+	if (age < 0.0 || n == count || distance(start.xyz, cameraViewInv[3].xyz) > reach) {
 		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 		uv = vec2(0.0);
 		return;
@@ -204,7 +205,7 @@ local function makeSmoke(matrices)
 		Spring.Log(gadget:GetInfo().name, LOG.WARNING, "Burning trees will have no smoke: " .. tostring(gl.GetShaderLog()))
 		return
 	end
-	for _, name in ipairs({ "now", "wind", "sheetSize" }) do
+	for _, name in ipairs({ "now", "wind", "reach", "sheetSize" }) do
 		smokeLoc[name] = gl.GetUniformLocation(smokeShader, name)
 	end
 	puffs = gl.GetVBO(GL.ARRAY_BUFFER, true)
@@ -306,7 +307,7 @@ function gadget:GameFrame(frame)
 	end
 end
 
-local function drawSmoke(frame)
+local function drawSmoke(frame, reach)
 	if frame > last + lasts then
 		slot, used = 0, 0
 		return
@@ -314,6 +315,7 @@ local function drawSmoke(frame)
 	gl.UseShader(smokeShader)
 	gl.Uniform(smokeLoc.now, frame)
 	gl.Uniform(smokeLoc.wind, windX, windZ)
+	gl.Uniform(smokeLoc.reach, reach)
 	gl.Uniform(smokeLoc.sheetSize, config.size[1], config.size[2])
 	smoke:DrawArrays(GL.TRIANGLES, 6, 0, used)
 end
@@ -322,6 +324,9 @@ function gadget:DrawWorld()
 	if not config or not next(burning) and used == 0 then
 		return
 	end
+	-- The engine draws no trees further away than this, so their fires go too.
+	local reach = Spring.GetConfigFloat("FeatureDrawDistance", 6000)
+	local cx, cy, cz = Spring.GetCameraPosition()
 	gl.UseShader(shader)
 	gl.Texture(0, config.texture)
 	gl.Uniform(loc.sheetSize, config.size[1], config.size[2])
@@ -335,6 +340,7 @@ function gadget:DrawWorld()
 		if left <= 0 then
 			burning[featureID] = nil
 		elseif Spring.IsSphereInView(x, y + 40, z, 120)
+			and (x - cx) ^ 2 + (y - cy) ^ 2 + (z - cz) ^ 2 <= reach ^ 2
 			and inSight(x, y, z) then
 			local one = shown(fire, left)
 			-- One with nothing on it has no size.
@@ -348,7 +354,7 @@ function gadget:DrawWorld()
 		end
 	end
 	if used > 0 then
-		drawSmoke(Spring.GetGameFrame())
+		drawSmoke(Spring.GetGameFrame(), reach)
 	end
 	gl.Blending(true)
 	gl.Texture(0, false)

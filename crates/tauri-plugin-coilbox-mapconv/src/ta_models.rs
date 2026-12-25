@@ -453,11 +453,18 @@ fn wanted_model(def: &FeatureDef) -> Wanted {
     (def.object.to_ascii_lowercase(), def.stone)
 }
 
+/// What [`write`] could not do.
+pub struct Missing {
+    /// Those it could not make whole, such as one with a texture the game does not
+    /// have. They are not written.
+    pub models: Vec<String>,
+    /// Whether what burns has no flames, as their pictures are too large.
+    pub flames: bool,
+}
+
 /// Makes the features in `wanted`, which are [`names`] of `map`, in the project
-/// `folder`, and those they turn into. Answers those of `wanted` it could not
-/// make whole, such as one with a texture the game does not have, and those are
-/// not written. Those in `marked` are already on the ground. `world` is the map's,
-/// as [`colours`] has it.
+/// `folder`, and those they turn into. Those in `marked` are already on the ground.
+/// `world` is the map's, as [`colours`] has it.
 pub fn write(
     folder: &Path,
     files: &Files,
@@ -466,7 +473,7 @@ pub fn write(
     defs: &HashMap<String, FeatureDef>,
     wanted: &[String],
     marked: &BTreeMap<String, Mark>,
-) -> Result<Vec<String>, String> {
+) -> Result<Missing, String> {
     let owns = names(map, defs);
     let mut all: BTreeMap<&String, &FeatureDef> = BTreeMap::new();
     let mut left: Vec<&String> = owns
@@ -499,7 +506,7 @@ pub fn write(
         .collect();
     let burns = match colours(files, world) {
         Some((palette, _)) => fire::write(folder, files, &palette, &burning)?,
-        None => BTreeMap::new(),
+        None => fire::Written::default(),
     };
 
     let mut unread = Vec::new();
@@ -518,8 +525,8 @@ pub fn write(
             let into = into.to_ascii_lowercase();
             made.get(&into).map(|_| owns[&into].clone())
         };
-        let burns = burns.get(own).copied();
-        let lua = definition(own, def, look, burns, turns, &mut brings);
+        let ticks = burns.ticks.get(own).copied();
+        let lua = definition(own, def, look, ticks, turns, &mut brings);
         put(folder, &format!("features/{own}.lua"), lua.as_bytes())?;
     }
     if brings.floating {
@@ -537,7 +544,10 @@ pub fn write(
     if brings.floating || brings.scenery || brings.ground {
         placer::write_handlers(folder)?;
     }
-    Ok(unread)
+    Ok(Missing {
+        models: unread,
+        flames: burns.too_large,
+    })
 }
 
 /// What each of `wanted`, which are [`names`] of `map`, looks like in the game,
@@ -1074,6 +1084,11 @@ fn definition(
     }
     if let Some(ticks) = burns {
         custom.insert("ta_burn".to_string(), ticks.to_string());
+        for (key, value) in [("ta_spark", def.spark), ("ta_catches", def.catches)] {
+            if value > 0 {
+                custom.insert(key.to_string(), value.to_string());
+            }
+        }
     }
     brings.scenery |= !custom.is_empty();
     if let Some((picture, across, along)) = look.decal.as_ref().filter(|_| !look.file.is_empty()) {
@@ -1545,7 +1560,7 @@ mod tests {
 
     const PLANTS: &str = "\
 [Oak]{category=trees;filename=green;seqname=oak;height=40;blocking=1;reclaimable=1;seqnameburn=ablaze;
-  flamable=1;energy=250;featuredead=Smudge;featureburnt=OakDead;featurereclamate=lost;}
+  flamable=1;sparktime=5;spreadchance=30;energy=250;featuredead=Smudge;featureburnt=OakDead;featurereclamate=lost;}
 [OakDead]{category=trees;filename=green;seqname=stump;blocking=1;featuredead=smudge;}
 [Smudge]{category=smudges;filename=green;seqname=dirt;animtrans=1;featuredead=smudge;
   featurereclamate=smudge;reclaimable=1;}
@@ -1608,6 +1623,8 @@ mod tests {
         let burns = [
             ("ta_burnt", "ta_oakdead"),
             ("ta_burn", "1"),
+            ("ta_catches", "30"),
+            ("ta_spark", "5"),
             (BY_GAME, CARD),
         ];
         assert_eq!(oak.keys.custom, custom(&burns));
