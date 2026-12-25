@@ -312,6 +312,7 @@ export function PlayabilityPanel({
             </p>
           ) : (
             <FiguresByWidth
+              many
               label={t`Movement class`}
               blocks={rows.map(({ names, c }) => {
                 const largest = percent(c.largest);

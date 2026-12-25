@@ -1,3 +1,4 @@
+import { cn } from "@picoframe/frame";
 import type { ReactNode } from "react";
 
 /** One row of a table of figures, where there is no width for its columns. */
@@ -12,26 +13,38 @@ export interface FigureBlock {
 }
 
 /**
- * The same figures as a table, in a form for each width (issue #6699): under
- * 560 pixels every row is a block. The width is that of the nearest
- * `@container`, which the caller has round it.
+ * The same figures in a form for each width (issue #6699): a table where its
+ * columns fit, and a block for each row where they do not. The width is that of
+ * the nearest `@container`, which the caller has round it.
  */
 export function FiguresByWidth({
   label,
   blocks,
+  many = false,
   children,
 }: {
   label: string;
   blocks: FigureBlock[];
+  /** The table has many columns: that of the movement classes needs 815 pixels. */
+  many?: boolean;
   /** The table. */
   children: ReactNode;
 }) {
   return (
     <div className="rounded-lg border border-border/50 bg-card">
-      <div className="hidden @min-[560px]:block">{children}</div>
+      <div
+        className={
+          many ? "hidden @min-[820px]:block" : "hidden @min-[560px]:block"
+        }
+      >
+        {children}
+      </div>
       <ul
         aria-label={label}
-        className="divide-y divide-border/50 text-sm @min-[560px]:hidden"
+        className={cn(
+          "divide-y divide-border/50 text-sm",
+          many ? "@min-[820px]:hidden" : "@min-[560px]:hidden",
+        )}
       >
         {blocks.map(({ key, name, code, figure, lines }) => (
           <li key={key} className="px-3 py-2">
