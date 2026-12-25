@@ -825,6 +825,8 @@ mod tests {
             crate::tile_ground::HEIGHT_FILE,
             crate::tile_ground::VIEW_FILE,
             crate::tile_ground::RECORD_FILE,
+            crate::sea_floor::GROUND_FILE,
+            crate::sea_floor::RECORD_FILE,
             crate::tile_look::TYPES_FILE,
             crate::tile_look::RECORD_FILE,
         ] {
@@ -845,7 +847,7 @@ mod tests {
         assert!(!packed
             .files
             .iter()
-            .any(|f| f.contains("tile") || f.contains("hill")));
+            .any(|f| ["tile", "hill", "sea"].iter().any(|part| f.contains(part))));
     }
 
     /// A recompiled map is compiled into the decompiled map's `maps/` folder, so

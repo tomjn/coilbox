@@ -35006,6 +35006,10 @@ msgstr "Pad, {0} by {1}"
 msgid "Page {current} of {lastPage}"
 msgstr "Page {current} of {lastPage}"
 
+#: src/mapconv/pages/components/SeaFloorSwitch.tsx
+msgid "Paint the sea floor"
+msgstr "Paint the sea floor"
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "Painting the ground…"
 msgstr "Painting the ground…"
@@ -47245,6 +47249,10 @@ msgstr "The minimap could not be read: {failure}"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
 msgstr "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
+
+#: src/mapconv/problems.ts
+msgid "The minimap file shows the map without its painted sea floor."
+msgstr "The minimap file shows the map without its painted sea floor."
 
 #: src/mapconv/problems.ts
 msgid "The minimap file shows the map without its patches."

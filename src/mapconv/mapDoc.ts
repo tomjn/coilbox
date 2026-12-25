@@ -138,6 +138,9 @@ export interface TileLook {
   /** Whether the look put that type in, and so takes it out again. An import has made the
    *  very same one. */
   madeType?: true;
+  /** Whether the sea floor is painted in the colour of the look's sea. Absent where the
+   *  author never had the choice, and then it is not. */
+  seaFloor?: boolean;
 }
 
 export interface MapDoc {
@@ -493,6 +496,8 @@ function tileLook(v: unknown, path: string): TileLook {
   for (const key of ["ownGround", "madeType"])
     if (raw[key] !== undefined && raw[key] !== true)
       fail(`${path}.${key}`, "true or left out");
+  if (raw.seaFloor !== undefined && typeof raw.seaFloor !== "boolean")
+    fail(`${path}.seaFloor`, "true or false");
   const isType =
     typeof type === "number" &&
     Number.isInteger(type) &&

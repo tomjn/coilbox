@@ -14,6 +14,7 @@ use sha2::{Digest, Sha256};
 use crate::placer::{self, on_disk, Placement};
 use crate::project::write_png;
 use crate::project_files;
+use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
 use crate::tile_ground::{self, Placed};
 use crate::{heightmap, ta_import, ta_sky, ta_water};
@@ -50,6 +51,9 @@ pub struct Look {
     /// the flat one in the settings wherever its file is.
     #[serde(default)]
     own_ground: bool,
+    /// What the sea floor is painted as, where the author wants it painted.
+    #[serde(default)]
+    pub sea_floor: Option<SeaFloor>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
