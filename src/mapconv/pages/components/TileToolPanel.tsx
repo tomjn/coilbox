@@ -246,6 +246,9 @@ function Tray({ onMake }: { onMake: () => void }) {
     chosen.set === one.set &&
     chosen.tile.id === one.tile.id;
 
+  // The project's own list mixes sets.
+  const matching = current === IN_PROJECT ? chosen?.set : current;
+
   return (
     <div className="space-y-3">
       <div className="flex gap-2">
@@ -325,26 +328,46 @@ function Tray({ onMake }: { onMake: () => void }) {
               <Trans>Licence: {licences.join(", ")}</Trans>
             </p>
           )}
-          <BarTip
-            tip={
-              !chosen
-                ? t`Choose a tile to fill the map with.`
-                : tool.canFill === false
-                  ? t`The edges of this tile are not all at one height, so copies of it would not join.`
-                  : t`Cover the map with this tile, under the tiles you placed.`
-            }
-          >
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={
-                !tool.canFill || tool.busy || !!tool.whyNot || tool.locked
+          <div className="flex flex-wrap gap-2">
+            <BarTip
+              tip={
+                !chosen
+                  ? t`Choose a tile to fill the map with.`
+                  : tool.canFill === false
+                    ? t`The edges of this tile are not all at one height, so copies of it would not join.`
+                    : t`Cover the map with this tile, under the tiles you placed.`
               }
-              onClick={tool.fill}
             >
-              <Trans>Fill the map</Trans>
-            </Button>
-          </BarTip>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={
+                  !tool.canFill || tool.busy || !!tool.whyNot || tool.locked
+                }
+                onClick={tool.fill}
+              >
+                <Trans>Fill the map</Trans>
+              </Button>
+            </BarTip>
+            {matching !== undefined && tool.canMatch(matching) && (
+              <BarTip
+                tip={
+                  tool.canRead
+                    ? t`Give the map the light, sky and water that these tiles were made for.`
+                    : t`The map's mapinfo.lua has not been read.`
+                }
+              >
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!!tool.whyNot || tool.locked || !tool.canRead}
+                  onClick={() => tool.match(matching)}
+                >
+                  <Trans>Match map to these tiles</Trans>
+                </Button>
+              </BarTip>
+            )}
+          </div>
         </>
       )}
     </div>

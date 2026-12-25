@@ -5737,6 +5737,10 @@ msgstr "{name} 附带在某个游戏中，而该游戏已打包，因此无法�
 msgid "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 msgstr "{name} 在单位移动时是滑动而不是转动，因此不会被推荐为腿。"
 
+#: src/mapconv/problems.ts
+msgid "{name} tiles are on a map with {other}'s settings."
+msgstr ""
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
 msgstr ""
@@ -27737,6 +27741,10 @@ msgstr "请为效果取一个名称。"
 msgid "Give the lobby a name."
 msgstr "请为大厅取一个名称。"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Give the map the light, sky and water that these tiles were made for."
+msgstr ""
+
 #: src/content/replaySets.ts
 #, fuzzy
 msgid "Give the set a name."
@@ -33946,6 +33954,10 @@ msgstr "已找到对局：{queue}"
 #, fuzzy
 msgid "Match in progress · hosted by {host}"
 msgstr "对局进行中 · 主机：{host}"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Match map to these tiles"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -55907,12 +55919,20 @@ msgstr ""
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The map's mapinfo.lua has not been read."
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
 
 #: src/mapconv/pages/components/DecompiledSections.tsx
 msgid "The map's settings could not be read."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The map's settings do not match its {name} tiles."
 msgstr ""
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
@@ -56795,6 +56815,10 @@ msgstr ""
 #, fuzzy
 msgid "The script stopped"
 msgstr "脚本已停止"
+
+#: src/mapconv/problems.ts
+msgid "The sea floor of the imported map was made for other water, so its colours are off."
+msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -61463,6 +61487,14 @@ msgstr "已建造单位"
 
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "Units by type"
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's cloud, because no terrain type stops them."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr ""
 
 #: src/content/metricLabels.ts

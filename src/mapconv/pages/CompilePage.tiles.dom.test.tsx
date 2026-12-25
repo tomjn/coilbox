@@ -20,7 +20,13 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { InstalledSet, ProjectSet, TileInfo } from "../bindings";
+import type {
+  InstalledSet,
+  MapAppearance,
+  ProjectSet,
+  TileInfo,
+} from "../bindings";
+import { seaPaint } from "../engineSea";
 import type { MapDoc } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
@@ -40,9 +46,19 @@ const m = vi.hoisted(() => ({
   make: vi.fn(),
   remove: vi.fn(),
   mirror: vi.fn(),
+  compile: vi.fn(),
+  write: vi.fn(),
+  /** What the output folder's mapinfo.lua says. */
+  file: null as null | object,
+  settings: async () => ({ settings: [] as object[] }),
+  mapinfo: {} as object,
   viewFails: new Set<string>(),
   editing: null as null | TileEditing,
-  view: {} as { minHeight: number; maxHeight: number },
+  view: {} as {
+    minHeight: number;
+    maxHeight: number;
+    appearance: MapAppearance;
+  },
   ranges: [] as string[],
 }));
 
@@ -50,7 +66,12 @@ vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
-  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadMapinfoForm: async () => ({ form: m.file }),
+  mcReadMapinfoSettings: () => m.settings(),
+  mcFileStamps: async () => ({ stamps: [] }),
+  mcCompile: m.compile,
+  mcWriteFeatures: async () => ({ path: "/m/features.txt" }),
+  mcWriteMapinfo: m.write,
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
@@ -66,6 +87,8 @@ vi.mock("../bindings", () => ({
   mcProjectTiles: async () => ({ sets: m.project }),
   mcCopyTile: m.copy,
   mcMakeTaTileSets: m.make,
+  mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
+  mcGroundWeights: async () => ({ dataUrl: null }),
   mcRemoveTileSet: m.remove,
   mcMirrorPreview: async () => ({
     picture: "mirror.png",
@@ -156,7 +179,7 @@ vi.mock("@/downloads/config", () => ({
   useWriteRoot: () => ({ path: "/spring/maps" }),
 }));
 vi.mock("./components/MapPreview3D", () => ({
-  MapPreview3D: (props: { minHeight: number; maxHeight: number }) => {
+  MapPreview3D: (props: typeof m.view) => {
     m.view = props;
     return null;
   },
@@ -253,7 +276,7 @@ async function setup(open = true) {
       minh: "0",
       maxh: "100",
     },
-    mapinfo: { startRows: [] },
+    mapinfo: { startRows: [], ...m.mapinfo },
   };
   render(
     <PersistentStoreProvider storage={memoryStorage()}>
@@ -299,12 +322,17 @@ afterEach(() => {
     project: [],
     editing: null,
     ranges: [],
+    file: null,
+    settings: async () => ({ settings: [] }),
+    mapinfo: {},
   });
   m.viewFails.clear();
   m.copy.mockReset();
   m.make.mockReset();
   m.remove.mockReset();
   m.mirror.mockReset();
+  m.compile.mockReset();
+  m.write.mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -670,6 +698,309 @@ describe("a map with tiles", () => {
     await waitFor(() => expect(saved()?.tiles?.[0].height).toBe(-20));
     await waitFor(() => expect(m.ranges.at(-1)).toBe("0,100"));
     expect([m.view.minHeight, m.view.maxHeight]).toEqual([-20, 100]);
+    expect(button("Undo").disabled).toBe(true);
+  });
+});
+
+const sea = (tint: number[], more = {}) => ({
+  colour: [30, 80, 124],
+  tint,
+  base: [1.5, 1.3, 1.1],
+  alpha: 2,
+  lava: false,
+  damage: null,
+  ...more,
+});
+const ARCHIPELAGO = { planet: "archipelago", water: sea([0, 47, 153]) };
+const LAVA = {
+  planet: "lava",
+  water: sea([22, 0, 0], { alpha: 1.1, lava: true, damage: 100 }),
+};
+const world = (
+  id: string,
+  name: string,
+  settings: object | undefined,
+  ...tiles: TileInfo[]
+): ProjectSet => ({ id, set: { id, name, tiles, settings }, damaged: {} });
+const wet = info("wet", 256, { sea: "water" });
+const pool = info("pool", 256, { sea: "lava" });
+const inSet = (set: string, tile: string, id: string) => ({
+  ...placed(id, tile, 0),
+  set,
+});
+
+describe("matching the map to its tiles", () => {
+  const match = () =>
+    fireEvent.click(
+      panel().getByRole("button", { name: "Match map to these tiles" }),
+    );
+  /** Shows the tray of a set the project does not have. */
+  const setupWith = async (sets: ProjectSet[], tiles: object[] = []) => {
+    m.installed = sets as InstalledSet[];
+    m.project = sets;
+    m.doc = { tiles };
+    await setup();
+    await matchable();
+  };
+  /** Waits until the map's own file has been read. */
+  const matchable = () =>
+    waitFor(() =>
+      expect(
+        panel().getByRole<HTMLButtonElement>("button", {
+          name: "Match map to these tiles",
+        }).disabled,
+      ).toBe(false),
+    );
+  const problems = async () => {
+    fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+  };
+  const compile = async () => {
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    m.write.mockResolvedValue({ path: "/m/mapinfo.lua" });
+    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    fireEvent.click(button("Compile"));
+    await waitFor(() => expect(m.compile).toHaveBeenCalled());
+    return m.compile.mock.lastCall?.[0];
+  };
+
+  it("is one step, and goes with an undo that keeps later typing", async () => {
+    await setupWith([world("lava", "Lava", LAVA, pool)]);
+    match();
+    await waitFor(() =>
+      expect(saved()?.tileLook).toEqual({
+        set: "lava",
+        settings: LAVA,
+        uncrossable: 2,
+      }),
+    );
+    expect(m.view.appearance.waterAlpha).toBe(1.1);
+    fireEvent.click(button(/^Map info/));
+    const name = screen.getByRole<HTMLInputElement>("textbox", {
+      name: "Name",
+    });
+    fireEvent.change(name, { target: { value: "Typed" } });
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
+    expect(m.view.appearance.waterAlpha).toBe(0.55);
+    expect(name.value).toBe("Typed");
+    expect(button("Undo").disabled).toBe(true);
+    fireEvent.click(button("Redo"));
+    await waitFor(() => expect(saved()?.tileLook?.uncrossable).toBe(2));
+    expect(m.view.appearance.waterAlpha).toBe(1.1);
+    // The map has it, so there is nothing to undo of another press.
+    match();
+    fireEvent.click(button("Undo"));
+    expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("keeps a light typed over the look through an undo and a redo", async () => {
+    await setupWith([world("lava", "Lava", LAVA, pool)]);
+    match();
+    fireEvent.click(button("Sky and light"));
+    const alpha = () => m.view.appearance.waterAlpha;
+    const x = screen.getByLabelText<HTMLInputElement>("Sun direction X");
+    fireEvent.change(x, { target: { value: "9" } });
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(alpha()).toBe(0.55));
+    expect(x.value).toBe("9");
+    fireEvent.click(button("Redo"));
+    await waitFor(() => expect(alpha()).toBe(1.1));
+    expect(x.value).toBe("9");
+  });
+
+  it("keeps ground detail set up over the look through an undo and a redo", async () => {
+    await setupWith([world("lava", "Lava", LAVA, pool)]);
+    match();
+    fireEvent.click(button(/^Ground detail/));
+    const size = screen.getAllByLabelText<HTMLInputElement>(/^Tile size/)[0];
+    fireEvent.change(size, { target: { value: "77" } });
+    for (const step of ["Undo", "Redo"]) {
+      fireEvent.click(button(step));
+      await waitFor(() =>
+        expect(m.view.appearance.waterAlpha).toBe(step === "Undo" ? 0.55 : 1.1),
+      );
+      expect(size.value).toBe("77");
+    }
+  });
+
+  it("puts a lava type back that was removed, after a problem said so", async () => {
+    await setupWith([world("lava", "Lava", LAVA, pool)]);
+    match();
+    await waitFor(() => expect(saved()?.tileLook?.uncrossable).toBe(2));
+    fireEvent.click(button(/^Terrain types/));
+    fireEvent.click(button("Remove terrain type 2"));
+    await problems();
+    const text =
+      "Units can cross the map's lava, because no terrain type stops them.";
+    await screen.findByText(text);
+    match();
+    await waitFor(() => expect(screen.queryByText(text)).toBeNull());
+    button("Remove terrain type 2");
+    fireEvent.click(button("Undo"));
+    await screen.findByText(text);
+  });
+
+  it("waits until the map's own file has been read", async () => {
+    let read = (_: { settings: object[] }) => {};
+    m.settings = () =>
+      new Promise((resolve) => {
+        read = resolve;
+      });
+    m.installed = [world("lava", "Lava", LAVA, pool) as InstalledSet];
+    await setup();
+    const found = await panel().findByRole<HTMLButtonElement>("button", {
+      name: "Match map to these tiles",
+    });
+    expect(found.disabled).toBe(true);
+    await act(async () => read({ settings: [] }));
+    await matchable();
+  });
+
+  it("is not offered for a set that does not say what it needs", async () => {
+    m.installed = [DEMO];
+    await setup();
+    await pick("flat");
+    expect(
+      panel().queryByRole("button", { name: "Match map to these tiles" }),
+    ).toBeNull();
+  });
+
+  it("takes the problem away, which a change to the water brings back", async () => {
+    await setupWith(
+      [world("arch", "Archipelago", ARCHIPELAGO, wet)],
+      [inSet("arch", "wet", "t1")],
+    );
+    await problems();
+    const text = "The map's settings do not match its Archipelago tiles.";
+    await screen.findByText(text);
+    match();
+    await waitFor(() => expect(screen.queryByText(text)).toBeNull());
+    fireEvent.click(button("Undo"));
+    await screen.findByText(text);
+  });
+
+  it("asks the installed set where the project's copy says nothing", async () => {
+    m.installed = [
+      world("arch", "Archipelago", ARCHIPELAGO, wet) as InstalledSet,
+    ];
+    m.project = [world("arch", "Archipelago", undefined, wet)];
+    m.doc = { tiles: [inSet("arch", "wet", "t1")] };
+    // The Tiles tool is not open.
+    await setup(false);
+    await problems();
+    await screen.findByText(
+      "The map's settings do not match its Archipelago tiles.",
+    );
+  });
+
+  it("sends Compile the look, and one paint for the tiles and the marks", async () => {
+    await setupWith(
+      [world("lava", "Lava", LAVA, pool)],
+      [inSet("lava", "pool", "t1")],
+    );
+    match();
+    const sent = await compile();
+    expect(sent.tileLook).toEqual({
+      folder: "/m",
+      ...LAVA,
+      uncrossable: 2,
+    });
+    expect(sent.tiles.paint).toEqual(seaPaint(m.view.appearance));
+    expect(sent.tiles.paint.tint[0]).toBeCloseTo(22, 1);
+  });
+
+  it("sends no type for a map with nothing deadly, until a lava tile is on it", async () => {
+    await setupWith([
+      world("arch", "Archipelago", ARCHIPELAGO, wet),
+      world("lava", "Lava", LAVA, pool),
+    ]);
+    match();
+    await waitFor(() => expect(saved()?.tileLook?.set).toBe("arch"));
+    expect(saved()?.tileLook?.uncrossable).toBeUndefined();
+    fireEvent.click(panel().getByRole("combobox", { name: "Tile set" }));
+    fireEvent.click(
+      await screen.findByRole("option", { name: "In this project" }),
+    );
+    await pick("pool");
+    await placeAt(300, 300);
+    await waitFor(() => expect(saved()?.tileLook?.uncrossable).toBe(2));
+    // With the tile in one step.
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(savedTiles()).toEqual([]));
+    expect(saved()?.tileLook).toEqual({ set: "arch", settings: ARCHIPELAGO });
+    const sent = await compile();
+    expect(sent.tileLook.uncrossable).toBeNull();
+  });
+
+  it("puts back what mapinfo.lua said once the look is in it", async () => {
+    m.file = { sunDir: [1, 2, 3], waterDamage: 7 };
+    await setupWith([world("lava", "Lava", LAVA, pool)]);
+    match();
+    await compile();
+    const write = async (times: number) => {
+      const menu = await screen.findByRole<HTMLButtonElement>("button", {
+        name: "Write",
+      });
+      await waitFor(() => expect(menu.disabled).toBe(false));
+      fireEvent.click(menu);
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Write mapinfo.lua" }),
+      );
+      await waitFor(() => expect(m.write).toHaveBeenCalledTimes(times));
+      return m.write.mock.lastCall?.[0].opts;
+    };
+    expect((await write(1)).info.waterDamage).toBe(100);
+    fireEvent.click(button("Undo"));
+    const after = await write(2);
+    expect(after.info).toMatchObject({ sunDir: [1, 2, 3], waterDamage: 7 });
+    expect(after.other).toContainEqual({
+      path: ["water", "normalTexture"],
+      value: null,
+    });
+  });
+});
+
+describe("a map whose size changes", () => {
+  const trees = (x: number) => ({ ...TREE, x, z: 8 });
+  const wide = info("wide", 1280, { features: [trees(100), trees(1100)] });
+
+  it("gains the features on its new ground as one step, before it can be compiled", async () => {
+    m.doc = {
+      tiles: [placed("t1", "wide", 0)],
+      features: [{ ...trees(100), tile: "t1", tileFeature: 0 }],
+    };
+    m.project = [own(wide)];
+    m.size = { width: 2048, height: 1024 };
+    await setup();
+    await waitFor(() => expect(saved()?.features).toHaveLength(2));
+    expect(saved()?.features.map(({ x }) => x)).toEqual([100, 1100]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.features).toHaveLength(1));
+    await act(async () => {});
+    expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("is left alone where its features are right", async () => {
+    m.doc = {
+      tiles: [placed("t1", "wide", 0)],
+      features: [{ ...trees(100), tile: "t1", tileFeature: 0 }],
+    };
+    m.project = [own(wide)];
+    await setup();
+    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    expect(button("Undo").disabled).toBe(true);
+    expect(m.saved).toEqual([]);
+  });
+
+  it("is left alone while a tile on it cannot be read", async () => {
+    m.doc = {
+      tiles: [placed("t1", "wide", 0), placed("t2", "gone", 0)],
+      features: [],
+    };
+    m.project = [own(wide)];
+    m.size = { width: 2048, height: 1024 };
+    await setup();
+    await waitFor(() => expect(button("Compile").disabled).toBe(false));
     expect(button("Undo").disabled).toBe(true);
   });
 });
