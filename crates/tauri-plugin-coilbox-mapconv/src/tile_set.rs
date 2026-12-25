@@ -2,7 +2,8 @@
 //! from, and the sets they are kept in (issue #6443). The format is written down
 //! in `docs/reference/terrain-tiles.md`.
 //!
-//! A set is a folder with a `tileset.json` and two PNGs for each tile. The tiles
+//! A set is a folder with a `tileset.json` and two PNGs for each tile. It can also hold
+//! features that its tiles have and no game does (`tile_defs.rs`). The tiles
 //! a project uses are copied into it in the same form, so [`read`] serves an
 //! installed set, a bundled one and a project's own copy.
 //!
@@ -26,6 +27,7 @@ use tauri::{AppHandle, Runtime};
 
 use crate::project::{check_picture_size, write_png};
 use crate::ta_marks::MAX_PIXELS;
+use crate::tile_defs::{self, Bundle, Keys};
 use crate::vent_mark;
 
 /// The file that makes a folder a tile set.
@@ -57,7 +59,7 @@ fn one_at_a_time() -> MutexGuard<'static, ()> {
 const PACKAGE: Package = Package {
     noun: "tile set",
     manifest: SET_FILE,
-    extensions: &["json", "png", "txt"],
+    extensions: &["json", "png", "txt", "s3o", "dds", "tga"],
 };
 
 /// A tile set, as `tileset.json` holds it. A field this version does not know is
@@ -73,6 +75,10 @@ pub struct TileSet {
     /// The pictures that features' marks use, by name, each a path in the set.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub mark_pictures: BTreeMap<String, String>,
+    /// The features on its tiles that no game has, by name, each with its keys as the engine
+    /// reads them. Their files are where a map has them, in `objects3d/` and `unittextures/`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub feature_defs: BTreeMap<String, Keys>,
     #[serde(flatten)]
     pub rest: Map<String, Value>,
     #[serde(default)]
@@ -156,6 +162,7 @@ impl TileSet {
             id: id.to_string(),
             name: name.to_string(),
             mark_pictures: BTreeMap::new(),
+            feature_defs: BTreeMap::new(),
             rest: Map::new(),
             tiles: Vec::new(),
         }
@@ -365,6 +372,8 @@ pub fn read_tile(folder: PathBuf, id: &str) -> Result<OwnSet, String> {
 fn read_usable(folder: PathBuf, only: Option<&str>) -> Result<OwnSet, String> {
     let (mut set, tiles) = parse_each(&json_text(&folder)?)?;
     check_set(&set)?;
+    let parsed = tiles.iter().filter_map(|(_, tile)| tile.as_ref().ok());
+    keep_reached(&mut set.feature_defs, parsed);
     let mut damaged = BTreeMap::new();
     for (id, tile) in tiles {
         if only.is_some() && id.as_deref() != only {
@@ -548,7 +557,19 @@ pub fn write(folder: &Path, set: &TileSet) -> Result<(), String> {
 pub fn add_tile(
     folder: &Path,
     set: &mut TileSet,
+    tile: Tile,
+    heights: &[u16],
+    rows: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
+) -> Result<(), String> {
+    add_tile_with(folder, set, tile, &Bundle::default(), heights, rows)
+}
+
+/// [`add_tile`] for a tile with features of its `own`.
+pub(crate) fn add_tile_with(
+    folder: &Path,
+    set: &mut TileSet,
     mut tile: Tile,
+    own: &Bundle,
     heights: &[u16],
     rows: impl FnMut(u32, &mut [u8]) -> Result<(), String>,
 ) -> Result<(), String> {
@@ -560,6 +581,8 @@ pub fn add_tile(
             heights.len()
         )));
     }
+    let before = set.clone();
+    add_defs(set, own)?;
     with_tile(set, tile, |set, tile| {
         fs::create_dir_all(folder)
             .map_err(|e| format!("Could not make the tile set's folder: {e}"))?;
@@ -590,7 +613,8 @@ pub fn add_tile(
             .map_err(|e| tile.fail(e))
             .and_then(|()| {
                 let _guard = one_at_a_time();
-                check_unchanged(folder, set)?;
+                check_unchanged(folder, &before)?;
+                let new = write_def_files(folder, set, own)?;
                 // The set does not name these files yet, so what is there is left over.
                 partial
                     .iter()
@@ -598,21 +622,81 @@ pub fn add_tile(
                     .try_for_each(|(from, to)| fs::rename(from, to))
                     .map_err(|e| tile.fail(e))
                     .and_then(|()| write_json(folder, set))
-                    .inspect_err(|_| remove(&files))
+                    .inspect_err(|_| {
+                        remove(&files);
+                        remove(&new);
+                    })
             })
             .inspect_err(|_| remove(&partial))
     })
+    .inspect_err(|_| set.feature_defs = before.feature_defs)
 }
 
-/// Refuse to add the last tile of `set` when the set in `folder` is not the rest
-/// of it. The caller would replace tiles it does not know of.
+/// Puts the definitions of `own` in `set`. Answers whether it had them already.
+fn add_defs(set: &mut TileSet, own: &Bundle) -> Result<bool, String> {
+    let text = |keys: &Keys| tile_defs::lua(&Value::Object(keys.clone()), 0);
+    let mut had = true;
+    // Names are made from the content, so only one made on purpose could differ.
+    for (name, def) in &own.defs {
+        match set.feature_defs.get(name) {
+            Some(theirs) if text(theirs) != text(&def.keys) => return Err(clash(set, name)),
+            Some(_) => {}
+            None => had = false,
+        }
+    }
+    let defs = own.defs.iter();
+    set.feature_defs
+        .extend(defs.map(|(name, def)| (name.clone(), def.keys.clone())));
+    Ok(had)
+}
+
+fn clash(set: &TileSet, name: &str) -> String {
+    format!(
+        "The tile set \"{}\" has another {name}, so the tile was not added.",
+        set.name
+    )
+}
+
+/// Writes the models and pictures of `own` that the `set` in `folder` lacks, and answers
+/// those. What it wrote is gone again when it fails.
+fn write_def_files(folder: &Path, set: &TileSet, own: &Bundle) -> Result<Vec<PathBuf>, String> {
+    let mut new = Vec::new();
+    let mut write = || {
+        for (path, bytes) in &own.files {
+            let (parent, name) = path.split_once('/').unwrap_or_default();
+            let file = own_folder(folder, parent)?.join(name);
+            let is_file = fs::symlink_metadata(&file).is_ok_and(|found| found.is_file());
+            if let Some(theirs) = is_file.then(|| fs::read(&file).ok()).flatten() {
+                if theirs == *bytes {
+                    continue;
+                }
+                // One that is not what its name says is damaged.
+                if tile_defs::is_named_for(name, &theirs) {
+                    return Err(clash(set, path));
+                }
+            }
+            write_replacing(&file, bytes).map_err(|e| format!("Could not write {path}: {e}"))?;
+            new.push(file);
+        }
+        tile_defs::check_room(&set.feature_defs, folder)
+    };
+    let done = write();
+    if let Err(e) = done {
+        for file in new {
+            let _ = fs::remove_file(file);
+        }
+        return Err(e);
+    }
+    Ok(new)
+}
+
+/// Refuse to add to `set` when it is not the set in `folder`. The caller would replace
+/// tiles it does not know of.
 fn check_unchanged(folder: &Path, set: &TileSet) -> Result<(), String> {
-    let mut before = set.clone();
-    before.tiles.pop();
     let same = if folder.join(SET_FILE).exists() {
-        parse(&json_text(folder)?)? == before
+        parse(&json_text(folder)?)? == *set
     } else {
-        before.tiles.is_empty()
+        set.tiles.is_empty()
     };
     if same {
         return Ok(());
@@ -739,8 +823,8 @@ pub fn is_installed(sets: &Path, id: &str) -> bool {
     put_back(sets, id).is_err() || sets.join(id).exists()
 }
 
-/// Write a zip of the set in `folder` to `dest`: the JSON, the pictures it names
-/// and the text files beside it, such as a licence.
+/// Write a zip of the set in `folder` to `dest`: the JSON, the pictures it names,
+/// the files of its features and the text files beside it, such as a licence.
 ///
 /// # Errors
 ///
@@ -910,6 +994,9 @@ pub struct Copied {
 /// A field of the set itself that the project's copy lacks, such as its settings, is
 /// added on every call, because the copy can be from before the set had it.
 ///
+/// The features that only its set has come with the tile, under names made from their
+/// content.
+///
 /// Where the project has a different tile with this id, or a damaged one, it keeps
 /// both. The new one gets the id with the next free number, such as `<id>-2`.
 pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Copied, String> {
@@ -921,16 +1008,26 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
         .tile(id)
         .cloned()
         .ok_or_else(|| format!("The tile set \"{}\" has no tile \"{id}\".", source.name))?;
+    let defs = tile_defs::of_set(&source.feature_defs, set_folder);
+    let brought = tile_defs::take(&defs, feature_names([&tile]));
+    for feature in &mut tile.features {
+        if let Some(name) = brought.names.get(&feature.name.to_lowercase()) {
+            feature.name.clone_from(name);
+        }
+    }
 
     let folder = own_folder(&own_folder(project, PROJECT_FOLDER)?, &source.id)?;
     let mut own = if folder.join(SET_FILE).exists() {
         // Not its pictures, or one damaged tile would stop the rest.
-        let own = parse(&json_text(&folder)?)?;
+        let mut own = parse(&json_text(&folder)?)?;
+        // A coilbox that did not know the definitions copied all of them with any tile.
+        keep_reached(&mut own.feature_defs, &own.tiles);
         check(&own)?;
         own
     } else {
         TileSet {
             mark_pictures: BTreeMap::new(),
+            feature_defs: BTreeMap::new(),
             tiles: Vec::new(),
             ..source.clone()
         }
@@ -951,6 +1048,9 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
     {
         if same_tile((&folder, &own, kept), (set_folder, &source, &tile))? {
             let id = kept.id.clone();
+            // The copy can be from before the set had the features, or have lost a file.
+            gained |= !add_defs(&mut own, &brought)?;
+            write_def_files(&folder, &own, &brought)?;
             if gained {
                 own.version = version;
                 write_json(&folder, &own)?;
@@ -983,7 +1083,9 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
         renamed.insert(std::mem::replace(&mut mark.picture, name.clone()), name);
     }
 
+    add_defs(&mut own, &brought)?;
     with_tile(&mut own, tile, |own, _| {
+        write_def_files(&folder, own, &brought)?;
         if copies.len() > 2 {
             own_folder(&folder, MARKS_FOLDER)?;
         }
@@ -1242,6 +1344,11 @@ fn check(set: &TileSet) -> Result<(), String> {
         }
         check_tile(set, tile).map_err(|e| tile.fail(e))?;
     }
+    let used = tile_defs::reached(&set.feature_defs, feature_names(&set.tiles));
+    let mut defs = set.feature_defs.keys();
+    if let Some(name) = defs.find(|name| !used.contains(&name.to_lowercase())) {
+        return Err(format!("No tile uses the set's feature \"{name}\"."));
+    }
     // Two such files are one on some computers.
     let mut paths: HashMap<String, &str> = HashMap::new();
     for path in set.pictures() {
@@ -1270,7 +1377,19 @@ fn check_set(set: &TileSet) -> Result<(), String> {
     for (name, path) in &set.mark_pictures {
         check_path(path).map_err(|e| format!("Mark picture \"{name}\": {e}"))?;
     }
-    Ok(())
+    tile_defs::check(&set.feature_defs)
+}
+
+/// The names of the features on `tiles`.
+fn feature_names<'a>(tiles: impl IntoIterator<Item = &'a Tile>) -> impl Iterator<Item = &'a str> {
+    let features = tiles.into_iter().flat_map(|tile| &tile.features);
+    features.map(|feature| feature.name.as_str())
+}
+
+/// Drops the definitions that no feature on `tiles` leads to.
+fn keep_reached<'a>(defs: &mut BTreeMap<String, Keys>, tiles: impl IntoIterator<Item = &'a Tile>) {
+    let used = tile_defs::reached(defs, feature_names(tiles));
+    defs.retain(|name, _| used.contains(&name.to_lowercase()));
 }
 
 fn check_size(x: u32, z: u32) -> Result<(), String> {
@@ -1326,7 +1445,7 @@ fn check_tile(set: &TileSet, tile: &Tile) -> Result<(), String> {
 }
 
 /// Whether `coilbox_unzip` takes a file or a folder with this name.
-fn is_plain(name: &str) -> bool {
+pub(crate) fn is_plain(name: &str) -> bool {
     !name.is_empty()
         && !name.starts_with('.')
         && name != "__MACOSX"
@@ -1373,7 +1492,7 @@ fn check_pictures(folder: &Path, set: &TileSet) -> Result<(), String> {
     for tile in &set.tiles {
         check_tile_pictures(folder, tile).map_err(|e| tile.fail(e))?;
     }
-    Ok(())
+    tile_defs::files(&set.feature_defs, folder).map(|_| ())
 }
 
 /// The part of [`check_pictures`] that is about one tile.
@@ -1396,9 +1515,9 @@ fn header(folder: &Path, path: &str) -> Result<png::Info<'static>, String> {
 }
 
 /// The files that go with the set in `folder`, by their paths in it: the pictures
-/// it names and the text files beside its JSON.
+/// it names, the files of its features and the text files beside its JSON.
 fn files(folder: &Path, set: &TileSet) -> Result<BTreeMap<String, PathBuf>, String> {
-    let mut out = BTreeMap::new();
+    let mut out = tile_defs::files(&set.feature_defs, folder)?;
     for path in set.pictures() {
         out.insert(path.to_string(), existing(folder, path)?);
     }

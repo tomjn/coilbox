@@ -80,7 +80,9 @@ mod ta_water;
 mod test_dir;
 mod tile_blend;
 mod tile_cut;
+mod tile_defs;
 mod tile_edges;
+mod tile_features;
 mod tile_ground;
 mod tile_look;
 #[expect(
@@ -1329,6 +1331,7 @@ async fn mc_compile<R: Runtime>(
     tiles: Option<tile_ground::Placed>,
     patches: Option<patch_ground::Placed>,
     tile_look: Option<tile_look::Look>,
+    tile_features: Option<tile_features::Placed>,
     out_dir: String,
     run_id: String,
     on_log: Channel<LogLine>,
@@ -1357,6 +1360,7 @@ async fn mc_compile<R: Runtime>(
             look: tile_look,
         };
         let opts = prepare(opts, made, &cwd, &cancel)?;
+        tile_features::write(archive::archive_root(&cwd), tile_features.as_ref())?;
         let args = build_compile_args(&opts);
         let log = on_log.clone();
         let done = run_blocking(bin, args, Some(cwd.clone()), run_id, reg, on_log, &cancel)?;
@@ -1828,8 +1832,8 @@ async fn blocking_json<T: serde::Serialize + Send + 'static>(
     }
 }
 
-/// `mc_read_custom_features` reads the map's own feature definitions and the
-/// models they name (`custom_features::Project`).
+/// `mc_read_custom_features` reads the map's own feature definitions, those that came
+/// with its terrain tiles, and the models they name (`custom_features::Project`).
 #[tauri::command]
 async fn mc_read_custom_features<R: Runtime>(app: AppHandle<R>, folder: String) -> CliResult {
     let Some(cache) = tauri_plugin_coilbox_unitsync::model_texture_dir(&app) else {

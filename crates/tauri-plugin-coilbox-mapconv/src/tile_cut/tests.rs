@@ -433,7 +433,7 @@ fn feature(name: &str, x: f64, z: f64) -> Feature {
 }
 
 #[test]
-fn features_on_every_edge_are_in_the_piece_and_the_maps_own_are_counted() {
+fn features_on_every_edge_are_in_the_piece_and_those_left_out_are_counted() {
     let area: Area =
         serde_json::from_value(json!({ "x": 768, "z": 128, "sizeX": 256, "sizeZ": 128 })).unwrap();
     let inside = [
@@ -451,7 +451,12 @@ fn features_on_every_edge_are_in_the_piece_and_the_maps_own_are_counted() {
     features.push(feature("tree", 900.0, 256.1));
     features.push(feature("OAK", 900.0, 200.0));
     features.push(feature("oak", 10.0, 10.0));
-    let (found, left_out) = features_in(&area, &features, &HashSet::from(["oak".to_string()]));
+    let lost = tile_defs::Found {
+        keys: json!({ "object": "lost.s3o" }).as_object().unwrap().clone(),
+        root: temp_dir("tile-cut-map"),
+    };
+    let defined = Defs::from([("oak".to_string(), lost)]);
+    let (found, _, left_out) = features_in(&area, &features, &defined);
     let places: Vec<_> = found.iter().map(|one| (one.x, one.z)).collect();
     assert_eq!(places, inside.map(|(x, z)| (x - 768.0, z - 128.0)));
     assert_eq!(left_out, 1);
@@ -460,26 +465,29 @@ fn features_on_every_edge_are_in_the_piece_and_the_maps_own_are_counted() {
 }
 
 #[test]
-fn features_that_the_project_defines_are_left_out() {
+fn features_that_cannot_be_copied_are_left_out() {
     let folder = project();
     fs::create_dir(folder.join("features")).unwrap();
     fs::write(
         folder.join("features/own.lua"),
-        "return { MyOak = { description = 'Oak' } }",
+        "return { MyOak = { object = 'oak.3do' }, geovent = { metal = 1 } }",
     )
     .unwrap();
     let features = json!([
         { "name": "myoak", "x": 5, "z": 5, "rot": 0 },
         { "name": "MYOAK", "x": 6, "z": 5, "rot": 0 },
         { "name": "rock", "x": 7, "z": 5, "rot": 0 },
+        // Every map has a vent of this name, also one that defines it again.
+        { "name": "GeoVent", "x": 8, "z": 5, "rot": 0 },
     ]);
     let piece = cut(&folder, [0, 0, 128, 128], json!({ "features": features }));
     let sets = temp_dir("tile-cut-sets");
     let cache = temp_dir("tile-cut-cache");
     let seen = look(&piece, &Shape::default(), 8, &cache).unwrap();
-    assert_eq!((seen.features, seen.left_out), (1, 2));
+    assert_eq!((seen.features, seen.left_out), (2, 2));
     let with = save(&piece, &Shape::default(), wanted(json!({})), &sets).unwrap();
-    assert_eq!(with.tile.features[0].name, "rock");
+    let names: Vec<_> = with.tile.features.iter().map(|one| &one.name).collect();
+    assert_eq!(names, ["rock", "GeoVent"]);
     let without = wanted(json!({ "set": with.set, "features": false }));
     let without = save(&piece, &Shape::default(), without, &sets).unwrap();
     assert!(without.tile.features.is_empty());

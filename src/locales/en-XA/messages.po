@@ -635,7 +635,7 @@ msgstr ""
 
 #. placeholder {0}: seen.leftOut
 #: src/mapconv/pages/components/TileCutDrawer.tsx
-msgid "{0, plural, one {# feature is only in this map, and is left out} other {# features are only in this map, and are left out}}"
+msgid "{0, plural, one {# feature cannot be copied, and is left out} other {# features cannot be copied, and are left out}}"
 msgstr ""
 
 #. placeholder {0}: strays.length
