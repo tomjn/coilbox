@@ -512,7 +512,14 @@ export function withFormAppearance(
       form.waterSurfaceColor ?? otherColour(other, ["water", "surfaceColor"]),
     waterAlpha: form.waterSurfaceAlpha,
     // `waterColor` above is the surface colour. The plane colour is its own field.
-    waterPlaneColor: form.waterPlaneColor,
+    waterPlaneColor:
+      form.waterPlaneColor ??
+      (other.some(
+        ({ path, raw }) =>
+          raw === null && settingId(path) === "water.planecolor",
+      )
+        ? null
+        : undefined),
     waterAbsorb: form.waterAbsorb,
     waterBaseColor:
       form.waterBaseColor ?? otherColour(other, ["water", "baseColor"]),

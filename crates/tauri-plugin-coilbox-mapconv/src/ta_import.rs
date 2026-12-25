@@ -2702,6 +2702,117 @@ pub(crate) mod tests {
             .count()
     }
 
+    /// Prints the water of each world, for the table in `worlds.ts` (#6549). A world with
+    /// terrain tiles has the water of those. Another has that of all its maps as one sea.
+    /// A kingdom's maps with lava are left out, because the import gives those the sky of
+    /// Barathrum.
+    #[test]
+    #[ignore = "needs COILBOX_TA_INSTALL or COILBOX_TAK_INSTALL, a game folder"]
+    fn prints_the_water_of_each_world() {
+        /// Where the seas of all maps are moved to, so that they can be counted as one.
+        const LEVEL: u32 = 1000;
+        struct Seas {
+            sea: Sea,
+            maps: usize,
+            damage: BTreeMap<String, usize>,
+        }
+        for key in ["COILBOX_TA_INSTALL", "COILBOX_TAK_INSTALL"] {
+            let Ok(game) = std::env::var(key) else {
+                continue;
+            };
+            let game = PathBuf::from(game);
+            let install = open(&game).unwrap();
+            let kingdoms = install.game() == Game::Kingdoms;
+            let mut lines = BTreeMap::new();
+            if !kingdoms {
+                let sets = temp_dir("waters");
+                let made = crate::ta_tiles::make(&game, &[], &sets, true, &|_| {}).unwrap();
+                for set in made.sets {
+                    let file = std::fs::read(sets.join(set.id).join("tileset.json")).unwrap();
+                    let set: serde_json::Value = serde_json::from_slice(&file).unwrap();
+                    let settings = &set["settings"];
+                    let planet = settings["planet"].as_str().unwrap().to_string();
+                    lines.insert(planet, format!("{} (its tiles)", settings["water"]));
+                }
+            }
+
+            let defs = ta_place::feature_defs(&Files {
+                install: &install,
+                mission: None,
+            })
+            .unwrap();
+            let paths = map_paths(&install, &game).unwrap();
+            let mut worlds: BTreeMap<String, Seas> = BTreeMap::new();
+            for (at, path) in &paths.maps {
+                let files = Files {
+                    install: &install,
+                    mission: at.map(|at| &paths.archives[at].1),
+                };
+                let Ok(map) = Map::read(&read(&files, path).unwrap()) else {
+                    println!("{path} is not read");
+                    continue;
+                };
+                let ota = ota(&files, path);
+                let name = if kingdoms {
+                    world(&files, ota.as_ref(), &map, &defs)
+                } else {
+                    details(install.game(), ota.as_ref())
+                        .planet
+                        .unwrap_or_default()
+                }
+                .to_lowercase();
+                let level = map.sea_level.min(255);
+                let own = Sea::new(level, ota.as_ref());
+                if name.is_empty() || lines.contains_key(&name) || (kingdoms && own.lava()) {
+                    continue;
+                }
+                let reader = |path: &str| files.read(path);
+                let ground = CorrectedGround::new(&map, &reader, GroundOptions::default());
+                let Ok(look) = ground
+                    .map_err(|e| e.to_string())
+                    .and_then(|mut ground| Look::at(&mut ground))
+                else {
+                    println!("{path} has ground that is not read");
+                    continue;
+                };
+                let seas = worlds.entry(name).or_insert_with(|| Seas {
+                    sea: Sea::at(LEVEL, own.lava()),
+                    maps: 0,
+                    damage: BTreeMap::new(),
+                });
+                if level == 0 {
+                    continue;
+                }
+                let mut seen = Seen::default();
+                look.shore(level).count(&mut seen);
+                let land = look.shore(level).land(seen.colours().as_ref());
+                let mut wet = false;
+                for &(pixel, height, square) in &look.seen {
+                    if !land[square as usize] {
+                        wet |= height < level as f32;
+                        seas.sea.count(height - level as f32 + LEVEL as f32, pixel);
+                    }
+                }
+                if wet {
+                    seas.maps += 1;
+                    let mut own = own;
+                    own.count(-1.0, [0; 3]);
+                    let hurts = format!("{:?}", own.water().unwrap().damage);
+                    *seas.damage.entry(hurts).or_default() += 1;
+                }
+            }
+            for (name, mut seas) in worlds {
+                seas.sea.settle();
+                let water = serde_json::to_string(&seas.sea.water()).unwrap();
+                let from = format!("{} maps, damage {:?}", seas.maps, seas.damage);
+                lines.insert(name, format!("{water} ({from})"));
+            }
+            for (name, line) in lines {
+                println!("{name}: {line}");
+            }
+        }
+    }
+
     /// Every mark on every map of a real install, against TA's own pictures at
     /// TA's own places. The ground is left grey, so no art is corrected.
     #[test]

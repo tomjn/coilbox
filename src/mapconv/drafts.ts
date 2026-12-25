@@ -5,6 +5,7 @@ import type {
   MapInfo,
   MapinfoRead,
 } from "./bindings";
+import type { GivenLook } from "./changeLook";
 import type { GroundDetail } from "./groundDetail";
 import { defaultMapinfoDraft, type MapinfoDraft } from "./mapinfoForm";
 import {
@@ -41,6 +42,8 @@ export interface CompileDraft {
   mapinfoSeed?: string | null;
   /** The decompiled heightmap that clamping was turned off for. */
   noclampFor?: string | null;
+  /** What the look that the map was given took the place of. */
+  givenLook?: GivenLook;
   /** The heights that were read from the map beside a texture, not typed. */
   fileHeights?: FileHeights;
 }
