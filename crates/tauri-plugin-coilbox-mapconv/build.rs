@@ -32,6 +32,7 @@ const COMMANDS: &[&str] = &[
     "mc_write_gadget_handler",
     "mc_install_map",
     "mc_can_make_project",
+    "mc_projects_folder",
     "mc_create_project",
     "mc_create_blank_project",
     "mc_create_generated_project",

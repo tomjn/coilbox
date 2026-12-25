@@ -1,6 +1,6 @@
 //! Starts a new mapping project: a folder named after the map, holding a copy of
-//! the texture the map is painted with and an empty `maps/` folder to compile
-//! into, ready for the Compile page. The pictures of a blank project and
+//! the texture the map is painted with, a copy of its heightmap if there is one, and an
+//! empty `maps/` folder to compile into, ready for the Compile page. The pictures of a blank project and
 //! of generated land are written here rather than copied.
 
 use crate::heightmap;
@@ -17,37 +17,87 @@ const MIDDLE: u16 = 32768;
 /// which is this many pixels (issue #6533).
 pub(crate) const TOO_MANY_PIXELS: u64 = 1 << 30;
 
+/// Each side of a ground picture is a multiple of this many pixels.
+const SIDE_PIXELS: u32 = 1024;
+/// The folder that New project starts with, in the author's Documents. It is made with the
+/// first project in it.
+pub const PROJECTS_FOLDER: &str = "Coilbox maps";
+
 #[derive(Debug, PartialEq)]
 pub struct Created {
     pub folder: PathBuf,
     pub texture: PathBuf,
+    pub heightmap: Option<PathBuf>,
 }
 
 /// Make `<parent>/<name>/maps` and copy `texture` into `<parent>/<name>` as
-/// `texture.<ext>`.
+/// `texture.<ext>`, and `heightmap` as `heightmap.<ext>` if there is one.
 ///
 /// The folder must not exist yet, so a project is never started on top of
 /// someone's files.
-pub fn create_project(parent: &Path, name: &str, texture: &Path) -> Result<Created, String> {
-    if !texture.is_file() {
-        return Err(format!("{} is not there", texture.display()));
-    }
-    let ext = texture
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_lowercase)
-        .ok_or_else(|| format!("{} has no file extension", texture.display()))?;
+pub fn create_project(
+    parent: &Path,
+    name: &str,
+    texture: &Path,
+    heightmap: Option<&Path>,
+) -> Result<Created, String> {
+    let texture_ext = extension(texture)?;
+    let heightmap = heightmap
+        .map(|path| extension(path).map(|ext| (path, ext)))
+        .transpose()?;
 
     check_picture(texture)?;
+    check_sides(texture)?;
 
     in_new_folder(parent, name, |folder| {
-        let dest = folder.join(format!("texture.{ext}"));
-        project_files::copy(folder, texture, &dest)?;
+        let copy = |from: &Path, name: &str, ext: &str| {
+            let dest = folder.join(format!("{name}.{ext}"));
+            project_files::copy(folder, from, &dest)?;
+            Ok::<_, String>(dest)
+        };
         Ok(Created {
             folder: folder.to_path_buf(),
-            texture: dest,
+            texture: copy(texture, "texture", &texture_ext)?,
+            heightmap: heightmap
+                .map(|(path, ext)| copy(path, "heightmap", &ext))
+                .transpose()?,
         })
     })
+}
+
+/// The extension of a file that is there, in small letters.
+fn extension(file: &Path) -> Result<String, String> {
+    if !file.is_file() {
+        return Err(format!("{} is not there", file.display()));
+    }
+    file.extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_lowercase)
+        .ok_or_else(|| format!("{} has no file extension", file.display()))
+}
+
+/// Refuses a ground picture with a side that `mapcompile` does not take. One that cannot be
+/// read is left for `mapcompile` to report.
+fn check_sides(picture: &Path) -> Result<(), String> {
+    let Ok((w, h)) = heightmap::dimensions(picture) else {
+        return Ok(());
+    };
+    let whole = |side: u32| side > 0 && side.is_multiple_of(SIDE_PIXELS);
+    if whole(w) && whole(h) {
+        return Ok(());
+    }
+    Err(format!(
+        "The ground picture is {w} × {h}px. Each side must be a multiple of {SIDE_PIXELS}px."
+    ))
+}
+
+/// Whether `folder` is the one that New project starts with, not made yet.
+pub(crate) fn is_new_projects_folder(folder: &Path) -> bool {
+    folder
+        .file_name()
+        .is_some_and(|name| name == PROJECTS_FOLDER)
+        && folder.symlink_metadata().is_err()
+        && folder.parent().is_some_and(Path::is_dir)
 }
 
 /// Runs `write` on a new project folder, and removes the folder if it fails.
@@ -57,10 +107,21 @@ pub(crate) fn in_new_folder<T>(
     name: &str,
     write: impl FnOnce(&Path) -> Result<T, String>,
 ) -> Result<T, String> {
-    let folder = new_project_folder(parent, name)?;
-    write(&folder).inspect_err(|_| {
-        let _ = std::fs::remove_dir_all(&folder);
-    })
+    let first = is_new_projects_folder(parent);
+    if first {
+        std::fs::create_dir(parent)
+            .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
+    }
+    let made = new_project_folder(parent, name).and_then(|folder| {
+        write(&folder).inspect_err(|_| {
+            let _ = std::fs::remove_dir_all(&folder);
+        })
+    });
+    if first && made.is_err() {
+        // Only while it is empty.
+        let _ = std::fs::remove_dir(parent);
+    }
+    made
 }
 
 /// Make `<parent>/<name>/maps`, which must not be there, and hand back `<parent>/<name>`.
@@ -112,7 +173,7 @@ pub fn check_picture(path: &Path) -> Result<(), String> {
 /// size units.
 fn picture_size(width: u32, height: u32) -> Result<(u32, u32), String> {
     let side = |units: u32| {
-        // A ground picture's side is a multiple of 1024px, which is two units.
+        // `SIDE_PIXELS` is two units.
         if units < 2 || !units.is_multiple_of(2) {
             return Err(format!(
                 "a map side of {units} is not an even number of at least 2"
@@ -386,7 +447,7 @@ pub(crate) mod tests {
         let dir = temp_dir("new");
         let src = dir.join("Painted.PNG");
         std::fs::write(&src, b"pixels").unwrap();
-        let made = create_project(&dir, " My Map ", &src).unwrap();
+        let made = create_project(&dir, " My Map ", &src, None).unwrap();
         assert_eq!(made.folder, dir.join("My Map"));
         assert_eq!(made.texture, dir.join("My Map/texture.png"));
         assert_eq!(std::fs::read(&made.texture).unwrap(), b"pixels");
@@ -397,8 +458,64 @@ pub(crate) mod tests {
         let dir = temp_dir("maps");
         let src = dir.join("t.png");
         std::fs::write(&src, b"pixels").unwrap();
-        let made = create_project(&dir, "Mapped", &src).unwrap();
+        let made = create_project(&dir, "Mapped", &src, None).unwrap();
         assert!(made.folder.join("maps").is_dir());
+    }
+
+    #[test]
+    fn a_heightmap_is_copied_beside_the_texture() {
+        let dir = temp_dir("heightmap");
+        let texture = dir.join("t.png");
+        let heights = dir.join("Hills.R16");
+        std::fs::write(&texture, b"pixels").unwrap();
+        std::fs::write(&heights, b"heights").unwrap();
+        let made = create_project(&dir, "Hilly", &texture, Some(&heights)).unwrap();
+        let copy = dir.join("Hilly/heightmap.r16");
+        assert_eq!(made.heightmap.as_ref(), Some(&copy));
+        assert_eq!(std::fs::read(&copy).unwrap(), b"heights");
+
+        let gone = dir.join("gone.png");
+        assert!(create_project(&dir, "Gone", &texture, Some(&gone)).is_err());
+        assert!(!dir.join("Gone").exists());
+    }
+
+    #[test]
+    fn a_picture_with_a_side_the_compiler_does_not_take_is_refused() {
+        let dir = temp_dir("sides");
+        let picture = dir.join("t.png");
+        for (width, height, fits) in [
+            (1024, 2048, true),
+            (1000, 1000, false),
+            (1024, 1536, false),
+            (1025, 1024, false),
+        ] {
+            png_header(&picture, width, height);
+            let name = format!("{width}x{height}");
+            let made = create_project(&dir, &name, &picture, None);
+            assert_eq!(made.is_ok(), fits, "{name}");
+            assert_eq!(dir.join(&name).exists(), fits, "{name}");
+        }
+    }
+
+    #[test]
+    fn the_projects_folder_is_made_with_the_first_project_in_it() {
+        let dir = temp_dir("projects");
+        let parent = dir.join(PROJECTS_FOLDER);
+        assert!(create_blank_project(&parent, "a/b", 2, 2, [0; 3]).is_err());
+        assert!(
+            !parent.exists(),
+            "left behind by a project that was not made"
+        );
+        create_blank_project(&parent, "One", 2, 2, [0; 3]).unwrap();
+        create_blank_project(&parent, "Two", 2, 2, [0; 3]).unwrap();
+        assert!(create_blank_project(&parent, "Two", 2, 2, [0; 3]).is_err());
+        assert_eq!(std::fs::read_dir(&parent).unwrap().count(), 2);
+
+        // No other folder is made, and nothing above this one.
+        assert!(create_blank_project(&dir.join("Other"), "One", 2, 2, [0; 3]).is_err());
+        let deeper = dir.join("Other").join(PROJECTS_FOLDER);
+        assert!(create_blank_project(&deeper, "One", 2, 2, [0; 3]).is_err());
+        assert!(!dir.join("Other").exists());
     }
 
     #[test]
@@ -476,7 +593,7 @@ pub(crate) mod tests {
         let dir = temp_dir("too-large-picture");
         let huge = dir.join("huge.png");
         png_header(&huge, 32768, 32768);
-        let e = create_project(&dir, "Huge", &huge).unwrap_err();
+        let e = create_project(&dir, "Huge", &huge, None).unwrap_err();
         assert_eq!(
             e,
             "The ground picture is 32768 × 32768px, which is too large to compile. It must have fewer than 1,073,741,824 pixels."
@@ -503,7 +620,7 @@ pub(crate) mod tests {
         let src = dir.join("t.png");
         std::fs::write(&src, b"pixels").unwrap();
         std::fs::set_permissions(&src, std::fs::Permissions::from_mode(0o000)).unwrap();
-        assert!(create_project(&dir, "Half", &src).is_err());
+        assert!(create_project(&dir, "Half", &src, None).is_err());
         assert!(!dir.join("Half").exists());
     }
 
@@ -554,7 +671,7 @@ pub(crate) mod tests {
         let src = dir.join("t.png");
         std::fs::write(&src, b"pixels").unwrap();
         std::fs::create_dir(dir.join("taken")).unwrap();
-        assert!(create_project(&dir, "taken", &src).is_err());
+        assert!(create_project(&dir, "taken", &src, None).is_err());
         assert!(!dir.join("taken/texture.png").exists());
     }
 
@@ -564,7 +681,7 @@ pub(crate) mod tests {
         let src = dir.join("t.png");
         std::fs::write(&src, b"pixels").unwrap();
         for bad in ["", "  ", ".", "..", "a/b", "a\\b"] {
-            assert!(create_project(&dir, bad, &src).is_err(), "{bad:?}");
+            assert!(create_project(&dir, bad, &src, None).is_err(), "{bad:?}");
         }
     }
 }

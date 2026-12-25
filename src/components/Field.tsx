@@ -14,11 +14,14 @@ export function Field({
   hint,
   help,
   learnMore,
+  unit,
   className,
   children,
 }: {
   label: string;
   hint?: string;
+  /** What the number in the field counts, shown after it. */
+  unit?: string;
   /** Optional element shown beside the label, e.g. a "?" tooltip trigger. */
   help?: ReactNode;
   /** Optional element shown in the hint row, e.g. a "Learn more" link. */
@@ -37,7 +40,14 @@ export function Field({
         {label}
         {help}
       </span>
-      {children}
+      {unit ? (
+        <span className="flex items-center gap-2">
+          {children}
+          <span className="shrink-0 text-xs text-muted-foreground">{unit}</span>
+        </span>
+      ) : (
+        children
+      )}
       {(hint || learnMore) && (
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs leading-snug text-muted-foreground">
           {hint && <span>{hint}</span>}

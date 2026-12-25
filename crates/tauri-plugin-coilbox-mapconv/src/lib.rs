@@ -2113,24 +2113,50 @@ async fn mc_can_make_project(parent: PathBuf) -> CliResult {
 }
 
 fn can_make_project(parent: &Path) -> bool {
-    parent.is_dir() && coilbox_portable::refuse_read_only(parent).is_ok()
+    (parent.is_dir() || project::is_new_projects_folder(parent))
+        && coilbox_portable::refuse_read_only(parent).is_ok()
+}
+
+/// `mc_projects_folder` answers `{ path }`, the folder that New project starts with, or null
+/// where there is no folder to put it in. It is in the author's Documents, or beside a
+/// portable coilbox. It is made with the first project in it, and not here.
+#[tauri::command]
+async fn mc_projects_folder<R: Runtime>(app: AppHandle<R>) -> CliResult {
+    let around = if coilbox_portable::is_portable() {
+        coilbox_portable::app_dir()
+    } else {
+        app.path().document_dir().ok()
+    };
+    CliResult::ok(json!({ "path": around.map(|dir| dir.join(project::PROJECTS_FOLDER)) }))
 }
 
 /// `mc_create_project` starts a new map: it makes `<parent>/<name>` and copies
-/// `texture` into it. Returns `{ folder, texture }`, the texture being the copy.
+/// `texture` into it, and `heightmap` if there is one. Returns
+/// `{ folder, texture, heightmap }`, which are the copies.
 #[tauri::command]
-async fn mc_create_project(parent: String, name: String, texture: String) -> CliResult {
+async fn mc_create_project(
+    parent: String,
+    name: String,
+    texture: String,
+    heightmap: Option<PathBuf>,
+) -> CliResult {
     if let Err(e) = coilbox_portable::refuse_read_only(Path::new(&parent)) {
         return CliResult::err(e);
     }
     let result = tauri::async_runtime::spawn_blocking(move || {
-        project::create_project(Path::new(&parent), &name, Path::new(&texture))
+        project::create_project(
+            Path::new(&parent),
+            &name,
+            Path::new(&texture),
+            heightmap.as_deref(),
+        )
     })
     .await;
     match result {
         Ok(Ok(c)) => CliResult::ok(json!({
             "folder": c.folder.to_string_lossy(),
             "texture": c.texture.to_string_lossy(),
+            "heightmap": c.heightmap.map(|path| path.to_string_lossy().into_owned()),
         })),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("project task failed: {e}")),
@@ -3250,6 +3276,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_write_gadget_handler,
             mc_install_map,
             mc_can_make_project,
+            mc_projects_folder,
             mc_create_project,
             mc_create_blank_project,
             mc_create_generated_project,
@@ -3375,6 +3402,13 @@ mod tests {
         assert!(can_make_project(dir.path()));
         assert!(!can_make_project(&file));
         assert!(!can_make_project(&dir.path().join("missing")));
+        // The folder that New project starts with is made with the project.
+        let projects = dir.path().join(project::PROJECTS_FOLDER);
+        assert!(can_make_project(&projects));
+        assert!(!projects.exists());
+        assert!(!can_make_project(
+            &dir.path().join("missing").join(project::PROJECTS_FOLDER)
+        ));
     }
 
     /// Cancel can come after the files are prepared and before `mapcompile` starts, when

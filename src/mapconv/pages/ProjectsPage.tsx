@@ -142,8 +142,6 @@ export default function ProjectsPage() {
     const compileOpts = {
       maintexture: p.texture,
       outSuffix: p.name,
-      // The drawer wrote this heightmap for these two heights, and -noclamp
-      // stops the compiler stretching it.
       ...(p.heightmap !== undefined
         ? { heightmap: p.heightmap, minh: p.minHeight, maxh: p.maxHeight }
         : {}),
@@ -151,7 +149,9 @@ export default function ProjectsPage() {
       ...(p.typemap !== undefined ? { typemap: p.typemap } : {}),
       ...(p.vegmap !== undefined ? { vegmap: p.vegmap } : {}),
       ...(p.exactTiles ? { th: 0 } : {}),
-      noclamp: p.heightmap !== undefined,
+      // The drawer wrote this heightmap for its two heights, and -noclamp stops
+      // the compiler stretching it. An author's own is stretched between them.
+      noclamp: p.heightmap !== undefined && !p.ownHeightmap,
       smooth: false,
     };
     upsertProject({

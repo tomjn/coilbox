@@ -229,6 +229,7 @@ import {
 import { hasSea, seaFloorOf, withSeaFloor } from "../seaFloor";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
+import { START_HIGH, START_LOW, startHeights } from "../startHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
@@ -251,6 +252,7 @@ import {
   useCompileFeatures,
 } from "../useCompileFeatures";
 import { useExtendNotes } from "../useExtendNotes";
+import { useFlatHeights } from "../useFlatHeights";
 import { useImportFloor } from "../useImportFloor";
 import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
@@ -692,7 +694,8 @@ export default function CompilePage() {
   function changeAdvanced(next: AdvancedCompileOpts) {
     const from = advancedRef.current;
     const noclampFor = autoNoclampFor.current;
-    const r = settleNoclamp(from, next, noclampFor);
+    const filled = { ...next, ...startHeights(from, next) };
+    const r = settleNoclamp(from, filled, noclampFor);
     autoNoclampFor.current = r.autoFor;
     setAdvanced(r.opts);
     const changed = STEP_FIELDS.filter((key) => r.opts[key] !== from[key]);
@@ -1731,7 +1734,20 @@ export default function CompilePage() {
       const s = await mcSuggestSources({ texturePath: path });
       if (stale()) return;
       if (fromDecompile && s.heightmap) autoNoclampFor.current = s.heightmap;
-      setAdvanced((a) => fillSources(a, s, fromDecompile));
+      // A decompiled map has its heights in its own files. Any that are beside
+      // another texture still go before these.
+      if (
+        !fromDecompile &&
+        s.heightmap &&
+        fileHeights.current?.texture !== path
+      ) {
+        const heights = { minh: String(START_LOW), maxh: String(START_HIGH) };
+        fileHeights.current = { texture: path, ...heights };
+      }
+      setAdvanced((a) => {
+        const next = fillSources(a, s, fromDecompile);
+        return fromDecompile ? next : { ...next, ...startHeights(a, next) };
+      });
       setFilling(false);
     } catch {
       // best-effort; leave fields as-is
@@ -1875,7 +1891,7 @@ export default function CompilePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const showPreview = maintexture !== "" && advanced.heightmap !== "";
+  const showPreview = maintexture !== "";
 
   // What the author places is kept in the project's folder. A project started
   // from New project compiles into a maps folder inside it, and any project can
@@ -2350,7 +2366,10 @@ export default function CompilePage() {
     [appearance, mapinfo, folderInfo],
   );
   // Kept as text, so that it is another one only when something in it is.
-  const seaFloorKey = JSON.stringify(seaFloorOf(mapDoc.doc.tileLook, look));
+  // Compile paints none while it does not know how deep the ground is.
+  const seaFloorKey = JSON.stringify(
+    heightsMissing ? undefined : seaFloorOf(mapDoc.doc.tileLook, look),
+  );
   const seaFloor = useMemo<SeaFloor | null>(
     () => (seaFloorKey === undefined ? null : JSON.parse(seaFloorKey)),
     [seaFloorKey],
@@ -2556,9 +2575,18 @@ export default function CompilePage() {
       revision: heightSource.revision,
     },
   );
-  const authorHeights = heightSource.error
-    ? { heights: null, error: heightSource.error, words: undefined }
-    : readHeights;
+  const flat = useFlatHeights(
+    advanced.heightmap,
+    textureInfo?.width ?? 0,
+    textureInfo?.height ?? 0,
+    advanced.minh,
+    advanced.maxh,
+  );
+  const authorHeights = flat
+    ? { heights: flat, error: null, words: flat.words }
+    : heightSource.error
+      ? { heights: null, error: heightSource.error, words: undefined }
+      : readHeights;
   // The range is the form's as it is now, so that a change of sea level moves the
   // author's ground and the tiles together.
   const authorWords = authorHeights.words;
@@ -3233,9 +3261,11 @@ export default function CompilePage() {
       ? t`Choose an output folder first.`
       : !textureInfo
         ? t`Tiles need the size of the ground picture, which has not been read.`
-        : authorHeights.error
-          ? t`Tiles need the map's heights: ${authorHeights.error}`
-          : null,
+        : !advanced.heightmap.trim()
+          ? t`Needs a heightmap, a Min height and a Max height.`
+          : authorHeights.error
+            ? t`Tiles need the map's heights: ${authorHeights.error}`
+            : null,
     match: matchTiles,
     unread,
     cutMap:
@@ -3767,6 +3797,7 @@ export default function CompilePage() {
                     {showPreview ? (
                       <MapPreview3D
                         framed={false}
+                        wholeMap
                         className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
                         heightmapPath={
                           viewHeightsPending && !viewHeights.current
@@ -3946,6 +3977,11 @@ export default function CompilePage() {
                     >
                       <MakeSymmetricFields
                         make={make}
+                        whyNot={
+                          advanced.heightmap.trim()
+                            ? undefined
+                            : t`Needs a heightmap.`
+                        }
                         disabled={!mapDoc.ready || running || writing}
                       />
                     </SymmetrySection>
@@ -4000,7 +4036,9 @@ export default function CompilePage() {
                         onChange={changeAdvanced}
                         disabled={running}
                       />
-                      {sourceHeights.words && (
+                      {/* It writes both heights, which a heightmap picked later
+                          would then keep. */}
+                      {advanced.heightmap.trim() && sourceHeights.words && (
                         <SeaLevelControl
                           words={sourceHeights.words}
                           heights={viewRange}
@@ -4105,6 +4143,7 @@ export default function CompilePage() {
                         tileLook={tileLook}
                         look={look}
                         onChange={paintSeaFloor}
+                        heightsMissing={heightsMissing}
                         disabled={running || resizing || !mapDoc.ready}
                       />
                       <SkyOptions
@@ -4419,7 +4458,7 @@ export default function CompilePage() {
                         hasTiles={
                           hasTiles ||
                           patchesOf(mapDoc.doc).length > 0 ||
-                          (seaFloor !== null && !heightsMissing)
+                          seaFloor !== null
                         }
                       />
                     </div>
