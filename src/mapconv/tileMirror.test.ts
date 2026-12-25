@@ -283,7 +283,7 @@ describe("placing with a symmetry", () => {
   it("fills the map with no copies", () => {
     const doc = fillMap(
       emptyMapDoc(),
-      { set: "demo", tile: small },
+      { set: "demo", tiles: [small] },
       world("centre"),
     );
     expect(doc.tiles).toHaveLength(64);

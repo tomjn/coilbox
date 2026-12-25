@@ -21002,6 +21002,10 @@ msgid "Cover set"
 msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Cover the map with this tile and the others like it, under the tiles you placed."
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Cover the map with this tile, under the tiles you placed."
 msgstr ""
 

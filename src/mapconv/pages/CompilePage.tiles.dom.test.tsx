@@ -513,6 +513,22 @@ describe("the tray", () => {
     ).toBeTruthy();
   });
 
+  it("opens on the author's own sets, and offers no removal of the one that ships", async () => {
+    const theirs = info("grass", 512, { name: "Grass" });
+    const set = { id: "coilbox-temperate", name: "Temperate", tiles: [theirs] };
+    m.installed = [DEMO, { id: set.id, bundled: true, set }];
+    await setup();
+    expect(await panel().findByText("flat-01")).toBeTruthy();
+    cleanup();
+
+    m.installed = [{ id: set.id, bundled: true, set }];
+    await setup();
+    expect(await panel().findByText("Grass")).toBeTruthy();
+    fireEvent.click(await panel().findByRole("button", { name: /options/ }));
+    expect(button("Save set as a zip")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  });
+
   it("says why a set cannot be read", async () => {
     m.installed = [{ id: "demo", error: "tileset.json is not valid." }];
     await setup();
@@ -763,6 +779,60 @@ describe("a tile", () => {
     await waitFor(() => expect(fill().disabled).toBe(false));
     fireEvent.click(fill());
     await waitFor(() => expect(savedTiles()).toHaveLength(16));
+    expect(m.copy).not.toHaveBeenCalled();
+  });
+});
+
+describe("filling the map with tiles that stand for each other", () => {
+  const level = ["a", "b", "c"].map((id) => info(id, 256, { group: "level" }));
+  const set = { id: "demo", name: "Demo", tiles: [...level, flat] };
+  const fill = async () => {
+    await waitFor(() => expect(button("Fill the map").disabled).toBe(false));
+    fireEvent.click(button("Fill the map"));
+  };
+  const used = () => new Set(savedTiles()?.map(([tile]) => tile));
+
+  it("copies all of them first, and is one step", async () => {
+    m.installed = [{ id: "demo", set }];
+    m.copy.mockImplementation(async ({ tile }: { tile: string }) => ({
+      set: "demo",
+      tile: level.find(({ id }) => id === tile),
+      markPictures: {},
+    }));
+    await setup();
+    await pick("b-01");
+    await fill();
+    await waitFor(() => expect(savedTiles()).toHaveLength(16));
+    expect(m.copy.mock.calls.map(([{ tile }]) => tile)).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
+    expect(used()).toEqual(new Set(["a", "b", "c"]));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(savedTiles() ?? []).toEqual([]));
+  });
+
+  it("changes nothing when one of them cannot be copied", async () => {
+    m.installed = [{ id: "demo", set }];
+    m.copy
+      .mockResolvedValueOnce({ set: "demo", tile: level[0], markPictures: {} })
+      .mockRejectedValue(new Error("The disk is full."));
+    await setup();
+    await pick("b-01");
+    await fill();
+    expect(await panel().findByText("The disk is full.")).toBeTruthy();
+    expect(m.copy).toHaveBeenCalledTimes(2);
+    expect(m.editing?.tiles).toEqual([]);
+  });
+
+  it("uses those that the project has, for one chosen from the project", async () => {
+    m.project = [own(level[0], level[2], flat)];
+    await setup();
+    await pick("a-01");
+    await fill();
+    await waitFor(() => expect(savedTiles()).toHaveLength(16));
+    expect(used()).toEqual(new Set(["a", "c"]));
     expect(m.copy).not.toHaveBeenCalled();
   });
 });

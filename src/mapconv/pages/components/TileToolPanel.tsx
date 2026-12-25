@@ -397,7 +397,8 @@ function Tray({ onMake }: { onMake: () => void }) {
               name: set.set?.name ?? set.id,
               tiles: tiles.length,
               // One that cannot be read cannot be saved.
-              own: !!set.set && canCutInto(set.id),
+              canSave: !!set.set && (set.bundled || canCutInto(set.id)),
+              canRemove: !set.bundled,
             }
           }
         />
@@ -473,7 +474,9 @@ function Tray({ onMake }: { onMake: () => void }) {
                   ? t`Choose a tile to fill the map with.`
                   : tool.canFill === false
                     ? t`The edges of this tile are not all at one height, so copies of it would not join.`
-                    : t`Cover the map with this tile, under the tiles you placed.`
+                    : tool.fillsWith > 1
+                      ? t`Cover the map with this tile and the others like it, under the tiles you placed.`
+                      : t`Cover the map with this tile, under the tiles you placed.`
               }
             >
               <Button
@@ -563,8 +566,14 @@ function SetMenu({
   onSave,
   onRemove,
 }: {
-  /** The installed set that is shown, if one is, and whether it is the author's. */
-  set?: { id: string; name: string; tiles: number; own: boolean };
+  /** The installed set that is shown, if one is. */
+  set?: {
+    id: string;
+    name: string;
+    tiles: number;
+    canSave: boolean;
+    canRemove: boolean;
+  };
   adding: ReturnType<typeof useAddSet>;
   onMake: () => void;
   onSave: (id: string) => Promise<void>;
@@ -640,7 +649,7 @@ function SetMenu({
             >
               <Trans>Add tile set</Trans>
             </Button>
-            {set?.own && (
+            {set?.canSave && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -653,7 +662,7 @@ function SetMenu({
                 <Trans>Save set as a zip</Trans>
               </Button>
             )}
-            {set && (
+            {set?.canRemove && (
               <Button
                 variant="ghost"
                 size="sm"

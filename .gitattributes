@@ -28,6 +28,9 @@ src/conquest/fixtures/** text eol=lf
 src/runlite/fixtures/** text eol=lf
 crates/tauri-plugin-coilbox-workshop/tests/fixtures/saved-project.json text eol=lf
 
+# The tile sets that ship are hashed before a release build (issue #6450).
+src-tauri/tilesets/** text=auto eol=lf
+
 # Unit files copied from real games, trailing whitespace and missing final
 # newline included. The patcher's tests check that every byte outside an edit
 # survives, so the fixtures have to keep the bytes the games have.

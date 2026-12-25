@@ -601,8 +601,13 @@ struct ThumbResult {
 /// source file's mtime or size changes (so an edited/recompiled image refreshes).
 /// `None` when the file can't be stat'd, which simply disables caching for it.
 fn thumb_cache_key(path: &str, max: u32) -> Option<String> {
+    cache_key(Path::new(path), path, max)
+}
+
+/// [`thumb_cache_key`] of `file` with `name` in place of its path.
+fn cache_key(file: &Path, name: &str, max: u32) -> Option<String> {
     use std::hash::{Hash, Hasher};
-    let meta = std::fs::metadata(path).ok()?;
+    let meta = std::fs::metadata(file).ok()?;
     let mtime = meta
         .modified()
         .ok()?
@@ -610,7 +615,7 @@ fn thumb_cache_key(path: &str, max: u32) -> Option<String> {
         .ok()?
         .as_nanos();
     let mut h = std::collections::hash_map::DefaultHasher::new();
-    path.hash(&mut h);
+    name.hash(&mut h);
     max.hash(&mut h);
     mtime.hash(&mut h);
     meta.len().hash(&mut h);
@@ -2281,22 +2286,27 @@ fn answer(done: Result<serde_json::Value, String>) -> CliResult {
     }
 }
 
-/// `mc_list_tile_sets` answers `{ sets }`, the tile sets installed for every project,
-/// each `{ id, set }`, or `{ id, error }` for one that cannot be read (#6445).
+/// `mc_list_tile_sets` answers `{ sets }`, the tile sets installed for every project and
+/// then those that come with coilbox, each `{ id, set }`, or
+/// `{ id, error }` for one that cannot be read (#6445). Those have `bundled: true` too.
 #[tauri::command]
 async fn mc_list_tile_sets<R: Runtime>(app: AppHandle<R>) -> CliResult {
     answer(
         blocking("tile set", move || {
             let dir = tile_set::sets_dir(&app)?;
-            let sets: Vec<_> = tile_set::list(&[("installed", &dir)])
+            let sets: Vec<_> = tile_set::list(&dir, &tile_set::bundled_dirs(&app))
                 .into_iter()
                 .map(|listed| {
                     let id = listed.folder.file_name().unwrap_or_default();
                     let id = id.to_string_lossy();
-                    match listed.set {
+                    let mut out = match listed.set {
                         Ok(set) => json!({ "id": id, "set": set }),
                         Err(error) => json!({ "id": id, "error": error }),
+                    };
+                    if listed.bundled {
+                        out["bundled"] = json!(true);
                     }
+                    out
                 })
                 .collect();
             Ok(json!({ "sets": sets }))
@@ -2326,7 +2336,8 @@ async fn mc_install_tile_set<R: Runtime>(
     )
 }
 
-/// `mc_remove_tile_set` removes an installed set. The copies in projects stay.
+/// `mc_remove_tile_set` removes an installed set. The copies in projects stay, and so
+/// does a bundled set.
 #[tauri::command]
 async fn mc_remove_tile_set<R: Runtime>(app: AppHandle<R>, id: String) -> CliResult {
     answer(
@@ -2382,12 +2393,9 @@ async fn mc_copy_tile<R: Runtime>(
     )
 }
 
-/// The folder of an installed set, whose id comes from the webview.
+/// The folder of an installed or bundled set, whose id comes from the webview.
 fn installed_set<R: Runtime>(app: &AppHandle<R>, id: &str) -> Result<PathBuf, String> {
-    if !coilbox_portable::valid_id(id) {
-        return Err(format!("\"{id}\" is not the id of a tile set."));
-    }
-    Ok(tile_set::sets_dir(app)?.join(id))
+    tile_set::find(&tile_set::sets_dir(app)?, &tile_set::bundled_dirs(app), id)
 }
 
 /// `mc_tile_view` writes a small picture of a tile and its heights to the thumbnail
@@ -2507,7 +2515,14 @@ fn tile_to_read<R: Runtime>(
         Some(project) => tile_set::own_set(project, set)?,
         None => installed_set(app, set)?,
     };
-    Ok((tile_set::read_tile(from, tile)?, cache))
+    let bundled = tile_set::bundled_dirs(app)
+        .iter()
+        .any(|dir| from.starts_with(dir));
+    let mut own = tile_set::read_tile(from, tile)?;
+    if bundled && project.is_none() {
+        own = own.bundled_with(&app.package_info().version.to_string());
+    }
+    Ok((own, cache))
 }
 
 /// What was read of a tile, or `{ damaged }` with the picture that cannot be.
