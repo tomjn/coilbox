@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { TileInfo } from "./bindings";
 import { emptyMapDoc, type MapDoc, type PlacedTile } from "./mapDoc";
-import { type Resized, resizeDoc, resizeStartRows } from "./resizePlaced";
+import {
+  NOTHING_LOST,
+  needsFileStarts,
+  type Resized,
+  resizeDoc,
+  resizedBy,
+  resizeStartRows,
+} from "./resizePlaced";
 import { withTiles } from "./tileEdits";
 import { sides, wayOf } from "./tileTurn";
 
@@ -70,7 +77,7 @@ describe("what is placed on a map that gets larger", () => {
       ],
       later: { x: 1, z: 1 },
     };
-    expect(resizeDoc(doc, WEST_AND_NORTH, library)).toEqual({
+    expect(resizeDoc(doc, WEST_AND_NORTH, library).doc).toEqual({
       ...doc,
       metalSpots: [{ x: 1034, z: 532, metal: 2, marks }],
       features: [{ name: "geovent", x: 1054, z: 552, rot: 90, marks }],
@@ -98,7 +105,7 @@ describe("what is placed on a map that gets larger", () => {
     ];
     const doc = withFeatures(emptyMapDoc(), tiles, WEST_AND_NORTH.from);
     expect(doc.features).toHaveLength(3);
-    const next = resizeDoc(doc, WEST_AND_NORTH, library);
+    const { doc: next } = resizeDoc(doc, WEST_AND_NORTH, library);
     expect(next.tiles).toEqual(
       tiles.map((one) => ({ ...one, x: one.x + 1024, z: one.z + 512 })),
     );
@@ -117,7 +124,7 @@ describe("what is placed on a map that gets larger", () => {
       WEST_AND_NORTH.from,
     );
     expect(doc.features).toHaveLength(1);
-    const next = resizeDoc(doc, WEST_AND_NORTH, library);
+    const { doc: next } = resizeDoc(doc, WEST_AND_NORTH, library);
     expect(next.features.map(({ x, z }) => [x, z])).toEqual([
       [1216, 712],
       [832.25, 576.1],
@@ -132,7 +139,7 @@ describe("what is placed on a map that gets larger", () => {
       tiles: [tile("t1", 0, 0)],
       features: [orphan, changed],
     };
-    const { features } = resizeDoc(doc, WEST_AND_NORTH, library);
+    const { features } = resizeDoc(doc, WEST_AND_NORTH, library).doc;
     expect(features).toContainEqual({ name: "tree", x: 1029, z: 518, rot: 0 });
     expect(features).toContainEqual({ name: "tree", x: 1094, z: 518, rot: 0 });
   });
@@ -144,23 +151,236 @@ describe("what is placed on a map that gets larger", () => {
       tiles: [tile("t1", 0, 0, { tile: "gone" })],
       features: [lost],
     };
-    expect(resizeDoc(doc, WEST_AND_NORTH, library).features).toEqual([
+    expect(resizeDoc(doc, WEST_AND_NORTH, library).doc.features).toEqual([
       { ...lost, x: 1064, z: 562 },
     ]);
   });
 });
 
-describe("the start positions of the form", () => {
-  it("move, and a row that does not read stays", () => {
-    const rows = [
-      { x: "100", z: "200.5" },
-      { x: "", z: "" },
-      { x: "12", z: "" },
+/** A map of 4 by 4 units with one unit cut off at the west and one at the south. */
+const CUT = resizedBy(
+  { width: 2048, height: 2048 },
+  { west: -1, east: 0, north: 0, south: -1 },
+);
+
+describe("what is placed on a map that is cut", () => {
+  const box = (corners: [number, number][]) =>
+    corners.map(([x, z]) => ({ x, z }));
+  const team = (nameShort: string, points: [number, number][], boxes = {}) => ({
+    nameLong: nameShort,
+    nameShort,
+    startPoints: box(points),
+    boxes: [],
+    ...boxes,
+  });
+
+  it("drops and counts each kind of thing that is cut off", () => {
+    const at = [
+      { x: 511, z: 0 },
+      // On the new edge.
+      { x: 512, z: 1536 },
+      { x: 900, z: 1537 },
+      // Off the map before, so on no ground that is cut off.
+      { x: -10, z: 40 },
     ];
-    expect(resizeStartRows(rows, WEST_AND_NORTH.by)).toEqual([
-      { x: "1124", z: "712.5" },
-      rows[1],
-      rows[2],
+    const kept = [
+      { x: 0, z: 1536 },
+      { x: -522, z: 40 },
+    ];
+    const doc: MapDoc = {
+      ...emptyMapDoc(),
+      metalSpots: at.map((one) => ({ ...one, metal: 2 })),
+      features: at.map((one) => ({ ...one, name: "rock", rot: 0 })),
+      groundMarks: at.map((one) => ({ ...one, picture: "p" })),
+    };
+    const { doc: next, lost } = resizeDoc(doc, CUT, library);
+    expect(lost).toEqual({
+      ...NOTHING_LOST,
+      metalSpots: 2,
+      features: 2,
+      groundMarks: 2,
+    });
+    for (const all of [next.metalSpots, next.features, next.groundMarks])
+      expect(all?.map(({ x, z }) => ({ x, z }))).toEqual(kept);
+  });
+
+  it("cuts a start box to the edge, and drops one that is gone and its team", () => {
+    const whole = box([
+      [600, 100],
+      [900, 100],
+      [900, 300],
     ]);
+    const over = box([
+      [256, 0],
+      [768, 0],
+      [768, 256],
+      [256, 256],
+    ]);
+    const gone = box([
+      [0, 0],
+      [512, 0],
+      [512, 256],
+    ]);
+    const doc: MapDoc = {
+      ...emptyMapDoc(),
+      startBoxes: [
+        team("A", [[100, 100]], { boxes: [gone] }),
+        team("B", [[700, 100]], { boxes: [whole, over, gone] }),
+        team("C", []),
+      ],
+    };
+    const { doc: next, lost } = resizeDoc(doc, CUT, library);
+    expect(lost).toEqual({
+      ...NOTHING_LOST,
+      startPoints: 1,
+      startBoxes: 2,
+      boxesCut: 1,
+      teams: 1,
+    });
+    expect(next.startBoxes.map((one) => one.nameShort)).toEqual(["B", "C"]);
+    expect(next.startBoxes[0].boxes).toEqual([
+      whole.map(({ x, z }) => ({ x: x - 512, z })),
+      box([
+        [0, 0],
+        [256, 0],
+        [256, 256],
+        [0, 256],
+      ]),
+    ]);
+  });
+
+  it("keeps a tile while a part of it shows, and it is whole once it fits again", () => {
+    const tiles = [
+      // Its first feature is cut off, and its second is not.
+      tile("t1", 384, 128),
+      // Up against the new edge.
+      tile("t2", 0, 512),
+      tile("t3", 1024, 1536),
+    ];
+    const doc = withFeatures(emptyMapDoc(), tiles, CUT.from);
+    expect(doc.features).toHaveLength(6);
+    const { doc: next, lost } = resizeDoc(doc, CUT, library);
+    expect(lost).toEqual({ ...NOTHING_LOST, tiles: 2, features: 5 });
+    expect(next.tiles).toEqual([{ ...tiles[0], x: -128 }]);
+    expect(next.features).toHaveLength(1);
+    expect(withFeatures(next, next.tiles ?? [], CUT.to)).toEqual(next);
+
+    const back = resizedBy(CUT.to, { west: 1, east: 0, north: 0, south: 1 });
+    const again = resizeDoc(next, back, library);
+    expect(again.lost).toEqual(NOTHING_LOST);
+    expect(again.doc.tiles).toEqual([tiles[0]]);
+    expect(again.doc.features).toHaveLength(2);
+  });
+
+  it("keeps a tile whose size is not known", () => {
+    const doc = { ...emptyMapDoc(), tiles: [tile("t1", 0, 0)] };
+    const { lost } = resizeDoc(doc, CUT, {
+      find: () => undefined,
+      sizeOf: () => ({ sizeX: 128, sizeZ: 128, guessed: true }),
+    });
+    expect(lost).toEqual(NOTHING_LOST);
+  });
+
+  it("puts everything back where it was when what was added is cut off", () => {
+    const doc = withFeatures(
+      {
+        ...emptyMapDoc(),
+        metalSpots: [{ x: 10.5, z: 20, metal: 2 }],
+        startBoxes: [
+          team("A", [[1, 2]], {
+            boxes: [
+              box([
+                [0, 0],
+                [9, 0],
+                [9, 9],
+              ]),
+            ],
+          }),
+        ],
+      },
+      [tile("t1", 0, 128, { taken: [1] })],
+      WEST_AND_NORTH.from,
+    );
+    const { doc: larger } = resizeDoc(doc, WEST_AND_NORTH, library);
+    const back = resizedBy(WEST_AND_NORTH.to, {
+      west: -2,
+      east: 0,
+      north: -1,
+      south: -1,
+    });
+    expect(back.to).toEqual(WEST_AND_NORTH.from);
+    const again = resizeDoc(larger, back, library);
+    expect(again).toEqual({ doc, lost: NOTHING_LOST });
+  });
+});
+
+describe("the start positions", () => {
+  const NONE = { x: "", z: "" };
+
+  it("move, and a team with none stays as it is typed", () => {
+    const rows = [{ x: "100", z: "200.5" }, NONE, { x: "12", z: "" }];
+    expect(resizeStartRows(rows, [], WEST_AND_NORTH)).toEqual({
+      rows: [{ x: "1124", z: "712.5" }, rows[1], rows[2]],
+      lost: 0,
+    });
+  });
+
+  it("take the place that mapinfo.lua has for an empty row along", () => {
+    const rows = [{ x: "100", z: "200" }, NONE, { x: "12", z: "" }];
+    const inFile = [
+      { x: 1, z: 1 },
+      { x: 5, z: 6 },
+      { x: 7, z: 8 },
+      { x: 9, z: 9 },
+    ];
+    expect(resizeStartRows(rows, inFile, WEST_AND_NORTH).rows).toEqual([
+      { x: "1124", z: "712" },
+      { x: "1029", z: "518" },
+      { x: "1031", z: "520" },
+    ]);
+    expect(needsFileStarts(rows)).toBe(true);
+    expect(needsFileStarts(rows.slice(0, 1))).toBe(false);
+  });
+
+  it("are those of mapinfo.lua where the form has none", () => {
+    const inFile = [{ x: 5, z: 6 }, null];
+    expect(resizeStartRows(null, inFile, WEST_AND_NORTH).rows).toEqual([
+      { x: "1029", z: "518" },
+      NONE,
+    ]);
+    expect(resizeStartRows(null, [], WEST_AND_NORTH).rows).toBeNull();
+    expect(needsFileStarts(null)).toBe(true);
+  });
+
+  it("go with the ground that is cut off, and each team that moves up keeps its own", () => {
+    const rows = [{ x: "100", z: "100" }, NONE, { x: "600", z: "100" }];
+    const first = { x: 100, z: 100 };
+    expect(
+      resizeStartRows(rows, [first, { x: 700, z: 50 }, first], CUT),
+    ).toEqual({
+      rows: [
+        { x: "188", z: "50" },
+        { x: "88", z: "100" },
+      ],
+      lost: 1,
+    });
+    // Those of the file are counted too.
+    expect(resizeStartRows(rows, [first, first], CUT)).toEqual({
+      rows: [{ x: "88", z: "100" }],
+      lost: 2,
+    });
+  });
+
+  it("leave out a team with none once teams move up, so it takes no other's place", () => {
+    const rows = [{ x: "100", z: "100" }, NONE, { x: "600", z: "100" }];
+    expect(resizeStartRows(rows, [{ x: 100, z: 100 }], CUT)).toEqual({
+      rows: [{ x: "88", z: "100" }],
+      lost: 1,
+    });
+    // No team before it is gone, so it still has its own number.
+    expect(resizeStartRows([NONE, rows[0]], [], CUT)).toEqual({
+      rows: [NONE],
+      lost: 1,
+    });
   });
 });

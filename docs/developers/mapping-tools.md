@@ -180,7 +180,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`.
 - Source maps is the type map, vegetation map and features file.
 - Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
-- Map size adds ground at the sides of the map. See [Make the map larger](#make-the-map-larger).
+- Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller).
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Compression tuning is Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
@@ -193,15 +193,17 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 
 The question mark beside a field explains it. Learn more opens the matching page of the Spring mapping wiki.
 
-### Make the map larger
+### Make the map larger or smaller
 
-Map size in the panel adds ground at any side of a map that you have already worked on. Everything on the map stays where it is on the ground: terrain tiles, metal spots, start positions, start boxes, features and marks.
+Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: terrain tiles, metal spots, start positions, start boxes, features and marks.
 
 1. Open Map size.
-2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. The panel gives the new size, and the stage draws a line round it. The width and the height must each be an even number of units.
-3. Set the Ground height and Ground colour of the new ground, or leave them as they are. They start as the height and colour along the side you add to. If you add to more than one side, Other ground at each side gives each its own.
-4. Set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
+2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. The width and the height must each be an even number of units.
+3. If you add ground, set its Ground height and Ground colour, or leave them as they are. They start as the height and colour along the side you add to. If you add to more than one side, Other ground at each side gives each its own.
+4. If you add ground, set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
 5. Select Apply.
+
+What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. A terrain tile stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
 
 If the map has a symmetry, sides that belong together change together. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
 
@@ -219,7 +221,7 @@ Some things cannot be moved. The panel lists them before you select Apply:
 
 Terrain tiles do not grow. If you covered the map with Fill, use Fill again to cover the new ground. That lays all the filled ground again, on the old part of the map too, so it can look different there. Tiles that you placed yourself stay.
 
-Where two tiles that do not fit meet at the old edge, the ground there can change. Compile blends a join between tiles, but not where it touches ground without a tile, and the new ground is that. It changes only as far from the old edge as joins are blended.
+Where two tiles that do not fit meet at the old edge, the ground there can change. Compile blends a join between tiles, but not where it touches ground without a tile, and the new ground is that. It changes only as far from the old edge as joins are blended. The same happens at the new edge when you cut the map along such a join, because one of the two tiles is gone.
 
 ### Symmetry
 

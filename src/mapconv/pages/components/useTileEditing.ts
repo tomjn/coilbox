@@ -72,8 +72,16 @@ const TURNS: Record<string, TileWay> = {
   "]": ANTICLOCKWISE,
 };
 
-/** What has a use of its own for the keys: an open drawer or list, a slider, a choice. */
-const KEY_USERS = ["dialog", "listbox", "menu", "slider", "radiogroup"]
+/** What has a use of its own for the keys: an open drawer, a list, open or not, a slider, a
+ *  choice. */
+const KEY_USERS = [
+  "dialog",
+  "combobox",
+  "listbox",
+  "menu",
+  "slider",
+  "radiogroup",
+]
   .map((role) => `[role=${role}]`)
   .join(", ");
 

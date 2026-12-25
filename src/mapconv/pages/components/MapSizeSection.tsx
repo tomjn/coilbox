@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { AlertTriangle, Loader2, Square } from "lucide-react";
@@ -7,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { NewGround } from "../../bindings";
+import type { Lost } from "../../resizePlaced";
 import { SIDES, type Side, UNIT, unitsOf } from "../../resizeSides";
 import type { Symmetry } from "../../symmetry";
 import { keepLabel, symmetryLabel } from "../../symmetryText";
@@ -84,6 +86,81 @@ function Names({ names }: { names: string[] }) {
   );
 }
 
+/** What goes with the ground that is cut off. It stops nothing, because undo brings it
+ *  back. */
+function LostNotice({ lost }: { lost: Lost }) {
+  const counts: [number, string][] = [
+    [
+      lost.tiles,
+      plural(lost.tiles, { one: "# terrain tile", other: "# terrain tiles" }),
+    ],
+    [
+      lost.metalSpots,
+      plural(lost.metalSpots, { one: "# metal spot", other: "# metal spots" }),
+    ],
+    [
+      lost.features,
+      plural(lost.features, { one: "# feature", other: "# features" }),
+    ],
+    [
+      lost.groundMarks,
+      plural(lost.groundMarks, { one: "# mark", other: "# marks" }),
+    ],
+    [
+      lost.startPositions,
+      plural(lost.startPositions, {
+        one: "# start position",
+        other: "# start positions",
+      }),
+    ],
+    [
+      lost.startBoxes,
+      plural(lost.startBoxes, { one: "# start box", other: "# start boxes" }),
+    ],
+    [
+      lost.startPoints,
+      plural(lost.startPoints, {
+        one: "# start point of a start box",
+        other: "# start points of start boxes",
+      }),
+    ],
+  ];
+  const gone = counts.filter(([count]) => count > 0);
+  if (gone.length === 0 && lost.boxesCut === 0) return null;
+  return (
+    <Notice>
+      {gone.length > 0 && (
+        <>
+          <p>
+            <Trans>These go with the ground that is cut off:</Trans>
+          </p>
+          <ul className="mt-1 list-disc pl-4">
+            {gone.map(([, text]) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {lost.startPositions + lost.teams > 0 && (
+        <p className="mt-1">
+          <Trans>
+            A team with no start left is taken out, and the teams after it move
+            up.
+          </Trans>
+        </p>
+      )}
+      {lost.boxesCut > 0 && (
+        <p className="mt-1">
+          {plural(lost.boxesCut, {
+            one: "# start box is cut to the new edge.",
+            other: "# start boxes are cut to the new edge.",
+          })}
+        </p>
+      )}
+    </Notice>
+  );
+}
+
 /** What the new size does not move, for the author to put right. It stops nothing. */
 function LeftNotices({
   left,
@@ -151,11 +228,13 @@ function LeftNotices({
   );
 }
 
-/** The Map size section (issue #6656): how much ground to add at each side, and what. */
+/** The Map size section (issue #6656): how much ground to add or cut off at each
+ *  side, and what ground is added. */
 export function MapSizeSection({
   resize,
   symmetry,
   minimap,
+  lost,
   disabled,
   whyNot,
   onApply,
@@ -164,15 +243,16 @@ export function MapSizeSection({
   symmetry: Symmetry;
   /** Whether the form names a minimap. */
   minimap: boolean;
+  /** What is cut off with the size that is typed. */
+  lost: Lost;
   disabled: boolean;
   /** What is missing for the size to be changed. */
   whyNot?: string;
   onApply: () => void;
 }) {
   const { t } = useLingui();
-  const { units, next, growing, busy, progress } = resize;
+  const { units, next, growing, changes, busy, progress } = resize;
   const off = disabled || busy || !!whyNot;
-  const changes = growing.length > 0;
   const uneven =
     changes && !!next && !(validSide(next.width) && validSide(next.height));
   const tooLarge = !!next && tooManyUnits(next.width, next.height);
@@ -185,8 +265,8 @@ export function MapSizeSection({
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
         <Trans>
-          Add ground at the sides of the map. What you have placed stays where
-          it is on the ground.
+          Add ground at the sides of the map, or cut ground off. What you have
+          placed stays where it is on the ground.
         </Trans>
       </p>
       {whyNot && <p className="text-sm">{whyNot}</p>}
@@ -225,7 +305,6 @@ export function MapSizeSection({
             <Field key={side} label={keepLabel(side)}>
               <Input
                 type="number"
-                min={0}
                 step={1}
                 placeholder="0"
                 value={resize.fields[side]}
@@ -237,12 +316,20 @@ export function MapSizeSection({
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          <Trans>One unit is {UNIT} elmos.</Trans>
+          <Trans>
+            One unit is {UNIT} elmos. Type a minus to cut ground off, such as
+            -2.
+          </Trans>
         </p>
       </fieldset>
       {!resize.added && (
         <p role="alert" className="text-sm text-destructive">
-          <Trans>Type whole numbers of 0 or more.</Trans>
+          <Trans>Type whole numbers.</Trans>
+        </p>
+      )}
+      {resize.nothingLeft && (
+        <p role="alert" className="text-sm text-destructive">
+          <Trans>Nothing of the map would be left.</Trans>
         </p>
       )}
       {units && next && (
@@ -262,7 +349,8 @@ export function MapSizeSection({
       {changes && next && !uneven && (
         <SizeWarning width={next.width} height={next.height} />
       )}
-      {changes && (
+      {changes && next && <LostNotice lost={lost} />}
+      {growing.length > 0 && (
         <>
           {!resize.apart && (
             <GroundFieldsRow
@@ -332,9 +420,9 @@ export function MapSizeSection({
               aria-invalid={!resize.easeReads}
             />
           </Field>
-          <LeftNotices left={resize.left} minimap={minimap} />
         </>
       )}
+      {changes && <LeftNotices left={resize.left} minimap={minimap} />}
       {resize.error && (
         <p role="alert" className="break-words text-sm text-destructive">
           {resize.error}

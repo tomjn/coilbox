@@ -1,4 +1,4 @@
-/** How much ground is added at each side of a map (issue #6656). */
+/** How much ground is added or cut off at each side of a map (issue #6656). */
 
 import type { Sides } from "./bindings";
 import type { Symmetry } from "./symmetry";
@@ -76,11 +76,22 @@ export function linkFields(
   });
 }
 
-/** The units typed in a field, or null for what is no whole number of 0 or more. An empty
- *  field is 0. */
+/** The units typed in a field, or null for what is no whole number. Below 0 they are cut
+ *  off. An empty field is 0. */
 export function unitsOf(text: string): number | null {
   const units = text.trim() === "" ? 0 : Number(text);
-  return Number.isSafeInteger(units) && units >= 0 ? units : null;
+  return Number.isSafeInteger(units) ? units : null;
+}
+
+/** Whether nothing is left of a map of `size` units, whatever is added at other sides. */
+export function takesAll(
+  size: { width: number; height: number },
+  units: Sides<number>,
+): boolean {
+  const cut = eachSide((side) => Math.max(-units[side], 0));
+  return (
+    cut.west + cut.east >= size.width || cut.north + cut.south >= size.height
+  );
 }
 
 /** The units of every side, or null where one does not read. */
