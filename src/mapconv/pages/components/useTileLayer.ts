@@ -89,17 +89,37 @@ function outline(
 /** The elmos between two height samples. */
 const SAMPLE = 8;
 
-/** The corners of a line along the ground, two for each piece. */
-function alongGround(
+/** The corners of a line along the ground, two for each piece. There is a piece for each
+ *  height sample on the map, and one on each side of it, because the line round a patch can
+ *  be many times as long as the map. */
+export function alongGround(
   { from, to }: GroundLines["lines"][number],
   place: (at: MapPoint) => number[],
+  map: { width: number; height: number },
 ): number[] {
-  const long = Math.hypot(to.x - from.x, to.z - from.z);
-  const count = Math.max(1, Math.round(long / SAMPLE));
-  const points = Array.from({ length: count + 1 }, (_, n) =>
+  const [across, down] = [to.x - from.x, to.z - from.z];
+  const count = Math.max(1, Math.round(Math.hypot(across, down) / SAMPLE));
+  // The first and the last piece that are on the map.
+  let [first, last] = [0, count];
+  for (const [start, by, side] of [
+    [from.x, across, map.width],
+    [from.z, down, map.height],
+  ]) {
+    if (by === 0) {
+      if (start < 0 || start > side) last = -1;
+      continue;
+    }
+    const ends = [(-start / by) * count, ((side - start) / by) * count];
+    first = Math.max(first, Math.floor(Math.min(...ends)));
+    last = Math.min(last, Math.ceil(Math.max(...ends)));
+  }
+  const steps = new Set([0]);
+  for (let n = first; n <= last; n++) steps.add(n);
+  steps.add(count);
+  const points = [...steps].map((n) =>
     place({
-      x: from.x + ((to.x - from.x) * n) / count,
-      z: from.z + ((to.z - from.z) * n) / count,
+      x: from.x + (across * n) / count,
+      z: from.z + (down * n) / count,
     }),
   );
   return points.slice(1).flatMap((point, n) => [...points[n], ...point]);
@@ -254,13 +274,14 @@ export function useTileLayer({
   useEffect(() => {
     if (!handle || !groundAt || worldWidth <= 0) return;
     const { scale } = handle;
+    const map = { width: worldWidth, height: worldHeight };
     const place = (at: MapPoint) => {
       const { x, z } = worldToScene(at, worldWidth, worldHeight, scale);
       return [x, groundAt(at) * scale, z];
     };
     const drawn = marks.flatMap(({ color, lines }) => {
       if (lines.length === 0) return [];
-      const positions = lines.flatMap((line) => alongGround(line, place));
+      const positions = lines.flatMap((line) => alongGround(line, place, map));
       const under = lineOver(handle, positions, MARK_EDGE, MARK_WIDTH + 3);
       const over = lineOver(handle, positions, color, MARK_WIDTH);
       // Under the outline of a selected tile, whose edge can be the same line.

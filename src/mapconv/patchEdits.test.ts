@@ -13,6 +13,7 @@ import {
   flattenPatch,
   foldedPatch,
   hasPatchHeights,
+  largestSide,
   type MapSides,
   patchAt,
   patchCorners,
@@ -414,4 +415,24 @@ it("turns the corners of a patch clockwise, seen from above", () => {
     { x: 450, z: 400 },
     { x: 450, z: 200 },
   ]);
+});
+
+describe("largestSide", () => {
+  const corners = [0, MAP.width].flatMap((x) =>
+    [0, MAP.height].map((z) => ({ x, z })),
+  );
+  /** Whether a square patch with its middle in a corner of the map has all of the map
+   *  on it at every angle. */
+  const covers = (side: number) =>
+    corners.every((middle) =>
+      Array.from({ length: 360 }, (_, angle) =>
+        patch("p", { ...middle, sizeX: side, sizeZ: side, angle }),
+      ).every((one) => corners.every((at) => patchAt([one], at))),
+    );
+
+  it("covers the map from any place and at any angle, and a smaller one does not", () => {
+    const side = largestSide(MAP);
+    expect(covers(side)).toBe(true);
+    expect(covers(side * 0.99)).toBe(false);
+  });
 });
