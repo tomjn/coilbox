@@ -285,6 +285,32 @@ export const changePatch = (
 ): MapDoc =>
   editPatch(doc, id, map, (patch) => changedPatch(patch, change, map));
 
+/** A patch turned or mirrored as it lies, about its middle and then on whole elmos, or on
+ *  the map's samples with heights, so that Compile can copy its pixels.
+ *
+ *  Sides that differ by an odd number put the corner of a turned patch halfway between two
+ *  places. It goes up from there onto its side and down again off it, so that two quarter
+ *  turns end where they began. */
+export function turnedPatch(patch: MapPatch, way: TileWay): MapPatch {
+  const next = foldedPatch(patch, (at) => at, way);
+  if (next.angle % 90 !== 0) return next;
+  const half = halfBox(next);
+  const step = next.heights === undefined ? 1 : HEIGHT_STEP;
+  const round = (n: number) =>
+    next.angle % 180 === 0 ? Math.ceil(n - 0.5) : Math.floor(n + 0.5);
+  const snap = (at: number, half: number) =>
+    round((at - half) / step) * step + half;
+  return { ...next, x: snap(next.x, half.x), z: snap(next.z, half.z) };
+}
+
+/** The document with one of its patches turned or mirrored. */
+export const turnPatch = (
+  doc: MapDoc,
+  id: string,
+  way: TileWay,
+  map: MapSides,
+): MapDoc => editPatch(doc, id, map, (patch) => turnedPatch(patch, way));
+
 /** What a new patch is of. */
 export interface PatchPicture {
   name: string;

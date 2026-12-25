@@ -6,7 +6,7 @@
  * `change`, so the rail's undo takes it back.
  */
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import {
@@ -18,7 +18,12 @@ import {
   randomRot,
   turnFeatures,
 } from "../../featureEdits";
-import { type MapDoc, type MapPoint, marksOf } from "../../mapDoc";
+import {
+  type MapDoc,
+  type MapFeature,
+  type MapPoint,
+  marksOf,
+} from "../../mapDoc";
 import type { MirrorRule } from "../../metalEdits";
 import {
   needsHeights,
@@ -79,7 +84,7 @@ export function useFeatureToolState({
   project: FeatureImportTarget;
 }): FeatureToolState {
   const [picked, setSelected] = useState<number[]>([]);
-  const [chosen, choose] = useState("");
+  const [chosen, setChosen] = useState("");
   const [randomAngle, setRandomAngle] = useState(false);
   const [angle, setAngle] = useState(0);
   const [newMark, setNewMark] = useState<string | null>(null);
@@ -107,8 +112,32 @@ export function useFeatureToolState({
     selected: active ? rings : NO_RINGS,
   });
 
+  // A feature is in hand, or features are selected, and never both, as in the Tiles tool.
+  // `last` is the one that was placed last, which is selected once the type is put down.
+  const hold = useRef<{ last: MapFeature | null; down: boolean }>({
+    last: null,
+    down: false,
+  });
+  const choose = (name: string) => {
+    const { last } = hold.current;
+    hold.current = { last: null, down: name === "" && chosen !== "" };
+    setChosen(name);
+    // One that an undo took away is not found.
+    const at = name === "" && last ? features.indexOf(last) : -1;
+    if (name !== "" || chosen !== "") setSelected(at < 0 ? [] : [at]);
+  };
+  /** Selects these features, which puts down the type in hand. */
+  const select = useCallback((indices: number[]) => {
+    hold.current = { last: null, down: false };
+    setSelected(indices);
+    if (indices.length > 0) setChosen("");
+  }, []);
+  const inHand = mode === "place" && chosen !== "";
+
   const edit = (next: { features: typeof features; selected: number[] }) => {
     change({ ...doc, features: next.features });
+    // Once it is changed, what is selected is there to be dropped.
+    hold.current.down = false;
     setSelected(next.selected);
   };
 
@@ -120,37 +149,49 @@ export function useFeatureToolState({
     groundAt,
     features,
     selected,
-    placing: mode === "place" && chosen !== "",
+    placing: inHand,
     brushing: scattering,
-    onSelect: setSelected,
+    // A box round nothing leaves a feature in hand.
+    onSelect: (indices) => {
+      if (indices.length > 0 || !inHand) select(indices);
+    },
     onPlace: (at) => {
-      edit(
-        placeFeature(
-          features,
-          {
-            name: chosen,
-            at,
-            rot: randomAngle ? randomRot() : angle,
-            marks: isVent(chosen) ? marksOf(doc, newMark) : undefined,
-          },
-          rule,
-        ),
+      const placed = placeFeature(
+        features,
+        {
+          name: chosen,
+          at,
+          rot: randomAngle ? randomRot() : angle,
+          marks: isVent(chosen) ? marksOf(doc, newMark) : undefined,
+        },
+        rule,
       );
+      hold.current.last = placed.features[placed.selected[0]];
+      edit({ features: placed.features, selected: [] });
     },
     onMove: (by, indices) => edit(moveFeatures(features, indices, by, rule)),
     onDelete: () => edit(deleteFeatures(features, selected, rule)),
     onTurn: (degrees) => {
-      // The next feature placed turns with it, so a run of features at one
-      // angle is a matter of turning once.
-      setAngle((a) => normalRot(a + degrees));
-      if (selected.length > 0) {
+      if (inHand) setAngle((a) => normalRot(a + degrees));
+      else if (selected.length > 0)
         edit(turnFeatures(features, selected, degrees, rule));
+    },
+    onEscape: () => {
+      // The stroke first, and it alone.
+      if (dropStroke()) return true;
+      if (inHand) {
+        choose("");
+        return true;
       }
+      // The one selected since the type was put down took no press to get.
+      if (selected.length === 0 || hold.current.down) return false;
+      select([]);
+      return true;
     },
     onPreview: layer.preview,
   });
 
-  useScatterBrush({
+  const dropStroke = useScatterBrush({
     handle,
     active: active && scattering,
     worldWidth,
@@ -202,7 +243,7 @@ export function useFeatureToolState({
 
   return {
     selected,
-    select: setSelected,
+    select,
     chosen,
     choose,
     randomAngle,
@@ -219,7 +260,7 @@ export function useFeatureToolState({
     mode,
     setMode: (next) => {
       setMode(next);
-      setSelected([]);
+      select([]);
     },
     scatter,
     setScatter: (patch) => setScatterState((s) => ({ ...s, ...patch })),

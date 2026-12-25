@@ -343,6 +343,7 @@ import {
   type TestPlayState,
 } from "./components/TestPlayButton";
 import { TileToolProvider } from "./components/tileToolContext";
+import { escapeCloses, pressNow } from "./components/toolKeys";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useExtendPreview } from "./components/useExtendPreview";
 import { useFeatureToolState } from "./components/useFeatureToolState";
@@ -2153,10 +2154,14 @@ export default function CompilePage() {
   /** Changes the document as one step. The Tiles tool looks after its tiles' features
    *  itself. */
   function changeTiles(next: MapDoc): MapDoc {
-    const { doc, addType, removeType } = withDeadlyType(next);
-    if (!mapDoc.change(doc)) return doc;
+    const { doc, adds, addType, removeType } = withDeadlyType(next);
+    // A key held down is one step. The step that is there takes back all of it, because the
+    // document adds to its own last step too.
+    const press = pressNow();
+    const goesOn = !adds && history.goesOn(press);
+    if (!mapDoc.change(doc, goesOn) || goesOn) return doc;
     addType();
-    history.push({
+    const step = {
       undo: () => {
         mapDoc.undo();
         removeType();
@@ -2165,7 +2170,9 @@ export default function CompilePage() {
         mapDoc.redo();
         addType();
       },
-    });
+    };
+    // With another terrain type in the form it is a step of its own.
+    history.push(step, adds ? undefined : press);
     return doc;
   }
   const seaOf = ({ set, tile }: PlacedTile) =>
@@ -2550,6 +2557,10 @@ export default function CompilePage() {
     onNeedAmount: () => {
       settings.openForTool();
       setAskedForAmount((n) => n + 1);
+    },
+    onEscape: () => {
+      setSelectedSpot(null);
+      return selected !== null;
     },
   });
   // The heightmap, or the one converted from it, which the view, the layers
@@ -3539,11 +3550,9 @@ export default function CompilePage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: toolPutDown only sets state
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.repeat) return;
       // In a drawer, a popover or a list it closes that alone.
-      const at = e.target;
-      if (at instanceof Element && at.closest("[role=dialog],[role=listbox]"))
-        return;
+      if (escapeCloses(e.target)) return;
       // A field saves when it is left, and hiding it or its tool is not leaving it.
       const field = document.activeElement;
       if (
@@ -3798,6 +3807,7 @@ export default function CompilePage() {
                       <MapPreview3D
                         framed={false}
                         wholeMap
+                        keepExpanded={toolOn}
                         className="rounded-md border border-border bg-gradient-to-b from-muted/20 to-muted/40"
                         heightmapPath={
                           viewHeightsPending && !viewHeights.current
@@ -3919,20 +3929,13 @@ export default function CompilePage() {
                       // Show in the problems list puts the focus here.
                       tabIndex={-1}
                       className={cn(
-                        "rounded-md border border-border bg-card p-4 outline-none",
+                        "rounded-md border border-border bg-card p-3 outline-none",
                         // The heading of the next section shows under it.
-                        tool.fills &&
-                          "flex min-h-[calc(100%-2.5rem)] flex-col p-3",
+                        tool.fills && "flex min-h-[calc(100%-2.5rem)] flex-col",
                       )}
                     >
-                      <h2
-                        className={cn(
-                          "mb-3 text-sm font-medium",
-                          tool.fills && "sr-only",
-                        )}
-                      >
-                        {tool.label}
-                      </h2>
+                      {/* The rail shows which tool is on. */}
+                      <h2 className="sr-only">{tool.label}</h2>
                       <BoxToolProvider value={boxTool}>
                         <FeatureToolProvider value={featureTool}>
                           <MeasureToolProvider value={measureTool}>

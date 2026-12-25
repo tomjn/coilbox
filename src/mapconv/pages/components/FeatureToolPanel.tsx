@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@picoframe/frame";
+import { Button, cn } from "@picoframe/frame";
 import { useId, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -25,7 +25,6 @@ import {
 } from "../../mapDoc";
 import { type MirrorRule, withMarks } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
-import { CommitField, parseNumber } from "./CommitField";
 import { CustomFeatureDrawer } from "./CustomFeatureDrawer";
 import { useFeatureTool } from "./featureToolContext";
 import { ImageScatterFields } from "./ImageScatterFields";
@@ -34,16 +33,25 @@ import { MarkField } from "./MarkField";
 import type { MapToolPanelProps } from "./mapTools";
 import { PathField } from "./PathField";
 import { ScatterFields } from "./ScatterFields";
+import { DeleteButton, ListRow, PutDownButton } from "./ToolButtons";
+import { ToolField } from "./ToolField";
+import { ToolPart } from "./ToolPart";
+
+/** One of the ways to add features. The chosen one looks like that of a list. */
+const WAY = cn(
+  "h-7 flex-1 text-xs data-[state=on]:border-primary",
+  "data-[state=on]:bg-accent data-[state=on]:text-foreground",
+);
 
 /** A number as the fields show it: at most two places. */
 const round = (n: number) => String(Math.round(n * 100) / 100);
 
 /**
  * The Features tool's panel: the offer to take what the project's files place,
- * the Place, Scatter and From image switch, the type to place and its angle or
- * the scatter settings, the selected feature's position and angle,
- * and every type placed with its count. Every change goes through `change`, so
- * the rail's undo takes it back.
+ * the Place, Scatter and From image switch, the picker or the scatter settings,
+ * every type placed with its count, and the angle of the feature in hand or the
+ * position and angle of the selected one. Every change goes through `change`,
+ * so the rail's undo takes it back.
  */
 export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
   const { t } = useLingui();
@@ -63,9 +71,8 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
   const setFeatures = (next: MapFeature[]) =>
     change({ ...doc, features: next });
 
-  const commitAxis = (axis: "x" | "z") => (text: string) => {
-    const n = parseNumber(text);
-    if (n === null || !one) return;
+  const commitAxis = (axis: "x" | "z") => (n: number) => {
+    if (!one) return;
     const edit = moveFeatures(
       features,
       selected,
@@ -76,9 +83,7 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
     tool.select(edit.selected);
   };
 
-  const commitAngle = (text: string) => {
-    const n = parseNumber(text);
-    if (n === null) return;
+  const commitAngle = (n: number) => {
     if (!one) {
       tool.setAngle(normalRot(n));
       return;
@@ -99,11 +104,33 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
   const ventMarks = one ? one.marks : marksOf(doc, tool.newMark);
   const chooseMark = (name: string | null) => {
     tool.setNewMark(name);
-    if (one) setFeatures(withMarks(features, selected[0], marksOf(doc, name)));
+    if (!one) return;
+    setFeatures(withMarks(features, selected[0], marksOf(doc, name)));
+    tool.select(selected);
   };
 
+  const inHand = tool.mode === "place" && tool.chosen !== "";
+  const angleField = (
+    <ToolField
+      label={t`Angle`}
+      unit="°"
+      value={round(one ? one.rot : tool.angle)}
+      disabled={!one && tool.randomAngle}
+      onCommit={commitAngle}
+    />
+  );
+  const markField = isVent(one ? one.name : tool.chosen) && (
+    <MarkField
+      doc={doc}
+      folder={tool.custom.folder}
+      marks={ventMarks ?? []}
+      none={doc.ventMark ? t`Vent mark` : undefined}
+      onChoose={chooseMark}
+    />
+  );
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {features.length === 0 && tool.offer.length > 0 && (
         <Button
           size="sm"
@@ -120,6 +147,7 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
         type="single"
         variant="outline"
         size="sm"
+        spacing={1}
         className="w-full"
         aria-label={t`How to add features`}
         value={tool.mode}
@@ -128,19 +156,19 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
             tool.setMode(mode);
         }}
       >
-        <ToggleGroupItem value="place" className="flex-1">
+        <ToggleGroupItem value="place" className={WAY}>
           <Trans>Place</Trans>
         </ToggleGroupItem>
         <ToggleGroupItem
           value="scatter"
-          className="flex-1"
+          className={WAY}
           title={t`Drag to add features. Shift drag removes them.`}
         >
           <Trans>Scatter</Trans>
         </ToggleGroupItem>
         <ToggleGroupItem
           value="image"
-          className="flex-1"
+          className={WAY}
           title={t`Scatter from an image`}
         >
           <Trans>From image</Trans>
@@ -151,95 +179,17 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
       ) : tool.mode === "image" ? (
         <ImageScatterFields units={unitNames} />
       ) : (
-        <>
-          <FeaturePickerButton
-            features={tool.types}
-            units={unitNames}
-            value={tool.chosen}
-            onValueChange={tool.choose}
-            onClear={() => tool.choose("")}
-            loading={tool.typesLoading}
-            source={tool.source}
-            className="w-full"
-          />
-          <div className="flex items-center gap-2">
-            <Switch
-              id="mapconv-random-angle"
-              checked={tool.randomAngle}
-              onCheckedChange={tool.setRandomAngle}
-            />
-            <Label
-              htmlFor="mapconv-random-angle"
-              className="text-sm font-normal"
-            >
-              <Trans>Random angle</Trans>
-            </Label>
-          </div>
-          {selected.length > 1 ? (
-            <p className="text-sm">{t`${selected.length} features selected`}</p>
-          ) : (
-            <CommitField
-              label={t`Angle`}
-              value={round(one ? one.rot : tool.angle)}
-              onCommit={commitAngle}
-            />
-          )}
-          {one && (
-            <div className="grid grid-cols-2 gap-3">
-              <CommitField
-                label={t`X`}
-                value={round(one.x)}
-                onCommit={commitAxis("x")}
-              />
-              <CommitField
-                label={t`Z`}
-                value={round(one.z)}
-                onCommit={commitAxis("z")}
-              />
-            </div>
-          )}
-          {selected.length < 2 && isVent(one ? one.name : tool.chosen) && (
-            <MarkField
-              doc={doc}
-              folder={tool.custom.folder}
-              marks={ventMarks ?? []}
-              none={doc.ventMark ? t`Vent mark` : undefined}
-              onChoose={chooseMark}
-            />
-          )}
-        </>
-      )}
-      {selected.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              const edit = deleteFeatures(features, selected, rule);
-              setFeatures(edit.features);
-              tool.select(edit.selected);
-            }}
-          >
-            {selected.length === 1 ? (
-              <Trans>Delete feature</Trans>
-            ) : (
-              <Trans>Delete {selected.length} features</Trans>
-            )}
-          </Button>
-          {onlyType && ofOnlyType > selected.length && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                const edit = deleteType(features, onlyType);
-                setFeatures(edit.features);
-                tool.select(edit.selected);
-              }}
-            >
-              {t`Delete all ${ofOnlyType} of ${onlyType}`}
-            </Button>
-          )}
-        </div>
+        <FeaturePickerButton
+          features={tool.types}
+          units={unitNames}
+          // What is in hand is named below, with the button that puts it down.
+          value=""
+          onValueChange={tool.choose}
+          onClear={() => {}}
+          loading={tool.typesLoading}
+          source={tool.source}
+          className="w-full"
+        />
       )}
       {counts.length > 0 && (
         <ul aria-label={t`Types placed`} className="max-h-48 overflow-auto">
@@ -248,20 +198,103 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
             const on = all.length > 0 && all.every((i) => selected.includes(i));
             return (
               <li key={name.toLowerCase()}>
-                <Button
-                  size="sm"
-                  variant={on ? "default" : "ghost"}
-                  className="w-full justify-between font-normal"
-                  aria-pressed={on}
+                <ListRow
+                  on={on}
+                  className="justify-between"
                   onClick={() => tool.select(all)}
                 >
                   <span className="truncate">{name}</span>
                   <span>{count}</span>
-                </Button>
+                </ListRow>
               </li>
             );
           })}
         </ul>
+      )}
+      {inHand && (
+        <ToolPart
+          name={tool.chosen}
+          end={
+            <PutDownButton
+              label={t`Put down`}
+              keyName="Esc"
+              onClick={() => tool.choose("")}
+            />
+          }
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex w-28">{angleField}</div>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="mapconv-random-angle"
+                checked={tool.randomAngle}
+                onCheckedChange={tool.setRandomAngle}
+              />
+              <Label
+                htmlFor="mapconv-random-angle"
+                className="text-xs font-normal"
+              >
+                <Trans>Random angle</Trans>
+              </Label>
+            </div>
+          </div>
+          {markField}
+        </ToolPart>
+      )}
+      {selected.length > 0 && (
+        <ToolPart
+          name={one ? one.name : t`${selected.length} features selected`}
+          end={
+            <PutDownButton
+              label={t`Clear selection`}
+              onClick={() => tool.select([])}
+            />
+          }
+        >
+          {one && (
+            <>
+              <div className="flex flex-wrap gap-1">
+                <ToolField
+                  label={t`X`}
+                  value={round(one.x)}
+                  onCommit={commitAxis("x")}
+                />
+                <ToolField
+                  label={t`Z`}
+                  value={round(one.z)}
+                  onCommit={commitAxis("z")}
+                />
+                {angleField}
+              </div>
+              {markField}
+            </>
+          )}
+          <div className="flex flex-wrap gap-1.5">
+            {onlyType && ofOnlyType > selected.length && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 px-2"
+                onClick={() => {
+                  const edit = deleteType(features, onlyType);
+                  setFeatures(edit.features);
+                  tool.select(edit.selected);
+                }}
+              >
+                {t`Delete all ${ofOnlyType} of ${onlyType}`}
+              </Button>
+            )}
+            <span className="ml-auto">
+              <DeleteButton
+                onClick={() => {
+                  const edit = deleteFeatures(features, selected, rule);
+                  setFeatures(edit.features);
+                  tool.select(edit.selected);
+                }}
+              />
+            </span>
+          </div>
+        </ToolPart>
       )}
       <OwnFeatures doc={doc} change={change} />
       <ImportFeaturesFields />

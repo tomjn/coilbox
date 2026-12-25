@@ -7,9 +7,10 @@
  * move goes to the page once, when the pointer is let go. A click on an edge
  * adds a corner there. A drag on anything else draws a rectangle. While a shape
  * is being drawn each click adds a corner, a click on the first closes it, and a
- * drag turns the view once a corner is down. Enter closes the shape, and Delete
- * or Backspace removes the last corner drawn or what is selected, unless a field
- * has focus.
+ * drag turns the view once a corner is down. Enter closes the shape. The arrow
+ * keys move what is selected, and Delete or Backspace removes it or the last
+ * corner drawn, unless a field has focus. Escape stops a drag, then what is being
+ * added, or drops the selection.
  *
  * What a change does to the document is the caller's business. This only reads
  * the gestures. It stands down when something else took the press: a start
@@ -33,8 +34,10 @@ import {
 } from "../../boxEdits";
 import { nearestWithin, type ScreenPoint } from "../../featureEdits";
 import type { MapPoint, StartBox } from "../../mapDoc";
+import { nudgeFor } from "../../metalEdits";
 import { alongEdge, LIFT_ELMOS } from "./boxLayer";
 import { pointerOnGroundOrEdge } from "./groundCast";
+import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 /** How near, in pixels, a press has to be to pick something. */
 const PICK_RADIUS_PX = 14;
@@ -66,8 +69,13 @@ export interface BoxEditing {
   /** Add a corner on the edge after `ref.corner`. */
   onInsert: (ref: CornerRef, at: MapPoint) => void;
   onMove: (handle: BoxHandle, to: MapPoint) => void;
+  /** Move what is selected by this many elmos, which are as many as for a metal spot. */
+  onNudge: (by: MapPoint) => void;
   onAddPoint: (at: MapPoint) => void;
   onDelete: () => void;
+  /** Stop adding a box or start points, or drop the selection. Answers whether there was
+   *  either. */
+  onEscape: () => boolean;
   /** Draw a drag in progress, or what it is once over with null. */
   onPreview: (
     drag:
@@ -75,15 +83,6 @@ export interface BoxEditing {
       | { rectangle: MapPoint[] }
       | null,
   ) => void;
-}
-
-/** Whether a key press belongs to a field the author is typing in. */
-function typingIn(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.isContentEditable ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
 }
 
 /** The distance from `p` to the line segment from `a` to `b`. */
@@ -120,6 +119,7 @@ export function useBoxEditing(opts: BoxEditing): void {
     const dom = handle.renderer.domElement;
     const raycaster = new THREE.Raycaster();
     let press: {
+      pointer: number;
       at: ScreenPoint;
       /** What a drag from here does. Null turns the view. */
       drag:
@@ -213,7 +213,12 @@ export function useBoxEditing(opts: BoxEditing): void {
       if (event.button !== 0 || event.defaultPrevented) return;
       const here = { x: event.clientX, y: event.clientY };
       const { drawing, draft, addingPoint } = latest.current;
-      press = { at: here, drag: null, travelled: false };
+      press = {
+        pointer: event.pointerId,
+        at: here,
+        drag: null,
+        travelled: false,
+      };
       // With corners down, a drag turns the view and a click adds another.
       if (drawing && draft.length > 0) return;
       const under = drawing ? null : handleAt(here);
@@ -264,10 +269,9 @@ export function useBoxEditing(opts: BoxEditing): void {
       }
     };
 
-    const release = (event: PointerEvent) => {
+    const release = (pointer: number) => {
       handle.controls.enabled = true;
-      if (dom.hasPointerCapture?.(event.pointerId))
-        dom.releasePointerCapture(event.pointerId);
+      if (dom.hasPointerCapture?.(pointer)) dom.releasePointerCapture(pointer);
     };
 
     const click = (event: PointerEvent, here: ScreenPoint) => {
@@ -302,7 +306,7 @@ export function useBoxEditing(opts: BoxEditing): void {
       const begun = press;
       press = null;
       if (!begun) return;
-      release(event);
+      release(event.pointerId);
       const here = { x: event.clientX, y: event.clientY };
       const { drag, travelled } = begun;
       if (drag?.kind === "move") {
@@ -321,16 +325,28 @@ export function useBoxEditing(opts: BoxEditing): void {
       if (event.button === 0) click(event, here);
     };
 
-    const onCancel = (event: PointerEvent) => {
+    const stop = () => {
       if (!press) return;
+      const { pointer } = press;
       press = null;
-      release(event);
+      release(pointer);
+      dom.style.cursor = "crosshair";
       latest.current.onPreview(null);
     };
 
     const onKey = (event: KeyboardEvent) => {
-      if (typingIn(event.target) || event.ctrlKey || event.metaKey) return;
-      const { drawing, draft, selected } = latest.current;
+      onEscape(event, () => {
+        if (!press?.drag) {
+          // Letting go of the button is no click any more.
+          press = null;
+          return latest.current.onEscape();
+        }
+        stop();
+        return true;
+      });
+      if (press?.drag || keyTaken(event.target)) return;
+      if (event.ctrlKey || event.metaKey) return;
+      const { drawing, draft, addingPoint, selected } = latest.current;
       if (event.key === "Enter") {
         if (!drawing || draft.length === 0) return;
         // A button with focus, such as Add box, must not be pressed by it too.
@@ -338,31 +354,38 @@ export function useBoxEditing(opts: BoxEditing): void {
         if (draft.length >= MIN_CORNERS) latest.current.onClose();
         return;
       }
-      if (event.key !== "Delete" && event.key !== "Backspace") return;
-      if (drawing && draft.length > 0) {
+      const deletes = event.key === "Delete" || event.key === "Backspace";
+      if (drawing) {
+        if (!deletes || draft.length === 0) return;
         event.preventDefault();
         latest.current.onDraftUndo();
-      } else if (selected && selected.kind !== "box") {
-        event.preventDefault();
-        latest.current.onDelete();
+        return;
       }
+      if (addingPoint || !selected) return;
+      const step = nudgeFor(event.key);
+      if (step) asPress(event, () => latest.current.onNudge(step));
+      // The box is selected once a corner is gone, and a key held down would take it too.
+      else if (deletes && !event.repeat) latest.current.onDelete();
+      else return;
+      event.preventDefault();
     };
 
     dom.style.cursor = "crosshair";
-    // Capture, so a press on a corner is seen before the camera takes it.
+    // Capture, so a press on a corner is seen before the camera takes it, and Escape
+    // before the page does.
     dom.addEventListener("pointerdown", onDown, { capture: true });
     dom.addEventListener("pointerdown", onDownTaken);
     dom.addEventListener("pointermove", onMove);
     dom.addEventListener("pointerup", onUp);
-    dom.addEventListener("pointercancel", onCancel);
-    window.addEventListener("keydown", onKey);
+    dom.addEventListener("pointercancel", stop);
+    window.addEventListener("keydown", onKey, { capture: true });
     return () => {
       dom.removeEventListener("pointerdown", onDown, { capture: true });
       dom.removeEventListener("pointerdown", onDownTaken);
       dom.removeEventListener("pointermove", onMove);
       dom.removeEventListener("pointerup", onUp);
-      dom.removeEventListener("pointercancel", onCancel);
-      window.removeEventListener("keydown", onKey);
+      dom.removeEventListener("pointercancel", stop);
+      window.removeEventListener("keydown", onKey, { capture: true });
       dom.style.cursor = "";
       handle.controls.enabled = true;
     };

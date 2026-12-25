@@ -71,6 +71,7 @@ const spies = () => ({
   onMove: vi.fn<PatchEditing["onMove"]>(),
   onTurn: vi.fn<PatchEditing["onTurn"]>(),
   onDelete: vi.fn<PatchEditing["onDelete"]>(),
+  onEscape: vi.fn<PatchEditing["onEscape"]>(() => false),
 });
 let calls: ReturnType<typeof spies>;
 
@@ -151,7 +152,7 @@ describe("the pointer", () => {
     expect(calls.onSelect.mock.calls).toEqual([[null]]);
   });
 
-  it("drops a drag for Escape, and leaves the next one to the page", () => {
+  it("drops a drag for Escape, and asks what the next one is for", () => {
     const { dom, controls } = mount();
     dom.dispatchEvent(pointer("pointerdown", 300, 300));
     dom.dispatchEvent(pointer("pointermove", 500, 380));
@@ -160,6 +161,9 @@ describe("the pointer", () => {
     dom.dispatchEvent(pointer("pointerup", 500, 380));
     expect(calls.onMove).not.toHaveBeenCalled();
     expect(controls.enabled).toBe(true);
+    expect(calls.onEscape).not.toHaveBeenCalled();
+    calls.onEscape.mockReturnValueOnce(true);
+    expect(key("Escape").defaultPrevented).toBe(true);
     expect(key("Escape").defaultPrevented).toBe(false);
   });
 

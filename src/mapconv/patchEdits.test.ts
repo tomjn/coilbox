@@ -20,9 +20,17 @@ import {
   raisePatches,
   reorderPatch,
   turnOf,
+  turnPatch,
 } from "./patchEdits";
 import { copyFolds, SYMMETRIES } from "./symmetry";
-import { SYMMETRY_WAYS, UNTURNED } from "./tileTurn";
+import {
+  ANTICLOCKWISE,
+  CLOCKWISE,
+  NORTH_TO_SOUTH,
+  SYMMETRY_WAYS,
+  UNTURNED,
+  WEST_TO_EAST,
+} from "./tileTurn";
 
 const MAP = { width: 2048, height: 1024 };
 const patch = (id: string, over: Partial<MapPatch> = {}): MapPatch => ({
@@ -227,6 +235,67 @@ describe("on a map with a symmetry", () => {
     const along = ({ x, z }: MapPoint) => ({ x: x + 512, z });
     expect(foldedPatch(own, along, UNTURNED)).toEqual({ ...own, x: 1012 });
   });
+
+  it.each([
+    // What a place south east of the middle becomes.
+    [CLOCKWISE, -20, 70],
+    [ANTICLOCKWISE, 20, -70],
+    [WEST_TO_EAST, -70, 20],
+    [NORTH_TO_SOUTH, 70, -20],
+  ])("turns or mirrors a patch as it lies, with its copy: %j", (way, x, z) => {
+    const { doc, id } = at();
+    const next = turnPatch(doc, id, way, both);
+    const [own, copy] = next.patches ?? [];
+    const place = placed(own, 70, 20);
+    expect([place.x - own.x, place.z - own.z]).toEqual([
+      expect.closeTo(x, 6),
+      expect.closeTo(z, 6),
+    ]);
+    const other = placed(copy, 70, 20);
+    expect(other.x).toBeCloseTo(2048 - place.x, 6);
+    expect(other.z).toBeCloseTo(place.z, 6);
+    expect(ids(next)).toEqual(ids(doc));
+    // Alone, the copy stays.
+    const alone = turnPatch(doc, id, way, SQUARE);
+    expect(alone.patches?.[1]).toEqual(doc.patches?.[1]);
+  });
+
+  it.each([
+    [301, 200, undefined, 1],
+    [200, 301, undefined, 1],
+    // Half the difference is 4, which is as far from one sample as from the next.
+    [256, 264, "h.png", 8],
+    [200, 101, "h.png", 8],
+  ])(
+    "keeps a corner to copy from in each turn of %i by %i, and does not creep",
+    (sizeX, sizeZ, heights, step) => {
+      const start = at({ sizeX, sizeZ, ...(heights && { heights }), x: 503 });
+      for (const way of [CLOCKWISE, ANTICLOCKWISE]) {
+        let { doc } = start;
+        for (let turn = 1; turn <= 8; turn++) {
+          doc = turnPatch(doc, start.id, way, both);
+          const [own, copy] = doc.patches ?? [];
+          // The sides of one with heights say where its copy is on the samples.
+          for (const one of heights ? [own] : [own, copy]) {
+            const [x, z] = patchCorners(one).reduce(
+              ([x, z], corner) => [
+                Math.min(x, corner.x),
+                Math.min(z, corner.z),
+              ],
+              [Infinity, Infinity],
+            );
+            expect([Math.abs(x % step), Math.abs(z % step)]).toEqual([0, 0]);
+          }
+          if (turn % 2 === 0)
+            expect(own).toMatchObject({
+              x: start.doc.patches?.[0].x,
+              z: start.doc.patches?.[0].z,
+            });
+        }
+        expect(doc).toEqual(start.doc);
+      }
+    },
+  );
 
   it("moves, turns and deletes the copy of a patch with it, from either side", () => {
     const { doc } = at();

@@ -180,6 +180,17 @@ describe("a drag with the brush", () => {
     expect(controls.enabled).toBe(true);
   });
 
+  it("drops the stroke under way when it is asked to, and says so", () => {
+    const { dom, controls, commit, hook } = mount();
+    dom.dispatchEvent(pointer("pointerdown", 30, 50));
+    dom.dispatchEvent(pointer("pointermove", 50, 50));
+    expect(hook.result.current()).toBe(true);
+    dom.dispatchEvent(pointer("pointerup", 50, 50));
+    expect(commit).not.toHaveBeenCalled();
+    expect(controls.enabled).toBe(true);
+    expect(hook.result.current()).toBe(false);
+  });
+
   it("shows the circle under the pointer, and takes it away with the tool", () => {
     const { dom, begin, overlay, hook } = mount();
     const ring = () => overlay()?.children[0];

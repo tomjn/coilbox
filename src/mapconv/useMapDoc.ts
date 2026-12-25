@@ -51,8 +51,8 @@ export interface UseMapDoc {
   missing: boolean;
   /** Replace the document, as one step in the undo history. Answers whether it
    *  took one: not until the file has been read, not when it could not be, and
-   *  not for a document that says the same. */
-  change: (next: MapDoc) => boolean;
+   *  not for a document that says the same. `goesOn` makes it part of the last step. */
+  change: (next: MapDoc, goesOn?: boolean) => boolean;
   /** Read the file again, after one that could not be read was mended. */
   readAgain: () => void;
   undo: () => void;
@@ -157,12 +157,13 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
   }, [folderPath, flush]);
 
   const change = useCallback(
-    (next: MapDoc) => {
+    (next: MapDoc, goesOn = false) => {
       const now = latest.current;
       if (gone.current || now.status !== "ready") return false;
-      const history = recordEdit(now.history, now.doc, next);
+      const recorded = recordEdit(now.history, now.doc, next);
       // An edit that says what the document already says is not a step.
-      if (history === now.history) return false;
+      if (recorded === now.history) return false;
+      const history = goesOn ? now.history : recorded;
       commit({ status: "ready", doc: next, history });
       saveSoon();
       return true;

@@ -83,7 +83,7 @@ const spies = () => ({
   onMove: vi.fn<TileEditing["onMove"]>(),
   onDelete: vi.fn<TileEditing["onDelete"]>(),
   onTurn: vi.fn<TileEditing["onTurn"]>(),
-  onClear: vi.fn<TileEditing["onClear"]>(),
+  onEscape: vi.fn<TileEditing["onEscape"]>(() => false),
 });
 let calls: ReturnType<typeof spies>;
 
@@ -100,7 +100,6 @@ function mount(opts: Partial<TileEditing> = {}) {
       sizeOf: () => ({ sizeX: 256, sizeZ: 256 }),
       selected: new Set<string>(),
       placing: false,
-      marked: false,
       ...calls,
       ...opts,
     },
@@ -158,9 +157,10 @@ describe("with a tile chosen in the tray", () => {
   it("puts it down with Escape, before the page sees the key", () => {
     const page = vi.fn();
     window.addEventListener("keydown", page);
+    calls.onEscape.mockReturnValue(true);
     mount({ placing: true });
     key("Escape", document.body);
-    expect(calls.onClear).toHaveBeenCalledTimes(1);
+    expect(calls.onEscape).toHaveBeenCalledTimes(1);
     expect(page).not.toHaveBeenCalled();
     window.removeEventListener("keydown", page);
   });
@@ -211,7 +211,8 @@ describe("with none chosen", () => {
     dom.dispatchEvent(pointer("pointerdown", 900, 900));
     dom.dispatchEvent(pointer("pointermove", 700, 700));
     expect(document.querySelector("[data-tile-box]")).toBeTruthy();
-    dom.dispatchEvent(pointer("pointercancel", 700, 700));
+    expect(key("Escape").defaultPrevented).toBe(true);
+    expect(calls.onEscape).not.toHaveBeenCalled();
     expect(document.querySelector("[data-tile-box]")).toBeNull();
     expect(controls.enabled).toBe(true);
   });
@@ -254,13 +255,7 @@ describe("with none chosen", () => {
     expect(calls.onMark).toHaveBeenCalledTimes(2);
   });
 
-  it("clears a mark with Escape, before the page sees the key", () => {
-    mount({ marked: true });
-    expect(key("Escape", document.body).defaultPrevented).toBe(true);
-    expect(calls.onClear).toHaveBeenCalledTimes(1);
-  });
-
-  it("leaves Escape to the page", () => {
+  it("leaves Escape to the page with nothing to drop", () => {
     mount();
     expect(key("Escape", document.body).defaultPrevented).toBe(false);
   });
@@ -313,16 +308,18 @@ describe("the keys on a selection", () => {
     const drawer = document.body.appendChild(document.createElement("div"));
     drawer.setAttribute("role", "dialog");
     key("Escape", drawer.appendChild(document.createElement("button")));
-    const slider = document.body.appendChild(document.createElement("span"));
-    slider.setAttribute("role", "slider");
-    key("ArrowLeft", slider);
+    for (const role of ["slider", "separator"]) {
+      const at = document.body.appendChild(document.createElement("span"));
+      at.setAttribute("role", role);
+      key("ArrowLeft", at);
+    }
     // A closed list opens on an arrow key.
     const list = document.body.appendChild(document.createElement("button"));
     list.setAttribute("role", "combobox");
     key("ArrowDown", list);
     expect(calls.onMove).not.toHaveBeenCalled();
     expect(calls.onDelete).not.toHaveBeenCalled();
-    expect(calls.onClear).not.toHaveBeenCalled();
+    expect(calls.onEscape).not.toHaveBeenCalled();
   });
 });
 

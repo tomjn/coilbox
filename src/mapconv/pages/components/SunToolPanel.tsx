@@ -3,7 +3,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { createContext, useContext } from "react";
 
-import { CommitField, parseNumber } from "./CommitField";
+import { ToolField } from "./ToolField";
 import type { SunState } from "./useSunTool";
 
 const SunContext = createContext<SunState>({
@@ -16,9 +16,7 @@ export const SunToolProvider = SunContext.Provider;
 export function SunToolPanel() {
   const { t } = useLingui();
   const { angles, set } = useContext(SunContext);
-  const field = (name: keyof typeof angles, text: string) => {
-    const value = parseNumber(text);
-    if (value === null) return;
+  const field = (name: keyof typeof angles, value: number) => {
     const next =
       name === "height"
         ? Math.max(0, Math.min(90, value))
@@ -26,16 +24,18 @@ export function SunToolPanel() {
     set({ ...angles, [name]: next });
   };
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <CommitField
-        label={t`Direction (degrees)`}
+    <div className="flex flex-wrap gap-1">
+      <ToolField
+        label={t`Direction`}
+        unit="°"
         value={String(angles.direction)}
-        onCommit={(text) => field("direction", text)}
+        onCommit={(value) => field("direction", value)}
       />
-      <CommitField
-        label={t`Height (degrees)`}
+      <ToolField
+        label={t`Height`}
+        unit="°"
         value={String(angles.height)}
-        onCommit={(text) => field("height", text)}
+        onCommit={(value) => field("height", value)}
       />
     </div>
   );
