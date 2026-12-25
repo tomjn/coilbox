@@ -305,6 +305,9 @@ pub struct OwnSet {
     pub set: TileSet,
     /// The others, by id.
     pub damaged: BTreeMap<String, Damaged>,
+    /// What stands for `folder` in the names of the files made from the set. `None` is
+    /// its path.
+    known_as: Option<String>,
 }
 
 /// A tile that cannot be used.
@@ -406,6 +409,7 @@ fn read_usable(folder: PathBuf, only: Option<&str>) -> Result<OwnSet, String> {
         folder,
         set,
         damaged,
+        known_as: None,
     })
 }
 
@@ -461,6 +465,23 @@ pub fn remove(sets: &Path, id: &str) -> Result<(), String> {
 }
 
 impl OwnSet {
+    /// Keeps what is made from the set where another start of the app finds it, for one
+    /// that came with the app at `version`. A Linux AppImage is at another path each time.
+    pub fn bundled_with(mut self, version: &str) -> Self {
+        self.known_as = Some(format!("bundled {version} {}", self.set.id));
+        self
+    }
+
+    /// The name in the cache of what is made from the picture at `path` in the set.
+    pub fn cache_key(&self, path: &str, size: u32) -> Result<String, String> {
+        let file = self.folder.join(path);
+        let name = match &self.known_as {
+            Some(set) => format!("{set}/{path}"),
+            None => file.to_string_lossy().into_owned(),
+        };
+        crate::cache_key(&file, &name, size).ok_or_else(|| format!("{path} could not be read."))
+    }
+
     /// The tile called `id`, or why it cannot be used.
     pub fn tile(&self, id: &str) -> Result<&Tile, String> {
         self.set.tile(id).ok_or_else(|| {
@@ -1914,6 +1935,10 @@ mod tests {
             let own = read_tile(from, "hill").unwrap();
             let cache = temp_dir("tile-cache");
             crate::tile_view::view(&own, own.tile("hill").unwrap(), 8, &cache).unwrap();
+            crate::tile_edges::edges(&own, own.tile("hill").unwrap(), &cache).unwrap();
+            let zip = temp_dir("tile-zip").join("demo.zip");
+            export(&own.folder, &zip).unwrap();
+            assert!(install(&zip, &temp_dir("tile-sets"), false).is_ok());
         }
         assert!(find(&empty, std::slice::from_ref(&bundled), "../demo").is_err());
         assert_eq!(
@@ -1959,6 +1984,31 @@ mod tests {
         // Removing it again leaves the bundled one.
         remove(&sets, "demo").unwrap();
         assert!(read(&bundled.join("demo")).is_ok());
+    }
+
+    #[test]
+    fn a_bundled_set_has_one_place_in_the_cache_for_each_version() {
+        let (bundled, _) = bundle();
+        let key = |folder: PathBuf, version: Option<&str>| {
+            let own = read_tile(folder, "hill").unwrap();
+            let own = match version {
+                Some(version) => own.bundled_with(version),
+                None => own,
+            };
+            let path = own.tile("hill").unwrap().picture.clone();
+            own.cache_key(&path, 8).unwrap()
+        };
+        let before = bundled.join("demo");
+        let (old, own) = (
+            key(before.clone(), Some("1.0.0")),
+            key(before.clone(), None),
+        );
+        assert_ne!(old, key(before.clone(), Some("1.0.1")));
+        // Moved with the times of its files, as an AppImage is at each start.
+        let after = temp_dir("tile-mounted").join("demo");
+        fs::rename(before, &after).unwrap();
+        assert_eq!(key(after.clone(), Some("1.0.0")), old);
+        assert_ne!(key(after, None), own);
     }
 
     #[cfg(unix)]

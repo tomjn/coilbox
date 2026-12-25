@@ -57,10 +57,8 @@ fn step(tile: &Tile, wanted: u32) -> u32 {
 pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View, Fault> {
     let step = step(tile, wanted);
     let name = |part: Part, size: u32, end: &str| {
-        let path = set.folder.join(tile.path(part));
-        crate::thumb_cache_key(&path.to_string_lossy(), size)
-            .map(|key| format!("{key}-{end}"))
-            .ok_or_else(|| format!("{} could not be read.", tile.path(part)))
+        let key = set.cache_key(tile.path(part), size);
+        key.map(|key| format!("{key}-{end}"))
     };
     let (columns, rows) = tile.samples();
     let view = View {

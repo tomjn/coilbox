@@ -578,8 +578,13 @@ struct ThumbResult {
 /// source file's mtime or size changes (so an edited/recompiled image refreshes).
 /// `None` when the file can't be stat'd, which simply disables caching for it.
 fn thumb_cache_key(path: &str, max: u32) -> Option<String> {
+    cache_key(Path::new(path), path, max)
+}
+
+/// [`thumb_cache_key`] of `file` with `name` in place of its path.
+fn cache_key(file: &Path, name: &str, max: u32) -> Option<String> {
     use std::hash::{Hash, Hasher};
-    let meta = std::fs::metadata(path).ok()?;
+    let meta = std::fs::metadata(file).ok()?;
     let mtime = meta
         .modified()
         .ok()?
@@ -587,7 +592,7 @@ fn thumb_cache_key(path: &str, max: u32) -> Option<String> {
         .ok()?
         .as_nanos();
     let mut h = std::collections::hash_map::DefaultHasher::new();
-    path.hash(&mut h);
+    name.hash(&mut h);
     max.hash(&mut h);
     mtime.hash(&mut h);
     meta.len().hash(&mut h);
@@ -2407,7 +2412,14 @@ fn tile_to_read<R: Runtime>(
         Some(project) => tile_set::own_set(project, set)?,
         None => installed_set(app, set)?,
     };
-    Ok((tile_set::read_tile(from, tile)?, cache))
+    let bundled = tile_set::bundled_dirs(app)
+        .iter()
+        .any(|dir| from.starts_with(dir));
+    let mut own = tile_set::read_tile(from, tile)?;
+    if bundled && project.is_none() {
+        own = own.bundled_with(&app.package_info().version.to_string());
+    }
+    Ok((own, cache))
 }
 
 /// What was read of a tile, or `{ damaged }` with the picture that cannot be.
