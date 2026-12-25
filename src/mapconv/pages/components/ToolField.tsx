@@ -6,6 +6,8 @@ import { parseNumber, useCommitDraft } from "./CommitField";
  * A number in the panel of a tool on the rail (issue #6695), one row high, with its label
  * before it and its unit after it. What is typed counts on Enter or when the field loses
  * focus, as in `CommitField`. Text that is not a number goes back to what the field held.
+ *
+ * It keeps room for its label, its unit and a number, so a row of them has to wrap.
  */
 export function ToolField({
   label,
@@ -40,7 +42,7 @@ export function ToolField({
       ref={wrap}
       htmlFor={id}
       className={cn(
-        "flex h-7 min-w-0 cursor-text items-center gap-1.5 rounded-md border border-input bg-background px-2 text-xs focus-within:ring-1 focus-within:ring-ring",
+        "flex h-7 shrink-0 grow cursor-text items-center gap-1.5 rounded-md border border-input bg-background px-2 text-xs focus-within:ring-1 focus-within:ring-ring",
         invalid && "border-destructive",
         disabled && "cursor-not-allowed opacity-50",
       )}
@@ -57,7 +59,7 @@ export function ToolField({
         aria-labelledby={`${id}-label`}
         aria-describedby={unit && `${id}-unit`}
         aria-invalid={invalid || undefined}
-        className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent p-0 text-right text-xs tabular-nums shadow-none focus-visible:ring-0 disabled:opacity-100"
+        className="h-full w-10 grow rounded-none border-0 bg-transparent p-0 text-right text-xs tabular-nums shadow-none focus-visible:ring-0 disabled:opacity-100"
       />
       {unit && (
         <span id={`${id}-unit`} className="shrink-0 text-muted-foreground">

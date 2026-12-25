@@ -135,36 +135,34 @@ function Blend() {
   const last = useRef(DEFAULT_BLEND);
   if (blend !== 0) last.current = blend;
   return (
-    <div className="flex min-h-9 items-center justify-between gap-3">
+    <div className="flex min-h-9 items-center gap-3">
       <Label htmlFor={id} className="whitespace-nowrap font-normal">
         <Trans>Blend joins</Trans>
       </Label>
-      <div className="flex items-center gap-3">
-        {blend !== 0 && (
-          <BarTip tip={t`How far the ground changes on each side of a join.`}>
-            <OptionSelect
-              className="w-28"
-              ariaLabel={t`Blend width`}
-              value={String(blend)}
-              onValueChange={(value) => {
-                const width = BLEND_WIDTHS.find((one) => String(one) === value);
-                if (width) setBlend(width);
-              }}
-              disabled={locked}
-              options={BLEND_WIDTHS.filter((one) => one !== 0).map((one) => ({
-                value: String(one),
-                label: t`${one} elmos`,
-              }))}
-            />
-          </BarTip>
-        )}
-        <Switch
-          id={id}
-          checked={blend !== 0}
-          disabled={locked}
-          onCheckedChange={(on) => setBlend(on ? last.current : 0)}
-        />
-      </div>
+      <Switch
+        id={id}
+        checked={blend !== 0}
+        disabled={locked}
+        onCheckedChange={(on) => setBlend(on ? last.current : 0)}
+      />
+      {blend !== 0 && (
+        <BarTip tip={t`How far the ground changes on each side of a join.`}>
+          <OptionSelect
+            className="w-28"
+            ariaLabel={t`Blend width`}
+            value={String(blend)}
+            onValueChange={(value) => {
+              const width = BLEND_WIDTHS.find((one) => String(one) === value);
+              if (width) setBlend(width);
+            }}
+            disabled={locked}
+            options={BLEND_WIDTHS.filter((one) => one !== 0).map((one) => ({
+              value: String(one),
+              label: t`${one} elmos`,
+            }))}
+          />
+        </BarTip>
+      )}
     </div>
   );
 }
@@ -188,7 +186,7 @@ function BlendButton() {
       </BarTip>
       <PopoverContent
         align="end"
-        className="w-72 px-3 py-2"
+        className="w-auto px-3 py-2"
         aria-label={t`Blend joins`}
       >
         <Blend />
@@ -922,12 +920,13 @@ function TrayTile({
         title={tile.name}
         onClick={() => onPick(one)}
         className={cn(
-          "flex size-full flex-col items-center overflow-hidden rounded-md border px-1 pb-1 text-center transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring",
+          "flex size-full flex-col items-center overflow-hidden rounded-md border px-0.5 pb-1 text-center transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring",
           on ? "border-primary bg-accent" : "border-transparent",
         )}
       >
         <TilePicture folder={own ? folder : undefined} set={set} tile={tile} />
-        <span className="line-clamp-2 w-full shrink-0 break-words text-[11px] leading-tight">
+        {/* All of it, because names can differ only in the number at their end. */}
+        <span className="line-clamp-3 w-full shrink-0 break-words text-[11px] leading-tight">
           {tile.name}
         </span>
       </button>
@@ -990,7 +989,9 @@ function TilePart({
   return (
     <div className="space-y-1.5 rounded-md border border-border p-2">
       <div className="flex items-center gap-2">
-        <p className="min-w-0 truncate text-sm font-medium">{name}</p>
+        <p className="min-w-0 truncate text-sm font-medium" title={name}>
+          {name}
+        </p>
         {size && (
           <span className="shrink-0 text-xs text-muted-foreground">{size}</span>
         )}
@@ -1075,7 +1076,7 @@ function Selection() {
     >
       {fault && <Problem>{fault}</Problem>}
       {one ? (
-        <div className="grid grid-cols-[1fr_1fr_1.7fr] gap-1">
+        <div className="flex flex-wrap gap-1">
           <ToolField
             label={t`X`}
             value={String(one.x)}
@@ -1097,7 +1098,7 @@ function Selection() {
           />
         </div>
       ) : (
-        <div className="max-w-44">
+        <div className="flex max-w-44">
           <ToolField
             label={t`Raise by`}
             unit={t`elmos`}
