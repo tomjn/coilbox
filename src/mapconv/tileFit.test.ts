@@ -353,6 +353,32 @@ describe("the best place for a tile", () => {
     expect(bad?.fit).toBe("not");
   });
 
+  it("is judged by what the author placed where both are beside it", () => {
+    const ground = Array.from({ length: 64 }, (_, n) =>
+      laid(flat([1, 1]), n % 8, Math.floor(n / 8), { fill: true }),
+    );
+    const raised = laid(flat([1, 1]), 3, 3, { height: 114 });
+    const fill = ground.map((_, n) => n);
+    const opening = openingAt(4, 3, [...ground, raised], fill);
+    const plain = candidate(flat([1, 1]));
+    expect(bestSpot(opening, plain)).toMatchObject({
+      ...{ fit: "fits", height: 114, usual: true, shared: 1 },
+    });
+    // A larger one could lie away from it, with ground from Fill all round.
+    const large = bestSpot(opening, candidate(flat([2, 2])));
+    expect(large).toMatchObject({ x: 4 * TILE_GRID, height: 114 });
+    const near = openingAt(5, 3, [...ground, raised], fill);
+    expect(bestSpot(near, candidate(flat([2, 2])))).toMatchObject({
+      ...{ x: 4 * TILE_GRID, height: 114, onFill: false },
+    });
+    expect(bestSpot(near, plain)).toMatchObject({ height: 50, onFill: true });
+    // It could go up from the raised tile too, and then it would not meet the ground.
+    const slope = candidate(edgesOf([1, 1], (x) => x / 2));
+    expect(bestSpot(opening, slope)).toMatchObject({
+      ...{ fit: "fits", height: 50, way: { turn: 2, mirror: false } },
+    });
+  });
+
   it("stays on the map where it can", () => {
     const plain = flat([2, 2]);
     const spot = bestSpot(
@@ -564,6 +590,7 @@ it("orders a tray by fit, by light, by height and by how much is shared", () => 
   ): Spot => ({
     height: 0,
     usual,
+    onFill: false,
     x: 0,
     z: 0,
     way: UNTURNED,
@@ -582,9 +609,10 @@ it("orders a tray by fit, by light, by height and by how much is shared", () => 
     h: spot("not", false, 9),
     i: spot("fits", false, 4),
     j: spot("fits", false, 9, false),
+    k: { ...spot("fits", false, 9), onFill: true },
   };
-  expect(trayGroups([..."abcdefghij"], (one) => spots[one])).toEqual([
-    { fit: "fits", tiles: ["i", "e", "f", "j", "c"] },
+  expect(trayGroups([..."abcdefghijk"], (one) => spots[one])).toEqual([
+    { fit: "fits", tiles: ["i", "e", "f", "j", "c", "k"] },
     { fit: "nearly", tiles: ["b"] },
     { fit: "not", tiles: ["a", "d", "g", "h"] },
   ]);

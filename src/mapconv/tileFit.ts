@@ -421,11 +421,19 @@ interface Stand {
   usual: boolean;
 }
 
+/** The sides that a tile is to fit: those that it shares with what Fill put down only where
+ *  no other tile is beside it, or a second level could not be built on a filled map. */
+function toFit(
+  shared: readonly Shared[],
+  tiles: readonly FitTile[],
+): readonly Shared[] {
+  const placed = shared.filter(({ of }) => !tiles[of].fill);
+  return placed.length > 0 ? placed : shared;
+}
+
 /**
- * The height at which a tile fits every side it shares, or null where there is none. A
- * side whose shape is too different to fit at any height has no say. Ground that Fill put
- * down has one only where no other tile is beside it, or a second level could not be built
- * on a filled map.
+ * The height at which a tile fits all of these sides, or null where there is none. A side
+ * whose shape is too different to fit at any height has no say.
  *
  * It is the first of these at which all sides fit: the one where the most sides have no gap
  * at all, the one that is as far from the stored height as a neighbour of the same set is,
@@ -437,14 +445,12 @@ function meet(
   tiles: readonly FitTile[],
   { set, baseHeight, from, to }: Standing,
 ): Stand | null {
-  const onlyFill = shared.every(({ of }) => tiles[of].fill);
   const { gap } = LIMITS[0];
   let [low, high] = [-Infinity, Infinity];
   const exact: { height: number; sides: number }[] = [];
   const shifted = new Map<number, number>();
   for (const { mine, its, of } of shared) {
     const other = tiles[of];
-    if (other.fill && !onlyFill) continue;
     const [least, most] = above(its, mine);
     if (most - least > 2 * gap + ROUNDING) continue;
     low = Math.max(low, other.height + most - gap);
@@ -513,33 +519,31 @@ function standingOf({ set, tile, edges }: Candidate): Standing {
   };
 }
 
-/** The sides that a tile on these squares would share with the tiles round it, or null as
- *  soon as `pass` refuses one. */
+/** The sides that a tile on these squares would share with the tiles round it. */
 function sharedBy(
   { owners, tiles }: Ground,
   own: readonly TileSide[],
   { west, north, wide, high }: Squares,
-  pass: (one: Shared) => boolean = () => true,
-): Shared[] | null {
+): Shared[] {
   const shared: Shared[] = [];
-  const look = (column: number, row: number, side: number): boolean => {
+  const look = (column: number, row: number, side: number) => {
     const next = ACROSS[side];
     const [c, r] = [column + next.column, row + next.row];
     const of = ownerAt(owners, c, r);
     const its =
       of === NO_TILE ? undefined : sideOn(tiles[of], c, r, next.theirs);
-    if (!its) return true;
+    if (!its) return;
     const mine = own[((row - north) * wide + column - west) * 4 + side];
-    const one = { mine, its, of };
-    shared.push(one);
-    return pass(one);
+    shared.push({ mine, its, of });
   };
-  for (let row = north; row < north + high; row++)
-    if (!look(west, row, WEST) || !look(west + wide - 1, row, EAST))
-      return null;
-  for (let column = west; column < west + wide; column++)
-    if (!look(column, north, NORTH) || !look(column, north + high - 1, SOUTH))
-      return null;
+  for (let row = north; row < north + high; row++) {
+    look(west, row, WEST);
+    look(west + wide - 1, row, EAST);
+  }
+  for (let column = west; column < west + wide; column++) {
+    look(column, north, NORTH);
+    look(column, north + high - 1, SOUTH);
+  }
   return shared;
 }
 
@@ -562,8 +566,9 @@ export function meetingHeight(
     high: sizeZ / TILE_GRID,
   };
   const own = sidesOf(candidate.edges, way);
-  const shared = sharedBy(ground, own, squares) ?? [];
-  const found = meet(shared, ground.tiles, standingOf(candidate));
+  const { tiles } = ground;
+  const shared = toFit(sharedBy(ground, own, squares), tiles);
+  const found = meet(shared, tiles, standingOf(candidate));
   return found?.height ?? candidate.tile.baseHeight;
 }
 
@@ -601,7 +606,7 @@ export function heightToMatch(
     (a, b) => isFill(a) - isFill(b) || b.length - a.length,
   );
   const standing = { ...tile, from: -Infinity, to: Infinity };
-  for (const shared of [each.flat(), ...each]) {
+  for (const shared of [toFit(each.flat(), tiles), ...each]) {
     const found = meet(shared, tiles, standing);
     if (found)
       return Math.abs(found.height - tile.height) <= SAME ? null : found.height;
@@ -621,6 +626,8 @@ export interface Opening extends Ground {
 export interface Spot extends MapPoint, Stand {
   way: TileWay;
   fit: Fit;
+  /** Whether nothing is beside it but what Fill put down. */
+  onFill: boolean;
   /** Whether the light painted in it would come from the wrong side. */
   wrongLight: boolean;
   /** How many sides of a square it would share with its neighbours. */
@@ -648,9 +655,10 @@ function better(a: readonly number[], b: readonly number[]): boolean {
 /**
  * The best place for a tile that covers the opening's square, lies on empty squares alone
  * and is beside another tile, or null where there is none. Each place is judged at the
- * height the tile would get there. In this order, it is the one that fits best, keeps its
- * light right, is at a usual height, is all on the map, shares the most with its neighbours,
- * has their colours and has its middle nearest the square.
+ * height the tile would get there. In this order, it is the one that fits best, is beside
+ * more than what Fill put down, keeps its light right, is at a usual height, is all on the map, shares the most with its neighbours,
+ * joins the most of what Fill put down, has the colours of its neighbours and has its middle
+ * nearest the square.
  */
 export function bestSpot(
   opening: Opening,
@@ -664,7 +672,7 @@ export function bestSpot(
   for (const way of ways) {
     const wrong = wrongLight(tile, way);
     // Nothing is better than a tile that fits as its light wants it.
-    if (wrong && best?.score[0] === 0 && best.score[1] === 0) continue;
+    if (wrong && best?.score.slice(0, 3).every((part) => part === 0)) continue;
     const { sizeX, sizeZ } = sides(edges, way);
     const [wide, high] = [sizeX / TILE_GRID, sizeZ / TILE_GRID];
     const own = sidesOf(edges, way);
@@ -682,10 +690,12 @@ export function bestSpot(
         if (!found) continue;
         const score = [
           found.rank,
+          Number(found.onFill),
           Number(wrong),
           Number(!found.usual),
           off,
           -found.length,
+          found.poor,
           // Up to here, good joins differ too.
           Math.max(LIMITS[0].colour, found.colour),
           Math.abs(west + (wide - 1) / 2 - opening.column) +
@@ -698,6 +708,7 @@ export function bestSpot(
           way,
           height: found.height,
           usual: found.usual,
+          onFill: found.onFill,
           fit: FITS[found.rank],
           wrongLight: wrong,
           shared: found.length,
@@ -730,6 +741,19 @@ function offMap(
   return off;
 }
 
+interface Judged {
+  /** Of the worst side, from 0 for one that fits to 2. */
+  rank: number;
+  /** Whether it was judged by what Fill put down. */
+  onFill: boolean;
+  /** How many sides it was judged by. */
+  length: number;
+  /** How many do not meet, of the sides that it was not judged by. */
+  poor: number;
+  /** The mean difference in colour. */
+  colour: number;
+}
+
 /** How a tile on these squares would fit those round it at the height it would get there, or
  *  null where none can be judged or the fit would be worse than `limit`. */
 function judge(
@@ -738,27 +762,36 @@ function judge(
   own: readonly TileSide[],
   standing: Standing,
   limit: number,
-): (Stand & { rank: number; length: number; colour: number }) | null {
+): (Stand & Judged) | null {
   const { tiles } = ground;
+  const shared = sharedBy(ground, own, squares);
+  const counted = toFit(shared, tiles);
+  const { length } = counted;
+  if (length === 0) return null;
   let [worse, colours] = [0, 0];
-  const shared = sharedBy(ground, own, squares, ({ mine, its }) => {
+  for (const { mine, its } of counted) {
     const apart = colourOf(mine, its);
     colours += apart;
     worse = Math.max(worse, rank(apart, "colour"));
-    return worse <= limit;
-  });
-  if (!shared || shared.length === 0) return null;
-  const { height, usual } = meet(shared, tiles, standing) ?? {
+    if (worse > limit) return null;
+  }
+  const { height, usual } = meet(counted, tiles, standing) ?? {
     height: standing.baseHeight,
     usual: true,
   };
-  for (const { mine, its, of } of shared) {
-    const gap = gapOf(mine, height, its, tiles[of].height);
-    worse = Math.max(worse, rank(gap, "gap"));
+  const gap = ({ mine, its, of }: Shared) =>
+    rank(gapOf(mine, height, its, tiles[of].height), "gap");
+  for (const one of counted) {
+    worse = Math.max(worse, gap(one));
     if (worse > limit) return null;
   }
-  const { length } = shared;
-  return { height, usual, rank: worse, length, colour: colours / length };
+  const poor =
+    length === shared.length
+      ? 0
+      : shared.filter((one) => gap(one) === 2).length;
+  const onFill = tiles[counted[0].of].fill ?? false;
+  const colour = colours / length;
+  return { height, usual, rank: worse, onFill, length, poor, colour };
 }
 
 /** The tiles of a tray in the order to show them at an opening. */
@@ -768,8 +801,9 @@ export interface TrayGroup<T> {
 }
 
 /**
- * `tiles` by how they fit, the best first. Among those that do, the ones whose light would
- * be wrong are last. Before them are those that would be at an unusual height, because most
+ * `tiles` by how they fit, the best first. Among those that do, the ones that would lie on
+ * ground from Fill away from every other tile are last, and before them the ones whose light
+ * would be wrong. Before them are those that would be at an unusual height, because most
  * tiles of Total Annihilation meet each other at some height. Then the ones that share the
  * most with their neighbours are first. A tile that touches a coast at one end fits, and it
  * is not the one that goes on with it. All others keep their order.
@@ -784,6 +818,7 @@ export function trayGroups<T>(
     if (fit !== "not")
       those.sort(
         ({ spot: a }, { spot: b }) =>
+          Number(a?.onFill) - Number(b?.onFill) ||
           Number(a?.wrongLight) - Number(b?.wrongLight) ||
           Number(b?.usual) - Number(a?.usual) ||
           (b?.shared ?? 0) - (a?.shared ?? 0),
