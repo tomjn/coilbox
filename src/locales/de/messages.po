@@ -11758,6 +11758,10 @@ msgstr ""
 msgid "Add from GitHub"
 msgstr ""
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Add ground at the sides of the map. What you have placed stays where it is on the ground."
+msgstr ""
+
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Add it anyway"
@@ -13055,6 +13059,7 @@ msgstr "und"
 msgid "and {hidden} more"
 msgstr "und {hidden} weitere"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
 msgid "and {more} more"
 msgstr ""
@@ -13421,6 +13426,7 @@ msgstr "Gilt für den Rest der Kampagne. Jederzeit änderbar."
 #: src/lego/pages/components/AnimationPanel.tsx
 #: src/lego/pages/components/PosesPopover.tsx
 #: src/mapconv/pages/components/ImageScatterFields.tsx
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #, fuzzy
 msgid "Apply"
@@ -13435,6 +13441,10 @@ msgstr "{poseName} anwenden"
 #, fuzzy
 msgid "Apply a project over the options"
 msgstr "Ein Projekt über die Optionen legen"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Apply changes Symmetry from {kind} to None. What you have placed stays."
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -16446,6 +16456,7 @@ msgstr "Kann der eigenen Einheit nicht schaden"
 #: src/lobby-servers/RegisterForm.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -18566,6 +18577,10 @@ msgstr "Coilbox löscht es von diesem Computer. Es bleibt auf dem Hub, daher kö
 #, fuzzy
 msgid "Coilbox did not send the room's options: {name}. {reason}."
 msgstr "Coilbox hat die Optionen des Raums nicht gesendet: {name}. {reason}."
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Coilbox did not write these files, so what they place stays where it is. Take their metal spots, start boxes and features into the project with the tools first, and delete the files."
+msgstr ""
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -24038,12 +24053,17 @@ msgid "elmos"
 msgstr "Elmos"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "elmos above the sea"
 msgstr ""
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
 msgid "elmos below the sea"
+msgstr ""
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "elmos from the old ground to the height of the new ground"
 msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
@@ -28026,6 +28046,7 @@ msgstr "Boden"
 msgid "Ground ambient"
 msgstr "Umgebungslicht des Bodens"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Ground colour"
 msgstr ""
@@ -28051,6 +28072,7 @@ msgstr "Bodenblitz"
 msgid "Ground friction"
 msgstr "Bodenreibung"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Ground height"
 msgstr ""
@@ -31383,6 +31405,10 @@ msgstr "Installierte Karte behalten"
 msgid "Keep the positions"
 msgstr "Positionen behalten"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Keep the symmetry"
+msgstr ""
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
 msgid "Keep them as they are"
@@ -33798,10 +33824,15 @@ msgstr "Karten-Seitengrafik"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
+#: src/mapconv/pages/CompilePage.tsx
 #: src/play/pages/components/MapCard.tsx
 #, fuzzy
 msgid "Map size"
 msgstr "Kartengröße"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Map size units to add"
+msgstr ""
 
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -35953,6 +35984,10 @@ msgstr "Braucht ein Spiel"
 msgid "Needs a group"
 msgstr "Braucht eine Gruppe"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs a heightmap, a Min height and a Max height."
+msgstr ""
+
 #: src/scenario/pages/components/registries.ts
 #, fuzzy
 msgid "Needs a name"
@@ -36078,6 +36113,10 @@ msgstr ""
 #, fuzzy
 msgid "Needs the map's picture and height data."
 msgstr "Braucht das Bild und die Höhendaten der Karte."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs the size of the ground picture, which has not been read."
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -36373,6 +36412,14 @@ msgstr "Neuer Satz"
 #, fuzzy
 msgid "New set name"
 msgstr "Name des neuen Satzes"
+
+#. placeholder {0}: next.width
+#. placeholder {1}: next.height
+#. placeholder {2}: units.width
+#. placeholder {3}: units.height
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "New size: {0} by {1} units. It is {2} by {3} now."
+msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
 msgid "New speakers: {names}."
@@ -40393,6 +40440,10 @@ msgstr "Eine eigenständige Datei mit eingebetteten Bildern – größer, aber d
 msgid "one team"
 msgstr "ein Team"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "One unit is {UNIT} elmos."
+msgstr ""
+
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
 msgid "One view ({key})"
@@ -40462,6 +40513,10 @@ msgstr "Wirkt nur bei einer fliegenden Einheit. Bei allen anderen verwirft die E
 #, fuzzy
 msgid "Only lower"
 msgstr "Nur absenken"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Only mapinfo.lua names these pictures, so they are stretched over the new size."
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -41410,6 +41465,10 @@ msgstr "Sonstiges"
 #, fuzzy
 msgid "Other engine fields"
 msgstr "Weitere Engine-Felder"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Other ground at each side"
+msgstr ""
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -44724,6 +44783,10 @@ msgstr "Die Einheiten des Spiels werden gelesen …"
 
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
 msgid "Reading the grass map…"
+msgstr ""
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Reading the ground along the sides"
 msgstr ""
 
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
@@ -48967,6 +49030,10 @@ msgstr "Spieler wählen"
 #, fuzzy
 msgid "Select the Open Annihilation program"
 msgstr "Das Open-Annihilation-Programm auswählen"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
+msgstr ""
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -56048,6 +56115,12 @@ msgstr "Die Karte hat keine zwei Orte, die durch eine Verbindung verknüpft sind
 msgid "The map has no version."
 msgstr ""
 
+#. placeholder {0}: units.width
+#. placeholder {1}: units.height
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "The map is {0} by {1} units."
+msgstr ""
+
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
 msgid "The map is not drawn yet."
@@ -56080,6 +56153,10 @@ msgstr "Die Karte dieser Eroberung ist nicht mehr installiert. Ihr Fortschritt i
 #, fuzzy
 msgid "The map uses a short fading edge instead."
 msgstr "Die Karte verwendet stattdessen einen kurzen, ausblendenden Rand."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map was changed while the files were written, so it has its old size. Select Apply again."
+msgstr ""
 
 #: src/conquest/handmade/library.ts
 msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
@@ -56117,6 +56194,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/ScatterFields.tsx
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua cannot be read, so its start positions would stay behind. Correct the file first."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
@@ -56225,6 +56306,10 @@ msgstr "Die Mitte der Hüllbox des Modells, neu gemessen, wenn sich die Einheit 
 #, fuzzy
 msgid "The minimap could not be read: {failure}"
 msgstr "Die Minikarte konnte nicht gelesen werden: {failure}"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
+msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "The minimap file shows the map without its terrain tiles."
@@ -57758,6 +57843,10 @@ msgstr "Die ganze Auswahl wurde um ihre eigene Mitte eine Vierteldrehung gedreht
 msgid "The widgets you have added to your games."
 msgstr "Die Widgets, die Sie Ihren Spielen hinzugefügt haben."
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "The width and the height must each be an even number of units."
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "The window is {when} of each match by its own clock, in whole minutes."
@@ -57983,6 +58072,10 @@ msgstr "Diese Ausrüstungen sind gleich."
 #, fuzzy
 msgid "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
 msgstr "Diese Partien haben nicht alle dieselbe Aufstellung, also werden Positionen hier nicht nach Team getrennt, und die Bilanz einer Position berücksichtigt nicht ihr Team. Wählen Sie oben eine Aufstellung, um sie zu trennen."
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "These scripts are not changed. Look for places on the map in them."
+msgstr ""
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -61121,6 +61214,10 @@ msgstr ""
 #, fuzzy
 msgid "Type map (-z)"
 msgstr "Typkarte (-z)"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Type whole numbers of 0 or more."
+msgstr ""
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -64457,6 +64554,10 @@ msgstr "Breite für Hitscan-Abfangsysteme. Sollte auch für andere Projektiltype
 msgid "Width must be above 0."
 msgstr "Breite muss über 0 liegen."
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Width of the slope"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Width to level"
 msgstr ""
@@ -65042,10 +65143,18 @@ msgstr "Schreibt die Zellen dieser Ebene vor dem Glätten, je eine Zeile, mit de
 msgid "Writes workerTime, which is also the repair, reclaim and capture speed unless a definition sets those separately."
 msgstr "Schreibt workerTime, das auch Reparatur-, Rückgewinnungs- und Erobertempo ist, sofern eine Definition diese nicht getrennt setzt."
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Writing file {done} of {total}, {file}"
+msgstr ""
+
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
 msgid "Writing the archive"
 msgstr "Archiv wird geschrieben"
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Writing the files"
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy

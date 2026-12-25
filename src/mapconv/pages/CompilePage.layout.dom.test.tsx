@@ -184,6 +184,7 @@ describe("the settings panel", () => {
       "Output",
       "Source maps",
       "Terrain",
+      "Map size",
       "Metal",
       "Compression tuning",
       "Sky and light",

@@ -1072,6 +1072,37 @@ pub fn foreign_splats(dir: &Path) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The keys of `resources` whose picture is stretched over the whole map.
+const WHOLE_MAP_KEYS: [&str; 6] = [
+    "splatDistrTex",
+    "detailNormalTex",
+    "specularTex",
+    "lightEmissionTex",
+    "skyReflectModTex",
+    "grassShadingTex",
+];
+
+/// What the `mapinfo.lua` in `dir` has over the whole map: the author's own pictures, each
+/// with its key, and whether there are any that Write ground detail wrote.
+pub fn whole_map_pictures(dir: &Path) -> (Vec<String>, bool) {
+    let read = std::fs::read_to_string(dir.join("mapinfo.lua"))
+        .ok()
+        .and_then(|src| Resources::read(dir, &src).ok());
+    let Some(resources) = read else {
+        return (Vec::new(), false);
+    };
+    let named = WHOLE_MAP_KEYS.iter().filter_map(|key| {
+        let name = resources.name(key)?.trim();
+        (!name.is_empty()).then_some((key, name))
+    });
+    let (ours, foreign): (Vec<_>, Vec<_>) = named.partition(|(_, name)| is_ours(name));
+    let foreign = foreign
+        .iter()
+        .map(|(key, name)| format!("{name} (resources.{key})"))
+        .collect();
+    (foreign, !ours.is_empty())
+}
+
 /// The pixel size of the image at `path`, read from its header.
 fn dimensions(path: &Path) -> Result<(u32, u32), String> {
     let could_not = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", path.display());

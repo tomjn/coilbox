@@ -1557,6 +1557,115 @@ export const mcMirrorPreview = defineCommand<
   { picture: string; width: number; height: number; heights: string }
 >("coilbox-mapconv", "mc_mirror_preview");
 
+/** Something for each side of the map. */
+export type Sides<T> = Record<"west" | "east" | "north" | "south", T>;
+
+/** The ground that is added at a side. */
+export interface NewGround {
+  /** Elmos above the water. */
+  height: number;
+  colour: [number, number, number];
+}
+
+/** The map that `mcResizeImages` and `mcGroundSides` read. */
+export interface GroundMap {
+  /** The project's folder. */
+  folder: string;
+  texture: string;
+  heightmap: string;
+  heightFilter: HeightFilter;
+  minHeight: number;
+  maxHeight: number;
+  noclamp: boolean;
+  /** The terrain tiles, as `mcCompile` takes them. */
+  tiles?: {
+    folder: string;
+    tiles: PlacedTile[];
+    paint?: SeaPaint;
+    blend: BlendWidth;
+  };
+}
+
+/** The files over the whole map beside its ground picture and heightmap, by the fields of
+ *  the page. */
+export type WholeMapFile =
+  | "metalmap"
+  | "typemap"
+  | "vegmap"
+  | "features"
+  | "mip1"
+  | "mip2"
+  | "mip3"
+  | "distribution"
+  | "detailNormals"
+  | "specular";
+
+/** What `mcResizeImages` wrote. */
+export interface GrownMap {
+  files: Partial<Record<WholeMapFile | "texture" | "heightmap", string>>;
+  /** The map's new size in elmos. */
+  width: number;
+  height: number;
+  /** The range that the new heightmap is on. It is written for No clamp. */
+  minHeight: number;
+  maxHeight: number;
+}
+
+/**
+ * Write the map's files with ground added at its sides into `.ground/` in the project,
+ * leaving the originals. `add` is in map size units, and `ease` is how far the new ground
+ * takes to reach its own height, in elmos. `mcCancel` with the same `runId` stops it,
+ * leaving no file.
+ */
+export const mcResizeImages = defineCommand<
+  {
+    map: GroundMap;
+    change: {
+      add: Sides<number>;
+      ground: Sides<NewGround>;
+      ease: number;
+      others: Partial<Record<WholeMapFile, string>>;
+    };
+    runId: string;
+    onProgress: Channel<MirrorProgress>;
+  },
+  GrownMap
+>("coilbox-mapconv", "mc_resize_images");
+
+/** How high the ground is along each side of the map as it is seen, and its colour. */
+export const mcGroundSides = defineCommand<
+  { map: GroundMap },
+  Sides<NewGround>
+>("coilbox-mapconv", "mc_ground_sides");
+
+/** What stays where it is when the map gets another size. */
+export interface ResizeLeft {
+  /** The author's own Lua files of metal spots, start boxes and features. */
+  places: string[];
+  /** Other Lua of the map's, which can hold places. */
+  scripts: string[];
+  /** Pictures over the whole map that only `mapinfo.lua` names. */
+  pictures: string[];
+  /** Whether Write ground detail has written pictures over the whole map. */
+  detail: boolean;
+}
+
+export const mcResizeLeft = defineCommand<{ outDir: string }, ResizeLeft>(
+  "coilbox-mapconv",
+  "mc_resize_left",
+);
+
+/**
+ * Delete the pictures of `mcResizeImages` in the project's `.ground/` that neither
+ * `coilbox-map.json` nor any text in `named` names. Only files in `written`, the full paths
+ * of those that were written here, are deleted, and `removed` has them as they are written
+ * there. Deletes nothing where the document cannot be read.
+ */
+export const mcCleanGround = defineCommand<
+  { folder: string; named: string[]; written: string[] },
+  { removed: string[] }
+>("coilbox-mapconv", "mc_clean_ground");
+
 /** Open a folder in the OS file manager (Finder/Explorer/file manager). */
 export const mcOpenPath = defineCommand<{ path: string }, { opened: boolean }>(
   "coilbox-mapconv",
