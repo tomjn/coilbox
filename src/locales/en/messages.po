@@ -45747,6 +45747,10 @@ msgstr "The game's own bindings are the starting point. The engine reads uikeys.
 msgid "The game's own start"
 msgstr "The game's own start"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "The game's pictures of burning trees were too large, so trees will burn without flames."
+msgstr "The game's pictures of burning trees were too large, so trees will burn without flames."
+
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "The game's post files may change this field again as it loads."
 msgstr "The game's post files may change this field again as it loads."
@@ -50148,10 +50152,6 @@ msgstr "Total Annihilation or TA: Kingdoms folder"
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Total Annihilation or TA: Kingdoms map"
 msgstr "Total Annihilation or TA: Kingdoms map"
-
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "Total Annihilation's pictures of burning trees were too large, so trees will burn without flames."
-msgstr "Total Annihilation's pictures of burning trees were too large, so trees will burn without flames."
 
 #: src/lego/pages/components/WorthSection.tsx
 msgid "Total build time"

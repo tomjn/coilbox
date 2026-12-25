@@ -5,11 +5,34 @@
 
 use super::{Corner, Mask, Mesh, Picture};
 
-/// The most that the faces of a picture can show of its clear parts, for each drawn
-/// pixel. The solid shapes have 0.01 to 0.06. More of it takes fewer faces, for a side
-/// that is seldom looked at.
-pub(super) const CLEAR: f32 = 0.06;
-pub(super) const COARSE: f32 = 0.12;
+/// How closely a picture is cut.
+#[derive(Clone, Copy)]
+pub(super) struct Cut {
+    /// The most that its faces can show of the clear parts, for each drawn pixel. The
+    /// solid shapes have 0.01 to 0.06.
+    clear: f32,
+    /// The most of its drawn pixels that they leave out, if it is [`RAGGED`].
+    lost: f32,
+}
+
+/// For the side that TA shows, which keeps each pixel.
+pub(super) const CLOSE: Cut = Cut {
+    clear: 0.06,
+    lost: 0.0,
+};
+
+/// For a side that is seldom looked at. It takes fewer faces.
+pub(super) const COARSE: Cut = Cut {
+    clear: 0.12,
+    lost: 0.2,
+};
+
+/// A picture is ragged if it takes more faces than this, and more for each drawn pixel.
+/// Many of TA's burnt trees are. With 1,600 of one burnt tree in view, Beyond
+/// All Reason drew 29 frames a second, and 51 with as many that stand. Without its
+/// smallest specks such a picture is about as dense as TA's, as its faces show some of
+/// the clear parts.
+const RAGGED: (usize, f32) = (40, 0.12);
 
 /// How many clear pixels joining two parts may add, the cheapest first.
 const COSTS: [f32; 9] = [0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 16.0];
@@ -149,9 +172,31 @@ fn parts(mask: &Mask, clear: f32) -> Vec<Part> {
     parts.into_iter().flatten().collect()
 }
 
-/// Four sided faces that cover each drawn pixel of `mask` and little else, each from
-/// its top left corner round by its foot.
-fn faces(mask: &Mask, clear: f32) -> Vec<[[f32; 2]; 4]> {
+/// `parts` without the smallest, down to `lost` drawn pixels fewer.
+fn without_specks(mut parts: Vec<Part>, mut lost: f32) -> Vec<Part> {
+    parts.sort_by(|a, b| a.drawn.total_cmp(&b.drawn));
+    let specks = parts.iter().take_while(|part| {
+        lost -= part.drawn;
+        lost >= 0.0
+    });
+    let specks = specks.count();
+    parts.split_off(specks)
+}
+
+/// Four sided faces that cover what is drawn of `mask` and little else, each from its
+/// top left corner round by its foot.
+fn faces(mask: &Mask, cut: Cut) -> Vec<[[f32; 2]; 4]> {
+    let drawn = mask.drawn.iter().filter(|&&on| on).count() as f32;
+    let whole = faces_of(mask, cut.clear, 0.0);
+    let ragged = whole.len() > RAGGED.0 && whole.len() as f32 > RAGGED.1 * drawn;
+    if ragged && cut.lost > 0.0 {
+        faces_of(mask, cut.clear, cut.lost * drawn)
+    } else {
+        whole
+    }
+}
+
+fn faces_of(mask: &Mask, clear: f32, lost: f32) -> Vec<[[f32; 2]; 4]> {
     // Thin things that stand up take fewer the other way round.
     let turned = Mask {
         width: mask.height,
@@ -160,7 +205,8 @@ fn faces(mask: &Mask, clear: f32) -> Vec<[[f32; 2]; 4]> {
             .map(|at| mask.drawn[at % mask.height * mask.width + at / mask.height])
             .collect(),
     };
-    let (upright, level) = (parts(mask, clear), parts(&turned, clear));
+    let of = |mask| without_specks(parts(mask, clear), lost);
+    let (upright, level) = (of(mask), of(&turned));
     let ends = |part: &Part| [part.from as f32, part.to() as f32];
     if upright.len() <= level.len() {
         return upright
@@ -184,7 +230,7 @@ fn faces(mask: &Mask, clear: f32) -> Vec<[[f32; 2]; 4]> {
 const BENT: f32 = 2.5;
 
 impl Picture<'_> {
-    /// Adds what `mask` has of the picture, cut to its outline but for `clear` of it, or
+    /// Adds what `mask` has of the picture, cut to its outline as closely as `cut` says, or
     /// as plain rectangles. `place` says where each place on the picture is. It shows on
     /// the side that has the picture the right way round, or on the other if it is
     /// `turned`.
@@ -192,11 +238,11 @@ impl Picture<'_> {
         &self,
         mesh: &mut Mesh,
         mask: &Mask,
-        clear: f32,
+        cut: Cut,
         turned: bool,
         place: &dyn Fn([f32; 2]) -> Corner,
     ) {
-        let mut faces = faces(mask, clear);
+        let mut faces = faces(mask, cut);
         if self.plain {
             let plain = self.rectangles(mask, place);
             if plain.len() < faces.len() {
@@ -258,5 +304,58 @@ impl Picture<'_> {
             }
         }
         found
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mask(width: usize, height: usize, drawn: impl Fn(usize, usize) -> bool) -> Mask {
+        Mask {
+            width,
+            height,
+            drawn: (0..width * height)
+                .map(|at| drawn(at % width, at / width))
+                .collect(),
+        }
+    }
+
+    fn area(faces: &[[[f32; 2]; 4]]) -> f32 {
+        let of = |face: &[[f32; 2]; 4]| {
+            let side = |n: usize| {
+                let ([ax, ay], [bx, by]) = (face[n], face[(n + 1) % 4]);
+                ax * by - bx * ay
+            };
+            ((0..4).map(side).sum::<f32>() / 2.0).abs()
+        };
+        faces.iter().map(of).sum()
+    }
+
+    #[test]
+    fn only_a_ragged_picture_loses_specks() {
+        // Twigs round a trunk, with no two alike.
+        let burnt = mask(28, 60, |x, y| {
+            (12..15).contains(&x) || (x * 7 + y * 13 + x * y) % 5 < 2
+        });
+        let drawn = burnt.drawn.iter().filter(|&&on| on).count() as f32;
+        let (whole, cut) = (faces_of(&burnt, 0.12, 0.0), faces(&burnt, COARSE));
+        assert!(
+            3 * cut.len() < 2 * whole.len(),
+            "{} {}",
+            cut.len(),
+            whole.len()
+        );
+        // It is as dense as it was.
+        let dense = area(&cut) / drawn;
+        assert!((0.9..1.1).contains(&dense), "{dense}");
+        // The side that TA shows has every pixel.
+        assert_eq!(faces(&burnt, CLOSE), faces_of(&burnt, 0.06, 0.0));
+
+        // One that is whole keeps its lone pixels.
+        let tree = mask(28, 60, |x, y| {
+            x > 3 && x < 24 && y > 3 || (x + 2 * y) % 9 == 0
+        });
+        assert_eq!(faces(&tree, COARSE), faces_of(&tree, 0.12, 0.0));
     }
 }
