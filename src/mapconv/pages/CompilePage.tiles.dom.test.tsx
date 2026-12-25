@@ -22,6 +22,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type {
   CutSeen,
+  Inspection,
   InstalledSet,
   MapAppearance,
   ProjectSet,
@@ -87,6 +88,15 @@ const m = vi.hoisted(() => ({
   /** What the map's features were last read with. */
   read: { filesVersion: 0 },
 }));
+
+/** What is read of a project whose sea floor an import painted. */
+const IMPORTED: Inspection = {
+  images: {},
+  mapinfo: { entries: [], teams: [] },
+  mirroredMetal: null,
+  longFeatureNames: [],
+  seaPaint: { light: [1, 1, 1], tint: [30, 5, 0], cover: 0.2 },
+};
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
@@ -1861,7 +1871,7 @@ describe("matching the map to its tiles", () => {
     });
     await act(async () => {});
     expect(matches.disabled).toBe(true);
-    await act(async () => read({ seaPaint: {} }));
+    await act(async () => read(IMPORTED));
     await matchable();
     match();
     await waitFor(() => expect(saved()?.tileLook?.importType).toBe("Lava"));
@@ -1964,7 +1974,7 @@ describe("picking a world in Sky and light", () => {
 
   it("opens an import's lava for ships under another sea, and None shuts it again", async () => {
     m.mapinfo = { terrainRows: [aircraftOnly("2", "Lava")] };
-    m.inspect = async () => ({ seaPaint: {} });
+    m.inspect = async () => IMPORTED;
     await setup(false);
     fireEvent.click(button("Sky and light"));
     fireEvent.click(button(/^Terrain types/));
