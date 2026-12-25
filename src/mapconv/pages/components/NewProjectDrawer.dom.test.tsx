@@ -25,6 +25,14 @@ const create = vi.fn(
   }),
 );
 
+const fromImages = vi.fn(async (args: unknown) => ({
+  folder: "/maps/Painted",
+  texture: "/maps/Painted/texture.png",
+  heightmap: (args as { heightmap?: string }).heightmap
+    ? "/maps/Painted/heightmap.png"
+    : null,
+}));
+
 const m = vi.hoisted(() => ({
   config: {} as Record<string, unknown>,
   setConfig: vi.fn(),
@@ -34,6 +42,7 @@ const m = vi.hoisted(() => ({
   gameFolder: "",
   pickGameFolder: (_folder: string) => {},
   pickTexture: (_path: string) => {},
+  pickHeightmap: (_path: string) => {},
   readTexture: (_size: { width: number; height: number }) => {},
   oaProgram: null as { path: string; version: string } | null,
   oaFolder: null as string | null,
@@ -180,16 +189,28 @@ vi.mock("../../bindings", () => ({
   mcImportTaMap: (args: unknown) => imported(args),
   mcTaScenery: async () => m.scenery,
   mcWriteGrassCells: (args: unknown) => grassed(args),
-  mcCreateProject: vi.fn(),
+  mcCreateProject: (args: unknown) => fromImages(args),
+  mcProjectsFolder: async () => ({ path: "/home/Documents/Coilbox maps" }),
   mcReadMapDoc: async () => ({ text: null }),
   mcCanMakeProject: async () => ({ can: true }),
   mcWriteMapDoc: (args: Parameters<typeof written>[0]) => written(args),
   mcCreateGeneratedProject: (args: unknown) => generated(args),
   mcCreateBlankProject: (args: Parameters<typeof create>[0]) => create(args),
 }));
-vi.mock("../../config", () => ({
-  useMapconvConfig: () => [m.config, m.setConfig],
-}));
+vi.mock("../../config", async () => {
+  const { useState } = await import("react");
+  return {
+    useMapconvConfig: () => {
+      const [, drawAgain] = useState({});
+      const set = (next: typeof m.config) => {
+        m.setConfig(next);
+        m.config = next;
+        drawAgain({});
+      };
+      return [m.config, set];
+    },
+  };
+});
 vi.mock("../../projectMapinfo", () => ({
   useWrittenFolders: () => m.written,
 }));
@@ -209,8 +230,9 @@ vi.mock("./PathField", () => ({
       m.pickTexture = onChange;
       if (onInfo) m.readTexture = onInfo;
     }
+    if (label === "Heightmap") m.pickHeightmap = onChange;
     if (label === "Location") m.picker = value;
-    if (label === "Game folder") {
+    if (label === "Folder of the installed game") {
       m.gameFolder = value;
       m.pickGameFolder = onChange;
     }
@@ -395,7 +417,9 @@ describe("NewProjectDrawer blank map", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create project" }));
     await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
     expect(m.setConfig).toHaveBeenCalledWith({
-      ...m.config,
+      lastOutDir: "/maps",
+      rememberDirs: true,
+      startFrom: "blank",
       lastProjectParent: "/maps",
     });
   });
@@ -1131,6 +1155,112 @@ describe("NewProjectDrawer Total Annihilation map", () => {
     expect(createButton().disabled).toBe(true);
     act(() => m.pickTaGame?.("/ta"));
     await create();
+  });
+});
+
+describe("what New project starts with", () => {
+  const show = (onCreated = vi.fn()) =>
+    render(
+      <NewProjectDrawer
+        open
+        projects={[]}
+        onOpenChange={vi.fn()}
+        onCreated={onCreated}
+      />,
+    );
+  const chosen = () =>
+    screen
+      .getAllByRole("radio")
+      .find((radio) => radio.getAttribute("aria-checked") === "true")
+      ?.parentElement?.textContent;
+
+  it("is generated land the first time, in a folder of coilbox's own", async () => {
+    m.config = {};
+    const onCreated = vi.fn();
+    show(onCreated);
+    expect(chosen()).toBe("Generated land");
+    await vi.waitFor(() =>
+      expect(m.picker).toBe("/home/Documents/Coilbox maps"),
+    );
+    expect(screen.getByText("Type a map name.")).toBeTruthy();
+    fireEvent.change(mapName(), { target: { value: "First" } });
+    expect(screen.queryByText("Type a map name.")).toBeNull();
+    expect(createButton().disabled).toBe(false);
+  });
+
+  it("is what was chosen last after that", () => {
+    show();
+    fireEvent.click(screen.getByRole("radio", { name: "Blank map" }));
+    cleanup();
+    show();
+    expect(chosen()).toBe("Blank map");
+  });
+});
+
+describe("NewProjectDrawer image files", () => {
+  async function openImages() {
+    const onCreated = openBlank();
+    fireEvent.click(screen.getByRole("radio", { name: "Image files" }));
+    fireEvent.change(mapName(), { target: { value: "Painted" } });
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+    return onCreated;
+  }
+  function pickPicture(width: number, height: number) {
+    act(() => m.pickTexture("/art/ground.png"));
+    act(() => m.readTexture({ width, height }));
+  }
+
+  it.each([
+    [1000, 1000, "1024 × 1024px"],
+    [2048, 1500, "2048 × 1024px"],
+    [100, 3000, "1024 × 3072px"],
+  ])(
+    "refuses a picture of %s by %s, and says what fits",
+    async (width, height, fits) => {
+      await openImages();
+      pickPicture(width, height);
+      expect(screen.getByRole("alert").textContent).toBe(
+        `This picture is ${width} × ${height}px. Each side must be a multiple of 1024px, such as ${fits}.`,
+      );
+      expect(createButton().disabled).toBe(true);
+      pickPicture(2048, 1024);
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(createButton().disabled).toBe(false);
+    },
+  );
+
+  it("needs no heightmap", async () => {
+    const onCreated = await openImages();
+    screen.getByText("Pick a texture.");
+    pickPicture(1024, 1024);
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(fromImages).toHaveBeenLastCalledWith({
+      ...{ parent: "/maps", name: "Painted", texture: "/art/ground.png" },
+    });
+    expect(onCreated.mock.calls[0][0]).toEqual({
+      name: "Painted",
+      folder: "/maps/Painted",
+      texture: "/maps/Painted/texture.png",
+      mapinfo: { name: "Painted", version: "1.0" },
+    });
+  });
+
+  it("gives a heightmap hills", async () => {
+    const onCreated = await openImages();
+    pickPicture(1024, 1024);
+    act(() => m.pickHeightmap("/art/hills.png"));
+    fireEvent.click(createButton());
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(fromImages).toHaveBeenLastCalledWith(
+      expect.objectContaining({ heightmap: "/art/hills.png" }),
+    );
+    expect(onCreated.mock.calls[0][0]).toMatchObject({
+      heightmap: "/maps/Painted/heightmap.png",
+      ownHeightmap: true,
+      minHeight: 0,
+      maxHeight: 400,
+    });
   });
 });
 

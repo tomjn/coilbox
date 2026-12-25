@@ -127,12 +127,17 @@ export interface MapAppearance {
   skyBox?: string | null;
 }
 
+/** What a new project starts from. */
+export type StartFrom = "images" | "blank" | "generated" | "ta";
+
 /** Plugin config, persisted through the frame settings store. */
 export interface Config {
   lastTextureDir?: string;
   lastOutDir?: string;
   /** The folder the last new project was made in. */
   lastProjectParent?: string;
+  /** What New project started from last. */
+  startFrom?: StartFrom;
   /** The Total Annihilation or TA: Kingdoms folder the last map was started
    *  from. */
   lastTaFolder?: string;
@@ -717,20 +722,29 @@ export const mcFileStamps = defineCommand<
   { stamps: (string | null)[] }
 >("coilbox-mapconv", "mc_file_stamps");
 
-/** Whether `parent` is there and coilbox may write into it. */
+/** Whether a new project can go in `parent`: it is there, or is the folder of
+ *  {@link mcProjectsFolder}, and coilbox may write into it. */
 export const mcCanMakeProject = defineCommand<
   { parent: string },
   { can: boolean }
 >("coilbox-mapconv", "mc_can_make_project");
 
+/** The folder New project starts with, which is made with the first project in
+ *  it. Null where there is no folder to put it in. */
+export const mcProjectsFolder = defineCommand<
+  undefined,
+  { path: string | null }
+>("coilbox-mapconv", "mc_projects_folder");
+
 /**
  * Start a new map: make `<parent>/<name>/maps` and copy `texture` into
- * `<parent>/<name>` as `texture.<ext>`. Fails when that folder already exists.
- * `texture` in the answer is the copy.
+ * `<parent>/<name>` as `texture.<ext>`, and `heightmap` beside it as
+ * `heightmap.<ext>`. Fails when that folder already exists, or when a side of
+ * `texture` is not a multiple of 1024 pixels. The answer names the copies.
  */
 export const mcCreateProject = defineCommand<
-  { parent: string; name: string; texture: string },
-  { folder: string; texture: string }
+  { parent: string; name: string; texture: string; heightmap?: string },
+  { folder: string; texture: string; heightmap: string | null }
 >("coilbox-mapconv", "mc_create_project");
 
 /**

@@ -652,6 +652,9 @@ export function MapPreview3D({
    * so the app's bars and whatever sits at the bottom of the page stay in
    * reach. */
   expandBounds?: ExpandBounds;
+  /** Start with the whole map in view, and keep it so while the view changes size,
+   * until the author moves the view. */
+  wholeMap?: boolean;
   /** Handed the built scene so a view can add its own content to the map and
    * retune the camera. Called with null when that scene is torn down, which is
    * the point at which anything the view added is already gone. Changing the
@@ -2172,6 +2175,12 @@ uniform vec2 wPlane;`,
     return (pos: { x: number; z: number }) =>
       groundHeight(field, pos.x, pos.z, worldWidth, worldHeight, min, max);
   }, [groundOn, worldWidth, worldHeight]);
+  useWholeMapView({
+    handle: wholeMap && stage ? stage.handle : null,
+    worldWidth,
+    worldHeight,
+    groundAt: groundReader,
+  });
   useEffect(() => {
     if (!groundReader || !onGroundRef.current) return;
     onGroundRef.current(groundReader);

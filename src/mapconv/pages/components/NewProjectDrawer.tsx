@@ -20,6 +20,7 @@ import {
   mcImportTaMap,
   mcWriteGrassCells,
   mcWriteMapDoc,
+  type StartFrom,
   type TaFit,
   type TaImportProgress,
   type TaMap,
@@ -28,11 +29,14 @@ import { useMapconvConfig } from "../../config";
 import { mapSamples } from "../../generatedLand";
 import { buildLandOffThread } from "../../generatedLandJobs";
 import { tooLargeText, tooLargeToCompile } from "../../groundSize";
+import { isRawHeightmap } from "../../heightSource";
 import { serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
+import { toDoFirst, wholeSides, wrongSidesText } from "../../newProjectChecks";
 import { suggestedLocation } from "../../newProjectLocation";
 import { useWrittenFolders } from "../../projectMapinfo";
 import type { MapProject } from "../../projects";
+import { START_HIGH, START_LOW } from "../../startHeights";
 import { taMapDoc, taMapinfo } from "../../taProject";
 import {
   base64,
@@ -54,16 +58,15 @@ import {
 } from "./TaImport";
 import { type PlacedScenery, TaSceneryFields } from "./TaSceneryFields";
 
-/** What a new project starts from. */
-type StartFrom = "images" | "blank" | "generated" | "ta";
-
-/** A project the drawer made. `heightmap` and the heights its ends stand for
- * come with a blank map and with generated land. */
+/** A project the drawer made. The heights are those that the ends of `heightmap`
+ * stand for. */
 export interface NewProject {
   name: string;
   folder: string;
   texture: string;
   heightmap?: string;
+  /** `heightmap` is a picture of the author's, for the compiler to stretch. */
+  ownHeightmap?: boolean;
   metalmap?: string;
   typemap?: string;
   vegmap?: string;
@@ -79,6 +82,8 @@ export interface NewProject {
 }
 
 const GROUND_COLOUR = "#6f6a4f";
+
+const PICTURES = ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"];
 
 /** `#6f6a4f` as three channels from 0 to 255. */
 function channels(hex: string): [number, number, number] {
@@ -113,7 +118,9 @@ export function NewProjectDrawer({
     width: number;
     height: number;
   } | null>(null);
-  const [from, setFrom] = useState<StartFrom>("images");
+  const [heightmap, setHeightmap] = useState("");
+  // Generated land needs nothing of the author's. After that it is the last choice.
+  const from = cfg.startFrom ?? "generated";
   const [width, setWidth] = useState("8");
   const [height, setHeight] = useState("8");
   const [colour, setColour] = useState(GROUND_COLOUR);
@@ -141,7 +148,7 @@ export function NewProjectDrawer({
     setParent("");
     setTexture("");
     setPicture(null);
-    setFrom("images");
+    setHeightmap("");
     setWidth("8");
     setHeight("8");
     setColour(GROUND_COLOUR);
@@ -222,11 +229,16 @@ export function NewProjectDrawer({
   const units = { width: Number(width), height: Number(height) };
   const sized = validSide(units.width) && validSide(units.height);
   const fits = sized && !tooManyUnits(units.width, units.height);
-  const pictureTooLarge =
-    picture && tooLargeToCompile(picture.width, picture.height);
+  const pictureError = !picture
+    ? null
+    : tooLargeToCompile(picture.width, picture.height)
+      ? tooLargeText(picture.width, picture.height)
+      : wholeSides(picture)
+        ? null
+        : wrongSidesText(picture);
   const scale = landScale(land, units);
   const ready = {
-    images: texture !== "" && !pictureTooLarge,
+    images: texture !== "" && !pictureError,
     blank: fits && Number.isFinite(groundHeight) && groundHeight > 0,
     generated: fits && scale !== null,
     ta: taSize !== null && !tooManyUnits(...taSize) && scenery !== null,
@@ -237,11 +249,33 @@ export function NewProjectDrawer({
   const canCreate =
     !creating && name.trim() !== "" && !nameError && parent !== "" && ready;
 
+  const toDo = toDoFirst({
+    ...{ from, name, parent, texture, width, height, ground, needsGame },
+    ...land,
+    taMap: taMap !== null,
+  });
+
   async function make(): Promise<NewProject> {
     const at = { parent, name: name.trim() };
     if (from === "images") {
-      const made = await mcCreateProject({ ...at, texture });
-      return { name: at.name, ...made };
+      const made = await mcCreateProject({
+        ...at,
+        texture,
+        ...(heightmap ? { heightmap } : {}),
+      });
+      return {
+        name: at.name,
+        folder: made.folder,
+        texture: made.texture,
+        ...(made.heightmap
+          ? {
+              heightmap: made.heightmap,
+              ownHeightmap: true,
+              minHeight: START_LOW,
+              maxHeight: START_HIGH,
+            }
+          : {}),
+      };
     }
     if (from === "ta" && taMap) {
       const onProgress = new Channel<TaImportProgress>();
@@ -485,14 +519,16 @@ export function NewProjectDrawer({
                 </legend>
                 <RadioGroup
                   value={from}
-                  onValueChange={(v) => setFrom(v as StartFrom)}
+                  onValueChange={(v) =>
+                    setCfg({ ...cfg, startFrom: v as StartFrom })
+                  }
                   className="flex flex-wrap gap-4"
                   aria-label={t`Start from`}
                 >
                   {[
-                    { value: "images", label: t`Image files` },
-                    { value: "blank", label: t`Blank map` },
                     { value: "generated", label: t`Generated land` },
+                    { value: "blank", label: t`Blank map` },
+                    { value: "images", label: t`Image files` },
                     {
                       value: "ta",
                       label: t`Total Annihilation or TA: Kingdoms map`,
@@ -507,8 +543,7 @@ export function NewProjectDrawer({
               </fieldset>
               {from === "ta" && (
                 <PathField
-                  label={t`Game folder`}
-                  hint={t`where Total Annihilation or TA: Kingdoms is installed`}
+                  label={t`Folder of the installed game`}
                   value={taFolder}
                   onChange={pickTaFolder}
                   disabled={creating}
@@ -532,10 +567,7 @@ export function NewProjectDrawer({
                   </Trans>
                 </p>
               )}
-              <Field
-                label={t`Map name`}
-                hint={t`also the project folder's name`}
-              >
+              <Field label={t`Map name`}>
                 <Input
                   value={name}
                   onChange={(e) => {
@@ -555,7 +587,6 @@ export function NewProjectDrawer({
               )}
               <PathField
                 label={t`Location`}
-                hint={t`the project folder is made inside this one`}
                 value={parent}
                 onChange={setParent}
                 disabled={creating}
@@ -613,7 +644,6 @@ export function NewProjectDrawer({
               {from === "images" && (
                 <PathField
                   label={t`Texture`}
-                  hint={t`the map's colour image · each side a multiple of 1024px`}
                   value={texture}
                   onChange={pickTexture}
                   onInfo={setPicture}
@@ -621,28 +651,38 @@ export function NewProjectDrawer({
                   filters={[
                     {
                       name: t`Images`,
-                      extensions: [
-                        "png",
-                        "bmp",
-                        "tga",
-                        "jpg",
-                        "jpeg",
-                        "tif",
-                        "tiff",
-                      ],
+                      extensions: PICTURES,
                     },
                   ]}
                   defaultPath={cfg.lastTextureDir}
                   preview
                 />
               )}
-              {from === "images" && picture && pictureTooLarge && (
+              {from === "images" && pictureError && (
                 <Alert variant="destructive" className="p-2.5">
                   <AlertCircle size={14} />
                   <AlertDescription className="text-xs">
-                    <p>{tooLargeText(picture.width, picture.height)}</p>
+                    <p>{pictureError}</p>
                   </AlertDescription>
                 </Alert>
+              )}
+              {from === "images" && (
+                <PathField
+                  label={t`Heightmap`}
+                  value={heightmap}
+                  onChange={setHeightmap}
+                  disabled={creating}
+                  filters={[
+                    {
+                      name: t`Images`,
+                      extensions: [...PICTURES, "raw", "r16"],
+                    },
+                  ]}
+                  defaultPath={texture || cfg.lastTextureDir}
+                  preview
+                  // A raw file has no picture to show.
+                  previewPath={isRawHeightmap(heightmap) ? null : undefined}
+                />
               )}
               {from === "blank" && (
                 <>
@@ -654,7 +694,7 @@ export function NewProjectDrawer({
                     disabled={creating}
                     resettable={false}
                   />
-                  <Field label={t`Ground height`} hint={t`elmos above the sea`}>
+                  <Field label={t`Ground height`} unit={t`elmos`}>
                     <Input
                       type="number"
                       min={1}
@@ -691,7 +731,20 @@ export function NewProjectDrawer({
                     })}
                   </span>
                 )}
-                <Button type="submit" disabled={!canCreate}>
+                {toDo && !creating && (
+                  <p
+                    id="new-project-to-do"
+                    aria-live="polite"
+                    className="mr-auto text-sm text-muted-foreground"
+                  >
+                    {toDo}
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  disabled={!canCreate}
+                  aria-describedby={toDo ? "new-project-to-do" : undefined}
+                >
                   {creating && <Loader2 className="animate-spin" />}
                   <Trans>Create project</Trans>
                 </Button>
