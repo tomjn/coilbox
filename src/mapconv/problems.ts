@@ -11,7 +11,8 @@
 import { plural, t } from "@lingui/core/macro";
 import { buildMapReport } from "@/content/mapCompatReport";
 import { formatList } from "@/lib/format";
-import type { Inspection } from "./bindings";
+import type { Inspection, SeaPaint } from "./bindings";
+import { otherPaint } from "./engineSea";
 import { tooLargeText, tooLargeToCompile } from "./groundSize";
 import {
   type MapDoc,
@@ -21,12 +22,14 @@ import {
 } from "./mapDoc";
 import type { UnfitReason, UnfitSpot } from "./metalImage";
 import type { CutOff, Heights } from "./playability";
+import type { LookMismatch } from "./tileLook";
 import type { TileFault } from "./useTileGround";
 
 export type ProblemSection =
   | "texture"
   | "sources"
   | "terrain"
+  | "terrainTypes"
   | "metal"
   | "mapinfo"
   | "starts"
@@ -86,6 +89,12 @@ export interface ProblemInputs {
   featuresInSmf: boolean;
   /** The placed terrain tiles that cannot be read. */
   tileFaults?: TileFault[];
+  /** The worlds of terrain tiles that the map's settings do not suit. */
+  looks?: LookMismatch[];
+  /** What the map has that units cannot be let cross, where they can. */
+  crossed?: "Lava" | "Cloud" | null;
+  /** What the map's water needs its floor painted for, if it needs that. */
+  paint?: SeaPaint;
   /** What was read from disk, or null while it has not been. */
   facts: Inspection | null;
   /** Files `mapinfo.lua` names that are not there. */
@@ -477,7 +486,8 @@ function unfitSpotProblems({ doc, unfitSpots }: ProblemInputs): Problem[] {
 
 /** One error for each tile that cannot be read, however often it is placed. Compile
  *  stops for them, because a map with land missing looks finished. */
-function tileProblems({ doc, tileFaults, sources }: ProblemInputs): Problem[] {
+function tileProblems(inputs: ProblemInputs): Problem[] {
+  const { doc, tileFaults, sources } = inputs;
   const out: Problem[] = [];
   const byTile = new Map<string, TileFault[]>();
   for (const fault of tileFaults ?? []) {
@@ -520,12 +530,51 @@ function tileProblems({ doc, tileFaults, sources }: ProblemInputs): Problem[] {
   return out;
 }
 
+/** Where the map's settings are not those that its ground was painted for. */
+function lookProblems({
+  doc,
+  looks,
+  crossed,
+  paint,
+  facts,
+}: ProblemInputs): Problem[] {
+  const out = (looks ?? []).map(({ name, tile, other }): Problem => {
+    const at = { x: Math.max(0, tile.x), z: Math.max(0, tile.z) };
+    return {
+      level: "warning",
+      text: other
+        ? t`${name} tiles are on a map with ${other}'s settings.`
+        : t`The map's settings do not match its ${name} tiles.`,
+      where: { tool: "tiles", at, tile: tile.id },
+    };
+  });
+  if (crossed)
+    out.push({
+      level: "warning",
+      text:
+        crossed === "Lava"
+          ? t`Units can cross the map's lava, because no terrain type stops them.`
+          : t`Units can cross the map's cloud, because no terrain type stops them.`,
+      where: { section: "terrainTypes" },
+    });
+  // An import paints its sea floor once, for the water it gives the map.
+  const own = facts?.seaPaint;
+  if (doc.tileLook && own && otherPaint(own, paint))
+    out.push({
+      level: "warning",
+      text: t`The sea floor of the imported map was made for other water, so its colours are off.`,
+      where: { tool: "tiles" },
+    });
+  return out;
+}
+
 /** Everything wrong with the map, errors first. */
 export function findProblems(inputs: ProblemInputs): Problem[] {
   const all = [
     ...featureNameProblems(inputs),
     ...unfitSpotProblems(inputs),
     ...tileProblems(inputs),
+    ...lookProblems(inputs),
     ...sizeProblems(inputs),
     ...settingProblems(inputs),
     ...placeProblems(inputs),

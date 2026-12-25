@@ -33,6 +33,9 @@ export function useProblems({
   heights,
   heightmapError,
   tileFaults,
+  looks,
+  crossed,
+  paint,
   outDir,
   outSuffix,
   folder,
@@ -50,6 +53,9 @@ export function useProblems({
   | "heights"
   | "heightmapError"
   | "tileFaults"
+  | "looks"
+  | "crossed"
+  | "paint"
 > & {
   /** The features file the compile will take, empty for none. */
   featuresFile: string;
@@ -176,6 +182,7 @@ export function useProblems({
   const textureHeight = texture?.height;
   const formKey = JSON.stringify(form);
   const sourcesKey = JSON.stringify(sources);
+  const paintKey = paint && JSON.stringify(paint);
   useEffect(() => {
     if (textureWidth === undefined || textureHeight === undefined) {
       setProblems([]);
@@ -195,6 +202,9 @@ export function useProblems({
           heights,
           heightmapError,
           tileFaults,
+          looks,
+          crossed,
+          paint: paintKey === undefined ? undefined : JSON.parse(paintKey),
           cutOff,
         }),
       );
@@ -213,6 +223,9 @@ export function useProblems({
     heights,
     heightmapError,
     tileFaults,
+    looks,
+    crossed,
+    paintKey,
     cutOff,
   ]);
   return problems;

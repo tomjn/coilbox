@@ -30,6 +30,9 @@ import {
   PAINTED_SEA_NORMAL_CHUNK,
   PAINTED_SEA_UNIFORMS,
   paintedSea,
+  TILE_FLOOR_CHUNK,
+  type TileSea,
+  tileSeaTexel,
 } from "../../engineSea";
 import {
   type DecimatedHeights,
@@ -50,6 +53,7 @@ import { generatedSkyCanvas } from "../../skyCanvas";
 import { unmirroredSky } from "../../skyCube";
 import { skyboxImageKind } from "../../skyPanorama";
 import { PREVIEW_SUN_DIR } from "../../sunAngles";
+import { NO_TILE } from "../../tileGround";
 import type { GroundArt } from "../../useTileGround";
 import { cameraFloor } from "./cameraFloor";
 import { GroundReadout } from "./GroundReadout";
@@ -321,9 +325,15 @@ type Stage = {
   setSky: (sky: THREE.Texture | null) => void;
   /** Light the map from this appearance's sun, and draw it in the built sky. */
   setSun: (appearance?: MapAppearance | null) => void;
+  /** Say which squares of the map show a terrain tile, whose picture is not painted for
+   *  the sea yet. Draws no frame. */
+  setTileSeas: (seas: THREE.Texture | null) => void;
   /** Give the sea past the edge the colour of the map's own, where the map's
-   *  floor is painted. `heightAt` takes fractions of the map's sides. */
-  matchOuterSea: (heightAt: (u: number, v: number) => number) => void;
+   *  floor is painted. Both take fractions of the map's sides. */
+  matchOuterSea: (
+    heightAt: (u: number, v: number) => number,
+    isTile: (u: number, v: number) => boolean,
+  ) => void;
 };
 
 /** A map's colour splats as the shader takes them: the four patterns, the
@@ -422,6 +432,38 @@ function smallPicture(image: unknown): ImageData | null {
   if (!context) return null;
   context.drawImage(image, 0, 0, SEA_SAMPLES, SEA_SAMPLES);
   return context.getImageData(0, 0, SEA_SAMPLES, SEA_SAMPLES);
+}
+
+/** Whether a place shows a terrain tile, in fractions of the map's sides. */
+function showsTile(art: GroundArt, u: number, v: number): boolean {
+  const { across, down, squares } = art.owners;
+  const square = Math.floor(v * down) * across + Math.floor(u * across);
+  return squares[square] !== NO_TILE;
+}
+
+/** The tile that a square of the map shows. */
+function tileSea({ owners, tiles }: GroundArt, square: number): TileSea | null {
+  const at = owners.squares[square];
+  if (at === NO_TILE) return null;
+  const { height, baseHeight, hasSea } = tiles[at];
+  return { level: hasSea ? height - baseHeight : null };
+}
+
+/** A texel for each square of the map, as `TILE_FLOOR_CHUNK` reads them. */
+function tileSeaTexture(art: GroundArt | null): THREE.DataTexture {
+  const { across, down } = art?.owners ?? { across: 1, down: 1 };
+  const texels = new Float32Array(across * down * 2);
+  for (let square = 0; square < across * down; square++)
+    texels.set(tileSeaTexel(art && tileSea(art, square)), square * 2);
+  const texture = new THREE.DataTexture(
+    texels,
+    across,
+    down,
+    THREE.RGFormat,
+    THREE.FloatType,
+  );
+  texture.needsUpdate = true;
+  return texture;
 }
 
 /**
@@ -901,6 +943,9 @@ export function MapPreview3D({
         const painted = paintedSea(appearance);
         const seaOn = { value: 0 };
         const seaFloor = { value: new THREE.Vector2() };
+        const noTiles = tileSeaTexture(null);
+        disposables.push(noTiles);
+        const tileSeas: { value: THREE.Texture } = { value: noTiles };
         const detailMap: { value: THREE.Texture | null } = { value: null };
         const detailOn = { value: 0 };
         const splatOn = { value: 0 };
@@ -939,6 +984,7 @@ export function MapPreview3D({
           shader.uniforms.reliefScale = reliefScale;
           shader.uniforms.seaOn = seaOn;
           shader.uniforms.seaFloor = seaFloor;
+          shader.uniforms.tileSeas = tileSeas;
           shader.uniforms.seaLight = { value: painted?.light ?? [1, 1, 1] };
           shader.uniforms.seaTint = { value: painted?.tint ?? [0, 0, 0] };
           shader.uniforms.seaCover = { value: painted?.cover ?? 0 };
@@ -1005,7 +1051,8 @@ float dntsMix = 0.0;
   } else {
     detail = texture2D( detailMap, vMapUv * detailRepeat ).rgb * 2.0 - 1.0;
   }
-  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb + detail * detailOn;${PAINTED_SEA_CHUNK}
+  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb;${TILE_FLOOR_CHUNK}
+  raw += detail * detailOn;${PAINTED_SEA_CHUNK}
   diffuseColor.rgb = sRGBTransferEOTF( vec4( max( raw, 0.0 ), 1.0 ) ).rgb;
 }`,
             )
@@ -1608,16 +1655,23 @@ uniform vec2 wPlane;`,
           captureReflection();
           render();
         };
-        const matchOuterSea: Stage["matchOuterSea"] = (heightAt) => {
-          if (cancelled || !painted || !outerSeaMat) return;
+        const setTileSeas: Stage["setTileSeas"] = (seas) => {
+          if (cancelled) return;
+          tileSeas.value = seas ?? noTiles;
+        };
+        const matchOuterSea: Stage["matchOuterSea"] = (heightAt, isTile) => {
+          if (cancelled || !painted || !outer || !outerSeaMat) return;
           const pixels = smallPicture(material.map?.image);
           if (!pixels) return;
           const { data, width, height } = pixels;
-          const mean = meanSea(painted, data, width, (x, y) =>
-            heightAt((x + 0.5) / width, (y + 0.5) / height),
+          const mean = meanSea(
+            painted,
+            data,
+            width,
+            (x, y) => heightAt((x + 0.5) / width, (y + 0.5) / height),
+            (x, y) => isTile((x + 0.5) / width, (y + 0.5) / height),
           );
-          if (!mean) return;
-          outerSeaMat.color.setRGB(...mean, THREE.SRGBColorSpace);
+          outerSeaMat.color.setRGB(...(mean ?? outer), THREE.SRGBColorSpace);
           render();
         };
         // The canvas fits the camera and draws the first frame once this
@@ -1647,6 +1701,7 @@ uniform vec2 wPlane;`,
           setDetailNormal,
           setSky,
           setSun,
+          setTileSeas,
           matchOuterSea,
         });
       }
@@ -1703,6 +1758,13 @@ uniform vec2 wPlane;`,
     worldWidth > 0 && worldHeight > 0,
   );
 
+  // Which squares show a tile. Before the relief and the colour, which draw the frame.
+  useEffect(() => {
+    if (!stage) return;
+    const seas = groundArt && tileSeaTexture(groundArt);
+    stage.setTileSeas(seas);
+    return () => seas?.dispose();
+  }, [stage, groundArt]);
   // The relief, onto the stage as soon as it is here: the map's own words,
   // else a picture of them. The texture is made once for those, so a new height
   // range alone, as a drag of the sea level gives, only lifts the ground anew.
@@ -2028,10 +2090,11 @@ uniform vec2 wPlane;`,
   useEffect(() => {
     if (!groundOn || !colourOn) return;
     const { field, min, max } = groundOn;
-    groundOn.stage.matchOuterSea((u, v) =>
-      groundHeight(field, u, v, 1, 1, min, max),
+    groundOn.stage.matchOuterSea(
+      (u, v) => groundHeight(field, u, v, 1, 1, min, max),
+      (u, v) => groundArt !== null && showsTile(groundArt, u, v),
     );
-  }, [groundOn, colourOn]);
+  }, [groundOn, colourOn, groundArt]);
   const onGroundRef = useRef(onGround);
   onGroundRef.current = onGround;
   const groundReader = useMemo(() => {

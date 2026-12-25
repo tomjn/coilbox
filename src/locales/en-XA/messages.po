@@ -4765,6 +4765,10 @@ msgstr ""
 msgid "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 msgstr ""
 
+#: src/mapconv/problems.ts
+msgid "{name} tiles are on a map with {other}'s settings."
+msgstr ""
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
 msgstr ""
@@ -23081,6 +23085,10 @@ msgstr ""
 msgid "Give the lobby a name."
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Give the map the light, sky and water that these tiles were made for."
+msgstr ""
+
 #: src/content/replaySets.ts
 msgid "Give the set a name."
 msgstr ""
@@ -28254,6 +28262,10 @@ msgstr ""
 
 #: src/home/continue.ts
 msgid "Match in progress · hosted by {host}"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Match map to these tiles"
 msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
@@ -46563,11 +46575,23 @@ msgid "The map's heights are not known. Set the heightmap and its height range, 
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua cannot be read: {fileError}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua has not been read."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
 
 #: src/mapconv/pages/components/DecompiledSections.tsx
 msgid "The map's settings could not be read."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The map's settings do not match its {name} tiles."
 msgstr ""
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
@@ -47309,6 +47333,10 @@ msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "The script stopped"
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The sea floor of the imported map was made for other water, so its colours are off."
 msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
@@ -51179,6 +51207,14 @@ msgstr ""
 
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "Units by type"
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's cloud, because no terrain type stops them."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr ""
 
 #: src/content/metricLabels.ts

@@ -60,6 +60,12 @@ export interface TileToolState {
   /** Why a placed tile cannot be read, or null. */
   faultOf: (tile: PlacedTile) => string | null;
   nameOf: (tile: PlacedTile) => string;
+  /** Whether a set says what settings its tiles need. */
+  canMatch: (set: string) => boolean;
+  /** Why the map's own settings are not known, for Undo to put back. Null once they are. */
+  unread: string | null;
+  /** Give the map those settings. */
+  match: (set: string) => void;
   move: (to: { x?: number; z?: number }) => void;
   setHeight: (height: number) => void;
   restack: (to: "front" | "back") => void;
@@ -93,6 +99,9 @@ const NONE: TileToolState = {
   selected: [],
   faultOf: () => null,
   nameOf: () => "",
+  canMatch: () => false,
+  unread: null,
+  match: () => {},
   move: nothing,
   setHeight: nothing,
   restack: nothing,

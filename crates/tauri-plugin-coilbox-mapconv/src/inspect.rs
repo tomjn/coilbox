@@ -11,7 +11,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::mapinfo_write::{seed_mapinfo, teams_in, StartPos};
-use crate::{features, smf};
+use crate::ta_water::Paint;
+use crate::{features, smf, ta_marks, vent_mark};
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -59,6 +60,8 @@ pub struct Inspection {
     pub mirrored_metal: Option<String>,
     /// Names in the features file that a map file cannot hold.
     pub long_feature_names: Vec<String>,
+    /// What the sea floor of an imported map is painted for.
+    pub sea_paint: Option<Paint>,
 }
 
 pub fn inspect(opts: &InspectOpts) -> Inspection {
@@ -75,6 +78,7 @@ pub fn inspect(opts: &InspectOpts) -> Inspection {
         mapinfo: mapinfo_facts(&opts.out_dir, opts.seed_from.as_deref()),
         mirrored_metal: mirrored_metal(Path::new(&opts.metalmap)),
         long_feature_names: long_feature_names(&opts.folder, &opts.features_file),
+        sea_paint: sea_paint(Path::new(&opts.folder)),
     }
 }
 
@@ -163,6 +167,13 @@ fn mirrored_metal(metalmap: &Path) -> Option<String> {
         let mirrored = own.chunks(width as usize).rev().flatten().eq(red.iter());
         (mirrored && own != red).then(|| path.file_name()?.to_str().map(str::to_string))?
     })
+}
+
+fn sea_paint(folder: &Path) -> Option<Paint> {
+    let path = format!("{}/{}", ta_marks::FOLDER, ta_marks::SEA_FILE);
+    let bytes = std::fs::read(vent_mark::inside(folder, &path).ok()?).ok()?;
+    let marks: ta_marks::SeaMarks = serde_json::from_slice(&bytes).ok()?;
+    Some(marks.paint)
 }
 
 fn long_feature_names(folder: &str, features_file: &str) -> Vec<String> {

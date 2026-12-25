@@ -75,13 +75,13 @@ The numbers here are made up.
 
 ### Settings
 
-Tiles with a painted sea or painted light look right only under the map settings they were made for. `settings` says what those are. Coilbox writes it on the sets it makes from Total Annihilation, and does not use it yet.
+Tiles with a painted sea or painted light look right only under the map settings they were made for. `settings` says what those are. Coilbox writes it on the sets it makes from Total Annihilation. The Tiles panel offers Match map to these tiles for a set that has it, which gives the map those settings.
 
 | Field | What it is |
 |---|---|
 | `planet` | The world as that game's maps name it, in lower case, such as `green planet`. The light and sky follow from it. |
 | `water` | The engine's water that goes with the sea in the pictures, in the form a map import gives it. `null` when no tile has ground under water. |
-| `paint` | The tint and light that the seabed has to be repainted for when a map is compiled. `null` when `water` is. |
+| `paint` | The tint and light that the water in `water` gives the seabed. `null` when `water` is. Coilbox does not read it, because Compile repaints the seabed for the water that the map has. |
 
 ## A tile
 

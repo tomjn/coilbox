@@ -107,6 +107,7 @@ import { setCompileTitle } from "../compileTitle";
 import { CT_OPTIONS } from "../compression";
 import { useMapconvConfig } from "../config";
 import { type CompileDraft, useCompileDraft } from "../drafts";
+import { seaPaint } from "../engineSea";
 import { plainVents } from "../featureEdits";
 import {
   defaultGroundDetail,
@@ -126,6 +127,7 @@ import {
   type MetalSpot,
   marksOf,
   metalImageOutput,
+  type PlacedTile,
   placedMarks,
 } from "../mapDoc";
 import {
@@ -135,6 +137,7 @@ import {
   NUMBER_DEFAULTS,
   readSavedMapinfo,
   sectionColours,
+  type TerrainRow,
   toMapinfoForm,
   withFormAppearance,
 } from "../mapinfoForm";
@@ -169,8 +172,25 @@ import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
 import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
+import { aircraftOnly } from "../taProject";
 import type { TestStepId } from "../testPlay";
-import { raiseTiles, withAuthorsFeatures } from "../tileEdits";
+import { raiseTiles, withAuthorsFeatures, withTiles } from "../tileEdits";
+import {
+  beforeLook,
+  canCross,
+  deadlyNumber,
+  deadlyType,
+  hasType,
+  type LookSettings,
+  lookLeft,
+  lookMismatches,
+  lookPatch,
+  lookSettings,
+  mapLook,
+  type PageInfo,
+  withLook,
+  withoutLook,
+} from "../tileLook";
 import {
   type CompileFeatures,
   useCompileFeatures,
@@ -502,6 +522,8 @@ export default function CompilePage() {
   );
   const [runError, setRunError] = useState<string | null>(null);
   const [writingMapinfo, setWritingMapinfo] = useState(false);
+  /** How often mapinfo.lua has been written since the page opened. */
+  const infoWrites = useRef(0);
   const [mapinfoResult, setMapinfoResult] = useState<{
     path: string;
     created: boolean;
@@ -688,10 +710,11 @@ export default function CompilePage() {
    * as they are on disk, since a repainted image keeps its name. Null when the
    * files cannot be looked at.
    */
-  async function compileInputs(): Promise<string | null> {
+  async function compileInputs(
+    ground = placedGround(),
+  ): Promise<string | null> {
     const opts = buildOpts();
-    const ventMark = ventStamp();
-    const tiles = placedTiles();
+    const { ventMark, tiles, tileLook } = ground;
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
@@ -719,6 +742,7 @@ export default function CompilePage() {
         metalPlaced,
         ventMark,
         tiles,
+        tileLook,
         stamps,
       ]);
     } catch {
@@ -769,11 +793,34 @@ export default function CompilePage() {
     return { folder: docFolder, picture, vents, marks };
   }
 
+  /** What Compile puts on the ground: the tiles, the marks and the look. */
+  function placedGround() {
+    const tiles = placedTiles();
+    const tileLook = placedLook();
+    const ventMark = ventStamp();
+    // The ground of an imported map with neither is painted already.
+    const paint = tiles || tileLook ? seaPaint(look) : undefined;
+    return {
+      tiles: tiles && { ...tiles, paint },
+      ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
+      tileLook,
+    };
+  }
+
   /** The terrain tiles Compile puts on copies of the heightmap and texture. */
   function placedTiles() {
     const tiles = mapDoc.doc.tiles ?? [];
     if (!docFolder || tiles.length === 0) return undefined;
     return { folder: docFolder, tiles };
+  }
+
+  /** The look the author gave the map for its tiles. */
+  function placedLook() {
+    const { tileLook } = mapDoc.doc;
+    const settings = lookSettings(tileLook?.settings);
+    if (!docFolder || !settings) return undefined;
+    const uncrossable = tileLook?.uncrossable ?? null;
+    return { folder: docFolder, ...settings, uncrossable };
   }
 
   /** Compiles the map. Resolves to null when it failed. */
@@ -808,7 +855,8 @@ export default function CompilePage() {
       const opts = buildOpts();
       // Read first, so an image saved during the compile is compiled again.
       compiledFrom.current = null;
-      const inputs = await compileInputs();
+      const ground = placedGround();
+      const inputs = await compileInputs(ground);
       // Refused before anything is written, so the spot can be put right.
       const metalImage = placedMetalImage();
       // Placed features go in the map file through a file written from them,
@@ -829,11 +877,12 @@ export default function CompilePage() {
       const res = await mcCompile({
         opts: compileOpts,
         metalImage,
-        ventMark: ventStamp(),
+        ventMark: ground.ventMark,
         heightConvert: opts.heightmap
           ? { folder: docFolder, filter: advanced.heightFilter }
           : undefined,
-        tiles: placedTiles(),
+        tiles: ground.tiles,
+        tileLook: ground.tileLook,
         outDir,
         runId,
         onLog,
@@ -1098,6 +1147,7 @@ export default function CompilePage() {
     if (!compiled) return false;
     // The archive on disk holds the old mapinfo.lua, so it is packaged again.
     clearPackage();
+    infoWrites.current += 1;
     setWritingMapinfo(true);
     setMapinfoResult(null);
     setMapinfoError(null);
@@ -1520,13 +1570,17 @@ export default function CompilePage() {
   // size.
   const metalFromSpots =
     mapDoc.ready && docFolder !== "" && metalImageOutput(mapDoc.doc);
+  const { tiles } = mapDoc.doc;
+  const hasTiles = (tiles?.length ?? 0) > 0;
+  // Both are drawn at the size of the texture.
+  const sizeWanted = metalFromSpots || hasTiles;
   // Read here as well as by the texture field, which is not there while its
   // section is shut.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: pickId reads the size again when the same file is picked twice
   useEffect(() => {
     setUnreadTexture(null);
-    if (!maintexture || !metalFromSpots) return;
+    if (!maintexture || !sizeWanted) return;
     let live = true;
     Promise.resolve()
       .then(() => getImageInfo(maintexture))
@@ -1539,11 +1593,35 @@ export default function CompilePage() {
     return () => {
       live = false;
     };
-  }, [maintexture, pickId, metalFromSpots]);
+  }, [maintexture, pickId, sizeWanted]);
   // A texture that cannot be read does not hold Compile back, which then says
   // why it cannot draw the metal map.
   const readingTexture =
-    metalFromSpots && !textureInfo && unreadTexture !== maintexture;
+    sizeWanted && !textureInfo && unreadTexture !== maintexture;
+  // The terrain tiles, on the author's own ground.
+  const library = useProjectTiles(docFolder, `${pickId}|${filesVersion}`);
+  // The size of map that the tiles' features were last put right for. A larger ground
+  // picture uncovers some of them, and a smaller one leaves some off the map.
+  const [fitted, setFitted] = useState("");
+  const mapSize = textureInfo
+    ? `${docFolder}|${textureInfo.width}|${textureInfo.height}`
+    : "";
+  const fitting =
+    hasTiles &&
+    mapSize !== "" &&
+    fitted !== mapSize &&
+    !tiles?.some((tile) => library.faultOf(tile) !== null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the size is the trigger, and an undone step must not be made again
+  useEffect(() => {
+    if (!textureInfo || !library.ready || !mapDoc.ready || !fitting) return;
+    const { width, height } = textureInfo;
+    const { find, sizeOf } = library;
+    const { doc } = mapDoc;
+    changeTiles(
+      withTiles(doc, doc.tiles ?? [], { width, height, find, sizeOf }),
+    );
+    setFitted(mapSize);
+  }, [mapSize, library.ready, mapDoc.ready, fitting]);
 
   // A compile started while the map document is still being read would leave
   // out the placed features, metal spots and terrain tiles. One that could not be
@@ -1553,6 +1631,7 @@ export default function CompilePage() {
     !mapDoc.loading &&
     !docUnread &&
     !readingTexture &&
+    !fitting &&
     !running &&
     !writingMapinfo &&
     !writingSky &&
@@ -1617,9 +1696,70 @@ export default function CompilePage() {
   const history = useStepHistory();
   /** Changes the document as one step. The Tiles tool looks after its tiles' features
    *  itself. */
-  function changeTiles(next: MapDoc) {
-    if (mapDoc.change(next))
-      history.push({ undo: mapDoc.undo, redo: mapDoc.redo });
+  function changeTiles(next: MapDoc): MapDoc {
+    const { doc, addType, removeType } = withDeadlyType(next);
+    if (!mapDoc.change(doc)) return doc;
+    addType();
+    history.push({
+      undo: () => {
+        mapDoc.undo();
+        removeType();
+      },
+      redo: () => {
+        mapDoc.redo();
+        addType();
+      },
+    });
+    return doc;
+  }
+  const seaOf = ({ set, tile }: PlacedTile) =>
+    library.find(set, tile)?.tile.sea;
+  /**
+   * `next` with a terrain type for the lava or cloud that its look and its tiles have, and
+   * what puts that type in the form, with whether that `adds` one. Neither does anything
+   * where it has one or needs none.
+   */
+  function withDeadlyType(next: MapDoc) {
+    const change = (rows: (rows: TerrainRow[] | null) => TerrainRow[] | null) =>
+      setMapinfo((m) => ({ ...m, terrainRows: rows(m.terrainRows) }));
+    const nothing = {
+      doc: next,
+      adds: false,
+      addType: () => {},
+      removeType: () => {},
+    };
+    const { tileLook } = next;
+    if (!tileLook || tileLook.uncrossable !== undefined) return nothing;
+    const name = deadlyType(next, seaOf);
+    if (!name) return nothing;
+    const { terrainRows } = mapinfo;
+    const inFile = folderInfo?.terrainTypes;
+    const uncrossable = deadlyNumber(
+      terrainRows,
+      inFile,
+      mapDoc.doc.tileLook?.uncrossable,
+    );
+    const doc = { ...next, tileLook: { ...tileLook, uncrossable } };
+    if (hasType(uncrossable, terrainRows, inFile)) return { ...nothing, doc };
+    const row = aircraftOnly(String(uncrossable), name);
+    // One that the author has changed since is theirs.
+    const isIt = (one: TerrainRow) =>
+      JSON.stringify(one) === JSON.stringify(row);
+    return {
+      doc,
+      adds: true,
+      addType: () =>
+        change((rows) =>
+          rows?.some(({ index }) => index.trim() === row.index)
+            ? rows
+            : [...(rows ?? []), row],
+        ),
+      removeType: () =>
+        change((rows) => {
+          const others = (rows ?? []).filter((one) => !isIt(one));
+          return terrainRows === null && others.length === 0 ? null : others;
+        }),
+    };
   }
   function changeDoc(next: MapDoc) {
     changeTiles(withAuthorsFeatures(mapDoc.doc, next));
@@ -1681,17 +1821,33 @@ export default function CompilePage() {
   // A field left blank keeps what the folder's mapinfo.lua already sets, and
   // a new file gets the writer's default.
   const [folderInfo, setFolderInfo] = useState<MapinfoRead | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
+  const [formFile, setFormFile] = useState<{
+    read: boolean;
+    error: string | null;
+  }>({ read: false, error: null });
+  // What is known of a folder stays until it has been read again, or the view would be
+  // built anew without it each time.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder is the trigger
   useEffect(() => {
     setFolderInfo(null);
+    setFormFile({ read: false, error: null });
+  }, [outDir]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
+  useEffect(() => {
     if (!outDir) return;
     let live = true;
     Promise.resolve()
       .then(() => mcReadMapinfoForm({ dir: outDir }))
       .then((r) => {
-        if (live) setFolderInfo(r.form);
+        if (!live) return;
+        setFolderInfo(r.form);
+        setFormFile({ read: true, error: null });
       })
-      .catch(() => {});
+      .catch((e) => {
+        if (!live) return;
+        setFolderInfo(null);
+        setFormFile({ read: false, error: errorText(e) });
+      });
     return () => {
       live = false;
     };
@@ -1699,11 +1855,12 @@ export default function CompilePage() {
   // What the file Write mapinfo.lua starts from sets, for Other settings.
   const [otherFile, setOtherFile] = useState<{
     settings: MapinfoSetting[];
+    read: boolean;
     error: string | null;
-  }>({ settings: [], error: null });
+  }>({ settings: [], read: false, error: null });
   // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
   useEffect(() => {
-    setOtherFile({ settings: [], error: null });
+    setOtherFile({ settings: [], read: false, error: null });
     if (!outDir) return;
     let live = true;
     Promise.resolve()
@@ -1715,16 +1872,44 @@ export default function CompilePage() {
         }),
       )
       .then((r) => {
-        if (live) setOtherFile({ settings: r.settings, error: null });
+        if (live)
+          setOtherFile({ settings: r.settings, read: true, error: null });
       })
       .catch((e) => {
-        if (live) setOtherFile({ settings: [], error: errorText(e) });
+        if (live)
+          setOtherFile({ settings: [], read: false, error: errorText(e) });
       });
     return () => {
       live = false;
     };
   }, [outDir, mapinfoSeed, filesVersion]);
+  const fileRead = formFile.read && otherFile.read;
+  const fileError = otherFile.error ?? formFile.error;
+  // Nothing is said of the map's settings until the file has been read, or cannot be.
+  const fileKnown = fileRead || fileError !== null;
+  // The author can mend the file in another program.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: filesChanged only counts up
+  useEffect(() => {
+    if (fileError === null) return;
+    window.addEventListener("focus", filesChanged);
+    return () => window.removeEventListener("focus", filesChanged);
+  }, [fileError]);
   const typedInfo = toMapinfoForm(mapinfo);
+  // What the 3D view shows is what Compile paints the sea floor for.
+  const look = useMemo(
+    () => mapLook(appearance, mapinfo, folderInfo),
+    [appearance, mapinfo, folderInfo],
+  );
+  const pageInfo = useMemo<PageInfo>(
+    () => ({
+      draft: mapinfo,
+      ground: groundDetail,
+      file: { form: folderInfo, settings: otherFile.settings },
+    }),
+    [mapinfo, groundDetail, folderInfo, otherFile],
+  );
+  const latestInfo = useRef(pageInfo);
+  latestInfo.current = pageInfo;
   const maxMetal =
     typedInfo.maxMetal ?? folderInfo?.maxMetal ?? NUMBER_DEFAULTS.maxMetal;
   const extractorRadius =
@@ -1913,11 +2098,8 @@ export default function CompilePage() {
   const authorHeights = heightSource.error
     ? { heights: null, error: heightSource.error, words: undefined }
     : readHeights;
-  // The terrain tiles, on the author's own ground. The range is the form's as it is
-  // now, so that a change of sea level moves the ground and the tiles together.
-  const library = useProjectTiles(docFolder, `${pickId}|${filesVersion}`);
-  const { tiles } = mapDoc.doc;
-  const hasTiles = (tiles?.length ?? 0) > 0;
+  // The range is the form's as it is now, so that a change of sea level moves the
+  // author's ground and the tiles together.
   const authorWords = authorHeights.words;
   const authorMin = numOr(advanced.minh, Number.NaN);
   const authorMax = numOr(advanced.maxh, Number.NaN);
@@ -2192,6 +2374,53 @@ export default function CompilePage() {
       history.push({ undo: () => set(from), redo: () => set(to) });
     },
   });
+  /** Gives the map what the tiles of a set were made for: its light, sky and water, and
+   *  the note of it in the document. One step for undo. */
+  function matchTiles(set: string, settings: LookSettings) {
+    // What the look has put on the page, and what was there before.
+    let put = lookPatch(settings);
+    let before = beforeLook(mapinfo, put, pageInfo.file);
+    let ground = { clear: true, before: groundDetail };
+    const next = withLook(mapinfo, put);
+    const { doc, adds, addType, removeType } = withDeadlyType({
+      ...mapDoc.doc,
+      tileLook: { set, settings },
+    });
+    const docStep = mapDoc.change(doc);
+    const same =
+      !adds &&
+      JSON.stringify(next) === JSON.stringify(mapinfo) &&
+      groundDetail === undefined;
+    if (same && !docStep) return;
+    const writes = infoWrites.current;
+    const place = () => {
+      const look = put;
+      setMapinfo((m) => withLook(m, look));
+      if (ground.clear) setGroundDetail(undefined);
+      addType();
+    };
+    place();
+    // What the author has changed since the last step stays as it is.
+    history.push({
+      undo: () => {
+        const { draft, ground: detail } = latestInfo.current;
+        const written = infoWrites.current !== writes;
+        setMapinfo(withoutLook(draft, put, before, written));
+        put = lookLeft(draft, put);
+        ground = { ...ground, clear: detail === undefined };
+        if (ground.clear) setGroundDetail(ground.before);
+        removeType();
+        if (docStep) mapDoc.undo();
+      },
+      redo: () => {
+        const { draft, ground: detail } = latestInfo.current;
+        before = beforeLook(draft, put, before.file);
+        if (ground.clear) ground = { ...ground, before: detail };
+        place();
+        if (docStep) mapDoc.redo();
+      },
+    });
+  }
   // Placing, moving and removing terrain tiles under the Tiles tool.
   const tileTool = useTileToolState({
     active: tool.id === "tiles" && mapDoc.ready,
@@ -2211,7 +2440,26 @@ export default function CompilePage() {
         : authorHeights.error
           ? t`Tiles need the map's heights: ${authorHeights.error}`
           : null,
+    match: matchTiles,
+    unread: fileRead
+      ? null
+      : fileError === null
+        ? t`The map's mapinfo.lua has not been read.`
+        : t`The map's mapinfo.lua cannot be read: ${fileError}`,
   });
+  const lookMismatch = useMemo(
+    () =>
+      fileKnown ? lookMismatches(mapDoc.doc, pageInfo, tileTool.looks) : [],
+    [fileKnown, mapDoc.doc, pageInfo, tileTool.looks],
+  );
+  // Lava or cloud that units can cross, since its terrain type was removed or changed.
+  const deadly = fileRead ? deadlyType(mapDoc.doc, seaOf) : null;
+  const uncrossable = mapDoc.doc.tileLook?.uncrossable;
+  const crossed =
+    uncrossable === undefined ||
+    canCross(uncrossable, mapinfo.terrainRows, folderInfo?.terrainTypes)
+      ? deadly
+      : null;
   const selectTiles = tileTool.select;
   // A selection from another project would be of tiles that are not there.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -2378,6 +2626,9 @@ export default function CompilePage() {
     heights: sourceHeights.heights,
     heightmapError: heightSource.error,
     tileFaults: tileGround.faults,
+    looks: lookMismatch,
+    crossed,
+    paint: seaPaint(look),
     outDir,
     outSuffix: outSuffix.trim(),
     folder: docFolder,
@@ -2630,11 +2881,7 @@ export default function CompilePage() {
                         // loading state until they're known (worldWidth/Height > 0).
                         worldWidth={textureInfo?.width ?? 0}
                         worldHeight={textureInfo?.height ?? 0}
-                        appearance={withFormAppearance(
-                          appearance,
-                          toMapinfoForm(mapinfo),
-                          mapinfo.other,
-                        )}
+                        appearance={look}
                         skyboxSrc={skyboxSrc}
                         detailSrc={groundPreview.closeUpSrc ?? detailSrc}
                         splats={groundPreview.splats ?? splats}
