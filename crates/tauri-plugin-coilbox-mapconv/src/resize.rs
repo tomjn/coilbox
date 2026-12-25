@@ -1,9 +1,9 @@
-//! Makes a map larger by adding ground at its sides (issue #6656).
+//! Makes a map larger or smaller at its sides (issue #6656).
 //!
-//! Every picture over the whole map is written again with the new ground round it, in
-//! `.ground/` in the project. The author's own files are never changed. The heights are
-//! those that Compile makes of the heightmap now, so that the old ground stays as it is
-//! whatever the new ground is.
+//! Every picture over the whole map is written again without the ground that is cut off and
+//! with the new ground round it, in `.ground/` in the project. The author's own files are
+//! never changed. The heights are those that Compile makes of the heightmap now, so that the
+//! ground that stays is as it was, whatever is added or cut off.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -256,13 +256,23 @@ fn samples(size: (u32, u32)) -> (usize, usize) {
 /// What is to be done to the map.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Change {
-    /// The map size units to add at each side.
-    add: Sides<u32>,
+    /// The map size units to add at each side. Below 0 they are cut off.
+    add: Sides<i32>,
     ground: Sides<NewGround>,
     /// How far from the old ground the new ground takes to reach its own height, in elmos.
     ease: f64,
     /// The project's other files over the whole map.
     others: BTreeMap<Kind, PathBuf>,
+}
+
+impl Change {
+    fn added(&self) -> Sides<u32> {
+        self.add.map(|&units| units.max(0).unsigned_abs())
+    }
+
+    fn cut(&self) -> Sides<u32> {
+        self.add.map(|&units| units.min(0).unsigned_abs())
+    }
 }
 
 /// What was written.
@@ -304,8 +314,8 @@ pub fn suggest(map: &Map) -> Result<Sides<NewGround>, String> {
     })
 }
 
-/// Writes every file of `map` over the whole map with ground added, and answers them. None
-/// has its name until all are written, so a run that fails or is cancelled leaves none.
+/// Writes every file of `map` over the whole map at its new size, and answers them. None has
+/// its name until all are written, so a run that fails or is cancelled leaves none.
 pub fn write(
     map: &Map,
     change: &Change,
@@ -329,7 +339,6 @@ fn write_files(
     let folder = map.folder.join(FOLDER);
     coilbox_portable::refuse_read_only(&map.folder)?;
     refuse_link(&folder)?;
-    let add = &change.add;
     if !(change.ease.is_finite() && change.ease >= 0.0) {
         return Err("The width of the slope must be 0 or more.".into());
     }
@@ -342,7 +351,13 @@ fn write_files(
         return Err("The height of the new ground must be a number.".into());
     }
     let old = map.size()?;
-    let size = new_size(old, add)?;
+    let size = new_size(old, &change.add)?;
+    let cut = change.cut();
+    // From here on the map is what is left of it.
+    let kept = (
+        old.0 - (cut.west + cut.east) * UNIT,
+        old.1 - (cut.north + cut.south) * UNIT,
+    );
 
     let count = change.others.len() + 2;
     let started = |index: usize, path: &Path| {
@@ -359,8 +374,15 @@ fn write_files(
 
     started(1, &map.heightmap)?;
     let words = map.words(old)?;
-    let seen = seen::heights(&map.placed(), words.clone(), old, map.range(), cancel)?;
-    let grown = grown_heights(&words, &seen, old, map.range(), change);
+    // Only new ground starts from how the ground is seen.
+    let seen = if change.added() == Sides::default() {
+        Vec::new()
+    } else {
+        let seen = seen::heights(&map.placed(), words.clone(), old, map.range(), cancel)?;
+        kept_samples(&seen, old, &cut, kept)
+    };
+    let words = kept_samples(&words, old, &cut, kept);
+    let grown = grown_heights(&words, &seen, kept, map.range(), change);
     let path = Kind::Heightmap.free_path(&folder, size);
     let (columns, rows) = samples(size);
     aside.add(root, &path, |file| {
@@ -390,14 +412,18 @@ fn write_files(
         if kind == Kind::Features {
             let text = std::fs::read_to_string(source)
                 .map_err(|e| format!("could not read {}: {e}", source.display()))?;
-            aside.write(root, &path, moved_features(&text, add).as_bytes())?;
+            aside.write(
+                root,
+                &path,
+                moved_features(&text, &change.add, old, size).as_bytes(),
+            )?;
         } else {
-            let picture = Picture::read(source, kind, old, &change.ground)?;
+            let picture = Picture::read(source, kind, old, &change.ground)?.without(&cut, old);
             if kind == Kind::Texture {
                 check_space(&map.folder, size, picture.bytes)?;
             }
             aside.add(root, &path, |file| {
-                picture.write_grown(file, &path, kind, old, change, cancel)
+                picture.write_grown(file, &path, kind, kept, change, cancel)
             })?;
         }
         files.insert(kind, path);
@@ -424,17 +450,23 @@ fn refuse_link(folder: &Path) -> Result<(), String> {
 }
 
 /// The size of a map of `old` with `add` at its sides.
-fn new_size(old: (u32, u32), add: &Sides<u32>) -> Result<(u32, u32), String> {
-    let side = |old: u32, a: u32, b: u32| {
-        let more = a.checked_add(b)?.checked_mul(UNIT)?;
-        old.checked_add(more)
+fn new_size(old: (u32, u32), add: &Sides<i32>) -> Result<(u32, u32), String> {
+    if *add == Sides::default() {
+        return Err("No ground is added or cut off at any side.".into());
+    }
+    let units = |side: u32| i64::from(side / UNIT);
+    let is_left =
+        |side: u32, a: i32, b: i32| units(side) + i64::from(a.min(0)) + i64::from(b.min(0)) > 0;
+    if !is_left(old.0, add.west, add.east) || !is_left(old.1, add.north, add.south) {
+        return Err("Nothing of the map would be left.".into());
+    }
+    let side = |old: u32, a: i32, b: i32| {
+        let units = units(old) + i64::from(a) + i64::from(b);
+        u32::try_from(units).ok()?.checked_mul(UNIT)
     };
     let size = side(old.0, add.west, add.east)
         .zip(side(old.1, add.north, add.south))
         .ok_or("The map would be too large to compile.")?;
-    if size == old {
-        return Err("No ground is added at any side.".into());
-    }
     if !size.0.is_multiple_of(2 * UNIT) || !size.1.is_multiple_of(2 * UNIT) {
         return Err(format!(
             "The map would be {} by {} map size units. Each side must be an even number.",
@@ -461,6 +493,22 @@ fn check_space(folder: &Path, size: (u32, u32), pixel: usize) -> Result<(), Stri
     ))
 }
 
+/// The part of `all`, which has a value for each height sample of a map of `old`, that is
+/// left once `cut` is off.
+fn kept_samples<T: Copy>(all: &[T], old: (u32, u32), cut: &Sides<u32>, kept: (u32, u32)) -> Vec<T> {
+    let (columns, rows) = samples(kept);
+    let first = (
+        cut.west as usize * UNIT_SAMPLES,
+        cut.north as usize * UNIT_SAMPLES,
+    );
+    all.chunks_exact(samples(old).0)
+        .skip(first.1)
+        .take(rows)
+        .flat_map(|row| &row[first.0..first.0 + columns])
+        .copied()
+        .collect()
+}
+
 struct GrownHeights {
     words: Vec<u16>,
     /// The heights that 0 and 65535 stand for.
@@ -476,10 +524,10 @@ fn grown_heights(
     seen: &[f64],
     old: (u32, u32),
     range: (f64, f64),
-    Change {
-        add, ground, ease, ..
-    }: &Change,
+    change: &Change,
 ) -> GrownHeights {
+    let Change { ground, ease, .. } = change;
+    let add = change.added();
     let (columns, rows) = samples(old);
     let (west, north) = (
         add.west as usize * UNIT_SAMPLES,
@@ -573,21 +621,29 @@ fn grown_heights(
     }
 }
 
-/// The text of a features file with each feature moved with the ground. A line that is not
-/// a name and four numbers stays as it is.
-fn moved_features(text: &str, add: &Sides<u32>) -> String {
+/// The text of a features file with each feature moved with the ground, without those that
+/// were on the map and are off it now. A line that is not a name and four numbers stays as
+/// it is.
+fn moved_features(text: &str, add: &Sides<i32>, old: (u32, u32), new: (u32, u32)) -> String {
     let by = [add.west, add.north].map(|units| f64::from(units) * f64::from(UNIT));
+    let on = |(x, z): (f64, f64), (width, height): (u32, u32)| {
+        (0.0..=f64::from(width)).contains(&x) && (0.0..=f64::from(height)).contains(&z)
+    };
     let moved = |line: &str| {
         let fields: Vec<&str> = line.split_whitespace().collect();
         let [name, x, y, z, rotation] = fields.as_slice() else {
             return None;
         };
         let (x, z) = (x.parse::<f64>().ok()?, z.parse::<f64>().ok()?);
-        Some(format!("{name} {} {y} {} {rotation}", x + by[0], z + by[1]))
+        let to = (x + by[0], z + by[1]);
+        if on((x, z), old) && !on(to, new) {
+            return Some(String::new());
+        }
+        Some(format!("{name} {} {y} {} {rotation}\n", to.0, to.1))
     };
     let lines = text
         .lines()
-        .map(|line| moved(line).unwrap_or_else(|| line.to_string()) + "\n");
+        .map(|line| moved(line).unwrap_or_else(|| format!("{line}\n")));
     lines.collect()
 }
 
@@ -688,6 +744,31 @@ impl Picture {
         }
     }
 
+    /// The picture of a map of `map` with `cut` off its sides.
+    fn without(self, cut: &Sides<u32>, map: (u32, u32)) -> Self {
+        if *cut == Sides::default() {
+            return self;
+        }
+        let unit = (self.width / (map.0 / UNIT), self.height / (map.1 / UNIT));
+        let width = self.width - (cut.west + cut.east) * unit.0;
+        let height = self.height - (cut.north + cut.south) * unit.1;
+        let first = (cut.west * unit.0) as usize * self.bytes;
+        let pixels = self
+            .pixels
+            .chunks_exact(self.width as usize * self.bytes)
+            .skip((cut.north * unit.1) as usize)
+            .take(height as usize)
+            .flat_map(|row| &row[first..first + width as usize * self.bytes])
+            .copied()
+            .collect();
+        Self {
+            width,
+            height,
+            pixels,
+            ..self
+        }
+    }
+
     /// The pixels along each side.
     fn sides(&self) -> Sides<Vec<&[u8]>> {
         let column = |x: u32| (0..self.height).map(|y| self.at(x, y)).collect();
@@ -771,7 +852,7 @@ impl Picture {
     ) -> Result<(), String> {
         let new = self.new_ground(kind, &change.ground);
         let unit = (self.width / (map.0 / UNIT), self.height / (map.1 / UNIT));
-        let add = &change.add;
+        let add = change.added();
         let (west, east) = (add.west * unit.0, add.east * unit.0);
         let (north, south) = (add.north * unit.1, add.south * unit.1);
         let size = (west + self.width + east, north + self.height + south);
