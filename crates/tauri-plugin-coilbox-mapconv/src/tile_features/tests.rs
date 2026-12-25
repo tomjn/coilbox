@@ -311,6 +311,26 @@ fn a_definition_that_the_author_changed_stays_with_its_model() {
     assert_eq!(files(&project), bare);
 }
 
+#[test]
+fn what_an_authors_definition_turns_into_stays() {
+    let (project, names, _) = wood();
+    compile(&project, &names).unwrap();
+    let mut found = read_back(&project).into_keys();
+    let stump = found.find(|name| name.starts_with("stump")).unwrap();
+    let dead = stump.to_uppercase();
+    let own = format!("return {{ mine = {{ featureDead = '{dead}' }} }}");
+    put(&project, "features/mine.lua", own);
+    for _ in 0..2 {
+        compile(&project, &[]).unwrap();
+        let found = read_back(&project);
+        assert_eq!(found.keys().collect::<Vec<_>>(), ["mine", stump.as_str()]);
+        assert_eq!(shade(&project, &stump), 1);
+    }
+    fs::remove_file(project.join("features/mine.lua")).unwrap();
+    compile(&project, &[]).unwrap();
+    assert!(!project.join("features").exists());
+}
+
 fn names_of(root: &Path) -> Vec<String> {
     let mut names: Vec<String> = read_back(root).into_keys().collect();
     names.retain(|name| name.starts_with("elm"));
@@ -622,6 +642,28 @@ fn the_models_of_all_the_sets_of_a_project_have_one_limit() {
     // A map with only the other one on it has that.
     compile(&project, &names[1..]).unwrap();
     assert!(read_back(&project).contains_key(&names[1]));
+}
+
+/// A coilbox from before `featureDefs` keeps it whole, as a field it does not know, and puts
+/// it in the project with the first tile.
+#[test]
+fn a_copy_with_definitions_that_no_tile_uses_takes_more_tiles() {
+    let folder = forest(TWO);
+    put_model(&folder, "elm.s3o", "bark.png", "");
+    let (set, tile) = cut(&folder, &["oak", "elm"]);
+    let project = project();
+    let copied = tile_set::copy_to_project(&set, &tile, &project).unwrap();
+    let mut json = read_json(&copied.folder);
+    json["tiles"][0]["features"] = json!([]);
+    fs::write(copied.folder.join(SET_FILE), json.to_string()).unwrap();
+    let names = place(&set, &tile, &project);
+    compile(&project, &names).unwrap();
+    assert_eq!(read_back(&project).len(), 3);
+
+    // A set is still refused with them.
+    fs::write(set.join(SET_FILE), json.to_string()).unwrap();
+    let error = tile_set::read(&set).unwrap_err();
+    assert!(error.contains("No tile uses"), "{error}");
 }
 
 #[test]

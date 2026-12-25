@@ -137,24 +137,21 @@ pub(crate) fn shown(project: &Path) -> Result<Vec<(Definition, PathBuf)>, String
 
 /// Writes what `placed` needs of the tiles' own features under the map's `root`, and removes
 /// what an earlier compile wrote and nothing needs now. A file of the author's is left as it
-/// is, and a definition of theirs takes the place of a tile's.
+/// is, and a definition of theirs takes the place of a tile's. What theirs turn into is
+/// needed too.
 pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
     let record_path = root.join(RECORD_FILE);
     let last: Record = std::fs::read(&record_path)
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
         .unwrap_or_default();
-    let sets = match placed {
-        Some(placed) if !placed.names.is_empty() => {
-            let names: HashSet<String> = placed.names.iter().map(|n| n.to_lowercase()).collect();
-            in_sets(&placed.folder, |name| names.contains(name))?
-        }
-        _ => Vec::new(),
-    };
-    if sets.iter().all(|(.., bundle)| bundle.defs.is_empty()) && last.files.is_empty() {
+    let has_tiles = placed.is_some_and(|placed| {
+        let tiles = placed.folder.join(tile_set::PROJECT_FOLDER);
+        tiles.symlink_metadata().is_ok()
+    });
+    if !has_tiles && last.files.is_empty() {
         return Ok(());
     }
-    coilbox_portable::refuse_read_only(root)?;
 
     let (all, _) = definitions(root);
     let written = |file: &str| {
@@ -163,6 +160,19 @@ pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
     };
     let authors: Vec<&Definition> = all.iter().filter(|def| !written(&def.file)).collect();
     let used = used_by_others(root, &authors);
+
+    let dead = authors.iter().map(|def| &def.keys.dead);
+    let dead = dead.filter(|name| !name.is_empty());
+    let names = placed.into_iter().flat_map(|placed| &placed.names);
+    let names: HashSet<String> = names.chain(dead).map(|name| name.to_lowercase()).collect();
+    let sets = match placed {
+        Some(placed) if !names.is_empty() => in_sets(&placed.folder, |name| names.contains(name))?,
+        _ => Vec::new(),
+    };
+    if sets.iter().all(|(.., bundle)| bundle.defs.is_empty()) && last.files.is_empty() {
+        return Ok(());
+    }
+    coilbox_portable::refuse_read_only(root)?;
 
     let mut wanted: BTreeMap<String, Vec<u8>> = BTreeMap::new();
     for (.., bundle) in sets {

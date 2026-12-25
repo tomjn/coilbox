@@ -373,9 +373,7 @@ fn read_usable(folder: PathBuf, only: Option<&str>) -> Result<OwnSet, String> {
     let (mut set, tiles) = parse_each(&json_text(&folder)?)?;
     check_set(&set)?;
     let parsed = tiles.iter().filter_map(|(_, tile)| tile.as_ref().ok());
-    let used = tile_defs::reached(&set.feature_defs, feature_names(parsed));
-    set.feature_defs
-        .retain(|name, _| used.contains(&name.to_lowercase()));
+    keep_reached(&mut set.feature_defs, parsed);
     let mut damaged = BTreeMap::new();
     for (id, tile) in tiles {
         if only.is_some() && id.as_deref() != only {
@@ -1021,7 +1019,9 @@ pub fn copy_to_project(set_folder: &Path, id: &str, project: &Path) -> Result<Co
     let folder = own_folder(&own_folder(project, PROJECT_FOLDER)?, &source.id)?;
     let mut own = if folder.join(SET_FILE).exists() {
         // Not its pictures, or one damaged tile would stop the rest.
-        let own = parse(&json_text(&folder)?)?;
+        let mut own = parse(&json_text(&folder)?)?;
+        // A coilbox that did not know the definitions copied all of them with any tile.
+        keep_reached(&mut own.feature_defs, &own.tiles);
         check(&own)?;
         own
     } else {
@@ -1384,6 +1384,12 @@ fn check_set(set: &TileSet) -> Result<(), String> {
 fn feature_names<'a>(tiles: impl IntoIterator<Item = &'a Tile>) -> impl Iterator<Item = &'a str> {
     let features = tiles.into_iter().flat_map(|tile| &tile.features);
     features.map(|feature| feature.name.as_str())
+}
+
+/// Drops the definitions that no feature on `tiles` leads to.
+fn keep_reached<'a>(defs: &mut BTreeMap<String, Keys>, tiles: impl IntoIterator<Item = &'a Tile>) {
+    let used = tile_defs::reached(defs, feature_names(tiles));
+    defs.retain(|name, _| used.contains(&name.to_lowercase()));
 }
 
 fn check_size(x: u32, z: u32) -> Result<(), String> {
