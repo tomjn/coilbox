@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TileInfo } from "./bindings";
 import { deleteFeatures, moveFeatures } from "./featureEdits";
+import { fillMap } from "./fillMap";
 import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { heightsOf } from "./playability";
@@ -9,7 +10,6 @@ import type { BlendWidth } from "./tileBlend";
 import {
   deleteTiles,
   draggedTiles,
-  fillMap,
   moveTiles,
   placeTile,
   raiseSome,

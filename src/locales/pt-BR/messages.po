@@ -42355,10 +42355,6 @@ msgid "Patches"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
-msgid "Patches cannot be mirrored yet, so a map with patches cannot be made symmetric."
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
 msgid "Patches need the size of the ground picture, which has not been read."
 msgstr ""
 
@@ -53825,10 +53821,6 @@ msgstr ""
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "Terrain sections"
-msgstr ""
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric."
 msgstr ""
 
 #: src/placement/TerrainControls.tsx

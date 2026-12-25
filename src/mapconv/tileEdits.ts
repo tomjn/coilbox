@@ -15,7 +15,7 @@
  * a feature.
  */
 
-import type { TileEdges, TileInfo } from "./bindings";
+import type { TileInfo } from "./bindings";
 import {
   type MapDoc,
   type MapFeature,
@@ -26,7 +26,6 @@ import {
 } from "./mapDoc";
 import { clearCopies, copiedArea, symmetryCopies } from "./placedCopies";
 import type { Symmetry } from "./symmetry";
-import { fillTiles } from "./tileFill";
 import { squareOwners, TILE_GRID, type TileArea, touching } from "./tileGround";
 import {
   between,
@@ -35,7 +34,6 @@ import {
   offsetOf,
   placeOf,
   sameWay,
-  sides,
   type TileWay,
   UNTURNED,
   wayFields,
@@ -839,50 +837,6 @@ export function restackTiles(
   return next.every((tile, at) => tile === tiles[at])
     ? doc
     : withTiles(doc, next, world);
-}
-
-/**
- * Covers the map with tiles of one size, under the tiles the author placed. What the last
- * Fill put down and nobody has moved since goes, or the new ground would lie hidden under
- * it. `tiles` stand for each other, as `groupOf` finds them. `edges` are those of a tile
- * that has no group.
- */
-export function fillMap(
-  doc: MapDoc,
-  {
-    set,
-    tiles,
-    way = UNTURNED,
-    edges,
-  }: {
-    set: string;
-    tiles: readonly TileInfo[];
-    way?: TileWay;
-    edges?: TileEdges;
-  },
-  world: TileWorld,
-): MapDoc {
-  if (tiles.length === 0) return doc;
-  const id = newIds(doc);
-  const { sizeX, sizeZ } = sides(tiles[0], way);
-  const columns = Math.ceil(world.width / sizeX);
-  const rows = Math.ceil(world.height / sizeZ);
-  const ground = fillTiles(tiles, way, columns, rows, edges).map(
-    ({ tile, way }, n): PlacedTile => ({
-      id: id(),
-      set,
-      tile: tile.id,
-      x: (n % columns) * sizeX,
-      z: Math.floor(n / columns) * sizeZ,
-      height: tile.baseHeight,
-      sizeX: tile.sizeX,
-      sizeZ: tile.sizeZ,
-      ...wayFields(way),
-      fill: true,
-    }),
-  );
-  const placed = tilesOf(doc).filter((one) => !one.fill);
-  return withTiles(doc, [...ground, ...placed], world);
 }
 
 const raised = (tile: PlacedTile, by: number): PlacedTile => ({

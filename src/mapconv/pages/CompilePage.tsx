@@ -243,6 +243,7 @@ import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
 import { useMapResize } from "../useMapResize";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
+import { useMirrorPreview } from "../useMirrorPreview";
 import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
@@ -2636,6 +2637,7 @@ export default function CompilePage() {
     },
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
+    everyHeight: raised,
   });
   // Stretched to the full range as the compile will, unless no-clamp is set.
   const mirroredWords = make.preview?.heightWords;
@@ -2644,28 +2646,45 @@ export default function CompilePage() {
       mirroredWords &&
       compiledHeightGrid(
         mirroredWords,
-        mirroredWords.width,
-        mirroredWords.height,
+        // Tiles and patches are laid on every height of the map.
+        raised ? drawnWidth / 8 + 1 : mirroredWords.width,
+        raised ? drawnHeight / 8 + 1 : mirroredWords.height,
         advanced.noclamp,
       ),
-    [mirroredWords, advanced.noclamp],
+    [mirroredWords, raised, drawnWidth, drawnHeight, advanced.noclamp],
   );
-  /** Why Make symmetric is off, for a map with tiles or patches. */
-  const tilesNotMirrored = (doc: MapDoc) =>
-    doc.tiles?.length
-      ? t`Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric.`
-      : doc.patches?.length
-        ? t`Patches cannot be mirrored yet, so a map with patches cannot be made symmetric.`
-        : undefined;
-  const notMirrored = tilesNotMirrored(mapDoc.doc);
+  const mirroredDoc = useMemo(
+    () => (mirroredWords ? mirrorDoc(mapDoc.doc, make.rule, library) : null),
+    [mirroredWords, mapDoc.doc, make.rule, library],
+  );
+  const mirroredHeights = useMemo(
+    () =>
+      raised &&
+      mirroredView &&
+      Number.isFinite(authorMin) &&
+      Number.isFinite(authorMax)
+        ? heightsOf(mirroredView, authorMin, authorMax)
+        : null,
+    [raised, mirroredView, authorMin, authorMax],
+  );
+  const mirroredGround = useMirrorPreview({
+    folder: docFolder,
+    revision: `${pickId}|${filesVersion}`,
+    doc: mirroredDoc,
+    library,
+    author: mirroredHeights,
+    worldWidth: drawnWidth,
+    worldHeight: drawnHeight,
+    drawn: () => sceneHandle?.render(),
+  });
   // The run takes a while, so what it replaces is read when it ends.
-  const current = useRef({ doc: mapDoc.doc, mapinfo, advanced });
-  current.current = { doc: mapDoc.doc, mapinfo, advanced };
+  const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
+  current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
   async function keepMirrored() {
     setOutputOpen(true);
-    const done = await make.write(() => tilesNotMirrored(current.current.doc));
+    const done = await make.write();
     if (!done) return;
-    const { doc, mapinfo: info, advanced: fields } = current.current;
+    const { doc, mapinfo: info, advanced: fields, library } = current.current;
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
     const heightmap =
       done.copies.get(heightSource.path ?? "") ?? fields.heightmap;
@@ -2687,7 +2706,7 @@ export default function CompilePage() {
     };
     const beforeRows = info.startRows;
     const afterRows = beforeRows && mirrorStartRows(beforeRows, done.rule);
-    const nextDoc = mapDoc.ready ? mirrorDoc(doc, done.rule) : doc;
+    const nextDoc = mapDoc.ready ? mirrorDoc(doc, done.rule, library) : doc;
     const place = (
       to: typeof beforeFields,
       startRows: MapinfoDraft["startRows"],
@@ -2901,6 +2920,9 @@ export default function CompilePage() {
   };
   // The view's range, which the tiles and the patches can make wider than the form's.
   const viewRange: HeightPair = raisedNow ?? formHeights;
+  const shownRange =
+    seaPreview ??
+    (mirroredView ? (mirroredGround.heights ?? formHeights) : viewRange);
   const { minHeight: viewLow, maxHeight: viewHigh } = viewRange;
   // A key press on the slider gives its preview after its commit, and that one would
   // stay over whatever the heights became next.
@@ -3645,15 +3667,23 @@ export default function CompilePage() {
                             : heightSource.path
                         }
                         heightWords={
-                          mirroredView ?? raisedNow ?? viewHeights.current
+                          mirroredView
+                            ? (mirroredGround.heights ?? mirroredView)
+                            : (raisedNow ?? viewHeights.current)
                         }
-                        groundArt={tileGround.art}
-                        groundPatches={patchTool.texture}
+                        groundArt={
+                          mirroredDoc ? mirroredGround.art : tileGround.art
+                        }
+                        groundPatches={
+                          mirroredDoc
+                            ? mirroredGround.patches
+                            : patchTool.texture
+                        }
                         liveHeights={patchTool.live}
                         texturePath={maintexture}
                         textureSrc={make.preview?.textureSrc}
-                        minHeight={(seaPreview ?? viewRange).minHeight}
-                        maxHeight={(seaPreview ?? viewRange).maxHeight}
+                        minHeight={shownRange.minHeight}
+                        maxHeight={shownRange.maxHeight}
                         // Dimensions arrive with the texture decode; the preview shows a
                         // loading state until they're known (worldWidth/Height > 0).
                         worldWidth={textureInfo?.width ?? 0}
@@ -4166,7 +4196,6 @@ export default function CompilePage() {
                       <MakeSymmetricFields
                         make={make}
                         disabled={!mapDoc.ready || running || writing}
-                        whyNot={notMirrored}
                       />
                     </SymmetrySection>
                   </Section>
@@ -4603,10 +4632,10 @@ export default function CompilePage() {
                 <span className="min-w-0 truncate text-xs text-muted-foreground">
                   <Trans>Symmetry preview</Trans>
                 </span>
-                <BarTip tip={notMirrored ?? t`Keep`}>
+                <BarTip tip={t`Keep`}>
                   <Button
                     size="sm"
-                    disabled={!!notMirrored}
+                    disabled={!library.ready || tileTool.busy}
                     onClick={() => void keepMirrored()}
                   >
                     <Trans>Keep</Trans>

@@ -131,7 +131,7 @@ export function changedPatch(
 }
 
 /** Whether two patches cover some of the same ground. Two that only touch do not. */
-function overlap(a: MapPatch, b: MapPatch): boolean {
+export function overlap(a: MapPatch, b: MapPatch): boolean {
   const [ours, theirs] = [patchCorners(a), patchCorners(b)];
   // They are apart where a line along a side of one has nothing of both on it.
   return [a, b].every(({ angle }) => {
