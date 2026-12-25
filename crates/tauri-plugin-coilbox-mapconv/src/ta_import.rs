@@ -448,6 +448,15 @@ pub fn list<'a>(from: impl Into<Source<'a>>, cache: Option<&Path>) -> Result<Lis
             map.archive.clone(),
         )
     });
+    // Once for the listing, so that no picture it names is dropped for another.
+    if let Some(cache) = cache {
+        let kept: Vec<&str> = listing
+            .maps
+            .iter()
+            .filter_map(|map| map.thumb.as_deref())
+            .collect();
+        crate::sweep_cache(cache, &kept);
+    }
     Ok(listing)
 }
 

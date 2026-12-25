@@ -99,6 +99,7 @@ pub fn view(set: &OwnSet, tile: &Tile, wanted: u32, cache: &Path) -> Result<View
         let picture = small_picture((tile.size_x, tile.size_z), step, rows)?;
         save(&view.picture, &picture)?;
     }
+    crate::sweep_cache(cache, &[&view.picture, &view.heights]);
     Ok(view)
 }
 

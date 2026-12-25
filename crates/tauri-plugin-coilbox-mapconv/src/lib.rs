@@ -548,6 +548,22 @@ async fn mc_read_map_texture(path: String, resource: String) -> CliResult {
 /// itself, and a JSON record of the source's true pixel size beside it.
 const THUMB_CACHE_SUBDIR: &str = "mapconv-thumbs";
 
+/// The most bytes the thumbnail cache keeps, past which the files unused longest go.
+///
+/// The largest map that compiles is under 64 by 64 squares (`TOO_MANY_PIXELS` in
+/// `groundSize.ts`). At 62 by 62 the compiled map's heights and metal are 35 MB, the four
+/// channels of one picked image at its widest are 63 MB, and six ground pictures at 2048px
+/// are at most 100 MB as raw RGBA. This holds two such maps.
+const CACHE_BUDGET: u64 = 512 * 1024 * 1024;
+
+/// Bound the thumbnail cache, keeping the files named in `keep`, which the call is
+/// answering with. Every file in the folder is a copy that can be made again, so the
+/// empty suffix takes in all of them.
+pub(crate) fn sweep_cache(dir: &Path, keep: &[&str]) {
+    let keep: Vec<PathBuf> = keep.iter().map(|name| dir.join(name)).collect();
+    coilbox_thumb_cache::sweep(dir, &[""], CACHE_BUDGET, &keep);
+}
+
 /// Where the thumbnails live, under the app cache dir. `None` when the platform
 /// cannot resolve a cache dir, and thumbnails are then simply not cached. Public
 /// because the asset protocol serves this folder as its `mapconvthumb` root.
@@ -749,6 +765,7 @@ fn image_info_cached(
                 // Serving an entry is using it, which is what the sweep in the
                 // shared cache reads recency off.
                 coilbox_thumb_cache::touch(png);
+                coilbox_thumb_cache::touch(dims);
                 return Ok(ThumbResult {
                     width: entry.width,
                     height: entry.height,
@@ -770,6 +787,15 @@ fn image_info_cached(
         if std::fs::write(png, &bytes).is_ok() {
             if let Ok(json) = serde_json::to_vec(&entry) {
                 let _ = std::fs::write(dims, json);
+            }
+            if let Some(dir) = png.parent() {
+                sweep_cache(
+                    dir,
+                    &[
+                        name,
+                        &dims.file_name().unwrap_or_default().to_string_lossy(),
+                    ],
+                );
             }
             return Ok(ThumbResult {
                 width,
@@ -820,6 +846,7 @@ fn height_words_cached(
     {
         if grid.is_file() {
             coilbox_thumb_cache::touch(&grid);
+            coilbox_thumb_cache::touch(&dims);
             return Ok((entry.width, entry.height, name));
         }
     }
@@ -835,6 +862,7 @@ fn height_words_cached(
     if let Ok(json) = serde_json::to_vec(&entry) {
         let _ = std::fs::write(&dims, json);
     }
+    sweep_cache(dir, &[&name, &format!("{key}-hf.json")]);
     Ok((width, height, name))
 }
 
@@ -945,6 +973,7 @@ fn image_grid_cached(
     let bytes = image_grid(path, width, height, index, nearest)?;
     let _ = std::fs::create_dir_all(dir);
     std::fs::write(&file, &bytes).map_err(|e| format!("could not write the grid: {e}"))?;
+    sweep_cache(dir, &[&name]);
     Ok(name)
 }
 
@@ -1060,6 +1089,8 @@ fn smf_heights_cached(path: &str, cache_dir: Option<&Path>) -> Result<serde_json
             Err(e) => out["metalError"] = json!(e),
         }
     }
+    let metal_name = out["metalFile"].as_str().unwrap_or_default();
+    sweep_cache(dir, &[&name, metal_name]);
     Ok(out)
 }
 
@@ -3580,6 +3611,53 @@ mod tests {
         assert_eq!((again.width, again.height), (64, 32));
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn half_of_a_cached_pair_is_a_miss() {
+        let dir = temp_dir("half-pair");
+        let path = source(&dir);
+        let cache = dir.join("cache");
+        let thumb = image_info_cached(&path, 16, Some(&cache))
+            .unwrap()
+            .file
+            .unwrap();
+        let (_, _, heights) = height_words_cached(&path, 8, Some(&cache)).unwrap();
+        for gone in [
+            thumb.clone(),
+            thumb.replace(".png", ".json"),
+            heights.clone(),
+            heights.replace(".bin", ".json"),
+        ] {
+            std::fs::remove_file(cache.join(&gone)).unwrap();
+            image_info_cached(&path, 16, Some(&cache)).unwrap();
+            height_words_cached(&path, 8, Some(&cache)).unwrap();
+            assert!(cache.join(&gone).is_file(), "{gone} is written again");
+        }
+    }
+
+    #[test]
+    fn a_write_over_the_budget_drops_what_was_unused_longest_and_keeps_itself() {
+        let dir = temp_dir("budget");
+        let path = source(&dir);
+        let cache = dir.join("cache");
+        std::fs::create_dir_all(&cache).unwrap();
+        // Holes, so that neither takes any disk.
+        let aged = |name: &str, age: u64| {
+            let file = std::fs::File::create(cache.join(name)).unwrap();
+            file.set_len(CACHE_BUDGET * 3 / 4).unwrap();
+            let used = std::time::SystemTime::now() - std::time::Duration::from_secs(age);
+            file.set_modified(used).unwrap();
+        };
+        aged("old-cut.bin", 900);
+        aged("new-tile.bin", 10);
+        let thumb = image_info_cached(&path, 16, Some(&cache))
+            .unwrap()
+            .file
+            .unwrap();
+        assert!(cache.join(&thumb).is_file());
+        assert!(cache.join("new-tile.bin").is_file());
+        assert!(!cache.join("old-cut.bin").exists());
     }
 
     /// With no cache dir there is no file to point at, so a preview still gets

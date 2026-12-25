@@ -449,6 +449,7 @@ pub fn preview(
         .save(cache.join(&out.picture))
         .map_err(|e| could_not(&e))?;
     std::fs::write(cache.join(&out.heights), bytes).map_err(|e| could_not(&e))?;
+    crate::sweep_cache(cache, &[&out.picture, &out.heights]);
     Ok(out)
 }
 

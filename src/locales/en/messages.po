@@ -28159,6 +28159,10 @@ msgstr "Map thumbnails"
 msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes them again when it needs them, so clearing them only frees disk space."
 msgstr "Map thumbnails, game headers, unit icons and branding art. Coilbox makes them again when it needs them, so clearing them only frees disk space."
 
+#: src/content/storageLabels.ts
+msgid "Map tool previews"
+msgstr "Map tool previews"
+
 #: src/content/pages/components/ReplayMapCard.tsx
 msgid "Map view"
 msgstr "Map view"
