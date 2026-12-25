@@ -207,6 +207,8 @@ Some things cannot be moved. The panel lists them before you select Apply:
 
 Terrain tiles do not grow. If you covered the map with Fill, use Fill again to cover the new ground.
 
+Where two tiles that do not fit meet at the old edge, the ground there can change. Compile blends a join between tiles, but not where it touches ground without a tile, and the new ground is that. It changes only as far from the old edge as joins are blended.
+
 ### Symmetry
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis.

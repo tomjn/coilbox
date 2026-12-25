@@ -31,8 +31,12 @@ import {
 } from "./resizeSides";
 import type { Symmetry } from "./symmetry";
 
-/** How far the new ground takes to reach its own height, in elmos, until the author types
- *  another width. */
+/**
+ * How far the new ground takes to reach its own height, in elmos, until the author types
+ * another width. Chosen from pictures of 64, 128, 256 and 512 in the engine, on a level
+ * edge, a hilly one and a coast. Up to 128 a hilly edge is a wall. At 512 none of the ground
+ * that one unit adds is level.
+ */
 export const START_EASE = "256";
 
 /** The ground of a side as typed. An empty field takes what is suggested. */

@@ -195,6 +195,36 @@ fn new_ground_starts_from_the_tiles_that_show_and_is_suggested_from_them() {
 }
 
 #[test]
+fn ground_that_shows_tiles_is_as_high_beside_new_ground_as_at_the_edge() {
+    let folder = tiles::project();
+    let mut map = map(&folder, true);
+    // One reaches over the edge, and one is up against it.
+    let at = |by: i32| {
+        let placed = [("hill", by - 128, 256, 5.0), ("flat", by, 512, 30.0)];
+        tiles::placed(&folder, &placed)
+    };
+    map.tiles = Some(at(0));
+    let grown = run(&map, &change([2, 0, 0, 0], 40.0, 256.0));
+    let heights = |map: &Map, tiles: &Placed, size| {
+        let words = map.words(size).unwrap();
+        seen::heights(tiles, words, size, map.range(), &Cancel::default()).unwrap()
+    };
+    let before = heights(&map, &at(0), (SIDE, SIDE));
+    let mut larger = map.clone();
+    larger.heightmap = grown.files[&Kind::Heightmap].clone();
+    larger.noclamp = true;
+    let size = (grown.width, grown.height);
+    let after = heights(&larger, &at(1024), size);
+    let (old, new) = (samples((SIDE, SIDE)), samples(size));
+    for z in 0..old.1 {
+        for x in 0..old.0 {
+            let moved = after[z * new.0 + 128 + x] - before[z * old.0 + x];
+            assert!(moved.abs() < 0.01, "{x} {z} {moved}");
+        }
+    }
+}
+
+#[test]
 fn each_kind_of_picture_stays_that_kind() {
     let folder = temp_dir("resize-kinds");
     let size = (SIDE, SIDE);

@@ -33,7 +33,7 @@ function GroundFieldsRow({
 }) {
   const { t } = useLingui();
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 items-start gap-3">
       <Field label={t`Ground height`} hint={t`elmos above the sea`}>
         <Input
           type="number"
@@ -46,8 +46,10 @@ function GroundFieldsRow({
       </Field>
       <ColourField
         label={t`Ground colour`}
-        value={value.colour}
-        fallback={suggested ? toHex(suggested.colour) : "#000000"}
+        // As the value, because the fallback of an empty field is drawn faint.
+        value={value.colour || (suggested ? toHex(suggested.colour) : "")}
+        canReset={value.colour !== ""}
+        fallback="#000000"
         onChange={(colour) => onChange({ ...value, colour })}
         disabled={disabled}
       />
