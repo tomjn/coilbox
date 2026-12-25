@@ -1,7 +1,8 @@
 /**
  * The settings that a map's terrain tiles were made for: the Tiles panel's button gives
  * them to the map, and the problems list says when the map does not have them (issue
- * #6592). A tile set has them in its `settings`.
+ * #6592). A tile set has them in its `settings`. Sky and light gives a map those of a
+ * world (`worlds.ts`), but for the light on the ground and its detail.
  */
 
 import type {
@@ -12,7 +13,7 @@ import type {
 } from "./bindings";
 import { canShow, seaPaint } from "./engineSea";
 import type { GroundDetail } from "./groundDetail";
-import type { MapDoc, PlacedTile } from "./mapDoc";
+import type { MapDoc, PlacedTile, TileLook } from "./mapDoc";
 import {
   COLOUR_DEFAULTS,
   defaultMapinfoDraft,
@@ -27,7 +28,7 @@ import {
   withFormAppearance,
 } from "./mapinfoForm";
 import { type OtherEdit, settingId } from "./mapinfoSettings";
-import { deadlySea, taLook } from "./taProject";
+import { aircraftOnly, deadlySea, taLook } from "./taProject";
 
 /** What a tile set says that its tiles need. */
 export interface LookSettings {
@@ -99,6 +100,15 @@ export function lookSettings(raw: unknown): LookSettings | null {
   };
 }
 
+/** The fields that change how the ground is drawn. */
+const LIGHT_FIELDS = [
+  "sunDir",
+  "groundAmbientColor",
+  "groundDiffuseColor",
+  "groundShadowDensity",
+  "groundSpecularColor",
+] as const;
+
 const worldOf = ({ planet }: LookSettings) => planet.toLowerCase();
 
 /** What a look sets on the map info. */
@@ -111,8 +121,13 @@ export interface LookPatch {
  * What the look of `settings` sets. An empty field leaves what the file says, so
  * everything that a look can set and this one does not is here with the engine's own
  * default, or the damage of lava would stay on after a change to another world.
+ *
+ * Without `ground`, the light on the ground and what is drawn over it are left as they are.
  */
-export function lookPatch({ planet, water }: LookSettings): LookPatch {
+export function lookPatch(
+  { planet, water }: LookSettings,
+  ground = true,
+): LookPatch {
   const { other = [], ...look } = taLook({
     planet,
     water,
@@ -125,6 +140,7 @@ export function lookPatch({ planet, water }: LookSettings): LookPatch {
     kind: "text",
     raw: null,
   });
+  if (!ground) for (const key of LIGHT_FIELDS) delete look[key];
   return {
     fields: {
       sunColor: "#ffffff",
@@ -142,8 +158,12 @@ export function lookPatch({ planet, water }: LookSettings): LookPatch {
     other: withOther(
       [
         none(["atmosphere", "skyBox"]),
-        { path: DETAIL, kind: "text", raw: FLAT_DETAIL },
-        ...OVER_THE_GROUND.map(none),
+        ...(ground
+          ? [
+              { path: DETAIL, kind: "text" as const, raw: FLAT_DETAIL },
+              ...OVER_THE_GROUND.map(none),
+            ]
+          : []),
       ],
       other,
     ),
@@ -327,14 +347,7 @@ function same(a: unknown, b: unknown): boolean {
   return a === b;
 }
 
-/** The fields that change how the ground is drawn, and those that change the sea. */
-const LIGHT_FIELDS = [
-  "sunDir",
-  "groundAmbientColor",
-  "groundDiffuseColor",
-  "groundShadowDensity",
-  "groundSpecularColor",
-] as const;
+/** The fields that change the sea. */
 const WATER_FIELDS = ["waterSurfaceAlpha", "waterDamage", "voidWater"] as const;
 
 /** The map info the page has: the form, the page's ground detail, and the file that the
@@ -374,9 +387,13 @@ function hasGround(
 
 /** Whether the map still draws its ground and its sea as `settings` ask. The sky is the
  *  author's to choose. */
-export function hasLook(settings: LookSettings, page: PageInfo): boolean {
+export function hasLook(
+  settings: LookSettings,
+  page: PageInfo,
+  detailLater = false,
+): boolean {
   const wanted = withLook(defaultMapinfoDraft, lookPatch(settings));
-  if (!hasGround(page, wanted, false)) return false;
+  if (!hasGround(page, wanted, detailLater)) return false;
   if (!settings.water) return true;
   const { draft, file } = page;
   const [want, form] = [toMapinfoForm(wanted), toMapinfoForm(draft)];
@@ -440,6 +457,110 @@ export function mapLook(
   const under =
     water.length > 0 ? { ...source, ...Object.fromEntries(water) } : source;
   return withFormAppearance(under, form, draft.other);
+}
+
+/** Whether two values of a setting are the same, as typed or as the file has them. */
+function alike(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) && Array.isArray(b))
+    return a.length === b.length && a.every((part, i) => alike(part, b[i]));
+  if (a == null || b == null) return a == null && b == null;
+  const [x, y] = [Number(a), Number(b)];
+  return Number.isNaN(x) || Number.isNaN(y)
+    ? String(a).toLowerCase() === String(b).toLowerCase()
+    : same(x, y);
+}
+
+/** What the map has of `patch`, in the form or in the file under it. */
+function inEffect(patch: LookPatch, { draft, file }: PageInfo): LookPatch {
+  const wanted = withLook(defaultMapinfoDraft, patch);
+  const [want, form] = [toMapinfoForm(wanted), toMapinfoForm(draft)];
+  const engine = toMapinfoForm({ ...defaultMapinfoDraft, ...ENGINE });
+  const [sea, has] = [
+    mapLook(null, wanted, null),
+    mapLook(null, draft, file.form),
+  ];
+  const bright = {
+    waterSurfaceColor: same(has.waterColor, sea.waterColor),
+    waterBaseColor: same(has.waterBaseColor, sea.waterBaseColor),
+  };
+  const fields = Object.entries(patch.fields).filter(([name]) => {
+    if (name in bright) return bright[name as keyof typeof bright];
+    const key = name as keyof typeof form & keyof MapinfoRead;
+    return same(form[key] ?? file.form?.[key] ?? engine[key], want[key]);
+  });
+  const other = patch.other.filter(({ path, raw }) => {
+    const id = settingId(path);
+    const own = BRIGHT.find((one) => settingId([...one.path]) === id);
+    if (own) return bright[own.key];
+    const edit = draft.other.find((one) => settingId(one.path) === id);
+    return alike(edit ? edit.raw : rawIn(file, path), raw);
+  });
+  return { fields: Object.fromEntries(fields), other };
+}
+
+/** Whether the map has all that picking a world in Sky and light sets. */
+export function lookInEffect(settings: LookSettings, page: PageInfo): boolean {
+  const patch = lookPatch(settings, false);
+  const has = inEffect(patch, page);
+  return (
+    has.other.length === patch.other.length &&
+    Object.keys(has.fields).length === Object.keys(patch.fields).length
+  );
+}
+
+/**
+ * {@link lookPatch} for a map that was given the look `last` before. A world with no sea
+ * leaves the author's water alone, but what is still there of the last look's water goes.
+ * Its lava would stay on otherwise, without the files that Compile writes for it.
+ */
+export function nextLook(
+  settings: LookSettings,
+  ground: boolean,
+  last: LookSettings | null,
+  page: PageInfo,
+): LookPatch {
+  const patch = lookPatch(settings, ground);
+  if (settings.water || !last?.water) return patch;
+  const old = inEffect(lookPatch(last, false), page);
+  const dry = Object.keys(old.fields).filter(
+    (key) =>
+      (key.startsWith("water") || key === "voidWater") &&
+      !BRIGHT.some((one) => one.key === key),
+  );
+  return {
+    fields: {
+      ...patch.fields,
+      ...Object.fromEntries(
+        dry.map((key) => [key, ENGINE[key as keyof MapinfoDraft]]),
+      ),
+    },
+    other: withOther(
+      patch.other,
+      old.other
+        .filter(({ path }) => path[0] === "water")
+        .map((edit) => {
+          const id = settingId(edit.path);
+          const own = BRIGHT.find((one) => settingId([...one.path]) === id);
+          const raw = own ? COLOUR_DEFAULTS[own.key].map(String) : null;
+          return { ...edit, raw };
+        }),
+    ),
+  };
+}
+
+/** The row that the look `last` put in for its lava or cloud, where the look after it
+ *  needs one called `name` or none. One that the author has changed is theirs. */
+export function staleType(
+  last: TileLook | undefined,
+  name: "Lava" | "Cloud" | null,
+  rows: readonly TerrainRow[] | null,
+): TerrainRow | undefined {
+  const index = last?.uncrossable;
+  if (index === undefined) return undefined;
+  const old = (["Lava", "Cloud"] as const)
+    .filter((one) => one !== name)
+    .map((one) => aircraftOnly(String(index), one));
+  return rows?.find((row) => old.some((one) => sameJson(one, row)));
 }
 
 /** What a map calls the terrain type that its look and its tiles need, or null where
@@ -538,6 +659,8 @@ export function lookMismatches(
   { tiles = [], tileLook }: MapDoc,
   page: PageInfo,
   { settingsOf, nameOf, seaOf }: SetLooks,
+  /** What the map's look is called where it is of no set. */
+  worldName: (planet: string) => string | null | undefined = () => null,
 ): LookMismatch[] {
   const look = tileLook && lookSettings(tileLook.settings);
   const seen = new Set<string>();
@@ -548,11 +671,15 @@ export function lookMismatches(
     seen.add(worldOf(settings));
     const name = nameOf(tile.set) ?? settings.planet;
     if (look && worldOf(look) !== worldOf(settings))
-      out.push({ name, tile, other: nameOf(tileLook.set) ?? look.planet });
+      out.push({
+        name,
+        tile,
+        other: nameOf(tileLook.set) ?? worldName(look.planet) ?? look.planet,
+      });
     else {
       const wet = tiles.some((one) => one.set === tile.set && seaOf(one));
       const suits = look
-        ? hasLook(look, page)
+        ? hasLook(look, page, tileLook.ownGround)
         : suitsTiles(settings, page, wet);
       if (!suits) out.push({ name, tile });
     }
