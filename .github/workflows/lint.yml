@@ -26,7 +26,10 @@ jobs:
   # Which jobs a pull request's files can affect (scripts/ci-changes.sh). A
   # pull request is checked out as a merge commit whose first parent is the
   # base branch, so diffing the two lists the pull request's changes. A push to
-  # main runs every job, which also keeps main's caches saved.
+  # main that adds one commit, a merge or a squash, is diffed the same way. Any
+  # other push runs every job, because its first parent is not what main was.
+  # Skipping Rust on main leaves its caches alone. Their keys follow Cargo.lock
+  # and the toolchain, and a change to Cargo.lock runs the Rust jobs.
   #
   # The macOS jobs are the ones worth skipping: macOS runners can queue past
   # their limit when GitHub is short of them (#5577). It is the arm64 ones that
@@ -46,8 +49,10 @@ jobs:
         with:
           fetch-depth: 2
       - id: filter
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          if [ "${{ github.event_name }}" = pull_request ]; then
+          if [ "${{ github.event_name }}" = pull_request ] || [ "$(git rev-parse HEAD^1)" = "$BEFORE" ]; then
             git diff --name-only HEAD^1 HEAD | scripts/ci-changes.sh | tee -a "$GITHUB_OUTPUT"
           else
             printf 'rust=true\nlua=true\ncompat=true\ngolden=true\n' | tee -a "$GITHUB_OUTPUT"

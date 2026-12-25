@@ -19,8 +19,10 @@ mod cast;
 mod crossed;
 mod cut;
 mod dish;
+mod few;
 mod figure;
 mod kingdoms;
+mod net;
 mod pedestal;
 mod stone;
 mod upright;
@@ -501,6 +503,110 @@ impl Mask {
             .collect();
         (part, count)
     }
+
+    /// The drawn pixels in squares, `cells` of them along the longer side of the picture,
+    /// whose corners are brought in to the outline.
+    fn grid(&self, cells: usize) -> Grid {
+        let (width, height) = (self.width, self.height);
+        let step = (width.max(height).div_ceil(cells)).max(2);
+        let lines = |side: usize| -> Vec<f32> {
+            (0..side.div_ceil(step))
+                .map(|n| (n * step) as f32)
+                .chain([side as f32])
+                .collect()
+        };
+        let (across, down) = (lines(width), lines(height));
+        let used: Vec<(usize, usize)> = (0..down.len() - 1)
+            .flat_map(|j| (0..across.len() - 1).map(move |i| (i, j)))
+            .filter(|&(i, j)| {
+                (j * step..((j + 1) * step).min(height)).any(|y| {
+                    (i * step..((i + 1) * step).min(width)).any(|x| self.drawn[y * width + x])
+                })
+            })
+            .collect();
+        let straight: Vec<[f32; 2]> = down
+            .iter()
+            .flat_map(|&y| across.iter().map(move |&x| [x, y]))
+            .collect();
+        // Corners past the outline are brought in to it, so that the front and
+        // back meet at the edge the picture has. Where that would lose a pixel
+        // the cell keeps its corners.
+        let nearest = self.nearest(true);
+        let brought = |[x, y]: [f32; 2]| {
+            let at = (y as usize).min(height - 1) * width + (x as usize).min(width - 1);
+            let to = nearest[at].map(|to| [(to % width) as f32 + 0.5, (to / width) as f32 + 0.5]);
+            let Some(to) = to else {
+                return [x, y];
+            };
+            let (dx, dy) = (x - to[0], y - to[1]);
+            let away = dx.hypot(dy);
+            const PAST: f32 = 1.25;
+            if away <= PAST {
+                return [x, y];
+            }
+            [to[0] + dx / away * PAST, to[1] + dy / away * PAST]
+        };
+        let mut points: Vec<[f32; 2]> = straight.iter().copied().map(brought).collect();
+        let row = across.len();
+        let cell = |at| Grid::corners(row, at);
+        loop {
+            let mut covered = vec![false; width * height];
+            for &at in &used {
+                let [a, b, c, d] = cell(at).map(|n| points[n]);
+                cover(&mut covered, width, [a, b, c]);
+                cover(&mut covered, width, [a, c, d]);
+            }
+            let mut moved = false;
+            for &(i, j) in &used {
+                let lost = (j * step..((j + 1) * step).min(height)).any(|y| {
+                    (i * step..((i + 1) * step).min(width))
+                        .any(|x| self.drawn[y * width + x] && !covered[y * width + x])
+                });
+                if lost {
+                    for n in cell((i, j)) {
+                        moved |= points[n] != straight[n];
+                        points[n] = straight[n];
+                    }
+                }
+            }
+            if !moved {
+                break;
+            }
+        }
+        Grid {
+            step,
+            row,
+            points,
+            used,
+        }
+    }
+}
+
+/// A picture in squares.
+struct Grid {
+    /// How many pixels wide each is.
+    step: usize,
+    /// How many corners there are in a row.
+    row: usize,
+    points: Vec<[f32; 2]>,
+    /// The squares with something drawn in them, by their column and row.
+    used: Vec<(usize, usize)>,
+}
+
+impl Grid {
+    /// The numbers of a square's corners, from its top left one round by its foot.
+    fn corners(row: usize, (i, j): (usize, usize)) -> [usize; 4] {
+        [
+            j * row + i,
+            (j + 1) * row + i,
+            (j + 1) * row + i + 1,
+            j * row + i + 1,
+        ]
+    }
+
+    fn cell(&self, at: (usize, usize)) -> [usize; 4] {
+        Self::corners(self.row, at)
+    }
 }
 
 /// A shape as the two heights at which the line of sight through a pixel goes
@@ -566,83 +672,18 @@ impl Picture<'_> {
         through: &dyn Fn([f32; 2]) -> Through,
     ) {
         let (width, height) = (mine.width, mine.height);
-        let step = (width.max(height).div_ceil(cells)).max(2);
-        let lines = |side: usize| -> Vec<f32> {
-            (0..side.div_ceil(step))
-                .map(|n| (n * step) as f32)
-                .chain([side as f32])
-                .collect()
-        };
-        let (across, down) = (lines(width), lines(height));
-        let used: Vec<(usize, usize)> = (0..down.len() - 1)
-            .flat_map(|j| (0..across.len() - 1).map(move |i| (i, j)))
-            .filter(|&(i, j)| {
-                (j * step..((j + 1) * step).min(height)).any(|y| {
-                    (i * step..((i + 1) * step).min(width)).any(|x| mine.drawn[y * width + x])
-                })
-            })
-            .collect();
-        let straight: Vec<[f32; 2]> = down
-            .iter()
-            .flat_map(|&y| across.iter().map(move |&x| [x, y]))
-            .collect();
-        // Corners past the outline are brought in to it, so that the front and
-        // back meet at the edge the picture has. Where that would lose a pixel
-        // the cell keeps its corners.
-        let nearest = mine.nearest(true);
-        let brought = |[x, y]: [f32; 2]| {
-            let at = (y as usize).min(height - 1) * width + (x as usize).min(width - 1);
-            let to = nearest[at].map(|to| [(to % width) as f32 + 0.5, (to / width) as f32 + 0.5]);
-            let Some(to) = to else {
-                return [x, y];
-            };
-            let (dx, dy) = (x - to[0], y - to[1]);
-            let away = dx.hypot(dy);
-            const PAST: f32 = 1.25;
-            if away <= PAST {
-                return [x, y];
-            }
-            [to[0] + dx / away * PAST, to[1] + dy / away * PAST]
-        };
-        let mut points: Vec<[f32; 2]> = straight.iter().copied().map(brought).collect();
-        let row = across.len();
-        let cell = |(i, j): (usize, usize)| {
-            [
-                j * row + i,
-                (j + 1) * row + i,
-                (j + 1) * row + i + 1,
-                j * row + i + 1,
-            ]
-        };
-        loop {
-            let mut covered = vec![false; width * height];
-            for &at in &used {
-                let [a, b, c, d] = cell(at).map(|n| points[n]);
-                cover(&mut covered, width, [a, b, c]);
-                cover(&mut covered, width, [a, c, d]);
-            }
-            let mut moved = false;
-            for &(i, j) in &used {
-                let lost = (j * step..((j + 1) * step).min(height)).any(|y| {
-                    (i * step..((i + 1) * step).min(width))
-                        .any(|x| mine.drawn[y * width + x] && !covered[y * width + x])
-                });
-                if lost {
-                    for n in cell((i, j)) {
-                        moved |= points[n] != straight[n];
-                        points[n] = straight[n];
-                    }
-                }
-            }
-            if !moved {
-                break;
-            }
-        }
-
+        let grid = mine.grid(cells);
+        let cell = |at| grid.cell(at);
+        let Grid {
+            step,
+            ref points,
+            ref used,
+            ..
+        } = grid;
         let mut numbers = vec![None; points.len()];
         let from = mesh.corners.len() as u32;
         let mut heights: Vec<Through> = Vec::new();
-        for &at in &used {
+        for &at in used {
             for n in cell(at) {
                 if numbers[n].is_none() {
                     numbers[n] = Some(heights.len() as u32);
@@ -694,7 +735,7 @@ impl Picture<'_> {
             let fronts = mesh.corners[from as usize..].to_vec();
             mesh.corners.extend(fronts);
         }
-        for &at in &used {
+        for &at in used {
             let [a, b, c, d] = cell(at).map(|n| numbers[n].expect("every corner has a number"));
             let corners = [a, b, c, d];
             let tall = corners.map(|n| heights[n as usize].0);

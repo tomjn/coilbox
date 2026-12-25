@@ -1,4 +1,7 @@
-use super::*;
+use coilbox_tachyon_protocol::merge_patch::*;
+use coilbox_tachyon_protocol::types;
+use serde::Deserialize;
+use serde_json::Value;
 
 /// A lobby as `lobby/join` hands it over, which is what every patch below
 /// starts from.
@@ -55,8 +58,8 @@ fn baseline() -> Value {
 fn patch(data: &str) -> LobbyPatch {
     let raw =
         format!(r#"{{"type":"event","messageId":"m1","commandId":"lobby/updated","data":{data}}}"#);
-    match crate::parse_frame(&raw) {
-        crate::TachyonMessage::LobbyUpdatedEvent(event) => event.data,
+    match coilbox_tachyon_protocol::parse_frame(&raw) {
+        coilbox_tachyon_protocol::TachyonMessage::LobbyUpdatedEvent(event) => event.data,
         other => panic!("expected a lobby/updated event, got {other:?}"),
     }
 }
@@ -325,8 +328,8 @@ fn list_entry(entry: &str) -> LobbyOverviewPatch {
         r#"{{"type":"event","messageId":"m1","commandId":"lobby/listUpdated",
             "data":{{"lobbies":{{"lobby-1":{entry}}}}}}}"#
     );
-    match crate::parse_frame(&raw) {
-        crate::TachyonMessage::LobbyListUpdatedEvent(mut event) => event
+    match coilbox_tachyon_protocol::parse_frame(&raw) {
+        coilbox_tachyon_protocol::TachyonMessage::LobbyListUpdatedEvent(mut event) => event
             .data
             .lobbies
             .remove("lobby-1")

@@ -705,6 +705,3 @@ fn insert_vote_history(patch: &VoteHistoryPatch) -> Option<types::LobbyDetailsVo
         finished_at: patch.finished_at.clone()?,
     })
 }
-
-#[cfg(test)]
-mod tests;
