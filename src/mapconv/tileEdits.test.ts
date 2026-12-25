@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TileInfo } from "./bindings";
 import { deleteFeatures, moveFeatures } from "./featureEdits";
+import { fillMap } from "./fillMap";
 import {
   emptyMapDoc,
   type MapDoc,
@@ -12,7 +13,6 @@ import {
 import {
   clampTileMove,
   deleteTiles,
-  fillMap,
   hasLevelEdges,
   moveTiles,
   placeTile,

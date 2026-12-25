@@ -15,7 +15,7 @@
  * a feature.
  */
 
-import type { TileEdges, TileInfo } from "./bindings";
+import type { TileInfo } from "./bindings";
 import {
   type MapDoc,
   type MapFeature,
@@ -26,7 +26,6 @@ import {
 } from "./mapDoc";
 import { clearCopies, copiedArea, symmetryCopies } from "./placedCopies";
 import type { Symmetry } from "./symmetry";
-import { fillTiles } from "./tileFill";
 import { squareOwners, TILE_GRID, type TileArea, touching } from "./tileGround";
 import {
   between,
@@ -35,7 +34,6 @@ import {
   offsetOf,
   placeOf,
   sameWay,
-  sides,
   type TileWay,
   UNTURNED,
   wayFields,
@@ -479,7 +477,7 @@ export function laid(tile: PlacedTile, { x, z, way }: TilePlace): PlacedTile {
 }
 
 /** What two tiles have in common when one is the other in the same place. */
-const sameKey = (tile: PlacedTile) => {
+export const sameKey = (tile: PlacedTile) => {
   const { turn, mirror } = wayOf(tile);
   const { set, tile: id, x, z, height } = tile;
   return JSON.stringify([set, id, x, z, turn, mirror, height]);
@@ -668,7 +666,8 @@ function withCopies(
 
 /** Adds a tile on top of the others, with its copies at the same height. That is the one
  *  stored in its set unless `height` is another. Where the same tile lies there already with
- *  nothing over it, that one is the answer and nothing is added. */
+ *  nothing over it, that one is the answer and nothing is added. One that Fill put there is
+ *  the author's from then on, and so are its copies. */
 export function placeTile(
   doc: MapDoc,
   {
@@ -700,7 +699,11 @@ export function placeTile(
   };
   const tiles = tilesOf(doc);
   const there = showing(placed, tiles, world);
-  if (there) return { doc, id: there.id };
+  if (there) {
+    const ids = new Set([there.id]);
+    const own = there.fill ? editTiles(doc, ids, world, (one) => one) : doc;
+    return { doc: own, id: there.id };
+  }
   const copies = newCopies(placed, tiles, id, world);
   return {
     doc: withTiles(doc, [...tiles, placed, ...copies], world),
@@ -936,50 +939,6 @@ export function restackTiles(
     return [...group, ...own];
   });
   return withTiles(doc, stacked(moved), world);
-}
-
-/**
- * Covers the map with tiles of one size, under the tiles the author placed. What the last
- * Fill put down and nobody has moved since goes, or the new ground would lie hidden under
- * it. `tiles` stand for each other, as `groupOf` finds them. `edges` are those of a tile
- * that has no group.
- */
-export function fillMap(
-  doc: MapDoc,
-  {
-    set,
-    tiles,
-    way = UNTURNED,
-    edges,
-  }: {
-    set: string;
-    tiles: readonly TileInfo[];
-    way?: TileWay;
-    edges?: TileEdges;
-  },
-  world: TileWorld,
-): MapDoc {
-  if (tiles.length === 0) return doc;
-  const id = newIds(doc);
-  const { sizeX, sizeZ } = sides(tiles[0], way);
-  const columns = Math.ceil(world.width / sizeX);
-  const rows = Math.ceil(world.height / sizeZ);
-  const ground = fillTiles(tiles, way, columns, rows, edges).map(
-    ({ tile, way }, n): PlacedTile => ({
-      id: id(),
-      set,
-      tile: tile.id,
-      x: (n % columns) * sizeX,
-      z: Math.floor(n / columns) * sizeZ,
-      height: tile.baseHeight,
-      sizeX: tile.sizeX,
-      sizeZ: tile.sizeZ,
-      ...wayFields(way),
-      fill: true,
-    }),
-  );
-  const placed = tilesOf(doc).filter((one) => !one.fill);
-  return withTiles(doc, [...ground, ...placed], world);
 }
 
 const raised = (tile: PlacedTile, by: number): PlacedTile => ({

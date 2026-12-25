@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TileInfo } from "./bindings";
 import { deleteFeatures, moveFeatures } from "./featureEdits";
+import { fillMap } from "./fillMap";
 import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { heightsOf } from "./playability";
@@ -9,7 +10,6 @@ import type { BlendWidth } from "./tileBlend";
 import {
   deleteTiles,
   draggedTiles,
-  fillMap,
   moveTiles,
   placeTile,
   raiseSome,
@@ -333,6 +333,35 @@ describe("placing with a symmetry", () => {
     // It is covered, so the author does not see it there.
     expect(count(put(other.doc))).toBe(3 * more);
   });
+
+  it.each(["none", ...KINDS] as const)(
+    "makes a tile from Fill the author's where the same one is put on it, %s",
+    (kind) => {
+      const on = world(kind);
+      const filled = fillMap(
+        emptyMapDoc(),
+        { set: "demo", tiles: [small] },
+        on,
+      );
+      const at = { x: 128, z: 256 };
+      const own = filled.tiles?.find(({ x, z }) => x === at.x && z === at.z);
+      const way = wayOf(own as never);
+      const put = (doc: MapDoc) =>
+        placeTile(doc, { set: "demo", tile: small, at, way }, on);
+      const { doc, id } = put(filled);
+      expect(id).toBe(own?.id);
+      const isTheirs = (doc: MapDoc) =>
+        doc.tiles?.filter(({ fill }) => !fill).map(({ x, z }) => `${x} ${z}`);
+      const images = tileCopies({ ...at, way }, small, on);
+      const all = [at, ...images].map(({ x, z }) => `${x} ${z}`);
+      expect(isTheirs(doc)?.sort()).toEqual([...all].sort());
+      expect(doc.tiles).toHaveLength(filled.tiles?.length ?? 0);
+      expect(put(doc).doc).toBe(doc);
+      // The next Fill leaves them.
+      const again = fillMap(doc, { set: "demo", tiles: [small] }, on);
+      expect(isTheirs(again)?.sort()).toEqual([...all].sort());
+    },
+  );
 
   it("fills the map with no copies", () => {
     const doc = fillMap(

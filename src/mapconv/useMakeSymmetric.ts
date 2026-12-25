@@ -6,7 +6,7 @@
  */
 
 import { Channel } from "@tauri-apps/api/core";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { mapconvThumbUrl } from "../lib/assetUrl";
 import { errorText } from "../lib/helpers";
 import {
@@ -23,6 +23,8 @@ import type { Symmetry } from "./symmetry";
 /** The longest edges of the preview, as the 3D view loads its own. */
 const TEXTURE_MAX = 2048;
 const HEIGHT_MAX = 513;
+/** The elmos between two height samples. */
+const SAMPLE = 8;
 
 export interface SymmetrySources {
   texture: string;
@@ -47,11 +49,14 @@ export function useMakeSymmetric({
   sources,
   worldWidth,
   worldHeight,
+  everyHeight,
 }: {
   symmetry: Symmetry;
   sources: SymmetrySources;
   worldWidth: number;
   worldHeight: number;
+  /** Whether the preview needs every height of the map, to lay tiles and patches on. */
+  everyHeight: boolean;
 }) {
   const [chosen, setKeep] = useState<MirrorKeep>("west");
   const [blend, setBlend] = useState("0");
@@ -81,14 +86,21 @@ export function useMakeSymmetric({
     worldWidth,
     worldHeight,
   ]);
+  const previewKey = `${key} ${everyHeight}`;
   const latest = useRef(key);
   latest.current = key;
+  const latestPreview = useRef(previewKey);
+  latestPreview.current = previewKey;
   const ready =
     symmetry !== "none" &&
     texture !== "" &&
     !!heightmap &&
     worldWidth > 0 &&
     worldHeight > 0;
+  const rule = useMemo<KeepRule>(
+    () => ({ symmetry, keep, worldWidth, worldHeight }),
+    [symmetry, keep, worldWidth, worldHeight],
+  );
   const run = {
     rule: { symmetry, keep },
     blend: width,
@@ -106,15 +118,17 @@ export function useMakeSymmetric({
         texture,
         heightmap,
         textureMax: TEXTURE_MAX,
-        heightMax: HEIGHT_MAX,
+        heightMax: everyHeight
+          ? Math.max(worldWidth, worldHeight) / SAMPLE + 1
+          : HEIGHT_MAX,
         runId: crypto.randomUUID(),
       });
       const bytes = await (
         await fetch(mapconvThumbUrl(made.heights))
       ).arrayBuffer();
-      if (latest.current !== key) return;
+      if (latestPreview.current !== previewKey) return;
       setPreview({
-        key,
+        key: previewKey,
         textureSrc: mapconvThumbUrl(made.picture),
         heightWords: {
           width: made.width,
@@ -130,12 +144,9 @@ export function useMakeSymmetric({
   }
 
   /** Write the copies. Null when the run failed or was cancelled, or when the
-   *  form moved on while it ran. `whyNot` says why the map cannot take them, and is
-   *  asked again after the run, because the author can go on working. */
-  async function write(
-    whyNot: () => string | undefined,
-  ): Promise<Mirrored | null> {
-    if (!ready || busy || whyNot()) return null;
+   *  form moved on while it ran. */
+  async function write(): Promise<Mirrored | null> {
+    if (!ready || busy) return null;
     setBusy("write");
     setError(null);
     setProgress(null);
@@ -158,12 +169,10 @@ export function useMakeSymmetric({
         onProgress,
       });
       if (latest.current !== key) return null;
-      const reason = whyNot();
-      if (reason) throw new Error(reason);
       setPreview(null);
       return {
         copies: new Map(list.map((s, i) => [s.path, files[i]])),
-        rule: { symmetry, keep, worldWidth, worldHeight },
+        rule,
       };
     } catch (e) {
       const text = errorText(e);
@@ -176,6 +185,7 @@ export function useMakeSymmetric({
   }
 
   return {
+    rule,
     sides,
     keep,
     setKeep,
@@ -185,7 +195,7 @@ export function useMakeSymmetric({
     busy,
     progress,
     error,
-    preview: preview?.key === key ? preview : null,
+    preview: preview?.key === previewKey ? preview : null,
     show,
     write,
     /** Drop the preview, writing nothing. */
