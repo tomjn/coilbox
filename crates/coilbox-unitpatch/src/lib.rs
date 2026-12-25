@@ -400,13 +400,15 @@ pub(crate) struct Game<'a> {
 impl Game<'_> {
     /// The full path of `written`, a path as a unit file passes it to
     /// `VFS.Include`, spelled as the game's folder spells it. `None` for a
-    /// path that climbs out of the folder.
+    /// path that climbs out of the folder, or that has a colon in it, which
+    /// names a drive or a file's stream on Windows.
     pub(crate) fn resolve(&self, written: &str) -> Option<PathBuf> {
         let mut rel = PathBuf::new();
         for part in written.split(['/', '\\']) {
             match part {
                 "" | "." => {}
                 ".." => return None,
+                part if part.contains(':') => return None,
                 part => rel.push(part),
             }
         }
@@ -1083,6 +1085,27 @@ mod tests {
         assert_eq!(parse_path("a..b"), None);
         assert_eq!(parse_path("a[0]"), None);
         assert_eq!(parse_path("a[x]"), None);
+    }
+
+    #[test]
+    fn an_included_file_is_looked_up_inside_the_game() {
+        let game = Game {
+            root: Path::new("/no/such/game"),
+            pending: &BTreeMap::new(),
+        };
+        for written in [
+            "../x.lua",
+            "a/../x.lua",
+            "D:/x.lua",
+            "D:x.lua",
+            r"a\D:\x.lua",
+        ] {
+            assert_eq!(game.resolve(written), None, "{written}");
+        }
+        assert_eq!(
+            game.resolve(r"/units\base.lua"),
+            Some(PathBuf::from("/no/such/game/units/base.lua"))
+        );
     }
 
     #[test]
