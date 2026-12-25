@@ -88,6 +88,20 @@ fn a_count_that_the_file_has_no_room_for_is_refused_without_the_memory_for_it() 
     }
 }
 
+/// A piece takes twice its bytes in the file, and pieces can be 64 deep.
+#[test]
+fn children_get_memory_as_they_are_read() {
+    let (mut bytes, root) = empty();
+    let end = bytes.len() as u32;
+    bytes.resize(64 * 1024, 0);
+    put(&mut bytes, root + CHILDREN, 1000);
+    put(&mut bytes, root + CHILDREN + 4, end);
+    LARGEST.set(0);
+    read(&bytes).expect_err("they all start at 0, where no piece is");
+    let largest = LARGEST.get();
+    assert!(largest <= 4096, "asked for {largest} bytes");
+}
+
 /// Some tools leave wrong offsets behind on empty pieces.
 #[test]
 fn a_wrong_offset_with_a_count_of_0_is_not_looked_at() {

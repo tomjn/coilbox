@@ -19,6 +19,7 @@ use crate::archive::archive_root;
 use crate::features::MAX_NAME_BYTES;
 use crate::open_image;
 use crate::project_files;
+use crate::tile_defs::{MODELS, PICTURES};
 use crate::tile_features;
 
 /// The first line of a definition the form wrote.
@@ -242,10 +243,14 @@ pub(crate) fn model_file(root: &Path, object: &str) -> Option<PathBuf> {
 fn read_model(path: &Path) -> Result<coilbox_s3o::Model, String> {
     let bytes =
         std::fs::read(path).map_err(|e| format!("could not read {}: {e}", path.display()))?;
-    // It can come from a stranger, so it may hold no more than a zip of a tile set may.
+    parse_model(&bytes).map_err(|e| format!("could not read {}: {e}", path.display()))
+}
+
+/// The model in `bytes`, which can come from a stranger, so it may hold no more than a zip
+/// of a tile set may.
+fn parse_model(bytes: &[u8]) -> Result<coilbox_s3o::Model, coilbox_s3o::Error> {
     let mut left = usize::try_from(coilbox_unzip::MAX_UNPACKED_BYTES).unwrap_or(usize::MAX);
-    coilbox_s3o::read_within(&bytes, &mut left)
-        .map_err(|e| format!("could not read {}: {e}", path.display()))
+    coilbox_s3o::read_within(bytes, &mut left)
 }
 
 pub(crate) fn extension(name: &str) -> String {
@@ -462,40 +467,50 @@ fn cached_texture(root: &Path, cache: &Path, name: &str) -> Option<Texture> {
         return None;
     }
     let path = find_in(&folder_in(root, "unittextures"), name)?;
-    Some(Texture {
+    Some(texture(name, cache_file(&path, cache, true)?))
+}
+
+/// The texture that a model calls `name`, which is `file` in the cache.
+fn texture(name: &str, file: String) -> Texture {
+    Texture {
         name: name.to_string(),
         source: format!("unittextures/{name}"),
-        file: cache_file(&path, cache, true)?,
+        file,
         team_colour: false,
         palette_colour: None,
-    })
+    }
 }
 
 /// Copy the image at `path` into `cache` and answer its file name there.
 /// Without `keep_alpha` a converted copy is opaque.
+fn cache_file(path: &Path, cache: &Path, keep_alpha: bool) -> Option<String> {
+    let bytes = std::fs::read(path).ok()?;
+    let ext = extension(&path.to_string_lossy());
+    cache_bytes(&bytes, &ext, cache, keep_alpha)
+}
+
+/// [`cache_file`] for the `bytes` of an image whose name ends in `ext`.
 #[expect(
     clippy::disallowed_methods,
     reason = "the cache is coilbox's own folder"
 )]
-fn cache_file(path: &Path, cache: &Path, keep_alpha: bool) -> Option<String> {
-    let bytes = std::fs::read(path).ok()?;
+fn cache_bytes(bytes: &[u8], ext: &str, cache: &Path, keep_alpha: bool) -> Option<String> {
     let mut hash = DefaultHasher::new();
     bytes.hash(&mut hash);
-    let ext = extension(&path.to_string_lossy());
-    let raw = matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "dds");
+    let raw = matches!(ext, "png" | "jpg" | "jpeg" | "dds");
     let file = format!(
         "{}_{:016x}.{}",
         if keep_alpha { "map" } else { "map3do" },
         hash.finish(),
-        if raw { ext.as_str() } else { "png" }
+        if raw { ext } else { "png" }
     );
     let target = cache.join(&file);
     if !target.is_file() {
         std::fs::create_dir_all(cache).ok()?;
         if raw {
-            std::fs::write(&target, &bytes).ok()?;
+            std::fs::write(&target, bytes).ok()?;
         } else {
-            let picture = open_image(path).ok()?;
+            let picture = image_in(bytes, ext).ok()?;
             if keep_alpha {
                 picture.save(&target).ok()?;
             } else {
@@ -504,6 +519,17 @@ fn cache_file(path: &Path, cache: &Path, keep_alpha: bool) -> Option<String> {
         }
     }
     Some(file)
+}
+
+/// [`open_image`] for the `bytes` of a file whose name ends in `ext`.
+fn image_in(bytes: &[u8], ext: &str) -> image::ImageResult<image::DynamicImage> {
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes));
+    if let Some(format) = image::ImageFormat::from_extension(ext) {
+        reader.set_format(format);
+    }
+    let mut reader = reader.with_guessed_format()?;
+    reader.no_limits();
+    reader.decode()
 }
 
 /// Formats probed for a `.3do` tile, which a model names without one.
@@ -626,32 +652,68 @@ fn piece(from: &coilbox_s3o::Piece, texture: Option<&str>) -> Piece {
     }
 }
 
+/// The `.s3o` that definitions call `object`, with the textures that `find` answers for the
+/// names in it.
+fn drawn(
+    object: &str,
+    model: &coilbox_s3o::Model,
+    find: impl Fn(&str) -> Option<Texture>,
+) -> Model {
+    let texture = (!model.texture1.is_empty()).then_some(model.texture1.as_str());
+    Model {
+        format: "s3o",
+        path: format!("objects3d/{object}"),
+        radius: model.radius,
+        height: model.height,
+        mid: model.mid,
+        root: piece(&model.root, texture),
+        textures: texture.and_then(&find).into_iter().collect(),
+        texture2: find(&model.texture2),
+        palette_faces: 0,
+        errors: Vec::new(),
+    }
+}
+
 /// The definitions under the root of the map in the folder `project`, those that came with
 /// its terrain tiles, and their models, with the textures copied into `cache`.
 pub fn read(project: &Path, cache: &Path) -> Project {
     let root = archive_root(project);
     let (mut features, mut errors) = definitions(root);
-    // Each definition's place, for its model.
-    let mut roots = vec![root.to_path_buf(); features.len()];
+    let own = features.len();
     // The map's own takes the place of a tile's, as Compile has it.
     let names: HashSet<String> = features.iter().map(|f| f.name.clone()).collect();
-    match tile_features::shown(project) {
-        Ok(tiles) => {
-            for (feature, folder) in tiles {
-                if !names.contains(&feature.name) {
-                    features.push(feature);
-                    roots.push(folder);
-                }
-            }
-        }
-        Err(e) => errors.push(e),
-    }
+    let tiles = tile_features::shown(project).unwrap_or_else(|e| {
+        errors.push(e);
+        tile_features::Shown::default()
+    });
+    let theirs = tiles.features.into_iter();
+    features.extend(theirs.filter(|f| !names.contains(&f.name)));
+    let files = tiles.files;
     let mut models = BTreeMap::new();
-    for (feature, root) in features.iter().zip(&roots) {
+    for (at, feature) in features.iter().enumerate() {
         let Some(object) = &feature.object else {
             continue;
         };
         if models.contains_key(object) {
+            continue;
+        }
+        if at >= own {
+            // From the bytes that were counted. A stranger's project can have another file
+            // of that name in the set's folder.
+            let Some(bytes) = files.get(&format!("{MODELS}/{object}")) else {
+                continue;
+            };
+            let find = |name: &str| {
+                let bytes = files.get(&format!("{PICTURES}/{name}"))?;
+                let file = cache_bytes(bytes, &extension(name), cache, true)?;
+                Some(texture(name, file))
+            };
+            match parse_model(bytes) {
+                Ok(model) => {
+                    models.insert(object.clone(), drawn(object, &model, find));
+                }
+                Err(e) => errors.push(format!("could not read {object}: {e}")),
+            }
             continue;
         }
         let Some(path) = model_file(root, object) else {
@@ -673,25 +735,8 @@ pub fn read(project: &Path, cache: &Path) -> Project {
                 continue;
             }
         };
-        let texture = (!model.texture1.is_empty()).then_some(model.texture1.as_str());
-        models.insert(
-            object.clone(),
-            Model {
-                format: "s3o",
-                path: format!("objects3d/{object}"),
-                radius: model.radius,
-                height: model.height,
-                mid: model.mid,
-                root: piece(&model.root, texture),
-                textures: texture
-                    .and_then(|name| cached_texture(root, cache, name))
-                    .into_iter()
-                    .collect(),
-                texture2: cached_texture(root, cache, &model.texture2),
-                palette_faces: 0,
-                errors: Vec::new(),
-            },
-        );
+        let find = |name: &str| cached_texture(root, cache, name);
+        models.insert(object.clone(), drawn(object, &model, find));
     }
     Project {
         features,

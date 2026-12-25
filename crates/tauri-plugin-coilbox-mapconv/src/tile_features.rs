@@ -121,18 +121,31 @@ pub(crate) fn defined(project: &Path) -> Defs {
     out
 }
 
+/// The definitions that came with the tiles of a project.
+#[derive(Default)]
+pub(crate) struct Shown {
+    pub features: Vec<Definition>,
+    /// Their models and pictures as [`tile_defs::take`] read them, by their paths in a map.
+    pub files: BTreeMap<String, Vec<u8>>,
+}
+
 /// The definitions that came with the tiles of `project`, for the Features tool and the 3D
-/// view, each with the folder that its model is in.
-pub(crate) fn shown(project: &Path) -> Result<Vec<(Definition, PathBuf)>, String> {
+/// view.
+pub(crate) fn shown(project: &Path) -> Result<Shown, String> {
     let mut out = BTreeMap::new();
-    for (folder, id, bundle) in in_sets(project, |_| true)? {
+    let mut files = BTreeMap::new();
+    for (_, id, bundle) in in_sets(project, |_| true)? {
         let file = format!("{}/{id}/{}", tile_set::PROJECT_FOLDER, tile_set::SET_FILE);
         for (name, def) in bundle.defs {
             let def = definition(&name, &Value::Object(def.keys), false, &file);
-            out.entry(name).or_insert((def, folder.clone()));
+            out.entry(name).or_insert(def);
         }
+        files.extend(bundle.files);
     }
-    Ok(out.into_values().collect())
+    Ok(Shown {
+        features: out.into_values().collect(),
+        files,
+    })
 }
 
 /// Writes what `placed` needs of the tiles' own features under the map's `root`, and removes

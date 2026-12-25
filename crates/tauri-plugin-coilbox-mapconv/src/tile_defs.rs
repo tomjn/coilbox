@@ -305,6 +305,7 @@ impl Taker<'_> {
         }
         // This refuses a model whose indices lead out of it.
         let written = coilbox_s3o::write(&model).ok()?;
+        *self.left = self.left.checked_sub(after(&bytes, &written))?;
         // One that has its name from its content stays as it is, so that a coilbox that
         // writes models in another order still knows it.
         if renamed || !is_named_for(&file, &bytes) {
@@ -396,6 +397,12 @@ fn is_data(value: &Value) -> bool {
 fn is_total_annihilation(keys: &Keys) -> bool {
     let ta = |keys: &Keys| keys.keys().any(|key| key.to_lowercase().starts_with("ta_"));
     ta(keys) || matches!(keys.get("customparams"), Some(Value::Object(custom)) if ta(custom))
+}
+
+/// How many bytes the file of a model has beside the model, which is `written` without them.
+/// One that keeps its name keeps them too.
+fn after(file: &[u8], written: &[u8]) -> usize {
+    file.len().saturating_sub(written.len())
 }
 
 /// Whether `path` leads to a file in the folder that it starts from.
@@ -660,22 +667,30 @@ impl<'a> Held<'a> {
         Ok(())
     }
 
+    /// What to say of a model that there is no room for.
+    fn full(&mut self) -> String {
+        self.is_full = true;
+        format!(
+            "its model makes the models of the set's features too large. Together they can take \
+             {MAX_MODEL_BYTES} bytes."
+        )
+    }
+
     /// Reads the model `file` and answers the pictures it names.
     fn read_model(&mut self, file: &Path) -> Result<Vec<String>, String> {
         let could_not = |e: &dyn Display| format!("could not read {}: {e}", file.display());
         let bytes = std::fs::read(file).map_err(|e| could_not(&e))?;
         let model = match coilbox_s3o::read_within(&bytes, &mut self.left) {
-            Err(coilbox_s3o::Error::TooLarge) => {
-                self.is_full = true;
-                return Err(format!(
-                    "its model makes the models of the set's features too large. Together they \
-                     can take {MAX_MODEL_BYTES} bytes."
-                ));
-            }
+            Err(coilbox_s3o::Error::TooLarge) => return Err(self.full()),
             read => read.map_err(|e| could_not(&e))?,
         };
         // This refuses a model whose indices lead out of it.
-        coilbox_s3o::write(&model).map_err(|e| format!("its model is damaged: {e}"))?;
+        let written =
+            coilbox_s3o::write(&model).map_err(|e| format!("its model is damaged: {e}"))?;
+        match self.left.checked_sub(after(&bytes, &written)) {
+            Some(left) => self.left = left,
+            None => return Err(self.full()),
+        }
         let mut pictures = vec![model.texture1, model.texture2];
         pictures.retain(|name| !name.is_empty());
         for name in &pictures {

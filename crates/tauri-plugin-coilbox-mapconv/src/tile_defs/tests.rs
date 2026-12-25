@@ -302,6 +302,39 @@ fn one_model_of_many_definitions_is_read_once() {
     assert!(range.contains(&once), "{once}");
 }
 
+/// Such a file keeps its bytes, and with them its name.
+#[test]
+fn what_follows_a_model_in_its_file_is_counted() {
+    let mut bytes = coilbox_s3o::write(&model("", "")).unwrap();
+    let count = |bytes: &[u8]| {
+        let name = named("oak", &hash(bytes));
+        let root = map(&format!("return {{ oak = {{ object = '{name}.s3o' }} }}"));
+        put(&root, &format!("objects3d/{name}.s3o"), bytes);
+        let mut left = MAX_MODEL_BYTES;
+        let taken = take_within(&defs(&root), ["oak"], &mut left);
+        (taken, MAX_MODEL_BYTES - left)
+    };
+    let (_, alone) = count(&bytes);
+    bytes.resize(bytes.len() + 100_000, 7);
+    let (taken, more) = count(&bytes);
+    assert_eq!(more, alone + 100_000);
+    let kept: Vec<Vec<u8>> = taken.files.into_values().collect();
+    assert!(kept.len() == 1 && kept[0] == bytes);
+
+    bytes.resize(MAX_MODEL_BYTES + 1000, 7);
+    assert!(count(&bytes).0.names.is_empty());
+    let keys = json!({ "oak": { "object": "oak.s3o" } });
+    let keys: BTreeMap<String, Keys> = serde_json::from_value(keys).unwrap();
+    let folder = temp_dir("tile-defs-set");
+    put(&folder, "objects3d/oak.s3o", &bytes);
+    for error in [
+        files(&keys, &folder).unwrap_err(),
+        check_room(&keys, &folder).unwrap_err(),
+    ] {
+        assert!(error.contains("too large"), "{error}");
+    }
+}
+
 #[test]
 fn models_that_are_too_large_together_are_left_out() {
     let root = map(

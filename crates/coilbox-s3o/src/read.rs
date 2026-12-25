@@ -189,7 +189,9 @@ fn read_piece(
         indices.push(u32_at(buf, indices_offset + i * 4)?);
     }
 
-    let mut children = room_for(num_children, PIECE_SIZE, buf);
+    // A piece takes more memory than its bytes in the file, and none of these is paid for
+    // until it is read.
+    let mut children = Vec::new();
     for i in 0..num_children {
         let child_offset = u32_at(buf, children_offset + i * 4)? as usize;
         children.push(read_piece(buf, child_offset, depth + 1, seen, left)?);

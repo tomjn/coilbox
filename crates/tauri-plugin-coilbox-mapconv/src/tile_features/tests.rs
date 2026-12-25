@@ -637,11 +637,47 @@ fn the_models_of_all_the_sets_of_a_project_have_one_limit() {
     }
     assert_ne!(names[0], names[1]);
     let seen = shown(&project).unwrap();
-    assert_eq!(seen.len(), 1);
-    assert_eq!(seen[0].0.name, names[0]);
+    assert_eq!(seen.features.len(), 1);
+    assert_eq!(seen.features[0].name, names[0]);
+    assert_eq!(seen.files.len(), 1);
     // A map with only the other one on it has that.
     compile(&project, &names[1..]).unwrap();
     assert!(read_back(&project).contains_key(&names[1]));
+}
+
+/// The definition names files with plain names, and beside them are others with the names
+/// that those get.
+#[test]
+fn the_view_draws_the_files_that_were_counted() {
+    let (set, tile) = cut(&forest(OAK), &["oak"]);
+    let project = project();
+    let names = place(&set, &tile, &project);
+    let own = project.join(".tiles/trees");
+    let cache = temp_dir("tile-features-cache");
+    let seen = || {
+        let seen = custom_features::read(&project, &cache);
+        assert!(seen.errors.is_empty(), "{:?}", seen.errors);
+        assert_eq!(seen.features[0].name, names[0]);
+        json!(seen.models)
+    };
+    let before = seen();
+    assert_eq!(before.as_object().unwrap().len(), 1);
+
+    for path in files(&own).iter().filter(|path| path.contains('/')) {
+        let other = if path.ends_with(".s3o") {
+            dense(MAX_MODEL_BYTES / 8)
+        } else {
+            b"another picture".to_vec()
+        };
+        fs::write(own.join(path), other).unwrap();
+    }
+    put_model(&own, "oak.s3o", "bark.png", "bark2.tga");
+    put_picture(&own, "bark.png", 1);
+    put_picture(&own, "bark2.tga", 2);
+    let mut json = read_json(&own);
+    json["featureDefs"][&names[0]]["object"] = json!("oak.s3o");
+    fs::write(own.join(SET_FILE), json.to_string()).unwrap();
+    assert!(seen() == before, "another file was drawn");
 }
 
 /// A coilbox from before `featureDefs` keeps it whole, as a field it does not know, and puts
