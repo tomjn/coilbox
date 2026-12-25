@@ -974,6 +974,27 @@ fn land_that_was_put_under_water_is_tinted_by_it() {
     }
 }
 
+/// The picture of a tile with no sea shows the ground itself under its own water, as the
+/// author's does.
+#[test]
+fn the_floor_of_a_tile_with_no_sea_is_not_painted_until_it_is_moved_out_of_its_water() {
+    let folder = project();
+    add(&folder, "coast", (128, 128), (-20.0, 20.0), wet);
+    let tiles = [("coast", 0, 0, 0.0), ("coast", 128, 0, -10.0)];
+    let written = run_painted(&folder, &tiles);
+    let pixel = |x: u32| written.ground.get_pixel(x, 64).0;
+    for x in 0..128 {
+        assert_eq!(pixel(x), wet(x, 64), "{x}");
+    }
+    // The second is 10 lower, so that much of its land is under water now.
+    for x in (0..60).chain(100..128) {
+        assert_eq!(pixel(128 + x), wet(x, 64), "{x}");
+    }
+    for x in 66..85 {
+        assert_ne!(pixel(128 + x), wet(x, 64), "{x}");
+    }
+}
+
 /// The blocks are fitted last, so what `mapcompile` reads is still fitted.
 #[test]
 fn a_painted_sea_from_a_game_with_a_palette_is_fitted() {

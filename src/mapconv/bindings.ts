@@ -1089,6 +1089,8 @@ export interface TileCut {
   paint?: SeaPaint;
   /** The author gave the map the look of a tile set, so their own floor is not painted. */
   matched: boolean;
+  /** The author says that the tile has no sea, so it keeps what Compile writes there. */
+  noSea?: boolean;
   /** The pictures on the ground that belong to no feature and no metal spot, by their
    *  paths in the project. */
   marks: { picture: string; x: number; z: number }[];
@@ -1119,7 +1121,7 @@ export interface CutSeen {
   highest: number;
   /** How far the highest place on the edges is above the lowest, in elmos. */
   edges: number;
-  /** The picture of what is under water is a sea. */
+  /** What is under water can be a sea in the picture, whatever the author says. */
   sea: boolean;
   /** The sea and the world of a tile that shows in it. */
   tileSea: string | null;

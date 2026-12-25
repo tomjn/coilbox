@@ -448,7 +448,7 @@ function tileSea({ owners, tiles }: GroundArt, square: number): TileSea | null {
   const at = owners.squares[square];
   if (at === NO_TILE) return null;
   const { height, baseHeight, hasSea } = tiles[at];
-  return { level: hasSea ? height - baseHeight : null };
+  return { level: height - baseHeight, hasSea };
 }
 
 /** A texel for each square of the map, as `TILE_FLOOR_CHUNK` reads them. */

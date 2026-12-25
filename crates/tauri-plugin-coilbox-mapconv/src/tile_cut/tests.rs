@@ -884,3 +884,96 @@ fn a_patch_can_close_a_hole_and_a_changed_one_is_read_again() {
     RgbImage::new(9, 9).save(folder.join("patch.png")).unwrap();
     assert_ne!(before, piece.stamps());
 }
+
+/// The author matched the map to its tiles, and one patch and one tile lie on their own bare
+/// floor under water.
+#[test]
+fn a_cut_with_no_sea_is_the_ground_that_compile_makes_and_no_water_changes_it() {
+    let folder = project();
+    let range = (-80.0, -10.0);
+    add(&folder, "sea", (128, 128), (-30.0, -30.0), wet);
+    give_sea(&folder, "sea", Some("water"), 0.0);
+    let tiles = json!([{ "id": "a", "set": "demo", "tile": "sea", "x": 256, "z": 0, "height": 0 }]);
+    let patches = json!([patch(&folder, wet, (64, 64))]);
+    let more = json!({ "tiles": tiles, "patches": patches, "paint": paint(), "matched": true,
+                       "noSea": true });
+    let piece = cut_with(&folder, [0, 0, 384, 128], range, more);
+
+    let cancel = Cancel::default();
+    let placed = json!({ "folder": folder, "tiles": tiles, "paint": paint() });
+    let placed: Placed = serde_json::from_value(placed).unwrap();
+    let stage = json!({ "folder": folder, "patches": patches, "paint": paint() });
+    let stage: patch_ground::Placed = serde_json::from_value(stage).unwrap();
+    let out = serde_json::from_value(opts(range)).unwrap();
+    let out = tile_ground::apply(out, Some(&placed), &folder, &cancel).unwrap();
+    let out = patch_ground::apply(out, Some(&stage), &folder, &cancel).unwrap();
+    let made = image::open(&out.maintexture).unwrap().into_rgb8();
+    let part = |of: &RgbImage, x: u32, wide: u32| {
+        image::imageops::crop_imm(of, x, 0, wide, 128).to_image()
+    };
+    let ground = piece.read().unwrap().ground;
+    // The drawer still asks.
+    assert!(ground.sea);
+    assert!(ground.picture == part(&made, 0, 384));
+    assert!(part(&made, 128, 128) == part(&texture(&folder), 128, 128));
+
+    let other = project();
+    let tiles = placed_in(&other, &piece, wanted(json!({})), 0, 0);
+    let waters = [
+        json!({}),
+        json!({ "paint": paint() }),
+        json!({ "paint": paint_of([5.0, 35.0, 60.0], [0.9, 2.0, 0.6]) }),
+    ];
+    for water in waters {
+        let back = compile(&other, (-50.0, 50.0), tiles.clone(), water);
+        assert!(part(&back.ground, 0, 384) == ground.picture);
+    }
+}
+
+#[test]
+fn a_cut_of_an_import_with_no_sea_keeps_the_paint_of_its_floor() {
+    let folder = imported(false);
+    let area = [384, 384, 256, 256];
+    let piece = cut_with(&folder, area, (-50.0, 50.0), json!({ "noSea": true }));
+    let own = image::imageops::crop_imm(&texture(&folder), 384, 384, 256, 256).to_image();
+    assert!(piece.read().unwrap().ground.picture == own);
+
+    let sets = temp_dir("tile-cut-sets");
+    // A kind that is sent with it is not put on the tile.
+    let saved = save(
+        &piece,
+        &Shape::default(),
+        wanted(json!({ "sea": "water" })),
+        &sets,
+    )
+    .unwrap();
+    assert_eq!(saved.tile.sea, None);
+    let set = tile_set::read(&sets.join(&saved.set)).unwrap();
+    let light = json!({ "planet": "lush", "water": null, "paint": null });
+    assert_eq!(set.rest[SETTINGS], light);
+}
+
+/// The author matched an import to tiles of another world, which Compile paints for the new
+/// water. The floor of the import has the paint that it came with.
+#[test]
+fn a_cut_with_no_sea_has_its_tiles_painted_as_compile_paints_them() {
+    let folder = imported(false);
+    add(&folder, "sea", (128, 128), (-30.0, -30.0), wet);
+    give_sea(&folder, "sea", Some("water"), 0.0);
+    let tiles =
+        json!([{ "id": "a", "set": "demo", "tile": "sea", "x": 512, "z": 256, "height": 0 }]);
+    let area = [512, 256, 256, 128];
+    let there = |of: &RgbImage| image::imageops::crop_imm(of, 512, 256, 256, 128).to_image();
+    for water in [
+        json!({ "paint": paint_of([5.0, 35.0, 60.0], [0.9, 0.9, 1.0]) }),
+        json!({}),
+    ] {
+        let made = compile(&folder, (-50.0, 50.0), tiles.clone(), water.clone());
+        let mut more = water;
+        more["tiles"] = tiles.clone();
+        more["matched"] = json!(true);
+        more["noSea"] = json!(true);
+        let piece = cut_with(&folder, area, (-50.0, 50.0), more);
+        assert!(piece.read().unwrap().ground.picture == there(&made.ground));
+    }
+}
