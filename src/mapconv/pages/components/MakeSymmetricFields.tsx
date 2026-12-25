@@ -10,9 +10,12 @@ import type { MakeSymmetric } from "../../useMakeSymmetric";
 /** What Make symmetric asks in the Symmetry section (issue #6103). */
 export function MakeSymmetricFields({
   make,
+  whyNot,
   disabled,
 }: {
   make: MakeSymmetric;
+  /** What the map lacks for it. */
+  whyNot?: string;
   disabled: boolean;
 }) {
   const { t } = useLingui();
@@ -49,6 +52,7 @@ export function MakeSymmetricFields({
         {make.busy === "preview" && <Loader2 className="animate-spin" />}
         <Trans>Make symmetric</Trans>
       </Button>
+      {whyNot && <p className="text-sm text-muted-foreground">{whyNot}</p>}
       {make.error && (
         <p role="alert" className="break-words text-sm text-destructive">
           {make.error}

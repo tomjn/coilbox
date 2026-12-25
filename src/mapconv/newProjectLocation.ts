@@ -1,4 +1,9 @@
-import { type Config, mcCanMakeProject, mcReadMapDoc } from "./bindings";
+import {
+  type Config,
+  mcCanMakeProject,
+  mcProjectsFolder,
+  mcReadMapDoc,
+} from "./bindings";
 import type { MapProject } from "./projects";
 
 /**
@@ -40,8 +45,8 @@ export async function outsideProjects(
 
 /**
  * The folder New project starts with: the one the last project was made in, or
- * else what `outsideProjects` finds. Empty when no project can be made there
- * (issue #6669).
+ * else what `outsideProjects` finds, or else a folder of coilbox's own (issue #6700).
+ * Empty when no project can be made there (issue #6669).
  */
 export async function suggestedLocation(
   cfg: Pick<Config, "lastProjectParent" | "lastOutDir">,
@@ -49,8 +54,12 @@ export async function suggestedLocation(
   written: readonly string[] = [],
 ): Promise<string> {
   const parent =
-    cfg.lastProjectParent ??
-    (await outsideProjects(cfg.lastOutDir ?? "", projects, written));
+    (cfg.lastProjectParent ??
+      (await outsideProjects(cfg.lastOutDir ?? "", projects, written))) ||
+    (await mcProjectsFolder(undefined).then(
+      ({ path }) => path ?? "",
+      () => "",
+    ));
   if (parent === "") return "";
   const can = await mcCanMakeProject({ parent }).then(
     (answer) => answer.can,

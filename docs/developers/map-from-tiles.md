@@ -11,11 +11,11 @@ Mapping tools is hidden until you turn it on. Open Settings, then General, and u
 1. Open Mapping tools > Projects.
 2. Select Start a new project.
 3. Under Start from, choose Blank map.
-4. Type a Map name. Under Location, pick the folder to keep the project in.
+4. Type a Map name. Coilbox makes a folder of that name inside Location.
 5. Leave Width and Height at 8.
 6. Select Create project.
 
-The map opens as a flat brown square in the 3D view, which is called the stage. Scroll to zoom out until you see all of it. The buttons down the left side are the tools, and the panel on the right holds the settings. Hold the pointer over a button to see its name.
+The map opens as a flat brown square in the 3D view, which is called the stage. The buttons down the left side are the tools, and the panel on the right holds the settings. Hold the pointer over a button to see its name.
 
 ## 2. Fill the ground
 

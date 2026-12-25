@@ -12818,10 +12818,6 @@ msgstr "Jouer aussi l’explosion propre au moteur"
 msgid "Also stamp the engine version"
 msgstr "Inscrire aussi la version du moteur"
 
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "also the project folder's name"
-msgstr ""
-
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
 msgid "Also write a .glb"
@@ -12986,10 +12982,6 @@ msgstr "une entrée qui n’est pas une table"
 #, fuzzy
 msgid "an entry with no type name"
 msgstr "une entrée sans nom de type"
-
-#: src/mapconv/pages/components/MapSize.tsx
-msgid "an even number of map size units"
-msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -21833,6 +21825,10 @@ msgstr "colonne la plus profonde {deepest}"
 msgid "Deepest sea"
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Deepest sea must be more than 0."
+msgstr ""
+
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy
 msgid "default"
@@ -24182,20 +24178,16 @@ msgstr "Ellipsoïde"
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
 msgstr "elmos"
 
-#: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "elmos above the sea"
-msgstr ""
-
-#: src/mapconv/pages/components/GeneratedLand.tsx
-msgid "elmos below the sea"
 msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
@@ -26557,6 +26549,10 @@ msgstr "Dossier (.sdd)"
 msgid "Folder name"
 msgstr "Nom du dossier"
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Folder of the installed game"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Folder writability not checked"
@@ -27435,7 +27431,6 @@ msgid "Game filter regex is invalid"
 msgstr "L’expression régulière du filtre de jeux est invalide"
 
 #: src/lego/pages/components/ExportDrawer.tsx
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
 msgid "Game folder"
@@ -28225,6 +28220,10 @@ msgstr "Frottement au sol"
 msgid "Ground height"
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Ground height must be more than 0."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Ground mark depth"
@@ -28641,12 +28640,20 @@ msgstr ""
 msgid "Height must be above 0."
 msgstr "La hauteur doit être supérieure à 0."
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Height must be an even number, 2 or more."
+msgstr ""
+
 #: src/conquest/mapEditor/MapSettings.tsx
 msgid "Height scale"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "heightmap"
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Heightmap"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -28880,6 +28887,10 @@ msgstr "le plus haut"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
 msgid "Highest ground"
+msgstr ""
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Highest ground must be more than 0."
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
@@ -36203,7 +36214,12 @@ msgid "Needs a group"
 msgstr "Nécessite un groupe"
 
 #: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SeaFloorSwitch.tsx
 msgid "Needs a heightmap, a Min height and a Max height."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Needs a heightmap."
 msgstr ""
 
 #: src/scenario/pages/components/registries.ts
@@ -42576,10 +42592,18 @@ msgstr "Choisissez un jeu, une graine et une portée. Deux personnes qui saisiss
 msgid "Pick a key to see what it does."
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Pick a location."
+msgstr ""
+
 #: src/placement/BlueprintOnMap.tsx
 #, fuzzy
 msgid "Pick a map to see which of this layout's buildings the ground would take. The layout is not changed by anything you do here."
 msgstr "Choisissez une carte pour voir quels bâtiments de cette disposition le terrain occuperait. Rien de ce que vous faites ici ne modifie la disposition."
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Pick a map."
+msgstr ""
 
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
@@ -42600,6 +42624,10 @@ msgstr "Choisir un camp"
 #, fuzzy
 msgid "Pick a target"
 msgstr "Choisir une cible"
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Pick a texture."
+msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Pick a Total Annihilation or TA: Kingdoms map, name it and pick where its folder goes."
@@ -42692,6 +42720,10 @@ msgstr ""
 #, fuzzy
 msgid "Pick the layouts to put in one file. Coilbox writes them into a game's own blueprints file, where the game's own widget reads them, or out to a file you can post for somebody else to open. A layout the file already holds under the same name replaces that entry where it stands, and the file is copied before anything is written to it."
 msgstr "Choisissez les dispositions à mettre dans un fichier. Coilbox les écrit dans le fichier de plans du jeu, où le widget du jeu les lit, ou dans un fichier que vous pouvez publier pour qu’un autre l’ouvre. Une disposition que le fichier contient déjà sous le même nom remplace cette entrée sur place, et le fichier est copié avant toute écriture."
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Pick the Total Annihilation or TA: Kingdoms folder."
+msgstr ""
 
 #: src/home/zones/Greeting.tsx
 #, fuzzy
@@ -49108,6 +49140,10 @@ msgstr "Graine {seed}"
 #, fuzzy
 msgid "Seed accounts before the timed phase (register)"
 msgstr "Créer les comptes avant la phase chronométrée (register)"
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Seed must be a whole number, 0 or more."
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -56498,10 +56534,6 @@ msgstr ""
 msgid "The map would have {teams} start positions. The engine reads no more than {MOST_TEAMS}."
 msgstr ""
 
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "the map's colour image · each side a multiple of 1024px"
-msgstr ""
-
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's colour is still loading. Try again."
 msgstr ""
@@ -56532,6 +56564,10 @@ msgstr ""
 
 #: src/mapconv/problems.ts
 msgid "The map's settings do not match its {name} tiles."
+msgstr ""
+
+#: src/mapconv/newProjectChecks.ts
+msgid "The map's trees and rocks have not been read."
 msgstr ""
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
@@ -57054,10 +57090,6 @@ msgstr "L’`icon` du profil n’a pas été appliquée"
 #, fuzzy
 msgid "The project already has an effect called {0}."
 msgstr "Le projet a déjà un effet nommé {0}."
-
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "the project folder is made inside this one"
-msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "The project has no copy of a selected tile, so its size is not known."
@@ -59570,6 +59602,10 @@ msgstr "Cette bibliothèque d’éléments n’a pas de bloc ni de poutre pour e
 msgid "This picture is {0} by {1} pixels. Check it is the vent mark you meant to pick."
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "This picture is {width} × {height}px. Each side must be a multiple of {SIDE}px, such as {nearWidth} × {nearHeight}px."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "This picture is in a format coilbox cannot draw. The game can still read it."
@@ -61554,6 +61590,10 @@ msgstr "Tapez {username} pour confirmer"
 msgid "Type /save and a name in a game's chat to save it."
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Type a map name."
+msgstr ""
+
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
 msgid "Type a position and press Enter"
@@ -62135,6 +62175,10 @@ msgstr "Valeurs de l’unité"
 #, fuzzy
 msgid "Unit volume"
 msgstr "Volume de l’unité"
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "units"
+msgstr ""
 
 #: src/content/index.ts
 #: src/content/matchStats.ts
@@ -64558,10 +64602,6 @@ msgstr "D’où viennent ces chiffres"
 msgid "where to build it"
 msgstr "où la construire"
 
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "where Total Annihilation or TA: Kingdoms is installed"
-msgstr ""
-
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/replayEventLayers.ts
 #, fuzzy
@@ -64932,6 +64972,10 @@ msgstr "Largeur pour les intercepteurs instantanés. Censée être aussi un rayo
 #, fuzzy
 msgid "Width must be above 0."
 msgstr "La largeur doit être supérieure à 0."
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Width must be an even number, 2 or more."
+msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "Width of the slope"
