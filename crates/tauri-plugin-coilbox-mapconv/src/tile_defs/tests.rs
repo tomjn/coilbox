@@ -381,6 +381,56 @@ fn a_link_that_leads_out_is_not_copied() {
     }
 }
 
+/// The first bytes of a file of another kind, which read as a TGA of one grey pixel.
+fn disguised(start: &[u8]) -> Vec<u8> {
+    let mut bytes = start.to_vec();
+    bytes.resize(64, 0);
+    // The width, the height, the bits of a pixel and a byte of flags.
+    bytes[12..18].copy_from_slice(&[1, 0, 1, 0, 8, 0]);
+    bytes
+}
+
+#[test]
+fn a_picture_of_another_kind_than_its_name_says_is_refused() {
+    // Where the first part of a TIFF is, and the length of a comment, leave the rest free.
+    let tiff = disguised(b"II*\0\x40\0\0\0");
+    let jpeg = disguised(&[0xff, 0xd8, 0xff, 0xfe, 0, 58]);
+    for bytes in [&tiff, &jpeg] {
+        let tga = ImageReader::with_format(Cursor::new(bytes), ImageFormat::Tga);
+        assert_eq!(tga.into_dimensions().unwrap(), (1, 1));
+        assert!(image::guess_format(bytes).is_ok());
+    }
+
+    let root = map("return {}");
+    let own = |name: &str| fs::read(root.join("unittextures").join(name)).unwrap();
+    let (png, tga, dds) = (own("bark.png"), own("bark2.tga"), dds(4, 4));
+    let all = [&png, &tga, &dds, &tiff, &jpeg];
+    for (kind, right) in [("png", &png), ("tga", &tga), ("dds", &dds)] {
+        for bytes in all {
+            let pixels = pixels_in(kind, &mut Cursor::new(bytes));
+            assert_eq!(pixels, (bytes == right).then_some(16), "{kind}");
+        }
+        assert_eq!(pixels_in(kind, &mut Cursor::new(b"x")), None);
+    }
+
+    for (name, bytes) in [
+        ("a.tga", &tiff),
+        ("a.tga", &jpeg),
+        ("a.png", &jpeg),
+        ("a.dds", &png),
+    ] {
+        let root = map("return { oak = { object = 'a.s3o' }, elm = { object = 'oak.s3o' } }");
+        put_model(&root, "a.s3o", name, "");
+        put(&root, &format!("unittextures/{name}"), bytes);
+        let taken = take(&defs(&root), ["oak", "elm"]);
+        assert_eq!(taken.names.keys().collect::<Vec<_>>(), ["elm"], "{name}");
+        let keys = json!({ "oak": { "object": "a.s3o" } });
+        let keys: BTreeMap<String, Keys> = serde_json::from_value(keys).unwrap();
+        let error = files(&keys, &root).unwrap_err();
+        assert!(error.contains(&format!("{name} is not a")), "{error}");
+    }
+}
+
 #[test]
 fn pictures_that_claim_to_be_huge_are_left_out() {
     let root = map("return { a = { object = 'a.s3o' }, b = { object = 'b.s3o' } }");

@@ -64,8 +64,8 @@ fn is_ours(path: &str) -> bool {
     kinds.contains(&kind) && stem.chars().all(letter) && tile_defs::has_hash(stem)
 }
 
-/// The definitions in each of the project's copies of a set, with its folder: those that
-/// `wanted` takes and what they turn into.
+/// The definitions in each of the project's copies of a set, by its id: all of them as they
+/// are there, and then those that `wanted` takes and what they turn into.
 ///
 /// A project can come from a stranger. One whose name is not made from its content is left
 /// out, or it could take the place of a feature of the game's. So is one whose model does not
@@ -73,7 +73,7 @@ fn is_ours(path: &str) -> bool {
 fn in_sets(
     project: &Path,
     wanted: impl Fn(&str) -> bool,
-) -> Result<Vec<(PathBuf, String, Bundle)>, String> {
+) -> Result<Vec<(String, Defs, Bundle)>, String> {
     let mut out = Vec::new();
     let mut left = MAX_MODEL_BYTES;
     for (id, set) in tile_set::list_own(project)? {
@@ -92,7 +92,7 @@ fn in_sets(
             left = before;
             tile_defs::take_within(&defs, kept.filter(|name| wanted(name)), &mut left)
         };
-        out.push((own.folder, id, bundle));
+        out.push((id, defs, bundle));
     }
     Ok(out)
 }
@@ -101,17 +101,11 @@ fn in_sets(
 pub(crate) fn defined(project: &Path) -> Defs {
     let mut out = Defs::new();
     // What is wrong with the folder of the tiles is said when they are read.
-    for (folder, _, bundle) in in_sets(project, |_| true).unwrap_or_default() {
-        for (name, def) in bundle.defs {
-            let root = folder.clone();
-            out.insert(
-                name,
-                Found {
-                    keys: def.keys,
-                    root,
-                },
-            );
-        }
+    for (_, defs, bundle) in in_sets(project, |_| true).unwrap_or_default() {
+        // With the names that their files have there. Under the new ones a stranger's
+        // project can have other files.
+        let kept = defs.into_iter();
+        out.extend(kept.filter(|(name, _)| bundle.names.get(name) == Some(name)));
     }
     let root = archive_root(project);
     for (name, raw) in raw_definitions(root).0 {
@@ -134,7 +128,7 @@ pub(crate) struct Shown {
 pub(crate) fn shown(project: &Path) -> Result<Shown, String> {
     let mut out = BTreeMap::new();
     let mut files = BTreeMap::new();
-    for (_, id, bundle) in in_sets(project, |_| true)? {
+    for (id, _, bundle) in in_sets(project, |_| true)? {
         let file = format!("{}/{id}/{}", tile_set::PROJECT_FOLDER, tile_set::SET_FILE);
         for (name, def) in bundle.defs {
             let def = definition(&name, &Value::Object(def.keys), false, &file);

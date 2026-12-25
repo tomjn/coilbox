@@ -648,7 +648,7 @@ fn the_models_of_all_the_sets_of_a_project_have_one_limit() {
 /// The definition names files with plain names, and beside them are others with the names
 /// that those get.
 #[test]
-fn the_view_draws_the_files_that_were_counted() {
+fn the_view_and_a_cut_have_the_files_that_were_counted() {
     let (set, tile) = cut(&forest(OAK), &["oak"]);
     let project = project();
     let names = place(&set, &tile, &project);
@@ -660,8 +660,13 @@ fn the_view_draws_the_files_that_were_counted() {
         assert_eq!(seen.features[0].name, names[0]);
         json!(seen.models)
     };
-    let before = seen();
-    assert_eq!(before.as_object().unwrap().len(), 1);
+    let copied = || {
+        let names = names.iter().map(String::as_str);
+        tile_defs::take(&defined(&project), names)
+    };
+    let before = (seen(), copied());
+    assert_eq!(before.1.files.len(), 3);
+    assert_eq!(before.0.as_object().unwrap().len(), 1);
 
     for path in files(&own).iter().filter(|path| path.contains('/')) {
         let other = if path.ends_with(".s3o") {
@@ -677,7 +682,8 @@ fn the_view_draws_the_files_that_were_counted() {
     let mut json = read_json(&own);
     json["featureDefs"][&names[0]]["object"] = json!("oak.s3o");
     fs::write(own.join(SET_FILE), json.to_string()).unwrap();
-    assert!(seen() == before, "another file was drawn");
+    assert!(seen() == before.0, "another file was drawn");
+    assert!(copied() == before.1, "another file was cut");
 }
 
 /// A coilbox from before `featureDefs` keeps it whole, as a field it does not know, and puts

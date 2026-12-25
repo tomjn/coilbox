@@ -7,7 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Display;
-use std::io::{BufRead, BufReader, Cursor, Seek};
+use std::io::{BufRead, BufReader, Cursor, Read, Seek};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -464,25 +464,33 @@ pub(crate) fn has_hash(name: &str) -> bool {
     without_hash(name) != name
 }
 
-/// How many pixels a picture says that it has. Only its header is read, because a small
-/// file can claim to be a huge picture.
+/// How many pixels a picture says that it has, or none when it is not of the `kind` that its
+/// name says. Only its header is read, because a small file can claim to be a huge picture.
 fn pixels_in(kind: &str, from: &mut (impl BufRead + Seek)) -> Option<u64> {
     let format = match kind {
         "png" => ImageFormat::Png,
         "tga" => ImageFormat::Tga,
-        "dds" => {
-            let mut head = [0; 20];
-            from.read_exact(&mut head).ok()?;
-            let side = |at: usize| {
-                let bytes = head[at..at + 4].try_into().ok()?;
-                Some(u64::from(u32::from_le_bytes(bytes)))
-            };
-            return head
-                .starts_with(b"DDS ")
-                .then_some(side(12)?.saturating_mul(side(16)?));
-        }
+        "dds" => ImageFormat::Dds,
         _ => return None,
     };
+    // What draws a picture goes by its first bytes before its name, so another kind would
+    // have another size there than here. A TGA has no first bytes to be known by.
+    let mut start = Vec::new();
+    from.by_ref().take(16).read_to_end(&mut start).ok()?;
+    from.rewind().ok()?;
+    let known = (format != ImageFormat::Tga).then_some(format);
+    if image::guess_format(&start).ok() != known {
+        return None;
+    }
+    if format == ImageFormat::Dds {
+        let mut head = [0; 20];
+        from.read_exact(&mut head).ok()?;
+        let side = |at: usize| {
+            let bytes = head[at..at + 4].try_into().ok()?;
+            Some(u64::from(u32::from_le_bytes(bytes)))
+        };
+        return Some(side(12)?.saturating_mul(side(16)?));
+    }
     let (width, height) = ImageReader::with_format(from, format)
         .into_dimensions()
         .ok()?;
