@@ -62,7 +62,7 @@ import { useWriteRoot } from "@/downloads/config";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { onBeforeExit } from "@/lib/beforeExit";
-import { formatTime } from "@/lib/format";
+import { formatList, formatTime } from "@/lib/format";
 import { basename, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { settingsWritten } from "@/lib/storedSetting";
@@ -170,7 +170,7 @@ import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
 import { patchesOf } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
-import { type ProblemPlace, unfitSpotText } from "../problems";
+import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
 import { useProjectMapinfo } from "../projectMapinfo";
 import { useMapProjects } from "../projects";
 import type { PackageFormat } from "../publishName";
@@ -1791,28 +1791,69 @@ export default function CompilePage() {
   // out the placed features, metal spots and terrain tiles. One that could not be
   // read may hold tiles too, and without them the map would have no land.
   const docUnread = docFolder !== "" && !mapDoc.loading && !mapDoc.ready;
+  // What a compile needs that only the author can give, and where it is typed.
+  const missing: { name: string; problem: Problem }[] = [];
+  if (maintexture === "") {
+    missing.push({
+      name: t`main texture`,
+      problem: {
+        level: "error",
+        text: t`The map has no main texture, so it cannot be compiled.`,
+        where: { section: "texture" },
+      },
+    });
+  }
+  if (outDir === "") {
+    missing.push({
+      name: t`output folder`,
+      problem: {
+        level: "error",
+        text: t`The map has no output folder, so it cannot be compiled.`,
+        where: { section: "output" },
+      },
+    });
+  }
+  if (outSuffix.trim() === "") {
+    missing.push({
+      name: t`output name`,
+      problem: {
+        level: "error",
+        text: t`The map has no output name, so it cannot be compiled.`,
+        where: { section: "output" },
+      },
+    });
+  }
+  const needed = formatList(
+    missing.map((m) => m.name),
+    "unit",
+  );
+  /** Why the map cannot be compiled until the author does something. */
+  const compileWhyNot = docUnread
+    ? t`coilbox-map.json has to be mended first, or the map would be built without what you placed on it.`
+    : missing.length > 0
+      ? t`Still needed to compile: ${needed}. The problems list in this bar shows where.`
+      : undefined;
+  // The files of a new map size are being written.
   const [resizing, setResizing] = useState(false);
-  const canRun =
-    !resizing &&
-    !mapDoc.loading &&
-    !docUnread &&
-    !readingTexture &&
-    !fitting &&
-    !running &&
-    !writingMapinfo &&
-    !writingSky &&
-    !writingSplats &&
-    !writingPlacer &&
-    !writingBoxes &&
-    !writingOptions &&
-    !writingLayout &&
-    !packaging &&
-    !installing &&
-    !testing &&
-    !publishing &&
-    maintexture !== "" &&
-    outDir !== "" &&
-    outSuffix.trim() !== "";
+  // Over by itself in a moment.
+  const compileWaits =
+    resizing ||
+    mapDoc.loading ||
+    readingTexture ||
+    fitting ||
+    running ||
+    writingMapinfo ||
+    writingSky ||
+    writingSplats ||
+    writingPlacer ||
+    writingBoxes ||
+    writingOptions ||
+    writingLayout ||
+    packaging ||
+    installing ||
+    testing ||
+    publishing;
+  const canRun = compileWhyNot === undefined && !compileWaits;
   const featureWay =
     mapDoc.ready && docFolder !== "" ? featuresOutput(mapDoc.doc) : undefined;
   // While the placed features are written, one way or the other, they stand in
@@ -2411,7 +2452,7 @@ export default function CompilePage() {
   // Map size: ground added at the sides, in new files and in one step (#6656).
   const cleaned = useCleanGround({
     folder: docFolder,
-    home,
+    outDir,
     ready: mapDoc.ready && !filling,
     form: [form, groundDetail],
   });
@@ -2983,8 +3024,10 @@ export default function CompilePage() {
     version: filesVersion,
     game: gameChoice,
   });
-  // An error turns Package and Publish off.
+  // An error turns Package and Publish off. What is missing for a compile does not,
+  // as a map compiled before can still be packaged.
   const releaseBlocked = problems.some((p) => p.level === "error");
+  const listed = [...missing.map((m) => m.problem), ...problems];
 
   // Where a problem's Show button last went, to scroll there once it is drawn.
   const [shown, setShown] = useState<ProblemPlace | null>(null);
@@ -3101,6 +3144,13 @@ export default function CompilePage() {
       : result
         ? t`Compiled at ${formatTime(result.at, { timeStyle: "short" })}`
         : t`Not compiled yet`;
+
+  /** Why Compile is off just now. */
+  const compileOff =
+    compileWhyNot ??
+    (compileWaits || make.busy === "write"
+      ? t`Wait until the map has been read and nothing else is running.`
+      : undefined);
 
   /** Focus goes back to the arrow, unless something else has taken it. */
   function leavePackagePopover(e: Event) {
@@ -3512,6 +3562,7 @@ export default function CompilePage() {
                   <Section
                     title={t`Output`}
                     icon={FolderOutput}
+                    id="compile-section-output"
                     {...section("output")}
                   >
                     <div className="space-y-4">
@@ -4173,7 +4224,7 @@ export default function CompilePage() {
               <span className="truncate">{runState}</span>
               {outputOpen ? <ChevronDown /> : <ChevronUp />}
             </Button>
-            <ProblemsButton problems={problems} onShow={showProblem} />
+            <ProblemsButton problems={listed} onShow={showProblem} />
             <span className="mr-auto" />
             {make.preview && (
               <>
@@ -4212,31 +4263,33 @@ export default function CompilePage() {
               </BarTip>
             ) : (
               !make.preview && (
-                <BarTip
-                  tip={
-                    docUnread
-                      ? t`coilbox-map.json has to be mended first, or the map would be built without what you placed on it.`
-                      : t`Compile`
-                  }
-                >
+                <BarTip tip={compileOff ?? t`Compile`}>
+                  {/* Not `disabled`, which a keyboard cannot reach to hear why. */}
                   <Button
                     size="sm"
                     variant={result ? "outline" : "default"}
-                    onClick={run}
-                    disabled={!canRun || make.busy === "write"}
+                    className={compileOff && "opacity-50"}
+                    onClick={() => {
+                      if (!compileOff) void run();
+                    }}
+                    aria-disabled={compileOff ? true : undefined}
+                    aria-describedby={compileOff && "compile-why-not"}
                   >
                     <Play className="fill-current" />{" "}
                     <BarLabel keep>
                       <Trans>Compile</Trans>
                     </BarLabel>
                   </Button>
+                  <span id="compile-why-not" hidden>
+                    {compileOff}
+                  </span>
                 </BarTip>
               )
             )}
             {/* Hidden, not removed, so each keeps what it was told. */}
             <div className="contents" hidden={!!make.preview}>
               <Popover open={writeMenuOpen} onOpenChange={setWriteMenuOpen}>
-                <BarTip tip={t`Write`}>
+                <BarTip tip={(!result && compileWhyNot) || t`Write`}>
                   <PopoverTrigger asChild>
                     <Button
                       size="sm"
@@ -4379,7 +4432,7 @@ export default function CompilePage() {
                   tip={
                     releaseBlocked
                       ? t`Fix the errors in the problems list to package the map.`
-                      : t`Package`
+                      : (!result && compileWhyNot) || t`Package`
                   }
                 >
                   <Button
@@ -4578,6 +4631,7 @@ export default function CompilePage() {
                 state={test}
                 onState={setTest}
                 ready={canRun && !uploading}
+                whyNot={compileWhyNot}
                 blocked={releaseBlocked}
                 primary={result !== null}
               />

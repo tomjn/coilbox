@@ -1694,11 +1694,12 @@ export const mcResizeLeft = defineCommand<{ outDir: string }, ResizeLeft>(
 
 /**
  * Delete the pictures of `mcResizeImages` in the project's `.ground/` that neither
- * `coilbox-map.json` nor any text in `named` names. Deletes nothing where the document
- * cannot be read.
+ * `coilbox-map.json` nor any text in `named` names. Only files in `written`, the full paths
+ * of those that were written here, are deleted, and `removed` has them as they are written
+ * there. Deletes nothing where the document cannot be read.
  */
 export const mcCleanGround = defineCommand<
-  { folder: string; named: string[] },
+  { folder: string; named: string[]; written: string[] },
   { removed: string[] }
 >("coilbox-mapconv", "mc_clean_ground");
 

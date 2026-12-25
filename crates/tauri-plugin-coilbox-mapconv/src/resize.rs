@@ -928,13 +928,15 @@ fn scripts(folder: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// Deletes the files in the project's `.ground/` that coilbox wrote and nothing names, and
-/// answers their names. `named` is every text in the settings that can name one. What the
-/// project itself names is read here.
+/// answers those of `written` that are gone. `written` has the full path of every file that
+/// was written on this computer, and no other is deleted, because the pictures of a project
+/// that was copied here are named by nothing. `named` is every text in the settings that can
+/// name one. What the project itself names is read here.
 ///
 /// # Errors
 ///
 /// Deletes nothing where it cannot be read what is named.
-pub fn clean(folder: &Path, named: &[String]) -> Result<Vec<String>, String> {
+pub fn clean(folder: &Path, named: &[String], written: &[String]) -> Result<Vec<String>, String> {
     // A run has written files that no project names yet.
     let _guard = match WRITING.try_lock() {
         Ok(guard) => guard,
@@ -982,15 +984,22 @@ pub fn clean(folder: &Path, named: &[String]) -> Result<Vec<String>, String> {
             }
         }
     }
+    let written: HashMap<PathBuf, &String> = written
+        .iter()
+        .filter_map(|path| Some((std::fs::canonicalize(path).ok()?, path)))
+        .collect();
     let mut removed = Vec::new();
     for name in own {
         let path = ground.join(&name);
         let real = std::fs::canonicalize(&path).map_err(could_not)?;
+        let Some(&as_written) = written.get(&real) else {
+            continue;
+        };
         if paths.contains(&real) || names.contains(&name.to_lowercase()) {
             continue;
         }
         project_files::remove(archive_root(folder), &path)?;
-        removed.push(name);
+        removed.push(as_written.clone());
     }
     Ok(removed)
 }

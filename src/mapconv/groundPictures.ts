@@ -5,12 +5,43 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { readSettingStrictly } from "@/lib/storedSetting";
+import { readSettingStrictly, writeStoredSetting } from "@/lib/storedSetting";
 import { mcCleanGround } from "./bindings";
 
 const PROJECTS = "mapconv.projects";
 const KEPT_FORMS = "mapconv.projectMapinfo";
 const DRAFT = "mapconv.compileDraft";
+const WRITTEN = "mapconv.groundFiles";
+
+/**
+ * The full path of every file that Map size has written here, or null where that cannot be
+ * read. Only these are ever deleted. A project copied from somewhere else has files with the
+ * same names that no setting here names, and they are all it has.
+ */
+function writtenFiles(): string[] | null {
+  const setting = readSettingStrictly(WRITTEN);
+  if (setting.state !== "read" || !Array.isArray(setting.value)) return null;
+  return setting.value.every((path) => typeof path === "string")
+    ? setting.value
+    : null;
+}
+
+/** Notes files that Map size has just written. A list that cannot be read starts again, and
+ *  what was in it is then kept for good. */
+export function noteWritten(paths: readonly string[]) {
+  writeStoredSetting(WRITTEN, [
+    ...new Set([...(writtenFiles() ?? []), ...paths]),
+  ]);
+}
+
+function forgetWritten(removed: readonly string[]) {
+  const written = writtenFiles();
+  if (written && removed.length > 0)
+    writeStoredSetting(
+      WRITTEN,
+      written.filter((path) => !removed.includes(path)),
+    );
+}
 
 /** Every text in `value`, whatever field it is in, so that a field added later counts. */
 function textsIn(value: unknown, out: Set<string>) {
@@ -25,9 +56,9 @@ function textsIn(value: unknown, out: Set<string>) {
 /**
  * Every text in the settings of all projects, any of which can be a picture's path. Null
  * where it cannot be told what is in use: a setting that cannot be read, or a project that
- * has no kept form for its output folder `home`, as one copied from another computer.
+ * has no kept form for its output folder `outDir`.
  */
-export function namedInSettings(home: string): string[] | null {
+export function namedInSettings(outDir: string): string[] | null {
   const out = new Set<string>();
   let hasForm = false;
   for (const key of [PROJECTS, KEPT_FORMS, DRAFT]) {
@@ -40,8 +71,8 @@ export function namedInSettings(home: string): string[] | null {
       Array.isArray(value) === (key === PROJECTS);
     if (!right) return null;
     if (key === KEPT_FORMS) {
-      const own = Object.hasOwn(value, home)
-        ? (value as Record<string, { form?: unknown } | null>)[home]
+      const own = Object.hasOwn(value, outDir)
+        ? (value as Record<string, { form?: unknown } | null>)[outDir]
         : undefined;
       hasForm = typeof own?.form === "object" && own.form !== null;
     }
@@ -51,44 +82,50 @@ export function namedInSettings(home: string): string[] | null {
 }
 
 /**
- * Deletes the pictures of the project in `folder` that nothing names, once for each project
- * that is opened. `form` is what the page has in its fields. Answers whether that is over,
- * before which no new ones may be written.
+ * Deletes the pictures of the project in `folder` that nothing names, once each time a
+ * project is opened and before the first change, because undo can need any that is replaced
+ * later. `form` is what the page has in its fields. Answers whether that is over, before
+ * which no new ones may be written.
  */
 export function useCleanGround({
   folder,
-  home,
+  outDir,
   ready,
   form,
 }: {
   folder: string;
-  home: string;
+  outDir: string;
   /** Whether the project has been read. */
   ready: boolean;
   form: unknown;
 }): boolean {
-  const key = `${folder}|${home}`;
   const [cleaned, setCleaned] = useState("");
   const latest = useRef(form);
   latest.current = form;
+  // Not the output folder, which can change while the project stays open.
+  const opened = useRef(outDir);
+  opened.current = outDir;
   useEffect(() => {
-    if (!folder || !ready || cleaned === key) return;
+    if (!folder || !ready || cleaned === folder) return;
     let live = true;
-    const named = namedInSettings(home);
+    const written = writtenFiles();
+    const named = namedInSettings(opened.current);
     const done = () => {
-      if (live) setCleaned(key);
+      if (live) setCleaned(folder);
     };
-    if (!named) {
+    if (!named || !written?.length) {
       done();
       return;
     }
     const all = new Set(named);
     textsIn(latest.current, all);
     // They stay until the next time where this fails.
-    mcCleanGround({ folder, named: [...all] }).then(done, done);
+    mcCleanGround({ folder, named: [...all], written })
+      .then(({ removed }) => forgetWritten(removed))
+      .then(done, done);
     return () => {
       live = false;
     };
-  }, [folder, home, ready, key, cleaned]);
-  return cleaned === key;
+  }, [folder, ready, cleaned]);
+  return cleaned === folder;
 }

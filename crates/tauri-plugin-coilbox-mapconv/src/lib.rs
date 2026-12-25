@@ -3027,11 +3027,12 @@ async fn mc_resize_left(out_dir: PathBuf) -> CliResult {
 }
 
 /// `mc_clean_ground` deletes the pictures in the project's `.ground/` that neither
-/// `coilbox-map.json` nor any of `named` names. Returns `{ removed }`.
+/// `coilbox-map.json` nor any of `named` names, of those in `written`. Returns
+/// `{ removed }`.
 #[tauri::command]
-async fn mc_clean_ground(folder: PathBuf, named: Vec<String>) -> CliResult {
+async fn mc_clean_ground(folder: PathBuf, named: Vec<String>, written: Vec<String>) -> CliResult {
     blocking_json(move || {
-        resize::clean(&folder, &named).map(|removed| json!({ "removed": removed }))
+        resize::clean(&folder, &named, &written).map(|removed| json!({ "removed": removed }))
     })
     .await
 }

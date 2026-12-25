@@ -35,6 +35,7 @@ const m = vi.hoisted(() => ({
   left: {} as Record<string, unknown>,
   drafts: [] as Record<string, unknown>[],
   inFile: null as unknown,
+  storage: null as { get: (key: string) => string | null } | null,
 }));
 
 const wood: TileInfo = {
@@ -82,6 +83,7 @@ vi.mock("../bindings", () => ({
   mcWriteMapDoc: async (write: { text: string }) => {
     m.writes.push(write);
   },
+  mcCompile: async () => ({ smfPath: "/x/m.smf", outSuffix: "m" }),
   mcResizeImages: m.resize,
   mcGroundSides: m.sides,
   mcResizeLeft: async () => m.left,
@@ -175,16 +177,22 @@ vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
 vi.mock("./components/PathField", () => ({
   PathField: ({
     label,
+    onChange,
     onInfo,
   }: {
     label: string;
+    onChange?: (path: string) => void;
     onInfo?: (info: { width: number; height: number }) => void;
   }) => {
     // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
     useEffect(() => {
       if (label.startsWith("Main")) onInfo?.({ width: 1024, height: 1024 });
     }, []);
-    return null;
+    return label === "Output folder" ? (
+      <button type="button" onClick={() => onChange?.("/x")}>
+        Compile into another project
+      </button>
+    ) : null;
   },
 }));
 vi.mock("./components/useStartPositionDrag", () => ({
@@ -223,8 +231,13 @@ beforeEach(() => {
   installSettingsStorage(storage);
   storage.set(
     "mapconv.projectMapinfo",
-    JSON.stringify({ "/m": { form: { maintexture: "/m/kept.png" } } }),
+    JSON.stringify({
+      "/m": { form: { maintexture: "/m/kept.png" } },
+      "/x": { form: { maintexture: "/x/kept.png" } },
+    }),
   );
+  storage.set("mapconv.groundFiles", JSON.stringify(["/m/.ground/old.png"]));
+  m.storage = storage;
   m.doc = { metalSpots: [{ x: 100, z: 200, metal: 2 }] };
   m.draft = {
     maintexture: "/m/texture.png",
@@ -508,6 +521,46 @@ describe("Map size", () => {
     await grow();
     await waitFor(() => expect(m.view.worldWidth).toBe(2048));
     expect(m.clean).toHaveBeenCalledTimes(1);
+  });
+
+  it("notes the files it wrote, also where the map did not take them", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    const noted = JSON.parse(m.storage?.get("mapconv.groundFiles") ?? "[]");
+    expect(noted).toEqual([
+      "/m/.ground/old.png",
+      ...Object.values(GROWN.files),
+    ]);
+  });
+
+  it("leaves what undo needs when a compile takes over another output folder", async () => {
+    await open();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Compile into another project" }),
+    );
+    await waitFor(() => expect(m.clean.mock.lastCall?.[0].folder).toBe("/x"));
+    await waitFor(() => expect(field("West").disabled).toBe(false));
+    const opened = m.clean.mock.calls.length;
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    const texture = "/x/.ground/coilbox-ground-3072x1024.png";
+    m.resize.mockResolvedValue({ ...GROWN, files: { texture }, width: 3072 });
+    await waitFor(() => expect(field("West").disabled).toBe(false));
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(3072));
+    const compile = screen.getByRole("button", { name: "Compile" });
+    await waitFor(() =>
+      expect(compile.getAttribute("aria-disabled") ?? "false").toBe("false"),
+    );
+    fireEvent.click(compile);
+    await screen.findByText(/^Compiled at/);
+    expect(m.clean).toHaveBeenCalledTimes(opened);
+
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(m.view.texturePath).toBe("/m/texture.png"));
   });
 
   it("deletes nothing for a project with no kept form", async () => {

@@ -226,3 +226,4 @@ keeps its own terms in a `LICENCE.txt` beside it:
 | --- | --- | --- |
 | `src/lego/reference/armsolar.json`, the unit builder's reference model, converted from [Beyond All Reason](https://github.com/beyond-all-reason/Beyond-All-Reason)'s `objects3d/Units/armsolar.s3o` | Cremuss | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and so is anything derived from it |
 | `src-tauri/legoparts/`, the bundled unit builder parts pack, from [Splinter Faction](https://github.com/SplinterFaction/SplinterFaction) | Scary le poo | Reused with the author's permission |
+| `src-tauri/tilesets/coilbox-temperate/`, the terrain tiles that ship with coilbox, drawn by `bun run tiles:own` | Coilbox | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

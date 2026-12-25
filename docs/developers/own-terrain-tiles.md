@@ -2,7 +2,7 @@
 
 Coilbox has a set of temperate terrain tiles of its own, for people who do not own Total Annihilation. A script draws every tile from numbers, so no picture is painted by hand. This page is for changing a tile or adding one. The files of a set are described in [Terrain tile format](../reference/terrain-tiles.md).
 
-The set has no licence yet. Until it has one, do not share the set or a map made of it.
+The set is under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so anybody can use the tiles for anything and share a map made of them.
 
 ## Make the set
 
@@ -16,7 +16,7 @@ This writes three things to `dist/own-tiles`:
 - `coilbox-temperate.zip`, which the Tiles panel can add
 - `sheet.png`, a picture of every piece at half size
 
-A development build of Coilbox lists the set in the Tiles panel once it is there. If you have added the zip as well, the one you added is used.
+A development build of Coilbox shows this set in the Tiles panel, and not the one that ships. If you have added the zip as well, the one you added is used.
 
 Give a folder after the command to write somewhere else. The same code gives the same bytes on every computer.
 
@@ -24,12 +24,19 @@ The script then measures the set and compares it with the hashes in `src/mapconv
 
 ## Ship the set
 
-The sets that every player gets are in `src-tauri/tilesets/`. Coilbox's own must stay out of that folder until it has a licence, because the repository is public. `scripts/check-bundled-tiles.ts` runs at the start of each release build. It stops the build in these cases:
+The set that every player gets is in `src-tauri/tilesets/`. Put a new version there with:
 
-- there is no licence, and the folder has a set in it
-- there is a licence, and the set is missing or is not the one the script makes
-- a tile has another licence, or the set has no `LICENCE.txt`
-- there is another set in the folder, because only the hash of this one is stored
+```
+bun run tiles:own --bundle
+```
+
+It copies the set only when every measurement passes and the set is the stored one. The set is 8.6 MB, and each version of it stays in the repository's history for good. So do this once, when you are finished.
+
+`scripts/check-bundled-tiles.ts` runs at the start of each release build. It stops the build in these cases:
+
+- the set is missing, or is not the one the script makes
+- a tile has another licence than `LICENCE` in `set.ts`, or the set has no `LICENCE.txt`
+- there is anything else in the folder, because only the hash of this set is stored
 
 ## Where things are
 
@@ -59,5 +66,5 @@ The code is in `src/mapconv/ownTiles/`.
 1. Look at `sheet.png`, and at the pieces you changed at full size.
 2. Put the zip on a map, with the piece beside others and turned, and look at the joins.
 3. Read what the script says of the colour across the sides. It compares every pair of sides that fit, in all 8 ways. The limit is 15, and the worst pair of the set is close to it.
-4. If only the hashes differ and you meant the change, store new ones with `bun run tiles:own --update`.
+4. If only the hashes differ and you meant the change, store new ones with `bun run tiles:own --update --bundle`. CI fails until the set that ships is the new one.
 5. Run `bun run test ownTiles`, which checks the heights of every piece and the pictures of a few, and `scripts/vitest-v8.sh`, which does the pictures under Node.

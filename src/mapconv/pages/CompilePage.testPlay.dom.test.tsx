@@ -424,6 +424,19 @@ describe("Test play", () => {
     expect(m.settings["mapconv.testInstalls"]).toEqual([INSTALLED]);
   });
 
+  it("says what is missing when the map cannot be compiled", async () => {
+    show();
+    await waitFor(() => expect(testPlay().disabled).toBe(false));
+    fireEvent.change(screen.getByPlaceholderText("mymap"), {
+      target: { value: "" },
+    });
+    expect(testPlay().disabled).toBe(true);
+    fireEvent.focus(testPlay());
+    expect((await screen.findByRole("tooltip")).textContent).toMatch(
+      /^Still needed to compile: output name\./,
+    );
+  });
+
   it("saves the popover's choices", async () => {
     show();
     await waitFor(() => expect(testPlay().disabled).toBe(false));

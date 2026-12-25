@@ -197,12 +197,18 @@ describe("the Ground detail section on the Compile page", () => {
     setup({ ...DRAFT, groundAfterCompile: "/m" });
     const compile = () =>
       screen.getByRole("button", { name: "Compile" }) as HTMLButtonElement;
-    await waitFor(() => expect(compile().disabled).toBe(false));
+    await waitFor(() =>
+      expect(compile().getAttribute("aria-disabled")).toBeNull(),
+    );
     fireEvent.click(compile());
     await waitFor(() => expect(m.writes).toBe(1));
-    await waitFor(() => expect(compile().disabled).toBe(false));
+    await waitFor(() =>
+      expect(compile().getAttribute("aria-disabled")).toBeNull(),
+    );
     fireEvent.click(compile());
-    await waitFor(() => expect(compile().disabled).toBe(false));
+    await waitFor(() =>
+      expect(compile().getAttribute("aria-disabled")).toBeNull(),
+    );
     expect(m.writes).toBe(1);
   });
 

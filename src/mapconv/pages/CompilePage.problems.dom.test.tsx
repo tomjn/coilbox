@@ -180,7 +180,7 @@ async function compile() {
     name: "Compile",
   }) as HTMLButtonElement;
   // Compile waits for the map document to be read.
-  await waitFor(() => expect(button.disabled).toBe(false));
+  await waitFor(() => expect(button.getAttribute("aria-disabled")).toBeNull());
   fireEvent.click(button);
   await screen.findByRole("button", { name: /^Compiled at/ });
 }
@@ -268,8 +268,9 @@ describe("the problems list", () => {
     expect(screen.queryByRole("heading", { name: "Features" })).toBeNull();
     expect(screen.getByRole("complementary")).toBeTruthy();
     expect(
-      (screen.getByRole("button", { name: "Compile" }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(false);
+      screen
+        .getByRole("button", { name: "Compile" })
+        .getAttribute("aria-disabled"),
+    ).toBeNull();
   });
 });

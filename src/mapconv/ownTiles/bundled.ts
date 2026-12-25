@@ -6,10 +6,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hash } from "./measure";
-import { NOT_CHOSEN, SET_FILE, SET_ID, zipFiles } from "./set";
+import { LICENCE_FILE, SET_FILE, SET_ID, zipFiles } from "./set";
 
-/** The text of the licence, beside `tileset.json`. */
-const LICENCE_FILE = "LICENCE.txt";
 /** What is in the folder for whoever looks at it. */
 const README = "README.md";
 
@@ -23,10 +21,6 @@ export function bundledFault(
   zipHash: string,
 ): string | null {
   const found = readdirSync(folder).filter((name) => name !== README);
-  if (licence === NOT_CHOSEN)
-    return found.length > 0
-      ? `The tile set has no licence, so it must not be given to anybody. Take ${found.join(", ")} out.`
-      : null;
   // Only the hash of coilbox's own set is stored, so nothing says that another is right.
   const other = found.filter((name) => name !== SET_ID);
   if (other.length > 0)
