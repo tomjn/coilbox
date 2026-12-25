@@ -15,7 +15,7 @@ The map in the pictures is Docs Valley, an island 4 by 4 in map size units. Each
 
 ![The Start a new project drawer with Generated land chosen, the fields on the left and a preview of an island on the right.](/screenshots/make-a-map/01-new-project.jpg)
 
-Image files starts from a ground picture you painted yourself, and Blank map starts from flat ground of one colour. The steps after this one are the same whichever you choose.
+Image files starts from a ground picture you painted yourself, and Blank map starts from flat ground of one colour. The steps after this one are the same whichever you choose. To build the ground of a blank map from ready made pieces, read [Build a map from terrain tiles](map-from-tiles.md).
 
 The map opens on the Compile page. The 3D view in the middle is the stage, the tools run down its left side, and the panel on the right holds the map's settings.
 
