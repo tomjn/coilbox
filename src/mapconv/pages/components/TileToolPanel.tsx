@@ -43,7 +43,6 @@ import {
   WEST_TO_EAST,
   wrongLight,
 } from "../../tileTurn";
-import { useMirror } from "../../useMirror";
 import { tileKey } from "../../useProjectTiles";
 import { BarTip } from "./BarTip";
 import { CommitField, parseNumber } from "./CommitField";
@@ -69,7 +68,6 @@ const LIST_SIZE = { width: 412, height: 392 };
  *  the ones that are selected on the map. */
 export function TileToolPanel() {
   const tool = useTileTool();
-  const { symmetry, mirror } = useMirror();
   const [makerOpen, setMakerOpen] = useState(false);
   const { sets, error } = tool.installed;
   const none = sets?.length === 0 && tool.inProject.length === 0;
@@ -89,11 +87,6 @@ export function TileToolPanel() {
       )}
       <Chosen />
       {tool.error && <Problem>{tool.error}</Problem>}
-      {mirror && symmetry !== "none" && !none && (
-        <p className="text-xs text-muted-foreground">
-          <Trans>Tiles are not mirrored.</Trans>
-        </p>
-      )}
       {!none && sets !== null && <Blend />}
       <Selection />
       {makerOpen && <TileMakerDrawer onClose={() => setMakerOpen(false)} />}

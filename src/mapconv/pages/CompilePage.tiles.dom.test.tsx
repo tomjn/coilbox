@@ -31,6 +31,7 @@ import type { MapDoc } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 import type { TileEditing } from "./components/useTileEditing";
+import type { LooseTile } from "./components/useTileLayer";
 
 const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
@@ -59,6 +60,8 @@ const m = vi.hoisted(() => ({
   mapinfo: {} as object,
   viewFails: new Set<string>(),
   editing: null as null | TileEditing,
+  /** The tiles drawn over the ground, by their place and the width of their view. */
+  loose: [] as LooseTile[],
   view: {} as {
     minHeight: number;
     maxHeight: number;
@@ -189,6 +192,13 @@ vi.mock("./components/useTileEditing", () => ({
   useTileEditing: (opts: TileEditing) => {
     m.editing = opts;
   },
+}));
+vi.mock("./components/useTileLayer", () => ({
+  useTileLayer: () => ({
+    loose: (tiles: LooseTile[]) => {
+      m.loose = tiles;
+    },
+  }),
 }));
 vi.mock("./components/mapDetailTexture", () => ({
   useFolderDetailTexture: () => undefined,
@@ -322,6 +332,7 @@ afterEach(() => {
     installed: [],
     project: [],
     editing: null,
+    loose: [],
     ranges: [],
     file: null,
     settings: async () => ({ settings: [] }),
@@ -633,6 +644,106 @@ describe("turning tiles", () => {
   });
 });
 
+describe("a map with a symmetry", () => {
+  const doc = { symmetry: "eastWest" };
+  const drawn = () => m.loose.map(({ x, z }) => [x, z]);
+
+  it("draws a tile's copies while it is carried, copied into the project and dragged", async () => {
+    m.doc = doc;
+    m.installed = [DEMO];
+    let finish = (_: object) => {};
+    m.copy.mockReturnValue(
+      new Promise((done) => {
+        finish = done;
+      }),
+    );
+    await setup();
+    await pick("hill");
+    await waitFor(() => expect(m.editing?.placing).toBe(true));
+    await act(async () => {});
+    await gesture((e) => e.onHover({ x: 256, z: 128 }));
+    expect(drawn()).toEqual([
+      [0, 0],
+      [512, 0],
+    ]);
+    // Turned, it does not reach the axis.
+    await gesture((e) => e.onTurn({ turn: 1, mirror: false }));
+    expect(m.loose.map(({ size }) => size.sizeX)).toEqual([256, 256]);
+    await gesture((e) => e.onHover({ x: 512, z: 256 }));
+    expect(drawn()).toEqual([[384, 0]]);
+    await gesture((e) => e.onHover(null));
+    expect(drawn()).toEqual([]);
+
+    await placeAt(128, 256);
+    await gesture((e) => {
+      e.onHover({ x: 128, z: 256 });
+      e.onHover(null);
+    });
+    expect(drawn()).toEqual([
+      [0, 0],
+      [768, 0],
+    ]);
+    expect(savedTiles()).toBeUndefined();
+    await act(async () =>
+      finish({ set: "demo", tile: hill, markPictures: {} }),
+    );
+    await waitFor(() => expect(drawn()).toEqual([]));
+    await waitFor(() =>
+      expect(savedTiles()).toEqual([
+        ["hill", 0, 0],
+        ["hill", 768, 0],
+      ]),
+    );
+    expect([...(m.editing?.selected ?? [])]).toEqual(["t1"]);
+
+    await gesture((e) => e.onDrag({ x: 130, z: 0 }, e.selected));
+    expect(drawn()).toEqual([
+      [128, 0],
+      [640, 0],
+    ]);
+    await gesture((e) => {
+      e.onDrag(null, e.selected);
+      e.onMove({ x: 130, z: 0 }, e.selected);
+    });
+    expect(drawn()).toEqual([]);
+    await waitFor(() =>
+      expect(savedTiles()).toEqual([
+        ["hill", 128, 0],
+        ["hill", 640, 0],
+      ]),
+    );
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(savedTiles()?.[1]).toEqual(["hill", 768, 0]));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(savedTiles() ?? []).toEqual([]));
+  });
+
+  it("leaves no copies when the tile cannot be copied into the project", async () => {
+    m.doc = doc;
+    m.installed = [DEMO];
+    m.copy.mockRejectedValue(new Error("The disk is full."));
+    await setup();
+    await pick("flat");
+    await placeAt(128, 128);
+    expect(await panel().findByText("The disk is full.")).toBeTruthy();
+    expect(drawn()).toEqual([]);
+    expect(m.editing?.tiles).toEqual([]);
+  });
+
+  it("mirrors nothing with Mirror what I place off", async () => {
+    m.doc = doc;
+    m.project = [own(flat)];
+    await setup();
+    fireEvent.click(button(/^Symmetry/));
+    fireEvent.click(
+      await screen.findByRole("switch", { name: /Mirror what I place/ }),
+    );
+    await pick("flat");
+    await placeAt(128, 128);
+    await waitFor(() => expect(savedTiles()).toEqual([["flat", 0, 0]]));
+  });
+});
+
 describe("a map with tiles", () => {
   it("is left alone until the size of the map is known", async () => {
     m.size = null;
@@ -755,7 +866,6 @@ describe("a map with tiles", () => {
         })
       ).disabled,
     ).toBe(true);
-    expect(await panel().findByText("Tiles are not mirrored.")).toBeTruthy();
   });
 
   it("keeps no mirrored copies once a tile is placed, before Keep or while it runs", async () => {
@@ -784,7 +894,7 @@ describe("a map with tiles", () => {
 
     await pick("flat");
     await placeAt(300, 300);
-    await waitFor(() => expect(m.editing?.tiles).toHaveLength(1));
+    await waitFor(() => expect(m.editing?.tiles).toHaveLength(2));
     await act(async () =>
       finish({ files: ["/m/texture-sym.png", "/m/heightmap-sym.png"] }),
     );
@@ -792,7 +902,7 @@ describe("a map with tiles", () => {
       await screen.findByText(/^Terrain tiles cannot be mirrored yet/),
     ).toBeTruthy();
     expect(button("Keep").disabled).toBe(true);
-    await waitFor(() => expect(savedTiles()).toHaveLength(1));
+    await waitFor(() => expect(savedTiles()).toHaveLength(2));
     expect(saved()?.features).toHaveLength(1);
     expect(m.mirror).toHaveBeenCalledTimes(1);
   });

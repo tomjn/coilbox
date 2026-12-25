@@ -8,6 +8,11 @@
  * and comes back when it is not. One that the author has edited or deleted is theirs. It
  * is left alone, and `withAuthorsFeatures` keeps its number on the tile so that it does
  * not come back.
+ *
+ * Where the world has a symmetry, placing a tile adds its copies, and an edit changes the
+ * copies of each tile with it. The document has no link between a tile and its copies.
+ * They are found by where they are and how they lie, as `featureEdits.ts` finds those of
+ * a feature.
  */
 
 import type { TileInfo } from "./bindings";
@@ -19,13 +24,15 @@ import {
   markPath,
   type PlacedTile,
 } from "./mapDoc";
-import { squareOwners, TILE_GRID, type TileArea } from "./tileGround";
+import { copyFolds, type Symmetry } from "./symmetry";
+import { squareOwners, TILE_GRID, type TileArea, touching } from "./tileGround";
 import {
   between,
   combined,
   headingOf,
   offsetOf,
   placeOf,
+  SYMMETRY_WAYS,
   sameWay,
   sides,
   type TileWay,
@@ -50,6 +57,8 @@ export interface TileWorld {
   find: (set: string, tile: string) => OwnTile | undefined;
   /** What a placed tile covers as it lies, whether it can be read or not. */
   sizeOf: (tile: PlacedTile) => TileSize;
+  /** What placing and editing keep both sides alike by. */
+  symmetry?: Symmetry;
 }
 
 /** Closer than this in elmos, two features are in one place. Moving a tile adds up
@@ -65,25 +74,52 @@ export interface TileSize {
 
 const tilesOf = (doc: MapDoc): PlacedTile[] => doc.tiles ?? [];
 
-/** Whether the tile with a number in the list shows at a place that is on it. */
+const areaOf = (tile: PlacedTile, world: TileWorld): TileArea => {
+  const { sizeX, sizeZ } = world.sizeOf(tile);
+  return { x: tile.x, z: tile.z, sizeX, sizeZ };
+};
+
+/** Whether the tile with a number in the list shows at a place that is on it. On a line of
+ *  the grid it does where any square beside the line shows it, so that a tile and its
+ *  mirror image have the same features. */
 function shows(tiles: readonly PlacedTile[], world: TileWorld) {
   const across = world.width / TILE_GRID;
   const down = world.height / TILE_GRID;
-  const areas = tiles.map((tile): TileArea => {
-    const { sizeX, sizeZ } = world.sizeOf(tile);
-    return { x: tile.x, z: tile.z, sizeX, sizeZ };
-  });
+  const areas = tiles.map((tile) => areaOf(tile, world));
   const { squares } = squareOwners(across, down, areas);
   return ({ x, z }: MapPoint, tile: number) => {
     if (x < 0 || z < 0 || x > world.width || z > world.height) return false;
-    const area = areas[tile];
-    // A place on a tile's far edge is as much on the tile as one on its near edge, which it
-    // turns into when the tile is mirrored.
-    const square = (at: number, end: number) =>
-      Math.floor((at === end ? at - 1 : at) / TILE_GRID);
-    const column = Math.min(across - 1, square(x, area.x + area.sizeX));
-    const row = Math.min(down - 1, square(z, area.z + area.sizeZ));
-    return squares[row * across + column] === tile;
+    const columns = touching(x / 8, across);
+    return touching(z / 8, down).some((row) =>
+      columns.some((column) => squares[row * across + column] === tile),
+    );
+  };
+}
+
+/** Notes which features stand where, to find another of the same name in one place. */
+function standing() {
+  const all = new Map<string, MapFeature[]>();
+  const key = (name: string, x: number, z: number) =>
+    `${name.toLowerCase()} ${Math.floor(x)} ${Math.floor(z)}`;
+  return {
+    add: (feature: MapFeature) => {
+      const at = key(feature.name, feature.x, feature.z);
+      all.set(at, [...(all.get(at) ?? []), feature]);
+    },
+    /** Whether one that is not of the same tile has the place. */
+    has: ({ name, x, z, tile }: MapFeature) =>
+      [-SAME_PLACE, SAME_PLACE].some((dx) =>
+        [-SAME_PLACE, SAME_PLACE].some((dz) =>
+          all
+            .get(key(name, x + dx, z + dz))
+            ?.some(
+              (one) =>
+                one.tile !== tile &&
+                Math.abs(one.x - x) < SAME_PLACE &&
+                Math.abs(one.z - z) < SAME_PLACE,
+            ),
+        ),
+      ),
   };
 }
 
@@ -203,6 +239,8 @@ function numberOf(
 /**
  * The document with `wanted` as its tiles, and their features to match: each that the
  * author has not taken is on the map where the ground shows its tile, and nowhere else.
+ * Where two tiles have the same feature in one place, as a tile and its copy can on the
+ * axis, there is one.
  */
 export function withTiles(
   doc: MapDoc,
@@ -218,6 +256,9 @@ export function withTiles(
 
   let touched = false;
   const features: MapFeature[] = [];
+  const there = standing();
+  for (const feature of doc.features)
+    if (feature.tile === undefined) there.add(feature);
   for (const feature of doc.features) {
     if (feature.tile === undefined) {
       features.push(feature);
@@ -232,7 +273,9 @@ export function withTiles(
     // Changed where nothing took note of it, as in a coilbox that has no tiles.
     if (!from || (own && number === undefined)) {
       touched = true;
-      features.push(asAuthors(feature));
+      const own = asAuthors(feature);
+      features.push(own);
+      there.add(own);
       taken.add(feature);
       continue;
     }
@@ -254,10 +297,11 @@ export function withTiles(
             x: feature.x - from.x,
             z: feature.z - from.z,
           });
-    if (!shown(at, to)) {
+    if (!shown(at, to) || there.has({ ...feature, ...at })) {
       touched = true;
       continue;
     }
+    there.add({ ...feature, ...at });
     const turned = !sameWay(turn, UNTURNED);
     if (!turned && samePlace(at, feature) && number === feature.tileFeature) {
       features.push(feature);
@@ -281,14 +325,15 @@ export function withTiles(
       if (placed.taken?.includes(number) || done.get(placed.id)?.has(number))
         return;
       const at = featurePlace(placed, own.tile, feature);
-      if (!shown(at, to)) return;
-      touched = true;
       const added: MapFeature = {
         ...feature,
         ...at,
         tile: placed.id,
         tileFeature: number,
       };
+      if (!shown(at, to) || there.has(added)) return;
+      touched = true;
+      there.add(added);
       if (marks)
         added.marks = turnedMarks(marks, wayOf(placed)).map((mark) => {
           const [doc, picture] = nameMark(named, placed.set, mark.picture, own);
@@ -375,7 +420,153 @@ export function tileAt(
   });
 }
 
-/** Adds a tile on top of the others. */
+const overlap = (a: TileArea, b: TileArea) =>
+  a.x < b.x + b.sizeX &&
+  b.x < a.x + a.sizeX &&
+  a.z < b.z + b.sizeZ &&
+  b.z < a.z + a.sizeZ;
+
+/** Where a tile lies on the map, and which way. */
+export type TilePlace = MapPoint & { way: TileWay };
+
+/**
+ * Where the symmetry puts the copies of a tile, in the order of `copyFolds`. There are none
+ * for a tile that reaches over the axis onto one of them, because each would cover part of
+ * the other. `size` is that of the tile as it lies.
+ */
+export function tileCopies(
+  { x, z, way }: TilePlace,
+  { sizeX, sizeZ, guessed }: TileSize,
+  { symmetry = "none", width, height }: Omit<TileWorld, "find" | "sizeOf">,
+): TilePlace[] {
+  if (guessed) return [];
+  const area = { x, z, sizeX, sizeZ };
+  const copies = copyFolds(symmetry, width, height).map((fold, n) => {
+    const a = fold({ x, z });
+    const b = fold({ x: x + sizeX, z: z + sizeZ });
+    return {
+      area: {
+        x: Math.min(a.x, b.x),
+        z: Math.min(a.z, b.z),
+        sizeX: Math.abs(a.x - b.x),
+        sizeZ: Math.abs(a.z - b.z),
+      },
+      way: combined(way, SYMMETRY_WAYS[symmetry][n]),
+    };
+  });
+  if (copies.some((copy) => overlap(copy.area, area))) return [];
+  return copies.map(({ area, way }) => ({ x: area.x, z: area.z, way }));
+}
+
+const copiesOf = (tile: PlacedTile, world: TileWorld) =>
+  tileCopies(
+    { x: tile.x, z: tile.z, way: wayOf(tile) },
+    world.sizeOf(tile),
+    world,
+  );
+
+/** A tile put somewhere else. */
+function laid(tile: PlacedTile, { x, z, way }: TilePlace): PlacedTile {
+  const { turn: _, mirror: __, ...rest } = tile;
+  return { ...rest, x, z, ...wayFields(way) };
+}
+
+/** What two tiles have in common when one is the other in the same place. */
+const sameKey = (tile: PlacedTile) => {
+  const { turn, mirror } = wayOf(tile);
+  const { set, tile: id, x, z, height } = tile;
+  return JSON.stringify([set, id, x, z, turn, mirror, height]);
+};
+
+/** New copies of a tile, but for one that lies there already with nothing over it. */
+function newCopies(
+  tile: PlacedTile,
+  others: readonly PlacedTile[],
+  id: () => string,
+  world: TileWorld,
+): PlacedTile[] {
+  return copiesOf(tile, world).flatMap((place) => {
+    const copy = laid(tile, place);
+    const key = sameKey(copy);
+    const area = areaOf(copy, world);
+    const there = others.findLast((one) => overlap(areaOf(one, world), area));
+    return there && sameKey(there) === key ? [] : [{ ...copy, id: id() }];
+  });
+}
+
+/**
+ * The ids of the copies of each tile in `ids`, in the order of `copyFolds`, with null where
+ * there is none. A tile is the copy of one other at most, and one in `ids` is never a copy.
+ */
+function foundCopies(
+  tiles: readonly PlacedTile[],
+  ids: ReadonlySet<string>,
+  world: TileWorld,
+): Map<string, (string | null)[]> {
+  const free = new Map<string, string[]>();
+  if (world.symmetry && world.symmetry !== "none")
+    for (const tile of tiles) {
+      if (ids.has(tile.id)) continue;
+      const key = sameKey(tile);
+      const same = free.get(key);
+      if (same) same.push(tile.id);
+      else free.set(key, [tile.id]);
+    }
+  return new Map(
+    tiles
+      .filter((tile) => ids.has(tile.id))
+      .map((tile) => [
+        tile.id,
+        // The top one, because that is the one that shows.
+        copiesOf(tile, world).map(
+          (place) => free.get(sameKey(laid(tile, place)))?.pop() ?? null,
+        ),
+      ]),
+  );
+}
+
+/**
+ * `changed`, which is the document's tiles with those in `ids` changed, with their copies
+ * changed to match. A tile that comes to reach over the axis loses its copies, and one that
+ * no longer does gets them.
+ */
+function withCopies(
+  doc: MapDoc,
+  changed: PlacedTile[],
+  ids: ReadonlySet<string>,
+  world: TileWorld,
+): PlacedTile[] {
+  const found = foundCopies(tilesOf(doc), ids, world);
+  const moved = new Map<string, TilePlace & { height: number }>();
+  const gone = new Set<string>();
+  const without = new Set<string>();
+  for (const tile of changed) {
+    const old = found.get(tile.id);
+    if (!old) continue;
+    const places = copiesOf(tile, world);
+    if (old.length === places.length)
+      old.forEach((id, n) => {
+        if (id) moved.set(id, { ...places[n], height: tile.height });
+      });
+    else {
+      for (const id of old) if (id) gone.add(id);
+      without.add(tile.id);
+    }
+  }
+  if (moved.size === 0 && without.size === 0) return changed;
+  const id = newIds(doc);
+  const kept = changed
+    .filter((tile) => !gone.has(tile.id))
+    .map((tile) => {
+      const to = moved.get(tile.id);
+      return to ? { ...laid(asOwn(tile), to), height: to.height } : tile;
+    });
+  return kept.flatMap((tile) =>
+    without.has(tile.id) ? [tile, ...newCopies(tile, kept, id, world)] : [tile],
+  );
+}
+
+/** Adds a tile on top of the others, with its copies. */
 export function placeTile(
   doc: MapDoc,
   {
@@ -386,9 +577,9 @@ export function placeTile(
   }: { set: string; tile: TileInfo; at: MapPoint; way?: TileWay },
   world: TileWorld,
 ): { doc: MapDoc; id: string } {
-  const id = newIds(doc)();
+  const id = newIds(doc);
   const placed: PlacedTile = {
-    id,
+    id: id(),
     set,
     tile: tile.id,
     x: at.x,
@@ -398,7 +589,12 @@ export function placeTile(
     sizeZ: tile.sizeZ,
     ...wayFields(way),
   };
-  return { doc: withTiles(doc, [...tilesOf(doc), placed], world), id };
+  const tiles = tilesOf(doc);
+  const copies = newCopies(placed, tiles, id, world);
+  return {
+    doc: withTiles(doc, [...tiles, placed, ...copies], world),
+    id: placed.id,
+  };
 }
 
 /** `by`, held so that every tile in `ids` keeps a square or more on the map. The tiles
@@ -429,7 +625,7 @@ function asOwn(tile: PlacedTile): PlacedTile {
   return own;
 }
 
-/** The document with each tile in `ids` changed. */
+/** The document with each tile in `ids` changed, and their copies. */
 function editTiles(
   doc: MapDoc,
   ids: ReadonlySet<string>,
@@ -438,14 +634,38 @@ function editTiles(
 ): MapDoc {
   const tiles = tilesOf(doc);
   if (!tiles.some((tile) => ids.has(tile.id))) return doc;
-  return withTiles(
-    doc,
-    tiles.map((tile) => {
-      if (!ids.has(tile.id)) return tile;
-      return asOwn(change(tile));
-    }),
-    world,
+  const changed = tiles.map((tile) =>
+    ids.has(tile.id) ? asOwn(change(tile)) : tile,
   );
+  return withTiles(doc, withCopies(doc, changed, ids, world), world);
+}
+
+const movedBy = (tile: PlacedTile, by: MapPoint): PlacedTile => ({
+  ...tile,
+  x: tile.x + by.x,
+  z: tile.z + by.z,
+});
+
+/** The tiles in `ids` and their copies as they are once moved by `by`, those in `ids`
+ *  first. */
+export function draggedTiles(
+  doc: MapDoc,
+  ids: ReadonlySet<string>,
+  by: MapPoint,
+  world: TileWorld,
+): PlacedTile[] {
+  const tiles = tilesOf(doc);
+  const changed = tiles.map((tile) =>
+    ids.has(tile.id) ? movedBy(tile, by) : tile,
+  );
+  const before = new Set(tiles);
+  const after = withCopies(doc, changed, ids, world).filter(
+    (tile) => !before.has(tile),
+  );
+  return [
+    ...after.filter((tile) => ids.has(tile.id)),
+    ...after.filter((tile) => !ids.has(tile.id)),
+  ];
 }
 
 /** Moves tiles by `by`, which is on the grid. */
@@ -456,11 +676,7 @@ export function moveTiles(
   world: TileWorld,
 ): MapDoc {
   if (by.x === 0 && by.z === 0) return doc;
-  return editTiles(doc, ids, world, (tile) => ({
-    ...tile,
-    x: tile.x + by.x,
-    z: tile.z + by.z,
-  }));
+  return editTiles(doc, ids, world, (tile) => movedBy(tile, by));
 }
 
 /**
@@ -535,7 +751,9 @@ export function turnTiles(
   world: TileWorld,
 ): MapDoc {
   const turned = turnedTiles(tilesOf(doc), ids, way, world);
-  return turned ? withTiles(doc, turned, world) : doc;
+  return turned
+    ? withTiles(doc, withCopies(doc, turned, ids, world), world)
+    : doc;
 }
 
 /** Stands the base of a tile `height` elmos above the water. */
@@ -566,11 +784,14 @@ export function deleteTiles(
   world: TileWorld,
 ): MapDoc {
   const tiles = tilesOf(doc);
-  const kept = tiles.filter((tile) => !ids.has(tile.id));
+  const copies = [...foundCopies(tiles, ids, world).values()].flat();
+  const gone = new Set([...ids, ...copies]);
+  const kept = tiles.filter((tile) => !gone.has(tile.id));
   return kept.length === tiles.length ? doc : withTiles(doc, kept, world);
 }
 
-/** Puts tiles over or under all the others, in the order they were in. */
+/** Puts tiles over or under all the others, in the order they were in. Each has its copies
+ *  beside it, so that tiles cover each other alike on both sides. */
 export function restackTiles(
   doc: MapDoc,
   ids: ReadonlySet<string>,
@@ -578,8 +799,17 @@ export function restackTiles(
   world: TileWorld,
 ): MapDoc {
   const tiles = tilesOf(doc);
-  const moved = tiles.filter((tile) => ids.has(tile.id)).map(asOwn);
-  const rest = tiles.filter((tile) => !ids.has(tile.id));
+  // The tile that each belongs with.
+  const first = new Map<string, string>();
+  for (const [id, copies] of foundCopies(tiles, ids, world))
+    for (const one of [id, ...copies]) if (one) first.set(one, id);
+  const rest = tiles.filter((tile) => !first.has(tile.id));
+  const groups = new Map<string, PlacedTile[]>();
+  for (const tile of tiles) {
+    const of = first.get(tile.id);
+    if (of) groups.set(of, [...(groups.get(of) ?? []), asOwn(tile)]);
+  }
+  const moved = [...groups.values()].flat();
   const next = to === "front" ? [...rest, ...moved] : [...moved, ...rest];
   return next.every((tile, at) => tile === tiles[at])
     ? doc
