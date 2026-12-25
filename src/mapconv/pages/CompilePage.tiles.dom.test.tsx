@@ -1302,7 +1302,9 @@ describe("blending the joins", () => {
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(width()?.textContent).toBe("32 elmos"));
     m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
-    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
     fireEvent.click(button("Compile"));
     await waitFor(() => expect(m.compile).toHaveBeenCalled());
     expect(m.compile.mock.lastCall?.[0].tiles.blend).toBe(32);
@@ -1340,7 +1342,9 @@ describe("matching the map to its tiles", () => {
   const compile = async () => {
     m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
     m.write.mockResolvedValue({ path: "/m/mapinfo.lua" });
-    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
     fireEvent.click(button("Compile"));
     await waitFor(() => expect(m.compile).toHaveBeenCalled());
     return m.compile.mock.lastCall?.[0];
@@ -1592,7 +1596,9 @@ describe("a map whose size changes", () => {
     };
     m.project = [own(wide)];
     await setup();
-    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
     expect(button("Undo").disabled).toBe(true);
     expect(m.saved).toEqual([]);
   });
@@ -1605,7 +1611,9 @@ describe("a map whose size changes", () => {
     m.project = [own(wide)];
     m.size = { width: 2048, height: 1024 };
     await setup();
-    await waitFor(() => expect(button("Compile").disabled).toBe(false));
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
     expect(button("Undo").disabled).toBe(true);
   });
 });

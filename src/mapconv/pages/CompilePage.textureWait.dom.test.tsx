@@ -203,9 +203,9 @@ describe("a project with placed metal spots", () => {
     open();
     // Let the map document load.
     await act(async () => {});
-    expect(compile().disabled).toBe(true);
+    expect(compile().getAttribute("aria-disabled")).toBe("true");
     await act(async () => read());
-    expect(compile().disabled).toBe(false);
+    expect(compile().getAttribute("aria-disabled")).toBeNull();
     fireEvent.click(compile());
     await waitFor(() => expect(m.compile).toHaveBeenCalledTimes(1));
     expect(m.compile.mock.calls[0][0]).toMatchObject({
@@ -216,7 +216,9 @@ describe("a project with placed metal spots", () => {
   it("says so when the texture cannot be read", async () => {
     m.texture = () => Promise.reject(new Error("broken"));
     open();
-    await waitFor(() => expect(compile().disabled).toBe(false));
+    await waitFor(() =>
+      expect(compile().getAttribute("aria-disabled")).toBeNull(),
+    );
     fireEvent.click(compile());
     expect(
       await screen.findByText(/The texture has not been read yet/),
