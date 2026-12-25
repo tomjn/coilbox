@@ -149,6 +149,8 @@ Where several heights fit, coilbox takes the first of these:
 2. The height that is as far from the tile's `baseHeight` as a neighbour of the same set is from its own. A row of coast tiles then stays at one height, although their edges differ by an elmo or two.
 3. The middle of the heights that fit.
 
+Ground from Fill the map counts only where no other tile is beside the new one, both for its height and for whether it fits. Otherwise no tile would fit beside a raised one on a filled map.
+
 ### Picture
 
 `picture` is an 8-bit RGB PNG, with no transparency and one pixel for each elmo. It is `sizeX` by `sizeZ` pixels. Each pixel lies on the ground directly below it when the map is seen from above, so art drawn at an angle has to be straightened first.
