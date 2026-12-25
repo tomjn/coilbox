@@ -16,6 +16,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use coilbox_portable::valid_id;
 use image::DynamicImage;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::heightmap::{self, Words};
 use crate::project::write_png;
@@ -23,6 +24,7 @@ use crate::sidecar::CompileOpts;
 use crate::ta_water::{slope_light, Paint, Shows};
 use crate::tile_blend::{self, Amounts, Colours, Edge, Heights, Keep, Near};
 use crate::tile_set::{self, OwnSet, Part, Tile, GRID};
+use crate::tile_turn::Way;
 use crate::Cancel;
 
 /// The heightmap that Compile reads when there are tiles, in the project's folder.
@@ -69,6 +71,7 @@ fn one_at_a_time() -> MutexGuard<'static, ()> {
 
 /// A tile on the map, as `coilbox-map.json` has it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(try_from = "WrittenTile")]
 pub struct PlacedTile {
     pub id: String,
     /// The folder in the project's `.tiles`.
@@ -80,6 +83,48 @@ pub struct PlacedTile {
     pub z: f64,
     /// How far above the water the tile's base is.
     pub height: f64,
+    /// How it lies.
+    #[serde(flatten)]
+    pub way: Way,
+}
+
+/// A [`PlacedTile`] before its way is known to be one, so that an error can name the tile.
+#[derive(Deserialize)]
+struct WrittenTile {
+    id: String,
+    set: String,
+    tile: String,
+    x: f64,
+    z: f64,
+    height: f64,
+    #[serde(default, deserialize_with = "written")]
+    turn: Option<Value>,
+    #[serde(default, deserialize_with = "written")]
+    mirror: Option<Value>,
+}
+
+/// What is written, which can be `null`.
+fn written<'de, D: serde::Deserializer<'de>>(from: D) -> Result<Option<Value>, D::Error> {
+    Value::deserialize(from).map(Some)
+}
+
+impl TryFrom<WrittenTile> for PlacedTile {
+    type Error = String;
+
+    fn try_from(from: WrittenTile) -> Result<Self, String> {
+        let mut placed = Self {
+            id: from.id,
+            set: from.set,
+            tile: from.tile,
+            x: from.x,
+            z: from.z,
+            height: from.height,
+            way: Way::default(),
+        };
+        placed.way =
+            Way::new(from.turn.as_ref(), from.mirror.as_ref()).map_err(|e| placed.fail(e))?;
+        Ok(placed)
+    }
 }
 
 /// The tiles that Compile is to put on the ground.
@@ -141,7 +186,7 @@ impl PlacedTile {
 struct Cover {
     /// The column and row of its north west square.
     corner: (i64, i64),
-    /// How many squares it has across and down.
+    /// How many squares it has across and down, as it lies.
     size: (u32, u32),
 }
 
@@ -331,8 +376,10 @@ struct Shown {
     placed: usize,
     /// The column and row of the square on the map.
     on_map: (usize, usize),
-    /// The column and row of the same square on the tile.
+    /// The column and row of the same square on the tile as it is stored.
     on_tile: (usize, usize),
+    /// How the tile lies.
+    way: Way,
 }
 
 /// The heights of `source` as `mapcompile` reads them for a map of `columns` by `rows`
@@ -497,11 +544,12 @@ struct Band {
 }
 
 impl Band {
-    /// The picture of a square that shows, three bytes a pixel.
-    fn square(&self, shown: &Shown) -> &[u8] {
+    /// The picture of a square that shows, as it lies, three bytes a pixel.
+    fn square(&self, shown: &Shown) -> Vec<u8> {
         let on_tile = shown.on_tile.0;
         let at = self.columns.partition_point(|&column| column < on_tile);
-        &self.art[at * SQUARE_BYTES..][..SQUARE_BYTES]
+        let stored = &self.art[at * SQUARE_BYTES..][..SQUARE_BYTES];
+        shown.way.picture(stored, SQUARE)
     }
 }
 
@@ -608,11 +656,11 @@ fn look_at(
         cancel,
         see,
         |shown, band| {
-            let mut read: BTreeMap<usize, Colours> = BTreeMap::new();
+            let mut read: BTreeMap<(usize, Way), Colours> = BTreeMap::new();
             for shown in shown {
                 let colours = read
-                    .entry(shown.on_tile.0)
-                    .or_insert_with(|| Colours::read(band.square(shown)));
+                    .entry((shown.on_tile.0, shown.way))
+                    .or_insert_with(|| Colours::read(&band.square(shown)));
                 joins.edges[owners.number(shown.on_map)] = Some(colours.clone());
             }
         },
@@ -651,18 +699,17 @@ fn draw(
 
 /// Draws the squares `shown` on the ground from their pictures in `art`, once `change` has
 /// blended each and painted what of it is under water.
-fn paint<'a>(
+fn paint(
     ground: &mut Ground,
     shown: &[&Shown],
-    art: impl Fn(&Shown) -> &'a [u8],
+    art: impl Fn(&Shown) -> Vec<u8>,
     palette: bool,
     change: impl Fn(&Shown, &mut [u8]),
 ) {
-    let mut squares: Vec<u8> = shown
-        .iter()
-        .flat_map(|square| art(square))
-        .copied()
-        .collect();
+    let mut squares: Vec<u8> = Vec::with_capacity(shown.len() * SQUARE_BYTES);
+    for square in shown {
+        squares.extend(art(square));
+    }
     for (square, shown) in squares
         .as_chunks_mut::<SQUARE_BYTES>()
         .0
@@ -722,7 +769,7 @@ impl<'a> Found<'a> {
             tile,
             cover: Cover {
                 corner,
-                size: (tile.size_x / GRID, tile.size_z / GRID),
+                size: placed.way.sides((tile.size_x / GRID, tile.size_z / GRID)),
             },
         })
     }
@@ -981,13 +1028,17 @@ impl<'a> Land<'a> {
                 };
                 let Found { placed, cover, .. } = &found[at];
                 let inside = |on_map: usize, from: i64| (on_map as i64 - from) as usize;
+                let as_it_lies = (inside(column, cover.corner.0), inside(row, cover.corner.1));
+                let (across, down) = placed.way.sides(cover.size);
+                let last = (across as usize - 1, down as usize - 1);
                 shown
                     .entry((&placed.set, &placed.tile))
                     .or_default()
                     .push(Shown {
                         placed: at,
                         on_map: (column, row),
-                        on_tile: (inside(column, cover.corner.0), inside(row, cover.corner.1)),
+                        on_tile: placed.way.on_tile(as_it_lies, last),
+                        way: placed.way,
                     });
             }
         }
@@ -1111,6 +1162,7 @@ fn combine(
             let base = found[square.placed].placed.height;
             let range = (base + tile.lowest, base + tile.highest);
             let height = |x: usize, z: usize| {
+                let (x, z) = square.way.on_tile((x, z), (STEP, STEP));
                 let (x, z) = (square.on_tile.0 * STEP + x, square.on_tile.1 * STEP + z);
                 height_of(art[z * across + x], range)
             };
