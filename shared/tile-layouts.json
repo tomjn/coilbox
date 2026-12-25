@@ -1,5 +1,5 @@
 {
-  "about": "How terrain tiles share a map of 1024 by 1024 elmos. Lengths are in elmos. A tile has one height along its edges and one inside them, both from the water. An owner is a tile's number in the list, with a row of text for each row of squares of 128 and a dot for the author's ground. A sample is x, z, owner and height, with -1 for the author's ground. A blend is a set of tiles of one height and one colour each, blended over a width: a sample is x, z and height, and a pixel is x, z and its colour before the blocks are fitted. A turn is one tile of 384 by 256 at 256, 384, lying one way. Its height is a tenth of the number of samples from its west edge plus the number from its north edge, both as it is stored. A sample is x, z and height, and a pixel is x, z and its own column and row in the stored picture. The turned join has tiles of 128 by 128, all at a height of 0. One with a slope is 20 high, plus half the number of samples from its west edge and a quarter of those from its north edge, and its pixels are their column, their row and 40. The others are 30 high and 200, 200, 40.",
+  "about": "How terrain tiles share a map of 1024 by 1024 elmos. Lengths are in elmos. A tile has one height along its edges and one inside them, both from the water. An owner is a tile's number in the list, with a row of text for each row of squares of 128 and a dot for the author's ground. A sample is x, z, owner and height, with -1 for the author's ground. A blend is a set of tiles of one height and one colour each, blended over a width: a sample is x, z and height, and a pixel is x, z and its colour before the blocks are fitted. A turn is one tile of 384 by 256 at 256, 384, lying one way. Its height is a tenth of the number of samples from its west edge plus the number from its north edge, both as it is stored. A sample is x, z and height, and a pixel is x, z and its own column and row in the stored picture. The turned join has tiles of 128 by 128, all at a height of 0. One with a slope is 20 high, plus half the number of samples from its west edge and a quarter of those from its north edge, and its pixels are their column, their row and 40. The others are 30 high and 200, 200, 40. The painted join is blended with the bare sea floor painted in a colour. The ground is as many elmos above the water as `heights` has at x 0, and rises by its second number for each elmo to the east. Each tile has one colour, and one with a sea of its own has the height of that. A pixel is x, z and its colour before the floor is painted.",
   "layouts": [
     {
       "name": "a tile has its edges, and the author's ground the rest",
@@ -1445,6 +1445,43 @@
       [215, 517, [40, 5, 40]],
       [215, 582, [40, 70, 40]],
       [215, 632, [40, 120, 40]]
+    ]
+  },
+  "paintedJoin": {
+    "width": 32,
+    "colour": [178, 28, 0],
+    "heights": [-9, 0.015625],
+    "tiles": [
+      { "x": 0, "z": 0, "colour": [178, 28, 0], "ownSea": 0 },
+      { "x": 128, "z": 0, "colour": [62, 77, 70], "ownSea": null },
+      { "x": 256, "z": 0, "colour": [178, 28, 0], "ownSea": -4.5 },
+      { "x": 384, "z": 0, "colour": [40, 120, 200], "ownSea": null },
+      { "x": 512, "z": 0, "colour": [200, 120, 40], "ownSea": null },
+      { "x": 640, "z": 0, "colour": [90, 90, 90], "ownSea": null }
+    ],
+    "pixels": [
+      [100, 64, [178, 28, 0]],
+      [127, 64, [178, 28, 0]],
+      [128, 64, [62, 77, 70]],
+      [140, 64, [62, 77, 70]],
+      [250, 64, [62, 77, 70]],
+      [255, 64, [62, 77, 70]],
+      [256, 64, [178, 28, 0]],
+      [262, 64, [178, 28, 0]],
+      [380, 64, [167, 36, 17]],
+      [383, 64, [166, 36, 17]],
+      [384, 64, [52, 112, 183]],
+      [390, 64, [51, 113, 185]],
+      [404, 64, [43, 118, 195]],
+      [508, 64, [104, 122, 137]],
+      [511, 64, [106, 122, 135]],
+      [512, 64, [134, 118, 105]],
+      [520, 64, [145, 119, 94]],
+      [636, 64, [147, 105, 64]],
+      [639, 64, [145, 105, 65]],
+      [640, 64, [145, 105, 65]],
+      [650, 64, [131, 101, 71]],
+      [700, 64, [90, 90, 90]]
     ]
   }
 }

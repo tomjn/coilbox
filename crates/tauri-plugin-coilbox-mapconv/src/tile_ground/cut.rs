@@ -12,7 +12,7 @@ use image::RgbImage;
 
 use super::*;
 use crate::patch_ground::Water;
-use crate::vent_mark;
+use crate::{sea_floor, vent_mark};
 
 /// A piece of the map, in elmos. All four are multiples of [`GRID`].
 #[derive(Debug, Clone, Deserialize)]
@@ -128,8 +128,14 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         source.noclamp,
         cancel,
     )?;
+    let sea_floor = placed.sea_floor.as_ref();
+    let floor_of = |words: &[u16], range| {
+        let floor = Floor::new(paint?, owners.columns(), words, range);
+        Some(floor.with_sea(sea_floor))
+    };
+    let under = floor_of(&words, range).filter(|_| sea_floor.is_some());
     let (words, range) = placed.raise(words, &land, range, cancel)?;
-    let floor = paint.map(|paint| Floor::new(paint, owners.columns(), &words, range));
+    let floor = floor_of(&words, range);
 
     let ground = Ground::new(crate::open_image(picture).map_err(unread)?);
     let mut ground = ground.part(&columns, &rows);
@@ -139,8 +145,13 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         (&columns, &rows),
         placed.blend,
         floor.as_ref().filter(|_| put.is_some()),
+        under.as_ref(),
         cancel,
     )?;
+    if let Some(floor) = floor.as_ref().filter(|_| sea_floor.is_some()) {
+        let tiled = |column, row| owners.at(column, row).is_some();
+        sea_floor::paint_ground(&mut ground, floor, tiled, cancel)?;
+    }
     let is_painted = |column: usize, row: usize| match source.painted {
         Painted::Nothing => false,
         Painted::All(_) => true,
@@ -204,7 +215,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
             cancel.check()?;
             let at = (column - columns.start, row - rows.start);
             change_square(&mut picture, at, |square| {
-                floor.under_water((column, row), square, |height, slope, pixel| {
+                floor.under_water((column, row), square, |_, height, slope, pixel| {
                     if !keep {
                         *pixel = floor
                             .paint
@@ -279,13 +290,15 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
 
 /// Draws the tiles that show in a part of the map as Compile does, but for the last step,
 /// which fits their colours to the blocks of a compiled map. That is made for the whole
-/// picture once a tile is placed.
+/// picture once a tile is placed. `under` is the floor without the patches, for the joins of
+/// tiles whose bare floor is painted.
 pub(super) fn draw_tiles(
     ground: &mut Ground,
     (found, land): (&[Found], &Land),
     (columns, rows): (&Range<usize>, &Range<usize>),
     blend: u32,
     floor: Option<&Floor>,
+    under: Option<&Floor>,
     cancel: &Cancel,
 ) -> Result<(), String> {
     // Those that show in the part, or no more than `off` squares from it.
@@ -307,7 +320,7 @@ pub(super) fn draw_tiles(
     if blend > 0 {
         // A square is blended with those round it.
         for shown in within(1) {
-            look_at(found, &shown, &land.owners, &mut joins, cancel)
+            look_at(found, &shown, &land.owners, &mut joins, under, cancel)
                 .map_err(|e| named(&shown, e))?;
         }
     }

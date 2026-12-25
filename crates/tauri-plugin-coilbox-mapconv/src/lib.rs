@@ -41,6 +41,7 @@ mod placer;
 mod project;
 mod project_files;
 mod resize;
+mod sea_floor;
 mod sidecar;
 mod sky_cube;
 mod smf;
@@ -1262,12 +1263,16 @@ fn prepare(
         make_output(Path::new(folder))?;
     }
     project::check_picture(&cwd.join(&opts.maintexture))?;
+    let sea_floor = look.as_ref().and_then(|look| look.sea_floor.as_ref());
     // Before the options name other files than the author's own.
+    let heightmap = opts.heightmap.iter();
+    let sources = std::iter::once(&opts.maintexture).chain(heightmap);
+    let sources: Vec<PathBuf> = sources.map(|path| cwd.join(path)).collect();
     if let Some(patches) = &patches {
-        let heightmap = opts.heightmap.iter();
-        let sources = std::iter::once(&opts.maintexture).chain(heightmap);
-        let sources: Vec<PathBuf> = sources.map(|path| cwd.join(path)).collect();
         patches.check(&sources)?;
+    }
+    if let Some((look, sea)) = look.as_ref().zip(sea_floor) {
+        sea.check(Path::new(&look.folder), &sources)?;
     }
     minimap::check_lobby_pictures(&opts, cwd)?;
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
@@ -1279,9 +1284,15 @@ fn prepare(
         cancel.check()?;
         let tiles = tiles.as_ref().map(|tiles| tile_ground::Placed {
             patches: patches.clone(),
+            sea_floor: sea_floor.cloned(),
             ..tiles.clone()
         });
         opts = tile_ground::apply(opts, tiles.as_ref(), cwd, cancel)?;
+        if let Some(look) = &look {
+            let folder = Path::new(&look.folder);
+            let (tiles, patches) = (tiles.as_ref(), patches.as_ref());
+            opts = sea_floor::apply(opts, folder, sea_floor, tiles, patches, cwd, cancel)?;
+        }
         opts = patch_ground::apply(opts, patches.as_ref(), cwd, cancel)?;
         opts = tile_look::apply_types(opts, look.as_ref(), tiles.as_ref(), cwd)?;
         cancel.check()?;

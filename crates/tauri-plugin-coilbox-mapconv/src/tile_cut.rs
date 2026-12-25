@@ -12,6 +12,7 @@ use serde_json::{json, Value};
 
 use crate::heightmap::{self, Convert};
 use crate::patch_ground::{self, Patch};
+use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
 use crate::ta_water::Paint;
 use crate::tile_blend::{fall, lifted};
@@ -48,6 +49,9 @@ pub struct Cut {
     /// What the map's water has the sea floor painted for, by the page's settings.
     #[serde(default)]
     paint: Option<Paint>,
+    /// What the sea floor is painted as, where the author wants it painted.
+    #[serde(default)]
+    sea_floor: Option<SeaFloor>,
     /// Whether the author gave the map the look of a tile set, which leaves their own sea
     /// floor as it was.
     #[serde(default)]
@@ -299,15 +303,25 @@ impl Cut {
             opts.minh.ok_or_else(|| need("Min height"))?,
             opts.maxh.ok_or_else(|| need("Max height"))?,
         );
-        let (painted, of_sea) = match vent_mark::read_sea(&self.folder)? {
-            Some(sea) => (Painted::All(sea.paint), sea.of_sea),
-            None => (self.painted(), Default::default()),
+        // With no sea, the ground is the one that Compile writes without that paint. Red
+        // ground would be wrong on a map with other water.
+        let sea_floor = self.sea_floor.clone().filter(|_| !self.no_sea);
+        let imported = vent_mark::read_sea(&self.folder)?;
+        let (own, of_sea) = match imported {
+            Some(sea) => (Some(sea.paint), sea.of_sea),
+            None => (None, Default::default()),
+        };
+        let painted = match (&sea_floor, own) {
+            (Some(sea), _) => Painted::All(sea.paint.clone()),
+            (None, Some(paint)) => Painted::All(paint),
+            (None, None) => self.painted(),
         };
         let folder = self.folder.to_string_lossy().into_owned();
         let placed = Placed {
             folder: folder.clone(),
             tiles: self.tiles.clone(),
             paint: None,
+            sea_floor,
             blend: self.blend,
             // The paint is that of `painted`.
             patches: Some(patch_ground::Placed {
