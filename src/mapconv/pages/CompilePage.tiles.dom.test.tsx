@@ -856,6 +856,28 @@ describe("matching the map to its tiles", () => {
     await matchable();
   });
 
+  it("says why the file cannot be read, and reads it again on focus", async () => {
+    m.settings = async () => {
+      throw new Error("line 3 has no end");
+    };
+    m.doc = { tileLook: { set: "lava", settings: LAVA, uncrossable: 2 } };
+    m.installed = [world("lava", "Lava", LAVA, pool) as InstalledSet];
+    await setup();
+    const found = await panel().findByRole<HTMLButtonElement>("button", {
+      name: "Match map to these tiles",
+    });
+    expect(found.disabled).toBe(true);
+    fireEvent.focus(found.closest("span") ?? found);
+    await screen.findAllByText(/cannot be read: .*line 3 has no end/);
+    // Whether units can cross the lava is in the file.
+    expect(screen.queryByRole("button", { name: /^Problems/ })).toBeNull();
+    m.settings = async () => ({ settings: [] });
+    fireEvent.focus(window);
+    await matchable();
+    await problems();
+    await screen.findByText(/^Units can cross/);
+  });
+
   it("is not offered for a set that does not say what it needs", async () => {
     m.installed = [DEMO];
     await setup();

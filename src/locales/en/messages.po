@@ -46575,7 +46575,11 @@ msgstr "The map's colour is still loading. Try again."
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua cannot be read: {fileError}"
+msgstr "The map's mapinfo.lua cannot be read: {fileError}"
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "The map's mapinfo.lua has not been read."
 msgstr "The map's mapinfo.lua has not been read."
 

@@ -352,15 +352,16 @@ function Tray({ onMake }: { onMake: () => void }) {
             {matching !== undefined && tool.canMatch(matching) && (
               <BarTip
                 tip={
-                  tool.canRead
-                    ? t`Give the map the light, sky and water that these tiles were made for.`
-                    : t`The map's mapinfo.lua has not been read.`
+                  tool.unread ??
+                  t`Give the map the light, sky and water that these tiles were made for.`
                 }
               >
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!!tool.whyNot || tool.locked || !tool.canRead}
+                  disabled={
+                    !!tool.whyNot || tool.locked || tool.unread !== null
+                  }
                   onClick={() => tool.match(matching)}
                 >
                   <Trans>Match map to these tiles</Trans>

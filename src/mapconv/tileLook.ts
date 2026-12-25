@@ -10,6 +10,7 @@ import type {
   MapinfoSetting,
   TaImported,
 } from "./bindings";
+import { canShow, seaPaint } from "./engineSea";
 import type { GroundDetail } from "./groundDetail";
 import type { MapDoc, PlacedTile } from "./mapDoc";
 import {
@@ -344,38 +345,20 @@ export interface PageInfo {
   file: MapinfoFile;
 }
 
-/** Whether the map still draws its ground and its sea as `settings` ask. The sky is the
- *  author's to choose. */
-export function hasLook(
-  settings: LookSettings,
+/** Whether the map draws its ground as the art of Total Annihilation needs: in that light,
+ *  and with nothing over it. */
+function hasGround(
   { draft, ground, file }: PageInfo,
+  wanted: MapinfoDraft,
   /** For an import, which gets its detail texture when `mapinfo.lua` is written. */
-  detailLater = false,
+  detailLater: boolean,
 ): boolean {
   if (ground !== undefined) return false;
-  const wanted = withLook(defaultMapinfoDraft, lookPatch(settings));
   const [want, form] = [toMapinfoForm(wanted), toMapinfoForm(draft)];
-  // A file that does not say has the engine's own.
-  const engine: Partial<typeof form> = {
-    waterDamage: NUMBER_DEFAULTS.waterDamage,
-    voidWater: false,
-  };
-  for (const key of [
-    ...LIGHT_FIELDS,
-    ...(settings.water ? WATER_FIELDS : []),
-  ]) {
-    const has = form[key] ?? file.form?.[key] ?? engine[key];
-    if (!same(has, want[key])) return false;
-  }
-  if (settings.water) {
-    const has = mapLook(null, draft, file.form);
-    const sea = mapLook(null, wanted, null);
-    if (
-      !same(has.waterColor, sea.waterColor) ||
-      !same(has.waterBaseColor, sea.waterBaseColor)
-    )
-      return false;
-  }
+  if (
+    LIGHT_FIELDS.some((key) => !same(form[key] ?? file.form?.[key], want[key]))
+  )
+    return false;
   const other = (path: string[]) => {
     const edit = draft.other.find(
       (one) => settingId(one.path) === settingId(path),
@@ -387,6 +370,49 @@ export function hasLook(
     (detail ? String(detail).toLowerCase() === FLAT_DETAIL : detailLater) &&
     OVER_THE_GROUND.every((path) => !other(path))
   );
+}
+
+/** Whether the map still draws its ground and its sea as `settings` ask. The sky is the
+ *  author's to choose. */
+export function hasLook(settings: LookSettings, page: PageInfo): boolean {
+  const wanted = withLook(defaultMapinfoDraft, lookPatch(settings));
+  if (!hasGround(page, wanted, false)) return false;
+  if (!settings.water) return true;
+  const { draft, file } = page;
+  const [want, form] = [toMapinfoForm(wanted), toMapinfoForm(draft)];
+  // A file that does not say has the engine's own.
+  const engine: Partial<typeof form> = {
+    waterDamage: NUMBER_DEFAULTS.waterDamage,
+    voidWater: false,
+  };
+  const has = mapLook(null, draft, file.form);
+  const sea = mapLook(null, wanted, null);
+  return (
+    WATER_FIELDS.every((key) =>
+      same(form[key] ?? file.form?.[key] ?? engine[key], want[key]),
+    ) &&
+    same(has.waterColor, sea.waterColor) &&
+    same(has.waterBaseColor, sea.waterBaseColor)
+  );
+}
+
+/**
+ * Whether a map that was never matched to a set suits its tiles, as an import of the same
+ * world does. An import works its water out from the art of that one map and a set from all
+ * of its world, so the two are seldom the same. Compile paints the tiles for the water
+ * there is, so what counts is whether that can show their sea, where they have a `sea`.
+ */
+export function suitsTiles(
+  settings: LookSettings,
+  page: PageInfo,
+  sea: boolean,
+): boolean {
+  const wanted = withLook(defaultMapinfoDraft, lookPatch(settings));
+  if (!hasGround(page, wanted, true)) return false;
+  if (!settings.water || !sea) return true;
+  const water = mapLook(null, page.draft, page.file.form);
+  const paint = water.voidWater ? undefined : seaPaint(water);
+  return !!paint && canShow(settings.water.colour, paint);
 }
 
 /**
@@ -502,15 +528,16 @@ export interface LookMismatch {
 /** What is known of tile sets, by id. */
 export interface SetLooks {
   settingsOf: (set: string) => LookSettings | null;
+  /** The sea that is painted on a tile. */
+  seaOf: (tile: PlacedTile) => string | undefined;
   nameOf: (set: string) => string | undefined;
 }
 
-/** An entry for each world whose tiles the map does not suit. One that the button was not
- *  used on can still suit them, as an import of the same world does. */
+/** An entry for each world whose tiles the map does not suit. */
 export function lookMismatches(
   { tiles = [], tileLook }: MapDoc,
   page: PageInfo,
-  { settingsOf, nameOf }: SetLooks,
+  { settingsOf, nameOf, seaOf }: SetLooks,
 ): LookMismatch[] {
   const look = tileLook && lookSettings(tileLook.settings);
   const seen = new Set<string>();
@@ -522,7 +549,13 @@ export function lookMismatches(
     const name = nameOf(tile.set) ?? settings.planet;
     if (look && worldOf(look) !== worldOf(settings))
       out.push({ name, tile, other: nameOf(tileLook.set) ?? look.planet });
-    else if (!hasLook(look ?? settings, page, !look)) out.push({ name, tile });
+    else {
+      const wet = tiles.some((one) => one.set === tile.set && seaOf(one));
+      const suits = look
+        ? hasLook(look, page)
+        : suitsTiles(settings, page, wet);
+      if (!suits) out.push({ name, tile });
+    }
   }
   return out;
 }

@@ -70,6 +70,18 @@ export function otherPaint(own: SeaPaint, now?: SeaPaint): boolean {
   return shown(own).some((part, i) => Math.abs(part - theirs[i]) > SAME_COLOUR);
 }
 
+/** Whether some floor comes out in the colour `wanted`, of 255, in deep water. */
+export function canShow(
+  wanted: readonly number[],
+  { cover, tint, light }: SeaPaint,
+): boolean {
+  return wanted.every((part, c) => {
+    const black = cover * tint[c];
+    const white = black + 255 * light[c] * (1 - cover);
+    return part >= black - SAME_COLOUR && part <= white + SAME_COLOUR;
+  });
+}
+
 /** How a terrain tile covers a place on the map. */
 export interface TileSea {
   /** Where the tile's own sea level is on the map, in elmos above the map's. Null for a

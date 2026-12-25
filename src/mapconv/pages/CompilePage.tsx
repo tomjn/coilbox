@@ -1821,13 +1821,16 @@ export default function CompilePage() {
   // A field left blank keeps what the folder's mapinfo.lua already sets, and
   // a new file gets the writer's default.
   const [folderInfo, setFolderInfo] = useState<MapinfoRead | null>(null);
-  const [formRead, setFormRead] = useState(false);
+  const [formFile, setFormFile] = useState<{
+    read: boolean;
+    error: string | null;
+  }>({ read: false, error: null });
   // What is known of a folder stays until it has been read again, or the view would be
   // built anew without it each time.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder is the trigger
   useEffect(() => {
     setFolderInfo(null);
-    setFormRead(false);
+    setFormFile({ read: false, error: null });
   }, [outDir]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
   useEffect(() => {
@@ -1838,12 +1841,12 @@ export default function CompilePage() {
       .then((r) => {
         if (!live) return;
         setFolderInfo(r.form);
-        setFormRead(true);
+        setFormFile({ read: true, error: null });
       })
-      .catch(() => {
+      .catch((e) => {
         if (!live) return;
         setFolderInfo(null);
-        setFormRead(false);
+        setFormFile({ read: false, error: errorText(e) });
       });
     return () => {
       live = false;
@@ -1880,9 +1883,17 @@ export default function CompilePage() {
       live = false;
     };
   }, [outDir, mapinfoSeed, filesVersion]);
-  const fileRead = formRead && otherFile.read;
+  const fileRead = formFile.read && otherFile.read;
+  const fileError = otherFile.error ?? formFile.error;
   // Nothing is said of the map's settings until the file has been read, or cannot be.
-  const fileKnown = fileRead || otherFile.error !== null;
+  const fileKnown = fileRead || fileError !== null;
+  // The author can mend the file in another program.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: filesChanged only counts up
+  useEffect(() => {
+    if (fileError === null) return;
+    window.addEventListener("focus", filesChanged);
+    return () => window.removeEventListener("focus", filesChanged);
+  }, [fileError]);
   const typedInfo = toMapinfoForm(mapinfo);
   // What the 3D view shows is what Compile paints the sea floor for.
   const look = useMemo(
@@ -2430,7 +2441,11 @@ export default function CompilePage() {
           ? t`Tiles need the map's heights: ${authorHeights.error}`
           : null,
     match: matchTiles,
-    canRead: fileRead,
+    unread: fileRead
+      ? null
+      : fileError === null
+        ? t`The map's mapinfo.lua has not been read.`
+        : t`The map's mapinfo.lua cannot be read: ${fileError}`,
   });
   const lookMismatch = useMemo(
     () =>
@@ -2438,7 +2453,7 @@ export default function CompilePage() {
     [fileKnown, mapDoc.doc, pageInfo, tileTool.looks],
   );
   // Lava or cloud that units can cross, since its terrain type was removed or changed.
-  const deadly = fileKnown ? deadlyType(mapDoc.doc, seaOf) : null;
+  const deadly = fileRead ? deadlyType(mapDoc.doc, seaOf) : null;
   const uncrossable = mapDoc.doc.tileLook?.uncrossable;
   const crossed =
     uncrossable === undefined ||
