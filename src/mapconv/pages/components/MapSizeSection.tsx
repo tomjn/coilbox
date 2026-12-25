@@ -427,10 +427,7 @@ export function MapSizeSection({
               {resize.suggestError}
             </p>
           )}
-          <Field
-            label={t`Width of the slope`}
-            hint={t`elmos from the old ground to the height of the new ground`}
-          >
+          <Field label={t`Width of the slope`} hint={t`elmos`}>
             <Input
               type="number"
               min={0}

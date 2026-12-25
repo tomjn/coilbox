@@ -37,6 +37,10 @@ describe("fitting the view to the new map", () => {
       expect(seesAll(made, points)).toBe(true);
       // A tenth is left free on the axis that decides, and no more.
       const shown = points.map((point) => point.clone().project(made));
+      for (const axis of ["x", "y"] as const) {
+        const all = shown.map((point) => point[axis]);
+        expect(Math.min(...all) + Math.max(...all)).toBeCloseTo(0, 5);
+      }
       const most = Math.max(
         ...shown.flatMap(({ x, y }) => [Math.abs(x), Math.abs(y)]),
       );

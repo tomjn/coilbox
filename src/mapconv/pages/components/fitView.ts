@@ -8,6 +8,11 @@ const FILL = 0.9;
 /** Rounding when a point is at the very edge of the view. */
 const SLACK = 1e-6;
 
+/** Halves the range of a number down to its rounding. */
+const HALVINGS = 50;
+
+type Axis = "across" | "up";
+
 /** The points along the camera's right, up and forward. */
 function facing(camera: PerspectiveCamera, points: readonly Vector3[]) {
   const right = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
@@ -52,7 +57,7 @@ export function fitView(
   const { axes, reach, seen } = facing(camera, points);
   // On one axis each point keeps the camera behind two lines, one for each side of the
   // view. The two outermost lines cross at the nearest place that sees them all.
-  const along = (axis: "across" | "up") => {
+  const nearest = (axis: Axis) => {
     const slope = reach[axis] * FILL;
     let more = Number.NEGATIVE_INFINITY;
     let less = Number.NEGATIVE_INFINITY;
@@ -60,14 +65,29 @@ export function fitView(
       more = Math.max(more, point[axis] - slope * point.away);
       less = Math.max(less, -point[axis] - slope * point.away);
     }
-    return { at: (more - less) / 2, away: -(more + less) / (2 * slope) };
+    return -(more + less) / (2 * slope);
   };
-  const across = along("across");
-  const up = along("up");
-  const away = Math.min(across.away, up.away);
+  const away = Math.min(nearest("across"), nearest("up"));
+  /** Where as much is free on one side as on the other, seen from there. */
+  const centre = (axis: Axis) => {
+    const all = seen.map((point) => point[axis]);
+    let [low, high] = [Math.min(...all), Math.max(...all)];
+    for (let n = 0; n < HALVINGS; n++) {
+      const at = (low + high) / 2;
+      let [least, most] = [0, 0];
+      for (const point of seen) {
+        const share = (point[axis] - at) / (point.away - away);
+        least = Math.min(least, share);
+        most = Math.max(most, share);
+      }
+      if (most > -least) low = at;
+      else high = at;
+    }
+    return (low + high) / 2;
+  };
   const position = new Vector3()
-    .addScaledVector(axes.right, across.at)
-    .addScaledVector(axes.up, up.at)
+    .addScaledVector(axes.right, centre("across"))
+    .addScaledVector(axes.up, centre("up"))
     .addScaledVector(axes.forward, away);
   const target = position
     .clone()

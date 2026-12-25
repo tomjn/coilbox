@@ -3022,6 +3022,10 @@ msgstr "{earned} av {total} oppnådd"
 msgid "{earnedCount} of {resultCount} earned"
 msgstr "{earnedCount} av {resultCount} oppnådd"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{edgesApart, plural, one {The edges differ in # place.} other {The edges differ in # places.}}"
+msgstr ""
+
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
 #, fuzzy
 msgid "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
@@ -11826,10 +11830,6 @@ msgstr ""
 
 #: src/skins/SkinsSettings.tsx
 msgid "Add from GitHub"
-msgstr ""
-
-#: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "Add ground at the sides of the map, or cut ground off. What you have placed stays where it is on the ground."
 msgstr ""
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
@@ -24152,6 +24152,7 @@ msgstr "Ellipsoide"
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "elmos"
 msgstr "elmo"
@@ -24164,10 +24165,6 @@ msgstr ""
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
 msgid "elmos below the sea"
-msgstr ""
-
-#: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "elmos from the old ground to the height of the new ground"
 msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
@@ -33969,12 +33966,12 @@ msgstr "sidegrafikk for kart"
 msgid "Map size"
 msgstr "Kartstørrelse"
 
-#: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "Map size units to add"
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "map size units"
 msgstr ""
 
-#: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "map size units, 0 for none"
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Map size units to add"
 msgstr ""
 
 #: src/mapconv/pages/components/ProblemsButton.tsx
@@ -40618,14 +40615,6 @@ msgstr "Én selvstendig fil med bildene innebygd – større, men klar til bruk.
 #, fuzzy
 msgid "one team"
 msgstr "ett lag"
-
-#: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "One unit is {UNIT} elmos."
-msgstr ""
-
-#: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "One unit is {UNIT} elmos. Type a minus to cut ground off, such as -2."
-msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
