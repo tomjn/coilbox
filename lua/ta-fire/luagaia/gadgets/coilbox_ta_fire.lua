@@ -44,8 +44,9 @@ void main() {
 	float y = picture.y - corner.y * picture.w;
 	vec3 at = foot + right * x + up * (y * max(SEEN, rise * up.y));
 	gl_Position = cameraViewProj * vec4(at, 1.0);
-	// As deep as the near side of the tree, which would hide it otherwise.
-	vec4 near = cameraViewProj * vec4(at + back * (0.5 * picture.z + 8.0), 1.0);
+	// As deep as the near side of the tree, which stands up and would hide it otherwise.
+	vec3 stands = foot + vec3(0.0, rise * max(y, 0.0), 0.0) + right * x;
+	vec4 near = cameraViewProj * vec4(stands + back * (0.5 * picture.z + 8.0), 1.0);
 	gl_Position.z = near.z / near.w * gl_Position.w;
 	uv = (onSheet.xy + corner * onSheet.zw) / sheetSize;
 }

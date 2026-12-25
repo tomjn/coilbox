@@ -14,7 +14,7 @@ end
 --- Loads the gadget over `features`, each { def, health, left, fire }. Answers
 --- it, what it makes and which piece of each feature shows.
 local function load(features, synced)
-	local made, shows = {}, {}
+	local made, shows, sent = {}, {}, {}
 	local env = setmetatable({
 		gadget = {},
 		gadgetHandler = {
@@ -23,11 +23,20 @@ local function load(features, synced)
 			end,
 		},
 		FeatureDefs = {
-			{ customParams = { ta_burnt = "ta_crisp", ta_reclaimed = "ta_smudge" } },
+			{ customParams = { ta_burn = "90", ta_burnt = "ta_crisp", ta_reclaimed = "ta_smudge" } },
 			{ customParams = { ta_frames = "3", ta_ticks = "4" } },
 			{ customParams = {} },
 		},
+		-- One that starts no fires, one that always does, and one that may.
+		WeaponDefs = { { fireStarter = 0 }, { fireStarter = 1 }, { fireStarter = 0.5 } },
+		Game = { gameSpeed = 30 },
+		SendToUnsynced = function(message, id)
+			sent[#sent + 1] = message .. " " .. id
+		end,
 		Spring = {
+			SetFeatureFireTime = function(id, seconds)
+				features[id][4] = seconds
+			end,
 			GetAllFeatures = function()
 				local ids = {}
 				for id in ipairs(features) do
@@ -67,7 +76,7 @@ local function load(features, synced)
 	}, { __index = _G })
 	local chunk = assert(loadfile(GADGET))
 	setfenv(chunk, env)
-	return chunk(), env.gadget, made, shows
+	return chunk(), env.gadget, made, shows, sent
 end
 
 local function run(gadget, from, to)
@@ -123,6 +132,31 @@ run(plants, 5, 8)
 check("then the last", shown(), "4")
 run(plants, 9, 12)
 check("and the first again", shown(), "2")
+
+-- A tree has next to no health, so what gets through destroys it.
+local shot = { { 1, 0.1, 1, 0 }, { 3, 9, 1, 0 }, { 1, 0.1, 1, 0 } }
+local _, wood, trunks, _, sent = load(shot)
+wood:Initialize()
+check("a shot that starts no fire does its damage", wood:FeaturePreDamaged(1, 1, 0, 60, 1), 60)
+check("and lights nothing", shot[1][4], 0)
+check("a rock is hurt by any", wood:FeaturePreDamaged(2, 3, 0, 60, 2), 60)
+check("one that does start fires does none", wood:FeaturePreDamaged(1, 1, 0, 5000, 2), 0)
+check("the tree burns for as long as TA's picture", shot[1][4], 3)
+check("its flames are drawn", table.concat(sent, ","), "coilbox_ta_fire 1")
+check("nothing hurts it while it burns", wood:FeaturePreDamaged(1, 1, 0, 60, 1), 0)
+check("but what crushes it does", wood:FeaturePreDamaged(1, 1, 0, 60, -7), 60)
+check("it is lit once", #sent, 1)
+wood:FeatureDestroyed(1)
+wood:GameFrame(1)
+check("then it is a burnt trunk", trunks[1], "ta_crisp 1 5 2")
+local lit = 0
+for _ = 1, 400 do
+	shot[3][4] = 0
+	if wood:FeaturePreDamaged(3, 1, 0, 60, 3) == 0 then
+		lit = lit + 1
+	end
+end
+check("one that starts some fires does so for some", lit > 100 and lit < 300, true)
 
 check("nothing runs unsynced", load({}, false), false)
 

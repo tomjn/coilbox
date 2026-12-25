@@ -77,6 +77,11 @@ const SCENERY_LUA: &str =
 const FIRE: &str = "LuaGaia/Gadgets/coilbox_ta_fire.lua";
 const FIRE_LUA: &str = include_str!("../../../lua/ta-fire/luagaia/gadgets/coilbox_ta_fire.lua");
 
+/// What lays the pictures of plants and heaps on the ground from the start of a match.
+const GROUND: &str = "LuaGaia/Gadgets/coilbox_ta_ground.lua";
+const GROUND_LUA: &str =
+    include_str!("../../../lua/ta-ground/luagaia/gadgets/coilbox_ta_ground.lua");
+
 /// Which of a picture's models the game gets, and the folders in `objects3d/` of those
 /// that are not for every game.
 const CHOICE_LUA: &str = include_str!("../../../lua/ta-scenery/mapconfig/coilbox_ta_models.lua");
@@ -394,6 +399,31 @@ const CLEAR: f32 = 1.0;
 /// sees. The game draws the ground first and all of a model over it, and much of
 /// its rubble is level with the ground or a little under it.
 fn lift(model: &mut coilbox_3do::Model) {
+    let up = clear_by(model);
+    model.root.offset[1] += up;
+    model.mid[1] += up;
+}
+
+/// The most that a heap of wreckage is raised. Its picture on the ground shows what is
+/// still hidden, and more would leave it in the air.
+const HEAP: f32 = 3.0;
+
+/// The same for one of TA's heaps, along the line of sight of its camera, which then
+/// sees it where it was.
+fn raise(model: &mut coilbox_3do::Model) {
+    let up = clear_by(model).min(HEAP);
+    for at in [&mut model.root.offset, &mut model.mid] {
+        at[1] += up;
+        at[2] += up / 2.0;
+    }
+}
+
+fn is_heap(def: &FeatureDef) -> bool {
+    def.category.eq_ignore_ascii_case("heaps")
+}
+
+/// How far `model` is from being clear of the ground.
+fn clear_by(model: &coilbox_3do::Model) -> f32 {
     fn lowest(piece: &coilbox_3do::Piece, above: f32) -> f32 {
         let base = above + piece.offset[1];
         let faces = piece
@@ -412,37 +442,7 @@ fn lift(model: &mut coilbox_3do::Model) {
             .chain(piece.children.iter().map(|child| lowest(child, base)))
             .fold(f32::MAX, f32::min)
     }
-    let up = (CLEAR - lowest(&model.root, 0.0)).max(0.0);
-    model.root.offset[1] += up;
-    model.mid[1] += up;
-}
-
-/// How high a heap is raised for each pixel of its radius, and the most.
-const PILE: f32 = 0.5;
-const PILE_MOST: f32 = 12.0;
-/// How far apart the copies under it are.
-const PILE_STEP: f32 = 4.0;
-
-/// Raises a heap of wreckage so that ground which is not level does not hide it, with
-/// copies of it down to the ground, so that it is a pile and not in the air. All of
-/// them are on one line of sight of TA's camera, which sees the top one as it was.
-fn pile(model: &mut coilbox_3do::Model) {
-    let steps = ((PILE * model.radius).min(PILE_MOST) / PILE_STEP).ceil();
-    let along = |up: f32| [0.0, up, up / 2.0];
-    let top = model.root.clone();
-    let [_, up, south] = along(steps * PILE_STEP);
-    model.root.offset[1] += up;
-    model.root.offset[2] += south;
-    model.height += up;
-    model.mid[1] += up / 2.0;
-    for n in 1..=steps as u32 {
-        let [_, up, south] = along(-PILE_STEP * n as f32);
-        model.root.children.push(coilbox_3do::Piece {
-            name: format!("under{n}"),
-            offset: [0.0, up, south],
-            ..top.clone()
-        });
-    }
+    (CLEAR - lowest(&model.root, 0.0)).max(0.0)
 }
 
 /// A model that is wanted, by its name in TA in lower case and whether it is
@@ -528,10 +528,13 @@ pub fn write(
     if brings.scenery {
         put(folder, SCENERY, SCENERY_LUA.as_bytes())?;
     }
+    if brings.ground {
+        put(folder, GROUND, GROUND_LUA.as_bytes())?;
+    }
     if brings.choice {
         put(folder, CHOICE, CHOICE_LUA.as_bytes())?;
     }
-    if brings.floating || brings.scenery {
+    if brings.floating || brings.scenery || brings.ground {
         placer::write_handlers(folder)?;
     }
     Ok(unread)
@@ -657,8 +660,8 @@ fn convert_at<'a>(
         turn(&mut model);
         if kingdoms {
             lift(&mut model);
-        } else if def.category.eq_ignore_ascii_case("heaps") {
-            pile(&mut model);
+        } else if is_heap(def) {
+            raise(&mut model);
         }
         if shades.is_some() {
             shaded::shade(&mut model, detail);
@@ -777,6 +780,13 @@ fn write_models(
         sheet: mut picture,
         shaded,
     } = convert(files, world, all.values().copied())?;
+    let heaps: HashSet<Wanted> = all
+        .values()
+        .filter(|def| !kingdoms && is_heap(def))
+        .map(|def| wanted_model(def))
+        .collect();
+    // The picture of each heap on the ground, for where that is not level.
+    let mut grounds = HashMap::new();
     // The name of each model's file.
     let mut made: HashMap<Wanted, String> = HashMap::new();
     for (wanted, model) in &models {
@@ -786,6 +796,14 @@ fn write_models(
             false => object.clone(),
         };
         let file = put_model(folder, &name, model, taken)?;
+        let ground = heaps
+            .contains(wanted)
+            .then(|| camera::draw(model, &picture));
+        if let Some((image, across, along)) = ground.and_then(|drawn| drawn.on_ground()) {
+            let on_ground = file.replace(".s3o", "_ground.png");
+            put_texture(folder, &on_ground, &image)?;
+            grounds.insert(wanted.clone(), (on_ground, across, along));
+        }
         if shaded {
             let [colours, _, lit, bar, _] = pictures::textures(MODELS);
             let lit = coilbox_s3o::Model {
@@ -826,6 +844,7 @@ fn write_models(
                 // What units walk over in TA: Kingdoms is flat rubble and the
                 // fallen, and an upright one on a slope would be half buried.
                 leans: kingdoms && !def.blocking,
+                decal: grounds.get(&wanted).cloned(),
                 ..Look::default()
             };
             Some((name.to_string(), look))
@@ -1011,6 +1030,7 @@ struct Brings {
     choice: bool,
     floating: bool,
     scenery: bool,
+    ground: bool,
 }
 
 /// The definition of the feature `name`, drawn as `look`, with what TA's own
@@ -1056,6 +1076,16 @@ fn definition(
         custom.insert("ta_burn".to_string(), ticks.to_string());
     }
     brings.scenery |= !custom.is_empty();
+    if let Some((picture, across, along)) = look.decal.as_ref().filter(|_| !look.file.is_empty()) {
+        custom.insert(
+            "ta_ground".to_string(),
+            format!("{picture} {across} {along}"),
+        );
+        if look.leans {
+            custom.insert("ta_flat".to_string(), "1".to_string());
+        }
+        brings.ground = true;
+    }
     // Beyond All Reason takes what gives energy and no metal for a tree, unless this
     // says that it is something else. It fells every tree near a start, where TA's
     // spires fell over too, and any tree that is shot, which could then not burn.
@@ -1237,6 +1267,7 @@ mod tests {
             upright: true,
             floating: false,
             not_autoreclaimed: true,
+            custom: custom(&[]),
             ..Keys::default()
         };
         assert_eq!(wreck.keys, keys);
@@ -1281,8 +1312,7 @@ mod tests {
         put_game(&dir, "palettes/palette.shd", table);
         let made = made_in(dir, &["ta_wreck_1"]);
         let (found, _) = custom_features::definitions(&made.folder);
-        let choice = BTreeMap::from([(BY_GAME.to_string(), SOLID.to_string())]);
-        assert_eq!(found[0].keys.custom, choice);
+        assert_eq!(found[0].keys.custom, custom(&[(BY_GAME, SOLID)]));
         assert!(made.folder.join(CHOICE).exists());
 
         let read = |place: &str| {
@@ -1506,8 +1536,15 @@ mod tests {
         }
     }
 
+    /// `more` with what every feature has.
+    fn custom(more: &[(&str, &str)]) -> BTreeMap<String, String> {
+        let all = more.iter().chain(&[("category", "rocks")]);
+        all.map(|(key, value)| (key.to_string(), value.to_string()))
+            .collect()
+    }
+
     const PLANTS: &str = "\
-[Oak]{category=trees;filename=green;seqname=oak;height=40;blocking=1;reclaimable=1;
+[Oak]{category=trees;filename=green;seqname=oak;height=40;blocking=1;reclaimable=1;seqnameburn=ablaze;
   flamable=1;energy=250;featuredead=Smudge;featureburnt=OakDead;featurereclamate=lost;}
 [OakDead]{category=trees;filename=green;seqname=stump;blocking=1;featuredead=smudge;}
 [Smudge]{category=smudges;filename=green;seqname=dirt;animtrans=1;featuredead=smudge;
@@ -1523,7 +1560,7 @@ mod tests {
             std::fs::create_dir_all(dir.join("game").join(folder)).unwrap();
         }
         put_game(&dir, "features/all.tdf", PLANTS);
-        let pictures = gaf(&[("oak", 200), ("stump", 70), ("dirt", 30)]);
+        let pictures = gaf(&[("oak", 200), ("stump", 70), ("dirt", 30), ("ablaze", 240)]);
         put_game(&dir, "anims/green.gaf", pictures);
         let names = ["oak", "smudge", "barrier"];
         let at = [(10, 10, 0), (20, 10, 1), (30, 10, 2)];
@@ -1561,22 +1598,30 @@ mod tests {
         let [oak, burnt, smudge] = &found[..] else {
             unreachable!();
         };
-        assert!(oak.blocking && oak.reclaimable && oak.keys.flammable && oak.keys.upright);
+        assert!(oak.blocking && oak.reclaimable && oak.keys.upright);
+        assert!(!oak.keys.flammable, "the gadget lights it");
         assert_eq!((oak.height, oak.energy), (40.0, 250.0));
         assert_eq!(oak.keys.dead, "ta_smudge");
         // What the game has no picture of is nothing to turn into.
         // Beyond All Reason's own trees have a key that would tint it.
-        let custom = [("ta_burnt", "ta_oakdead"), (BY_GAME, CARD)];
-        let custom = custom.map(|(key, value)| (key.to_string(), value.to_string()));
-        assert_eq!(oak.keys.custom, BTreeMap::from(custom));
-        assert!(smudge.keys.custom.is_empty());
+        // The fire has one picture, for a tick.
+        let burns = [
+            ("ta_burnt", "ta_oakdead"),
+            ("ta_burn", "1"),
+            (BY_GAME, CARD),
+        ];
+        assert_eq!(oak.keys.custom, custom(&burns));
+        assert_eq!(smudge.keys.custom, custom(&[]));
+        let fire = std::fs::read_to_string(made.folder.join("mapconfig/coilbox_ta_fire.lua"));
+        assert!(fire.unwrap().contains("ta_oak = {"));
+        assert!(made.folder.join("unittextures/ta_fire.png").exists());
         assert_eq!(burnt.keys.dead, "ta_smudge");
         // One that turns into itself stays.
         assert!(smudge.keys.indestructible && !smudge.reclaimable);
         assert_eq!((smudge.keys.dead.as_str(), &smudge.object), ("", &None));
         let (decal, ..) = smudge.keys.decal.as_ref().unwrap();
         assert!(made.folder.join("unittextures").join(decal).exists());
-        for file in [SCENERY, "LuaGaia/main.lua", "LuaGaia/draw.lua"] {
+        for file in [SCENERY, FIRE, "LuaGaia/main.lua", "LuaGaia/draw.lua"] {
             let text = std::fs::read_to_string(made.folder.join(file)).unwrap();
             assert!(placer::is_ours(&text), "{file}");
         }
