@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { emptyMapDoc, type MapPatch, type MapPoint } from "./mapDoc";
+import {
+  emptyMapDoc,
+  type MapDoc,
+  type MapPatch,
+  type MapPoint,
+} from "./mapDoc";
 import {
   addPatch,
   changedPatch,
@@ -259,17 +264,42 @@ describe("on a map with a symmetry", () => {
     expect(ids(deletePatch(next, id, both))).toHaveLength(1);
   });
 
-  it("moves a patch past the next one, and its copy past the copy of that", () => {
-    const pair = (id: string) => [
-      patch(id),
-      { ...patch(id, { x: 1548, mirror: true }), id: `${id}'` },
-    ];
-    const doc = { ...emptyMapDoc(), patches: [...pair("a"), ...pair("b")] };
-    const up = reorderPatch(doc, "a", 1, both);
-    const order = ids(up) ?? [];
-    expect(order.indexOf("a")).toBeGreaterThan(order.indexOf("b"));
-    expect(order.indexOf("a'")).toBeGreaterThan(order.indexOf("b'"));
-    expect(reorderPatch(up, "a'", 1, both)).toBe(up);
+  /** The names and sides of the patches, from the bottom to the top. */
+  const stack = (doc: MapDoc) =>
+    doc.patches?.map(({ name, x }) => name + (x < 1024 ? " west" : " east"));
+  const added = (doc: MapDoc, name: string, x: number, z: number) =>
+    addPatch(
+      doc,
+      { name, picture: `${name}.png`, width: 400, height: 400 },
+      { x, z },
+      both,
+    );
+
+  it("stacks both sides alike when patches from different sides pass each other", () => {
+    // A's copy lies under B, and A lies under B's copy.
+    const a = added(emptyMapDoc(), "A", 400, 400);
+    const b = added(a.doc, "B", 1548, 500);
+    expect(stack(b.doc)).toEqual(["A west", "A east", "B east", "B west"]);
+    const down = reorderPatch(b.doc, b.id, -1, both);
+    expect(stack(down)).toEqual(["B east", "B west", "A west", "A east"]);
+    expect(reorderPatch(down, b.id, -1, both)).toBe(down);
+    expect(reorderPatch(down, b.id, 1, both)).toEqual(b.doc);
+  });
+
+  it("moves a patch over the axis past both of a pair, and a pair past it", () => {
+    const over = added(emptyMapDoc(), "over", 1000, 400);
+    const { doc, id } = added(over.doc, "B", 700, 500);
+    expect(stack(doc)).toEqual(["over west", "B west", "B east"]);
+    const up = reorderPatch(doc, over.id, 1, both);
+    expect(stack(up)).toEqual(["B west", "B east", "over west"]);
+    expect(reorderPatch(doc, id, -1, both)).toEqual(up);
+  });
+
+  it("puts new copies beside a patch that leaves the axis, under what was over it", () => {
+    const over = added(emptyMapDoc(), "over", 1000, 400);
+    const { doc } = added(over.doc, "B", 700, 500);
+    const off = changePatch(doc, over.id, { x: 600 }, both);
+    expect(stack(off)).toEqual(["over west", "over east", "B west", "B east"]);
   });
 });
 
