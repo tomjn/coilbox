@@ -26,9 +26,12 @@ import { unitsyncThumbUrl } from "../lib/assetUrl";
  * gone would send every thumbnail on the page back to the worker, and each of
  * those is a subprocess.
  */
-export async function thumbFileExists(file: string): Promise<boolean> {
+export async function thumbFileExists(
+  file: string,
+  urlOf: (file: string) => string = unitsyncThumbUrl,
+): Promise<boolean> {
   try {
-    const res = await fetch(unitsyncThumbUrl(file), {
+    const res = await fetch(urlOf(file), {
       cache: "no-store",
       headers: { Range: "bytes=0-0" },
     });

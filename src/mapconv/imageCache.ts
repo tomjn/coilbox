@@ -1,3 +1,4 @@
+import { thumbFileExists } from "../content/cachedFile";
 import { mapconvThumbUrl } from "../lib/assetUrl";
 import { mcHeightField, mcImageInfo } from "./bindings";
 import type { HeightWords } from "./heightGrid";
@@ -10,7 +11,8 @@ import type { HeightWords } from "./heightGrid";
  *
  * Keyed by `path|max`, it caches the in-flight promise (so concurrent callers —
  * e.g. the asset preview and the 3D preview — share one decode) and its result
- * for the rest of the session. Failures are evicted so they can be retried.
+ * for the rest of the session. Failures are evicted so they can be retried, and so
+ * is an answer whose file has gone, because the cache is swept and can be cleared.
  *
  * In-memory only, saving the round trip rather than the decode: the Rust side
  * keeps the thumbnail itself on disk. Use `invalidateImage` when a file at a
@@ -27,12 +29,25 @@ type ImageInfo = {
   height: number;
   thumb: string;
   eightBit?: boolean;
+  /** The cache file `thumb` points at, where it does. */
+  file?: string;
 };
 
 const cache = new Map<string, Promise<ImageInfo>>();
 
-export function getImageInfo(path: string, max?: number): Promise<ImageInfo> {
+export async function getImageInfo(
+  path: string,
+  max?: number,
+): Promise<ImageInfo> {
   const key = `${path}|${max ?? ""}`;
+  const hit = cache.get(key);
+  if (hit) {
+    const info = await hit;
+    if (!info.file || (await thumbFileExists(info.file, mapconvThumbUrl)))
+      return info;
+    // Another caller may have asked again while this one looked.
+    if (cache.get(key) === hit) cache.delete(key);
+  }
   let p = cache.get(key);
   if (!p) {
     p = mcImageInfo({ path, max }).then((info) => ({
@@ -42,6 +57,7 @@ export function getImageInfo(path: string, max?: number): Promise<ImageInfo> {
       thumb: info.thumbFile
         ? mapconvThumbUrl(info.thumbFile)
         : (info.thumb ?? ""),
+      file: info.thumbFile,
     }));
     p.catch(() => cache.delete(key));
     cache.set(key, p);
