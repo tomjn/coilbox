@@ -20,8 +20,9 @@ use tauri::{AppHandle, Runtime};
 ///
 /// The `coilbox-unitsync-*` names mirror the `*_CACHE_SUBDIR` constants in the
 /// `tauri-plugin-coilbox-unitsync` crate; the `coilbox-branding*` names mirror
-/// this crate's `branding` module (`branding_catalog` / `branding_image`). Keep
-/// them in sync if either side renames a dir. The last two are the counts
+/// this crate's `branding` module (`branding_catalog` / `branding_image`), and
+/// `mapconv-thumbs` mirrors `THUMB_CACHE_SUBDIR` in `tauri-plugin-coilbox-mapconv`.
+/// Keep them in sync if either side renames a dir. The last two are the counts
 /// `demo::map_grids` and the totals `demo::unit_orders` keep for each replay.
 pub(crate) const CACHE_SUBDIRS: &[(&str, &str)] = &[
     ("coilbox-unitsync-thumbs", "Map thumbnails"),
@@ -32,6 +33,7 @@ pub(crate) const CACHE_SUBDIRS: &[(&str, &str)] = &[
     ("coilbox-hub-assets", "Unit renders"),
     ("coilbox-branding", "Branding catalog"),
     ("coilbox-branding-images", "Branding images"),
+    ("mapconv-thumbs", "Map tool previews"),
     (crate::demo::map_grids::CACHE_DIR, "Replay map pictures"),
     (crate::demo::unit_orders::CACHE_DIR, "Replay unit totals"),
 ];

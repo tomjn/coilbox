@@ -56,7 +56,7 @@ pub fn edges(set: &OwnSet, tile: &Tile, cache: &Path) -> Result<Edges, Fault> {
         key(Part::Heights)?,
         key(Part::Picture)?
     );
-    let file = cache.join(name);
+    let file = cache.join(&name);
     let kept = fs::read(&file).ok();
     if let Some(edges) = kept.and_then(|bytes| serde_json::from_slice(&bytes).ok()) {
         coilbox_thumb_cache::touch(&file);
@@ -72,6 +72,7 @@ pub fn edges(set: &OwnSet, tile: &Tile, cache: &Path) -> Result<Edges, Fault> {
     let bytes = serde_json::to_vec(&edges).map_err(|e| e.to_string())?;
     write_replacing(&file, &bytes)
         .map_err(|e| format!("Could not write a tile's edges to the cache: {e}"))?;
+    crate::sweep_cache(cache, &[&name]);
     Ok(edges)
 }
 
