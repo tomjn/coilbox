@@ -22,6 +22,8 @@ use crate::project_files::Aside;
 pub enum Kind {
     EastWest,
     NorthSouth,
+    /// Both of those at once, and so the half turn too.
+    BothMirrors,
     Diagonal,
     OtherDiagonal,
     Centre,
@@ -90,6 +92,12 @@ impl Rule {
             Kind::Diagonal => (y, x),
             Kind::OtherDiagonal => (my, mx),
             Kind::Centre => (mx, my),
+            Kind::BothMirrors => {
+                out[1] = (mx, y);
+                out[2] = (x, my);
+                out[3] = (mx, my);
+                return 4;
+            }
             Kind::QuarterTurn => {
                 out[1] = (my, x);
                 out[2] = (mx, my);
@@ -120,7 +128,7 @@ impl Rule {
     /// How far inside the kept region the point `(x, z)` from the centre is,
     /// negative outside it.
     fn inside(self, x: f64, z: f64) -> f64 {
-        if self.symmetry == Kind::QuarterTurn {
+        if matches!(self.symmetry, Kind::QuarterTurn | Kind::BothMirrors) {
             return match self.keep {
                 Keep::NorthEast => x.min(-z),
                 Keep::SouthEast => x.min(z),
@@ -152,6 +160,7 @@ impl Rule {
         match self.symmetry {
             Kind::EastWest => vec![(-x, z, -rot)],
             Kind::NorthSouth => vec![(x, -z, 180.0 - rot)],
+            Kind::BothMirrors => vec![(-x, z, -rot), (x, -z, 180.0 - rot), (-x, -z, rot + 180.0)],
             Kind::Diagonal => vec![(z, x, 90.0 - rot)],
             Kind::OtherDiagonal => vec![(-z, -x, -90.0 - rot)],
             Kind::Centre => vec![(-x, -z, rot + 180.0)],
@@ -198,11 +207,13 @@ fn mirrored_features(text: &str, rule: Rule, (width, height): (f64, f64)) -> Str
         let Some(at) = at else {
             continue;
         };
+        // One on an axis is its own copy, or has two copies in one place.
+        let mut there = vec![(at.0, at.1)];
         for (x, z, rot) in rule.copies(at) {
-            // One on the axis is its own copy.
-            if (x, z) == (at.0, at.1) {
+            if there.contains(&(x, z)) {
                 continue;
             }
+            there.push((x, z));
             copies.push_str(&format!(
                 "{} {} {} {} {}\n",
                 fields[0],
@@ -545,7 +556,13 @@ mod tests {
     use super::*;
     use image::{ImageBuffer, Luma, Rgb};
 
-    const RULES: [(Kind, &[Keep]); 6] = [
+    const QUARTERS: &[Keep] = &[
+        Keep::NorthWest,
+        Keep::NorthEast,
+        Keep::SouthEast,
+        Keep::SouthWest,
+    ];
+    const RULES: [(Kind, &[Keep]); 7] = [
         (Kind::EastWest, &[Keep::West, Keep::East]),
         (Kind::NorthSouth, &[Keep::North, Keep::South]),
         (Kind::Diagonal, &[Keep::NorthEast, Keep::SouthWest]),
@@ -554,15 +571,8 @@ mod tests {
             Kind::Centre,
             &[Keep::West, Keep::East, Keep::North, Keep::South],
         ),
-        (
-            Kind::QuarterTurn,
-            &[
-                Keep::NorthWest,
-                Keep::NorthEast,
-                Keep::SouthEast,
-                Keep::SouthWest,
-            ],
-        ),
+        (Kind::QuarterTurn, QUARTERS),
+        (Kind::BothMirrors, QUARTERS),
     ];
 
     fn heights(side: u32) -> DynamicImage {
@@ -751,6 +761,16 @@ mod tests {
         assert_eq!(
             mirrored_features("a 100 0 200 90\n", turned, size),
             "a 100 0 200 90\na 824 0 100 180\na 924 0 824 270\na 200 0 924 0\n"
+        );
+        // One on both axes has no copy, and one on a single axis has one.
+        let both = Rule {
+            symmetry: Kind::BothMirrors,
+            keep: Keep::NorthWest,
+        };
+        assert_eq!(
+            mirrored_features("a 100 0 200 90\nb 512 0 9 0\nc 512 0 512 0\n", both, size),
+            "a 100 0 200 90\nb 512 0 9 0\nc 512 0 512 0\n\
+             a 924 0 200 270\na 100 0 824 90\na 924 0 824 270\nb 512 0 1015 180\n"
         );
         // Mirroring what is symmetric changes nothing but the order.
         for (symmetry, sides) in RULES {

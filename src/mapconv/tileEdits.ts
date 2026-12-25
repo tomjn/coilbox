@@ -24,7 +24,7 @@ import {
   markPath,
   type PlacedTile,
 } from "./mapDoc";
-import { copiedArea, symmetryCopies } from "./placedCopies";
+import { clearCopies, copiedArea, symmetryCopies } from "./placedCopies";
 import type { Symmetry } from "./symmetry";
 import { fillTiles } from "./tileFill";
 import { squareOwners, TILE_GRID, type TileArea, touching } from "./tileGround";
@@ -445,9 +445,9 @@ export const overlap = (a: TileArea, b: TileArea) =>
 export type TilePlace = MapPoint & { way: TileWay };
 
 /**
- * Where the symmetry puts the copies of a tile, in the order of `copyFolds`. There are none
- * for a tile that reaches over the axis onto one of them, because each would cover part of
- * the other. `size` is that of the tile as it lies.
+ * Where the symmetry puts the copies of a tile, in the order of `copyFolds`, without those
+ * that `clearCopies` leaves out for a tile that reaches over an axis. `size` is that of the
+ * tile as it lies.
  */
 export function tileCopies(
   { x, z, way }: TilePlace,
@@ -460,8 +460,9 @@ export function tileCopies(
     area: copiedArea(area, copy),
     way: combined(way, copy.way),
   }));
-  if (copies.some((copy) => overlap(copy.area, area))) return [];
-  return copies.map(({ area, way }) => ({ x: area.x, z: area.z, way }));
+  return clearCopies({ area, way }, copies, symmetry, (a, b) =>
+    overlap(a.area, b.area),
+  ).map(({ area, way }) => ({ x: area.x, z: area.z, way }));
 }
 
 const copiesOf = (tile: PlacedTile, world: Omit<TileWorld, "find">) =>
@@ -543,8 +544,8 @@ export function copiesWith(
 
 /**
  * `changed`, which is the document's tiles with those in `ids` changed, with their copies
- * changed to match. A tile that comes to reach over the axis loses its copies, and one that
- * no longer does gets them.
+ * changed to match. A tile that comes to reach over an axis loses the copies that it cannot
+ * have there, and one that no longer does gets them.
  */
 function withCopies(
   doc: MapDoc,

@@ -31,6 +31,7 @@ export function linkedSides(symmetry: Symmetry): readonly Side[][] {
     case "northSouth":
       return [["north", "south"]];
     case "centre":
+    case "bothMirrors":
       return [
         ["west", "east"],
         ["north", "south"],

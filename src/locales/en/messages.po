@@ -865,8 +865,8 @@ msgstr "{0, plural, one {# partial file} other {# partial files}}"
 
 #. placeholder {0}: over.patches
 #: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "{0, plural, one {# patch reaches over the edge and also lies on the other part of the new map.} other {# patches reach over the edge and also lie on the other part of the new map.}}"
-msgstr "{0, plural, one {# patch reaches over the edge and also lies on the other part of the new map.} other {# patches reach over the edge and also lie on the other part of the new map.}}"
+msgid "{0, plural, one {# patch reaches over the edge and also lies on another part of the new map.} other {# patches reach over the edge and also lie on other parts of the new map.}}"
+msgstr "{0, plural, one {# patch reaches over the edge and also lies on another part of the new map.} other {# patches reach over the edge and also lie on other parts of the new map.}}"
 
 #. placeholder {0}: lost.patches
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -1019,8 +1019,8 @@ msgstr "{0, plural, one {# starting unit was lost.} other {# starting units were
 
 #. placeholder {0}: over.tiles
 #: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "{0, plural, one {# terrain tile reaches over the edge and also lies on the other part of the new map.} other {# terrain tiles reach over the edge and also lie on the other part of the new map.}}"
-msgstr "{0, plural, one {# terrain tile reaches over the edge and also lies on the other part of the new map.} other {# terrain tiles reach over the edge and also lie on the other part of the new map.}}"
+msgid "{0, plural, one {# terrain tile reaches over the edge and also lies on another part of the new map.} other {# terrain tiles reach over the edge and also lie on other parts of the new map.}}"
+msgstr "{0, plural, one {# terrain tile reaches over the edge and also lies on another part of the new map.} other {# terrain tiles reach over the edge and also lie on other parts of the new map.}}"
 
 #. placeholder {0}: lost.tiles
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -6879,8 +6879,8 @@ msgid "{unread, plural, one {# match whose replay could not be read.} other {# m
 msgstr "{unread, plural, one {# match whose replay could not be read.} other {# matches whose replay could not be read.}}"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "{unread, plural, one {# terrain tile cannot be read, so it is not copied.} other {# terrain tiles cannot be read, so they are not copied.}}"
-msgstr "{unread, plural, one {# terrain tile cannot be read, so it is not copied.} other {# terrain tiles cannot be read, so they are not copied.}}"
+msgid "{unread, plural, one {# terrain tile cannot be read, so it is not mirrored or turned.} other {# terrain tiles cannot be read, so they are not mirrored or turned.}}"
+msgstr "{unread, plural, one {# terrain tile cannot be read, so it is not mirrored or turned.} other {# terrain tiles cannot be read, so they are not mirrored or turned.}}"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
 msgid "{unreadable, plural, one {# other entry is in this file that coilbox cannot read. Nothing here writes to the file, so it stays exactly as it is.} other {# other entries are in this file that coilbox cannot read. Nothing here writes to the file, so they stay exactly as they are.}}"
@@ -16284,6 +16284,10 @@ msgstr "Compiling shaders…"
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 msgid "Compiling the mission"
 msgstr "Compiling the mission"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Compiling the new map takes at least {gigabytes} GB of memory."
+msgstr "Compiling the new map takes at least {gigabytes} GB of memory."
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -27048,6 +27052,10 @@ msgstr "Left the Open Annihilation battle"
 msgid "Left to right"
 msgstr "Left to right"
 
+#: src/mapconv/symmetryText.ts
+msgid "Left to right and top to bottom"
+msgstr "Left to right and top to bottom"
+
 #: src/multiplayer/chat/ChatPane.tsx
 msgid "left: {leaveReason}"
 msgstr "left: {leaveReason}"
@@ -27255,8 +27263,8 @@ msgid "Light"
 msgstr "Light"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "Light and shadow painted into the ground fall the wrong way on the copy."
-msgstr "Light and shadow painted into the ground fall the wrong way on the copy."
+msgid "Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy."
+msgstr "Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy."
 
 #: src/lego/animPresets.ts
 msgid "Light hit up to"
@@ -29176,6 +29184,10 @@ msgid "Mirror: left to right"
 msgstr "Mirror: left to right"
 
 #: src/mapconv/symmetryText.ts
+msgid "Mirror: left to right and top to bottom"
+msgstr "Mirror: left to right and top to bottom"
+
+#: src/mapconv/symmetryText.ts
 msgid "Mirror: top left to bottom right"
 msgstr "Mirror: top left to bottom right"
 
@@ -30883,6 +30895,10 @@ msgstr "No content folders found yet. Rescan to detect standard locations, or ad
 msgid "No content folders to measure yet. Add one in <0>Content folders</0>."
 msgstr "No content folders to measure yet. Add one in <0>Content folders</0>."
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "No copy"
+msgstr "No copy"
+
 #: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "No counted game has a figure for {label}."
 msgstr "No counted game has a figure for {label}."
@@ -32533,6 +32549,10 @@ msgstr "North east"
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "north edge"
 msgstr "north edge"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "North or south"
+msgstr "North or south"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "north to south"
@@ -53421,6 +53441,10 @@ msgstr "West"
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "west edge"
 msgstr "west edge"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "West or east"
+msgstr "West or east"
 
 #: src/mapconv/worlds.ts
 msgid "wet desert"

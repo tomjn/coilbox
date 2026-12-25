@@ -806,10 +806,9 @@ describe("Map size", () => {
       await waitFor(() => expect(apply().disabled).toBe(false));
       fireEvent.click(apply());
       await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
-      expect(m.resize.mock.lastCall?.[0].change.copy).toEqual({
-        side: "east",
-        way: "mirrored",
-        gap: 2,
+      expect(m.resize.mock.lastCall?.[0].change.copies).toEqual({
+        across: { side: "east", way: "mirrored", gap: 2 },
+        down: null,
       });
       expect(m.sides).not.toHaveBeenCalled();
       await waitFor(() => expect(saved().symmetry).toBe("eastWest"));
@@ -861,6 +860,66 @@ describe("Map size", () => {
       expect(m.clean.mock.lastCall?.[0].folder).toBe("/m");
     });
 
+    it("adds four parts at once, and none where no side is chosen", async () => {
+      await open();
+      await choose("New ground", "Copy of the map");
+      const [across, down] = screen.getAllByRole("combobox", { name: "Side" });
+      const pick = async (box: HTMLElement, option: string) => {
+        fireEvent.click(box);
+        fireEvent.click(await screen.findByRole("option", { name: option }));
+      };
+      await pick(across, "No copy");
+      expect(apply().disabled).toBe(true);
+      await pick(across, "West");
+      await pick(down, "South");
+      expect(screen.getByText(/New size: 4 by 4 units/)).toBeDefined();
+      // 2,048 by 2,048 pixels of four bytes.
+      expect(
+        screen.getByText(/takes at least 0.017 GB of memory/),
+      ).toBeDefined();
+      expect(
+        screen.getByText(
+          "Apply sets Symmetry to Left to right and top to bottom.",
+        ),
+      ).toBeDefined();
+      fireEvent.click(apply());
+      await waitFor(() => expect(saved().symmetry).toBe("bothMirrors"));
+      expect(m.resize.mock.lastCall?.[0].change.copies).toEqual({
+        across: { side: "west", way: "mirrored", gap: 0 },
+        down: { side: "south", way: "mirrored", gap: 0 },
+      });
+      expect(saved().metalSpots).toHaveLength(4);
+      await waitFor(() => expect(draft().mapinfo.startRows).toHaveLength(4));
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+      await waitFor(() => expect(saved().metalSpots).toHaveLength(1));
+    });
+
+    it("says that four parts are too large, and does not write them", async () => {
+      await open();
+      await choose("New ground", "Copy of the map");
+      const tooLarge = /This map is too large to compile/;
+      // 66 by 2 units is long and still small enough. The warning for a long side gives the
+      // memory, so there is no other line with it.
+      typeGap("62");
+      expect(
+        screen.getByText(/33,792 by 1,024 pixels, which takes 0.1 GB/),
+      ).toBeDefined();
+      expect(screen.queryByText(/takes at least/)).toBeNull();
+      typeGap("60");
+      expect(screen.getByText(/takes at least 0.13 GB/)).toBeDefined();
+      expect(screen.queryByText(tooLarge)).toBeNull();
+      expect(apply().disabled).toBe(false);
+      const [, down] = screen.getAllByRole("combobox", { name: "Side" });
+      fireEvent.click(down);
+      fireEvent.click(await screen.findByRole("option", { name: "North" }));
+      const gaps = screen.getAllByRole("spinbutton", { name: /^Gap/ });
+      fireEvent.change(gaps[1], { target: { value: "60" } });
+      expect(screen.getByText(/New size: 64 by 64 units/)).toBeDefined();
+      expect(screen.getByText(tooLarge)).toBeDefined();
+      expect(screen.queryByText(/takes at least/)).toBeNull();
+      expect(apply().disabled).toBe(true);
+    });
+
     it("stops at an odd gap, and says when the map stops being symmetric", async () => {
       m.doc = { ...m.doc, symmetry: "eastWest" };
       await open();
@@ -890,7 +949,7 @@ describe("Map size", () => {
         screen.getByText(/The map would have 256 start positions/),
       ).toBeDefined();
       expect(apply().disabled).toBe(true);
-      const light = /fall the wrong way on the copy/;
+      const light = /fall the wrong way on a mirrored or turned copy/;
       await screen.findByText(light);
       await choose("How the copy lies", "Repeated as it is");
       expect(screen.queryByText(light)).toBeNull();

@@ -1023,7 +1023,7 @@ msgstr "{0, plural, one {# plik częściowy} few {# pliki częściowe} many {# p
 
 #. placeholder {0}: over.patches
 #: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "{0, plural, one {# patch reaches over the edge and also lies on the other part of the new map.} other {# patches reach over the edge and also lie on the other part of the new map.}}"
+msgid "{0, plural, one {# patch reaches over the edge and also lies on another part of the new map.} other {# patches reach over the edge and also lie on other parts of the new map.}}"
 msgstr ""
 
 #. placeholder {0}: lost.patches
@@ -1197,7 +1197,7 @@ msgstr "{0, plural, one {Stracono # jednostkę startową.} few {Stracono # jedno
 
 #. placeholder {0}: over.tiles
 #: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "{0, plural, one {# terrain tile reaches over the edge and also lies on the other part of the new map.} other {# terrain tiles reach over the edge and also lie on the other part of the new map.}}"
+msgid "{0, plural, one {# terrain tile reaches over the edge and also lies on another part of the new map.} other {# terrain tiles reach over the edge and also lie on other parts of the new map.}}"
 msgstr ""
 
 #. placeholder {0}: lost.tiles
@@ -8316,7 +8316,7 @@ msgid "{unread, plural, one {# match whose replay could not be read.} other {# m
 msgstr "{unread, plural, one {# mecz, którego powtórki nie udało się odczytać.} few {# mecze, których powtórek nie udało się odczytać.} many {# meczów, których powtórek nie udało się odczytać.} other {# meczu, których powtórek nie udało się odczytać.}}"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "{unread, plural, one {# terrain tile cannot be read, so it is not copied.} other {# terrain tiles cannot be read, so they are not copied.}}"
+msgid "{unread, plural, one {# terrain tile cannot be read, so it is not mirrored or turned.} other {# terrain tiles cannot be read, so they are not mirrored or turned.}}"
 msgstr ""
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
@@ -19558,6 +19558,10 @@ msgstr "Kompilowanie shaderów…"
 #, fuzzy
 msgid "Compiling the mission"
 msgstr "Kompilowanie misji"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Compiling the new map takes at least {gigabytes} GB of memory."
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -32459,6 +32463,10 @@ msgstr "Opuszczono bitwę Open Annihilation"
 msgid "Left to right"
 msgstr ""
 
+#: src/mapconv/symmetryText.ts
+msgid "Left to right and top to bottom"
+msgstr ""
+
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
 msgid "left: {leaveReason}"
@@ -32710,7 +32718,7 @@ msgid "Light"
 msgstr "Jasny"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "Light and shadow painted into the ground fall the wrong way on the copy."
+msgid "Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy."
 msgstr ""
 
 #: src/lego/animPresets.ts
@@ -34970,6 +34978,10 @@ msgid "Mirror: left to right"
 msgstr ""
 
 #: src/mapconv/symmetryText.ts
+msgid "Mirror: left to right and top to bottom"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
 msgid "Mirror: top left to bottom right"
 msgstr ""
 
@@ -37011,6 +37023,10 @@ msgstr "Nie znaleziono jeszcze folderów zawartości. Skanuj ponownie, aby wykry
 msgid "No content folders to measure yet. Add one in <0>Content folders</0>."
 msgstr ""
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "No copy"
+msgstr ""
+
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
 msgid "No counted game has a figure for {label}."
@@ -39012,6 +39028,10 @@ msgstr ""
 #, fuzzy
 msgid "north edge"
 msgstr "północna krawędź"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "North or south"
+msgstr ""
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
@@ -63992,6 +64012,10 @@ msgstr ""
 #, fuzzy
 msgid "west edge"
 msgstr "zachodnia krawędź"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "West or east"
+msgstr ""
 
 #: src/mapconv/worlds.ts
 msgid "wet desert"
