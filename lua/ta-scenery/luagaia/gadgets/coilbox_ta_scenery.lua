@@ -1,8 +1,8 @@
 -- Written by coilbox from the map project. Edits here are overwritten.
 --
--- Does for Total Annihilation's scenery what the engine does not. A burnt tree
--- becomes its own burnt picture and a reclaimed one leaves its mark, and a plant
--- drawn as several pictures plays them.
+-- Does for Total Annihilation's scenery what the engine does not. A tree that is
+-- hit by what starts fires burns, and becomes its own burnt picture. A reclaimed
+-- one leaves its mark, and a plant drawn as several pictures plays them.
 
 function gadget:GetInfo()
 	return {
@@ -23,10 +23,16 @@ end
 -- finds every fire.
 local LOOKS = 150
 
-local burnt, reclaimed, plays = {}, {}, {}
+-- Older engines can not start a fire from here, so trees only fall there.
+local canBurn = Spring.GetFeatureFireTime ~= nil and Spring.SetFeatureFireTime ~= nil
+
+local burns, burnt, reclaimed, plays = {}, {}, {}, {}
 for id, def in pairs(FeatureDefs) do
 	local custom = def.customParams or {}
-	burnt[id] = custom.ta_burnt
+	if canBurn then
+		burns[id] = tonumber(custom.ta_burn)
+		burnt[id] = custom.ta_burnt
+	end
 	reclaimed[id] = custom.ta_reclaimed
 	if custom.ta_frames then
 		plays[id] = {
@@ -48,10 +54,18 @@ local onFire = {}
 -- What to put in the place of what is gone, once it is gone.
 local coming = {}
 
+-- Only ever marks one, as the fire is out a frame before the tree is gone.
+local function look(featureID)
+	if Spring.GetFeatureFireTime(featureID) > 0 then
+		onFire[featureID] = true
+	end
+end
+
 local function started(featureID)
 	local defID = Spring.GetFeatureDefID(featureID)
 	if burnt[defID] then
 		watched[featureID % LOOKS][featureID] = true
+		look(featureID)
 	end
 	local play = plays[defID]
 	if play then
@@ -73,6 +87,28 @@ end
 
 function gadget:FeatureCreated(featureID)
 	started(featureID)
+end
+
+-- TA's trees have no health, so any hit destroys one. But what starts a fire
+-- does no damage to it, however strong it is, and nothing else does while it burns.
+-- The engine looks at the health after this, so one that gets it back lives.
+-- What crushes a tree has no weapon.
+function gadget:FeatureDamaged(featureID, defID, _, damage, weaponDefID)
+	local ticks = burns[defID]
+	if not ticks or not weaponDefID or weaponDefID < 0 then
+		return
+	end
+	if Spring.GetFeatureFireTime(featureID) <= 0 then
+		-- This is the same for every player, as gadgets share the match's own numbers.
+		if math.random() >= WeaponDefs[weaponDefID].fireStarter then
+			return
+		end
+		Spring.SetFeatureFireTime(featureID, ticks / Game.gameSpeed)
+		onFire[featureID] = true
+		SendToUnsynced("coilbox_ta_fire", featureID)
+	end
+	-- The engine gives no feature less health than this.
+	Spring.SetFeatureHealth(featureID, math.max(0.1, Spring.GetFeatureHealth(featureID) + damage))
 end
 
 function gadget:FeatureDestroyed(featureID)
@@ -107,7 +143,7 @@ function gadget:GameFrame(frame)
 	end
 
 	for featureID in pairs(watched[frame % LOOKS]) do
-		onFire[featureID] = (Spring.GetFeatureFireTime(featureID) or 0) > 0 or nil
+		look(featureID)
 	end
 
 	for _, play in pairs(plays) do

@@ -556,10 +556,10 @@ fn model(
     })
 }
 
-/// The picture of something TA paints half see-through, for the engine to lay
-/// on the ground with its middle at the anchor. Answers how many 16 pixels wide
-/// and high it is, before it is drawn twice as large.
-pub fn decal(frame: &Frame, palette: &Palette) -> (RgbaImage, u32, u32) {
+/// A picture for the engine to lay on the ground with its middle at the anchor, as
+/// solid as `alpha`. Answers how many 16 pixels wide and high it is, before it is drawn
+/// twice as large.
+pub fn decal(frame: &Frame, palette: &Palette, alpha: u8) -> (RgbaImage, u32, u32) {
     let half = |anchor: i32, side: usize| {
         let reach = anchor.max(side as i32 - anchor).max(1) as u32;
         reach.div_ceil(8)
@@ -575,7 +575,7 @@ pub fn decal(frame: &Frame, palette: &Palette) -> (RgbaImage, u32, u32) {
         let at = in_y as usize * frame.width + in_x as usize;
         let [r, g, b] = near[at];
         let drawn = (in_x, in_y) == (x, y) && frame.pixels[at].is_some();
-        Rgba([r, g, b, if drawn { crate::ta_marks::HALF } else { 0 }])
+        Rgba([r, g, b, if drawn { alpha } else { 0 }])
     });
     (image, across, along)
 }
