@@ -57,6 +57,8 @@ function poor(filled: FillTile[], columns: number, edges: TileEdges) {
       x: (n % columns) * size.sizeX,
       z: Math.floor(n / columns) * size.sizeZ,
       height: tile.baseHeight,
+      baseHeight: tile.baseHeight,
+      set: "demo",
       sides: sidesOf(edges, way),
     };
   });
