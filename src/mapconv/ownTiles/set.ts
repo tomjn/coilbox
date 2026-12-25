@@ -13,10 +13,10 @@ import { BED, LOW, type Shape, shapeOf } from "./shape";
 export const SET_ID = "coilbox-temperate";
 /** The file that makes a folder a tile set. */
 export const SET_FILE = "tileset.json";
-export const NOT_CHOSEN = "Not chosen yet";
-/** What the tray shows as the licence. While it is {@link NOT_CHOSEN}, the files of the set
- *  must not be in `src-tauri/tilesets/`, which `bundled.ts` checks. */
-export const LICENCE: string = NOT_CHOSEN;
+/** What the tray shows as the licence. `LICENCE.txt` beside this file has its text. */
+export const LICENCE = "CC0 1.0";
+/** The file in the set with the text of its licence. */
+export const LICENCE_FILE = "LICENCE.txt";
 /** What the noise of every piece starts from. Another word gives another set. */
 const SEED = "coilbox-temperate";
 
@@ -159,13 +159,15 @@ export function tileSet(pieces: readonly Piece[]) {
 }
 
 /** The zip of the set, which is the same bytes each time. `pictures` has the files of
- *  every piece. */
+ *  every piece, and `licence` is the text of the licence. */
 export function zipSet(
   pieces: readonly Piece[],
   pictures: Record<string, Uint8Array>,
+  licence: string,
 ): Uint8Array {
   return zipFiles({
     ...pictures,
+    [LICENCE_FILE]: strToU8(licence),
     [SET_FILE]: strToU8(`${JSON.stringify(tileSet(pieces), null, 2)}\n`),
   });
 }
