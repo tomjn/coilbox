@@ -13,7 +13,7 @@
 mod read;
 mod write;
 
-pub use read::{read, Error};
+pub use read::{read, read_within, Error};
 pub use write::{write, WriteError};
 
 /// Leading bytes of every `.s3o` file, including the terminating NUL.
@@ -202,6 +202,27 @@ mod tests {
         // A strip that only ever turns a corner has no area anywhere in it.
         let flat = piece(PrimitiveType::TriangleStrip, 3, &[0, 1, 1, 2]);
         assert_eq!(flat.triangles(), Vec::<u32>::new());
+    }
+
+    /// The file is small, because the two pieces share their vertices.
+    #[test]
+    fn a_model_is_refused_when_its_pieces_hold_more_than_there_is_room_for() {
+        let mut root = piece(PrimitiveType::Triangles, 3, &[0, 1, 2]);
+        root.children = vec![piece(PrimitiveType::Triangles, 3, &[0, 1, 2])];
+        let model = Model {
+            radius: 1.0,
+            height: 1.0,
+            mid: [0.0; 3],
+            texture1: String::new(),
+            texture2: String::new(),
+            root,
+        };
+        let mut bytes = write(&model).unwrap();
+        let (vertices, second) = (HEADER_SIZE + 16, HEADER_SIZE + PIECE_SIZE + 16);
+        bytes.copy_within(vertices..vertices + 4, second);
+        let held = 2 * (3 * VERTEX_SIZE + 3 * 4);
+        assert_eq!(read_within(&bytes, held).unwrap(), model);
+        assert_eq!(read_within(&bytes, held - 1), Err(Error::TooLarge));
     }
 
     #[test]

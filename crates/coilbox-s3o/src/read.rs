@@ -26,6 +26,8 @@ pub enum Error {
     TooDeep,
     /// A piece offset appears twice, so the tree is not a tree.
     Cycle(usize),
+    /// Its pieces hold more than the caller has room for.
+    TooLarge,
 }
 
 impl fmt::Display for Error {
@@ -47,6 +49,7 @@ impl fmt::Display for Error {
             }
             Self::TooDeep => write!(f, "piece tree deeper than {MAX_DEPTH} levels"),
             Self::Cycle(offset) => write!(f, "piece at offset {offset} is referenced twice"),
+            Self::TooLarge => write!(f, "the model is too large"),
         }
     }
 }
@@ -55,6 +58,13 @@ impl std::error::Error for Error {}
 
 /// Parse a `.s3o` file.
 pub fn read(buf: &[u8]) -> Result<Model, Error> {
+    read_within(buf, usize::MAX)
+}
+
+/// [`read`] for a file from a stranger. Its vertices and indices may take `most` bytes
+/// together. Every piece can point at the same ones, so a small file can hold more than
+/// there is memory for.
+pub fn read_within(buf: &[u8], most: usize) -> Result<Model, Error> {
     if buf.len() < HEADER_SIZE {
         return Err(Error::TooShort {
             need: HEADER_SIZE,
@@ -79,7 +89,8 @@ pub fn read(buf: &[u8]) -> Result<Model, Error> {
     let texture2 = texture_at(buf, u32_at(buf, 48)? as usize)?;
 
     let mut seen = HashSet::new();
-    let root = read_piece(buf, root_offset, 0, &mut seen)?;
+    let mut left = most;
+    let root = read_piece(buf, root_offset, 0, &mut seen, &mut left)?;
 
     Ok(Model {
         radius,
@@ -96,6 +107,7 @@ fn read_piece(
     offset: usize,
     depth: usize,
     seen: &mut HashSet<usize>,
+    left: &mut usize,
 ) -> Result<Piece, Error> {
     if depth >= MAX_DEPTH {
         return Err(Error::TooDeep);
@@ -129,6 +141,11 @@ fn read_piece(
     let primitive_type =
         PrimitiveType::from_raw(raw_primitive).ok_or(Error::BadPrimitiveType(raw_primitive))?;
 
+    let bytes = num_vertices
+        .saturating_mul(VERTEX_SIZE)
+        .saturating_add(num_indices.saturating_mul(4));
+    *left = left.checked_sub(bytes).ok_or(Error::TooLarge)?;
+
     // The engine only dereferences these pointers when the matching count is
     // non-zero, because s3o tools are known to leave stale offsets behind on
     // empty pieces. Match that, or valid files fail to load.
@@ -160,7 +177,7 @@ fn read_piece(
     let mut children = room_for(num_children, PIECE_SIZE, buf);
     for i in 0..num_children {
         let child_offset = u32_at(buf, children_offset + i * 4)? as usize;
-        children.push(read_piece(buf, child_offset, depth + 1, seen)?);
+        children.push(read_piece(buf, child_offset, depth + 1, seen, left)?);
     }
 
     Ok(Piece {
