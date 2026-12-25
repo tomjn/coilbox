@@ -10,7 +10,9 @@ import { mapconvThumbUrl } from "@/lib/assetUrl";
 import { borrowRenderer, returnRenderer } from "@/lib/keptRenderer";
 import {
   type CutSeen,
+  mcTileEdges,
   mcTileView,
+  type TileEdges,
   type TileInfo,
   type TilePart,
 } from "./bindings";
@@ -187,20 +189,22 @@ export function turnedView(view: TileView, way: TileWay): TileView {
   return turned;
 }
 
-/** Gives a project's new copy of a tile the view of the one it was copied from. */
+/** Gives a project's new copy of a tile the view and the edges of the one it was copied
+ *  from. */
 export function shareView(from: TileSource, to: TileSource, step: number) {
   const view = views.get(keyOf(from, step));
   if (view) views.set(keyOf(to, step), view);
+  const edges = allEdges.get(keyOf(from, 0));
+  if (edges) allEdges.set(keyOf(to, 0), edges);
 }
 
 /** Forgets what was loaded of a project's copies, or of the installed sets, because the
  *  files can have changed. */
 export function forgetViews(folder?: string) {
   const start = JSON.stringify([folder ?? null]).slice(0, -1);
-  for (const key of views.keys())
-    if (key.startsWith(`${start},`)) views.delete(key);
-  for (const key of pictures.keys())
-    if (key.startsWith(`${start},`)) pictures.delete(key);
+  for (const loaded of [views, pictures, allEdges])
+    for (const key of loaded.keys())
+      if (key.startsWith(`${start},`)) loaded.delete(key);
 }
 
 /** Most squares along a side of a tile's mesh, which is all of them for a tile of 1,024
@@ -354,4 +358,23 @@ export async function cutPicture(
   width: number,
 ): Promise<string> {
   return draw(size, await loadFiles(seen, seen), width);
+}
+
+const allEdges = new Map<string, Promise<TileEdges>>();
+
+/** What a tile has round each of its squares, read once. */
+export function tileEdges(source: TileSource): Promise<TileEdges> {
+  const key = keyOf(source, 0);
+  let edges = allEdges.get(key);
+  if (!edges) {
+    const { folder, set, tile } = source;
+    edges = inTurn(async () => {
+      const read = await mcTileEdges({ folder, set, tile: tile.id });
+      if (read.damaged) throw new TileDamaged(tile.name, read.damaged);
+      return read;
+    });
+    edges.catch(() => allEdges.delete(key));
+    allEdges.set(key, edges);
+  }
+  return edges;
 }

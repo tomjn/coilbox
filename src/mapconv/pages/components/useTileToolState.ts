@@ -15,6 +15,7 @@ import { DEFAULT_BLEND } from "../../tileBlend";
 import type { CutMap } from "../../tileCut";
 import {
   clampTileMove,
+  copiesWith,
   deleteTiles,
   draggedTiles,
   fillMap,
@@ -30,10 +31,21 @@ import {
   turnedTiles,
   turnTiles,
 } from "../../tileEdits";
-import { TILE_GRID } from "../../tileGround";
+import {
+  bestSpot,
+  type FitTile,
+  heightToMatch,
+  type Join,
+  type Opening,
+  poorJoins,
+  sidesOf,
+} from "../../tileFit";
+import { squareOwners, TILE_GRID } from "../../tileGround";
+import { squaresAlong } from "../../tileHeights";
 import { type LookSettings, lookSettings, type SetLooks } from "../../tileLook";
 import {
   shareView,
+  type TileSource,
   type TileView,
   tileView,
   turnedView,
@@ -50,8 +62,10 @@ import { type ProjectTiles, tileKey } from "../../useProjectTiles";
 import type { TileFault, useTileGround } from "../../useTileGround";
 import type { ChosenTile, TileToolState } from "./tileToolContext";
 import { useTileCut } from "./useTileCut";
+import { useTileEdges } from "./useTileEdges";
 import { useTileEditing } from "./useTileEditing";
 import {
+  type GroundLines,
   type LooseTile,
   type OutlinedTile,
   useTileLayer,
@@ -60,6 +74,14 @@ import { useTileSets } from "./useTileSets";
 
 const NO_TILES: PlacedTile[] = [];
 const NONE: ReadonlySet<string> = new Set();
+const NO_SOURCES: TileSource[] = [];
+const NO_JOINS: Join[] = [];
+
+/** The lines on the ground: a join that does not fit, one that nearly does, and the place
+ *  the author has marked. */
+const POOR = 0xff2d95;
+const NEARLY = 0xfacc15;
+const MARK = 0x67e8f9;
 
 const onGrid = ({ x, z }: MapPoint): MapPoint => ({
   x: Math.round(x / TILE_GRID) * TILE_GRID,
@@ -106,7 +128,12 @@ export function useTileToolState({
   unread: string | null;
   /** The map to cut a tile from, or null where it has no ground to cut. */
   cutMap: (() => CutMap) | null;
-}): TileToolState & { looks: SetLooks; select: (ids: string[]) => void } {
+}): TileToolState & {
+  looks: SetLooks;
+  select: (ids: string[]) => void;
+  /** The joins on the map that do not fit, or only nearly do. */
+  joins: Join[];
+} {
   const tiles = doc.tiles ?? NO_TILES;
   // A project's copy can be from before its set said what it needs.
   const { find, setOf, version } = library;
@@ -197,6 +224,109 @@ export function useTileToolState({
     mapNow: whyNot || locked ? null : cutMap,
     refresh: installed.refresh,
   });
+
+  // What the joins are judged by. A tile that has moved has the edges it had.
+  const names = useMemo(() => {
+    const all = new Set(tiles.map(({ set, tile }) => tileKey(set, tile)));
+    return JSON.stringify([...all].sort());
+  }, [tiles]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `find` answers has changed
+  const placedSources = useMemo<TileSource[]>(
+    () =>
+      (JSON.parse(names) as string[]).flatMap((key) => {
+        const [set, id] = key.split("/");
+        const own = find(set, id);
+        return own ? [{ folder, set, tile: own.tile }] : [];
+      }),
+    [names, folder, find, version],
+  );
+  const { edges } = useTileEdges(placedSources);
+  const { sizeOf } = library;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `sizeOf` answers has changed
+  const laid = useMemo(() => {
+    const all = tiles.map((placed): FitTile => {
+      const own = edges.get(tileKey(placed.set, placed.tile));
+      const { x, z, height } = placed;
+      const sides = own ? sidesOf(own, wayOf(placed)) : null;
+      return { x, z, height, ...sizeOf(placed), sides };
+    });
+    const across = squaresAlong(worldWidth);
+    const down = squaresAlong(worldHeight);
+    return { tiles: all, owners: squareOwners(across, down, all) };
+  }, [tiles, edges, sizeOf, version, worldWidth, worldHeight]);
+  const joins = useMemo(
+    () => (tiles.length > 1 ? poorJoins(laid.owners, laid.tiles) : NO_JOINS),
+    [tiles.length, laid],
+  );
+
+  // The empty square that the author has marked. One that a tile covers since, as after an
+  // undo, is not empty.
+  const [mark, setMark] = useState<{ column: number; row: number } | null>(
+    null,
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another project or size of map is the trigger
+  useEffect(() => setMark(null), [folder, worldWidth, worldHeight]);
+  const opening = useMemo<Opening | null>(() => {
+    if (!mark || !active) return null;
+    const { owners } = laid;
+    const isEmpty = (square: number) => {
+      const there = tiles[owners.squares[square]];
+      return !there || there.fill === true;
+    };
+    return isEmpty(mark.row * owners.across + mark.column)
+      ? { ...mark, ...laid, isEmpty }
+      : null;
+  }, [mark, active, laid, tiles]);
+  const markAt = ({ x, z }: MapPoint) => {
+    const { across, down, squares } = laid.owners;
+    if (whyNot || locked) return;
+    const column = Math.min(across - 1, Math.floor(x / TILE_GRID));
+    const row = Math.min(down - 1, Math.floor(z / TILE_GRID));
+    const there = tiles[squares[row * across + column]];
+    if (there && !there.fill) return;
+    const same = opening?.column === column && opening.row === row;
+    setMark(same ? null : { column, row });
+  };
+
+  // Where the chosen tile goes at the mark, as it lies now.
+  const marking = opening !== null;
+  const chosenSources = useMemo<TileSource[]>(() => {
+    if (!marking || !chosen) return NO_SOURCES;
+    const { own, set, tile } = chosen;
+    return [{ folder: own ? folder : undefined, set, tile }];
+  }, [marking, chosen, folder]);
+  const chosenEdges = useTileEdges(chosenSources);
+  const spot = useMemo<MapPoint | null>(() => {
+    if (!opening || !chosen || !chosenEdges.ready) return null;
+    const { set, tile } = chosen;
+    const edges = chosenEdges.edges.get(tileKey(set, tile.id));
+    const candidate = edges && { edges, height: tile.baseHeight };
+    const middle = {
+      x: (opening.column + 0.5) * TILE_GRID,
+      z: (opening.row + 0.5) * TILE_GRID,
+    };
+    return (
+      (candidate && bestSpot(opening, candidate, [way])) ??
+      snapTile(middle, sides(tile, way), {
+        width: worldWidth,
+        height: worldHeight,
+      })
+    );
+  }, [opening, chosen, chosenEdges, way, worldWidth, worldHeight]);
+
+  const blend = doc.tileBlend ?? DEFAULT_BLEND;
+  const marks = useMemo<GroundLines[]>(() => {
+    if (!active) return [];
+    const of = (fit: Join["fit"]) =>
+      joins.flatMap((join) => join.sides.filter((side) => side.fit === fit));
+    return [
+      // Blending smooths these over.
+      { color: NEARLY, lines: blend === 0 ? of("nearly") : [] },
+      { color: POOR, lines: of("not") },
+      { color: MARK, lines: opening ? round(opening) : [] },
+    ];
+  }, [active, joins, blend, opening]);
+
   const outlined = useMemo<OutlinedTile[]>(() => {
     // The tiles that cannot be read are outlined under every tool.
     if (!active) return faultLines(faults, library, NONE);
@@ -213,7 +343,14 @@ export function useTileToolState({
       ...cutLine,
     ];
   }, [active, faults, selected, selectedIds, library, viewOf, cutLine]);
-  const layer = useTileLayer({ handle, worldWidth, worldHeight, outlined });
+  const layer = useTileLayer({
+    handle,
+    worldWidth,
+    worldHeight,
+    outlined,
+    marks,
+    groundAt,
+  });
 
   // The tiles drawn over the ground: those still being copied into the project, and the
   // one that follows the pointer or those being dragged, each with its copies.
@@ -283,10 +420,10 @@ export function useTileToolState({
     });
   }
 
-  function choose(next: ChosenTile | null) {
+  function choose(next: ChosenTile | null, way = UNTURNED) {
     if (next) cut.setOn(false);
     setChosen(next);
-    setWay(UNTURNED);
+    setWay(way);
     setError(null);
     moving.current = [];
     draw();
@@ -309,28 +446,43 @@ export function useTileToolState({
 
   // Where the pointer is on the map, for a tile that is turned under it.
   const pointer = useRef<MapPoint | null>(null);
+  /** Where the chosen tile goes with the pointer here, or off the map. On the marked
+   *  square, and until the pointer is on the map, that is where it fits. */
+  const goesTo = (point: MapPoint | null): MapPoint | null => {
+    if (!chosen || !size || !active) return null;
+    const marked =
+      opening &&
+      (!point ||
+        (Math.floor(point.x / TILE_GRID) === opening.column &&
+          Math.floor(point.z / TILE_GRID) === opening.row));
+    if (marked && spot) return { x: spot.x, z: spot.z };
+    return point && snapTile(point, size, world);
+  };
   const carry = (point: MapPoint | null) => {
     pointer.current = point;
-    if (!point && moving.current.length === 0) return;
-    const at = point && size && snapTile(point, size, world);
+    const at = goesTo(point);
+    if (!at && moving.current.length === 0) return;
     const [last] = moving.current;
-    if (at && last?.view === view && last.x === at.x && last.z === at.z) return;
+    if (at && last && last.view === view && last.x === at.x && last.z === at.z)
+      return;
     moving.current = at ? chosenAt(at, "pointer") : [];
     draw();
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a turn or another symmetry is the trigger to draw it again
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a turn, another symmetry, or a place for the tile once it is loaded is the trigger to draw it again
   useEffect(() => {
-    if (!chosen || !pointer.current) return;
+    if (!chosen || !(pointer.current || spot)) return;
     moving.current = [];
     carry(pointer.current);
-  }, [way, symmetry]);
+  }, [way, symmetry, spot, view]);
   const turnChosen = (by: TileWay) => setWay((way) => combined(way, by));
   const turn = (by: TileWay) =>
     edit((doc, world) => turnTiles(doc, selectedIds, by, world));
 
   const place = (point: MapPoint) => {
     if (!chosen || !size || !view || whyNot || locked) return;
-    const at = snapTile(point, size, world);
+    const at = goesTo(point);
+    if (!at) return;
+    setMark(null);
     withCopy(
       chosen,
       (own) => {
@@ -360,9 +512,11 @@ export function useTileToolState({
     sizeOf: library.sizeOf,
     selected: selectedIds,
     placing: chosen !== null && !whyNot && !locked,
+    marked: opening !== null,
     onSelect: select,
     onHover: carry,
     onPlace: place,
+    onMark: markAt,
     onDrag: (by, ids) => {
       const to = by && held(by, ids);
       const lifted = to ? draggedTiles(doc, ids, to, world) : [];
@@ -378,8 +532,40 @@ export function useTileToolState({
       edit((doc, world) => moveTiles(doc, ids, held(by, ids), world)),
     onDelete: remove,
     onTurn: chosen ? turnChosen : turn,
-    onClear: () => choose(null),
+    onClear: () => (chosen ? choose(null) : setMark(null)),
   });
+
+  // The height that makes the selected tile meet the one beside it.
+  const toMatch = useMemo(() => {
+    const [one] = selected;
+    if (!active || selected.length !== 1) return null;
+    const copies = new Set(
+      copiesWith(doc, one.id, {
+        width: worldWidth,
+        height: worldHeight,
+        sizeOf,
+        symmetry,
+      }),
+    );
+    const numbers = new Set(
+      tiles.flatMap(({ id }, n) => (copies.has(id) ? [n] : [])),
+    );
+    return heightToMatch(laid.owners, laid.tiles, tiles.indexOf(one), numbers);
+  }, [
+    active,
+    selected,
+    doc,
+    tiles,
+    laid,
+    sizeOf,
+    symmetry,
+    worldWidth,
+    worldHeight,
+  ]);
+  const setHeight = (height: number) => {
+    const [one] = selected;
+    if (one) edit((doc, world) => setTileHeight(doc, one.id, height, world));
+  };
 
   return {
     folder,
@@ -388,14 +574,18 @@ export function useTileToolState({
     cut: {
       ...cut,
       setOn: (on) => {
-        // One press cannot both place a tile and choose a piece.
-        if (on) choose(null);
+        // One press cannot both place a tile, or mark a square, and choose a piece.
+        if (on) {
+          choose(null);
+          setMark(null);
+        }
         cut.setOn(on);
       },
     },
     inProject: library.all,
     chosen,
     choose,
+    opening,
     way,
     turnChosen,
     whyNot,
@@ -413,9 +603,10 @@ export function useTileToolState({
       const to = held(by, selectedIds);
       edit((doc, world) => moveTiles(doc, selectedIds, to, world));
     },
-    setHeight: (height) => {
-      const [one] = selected;
-      if (one) edit((doc, world) => setTileHeight(doc, one.id, height, world));
+    setHeight,
+    canMatchHeight: toMatch !== null,
+    matchHeight: () => {
+      if (toMatch !== null) setHeight(toMatch);
     },
     raise: (by) => edit((doc, world) => raiseSome(doc, selectedIds, by, world)),
     turn,
@@ -437,7 +628,8 @@ export function useTileToolState({
     },
     busy,
     looks,
-    blend: doc.tileBlend ?? DEFAULT_BLEND,
+    joins,
+    blend,
     setBlend: (tileBlend) => {
       if (!locked) change({ ...doc, tileBlend });
     },
@@ -448,6 +640,21 @@ export function useTileToolState({
       if (settings && !locked && !unread) match(set, settings);
     },
   };
+}
+
+/** The marked square, drawn a height sample in from its sides, or it would go up and down
+ *  the edge of a higher tile beside it. */
+function round({ column, row }: Opening): GroundLines["lines"] {
+  const [west, north] = [column * TILE_GRID, row * TILE_GRID];
+  const [near, far] = [8, TILE_GRID - 8];
+  const corner = (x: number, z: number) => ({ x: west + x, z: north + z });
+  const corners = [
+    corner(near, near),
+    corner(far, near),
+    corner(far, far),
+    corner(near, far),
+  ];
+  return corners.map((from, n) => ({ from, to: corners[(n + 1) % 4] }));
 }
 
 /** The outlines of the tiles that cannot be read, but for the selected ones, which have

@@ -2754,6 +2754,7 @@ export default function CompilePage() {
     heights: sourceHeights.heights,
     heightmapError: heightSource.error,
     tileFaults: tileGround.faults,
+    joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
     paint: seaPaint(look),

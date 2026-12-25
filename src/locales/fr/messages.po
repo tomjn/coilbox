@@ -859,6 +859,11 @@ msgstr "{0, plural, one {# pièce inerte en double a été retirée.} other {# p
 msgid "{0, plural, one {# is written as typed, and the game may load it as something else.} other {# are written as typed, and the game may load them as something else.}}"
 msgstr "{0, plural, one {# est écrite telle que saisie, et le jeu peut la charger autrement.} other {# sont écrites telles que saisies, et le jeu peut les charger autrement.}}"
 
+#. placeholder {0}: poor.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# join between terrain tiles does not fit.} other {# joins between terrain tiles do not fit.}}"
+msgstr ""
+
 #. placeholder {0}: tally.count
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "{0, plural, one {# kill} other {# kills}}"
@@ -25902,6 +25907,10 @@ msgstr "Trouver les cartes qui manquent au hub"
 msgid "Find other accounts on this IP"
 msgstr "Trouver les autres comptes sur cette IP"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Finding tiles that fit…"
+msgstr ""
+
 #: src/hub/pages/components/MapArchivesControl.tsx
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
 msgstr ""
@@ -26098,6 +26107,10 @@ msgstr "Ajuster aux pas"
 #, fuzzy
 msgid "Fit to the game"
 msgstr "Ajuster au jeu"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Fits here"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -34027,6 +34040,10 @@ msgstr "Match trouvé"
 msgid "Match found: {queue}"
 msgstr "Match trouvé : {queue}"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Match height"
+msgstr ""
+
 #: src/home/continue.ts
 #, fuzzy
 msgid "Match in progress · hosted by {host}"
@@ -35881,6 +35898,10 @@ msgstr "Emplacements les plus proches, en elmos"
 #, fuzzy
 msgid "Nearest whole number"
 msgstr "Entier le plus proche"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Nearly fits"
+msgstr ""
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #, fuzzy
@@ -41393,6 +41414,10 @@ msgstr ""
 msgid "Other starts are grouped when they are within {scale} of one another, directly or through others, which is 1/32 of the map's shorter side and the grain of the density layers. Nothing measured says that suits every map, and a group with a wide radius may be more than one position."
 msgstr "Les autres départs sont regroupés quand ils sont à moins de {scale} les uns des autres, directement ou par d’autres, soit 1/32 du plus petit côté de la carte et la finesse des calques de densité. Rien de mesuré n’indique que cela convienne à chaque carte, et un groupe de grand rayon peut contenir plus d’une position."
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Other tiles"
+msgstr ""
+
 #: src/content/techForest.ts
 #, fuzzy
 msgid "Other units"
@@ -44076,6 +44101,10 @@ msgstr ""
 #, fuzzy
 msgid "Raise or level"
 msgstr "Relever ou niveler"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Raise or lower this tile to the level ground beside it."
+msgstr ""
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

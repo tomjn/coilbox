@@ -7,6 +7,7 @@ import {
   ArrowUpToLine,
   FlipHorizontal2,
   FlipVertical2,
+  FoldVertical,
   Loader2,
   MoreHorizontal,
   RotateCcw,
@@ -37,7 +38,14 @@ import {
 } from "../../bindings";
 import { BLEND_WIDTHS, DEFAULT_BLEND } from "../../tileBlend";
 import { canCutInto } from "../../tileCut";
-import { tilePicture } from "../../tilePictures";
+import {
+  bestSpot,
+  type Fit,
+  type Spot,
+  type TrayGroup,
+  trayGroups,
+} from "../../tileFit";
+import { type TileSource, tilePicture } from "../../tilePictures";
 import {
   ANTICLOCKWISE,
   CLOCKWISE,
@@ -52,6 +60,7 @@ import { CommitField, parseNumber } from "./CommitField";
 import { TileCutDrawer } from "./TileCutDrawer";
 import { TileMakerDrawer } from "./TileMakerDrawer";
 import { type ChosenTile, IN_PROJECT, useTileTool } from "./tileToolContext";
+import { useTileEdges } from "./useTileEdges";
 
 /** The filter's choice for tiles of any size. */
 const ANY = "any";
@@ -64,6 +73,8 @@ const MOST_COLUMNS = 6;
  *  mounted. The largest Total Annihilation set has 183 tiles. */
 const ROW_HEIGHT = 112;
 const OVERSCAN = 1;
+/** The height of the line over a group of tiles in pixels. */
+const HEADING_HEIGHT = 32;
 /** The size of the list until it has been measured, or every tile of a set would be
  *  mounted and drawn first. */
 const LIST_SIZE = { width: 412, height: 392 };
@@ -354,6 +365,14 @@ function Tray({ onMake }: { onMake: () => void }) {
     chosen.set === one.set &&
     chosen.tile.id === one.tile.id;
 
+  const { opening } = tool;
+  const { spots, finding } = useSpots(tiles);
+  const groups = spots
+    ? trayGroups(found, (one) => spots.get(one) ?? null)
+    : [{ fit: null, tiles: found }];
+  // Another place has another order.
+  const at = opening && `${opening.column},${opening.row},${spots !== null}`;
+
   // The project's own list mixes sets.
   const matching = current === IN_PROJECT ? chosen?.set : current;
 
@@ -429,10 +448,17 @@ function Tray({ onMake }: { onMake: () => void }) {
           ) : (
             <TileGrid
               // Back to the top for another list.
-              key={`${current}|${ofSize}|${wantedName}`}
-              tiles={found}
+              key={`${current}|${ofSize}|${wantedName}|${at}`}
+              groups={groups}
+              finding={finding}
               isChosen={isChosen}
-              onPick={(one) => tool.choose(isChosen(one) ? null : one)}
+              onPick={(one) => {
+                if (isChosen(one)) return tool.choose(null);
+                const spot = spots?.get(one);
+                // Nothing is gained by turning a tile that fits no way.
+                const turned = spot && spot.fit !== "not";
+                tool.choose(one, turned ? spot.way : undefined);
+              }}
             />
           )}
           {licences.length > 0 && (
@@ -485,6 +511,46 @@ function Tray({ onMake }: { onMake: () => void }) {
       )}
     </div>
   );
+}
+
+const NO_SOURCES: TileSource[] = [];
+
+/** Where each of `tiles` fits best at the place the author has marked. Null with none
+ *  marked, or one that no tile would be beside another on, and until all of them have been
+ *  looked at, or tiles would move under the pointer. */
+function useSpots(tiles: ChosenTile[]): {
+  spots: ReadonlyMap<ChosenTile, Spot | null> | null;
+  finding: boolean;
+} {
+  const { opening, folder } = useTileTool();
+  const wanted = opening !== null;
+  const sources = useMemo(
+    () =>
+      wanted
+        ? tiles.map(({ own, set, tile }) => ({
+            folder: own ? folder : undefined,
+            set,
+            tile,
+          }))
+        : NO_SOURCES,
+    [wanted, tiles, folder],
+  );
+  const { edges, ready } = useTileEdges(sources);
+  const spots = useMemo(() => {
+    if (!opening || !ready) return null;
+    const all = new Map(
+      tiles.map((one) => {
+        const { baseHeight: height, paintedLight } = one.tile;
+        const own = edges.get(tileKey(one.set, one.tile.id));
+        return [
+          one,
+          own ? bestSpot(opening, { edges: own, height, paintedLight }) : null,
+        ];
+      }),
+    );
+    return [...all.values()].some((spot) => spot !== null) ? all : null;
+  }, [opening, ready, edges, tiles]);
+  return { spots, finding: wanted && !ready };
 }
 
 const sizeText = ({ sizeX, sizeZ }: TileInfo) => `${sizeX} × ${sizeZ}`;
@@ -641,16 +707,19 @@ function ReplaceSet({
 }
 
 function TileGrid({
-  tiles,
+  groups,
+  finding,
   isChosen,
   onPick,
 }: {
-  tiles: ChosenTile[];
+  /** With no fit, the tiles have no line over them. */
+  groups: (Omit<TrayGroup<ChosenTile>, "fit"> & { fit: Fit | null })[];
+  /** Whether tiles that fit are being looked for. */
+  finding: boolean;
   isChosen: (tile: ChosenTile) => boolean;
   onPick: (tile: ChosenTile) => void;
 }) {
   const { t } = useLingui();
-  const { folder } = useTileTool();
   const box = useRef<HTMLDivElement>(null);
   const [scroll, setScroll] = useState(0);
   const [{ width, height }, setSize] = useState(LIST_SIZE);
@@ -664,14 +733,32 @@ function TileGrid({
     MOST_COLUMNS,
     Math.max(FEWEST_COLUMNS, Math.floor(width / COLUMN_WIDTH)),
   );
-  const rows = Math.ceil(tiles.length / columns);
-  const { start, end } = visibleRowWindow(
-    scroll,
-    height,
-    rows,
-    ROW_HEIGHT,
-    OVERSCAN,
-  );
+  const names: Record<Fit, string> = {
+    fits: t`Fits here`,
+    nearly: t`Nearly fits`,
+    not: t`Other tiles`,
+  };
+  let top = 0;
+  const shown = groups.map((group) => {
+    const rows = Math.ceil(group.tiles.length / columns);
+    const heading = group.fit ? HEADING_HEIGHT : 0;
+    const { start, end } = visibleRowWindow(
+      scroll - top - heading,
+      height,
+      rows,
+      ROW_HEIGHT,
+      OVERSCAN,
+    );
+    top += heading + rows * ROW_HEIGHT;
+    // A group that is scrolled past starts and ends after its last row.
+    return {
+      ...group,
+      rows,
+      start: Math.min(start, rows),
+      end: Math.min(end, rows),
+    };
+  });
+  const line = "flex items-center gap-2 bg-card px-2 text-sm font-medium";
   return (
     <div
       ref={box}
@@ -679,46 +766,77 @@ function TileGrid({
       className="max-h-[max(24.5rem,calc(100vh-32rem))] overflow-y-auto rounded-md border border-border"
       onScroll={(e) => setScroll(e.currentTarget.scrollTop)}
     >
-      <ul
-        aria-label={t`Tiles`}
-        className="grid"
-        style={{
-          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-          paddingTop: start * ROW_HEIGHT,
-          paddingBottom: (rows - end) * ROW_HEIGHT,
-          gridAutoRows: ROW_HEIGHT,
-        }}
-      >
-        {tiles.slice(start * columns, end * columns).map((one) => {
-          const { set, tile, own } = one;
-          const on = isChosen(one);
-          return (
-            <li key={tileKey(set, tile.id)} className="min-w-0 p-1">
-              <button
-                type="button"
-                aria-pressed={on}
-                title={tile.name}
-                onClick={() => onPick(one)}
-                className={cn(
-                  "flex size-full flex-col items-center overflow-hidden rounded-md border px-1 pb-1 text-center transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring",
-                  on ? "border-primary bg-accent" : "border-transparent",
-                )}
-              >
-                <TilePicture
-                  folder={own ? folder : undefined}
-                  set={set}
-                  tile={tile}
-                />
-                <span className="w-full truncate text-xs">{tile.name}</span>
-                <span className="text-[11px] text-muted-foreground">
-                  {sizeText(tile)}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {finding && (
+        <p role="status" className={line} style={{ height: HEADING_HEIGHT }}>
+          <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
+          <Trans>Finding tiles that fit…</Trans>
+        </p>
+      )}
+      {shown.map(({ fit, tiles, rows, start, end }) => (
+        <section key={fit} aria-label={fit ? names[fit] : undefined}>
+          {fit && (
+            <h4
+              className={cn(line, "sticky top-0 z-10 border-b border-border")}
+              style={{ height: HEADING_HEIGHT }}
+            >
+              {names[fit]}
+            </h4>
+          )}
+          <ul
+            aria-label={t`Tiles`}
+            className="grid"
+            style={{
+              gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+              paddingTop: start * ROW_HEIGHT,
+              paddingBottom: (rows - end) * ROW_HEIGHT,
+              gridAutoRows: ROW_HEIGHT,
+            }}
+          >
+            {tiles.slice(start * columns, end * columns).map((one) => (
+              <TrayTile
+                key={tileKey(one.set, one.tile.id)}
+                one={one}
+                on={isChosen(one)}
+                onPick={onPick}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
+  );
+}
+
+function TrayTile({
+  one,
+  on,
+  onPick,
+}: {
+  one: ChosenTile;
+  on: boolean;
+  onPick: (tile: ChosenTile) => void;
+}) {
+  const { folder } = useTileTool();
+  const { set, tile, own } = one;
+  return (
+    <li className="min-w-0 p-1">
+      <button
+        type="button"
+        aria-pressed={on}
+        title={tile.name}
+        onClick={() => onPick(one)}
+        className={cn(
+          "flex size-full flex-col items-center overflow-hidden rounded-md border px-1 pb-1 text-center transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring",
+          on ? "border-primary bg-accent" : "border-transparent",
+        )}
+      >
+        <TilePicture folder={own ? folder : undefined} set={set} tile={tile} />
+        <span className="w-full truncate text-xs">{tile.name}</span>
+        <span className="text-[11px] text-muted-foreground">
+          {sizeText(tile)}
+        </span>
+      </button>
+    </li>
   );
 }
 
@@ -923,6 +1041,20 @@ function Selection() {
         onTurn={tool.turn}
       />
       <div className="flex flex-wrap gap-2">
+        {tool.canMatchHeight && (
+          <BarTip
+            tip={t`Raise or lower this tile to the level ground beside it.`}
+          >
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={tool.locked}
+              onClick={tool.matchHeight}
+            >
+              <FoldVertical /> <Trans>Match height</Trans>
+            </Button>
+          </BarTip>
+        )}
         <Button
           size="sm"
           variant="outline"

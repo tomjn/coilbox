@@ -47,6 +47,7 @@ permissions = [
   "allow-mc-save-cut-tile",
   "allow-mc-forget-cut",
   "allow-mc-export-tile-set",
+  "allow-mc-tile-edges",
   "allow-mc-write-tile-heights",
   "allow-mc-ta-scenery",
   "allow-mc-read-map-doc",

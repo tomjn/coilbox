@@ -47,6 +47,7 @@ const COMMANDS: &[&str] = &[
     "mc_save_cut_tile",
     "mc_forget_cut",
     "mc_export_tile_set",
+    "mc_tile_edges",
     "mc_write_tile_heights",
     "mc_ta_scenery",
     "mc_read_map_doc",

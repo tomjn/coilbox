@@ -1,7 +1,9 @@
 /**
  * What the Tiles tool draws over the ground of the Compile page's 3D preview
  * (issue #6445): tiles that are not on the ground yet, such as the one that follows the
- * pointer, and an outline round each selected tile and each that cannot be read.
+ * pointer, and an outline round each selected tile and each that cannot be read. It draws
+ * lines along the ground too, for the joins that do not fit and the place the author has
+ * marked (issue #6446).
  */
 
 import { useEffect, useMemo, useRef } from "react";
@@ -24,6 +26,9 @@ import {
 const OUTLINE_WIDTH = 2;
 const SELECTED = 0xffffff;
 const FAULT = 0xf87171;
+const MARK_WIDTH = 4;
+/** Drawn under a mark and a little wider, so that it shows on ground of any colour. */
+const MARK_EDGE = 0x111111;
 
 /** A tile drawn over the ground. */
 export interface LooseTile extends MapPoint {
@@ -43,6 +48,12 @@ export interface OutlinedTile extends MapPoint {
   /** How far the ground is above `height`, at a place from the north west corner. */
   ground?: (x: number, z: number) => number;
   fault?: boolean;
+}
+
+/** Lines along the ground, each from one place to another. */
+export interface GroundLines {
+  color: number;
+  lines: readonly { from: MapPoint; to: MapPoint }[];
 }
 
 export interface TileLayer {
@@ -75,13 +86,37 @@ function outline(
   ]);
 }
 
+/** The elmos between two height samples. */
+const SAMPLE = 8;
+
+/** The corners of a line along the ground, two for each piece. */
+function alongGround(
+  { from, to }: GroundLines["lines"][number],
+  place: (at: MapPoint) => number[],
+): number[] {
+  const long = Math.hypot(to.x - from.x, to.z - from.z);
+  const count = Math.max(1, Math.round(long / SAMPLE));
+  const points = Array.from({ length: count + 1 }, (_, n) =>
+    place({
+      x: from.x + ((to.x - from.x) * n) / count,
+      z: from.z + ((to.z - from.z) * n) / count,
+    }),
+  );
+  return points.slice(1).flatMap((point, n) => [...points[n], ...point]);
+}
+
 /** Lines over everything else in the scene. */
-function lineOver(handle: MapScene3D, positions: number[], color: number) {
+function lineOver(
+  handle: MapScene3D,
+  positions: number[],
+  color: number,
+  width = OUTLINE_WIDTH,
+) {
   const geometry = new LineSegmentsGeometry();
   geometry.setPositions(positions);
   const material = new LineMaterial({
     color,
-    linewidth: OUTLINE_WIDTH,
+    linewidth: width,
     depthTest: false,
     transparent: true,
   });
@@ -105,11 +140,15 @@ export function useTileLayer({
   worldWidth,
   worldHeight,
   outlined,
+  marks,
+  groundAt,
 }: {
   handle: MapScene3D | null;
   worldWidth: number;
   worldHeight: number;
   outlined: OutlinedTile[];
+  marks: readonly GroundLines[];
+  groundAt: ((pos: MapPoint) => number) | null;
 }): TileLayer {
   const drawn = useRef<((tiles: LooseTile[]) => void) | null>(null);
 
@@ -210,6 +249,32 @@ export function useTileLayer({
       handle.render();
     };
   }, [handle, worldWidth, worldHeight, outlined]);
+
+  useEffect(() => {
+    if (!handle || !groundAt || worldWidth <= 0) return;
+    const { scale } = handle;
+    const place = (at: MapPoint) => {
+      const { x, z } = worldToScene(at, worldWidth, worldHeight, scale);
+      return [x, groundAt(at) * scale, z];
+    };
+    const drawn = marks.flatMap(({ color, lines }) => {
+      if (lines.length === 0) return [];
+      const positions = lines.flatMap((line) => alongGround(line, place));
+      const under = lineOver(handle, positions, MARK_EDGE, MARK_WIDTH + 3);
+      const over = lineOver(handle, positions, color, MARK_WIDTH);
+      // Under the outline of a selected tile, whose edge can be the same line.
+      under.line.renderOrder = 6.4;
+      over.line.renderOrder = 6.5;
+      return [under, over];
+    });
+    if (drawn.length === 0) return;
+    for (const { line } of drawn) handle.scene.add(line);
+    handle.render();
+    return () => {
+      for (const { free } of drawn) free();
+      handle.render();
+    };
+  }, [handle, worldWidth, worldHeight, marks, groundAt]);
 
   return useMemo(() => ({ loose: (tiles) => drawn.current?.(tiles) }), []);
 }
