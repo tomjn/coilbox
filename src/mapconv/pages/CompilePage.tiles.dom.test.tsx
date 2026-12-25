@@ -1749,7 +1749,9 @@ describe("picking a world in Sky and light", () => {
     await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
     await pickWorld("Gelidus, ice");
     await waitFor(() => expect(types()).toEqual([]));
-    expect(saved()?.tileLook?.uncrossable).toBeUndefined();
+    await waitFor(() =>
+      expect(saved()?.tileLook?.uncrossable).toBeUndefined(),
+    );
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(types()).toEqual(["Remove terrain type 2"]));
     await pickWorld("Temblor, slate");
