@@ -24,7 +24,8 @@ import {
   markPath,
   type PlacedTile,
 } from "./mapDoc";
-import { copyFolds, type Symmetry } from "./symmetry";
+import { copiedArea, symmetryCopies } from "./placedCopies";
+import type { Symmetry } from "./symmetry";
 import { fillTiles } from "./tileFill";
 import { squareOwners, TILE_GRID, type TileArea, touching } from "./tileGround";
 import {
@@ -33,7 +34,6 @@ import {
   headingOf,
   offsetOf,
   placeOf,
-  SYMMETRY_WAYS,
   sameWay,
   sides,
   type TileWay,
@@ -389,7 +389,7 @@ function nameMark(
 }
 
 /** Gives ids that no tile has, and that no feature names. */
-function newIds(doc: MapDoc): () => string {
+export function newIds(doc: MapDoc): () => string {
   let last = 0;
   const count = (id: string | undefined) => {
     const number = /^t(\d+)$/.exec(id ?? "")?.[1];
@@ -435,7 +435,7 @@ export function tileAt(
   });
 }
 
-const overlap = (a: TileArea, b: TileArea) =>
+export const overlap = (a: TileArea, b: TileArea) =>
   a.x < b.x + b.sizeX &&
   b.x < a.x + a.sizeX &&
   a.z < b.z + b.sizeZ &&
@@ -456,19 +456,10 @@ export function tileCopies(
 ): TilePlace[] {
   if (guessed) return [];
   const area = { x, z, sizeX, sizeZ };
-  const copies = copyFolds(symmetry, width, height).map((fold, n) => {
-    const a = fold({ x, z });
-    const b = fold({ x: x + sizeX, z: z + sizeZ });
-    return {
-      area: {
-        x: Math.min(a.x, b.x),
-        z: Math.min(a.z, b.z),
-        sizeX: Math.abs(a.x - b.x),
-        sizeZ: Math.abs(a.z - b.z),
-      },
-      way: combined(way, SYMMETRY_WAYS[symmetry][n]),
-    };
-  });
+  const copies = symmetryCopies(symmetry, width, height).map((copy) => ({
+    area: copiedArea(area, copy),
+    way: combined(way, copy.way),
+  }));
   if (copies.some((copy) => overlap(copy.area, area))) return [];
   return copies.map(({ area, way }) => ({ x: area.x, z: area.z, way }));
 }
@@ -481,7 +472,7 @@ const copiesOf = (tile: PlacedTile, world: Omit<TileWorld, "find">) =>
   );
 
 /** A tile put somewhere else. */
-function laid(tile: PlacedTile, { x, z, way }: TilePlace): PlacedTile {
+export function laid(tile: PlacedTile, { x, z, way }: TilePlace): PlacedTile {
   const { turn: _, mirror: __, ...rest } = tile;
   return { ...rest, x, z, ...wayFields(way) };
 }
