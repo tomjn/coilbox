@@ -11,6 +11,7 @@
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use coilbox_portable::valid_id;
 use image::DynamicImage;
@@ -24,6 +25,10 @@ use crate::Cancel;
 
 /// The heightmap that Compile reads when there are tiles, in the project's folder.
 pub const HEIGHT_FILE: &str = "coilbox-tiles-height.png";
+
+/// The same heights for what reads them while the author works. Compile's own file is
+/// left alone, because `mapcompile` reads that after [`apply`] is done.
+pub const VIEW_FILE: &str = "coilbox-tiles-view.png";
 
 /// The ground picture that Compile reads when there are tiles.
 pub const GROUND_FILE: &str = "coilbox-tiles-ground.png";
@@ -53,6 +58,12 @@ const AT_ONCE: usize = 256;
 
 /// Under this alpha `mapcompile` makes a pixel clear.
 const SOLID: u8 = 128;
+
+/// Held while files are written here, because two runs would use the same partial ones.
+fn one_at_a_time() -> MutexGuard<'static, ()> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    LOCK.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 /// A tile on the map, as `coilbox-map.json` has it.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -464,6 +475,16 @@ impl<'a> Found<'a> {
     }
 }
 
+fn find<'a>(
+    tiles: &'a [PlacedTile],
+    sets: &'a BTreeMap<&str, OwnSet>,
+) -> Result<Vec<Found<'a>>, String> {
+    tiles
+        .iter()
+        .map(|tile| Found::new(tile, &sets[tile.set.as_str()]))
+        .collect()
+}
+
 /// What the two files are made from. Any change to it makes them again.
 #[derive(Serialize)]
 struct MadeFrom<'a> {
@@ -520,21 +541,12 @@ pub fn apply(
     coilbox_portable::refuse_read_only(folder)?;
     let paths = [GROUND_FILE, HEIGHT_FILE].map(|name| folder.join(name));
     for source in &sources {
-        for (path, name) in paths.iter().zip([GROUND_FILE, HEIGHT_FILE]) {
-            if heightmap::same_file(source, path) {
-                return Err(format!(
-                    "{name} is where the ground with its tiles is written. Choose your own file."
-                ));
-            }
-        }
+        refuse_written(source, folder)?;
     }
 
+    let _guard = one_at_a_time();
     let sets = read_sets(folder, &placed.tiles)?;
-    let found = placed
-        .tiles
-        .iter()
-        .map(|tile| Found::new(tile, &sets[tile.set.as_str()]))
-        .collect::<Result<Vec<_>, _>>()?;
+    let found = find(&placed.tiles, &sets)?;
     let mut files = BTreeMap::new();
     let read = found.iter().flat_map(|found| {
         let names = [tile_set::SET_FILE, &found.tile.heights, &found.tile.picture];
@@ -592,6 +604,126 @@ pub fn apply(
     Ok(opts)
 }
 
+/// Writes the heightmap alone, after a change to the tiles, for what reads the heights
+/// from a file before the map is compiled. `source` and `range` are the author's own, and
+/// `size` is that of the map in elmos. Answers the file and the range it is on.
+///
+/// # Errors
+///
+/// As [`apply`].
+pub fn write_heights(
+    placed: &Placed,
+    source: &Path,
+    size: (u32, u32),
+    range: (f64, f64),
+    noclamp: bool,
+) -> Result<(PathBuf, (f64, f64)), String> {
+    let folder = Path::new(&placed.folder);
+    coilbox_portable::refuse_read_only(folder)?;
+    refuse_written(source, folder)?;
+    crate::make_output(folder)?;
+    let path = folder.join(VIEW_FILE);
+    let _guard = one_at_a_time();
+    let sets = read_sets(folder, &placed.tiles)?;
+    let found = find(&placed.tiles, &sets)?;
+    let land = Land::new(&found, size)?;
+    let (words, range) = land.heights(&found, source, range, noclamp, &Cancel::default())?;
+    let partial = path.with_extension("partial");
+    land.save_heights(&partial, &words)
+        .and_then(|()| put(&partial, &path))
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&partial);
+        })?;
+    Ok((path, range))
+}
+
+/// Refuses a file that is written here as the author's own, or the tiles would be put on
+/// ground that has them.
+fn refuse_written(source: &Path, folder: &Path) -> Result<(), String> {
+    for name in [GROUND_FILE, HEIGHT_FILE, VIEW_FILE] {
+        if heightmap::same_file(source, &folder.join(name)) {
+            return Err(format!(
+                "{name} is where the ground with its tiles is written. Choose your own file."
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Moves the file written at `partial` to `path`.
+fn put(partial: &Path, path: &Path) -> Result<(), String> {
+    std::fs::rename(partial, path).map_err(|e| format!("could not write {}: {e}", path.display()))
+}
+
+/// What each part of the map shows.
+struct Land<'a> {
+    size: (u32, u32),
+    owners: Owners,
+    /// The squares that show a tile, by tile, so that one placed many times is read once.
+    shown: BTreeMap<(&'a str, &'a str), Vec<Shown>>,
+}
+
+impl<'a> Land<'a> {
+    /// A map with sides of `size` elmos.
+    fn new(found: &[Found<'a>], size: (u32, u32)) -> Result<Self, String> {
+        if !size.0.is_multiple_of(PICTURE_STEP) || !size.1.is_multiple_of(PICTURE_STEP) {
+            return Err(format!(
+                "The ground picture is {} × {}px. Each side must be a multiple of {PICTURE_STEP}.",
+                size.0, size.1
+            ));
+        }
+        let squares = (size.0 as usize / SQUARE, size.1 as usize / SQUARE);
+        let covers: Vec<&Cover> = found.iter().map(|found| &found.cover).collect();
+        let owners = Owners::new(squares, &covers);
+        let mut shown: BTreeMap<(&str, &str), Vec<Shown>> = BTreeMap::new();
+        for row in 0..owners.down {
+            for column in 0..owners.across {
+                let Some(at) = owners.at(column, row) else {
+                    continue;
+                };
+                let Found { placed, cover, .. } = &found[at];
+                let inside = |on_map: usize, from: i64| (on_map as i64 - from) as usize;
+                shown
+                    .entry((&placed.set, &placed.tile))
+                    .or_default()
+                    .push(Shown {
+                        placed: at,
+                        on_map: (column, row),
+                        on_tile: (inside(column, cover.corner.0), inside(row, cover.corner.1)),
+                    });
+            }
+        }
+        Ok(Self {
+            size,
+            owners,
+            shown,
+        })
+    }
+
+    fn samples(&self) -> (usize, usize) {
+        (self.owners.columns(), self.owners.down * STEP + 1)
+    }
+
+    /// The heights with the tiles, and what 0 and 65535 stand for.
+    fn heights(
+        &self,
+        found: &[Found],
+        source: &Path,
+        range: (f64, f64),
+        noclamp: bool,
+        cancel: &Cancel,
+    ) -> Result<(Vec<u16>, (f64, f64)), String> {
+        let source = heightmap::read(source, self.size)?;
+        let words = compiled(&source, self.samples(), noclamp);
+        combine(&self.owners, found, &self.shown, words, range, cancel)
+    }
+
+    fn save_heights(&self, path: &Path, words: &[u16]) -> Result<(), String> {
+        let (columns, rows) = self.samples();
+        tile_set::write_heights(path, (columns as u32, rows as u32), words)
+    }
+}
+
 /// Writes the ground picture and the heightmap to `paths`, and answers the heights
 /// that 0 and 65535 stand for.
 fn write(
@@ -604,44 +736,14 @@ fn write(
 ) -> Result<(f64, f64), String> {
     let size = heightmap::dimensions(picture)
         .map_err(|e| format!("could not read {}: {e}", picture.display()))?;
-    if size.0 % PICTURE_STEP != 0 || size.1 % PICTURE_STEP != 0 {
-        return Err(format!(
-            "The ground picture is {} × {}px. Each side must be a multiple of {PICTURE_STEP}.",
-            size.0, size.1
-        ));
-    }
-    let squares = (size.0 as usize / SQUARE, size.1 as usize / SQUARE);
-    let covers: Vec<&Cover> = found.iter().map(|found| &found.cover).collect();
-    let owners = Owners::new(squares, &covers);
-    // By tile, so that one placed many times is read once.
-    let mut shown: BTreeMap<(&str, &str), Vec<Shown>> = BTreeMap::new();
-    for row in 0..owners.down {
-        for column in 0..owners.across {
-            let Some(at) = owners.at(column, row) else {
-                continue;
-            };
-            let Found { placed, cover, .. } = &found[at];
-            let inside = |on_map: usize, from: i64| (on_map as i64 - from) as usize;
-            shown
-                .entry((&placed.set, &placed.tile))
-                .or_default()
-                .push(Shown {
-                    placed: at,
-                    on_map: (column, row),
-                    on_tile: (inside(column, cover.corner.0), inside(row, cover.corner.1)),
-                });
-        }
-    }
-
-    let samples = (owners.columns(), owners.down * STEP + 1);
-    let words = compiled(&heightmap::read(heightmap, size)?, samples, noclamp);
-    let (words, range) = combine(&owners, found, &shown, words, range, cancel)?;
+    let land = Land::new(found, size)?;
+    let (words, range) = land.heights(found, heightmap, range, noclamp, cancel)?;
 
     let mut ground = Ground::new(
         crate::open_image(picture)
             .map_err(|e| format!("could not read {}: {e}", picture.display()))?,
     );
-    for shown in shown.values() {
+    for shown in land.shown.values() {
         let Found {
             placed, set, tile, ..
         } = &found[shown[0].placed];
@@ -651,16 +753,9 @@ fn write(
     let partial = paths.each_ref().map(|path| path.with_extension("partial"));
     ground
         .write(&partial[0], cancel)
-        .and_then(|()| {
-            tile_set::write_heights(&partial[1], (samples.0 as u32, samples.1 as u32), &words)
-        })
-        .and_then(|()| {
-            let mut moves = partial.iter().zip(paths);
-            moves.try_for_each(|(from, to)| {
-                std::fs::rename(from, to)
-                    .map_err(|e| format!("could not write {}: {e}", to.display()))
-            })
-        })
+        .and_then(|()| land.save_heights(&partial[1], &words))
+        .and_then(|()| put(&partial[0], &paths[0]))
+        .and_then(|()| put(&partial[1], &paths[1]))
         .inspect_err(|_| {
             for path in &partial {
                 let _ = std::fs::remove_file(path);

@@ -130,4 +130,29 @@ describe("useMapDoc", () => {
     expect(writes).not.toHaveBeenCalled();
     expect(FILE).toBe(before);
   });
+
+  it("reads a file again once the author has mended it", async () => {
+    FILE = "{";
+    const { result } = renderHook(() => useMapDoc("/p"));
+    await waitFor(() => expect(result.current.error).toBeTruthy());
+    FILE = JSON.stringify(withSpot(7));
+    act(() => result.current.readAgain());
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.error).toBeNull();
+    expect(result.current.doc.metalSpots[0].x).toBe(7);
+  });
+
+  it("says whether a change was a step", async () => {
+    const { result } = renderHook(() => useMapDoc("/p"));
+    const change = (x: number) => {
+      let took = false;
+      act(() => {
+        took = result.current.change(withSpot(x));
+      });
+      return took;
+    };
+    expect(change(1)).toBe(false);
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect([change(1), change(1), change(2)]).toEqual([true, false, true]);
+  });
 });

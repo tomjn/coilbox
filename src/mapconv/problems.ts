@@ -21,6 +21,7 @@ import {
 } from "./mapDoc";
 import type { UnfitReason, UnfitSpot } from "./metalImage";
 import type { CutOff, Heights } from "./playability";
+import type { TileFault } from "./useTileGround";
 
 export type ProblemSection =
   | "texture"
@@ -36,7 +37,9 @@ export interface ProblemPlace {
   /** The panel section to open. */
   section?: ProblemSection;
   /** The map tool to pick up. */
-  tool?: "metal" | "features" | "startBoxes";
+  tool?: "metal" | "features" | "startBoxes" | "tiles";
+  /** The placed terrain tile to select. */
+  tile?: string;
   /** A place on the map to turn the camera to. */
   at?: MapPoint;
 }
@@ -48,6 +51,9 @@ export interface Problem {
   /** A page that explains it. */
   learnMore?: "sizes";
 }
+
+/** The minimap that coilbox draws from the 3D view (`minimap.rs`). */
+const RENDERED_MINIMAP = "coilbox-minimap-3d.png";
 
 /** The engine reads a map file's feature name into a 32 byte slot. */
 const MAX_NAME_BYTES = 31;
@@ -78,6 +84,8 @@ export interface ProblemInputs {
   unfitSpots: UnfitSpot[];
   /** The document's features are written into the map file. */
   featuresInSmf: boolean;
+  /** The placed terrain tiles that cannot be read. */
+  tileFaults?: TileFault[];
   /** What was read from disk, or null while it has not been. */
   facts: Inspection | null;
   /** Files `mapinfo.lua` names that are not there. */
@@ -467,11 +475,57 @@ function unfitSpotProblems({ doc, unfitSpots }: ProblemInputs): Problem[] {
   });
 }
 
+/** One error for each tile that cannot be read, however often it is placed. Compile
+ *  stops for them, because a map with land missing looks finished. */
+function tileProblems({ doc, tileFaults, sources }: ProblemInputs): Problem[] {
+  const out: Problem[] = [];
+  const byTile = new Map<string, TileFault[]>();
+  for (const fault of tileFaults ?? []) {
+    const key = `${fault.placed.set}/${fault.placed.tile}`;
+    const same = byTile.get(key);
+    if (same) same.push(fault);
+    else byTile.set(key, [fault]);
+  }
+  for (const [{ placed, why }, ...rest] of byTile.values()) {
+    const { id, x, z } = placed;
+    const more = rest.length;
+    out.push({
+      level: "error",
+      text:
+        more > 0
+          ? `${why} ${plural(more, {
+              one: "It is placed # more time.",
+              other: "It is placed # more times.",
+            })}`
+          : why,
+      where: {
+        tool: "tiles",
+        at: { x: Math.max(0, x), z: Math.max(0, z) },
+        tile: id,
+      },
+    });
+  }
+  // The one drawn from the 3D view has the tiles in it.
+  const minimap = sources.minimap.trim();
+  if (
+    (doc.tiles?.length ?? 0) > 0 &&
+    minimap &&
+    !minimap.endsWith(RENDERED_MINIMAP)
+  )
+    out.push({
+      level: "warning",
+      text: t`The minimap file shows the map without its terrain tiles.`,
+      where: { section: "texture" },
+    });
+  return out;
+}
+
 /** Everything wrong with the map, errors first. */
 export function findProblems(inputs: ProblemInputs): Problem[] {
   const all = [
     ...featureNameProblems(inputs),
     ...unfitSpotProblems(inputs),
+    ...tileProblems(inputs),
     ...sizeProblems(inputs),
     ...settingProblems(inputs),
     ...placeProblems(inputs),

@@ -5,6 +5,7 @@
 
 import { t } from "@lingui/core/macro";
 import {
+  LayoutGrid,
   type LucideIcon,
   MousePointer2,
   Pickaxe,
@@ -20,6 +21,7 @@ import { FeatureToolPanel } from "./FeatureToolPanel";
 import { MeasureToolPanel } from "./MeasureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
 import { SunToolPanel } from "./SunToolPanel";
+import { TileToolPanel } from "./TileToolPanel";
 
 /** What a tool's panel is given: the map document and a way to change it as
  *  one step for undo. */
@@ -48,6 +50,18 @@ const selectTool: MapTool = {
   },
   icon: MousePointer2,
   panel: null,
+};
+
+const tilesTool: MapTool = {
+  id: "tiles",
+  get label() {
+    return t`Tiles`;
+  },
+  get what() {
+    return t`Choose a terrain tile and click the map to place it. Press Escape to stop placing. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several.`;
+  },
+  icon: LayoutGrid,
+  panel: TileToolPanel,
 };
 
 const metalTool: MapTool = {
@@ -115,6 +129,7 @@ export const SELECT_TOOL_ID = selectTool.id;
 
 export const MAP_TOOLS: MapTool[] = [
   selectTool,
+  tilesTool,
   metalTool,
   featuresTool,
   startBoxesTool,

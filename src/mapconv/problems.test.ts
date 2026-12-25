@@ -79,6 +79,49 @@ describe("findProblems", () => {
     expect(findProblems(good())).toEqual([]);
   });
 
+  it("lists a terrain tile that cannot be read once, and points at it", () => {
+    const tile = (id: string, x: number) => ({
+      id,
+      set: "mars",
+      tile: "crater",
+      x,
+      z: 256,
+      height: 0,
+    });
+    const tiles = [tile("a", -128), tile("b", 512)];
+    const found = findProblems(
+      good({
+        doc: doc({ tiles }),
+        sources: sources({ minimap: "coilbox-minimap-3d.png" }),
+        tileFaults: tiles.map((placed) => ({
+          placed,
+          why: "It has no picture.",
+        })),
+      }),
+    );
+    expect(found).toEqual([
+      {
+        level: "error",
+        text: "It has no picture. It is placed 1 more time.",
+        where: { tool: "tiles", at: { x: 0, z: 256 }, tile: "a" },
+      },
+    ]);
+  });
+
+  it("warns about a minimap file that was made without the tiles", () => {
+    const placed = {
+      id: "a",
+      set: "mars",
+      tile: "crater",
+      x: 0,
+      z: 0,
+      height: 0,
+    };
+    const without = "The minimap file shows the map without its terrain tiles.";
+    expect(texts({ doc: doc({ tiles: [placed] }) })).toContain(without);
+    expect(texts({})).not.toContain(without);
+  });
+
   it("checks each side of the ground picture", () => {
     expect(texts({ texture: { width: 1000, height: 1024 } })).toContainEqual(
       expect.stringContaining("multiple of 1024"),

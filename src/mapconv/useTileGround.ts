@@ -1,0 +1,264 @@
+/**
+ * The ground of a map with its terrain tiles, for the 3D view and for what measures the
+ * map before it is compiled (issue #6445).
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { errorText } from "@/lib/helpers";
+import { mcWriteTileHeights } from "./bindings";
+import { HEIGHTS_DELAY_MS } from "./heightsDelay";
+import type { PlacedTile } from "./mapDoc";
+import type { Heights } from "./playability";
+import {
+  type SquareOwners,
+  squareOwners,
+  TILE_GRID,
+  type TileArea,
+} from "./tileGround";
+import { type LaidTile, squaresAlong, TileHeights } from "./tileHeights";
+import {
+  squarePixels,
+  stepFor,
+  TileDamaged,
+  type TileView,
+  tileView,
+} from "./tilePictures";
+import {
+  damagedTile,
+  type ProjectTiles,
+  tileKey,
+  unusableTile,
+} from "./useProjectTiles";
+
+/** What the view paints on its ground. */
+export interface GroundArt {
+  owners: SquareOwners;
+  /** The tiles the owners number, each with its picture, how far above the water its base
+   *  stands and how far it did in its set. */
+  tiles: (TileArea & {
+    image: HTMLImageElement;
+    height: number;
+    baseHeight: number;
+  })[];
+}
+
+/** A placed tile that is not on the ground, and what to say about it. */
+export interface TileFault {
+  placed: PlacedTile;
+  why: string;
+}
+
+const NONE: PlacedTile[] = [];
+
+export function useTileGround({
+  folder,
+  tiles = NONE,
+  library,
+  author,
+  worldWidth,
+  worldHeight,
+}: {
+  folder: string;
+  tiles?: PlacedTile[];
+  library: ProjectTiles;
+  /** The author's own ground, on the range the form has now. */
+  author: Heights | null;
+  worldWidth: number;
+  worldHeight: number;
+}): {
+  /** The heights with the tiles. Null with no tiles, or no author's heights. */
+  heights: Heights | null;
+  /** The same once they have sat still. */
+  settled: Heights | null;
+  art: GroundArt | null;
+  faults: TileFault[];
+  /** The elmos to a pixel that a tile is loaded with for this map. */
+  step: number;
+  /** The view of a placed tile, once it is loaded. */
+  viewOf: (placed: PlacedTile) => TileView | undefined;
+} {
+  const across = squaresAlong(worldWidth);
+  const down = squaresAlong(worldHeight);
+  const step = stepFor(TILE_GRID, squarePixels(across, down));
+
+  // What is loaded, and what would not. Emptied when the copies are read again.
+  const [views, setViews] = useState<{
+    of: string;
+    loaded: ReadonlyMap<string, TileView | string>;
+  }>({ of: "", loaded: new Map() });
+  const of = `${folder}|${step}`;
+  const loaded = views.of === of ? views.loaded : null;
+  const { version, find, nameOf, faultOf, ready } = library;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `find` answers has changed
+  useEffect(() => {
+    if (!ready || across === 0) return;
+    let live = true;
+    const keys = new Set(tiles.map((one) => tileKey(one.set, one.tile)));
+    void Promise.all(
+      [...keys].map(
+        async (key): Promise<[string, TileView | string] | null> => {
+          const [set, id] = key.split("/");
+          const own = find(set, id);
+          if (!own) return null;
+          try {
+            return [key, await tileView({ folder, set, tile: own.tile }, step)];
+          } catch (e) {
+            const names = nameOf(set, id);
+            return [
+              key,
+              e instanceof TileDamaged
+                ? damagedTile(names, e.part)
+                : unusableTile(names, errorText(e)),
+            ];
+          }
+        },
+      ),
+    ).then((found) => {
+      if (!live) return;
+      const next = new Map(found.filter((one) => one !== null));
+      setViews((last) =>
+        last.of === of &&
+        last.loaded.size === next.size &&
+        [...next].every(([key, view]) => last.loaded.get(key) === view)
+          ? last
+          : { of, loaded: next },
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, [folder, tiles, ready, version, find, nameOf, step, across, of]);
+
+  const laid = useMemo(() => {
+    const out: (LaidTile & GroundArt["tiles"][number])[] = [];
+    for (const { set, tile, x, z, height } of tiles) {
+      const own = find(set, tile);
+      const view = loaded?.get(tileKey(set, tile));
+      if (!own || !view || typeof view === "string") continue;
+      const { sizeX, sizeZ, baseHeight } = own.tile;
+      const { relief, image } = view;
+      out.push({ x, z, sizeX, sizeZ, height, baseHeight, relief, image });
+    }
+    return out;
+  }, [tiles, find, loaded]);
+
+  const engine = useRef<{ author: Heights; heights: TileHeights } | null>(null);
+  const heights = useMemo(() => {
+    if (!author || tiles.length === 0) {
+      engine.current = null;
+      return null;
+    }
+    if (engine.current?.author !== author)
+      engine.current = { author, heights: new TileHeights(author) };
+    return engine.current.heights.update(laid);
+  }, [author, laid, tiles.length]);
+
+  const [settled, setSettled] = useState<Heights | null>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(heights), HEIGHTS_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [heights]);
+
+  const any = tiles.length > 0 && across > 0;
+  const art = useMemo(
+    () =>
+      any ? { owners: squareOwners(across, down, laid), tiles: laid } : null,
+    [any, across, down, laid],
+  );
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `faultOf` answers has changed
+  const faults = useMemo(
+    () =>
+      tiles.flatMap((placed) => {
+        const view = loaded?.get(tileKey(placed.set, placed.tile));
+        const why = faultOf(placed) ?? (typeof view === "string" ? view : null);
+        return why === null ? [] : [{ placed, why }];
+      }),
+    [tiles, faultOf, loaded, version],
+  );
+  const viewOf = useCallback(
+    (placed: PlacedTile) => {
+      const view = loaded?.get(tileKey(placed.set, placed.tile));
+      return typeof view === "string" ? undefined : view;
+    },
+    [loaded],
+  );
+  return {
+    heights,
+    settled: tiles.length > 0 ? settled : null,
+    art,
+    faults,
+    step,
+    viewOf,
+  };
+}
+
+/**
+ * Keeps `coilbox-tiles-view.png` as the heights with the tiles, for what reads them
+ * from a file. Written once the ground has sat still.
+ */
+export function useTileHeightFile({
+  folder,
+  tiles = NONE,
+  heightmap,
+  revision,
+  worldWidth,
+  worldHeight,
+  minHeight,
+  maxHeight,
+  noclamp,
+  settled,
+}: {
+  folder: string;
+  tiles?: PlacedTile[];
+  /** The author's own, or the one converted from it. */
+  heightmap: string | undefined;
+  revision: string;
+  worldWidth: number;
+  worldHeight: number;
+  minHeight: number;
+  maxHeight: number;
+  noclamp: boolean;
+  /** The heights the file is to hold, or null while there are none. */
+  settled: Heights | null;
+}): {
+  path: string;
+  revision: string;
+  minHeight: number;
+  maxHeight: number;
+} | null {
+  const [file, setFile] = useState<{
+    folder: string;
+    path: string;
+    revision: string;
+    minHeight: number;
+    maxHeight: number;
+  } | null>(null);
+  const latest = useRef({ tiles, minHeight, maxHeight, noclamp });
+  latest.current = { tiles, minHeight, maxHeight, noclamp };
+  const written = useRef(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the settled heights say that what they are made from has changed
+  useEffect(() => {
+    if (!settled || !heightmap || !folder) return;
+    const { tiles, ...own } = latest.current;
+    let live = true;
+    mcWriteTileHeights({
+      tiles: { folder, tiles },
+      heightmap,
+      width: worldWidth,
+      height: worldHeight,
+      ...own,
+    })
+      .then((made) => {
+        if (!live) return;
+        written.current += 1;
+        setFile({ folder, ...made, revision: String(written.current) });
+      })
+      // The problems list names a tile that cannot be read, and Compile says the rest.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [settled, folder, heightmap, revision, worldWidth, worldHeight]);
+  return tiles.length > 0 && file?.folder === folder ? file : null;
+}

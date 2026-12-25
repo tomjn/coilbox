@@ -766,3 +766,59 @@ fn a_cancelled_compile_stops_while_the_tiles_are_drawn() {
         assert!(!folder.join(name).exists(), "{name} was written");
     }
 }
+
+#[test]
+fn the_heights_written_alone_are_those_that_compile_writes() {
+    let folder = project();
+    let tiles = placed(
+        &folder,
+        &[("hill", 128, 0, 80.0), ("flat", -128, 256, -30.0)],
+    );
+    let alone = || {
+        let source = folder.join("heightmap.png");
+        write_heights(&tiles, &source, (SIDE, SIDE), (0.0, 100.0), true).unwrap()
+    };
+    let (path, range) = alone();
+    let out = apply(opts(), Some(&tiles), &folder, &Cancel::default()).unwrap();
+    let compiled = PathBuf::from(out.heightmap.unwrap());
+    assert_eq!(fs::read(&path).unwrap(), fs::read(&compiled).unwrap());
+    assert_eq!((out.minh, out.maxh), (Some(range.0), Some(range.1)));
+}
+
+/// `mapcompile` reads the file after `apply` is done, and the author can move a tile
+/// before it has.
+#[test]
+fn the_heights_written_alone_leave_those_of_a_compile_as_they_were() {
+    let folder = project();
+    let tiles = placed(&folder, &[("hill", 128, 0, 80.0)]);
+    let out = apply(opts(), Some(&tiles), &folder, &Cancel::default()).unwrap();
+    let compiled = PathBuf::from(out.heightmap.unwrap());
+    let before = fs::read(&compiled).unwrap();
+
+    let moved = placed(&folder, &[("hill", 256, 0, 20.0)]);
+    let source = folder.join("heightmap.png");
+    let view = |tiles: &Placed, source: &Path| {
+        write_heights(tiles, source, (SIDE, SIDE), (0.0, 100.0), true)
+    };
+    let (path, _) = view(&moved, &source).unwrap();
+    assert_eq!(fs::read(&compiled).unwrap(), before);
+    assert_ne!(fs::read(&path).unwrap(), before);
+
+    let error = view(&moved, &path).unwrap_err();
+    assert!(error.contains("Choose your own file"), "{error}");
+}
+
+#[cfg(unix)]
+#[test]
+fn the_heights_are_not_written_alone_through_a_linked_folder() {
+    let mut tiles = placed(&project(), &[("hill", 128, 0, 80.0)]);
+    let away = PathBuf::from(&tiles.folder);
+    let before = fs::read_dir(&away).unwrap().count();
+    let maps = temp_dir("tile-ground-linked").join("maps");
+    std::os::unix::fs::symlink(&away, &maps).unwrap();
+    tiles.folder = maps.to_string_lossy().into_owned();
+    let source = maps.join("heightmap.png");
+    let error = write_heights(&tiles, &source, (SIDE, SIDE), (0.0, 100.0), true).unwrap_err();
+    assert!(error.contains("is a link"), "{error}");
+    assert_eq!(fs::read_dir(&away).unwrap().count(), before);
+}
