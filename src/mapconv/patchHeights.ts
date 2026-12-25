@@ -108,24 +108,27 @@ function sharesOf(
   return shares;
 }
 
-/** What is at a place between the four samples round it. */
+/** What is at a place between the four samples round it. It runs for each sample of a map in
+ *  a drag, so it makes no arrays. */
 function between(
-  { values, columns, rows }: PatchAlpha,
+  values: ArrayLike<number>,
+  columns: number,
+  rows: number,
   x: number,
   z: number,
 ): number {
   const atX = Math.min(columns - 1, Math.max(0, x));
   const atZ = Math.min(rows - 1, Math.max(0, z));
-  const [west, north] = [Math.floor(atX), Math.floor(atZ)];
-  const east = Math.min(west + 1, columns - 1);
-  const south = Math.min(north + 1, rows - 1);
+  const west = Math.floor(atX);
+  const north = Math.floor(atZ);
   const across = atX - west;
-  const row = (z: number) => {
-    const first = values[z * columns + west];
-    return first + (values[z * columns + east] - first) * across;
-  };
-  const top = row(north);
-  return top + (row(south) - top) * (atZ - north);
+  const east = west + 1 < columns ? 1 : 0;
+  const first = north * columns + west;
+  const second = north + 1 < rows ? first + columns : first;
+  const top = values[first] + (values[first + east] - values[first]) * across;
+  const below =
+    values[second] + (values[second + east] - values[second]) * across;
+  return top + (below - top) * (atZ - north);
 }
 
 /** The columns or rows of samples that a patch can be on. */
@@ -175,7 +178,8 @@ export class PatchHeights {
       const fade = Math.min(patch.blend, sizeX / 2, sizeZ / 2);
       for (let z = down[0]; z <= down[1]; z++)
         for (let x = across[0]; x <= across[1]; x++) {
-          const [dx, dz] = [x * STEP - patch.x, z * STEP - patch.z];
+          const dx = x * STEP - patch.x;
+          const dz = z * STEP - patch.z;
           const east = dx * cos + dz * sin;
           const u = (mirror ? -east : east) + sizeX / 2;
           const v = dz * cos - dx * sin + sizeZ / 2;
@@ -185,7 +189,9 @@ export class PatchHeights {
           if (alpha)
             share *=
               between(
-                alpha,
+                alpha.values,
+                alpha.columns,
+                alpha.rows,
                 (u / sizeX) * alpha.columns - 0.5,
                 (v / sizeZ) * alpha.rows - 0.5,
               ) / 255;
@@ -193,7 +199,9 @@ export class PatchHeights {
           const own =
             ends[0] +
             between(
-              shares,
+              shares.values,
+              shares.columns,
+              shares.rows,
               (u / sizeX) * (shares.columns - 1),
               (v / sizeZ) * (shares.rows - 1),
             ) *

@@ -30,7 +30,7 @@ import { buildLandOffThread } from "../../generatedLandJobs";
 import { tooLargeText, tooLargeToCompile } from "../../groundSize";
 import { serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
-import { outsideProjects } from "../../newProjectLocation";
+import { suggestedLocation } from "../../newProjectLocation";
 import type { MapProject } from "../../projects";
 import { taMapDoc, taMapinfo } from "../../taProject";
 import {
@@ -159,12 +159,8 @@ export function NewProjectDrawer({
   useEffect(() => {
     if (!open) return;
     let live = true;
-    const suggestion =
-      cfg.lastProjectParent !== undefined
-        ? Promise.resolve(cfg.lastProjectParent)
-        : outsideProjects(cfg.lastOutDir ?? "", projects);
     // A folder picked while this was looked up stays.
-    void suggestion.then((dir) => {
+    void suggestedLocation(cfg, projects).then((dir) => {
       if (live) setParent((picked) => picked || dir);
     });
     return () => {
