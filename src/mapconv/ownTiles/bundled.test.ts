@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { bundledFault, bundledFaultIn } from "./bundled";
 import { hash } from "./measure";
-import { LICENCE, NOT_CHOSEN, SET_ID, zipFiles } from "./set";
+import { LICENCE, SET_ID, zipFiles } from "./set";
 
 const CHOSEN = "Free for all 1.0";
 
@@ -37,17 +37,6 @@ describe("the tile sets that ship with coilbox", () => {
     return hash(zipFiles(Object.fromEntries(bytes)));
   }
 
-  it("are none while there is no licence", () => {
-    expect(bundledFault(folder, NOT_CHOSEN, "")).toBeNull();
-    const zip = add(SET_ID, NOT_CHOSEN);
-    expect(bundledFault(folder, NOT_CHOSEN, zip)).toContain("no licence");
-  });
-
-  it("may not be a loose file while there is no licence", () => {
-    writeFileSync(join(folder, "coilbox-temperate.zip"), "a zip");
-    expect(bundledFault(folder, NOT_CHOSEN, "")).toContain(".zip");
-  });
-
   it("are the ones the script makes, with their licence", () => {
     expect(bundledFault(folder, CHOSEN, "")).toContain("is missing");
     const zip = add(SET_ID, CHOSEN);
@@ -73,6 +62,12 @@ describe("the tile sets that ship with coilbox", () => {
     const zip = add(SET_ID, CHOSEN);
     add("another", CHOSEN);
     expect(bundledFault(folder, CHOSEN, zip)).toContain("Take another out");
+  });
+
+  it("may not be a loose file", () => {
+    const zip = add(SET_ID, CHOSEN);
+    writeFileSync(join(folder, "coilbox-temperate.zip"), "a zip");
+    expect(bundledFault(folder, CHOSEN, zip)).toContain(".zip out");
   });
 
   it("are right in this source tree", () => {

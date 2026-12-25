@@ -20,6 +20,7 @@ import {
   type Sides,
   type WholeMapFile,
 } from "./bindings";
+import { noteWritten } from "./groundPictures";
 import {
   eachSide,
   linkFields,
@@ -229,6 +230,7 @@ export function useMapResize({
         runId: id,
         onProgress,
       });
+      noteWritten(Object.values(grown.files));
       if (latest.current !== key) throw new Error(changed);
       return { grown, added, endsSymmetry: symmetry !== "none" && !linked };
     } catch (e) {

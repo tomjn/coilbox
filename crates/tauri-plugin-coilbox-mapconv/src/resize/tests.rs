@@ -488,6 +488,26 @@ fn with_ground() -> (PathBuf, PathBuf) {
     (folder, path)
 }
 
+/// [`clean`] where the file of [`with_ground`] was written on this computer.
+fn clean_own(folder: &Path, named: &[String]) -> Result<Vec<String>, String> {
+    let written = folder.join(FOLDER).join(OWN);
+    clean(folder, named, &[written.to_string_lossy().into_owned()])
+}
+
+#[test]
+fn the_pictures_of_a_project_that_was_copied_here_are_kept() {
+    let (copy, path) = with_ground();
+    let (original, there) = with_ground();
+    // Its form names the picture that it was given when it was opened, and not these.
+    let named = [copy.join("texture.png").to_string_lossy().into_owned()];
+    let written = [there.to_string_lossy().into_owned()];
+    assert!(clean(&copy, &named, &written).unwrap().is_empty());
+    fs::remove_dir_all(&original).unwrap();
+    assert!(clean(&copy, &named, &written).unwrap().is_empty());
+    assert!(clean(&copy, &named, &[]).unwrap().is_empty());
+    assert!(path.exists());
+}
+
 #[test]
 fn a_picture_of_coilboxs_that_nothing_names_is_deleted() {
     let (folder, path) = with_ground();
@@ -496,7 +516,10 @@ fn a_picture_of_coilboxs_that_nothing_names_is_deleted() {
     fs::write(&other, "theirs").unwrap();
     // The same name in another project is another file.
     let named = [other.to_string_lossy().into_owned(), String::new()];
-    assert_eq!(clean(&folder, &named).unwrap(), [OWN]);
+    assert_eq!(
+        clean_own(&folder, &named).unwrap(),
+        [path.to_string_lossy()]
+    );
     assert!(!path.exists() && other.exists());
 }
 
@@ -512,7 +535,7 @@ fn a_picture_that_the_settings_name_is_kept_however_they_write_it() {
         format!("/gone/{OWN}"),
         format!("Z:\\maps\\{}", OWN.to_uppercase()),
     ] {
-        assert!(clean(&folder, std::slice::from_ref(&named))
+        assert!(clean_own(&folder, std::slice::from_ref(&named))
             .unwrap()
             .is_empty());
         assert!(path.exists(), "{named}");
@@ -524,7 +547,7 @@ fn a_file_with_another_name_is_kept() {
     let (folder, path) = with_ground();
     let mine = folder.join(FOLDER).join("coilbox-ground-mine.png");
     fs::rename(&path, &mine).unwrap();
-    assert!(clean(&folder, &[]).unwrap().is_empty());
+    assert!(clean_own(&folder, &[]).unwrap().is_empty());
     assert!(mine.exists());
 }
 
@@ -533,7 +556,7 @@ fn a_picture_that_only_the_saved_project_names_is_kept() {
     let (folder, path) = with_ground();
     let doc = json!({ "metalSpots": [], "later": { "field": [format!("{FOLDER}/{OWN}")] } });
     fs::write(folder.join(map_doc::FILE_NAME), doc.to_string()).unwrap();
-    assert!(clean(&folder, &[]).unwrap().is_empty());
+    assert!(clean_own(&folder, &[]).unwrap().is_empty());
     assert!(path.exists());
 }
 
@@ -541,10 +564,10 @@ fn a_picture_that_only_the_saved_project_names_is_kept() {
 fn nothing_is_deleted_where_the_saved_project_cannot_be_read() {
     let (folder, path) = with_ground();
     fs::write(folder.join(map_doc::FILE_NAME), "{ \"metalSpots\": ").unwrap();
-    assert!(clean(&folder, &[]).is_err());
+    assert!(clean_own(&folder, &[]).is_err());
     fs::remove_file(folder.join(map_doc::FILE_NAME)).unwrap();
     fs::create_dir(folder.join(map_doc::FILE_NAME)).unwrap();
-    assert!(clean(&folder, &[]).is_err());
+    assert!(clean_own(&folder, &[]).is_err());
     assert!(path.exists());
 }
 
@@ -552,7 +575,7 @@ fn nothing_is_deleted_where_the_saved_project_cannot_be_read() {
 fn nothing_is_deleted_while_pictures_are_written() {
     let (folder, path) = with_ground();
     let guard = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
-    assert!(clean(&folder, &[]).unwrap().is_empty());
+    assert!(clean_own(&folder, &[]).unwrap().is_empty());
     drop(guard);
     assert!(path.exists());
 }
@@ -564,14 +587,14 @@ fn a_link_is_neither_deleted_nor_written_through() {
     let (folder, path) = with_ground();
     let outside = Outside::new();
     outside.link(&folder, &[&format!("{FOLDER}/{OWN}")]);
-    assert!(clean(&folder, &[]).unwrap().is_empty());
+    assert!(clean_own(&folder, &[]).unwrap().is_empty());
     assert!(project_files::is_link(&path));
 
     fs::remove_file(&path).unwrap();
     fs::remove_dir(folder.join(FOLDER)).unwrap();
     fs::write(outside.folder.join(OWN), "theirs").unwrap();
     outside.link_folder(&folder, FOLDER);
-    assert!(clean(&folder, &[]).unwrap().is_empty());
+    assert!(clean_own(&folder, &[]).unwrap().is_empty());
     assert!(outside.folder.join(OWN).exists());
 
     let map_folder = tiles::project();

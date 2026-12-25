@@ -1,0 +1,83 @@
+name: installer check
+
+# Build the Windows installer and the macOS app and look at what is in them,
+# without a tag, a release or a signature. Nothing is uploaded. The release
+# workflow is the only other thing that builds an installer, so a change to what
+# ships would otherwise first be seen in a release.
+
+on:
+  pull_request:
+    paths:
+      - src-tauri/tilesets/**
+      - src-tauri/nsis-hooks.nsh
+      - .github/workflows/installer-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-15
+            bundle: app
+          - platform: windows-latest
+            bundle: nsis
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: dtolnay/rust-toolchain@stable
+      # The cache that release-cache.yml saves on main. See release.yml.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: profile-release
+          save-if: false
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build unitsync worker and relay agent sidecars
+        shell: bash
+        run: bash scripts/build-sidecars.sh coilbox-unitsync-worker coilbox-relay-agent
+      - name: Assemble pr-downloader sidecar
+        shell: bash
+        run: bash scripts/assemble-prdownloader.sh
+      # The map compiler comes from another repository's release and is not what
+      # this looks at. The folder only has to be there.
+      - name: Placeholder mapconv resource dir
+        shell: bash
+        run: mkdir -p src-tauri/mapconv && echo placeholder > src-tauri/mapconv/placeholder.txt
+      # The updater's files need the signing key, and nothing here is for a player.
+      - name: Build the installer
+        shell: bash
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          echo '{"bundle":{"createUpdaterArtifacts":false}}' > "$RUNNER_TEMP/unsigned.json"
+          bunx tauri build --bundles ${{ matrix.bundle }} --config "$RUNNER_TEMP/unsigned.json"
+      - name: The app has the terrain tiles
+        if: runner.os == 'macOS'
+        run: diff -r src-tauri/tilesets target/release/bundle/macos/Coilbox.app/Contents/Resources/tilesets
+      # Installed as release.yml does for the portable zip, because the installer
+      # moves the folder.
+      - name: The installed app has the terrain tiles
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          SETUP="$(ls target/release/bundle/nsis/*-setup.exe)"
+          TO="$RUNNER_TEMP/installed"
+          # NSIS wants /D= last and unquoted, so the path must have no spaces.
+          # shellcheck disable=SC2046
+          MSYS2_ARG_CONV_EXCL='*' "./$SETUP" /S /NS /D=$(cygpath -w "$TO")
+          diff -r src-tauri/tilesets "$TO/.coilbox/resources/tilesets"
+          test ! -e "$TO/tilesets" || { echo "the installer left a copy beside the app"; exit 1; }

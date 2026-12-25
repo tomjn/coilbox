@@ -30,6 +30,7 @@ crates/tauri-plugin-coilbox-workshop/tests/fixtures/saved-project.json text eol=
 
 # The tile sets that ship are hashed before a release build (issue #6450).
 src-tauri/tilesets/** text=auto eol=lf
+src/mapconv/ownTiles/LICENCE.txt text eol=lf
 
 # Unit files copied from real games, trailing whitespace and missing final
 # newline included. The patcher's tests check that every byte outside an edit
