@@ -30,6 +30,8 @@ const m = vi.hoisted(() => ({
   /** What is wrong, in place of what the page finds. */
   problems: null as Problem[] | null,
   size: { width: 1024, height: 1024 },
+  /** The texture cannot be read. */
+  broken: false,
 }));
 
 vi.mock("../problems", async (original) => {
@@ -41,10 +43,12 @@ vi.mock("../problems", async (original) => {
   };
 });
 vi.mock("../imageCache", () => ({
-  getImageInfo: async (path: string) =>
-    path.endsWith("texture.png")
-      ? { ...m.size, thumb: "" }
-      : { width: 129, height: 129, thumb: "" },
+  getImageInfo: async (path: string) => {
+    if (!path.endsWith("texture.png"))
+      return { width: 129, height: 129, thumb: "" };
+    if (m.broken) throw new Error("broken");
+    return { ...m.size, thumb: "" };
+  },
   invalidateImage: () => {},
 }));
 
@@ -227,6 +231,7 @@ afterEach(() => {
   m.docText = null;
   m.missing = [];
   m.problems = null;
+  m.broken = false;
   m.size = { width: 1024, height: 1024 };
   vi.restoreAllMocks();
 });
@@ -298,6 +303,21 @@ describe("the problems list", () => {
     show({ ...GOOD, openSections: [] });
     fireEvent.click(await counted(/^Problems/));
     expect(screen.getByText(/Texture is 1000 × 1024px/)).toBeTruthy();
+  });
+
+  it("names a texture that cannot be read while its section is shut", async () => {
+    m.broken = true;
+    show({ ...GOOD, openSections: [] });
+    await showLine(
+      "Problems 1",
+      /The main texture \/m\/texture\.png cannot be read/,
+    );
+    expect(
+      document
+        .getElementById(sectionId("texture"))
+        ?.querySelector("button")
+        ?.getAttribute("aria-expanded"),
+    ).toBe("true");
   });
 
   it("turns Package off for an error, and Show picks up its tool", async () => {

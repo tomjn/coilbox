@@ -41793,6 +41793,7 @@ msgid "output folder"
 msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
+#: src/mapconv/outputFolder.ts
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -56310,6 +56311,10 @@ msgstr "Оглядове зображення низької роздільно�
 msgid "The lowest foot or wheel is {height} elmos above the ground."
 msgstr "Найнижча стопа чи колесо на {height} ельмо над землею."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The main texture {maintexture} cannot be read."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -58901,7 +58906,7 @@ msgstr "Цей файл завантажує {includedFiles} через keyload,
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "savedBlueprints у цьому файлі – не список креслень."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
 msgstr ""
 
@@ -59095,7 +59100,7 @@ msgstr "Це основний архів гри"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "Це ремікс. Записаний у ньому результат належить оригінальному матчу, тож немає з чим звірити його відтворення. Проаналізуйте оригінал."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
 msgstr ""
 
@@ -59107,7 +59112,7 @@ msgstr ""
 msgid "This is not an http or https address."
 msgstr ""
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 msgstr ""
 

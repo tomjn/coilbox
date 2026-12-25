@@ -1622,11 +1622,11 @@ describe("matching the map to its tiles", () => {
     fireEvent.focus(found.closest("span") ?? found);
     await screen.findAllByText(/cannot be read: .*line 3 has no end/);
     // Whether units can cross the lava is in the file.
-    expect(screen.queryByRole("button", { name: /^Problems/ })).toBeNull();
+    await problems();
+    expect(screen.queryByText(/^Units can cross/)).toBeNull();
     m.settings = async () => ({ settings: [] });
     fireEvent.focus(window);
     await matchable();
-    await problems();
     await screen.findByText(/^Units can cross/);
   });
 

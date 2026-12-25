@@ -187,6 +187,7 @@ import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
 import { useNoFog } from "../noFog";
+import { outputFolderProblems } from "../outputFolder";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
@@ -3397,7 +3398,29 @@ export default function CompilePage() {
   // An error turns Package and Publish off. What is missing for a compile does not,
   // as a map compiled before can still be packaged.
   const releaseBlocked = problems.some((p) => p.level === "error");
-  const listed = [...missing.map((m) => m.problem), ...problems];
+  const folderFacts = {
+    gone: outDirGone,
+    replaces: home === "" ? ownerOf(outDir) : null,
+    shared: sharedWith,
+  };
+  const warnings = outputFolderProblems({
+    ...folderFacts,
+    // Said already: among what is missing for a chosen folder, and at the top of the
+    // settings for the project's own.
+    gone: outDirGone && !writesElsewhere && !mapDoc.missing,
+  });
+  if (maintexture !== "" && unreadTexture === maintexture)
+    warnings.push({
+      level: "warning",
+      text: t`The main texture ${maintexture} cannot be read.`,
+      where: { section: "texture" },
+    });
+  const listed = [
+    ...missing.map((m) => m.problem),
+    ...problems.filter((p) => p.level === "error"),
+    ...warnings,
+    ...problems.filter((p) => p.level === "warning"),
+  ];
 
   // Where a problem's Show button last went, to scroll there once it is drawn.
   const [shown, setShown] = useState<ProblemPlace | null>(null);
@@ -4264,11 +4287,7 @@ export default function CompilePage() {
                         directory
                         defaultPath={cfg.lastOutDir}
                       />
-                      <OutputFolderNotice
-                        gone={outDirGone}
-                        replaces={home === "" ? ownerOf(outDir) : null}
-                        shared={sharedWith}
-                      />
+                      <OutputFolderNotice {...folderFacts} />
                       <Field
                         label={t`Output name (-o)`}
                         hint={t`basename for the .smf/.smt (no extension)`}

@@ -41793,6 +41793,7 @@ msgid "output folder"
 msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
+#: src/mapconv/outputFolder.ts
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -56310,6 +56311,10 @@ msgstr "La imagen de vista general de baja resolución que ven los jugadores en 
 msgid "The lowest foot or wheel is {height} elmos above the ground."
 msgstr "El pie o rueda más bajo está {height} elmos por encima del suelo."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The main texture {maintexture} cannot be read."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -58901,7 +58906,7 @@ msgstr "Este archivo carga {includedFiles} con keyload, que coilbox no sigue, as
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "El savedBlueprints de este archivo no es una lista de planos."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
 msgstr ""
 
@@ -59095,7 +59100,7 @@ msgstr "Este es el archivo comprimido principal de un juego"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "Es una remezcla. El resultado que registró pertenece a la partida original, así que no hay nada con lo que comprobar una reproducción. Analiza la original."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
 msgstr ""
 
@@ -59107,7 +59112,7 @@ msgstr ""
 msgid "This is not an http or https address."
 msgstr ""
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 msgstr ""
 

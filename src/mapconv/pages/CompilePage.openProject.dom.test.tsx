@@ -772,6 +772,51 @@ describe("choosing the output folder of another project (#6637)", () => {
     expect(advanced().minh).toBe("-131");
   });
 
+  it("has what is so of its folder among the problems while Output is shut", async () => {
+    const list = () => {
+      fireEvent.click(screen.getByRole("button", { name: /Problems/ }));
+      const dialog = screen.getByRole("dialog", { name: "Problems" });
+      const found = within(dialog)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent);
+      fireEvent.click(screen.getByRole("button", { name: /Problems/ }));
+      return found.join("|");
+    };
+    await start(keptTwo);
+    await choose("/maps/Two");
+    fireEvent.click(screen.getByRole("heading", { name: "Output" }));
+    expect(screen.queryByText(/also the folder of/)).toBeNull();
+    expect(list()).toMatch(/Output folder: This is also the folder of Two/);
+    // A page that is no project yet, in the folder of one.
+    cleanup();
+    m.draft = { ...NO_MAP, maintexture: "/new.png", outDir: "/maps/Two" };
+    m.draft.home = "";
+    app("/mapconv/compile");
+    await settle();
+    expect(list()).toMatch(
+      /Output folder: This is the folder of the map project/,
+    );
+  });
+
+  it("warns of its own folder that is gone, which stops nothing", async () => {
+    m.draft = ONE;
+    app("/mapconv/compile");
+    await settle();
+    // It goes with the page open, so the top of the settings says nothing of it.
+    m.gone = ["/maps/One"];
+    fireEvent.focus(window);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: /Problems/ }));
+    expect(
+      screen.getAllByText(/Output folder: This folder is not there/),
+    ).toHaveLength(1);
+    expect(
+      screen
+        .getByRole("button", { name: "Compile" })
+        .getAttribute("aria-disabled"),
+    ).toBeNull();
+  });
+
   it("says which project has the folder, and stops nothing", async () => {
     await start(keptTwo);
     expect(screen.queryByText(/also the folder of/)).toBeNull();

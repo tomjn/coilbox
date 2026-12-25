@@ -41809,6 +41809,7 @@ msgid "output folder"
 msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
+#: src/mapconv/outputFolder.ts
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -56340,6 +56341,10 @@ msgstr "Oversiktsbildet med lav oppløsning som spillerne ser i lobbyen og i min
 msgid "The lowest foot or wheel is {height} elmos above the ground."
 msgstr "Den laveste foten eller det laveste hjulet er {height} elmo over bakken."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The main texture {maintexture} cannot be read."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -58931,7 +58936,7 @@ msgstr "Denne filen laster {includedFiles} med keyload, som coilbox ikke følger
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "savedBlueprints i denne filen er ikke en liste med blåkopier."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
 msgstr ""
 
@@ -59125,7 +59130,7 @@ msgstr "Dette er primærarkivet til et spill"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "Dette er en remiks. Resultatet den registrerte, hører til den opprinnelige kampen, så det er ingenting å sjekke en avspilling av den mot. Analyser originalen."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
 msgstr ""
 
@@ -59137,7 +59142,7 @@ msgstr ""
 msgid "This is not an http or https address."
 msgstr ""
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 msgstr ""
 

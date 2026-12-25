@@ -34837,6 +34837,7 @@ msgid "output folder"
 msgstr "output folder"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
+#: src/mapconv/outputFolder.ts
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Output folder"
@@ -46983,6 +46984,10 @@ msgstr "The low-resolution overview image players see in the lobby and the in-ga
 msgid "The lowest foot or wheel is {height} elmos above the ground."
 msgstr "The lowest foot or wheel is {height} elmos above the ground."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The main texture {maintexture} cannot be read."
+msgstr "The main texture {maintexture} cannot be read."
+
 #: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
 msgid "the map"
@@ -49166,7 +49171,7 @@ msgstr "This file loads {includedFiles} with keyload, which coilbox does not fol
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "This file's savedBlueprints is not a list of blueprints."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
 msgstr "This folder is not there. It may have been deleted, or be on a drive that is not connected."
 
@@ -49323,7 +49328,7 @@ msgstr "This is a game's primary archive"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
 msgstr "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
 
@@ -49335,7 +49340,7 @@ msgstr "This is an 8-bit image, so the ground will show steps. Export it as 16-b
 msgid "This is not an http or https address."
 msgstr "This is not an http or https address."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 msgstr "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 

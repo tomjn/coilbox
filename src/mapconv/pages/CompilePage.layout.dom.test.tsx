@@ -43,6 +43,7 @@ vi.mock("../bindings", async (importOriginal) => ({
   mcReadMapinfoForm: async () => ({ form: null }),
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
+  mcImageInfo: async () => ({ width: 1024, height: 1024 }),
   mcCancel: async () => {},
   mcCompile: m.compile,
   mcInstallMap: async () => ({ installed: true }),
