@@ -243,6 +243,25 @@ describe("Add picture", () => {
     expect(m.saved).toEqual([]);
   });
 
+  it("adds nothing once the author has left the page", async () => {
+    let come = () => {};
+    m.add.mockImplementation(
+      () =>
+        new Promise((done) => {
+          come = () => done({ picture: "a", width: 10, height: 10 });
+        }),
+    );
+    m.open.mockResolvedValue("/home/me/a.png");
+    await setup();
+    fireEvent.click(button("Add picture"));
+    await waitFor(() => expect(m.add).toHaveBeenCalled());
+    cleanup();
+    come();
+    // Longer than the document waits before it is saved.
+    await new Promise((done) => setTimeout(done, 450));
+    expect(m.saved).toEqual([]);
+  });
+
   it("does nothing when no file is chosen", async () => {
     m.open.mockResolvedValue(null);
     await setup();

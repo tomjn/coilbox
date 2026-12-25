@@ -86,6 +86,13 @@ describe("changedPatch", () => {
     });
   });
 
+  it("leaves a middle that is off the map where it is until it is moved", () => {
+    const off = patch("a", { x: -40, z: 1050 });
+    for (const change of [{ blend: 8 }, { angle: 90 }, { sizeX: 300 }])
+      expect(changedPatch(off, change, MAP)).toMatchObject({ x: -40, z: 1050 });
+    expect(changedPatch(off, { x: -30 }, MAP)).toMatchObject({ x: 0, z: 1050 });
+  });
+
   it("keeps a field that a later coilbox wrote", () => {
     const later = { ...patch("a"), heights: ".patches/h.png", low: -4 };
     expect(changedPatch(later, { x: 100 }, MAP)).toEqual({ ...later, x: 100 });

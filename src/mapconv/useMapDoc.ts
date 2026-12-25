@@ -72,6 +72,15 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
   const latest = useRef(state);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirty = useRef(false);
+  // What a tool started can end after the page has gone. The document here is old by then,
+  // and a change to it would be saved over what the author has done since.
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
   // Writes go one after another, so an older document cannot land last.
   const writes = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -139,7 +148,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
   const change = useCallback(
     (next: MapDoc) => {
       const now = latest.current;
-      if (now.status !== "ready") return false;
+      if (gone.current || now.status !== "ready") return false;
       const history = recordEdit(now.history, now.doc, next);
       // An edit that says what the document already says is not a step.
       if (history === now.history) return false;
@@ -152,7 +161,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
 
   const undo = useCallback(() => {
     const now = latest.current;
-    if (now.status !== "ready") return;
+    if (gone.current || now.status !== "ready") return;
     const step = undoEdit(now.history, now.doc);
     if (!step) return;
     commit({ status: "ready", doc: step.document, history: step.history });
@@ -161,7 +170,7 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
 
   const redo = useCallback(() => {
     const now = latest.current;
-    if (now.status !== "ready") return;
+    if (gone.current || now.status !== "ready") return;
     const step = redoEdit(now.history, now.doc);
     if (!step) return;
     commit({ status: "ready", doc: step.document, history: step.history });
