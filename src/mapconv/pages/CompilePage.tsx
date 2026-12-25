@@ -168,6 +168,7 @@ import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
+import { useNoFog } from "../noFog";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
@@ -2175,6 +2176,7 @@ export default function CompilePage() {
     return () => window.removeEventListener("focus", filesChanged);
   }, [fileError]);
   const typedInfo = toMapinfoForm(mapinfo);
+  const setNoFog = useNoFog(mapinfo, folderInfo, docFolder, setMapinfo);
   // What the 3D view shows is what Compile paints the sea floor for.
   const look = useMemo(
     () => mapLook(appearance, mapinfo, folderInfo),
@@ -3848,6 +3850,9 @@ export default function CompilePage() {
                       value={mapinfo}
                       onChange={setMapinfo}
                       disabled={running}
+                      file={folderInfo}
+                      onNoFog={setNoFog}
+                      fogUnread={!!outDir && !formFile.read && !formFile.error}
                     />
                   </Section>
                   <Section

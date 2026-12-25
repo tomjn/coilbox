@@ -207,6 +207,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Compression tuning is Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles or patches. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
+- No fog in Sky and light puts the fog further off than the engine draws. Turn it off to get your own fog back. Once you have left the page, or for a map that never had fog, you get the engine's own. Fog colour still counts with no fog, because the engine mixes it into the sky and into the sea past the map's edge.
 - Start positions is where each team starts, in elmos.
 - Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
 - Map options are the settings a host can change before a match, written to `mapoptions.lua`.

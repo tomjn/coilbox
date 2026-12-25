@@ -51,7 +51,7 @@ const LIGHT: Partial<MapinfoDraft> = {
  * TA and TA: Kingdoms drew no fog. The engine has no switch for it, so it starts
  * further off than anything the engine draws, whose furthest is at 1.
  */
-const NO_FOG: Partial<MapinfoDraft> = { fogStart: "10", fogEnd: "11" };
+export const NO_FOG = { fogStart: "10", fogEnd: "11" };
 
 /** The parts of an imported map, or of the settings of a tile set, that say how its
  *  world looks. */

@@ -117,7 +117,7 @@ With Pad, the mirrored ground gets copies of trees and rocks. It does not get co
 - Lava keeps its painted art in the same way. The project also gets a lava settings file and a gadget, so Beyond All Reason shows that art and not its own lava or green acid. You can remove the settings file under Files on the Compile page, and the game then draws its acid.
 - Light comes from the west and shades the ground softly, because Total Annihilation painted sunlight and shadow into the art.
 - The sky and clouds suit the map's world, such as amber cloud in a dark olive sky over lava and a black one over a moon. Core Prime gets a picture of black space with stars and a violet sun, which is `maps/space.dds` in the project. A TA: Kingdoms map gets the sky of its kingdom: Aramon, Taros, Veruna or Zhon. If it has lava, it gets the lava sky. If the map does not name a world coilbox knows, it gets a black sky when most of its art is near black, as a map of space is, and the blue sky of the green world when it is not.
-- There is no fog, because neither game had any. To add some, set Fog start and Fog end in Sky and light to values from 0 to 1, where 1 is as far as the engine draws.
+- There is no fog, because neither game had any. To add some, turn No fog off in Sky and light, and set Fog start and Fog end to values from 0 to 1, where 1 is as far as the engine draws.
 
 ## What is lost
 
