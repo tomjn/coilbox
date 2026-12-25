@@ -316,6 +316,10 @@ describe("the keys on a selection", () => {
     const slider = document.body.appendChild(document.createElement("span"));
     slider.setAttribute("role", "slider");
     key("ArrowLeft", slider);
+    // A closed list opens on an arrow key.
+    const list = document.body.appendChild(document.createElement("button"));
+    list.setAttribute("role", "combobox");
+    key("ArrowDown", list);
     expect(calls.onMove).not.toHaveBeenCalled();
     expect(calls.onDelete).not.toHaveBeenCalled();
     expect(calls.onClear).not.toHaveBeenCalled();
