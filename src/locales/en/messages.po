@@ -14927,6 +14927,7 @@ msgid "Clear record"
 msgstr "Clear record"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
 msgstr "Clear selection"
 
@@ -18328,7 +18329,7 @@ msgstr "Delay between shots in a burst"
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lego/pages/components/PosesPopover.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/ToolButtons.tsx
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
@@ -20162,6 +20163,7 @@ msgstr "Ellipsoid"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "elmos"
 msgstr "elmos"
 
@@ -28602,8 +28604,8 @@ msgid "Match in progress · hosted by {host}"
 msgstr "Match in progress · hosted by {host}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Match map to these tiles"
-msgstr "Match map to these tiles"
+msgid "Match map"
+msgstr "Match map"
 
 #: src/lego/pages/components/ScriptTab.tsx
 msgid "Match pieces"
@@ -29174,7 +29176,7 @@ msgstr "Mirror"
 msgid "Mirror new pieces as you place them"
 msgstr "Mirror new pieces as you place them"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Mirror north to south"
 msgstr "Mirror north to south"
 
@@ -29182,7 +29184,7 @@ msgstr "Mirror north to south"
 msgid "Mirror UVs"
 msgstr "Mirror UVs"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Mirror west to east"
 msgstr "Mirror west to east"
 
@@ -36802,6 +36804,10 @@ msgstr "Put back the game's class"
 #: src/workshop/compatibility.ts
 msgid "Put back the game's weapon"
 msgstr "Put back the game's weapon"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Put down"
+msgstr "Put down"
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Put in another compound part of the same category"
@@ -51117,11 +51123,11 @@ msgstr "Turn all {count}"
 msgid "Turn all off"
 msgstr "Turn all off"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Turn anticlockwise"
 msgstr "Turn anticlockwise"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Turn clockwise"
 msgstr "Turn clockwise"
 

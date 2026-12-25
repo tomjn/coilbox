@@ -4,8 +4,8 @@
  * The inverse of `tweakPack.ts` (issue #1277): that file wraps the command that
  * packs a project into `!bset` lines, this one wraps the command that reads
  * one, or a whole set of a battle's mod options, back out. The decoding
- * itself, classification, size cap and everything about which payloads are
- * safe to actually evaluate, lives in Rust
+ * itself, classification, size cap and reading a data table without running
+ * it, lives in Rust
  * (`crates/tauri-plugin-coilbox-workshop/src/decode.rs`). This file only
  * wraps the command and turns a "table" slot into the project pieces the
  * decode drawer can offer: new units for the ones with a shape, and

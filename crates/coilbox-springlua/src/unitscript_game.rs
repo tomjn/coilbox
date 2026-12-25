@@ -20,6 +20,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use mlua::chunk::ChunkMode;
 use mlua::{Function, Lua, MultiValue, Table};
 
 use super::{describe, fold_include, Sim};
@@ -198,7 +199,7 @@ fn install_vfs(
                 ));
                 return Ok(MultiValue::new());
             };
-            let mut chunk = lua.load(text).set_name(&name);
+            let mut chunk = lua.load(text).set_name(&name).set_mode(ChunkMode::Text);
             if let Some(env) = env {
                 chunk = chunk.set_environment(env);
             }

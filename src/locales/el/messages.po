@@ -17931,6 +17931,7 @@ msgid "Clear record"
 msgstr "Διαγραφή ιστορικού"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
 msgstr ""
 
@@ -22014,7 +22015,7 @@ msgstr "Καθυστέρηση ανάμεσα στις βολές μιας ρι�
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lego/pages/components/PosesPopover.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/ToolButtons.tsx
 #: src/operations/pages/components/OperationActions.tsx
 #: src/placement/SurfaceBars.tsx
 #: src/placement/TerrainControls.tsx
@@ -24187,6 +24188,7 @@ msgstr "Ελλειψοειδές"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "elmos"
 msgstr "elmos"
@@ -34303,7 +34305,7 @@ msgid "Match in progress · hosted by {host}"
 msgstr "Αγώνας σε εξέλιξη · οικοδεσπότης: {host}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Match map to these tiles"
+msgid "Match map"
 msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
@@ -34979,7 +34981,7 @@ msgstr "Κατοπτρισμός"
 msgid "Mirror new pieces as you place them"
 msgstr "Κατοπτρισμός νέων τμημάτων κατά την τοποθέτηση"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Mirror north to south"
 msgstr ""
 
@@ -34988,7 +34990,7 @@ msgstr ""
 msgid "Mirror UVs"
 msgstr "Κατοπτρισμός UV"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Mirror west to east"
 msgstr ""
 
@@ -44170,6 +44172,10 @@ msgstr "Επαναφορά της κατηγορίας του παιχνιδιο
 #, fuzzy
 msgid "Put back the game's weapon"
 msgstr "Επαναφορά του όπλου του παιχνιδιού"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Put down"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -61280,11 +61286,11 @@ msgstr "Περιστροφή όλων ({count})"
 msgid "Turn all off"
 msgstr "Απενεργοποίηση όλων"
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Turn anticlockwise"
 msgstr ""
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
+#: src/mapconv/pages/components/TurnButtons.tsx
 msgid "Turn clockwise"
 msgstr ""
 

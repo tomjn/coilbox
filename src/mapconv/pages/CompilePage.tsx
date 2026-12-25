@@ -3271,7 +3271,8 @@ export default function CompilePage() {
       ? deadly
       : null;
   const selectTiles = tileTool.select;
-  // A selection from another project would be of tiles that are not there.
+  // A selection from another project would be of tiles that are not there, and this one can
+  // have no copy of a tile in hand.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
   useEffect(() => selectTiles([]), [docFolder, pickId, selectTiles]);
   const resetBoxes = boxTool.reset;
@@ -3886,9 +3887,21 @@ export default function CompilePage() {
                       id="compile-tool"
                       // Show in the problems list puts the focus here.
                       tabIndex={-1}
-                      className="rounded-md border border-border bg-card p-4 outline-none"
+                      className={cn(
+                        "rounded-md border border-border bg-card p-4 outline-none",
+                        // The heading of the next section shows under it.
+                        tool.fills &&
+                          "flex min-h-[calc(100%-2.5rem)] flex-col p-3",
+                      )}
                     >
-                      <h2 className="mb-3 text-sm font-medium">{tool.label}</h2>
+                      <h2
+                        className={cn(
+                          "mb-3 text-sm font-medium",
+                          tool.fills && "sr-only",
+                        )}
+                      >
+                        {tool.label}
+                      </h2>
                       <BoxToolProvider value={boxTool}>
                         <FeatureToolProvider value={featureTool}>
                           <MeasureToolProvider value={measureTool}>

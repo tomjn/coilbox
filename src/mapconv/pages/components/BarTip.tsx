@@ -38,7 +38,7 @@ export function BarTip({
   children,
 }: {
   /** The button's name, or why it is off. */
-  tip: string;
+  tip: ReactNode;
   children: ReactNode;
 }) {
   return (

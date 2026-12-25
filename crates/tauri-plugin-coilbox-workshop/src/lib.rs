@@ -74,6 +74,7 @@ mod inplace_clone;
 mod ledger;
 pub mod loads_as;
 mod lua;
+mod lua_table;
 mod model;
 mod mutator;
 mod package;
@@ -419,11 +420,8 @@ fn workshop_pack_tweak_slots(project: ModProject, written: Option<loads_as::Writ
 /// entry decodes to its own reported error rather than failing the batch, so
 /// one bad paste never hides what the rest of a lobby's options say.
 #[tauri::command]
-fn workshop_decode_tweak_set(entries: BTreeMap<String, String>) -> CliResult {
-    match decode::decode_many(&entries) {
-        Ok(set) => envelope(&set),
-        Err(e) => CliResult::err(e),
-    }
+async fn workshop_decode_tweak_set(entries: BTreeMap<String, String>) -> CliResult {
+    blocking("decode tweaks", move || decode::decode_many(&entries)).await
 }
 
 /// Trace every edit in a project to what it compiled into (issue #2653): the
@@ -596,9 +594,9 @@ async fn workshop_settle_typed_values_tweaks(
     .await
 }
 
-/// Run a blocking in-place operation off the async runtime and wrap its
-/// answer. The patcher evaluates each unit file twice, so a project with many
-/// changes is too slow to run on the thread that answers the window.
+/// Run a blocking operation off the async runtime and wrap its answer. The
+/// patcher evaluates each unit file twice, so a project with many changes is
+/// too slow to run on the thread that answers the window.
 async fn blocking<T, F>(what: &str, job: F) -> CliResult
 where
     T: Serialize + Send + 'static,
@@ -833,7 +831,9 @@ mod tests {
 
         let mut entries = std::collections::BTreeMap::new();
         entries.insert("pasted".to_string(), "not valid base64 !!!".to_string());
-        let decoded = unwrap_as_the_frontend_does(workshop_decode_tweak_set(entries));
+        let decoded = unwrap_as_the_frontend_does(tauri::async_runtime::block_on(
+            workshop_decode_tweak_set(entries),
+        ));
         assert!(decoded.get("tweakdefs").is_some_and(Value::is_array));
         assert!(decoded.get("tweakunits").is_some_and(Value::is_array));
         assert!(decoded.get("unrecognised").is_some_and(Value::is_array));
