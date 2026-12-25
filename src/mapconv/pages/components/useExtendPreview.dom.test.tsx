@@ -8,7 +8,7 @@ import type { MapScene3D } from "@/lib/mapScene";
 import type { Extension } from "../../bindings";
 import { addedUnits } from "../../extendSides";
 import type { MapPoint } from "../../mapDoc";
-import { WATER_NAME } from "../../minimapRender";
+import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { useExtendPreview } from "./useExtendPreview";
 import { useNewMapView } from "./useNewMapView";
 
@@ -62,13 +62,13 @@ describe("the copies on the stage", () => {
       ...east("mirrored"),
       down: { side: "north", way: "turned", gap: 0 },
     });
-    const again = scene.children.filter(
-      (child) =>
-        child !== terrain &&
-        child !== water &&
-        child instanceof THREE.Mesh &&
-        child.geometry === terrain.geometry,
-    );
+    const again =
+      scene
+        .getObjectByName(COPIES_NAME)
+        ?.children.filter(
+          (child) =>
+            child instanceof THREE.Mesh && child.geometry === terrain.geometry,
+        ) ?? [];
     expect(
       again.map(({ position, scale }) => [
         ...[position.x, position.z],
@@ -93,7 +93,8 @@ describe("the copies on the stage", () => {
   it("have ground in the gap that goes from one edge to the other", () => {
     const { handle, scene } = stage();
     expect(draw(handle, east("repeated", 2)).result.current).toBe(0);
-    const gap = scene.children.at(-1) as THREE.Mesh;
+    const copies = scene.getObjectByName(COPIES_NAME);
+    const gap = copies?.children.at(-1) as THREE.Mesh;
     gap.geometry.computeBoundingBox();
     const { min, max } = gap.geometry.boundingBox as THREE.Box3;
     expect([min.x, max.x]).toEqual([50, 150]);
@@ -149,6 +150,33 @@ describe("the view while a size is typed", () => {
     });
     expect(at(controls.target)).toEqual([0, 0, 0]);
     expect(controls.maxDistance).toBe(300);
+  });
+
+  it("leaves a view that the author has moved since, and gives that one back", () => {
+    const { handle, camera, controls } = stage();
+    const hook = watch(handle);
+    const wide = { outline: outlineOf(east("mirrored", 4)), cleared: false };
+    hook.rerender(wide);
+    camera.position.set(100, 30, 40);
+    controls.target.set(100, 0, 0);
+    camera.lookAt(controls.target);
+    camera.updateMatrixWorld();
+    hook.rerender({ outline: null, cleared: true });
+    expect(at(camera.position)).toEqual([100, 30, 40]);
+    expect(controls.maxDistance).toBe(300);
+    // One moved between two numbers comes back too.
+    hook.rerender(wide);
+    camera.position.set(100, 40, 30);
+    camera.lookAt(controls.target);
+    camera.updateMatrixWorld();
+    const wider = outlineOf(east("mirrored", 8));
+    const { x, z } = controls.target;
+    hook.rerender({ outline: wider, cleared: false });
+    expect(camera.position.y).toBeGreaterThan(100);
+    hook.rerender({ outline: null, cleared: true });
+    expect(camera.position.y).toBeCloseTo(40);
+    expect(controls.target.x).toBeCloseTo(x);
+    expect(controls.target.z).toBeCloseTo(z);
   });
 
   it("stays where it is when it shows all of the new map", () => {

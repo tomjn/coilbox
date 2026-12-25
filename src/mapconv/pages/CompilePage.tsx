@@ -279,6 +279,7 @@ import {
 } from "./components/MapinfoOptions";
 import { MapOptionsSection } from "./components/MapOptionsSection";
 import { MapPreview3D } from "./components/MapPreview3D";
+import { tooManyUnits } from "./components/MapSize";
 import { MapSizeSection } from "./components/MapSizeSection";
 import { MapToolRail } from "./components/MapToolRail";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
@@ -2746,20 +2747,25 @@ export default function CompilePage() {
     outDir,
     folder: docFolder,
     revision: filesVersion,
-    open: openSections.size === true,
+    open: settings.open && openSections.size === true,
   });
+  // One of a hundred thousand units would hold up the page for seconds.
+  const stageOutline =
+    resize.next && tooManyUnits(resize.next.width, resize.next.height)
+      ? null
+      : resize.outline;
   useSizeOutline({
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    outline: resize.outline,
+    outline: stageOutline,
     groundAt,
   });
   useNewMapView({
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    outline: resize.outline,
+    outline: stageOutline,
     cleared: resize.cleared,
     groundAt,
   });
@@ -2767,7 +2773,7 @@ export default function CompilePage() {
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    extension: resize.outline?.extension ?? null,
+    extension: stageOutline?.extension ?? null,
     groundAt,
   });
   // What is cut off with the size that is typed.

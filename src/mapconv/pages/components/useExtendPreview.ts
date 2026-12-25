@@ -19,7 +19,7 @@ import {
   gapAreas,
 } from "../../extendSides";
 import type { MapPoint } from "../../mapDoc";
-import { WATER_NAME } from "../../minimapRender";
+import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { heightFit } from "../../tileFit";
 import { groundGrid, type MapSides } from "./useSizeOutline";
 import { alongGround, lineOver } from "./useTileLayer";
@@ -71,7 +71,10 @@ export function useExtendPreview({
     const { copies, resized } = extended(extension, size);
     const { by, to } = resized;
     const water = scene.getObjectByName(WATER_NAME);
-    const added: THREE.Object3D[] = [];
+    const root = new THREE.Group();
+    root.name = COPIES_NAME;
+    scene.add(root);
+    const added: THREE.Object3D[] = [root];
     const frees: (() => void)[] = [];
     const put = (parent: THREE.Object3D, child: THREE.Object3D) => {
       parent.add(child);
@@ -94,7 +97,7 @@ export function useExtendPreview({
         other.onBeforeRender = mesh.onBeforeRender;
         return other;
       };
-      put(scene, again(terrain));
+      put(root, again(terrain));
       // Under the map's own water, so that they are shown and hidden together.
       if (water instanceof THREE.Mesh) put(water, again(water));
     }
@@ -111,7 +114,7 @@ export function useExtendPreview({
       const geometry = groundGrid(area, onGround);
       geometry.computeVertexNormals();
       frees.push(() => geometry.dispose());
-      put(scene, new THREE.Mesh(geometry, ground));
+      put(root, new THREE.Mesh(geometry, ground));
       if (water instanceof THREE.Mesh) {
         const level = groundGrid(area, (at) => place(at, 0));
         level.computeVertexNormals();
@@ -129,7 +132,7 @@ export function useExtendPreview({
       const positions = lines.flatMap((line) => alongGround(line, onGround));
       const { line, free } = lineOver(handle, positions, color);
       frees.push(free);
-      put(scene, line);
+      put(root, line);
     }
 
     const middle = worldToScene(

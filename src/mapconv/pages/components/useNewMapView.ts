@@ -1,7 +1,8 @@
 /**
  * Keeps the whole of the new map in view on the Compile page's 3D view while its size is
  * typed (issue #6675). The view moves only when the size changes and part of the new map is
- * outside it, and the author gets their own view back once no other size is asked for.
+ * outside it. Once no other size is asked for, the author gets back the view they had, unless
+ * they have moved it since.
  */
 
 import { useEffect, useRef } from "react";
@@ -15,12 +16,30 @@ import { heightOnNew, newCorners, type SizeOutline } from "./useSizeOutline";
 /** Places looked at along each side of the new map, so that its hills are in view too. */
 const PLACES = 16;
 
-interface OwnView {
-  handle: MapScene3D;
+/** Nearer than this, in scene units, two views are one. A render can move a camera by its
+ *  rounding. */
+const SAME = 1e-3;
+
+interface View {
   position: Vector3;
   target: Vector3;
-  maxDistance: number;
 }
+
+interface OwnView extends View {
+  handle: MapScene3D;
+  maxDistance: number;
+  /** Where the view was last moved to. */
+  put: View;
+}
+
+const viewOf = ({ camera, controls }: MapScene3D): View => ({
+  position: camera.position.clone(),
+  target: controls.target.clone(),
+});
+
+const same = (a: View, b: View) =>
+  a.position.distanceTo(b.position) < SAME &&
+  a.target.distanceTo(b.target) < SAME;
 
 export function useNewMapView({
   handle,
@@ -49,9 +68,10 @@ export function useNewMapView({
     if (own.current?.handle !== handle) own.current = null;
     if (!outline) {
       if (!cleared || !own.current) return;
-      const { position, target, maxDistance } = own.current;
+      const { position, target, maxDistance, put } = own.current;
       own.current = null;
       controls.maxDistance = maxDistance;
+      if (!same(viewOf(handle), put)) return;
       controls.target.copy(target);
       camera.position.copy(position);
       controls.update();
@@ -75,20 +95,20 @@ export function useNewMapView({
       shares.map((across) => place(across, down)),
     );
     if (seesAll(camera, points)) return;
-    own.current ??= {
-      handle,
-      position: camera.position.clone(),
-      target: controls.target.clone(),
-      maxDistance: controls.maxDistance,
-    };
+    const was = own.current;
+    const now = viewOf(handle);
+    const maxDistance = was?.maxDistance ?? controls.maxDistance;
     const { position, target } = fitView(camera, points, place(0.5, 0.5));
-    controls.maxDistance = Math.max(
-      own.current.maxDistance,
-      position.distanceTo(target),
-    );
+    controls.maxDistance = Math.max(maxDistance, position.distanceTo(target));
     controls.target.copy(target);
     camera.position.copy(position);
     controls.update();
     handle.render();
+    // One that the author has moved since is theirs from now on.
+    const theirs = was && same(now, was.put) ? was : now;
+    own.current = {
+      ...{ handle, maxDistance, put: viewOf(handle) },
+      ...{ position: theirs.position, target: theirs.target },
+    };
   }, [handle, worldWidth, worldHeight, outline, cleared]);
 }
