@@ -102,13 +102,17 @@ Undo and redo at the top of the rail take back what you did with the tools. Ctrl
 
 ### Patches
 
-A patch is a picture of your own on part of the ground, such as a road or a repainted crater. It works on any map project, and it changes only how the ground looks. The ground keeps its height.
+A patch is a picture of your own on part of the ground, such as a road or a repainted crater. It works on any map project. On its own it changes only how the ground looks, and with a heightmap it changes the height of the ground too.
 
 1. Select the Patches tool and then Add picture. The picture can be a PNG, BMP, TGA, JPEG or TIFF. It goes where you are looking, at one pixel for each elmo, or smaller if it is larger than the map.
 2. Drag the patch to move it. Press [ to turn it clockwise and ] to turn it the other way. The arrow keys nudge it, and Delete removes it.
 3. For exact values, type X, Z, Width, Depth, Angle in degrees and Blend width in the panel. X and Z are the middle of the patch.
 
 Where the picture is transparent, the ground under it shows. Blend width is how far in from its edges the patch fades into the ground. At 0 it has a hard edge.
+
+To change the height of the ground too, select the patch and then Add heightmap. Low and High are how far above the sea the darkest and the brightest points of the heightmap are, in elmos. They start as the map's Min height and Max height. The heightmap covers the whole patch, whatever its size in pixels. A 16 bit PNG gives the smoothest ground. Where the picture is transparent the ground keeps its height, and the heights fade over the Blend width as the picture does. A patch with heights moves in steps of 8 elmos, because heights are 8 elmos apart in the engine. The Sea level slider moves Low and High with the rest of the map. Remove heightmap gives the ground its own height back.
+
+If a patch goes above Max height or below Min height, Compile makes the map's range wider and leaves your fields as they are. The rest of the ground stays as high as it was. Compile writes the heights to `coilbox-patches-height.png`.
 
 The panel lists the patches with the top one first. The arrows beside a patch move it up or down. Every patch lies over every terrain tile, and marks at metal spots and vents are drawn over the patches.
 
