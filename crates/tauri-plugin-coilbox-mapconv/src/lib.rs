@@ -63,10 +63,6 @@ mod ta_models;
 mod ta_overlap;
 mod ta_place;
 mod ta_shore;
-#[expect(
-    clippy::disallowed_methods,
-    reason = "it writes in a folder it has just made"
-)]
 mod ta_sky;
 #[expect(
     clippy::disallowed_methods,
@@ -77,6 +73,7 @@ mod ta_water;
 #[cfg(test)]
 mod test_dir;
 mod tile_ground;
+mod tile_look;
 #[expect(
     clippy::disallowed_methods,
     reason = "coilbox's own folder. In a project it writes through own_folder and write_replacing"
@@ -1172,6 +1169,7 @@ struct Made {
     vent_mark: Option<vent_mark::Stamp>,
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
+    look: Option<tile_look::Look>,
 }
 
 /// Makes `folder`, which a map compiles into. The author chose the project that it is
@@ -1197,25 +1195,31 @@ fn prepare(
         vent_mark,
         mut height_convert,
         tiles,
+        look,
     } = made;
     make_output(cwd)?;
-    if let Some(tiles) = &tiles {
-        make_output(Path::new(&tiles.folder))?;
+    let folders = [
+        tiles.as_ref().map(|tiles| &tiles.folder),
+        look.as_ref().map(|look| &look.folder),
+    ];
+    for folder in folders.into_iter().flatten() {
+        make_output(Path::new(folder))?;
     }
     project::check_picture(&cwd.join(&opts.maintexture))?;
     // Before the options name other files than the author's own.
     minimap::check_lobby_pictures(&opts, cwd)?;
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
-    if tiles
-        .as_ref()
-        .is_some_and(|placed| !placed.tiles.is_empty())
-    {
-        // The tiles go on the converted heights.
+    let tiles = tiles.filter(|placed| !placed.tiles.is_empty());
+    if tiles.is_some() || look.is_some() {
+        // The tiles go on the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
         cancel.check()?;
         opts = tile_ground::apply(opts, tiles.as_ref(), cwd, cancel)?;
+        opts = tile_look::apply_types(opts, look.as_ref(), tiles.as_ref(), cwd)?;
+        cancel.check()?;
     }
     ta_glow::write(archive::archive_root(cwd), vent_mark.as_ref())?;
+    tile_look::write(archive::archive_root(cwd), look.as_ref())?;
     // After the tiles, so that the marks are on them.
     let opts = vent_mark::apply(opts, vent_mark, cwd)?;
     cancel.check()?;
@@ -1244,6 +1248,7 @@ async fn mc_compile<R: Runtime>(
     vent_mark: Option<vent_mark::Stamp>,
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
+    tile_look: Option<tile_look::Look>,
     out_dir: String,
     run_id: String,
     on_log: Channel<LogLine>,
@@ -1268,6 +1273,7 @@ async fn mc_compile<R: Runtime>(
             vent_mark,
             height_convert,
             tiles,
+            look: tile_look,
         };
         let opts = prepare(opts, made, &cwd, &cancel)?;
         let args = build_compile_args(&opts);
@@ -4539,6 +4545,7 @@ mod tests {
             vent_mark: None,
             height_convert: None,
             tiles: None,
+            look: None,
         };
         let outside = Outside::new();
         outside.link(&dir, &["m.smf", "m.smt"]);

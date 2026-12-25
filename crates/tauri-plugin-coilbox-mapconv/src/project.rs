@@ -292,6 +292,23 @@ pub(crate) fn write_flat_png(
     })
 }
 
+/// An 8-bit RGB PNG whose every pixel is `pixel`.
+pub(crate) fn flat_png(size: (u32, u32), pixel: [u8; 3]) -> Result<Vec<u8>, String> {
+    let mut bytes = Vec::new();
+    encode_png(
+        Path::new("a picture"),
+        &mut bytes,
+        size,
+        png::ColorType::Rgb,
+        png::BitDepth::Eight,
+        |_, row| {
+            row.as_chunks_mut::<3>().0.fill(pixel);
+            Ok(())
+        },
+    )?;
+    Ok(bytes)
+}
+
 /// Write a PNG a row at a time, each filled by `fill`, because a whole map's
 /// ground picture may not fit in memory.
 ///
@@ -316,7 +333,7 @@ pub(crate) fn write_png(
 /// The part of [`write_png`] that fills `file`. An error names `path`.
 fn encode_png(
     path: &Path,
-    file: std::fs::File,
+    file: impl Write,
     (width, height): (u32, u32),
     colour: png::ColorType,
     depth: png::BitDepth,

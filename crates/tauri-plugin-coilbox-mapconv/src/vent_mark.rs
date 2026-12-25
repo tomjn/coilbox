@@ -7,7 +7,7 @@
 //! The floor of an imported map's sea is painted for the engine's water to change
 //! (`ta_water.rs`), so a mark there is painted for it too (#6538).
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Component, Path, PathBuf};
 
 use image::{imageops, DynamicImage, ImageBuffer, Pixel, RgbaImage};
@@ -56,6 +56,9 @@ pub struct Stamp {
     /// In the order they are drawn, so a later one is on top.
     #[serde(default)]
     pub marks: Vec<Mark>,
+    /// What the floor of the map's sea is painted for, in place of what an import wrote.
+    #[serde(default)]
+    pub paint: Option<Paint>,
 }
 
 /// The picture as the 3D view draws it.
@@ -146,9 +149,11 @@ pub(crate) fn corner(size: (u32, u32), at: Vent) -> (i64, i64) {
     (side(at.x, size.0), side(at.z, size.1))
 }
 
-/// The sea of an imported map, for the marks in it.
+/// The sea of a map whose sea floor is painted, for the marks in it.
 struct Sea {
-    marks: SeaMarks,
+    paint: Paint,
+    /// As [`SeaMarks`] has it.
+    of_sea: BTreeSet<String>,
     heights: Words,
     /// The heights in elmos of the darkest and the brightest sample. The sea is
     /// at 0.
@@ -157,7 +162,8 @@ struct Sea {
 }
 
 impl Sea {
-    /// The sea of the project in `folder`, for a texture of `texture` pixels.
+    /// The sea of the project in `folder`, for a texture of `texture` pixels. It is
+    /// painted for `paint`, or without that for what an import wrote.
     /// `None` where it has none, or where its heights are not known. A heightmap
     /// that will not read is left for `mapcompile` to say why.
     fn read(
@@ -165,9 +171,11 @@ impl Sea {
         opts: &CompileOpts,
         out_dir: &Path,
         texture: (u32, u32),
+        paint: Option<&Paint>,
     ) -> Result<Option<Self>, String> {
         let path = format!("{}/{}", ta_marks::FOLDER, ta_marks::SEA_FILE);
-        if !folder.join(&path).is_file() {
+        let imported = folder.join(&path).is_file();
+        if !imported && paint.is_none() {
             return Ok(None);
         }
         let (Some(low), Some(high), Some(source)) = (opts.minh, opts.maxh, &opts.heightmap) else {
@@ -176,13 +184,22 @@ impl Sea {
         let Ok(heights) = heightmap::read(&out_dir.join(source), texture) else {
             return Ok(None);
         };
-        let file = inside(folder, &path)?;
-        let marks = std::fs::read(&file)
-            .map_err(|e| e.to_string())
-            .and_then(|bytes| serde_json::from_slice(&bytes).map_err(|e| e.to_string()))
-            .map_err(|e| format!("could not read {}: {e}", file.display()))?;
+        let (own, of_sea) = if imported {
+            let file = inside(folder, &path)?;
+            let marks: SeaMarks = std::fs::read(&file)
+                .map_err(|e| e.to_string())
+                .and_then(|bytes| serde_json::from_slice(&bytes).map_err(|e| e.to_string()))
+                .map_err(|e| format!("could not read {}: {e}", file.display()))?;
+            (Some(marks.paint), marks.of_sea)
+        } else {
+            (None, BTreeSet::new())
+        };
+        let Some(paint) = paint.cloned().or(own) else {
+            return Ok(None);
+        };
         Ok(Some(Self {
-            marks,
+            paint,
+            of_sea,
             heights,
             range: (low, high),
             texture,
@@ -207,7 +224,7 @@ impl Sea {
     }
 
     fn shows(&self, picture: &str) -> Shows {
-        if self.marks.of_sea.contains(picture) {
+        if self.of_sea.contains(picture) {
             Shows::Sea
         } else {
             Shows::Land
@@ -288,6 +305,9 @@ fn write(wanted: &Stamp, opts: &CompileOpts, out_dir: &Path) -> Result<PathBuf, 
     let source = &out_dir.join(&opts.maintexture);
     let folder = Path::new(&wanted.folder);
     coilbox_portable::refuse_read_only(folder)?;
+    if let Some(paint) = &wanted.paint {
+        paint.check()?;
+    }
     let path = folder.join(WRITTEN_FILE);
     let same = |p: &Path| std::fs::canonicalize(p).ok();
     if same(&path).is_some_and(|p| Some(p) == same(source)) {
@@ -312,10 +332,11 @@ fn write(wanted: &Stamp, opts: &CompileOpts, out_dir: &Path) -> Result<PathBuf, 
         read_blend(folder)?
     };
     let source = read(source)?;
-    let sea = Sea::read(folder, opts, out_dir, (source.width(), source.height()))?;
+    let size = (source.width(), source.height());
+    let sea = Sea::read(folder, opts, out_dir, size, wanted.paint.as_ref())?;
     let depth = |x, y| sea.as_ref()?.depth(x, y);
     let water = |shows| {
-        let paint = &sea.as_ref()?.marks.paint;
+        let paint = &sea.as_ref()?.paint;
         Some(Water {
             paint,
             shows,
@@ -412,6 +433,7 @@ mod tests {
             picture: Some(dir.join("vent.png").to_string_lossy().into_owned()),
             vents: vents.iter().map(|&(x, z)| Vent { x, z }).collect(),
             marks: Vec::new(),
+            paint: None,
         }
     }
 
@@ -680,6 +702,38 @@ mod tests {
         apply(raised, Some(given), &dir).unwrap();
         assert_eq!(stamped(&dir).get_pixel(12, 4).0, [100, 80, 60]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_mark_is_painted_for_the_water_the_map_has_now() {
+        let paint = |red: f32| {
+            let paint =
+                serde_json::json!({ "cover": 0.5, "tint": [0, 28, 92], "light": [red, 1, 1] });
+            Some(serde_json::from_value(paint).unwrap())
+        };
+        for imported in [true, false] {
+            let dir = folder("sea-now");
+            let opts = shore(&dir);
+            if !imported {
+                std::fs::remove_file(dir.join(ta_marks::FOLDER).join(ta_marks::SEA_FILE)).unwrap();
+            }
+            let stone = square(&dir, "stone.png", 2, [100, 80, 60]);
+            let aqua = square(&dir, "aqua.png", 2, [40, 60, 90]);
+            let mut given = marked(&dir, &[(&stone, 12.0, 4.0), (&aqua, 12.0, 8.0)]);
+            given.paint = paint(0.5);
+            apply(opts.clone(), Some(given.clone()), &dir).unwrap();
+            assert_eq!(stamped(&dir).get_pixel(12, 4).0, [200, 80, 60]);
+            // Only the import's file says that this one shows the sea.
+            let aqua = if imported {
+                [160, 92, 88]
+            } else {
+                [80, 60, 90]
+            };
+            assert_eq!(stamped(&dir).get_pixel(12, 8).0, aqua);
+            given.paint = paint(0.0);
+            assert!(apply(opts, Some(given), &dir).is_err());
+            let _ = std::fs::remove_dir_all(&dir);
+        }
     }
 
     #[test]

@@ -28,7 +28,7 @@ fn art(tile: u8, x: u32, y: u32) -> [u8; 3] {
 
 /// Adds a tile to the project's set `demo`. Its heights go from `lowest` in the west to
 /// `highest` in the east.
-fn add(
+pub(crate) fn add(
     project: &Path,
     id: &str,
     (across, down): (u32, u32),
@@ -61,7 +61,7 @@ fn add(
 
 /// A project with ground from 0 to 100 elmos and two tiles: `hill`, 256 square and from
 /// 10 to 50 high, and `flat`, 128 square at 20.
-fn project() -> PathBuf {
+pub(crate) fn project() -> PathBuf {
     let folder = temp_dir("tile-ground");
     RgbImage::from_fn(SIDE, SIDE, |x, y| Rgb(ground(x, y)))
         .save(folder.join("texture.png"))
@@ -78,7 +78,7 @@ fn project() -> PathBuf {
     folder
 }
 
-fn opts() -> CompileOpts {
+pub(crate) fn opts() -> CompileOpts {
     serde_json::from_value(json!({
         "maintexture": "texture.png", "outSuffix": "m", "heightmap": "heightmap.png",
         "minh": 0, "maxh": 100, "noclamp": true,
@@ -87,7 +87,7 @@ fn opts() -> CompileOpts {
 }
 
 /// Tiles of the set `demo`, each with its x, z and height.
-fn placed(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> Placed {
+pub(crate) fn placed(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> Placed {
     let tiles: Vec<Value> = tiles
         .iter()
         .enumerate()
@@ -447,6 +447,7 @@ fn made(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> Made {
         vent_mark: None,
         height_convert: Some(serde_json::from_value(json!({ "folder": folder })).unwrap()),
         tiles: Some(placed(folder, tiles)),
+        look: None,
     }
 }
 
@@ -713,6 +714,17 @@ fn the_files_are_written_again_only_when_something_changed() {
         )
         .unwrap();
     });
+    let painted = |light: f32| {
+        let mut tiles = placed(&folder, &tiles);
+        tiles.paint = Some(paint([light, 1.0, 1.0]));
+        apply(opts(), Some(&tiles), &folder, &Cancel::default()).unwrap();
+    };
+    changed("water to paint for", &|| painted(0.5));
+    changed("other water", &|| painted(0.6));
+    let was = stamps();
+    wait();
+    painted(0.6);
+    assert_eq!(stamps(), was);
     changed("a new heightmap", &|| {
         Words::new(SAMPLES, SAMPLES)
             .save(folder.join("heightmap.png"))
@@ -821,4 +833,152 @@ fn the_heights_are_not_written_alone_through_a_linked_folder() {
     let error = write_heights(&tiles, &source, (SIDE, SIDE), (0.0, 100.0), true).unwrap_err();
     assert!(error.contains("is a link"), "{error}");
     assert_eq!(fs::read_dir(&away).unwrap().count(), before);
+}
+
+fn paint(light: [f32; 3]) -> Paint {
+    let paint = json!({ "cover": 0.5, "tint": [0.0, 28.0, 92.0], "light": light });
+    serde_json::from_value(paint).unwrap()
+}
+
+/// Colours that water painted for `LIGHT` can show, and more than a palette has.
+fn wet(x: u32, y: u32) -> [u8; 3] {
+    [
+        10 + (x % 80) as u8,
+        20 + (y % 100) as u8,
+        50 + ((x + y) % 50) as u8,
+    ]
+}
+
+const LIGHT: [f32; 3] = [0.8, 1.1, 0.7];
+
+/// Says that the picture of a tile shows a sea, and how high its base is above that.
+pub(crate) fn give_sea(project: &Path, id: &str, sea: Option<&str>, base: f64) {
+    let path = project.join(".tiles/demo/tileset.json");
+    let mut set: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let mut tiles = set["tiles"].as_array_mut().unwrap().iter_mut();
+    let tile = tiles.find(|tile| tile["id"] == id).unwrap();
+    tile["baseHeight"] = json!(base);
+    tile["sea"] = json!(sea);
+    fs::write(&path, set.to_string()).unwrap();
+}
+
+/// The author's ground from 50 under the water to 50 above it, with tiles whose sea is
+/// painted for `LIGHT`.
+fn run_painted(folder: &Path, tiles: &[(&str, i32, i32, f64)]) -> Written {
+    let mut tiles = placed(folder, tiles);
+    tiles.paint = Some(paint(LIGHT));
+    let mut given = opts();
+    (given.minh, given.maxh) = (Some(-50.0), Some(50.0));
+    Written::of(&apply(given, Some(&tiles), folder, &Cancel::default()).unwrap())
+}
+
+#[test]
+fn a_tiles_sea_shows_as_its_picture_does_under_the_water() {
+    let folder = project();
+    add(&folder, "sea", (128, 128), (0.0, 0.0), wet);
+    give_sea(&folder, "sea", Some("water"), -30.0);
+    let written = run_painted(&folder, &[("sea", 256, 384, -30.0)]);
+    let paint = paint(LIGHT);
+    let mut changed = 0;
+    for (x, y, pixel) in written.ground.enumerate_pixels() {
+        if !(256..384).contains(&x) || !(384..512).contains(&y) {
+            // The author's own is as it was, under water too.
+            assert_eq!(pixel.0, ground(x, y), "{x}, {y}");
+            continue;
+        }
+        let art = wet(x - 256, y - 384);
+        changed += usize::from(pixel.0 != art);
+        for (shown, art) in paint.shown(Shows::Sea, 30.0, pixel.0).into_iter().zip(art) {
+            assert!(shown.abs_diff(art) <= 1, "{x}, {y}: {shown} for {art}");
+        }
+    }
+    assert!(changed > 16_000, "{changed}");
+}
+
+#[test]
+fn a_shallow_slope_of_a_tile_is_painted_for_its_light() {
+    let folder = project();
+    // Up to the east, away from the sun, which is in the west.
+    add(&folder, "shore", (128, 128), (-40.0, 11.2), wet);
+    give_sea(&folder, "shore", Some("water"), 0.0);
+    let written = run_painted(&folder, &[("shore", 256, 384, 0.0)]);
+    let rise = 51.2 / 128.0;
+    let plane: Vec<f32> = (0..9).map(|at| (at % 3) as f32 * 8.0 * rise).collect();
+    let slope = slope_light(3, &plane)[4];
+    assert!((slope - 1.0).abs() > 0.02, "{slope}");
+    let mut seen = 0;
+    for x in 8..120 {
+        let depth = 40.0 - x as f32 * rise;
+        let pixel = written.ground.get_pixel(256 + x, 440).0;
+        let art = wet(x, 56);
+        if depth < 0.0 {
+            assert_eq!(pixel, art, "{x}");
+        } else if (0.1..10.0).contains(&depth) {
+            seen += 1;
+            let cover = 0.1 + 0.4 * (depth / 5.3).min(1.0);
+            for (channel, tint) in [0.0, 28.0, 92.0].into_iter().enumerate() {
+                let light = slope + (LIGHT[channel] - slope) * depth / 10.0;
+                let shown = f32::from(pixel[channel]) * light * (1.0 - cover) + tint * cover;
+                let art = f32::from(art[channel]);
+                assert!((shown - art).abs() <= 1.0, "{depth}: {shown} for {art}");
+            }
+        }
+    }
+    assert!(seen > 15, "{seen}");
+}
+
+#[test]
+fn land_that_was_put_under_water_is_tinted_by_it() {
+    let folder = project();
+    add(&folder, "field", (128, 128), (0.0, 0.0), wet);
+    give_sea(&folder, "field", Some("water"), 20.0);
+    add(&folder, "dry", (128, 128), (0.0, 0.0), wet);
+    let tiles = [
+        ("field", 0, 0, -15.0),
+        ("dry", 128, 0, -15.0),
+        // Its sea is above the map's here, and shows as it is.
+        ("field", 256, 0, 12.0),
+    ];
+    let written = run_painted(&folder, &tiles);
+    let paint = paint(LIGHT);
+    for (x, y) in [(3, 5), (70, 64), (120, 100)] {
+        let land = paint.put(Shows::Land, 15.0, wet(x, y));
+        assert_ne!(land, paint.put(Shows::Sea, 15.0, wet(x, y)));
+        assert_eq!(written.ground.get_pixel(x, y).0, land);
+        assert_eq!(written.ground.get_pixel(128 + x, y).0, land);
+        assert_eq!(written.ground.get_pixel(256 + x, y).0, wet(x, y));
+    }
+}
+
+/// The blocks are fitted last, so what `mapcompile` reads is still fitted.
+#[test]
+fn a_painted_sea_from_a_game_with_a_palette_is_fitted() {
+    let folder = project();
+    let speckle = |x: u32, y: u32| {
+        let n = (x * 7 + y * 13) % 16;
+        [30 + n as u8 * 3, 40 + (n * 5 % 16) as u8 * 4, 90]
+    };
+    add(&folder, "sea", (128, 128), (0.0, 0.0), speckle);
+    give_sea(&folder, "sea", Some("water"), -30.0);
+    let written = run_painted(&folder, &[("sea", 0, 0, -30.0)]);
+    let shown = image::imageops::crop_imm(&written.ground, 0, 0, 128, 128).to_image();
+    let paint = paint(LIGHT);
+    let painted = |x, y| paint.put(Shows::Sea, 30.0, speckle(x, y));
+    assert_eq!(shown, fitted(128, 128, painted));
+}
+
+#[test]
+fn water_that_cannot_be_painted_for_is_refused() {
+    for (light, cover) in [
+        ([1.0, 0.0, 1.0], 0.5),
+        ([1.0, -1.0, 1.0], 0.5),
+        ([1e300, 1.0, 1.0], 0.5),
+        ([1.0; 3], 1.0),
+        ([1.0; 3], -0.1),
+    ] {
+        refused(&["The sea floor cannot be painted"], |_, _, placed| {
+            let paint = json!({ "cover": cover, "tint": [0, 28, 92], "light": light });
+            placed.paint = Some(serde_json::from_value(paint).unwrap());
+        });
+    }
 }
