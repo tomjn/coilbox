@@ -72,6 +72,9 @@ function snapped(patch: MapPatch): MapPatch {
   return { ...patch, x: snap(patch.x, half.x), z: snap(patch.z, half.z) };
 }
 
+/** The changes that put a patch on whole elmos again. */
+const SNAPS = ["x", "z", "sizeX", "sizeZ"] as const;
+
 const held = (at: number, side: number) => Math.min(side, Math.max(0, at));
 
 /** What can be changed about a patch. */
@@ -90,16 +93,19 @@ export type PatchChange = Partial<
   >
 >;
 
-/** The patch with a change. One that is moved has its middle held to the map, so that it
- *  cannot be lost. One that a smaller map left with its middle off it stays there until
- *  then. */
+/**
+ * The patch with a change. One that is moved has its middle held to the map, so that it
+ * cannot be lost. One that a smaller map left with its middle off it stays there until
+ * then. A turn keeps the middle where it is, off whole elmos too, because a snap at each
+ * step would move the patch as it turns.
+ */
 export function changedPatch(
   patch: MapPatch,
   change: PatchChange,
   map: MapSides,
 ): MapPatch {
   const next = { ...patch, ...change };
-  return snapped({
+  const changed = {
     ...next,
     x: change.x === undefined ? patch.x : held(change.x, map.width),
     z: change.z === undefined ? patch.z : held(change.z, map.height),
@@ -107,7 +113,8 @@ export function changedPatch(
     sizeZ: Math.max(LEAST_SIDE, next.sizeZ),
     angle: normalRot(next.angle),
     blend: Math.max(0, next.blend),
-  });
+  };
+  return SNAPS.some((key) => key in change) ? snapped(changed) : changed;
 }
 
 /** The document with one of its patches changed. */
@@ -154,7 +161,7 @@ export function addPatch(
     angle: 0,
     blend: PATCH_BLEND,
   };
-  const patches = [...patchesOf(doc), changedPatch(patch, {}, map)];
+  const patches = [...patchesOf(doc), changedPatch(patch, at, map)];
   return { doc: withPatches(doc, patches), id };
 }
 

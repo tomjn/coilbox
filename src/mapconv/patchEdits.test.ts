@@ -76,6 +76,26 @@ describe("changedPatch", () => {
     });
   });
 
+  it.each([
+    [200, 150],
+    [200, 200],
+    [256, 256],
+    [301, 301],
+    [64, 73],
+  ])("ends where it began after a whole turn at %i by %i", (sizeX, sizeZ) => {
+    const start = changedPatch(
+      patch("a", { sizeX, sizeZ }),
+      { x: 700.3, z: 410.8 },
+      MAP,
+    );
+    for (const by of [15, 90]) {
+      let turned = start;
+      for (let angle = by; angle <= 360; angle += by)
+        turned = changedPatch(turned, { angle }, MAP);
+      expect(turned).toEqual(start);
+    }
+  });
+
   it("keeps the middle on the map, the angle in a turn and the size above 0", () => {
     const change = { x: -900, z: 5000, angle: -90, sizeX: 0.2, blend: -4 };
     expect(changedPatch(patch("a"), change, MAP)).toMatchObject({
